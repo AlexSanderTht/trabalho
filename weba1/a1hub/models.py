@@ -349,3 +349,13 @@ class TbAniverSchedule(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_aniver_schedule'
+
+
+class TbHistoricTask(models.Model):
+    tb_hist_task_id = models.AutoField(primary_key=True)
+    tb_hist_task_id_person = models.IntegerField()
+    tb_hist_task_id_task = models.CharField(max_length=255)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_historic_task'

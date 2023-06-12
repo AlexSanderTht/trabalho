@@ -313,6 +313,7 @@ class GerenciamentoTasks(View):
             debug = False if name_task[1]['checkbox'] else True
             data_set = name_task[1]['date_aniv']
             task = main.delay(data_set, debug)
+            save_task_user_id(task)
 
         elif name_task[0] == 'logs_pfsense':
             # Pega o valor da chave dias e converte para inteiro
@@ -320,28 +321,72 @@ class GerenciamentoTasks(View):
 
             # Chama a função de registro de Logs do pf-sense conforme o parâmetro
             task = busca_api.delay(dias)
+            save_task_user_id(task)
 
         elif name_task[0] == 'cg_to_per':
             # Chama a função de tb_cadastro_geral (db_intranet) para tb_person (db_a1hub)
             task = intranet_to_hub_cg.delay()
+            save_task_user_id(task)
 
         elif name_task[0] == 'os_to_so':
             # Chama a função de tb_os (db_intranet) para tb_service_order (db_a1hub)
             task = intranet_to_hub_os.delay()
+            save_task_user_id(task)
+
         elif name_task[0] == 'backup_dbs':
             task = backup_db.delay(True)
+            save_task_user_id(task)
+
         elif name_task[0] == 'dash_glpi':
             # Chama a função de aniversariantes
             debug = False if name_task[1]['checkbox'] else True
             # task = send_reports_per_unit_to_managers(debug)
             task = send_reports_per_unit_to_managers.delay(debug)
+            save_task_user_id(task)
+
         elif name_task[0] == 'aniversario_sche':
             task = update_table_aniv_schedule.delay()
+            save_task_user_id(task)
         else:
             max_size = int(name_task[1]['size']) # Pega o valor da chave size/tamanho e converte para inteiro
             max_days = int(name_task[1]['days']) # Pega o valor da chave dias e converte para inteiro
 
             # Chama a função de limpara a pasta temporária conforme os parâmetros
             task = clear_temp.delay(max_size, max_days)
+            save_task_user_id(task)
 
         return JsonResponse({'id_task': task.task_id})
+
+
+class TaskHitoric(View):
+    def post(self, request):
+        try:
+            id_person = request.session['user_info']['id_user']
+            historic = [(j.task_name, converter_time_task_user(j.date_created.strftime("%Y-%m-%d %H:%M:%S.%f")), j.status)
+                        for i in TbHistoricTask.objects.filter(tb_hist_task_id_person=id_person).order_by('-tb_hist_task_id')
+                        for j in TaskResult.objects.filter(task_id=i.tb_hist_task_id_task)][:15]
+
+            return JsonResponse({'data': historic})
+
+        except Exception as e:
+            return JsonResponse({'data': f"Erro: {str(e)}"})
+
+    def get(self, request):
+        try:
+            id_person = request.session['user_info']['id_user']
+            # Verifica se existe histórico de tasks
+            if len(TbHistoricTask.objects.filter(tb_hist_task_id_person=id_person)) > 0:
+                try:
+                    last_result = (TaskResult.objects.get(
+                        task_id=TbHistoricTask.objects.filter(tb_hist_task_id_person=id_person).order_by('-tb_hist_task_id')[
+                            0].tb_hist_task_id_task).date_created - timedelta(hours=3))
+
+                    return JsonResponse({'last_result': last_result.strftime("%d/%m/%Y %H:%M:%S")})
+
+                # Se a Task não existe na task_result retorna vazio
+                except Exception as e:
+                    return JsonResponse({'last_result': ''})
+            return JsonResponse({'last_result': ''})
+
+        except Exception as e:
+            return JsonResponse({'last_result': f"Erro: {str(e)}"})

@@ -1,4 +1,5 @@
 from a1hub.models import TbServiceOrder, TbPerson
+from a1hub.utils import save_task_user_id
 from intranet.models import TbAreas, TbFuncoes, TbCgContrato, TbCadastroGeral
 from msys.models import Eap, Proposta, OsPf
 from geral.aniv import month_to_string
@@ -381,7 +382,7 @@ def percorre_xlsx(drop_file, id_login):
         # Pega o id da os e passa como parametro para retornar o histograma e posteriormente criar o arquivo.
         id_projeto = [i for i in dataframe_transpose['ID_OS'].unique()]
         obj_hist = retorna_histograma(id_projeto[0])
-        create_excel_hist.delay(obj_hist.pk)
+        save_task_user_id(create_excel_hist.delay(obj_hist.pk))
         # Abaixo é chamado a função de log após cadastrar os dados
         cadastro_log(dataframe_transpose['ID_OS'].unique()[0], id_login)
         return True

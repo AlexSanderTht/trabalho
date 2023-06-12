@@ -597,3 +597,11 @@ CREATE TABLE IF NOT EXISTS tb_aniver_schedule(
     FOREIGN KEY (tb_an_sc_id_person) REFERENCES tb_person (tb_per_id),
     UNIQUE KEY (tb_an_sc_id_person)
 );
+
+CREATE TABLE IF NOT EXISTS tb_historic_task(
+    tb_hist_task_id INT NOT NULL AUTO_INCREMENT,
+    tb_hist_task_id_person int NOT null,
+    tb_hist_task_id_task VARCHAR(255) NOT NULL,
+    tb_hist_task_task_name VARCHAR(255) NOT NULL,
+    PRIMARY KEY (tb_hist_task_id)
+);

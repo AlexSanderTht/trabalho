@@ -33,7 +33,7 @@ import calc_cabos.models as md_calccabos
 from django.template.loader import render_to_string
 from .utils import importa_lista_funcoes, exporta_lista_funcoes
 from .bobinas import register_or_update_fab_geral, register_or_update_tc_folga, register_or_update_bobinas
-from a1hub.utils import create_path, cad_tool_access, update_tool_access
+from a1hub.utils import create_path, cad_tool_access, update_tool_access, save_task_user_id
 import glob
 from .import_ele import *
 from a1hub.models import TbPerson, TbTool, TbAccess
@@ -466,6 +466,7 @@ class DownloadCargasInDb(View):
         osNum = request.COOKIES['OS']
         #task = export_plan(osNum, debug=True)
         task = export_plan.delay(osNum)
+        save_task_user_id(task)
         return JsonResponse({'id': task.id})
 
 
@@ -477,6 +478,7 @@ class UploadExcelCargas(View):
             direct_temp = upload(file_in_memory)
             # task = import_cargas(direct_temp, osNum, debug=True)
             task = import_cargas.delay(direct_temp, osNum)
+            save_task_user_id(task)
 
             return JsonResponse({'id': task.id})
         else:
@@ -916,6 +918,7 @@ class DebugA1Pro(View):
         OsNum = request.COOKIES['OS']
         area = request.COOKIES['Area']
         task = debug_a1pro_v2.delay(OsNum, area)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
 
@@ -946,6 +949,7 @@ class A1Resumotbr(View):
         os_num = request.COOKIES['OS']
         task = import_tbr.delay(json_datas['tensao'], json_datas['fagrup'], json_datas['type_eqp'], json_datas['cc'],
                                 dir_file_xlsx, os_num)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
 
@@ -975,6 +979,7 @@ class ListaCabos(View):
         try:
             # function = file_import_rotas(file_rota, dict_dist, request.COOKIES['OS'], request.COOKIES['Area'])
             function = file_import_rotas.delay(file_rota, dict_dist, request.COOKIES['OS'], request.COOKIES['Area'])
+            save_task_user_id(function)
             return JsonResponse({'task_id': function.id})
             # return JsonResponse({'response': function})
         except:
@@ -1235,6 +1240,7 @@ class CreateTagsInOs(View):
     def get(self, request):
         task = create_cabos_in_os.delay(request.COOKIES['OS'], request.COOKIES['Area'])
         # task = create_cabos_in_os(request.COOKIES['OS'], debug=True)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
 
@@ -1561,6 +1567,7 @@ class TrataDocumento(View):
 
             task = rev_tipicos.delay(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']))
             # task = rev_tipicos(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']), debug=True)
+            save_task_user_id(task)
         else:
             file_xlsx = upload(request.FILES.getlist('filesXLSX'))
             name_file = request.POST.get('Name_file_xlsx')
@@ -1585,6 +1592,7 @@ class TrataDocumento(View):
             # percorre arquivo para encontrar lista de materiais
             task = percorre_dwg.delay(list_file_dwg, file_xlsx, checkbox['num_cliente'], checkbox['cod_fornecedor'], debug=False)
             # task = percorre_dwg(list_file_dwg, file_xlsx, False, False, debug=True)
+            save_task_user_id(task)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 
@@ -1623,6 +1631,7 @@ class ImportExportFuncao(View):
     def get(self, request):
         task = exporta_lista_funcoes.delay()
         # task = exporta_lista_funcoes(debug=True)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
     # Envia os dados do template para o banco de dados
@@ -1636,6 +1645,7 @@ class ImportExportFuncao(View):
             arquivo = arquivo + "\\" + arq
         task = importa_lista_funcoes.delay(arquivo)
         # task =  importa_lista_funcoes(file=arquivo, debug=True)
+        save_task_user_id(task)
 
         return JsonResponse({'task_id': task.id})
 
@@ -1661,6 +1671,7 @@ class ExportLc(View):
         cols_selected = loads(request.GET.get('cols_selected'))
         task = export_lista_cabos.delay(os, area, cols_selected)
         # task = export_lista_cabos(os, area, cols_selected, debug=True)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
 
@@ -1671,6 +1682,7 @@ class ExportLcPdms(View):
         area = request.COOKIES['Area']
         task = export_lista_cabos_pdms.delay(os, area)
         # task = export_lista_cabos_pdms(os, area, debug=True)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
 
@@ -1850,6 +1862,7 @@ class ConvertTemplates(View):
         file = upload(request.FILES.get('FileTemplateConvert'))
         # import_cargas_eletrica(file, request.COOKIES['OS'], debug=False)
         task = import_cargas_eletrica.delay(file, request.COOKIES['OS'], debug=False)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
     def get(self, request, task_id):
@@ -1928,6 +1941,7 @@ class DwgsInDoc(View):
         list_order_files = sorted(list_file_dwg)
         task = insert_datas_doc_in_dwgs.delay(list_order_files, id_doc, save_method)
         # task = insert_datas_doc_in_dwgs(list_order_files, id_doc, save_method, debug=True)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
 
@@ -1963,6 +1977,7 @@ class GerenciarTipicos(View):
         bloco = return_block_file(key)
         task = register_file_block_insert.delay(file, bloco)
         # task = register_file_block_insert(file, bloco, debug=True)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
 
@@ -1985,6 +2000,7 @@ class GerenciarTipicosBandEletro(View):
             dict_to_send[key] = dict_to_send[key][first_element_list]
         # task = register_file_block_insert_band_elet(file, dict_to_send, debug=True)
         task = register_file_block_insert_band_elet.delay(file, dict_to_send)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
 
@@ -2232,6 +2248,7 @@ class GerarTipicosTemplates(View):
         datas_items = loads(request.POST.get('datas_file'))
         task = register_files_templates_gerenciar_tipicos.delay(file_dwg, datas_items)
         # task = register_files_templates_gerenciar_tipicos(file_dwg, datas_items, debug=True)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
     def get(self, request, id_template):
@@ -2338,6 +2355,7 @@ class GeraTipicosDocSupBand(View):
         file_logo = upload(request.FILES.get('FileLogo'))
         id_doc = request.POST.get('id_num_doc')
         task = lista_tipicos.delay(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
 

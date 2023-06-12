@@ -5,6 +5,7 @@ from celery.local import Proxy
 from weba1.celery_setup import app
 from celery_progress.backend import ProgressRecorder
 from time import sleep, time
+from a1hub.utils import save_task_user_id
 import win32api
 from os import path as ospath, listdir, remove
 from shutil import rmtree, copytree, copyfile
@@ -142,8 +143,9 @@ def test_tools():
     path = copytree(path, create_path(make_dir=False))
     #Robodoc 1xTask
     fpath = ospath.join(path, 'robodoc')
-    task_check_files.delay({'username':'robodoc', 'name':'A1 teste'}, False, tipo_item=30024, path=ospath.join(fpath, 'input'),
-                           put_info=False, send_email=False)
+    save_task_user_id(task_check_files.delay({'username':'robodoc', 'name':'A1 teste'}, False, tipo_item=30024, path=ospath.join(fpath, 'input'),
+                           put_info=False, send_email=False))
+
     #A1MatListas 5xTask
     for func, basename in ((lst_pri, 'primarios'),
                         (lst_iso, 'isolamento'),
@@ -153,18 +155,18 @@ def test_tools():
         template = ospath.join(path2, 'template.xlsx')
         if basename == 'isolamento':
             path2 = ospath.join(path2, 'query.xlsx')
-        func.delay(path2, template, 1)
+        save_task_user_id(func.delay(path2, template, 1))
     #A1Rev 1xTask
     fpath = ospath.join(path, 'a1rev')
     path2 = ospath.join(fpath, 'input')
-    rev_xlsx.delay(ospath.join(path2, 'rev_anterior.xlsx'), ospath.join(path2, 'rev_atual.xlsx'), 'A')
+    save_task_user_id(rev_xlsx.delay(ospath.join(path2, 'rev_anterior.xlsx'), ospath.join(path2, 'rev_atual.xlsx'), 'A'))
     #A1RevPDF 1xTask
     fpath = ospath.join(path, 'a1revpdf')
     path2 = ospath.join(fpath, 'input')
-    compare_path.delay(ospath.join(path2, 'rev_anterior'), ospath.join(path2, 'rev_atual'))
+    save_task_user_id(compare_path.delay(ospath.join(path2, 'rev_anterior'), ospath.join(path2, 'rev_atual')))
     #A1Tip 1xTask
     fpath = ospath.join(path, 'a1tip')
-    tip.delay(ospath.join(fpath, 'input', 'dwg'), 0, ext1=True, ext2=True)
+    save_task_user_id(tip.delay(ospath.join(fpath, 'input', 'dwg'), 0, ext1=True, ext2=True))
     #A1Listas 4xTask
     for basename in ('compras', 'instrumentos', 'linhas', 'valvulas'):
         fpath = ospath.join(path, 'a1listas', basename)
@@ -172,7 +174,7 @@ def test_tools():
         template = ospath.join(path2, 'template.xlsx')
         query = ospath.join(path2, 'query.xls')
         if basename == 'compras':
-            verificar_lista_compra.delay(template, query)
+            save_task_user_id(verificar_lista_compra.delay(template, query))
         else:
-            gerar_lista.delay(template, query, basename, 1)
+            save_task_user_id(gerar_lista.delay(template, query, basename, 1))
     return
