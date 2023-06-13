@@ -26,7 +26,7 @@ from celery_progress.backend import ProgressRecorder
 from celery import shared_task
 import numpy as np
 import xlwings as xw
-
+from time import sleep
 app_name = 'calc_cabos'
 
 
@@ -2066,6 +2066,8 @@ def gera_book_excel(self, id_proj, bt):
     client.Dispatch("Excel.Application", pythoncom.CoInitialize())
     app = xw.App(visible=False)
     book_excel = app.books[0]
+    print("Passou book excel")
+    nome_arquivo = ''
     for calculo in lista_id_calculos:
         if bt == 'true':
             #  Banco de BT
@@ -2082,12 +2084,17 @@ def gera_book_excel(self, id_proj, bt):
             registro_saida = TbCalcCabosMtRegistroSaida.objects.get(tb_calc_rs_mt_id_memorial=calculo.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_memorial.tb_mem_calc_id)
             memorial_path = TbMemorialCalculo.objects.get(tb_mem_calc_id=registro_saida.tb_calc_rs_mt_id_memorial.tb_mem_calc_id).tb_mem_calc_path_file
         try:
-            wb = xw.Book(memorial_path)
-            aba = wb.sheets.active.name = nome_circuito
+            print("entrou no try")
+            wb = xw.books.open(memorial_path)
+            print("depois do open")
+            sleep(0.5)
+            aba = nome_circuito
+            wb.sheets.active.name = nome_circuito
             planilha_destino = book_excel.sheets[0]
             wb.sheets[f'{aba}'].api.Copy(After=planilha_destino.api)
             wb.save()
             wb.close()
+            print("Final do try")
         except Exception as e:
             texto = f"\nO seguinte erro ocorreu no arquivo {memorial_path}: {str(e)} "
             lista_erro.append(texto)
