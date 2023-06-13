@@ -22,6 +22,7 @@ from eletrica.tipicos import percorre_dwg, create_excel_sheets_separated
 from a1hub.utils import save_task_user_id
 from os import path as ospath
 
+
 def handler_400(request, exception=None):
     return render(request, '400.html', status=400)
 

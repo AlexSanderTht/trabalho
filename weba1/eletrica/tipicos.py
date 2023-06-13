@@ -1377,3 +1377,11 @@ def register_controle_tipicos_os(datas_front, ObjOs: TbOsProjeto):
     ObjControleTipicosOs.save()
     return f'Controle de tipicos na OS {ObjOs.tb_os_p_num} {action} com sucesso!!'
 
+
+def register_update_tipo_mat_fc(datas_front):
+    ObjTipoMatFC = TbTiposMateriaisForca.objects.get(pk=datas_front['tipo_selected']) if datas_front['tipo_selected'] else TbTiposMateriaisForca()
+    ObjTipoMatFC.tb_tm_fc_nome = datas_front['nome']
+    ObjTipoMatFC.tb_tm_fc_fix = datas_front['fix']
+    ObjTipoMatFC.save()
+    return f"{datas_front['nome']} salvo!!"
+

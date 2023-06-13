@@ -1067,3 +1067,202 @@ class TbControleTipicosOs(models.Model):
         unique_together = (('tb_ct_os_id_os', 'tb_ct_os_sus'),)
 
 
+class TbTipicosForcaAcessorios(models.Model):
+    tb_acess_tip_id = models.AutoField(primary_key=True)
+    tb_acess_tip_identify = models.CharField(max_length=5)
+    tb_acess_tip_desc = models.CharField(max_length=255)
+    tb_acess_tip_motora = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tipicos_forca_acessorios'
+
+
+class TbTipicosForcaAlim(models.Model):
+    tb_alim_tip_id = models.AutoField(primary_key=True)
+    tb_alim_tip_identify = models.CharField(max_length=5)
+    tb_alim_tip_desc = models.CharField(max_length=255)
+    tb_alim_tip_dependency = models.ForeignKey(TbTipicosForcaAcessorios, models.DO_NOTHING, db_column='tb_alim_tip_dependency')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tipicos_forca_alim'
+
+
+class TbTipicosForcaArea(models.Model):
+    tb_area_tip_id = models.AutoField(primary_key=True)
+    tb_area_tip_identify = models.CharField(max_length=5)
+    tb_area_tip_desc = models.CharField(max_length=50)
+    tb_area_tip_motora = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tipicos_forca_area'
+
+
+class TbTipicosForcaDiameterEletroduct(models.Model):
+    tb_diameter_tip_id = models.AutoField(primary_key=True)
+    tb_diameter_tip_identify = models.CharField(max_length=5)
+    tb_diameter_tip_desc = models.CharField(max_length=50)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tipicos_forca_diameter_eletroduct'
+
+
+class TbTipicosForcaRoscaEletroduto(models.Model):
+    tb_rosca_elet_tip_id = models.AutoField(primary_key=True)
+    tb_rosca_elet_tip_identify = models.CharField(max_length=5)
+    tb_rosca_elet_tip_desc = models.CharField(max_length=100)
+    tb_rosca_elet_tip_dependency = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tipicos_forca_rosca_eletroduto'
+
+
+class TbTipicosForcaDiametroFuroCaixa(models.Model):
+    tb_dia_furo_caixa_tip_id = models.AutoField(primary_key=True)
+    tb_dia_furo_caixa_tip_identify = models.CharField(max_length=5)
+    tb_dia_furo_caixa_tip_desc = models.CharField(max_length=255)
+    tb_dia_furo_caixa_tip_rosca = models.CharField(max_length=10)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tipicos_forca_diametro_furo_caixa'
+
+
+class TbTipicosForcaTipoRosca(models.Model):
+    tb_tipo_rosca_tip_id = models.AutoField(primary_key=True)
+    tb_tipo_rosca_tip_identify = models.CharField(max_length=5)
+    tb_tipo_rosca_tip_desc = models.CharField(max_length=100)
+    tb_tipo_rosca_tip_motora = models.CharField(max_length=10)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tipicos_forca_tipo_rosca'
+
+
+class TbTipicosForcaMateriatAcessorio(models.Model):
+    tb_mat_acess_tip_id = models.AutoField(primary_key=True)
+    tb_mat_acess_tip_identify = models.CharField(max_length=5)
+    tb_mat_acess_tip_desc = models.CharField(max_length=255)
+    tb_mat_acess_tip_dependency = models.ForeignKey(TbTipicosForcaAcessorios, models.DO_NOTHING, db_column='tb_mat_acess_tip_dependency')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tipicos_forca_materiat_acessorio'
+
+
+
+class TbInfoCabosSecaoMmDiamExterno(models.Model):
+    tb_info_cabo_sec_diam_ext_id = models.AutoField(primary_key=True)
+    tb_info_cabo_sec_diam_ext_id_secao = models.ForeignKey(TbSecaoNominalCabos, models.DO_NOTHING, db_column='tb_info_cabo_sec_diam_ext_id_secao')
+    tb_info_cabo_sec_diam_ext_valor = models.FloatField()
+    tb_info_cabo_sec_diam_ext_formacao = models.CharField(max_length=10)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_info_cabos_secao_mm_diam_externo'
+
+
+class TbInfoCabosDiamNominal(models.Model):
+    tb_info_cabo_diam_nom_id = models.AutoField(primary_key=True)
+    tb_info_cabo_diam_nom_desc = models.CharField(max_length=11)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_info_cabos_diam_nominal'
+
+
+class TbInfoCabosEletrodutoAcoCarbonoGalv(models.Model):
+    tb_info_cabo_elet_aco_carb_id = models.AutoField(primary_key=True)
+    tb_info_cabo_elet_aco_carb_interno = models.FloatField()
+    tb_info_cabo_elet_aco_carb_externo = models.FloatField()
+    tb_info_cabo_elet_aco_carb_diam_nominal = models.ForeignKey(TbInfoCabosDiamNominal, models.DO_NOTHING, db_column='tb_info_cabo_elet_aco_carb_diam_nominal')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_info_cabos_eletroduto_aco_carbono_galv'
+
+
+class TbTiposMateriaisForca(models.Model):
+    tb_tm_fc_id = models.AutoField(primary_key=True)
+    tb_tm_fc_nome = models.CharField(unique=True, max_length=150)
+    tb_tm_fc_fix = models.CharField(max_length=26)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tipos_materiais_forca'
+
+
+class TbMateriaisForca(models.Model):
+    tb_mat_fc_id = models.AutoField(primary_key=True)
+    tb_mat_fc_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_mat_fc_id_os')
+    tb_mat_fc_id_area = models.ForeignKey(TbTipicosForcaArea, models.DO_NOTHING, db_column='tb_mat_fc_id_area')
+    tb_mat_fc_id_tipo_mat = models.ForeignKey('TbTiposMateriaisForca', models.DO_NOTHING, db_column='tb_mat_fc_id_tipo_mat')
+    tb_mat_fc_code = models.CharField(max_length=80)
+    tb_mat_fc_quant = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_materiais_forca'
+        unique_together = (('tb_mat_fc_id_os', 'tb_mat_fc_id_area', 'tb_mat_fc_id_tipo_mat'),)
+
+
+class TbLstMatTalas(models.Model):
+    tb_lst_mat_t_id = models.AutoField(primary_key=True)
+    tb_lst_mat_t_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_lst_mat_t_id_os')
+    tb_lst_mat_t_tala = models.CharField(max_length=10)
+    tb_lst_mat_t_band_ele = models.CharField(max_length=11)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_lst_mat_talas'
+        unique_together = (('tb_lst_mat_t_id_os', 'tb_lst_mat_t_tala', 'tb_lst_mat_t_band_ele'),)
+
+
+class TbLstMatTalasFiltros(models.Model):
+    tb_lst_mat_tf_id = models.AutoField(primary_key=True)
+    tb_lst_mat_tf_id_tala = models.ForeignKey(TbLstMatTalas, models.DO_NOTHING, db_column='tb_lst_mat_tf_id_tala')
+    tb_lst_mat_tf_code = models.CharField(max_length=80)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_lst_mat_talas_filtros'
+        unique_together = (('tb_lst_mat_tf_id_tala', 'tb_lst_mat_tf_code'),)
+
+
+class TbLstMatTalasMatsAdc(models.Model):
+    tb_lst_mat_talas_mats_adc_id = models.AutoField(primary_key=True)
+    tb_lst_mat_talas_mats_adc_id_tala = models.ForeignKey(TbLstMatTalas, models.DO_NOTHING, db_column='tb_lst_mat_talas_mats_adc_id_tala')
+    tb_lst_mat_talas_mats_adc_code = models.CharField(max_length=80)
+    tb_lst_mat_talas_mats_adc_quant = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_lst_mat_talas_mats_adc'
+        unique_together = (('tb_lst_mat_talas_mats_adc_id_tala', 'tb_lst_mat_talas_mats_adc_code'),)
+
+
+class TbLstMatGMatFilhosFiltros(models.Model):
+    tb_lst_mat_g_mat_ff_id = models.AutoField(primary_key=True)
+    tb_lst_mat_g_mat_ff_id_ft = models.ForeignKey('TbLstMatGMatFiltros', models.DO_NOTHING, db_column='tb_lst_mat_g_mat_ff_id_ft')
+    tb_lst_mat_g_mat_ff_nome = models.CharField(max_length=80)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_lst_mat_g_mat_filhos_filtros'
+
+
+class TbLstMatGMatFiltros(models.Model):
+    tb_lst_mat_g_mat_ft_id = models.AutoField(primary_key=True)
+    tb_lst_mat_g_mat_ft_id_tala = models.ForeignKey('TbLstMatTalas', models.DO_NOTHING, db_column='tb_lst_mat_g_mat_ft_id_tala')
+    tb_lst_mat_g_mat_ft_filter_name = models.CharField(max_length=80)
+    tb_lst_mat_g_mat_ft_qnt_talas = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_lst_mat_g_mat_filtros'
+        unique_together = (('tb_lst_mat_g_mat_ft_id_tala', 'tb_lst_mat_g_mat_ft_filter_name'),)
+

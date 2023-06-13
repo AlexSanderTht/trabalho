@@ -186,6 +186,16 @@ urlpatterns = [
     path('a1pro/ControleTipicos/VerifyMaterialCodeArea/', VerifyMaterialCodeArea.as_view(), name='VerifyMaterialCodeArea'),
     path('ControleUser/', ControleUser.as_view(), name='ControleUser'),
     path('ControleUser/redirect', ControleUserRedirect.as_view(), name='ControleUserRedirect'),
+    path('a1pro/ControleTipicosForcaControle/', ControleTipicosForcaControle.as_view(), name='ControleTipicosForcaControle'),
+    path('a1pro/NextLevelControleTipicosForca/', NextLevelControleTipicosForca.as_view(), name='NextLevelControleTipicosForca'),
+    path('InfoCabos/', InfoCabos.as_view(), name='InfoCabos'),
+    path('a1pro/ControleTipicosForcaControle/TiposMaterialForcaControle/', TiposMaterialForcaControle.as_view(), name='TiposMaterialForcaControle'),
+    path('a1pro/ControleTipicosForcaControle/TiposMaterialForcaControle/<int:id_tipo_mat>/', TiposMaterialForcaControle.as_view(), name='TiposMaterialForcaControle'),
+    path('a1pro/ListaMateriaisDocTipicos/', ListaMateriaisDocTipicos.as_view(), name='ListaMateriaisDocTipicos'),
+    path('a1pro/ListaMateriaisDocTipicos/LstMatTalaSimples/', LstMatTalaSimples.as_view(), name='LstMatTalaSimples'),
+    path('a1pro/ListaMateriaisDocTipicos/ImportXlsxLstMat/', ImportXlsxLstMat.as_view(), name='ImportXlsxLstMat'),
+    path('a1pro/ListaMateriaisDocTipicos/DatasInTalaLstMat/<str:tipo_tala>/', DatasInTalaLstMat.as_view(), name='DatasInTalaLstMat'),
+
     path('', include(route.urls)),
 ]
 

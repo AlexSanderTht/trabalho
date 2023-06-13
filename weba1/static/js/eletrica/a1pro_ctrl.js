@@ -1246,6 +1246,21 @@ function ScreenControleTipicos(){
     }
 }
 
+
+function ScreenControleTipicosForcaControle(){
+    let os_selected = $('#pro-os').val()
+    if(os_selected !== 'none'){
+        window.open('ControleTipicosForcaControle/', '_self')
+    }
+    else{
+        swal({
+            text: 'Favor selecionar uma OS!!',
+            icon: "error",
+            button: 'Fechar'
+        })
+    }
+}
+
 async function ShowModalControleTipicosOs(){
     let os_selected = $('#pro-os').val()
     if(os_selected !== 'none'){
@@ -1288,6 +1303,16 @@ async function FillFormsControleTipicosOs(){
         options_tipos += `<option value="${datas_tipos[i]['id']}" title="${datas_tipos[i]['sus']}">${datas_tipos[i]['tipo']}</option>`
     }
     document.getElementById('controle_tipicos_os_tipos').innerHTML = options_tipos
+}
+
+function ShowScreenListaMateriais(){
+    let os_selected = $('#pro-os').val()
+    if(os_selected !== 'none'){
+        window.open('ListaMateriaisDocTipicos/', '_self')
+    }
+    else{
+        SwitchAlertA1Pro('Favor selecione uma OS!!', true)
+    }
 }
 
 function SwitchAlertA1Pro(text, error=false){

@@ -929,3 +929,199 @@ create table if not exists tb_controle_tipicos_os(
     foreign key(tb_ct_os_id_tipo) references tb_gerenciar_tipicos_tipos_sus_fix(tb_gt_sus_fix_id) on delete cascade,
     unique key(tb_ct_os_id_os, tb_ct_os_sus)
 );
+
+
+-----------------------------------------------------------
+CREATE TABLE if NOT EXISTS tb_area_tipicos_forca (
+    tb_area_tip_id int AUTO_INCREMENT NOT NULL ,
+    tb_area_tip_identify varchar(5)  NOT NULL ,
+    tb_area_tip_desc varchar(50)  NOT NULL ,
+    tb_area_tip_motora boolean  NOT NULL ,
+    PRIMARY KEY (tb_area_tip_id)
+);
+
+CREATE TABLE if NOT EXISTS tb_tipos_materiais_forca(
+    tb_tm_fc_id int auto_increment,
+    tb_tm_fc_nome varchar(150) not null,
+    tb_tm_fc_fix enum('MATERIAL DE FIXAÇÃO', 'BUCHA DE FIXAÇÃO', 'FIXAÇÃO PEDESTAL', 'MATERIAL ELETROCALHA', 'ELETRODUTO', 'MATERIAL PERFILADO FIXAÇÃO') not null,
+    primary key(tb_tm_fc_id),
+    unique key(tb_tm_fc_nome)
+);
+
+CREATE TABLE if NOT EXISTS tb_materiais_forca(
+    tb_mat_fc_id int auto_increment,
+    tb_mat_fc_id_os int not null,
+    tb_mat_fc_id_area int not null,
+    tb_mat_fc_id_tipo_mat int not null,
+    tb_mat_fc_code varchar(80) not null,
+    tb_mat_fc_quant int not null,
+    primary key(tb_mat_fc_id),
+    foreign key(tb_mat_fc_id_os) references tb_os_projeto(tb_os_p_id),
+    foreign key(tb_mat_fc_id_area) references tb_area_tipicos_forca(tb_area_tip_id),
+    foreign key(tb_mat_fc_id_tipo_mat) references tb_tipos_materiais_forca(tb_tm_fc_id),
+    unique key(tb_mat_fc_id_os, tb_mat_fc_id_area, tb_mat_fc_id_tipo_mat)
+);
+
+CREATE TABLE if NOT EXISTS tb_acessorios_tipicos_forca (
+    tb_acess_tip_id int AUTO_INCREMENT NOT NULL ,
+    tb_acess_tip_identify varchar(5)  NOT NULL ,
+    tb_acess_tip_desc varchar(255)  NOT NULL ,
+    tb_acess_tip_motora boolean  NOT NULL ,
+    PRIMARY KEY (tb_acess_tip_id)
+);
+
+CREATE TABLE if NOT EXISTS tb_alim_tipicos_forca (
+    tb_alim_tip_id int AUTO_INCREMENT NOT NULL ,
+    tb_alim_tip_identify varchar(5)  NOT NULL ,
+    tb_alim_tip_desc varchar(50)  NOT NULL ,
+    tb_alim_tip_dependency int  NOT NULL ,
+    PRIMARY KEY (tb_alim_tip_id),
+    FOREIGN KEY (tb_alim_tip_dependency) REFERENCES tb_acessorios_tipicos_forca(tb_acess_tip_id)
+);
+
+CREATE TABLE if NOT EXISTS tb_diameter_eletroduct_tipicos_forca (
+    tb_diameter_tip_id int AUTO_INCREMENT NOT NULL ,
+    tb_diameter_tip_identify varchar(5)  NOT NULL ,
+    tb_diameter_tip_desc varchar(50)  NOT NULL ,
+    PRIMARY KEY (tb_diameter_tip_id)
+);
+
+CREATE TABLE if NOT EXISTS tb_materiat_acessorio_tipicos_forca (
+    tb_mat_acess_tip_id int AUTO_INCREMENT NOT NULL ,
+    tb_mat_acess_tip_identify varchar(5)  NOT NULL ,
+    tb_mat_acess_tip_desc varchar(50)  NOT NULL ,
+    tb_mat_acess_tip_dependency int  NOT NULL ,
+    PRIMARY KEY (tb_mat_acess_tip_id),
+    FOREIGN KEY (tb_alim_tip_dependency) REFERENCES tb_acessorios_tipicos_forca(tb_acess_tip_id)
+);
+
+CREATE TABLE if NOT EXISTS tb_bitola_caixa_ligacao_tipicos_forca (
+    tb_bit_fix_tip_id int AUTO_INCREMENT NOT NULL ,
+    tb_bit_caixa_tip_identify varchar(5)  NOT NULL ,
+    tb_bit_caixa_tip_desc varchar(50)  NOT NULL ,
+    tb_bit_caixa_tip_rosca varchar(10)  NOT NULL ,
+    PRIMARY KEY (tb_bit_caixa_tip_id)
+);
+
+CREATE TABLE if NOT EXISTS tb_tipo_rosca_tipicos_forca (
+    tb_tipo_rosca_tip_id int AUTO_INCREMENT NOT NULL ,
+    tb_tipo_rosca_tip_identify varchar(5)  NOT NULL ,
+    tb_tipo_rosca_tip_desc varchar(100)  NOT NULL ,
+    tb_tipo_rosca_tip_motora varchar(10)  NOT NULL ,
+    PRIMARY KEY (tb_tipo_rosca_tip_id)
+);
+
+CREATE TABLE if NOT EXISTS tb_rosca_eletroduto_tipicos_forca (
+    tb_rosca_elet_tip_id int AUTO_INCREMENT NOT NULL ,
+    tb_rosca_elet_tip_indentify varchar(5)  NOT NULL ,
+    tb_rosca_elet_tip_desc varchar(100)  NOT NULL ,
+    tb_rosca_elet_tip_dependency int  NOT NULL ,
+    PRIMARY KEY (tb_rosca_elet_tip_id)
+);
+
+CREATE TABLE if NOT EXISTS tb_info_cabos_secao_mm_diam_externo (
+    tb_info_cabo_sec_diam_ext_id INT AUTO_INCREMENT NOT NULL ,
+    tb_info_cabo_sec_diam_ext_secao INT NOT NULL,
+    tb_info_cabo_sec_diam_ext_valor FLOAT NOT NULL ,
+    tb_info_cabo_sec_diam_ext_formacao ENUM('1 x 1', '1 x 2', '1 x 3', '1 x 4', '1 x 3 + sh') NOT NULL,
+    PRIMARY KEY (tb_info_cabo_sec_diam_ext_id),
+    FOREIGN KEY (tb_info_cabo_sec_diam_ext_secao) REFERENCES tb_info_cabos_secao_mm2(tb_info_cabo_sec_id)
+)
+
+CREATE TABLE if NOT EXISTS tb_info_cabos_diam_nominal (
+    tb_info_cabo_diam_nom_id INT AUTO_INCREMENT NOT NULL ,
+    tb_info_cabo_diam_nom_desc ENUM('20 (3/4")', '25 (1")', '40 (1.1/2")', '50 (2")','65 (2.1/2")','80 (3")', '100 (4")') NOT NULL,
+    PRIMARY KEY (tb_info_cabo_diam_nom_id)
+);
+
+CREATE TABLE if NOT EXISTS tb_info_cabos_eletroduto_aco_carbono_galv (
+    tb_info_cabo_elet_aco_carb_id INT AUTO_INCREMENT NOT NULL ,
+    tb_info_cabo_elet_aco_carb_interno FLOAT NOT NULL,
+    tb_info_cabo_elet_aco_carb_externo FLOAT NOT NULL ,
+    tb_info_cabo_elet_aco_carb_diam_nominal INT NOT NULL,
+    PRIMARY KEY (tb_info_cabo_elet_aco_carb_id),
+    FOREIGN KEY (tb_info_cabo_elet_aco_carb_diam_nominal) REFERENCES tb_info_cabos_diam_nominal(tb_info_cabo_diam_nom_id)
+);
+
+
+CREATE TABLE IF NOT EXISTS tb_lst_mat_tipo_materiais(
+    tb_lst_mat_tipo_mater_id int auto_incremet,
+    tb_lst_mat_tipo_mater_nome varchar(50) not null unique,
+    tb_lst_mat_tipo_mater_desc varchar(300),
+    primary key(tb_lst_mat_tipo_mater_id)
+);
+
+
+CREATE TABLE if NOT EXISTS tb_lst_mat_talas(
+    tb_lst_mat_t_id int auto_increment,
+    tb_lst_mat_t_id_os int not null,
+    tb_lst_mat_t_id_tipo_material int not null,
+    tb_lst_mat_t_tala ENUM('RETA', 'ARTICULADA', 'SIMPLES') not null,
+    tb_lst_mat_t_band_ele ENUM('BANDEJA','ELETROCALHA') not null,
+    primary key(tb_lst_mat_t_id),
+    foreign key(tb_lst_mat_t_id_os) references tb_os_projeto(tb_os_p_id) on delete cascade,
+    foreign key(tb_lst_mat_t_id_tipo_material) references tb_lst_mat_tipo_materiais(tb_lst_mat_tipo_mater_nome) on delete cascade,
+    unique key(tb_lst_mat_t_id_os, tb_lst_mat_t_tala, tb_lst_mat_t_band_ele)
+);
+
+
+CREATE TABLE if NOT EXISTS tb_lst_mat_talas_mats_adc(
+    tb_lst_mat_talas_mats_adc_id int auto_increment,
+    tb_lst_mat_talas_mats_adc_id_tala int not null,
+    tb_lst_mat_talas_mats_adc_code varchar(80) not null,
+    tb_lst_mat_talas_mats_adc_quant int not null,
+    primary key(tb_lst_mat_talas_mats_adc_id),
+    foreign key(tb_lst_mat_talas_mats_adc_id_tala) references tb_lst_mat_talas(tb_lst_mat_t_id) on delete cascade,
+    unique key(tb_lst_mat_talas_mats_adc_id_tala, tb_lst_mat_talas_mats_adc_code)
+);
+
+CREATE TABLE if NOT EXISTS tb_lst_mat_talas_filtros(
+    tb_lst_mat_tf_id int auto_increment,
+    tb_lst_mat_tf_id_tala int not null,
+    tb_lst_mat_tf_code varchar(80) not null,
+    primary key(tb_lst_mat_tf_id),
+    foreign key(tb_lst_mat_tf_id_tala) references tb_lst_mat_talas(tb_lst_mat_t_id) on delete cascade,
+    unique key(tb_lst_mat_tf_id_tala, tb_lst_mat_tf_code)
+);
+
+CREATE TABLE if NOT EXISTS tb_info_cabos_conectores(
+    tb_info_cabo_conect_id INT auto_increment,
+    tb_info_cabo_conect_desc VARCHAR(255) NOT NULL,
+    PRIMARY KEY(tb_info_cabo_conect_id)
+);
+
+CREATE TABLE if NOT EXISTS tb_info_cabos_buchas(
+    tb_info_cabo_buchas_id INT auto_increment,
+    tb_info_cabo_buchas_desc VARCHAR(255) NOT NULL,
+    PRIMARY KEY(tb_info_cabo_buchas_id)
+);
+
+CREATE TABLE if NOT EXISTS tb_info_cabos_grampo_u(
+    tb_info_cabo_grampo_id INT auto_increment,
+    tb_info_cabo_grampo_desc VARCHAR(255) NOT NULL,
+    PRIMARY KEY(tb_info_cabo_grampo_id)
+);
+
+CREATE TABLE if NOT EXISTS tb_info_cabos_flexiveis(
+    tb_info_cabo_flex_id INT auto_increment,
+    tb_info_cabo_flex_desc VARCHAR(255) NOT NULL,
+    PRIMARY KEY(tb_info_cabo_flex_id)
+);
+
+CREATE TABLE if NOT EXISTS tb_lst_mat_g_mat_filtros(
+    tb_lst_mat_g_mat_ft_id int auto_increment,
+    tb_lst_mat_g_mat_ft_id_tala int not null,
+    tb_lst_mat_g_mat_ft_filter_name varchar(80) not null,
+    tb_lst_mat_g_mat_ft_qnt_talas int not null,
+    primary key(tb_lst_mat_g_mat_ft_id),
+    foreign key(tb_lst_mat_g_mat_ft_id_tala) references tb_lst_mat_talas(tb_lst_mat_t_id) on delete cascade,
+    unique key(tb_lst_mat_g_mat_ft_id_tala, tb_lst_mat_g_mat_ft_filter_name)
+);
+
+CREATE TABLE if NOT EXISTS tb_lst_mat_g_mat_filhos_filtros(
+    tb_lst_mat_g_mat_ff_id int auto_increment,
+    tb_lst_mat_g_mat_ff_id_ft int not null,
+    tb_lst_mat_g_mat_ff_nome varchar(80) not null,
+    primary key(tb_lst_mat_g_mat_ff_id),
+    foreign key(tb_lst_mat_g_mat_ff_id_ft) references tb_lst_mat_g_mat_filtros(tb_lst_mat_g_mat_ft_id) on delete cascade
+);

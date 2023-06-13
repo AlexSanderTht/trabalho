@@ -2235,6 +2235,27 @@ class VerifyMaterialCodeArea(View):
         return JsonResponse({'ok': code_ok})
 
 
+class ControleTipicosForcaControle(View):
+
+    def get(self, request):
+        return render(request, 'eletrica/ControleTipicosForcaControle.html')
+
+
+    def post(self, request):
+        dict_request = json.loads(request.POST.get('new_item'))
+        message = register_new_item_tip_force_control(dict_request)
+        return JsonResponse({'message': message})
+
+
+class NextLevelControleTipicosForca(View):
+    def get(self, request):
+        try:
+            dict_request = json.loads(request.GET.get('next_level'))
+            response = return_list_options_fill_front(dict_request)
+            return JsonResponse({'message': response})
+        except Exception as e:
+            return JsonResponse({'message': {'error': f"Falha ao buscar itens. Erro: {str(e)}"}})
+
 class AllSusGerenciarTipicos(View):
 
     def get(self, request):
@@ -2346,7 +2367,6 @@ class DatasInSusControleTipicosOs(View):
         return JsonResponse({'return': f'Relação entre a sustentação e OS removida!!'})
 
 
-
 class GeraTipicosDocSupBand(View):
 
     def post(self, request):
@@ -2398,3 +2418,186 @@ class ControleUserRedirect(View):
         files = os.listdir(path)
         random_file = random.choice(files)
         return render(request, 'eletrica/ControleUserRedirect.html', context={'random_file':f'a1_eletrica_images/random_images/{random_file}'})
+
+
+class InfoCabos(View):
+
+    def get(self, request):
+        # Busca secções de cabos cadastradas
+        secao = [ str(i.tb_sec_nc_mm2).replace('.0', '').replace('.', ',')
+                 for i in TbSecaoNominalCabos.objects.all()]
+
+        # Busca secções nominais dos eletrodutos
+        nominal = { i.pk : i.tb_info_cabo_diam_nom_desc
+                 for i in TbInfoCabosDiamNominal.objects.all()}
+
+        # Monta lista de formações de cabos
+        formacao = list(set([i.tb_info_cabo_sec_diam_ext_formacao for i in TbInfoCabosSecaoMmDiamExterno.objects.all()]))
+        formacao = sorted(formacao, key=lambda x: (len(x), x[4]))
+
+        # Cria list comprehension diâmetro externo dos cabos
+        list_diam_ext = [
+            (i.tb_info_cabo_sec_diam_ext_formacao,
+             str(i.tb_info_cabo_sec_diam_ext_id_secao.tb_sec_nc_mm2),
+             i.tb_info_cabo_sec_diam_ext_valor)
+            for i in TbInfoCabosSecaoMmDiamExterno.objects.all()]
+
+        df_eletroduto = pd.DataFrame([(
+            i.tb_info_cabo_elet_aco_carb_diam_nominal.tb_info_cabo_diam_nom_desc,
+            str(i.tb_info_cabo_elet_aco_carb_interno).replace(".", ","),
+            str(i.tb_info_cabo_elet_aco_carb_externo).replace(".", ","))
+            for i in TbInfoCabosEletrodutoAcoCarbonoGalv.objects.all()])
+
+        # Renomeia as colunas do dataframe
+        df_eletroduto = df_eletroduto.rename(columns={0: 'Ø NOMINAL', 1: 'Ø EXTERNO (mm)', 2: 'Ø INTERNO (mm)'})
+
+        df_eletroduto['ÁREA ÚTIL (mm2)'] = [str(round(((float(i.replace(',', '.')) / 2) ** 2) * 3.1416, 1)).replace('.', ',')
+                           for i in df_eletroduto['Ø INTERNO (mm)']]
+
+        # Cria dicionários de dicionários usando list comprehension
+        resultado = {}
+
+        for chave, valor1, valor2 in list_diam_ext:
+            valor1 = float(valor1.replace(',', '.'))
+            resultado.setdefault(chave, {})[valor1] = valor2
+
+        # Converte o dicionário em um DataFrame
+        df = pd.DataFrame.from_dict(resultado, orient='index')
+        df.index.name = 'Formacao'
+
+        # Ordena as colunas do DataFrame
+        df = df.reindex(sorted(df.columns, key=lambda x: float(x)), axis=1)
+
+        # Formata os valores das células para o formato desejado
+        df = df.applymap(lambda x: f"{x:.1f}".replace(".", ",")).replace("0,0", "-")
+
+        # Monta cabeçalho da tabela
+        df_header = [str(i).replace(".", ",").replace(",0", "") for i in df.columns]
+
+        # Aplica fórmula (=((valor/2)*(valor/2))*3,1416) usando lambda e applymap()
+        df_area = df.applymap(lambda value: str(round(((float(value.replace(',', '.')) / 2) ** 2) * 3.1416, 1)).replace('.', ',') if value != '-' else value)
+
+        context = {'Secao': secao, 'Df_Diam_Ext': df.replace('nan', '-'), 'Df_Area_Cabos': df_area.replace('nan', '-'), 'DiamNomial': nominal,
+                   'Df_Diam_Ext_Header': df_header, 'len_Header': len(df_header)+1,
+                   'Formacao': formacao, 'Df_Elet_Aco_Carb': df_eletroduto.replace('nan', '-')}
+
+        return render(request, 'eletrica/InfoCabos.html', context=context)
+
+    def post(self, request):
+        dict_request = json.loads(request.POST.get('new_config'))
+        message = return_message_register_info_cabos(dict_request)
+        return JsonResponse({'message': message})
+
+
+class TiposMaterialForcaControle(View):
+
+    def post(self, request):
+        datas_front = loads(request.POST.get('datas_front'))
+        msg_return = register_update_tipo_mat_fc(datas_front)
+        return JsonResponse({'return': msg_return})
+
+    def get(self, request, id_tipo_mat):
+        ObjTipoMatFC = TbTiposMateriaisForca.objects.get(pk=id_tipo_mat)
+        return JsonResponse({'datas': {'nome': ObjTipoMatFC.tb_tm_fc_nome, 'fix': ObjTipoMatFC.tb_tm_fc_fix}})
+
+
+class AllTiposMaterialForcaControle(View):
+
+    def get(self, request):
+        tipos = [{'id': ObjTipoMatFC.pk, 'nome': ObjTipoMatFC.tb_tm_fc_nome, 'fix': ObjTipoMatFC.tb_tm_fc_fix} for ObjTipoMatFC in TbTiposMateriaisForca.objects.all()]
+        return JsonResponse({'tipos': tipos})
+
+
+class ListaMateriaisDocTipicos(View):
+
+    def get(self, request):
+        return render(request, 'eletrica/ListaMateriais.html', context={'OS': request.COOKIES['OS']})
+
+
+class DatasInTalaLstMat(View):
+
+    def get(self, request, tipo_tala):
+        band_ele = request.GET.get('band_ele')
+        dict_return = {'filtros': [], 'mats_adc': []}
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        search_tipo_tala_in_os = TbLstMatTalas.objects.filter(tb_lst_mat_t_id_os=ObjOs, tb_lst_mat_t_tala=tipo_tala, tb_lst_mat_t_band_ele=band_ele)
+        if search_tipo_tala_in_os:
+            ObjTala = search_tipo_tala_in_os[first_element_queryset]
+            search_filters = TbLstMatTalasFiltros.objects.filter(tb_lst_mat_tf_id_tala=ObjTala)
+            if search_filters:
+                for ObjTalaFiltro in search_filters:
+                    dict_return['filtros'].append(ObjTalaFiltro.tb_lst_mat_tf_code)
+            search_mats_adc = TbLstMatTalasMatsAdc.objects.filter(tb_lst_mat_talas_mats_adc_id_tala=ObjTala)
+            if search_mats_adc:
+                for ObjMatAdc in search_mats_adc:
+                    dict_return['mats_adc'].append({'code': ObjMatAdc.tb_lst_mat_talas_mats_adc_code,
+                                                    'quant': ObjMatAdc.tb_lst_mat_talas_mats_adc_quant})
+        return JsonResponse({'datas_in_tala': dict_return})
+
+    def post(self, request, tipo_tala):
+        datas_front = loads(request.POST.get('datas_front'))
+        filters = datas_front['filtros']
+        mats_adc = datas_front['mats_adc']
+        band_ele = datas_front['band_ele']
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        ObjTala = TbLstMatTalas.objects.get(tb_lst_mat_t_id_os=ObjOs, tb_lst_mat_t_tala=tipo_tala, tb_lst_mat_t_band_ele=band_ele) \
+            if TbLstMatTalas.objects.filter(tb_lst_mat_t_id_os=ObjOs, tb_lst_mat_t_tala=tipo_tala, tb_lst_mat_t_band_ele=band_ele) \
+            else TbLstMatTalas(tb_lst_mat_t_id_os=ObjOs, tb_lst_mat_t_tala=tipo_tala, tb_lst_mat_t_band_ele=band_ele)
+        ObjTala.save()
+        search_filters_exists = TbLstMatTalasFiltros.objects.filter(tb_lst_mat_tf_id_tala=ObjTala)
+        if search_filters_exists:
+            for ObjTalaFilter in search_filters_exists:
+                ObjTalaFilter.delete()
+        search_mats_adc_exists = TbLstMatTalasMatsAdc.objects.filter(tb_lst_mat_talas_mats_adc_id_tala=ObjTala)
+        if search_mats_adc_exists:
+            for ObjTalaMatAdc in search_mats_adc_exists:
+                ObjTalaMatAdc.delete()
+        for filter in filters:
+            NewObjTalaFilter = TbLstMatTalasFiltros(tb_lst_mat_tf_id_tala=ObjTala, tb_lst_mat_tf_code=filter)
+            NewObjTalaFilter.save()
+        for dict_mat_adc in mats_adc:
+            NewObjMatAdc = TbLstMatTalasMatsAdc(tb_lst_mat_talas_mats_adc_id_tala=ObjTala,
+                                                tb_lst_mat_talas_mats_adc_code=dict_mat_adc['CODE'],
+                                                tb_lst_mat_talas_mats_adc_quant=dict_mat_adc['QUANT'])
+            NewObjMatAdc.save()
+        return JsonResponse({'return': 'Salvo naqueles picles!!'})
+
+
+class ImportXlsxLstMat(View):
+
+    def post(self, request):
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        file_xlsx = upload(request.FILES.get('fileLstMat'))
+        return JsonResponse({'return': 'aaa'})
+
+
+class LstMatTalaSimples(View):
+
+    def post(self, request):
+        datas_front = loads(request.POST.get('datas_front'))
+        mats_adc = datas_front['mats_adc']
+        datas_gerenciar_mats = datas_front['datas_gerenciar_mats']
+        band_ele = datas_front['band_ele']
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        msg_return = register_tala_simples_lst_mat(ObjOs, datas_gerenciar_mats, mats_adc, band_ele)
+        return JsonResponse({'return': msg_return})
+
+    def get(self, request):
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        band_ele = request.GET.get('band_ele')
+        dict_return = {'mats_adc': [], 'gerenc_mats': []}
+        search_tala = TbLstMatTalas.objects.filter(tb_lst_mat_t_id_os=ObjOs, tb_lst_mat_t_tala='SIMPLES',
+                                                   tb_lst_mat_t_band_ele=band_ele)
+        if search_tala:
+            ObjTala = search_tala[first_element_queryset]
+            search_mats_adc = TbLstMatTalasMatsAdc.objects.filter(tb_lst_mat_talas_mats_adc_id_tala=ObjTala)
+            for ObjMatAdc in search_mats_adc:
+                dict_return['mats_adc'].append({'CODE': ObjMatAdc.tb_lst_mat_talas_mats_adc_code, 'QUANT':
+                    ObjMatAdc.tb_lst_mat_talas_mats_adc_quant})
+            search_filter = TbLstMatGMatFiltros.objects.filter(tb_lst_mat_g_mat_ft_id_tala=ObjTala)
+            for ObjGMatFiltro in search_filter:
+                list_filhos = [ObjGMatFilho.tb_lst_mat_g_mat_ff_nome for ObjGMatFilho in TbLstMatGMatFilhosFiltros.objects.filter(tb_lst_mat_g_mat_ff_id_ft=ObjGMatFiltro)]
+                dict_return['gerenc_mats'].append({'FILTRO': {'NOME': ObjGMatFiltro.tb_lst_mat_g_mat_ft_filter_name,
+                                                              'QUANT': ObjGMatFiltro.tb_lst_mat_g_mat_ft_qnt_talas},
+                                                   'FILHOS': list_filhos})
+        return JsonResponse({'return': dict_return})

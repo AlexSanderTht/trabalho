@@ -4987,3 +4987,327 @@ def get_datas_for_export_lc_pdms(ObjArea, ObjOs, only_cabos=False):
                     dict_append[key] = '-'
                 all_alis_in_area[origem].append(dict_append)
     return all_alis_in_area
+
+
+def register_new_item_tip_force_control(dict_request):
+    try:
+        if dict_request['id_tabela'] == 'tipo_carga_area':
+            obj = TbTipicosForcaArea.objects.filter(tb_area_tip_identify=dict_request['caracter'])
+            if obj.exists():
+                if dict_request['acao'] == 'add':
+                    obj = obj[0]
+                    obj.tb_area_tip_identify = dict_request['caracter']
+                    obj.tb_area_tip_desc = dict_request['desc']
+                    obj.tb_area_tip_motora = dict_request['carga_motora']
+                    obj.save()
+                    return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - alterado com sucesso!"}
+                else:
+                    obj[0].delete()
+                    return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - removido com sucesso!"}
+            else:
+                obj = TbTipicosForcaArea(tb_area_tip_identify=dict_request['caracter'],
+                                         tb_area_tip_desc=dict_request['desc'],
+                                         tb_area_tip_motora=dict_request['carga_motora'])
+                obj.save()
+                return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - adicionado com sucesso!"}
+
+        elif dict_request['id_tabela'] == 'tipo_acessorio':
+            obj = TbTipicosForcaAcessorios.objects.filter(tb_acess_tip_identify=dict_request['caracter'])
+            if obj.exists():
+                if dict_request['acao'] == 'add':
+                    obj = obj[0]
+                    obj.tb_acess_tip_identify = dict_request['caracter']
+                    obj.tb_acess_tip_desc = dict_request['desc']
+                    obj.tb_acess_tip_motora = dict_request['carga_motora']
+                    obj.save()
+                    return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - alterado com sucesso!"}
+                else:
+                    obj[0].delete()
+                    return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - removido com sucesso!"}
+            else:
+                obj = TbTipicosForcaAcessorios(tb_acess_tip_identify=dict_request['caracter'],
+                                               tb_acess_tip_desc=dict_request['desc'],
+                                               tb_acess_tip_motora=dict_request['carga_motora'])
+                obj.save()
+                return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - adicionado com sucesso!"}
+
+        elif dict_request['id_tabela'] == 'forma_alim':
+            obj_acess = TbTipicosForcaAcessorios.objects.get(tb_acess_tip_identify=dict_request['aux'])
+            obj = TbTipicosForcaAlim.objects.filter(tb_alim_tip_identify=dict_request['caracter'], tb_alim_tip_dependency=obj_acess.pk)
+            if obj.exists():
+                if dict_request['acao'] == 'add':
+                    obj = obj[0]
+                    obj.tb_alim_tip_identify = dict_request['caracter']
+                    obj.tb_alim_tip_desc = dict_request['desc']
+                    obj.tb_alim_tip_dependency = obj_acess
+                    obj.save()
+                    return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - alterado com sucesso!"}
+                else:
+                    obj[0].delete()
+                    return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - removido com sucesso!"}
+            else:
+                obj = TbTipicosForcaAlim(tb_alim_tip_identify=dict_request['caracter'],
+                                         tb_alim_tip_desc=dict_request['desc'],
+                                         tb_alim_tip_dependency=obj_acess)
+                obj.save()
+                return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - adicionado com sucesso!"}
+        elif dict_request['id_tabela'] == 'diametro_eletroduto':
+            obj = TbTipicosForcaDiameterEletroduct.objects.filter(tb_diameter_tip_identify=dict_request['caracter'])
+            if obj.exists():
+                if dict_request['acao'] == 'add':
+                    obj = obj[0]
+                    obj.tb_diameter_tip_identify = dict_request['caracter']
+                    obj.tb_diameter_tip_desc = dict_request['desc']
+                    obj.save()
+                    return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - alterado com sucesso!"}
+                else:
+                    obj[0].delete()
+                    return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - removido com sucesso!"}
+            else:
+                obj = TbTipicosForcaDiameterEletroduct(tb_diameter_tip_identify=dict_request['caracter'],
+                                                       tb_diameter_tip_desc=dict_request['desc'])
+                obj.save()
+                return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - adicionado com sucesso!"}
+
+        elif dict_request['id_tabela'] == 'material_acess':
+            obj_acess = TbTipicosForcaAcessorios.objects.get(tb_acess_tip_identify=dict_request['aux'])
+            obj = TbTipicosForcaMateriatAcessorio.objects.filter(tb_mat_acess_tip_identify=dict_request['caracter'],
+                                                                 tb_mat_acess_tip_dependency=obj_acess.pk)
+            if obj.exists():
+                if dict_request['acao'] == 'add':
+                    obj = obj[0]
+                    obj.tb_mat_acess_tip_identify = dict_request['caracter']
+                    obj.tb_mat_acess_tip_desc = dict_request['desc']
+                    obj.tb_mat_acess_tip_dependency = obj_acess
+                    obj.save()
+                    return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - alterado com sucesso!"}
+                else:
+                    obj[0].delete()
+                    return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - removido com sucesso!"}
+            else:
+                obj = TbTipicosForcaMateriatAcessorio(tb_mat_acess_tip_identify=dict_request['caracter'],
+                                                      tb_mat_acess_tip_desc=dict_request['desc'],
+                                                      tb_mat_acess_tip_dependency=obj_acess)
+                obj.save()
+                return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - adicionado com sucesso!"}
+
+        elif dict_request['id_tabela'] == 'diam_furo_caixa':
+            obj = TbTipicosForcaDiametroFuroCaixa.objects.filter(tb_dia_furo_caixa_tip_identify=dict_request['caracter'],
+                                                                 tb_dia_furo_caixa_tip_rosca=dict_request['aux'])
+            if obj.exists():
+                if dict_request['acao'] == 'add':
+                    obj = obj[0]
+                    obj.tb_dia_furo_caixa_tip_identify = dict_request['caracter']
+                    obj.tb_dia_furo_caixa_tip_desc = dict_request['desc']
+                    obj.tb_dia_furo_caixa_tip_rosca = dict_request['aux']
+                    obj.save()
+                    return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - alterado com sucesso!"}
+                else:
+                    obj[0].delete()
+                    return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - removido com sucesso!"}
+            else:
+                obj = TbTipicosForcaDiametroFuroCaixa(tb_dia_furo_caixa_tip_identify=dict_request['caracter'],
+                                                      tb_dia_furo_caixa_tip_desc=dict_request['desc'],
+                                                      tb_dia_furo_caixa_tip_rosca=dict_request['aux'])
+                obj.save()
+                return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - adicionado com sucesso!"}
+        elif dict_request['id_tabela'] == 'tipo_conduite':
+            obj_acess = TbTipicosForcaAcessorios.objects.get(tb_acess_tip_identify=dict_request['aux'])
+            obj = TbTipicosForcaRoscaEletroduto.objects.filter(tb_rosca_elet_tip_indentify=dict_request['caracter'],
+                                                               tb_rosca_elet_tip_dependency=obj_acess.pk)
+            if obj.exists():
+                if dict_request['acao'] == 'add':
+                    obj = obj[0]
+                    obj.tb_rosca_elet_tip_indentify = dict_request['caracter']
+                    obj.tb_rosca_elet_tip_desc = dict_request['desc']
+                    obj.tb_rosca_elet_tip_dependency = obj_acess
+                    obj.save()
+                    return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - alterado com sucesso!"}
+                else:
+                    obj[0].delete()
+                    return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - removido com sucesso!"}
+            else:
+                obj = TbTipicosForcaRoscaEletroduto(tb_rosca_elet_tip_indentify=dict_request['caracter'],
+                                                    tb_rosca_elet_tip_desc=dict_request['desc'],
+                                                    tb_rosca_elet_tip_dependency=obj_acess)
+                obj.save()
+                return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - adicionado com sucesso!"}
+
+        else:
+            obj = TbTipicosForcaTipoRosca.objects.filter(tb_tipo_rosca_tip_identify=dict_request['caracter'])
+            if obj.exists():
+                if dict_request['acao'] == 'add':
+                    obj = obj[0]
+                    obj.tb_tipo_rosca_tip_identify = dict_request['caracter']
+                    obj.tb_tipo_rosca_tip_desc = dict_request['desc']
+                    obj.tb_tipo_rosca_tip_motora = dict_request['carga_motora']
+                    obj.save()
+                    return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - alterado com sucesso!"}
+                else:
+                    obj[0].delete()
+                    return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - removido com sucesso!"}
+            else:
+                obj = TbTipicosForcaTipoRosca(tb_tipo_rosca_tip_identify=dict_request['caracter'],
+                                              tb_tipo_rosca_tip_desc=dict_request['desc'],
+                                              tb_tipo_rosca_tip_motora=dict_request['carga_motora'])
+                obj.save()
+                return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - adicionado com sucesso!"}
+
+    except Exception as e:
+        return {'error': f"Falha ao cadastrar item. Erro: {str(e)}"}
+
+
+def return_list_options_fill_front(dict_request):
+    """
+    Função com regras necessárias e informações para preencher options
+    """
+    if dict_request['current_id'] == 'tipo_carga_area':
+        rule = 1 if dict_request['tipo_carga'] == 'MO' else 0
+        response = [
+            {'title': f'{i.tb_area_tip_identify} | {i.tb_area_tip_desc}',
+             'id': f'{i.tb_area_tip_identify}|{i.tb_area_tip_desc}|{i.tb_area_tip_motora}',
+             'data-carga-motora': i.tb_area_tip_motora,
+             'value': i.tb_area_tip_desc}
+            for i in TbTipicosForcaArea.objects.filter(tb_area_tip_motora=rule)]
+
+    elif dict_request['current_id'] == 'tipo_acessorio':
+        rule = 1 if dict_request['tipo_carga'] == 'MO' else 0
+        response = [
+            {'title': f'{i.tb_acess_tip_identify} | {i.tb_acess_tip_desc}',
+             'id': f'{i.tb_acess_tip_identify}|{i.tb_acess_tip_desc}|{i.tb_acess_tip_motora}',
+             'data-carga-motora': i.tb_acess_tip_motora,
+             'value': i.tb_acess_tip_desc}
+            for i in TbTipicosForcaAcessorios.objects.filter(tb_acess_tip_motora=rule)]
+
+    elif dict_request['current_id'] == 'forma_alim':
+        # Com o caractere 3 que indica a posição física da alimentação pega o id
+        rule = TbTipicosForcaAcessorios.objects.get(tb_acess_tip_identify=dict_request['code'][1]).pk
+        response = [
+            {'title': f'{i.tb_alim_tip_identify} | {i.tb_alim_tip_desc}',
+             'id': f'{i.tb_alim_tip_identify}|{i.tb_alim_tip_desc}|{i.tb_alim_tip_dependency.tb_acess_tip_identify}',
+             'data-carga-motora': i.tb_alim_tip_dependency.tb_acess_tip_identify,
+             'value': i.tb_alim_tip_desc}
+            for i in TbTipicosForcaAlim.objects.filter(tb_alim_tip_dependency=rule)]
+
+    elif dict_request['current_id'] == 'diametro_eletroduto':
+        response = [
+            {'title': f'{i.tb_diameter_tip_identify} | {i.tb_diameter_tip_desc}',
+             'id': f'{i.tb_diameter_tip_identify}|{i.tb_diameter_tip_desc}',
+             'data-carga-motora': '',
+             'value': i.tb_diameter_tip_desc}
+            for i in TbTipicosForcaDiameterEletroduct.objects.all()]
+
+    elif dict_request['current_id'] == 'material_acess':
+        # Com o caractere 3 que indica a posição física da alimentação pega o id
+        rule = TbTipicosForcaAcessorios.objects.get(tb_acess_tip_identify=dict_request['code'][1]).pk
+        response = [
+            {'title': f'{i.tb_mat_acess_tip_identify} | {i.tb_mat_acess_tip_desc}',
+             'id': f'{i.tb_mat_acess_tip_identify}|{i.tb_mat_acess_tip_desc}|{i.tb_mat_acess_tip_dependency.tb_acess_tip_identify}',
+             'data-carga-motora': i.tb_mat_acess_tip_dependency.tb_acess_tip_identify,
+             'value': i.tb_mat_acess_tip_desc}
+            for i in TbTipicosForcaMateriatAcessorio.objects.filter(tb_mat_acess_tip_dependency=rule)]
+
+    elif dict_request['current_id'] == 'diam_furo_caixa':
+        rule = 'BSP'
+        response = [
+            {'title': f'{i.tb_dia_furo_caixa_tip_identify} | {i.tb_dia_furo_caixa_tip_desc}',
+             'id': f'{i.tb_dia_furo_caixa_tip_identify}|{i.tb_dia_furo_caixa_tip_desc}|{i.tb_dia_furo_caixa_tip_rosca}',
+             'data-carga-motora': i.tb_dia_furo_caixa_tip_rosca,
+             'value': i.tb_dia_furo_caixa_tip_desc}
+            for i in TbTipicosForcaDiametroFuroCaixa.objects.filter(tb_dia_furo_caixa_tip_rosca=rule)]
+
+    elif dict_request['current_id'] == 'tipo_conduite':
+        rule = TbTipicosForcaAcessorios.objects.get(tb_acess_tip_identify=dict_request['code'][1]).pk
+        response = [
+            {'title': f'{i.tb_rosca_elet_tip_identify} | {i.tb_rosca_elet_tip_desc}',
+             'id': f'{i.tb_rosca_elet_tip_identify}|{i.tb_rosca_elet_tip_desc}|{i.tb_rosca_elet_tip_dependency}',
+             'data-carga-motora': i.tb_rosca_elet_tip_dependency,
+             'value': i.tb_rosca_elet_tip_desc}
+            for i in TbTipicosForcaRoscaEletroduto.objects.filter(tb_rosca_elet_tip_dependency=rule)]
+
+    else:
+        rule = 1 if dict_request['tipo_carga'] == 'MO' else 0
+        response = [
+            {'title': f'{i.tb_tipo_rosca_tip_identify} | {i.tb_tipo_rosca_tip_desc}',
+             'id': f'{i.tb_tipo_rosca_tip_identify}|{i.tb_tipo_rosca_tip_desc}|{i.tb_tipo_rosca_tip_motora}',
+             'data-carga-motora': i.tb_tipo_rosca_tip_motora,
+             'value': i.tb_tipo_rosca_tip_desc}
+            for i in TbTipicosForcaTipoRosca.objects.filter(tb_tipo_rosca_tip_motora=rule)]
+
+    return response
+
+
+def return_message_register_info_cabos(dict_request):
+    try:
+        if not 'secao_nominal' in dict_request:
+            obj_secao = TbSecaoNominalCabos.objects.get(tb_sec_nc_mm2=float(str(dict_request['secao_cabo']).replace(',', '.')))
+            obj = TbInfoCabosSecaoMmDiamExterno.objects.filter(tb_info_cabo_sec_diam_ext_id_secao=obj_secao.pk,
+                                                               tb_info_cabo_sec_diam_ext_formacao=dict_request['formacao_cabo'])
+            if obj.exists():
+                obj = obj[0]
+                obj.tb_info_cabo_sec_diam_ext_id_secao = obj_secao
+                obj.tb_info_cabo_sec_diam_ext_valor = float(dict_request['value_input'].replace(',', '.'))
+                obj.tb_info_cabo_sec_diam_ext_formacao = dict_request['formacao_cabo']
+                obj.save()
+                return {'success': f"({dict_request['formacao_cabo']} | {dict_request['value_input']} | {dict_request['secao_cabo']}) - alterado com sucesso!"}
+
+            else:
+                obj = TbInfoCabosSecaoMmDiamExterno(tb_info_cabo_sec_diam_ext_id_secao=obj_secao,
+                                                    tb_info_cabo_sec_diam_ext_valor=float(dict_request['value_input'].replace(',', '.')),
+                                                    tb_info_cabo_sec_diam_ext_formacao=dict_request['formacao_cabo'])
+                obj.save()
+                return {'success': f"({dict_request['formacao_cabo']} - {dict_request['value_input']}) - adicionado com sucesso!"}
+
+        else:
+            obj_nominal = TbInfoCabosDiamNominal.objects.get(tb_info_cabo_diam_nom_id=dict_request['secao_nominal'])
+            obj = TbInfoCabosEletrodutoAcoCarbonoGalv.objects.filter(tb_info_cabo_elet_aco_carb_diam_nominal=obj_nominal.pk)
+            if obj.exists():
+                obj = obj[0]
+                obj.tb_info_cabo_elet_aco_carb_interno = float(dict_request['value_input_int'].replace(',', '.'))
+                obj.tb_info_cabo_elet_aco_carb_externo = float(dict_request['value_input_ext'].replace(',', '.'))
+                obj.tb_info_cabo_elet_aco_carb_diam_nominal = obj_nominal
+                obj.save()
+
+                return {'success': f"({dict_request['secao_nominal']}) - alterado com sucesso!"}
+
+            else:
+                obj = TbInfoCabosEletrodutoAcoCarbonoGalv(
+                                              tb_info_cabo_elet_aco_carb_interno=float(dict_request['value_input_int'].replace(',', '.')),
+                                              tb_info_cabo_elet_aco_carb_externo=float(dict_request['value_input_ext'].replace(',', '.')),
+                                              tb_info_cabo_elet_aco_carb_diam_nominal=obj_nominal)
+                obj.save()
+                return {'success': f"({dict_request['secao_nominal']}) - adicionado com sucesso!"}
+
+    except Exception as e:
+        return {'error': f"Falha ao cadastrar item. Erro: {str(e)}"}
+
+
+def register_tala_simples_lst_mat(ObjOs, datas_gerenciar_mats, mats_adc, band_ele):
+    ObjTala = TbLstMatTalas.objects.get(tb_lst_mat_t_id_os=ObjOs, tb_lst_mat_t_tala='SIMPLES',
+                                        tb_lst_mat_t_band_ele=band_ele) if \
+        TbLstMatTalas.objects.filter(tb_lst_mat_t_id_os=ObjOs, tb_lst_mat_t_tala='SIMPLES',
+                                     tb_lst_mat_t_band_ele=band_ele) else \
+        TbLstMatTalas(tb_lst_mat_t_id_os=ObjOs, tb_lst_mat_t_tala='SIMPLES', tb_lst_mat_t_band_ele=band_ele)
+    ObjTala.save()
+    search_mats_adc = TbLstMatTalasMatsAdc.objects.filter(tb_lst_mat_talas_mats_adc_id_tala=ObjTala)
+    if search_mats_adc:
+        for ObjMatsAdc in search_mats_adc:
+            ObjMatsAdc.delete()
+    search_filters_exists = TbLstMatGMatFiltros.objects.filter(tb_lst_mat_g_mat_ft_id_tala=ObjTala)
+    if search_filters_exists:
+        for ObjFilter in search_filters_exists:
+            ObjFilter.delete()
+    for dict_mat_adc in mats_adc:
+        NewObjMatAdc = TbLstMatTalasMatsAdc(tb_lst_mat_talas_mats_adc_id_tala=ObjTala,
+                                            tb_lst_mat_talas_mats_adc_code=dict_mat_adc['CODE'],
+                                            tb_lst_mat_talas_mats_adc_quant=dict_mat_adc['QUANT'])
+        NewObjMatAdc.save()
+    for dict_datas in datas_gerenciar_mats:
+        NewObjFiltro = TbLstMatGMatFiltros(tb_lst_mat_g_mat_ft_id_tala=ObjTala,
+                                           tb_lst_mat_g_mat_ft_filter_name=dict_datas['FILTRO']['NOME'],
+                                           tb_lst_mat_g_mat_ft_qnt_talas=dict_datas['FILTRO']['QUANT'])
+        NewObjFiltro.save()
+        for filhos in dict_datas['FILHOS']:
+            NewObjFilho = TbLstMatGMatFilhosFiltros(tb_lst_mat_g_mat_ff_id_ft=NewObjFiltro, tb_lst_mat_g_mat_ff_nome=filhos)
+            NewObjFilho.save()
+    return f'Tala {ObjTala.tb_lst_mat_t_tala} na OS: {ObjTala.tb_lst_mat_t_id_os.tb_os_p_num}'

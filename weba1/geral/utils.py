@@ -5,6 +5,8 @@ Created on Thu Jul 11 16:07:08 2019
 @author: luiz.rocha
 """
 import datetime
+import os.path
+import shutil
 
 from openpyxl.utils import column_index_from_string as cifs, get_column_letter as gcl
 from openpyxl.styles import PatternFill, Font
@@ -1041,6 +1043,7 @@ def percorre_template_a1mat(self, file, user_info, debug=False):
         return {'error': f"Falha ao cadastrar materiais. Erro: {str(e)}"}
 
 
+
 def return_dict_manage_birthday():
     """
     Função para montar DataFrame dos colaboradores
@@ -1189,3 +1192,5 @@ def return_message_update_data_aniv(dict_request):
         return {'success': f"Dados do colaborador {dict_rewriten['nome']} alterados com sucesso!"}
     except Exception as e:
         return {'error': f"Erro ao alterar dados de aniversariantes: {str(e)}"}
+
+
