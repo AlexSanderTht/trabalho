@@ -4145,8 +4145,7 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
     return desc_status, status_gtag
 
 
-def salva_codigos_alimentacao_a1mat(ctrl, num_os, funcao_OS, UNIPOLAR, BIPOLAR, TRIPOLAR, TETRAPOLAR, PENTAPOLAR,
-                                    SHIELD):
+def salva_codigos_alimentacao_a1mat(ctrl, num_os, funcao_OS, UNIPOLAR, BIPOLAR, TRIPOLAR, TETRAPOLAR, PENTAPOLAR):
     objfunc_a1 = TbFuncaoOs.objects.get(tb_fos_id_fg=funcao_OS,
                                         tb_fos_id_os=num_os)
     obj = TbImportacaoCaboCodigo.objects.filter(tb_imp_cod_id_fos=objfunc_a1.tb_fos_id)
@@ -4158,7 +4157,6 @@ def salva_codigos_alimentacao_a1mat(ctrl, num_os, funcao_OS, UNIPOLAR, BIPOLAR, 
         obj.tb_imp_cod_tripolar = TRIPOLAR
         obj.tb_imp_cod_tetrapolar = TETRAPOLAR
         obj.tb_imp_cod_pentapolar = PENTAPOLAR
-        obj.tb_imp_cod_shield = SHIELD
         obj.save()
         if ctrl == 0:
             return 'Códigos atualizados'
@@ -4169,8 +4167,7 @@ def salva_codigos_alimentacao_a1mat(ctrl, num_os, funcao_OS, UNIPOLAR, BIPOLAR, 
             tb_imp_cod_bipolar=BIPOLAR,
             tb_imp_cod_tripolar=TRIPOLAR,
             tb_imp_cod_tetrapolar=TETRAPOLAR,
-            tb_imp_cod_pentapolar=PENTAPOLAR,
-            tb_imp_cod_shield=SHIELD)
+            tb_imp_cod_pentapolar=PENTAPOLAR)
         obj.save()
         if ctrl == 0:
             return 'Códigos cadastrados'
@@ -4286,8 +4283,7 @@ def percorre_excel_e_trata_dados(os_num, file):
                 for index, row in df_alimentacao.iterrows():
                     salva_codigos_alimentacao_a1mat(1, os_num, row['id_funcao'], row['UNIPOLAR'],
                                                     row['BIPOLAR'],
-                                                    row['TRIPOLAR'], row['TETRAPOLAR'], row['PENTAPOLAR'],
-                                                    row['SHIELD'])
+                                                    row['TRIPOLAR'], row['TETRAPOLAR'], row['PENTAPOLAR'])
                 success_item += ['Alimentação cadastradas com sucesso!']
 
     if not df_sinais.empty:

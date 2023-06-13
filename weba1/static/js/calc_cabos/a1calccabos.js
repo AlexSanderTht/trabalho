@@ -1,4 +1,4 @@
-const csrf = document.getElementsByName("csrfmiddlewaretoken")
+let csrf = document.getElementsByName("csrfmiddlewaretoken")
 let id_task_book
 
 function Fill_Tipo_Cabo(value) {
