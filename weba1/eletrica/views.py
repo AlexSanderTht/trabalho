@@ -2367,6 +2367,7 @@ class DatasInSusControleTipicosOs(View):
         return JsonResponse({'return': f'Relação entre a sustentação e OS removida!!'})
 
 
+
 class GeraTipicosDocSupBand(View):
 
     def post(self, request):
@@ -2418,6 +2419,7 @@ class ControleUserRedirect(View):
         files = os.listdir(path)
         random_file = random.choice(files)
         return render(request, 'eletrica/ControleUserRedirect.html', context={'random_file':f'a1_eletrica_images/random_images/{random_file}'})
+
 
 
 class InfoCabos(View):

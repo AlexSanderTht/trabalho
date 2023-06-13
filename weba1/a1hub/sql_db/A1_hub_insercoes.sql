@@ -142,6 +142,7 @@ INSERT INTO tb_tool VALUES (NULL, 'A1ArtificialIntelligence', 'Ferramenta para i
 INSERT INTO tb_tool VALUES (NULL, 'A1Aniversariantes', 'Ferramenta para gerenciar destinatários de emails.');
 INSERT INTO tb_tool VALUES (NULL, 'A1ProUserCtrl', 'Ferramenta para criar um controle de acesso de usuários somente da elétrica.');
 INSERT INTO tb_tool VALUES (NULL, 'A1InfoCabos', 'Ferramenta para cadastro de cabos e eletrodutos.');
+INSERT INTO tb_tool VALUES (NULL, 'A1InfoCabos', 'Ferramenta para cadastro de cabos e eletrodutos.');
 INSERT INTO tb_tool VALUES (NULL, 'A1ProControl', 'Dedicado ao controle de OS dentro do A1pro');
 INSERT INTO tb_tool VALUES (NULL, 'A1QRCode', 'Dedicado a geração de qrcode');
 INSERT INTO tb_tool VALUES (NULL, 'A1NewCodes', 'Ferramenta necessária para cadastrar suportes primários.');

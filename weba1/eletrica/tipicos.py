@@ -1385,3 +1385,4 @@ def register_update_tipo_mat_fc(datas_front):
     ObjTipoMatFC.save()
     return f"{datas_front['nome']} salvo!!"
 
+
