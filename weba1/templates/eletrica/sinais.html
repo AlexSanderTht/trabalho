@@ -48,7 +48,10 @@
 </div>
 <br>
 <div class="modal-footer">
-    <button type="button" class="btn btn-warning" onclick="update_or_create_sinais()">Adicionar/Alterar</button>
+    <div class="col-sm">
+        <button type="button" class="btn btn-success" onclick="registerSinais()">Adicionar</button>
+        <button type="button" class="btn btn-primary ml-2" onclick="updateSinais()">Alterar</button>
+    </div>
     <button type="button" class="btn btn-warning" style="margin-left:150px;" onclick="deleteSinais()">Excluir</button>
     <button type="button" class="btn btn-warning" onclick="clean_all_forms_sinais()">Limpar</button>
 </div>
@@ -125,35 +128,51 @@
     }
 
     function registerSinais(){
-        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-        var cdg = document.getElementById('sinais-cod').value
-        var desc = document.getElementById('sinais-desc').value
+        if (id_sinal == "" || document.getElementById('sinais-search').value == ""){
+            const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+            var cdg = document.getElementById('sinais-cod').value
+            var desc = document.getElementById('sinais-desc').value
 
 
-        if (cdg == ""|| cdg.length > 30){
-            return alert("Por favor verifique o campo Código!!")
+            if (cdg == "" || desc == ""){
+                // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                return swalAlert(false, 'Por favor, preencha todos os campos para poder cadastrar!', 'warning', false)
+            }
+
+            if (cdg.length > 30){
+                return swalAlert(false, 'O campo código aceita no maximo 30 caracteres!', 'warning', false)
+            }
+
+            if (desc.length > 100){
+                return swalAlert(false, 'O campo descrição aceita no maximo 100 caracteres!', 'warning', false)
+            }
+
+            $.ajax({
+                  type: "POST",
+                  headers:{'X-CSRFToken':csrftoken},
+                  url: "AllSinais/",
+                  dataType: 'json',
+                  data: { 'tb_sinais_nome': cdg,
+                          'tb_sinais_desc': desc },
+                  success: function(data){
+                      if (data['success'] == true){
+                      clean_all_forms_sinais()
+                      printSinais()
+                      return swalAlert(false, 'Cadastrado com sucesso!', 'success', false)
+                    }
+                      else{
+                          return swalAlert(false, 'Houve um erro ao cadastrar o Sinal!', 'error', false)
+                      }
+                  },
+                  error: function (data) {
+                      return swalAlert(false, 'Houve um erro ao cadastrar o Sinaaaal!', 'error', false)
+                }
+              });
+            }
+        else {
+            clean_all_forms_sinais()
+            return swalAlert(false, 'Já existe um sinal com o código selecionado!', 'error', false)
         }
-
-        if (desc.length > 100){
-            return alert("O campo de descrição aceita no maximo 100 caracteres")
-        }
-        $.ajax({
-              type: "POST",
-              headers:{'X-CSRFToken':csrftoken},
-              url: "AllSinais/",
-              dataType: 'json',
-              data: { 'tb_sinais_nome': cdg,
-                      'tb_sinais_desc': desc },
-              success: function(data){
-                    clean_all_forms_sinais()
-                    printSinais()
-                    alert("Sinal cadastrado com sucesso!!")
-              },
-              error: function(error){
-                  alert("Houve um erro ao cadastrar")
-              }
-
-          });
     }
 
     function updateSinais(){
@@ -161,13 +180,17 @@
         var cdg = document.getElementById('sinais-cod').value
         var desc = document.getElementById('sinais-desc').value
 
-        if (cdg == ""|| cdg.length > 30){
-            return alert("Por favor verifique o campo Código!!")
+        if (id_sinal == "" || document.getElementById('sinais-search').value == ""){
+            return swalAlert(false, 'Por favor, selecione um sinal para ser alterado!', 'warning', false)
         }
 
+        if (cdg.length > 30){
+            return swalAlert(false, 'O campo código aceita no maximo 30 caracteres!', 'warning', false)
+            }
+
         if (desc.length > 100){
-            return alert("O campo de descrição aceita no maximo 100 caracteres")
-        }
+            return swalAlert(false, 'O campo descrição aceita no maximo 100 caracteres!', 'warning', false)
+            }
 
         $.ajax({
               type: "PUT",
@@ -177,43 +200,57 @@
               data: { 'tb_sinais_nome': cdg,
                       'tb_sinais_desc': desc},
               success: function(data){
-                    clean_all_forms_sinais()
-                    printSinais()
-                    alert("Atualizado com sucesso")
+                  if (data['success'] == true) {
+                      clean_all_forms_sinais()
+                      printSinais()
+                      return swalAlert(false, 'Atualizado com sucesso!', 'success', false)
+                  }
+                  else{
+                      clean_all_forms_sinais()
+                      return swalAlert(false, 'Os campos continuaram iguais!', 'error', false)
+                  }
               },
               error: function () {
-                  alert('Houve um erro ao atualizar o Sinal!!')
+                  clean_all_forms_sinais()
+                  return swalAlert(false, 'Os campos continuaram iguais!', 'error', false)
               }
-
           });
     }
 
-    function update_or_create_sinais(){
-        if (document.getElementById('sinais-search').value == ""){
-            return registerSinais()
-        }
-        else{
-            return updateSinais()
-        }
-    }
 
     function deleteSinais(){
         if (id_sinal == "" || document.getElementById('sinais-search').value == ""){
-            return alert("Escolha um Sinal para poder excluir!!!!")
+            return swalAlert(false, 'Escolha um Sinal para poder excluir!', 'error', false)
         }
         $.ajax({
               type: "DELETE",
               url: "ManipulingSinais/" + id_sinal + "/",
               dataType: 'json',
               success: function(data){
-                    clean_all_forms_sinais()
-                    printSinais()
-                    alert("Excluido com sucesso")
+                  clean_all_forms_sinais()
+                  printSinais()
+                  return swalAlert(false, 'Excluído com sucesso!', 'success', false)
               },
               error: function () {
-                  alert('Houve um erro ao excluir o Sinal!!\nTemos um Sinal por OS vinculado a esse Sinal')
+                  return swalAlert(false, 'Houve um erro ao excluir o Sinal!!\nTemos um Sinal por OS vinculado a esse Sinal', 'error', false)
               }
           });
     }
+
+    // --------------------- Alert para notificar usuario ---------------------//
+    function swalAlert(titulo, texto, icone_img, btn){
+    swal({
+    title: titulo,
+    text: texto,
+    icon: icone_img,
+    button: btn,
+    })
+    $('div.swal-modal').addClass('bordas')
+    $('div.swal-title').addClass('h4')
+    $('button.swal-button').addClass('btn btn-primary px-5 rounded-pill')
+    $('div.swal-text').addClass('text-center')
+    $('div.swal-footer').addClass('d-flex justify-content-center')
+    }
+
 </script>
 {% endblock sinais %}
