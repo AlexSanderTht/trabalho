@@ -107,6 +107,7 @@ class RegisterOs(View):
                              'sep': request.POST.get('sep'),
                              'client': request.POST.get('client'),
                              'project': request.POST.get('project'),
+                             'desc': request.POST.get('desc'),
                              'num_proj': request.POST.get('num_proj'),
                              'initials': request.POST.get('initials_client'),
                              'unid': request.POST.get('unid_fabril'),
@@ -119,13 +120,13 @@ class RegisterOs(View):
                                     tb_os_p_projeto=data_register['project'],
                                     tb_os_p_uni_fabril=data_register['unid'],
                                     tb_os_p_path=data_register['path'], tb_os_p_cliente=data_register['client'],
-                                    tb_os_p_desc=data_register['num_proj'],
+                                    tb_os_p_desc=data_register['desc'],
                                     tb_os_p_caracter_tag=data_register['sep'], tb_os_p_id_os=FKSO)
             try:
                 cad_model.save()
-                msg_return = 'Os registrada com sucesso!!'
+                msg_return = {'success': 'OS registrada com sucesso!'}
             except IntegrityError:
-                msg_return = 'Não podemos criar essa OS pois ja temos uma com esse código!!'
+                msg_return = {'error': 'Não podemos criar essa OS pois ja temos uma com esse código!'}
             return HttpResponse(json.dumps({'return': msg_return}), content_type='application/json')
 
 
@@ -162,6 +163,7 @@ class UpdateOs(View):
             'sep': request.POST.get('sep'),
             'client': request.POST.get('client'),
             'project': request.POST.get('project'),
+            'desc': request.POST.get('desc'),
             'num_proj': request.POST.get('num_proj'),
             'initials': request.POST.get('initials_client'),
             'unid': request.POST.get('unid_fabril'),
@@ -174,8 +176,8 @@ class UpdateOs(View):
             ObjOs.tb_os_p_cliente = datas['client']
         if datas['project']:
             ObjOs.tb_os_p_projeto = datas['project']
-        if datas['num_proj']:
-            ObjOs.tb_os_p_desc = datas['num_proj']
+        if datas['desc']:
+            ObjOs.tb_os_p_desc = datas['desc']
         if datas['initials']:
             ObjOs.tb_os_p_cod_cliente = datas['initials']
         if datas['unid']:
@@ -183,7 +185,7 @@ class UpdateOs(View):
         if datas['path']:
             ObjOs.tb_os_p_path = datas['path']
         ObjOs.save()
-        return HttpResponse(json.dumps({'return': 'Os atualizada com sucesso!!'}), content_type='application/json')
+        return HttpResponse(json.dumps({'return': {'success': 'OS atualizada com sucesso!'}}), content_type='application/json')
 
 
 class DropOs(View):
@@ -429,6 +431,7 @@ class PrintDatasOsIndex(View):
                 'num_proj': obj.tb_os_p_desc,
                 'unid': obj.tb_os_p_uni_fabril,
                 'client': obj.tb_os_p_cliente,
+                'desc': obj.tb_os_p_desc,
             }
 
             return JsonResponse(datas)
@@ -1455,7 +1458,7 @@ class ConfigCodigosA1MAT(View):
             funcao_os = TbFuncaoOs.objects.get(tb_fos_id_fg=id_funcao,tb_fos_id_os=os_num)
             lista_codigos = [
                 (i.tb_imp_cod_unipolar, i.tb_imp_cod_bipolar, i.tb_imp_cod_tripolar, i.tb_imp_cod_tetrapolar,
-                 i.tb_imp_cod_pentapolar, i.tb_imp_cod_shield)
+                 i.tb_imp_cod_pentapolar)
                 for i in TbImportacaoCaboCodigo.objects.filter(tb_imp_cod_id_fos=funcao_os.tb_fos_id)]
         except:
             lista_codigos = []
@@ -1469,7 +1472,7 @@ class CadastraAlimentacao(View):
         result = salva_codigos_alimentacao_a1mat(0, os_num, id_cadastro['funcao_OS'],
                                                  id_cadastro['cabo_unipolar'], id_cadastro['cabo_bipolar'],
                                                  id_cadastro['cabo_tripolar'], id_cadastro['cabo_tetrapolar'],
-                                                 id_cadastro['cabo_pentapolar'], id_cadastro['cabo_shield'])
+                                                 id_cadastro['cabo_pentapolar'])
         return JsonResponse({'response': result})
 
 
