@@ -21,7 +21,6 @@ from django.template import RequestContext
 from eletrica.tipicos import percorre_dwg, create_excel_sheets_separated
 from a1hub.utils import save_task_user_id
 from os import path as ospath
-from geral.utils import remove_pattern_name_in_music_files
 
 
 def handler_400(request, exception=None):
