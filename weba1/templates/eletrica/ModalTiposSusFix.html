@@ -1,4 +1,4 @@
-
+{% load static %}
 <div class="modal fade" id="modal_tp_sus_fix_ct" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog" role="document">
     <div class="modal-content mt-5 shadow border estl_modal">
@@ -8,28 +8,25 @@
           <span aria-hidden="true">&times;</span>
         </button>
       </div>
-      <div class="modal-footer border-0 mr-0">
-        <div class="row border-0  p-0 mt-0 mb-3 tamanho">
-          <div class="col-6 ">
-            <div class="col-12 p-0">
-              <div class="label">Nome:</div>
+      <div class="modal-body ">
+        <div class="row">
+          <div class="col-6">
+            <div class="form-group">
+              <label class="col-form-label">Nome:</label>
               <input type="text" class="form-control form-control input-a1style" id="nome_tipos_gt">
             </div>
-            <div class="col-12 p-0 mt-2">
-              <div class="label">Sustentação:</div>
-              <select class="form-control input-a1style" id="sustentacao_tipos_gt" onchange="ChangeElementFilterAllDatas('all_tipos_gt', this.selectedOptions[0].value, 'search_tipos_gt')">
-              </select>
-
+            <div class="form-group">
+              <label class="col-form-label">Sustentação:</label>
+              <select class="form-control input-a1style" id="sustentacao_tipos_gt" onchange="ChangeElementFilterAllDatas('all_tipos_gt', this.selectedOptions[0].value, 'search_tipos_gt')"></select>
             </div>
           </div>
-
           <div class="col-6">
-            <div class="col-12 p-0">
-              <div class="label">Procurar:</div>
+            <div class="form-group">
+              <label class="col-form-label">Procurar:</label>
               <input type="text" class="form-control input-a1style" id="search_tipos_gt" onkeyup="FilterSelectsCt(this.value, 'all_tipos_gt')">
             </div>
 
-            <div class="col-12 p-0 mt-2">
+            <div class="form-group">
               <select multiple class="form-control input-a1style pe-auto" id="all_tipos_gt"></select>
             </div>
           </div>

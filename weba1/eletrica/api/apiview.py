@@ -51,20 +51,22 @@ class ManipulingAcessorios(APIView):
         """
         Método de requisição put para atualizar o acessorio no banco
         """
-        acessorio = TbAcessorios.objects.get(pk=pk)
-        serializer = AcessorioSerializer(acessorio, data=request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
+        acessorio = TbAcessorios.objects.filter(tb_acess_id=pk)
+        if request.data['tb_acess_nome'] == acessorio[0].tb_acess_nome and request.data['tb_acess_desc'] == acessorio[0].tb_acess_desc:
+            return Http404
+        else:
+            acessorio = TbAcessorios.objects.get(tb_acess_id=pk)
+            register_aces = TbAcessorios(tb_acess_id=acessorio.pk, tb_acess_nome=request.data['tb_acess_nome'],
+                                         tb_acess_desc=request.data['tb_acess_desc'])
+            register_aces.save()
+            return JsonResponse({'success': True, 'data': 'Alterado!'})
     def delete(self, request, pk, format=None):
-        """
-        Método de requisição delete exclui o acessorio do banco
-        """
-        acessorio = self.get_object(pk)
-        acessorio.delete()
-        return Response(status=status.HTTP_204_NO_CONTENT)
+            """
+            Método de requisição delete exclui o acessorio do banco
+            """
+            acessorio = self.get_object(pk)
+            acessorio.delete()
+            return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class Funcao(APIView):
@@ -225,8 +227,8 @@ class Sinais(APIView):
         serializer = SinaisSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save()
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            return JsonResponse({'success': True, 'data': 'Sinal cadastrado com sucesso!'})
+        return JsonResponse({'success': False, 'error': 'Já existe um Sinal com este código.'})
 
 
 class ManipulingSinais(APIView):
@@ -237,19 +239,23 @@ class ManipulingSinais(APIView):
         """
         try:
             return TbSinais.objects.get(pk=pk)
-        except TbAcessorios.DoesNotExist:
+        except TbSinais.DoesNotExist:
             raise Http404
 
     def put(self, request, pk):
         """
         Método de requisição put para atualizar o acessorio no banco
         """
-        sinal = TbSinais.objects.get(pk=pk)
-        serializer = SinaisSerializer(sinal, data=request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        sinal = TbSinais.objects.filter(tb_sinais_id=pk)
+        if request.data['tb_sinais_nome'] == sinal[0].tb_sinais_nome and request.data['tb_sinais_desc'] == sinal[
+            0].tb_sinais_desc:
+            return JsonResponse({'success': False, 'error': 'Os valores de nome e descrição são iguais aos valores existentes.'})
+        else:
+            sinal = TbSinais.objects.get(tb_sinais_id=pk)
+            register_sinais = TbSinais(tb_sinais_id=sinal.pk, tb_sinais_nome=request.data['tb_sinais_nome'],
+                                         tb_sinais_desc=request.data['tb_sinais_desc'])
+            register_sinais.save()
+            return JsonResponse({'success': True, 'data': 'Alterado!'})
 
     def delete(self, request, pk):
         """
@@ -641,8 +647,8 @@ class MotorStatus(APIView):
         serializer = StatusSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save()
-            return Response({'success': 'Status cadastrado com sucesso!!'})
-        return Response({'erro': 'Verifique se esse status ja está cadastrado e tente novamente!!'})
+            return Response({'success': 'Adicionado com sucesso!!'})
+        return Response({'erro': 'O código já existe. Tente novamente!!'})
 
 class ManiStatus(APIView):
 
@@ -652,7 +658,7 @@ class ManiStatus(APIView):
         if serializer.is_valid():
             serializer.save()
             return Response({'success': 'Status atualizado com sucesso!!'})
-        return Response({'erro': 'Houve um erro ao atualizar o Status, verifique se esse novo código je está cadastrado no sistema e tente novamente!!'})
+        return Response({'erro': 'Houve um erro ao atualizar o Status, verifique se esse novo código já está cadastrado no sistema e tente novamente!!'})
 
     def delete(self, request, id):
         tp = TbStatus.objects.get(pk=id)

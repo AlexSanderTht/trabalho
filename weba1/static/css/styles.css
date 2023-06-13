@@ -1327,10 +1327,10 @@ background: linear-gradient(to right, rgb(252, 74, 26), rgb(247, 183, 51));
     background-size: 100%;
     height: 30%;
 }
-  .tamanho{
+.tamanho{
     width: 110%;
-  }
-  .efeitbotl{
+}
+.efeitbotl{
   height: 40px;
   border-radius: 10px;
 }
@@ -1345,10 +1345,10 @@ background-color: #ff9320;
 transition: 0.1s;
 }
 
- .input-a1style{
+.input-a1style{
    cursor: pointer ;
-
- }
+   border-radius: 10px;
+}
 .input-a1style:hover{
 border-color: #f58c32;
 box-shadow:  #f58c32;
@@ -1388,25 +1388,23 @@ box-shadow:  #f58c32;
     width: 30px;
     background-image: linear-gradient(to right top, #acacac, #9d9d9e, #8f8f8f, #818081, #747273, #737172, #737172, #727071, #7e7d7e, #8a8a8a, #979797, #a4a4a4);
 }
-  .estl_modal{
-    border-radius: 15px;
-  }
 
-  .table-responsive{
-    display: block;
-    overflow-x: auto;
-    width: 100%;
-    -webkit-overflow-scrolling: touch;
-    -ms-overflow-style: -ms-autohiding-scrollbar;
-    border: transparent;
 
- }
-  .table-flush{
-      caption-side: bottom;
-      border-spacing: 2px;
-      text-indent: initial;
-      border-radius: 20px;
-  }
+.table-responsive{
+display: block;
+overflow-x: auto;
+width: 100%;
+-webkit-overflow-scrolling: touch;
+-ms-overflow-style: -ms-autohiding-scrollbar;
+border: transparent;
+
+}
+.table-flush{
+  caption-side: bottom;
+  border-spacing: 2px;
+  text-indent: initial;
+  border-radius: 20px;
+}
 
  .card.card-table{
      border-radius: 10px;
@@ -1416,4 +1414,7 @@ box-shadow:  #f58c32;
  }
  .table.table-flush.thead-flush{
      border-radius: 35px;
+ }
+ .aolado{
+     margin-left: 1000px;
  }
