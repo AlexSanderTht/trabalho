@@ -1,7 +1,7 @@
 import json
 import logging
 from datetime import timezone, timedelta
-
+from win32com import client
 import numpy as np
 import openpyxl
 import pandas
@@ -2680,6 +2680,7 @@ def create_tbr_load(TbrInfo: TbTbrInfo, file_xlsx):
     TbrInfo.save()
     df_tbr = pd.read_excel(file_xlsx, sheet_name=sheet_name_import_tbr, header=7).dropna(axis=1, how='all')
     df_tbr_format_perfect = df_tbr.dropna(thresh=5).replace(np.nan, '-')
+    df_tbr_format_perfect = df_tbr_format_perfect.drop(column_aux_default_0, axis=1) if column_aux_default_0 in list(df_tbr_format_perfect.columns) else df_tbr_format_perfect
     if not (column_pot_in_df_tbr and column_corrente_in_df_tbr in list(df_tbr_format_perfect)):
         return f'Colunas do arquivo excel fora de padrão, padrão correto para colunas de potencia e corrente é {column_pot_in_df_tbr}, {column_corrente_in_df_tbr}!'
     ObjOs = TbrInfo.tb_tbr_info_id_os
@@ -2697,7 +2698,7 @@ def create_tbr_load(TbrInfo: TbTbrInfo, file_xlsx):
             else:
                 cv = None
             for col in row.index:
-                if not col in fixed_columns_in_df_tbr:
+                if not str(col) in fixed_columns_in_df_tbr:
                     try:
                         quant, sec = str(col).split('x')
                     except ValueError:
@@ -3004,7 +3005,8 @@ def return_sec_quant_polaridade_in_lig(ObjLig: TbLigacao):
                         fp = ObjCarga.tb_eq_ele_fp
                     else:
                         fp = 1
-                    potencia_carga = fp * ObjCarga.tb_eq_ele_potencia_kva
+                    potencia_carga = ObjCarga.tb_eq_ele_potencia_kva or 0
+                    potencia_carga = fp * potencia_carga
                 kwargs_update_eqp = {column_pot_kw: potencia_carga,
                                      column_status: ObjCarga.tb_eq_ele_id_stt.tb_stt_nome}
                 return_tb_equip_eletric(ObjOs, ObjCarga.tb_eq_ele_tag, ObjCarga.tb_eq_ele_tipo, TbEquip=ObjCarga,
@@ -3717,7 +3719,8 @@ def update_or_create_pot_in_wats_carga(ObjLig: TbLigacao):
             elif ObjCarga.tb_eq_ele_potencia_cv:
                 potencia_carga = ObjCarga.tb_eq_ele_potencia_cv * 0.7355
             else:
-                potencia_carga = fp * ObjCarga.tb_eq_ele_potencia_kva
+                potencia_carga = ObjCarga.tb_eq_ele_potencia_kva or 0
+                potencia_carga = fp * potencia_carga
             kwargs_update_eqp = {column_pot_kw: potencia_carga, column_status: ObjCarga.tb_eq_ele_id_stt.tb_stt_nome, key_fator_potencia: fp}
             return_tb_equip_eletric(ObjCarga.tb_eq_ele_id_os_p, ObjCarga.tb_eq_ele_tag, ObjCarga.tb_eq_ele_tipo,
                                     TbEquip=ObjCarga,
@@ -4533,8 +4536,15 @@ def export_lista_cabos(self, os_num, area, cols_selected, debug=False):
     if not debug:
         progress.set_progress(2, 3, 'Organizando os dados para preencher o arquivo')
     datas_for_excel_export = get_datas_for_export_lc(ObjArea, ObjOs)
-    file_xlsx = openpyxl.load_workbook(dir_template_export_lc)
-    sheet_base = file_xlsx['LCA']
+    wb_base = xw.Book(dir_template_export_lc)
+    dir_new_xlsx_abas = os.path.join(create_path(), 'lc_separeted_abas.xlsx')
+    new_wb = xw.Book()
+    for sheet_name in datas_for_excel_export:
+        wb_base.sheets[0].name = sheet_name
+        wb_base.sheets[sheet_name].api.Copy(After=new_wb.sheets[0].api)
+    new_wb.save(dir_new_xlsx_abas)
+    new_wb.close()
+    wb_base.close()
     format_str_origem = openpyxl.styles.Font(name="Arial", sz=12, bold=True)
     format_str_content = openpyxl.styles.Font(name="Arial", sz=10, bold=False)
     align_cells = openpyxl.styles.Alignment(horizontal="center", vertical="center")
@@ -4546,10 +4556,11 @@ def export_lista_cabos(self, os_num, area, cols_selected, debug=False):
     bg_color_origem = openpyxl.styles.PatternFill(start_color="FFFF00", end_color="FFFF00", fill_type='solid')
     bg_color_not_cabo = openpyxl.styles.PatternFill(start_color="FF9900", end_color="FF9900", fill_type='solid')
     cols_remove = [col for col in cols_lc_verify if not col in cols_selected]
+    file_xlsx = openpyxl.load_workbook(dir_new_xlsx_abas)
     if not debug:
         progress.set_progress(3, 3, 'Preenchendo o arquivo')
     for sheet_names in datas_for_excel_export:
-        sheet_working = file_xlsx.copy_worksheet(sheet_base)
+        sheet_working = file_xlsx[sheet_names]
         line_insert_values = line_start_fill_excel_export_lc - 2
         for origem in datas_for_excel_export[sheet_names]:
             line_insert_values += 2
@@ -4573,8 +4584,7 @@ def export_lista_cabos(self, os_num, area, cols_selected, debug=False):
         for col in cols_remove:
             sheet_working.column_dimensions[get_column_letter(map_index_cols_export_lc[col])].hidden = True
         sheet_working.print_area = "A1:R"+ str(sheet_working.max_row)
-        sheet_working.title = sheet_names
-    file_xlsx.remove(sheet_base)
+    file_xlsx.remove(file_xlsx['Planilha1'])
     dir_file_export_lc = os.path.join(create_path(), f'lc_{os_num}_{area}.xlsx')
     file_xlsx.save(dir_file_export_lc)
     return dir_file_export_lc
