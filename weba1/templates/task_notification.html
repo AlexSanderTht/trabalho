@@ -178,21 +178,25 @@
                 let hours = parseInt(timeParts[0].split(' ')[1]);
                 let minutes = parseInt(timeParts[1]);
                 let seconds = parseInt(timeParts[2]);
+                let dataAtual = now.toLocaleDateString('pt-br')
 
-                // Criar um novo objeto de data com o tempo atual e a data de hoje
-                let dateTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes, seconds);
+                // Verificar se a string representa a data atual
+                if (timeString.split(' ')[0] === dataAtual) {
+                    // Criar um novo objeto de data com o tempo atual e a data de hoje
+                    let dateTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes, seconds);
 
-                // Calcular a diferença em minutos
-                let diffInMinutes = Math.floor((now - dateTime) / (1000 * 60));
+                    // Calcular a diferença em minutos
+                    let diffInMinutes = Math.floor((now - dateTime) / (1000 * 60));
 
-                // Verificar se a diferença é menor que 60 minutos
-                if (diffInMinutes > 0 && diffInMinutes <= 60 && ctrl === 0) {
-                    // Exibe as animações de pesquisa e load
-                    document.getElementById('loader_task_ctrl_user').hidden = false
-                    document.getElementById('notification_task_ctrl_user').hidden = false
+                    // Verificar se a diferença é menor que 60 minutos
+                    if (diffInMinutes > 0 && diffInMinutes <= 60 && ctrl === 0) {
+                        // Exibe as animações de pesquisa e load
+                        document.getElementById('loader_task_ctrl_user').hidden = false
+                        document.getElementById('notification_task_ctrl_user').hidden = false
 
-                    // Busca tasks por usuário
-                    findTasks()
+                        // Busca tasks por usuário
+                        findTasks()
+                    }
                 }
             }
         }, 3000);

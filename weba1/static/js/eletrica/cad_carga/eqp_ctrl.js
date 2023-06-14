@@ -695,8 +695,11 @@ function BtnTypeEqpChecked(id, name, color_checked, color_default){
     }
 }
 
+// Ao clicar na carga busca os acessórios e equipamentos
+document.getElementById('CargasSearchSelect').addEventListener('click', OnclickAcessEquip)
+
 async function OnclickAcessEquip(){
-    $('#ModalAcessEquip').modal('show')
+    // $('#ModalAcessEquip').modal('show')
     var AllAcess = await GetAllAcessEquip()
     FillAllAcessEquip(AllAcess['AllAcess'])
     FillAcessInEquip(AllAcess['AcessInEquip'])
