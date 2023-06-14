@@ -783,6 +783,9 @@ function DropAcessForTrash(event){
     }
 }
 
+// Exibe os tooltips
+$('[data-toggle="tooltip"]').tooltip();
+
 function HandleIdEqpSelected(){
     var HandleEqpSelected = $('#CargasSearchSelect').val()
     var IdSelected = null
