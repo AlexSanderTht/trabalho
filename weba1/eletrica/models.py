@@ -1210,16 +1210,27 @@ class TbMateriaisForca(models.Model):
         unique_together = (('tb_mat_fc_id_os', 'tb_mat_fc_id_area', 'tb_mat_fc_id_tipo_mat'),)
 
 
+class TbLstMatTipoMateriais(models.Model):
+    tb_lst_mat_tipo_mater_id = models.AutoField(primary_key=True)
+    tb_lst_mat_tipo_mater_nome = models.CharField(unique=True, max_length=50)
+    tb_lst_mat_tipo_mater_desc = models.CharField(max_length=300, blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_lst_mat_tipo_materiais'
+
+
 class TbLstMatTalas(models.Model):
     tb_lst_mat_t_id = models.AutoField(primary_key=True)
     tb_lst_mat_t_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_lst_mat_t_id_os')
     tb_lst_mat_t_tala = models.CharField(max_length=10)
     tb_lst_mat_t_band_ele = models.CharField(max_length=11)
+    tb_lst_mat_t_id_tipo_material = models.ForeignKey('TbLstMatTipoMateriais', models.DO_NOTHING, db_column='tb_lst_mat_t_id_tipo_material', blank=True, null=True)
 
     class Meta:
         managed = False
         db_table = 'tb_lst_mat_talas'
-        unique_together = (('tb_lst_mat_t_id_os', 'tb_lst_mat_t_tala', 'tb_lst_mat_t_band_ele'),)
+        unique_together = (('tb_lst_mat_t_id_os', 'tb_lst_mat_t_tala', 'tb_lst_mat_t_band_ele', 'tb_lst_mat_t_id_tipo_material'),)
 
 
 class TbLstMatTalasFiltros(models.Model):
@@ -1265,4 +1276,6 @@ class TbLstMatGMatFiltros(models.Model):
         managed = False
         db_table = 'tb_lst_mat_g_mat_filtros'
         unique_together = (('tb_lst_mat_g_mat_ft_id_tala', 'tb_lst_mat_g_mat_ft_filter_name'),)
+
+
 

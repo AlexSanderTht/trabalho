@@ -1045,7 +1045,7 @@ CREATE TABLE if NOT EXISTS tb_info_cabos_eletroduto_aco_carbono_galv (
 
 
 CREATE TABLE IF NOT EXISTS tb_lst_mat_tipo_materiais(
-    tb_lst_mat_tipo_mater_id int auto_incremet,
+    tb_lst_mat_tipo_mater_id int auto_increment,
     tb_lst_mat_tipo_mater_nome varchar(50) not null unique,
     tb_lst_mat_tipo_mater_desc varchar(300),
     primary key(tb_lst_mat_tipo_mater_id)

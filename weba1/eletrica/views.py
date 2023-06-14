@@ -2601,3 +2601,28 @@ class LstMatTalaSimples(View):
                                                               'QUANT': ObjGMatFiltro.tb_lst_mat_g_mat_ft_qnt_talas},
                                                    'FILHOS': list_filhos})
         return JsonResponse({'return': dict_return})
+
+
+class LstMatTiposMat(View):
+
+    def get(self, request):
+        return JsonResponse({'return': [{'id': ObjTipoMat.pk, 'nome': ObjTipoMat.tb_lst_mat_tipo_mater_nome} for ObjTipoMat in TbLstMatTipoMateriais.objects.all()]})
+
+    def post(self, request):
+        datas_front = loads(request.POST.get('datas_front'))
+        msg_return = register_tipo_mat_lst_mat(datas_front['nome'], datas_front['desc'], datas_front['tipo_selected'])
+        return JsonResponse({'return': msg_return})
+
+    def delete(self, request, id_tipo_mat):
+        ObjTipoMat = TbLstMatTipoMateriais.objects.get(pk=id_tipo_mat)
+        name_del = ObjTipoMat.tb_lst_mat_tipo_mater_nome
+        ObjTipoMat.delete()
+        return JsonResponse({'return': f'{name_del} removido com sucesso!!'})
+
+
+class LstMatDatasTipoMat(View):
+
+    def get(self, request, id_tipo_mat):
+        ObjTipoMat = TbLstMatTipoMateriais.objects.get(pk=id_tipo_mat)
+        return JsonResponse({'return': {'nome': ObjTipoMat.tb_lst_mat_tipo_mater_nome,
+                                        'desc': ObjTipoMat.tb_lst_mat_tipo_mater_desc}})
