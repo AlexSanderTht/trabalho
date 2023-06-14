@@ -115,10 +115,16 @@ function SwitchAlertLstMat(text, error=false){
 }
 
 async function ShowModalTalasLstMat(tipo_tala){
-    ClearModalTalasLstMat()
-    await GetDatasInTala(tipo_tala)
-    document.getElementById('tala_selected').innerHTML = tipo_tala
-    $('#modal_filter_code_lst_mat').modal('show')
+    if(ReturnTipoMatSelectedLstMat() !== '0'){
+        ClearModalTalasLstMat()
+        await GetDatasInTala(tipo_tala)
+        document.getElementById('tala_selected').innerHTML = tipo_tala
+        $('#modal_filter_code_lst_mat').modal('show')
+    }
+    else{
+        SwitchAlertLstMat('Selecione um tipo de material!!', true)
+    }
+
 }
 
 async function ShowModalTiposMateriais(){
@@ -293,12 +299,13 @@ async function GetDatasInTala(tipo_tala){
 async function RequestDatasInTala(tipo_tala){
     var datas_return
     let band_ele = ReturnValueSelectedCheckboxBandEle()
+    let tipo_mat = ReturnTipoMatSelectedLstMat()
     await $.ajax({
         type: "GET",
         headers: {'X-CSRFToken': csrftokenlst_mat},
         url: "DatasInTalaLstMat/" + tipo_tala + "/",
         dataType: 'json',
-        data: {'band_ele': band_ele},
+        data: {'band_ele': band_ele, 'tipo_mat': tipo_mat},
         success: function (data) {
             datas_return = data['datas_in_tala']
         },
@@ -314,6 +321,7 @@ function SendDatasTalaLstMat(){
     let filtros = GetArrayWithAllFiltersTala()
     let mats_adc = ReturnMatsAdcLstMat('lst_mat_content_all_mats_adc')
     let band_ele = ReturnValueSelectedCheckboxBandEle()
+    let tipo_mat = ReturnTipoMatSelectedLstMat()
     $.ajax({
         type: "POST",
         headers: {'X-CSRFToken': csrftokenlst_mat},
@@ -322,7 +330,8 @@ function SendDatasTalaLstMat(){
         data: {'datas_front': JSON.stringify({
                 'filtros': filtros,
                 'mats_adc': mats_adc,
-                'band_ele': band_ele
+                'band_ele': band_ele,
+                'tipo_mat': tipo_mat
             })},
         success: function (data) {
             SwitchAlertLstMat(data['return'])
@@ -521,6 +530,7 @@ function SendDatasTalaSimples(){
     let mats_adc = ReturnMatsAdcLstMat('tala_simples_content_all_mats_adc')
     let datas_gerenciar_mats = ReturnFiltersAndChildresGerenciarMat()
     let band_ele = ReturnValueSelectedCheckboxBandEle()
+    let tipo_mat = ReturnTipoMatSelectedLstMat()
     $.ajax({
         type: "POST",
         headers: {'X-CSRFToken': csrftokenlst_mat},
@@ -529,7 +539,8 @@ function SendDatasTalaSimples(){
         data: {'datas_front': JSON.stringify({
                 'mats_adc': mats_adc,
                 'datas_gerenciar_mats': datas_gerenciar_mats,
-                'band_ele': band_ele
+                'band_ele': band_ele,
+                'tipo_mat': tipo_mat
             })},
         success: function (data) {
             SwitchAlertLstMat(data['return'])
@@ -539,14 +550,16 @@ function SendDatasTalaSimples(){
     });
 }
 
-function SendDatasTipoMateriais(){
-
-}
-
 async function ShowModalTalaSimplesLstMat(){
-    ClearModalTalaSimples()
-    await GetDatasTalaSimples()
-    $('#modal_tala_simples').modal('show')
+    if(ReturnTipoMatSelectedLstMat() !== '0'){
+        ClearModalTalaSimples()
+        await GetDatasTalaSimples()
+        $('#modal_tala_simples').modal('show')
+    }
+    else{
+        SwitchAlertLstMat('Selecione um tipo de material!!', true)
+    }
+
 }
 
 function ClearModalTalaSimples(){
@@ -591,13 +604,14 @@ async function GetDatasTalaSimples(){
 
 async function RequestDatasTalaSimples(){
     let band_ele = ReturnValueSelectedCheckboxBandEle()
+    let tipo_mat = ReturnTipoMatSelectedLstMat()
     var datas_return
     await $.ajax({
         type: "GET",
         headers: {'X-CSRFToken': csrftokenlst_mat},
         url: "LstMatTalaSimples/",
         dataType: 'json',
-        data: {'band_ele': band_ele},
+        data: {'band_ele': band_ele, 'tipo_mat': tipo_mat},
         success: function (data) {
             datas_return = data['return']
         },
@@ -615,3 +629,19 @@ function ReturnValueSelectedCheckboxBandEle(){
     }
     return value
 }
+
+async function FillSelectTiposMatTelaPrincialLstMat(){
+    let tipos_mat = await RequestTiposMat()
+    let str_options = `<option value="0">---</option>`
+    for (let i = 0; i <tipos_mat.length;i++){
+        str_options += `<option value="${tipos_mat[i]['id']}">${tipos_mat[i]['nome']}</option>`
+    }
+    document.getElementById('lst_mat_tipos_mat').innerHTML = str_options
+}
+
+function ReturnTipoMatSelectedLstMat(){
+    return $('#lst_mat_tipos_mat').val()
+}
+
+
+FillSelectTiposMatTelaPrincialLstMat()

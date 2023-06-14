@@ -2518,9 +2518,11 @@ class DatasInTalaLstMat(View):
 
     def get(self, request, tipo_tala):
         band_ele = request.GET.get('band_ele')
+        tipo_mat = request.GET.get('tipo_mat')
         dict_return = {'filtros': [], 'mats_adc': []}
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
-        search_tipo_tala_in_os = TbLstMatTalas.objects.filter(tb_lst_mat_t_id_os=ObjOs, tb_lst_mat_t_tala=tipo_tala, tb_lst_mat_t_band_ele=band_ele)
+        ObjTipoMat = TbLstMatTipoMateriais.objects.get(pk=tipo_mat)
+        search_tipo_tala_in_os = TbLstMatTalas.objects.filter(tb_lst_mat_t_id_os=ObjOs, tb_lst_mat_t_tala=tipo_tala, tb_lst_mat_t_band_ele=band_ele, tb_lst_mat_t_id_tipo_material=ObjTipoMat)
         if search_tipo_tala_in_os:
             ObjTala = search_tipo_tala_in_os[first_element_queryset]
             search_filters = TbLstMatTalasFiltros.objects.filter(tb_lst_mat_tf_id_tala=ObjTala)
@@ -2539,10 +2541,11 @@ class DatasInTalaLstMat(View):
         filters = datas_front['filtros']
         mats_adc = datas_front['mats_adc']
         band_ele = datas_front['band_ele']
+        ObjTipoMat = TbLstMatTipoMateriais.objects.get(pk=datas_front['tipo_mat'])
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
-        ObjTala = TbLstMatTalas.objects.get(tb_lst_mat_t_id_os=ObjOs, tb_lst_mat_t_tala=tipo_tala, tb_lst_mat_t_band_ele=band_ele) \
-            if TbLstMatTalas.objects.filter(tb_lst_mat_t_id_os=ObjOs, tb_lst_mat_t_tala=tipo_tala, tb_lst_mat_t_band_ele=band_ele) \
-            else TbLstMatTalas(tb_lst_mat_t_id_os=ObjOs, tb_lst_mat_t_tala=tipo_tala, tb_lst_mat_t_band_ele=band_ele)
+        ObjTala = TbLstMatTalas.objects.get(tb_lst_mat_t_id_os=ObjOs, tb_lst_mat_t_tala=tipo_tala, tb_lst_mat_t_band_ele=band_ele, tb_lst_mat_t_id_tipo_material=ObjTipoMat) \
+            if TbLstMatTalas.objects.filter(tb_lst_mat_t_id_os=ObjOs, tb_lst_mat_t_tala=tipo_tala, tb_lst_mat_t_band_ele=band_ele, tb_lst_mat_t_id_tipo_material=ObjTipoMat) \
+            else TbLstMatTalas(tb_lst_mat_t_id_os=ObjOs, tb_lst_mat_t_tala=tipo_tala, tb_lst_mat_t_band_ele=band_ele, tb_lst_mat_t_id_tipo_material=ObjTipoMat)
         ObjTala.save()
         search_filters_exists = TbLstMatTalasFiltros.objects.filter(tb_lst_mat_tf_id_tala=ObjTala)
         if search_filters_exists:
@@ -2578,16 +2581,19 @@ class LstMatTalaSimples(View):
         mats_adc = datas_front['mats_adc']
         datas_gerenciar_mats = datas_front['datas_gerenciar_mats']
         band_ele = datas_front['band_ele']
+        ObjTipoMat = TbLstMatTipoMateriais.objects.get(pk=datas_front['tipo_mat'])
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
-        msg_return = register_tala_simples_lst_mat(ObjOs, datas_gerenciar_mats, mats_adc, band_ele)
+        msg_return = register_tala_simples_lst_mat(ObjOs, datas_gerenciar_mats, mats_adc, band_ele, ObjTipoMat)
         return JsonResponse({'return': msg_return})
 
     def get(self, request):
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
         band_ele = request.GET.get('band_ele')
+        tipo_mat = request.GET.get('tipo_mat')
         dict_return = {'mats_adc': [], 'gerenc_mats': []}
+        ObjTipoMat = TbLstMatTipoMateriais.objects.get(pk=tipo_mat)
         search_tala = TbLstMatTalas.objects.filter(tb_lst_mat_t_id_os=ObjOs, tb_lst_mat_t_tala='SIMPLES',
-                                                   tb_lst_mat_t_band_ele=band_ele)
+                                                   tb_lst_mat_t_band_ele=band_ele, tb_lst_mat_t_id_tipo_material=ObjTipoMat)
         if search_tala:
             ObjTala = search_tala[first_element_queryset]
             search_mats_adc = TbLstMatTalasMatsAdc.objects.filter(tb_lst_mat_talas_mats_adc_id_tala=ObjTala)

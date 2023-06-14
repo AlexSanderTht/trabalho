@@ -1,10 +1,10 @@
 {% load static %}
-<div class="modal fade" id="modal_tipo_material" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="modal_tipo_material" tabindex="-1" role="dialog" data-backdrop="static" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog" role="document">
     <div class="modal-content">
           <div class="modal-header">
             <h5 class="modal-title" id="tala_selected">Tipos Materiais</h5>
-            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="FillSelectTiposMatTelaPrincialLstMat()">
               <span aria-hidden="true">&times;</span>
             </button>
           </div>
@@ -40,7 +40,7 @@
             <button type="button" class="btn btn-warning" onclick="SendDatasTiposMatLstMat()">Adicionar/Alterar</button>
             <button type="button" class="btn btn-warning" onclick="DeleteTipoMatLstMat()">Remover</button>
             <button type="button" class="btn btn-warning" onclick="ClearFormsTipoMatLstMat()">Limpar</button>
-            <button type="button" class="btn btn-warning" data-dismiss="modal">Fechar</button>
+            <button type="button" class="btn btn-warning" data-dismiss="modal" onclick="FillSelectTiposMatTelaPrincialLstMat()">Fechar</button>
           </div>
     </div>
   </div>
