@@ -161,18 +161,18 @@
                       return swalAlert(false, 'Cadastrado com sucesso!', 'success', false)
                     }
                       else{
-                          return swalAlert(false, 'Houve um erro ao cadastrar o Sinal!', 'error', false)
+                          return swalAlert(false, 'Já existe um Sinal com este código!', 'error', false)
                       }
                   },
                   error: function (data) {
-                      return swalAlert(false, 'Houve um erro ao cadastrar o Sinaaaal!', 'error', false)
+                      return swalAlert(false, 'Houve um erro ao cadastrar o Sinal!', 'error', false)
                 }
               });
             }
-        else {
-            clean_all_forms_sinais()
-            return swalAlert(false, 'Já existe um sinal com o código selecionado!', 'error', false)
-        }
+                    else {
+                        clean_all_forms_sinais()
+                        return swalAlert(false, 'Já existe um Sinal com este código!', 'error', false)
+                    }
     }
 
     function updateSinais(){
@@ -207,12 +207,12 @@
                   }
                   else{
                       clean_all_forms_sinais()
-                      return swalAlert(false, 'Os campos continuaram iguais!', 'error', false)
+                      return swalAlert(false, 'Ocorreu um erro ao alterar pois já existe um Sinal com este código ou os campos continuaram iguais.', 'error', false)
                   }
               },
               error: function () {
                   clean_all_forms_sinais()
-                  return swalAlert(false, 'Os campos continuaram iguais!', 'error', false)
+                  return swalAlert(false, 'Já existe um Sinal com este código!', 'error', false)
               }
           });
     }
