@@ -1,5 +1,35 @@
 let csrf = document.getElementsByName("csrfmiddlewaretoken")
 let id_task_book
+// Variaveis globais de controle do cronômetro
+let tempoConsultaCalcCabos = 0;
+let cronometroCalcCabos;
+
+ // --------------------- Atualiza a contagem do cronômetro ---------------------//
+function atualizarCronometro() {
+    const minutos = Math.floor(tempoConsultaCalcCabos / 60000);
+    const segundos = Math.floor((tempoConsultaCalcCabos % 60000) / 1000);
+    const milissegundos = tempoConsultaCalcCabos % 1000;
+    const minutosStr = minutos.toString().padStart(2, '0');
+    const segundosStr = segundos.toString().padStart(2, '0');
+    const milissegundosStr = milissegundos.toString().padStart(3, '0').slice(0, 2);
+    const tempoStr = `${minutosStr}:${segundosStr}:${milissegundosStr}`;
+    document.getElementById('cronometroCalcCabos').textContent = tempoStr;
+}
+
+// --------------------- Inicia a contagem do cronômetro ---------------------//
+function iniciarCronometro() {
+    cronometroCalcCabos = setInterval(() => {
+        tempoConsultaCalcCabos += 10;
+        atualizarCronometro();
+    }, 10);
+}
+
+// --------------------- Zera a contagem do cronômetro ---------------------//
+function finalizarCronometro() {
+    clearInterval(cronometroCalcCabos);
+    tempoConsultaCalcCabos = 0;
+    atualizarCronometro();
+}
 
 function Fill_Tipo_Cabo(value) {
     let options_cabos = $.parseJSON(String(value.selectedOptions[0].value).replaceAll('\'', '"'))
@@ -1144,29 +1174,36 @@ function ShowItensPartida(tipo_carga){
 function ChangeProjeto(){
     var proj = $('#procalc-bt-project').val()
     if(proj !== '0'){
-        document.getElementById('loader_table').hidden = false
-        document.getElementById('table_filter_calc_mt').hidden = true
         $.ajax({
             url: "CalcsInProjBt/" + proj + "/", // Caminho do Ajax
             type: "GET", // http method
             headers: {'X-CSRFToken': csrf},
             dataType: "json",
             data: {},
+            beforeSend: function () {
+                $('#table_filter_calc_mt')[0].hidden = true
+                $('#loader_table')[0].hidden = false
+                finalizarCronometro()
+                iniciarCronometro()
+            },
             success: function (data) {
+                // Pausa o cronômetro
+                clearInterval(cronometroCalcCabos);
+
                 if (Object.keys(data['all_calcs']).length === 0){
                     setTimeout(()=>{
                         document.getElementById('loader_table').hidden = true
                         document.getElementById('table_filter_calc_mt').hidden = true
+                        finalizarCronometro()
                     }, 2000)
                 } else {
                     FillCalcsInProj(data['all_calcs'])
                     setTimeout(()=>{
                         document.getElementById('loader_table').hidden = true
                         document.getElementById('table_filter_calc_mt').hidden = false
+                        finalizarCronometro()
                     }, 2000)
                 }
-
-
             },
             failure: function (error) {
             },
@@ -1528,8 +1565,30 @@ function ChangeProjetoMt(){
             headers: {'X-CSRFToken': csrf},
             dataType: "json",
             data: {},
+            beforeSend: function () {
+                $('#table_filter_calc_mt')[0].hidden = true
+                $('#loader_table')[0].hidden = false
+                finalizarCronometro()
+                iniciarCronometro()
+            },
             success: function (data) {
-                FillCalcsInProjMt(data['all_calcs'])
+                // Pausa o cronômetro
+                clearInterval(cronometroCalcCabos);
+
+                if (Object.keys(data['all_calcs']).length === 0){
+                    setTimeout(()=>{
+                        document.getElementById('loader_table').hidden = true
+                        document.getElementById('table_filter_calc_mt').hidden = true
+                        finalizarCronometro()
+                    }, 2000)
+                } else {
+                    FillCalcsInProjMt(data['all_calcs'])
+                    setTimeout(() => {
+                        document.getElementById('loader_table').hidden = true
+                        document.getElementById('table_filter_calc_mt').hidden = false
+                        finalizarCronometro()
+                    }, 2000)
+                }
             },
             failure: function (error) {
             },
@@ -1543,11 +1602,17 @@ function ChangeProjetoMt(){
 function FillCalcsInProjMt(all_calcs){
     var content_table = ``
     for(let id_calc in all_calcs){
-        content_table += `<tr>
-                            <td class="tb_f_agrup calc_exist" onclick="FillFormsCalcExistsMt(${id_calc}, this);SelectCalcMtSelected(${id_calc});FillCardDatasCalcMt(${id_calc})" title="${all_calcs[id_calc]}">${FormatTextWithFormatProj(all_calcs[id_calc], false)}</td>
-                            <td class="tb_f_agrup text-danger" onclick="DeleteCalcMt(${id_calc})">x</td>
+        content_table += `<tr class="d-flex-without-important mb-1 rounded">
+                            <td class="tb_f_agrup calc_exist p-0 w-75" onclick="FillFormsCalcExistsMt(${id_calc}, this);SelectCalcMtSelected(${id_calc});FillCardDatasCalcMt(${id_calc})" title="${all_calcs[id_calc]}">${FormatTextWithFormatProj(all_calcs[id_calc], false)}</td>
+                            <td data-delete-calc="${id_calc}" class="tb_f_agrup text-danger p-0 w-25" onclick="DeleteCalcMt(${id_calc})"><i class="fas fa-times-circle text-danger fa-lg"></i></td></td>
                           </tr>`
     }
+    let heigth_select_project = $('#project_select_card_calc_cabos')[0].offsetHeight;
+    let heigth_botoes = $('#botoes_project_cal_cabos')[0].offsetHeight;
+    let heigth_card_bt = $('#procalc_campo_filtro')[0].parentElement.offsetHeight;
+    let total = heigth_card_bt - ((heigth_select_project * 2 + heigth_botoes * 2) * 1.05)
+
+    $('.content_calcs_in_proj')[0].style.maxHeight = total + 'px';
     $('#table_calcs_in_proj_mt').html(content_table)
 }
 
@@ -1658,20 +1723,54 @@ async function FillDatasCalcMt(datas_calc){
 }
 
 function DeleteCalcMt(id_calc){
-    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-    $.ajax({
-        url: "DatasCalcInProjMt/" + id_calc + "/",
-        type: "DELETE",
-        headers: {'X-CSRFToken': csrftoken},
-        dataType: "json",
-        data: {},
-        success: function (data) {
-            alert(data['return'])
-            ChangeProjetoMt()
+    let text_swal = id_calc ? 'Deseja realmente excluir o cálculo?' : 'Deseja realmente excluir <b>todos os cálculos</b>?'
+    let list_id_delete_calc = Array.from(document.querySelectorAll('[data-delete-calc]')).map(element => element.dataset.deleteCalc)
+    let result_data = id_calc ? [id_calc] : list_id_delete_calc
+
+    swal({
+        icon: 'warning',
+        buttons: {
+            confirm: {
+                text: "Sim",
+                value: "Sim",
+                className: "swal-button swal-button--confirm bg-danger"
+            },
+            cancel: "Não",
         },
-        failure: function (error) {
+        content: {
+            element: "span",
+            attributes: {
+                innerHTML: text_swal,
+            },
         },
-    })
+    }).then((value) => {
+        if (value) {
+            // Ação a ser executada quando o usuário confirma
+            const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+            $.ajax({
+                url: "DatasCalcInProjMt/" + list_id_delete_calc[0] + "/",
+                type: "POST",
+                headers: {'X-CSRFToken': csrftoken},
+                dataType: "json",
+                data: {result: result_data},
+                success: function (data) {
+                    swal({
+                        icon: data['icon'],
+                        button: 'Fechar',
+                        content: {
+                            element: "span",
+                            attributes: {
+                                innerHTML: data['return'],
+                            },
+                        },
+                    })
+                    ChangeProjetoMt()
+                },
+                failure: function (error) {
+                },
+            })
+        }
+    });
 }
 
 function CalcPotenciaAparente(){
