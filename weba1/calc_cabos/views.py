@@ -261,7 +261,7 @@ class DatasCalcInProjBt(View):
             for id in datos_req:
                 ObjCalc = TbCalculos.objects.get(pk=id)
                 name_calc = ObjCalc.tb_calculos_id_rs.tb_calc_rs_id_re.tb_calc_re_circuito
-                # ObjCalc.delete()
+                ObjCalc.delete()
                 if len(datos_req) == 1:
                     return JsonResponse({'return': f'Calculo <b>{name_calc}</b> removido do projeto', 'icon': 'success'})
             return JsonResponse({'return': '<b>Todos os Cálculo</b> foram removidos do projeto', 'icon': 'success'})
@@ -293,7 +293,7 @@ class DatasCalcInProjMt(View):
             for id in datos_req:
                 ObjCalcMt = TbCalculosMt.objects.get(pk=id)
                 name_calc = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_circuito
-                # ObjCalcMt.delete()
+                ObjCalcMt.delete()
                 if len(datos_req) == 1:
                     return JsonResponse({'return': f'Calculo <b>{name_calc}</b> removido do projeto', 'icon': 'success'})
             return JsonResponse({'return': '<b>Todos os Cálculo</b> foram removidos do projeto', 'icon': 'success'})
