@@ -17,6 +17,7 @@ var TotalLinhasFiltro = 0;
 var Cores = ["#00e676", "#689f38", "#00bfa5", "#00e5ff", "#0091ea",  "#0d47a1","#6200ea", "#d500f9", "#880e4f", "#d50000", "#ff6f00", "#3e2723", "#212121", "#c6ff00", "#4db6ac"]
 var CoresCrescentes = ["rgb(253, 244, 51)", "rgb(167, 252, 62)", "rgb(51, 183, 170)", "rgb(52, 169, 220)", "rgb(52, 117, 181)", "rgb(138, 106, 174)", "rgb(184, 104, 175)", "rgb(234, 101, 173)", "rgb(242, 71, 81)", "rgb(247, 140, 81)", "rgb(251, 164, 80)", "rgb(255, 205, 68)", "rgb(253, 244, 51)", "rgb(167, 252, 62)", "rgb(51, 183, 170)", "rgb(52, 169, 220)", "rgb(52, 117, 181)", "rgb(138, 106, 174)", "rgb(184, 104, 175)", "rgb(234, 101, 173)", "rgb(242, 71, 81)", "rgb(247, 140, 81)", "rgb(251, 164, 80)", "rgb(255, 205, 68)", "rgb(253, 244, 51)", "rgb(167, 252, 62)", "rgb(51, 183, 170)", "rgb(52, 169, 220)", "rgb(52, 117, 181)", "rgb(138, 106, 174)", "rgb(184, 104, 175)", "rgb(234, 101, 173)", "rgb(242, 71, 81)", "rgb(247, 140, 81)", "rgb(251, 164, 80)", "rgb(255, 205, 68)", "rgb(253, 244, 51)", "rgb(167, 252, 62)", "rgb(51, 183, 170)", "rgb(52, 169, 220)", "rgb(52, 117, 181)", "rgb(138, 106, 174)", "rgb(184, 104, 175)", "rgb(234, 101, 173)", "rgb(242, 71, 81)", "rgb(247, 140, 81)", "rgb(251, 164, 80)", "rgb(255, 205, 68)"]
 var ActiveOS;
+var StatusPendFlex
 window.onload = async function ()
 {
     $("#style_switcher").hide();
@@ -36,6 +37,9 @@ window.onload = async function ()
     HourPersonFlex = await GetHourPersonFlexOS(OS)
     Person = await GetPersons()
     PipeFlexTime = await GetPipeFlexTime(OS)
+    PendencyFlexOS = await GetPendencyFlexOS(OS)
+    PendencyFlexLogsOS = await GetPendencyFlexLogsOS(OS)
+    StatusPendFlex = await RetornaStatusPendencyFlex()
 
     AplicarFiltro();
     
@@ -96,8 +100,9 @@ async function CriarGraficoIndiceQualidade()
         if (AreasSelecionadas.length == 0) // nenhum filtro aplicado
         {
             for (var i = 0; i < LinhasOS.length; i++)
+            // laço por todas as linhas de Flexibilidade de OS
             {
-                Sistema = RetornaSistema(LinhasOS[i])
+                Sistema = RetornaSistema(LinhasOS[i])                
                 if (!SistemasFiltro.includes(Sistema)) SistemasFiltro.push(Sistema);
             }
         }
@@ -1067,9 +1072,13 @@ function CriarTabelaDetalhesSistemas(SistemasFiltro, StatusF0, StatusF1, StatusF
     var SistemasFiltroRevisoes = []
     for(var i = 0; i < SistemasOS.length; i++)
     {
-        if(SistemasFiltro.includes(SistemasOS[i].tb_sf_name))
-        {
-            SistemasFiltroRevisoes.push(SistemasOS[i])
+        var StatusAprovacaoPendency = RetornaAprovacaoPendencyFlexSistema(SistemasOS[i].tb_sf_id)
+        if (StatusAprovacaoPendency == "ACEITO" || StatusAprovacaoPendency == "ATENDIDO" || SistemasOS[i].tb_sf_rev == 0){
+            // Se é revisão com pendência não aparece no dashboard. Se é um sistema que nunca foi calculado aparece.
+            if(SistemasFiltro.includes(SistemasOS[i].tb_sf_name))
+            {
+                SistemasFiltroRevisoes.push(SistemasOS[i])
+            }
         }
     }
     SistemasFiltroRevisoes.sort(function (a, b) {
@@ -2557,6 +2566,43 @@ function RetornaIDStatusSistema(IDSistema)
     return StatusAtual;
 }
 
+function RetornaAprovacaoPendencyFlexSistema(IDSistema)
+{
+    var Pendency;
+    var PendencyLog;
+    var NomeStatus;
+    for (var i = 0; i < PendencyFlexOS.length; i++)
+    {
+        if (PendencyFlexOS[i].tb_pdf_id_sf == IDSistema)
+        {
+            Pendency = PendencyFlexOS[i];
+            break;
+        }
+    }
+    if (!Pendency)
+    {
+        return "Pend não encontrada"
+    }
+    for (var i = 0; i < PendencyFlexLogsOS.length; i++)
+    {
+        if (PendencyFlexLogsOS[i].tb_pdf_log_id_pdf == Pendency.tb_pdf_id)
+        {
+            PendencyLog = PendencyFlexLogsOS[i];
+            break;
+        }
+    }
+    for (var i = 0; i < StatusPendFlex.length; i++)
+    {
+        if (StatusPendFlex[i].tb_spf_id == PendencyLog.tb_pdf_log_id_spf)
+        {
+            NomeStatus = StatusPendFlex[i].tb_spf_name;
+            break;
+        }
+    }
+    return NomeStatus;
+
+}
+
 async function GetSistemasOS(OS){
 
  let request;
@@ -2803,3 +2849,36 @@ function resizableGrid(table) {
   return (window.getComputedStyle(elm, null).getPropertyValue(css))
  }
 };
+async function GetPendencyFlexOS(OS) {
+
+    let request;
+    request = await $.ajax({
+        url: "/app/flexibilidade/flxdash/PendencyFlexOS/",
+        method: "GET",
+        data: { os: OS }
+    });
+
+    return request;
+}
+async function GetPendencyFlexLogsOS(OS) {
+
+    let request;
+    request = await $.ajax({
+        url: "/app/flexibilidade/flxdash/PendencyFlexLogsOS/",
+        method: "GET",
+        data: { os: OS }
+    });
+
+    return request;
+}
+async function RetornaStatusPendencyFlex() {
+
+    let request;
+    request = await $.ajax({
+        url: "/app/flexibilidade/flxdash/StatusPendencyFlex/",
+        method: "GET",
+        data: {}
+    });
+
+    return request;
+}
