@@ -6,6 +6,7 @@
 {% endblock %}
 
 {% block main %}
+<link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 
     <div class="container mt-5">
 
@@ -20,54 +21,70 @@
         </div>
         <!-- Fim do cabeçalho -->
 
-        <div class="row justify-content-center text-center position-relative animate__animated animate__pulse">
+        <div class="row justify-content-center text-center position-relative animate__animated animate__pulse mb-5">
             <!--------------------- Início campo filtro projeto e tabela -------------------->
             <div class="card card_filter_calc mt-3 move position-absolute" id="procalc_campo_filtro">
                 <div class="card-body">
                     <div class="opaco" id="campo_opaco">
                         <!--------------------- Início campo projeto -------------------->
-                        <div class="row mt-4">
-                            <div class="col-lg-12">
-                                <div class="search-box" onmouseover= "meuBotao()" >
-                                   <input type="search"  class="search-text" id="TextFix" placeholder="Pesquisar..." onkeyup="FilterCalcProject(this.value)" >
-                                   <a class="search-btn" >
-                                     <img class="loupe-white" src="{% static 'search_FILL0_wght400_GRAD0_opsz48.svg' %}" >
-                                   </a>
+                        <div class="row">
+                            <div class="col-lg-12" id="project_select_card_calc_cabos">
+                                <div class="form-group text-left">
+                                    <label for="procalc-bt-project">Projeto:</label>
+                                    <select class="form-control" id="procalc-bt-project" onchange="ChangeProjeto()" onclick="ChangeProjeto()">
+                                        <option value="0">---</option>
+                                        {% for id_proj, nome_proj, ocultar_proj in all_projs %}
+                                            {% if ocultar_proj == 'NÃO' %}
+                                                <option value="{{id_proj}}">{{nome_proj}}</option>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </select>
                                 </div>
-                                <label class="label-PROS mt-4" for="procalc-bt-project">Projeto:</label>
-                                <select class="form-control" id="procalc-bt-project" onchange="ChangeProjeto()" onclick="ChangeProjeto()">
-                                    <option value="0">---</option>
-                                    {% for id_proj, nome_proj, ocultar_proj in all_projs %}
-                                        {% if ocultar_proj == 'NÃO' %}
-                                            <option value="{{id_proj}}">{{nome_proj}}</option>
-                                        {% endif %}
-                                    {% endfor %}
-                                </select>
                             </div>
+
+                            <div id="loader_table" class="col-lg-12" hidden>
+                                <div class="d-flex justify-content-center animate__animated animate__fadeIn mb-3">
+                                    <div class="custom-loader-a1"></div>
+                                </div>
+                            </div>
+
                             <!--------------------- Início tabela -------------------->
-                            <div class="content_calcs_in_proj mt-2">
-                                <div id="table_filter_calc_mt" class="col">
-                                    <table class="table-bordered font_size_0_8 w-100">
+                            <div id="table_filter_calc_mt" class="col" hidden>
+                                <div class="input-group col-lg-12 px-0 mb-3">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text bg-white borda_filtros">
+                                            <i class="fa-solid fa-magnifying-glass text-secondary"></i>
+                                        </span>
+                                    </div>
+                                    <input type="search" class="form-control border-left-0 border_left" id="TextFix"  placeholder="Pesquisar..." onkeyup="FilterCalcProject(this.value)" >
+                                </div>
+                                <div class="content_calcs_in_proj animate__animated animate__fadeIn">
+                                    <table class="table table-hover table-bordered table-sm custom-table font_size_0_8 w-100 border-0">
                                         <tbody class="bg-white" id="table_calcs_in_proj"></tbody>
                                     </table>
+                                </div>
+                                <div class="col-lg-12 px-0 mb-3 text-center mt-3">
+                                    <button type="button" class="btn btn-danger" onclick="DeleteCalcInProj()">Deletar tudo</button>
                                 </div>
                             </div>
                             <!--------------------- Fim tabela -------------------->
 
                             <!--------------------- Início Botões import/export -------------------->
-                            <div class="col-lg-12 mt-lg-2 d-flex justify-content-between">
-                                <button type="button" class="btn btn-secondary" onclick="OpenModalImportCalcsBt()">Import Cargas</button>
-                                <button type="button" class="btn butof" onclick="ShowModalSimNao(HideModalSimNao, ExportCalcsBt, 'Certifique-se que você exportou as cargas que você irá exportar os cálculos, deseja continuar ?')">Export Calcs</button>
-                            </div><!--------------------- Fim Botões import/export -------------------->
+                            <div id="botoes_project_cal_cabos" class="col-lg-12">
+                                <div class="mt-lg-2 d-flex justify-content-between">
+                                    <button type="button" class="btn btn-secondary btn-sm flex-fill mr-2" onclick="OpenModalImportCalcsBt()">Import Cargas</button>
+                                    <button type="button" class="btn butof btn-sm flex-fill" onclick="ShowModalSimNao(HideModalSimNao, ExportCalcsBt, 'Certifique-se que você exportou as cargas que você irá exportar os cálculos, deseja continuar ?')">Export Calcs</button>
+                                </div><!--------------------- Fim Botões import/export -------------------->
 
-                            <div class="class= col-lg-12 mt-lg-2 d-flex justify-content-between">
-                                <button type="button" class="btn btn-secondary" onclick="ShowModalSimNao(HideModalSimNao, ExportCargasBt, 'Tem certeza que deseja exportar as cargas do projeto selecionado ?')">Export Cargas</button>
-                                <button type="button" class="btn btn-success ml-2 w-100" onclick="GeraBookExcel()">Book Excel</button>
-                            </div><!--------------------- Fim Botões import/export -------------------->
+                                <div class="mt-lg-2 d-flex justify-content-between">
+                                    <button type="button" class="btn btn-secondary btn-sm flex-fill mr-2" onclick="ShowModalSimNao(HideModalSimNao, ExportCargasBt, 'Tem certeza que deseja exportar as cargas do projeto selecionado ?')">Export Cargas</button>
+                                    <button type="button" class="btn btn-success btn-sm flex-fill" onclick="GeraBookExcel()">Book Excel</button>
+                                </div><!--------------------- Fim Botões import/export -------------------->
 
-                            <div class="col-lg-12" id="row_load_elements" hidden>
-                                <img src="{% static 'dashboards/lesma_skate.gif' %}">
-                                <div id="progress-bar-message" class="w-100 text-center"></div>
+                                <div class="col-lg-12" id="row_load_elements" hidden>
+                                    <img src="{% static 'dashboards/lesma_skate.gif' %}">
+                                    <div id="progress-bar-message" class="w-100 text-center"></div>
+                                </div>
                             </div>
                         </div><!--------------------- Fim campo projeto -------------------->
                     </div>
@@ -79,7 +96,7 @@
             </div><!--------------------- Fim campo filtro projeto table -------------------->
 
             <!-- Conteudo do a1procalc -->
-            <div class="content-a1procalc bg-light mt-3 border animate__animated animate__pulse" id="a1procac" >
+            <div class="content-a1procalc bg-light mt-3 border animate__animated animate__pulse" id="a1procac">
 
                 <!-- NavBar Opção de tensão -->
                 <nav class="navbar navbar-expand-lg navbar-dark bg-dark rounded-top">
@@ -171,4 +188,13 @@
     {% include "modal_sim_nao.html" %}
     <script src="{% static 'js/calc_cabos/a1calccabos.js' %}"></script>
     <script src="{% static 'js/calc_cabos/calccabosbt.js' %}"></script>
+    <script>
+        $(document).ready(function() {
+            $('.box').hover(function() {
+                $(this).addClass('animate__animated animate__heartBeat');
+            }, function() {
+                $(this).removeClass('animate__animated animate__heartBeat');
+            });
+        });
+    </script>
 {% endblock %}

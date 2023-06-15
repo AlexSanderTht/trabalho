@@ -1141,10 +1141,11 @@ function ShowItensPartida(tipo_carga){
     }
 }
 
-
 function ChangeProjeto(){
     var proj = $('#procalc-bt-project').val()
     if(proj !== '0'){
+        document.getElementById('loader_table').hidden = false
+        document.getElementById('table_filter_calc_mt').hidden = true
         $.ajax({
             url: "CalcsInProjBt/" + proj + "/", // Caminho do Ajax
             type: "GET", // http method
@@ -1152,7 +1153,20 @@ function ChangeProjeto(){
             dataType: "json",
             data: {},
             success: function (data) {
-                FillCalcsInProj(data['all_calcs'])
+                if (Object.keys(data['all_calcs']).length === 0){
+                    setTimeout(()=>{
+                        document.getElementById('loader_table').hidden = true
+                        document.getElementById('table_filter_calc_mt').hidden = true
+                    }, 2000)
+                } else {
+                    FillCalcsInProj(data['all_calcs'])
+                    setTimeout(()=>{
+                        document.getElementById('loader_table').hidden = true
+                        document.getElementById('table_filter_calc_mt').hidden = false
+                    }, 2000)
+                }
+
+
             },
             failure: function (error) {
             },
@@ -1167,11 +1181,17 @@ function ChangeProjeto(){
 function FillCalcsInProj(all_calcs){
     var content_table = ``
     for(let id_calc in all_calcs){
-        content_table += `<tr>
-                            <td class="tb_f_agrup calc_exist" onclick="FillCalculoExists(${id_calc}, this);SelectCalcBtSelected(${id_calc});FillCardDatasCalc(${id_calc})" title="${all_calcs[id_calc]}">${FormatTextWithFormatProj(all_calcs[id_calc])}</td>
-                            <td class="tb_f_agrup text-danger" onclick="DeleteCalcInProj(${id_calc})">x</td>
+        content_table += `<tr class="d-flex-without-important mb-1 rounded">
+                            <td class="tb_f_agrup calc_exist p-0 w-75" onclick="FillCalculoExists(${id_calc}, this);SelectCalcBtSelected(${id_calc});FillCardDatasCalc(${id_calc})" title="${all_calcs[id_calc]}">${FormatTextWithFormatProj(all_calcs[id_calc])}</td>
+                            <td data-delete-calc="${id_calc}" class="tb_f_agrup text-danger p-0 w-25" onclick="DeleteCalcInProj(${id_calc})"><i class="fas fa-times-circle text-danger fa-lg"></i></td>
                           </tr>`
     }
+    let heigth_select_project = $('#project_select_card_calc_cabos')[0].offsetHeight;
+    let heigth_botoes = $('#botoes_project_cal_cabos')[0].offsetHeight;
+    let heigth_card_bt = $('#procalc_campo_filtro')[0].parentElement.offsetHeight;
+    let total = heigth_card_bt - ((heigth_select_project * 2 + heigth_botoes * 2) * 1.05)
+
+    $('.content_calcs_in_proj')[0].style.maxHeight = total + 'px';
     $('#table_calcs_in_proj').html(content_table)
 }
 
@@ -1419,20 +1439,54 @@ function ClickButtonProjeto(only_button){
 }
 
 function DeleteCalcInProj(id_calc){
-    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-    $.ajax({
-        url: "DatasCalcInProjBt/" + id_calc + "/",
-        type: "DELETE",
-        headers: {'X-CSRFToken': csrftoken},
-        dataType: "json",
-        data: {},
-        success: function (data) {
-            alert(data['return'])
-            ChangeProjeto()
+    let text_swal = id_calc ? 'Deseja realmente excluir o cálculo?' : 'Deseja realmente excluir <b>todos os cálculos</b>?'
+    let list_id_delete_calc = Array.from(document.querySelectorAll('[data-delete-calc]')).map(element => element.dataset.deleteCalc)
+    let result_data = id_calc ? [id_calc] : list_id_delete_calc
+
+    swal({
+        icon: 'warning',
+        buttons: {
+            confirm: {
+                text: "Sim",
+                value: "Sim",
+                className: "swal-button swal-button--confirm bg-danger"
+            },
+            cancel: "Não",
         },
-        failure: function (error) {
+        content: {
+            element: "span",
+            attributes: {
+                innerHTML: text_swal,
+            },
         },
-    })
+    }).then((value) => {
+        if (value) {
+            // Ação a ser executada quando o usuário confirma
+            const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+            $.ajax({
+                url: "DatasCalcInProjBt/" + list_id_delete_calc[0] + "/",
+                type: "POST",
+                headers: {'X-CSRFToken': csrftoken},
+                dataType: "json",
+                data: {result: result_data},
+                success: function (data) {
+                    swal({
+                        icon: data['icon'],
+                        button: 'Fechar',
+                        content: {
+                            element: "span",
+                            attributes: {
+                                innerHTML: data['return'],
+                            },
+                        },
+                    })
+                    ChangeProjeto()
+                },
+                failure: function (error) {
+                },
+            })
+        }
+    });
 }
 
 function ChangeCheckboxTempoLivre(element){

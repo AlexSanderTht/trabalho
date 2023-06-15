@@ -253,11 +253,20 @@ class DatasCalcInProjBt(View):
         ObjCalc = TbCalculos.objects.get(pk=id_calc)
         return JsonResponse({'datas_calc': create_dict_front_calc_exists(ObjCalc.tb_calculos_id_rs.tb_calc_rs_id_re)})
 
-    def delete(self, request, id_calc):
-        ObjCalc = TbCalculos.objects.get(pk=id_calc)
-        name_calc = ObjCalc.tb_calculos_id_rs.tb_calc_rs_id_re.tb_calc_re_circuito
-        ObjCalc.delete()
-        return JsonResponse({'return': f'Calculo {name_calc} removido do projeto'})
+    def post(self, request, id_calc):
+        datos_req = request.POST.getlist('result[]')
+
+        try:
+            # Percorre cada item da lista
+            for id in datos_req:
+                ObjCalc = TbCalculos.objects.get(pk=id)
+                name_calc = ObjCalc.tb_calculos_id_rs.tb_calc_rs_id_re.tb_calc_re_circuito
+                # ObjCalc.delete()
+                if len(datos_req) == 1:
+                    return JsonResponse({'return': f'Calculo <b>{name_calc}</b> removido do projeto', 'icon': 'success'})
+            return JsonResponse({'return': '<b>Todos os Cálculo</b> foram removidos do projeto', 'icon': 'success'})
+        except Exception as e:
+            return JsonResponse({'return': f"Falha ao deletar. Erro: {str(e)}", 'icon': 'error'})
 
 
 class CalcsInProjMt(View):
