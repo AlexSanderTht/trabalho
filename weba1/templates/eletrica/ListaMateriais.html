@@ -23,14 +23,34 @@
                      <div class="col-12 mt-1 text-center font_size_headers_lst_mat">
                         Dropzone XLSX:
                      </div>
-                     <div class="row card_dropzone_green px-0 mx-3 animate__animated animate__fadeIn mt-2 scroll_tipicos_doc" id="dropzone_xlsx_lst_mat">
+
+                    <div class="col-12">
+                        Sem tampa:
+                    </div>
+                     <div class="row card_dropzone_green px-0 mx-3 animate__animated animate__fadeIn mt-2 scroll_dropzones_lst_mat" id="dropzone_xlsx_lst_mat">
                         <div class="text-center w-100" id="xlsx">
                             <!------------------ Inicio Message ------------------>
                             <span class="font-italic text-success">Arraste e solte o arquivo (*.xlsx) ou</span><br>
                             <span class="font-italic text-success">click em import para fazer o upload.</span><br>
                             <!------------------ Fim Message ------------------>
                             <label class="mt-2 btn btn-success rounded-pill text-white">
-                                <input accept=".xlsx" class="hidden" type="file" id="arquivo_xlsx_lst_mat" onchange="DropFileInLstMat()"/>
+                                <input multiple="multiple" accept=".xlsx" class="hidden" type="file" id="arquivo_xlsx_lst_mat" onchange="DropFileInLstMat('dropzone_xlsx_lst_mat', this.id, 'FilesSemTampa')"/>
+                                <i class="fa-solid fa-upload"></i> Import XLSX
+                            </label>
+                        </div>
+                     </div>
+
+                    <div class="col-12 mt-2">
+                        Com tampa:
+                    </div>
+                     <div class="row card_dropzone_green px-0 mx-3 animate__animated animate__fadeIn mt-2 scroll_dropzones_lst_mat" id="dropzone_xlsx_tampa_lst_mat">
+                        <div class="text-center w-100" id="xlsx_tampa">
+                            <!------------------ Inicio Message ------------------>
+                            <span class="font-italic text-success">Arraste e solte o arquivo (*.xlsx) ou</span><br>
+                            <span class="font-italic text-success">click em import para fazer o upload.</span><br>
+                            <!------------------ Fim Message ------------------>
+                            <label class="mt-2 btn btn-success rounded-pill text-white">
+                                <input multiple="multiple" accept=".xlsx" class="hidden" type="file" id="arquivo_xlsx_tampa_lst_mat" onchange="DropFileInLstMat('dropzone_xlsx_tampa_lst_mat', this.id, 'FilesComTampa')"/>
                                 <i class="fa-solid fa-upload"></i> Import XLSX
                             </label>
                         </div>
@@ -120,37 +140,38 @@
 <script>
     let formFileLstMat = new FormData();
 
-    function DropFileInLstMat(file_event=null){
-        let container_drop_file = document.getElementById('dropzone_xlsx_lst_mat')
-        let input_file = document.getElementById('arquivo_xlsx_lst_mat')
-        let file = file_event === null ? input_file.files[0]:file_event.files[0]
-        let error_file = false
-        let name_file_splited = file.name.split('.')
-        let extension = name_file_splited[name_file_splited.length - 1]
-        if(extension !== 'xlsx'){
-            error_file = true
+    function DropFileInLstMat(id_dropzone, id_input, key_form_data, files_event=null){
+        let container_drop_file = document.getElementById(id_dropzone)
+        let input_file = document.getElementById(id_input)
+        let files = files_event === null ? input_file.files:files_event.files
+        for (let i = 0; i <files.length;i++){
+            let file = files[i]
+            let error_file = false
+            let name_file_splited = file.name.split('.')
+            let extension = name_file_splited[name_file_splited.length - 1]
+            if(extension !== 'xlsx'){
+                error_file = true
+            }
+            if(!error_file){
+                formFileLstMat.append(key_form_data, file)
+                container_drop_file.innerHTML += `<div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown" title="${file.name}">
+                                                        <div class="input-group-prepend my-auto px-1">
+                                                            <img class="" src="{% static 'XLS.png' %}" style="height:20px">
+                                                        </div>
+                                                        <span type="text" title="${file.name}" class="col border-0 input-group-text bg-white text-truncate">${file.name}</span>
+                                                        <div class="input-group-append">
+                                                            <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button" onclick="DeleFileXlsxLstMat(this)">
+                                                                <i class="fas fa-times-circle fa-lg"></i>
+                                                            </button>
+                                                        </div>
+                                                   </div>`
+            }
+            else{
+                formFileLstMat.delete(key_form_data)
+                return SwitchAlertLstMat(file.name + ': Extensão de arquivo inválida!!', true)
+            }
         }
-        if(!error_file){
-            ClearDropsZones(container_drop_file)
-            formFileLstMat.append('fileLstMat', file)
-            container_drop_file.innerHTML += `<div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown">
-                                                    <div class="input-group-prepend my-auto px-1">
-                                                        <img class="" src="{% static 'XLS.png' %}" style="height:20px">
-                                                    </div>
-                                                    <span type="text" title="${file.name}" class="col border-0 input-group-text bg-white text-truncate">${file.name}</span>
-                                                    <div class="input-group-append">
-                                                        <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button" onclick="DeleFileXlsxLstMat(this)">
-                                                            <i class="fas fa-times-circle fa-lg"></i>
-                                                        </button>
-                                                    </div>
-                                               </div>`
-        }
-        else{
-            SwitchAlertLstMat('Extensão de arquivo inválida!!', true)
-        }
-
-
-
+        input_file.value = ''
     }
 
     jQuery(document).ready(function($) {
@@ -165,12 +186,35 @@
           event_2.preventDefault();
           event_2.stopPropagation();
           $(this).removeClass('upload-hover-blue');
-          let file = event_2.originalEvent.dataTransfer;
+          let files = event_2.originalEvent.dataTransfer;
           // A função abaixo altera o conteudo do campo dropdown
-          DropFileInLstMat(file)
+          DropFileInLstMat('dropzone_xlsx_lst_mat', 'arquivo_xlsx_lst_mat', 'FilesSemTampa', files)
         })
 
         $('#dropzone_xlsx_lst_mat').on('dragleave', function(event_2) {
+          event_2.preventDefault();
+          event_2.stopPropagation();
+          $(this).removeClass('upload-hover-blue');
+        })
+
+
+
+        $('#dropzone_xlsx_tampa_lst_mat').on('dragover', function(event_2) {
+          event_2.preventDefault();
+          event_2.stopPropagation();
+          $(this).addClass('upload-hover-blue');
+        })
+
+        $('#dropzone_xlsx_tampa_lst_mat').on('drop', function(event_2) {
+          event_2.preventDefault();
+          event_2.stopPropagation();
+          $(this).removeClass('upload-hover-blue');
+          let files = event_2.originalEvent.dataTransfer;
+          // A função abaixo altera o conteudo do campo dropdown
+          DropFileInLstMat('dropzone_xlsx_tampa_lst_mat', 'arquivo_xlsx_tampa_lst_mat', 'FilesComTampa', files)
+        })
+
+        $('#dropzone_xlsx_tampa_lst_mat').on('dragleave', function(event_2) {
           event_2.preventDefault();
           event_2.stopPropagation();
           $(this).removeClass('upload-hover-blue');

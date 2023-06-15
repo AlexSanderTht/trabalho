@@ -349,11 +349,29 @@ function ClearModalTalasLstMat(){
 
 function DeleFileXlsxLstMat(btn_del){
     btn_del.parentElement.parentElement.remove()
-    formFileLstMat.delete('fileLstMat')
 }
 
 function SendFileXlsxLstMat(){
-    if(formFileLstMat.get('fileLstMat') !== null){
+    var lst_files_tampa = []
+    var lst_files_sem_tampa = []
+    let items_dropzone_sem_tampa = document.getElementById('dropzone_xlsx_lst_mat').children
+    let items_dropzone_com_tampa = document.getElementById('dropzone_xlsx_tampa_lst_mat').children
+    for (let i = 0; i <items_dropzone_sem_tampa.length;i++){
+        if(items_dropzone_sem_tampa[i].id === ''){
+            lst_files_sem_tampa.push(items_dropzone_sem_tampa[i].title)
+        }
+    }
+    for (let i = 0; i <items_dropzone_com_tampa.length;i++){
+        if(items_dropzone_com_tampa[i].id === ''){
+            lst_files_tampa.push(items_dropzone_com_tampa[i].title)
+        }
+    }
+    if(lst_files_sem_tampa.length === 0 && lst_files_tampa.length === 0){
+        return SwitchAlertLstMat('Favor envie algum arquivo xlsx!!')
+    }
+    else{
+        formFileLstMat.append('lst_files_tampa', lst_files_tampa)
+        formFileLstMat.append('lst_files_sem_tampa', lst_files_sem_tampa)
         $.ajax({
             url: "ImportXlsxLstMat/", // Caminho do Ajax
             type: "POST", // http method
@@ -370,9 +388,6 @@ function SendFileXlsxLstMat(){
 
             }
         })
-    }
-    else{
-        SwitchAlertLstMat('Selecione um arquivo!!', true)
     }
 
 }
@@ -641,6 +656,10 @@ async function FillSelectTiposMatTelaPrincialLstMat(){
 
 function ReturnTipoMatSelectedLstMat(){
     return $('#lst_mat_tipos_mat').val()
+}
+
+function SendFilesXlsxLstMat(){
+
 }
 
 
