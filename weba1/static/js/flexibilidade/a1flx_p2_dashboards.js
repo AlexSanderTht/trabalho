@@ -820,10 +820,13 @@ function CriarGraficoStatusSemana()
                         callbacks: {
                           label: function(tooltipItems, data) {
                                 if(tooltipItems.datasetIndex === 0)
-                                {console.log(ValoresTotalLinhas[0].y, ValoresTotalLinhas)
+                                {
                                     // Calculo do avanço geral usando o total de linhas na data avaliada
-                                    var Porcentagem = (Math.round((parseFloat(tooltipItems.formattedValue.replace(',','.'))*10000/ValoresTotalLinhas[0].y))/100)
-                                    return "Avanço Geral: " + Porcentagem + "%";
+                                    var Porcentagem = (Math.round((parseFloat(tooltipItems.formattedValue.replace(',','.'))*10000/ValoresTotalLinhas[tooltipItems.dataIndex].y))/100)
+                                    if (isNaN(Porcentagem)){
+                                        Porcentagem = 0
+                                    }
+                                    return "Avanço Geral: " + Porcentagem + "%"
                                 }
                                 else
                                 {
@@ -838,6 +841,15 @@ function CriarGraficoStatusSemana()
                             title: function(tooltipItems, data) {
                                     var DataDados = tooltipItems[0].dataset.data[tooltipItems[0].dataIndex].x
                                 return DataDados.getUTCDate() + "/" + parseInt(DataDados.getUTCMonth()+1) + "/" + DataDados.getUTCFullYear()
+                            },
+                            footer: function(tooltipItems, data){
+                                // Número total de linhas na data específica
+                                if(ValoresTotalLinhas[tooltipItems[0].dataIndex].y == 1){
+                                    return 'Total : ' + ValoresTotalLinhas[tooltipItems[0].dataIndex].y + ' Linha'
+                                }
+                                else{
+                                    return 'Total : ' + ValoresTotalLinhas[tooltipItems[0].dataIndex].y + ' Linhas'
+                                }
                             },
                         }
                       },
