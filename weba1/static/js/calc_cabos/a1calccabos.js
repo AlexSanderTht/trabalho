@@ -1854,12 +1854,22 @@ function SendFileImportCalcsBtBack(){
                   })
 
                   function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
-                      HideRowLoadElements(false)
+                      $('#table_filter_calc_mt')[0].hidden = true
+                      $('#loader_table')[0].hidden = false
+                      finalizarCronometro()
+                      iniciarCronometro()
                       progressBarMessageElement.innerHTML = progress.description || "";
                   }
                   function customSucess(progressBarElement, progressBarMessageElement, result){
                       let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["id_task"] + '/'
-                      HideRowLoadElements(true)
+                      // Pausa o cronômetro
+                      clearInterval(cronometroCalcCabos);
+                      setTimeout(() => {
+                            document.getElementById('loader_table').hidden = true
+                            document.getElementById('table_filter_calc_mt').hidden = true
+                            finalizarCronometro()
+                      }, 2000)
+
                       document.getElementById('download_file_memorial').action = url_download
                       document.getElementById('download_file_memorial').submit()
                       ChangeProjeto()
@@ -1867,7 +1877,13 @@ function SendFileImportCalcsBtBack(){
 
                   function customError(progressBarElement, progressBarMessageElement, excMessage) {
                       progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + excMessage;
-                      setTimeout(HideRowLoadElements,10000, true)
+                      // Pausa o cronômetro
+                      clearInterval(cronometroCalcCabos);
+                      setTimeout(() => {
+                            document.getElementById('loader_table').hidden = true
+                            document.getElementById('table_filter_calc_mt').hidden = true
+                            finalizarCronometro()
+                      }, 2000)
                   }
 
               },
@@ -1906,12 +1922,22 @@ function SendFileImportCalcsMtBack(){
                   })
 
                   function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
-                      HideRowLoadElements(false)
+                      $('#table_filter_calc_mt')[0].hidden = true
+                      $('#loader_table')[0].hidden = false
+                      finalizarCronometro()
+                      iniciarCronometro()
                       progressBarMessageElement.innerHTML = progress.description || "";
                   }
                   function customSucess(progressBarElement, progressBarMessageElement, result){
                       let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["task_id"] + '/'
-                      HideRowLoadElements(true)
+                      // Pausa o cronômetro
+                      clearInterval(cronometroCalcCabos);
+                      setTimeout(() => {
+                            document.getElementById('loader_table').hidden = true
+                            document.getElementById('table_filter_calc_mt').hidden = true
+                            finalizarCronometro()
+                      }, 2000)
+
                       document.getElementById('download_file_memorial_mt').action = url_download
                       document.getElementById('download_file_memorial_mt').submit()
                       ChangeProjetoMt()
@@ -1919,7 +1945,13 @@ function SendFileImportCalcsMtBack(){
 
                   function customError(progressBarElement, progressBarMessageElement, excMessage) {
                       progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + excMessage;
-                      setTimeout(HideRowLoadElements,10000, true)
+                      // Pausa o cronômetro
+                      clearInterval(cronometroCalcCabos);
+                      setTimeout(() => {
+                            document.getElementById('loader_table').hidden = true
+                            document.getElementById('table_filter_calc_mt').hidden = true
+                            finalizarCronometro()
+                      }, 2000)
                   }
 
               },
@@ -1935,6 +1967,10 @@ function SendFileImportCalcsMtBack(){
 
 function HideRowLoadElements(show){
     document.getElementById('row_load_elements').hidden = show
+}
+
+function toggleLoader(show){
+    document.getElementById('loader_table').hidden = show
 }
 
 function CardWarningEletroduto(value_selected){
@@ -2217,8 +2253,8 @@ class CeleryProgressBarNotError {
         bar.connect();
     }
 }
+
 function ExportCalcsMt() {
-    HideModalSimNao()
     let project_selected = $('#procalc-mt-project').val()
     if (project_selected !== '0') {
         // faz a mandinga
@@ -2229,20 +2265,32 @@ function ExportCalcsMt() {
             headers: {'X-CSRFToken': csrftoken},
             dataType: "json",
             data: {},
+            beforeSend: function () {
+                document.getElementById("progress-box-calc-cabos-1").hidden = false;
+                $('#table_filter_calc_mt')[0].hidden = true
+                $('#loader_table')[0].hidden = false
+                finalizarCronometro()
+                iniciarCronometro()
+            },
             success: function (data) {
                 var progressUrl = `/celery-progress/${data["task_id"]}/`
-                CeleryProgressBar.initProgressBar(progressUrl, {
+                CeleryProgressBarCalcCabos.initProgressBar(progressUrl,  {
+                    progressBarId: 'progress-bar-calc-cabos-1',
+                    progressBarMessageId: 'progress-bar-message-calc-cabos-1',
                     onSuccess: customSucess,
                     onError: customError,
                     onProgress: onProgressCustom
                 })
 
                 function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
-                      HideRowLoadElements(false)
+                      progressBarElement.style.backgroundColor = '#68a9ef';
                       progressBarMessageElement.innerHTML = progress.description || "";
+                      progressBarElement.style.width = progress.percent + "%";
                 }
 
                 function customSucess(progressBarElement, progressBarMessageElement, result){
+                    progressBarMessageElement.innerHTML = "Sucesso";
+                    progressBarElement.style.backgroundColor = '#76ce60';
                     if(result!==null){
                         let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["task_id"] + '/'
                         document.getElementById('download_file_memorial_mt').action = url_download
@@ -2256,12 +2304,29 @@ function ExportCalcsMt() {
                           button: "Clique Aqui!",
                         })
                     }
-                    HideRowLoadElements(true)
+                    // Pausa o cronômetro
+                    clearInterval(cronometroCalcCabos);
+                    setTimeout(() => {
+                        document.getElementById('loader_table').hidden = true
+                        document.getElementById('table_filter_calc_mt').hidden = true
+                        document.getElementById("progress-box-calc-cabos-1").hidden = true
+                        finalizarCronometro()
+                        HideModalSimNao()
+                    }, 2000)
                 }
 
                 function customError(progressBarElement, progressBarMessageElement, excMessage) {
                       progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + excMessage;
-                      setTimeout(HideRowLoadElements,10000, true)
+                      progressBarElement.style.backgroundColor = '#dc4f63';
+                      // Pausa o cronômetro
+                      clearInterval(cronometroCalcCabos);
+                      setTimeout(() => {
+                            document.getElementById('loader_table').hidden = true
+                            document.getElementById('table_filter_calc_mt').hidden = true
+                            document.getElementById("progress-box-calc-cabos-1").hidden = true
+                            finalizarCronometro()
+                            HideModalSimNao()
+                      }, 2000)
                 }
 
             },
@@ -2278,9 +2343,7 @@ function ExportCalcsMt() {
     }
 }
 
-
 function ExportCalcsBt(){
-    HideModalSimNao()
     let projeto = document.getElementById('procalc-bt-project').selectedOptions[0].value
     const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
     if (projeto !== "0") {
@@ -2289,40 +2352,68 @@ function ExportCalcsBt(){
               type: "GET", // http method
               headers:{'X-CSRFToken':csrftoken},
               dataType: "json",
-              data: {}, // Envia dados pela solicitação do POST
+              data: {},
+              beforeSend: function () {
+                  document.getElementById("progress-box-calc-cabos-1").hidden = false;
+                  $('#table_filter_calc_mt')[0].hidden = true
+                  $('#loader_table')[0].hidden = false
+                  finalizarCronometro()
+                  iniciarCronometro()
+              },
               success: function (data){
                     var progressUrl = `/celery-progress/${data["task_id"]}/`
-                    CeleryProgressBar.initProgressBar(progressUrl, {
+                    CeleryProgressBarCalcCabos.initProgressBar(progressUrl, {
+                        progressBarId: 'progress-bar-calc-cabos-1',
+                        progressBarMessageId: 'progress-bar-message-calc-cabos-1',
                         onSuccess: customSucess,
                         onError: customError,
                         onProgress: onProgressCustom
                     })
 
                     function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
-                          HideRowLoadElements(false)
-                          progressBarMessageElement.innerHTML = progress.description || "";
+                        progressBarElement.style.backgroundColor = '#68a9ef';
+                        progressBarMessageElement.innerHTML = progress.description || "";
+                        progressBarElement.style.width = progress.percent + "%";
                     }
 
                     function customSucess(progressBarElement, progressBarMessageElement, result){
-                          if(result!==null){
-                                let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["task_id"] + '/'
-                                document.getElementById('download_file_memorial').action = url_download
-                                document.getElementById('download_file_memorial').submit()
-                          }
-                          else{
-                              swal({
+                        progressBarElement.style.backgroundColor = '#76ce60';
+                        progressBarMessageElement.innerHTML = "Sucesso";
+                        if(result!==null){
+                            let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["task_id"] + '/'
+                            document.getElementById('download_file_memorial').action = url_download
+                            document.getElementById('download_file_memorial').submit()
+                        }
+                        else{
+                            swal({
                                 title: "Atenção!",
                                 text: "Configure a exportação do projeto!!",
                                 icon: "warning",
                                 button: "Clique Aqui!",
                               })
                           }
-                          HideRowLoadElements(true)
+                          // Pausa o cronômetro
+                          clearInterval(cronometroCalcCabos);
+                          setTimeout(() => {
+                              document.getElementById('loader_table').hidden = true
+                              document.getElementById('table_filter_calc_mt').hidden = true
+                              document.getElementById("progress-box-calc-cabos-1").hidden = true
+                              finalizarCronometro()
+                              HideModalSimNao()
+                          }, 2000)
                     }
 
                     function customError(progressBarElement, progressBarMessageElement, excMessage) {
                           progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + excMessage;
-                          setTimeout(HideRowLoadElements,10000, true)
+                          progressBarElement.style.backgroundColor = '#dc4f63';
+                          // Pausa o cronômetro
+                          clearInterval(cronometroCalcCabos);
+                          setTimeout(() => {
+                              document.getElementById('loader_table').hidden = true
+                              document.getElementById('table_filter_calc_mt').hidden = true
+                              document.getElementById("progress-box-calc-cabos-1").hidden = true
+                              finalizarCronometro()
+                          }, 2000)
                     }
               }
               ,
@@ -2351,29 +2442,57 @@ function ExportCargasBt(){
               headers:{'X-CSRFToken':csrftoken},
               dataType: "json",
               data: {}, // Envia dados pela solicitação do POST
+              beforeSend: function () {
+                  document.getElementById("progress-box-calc-cabos-1").hidden = false;
+                  $('#table_filter_calc_mt')[0].hidden = true
+                  $('#loader_table')[0].hidden = false
+                  finalizarCronometro()
+                  iniciarCronometro()
+              },
               success: function (data){
                     var progressUrl = `/celery-progress/${data["task_id"]}/`
-                    CeleryProgressBar.initProgressBar(progressUrl, {
+                    CeleryProgressBarCalcCabos.initProgressBar(progressUrl, {
+                        progressBarId: 'progress-bar-calc-cabos-1',
+                        progressBarMessageId: 'progress-bar-message-calc-cabos-1',
                         onSuccess: customSucess,
                         onError: customError,
                         onProgress: onProgressCustom
                     })
 
                     function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
-                          HideRowLoadElements(false)
-                          progressBarMessageElement.innerHTML = progress.description || "";
+                        progressBarElement.style.backgroundColor = '#68a9ef';
+                        progressBarMessageElement.innerHTML = progress.description || "";
+                        progressBarElement.style.width = progress.percent + "%";
                     }
 
                     function customSucess(progressBarElement, progressBarMessageElement, result){
+                          progressBarElement.style.backgroundColor = '#76ce60';
+                          progressBarMessageElement.innerHTML = "Sucesso";
                           let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["task_id"] + '/'
-                          HideRowLoadElements(true)
+                          // Pausa o cronômetro
+                          clearInterval(cronometroCalcCabos);
+                          setTimeout(() => {
+                                document.getElementById('loader_table').hidden = true
+                                document.getElementById('table_filter_calc_mt').hidden = true
+                                document.getElementById("progress-box-calc-cabos-1").hidden = true
+                                finalizarCronometro()
+                                HideModalSimNao()
+                          }, 2000)
                           document.getElementById('download_file_memorial').action = url_download
                           document.getElementById('download_file_memorial').submit()
                     }
 
                     function customError(progressBarElement, progressBarMessageElement, excMessage) {
                           progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + excMessage;
-                          setTimeout(HideRowLoadElements,10000, true)
+                          progressBarElement.style.backgroundColor = '#dc4f63';
+                          // Pausa o cronômetro
+                          clearInterval(cronometroCalcCabos);
+                          setTimeout(() => {
+                                document.getElementById('loader_table').hidden = true
+                                document.getElementById('table_filter_calc_mt').hidden = true
+                                document.getElementById("progress-box-calc-cabos-1").hidden = true
+                                finalizarCronometro()
+                          }, 2000)
                     }
               }
               ,
@@ -2381,10 +2500,75 @@ function ExportCargasBt(){
                   alert('Algo deu errado ao fazer o Download! verifique e tente novamente.')
               }
         })
-
-
     }
 }
+
+// --------------------- Clase para receber respostas do celery ---------------------//
+let CeleryProgressBarCalcCabos = (function () {
+    function onSuccessDefault(progressBarElement, progressBarMessageElement, result) {
+        progressBarElement.style.backgroundColor = '#76ce60';
+        progressBarMessageElement.innerHTML = "Success!";
+    }
+
+    function onResultDefault(resultElement, result) {
+        if (resultElement) {
+            resultElement.innerHTML = result;
+        }
+    }
+
+    function onErrorDefault(progressBarElement, progressBarMessageElement, excMessage) {
+        progressBarElement.style.backgroundColor = '#dc4f63';
+        progressBarMessageElement.innerHTML = "Uh-Oh, something went wrong! " + excMessage;
+    }
+
+    function onProgressDefault(progressBarElement, progressBarMessageElement, progress) {
+        progressBarElement.style.backgroundColor = '#68a9ef';
+        progressBarElement.style.width = progress.percent + "%";
+        var description = progress.description || "";
+        progressBarMessageElement.innerHTML = progress.current + ' de ' + progress.total + ' processado. ' + description;
+    }
+
+    function updateProgress (progressUrl, options) {
+        options = options || {};
+        var progressBarElement = options.progressBarElement || document.getElementById(options.progressBarId);
+        var progressBarMessageElement = options.progressBarMessageElement || document.getElementById(options.progressBarMessageId);
+        var onProgress = options.onProgress || onProgressDefault;
+        var onSuccess = options.onSuccess || onSuccessDefault;
+        var onError = options.onError || onErrorDefault;
+        var pollInterval = options.pollInterval || 500;
+        var resultElementId = options.resultElementId || 'celery-result';
+        var resultElement = options.resultElement || document.getElementById(resultElementId);
+        var onResult = options.onResult || onResultDefault;
+
+
+        fetch(progressUrl).then(function(response) {
+            response.json().then(function(data) {
+                if (data.progress) {
+                    onProgress(progressBarElement, progressBarMessageElement, data.progress);
+                }
+                if (!data.complete) {
+                    setTimeout(updateProgress, pollInterval, progressUrl, options);
+                } else {
+                    if (data.success) {
+                        onSuccess(progressBarElement, progressBarMessageElement, data.result);
+                    } else {
+                        onError(progressBarElement, progressBarMessageElement, data.result);
+                    }
+                    if (data.result) {
+                        onResult(resultElement, data.result);
+                    }
+                }
+            });
+        });
+    }
+    return {
+        onSuccessDefault: onSuccessDefault,
+        onResultDefault: onResultDefault,
+        onErrorDefault: onErrorDefault,
+        onProgressDefault: onProgressDefault,
+        initProgressBar: updateProgress,  // just for api cleanliness
+    };
+})();
 
 function ShowModalSimNao(func_nao, func_sim, content_modal){
     document.getElementById('msg_content_modal_sim_nao').innerHTML = content_modal
@@ -2407,29 +2591,58 @@ function ExportCargasMt() {
             headers: {'X-CSRFToken': csrftoken},
             dataType: "json",
             data: {}, // Envia dados pela solicitação do POST
+            beforeSend: function () {
+                document.getElementById("progress-box-calc-cabos-1").hidden = false;
+                $('#table_filter_calc_mt')[0].hidden = true
+                $('#loader_table')[0].hidden = false
+                finalizarCronometro()
+                iniciarCronometro()
+            },
             success: function (data) {
                 var progressUrl = `/celery-progress/${data["task_id"]}/`
-                CeleryProgressBar.initProgressBar(progressUrl, {
+                CeleryProgressBarCalcCabos.initProgressBar(progressUrl, {
+                    progressBarId: 'progress-bar-calc-cabos-1',
+                    progressBarMessageId: 'progress-bar-message-calc-cabos-1',
                     onSuccess: customSucess,
                     onError: customError,
                     onProgress: onProgressCustom
                 })
 
                 function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
-                      HideRowLoadElements(false)
-                      progressBarMessageElement.innerHTML = progress.description || "";
+                        progressBarElement.style.backgroundColor = '#68a9ef';
+                        progressBarMessageElement.innerHTML = progress.description || "";
+                        progressBarElement.style.width = progress.percent + "%";
                 }
 
                 function customSucess(progressBarElement, progressBarMessageElement, result){
+                      progressBarElement.style.backgroundColor = '#76ce60';
+                      progressBarMessageElement.innerHTML = "Sucesso";
                       let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["task_id"] + '/'
-                      HideRowLoadElements(true)
+                      // Pausa o cronômetro
+                      clearInterval(cronometroCalcCabos);
+                      setTimeout(() => {
+                            document.getElementById('loader_table').hidden = true
+                            document.getElementById('table_filter_calc_mt').hidden = true
+                            document.getElementById("progress-box-calc-cabos-1").hidden = true
+                            finalizarCronometro()
+                            HideModalSimNao()
+                      }, 2000)
                       document.getElementById('download_file_memorial_mt').action = url_download
                       document.getElementById('download_file_memorial_mt').submit()
                 }
 
                 function customError(progressBarElement, progressBarMessageElement, excMessage) {
                       progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + excMessage;
-                      setTimeout(HideRowLoadElements,10000, true)
+                      progressBarElement.style.backgroundColor = '#dc4f63';
+                      // Pausa o cronômetro
+                      clearInterval(cronometroCalcCabos);
+                      setTimeout(() => {
+                            document.getElementById('loader_table').hidden = true
+                            document.getElementById('table_filter_calc_mt').hidden = true
+                            document.getElementById("progress-box-calc-cabos-1").hidden = true
+                            finalizarCronometro()
+                            HideModalSimNao()
+                      }, 2000)
                 }
             }
             ,

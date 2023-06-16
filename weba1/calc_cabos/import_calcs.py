@@ -755,6 +755,7 @@ def export_calcs_bt(self, id_proj, debug=False):
     if not debug:
         progress = ProgressRecorder(export_calcs_bt)
         progress.set_progress(1, 3, 'Iniciando Exportação dos cabos')
+        time.sleep(1)
     ObjProj = TbProjeto.objects.get(pk=id_proj)
     search_config_export_bt = TbConfigExportResumoBt.objects.filter(tb_ce_resumo_id_proj=ObjProj)
     dir_file = None
@@ -764,6 +765,7 @@ def export_calcs_bt(self, id_proj, debug=False):
         cols_del = [invert_desc_for_fields[field] for field in ObjConfigExportBt.__dict__ if not bool(ObjConfigExportBt.__dict__[field])]
         if not debug:
             progress.set_progress(2, 3, 'Agrupando os dados dos calculos')
+            time.sleep(1)
         df_all_datas_calcs = create_df_all_datas_calcs_bt(TbCalculos.objects.filter(tb_calculos_id_proj=ObjProj))
         df_cols_visible = df_all_datas_calcs.drop(columns=cols_del)
         if not df_cols_visible.empty:
@@ -771,6 +773,7 @@ def export_calcs_bt(self, id_proj, debug=False):
             ws = file_xlsx.active
             if not debug:
                 progress.set_progress(3, 3, 'Preenchendo o arquivo excel')
+                time.sleep(1)
             fill_excel_export_bt(df_cols_visible, ws, ObjProj.tb_proj_nome)
             dir_file = os.path.join(create_path(), f'export_{ObjProj.tb_proj_nome}_bt.xlsx')
             file_xlsx.save(dir_file)

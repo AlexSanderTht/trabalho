@@ -189,7 +189,7 @@
                     let diffInMinutes = Math.floor((now - dateTime) / (1000 * 60));
 
                     // Verificar se a diferença é menor que 60 minutos
-                    if (diffInMinutes > 0 && diffInMinutes <= 60 && ctrl === 0) {
+                    if (diffInMinutes >= 0 && diffInMinutes <= 60 && ctrl === 0) {
                         // Exibe as animações de pesquisa e load
                         document.getElementById('loader_task_ctrl_user').hidden = false
                         document.getElementById('notification_task_ctrl_user').hidden = false
