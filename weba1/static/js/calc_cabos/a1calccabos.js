@@ -1845,28 +1845,38 @@ function SendFileImportCalcsBtBack(){
               data: form_data, // Envia dados pela solicitação do POST
               processData: false,
               contentType: false,
+              beforeSend: function () {
+                  document.getElementById("progress-box-calc-cabos-2").hidden = false;
+                  $('#table_filter_calc_mt')[0].hidden = true
+                  $('#loader_table')[0].hidden = false
+                  finalizarCronometro()
+                  iniciarCronometro()
+              },
               success: function (data) {
                   var progressUrl = `/celery-progress/${data["id_task"]}/`
-                  CeleryProgressBar.initProgressBar(progressUrl, {
+                  CeleryProgressBarCalcCabos.initProgressBar(progressUrl, {
+                      progressBarId: 'progress-bar-calc-cabos-2',
+                      progressBarMessageId: 'progress-bar-message-calc-cabos-2',
                       onSuccess: customSucess,
                       onError: customError,
                       onProgress: onProgressCustom
                   })
 
                   function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
-                      $('#table_filter_calc_mt')[0].hidden = true
-                      $('#loader_table')[0].hidden = false
-                      finalizarCronometro()
-                      iniciarCronometro()
+                      progressBarElement.style.backgroundColor = '#68a9ef';
                       progressBarMessageElement.innerHTML = progress.description || "";
+                      progressBarElement.style.width = progress.percent + "%";
                   }
                   function customSucess(progressBarElement, progressBarMessageElement, result){
+                      progressBarMessageElement.innerHTML = "Sucesso";
+                      progressBarElement.style.backgroundColor = '#76ce60';
                       let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["id_task"] + '/'
                       // Pausa o cronômetro
                       clearInterval(cronometroCalcCabos);
                       setTimeout(() => {
                             document.getElementById('loader_table').hidden = true
                             document.getElementById('table_filter_calc_mt').hidden = true
+                            document.getElementById("progress-box-calc-cabos-2").hidden = true
                             finalizarCronometro()
                       }, 2000)
 
@@ -1877,11 +1887,13 @@ function SendFileImportCalcsBtBack(){
 
                   function customError(progressBarElement, progressBarMessageElement, excMessage) {
                       progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + excMessage;
+                      progressBarElement.style.backgroundColor = '#dc4f63';
                       // Pausa o cronômetro
                       clearInterval(cronometroCalcCabos);
                       setTimeout(() => {
                             document.getElementById('loader_table').hidden = true
                             document.getElementById('table_filter_calc_mt').hidden = true
+                            document.getElementById("progress-box-calc-cabos-2").hidden = true
                             finalizarCronometro()
                       }, 2000)
                   }
@@ -1913,28 +1925,38 @@ function SendFileImportCalcsMtBack(){
               data: form_data, // Envia dados pela solicitação do POST
               processData: false,
               contentType: false,
+              beforeSend: function () {
+                  document.getElementById("progress-box-calc-cabos-2").hidden = false;
+                  $('#table_filter_calc_mt')[0].hidden = true
+                  $('#loader_table')[0].hidden = false
+                  finalizarCronometro()
+                  iniciarCronometro()
+              },
               success: function (data) {
                   var progressUrl = `/celery-progress/${data["task_id"]}/`
-                  CeleryProgressBar.initProgressBar(progressUrl, {
+                  CeleryProgressBarCalcCabos.initProgressBar(progressUrl, {
+                      progressBarId: 'progress-bar-calc-cabos-2',
+                      progressBarMessageId: 'progress-bar-message-calc-cabos-2',
                       onSuccess: customSucess,
                       onError: customError,
                       onProgress: onProgressCustom
                   })
 
                   function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
-                      $('#table_filter_calc_mt')[0].hidden = true
-                      $('#loader_table')[0].hidden = false
-                      finalizarCronometro()
-                      iniciarCronometro()
+                      progressBarElement.style.backgroundColor = '#68a9ef';
                       progressBarMessageElement.innerHTML = progress.description || "";
+                      progressBarElement.style.width = progress.percent + "%";
                   }
                   function customSucess(progressBarElement, progressBarMessageElement, result){
+                      progressBarMessageElement.innerHTML = "Sucesso";
+                      progressBarElement.style.backgroundColor = '#76ce60';
                       let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["task_id"] + '/'
                       // Pausa o cronômetro
                       clearInterval(cronometroCalcCabos);
                       setTimeout(() => {
                             document.getElementById('loader_table').hidden = true
                             document.getElementById('table_filter_calc_mt').hidden = true
+                            document.getElementById("progress-box-calc-cabos-2").hidden = true
                             finalizarCronometro()
                       }, 2000)
 
@@ -1945,11 +1967,13 @@ function SendFileImportCalcsMtBack(){
 
                   function customError(progressBarElement, progressBarMessageElement, excMessage) {
                       progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + excMessage;
+                      progressBarElement.style.backgroundColor = '#dc4f63';
                       // Pausa o cronômetro
                       clearInterval(cronometroCalcCabos);
                       setTimeout(() => {
                             document.getElementById('loader_table').hidden = true
                             document.getElementById('table_filter_calc_mt').hidden = true
+                            document.getElementById("progress-box-calc-cabos-2").hidden = true
                             finalizarCronometro()
                       }, 2000)
                   }
