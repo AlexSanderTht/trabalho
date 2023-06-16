@@ -779,16 +779,6 @@ function CriarGraficoStatusSemana()
             pointHoverBackgroundColor: 'white',
             hoverBorderWidth : '5'
          }
-         var SFTotalLinhas = {
-            label: 'Total de linhas',
-            data: ValoresTotalLinhas,
-            backgroundColor: "#444e4a",
-            borderColor: "#444e4a",
-            fill: false,
-            pointHoverRadius: 8,
-            pointHoverBackgroundColor: 'white',
-            hoverBorderWidth : '5'
-         }
          var ContainerGrafico = document.getElementById("GraficoStatusSemana")
          ContainerGrafico.innerHTML = ""
          var Canvas = document.createElement('canvas');
