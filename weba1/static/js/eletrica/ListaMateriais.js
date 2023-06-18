@@ -356,6 +356,12 @@ function SendFileXlsxLstMat(){
     var lst_files_sem_tampa = []
     let items_dropzone_sem_tampa = document.getElementById('dropzone_xlsx_lst_mat').children
     let items_dropzone_com_tampa = document.getElementById('dropzone_xlsx_tampa_lst_mat').children
+    let tipo_material_selected = ReturnTipoMatSelectedLstMat()
+    let band_ele = ReturnValueSelectedCheckboxBandEle()
+    if(tipo_material_selected === '0'){
+        return SwitchAlertLstMat('Selecione um tipo de material!!', true)
+    }
+
     for (let i = 0; i <items_dropzone_sem_tampa.length;i++){
         if(items_dropzone_sem_tampa[i].id === ''){
             lst_files_sem_tampa.push(items_dropzone_sem_tampa[i].title)
@@ -366,12 +372,18 @@ function SendFileXlsxLstMat(){
             lst_files_tampa.push(items_dropzone_com_tampa[i].title)
         }
     }
+
     if(lst_files_sem_tampa.length === 0 && lst_files_tampa.length === 0){
-        return SwitchAlertLstMat('Favor envie algum arquivo xlsx!!')
+        return SwitchAlertLstMat('Favor envie algum arquivo xlsx!!', true)
     }
     else{
         formFileLstMat.append('lst_files_tampa', lst_files_tampa)
         formFileLstMat.append('lst_files_sem_tampa', lst_files_sem_tampa)
+        formFileLstMat.append('tipo_material_selected', tipo_material_selected)
+        formFileLstMat.append('band_ele', band_ele)
+
+        console.log(lst_files_tampa);
+        console.log(band_ele);
         $.ajax({
             url: "ImportXlsxLstMat/", // Caminho do Ajax
             type: "POST", // http method
