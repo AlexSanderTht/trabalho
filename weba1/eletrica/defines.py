@@ -590,3 +590,4 @@ sustentacoes_tipos_sus_fix_ct = [sustentacao_perfis_fix, sustentacao_perfis_sus,
 fixacoes_tipos_mat_fc = ['MATERIAL DE FIXAÇÃO', 'BUCHA DE FIXAÇÃO', 'FIXAÇÃO PEDESTAL', 'MATERIAL ELETROCALHA', 'ELETRODUTO', 'MATERIAL PERFILADO FIXAÇÃO']
 
 
+delta_float = 0.000001
