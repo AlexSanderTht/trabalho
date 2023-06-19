@@ -658,9 +658,50 @@ function ReturnTipoMatSelectedLstMat(){
     return $('#lst_mat_tipos_mat').val()
 }
 
-function SendFilesXlsxLstMat(){
 
+function DeleteRowTableDeParaLstMat(btn_del){
+    btn_del.parentElement.parentElement.remove()
 }
+
+function AdcDeParaTampasLstMat(){
+    let cod = document.getElementById('lst_mat_de_para_tampas_cod').value
+    let cod_tampa = document.getElementById('lst_mat_de_para_tampas_cod_tampa').value
+    if(cod.length > 0 && cod_tampa.length > 0){
+        if(cod.includes(' ') || cod_tampa.includes(' ')){
+            return SwitchAlertLstMat('Códigos não podem conter espaços!!!', true)
+        }
+        else{
+            document.getElementById('lst_mat_body_table_de_para').innerHTML +=
+                                    `<tr>
+                                        <td class="text-center">${cod}</td>
+                                        <td class="text-center">${cod_tampa}</td>
+                                        <td class="text-center"><i class="fa-solid fa-xmark hover_btn_mais_lst_mat_mats_adc" onclick="DeleteRowTableDeParaLstMat(this)"></i></td>
+                                    </tr>`
+        }
+
+    }
+    else{
+        return SwitchAlertLstMat('Verifique os dados enviados e tente novamente!!', true)
+    }
+}
+
+
+function TransformPasteInTable(pasted_data){
+    let rows_pasted = pasted_data.split('\n')
+    rows_pasted = rows_pasted.slice(0,rows_pasted.length-1)
+    for (let i = 0; i <rows_pasted.length;i++){
+        let cols_in_row = rows_pasted[i].split('\t')
+        let cod = cols_in_row[0]
+        let cod_tampa = cols_in_row[1]
+        document.getElementById('lst_mat_de_para_tampas_cod').value = cod
+        document.getElementById('lst_mat_de_para_tampas_cod_tampa').value = cod_tampa
+        AdcDeParaTampasLstMat()
+        document.getElementById('lst_mat_de_para_tampas_cod').value = ''
+        document.getElementById('lst_mat_de_para_tampas_cod_tampa').value = ''
+    }
+}
+
+
 
 
 FillSelectTiposMatTelaPrincialLstMat()
