@@ -37,6 +37,8 @@ class PassMasterGLPI:
 
 password_email_bia = 'a1@Engenharia2022!'
 password_email_rh = 'o3DyVrEZ0UJBUzGuaLkT'
+email_documentacao = 'documentos@a1.com.br'
+password_email_documentacao = '!Engenharia1ind..'
 universal_password = '::O`sf1^.&CS.xG1'
 
 host_review = 'http://mic-277/core/review'
