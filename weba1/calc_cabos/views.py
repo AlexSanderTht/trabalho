@@ -139,9 +139,19 @@ class ProjectControlCalcCabos(View):
 class DeleteProjectCalcCabos(View):
 
     def delete(self, request, id_proj):
+        name_proj = ''
+        date = datetime.now().strftime('%d-%m-%Y %H:%M:%S')
         ObjProj = TbProjeto.objects.get(pk=id_proj)
+
+        if ' | ' not in ObjProj.tb_proj_nome:
+            name_proj += f"{ObjProj.tb_proj_nome} | {date}"
+        else:
+            name_proj = ObjProj.tb_proj_nome.split(' | ')[0] + f" | {date}"
+
         ObjProj.tb_proj_status = 'OFF'
+        ObjProj.tb_proj_nome = name_proj
         ObjProj.save()
+
         register_logs_project_control(ObjProj, 'DESATIVADO', request.session.get('user_info')['id_user'])
         return JsonResponse({'return': 'Projeto ' + ObjProj.tb_proj_nome + ' removido!!'})
 
