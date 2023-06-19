@@ -286,8 +286,8 @@ def calc_cabos_bt(rev_control=False, *args, **kwargs):
         secao_maxima = maxima_secao_cabos
     numero_condutor = float(kwargs['numero_condutor'] or 0)
     harmonicos = float(kwargs['harmonico'] or 0) / 100
-    fator_potencia = abs(float(kwargs['fator_potencia'] or 1)) if abs(float(kwargs['fator_potencia'] or 1)) > 1 else 1
-    fator_potencia_partida = abs(float(kwargs['fator_potencia_partida'] or 1)) if abs(float(kwargs['fator_potencia_partida'] or 1)) > 1 else 1
+    fator_potencia = abs(float(kwargs['fator_potencia'] or 1)) if abs(float(kwargs['fator_potencia'] or 1)) <= 1 else 1
+    fator_potencia_partida = abs(float(kwargs['fator_potencia_partida'] or 1)) if abs(float(kwargs['fator_potencia_partida'] or 1)) <= 1 else 1
     material_condutor = kwargs['material_condutor']
     disjuntor = kwargs['disjuntor']
     if not disjuntor:
