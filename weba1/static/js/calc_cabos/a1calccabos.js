@@ -2689,17 +2689,25 @@ function GeraBookExcel(bt=true) {
             dataType: "json",
             data: {'Projeto': id_proj, 'bt': bt}, // Envia dados pela solicitação do POST
             beforeSend: function(){
-                document.getElementById("row_load_elements").hidden = false;
+                document.getElementById("progress-box-calc-cabos-book-excel").hidden = false;
+                $('#table_filter_calc_mt')[0].hidden = true
+                $('#loader_table')[0].hidden = false
+                finalizarCronometro()
+                iniciarCronometro()
             },
             success: function (data) {
                 var progressUrl = `/celery-progress/${data["task_id"]}/`
-                CeleryProgressBar.initProgressBar(progressUrl, {
+                CeleryProgressBarCalcCabos.initProgressBar(progressUrl, {
+                    progressBarId: 'progress-bar-calc-cabos-book-excel',
+                    progressBarMessageId: 'progress-bar-message-calc-cabos-book-excel',
                     onSuccess: customSucess,
+                    onError: customError,
                     onProgress: onProgressCustom
                 })
-                function customSucess(){
+                function customSucess(progressBarElement, progressBarMessageElement, result){
+                    progressBarMessageElement.innerHTML = "Sucesso";
+                    progressBarElement.style.backgroundColor = '#76ce60';
                     let url_download = '/app/calc_cabos/a1calccabos/GeraBookExcel/' + data["task_id"]
-                    HideRowLoadElements(true)
                     window.open(url_download, '_self')
                     document.getElementById("row_load_elements").hidden = true;
                     swal({
@@ -2708,10 +2716,32 @@ function GeraBookExcel(bt=true) {
                             button: false,
                         });
                     setTimeout(()=>{swal.close()}, 2000)
+                    // Pausa o cronômetro
+                    clearInterval(cronometroCalcCabos);
+                    setTimeout(() => {
+                        document.getElementById('loader_table').hidden = true
+                        document.getElementById('table_filter_calc_mt').hidden = true
+                        document.getElementById("progress-box-calc-cabos-book-excel").hidden = true
+                        finalizarCronometro()
+                    }, 2000)
                 }
                 function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
-                      HideRowLoadElements(false)
-                      progressBarMessageElement.innerHTML = progress.description || "Gerando book Excel. Por favor, aguarde!";
+                      progressBarElement.style.backgroundColor = '#68a9ef';
+                      progressBarMessageElement.innerHTML = progress.description || "";
+                      progressBarElement.style.width = progress.percent + "%";
+                }
+
+                function customError(progressBarElement, progressBarMessageElement, excMessage) {
+                      progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + excMessage;
+                      progressBarElement.style.backgroundColor = '#dc4f63';
+                      // Pausa o cronômetro
+                      clearInterval(cronometroCalcCabos);
+                      setTimeout(() => {
+                            document.getElementById('loader_table').hidden = true
+                            document.getElementById('table_filter_calc_mt').hidden = true
+                            document.getElementById("progress-box-calc-cabos-book-excel").hidden = true
+                            finalizarCronometro()
+                      }, 2000)
                 }
             }
         })

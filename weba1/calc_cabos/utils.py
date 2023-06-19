@@ -2045,7 +2045,7 @@ def download_planilha_excel(self, debug=False):
 
 
 @shared_task(bind=True, name='calc_cabos.utils.gera_zip_excel')
-def gera_book_excel(self, id_proj, bt):
+def gera_book_excel(self, id_proj, bt, debug=False):
     """
     Função gera um book Excel com todos os cálculos do projeto selecionado.
 
@@ -2066,9 +2066,16 @@ def gera_book_excel(self, id_proj, bt):
     client.Dispatch("Excel.Application", pythoncom.CoInitialize())
     app = xw.App(visible=False)
     book_excel = app.books[0]
-    print("Passou book excel")
+    # print("Passou book excel")
     nome_arquivo = ''
-    for calculo in lista_id_calculos:
+    if not debug:
+        progress = ProgressRecorder(gera_book_excel)
+        progress.set_progress(1, 3, 'Iniciando Criação de Books Excel')
+
+    for index, calculo in enumerate(lista_id_calculos):
+        if not debug:
+            progress.set_progress(2, 3, f'Percorrendo: {index} de {len(lista_id_calculos)}\nAguarde...')
+
         if bt == 'true':
             #  Banco de BT
             nome_proj = calculo.tb_calculos_id_proj.tb_proj_nome  # Pega o nome do projeto para renomear o arquivo .txt com os erros
@@ -2102,6 +2109,10 @@ def gera_book_excel(self, id_proj, bt):
     for erro in lista_erro:
         with open(nome_arquivo, "a") as arquivo:
             arquivo.write(erro)
+    if not debug:
+        progress = ProgressRecorder(gera_book_excel)
+        progress.set_progress(3, 3, 'Salvando arquivo...')
+
     try:
         sheet = book_excel.sheets[0]
         sheet.delete()
