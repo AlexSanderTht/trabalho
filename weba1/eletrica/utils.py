@@ -4080,7 +4080,7 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
                         if result_calc['status']:
                             register_tb_lig_registros_saida(ObjLig, result_calc['data'], 'BT')
                             ObjRegistrosSaida = cc_md.TbCalcCabosRegistroSaida.objects.get(pk=result_calc['data'])
-                            sec = return_tb_secao_nominal_cabos(ObjRegistrosSaida.tb_calc_rs_sec_nom_cond)
+                            sec = return_tb_secao_nominal_cabos(ObjRegistrosSaida.tb_calc_rs_sec_nom_cond_fase)
                             quant_sec = ObjRegistrosSaida.tb_calc_rs_numero_cond_calc
                             formacao = cc_md.TbTipoCaboLigacao.objects.get(
                                 pk=ObjConfigCC.tb_c_cc_bt_id_tipo_cabo).tb_tcl_tipo
