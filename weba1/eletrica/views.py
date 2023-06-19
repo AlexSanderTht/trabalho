@@ -36,6 +36,7 @@ from .bobinas import register_or_update_fab_geral, register_or_update_tc_folga, 
 from a1hub.utils import create_path, cad_tool_access, update_tool_access, save_task_user_id
 import glob
 from .import_ele import *
+from .materiais_elet import *
 from a1hub.models import TbPerson, TbTool, TbAccess
 import base64
 from django.db.models import Q
@@ -2569,8 +2570,13 @@ class DatasInTalaLstMat(View):
 class ImportXlsxLstMat(View):
 
     def post(self, request):
-        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
-        file_xlsx = upload(request.FILES.get('fileLstMat'))
+        num_os = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        # file_xlsx = upload(request.FILES.get('lst_files_tampa'))
+        file_tampa_xlsx = upload(request.FILES.get('FilesComTampa'))
+        file_sem_tampa_xlsx = upload(request.FILES.get('FilesSemTampa'))
+        tipo_material = request.POST.get('tipo_material_selected')
+        band_ele = request.POST.get('band_ele')
+        create_list_materials(file_tampa_xlsx, file_sem_tampa_xlsx, num_os, tipo_material, band_ele)
         return JsonResponse({'return': 'aaa'})
 
 
