@@ -3914,9 +3914,13 @@ def return_datas_partida_motor(ObjCarga, corrente):
     """
     ObjInfoMotor = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=ObjCarga)
     fator_potencia_pt = None
-    ip_in = ObjInfoMotor.tb_info_motor_ip_in
-    if not ip_in:
+    try:
+        ip_in = float(ObjInfoMotor.tb_info_motor_ip_in)
+        if not ip_in:
+            ip_in = 1
+    except ValueError:
         ip_in = 1
+
     corrente_partida = corrente * ip_in
     if ObjInfoMotor.tb_info_motor_fp_partida:
         fator_potencia_pt = ObjInfoMotor.tb_info_motor_fp_partida
