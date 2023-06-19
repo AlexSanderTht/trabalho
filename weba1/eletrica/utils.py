@@ -4056,7 +4056,7 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
     desc_status, status_gtag = '', ''
     error_in_update_pot = update_or_create_pot_in_wats_carga(ObjLig)
     tensao_carga = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao
-    tensao_funcao = ObjLig.tb_lig_id_fos.tb_fg_tensao
+    tensao_funcao = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tensao
     if ((tensao_carga + delta_float) < tensao_funcao) or ((tensao_carga - delta_float) > tensao_funcao):
         status_gtag = status_error_gcabos
         desc_status = 'Há uma diferença entre as tensões da carga e da função da ligação'
