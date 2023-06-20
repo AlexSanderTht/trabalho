@@ -83,13 +83,22 @@ class Funcao(APIView):
                              'tipos_cabo_func': {ObjTipoCaboFunc.pk: ObjTipoCaboFunc.tb_tc_f_nome for ObjTipoCaboFunc
                                                  in TbTipoCaboFuncao.objects.all()}})
 
-    def post(self, request):
+    # def post(self, request):
+    #     """
+    #     Metodo de requisição post cadastra um novo acessorio no banco
+    #     """
+    #     datas_func = json.loads(request.data['datas_func'])
+    #     retorno = update_or_create_funcao_geral(datas_func)
+    #     return JsonResponse({'return': retorno})
+    def post(self, request, format=None):
         """
         Metodo de requisição post cadastra um novo acessorio no banco
         """
-        datas_func = json.loads(request.data['datas_func'])
-        retorno = update_or_create_funcao_geral(datas_func)
-        return JsonResponse({'return': retorno})
+        serializer = FuncaoSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return JsonResponse({'success': True, 'data': 'Função cadastrado com sucesso!'})
+        return JsonResponse({'success': False, 'error': 'Já existe uma Função com este código.'})
 
 
 class ManipulingFunc(APIView):
@@ -101,18 +110,37 @@ class ManipulingFunc(APIView):
         try:
             return TbFuncaoGeral.objects.get(pk=pk)
         except TbAcessorios.DoesNotExist:
-            raise Http404
+            return JsonResponse({'success': False, 'error': 'Ocorreu um erro.'})
 
     def put(self, request, pk):
         """
         Método de requisição put para atualizar o acessorio no banco
         """
-        funcao = TbFuncaoGeral.objects.get(pk=pk)
-        serializer = FuncaoSerializer(funcao, data=request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        funcao = TbFuncaoGeral.objects.filter(tb_fg_id=pk)
+        data = request.data
+        funcao_0 = funcao[0]
+        if (data['tb_fg_nome'] == funcao_0.tb_fg_nome and
+            data['tb_fg_desc'] == funcao_0.tb_fg_desc and
+            data['tb_fg_tensao'] == funcao_0.tb_fg_tensao and
+            data['tb_fg_tipo'] == funcao_0.tb_fg_tipo and
+            data['tb_fg_id_tc'] == funcao_0.tb_fg_id_tc):
+            return JsonResponse({'success': False, 'error': 'Os valores de nome e descrição são iguais aos valores existentes.'})
+        else:
+            funcao = TbFuncaoGeral.objects.filter(tb_fg_id=pk)
+            if funcao.exists():
+                try:
+                    id_tc = TbTipoCaboFuncao.objects.get(tb_tc_f_id=request.data['tb_fg_id_tc'])
+                    register_func = TbFuncaoGeral(tb_fg_id=funcao[0].pk,
+                                                tb_fg_nome=request.data['tb_fg_nome'],
+                                                tb_fg_desc=request.data['tb_fg_desc'],
+                                                tb_fg_tensao=request.data['tb_fg_tensao'],
+                                                tb_fg_tipo=request.data['tb_fg_tipo'],
+                                                tb_fg_id_tc=id_tc,
+                                                  )
+                    register_func.save()
+                    return JsonResponse({'success': True, 'data': 'Alterado!'})
+                except:
+                    return JsonResponse({'success': False, 'error': 'Ocorreu um erro.'})
 
     def delete(self, request, pk):
         """
