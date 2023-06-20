@@ -43,9 +43,9 @@ class RoboDoc(View):
         if button == 'verify':
             task = task_check_files.delay(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path)
         else:
-            rb = A1FerRobodoc(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path)
-            task = rb.upload_files(user_info, 'False')
-            #task = task_upload_files.delay(user_info, observation, tipo_item=tipo_item, projeto=projeto, path=path)
+            #rb = A1FerRobodoc(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path)
+            #task = rb.upload_files(user_info, 'False')
+            task = task_upload_files.delay(user_info, observation, tipo_item=tipo_item, projeto=projeto, path=path)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 
