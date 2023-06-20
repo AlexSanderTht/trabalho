@@ -39,7 +39,7 @@ from .utils import new_report, new_document, update_report, verify_doc_version, 
 from a1hub.utils import ProgressTask, create_path, save_task_user_id
 from documentacao.utils import log_documentacao_request
 from a1hub.models import TbPerson
-from weba1.password import grendocs_user, grendocs_password
+from weba1.password import grendocs_user, grendocs_password, email_documentacao, password_email_documentacao
 from weba1.settings import DEVEL
 from .models import *
 from time import sleep
@@ -77,11 +77,11 @@ class A1FerRobodoc(ProgressTask):
             self.put_info = kwargs.get('put_info', True)  # atualiza informações
             self.send_email = kwargs.get('send_email', True)  # permite ou não envio de emails
             if not self.tipo_item:
-                raise Exception('Erro 1: o tipo_item não foi informado.')
+                raise Exception('Erro 1')
             if not self.projeto:
-                raise Exception('Erro 1: o projeto não foi informado.')
+                raise Exception('Erro 1')
             if not self.ambiente:
-                raise Exception(f'Erro 3: {greendocs} é uma opção de ambiente inválida, as opções são 1 e 2.')
+                raise Exception(f'Erro 3')
             # Variáveis do celery.
 
     def __call__(self, *args, **kwargs):
@@ -99,13 +99,85 @@ class A1FerRobodoc(ProgressTask):
         self.put_info = kwargs.get('put_info', True)  # atualiza informações
         self.send_email = kwargs.get('send_email', True)  # permite ou não envio de emails
         if not self.tipo_item:
-            raise Exception('Erro 1: o tipo_item não foi informado.')
+            raise Exception('Erro 1')
         if not self.projeto:
-            raise Exception('Erro 1: o projeto não foi informado.')
+            raise Exception('Erro 1')
         if not self.ambiente:
-            raise Exception(f'Erro 3: {greendocs} é uma opção de ambiente inválida, as opções são 1 e 2.')
+            raise Exception(f'Erro 3')
         # Variáveis do celery.
         return self.run(*args, **kwargs)
+
+
+    def gera_erro(self, erro_num, atividades=None):
+        """
+        Função que convet o erro em uma string que será enviada por email
+        :param erro_num: str() numero do erro da exceção
+        :return: str() string com o resultado do erro
+        """
+
+        text_error = ''
+        text_actions = list()
+        action_verificar_tipo_item = 'Verificar se o tipo de documento está correto'
+        action_verificar_tamanho = 'Verificar o tamanho do arquivo enviado'
+        action_eviar_o_arquivo_individual = 'Tentar novamente enviando o arquivo individualmente'
+        action_inserir_tipo_item = 'Selecionar o tipo de documento correto'
+        action_inserir_ambiente = 'Selecionar o ambiente correto'
+        action_verificar_ambiente = 'Verificar se o ambiente está correto'
+        action_ajustar_formato_arquivo = 'Ajustar o formato do arquivo enviado'
+        action_verificar_numeracao = 'Verificar se o número do documento está cadastrado no ambiente selecionado'
+        action_verificar_navegador = 'Verificar se o navegador é o Mozilla Firefox'
+        action_verificar_aguardar = 'Aguardar alguns instantes e enviar novamente'
+        action_contactar_setor_resposavel = 'Contactar o setor responsável pela ferramenta'
+        action_contate_documentacao = 'Aguardar a verificação. Caso seja urgente, sinalizar para a Documentação.'
+        action_verifica_status = 'Sempre verificar se numeração no GED está em uma das seguintes atividades:' + ', '.join(atividades)
+        erro_num = str(erro_num)
+        if "'Erro 1'" in erro_num:
+            text_error += ' O tipo de documento não foi informado'
+            text_actions.append(action_inserir_tipo_item)
+            text_actions.append(action_verificar_navegador)
+        elif "'Erro 2'" in erro_num:
+            text_error += ' O ambiente não foi informado'
+            text_actions.append(action_inserir_ambiente)
+            text_actions.append(action_verificar_navegador)
+        elif ("'Erro 3'" in erro_num) or ("'Erro 6'" in erro_num) or ("'Erro 11'" in erro_num):
+            text_error += ' O Documento não foi encontrado no Ambiente selecionado'
+            text_actions.append(action_verificar_tipo_item)
+            text_actions.append(action_verificar_ambiente)
+            text_actions.append(action_verificar_numeracao)
+            text_actions.append(action_verificar_navegador)
+        elif "'Erro 4'" in erro_num:
+            text_error += ' Falha na conexão com o greendocs'
+            text_actions.append(action_verificar_aguardar)
+        elif "'Erro 5'" in erro_num:
+            text_error += ' Problema interno -> A pasta informada não é um diretório válido'
+            text_actions.append(action_contactar_setor_resposavel)
+        elif "'Erro 7'" in erro_num:
+            text_error += ' O Documento não está em um Status que permita o Upload do documento'
+            text_actions.append(action_contate_documentacao)
+            text_actions.append(action_verifica_status)
+        elif "'Erro 8'" in erro_num:
+            text_error += ' Formato do arquivo não encontrado'
+            text_actions.append(action_ajustar_formato_arquivo)
+        elif "'Erro 9'" in erro_num:
+            text_error += ' O status do documento não foi encontrado no ambiente'
+            text_actions.append(action_contactar_setor_resposavel)
+        elif ("'Erro 10'" in erro_num) or ("'Erro 18'" in erro_num):
+            text_error += ' Falha ao alterar documento, o arquivo não foi alterado'
+            text_actions.append(action_verificar_aguardar)
+            text_actions.append(action_eviar_o_arquivo_individual)
+        elif ("'Erro 12'" in erro_num) or ("'Erro 13'" in erro_num):
+            text_error += ' Falha ao obter o número da revisão'
+            text_actions.append(action_contactar_setor_resposavel)
+        else:
+            text_error += ' Problema interno'
+            text_actions.append(action_contactar_setor_resposavel)
+
+        final_text = "<strong style='color:red'>" + text_error + '</strong><br><br>'
+        final_text += "<strong style='color:yellow'> Ações Possíveis:</strong><br>"
+        final_text += '<ul>' + "".join([f"<li>{i}</li>"for i in text_actions]) + '</ul>'
+
+        return final_text
+
 
     def download_doc(self, nome_doc):
         """
@@ -132,7 +204,7 @@ class A1FerRobodoc(ProgressTask):
         request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
         log_documentacao_request(url, 'GET', DEVEL )
         if request1.reason != 'OK':
-            raise Exception(f'Erro 3: O documento {nome_doc} não foi encontrado no ambiente {self.tipo_item}')
+            raise Exception(f'Erro 3')
         #Verificar possíveis erros.
         arq = ospath.join(self.path, request1.json()['Arquivos'][0]['Nome_Arquivo'])
         url2 = f'https://{self.ambiente}/api/v2/files?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}'
@@ -174,7 +246,7 @@ class A1FerRobodoc(ProgressTask):
                 request1 = get(url, timeout=15, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
                 log_documentacao_request(url, 'GET', DEVEL)
             except:
-                raise Exception('Erro 4: Falha na conexão com o greendocs')
+                raise Exception('Erro 4')
             if self.__task:
                 self.update_progress(1, 'Verifica se tem documentos em pendência.')
             if self.tipo_item == 30083:
@@ -228,7 +300,7 @@ class A1FerRobodoc(ProgressTask):
             elif ospath.isdir(self.path):
                 list_dir = [x for x in listdir(self.path)]
             else:
-                raise Exception('Erro 5: A pasta informada não é um diretório válido.')
+                raise Exception('Erro 5')
         #Prepara a lista de documentos para a etapa de verificação.
         list_docs = []
         supported_ext = ('.xlsx', '.xls', '.dwg', '.DWG', '.docx', '.doc', '.pdf', '.zip')
@@ -298,7 +370,7 @@ class A1FerRobodoc(ProgressTask):
             log_documentacao_request(url, 'GET', DEVEL)
             response_doc = request1.json()
             if not response_doc:
-                raise Exception(f'Erro 6: O documento {nome_doc} não foi encontrado no ambiente {self.tipo_item}')
+                raise Exception(f'Erro 6')
             elif type(response_doc) == list:
                 response_doc = response_doc[0]
             nome_doc = response_doc.get('Nome_Documento')
@@ -646,7 +718,7 @@ class A1FerRobodoc(ProgressTask):
             pdf_file.close()
             remove(file)
         else:
-            raise Exception('Erro 8: Formato não suportado')
+            raise Exception('Erro 8')
         #Deixa todos os textos em caixa baixa.
         text_data = text_data.strip().lower()
         return text_data
@@ -782,7 +854,7 @@ class A1FerRobodoc(ProgressTask):
                                 else:
                                     file_data[crop.crop_atributo] = [(crop.id, text)]
         else:
-            raise Exception('Erro 8: Formato não suportado')
+            raise Exception('Erro 8')
         return file_data, template_out
 
     def get_status(self, nome_doc):
@@ -806,7 +878,7 @@ class A1FerRobodoc(ProgressTask):
         request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
         log_documentacao_request(url, 'GET', DEVEL)
         if request1.reason != 'OK':
-            raise Exception(f'Erro 9: O status do documento {nome_doc} não foi encontrado no ambiente {self.tipo_item}')
+            raise Exception(f'Erro 9')
         response_doc = request1.json()
         key = 'Resumo_da_Critica'
         if self.tipo_item == 30024:
@@ -1042,7 +1114,7 @@ class A1FerRobodoc(ProgressTask):
         request1 = put(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
         log_documentacao_request(url, 'PUT', DEVEL)
         if request1.reason != 'OK':
-            raise Exception('Erro 10: Falha ao alterar documento, o arquivo não foi alterado.')
+            raise Exception('Erro 10')
         reason = 'Campos do greendocs atualizados'
         if request1.reason == 'OK':
             reason = f'{reason} com sucesso.'
@@ -1065,7 +1137,7 @@ class A1FerRobodoc(ProgressTask):
         """
         print(f'Está enviando email: \n\n{subject} \n\n {message_text}')
         message = MIMEMultipart()
-        env_email = 'robodoc@a1.com.br'
+        env_email = email_documentacao#'robodoc@a1.com.br'
         if self.send_email:
             message["To"] = ', '.join(email_to)
             email_to.append(env_email)
@@ -1084,9 +1156,20 @@ class A1FerRobodoc(ProgressTask):
         message.attach(MIMEText(message_text, "html"))  # Anexa a mensagem ao e-mail
         corpo = message.as_string()
 
-        with smtplib.SMTP("smtp.a1.ind.br", 25) as server:
-            server.sendmail(env_email, emails, corpo.encode('utf-8'))
-            server.quit()
+        s = smtplib.SMTP('smtp.office365.com', 587)
+        s.ehlo()
+        s.starttls()
+        s.ehlo()
+        s.login(email_documentacao, password_email_documentacao)
+        try:
+            s.send_message(message)
+            s.close()
+        except smtplib.SMTPRecipientsRefused:
+            return
+
+        # with smtplib.SMTP("smtp.a1.ind.br", 25) as server:
+        #     server.sendmail(env_email, emails, corpo.encode('utf-8'))
+        #     server.quit()
 
     def check_files(self, user, auto_check):
         """
@@ -1106,6 +1189,7 @@ class A1FerRobodoc(ProgressTask):
         list_docs = self.get_docs(auto_check)
         # Faz a verificação se existir documentos.
         ratio_ok, ratio_error, ratio_fail = 0, 0, 0
+        report_list = list()
         if list_docs:
             # Inicia o relatório no banco de dados.
             if self.__task:
@@ -1115,12 +1199,12 @@ class A1FerRobodoc(ProgressTask):
             else:
                 report_id = 0
             if auto_check:
-                report_list = ('Verificação finalizada dos documentos que estavam na atividade '
+                report_list.append('Verificação finalizada dos documentos que estavam na atividade '
                                f'verificação da documentação até {strftime("%H:%M:%S %d/%m/%Y")} '
                                'e que ainda não foram verificados em um intervalo de 20min '
                                'pela versão atual da ferramenta<br><br>')
             else:
-                report_list = 'Verificação finalizada dos documentos carregados. <br><br>'
+                report_list.append('Verificação finalizada dos documentos carregados. <br><br>')
             tam = len(list_docs)
             arq = 1
             for file, nome_doc, clear in list_docs:
@@ -1195,12 +1279,14 @@ class A1FerRobodoc(ProgressTask):
                 report_text = ''
                 # {id: (descrição, valor esperado, campo, valor encontrado)}
                 for x in text_error:
-                    report_text += f'   ● {x}: {text_error[x][2]} ; referência: {text_error[x][1]}<br>'
-                report_text = (f'Data: {strftime("%H:%M:%S %d/%m/%Y")}<br>'
-                               f'Nome Documento: {meta["nome_doc"]}<br>Arquivo: {ospath.basename(file)}<br>Ambiente: '
-                               f'{self.ambiente}<br>OS: {meta["os_doc"]}<br><br>'
-                               f'{report_text}' f'<br>Info: {reason}<br>' f'<br>{"-"*150}<br><br>')
-                report_list += report_text
+                    report_text += f'   ● <strong> {x} </strong>: {text_error[x][2]} ' \
+                                   f'<br> <strong> referência </strong>: {text_error[x][1]}<br>'
+                report_text = f'<strong> Data </strong>: {strftime("%H:%M:%S %d/%m/%Y")}<br>'\
+                               f'<strong> Nome Documento </strong>: {meta["nome_doc"]}<br>'\
+                               f'<strong> Arquivo </strong>: {ospath.basename(file)}<br>'\
+                               f'{report_text}' f'<br>'\
+                               f'<strong> Info </strong>: {reason}<br>' f'<br>{"-"*150}<br><br>'
+                report_list.append(report_text)
                 if self.__task:
                     c = self.update_progress(c, f'Arquivo {arq} de {tam}, cadastrando os dados no banco.')
                 # Cadastro no banco de dados.
@@ -1297,7 +1383,7 @@ class A1FerRobodoc(ProgressTask):
             print(request1.text)
         # Falha na busca
         if not(request1.ok and request1.json()):
-            raise Exception('Erro 11: Falha na busca')
+            raise Exception('Erro 11')
 
         response_doc = request1.json()
         # Obtem o número da revisão pelo ID.
@@ -1305,16 +1391,16 @@ class A1FerRobodoc(ProgressTask):
         request_id = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
         log_documentacao_request(url, 'GET', DEVEL)
         if not request_id.ok:
-            raise Exception('Erro 12: Falha ao obter o número da revisão.')
+            raise Exception('Erro 12')
         else:
             if not request_id.json():
-                raise Exception('Erro 12: Falha ao obter o número da revisão.')
+                raise Exception('Erro 12')
         num_rev = request_id.json()['Numero_Revisao']
         num_rev = str(num_rev).strip()
         if num_rev.isdigit():
             num_rev = int(num_rev)
         else:
-            raise Exception('Erro 13: A revisão deve ser um número inteiro.')
+            raise Exception('Erro 13')
         nome_doc = response_doc.get('Nome_Documento')
         nome_atividade = response_doc.get('NomeAtividade')
         num_os = response_doc.get('Numero_da_OS')
@@ -1342,7 +1428,7 @@ class A1FerRobodoc(ProgressTask):
         else:
             report_id = 0
         if not self.path:
-            raise Exception('Erro 14: Pasta não foi informada')
+            raise Exception('Erro 14')
         elif ospath.isfile(self.path):
             basename = ospath.splitext(self.path)[0]
             dict_dir = {basename:[self.path]}
@@ -1357,7 +1443,7 @@ class A1FerRobodoc(ProgressTask):
         if self.__task:
             self.new_progress(tam)
             self.update_progress(c, 'Carregando arquivos')
-        report_list = ''
+        report_list = list()
         ratio_ok, ratio_error, ratio_fail = 0, 0, 0
         for key in dict_dir:
             file = dict_dir[key][0]  # primeiro arquivo
@@ -1413,10 +1499,12 @@ class A1FerRobodoc(ProgressTask):
                     if a1verify_status != {}:  # Se o status não for OK, reprova o upload
                         break  # Se um arquivo for reprovado, todos são.
             if num_os == None:
-                report_list += (f'Data: {strftime("%H:%M:%S %d/%m/%Y")}<br>'
-                               f'Arquivo: {ospath.basename(file)}<br>Ambiente: {self.ambiente}<br>OS: {num_os}<br>'
-                               f'Erro: Não há uma os <br>'
-                               f'<br>{"-" * 150}<br><br>')
+                report_list += f'<strong> Data </strong>: {strftime("%H:%M:%S %d/%m/%Y")}<br>' \
+                               f'<strong> Arquivo </strong>: {ospath.basename(file)}<br>' \
+                               f'<strong> Erro </strong>: Não há uma os <br>' \
+                               f'<strong> OS </strong>: {num_os}<br>'\
+                               f'<br>{"-" * 150}<br><br>'
+
                 continue
             # Contabiliza o erro encontrado pelo A1Verify se houver.
             if a1verify_status:  # Se o status não for um dicionário vazio
@@ -1447,7 +1535,7 @@ class A1FerRobodoc(ProgressTask):
                         request1 = put(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
                         log_documentacao_request(url, 'PUT', DEVEL)
                         if not request1.ok:
-                            raise Exception('Erro 15: Falha ao alterar o fluxo.')
+                            raise Exception('Erro 15')
                         # Verifica se o documento já foi finalizado para subir revisão
                         campos = f'"Usuario_elaborador":"{user["name"]}", "Entrega_realizada":"{strftime("%d/%m/%Y %H:%M:%S")}", "Observacao":"{observation}"'
                         if nome_atividade in atividades[2:]:
@@ -1458,7 +1546,7 @@ class A1FerRobodoc(ProgressTask):
                             request1 = put(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
                             log_documentacao_request(url, 'PUT', DEVEL)
                             if not request1.ok:
-                                raise Exception('Erro 16: Falha ao subir revisão')
+                                raise Exception('Erro 16')
                             method = post
                         else:
                             #Atualiza os campos.
@@ -1467,7 +1555,7 @@ class A1FerRobodoc(ProgressTask):
                             request1 = put(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
                             log_documentacao_request(url, 'PUT', DEVEL)
                             if not request1.ok:
-                                raise Exception('Erro 17: Falha ao atualizar campo')
+                                raise Exception('Erro 17')
                             method = put
                         #Upload do arquivo.
                         up = {ospath.basename(files): open(files, 'rb') for files in dict_dir[key]}  # upload de multiplos arquivos
@@ -1475,14 +1563,14 @@ class A1FerRobodoc(ProgressTask):
                         request1 = method(urlf,files=up,auth=HTTPBasicAuth(grendocs_user, grendocs_password))
                         log_documentacao_request(urlf, 'POST', DEVEL)
                         if not request1.ok:
-                            raise Exception('Erro 18: Falha ao realizar o upload do arquivo.')
+                            raise Exception('Erro 18')
                         ratio_ok += 1
                         error = False
                     else:
                         status = 'Não Conforme'
                         reason = 'não foram alterados.'
                         ratio_error += 1
-                        text_error = {1:(f'Documento na atividade {nome_atividade}', f'Atividade esperada {atividades}')}
+                        text_error = {1: f"'Erro 7'"}
                         error = True
                 except Exception as err:
                     reason = 'podem conter dados incorretos.'
@@ -1495,12 +1583,14 @@ class A1FerRobodoc(ProgressTask):
                 # Documento não conforme
                 error_desc = ''
                 for key_error in text_error:
-                    error_desc += f'{text_error[key_error]}, '
-                report_text = (f'Data: {strftime("%H:%M:%S %d/%m/%Y")}<br>'
-                               f'Arquivo: {ospath.basename(file)}<br>Ambiente: {self.ambiente}<br>OS: {num_os}<br>'
-                               f'Erro: {error_desc}<br>'
-                               f'<br>{"-" * 150}<br><br>')
-                report_list += report_text
+                    error_desc += f'{self.gera_erro(text_error[key_error], atividades)} '
+                report_text = f'<strong> Data </strong>: {strftime("%H:%M:%S %d/%m/%Y")}<br>'\
+                               f'<strong> Arquivo </strong>: {ospath.basename(file)}<br>'\
+                               f'<strong> Status Documento </strong>: {nome_atividade}<br>'\
+                               f'<strong> OS </strong>: {num_os}<br>'\
+                               f'<strong> Erro </strong> : {error_desc}<br>'\
+                               f'<br>{"-" * 150}<br><br>'
+                report_list.append(report_text)
             c+=1
             if self.__task:
                 self.update_progress(c, 'Carregando arquivos')
@@ -1512,8 +1602,8 @@ class A1FerRobodoc(ProgressTask):
                 new_document(report_id, ext, nome_doc, file, num_os, status, reason, disciplina, tipo_doc, nome_atividade, num_rev, dtime, text_error)
         # Manda o email para o usuário com o report dos documentos que não deram certo.
         if report_list:
-            report_list = ('Olá!<br><br>' 'Segue abaixo os documentos que acusaram <b>erro</b> na tentativa de envio, ' 
-                           'favor entrar em contato com a documentação para regularizar.<br><br>') + report_list
+            report_list = 'Olá!<br><br>' 'Segue abaixo os documentos que acusaram <b>erro</b> na tentativa de envio, ' \
+                           'favor entrar em contato com a documentação para regularizar.<br><br>' + ''.join(report_list)
             self.robodoc_emails(report_list, [f'{user["username"]}@a1.com.br', 'documentos@a1.com.br'],
                                 '[RoboDoc] Erro no envio de documentos')
         ratio_ok /= tam
