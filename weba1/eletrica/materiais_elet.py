@@ -16,10 +16,11 @@ from .tipicos import CadControl
 
 def create_list_materials(list_files_com_tampa, list_files_sem_tampa, num_os, tipo_material, band_ele):
 
-    obj_tipo_material = TbLstMatTipoMateriais.objects.get(tb_lst_mat_tipo_mater_nome=tipo_material)
+    obj_tipo_material = TbLstMatTipoMateriais.objects.get(tb_lst_mat_tipo_mater_id=tipo_material)
 
     obj_os = TbOsProjeto.objects.get(tb_os_p_num=num_os)
 
+    df_com_tampa = pd.read_excel()
     for file_tampa in list_files_com_tampa:
         print(file_tampa)
 
