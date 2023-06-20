@@ -1631,6 +1631,7 @@ def insert_or_update_equip(Equip, Motor, NumOs):
                 InfoMotor.tb_info_motor_tipo_rotor = MotorAdjusted['TRotor']
                 InfoMotor.tb_info_motor_tipo_motor = MotorAdjusted['TMotor']
                 InfoMotor.tb_info_motor_carcaca = MotorAdjusted['Carcaca']
+                InfoMotor.tb_info_motor_fp_partida = MotorAdjusted['FpPartida']
                 InfoMotor.save()
             msg_return = f'{ObjEqp.tb_eq_ele_tag} Atualizado com sucesso!!'
         except IntegrityError:
@@ -1657,7 +1658,8 @@ def insert_or_update_equip(Equip, Motor, NumOs):
                                                 tb_info_motor_ip_in=MotorAdjusted['IpIn'],
                                                 tb_info_motor_tipo_rotor=MotorAdjusted['TRotor'],
                                                 tb_info_motor_tipo_motor=MotorAdjusted['TMotor'],
-                                                tb_info_motor_carcaca=MotorAdjusted['Carcaca'])
+                                                tb_info_motor_carcaca=MotorAdjusted['Carcaca'],
+                                                tb_info_motor_fp_partida=MotorAdjusted['FpPartida'])
                 RegisterInfoMotor.save()
 
             msg_return = f'{Eqp.tb_eq_ele_tag} registrado com sucesso!!'
@@ -3917,7 +3919,7 @@ def return_datas_partida_motor(ObjCarga, corrente):
     ip_in = ObjInfoMotor.tb_info_motor_ip_in
     if not ip_in:
         ip_in = 1
-    corrente_partida = corrente * ip_in
+    corrente_partida = corrente * float(ip_in)
     if ObjInfoMotor.tb_info_motor_fp_partida:
         fator_potencia_pt = ObjInfoMotor.tb_info_motor_fp_partida
     tipo_partida = ObjInfoMotor.tb_info_motor_id_tp.tb_tp_tipo if ObjInfoMotor.tb_info_motor_id_tp else 'DIRETA'
@@ -4075,7 +4077,7 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
                                 pk=ObjConfigCC.tb_c_cc_bt_id_sistema).tb_sis_lig_tipo
                             id_cabo = ObjConfigCC.tb_c_cc_bt_id_cabo
                             ObjTipoCaboBt = cc_md.TbTipoCabosBt.objects.get(pk=id_cabo)
-                            class_isol = f'{ObjTipoCaboBt.tb_tpc_bt_isol_mim / 100}/{ObjTipoCaboBt.tb_tpc_bt_isol_max / 100}'
+                            class_isol = f'{ObjTipoCaboBt.tb_tpc_bt_isol_mim / 1000}/{ObjTipoCaboBt.tb_tpc_bt_isol_max / 1000}'
                             isol = f'{ObjTipoCaboBt.tb_tpc_bt_material_isol}/{ObjTipoCaboBt.tb_tpc_bt_material_externo}'
                         else:
                             desc_status = result_calc['data']
@@ -4675,7 +4677,7 @@ def return_cub_gav_in_lig(ObjLig, orig=False):
     ObjGav = TbGav.objects.get(pk=ObjLig.__dict__[field]) if ObjLig.__dict__[field] else None
     return f'{ObjGav.tb_gav_id_cub.tb_cub_nome}/{ObjGav.tb_gav_nome}' if ObjGav else '-'
 
-def discover_formacao_cabo_exists(method_calc, ObjLig):
+def discover_formacao_cabo_exists(method_calc, ObjLig, pdms=False):
     """
     Pega a formacao do cabo existente
     Parameters
@@ -4692,11 +4694,35 @@ def discover_formacao_cabo_exists(method_calc, ObjLig):
             formacao = cc_md.TbSistemaLigacao.objects.get(pk=TbConfigCalcCabosBt.objects.get(tb_c_cc_bt_id_func_os=ObjLig.tb_lig_id_fos).tb_c_cc_bt_id_sistema).tb_sis_lig_tipo if ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tensao < 1000 else '3F'
         else:
             formacao = TbFormacaoCabo.objects.get(tb_formacao_id_fos=ObjLig.tb_lig_id_fos).tb_formacao_n_or_t
+
+        if pdms:
+            formacao = formacao_padrao_lst_cabos_pdms(formacao)
     elif ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo == tipo_funcao_sinal:
         formacao = TbSetupSinais.objects.get(tb_setup_sin_id_sinais_os=ObjLig.tb_lig_id_sos).tb_setup_sin_id_form.tb_form_desc
     else:
         formacao = TbSetupAcessorios.objects.get(tb_setup_acess_id_acess_os=ObjLig.tb_lig_id_acess_os).tb_setup_acess_id_form.tb_form_desc
     return formacao
+
+
+def formacao_padrao_lst_cabos_pdms(formacao):
+    formacao_splited = formacao.split(' + ')
+    num_cabos = 0
+    sh = False
+    for fase in formacao_splited:
+        if 'F' in fase:
+            if fase[0] == 'F':
+                num_cabos += 1
+            else:
+                num_cabos += int(fase[0])
+        elif 'N' in fase or 'T' in fase:
+            num_cabos += 1
+        elif 'SH' in fase:
+            sh = True
+
+    str_return = f"{num_cabos} x 1 + sh" if sh else f"{num_cabos} x 1"
+    return str_return
+
+
 
 
 @shared_task(bind=True, name='eletrica.utils.file_import_rotas')
@@ -4900,7 +4926,7 @@ def export_lista_cabos_pdms(self, osnum, area, debug=False):
         line_insert_values += 2
         cell_origem = sheet.cell(column=column_index_from_string(map_index_cols_export_lc_pdms[key_circuito_export_lc_pdms][key_col_min_map_export_lc_pdms]),
                                  row=line_insert_values)
-        cell_origem.value = f'ORIGEM: {origem}'
+        cell_origem.value = f'ORIGEM:{origem}'
         cell_origem.border = format_border
         cell_origem.fill = bg_color_origem
         cell_origem.font = format_str_origem
@@ -4960,7 +4986,7 @@ def get_datas_for_export_lc_pdms(ObjArea, ObjOs, only_cabos=False):
                 dict_append[key_circuito_export_lc_pdms] = ObjLcTags.tb_lc_tags_tag_cabo.replace(' ', '_')
                 dict_append[key_tipo_export_lc_pdms] = ObjLcTags.tb_lc_tags_isol
                 dict_append[key_class_isol_export_lc_pdms] = f'{ObjLcTags.tb_lc_tags_class_isol} kV'
-                dict_append[key_formacao_export_lc_pdms] = discover_formacao_cabo_exists(ObjLc.tb_lista_cabos_method_calc, ObjLig)
+                dict_append[key_formacao_export_lc_pdms] = discover_formacao_cabo_exists(ObjLc.tb_lista_cabos_method_calc, ObjLig, pdms=True)
                 dict_append[key_sec_export_lc_pdms] = ObjLc.tb_lista_cabos_id_sec.tb_sec_nc_mm2
                 dict_append[key_origem_export_lc_pdms] = origem
                 dict_append[key_destino_export_lc_pdms] = destino

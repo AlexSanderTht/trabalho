@@ -270,6 +270,7 @@ async function FillFieldsEqp(InfoEqp, All){
         document.getElementById('CargaTipoMotor').value = DadosMotor['tipo_motor']
         document.getElementById('CargaCarcaca').value = DadosMotor['carcaca']
         document.getElementById('CargaIpIn').value = DadosMotor['ip_in']
+        document.getElementById('CargaFpPartida').value = DadosMotor['fp_partida']
         $('#CargaTipoPartida').val(DadosMotor['Partida'])
         change_tipo_partida()
     }
@@ -321,6 +322,8 @@ function VerifyAndGetDatasMotor(){
     var TRotor = document.getElementById('CargaTipoRotor').value
     var NPolos = document.getElementById('CargaPolos').value
     var RPM = document.getElementById('CargRPM').value
+    var fp_partida = document.getElementById('CargaFpPartida').value
+
     if(TPartida=="none"){
         datas_with_error.push('Selecione um Tipo de partida')
     }
@@ -364,7 +367,8 @@ function VerifyAndGetDatasMotor(){
             'TMotor': TMotor,
             'TRotor': TRotor,
             'NPolos': NPolos,
-            'Rot': RPM
+            'Rot': RPM,
+            'FpPartida': fp_partida
         }
     }
 }

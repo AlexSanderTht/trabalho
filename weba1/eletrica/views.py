@@ -632,6 +632,7 @@ class RetornaEqpInfo(View):
             TipoRotor = ''
             TipoMotor = ''
             IpIn = ''
+            fp_partida = ''
             if Carcaca:
                 nome_carcaca = Carcaca
 
@@ -653,8 +654,12 @@ class RetornaEqpInfo(View):
             if ObjMotor.tb_info_motor_ip_in:
                 IpIn = ObjMotor.tb_info_motor_ip_in
 
+            if ObjMotor.tb_info_motor_fp_partida:
+                fp_partida = ObjMotor.tb_info_motor_fp_partida
+
             Motor = {'rotacao': rotacao, 'npolos': Npolos, 'tipo_rotor': TipoRotor,
-                     'tipo_motor': TipoMotor, 'carcaca': nome_carcaca, 'Partida': id_partida, 'ip_in': IpIn}
+                     'tipo_motor': TipoMotor, 'carcaca': nome_carcaca, 'Partida': id_partida, 'ip_in': IpIn,
+                     'fp_partida': fp_partida}
         datas_return = {}
         datas_return['Eqp'] = Equipamento
         if Motor:
@@ -1241,8 +1246,8 @@ class FTagCaractere(View):
 class CreateTagsInOs(View):
 
     def get(self, request):
-        task = create_cabos_in_os.delay(request.COOKIES['OS'], request.COOKIES['Area'])
-        # task = create_cabos_in_os(request.COOKIES['OS'], debug=True)
+        # task = create_cabos_in_os.delay(request.COOKIES['OS'], request.COOKIES['Area'])
+        task = create_cabos_in_os(request.COOKIES['OS'], request.COOKIES['Area'], debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
