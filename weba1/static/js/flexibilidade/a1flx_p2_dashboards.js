@@ -605,7 +605,7 @@ function ProcessarData(PipeFlexFiltrado, DataAtual)
 }
 function CriarGraficoStatusSemana()
 {
-     $("#ErrosData").html('')
+    $("#ErrosData").html('')
     if($("#DataInicial").val() && $("#DataFinal").val())
     {
 
@@ -613,7 +613,7 @@ function CriarGraficoStatusSemana()
         var DataFinal = convertDateToUTC(new Date($("#DataFinal").val()))
         if(DataFinal < DataInicial)
         {
-             $("#ErrosData").html(`<div class="alert alert-danger" role="alert">
+            $("#ErrosData").html(`<div class="alert alert-danger" role="alert">
             A data final deve ser maior que a inicial!
             </div>`)
         }
@@ -690,6 +690,7 @@ function CriarGraficoStatusSemana()
             var ValoresF3 = []
             var ValoresF4 = []
             var ValoresProgresso = []
+            var ValoresTotalLinhas = []
             for(var i = 0; i < Semanas.length; i++)
             {
                 ValoresF0.push({x: Semanas[i].Data, y: Semanas[i].F0})
@@ -699,6 +700,7 @@ function CriarGraficoStatusSemana()
                 ValoresF3.push({x: Semanas[i].Data, y: Semanas[i].F3})
                 ValoresF4.push({x: Semanas[i].Data, y: Semanas[i].F4})
                 ValoresProgresso.push({x: Semanas[i].Data,y: (Semanas[i].F0 * StatusF0.tb_st_weitgh) + (Semanas[i].F1 * StatusF1.tb_st_weitgh) + (Semanas[i].F1R * StatusF1R.tb_st_weitgh) + (Semanas[i].F2 * StatusF2.tb_st_weitgh) + (Semanas[i].F3 * StatusF3.tb_st_weitgh) + (Semanas[i].F4 * StatusF4.tb_st_weitgh)})
+                ValoresTotalLinhas.push({x: Semanas[i].Data, y: Semanas[i].F0 + Semanas[i].F1 + Semanas[i].F1R + Semanas[i].F2 + Semanas[i].F3 + Semanas[i].F4})
                 DadosF0.push({"Semana": Semanas[i].Data, "Data": Semanas[i].F0})
                 DadosF1.push({"Semana": Semanas[i].Data, "Data": Semanas[i].F1})
                 DadosF1R.push({"Semana": Semanas[i].Data, "Data": Semanas[i].F1R})
@@ -708,74 +710,74 @@ function CriarGraficoStatusSemana()
             }
 
          var SF0 = {
-              label: 'F0',
-              data: ValoresF0,
-              backgroundColor: "#e7eb9d",
-              borderColor: "#e7eb9d",
-              fill: false,
-              pointHoverRadius: 8,
-              pointHoverBackgroundColor: 'white',
-              hoverBorderWidth : '5'
+            label: 'F0',
+            data: ValoresF0,
+            backgroundColor: "#e7eb9d",
+            borderColor: "#e7eb9d",
+            fill: false,
+            pointHoverRadius: 8,
+            pointHoverBackgroundColor: 'white',
+            hoverBorderWidth : '5'
          }
          var SF1 = {
-              label: 'F1',
-              data: ValoresF1,
-              backgroundColor: "#f8b65e",
-              borderColor: "#f8b65e",
-              fill: false,
-              pointHoverRadius: 8,
-              pointHoverBackgroundColor: 'white',
-              hoverBorderWidth : '5'
+            label: 'F1',
+            data: ValoresF1,
+            backgroundColor: "#f8b65e",
+            borderColor: "#f8b65e",
+            fill: false,
+            pointHoverRadius: 8,
+            pointHoverBackgroundColor: 'white',
+            hoverBorderWidth : '5'
          }
          var SF1R = {
-              label: 'F1.1',
-              data: ValoresF1R,
-              backgroundColor: "#cea774",
-              borderColor: "#cea774",
-              fill: false,
-              pointHoverRadius: 8,
-              pointHoverBackgroundColor: 'white',
-              hoverBorderWidth : '5'
+            label: 'F1.1',
+            data: ValoresF1R,
+            backgroundColor: "#cea774",
+            borderColor: "#cea774",
+            fill: false,
+            pointHoverRadius: 8,
+            pointHoverBackgroundColor: 'white',
+            hoverBorderWidth : '5'
          }
          var SF2 = {
-              label: 'F2',
-              data: ValoresF2,
-              backgroundColor: "#ff6060",
-              borderColor: "#ff6060",
-              fill: false,
-              pointHoverRadius: 8,
-              pointHoverBackgroundColor: 'white',
-              hoverBorderWidth : '5'
+            label: 'F2',
+            data: ValoresF2,
+            backgroundColor: "#ff6060",
+            borderColor: "#ff6060",
+            fill: false,
+            pointHoverRadius: 8,
+            pointHoverBackgroundColor: 'white',
+            hoverBorderWidth : '5'
          }
          var SF3 = {
-              label: 'F3',
-              data: ValoresF3,
-              backgroundColor: "#6efa75",
-              borderColor: "#6efa75",
-              fill: false,
-              pointHoverRadius: 8,
-              pointHoverBackgroundColor: 'white',
-              hoverBorderWidth : '5'
+            label: 'F3',
+            data: ValoresF3,
+            backgroundColor: "#6efa75",
+            borderColor: "#6efa75",
+            fill: false,
+            pointHoverRadius: 8,
+            pointHoverBackgroundColor: 'white',
+            hoverBorderWidth : '5'
          }
          var SF4 = {
-              label: 'F4',
-              data: ValoresF4,
-              backgroundColor: "#6e90fa",
-              borderColor: "#6e90fa",
-              fill: false,
-              pointHoverRadius: 8,
-              pointHoverBackgroundColor: 'white',
-              hoverBorderWidth : '5'
+            label: 'F4',
+            data: ValoresF4,
+            backgroundColor: "#6e90fa",
+            borderColor: "#6e90fa",
+            fill: false,
+            pointHoverRadius: 8,
+            pointHoverBackgroundColor: 'white',
+            hoverBorderWidth : '5'
          }
          var SFProgresso = {
-              label: 'Avanço Geral',
-              data: ValoresProgresso,
-              backgroundColor: "#444e4a",
-              borderColor: "#444e4a",
-              fill: false,
-              pointHoverRadius: 8,
-              pointHoverBackgroundColor: 'white',
-              hoverBorderWidth : '5'
+            label: 'Avanço Geral',
+            data: ValoresProgresso,
+            backgroundColor: "#444e4a",
+            borderColor: "#444e4a",
+            fill: false,
+            pointHoverRadius: 8,
+            pointHoverBackgroundColor: 'white',
+            hoverBorderWidth : '5'
          }
          var ContainerGrafico = document.getElementById("GraficoStatusSemana")
          ContainerGrafico.innerHTML = ""
@@ -809,17 +811,35 @@ function CriarGraficoStatusSemana()
                           label: function(tooltipItems, data) {
                                 if(tooltipItems.datasetIndex === 0)
                                 {
-                                    var Porcentagem = (Math.round((parseFloat(tooltipItems.formattedValue.replace(',','.'))*10000/TotalLinhasFiltro))/100)
-                                    return "Avanço Geral: " + Porcentagem + "%";
+                                    // Calculo do avanço geral usando o total de linhas na data avaliada
+                                    var Porcentagem = (Math.round((parseFloat(tooltipItems.formattedValue.replace(',','.'))*10000/ValoresTotalLinhas[tooltipItems.dataIndex].y))/100)
+                                    if (isNaN(Porcentagem)){
+                                        Porcentagem = 0
+                                    }
+                                    return "Avanço Geral: " + Porcentagem + "%"
                                 }
                                 else
                                 {
-                                   return(tooltipItems.dataset.label + ": " + tooltipItems.formattedValue + " Linhas")
+                                    if(tooltipItems.formattedValue == 1){
+                                        return(tooltipItems.dataset.label + ": " + tooltipItems.formattedValue + " Linha")
+                                    }
+                                    else{
+                                        return(tooltipItems.dataset.label + ": " + tooltipItems.formattedValue + " Linhas")
+                                    }
                                 }
                             },
                             title: function(tooltipItems, data) {
                                     var DataDados = tooltipItems[0].dataset.data[tooltipItems[0].dataIndex].x
                                 return DataDados.getUTCDate() + "/" + parseInt(DataDados.getUTCMonth()+1) + "/" + DataDados.getUTCFullYear()
+                            },
+                            footer: function(tooltipItems, data){
+                                // Número total de linhas na data específica
+                                if(ValoresTotalLinhas[tooltipItems[0].dataIndex].y == 1){
+                                    return 'Total : ' + ValoresTotalLinhas[tooltipItems[0].dataIndex].y + ' Linha'
+                                }
+                                else{
+                                    return 'Total : ' + ValoresTotalLinhas[tooltipItems[0].dataIndex].y + ' Linhas'
+                                }
                             },
                         }
                       },
