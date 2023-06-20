@@ -1439,6 +1439,8 @@ class A1FerRobodoc(ProgressTask):
                 if basename not in dict_dir.keys():
                     dict_dir.update({basename: [ospath.join(self.path, file) for file in listdir(self.path) if basename == ospath.splitext(file)[0]]})
         c = 0
+        atividades = ('Upload Responsável', 'Upload Responsável EXT', 'Disponível para informação',
+                      'Finalizado', 'Finalizado EXT')
         tam = len(dict_dir)
         if self.__task:
             self.new_progress(tam)
@@ -1518,8 +1520,6 @@ class A1FerRobodoc(ProgressTask):
             # Realiza o upload e a atualização do documento no greendocs.
             if not error:
                 try:
-                    atividades = ('Upload Responsável', 'Upload Responsável EXT', 'Disponível para informação',
-                                  'Finalizado', 'Finalizado EXT')
                     #Verifica se o documento foi encontrado.
                     if nome_atividade in atividades:
                         #Altera o fluxo
