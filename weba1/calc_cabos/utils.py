@@ -26,6 +26,7 @@ from celery_progress.backend import ProgressRecorder
 from celery import shared_task
 import numpy as np
 import xlwings as xw
+from contextlib import closing
 from time import sleep
 app_name = 'calc_cabos'
 
@@ -2074,7 +2075,7 @@ def gera_book_excel(self, id_proj, bt, debug=False):
 
     for index, calculo in enumerate(lista_id_calculos):
         if not debug:
-            progress.set_progress(2, 3, f'Percorrendo: {index} de {len(lista_id_calculos)}\nAguarde...')
+            progress.set_progress(2 + (index/len(lista_id_calculos)), 3, f'Percorrendo: {index} de {len(lista_id_calculos)}\nAguarde...')
 
         if bt == 'true':
             #  Banco de BT

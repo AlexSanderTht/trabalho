@@ -1219,7 +1219,7 @@ function FillCalcsInProj(all_calcs){
     var content_table = ``
     for(let id_calc in all_calcs){
         content_table += `<tr class="d-flex-without-important mb-1 rounded">
-                            <td class="tb_f_agrup calc_exist p-0 w-75" onclick="FillCalculoExists(${id_calc}, this);SelectCalcBtSelected(${id_calc});FillCardDatasCalc(${id_calc})" title="${all_calcs[id_calc]}">${FormatTextWithFormatProj(all_calcs[id_calc])}</td>
+                            <td class="tb_f_agrup calc_exist p-0 w-75 text-truncate" onclick="FillCalculoExists(${id_calc}, this);SelectCalcBtSelected(${id_calc});FillCardDatasCalc(${id_calc})" title="${all_calcs[id_calc]}">${FormatTextWithFormatProj(all_calcs[id_calc])}</td>
                             <td data-delete-calc="${id_calc}" class="tb_f_agrup text-danger p-0 w-25" onclick="DeleteCalcInProj(${id_calc})"><i class="fas fa-times-circle text-danger fa-lg"></i></td>
                           </tr>`
     }
@@ -1603,7 +1603,7 @@ function FillCalcsInProjMt(all_calcs){
     var content_table = ``
     for(let id_calc in all_calcs){
         content_table += `<tr class="d-flex-without-important mb-1 rounded">
-                            <td class="tb_f_agrup calc_exist p-0 w-75" onclick="FillFormsCalcExistsMt(${id_calc}, this);SelectCalcMtSelected(${id_calc});FillCardDatasCalcMt(${id_calc})" title="${all_calcs[id_calc]}">${FormatTextWithFormatProj(all_calcs[id_calc], false)}</td>
+                            <td class="tb_f_agrup calc_exist p-0 w-75 text-truncate" onclick="FillFormsCalcExistsMt(${id_calc}, this);SelectCalcMtSelected(${id_calc});FillCardDatasCalcMt(${id_calc})" title="${all_calcs[id_calc]}">${FormatTextWithFormatProj(all_calcs[id_calc], false)}</td>
                             <td data-delete-calc="${id_calc}" class="tb_f_agrup text-danger p-0 w-25" onclick="DeleteCalcMt(${id_calc})"><i class="fas fa-times-circle text-danger fa-lg"></i></td></td>
                           </tr>`
     }
