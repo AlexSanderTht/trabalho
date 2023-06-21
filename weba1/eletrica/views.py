@@ -2570,7 +2570,7 @@ class DatasInTalaLstMat(View):
 class ImportXlsxLstMat(View):
 
     def post(self, request):
-        num_os = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        num_os = request.COOKIES['OS']
         # file_xlsx = upload(request.FILES.get('lst_files_tampa'))
         file_tampa_xlsx = upload(request.FILES.get('FilesComTampa'))
         file_sem_tampa_xlsx = upload(request.FILES.get('FilesSemTampa'))
