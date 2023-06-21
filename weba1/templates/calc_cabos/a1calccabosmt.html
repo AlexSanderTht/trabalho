@@ -86,12 +86,30 @@
                                     <div id="progress-bar-message" class="w-100 text-center"></div>
                                 </div>
 
-                                <div id="progress-box-calc-cabos-book-excel" class="text-center col-lg-12 mt-3 font_size_0_8" hidden>
-                                    <div class='progress-wrapper'>
+                                <div id="progress-box-calc-cabos-book-excel" class="col-lg-12 mt-3 d-flex-without-important flex-column font_size_0_8" hidden>
+                                    <div id="load_gif_book_excel" style="width: 0%;">
+                                        <img id="gif_progress_load_book" class="float-right" style="height: 40px;" src="{% static 'run-sonic.gif' %}" alt="GIF progress-bar">
+                                        <img hidden id="gif_success_load_book" class="float-right" style="height: 40px;" src="{% static 'sonic-success.gif' %}" alt="GIF progress-bar">
+                                    </div>
+                                    <div class='progress-wrapper text-center'>
                                         <div id='progress-bar-calc-cabos-book-excel' class='bordas progress-bar progress-bar-striped progress-bar-animated' style="background-color: #68a9ef; width: 0%;">&nbsp;</div>
-                                    </div><br>
-                                    <div id="progress-bar-message-calc-cabos-book-excel" class="text-center">Aguardando a Inicialização da tarefa ...</div>
+                                    </div>
+                                    <div id="progress-bar-message-calc-cabos-book-excel" class="text-center w-100">Aguardando a Inicialização da tarefa ...</div>
                                 </div>
+                                <script>
+                                    function updateProgressBar(progress) {
+                                        var progressBar = document.getElementById('progress-bar-calc-cabos-book-excel');
+                                        var carGif = document.getElementById('car-gif');
+                                        var progressBarWidth = progressBar.clientWidth;
+                                        var gifWidth = carGif.clientWidth;
+                                        var offset = (progressBarWidth - gifWidth) * progress / 100;
+                                        carGif.style.left = offset + 'px';
+                                    }
+
+                                    // Exemplo de uso: atualize o valor da barra de progresso e chame a função updateProgressBar
+                                    var progress = 30; // Altere este valor para atualizar a barra de progresso
+                                    updateProgressBar(progress);
+                                </script>
                             </div><!--------------------- Fim Botões import/export -------------------->
                         </div><!--------------------- Fim campo projeto -------------------->
                     </div>

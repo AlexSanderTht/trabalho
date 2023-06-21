@@ -2692,6 +2692,8 @@ function GeraBookExcel(bt=true) {
                 document.getElementById("progress-box-calc-cabos-book-excel").hidden = false;
                 $('#table_filter_calc_mt')[0].hidden = true
                 $('#loader_table')[0].hidden = false
+                $('#gif_progress_load_book')[0].hidden = false
+                $('#gif_success_load_book')[0].hidden = true
                 finalizarCronometro()
                 iniciarCronometro()
             },
@@ -2705,6 +2707,8 @@ function GeraBookExcel(bt=true) {
                     onProgress: onProgressCustom
                 })
                 function customSucess(progressBarElement, progressBarMessageElement, result){
+                    $('#gif_progress_load_book')[0].hidden = true
+                    $('#gif_success_load_book')[0].hidden = false
                     progressBarMessageElement.innerHTML = "Sucesso";
                     progressBarElement.style.backgroundColor = '#76ce60';
                     let url_download = '/app/calc_cabos/a1calccabos/GeraBookExcel/' + data["task_id"]
@@ -2723,12 +2727,13 @@ function GeraBookExcel(bt=true) {
                         document.getElementById('table_filter_calc_mt').hidden = true
                         document.getElementById("progress-box-calc-cabos-book-excel").hidden = true
                         finalizarCronometro()
-                    }, 2000)
+                    }, 3000)
                 }
                 function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
                       progressBarElement.style.backgroundColor = '#68a9ef';
                       progressBarMessageElement.innerHTML = progress.description || "";
                       progressBarElement.style.width = progress.percent + "%";
+                      $('#load_gif_book_excel')[0].style.width = progress.percent + "%";
                 }
 
                 function customError(progressBarElement, progressBarMessageElement, excMessage) {
@@ -2740,6 +2745,8 @@ function GeraBookExcel(bt=true) {
                             document.getElementById('loader_table').hidden = true
                             document.getElementById('table_filter_calc_mt').hidden = true
                             document.getElementById("progress-box-calc-cabos-book-excel").hidden = true
+                            $('#gif_progress_load_book')[0].hidden = true
+                            $('#gif_success_load_book')[0].hidden = true
                             finalizarCronometro()
                       }, 2000)
                 }
