@@ -2638,3 +2638,38 @@ class LstMatDatasTipoMat(View):
         ObjTipoMat = TbLstMatTipoMateriais.objects.get(pk=id_tipo_mat)
         return JsonResponse({'return': {'nome': ObjTipoMat.tb_lst_mat_tipo_mater_nome,
                                         'desc': ObjTipoMat.tb_lst_mat_tipo_mater_desc}})
+
+
+class LstMataDeParaTampas(View):
+
+    def post(self, request, id_tipo_mat):
+        datas_front = loads(request.POST.get('datas_front'))
+        ObjTipoMat = TbLstMatTipoMateriais.objects.get(pk=id_tipo_mat)
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        band_ele = datas_front['band_ele']
+        de_para_codes = datas_front['de_para']
+        search_de_para_exists = TbLstMatDeParaTampas.objects.filter(tb_lst_mat_dpt_id_os=ObjOs, tb_lst_mat_dpt_id_tipo_mat=ObjTipoMat, tb_lst_mat_dpt_band_ele=band_ele)
+        if search_de_para_exists:
+            for ObjDePara in search_de_para_exists:
+                ObjDePara.delete()
+        for code in de_para_codes:
+            NewObjDePara = TbLstMatDeParaTampas(tb_lst_mat_dpt_id_os=ObjOs, tb_lst_mat_dpt_id_tipo_mat=ObjTipoMat,
+                                                tb_lst_mat_dpt_band_ele=band_ele, tb_lst_mat_dpt_cod=code['codigo'],
+                                                tb_lst_mat_dpt_cod_tampa=code['codigo_tampa'])
+            NewObjDePara.save()
+        return JsonResponse({'return': 'DePara salvo!!'})
+
+    def get(self, request, id_tipo_mat):
+        ObjTipoMat = TbLstMatTipoMateriais.objects.get(pk=id_tipo_mat)
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        band_ele = request.GET.get('band_ele')
+        lst_return = []
+        search_de_paras = TbLstMatDeParaTampas.objects.filter(tb_lst_mat_dpt_id_os=ObjOs,
+                                                              tb_lst_mat_dpt_id_tipo_mat=ObjTipoMat,
+                                                              tb_lst_mat_dpt_band_ele=band_ele)
+        for ObjDePara in search_de_paras:
+            lst_return.append({
+                'codigo': ObjDePara.tb_lst_mat_dpt_cod,
+                'codigo_tampa': ObjDePara.tb_lst_mat_dpt_cod_tampa
+            })
+        return JsonResponse({'lst_datas': lst_return})

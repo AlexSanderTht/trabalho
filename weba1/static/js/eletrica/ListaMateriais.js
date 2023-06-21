@@ -714,6 +714,79 @@ function TransformPasteInTable(pasted_data){
 }
 
 
+function GetAllMatsDeParaTampa(){
+    let content = document.getElementById('lst_mat_body_table_de_para')
+    return Array.from($.map(content.children, function(element) {return {'codigo': element.children[0].innerText,
+        'codigo_tampa': element.children[1].innerText}}))
+}
+
+function SaveDeParaTampasLstMat(){
+    let all_de_para = GetAllMatsDeParaTampa()
+    let band_ele = ReturnValueSelectedCheckboxBandEle()
+    let tipo_mat = ReturnTipoMatSelectedLstMat()
+    $.ajax({
+        type: "POST",
+        headers: {'X-CSRFToken': csrftokenlst_mat},
+        url: "LstMataDeParaTampas/" + tipo_mat + "/",
+        dataType: 'json',
+        data: {'datas_front': JSON.stringify({
+                'de_para': all_de_para,
+                'band_ele': band_ele
+            })},
+        success: function (data) {
+            SwitchAlertLstMat(data['return'])
+        },
+        failure: function (error) {
+        },
+    });
+}
+
+async function RequestDatasDePara(){
+    let band_ele = ReturnValueSelectedCheckboxBandEle()
+    let tipo_mat = ReturnTipoMatSelectedLstMat()
+    var datas_return
+    await $.ajax({
+        type: "GET",
+        headers: {'X-CSRFToken': csrftokenlst_mat},
+        url: "LstMataDeParaTampas/" + tipo_mat + "/",
+        dataType: 'json',
+        data: {'band_ele': band_ele},
+        success: function (data) {
+            datas_return = data['lst_datas']
+        },
+        failure: function (error) {
+        },
+    });
+    return datas_return
+}
+
+async function FillDeParaExists(){
+    let lst_datas = await RequestDatasDePara()
+    let input_code = document.getElementById('lst_mat_de_para_tampas_cod')
+    let input_code_tampa = document.getElementById('lst_mat_de_para_tampas_cod_tampa')
+    for (let i = 0; i <lst_datas.length;i++){
+        input_code.value = lst_datas[i]['codigo']
+        input_code_tampa.value = lst_datas[i]['codigo_tampa']
+        AdcDeParaTampasLstMat()
+        input_code.value = ''
+        input_code_tampa.value = ''
+    }
+}
+
+async function ShowModalDeParaLstMat(){
+    if(ReturnTipoMatSelectedLstMat() !== '0'){
+        ClearDeParaModal()
+        await FillDeParaExists()
+        $('#modal_de_para_tampas').modal('show')
+    }
+    else{
+        SwitchAlertLstMat('Selecione um tipo de material!!', true)
+    }
+}
+
+function ClearDeParaModal(){
+    document.getElementById('lst_mat_body_table_de_para').innerHTML = ''
+}
 
 
 FillSelectTiposMatTelaPrincialLstMat()
