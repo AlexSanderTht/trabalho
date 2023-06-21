@@ -351,6 +351,17 @@ function DeleFileXlsxLstMat(btn_del){
     btn_del.parentElement.parentElement.remove()
 }
 
+function ReturnMedidaTrechoReto(){
+    let radio_selected = null
+    let all_radios = document.getElementsByName('radios_techo_reto')
+    for (let i = 0; i <all_radios.length;i++){
+        if(all_radios[i].checked){
+            radio_selected = all_radios[i].value
+            break
+        }
+    }
+    return radio_selected
+}
 function SendFileXlsxLstMat(){
     var lst_files_tampa = []
     var lst_files_sem_tampa = []
@@ -358,6 +369,10 @@ function SendFileXlsxLstMat(){
     let items_dropzone_com_tampa = document.getElementById('dropzone_xlsx_tampa_lst_mat').children
     let tipo_material_selected = ReturnTipoMatSelectedLstMat()
     let band_ele = ReturnValueSelectedCheckboxBandEle()
+    let trecho_reto = ReturnMedidaTrechoReto()
+    if(trecho_reto === null){
+        return SwitchAlertLstMat('Selecione a medida do trecho reto!!', true)
+    }
     if(tipo_material_selected === '0'){
         return SwitchAlertLstMat('Selecione um tipo de material!!', true)
     }
