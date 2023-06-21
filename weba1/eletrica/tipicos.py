@@ -24,6 +24,7 @@ from pdf2image import convert_from_path
 from win32com.client import Dispatch
 from time import time
 from django.db.models import Q
+from copy import deepcopy
 
 base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 poppler_path = os.path.join(base_dir, 'poppler-0.68.0', 'bin')
@@ -151,9 +152,7 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
                 # Cria o DataFrame
                 if list_cod_a1_error:
                     raise Exception("Há códigos de materias que não existem no banco!")
-                estrutura_df = {key_item_estrutura_df: [], key_coda1_estrutura_df: [], key_desc_estrutura_df: [],
-                                key_unid_estrutura_df: [], key_quant_estrutura_df: [], key_total_estrutura_df: [],
-                                key_cod_cliente_estrutura_df: []}
+                estrutura_df = deepcopy(df_lista_materiais)
                 # Preenche o DataFrame
                 for key in all_datas:
                     value_cod_cliente = return_data_field_in_tb_material('material_extra_1', all_datas[key]['CODA1']) if check_sapino else '-'

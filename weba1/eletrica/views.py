@@ -42,6 +42,7 @@ import base64
 from django.db.models import Q
 from .teste_tipicos import lista_tipicos
 import random
+from a1hub.utils import save_task_user_id
 
 
 def a1pro_list_options(requests):
@@ -2576,7 +2577,11 @@ class ImportXlsxLstMat(View):
         file_sem_tampa_xlsx = upload(request.FILES.get('FilesSemTampa'))
         tipo_material = request.POST.get('tipo_material_selected')
         band_ele = request.POST.get('band_ele')
-        create_list_materials(file_tampa_xlsx, file_sem_tampa_xlsx, num_os, tipo_material, band_ele)
+        length_bandeja_eletro = 3
+        check_sapino = False
+        check_fabricante = False
+        #create_list_materials.delay(file_tampa_xlsx, file_sem_tampa_xlsx, num_os, tipo_material, band_ele, length_bandeja_eletro, check_sapino, check_fabricante)
+        create_list_materials(file_tampa_xlsx, file_sem_tampa_xlsx, num_os, tipo_material, band_ele, length_bandeja_eletro, check_sapino, check_fabricante, debug=True)
         return JsonResponse({'return': 'aaa'})
 
 

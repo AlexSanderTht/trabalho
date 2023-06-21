@@ -592,3 +592,18 @@ fixacoes_tipos_mat_fc = ['MATERIAL DE FIXAÇÃO', 'BUCHA DE FIXAÇÃO', 'FIXAÇ�
 tala_reta = 'RETA'
 tala_articulada = 'ARTICULADA'
 tala_simples = 'SIMPLES'
+
+df_lista_materiais = {key_item_estrutura_df: [], key_coda1_estrutura_df: [], key_desc_estrutura_df: [],
+                                key_unid_estrutura_df: [], key_quant_estrutura_df: [], key_total_estrutura_df: [],
+                                key_cod_cliente_estrutura_df: []}
+
+
+tampa = 'TAMPA'
+sem_tampa = 'SEM_TAMPA'
+nome_arquivo_material_log_txt = 'file_material_problem.txt'
+dict_calc_materiais_pc = 'PC'
+dict_calc_materiais_quant = 'QUANT'
+column_material_qtd = 'QTD'
+column_material_compr = 'COMPR.'
+column_material_compr_total = 'COMPR.TOTAL'
+column_material_matcode = 'MATCODE'
