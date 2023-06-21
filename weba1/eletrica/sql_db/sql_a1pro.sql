@@ -1060,7 +1060,7 @@ CREATE TABLE if NOT EXISTS tb_lst_mat_talas(
     tb_lst_mat_t_band_ele ENUM('BANDEJA','ELETROCALHA') not null,
     primary key(tb_lst_mat_t_id),
     foreign key(tb_lst_mat_t_id_os) references tb_os_projeto(tb_os_p_id) on delete cascade,
-    foreign key(tb_lst_mat_t_id_tipo_material) references tb_lst_mat_tipo_materiais(tb_lst_mat_tipo_mater_nome) on delete cascade,
+    foreign key(tb_lst_mat_t_id_tipo_material) references tb_lst_mat_tipo_materiais(tb_lst_mat_tipo_mater_id) on delete cascade,
     unique key(tb_lst_mat_t_id_os, tb_lst_mat_t_tala, tb_lst_mat_t_band_ele)
 );
 
@@ -1124,4 +1124,16 @@ CREATE TABLE if NOT EXISTS tb_lst_mat_g_mat_filhos_filtros(
     tb_lst_mat_g_mat_ff_nome varchar(80) not null,
     primary key(tb_lst_mat_g_mat_ff_id),
     foreign key(tb_lst_mat_g_mat_ff_id_ft) references tb_lst_mat_g_mat_filtros(tb_lst_mat_g_mat_ft_id) on delete cascade
+);
+
+CREATE TABLE if NOT EXISTS tb_lst_mat_de_para_tampas(
+    tb_lst_mat_dpt_id int auto_increment,
+    tb_lst_mat_dpt_id_os int not null,
+    tb_lst_mat_dpt_id_tipo_mat int not null,
+    tb_lst_mat_dpt_band_ele enum('BANDEJA','ELETROCALHA') not null,
+    tb_lst_mat_dpt_cod varchar(80) not null,
+    tb_lst_mat_dpt_cod_tampa varchar(80) not null,
+    primary key(tb_lst_mat_dpt_id),
+    foreign key(tb_lst_mat_dpt_id_os) references tb_os_projeto(tb_os_p_id) on delete cascade,
+    foreign key(tb_lst_mat_dpt_id_tipo_mat) references tb_lst_mat_tipo_materiais(tb_lst_mat_tipo_mater_id) on delete cascade
 );
