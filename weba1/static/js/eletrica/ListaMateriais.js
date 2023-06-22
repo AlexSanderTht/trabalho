@@ -396,9 +396,7 @@ function SendFileXlsxLstMat(){
         formFileLstMat.append('lst_files_sem_tampa', lst_files_sem_tampa)
         formFileLstMat.append('tipo_material_selected', tipo_material_selected)
         formFileLstMat.append('band_ele', band_ele)
-
-        console.log(lst_files_tampa);
-        console.log(band_ele);
+        formFileLstMat.append('trecho_reto', trecho_reto)
         $.ajax({
             url: "ImportXlsxLstMat/", // Caminho do Ajax
             type: "POST", // http method

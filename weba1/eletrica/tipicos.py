@@ -193,11 +193,16 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
     if not debug:
         progress = ProgressRecorder(percorre_dwg)
         progress.set_progress(3, 4, 'Preenchendo Excel')
-    workbook = load_workbook(file_xlsx)
+
+    tmp = create_excel_rev0_lst_mat(soma_quant_coda1, file_xlsx, tmp, lst_files_errors=list_erros)
+    return zip_path(tmp)
+
+
+def create_excel_rev0_lst_mat(df, dir_template, tmp, lst_files_errors=None):
+    workbook = load_workbook(dir_template)
     sheet = workbook['Lista Materiais']
-    soma_quant_coda1[key_item_estrutura_df] = [index + 1 for index, row in soma_quant_coda1.iterrows()]
-    df_codes_with_status = pd.DataFrame({key_cod_a1_in_sheet_status: [], ket_status_in_sheet_status: []})
-    for index, row in soma_quant_coda1.iterrows():
+    df[key_item_estrutura_df] = [index + 1 for index, row in df.iterrows()]
+    for index, row in df.iterrows():
         row_excel = index + line_start_tipicos
         border_format = Border(top=Side(style="thin"),
                                left=Side(style="thin"),
@@ -207,27 +212,23 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
             for index_col in map_index_cols_tipicos[col]:
                 sheet.cell(row=row_excel, column=index_col, value=row[col])
                 sheet.cell(row=row_excel, column=index_col).border = border_format
-        df_codes_with_status = df_codes_with_status.append(pd.DataFrame({key_cod_a1_in_sheet_status:
-                                                                        [row[key_coda1_estrutura_df]],
-                                                                         ket_status_in_sheet_status: ['COMPRA']}),
-                                                                        ignore_index=True)
-    max_row_sheet_rev = soma_quant_coda1.shape[0] + line_start_tipicos
-    sheet.print_area = "A1:K"+str( max_row_sheet_rev - 1)
+    max_row_sheet_rev = df.shape[0] + line_start_tipicos
+    sheet.print_area = "A1:K" + str(max_row_sheet_rev - 1)
     fill_datas_in_capa(0, workbook.worksheets[0])
     create_ref_dates_in_rev_cols(workbook)
     dir_wb_base = os.path.join(tmp, 'lista de tipicos.xlsx')
     workbook.save(dir_wb_base)
     workbook.close()
     create_excel_sheets_separated(tmp + r'\lista de tipicos.xlsx', max_row_sheet_rev, tmp)
-    f = open(tmp + r'\report_erros.txt', 'a')
-    list_file = [i for i in list_erros]  # apenda lista de erros
-    for i in list_file:
-        f.write(i + '\n')
-    f.close()
+    if lst_files_errors:
+        f = open(tmp + r'\report_erros.txt', 'a')
+        list_file = [i for i in lst_files_errors]  # apenda lista de erros
+        for i in list_file:
+            f.write(i + '\n')
+        f.close()
     # acad_obj.Quit()
     # Faz um zip da pasta com os reports
-    zip_file = zip_path(tmp)
-    return zip_file
+    return tmp
 
 
 def fill_codes_status_in_ocult_sheet(status_sheet, df_codes_with_status):
