@@ -26,6 +26,7 @@ from celery_progress.backend import ProgressRecorder
 from celery import shared_task
 import numpy as np
 import xlwings as xw
+from contextlib import closing
 from time import sleep
 app_name = 'calc_cabos'
 
@@ -2074,7 +2075,7 @@ def gera_book_excel(self, id_proj, bt, debug=False):
 
     for index, calculo in enumerate(lista_id_calculos):
         if not debug:
-            progress.set_progress(2, 3, f'Percorrendo: {index} de {len(lista_id_calculos)}\nAguarde...')
+            progress.set_progress(2 + (index/len(lista_id_calculos)), 3, f'Percorrendo: {index} de {len(lista_id_calculos)}\nAguarde...')
 
         if bt == 'true':
             #  Banco de BT
@@ -2091,17 +2092,19 @@ def gera_book_excel(self, id_proj, bt, debug=False):
             registro_saida = TbCalcCabosMtRegistroSaida.objects.get(tb_calc_rs_mt_id_memorial=calculo.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_memorial.tb_mem_calc_id)
             memorial_path = TbMemorialCalculo.objects.get(tb_mem_calc_id=registro_saida.tb_calc_rs_mt_id_memorial.tb_mem_calc_id).tb_mem_calc_path_file
         try:
-            print("entrou no try")
-            wb = xw.books.open(memorial_path)
-            print("depois do open")
-            sleep(0.5)
-            aba = nome_circuito
-            wb.sheets.active.name = nome_circuito
-            planilha_destino = book_excel.sheets[0]
-            wb.sheets[f'{aba}'].api.Copy(After=planilha_destino.api)
-            wb.save()
-            wb.close()
-            print("Final do try")
+            # Abre o arquivo de origem
+            with xw.books.open(memorial_path) as memorial:
+                memorial.sheets.active.name = nome_circuito
+
+                # Adiciona uma nova planilha e define o nome
+                planilha_destino = book_excel.sheets[0]
+
+                # Copia a planilha de origem para a planilha de destino
+                memorial.sheets[str(nome_circuito)].api.Copy(Before=planilha_destino.api)
+
+                # Salva o arquivo de destino
+                memorial.save()
+
         except Exception as e:
             texto = f"\nO seguinte erro ocorreu no arquivo {memorial_path}: {str(e)} "
             lista_erro.append(texto)
@@ -2114,12 +2117,16 @@ def gera_book_excel(self, id_proj, bt, debug=False):
         progress.set_progress(3, 3, 'Salvando arquivo...')
 
     try:
-        sheet = book_excel.sheets[0]
+        # Deleta a planilha em branco
+        sheet = book_excel.sheets["Planilha1"]
         sheet.delete()
+
+        # Salva o arquivo na pasta temporária e após fecha a aplicação
         book_excel.save(tmp + r'\bookExcel.xlsx')
         book_excel.close()
         app.kill()
-    except:
+    except Exception as e:
+        print(e)
         app.kill()
     zip_file = zip_path(tmp)
     return zip_file
