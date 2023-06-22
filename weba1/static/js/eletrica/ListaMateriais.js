@@ -370,6 +370,8 @@ function SendFileXlsxLstMat(){
     let tipo_material_selected = ReturnTipoMatSelectedLstMat()
     let band_ele = ReturnValueSelectedCheckboxBandEle()
     let trecho_reto = ReturnMedidaTrechoReto()
+    let checkbox_num_client = document.getElementById('num_client_lst_mat').checked
+    let checkbox_cod = document.getElementById('cod_forn_lst_mat').checked
     if(trecho_reto === null){
         return SwitchAlertLstMat('Selecione a medida do trecho reto!!', true)
     }
@@ -397,6 +399,8 @@ function SendFileXlsxLstMat(){
         formFileLstMat.append('tipo_material_selected', tipo_material_selected)
         formFileLstMat.append('band_ele', band_ele)
         formFileLstMat.append('trecho_reto', trecho_reto)
+        formFileLstMat.append('num_cliente', checkbox_num_client)
+        formFileLstMat.append('cod_forn', checkbox_cod)
         $.ajax({
             url: "ImportXlsxLstMat/", // Caminho do Ajax
             type: "POST", // http method
