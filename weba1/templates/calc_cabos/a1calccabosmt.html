@@ -56,12 +56,10 @@
                                             <i class="fa-solid fa-magnifying-glass text-secondary"></i>
                                         </span>
                                     </div>
-                                    <input type="search" class="form-control border-left-0 border_left" id="TextFix"  placeholder="Pesquisar..." onkeyup="FilterCalcMtProject(this.value)" >
+                                    <input type="search" class="form-control border-left-0 border_left" id="TextFix"  placeholder="Pesquisar..." onkeyup="filterCalcsInCalcCabos(this.value, 'list_name_calc')" >
                                 </div>
-                                <div class="content_calcs_in_proj animate__animated animate__fadeIn">
-                                    <table class="table table-hover table-bordered table-sm custom-table font_size_0_8 w-100 border-0">
-                                        <tbody class="bg-white" id="table_calcs_in_proj_mt"></tbody>
-                                    </table>
+                                <div class="content_calcs_in_proj font_size_0_8 w-100 animate__animated animate__fadeIn">
+                                    <ul class="list-group w-100" id="select_calcs_in_proj_mt" tabindex="0" onkeyup="handleKeyUp(event, this.id, 'LI')" onkeydown="handleKeyDown(event, this.id, 'LI')"></ul>
                                 </div>
                                 <div class="col-lg-12 px-0 mb-3 text-center mt-3">
                                     <button type="button" class="btn btn-danger" onclick="DeleteCalcMt()">Deletar tudo</button>
@@ -96,20 +94,6 @@
                                     </div>
                                     <div id="progress-bar-message-calc-cabos-book-excel" class="text-center w-100">Aguardando a Inicialização da tarefa ...</div>
                                 </div>
-                                <script>
-                                    function updateProgressBar(progress) {
-                                        var progressBar = document.getElementById('progress-bar-calc-cabos-book-excel');
-                                        var carGif = document.getElementById('car-gif');
-                                        var progressBarWidth = progressBar.clientWidth;
-                                        var gifWidth = carGif.clientWidth;
-                                        var offset = (progressBarWidth - gifWidth) * progress / 100;
-                                        carGif.style.left = offset + 'px';
-                                    }
-
-                                    // Exemplo de uso: atualize o valor da barra de progresso e chame a função updateProgressBar
-                                    var progress = 30; // Altere este valor para atualizar a barra de progresso
-                                    updateProgressBar(progress);
-                                </script>
                             </div><!--------------------- Fim Botões import/export -------------------->
                         </div><!--------------------- Fim campo projeto -------------------->
                     </div>

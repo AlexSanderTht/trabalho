@@ -1218,10 +1218,16 @@ function ChangeProjeto(){
 function FillCalcsInProj(all_calcs){
     var content_table = ``
     for(let id_calc in all_calcs){
-        content_table += `<tr class="d-flex-without-important mb-1 rounded">
-                            <td class="tb_f_agrup calc_exist p-0 w-75 text-truncate" onclick="FillCalculoExists(${id_calc}, this);SelectCalcBtSelected(${id_calc});FillCardDatasCalc(${id_calc})" title="${all_calcs[id_calc]}">${FormatTextWithFormatProj(all_calcs[id_calc])}</td>
-                            <td data-delete-calc="${id_calc}" class="tb_f_agrup text-danger p-0 w-25" onclick="DeleteCalcInProj(${id_calc})"><i class="fas fa-times-circle text-danger fa-lg"></i></td>
-                          </tr>`
+        content_table += `<div class="list_name_calc">
+                            <li class="py-0 mt-1 calc_exist list-group-item list-group-item-action d-flex justify-content-between align-items-center" 
+                                onclick="FillCalculoExists(${id_calc}, this);SelectCalcBtSelected(${id_calc});FillCardDatasCalc(${id_calc})" 
+                                title="${all_calcs[id_calc]}">
+                                <span class='text-truncate'>${FormatTextWithFormatProj(all_calcs[id_calc])}</span>
+                                <button data-delete-calc='${id_calc}' class='text-danger' onclick='DeleteCalcInProj(${id_calc})'>
+                                    <i class='fas fa-times-circle fa-lg'></i>
+                                </button>
+                            </li>
+                         </div>`
     }
     let heigth_select_project = $('#project_select_card_calc_cabos')[0].offsetHeight;
     let heigth_botoes = $('#botoes_project_cal_cabos')[0].offsetHeight;
@@ -1229,7 +1235,47 @@ function FillCalcsInProj(all_calcs){
     let total = heigth_card_bt - ((heigth_select_project * 2 + heigth_botoes * 2) * 1.05)
 
     $('.content_calcs_in_proj')[0].style.maxHeight = total + 'px';
-    $('#table_calcs_in_proj').html(content_table)
+    $('#select_calcs_in_proj').html(content_table)
+}
+
+//--------------------- Filtro de pesquisa ------------------//
+function filterCalcsInCalcCabos(projeto_calc, classe){
+   var all_project_calc = document.querySelectorAll("." + classe);
+
+  for (let i = 0; i < all_project_calc.length; i++) {
+    let projet_name = all_project_calc[i].textContent.toUpperCase();
+    let shouldShow = projet_name.includes(projeto_calc.toUpperCase());
+    all_project_calc[i].hidden = !shouldShow;
+  }
+}
+function handleKeyUp(event, id, tag) {
+    if (event.keyCode === 38) { // Seta para cima
+        event.preventDefault(); // Impede o comportamento de rolagem padrão
+
+        let select_calcs = document.querySelectorAll("#"+ id +" li.list-group-item-secondary")[0].parentElement;
+        let previousItem = select_calcs.previousElementSibling;
+        while (previousItem && previousItem.hasAttribute("hidden")) {
+            previousItem = previousItem.previousElementSibling;
+        }
+        if (previousItem && previousItem.children[0].tagName === tag) {
+            previousItem.children[0].click();
+        }
+    }
+}
+
+function handleKeyDown(event, id, tag) {
+    if (event.keyCode === 40) { // Seta para baixo
+        event.preventDefault(); // Impede o comportamento de rolagem padrão
+
+        let select_calcs = document.querySelectorAll("#"+ id +" li.list-group-item-secondary")[0].parentElement;
+        let nextItem = select_calcs.nextElementSibling;
+        while (nextItem && nextItem.hasAttribute("hidden")) {
+            nextItem = nextItem.nextElementSibling;
+        }
+        if (nextItem && nextItem.children[0].tagName === tag) {
+            nextItem.children[0].click();
+        }
+    }
 }
 
 function SelectCalcBtSelected(id_calc){
@@ -1246,6 +1292,15 @@ function DeselectCalcExists(){
     }
 }
 
+function selectCalcProjectExists(){
+    let all_trs = document.getElementsByClassName('calc_exist')
+    for (let i = 0; i < all_trs.length; i++){
+        if(Array.from(all_trs[i].classList).includes('list-group-item-secondary')){
+            all_trs[i].classList.remove('list-group-item-secondary')
+        }
+    }
+}
+
 function FillCalculoExists(id_calc, element_td){
     $.ajax({
         url: "DatasCalcInProjBt/" + id_calc + "/", // Caminho do Ajax
@@ -1254,8 +1309,8 @@ function FillCalculoExists(id_calc, element_td){
         dataType: "json",
         data: {},
         success: function (data) {
-            DeselectCalcExists()
-            element_td.classList.add('calc_exist_selected')
+            selectCalcProjectExists()
+            element_td.classList.add('list-group-item-secondary')
             FillFormsCalculos(data['datas_calc'])
         },
         failure: function (error) {
@@ -1602,10 +1657,16 @@ function ChangeProjetoMt(){
 function FillCalcsInProjMt(all_calcs){
     var content_table = ``
     for(let id_calc in all_calcs){
-        content_table += `<tr class="d-flex-without-important mb-1 rounded">
-                            <td class="tb_f_agrup calc_exist p-0 w-75 text-truncate" onclick="FillFormsCalcExistsMt(${id_calc}, this);SelectCalcMtSelected(${id_calc});FillCardDatasCalcMt(${id_calc})" title="${all_calcs[id_calc]}">${FormatTextWithFormatProj(all_calcs[id_calc], false)}</td>
-                            <td data-delete-calc="${id_calc}" class="tb_f_agrup text-danger p-0 w-25" onclick="DeleteCalcMt(${id_calc})"><i class="fas fa-times-circle text-danger fa-lg"></i></td></td>
-                          </tr>`
+        content_table += `<div class="list_name_calc">
+                            <li class="py-0 mt-1 calc_exist list-group-item list-group-item-action d-flex justify-content-between align-items-center" 
+                                onclick="FillFormsCalcExistsMt(${id_calc}, this);SelectCalcMtSelected(${id_calc});FillCardDatasCalcMt(${id_calc})" 
+                                title="${all_calcs[id_calc]}">
+                                <span class='text-truncate'>${FormatTextWithFormatProj(all_calcs[id_calc])}</span>
+                                <button data-delete-calc='${id_calc}' class='text-danger' onclick='DeleteCalcMt(${id_calc})'>
+                                    <i class='fas fa-times-circle fa-lg'></i>
+                                </button>
+                            </li>
+                         </div>`
     }
     let heigth_select_project = $('#project_select_card_calc_cabos')[0].offsetHeight;
     let heigth_botoes = $('#botoes_project_cal_cabos')[0].offsetHeight;
@@ -1613,7 +1674,7 @@ function FillCalcsInProjMt(all_calcs){
     let total = heigth_card_bt - ((heigth_select_project * 2 + heigth_botoes * 2) * 1.05)
 
     $('.content_calcs_in_proj')[0].style.maxHeight = total + 'px';
-    $('#table_calcs_in_proj_mt').html(content_table)
+    $('#select_calcs_in_proj_mt').html(content_table)
 }
 
 function CreateTableFEnterrado(datas_table, resist_dist) {
@@ -1672,8 +1733,8 @@ async function FillFormsCalcExistsMt(id_calc, element_td){
         dataType: "json",
         data: {},
         success: function (data) {
-            DeselectCalcExists()
-            element_td.classList.add('calc_exist_selected')
+            selectCalcProjectExists()
+            element_td.classList.add('list-group-item-secondary')
             FillDatasCalcMt(data['datas_calc'])
         },
         failure: function (error) {
