@@ -2573,15 +2573,16 @@ class ImportXlsxLstMat(View):
     def post(self, request):
         num_os = request.COOKIES['OS']
         # file_xlsx = upload(request.FILES.get('lst_files_tampa'))
-        file_tampa_xlsx = upload(request.FILES.get('FilesComTampa'))
-        file_sem_tampa_xlsx = upload(request.FILES.get('FilesSemTampa'))
+        file_tampa_xlsx = upload(request.FILES.getlist('FilesComTampa'))
+        file_sem_tampa_xlsx = upload(request.FILES.getlist('FilesSemTampa'))
         tipo_material = request.POST.get('tipo_material_selected')
         band_ele = request.POST.get('band_ele')
-        length_bandeja_eletro = 3
+        length_trecho_reto = float(request.POST.get('trecho_reto') or 1)
         check_sapino = False
         check_fabricante = False
-        #create_list_materials.delay(file_tampa_xlsx, file_sem_tampa_xlsx, num_os, tipo_material, band_ele, length_bandeja_eletro, check_sapino, check_fabricante)
-        create_list_materials(file_tampa_xlsx, file_sem_tampa_xlsx, num_os, tipo_material, band_ele, length_bandeja_eletro, check_sapino, check_fabricante, debug=True)
+        # task = create_list_materials.delay(file_tampa_xlsx, file_sem_tampa_xlsx, num_os, tipo_material, band_ele, length_bandeja_eletro, check_sapino, check_fabricante)
+        # save_task_user_id(task)
+        create_list_materials(file_tampa_xlsx, file_sem_tampa_xlsx, num_os, tipo_material, band_ele, length_trecho_reto, check_sapino, check_fabricante, debug=True)
         return JsonResponse({'return': 'aaa'})
 
 

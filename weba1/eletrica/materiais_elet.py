@@ -5,7 +5,7 @@ from materials.models import TbMaterial
 from .models import *
 from .defines import *
 import pythoncom
-from a1hub.utils import create_path, zip_path
+from a1hub.utils import create_path, zip_path, save_task_user_id
 import shutil
 import pandas as pd
 from .tipicos import insert_datas_doc_in_dwgs
@@ -17,7 +17,7 @@ from .tipicos import *
 
 
 @shared_task(bind=True, name='materiais_elet.create_list_materials')
-def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, num_os, tipo_material, band_ele, length_bandeja_eletro, check_sapino=False, check_fabricante=False, debug=False):
+def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, num_os, tipo_material, band_ele, len_trecho_reto, check_sapino=False, check_fabricante=False, debug=False):
     """
     Função que recebe varias arquivos para listas de materiais ja separados para calcular materiais de tampa ou não, depois disso
     encontra a partir dos filtros cadastrados as grapas e cria a lista de materiais.
@@ -27,16 +27,19 @@ def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, num_
     :param num_os: str() número da os
     :param tipo_material: str() tipo de material cadastrado no front para diferenciar os vários cadastramentos das talas
     :param band_ele: str() 'ELETROCALHA' OU 'BANDEJA'
-    :param length_bandeja_eletro: float() valores padrões '3' ou '6'
+    :param len_trecho_reto: float() valores padrões '3' ou '6'
     :param check_sapino: bool() True para contabilizar o sapno na descrição do material
     :param check_fabricante: bool() True para contabilizar o fabricante na descrição do material
     :param debug: bool() Booleano para debugar a função quando for necessário
     :return: str() caminho do zip em que será gerado o excel de materiais e o arquivo de log
     """
-    list_files_com_tampa = [list_files_com_tampa]
-    list_files_sem_tampa = [list_files_sem_tampa]
-    total_list_files = [(tampa, file) for file in list_files_com_tampa]
-    total_list_files.extend([(sem_tampa, file) for file in list_files_sem_tampa])
+    list_files_com_tampa = path_or_file_to_list_of_files(list_files_com_tampa)
+    list_files_sem_tampa = path_or_file_to_list_of_files(list_files_sem_tampa)
+    total_list_files = list()
+    if list_files_com_tampa:
+        total_list_files.extend([(tampa, file) for file in list_files_com_tampa])
+    if list_files_sem_tampa:
+        total_list_files.extend([(sem_tampa, file) for file in list_files_sem_tampa])
 
     path_to_save = create_path()
     dict_materiais = dict() # dicionário composto por {'codigo_material': {'PC': 0.0, 'QUANT': 0.0}}
@@ -83,15 +86,24 @@ def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, num_
             else:
                 file_error.write(f'Arquivo: {name_file}, com o código {row[column_material_matcode]} não possui um filtro compativel \n')
 
-            if file_tampa == tampa:
-                #Continuar código daqui
-                file_error.write(f'Arquivo: {name_file}, com o código {row[column_material_matcode]} Não possui uma tampa cadastrada \n')
+            if check_tampa == tampa:
+                codigo_tampa = find_de_para_tampa(num_os, tipo_material, band_ele, row[column_material_matcode])
+                if not codigo_tampa:
+                    file_error.write(f'Arquivo: {name_file}, com o código {row[column_material_matcode]} Não possui uma tampa cadastrada \n')
+                else:
+
+                    if codigo_tampa in dict_materiais:  # faz a mesma coisa com o trecho reto para contabilizar igual
+                        didc_map_aux = dict_materiais[codigo_tampa]
+                        didc_map_aux[dict_calc_materiais_pc] += dict_material_aux[dict_calc_materiais_pc]
+                        didc_map_aux[dict_calc_materiais_quant] += dict_material_aux[dict_calc_materiais_quant]
+                    else:
+                        dict_materiais[codigo_tampa] = deepcopy(dict_material_aux)
 
     file_error.close()
     #salva em 'dict_total_materiais' calculando no processo todas as peças em 'dict_materiais'
     for key, value in dict_materiais.items():
         if value[dict_calc_materiais_quant] > 0:
-            value[dict_calc_materiais_pc] += round(value[dict_calc_materiais_quant] / (length_bandeja_eletro * 1000), 0)
+            value[dict_calc_materiais_pc] += round(value[dict_calc_materiais_quant] / (len_trecho_reto * 1000), 0)
         if key in dict_total_materiais:
             dict_total_materiais[key] += value[dict_calc_materiais_pc]
         else:
@@ -115,7 +127,7 @@ def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, num_
         unidade = return_data_field_in_tb_material('material_unit', material_code)
 
         return_data_field_in_tb_material('material_extra_1', material_code)
-        estrutura_df[key_item_estrutura_df].append(f'{index}')
+        # estrutura_df[key_item_estrutura_df].append(f'{index}')
         estrutura_df[key_coda1_estrutura_df].append(f'{material_code}')
         estrutura_df[key_desc_estrutura_df].append(desc)
         estrutura_df[key_unid_estrutura_df].append(unidade)
@@ -129,7 +141,7 @@ def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, num_
     if not debug:
         progress.set_progress(1, 1, f'Salvando Arquivos')
     zip_path_file = zip_path(path_to_save)
-    return zip_path
+    return zip_path_file
 
 
 def count_quant_material(quant, cmpr, cmpr_total):
@@ -206,3 +218,42 @@ def return_list_material_talas(obj_talas: TbLstMatTalas, quant=1):
         dict_material[material.tb_lst_mat_talas_mats_adc_code] = material.tb_lst_mat_talas_mats_adc_quant * quant
 
     return dict_material
+
+
+def find_de_para_tampa(num_os, tipo_material, band_elet, matcode):
+    """
+    Função para encontrar o matcode da tampa que foi cadastrado
+    :param num_os: str() número da os
+    :param tipo_material: str() tipo de material cadastrado no front para diferenciar os vários cadastramentos das talas
+    :param band_elet: str() 'ELETROCALHA' OU 'BANDEJA'
+    :param matcode: str() código do a1mat
+    :return: str() código do material
+    """
+
+    obj_depara_tampa = TbLstMatDeParaTampas.objects.filter(
+        tb_lst_mat_dpt_id_tipo_mat__tb_lst_mat_tipo_mater_id=tipo_material,
+        tb_lst_mat_dpt_id_os__tb_os_p_num=num_os,
+        tb_lst_mat_dpt_band_ele=band_elet,
+        tb_lst_mat_dpt_cod=matcode)
+
+    if obj_depara_tampa.exists():
+        obj_depara_tampa = obj_depara_tampa[first_element_queryset]
+        return obj_depara_tampa.tb_lst_mat_dpt_cod_tampa
+    return None
+
+
+def path_or_file_to_list_of_files(path):
+    """
+    Função para retornar a lista de arquivos em um determinado caminho
+    :param path: str() caminho dos arquivos ou caminho do arquvo
+    :return: list() lista com todos os arquivos
+    """
+    if not path:
+        return None
+    if os.path.isfile(path):
+        list_dir = [path]
+    elif os.path.isdir(path):
+        list_dir = [f'{path}\\{file}' for file in os.listdir(path)]
+    else:
+        list_dir = None
+    return list_dir

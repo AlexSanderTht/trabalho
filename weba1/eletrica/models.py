@@ -1280,8 +1280,8 @@ class TbLstMatGMatFiltros(models.Model):
 
 class TbLstMatDeParaTampas(models.Model):
     tb_lst_mat_dpt_id = models.AutoField(primary_key=True)
-    tb_lst_mat_dpt_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_lst_mat_dpt_id_os')
-    tb_lst_mat_dpt_id_tipo_mat = models.ForeignKey('TbLstMatTipoMateriais', models.DO_NOTHING, db_column='tb_lst_mat_dpt_id_tipo_mat')
+    tb_lst_mat_dpt_id_os = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_lst_mat_dpt_id_os')
+    tb_lst_mat_dpt_id_tipo_mat = models.ForeignKey(TbLstMatTipoMateriais, models.DO_NOTHING, db_column='tb_lst_mat_dpt_id_tipo_mat')
     tb_lst_mat_dpt_band_ele = models.CharField(max_length=11)
     tb_lst_mat_dpt_cod = models.CharField(max_length=80)
     tb_lst_mat_dpt_cod_tampa = models.CharField(max_length=80)
