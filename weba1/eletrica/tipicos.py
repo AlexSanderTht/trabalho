@@ -216,10 +216,11 @@ def create_excel_rev0_lst_mat(df, dir_template, tmp, lst_files_errors=None):
     sheet.print_area = "A1:K" + str(max_row_sheet_rev - 1)
     fill_datas_in_capa(0, workbook.worksheets[0])
     create_ref_dates_in_rev_cols(workbook)
-    dir_wb_base = os.path.join(tmp, 'lista de tipicos_.xlsx')
+    time_now = datetime.now().strftime('%H-%M-%S')
+    dir_wb_base = os.path.join(tmp, f'lista de tipicos_{time_now}.xlsx')
     workbook.save(dir_wb_base)
     workbook.close()
-    create_excel_sheets_separated(tmp + r'\lista de tipicos_.xlsx', max_row_sheet_rev, tmp)
+    create_excel_sheets_separated(tmp + fr'\lista de tipicos_{time_now}.xlsx', max_row_sheet_rev, tmp)
     if lst_files_errors:
         f = open(tmp + r'\report_erros.txt', 'a')
         list_file = [i for i in lst_files_errors]  # apenda lista de erros
