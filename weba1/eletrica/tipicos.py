@@ -216,10 +216,10 @@ def create_excel_rev0_lst_mat(df, dir_template, tmp, lst_files_errors=None):
     sheet.print_area = "A1:K" + str(max_row_sheet_rev - 1)
     fill_datas_in_capa(0, workbook.worksheets[0])
     create_ref_dates_in_rev_cols(workbook)
-    dir_wb_base = os.path.join(tmp, 'lista de tipicos.xlsx')
+    dir_wb_base = os.path.join(tmp, 'lista de tipicos_.xlsx')
     workbook.save(dir_wb_base)
     workbook.close()
-    create_excel_sheets_separated(tmp + r'\lista de tipicos.xlsx', max_row_sheet_rev, tmp)
+    create_excel_sheets_separated(tmp + r'\lista de tipicos_.xlsx', max_row_sheet_rev, tmp)
     if lst_files_errors:
         f = open(tmp + r'\report_erros.txt', 'a')
         list_file = [i for i in lst_files_errors]  # apenda lista de erros
@@ -323,7 +323,7 @@ def create_excel_sheets_separated(dir_workbook_base, max_row, temp_path):
     None
     """
     wb_abas = xw.Book()
-    wb_base = xw.Book(dir_workbook_base, update_links=False)
+    wb_base = xw.books.open(dir_workbook_base, update_links=False)
     capa_base = wb_base.sheets['CAPA']
     capa_base.api.Copy(Before=wb_abas.sheets(1).api)
     dir_wb_abas = os.path.join(temp_path, 'tipicos_por_abas.xlsx')

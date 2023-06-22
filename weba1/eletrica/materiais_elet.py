@@ -127,17 +127,17 @@ def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, num_
         unidade = return_data_field_in_tb_material('material_unit', material_code)
 
         return_data_field_in_tb_material('material_extra_1', material_code)
-        # estrutura_df[key_item_estrutura_df].append(f'{index}')
+        estrutura_df[key_item_estrutura_df].append(f'{index}')
         estrutura_df[key_coda1_estrutura_df].append(f'{material_code}')
         estrutura_df[key_desc_estrutura_df].append(desc)
         estrutura_df[key_unid_estrutura_df].append(unidade)
         estrutura_df[key_cod_cliente_estrutura_df].append(value_cod_cliente)
         estrutura_df[key_quant_estrutura_df].append(f'{quantidade}')
         estrutura_df[key_total_estrutura_df].append(f'{quantidade}')
-        df = pd.DataFrame(estrutura_df)
 
-    df.to_excel(path_to_save + '\\' + 'file_material.xlsx')
-
+    df = pd.DataFrame(estrutura_df)
+    df.drop([key_item_estrutura_df, key_quant_estrutura_df], axis=1, inplace=True)
+    create_excel_rev0_lst_mat(df, dir_template_tipicos, path_to_save)
     if not debug:
         progress.set_progress(1, 1, f'Salvando Arquivos')
     zip_path_file = zip_path(path_to_save)
