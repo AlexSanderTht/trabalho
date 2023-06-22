@@ -366,17 +366,17 @@ color:white;
 }
 
 .borda_filtros{
-	max-height: 100%;
-	border-radius: 15px 0 0 15px;
+	max-height: 100% !important;
+	border-radius: 15px 0 0 15px !important;
 }
 .border_left{
-	max-height: 100%;
-	border-radius: 0 15px 15px 0;
+	max-height: 100% !important;
+	border-radius: 0 15px 15px 0 !important;
 }
 
 .border_bottom{
-	max-height: 100%;
-	border-radius: 0 0 10px 10px;
+	max-height: 100% !important;
+	border-radius: 0 0 10px 10px !important;
 }
 
 .borda_lateral{
@@ -1032,13 +1032,26 @@ input:checked + .slider_switch:before {
     background-color:  #f7f5f4;
 }
 
-.content_calcs_in_proj{
-    width: 100%;
-    max-height: 300px;
-    overflow-x: hidden;
-    overflow-y: auto;
-    scrollbar-color: black white;
-    scrollbar-width: thin;
+.content_calcs_in_proj {
+  width: 100%;
+  /*max-height: 100%;*/
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.content_calcs_in_proj::-webkit-scrollbar {
+  width: 6px;
+}
+
+.content_calcs_in_proj::-webkit-scrollbar-track {
+  background-color: white;
+  border-radius: 8px;
+}
+
+.content_calcs_in_proj::-webkit-scrollbar-thumb {
+  background-color: black;
+  border-radius: 8px;
 }
 
 .custom-loader-a1 {
@@ -1278,9 +1291,6 @@ input:checked + .slider_switch:before {
   font-family: Tahoma, Verdana, Segoe, sans-serif;
 }
 
-#procalc_campo_filtro{
-    height: 95%;
-}
 #progress-bar{
     background-color: #68a9ef;
     width: 0%;

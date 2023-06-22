@@ -3916,8 +3916,11 @@ def return_datas_partida_motor(ObjCarga, corrente):
     """
     ObjInfoMotor = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=ObjCarga)
     fator_potencia_pt = None
-    ip_in = ObjInfoMotor.tb_info_motor_ip_in
-    if not ip_in:
+    try:
+        ip_in = float(ObjInfoMotor.tb_info_motor_ip_in)
+        if not ip_in:
+            ip_in = 1
+    except ValueError:
         ip_in = 1
     corrente_partida = corrente * float(ip_in)
     if ObjInfoMotor.tb_info_motor_fp_partida:
@@ -4051,9 +4054,18 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
     @return: Status do calculo, Descrição do calculo
     @rtype: tuple
     """
+    desc_status, status_gtag = '', ''
     error_in_update_pot = update_or_create_pot_in_wats_carga(ObjLig)
+    tensao_carga = float(ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao or 0)
+    tensao_funcao = float(ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tensao or 0)
+    if ((tensao_carga + delta_float) < tensao_funcao) or ((tensao_carga - delta_float) > tensao_funcao):
+        status_gtag = status_error_gcabos
+        desc_status = 'Há uma diferença entre as tensões da carga e da função da ligação'
+        return desc_status, status_gtag
     if not error_in_update_pot:
         FuncaoOs = ObjLig.tb_lig_id_fos
+
+
         isol = None
         class_isol = None
         quant_sec = None
@@ -4069,7 +4081,7 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
                         if result_calc['status']:
                             register_tb_lig_registros_saida(ObjLig, result_calc['data'], 'BT')
                             ObjRegistrosSaida = cc_md.TbCalcCabosRegistroSaida.objects.get(pk=result_calc['data'])
-                            sec = return_tb_secao_nominal_cabos(ObjRegistrosSaida.tb_calc_rs_sec_nom_cond)
+                            sec = return_tb_secao_nominal_cabos(ObjRegistrosSaida.tb_calc_rs_sec_nom_cond_fase)
                             quant_sec = ObjRegistrosSaida.tb_calc_rs_numero_cond_calc
                             formacao = cc_md.TbTipoCaboLigacao.objects.get(
                                 pk=ObjConfigCC.tb_c_cc_bt_id_tipo_cabo).tb_tcl_tipo
