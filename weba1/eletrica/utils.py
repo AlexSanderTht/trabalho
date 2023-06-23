@@ -4944,25 +4944,37 @@ def export_lista_cabos_pdms(self, osnum, area, debug=False):
         cell_origem.font = format_str_origem
         cell_origem.alignment = align_cells_origem
         sheet.merge_cells(f'A{line_insert_values}:W{line_insert_values}')
-        create_header_mini_cols = {key_id_sinal_export_lc_pdms: 'ID-Sinal', key_id_motor_export_lc_pdms: 'ID-Motor',
-                                   key_id_acess_export_lc_pdms: 'ID-Acess'}
-        for col in create_header_mini_cols:
-            new_col = sheet.cell(row=line_insert_values, column=column_index_from_string(map_index_cols_export_lc_pdms[col][key_col_min_map_export_lc_pdms]))
-            new_col.border = format_border
-            new_col.font = format_str_content
-            new_col.value = create_header_mini_cols[col]
-        for dict_datas_cabo in datas_for_excel[origem]:
-            line_insert_values += 1
-            for col in dict_datas_cabo:
-                cell_content = sheet.cell(column=column_index_from_string(map_index_cols_export_lc_pdms[col][key_col_min_map_export_lc_pdms]),
-                                          row=line_insert_values)
-                cell_content.value = dict_datas_cabo[col]
-                cell_content.border = format_border
-                cell_content.font = format_str_content
-                cell_content.alignment = align_cells
-                if dict_datas_cabo[key_circuito_export_lc_pdms] == '-':
-                    cell_content.fill = bg_color_not_cabo
-                sheet.merge_cells(f'{map_index_cols_export_lc_pdms[col][key_col_min_map_export_lc_pdms]}{line_insert_values}:{map_index_cols_export_lc_pdms[col][key_col_max_map_export_lc_pdms]}{line_insert_values}')
+        for func in datas_for_excel[origem]:
+            line_insert_values += 2
+            cell_func = sheet.cell(column=column_index_from_string(
+                map_index_cols_export_lc_pdms[key_circuito_export_lc_pdms][key_col_min_map_export_lc_pdms]),
+                                     row=line_insert_values)
+            cell_func.value = func
+            cell_func.border = format_border
+            cell_func.fill = bg_color_origem
+            cell_func.font = format_str_origem
+            cell_func.alignment = align_cells_origem
+            sheet.merge_cells(f'A{line_insert_values}:W{line_insert_values}')
+            create_header_mini_cols = {key_id_sinal_export_lc_pdms: 'ID-Sinal', key_id_motor_export_lc_pdms: 'ID-Motor',
+                                       key_id_acess_export_lc_pdms: 'ID-Acess'}
+            for col in create_header_mini_cols:
+                new_col = sheet.cell(row=line_insert_values, column=column_index_from_string(
+                    map_index_cols_export_lc_pdms[col][key_col_min_map_export_lc_pdms]))
+                new_col.border = format_border
+                new_col.font = format_str_content
+                new_col.value = create_header_mini_cols[col]
+            for dict_datas_cabo in datas_for_excel[origem][func]:
+                line_insert_values += 1
+                for col in dict_datas_cabo:
+                    cell_content = sheet.cell(column=column_index_from_string(map_index_cols_export_lc_pdms[col][key_col_min_map_export_lc_pdms]),
+                                              row=line_insert_values)
+                    cell_content.value = dict_datas_cabo[col]
+                    cell_content.border = format_border
+                    cell_content.font = format_str_content
+                    cell_content.alignment = align_cells
+                    if dict_datas_cabo[key_circuito_export_lc_pdms] == '-':
+                        cell_content.fill = bg_color_not_cabo
+                    sheet.merge_cells(f'{map_index_cols_export_lc_pdms[col][key_col_min_map_export_lc_pdms]}{line_insert_values}:{map_index_cols_export_lc_pdms[col][key_col_max_map_export_lc_pdms]}{line_insert_values}')
     sheet.print_area = "A1:Z" + str(sheet.max_row)
     dir_file_export_lc_pdms = ospath.join(create_path(), f'lc_pdms_{osnum}_{area}.xlsx')
     wb_export_lc_pdms.save(dir_file_export_lc_pdms)
@@ -4985,12 +4997,15 @@ def get_datas_for_export_lc_pdms(ObjArea, ObjOs, only_cabos=False):
                   TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area=ObjArea)]
     queryset_ligs = TbLigacao.objects.filter(tb_lig_id_dest_eq_ele__tb_eq_ele_id_os_p=ObjOs,
                                              tb_lig_id_dest_eq_ele__tb_eq_ele_tag__in=TagsInArea)
-    all_alis_in_area = {ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag: [] for ObjLig in queryset_ligs}
+    all_alis_in_area = {ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag: {} for ObjLig in queryset_ligs}
+    for ObjLig in queryset_ligs:
+        all_alis_in_area[ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag][ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_nome] = []
     for ObjLig in queryset_ligs:
         origem = ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag.replace(' ', '_')
         destino = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag.replace(' ', '_')
         search_cabos = TbListaCabos.objects.filter(tb_lista_cabos_id_lig=ObjLig)
         id_lig = ObjLig.pk
+        func_name = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_nome
         if search_cabos:
             ObjLc = search_cabos[first_element_queryset]
             for ObjLcTags in TbListaCabosTags.objects.filter(tb_lc_tags_id_lc=ObjLc):
@@ -5010,7 +5025,7 @@ def get_datas_for_export_lc_pdms(ObjArea, ObjOs, only_cabos=False):
                 dict_append[key_id_sinal_export_lc_pdms] = '-'
                 dict_append[key_id_motor_export_lc_pdms] = id_lig
                 dict_append[key_id_acess_export_lc_pdms] = '-'
-                all_alis_in_area[origem].append(dict_append)
+                all_alis_in_area[origem][func_name].append(dict_append)
         else:
             if not only_cabos:
                 dict_append = {}
@@ -5019,7 +5034,7 @@ def get_datas_for_export_lc_pdms(ObjArea, ObjOs, only_cabos=False):
                 dict_append[key_id_motor_export_lc_pdms] = id_lig
                 for key in keys_not_use_in_cabo_not_generate_pdms:
                     dict_append[key] = '-'
-                all_alis_in_area[origem].append(dict_append)
+                all_alis_in_area[origem][func_name].append(dict_append)
     return all_alis_in_area
 
 
