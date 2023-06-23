@@ -328,6 +328,7 @@ class ImportCalcsMt(View):
     def post(self, request):
         file = upload(request.FILES.get('file_import'))
         id_proj = request.POST.get('id_proj')
+        ListObjCalc = TbCalculosMt.objects.filter(tb_calculos_mt_id_proj=id_proj).delete()
         task = import_calcs_mt.delay(file, id_proj)
         # task = import_calcs_mt(file, id_proj, True)
         save_task_user_id(task)
