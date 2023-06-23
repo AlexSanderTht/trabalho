@@ -2572,20 +2572,37 @@ class ImportXlsxLstMat(View):
 
     def post(self, request):
         num_os = request.COOKIES['OS']
+
         files_tampa_xlsx = upload(request.FILES.getlist('FilesComTampa'))
-        lst_name_use_files_tampa = loads(request.POST.get('lst_files_tampa'))
+        lst_name_use_files_tampa = request.POST.get('lst_files_tampa')
+
+        if not isinstance(lst_name_use_files_tampa, list):
+            lst_name_use_files_tampa = [lst_name_use_files_tampa]
+
+        files_tampa_xlsx = path_or_file_to_list_of_files(files_tampa_xlsx)
         lst_files_tampas = []
-        path_win_tampas = pathlib.Path(files_tampa_xlsx)
-        for file_dir in path_win_tampas.iterdir():
-            if os.path.basename(file_dir) in lst_name_use_files_tampa:
-                lst_files_tampas.append(str(file_dir))
+
+        if files_tampa_xlsx:
+            for file_dir in files_tampa_xlsx:
+                for name_file in lst_name_use_files_tampa:
+                    if name_file and (name_file in file_dir):
+                        lst_files_tampas.append(file_dir)
+
         files_sem_tampa_xlsx = upload(request.FILES.getlist('FilesSemTampa'))
-        lst_name_use_files_sem_tampa = loads(request.POST.get('lst_files_sem_tampa'))
+        lst_name_use_files_sem_tampa = request.POST.get('lst_files_sem_tampa')
+
+        if not isinstance(lst_name_use_files_sem_tampa, list):
+            lst_name_use_files_sem_tampa = [lst_name_use_files_sem_tampa]
+
+        files_sem_tampa_xlsx = path_or_file_to_list_of_files(files_sem_tampa_xlsx)
         lst_files_sem_tampas = []
-        path_win_sem_tampas = pathlib.Path(files_sem_tampa_xlsx)
-        for file_dir in path_win_sem_tampas.iterdir():
-            if os.path.basename(file_dir) in lst_name_use_files_sem_tampa:
-                lst_files_sem_tampas.append(str(file_dir))
+
+        if files_sem_tampa_xlsx:
+            for file_dir in files_sem_tampa_xlsx:
+                for name_file in lst_name_use_files_sem_tampa:
+                    if name_file and (name_file in file_dir):
+                        lst_files_sem_tampas.append(file_dir)
+
         tipo_material = request.POST.get('tipo_material_selected')
         band_ele = request.POST.get('band_ele')
         length_trecho_reto = float(request.POST.get('trecho_reto') or 1)
@@ -2593,8 +2610,8 @@ class ImportXlsxLstMat(View):
         check_fabricante = loads(request.POST.get('cod_forn'))
         task = create_list_materials.delay(lst_files_tampas, lst_files_sem_tampas, num_os, tipo_material, band_ele,
                                            length_trecho_reto, check_sapino, check_fabricante)
-        # save_task_user_id(task)
-        # create_list_materials(lst_files_tampas, lst_files_sem_tampas, num_os, tipo_material, band_ele, length_trecho_reto, check_sapino, check_fabricante, debug=True)
+        save_task_user_id(task)
+        #task = create_list_materials(lst_files_tampas, lst_files_sem_tampas, num_os, tipo_material, band_ele, length_trecho_reto, check_sapino, check_fabricante, debug=True)
         return JsonResponse({'task_id': task.id})
 
 

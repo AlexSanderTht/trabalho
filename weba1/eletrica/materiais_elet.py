@@ -33,8 +33,6 @@ def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, num_
     :param debug: bool() Booleano para debugar a função quando for necessário
     :return: str() caminho do zip em que será gerado o excel de materiais e o arquivo de log
     """
-    list_files_com_tampa = path_or_file_to_list_of_files(list_files_com_tampa)
-    list_files_sem_tampa = path_or_file_to_list_of_files(list_files_sem_tampa)
     total_list_files = list()
     if list_files_com_tampa:
         total_list_files.extend([(tampa, file) for file in list_files_com_tampa])
