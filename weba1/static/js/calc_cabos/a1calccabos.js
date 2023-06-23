@@ -1530,6 +1530,27 @@ function ClickButtonProjeto(only_button){
     document.getElementById(element_show).hidden = false
 }
 
+function messageNotification(tipo, message, time) {
+    toastr.options = {
+      "closeButton": false,
+      "debug": false,
+      "newestOnTop": false,
+      "progressBar": true,
+      "positionClass": "toast-top-center",
+      "preventDuplicates": true,
+      "onclick": null,
+      "showDuration": "300",
+      "hideDuration": "1000",
+      "timeOut": time ? time.toString() : "5000",
+      "extendedTimeOut": "1000",
+      "showEasing": "swing",
+      "hideEasing": "linear",
+      "showMethod": "fadeIn",
+      "hideMethod": "fadeOut"
+    }
+    toastr[tipo](message)
+}
+
 function DeleteCalcInProj(id_calc){
     let text_swal = id_calc ? 'Deseja realmente excluir o cálculo?' : 'Deseja realmente excluir <b>todos os cálculos</b>?'
     let list_id_delete_calc = Array.from(document.querySelectorAll('[data-delete-calc]')).map(element => element.dataset.deleteCalc)
@@ -1562,16 +1583,8 @@ function DeleteCalcInProj(id_calc){
                 dataType: "json",
                 data: {result: result_data},
                 success: function (data) {
-                    swal({
-                        icon: data['icon'],
-                        button: 'Fechar',
-                        content: {
-                            element: "span",
-                            attributes: {
-                                innerHTML: data['return'],
-                            },
-                        },
-                    })
+                    // Argumentos possíveis (tipo, mesagem, timeout(milisegundos))
+                    messageNotification(data['icon'],data['return'])
                     ChangeProjeto()
                 },
                 failure: function (error) {
