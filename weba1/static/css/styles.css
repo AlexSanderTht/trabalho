@@ -1128,6 +1128,14 @@ input:checked + .slider_switch:before {
     max-height: 700px;
 }
 
+.scroll_dropzones_lst_mat{
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-color: green white;
+    scrollbar-width: thin;
+    max-height: 700px;
+}
+
 .scroll_templates_gt{
     overflow-y: auto;
     overflow-x: hidden;
@@ -1510,6 +1518,13 @@ border: transparent;
     scrollbar-width: thin;
 }
 
+.depara_mats_tampa_table_body{
+    height: 200px;
+    overflow-y: auto;
+    scrollbar-color: black white;
+    scrollbar-width: thin;
+}
+
 #lst_mat_all_filters_adc{
     max-height: 150px;
     overflow-y: auto;
@@ -1517,5 +1532,13 @@ border: transparent;
 
 .font_size_headers_lst_mat{
     font-size: 18px;
+}
+
+.hover_table_depara_tampa:hover{
+    cursor: pointer;
+    opacity: 0.5;
+    border-left: 2px dashed black;
+    border-right: 2px dashed black;
+    border-bottom: 2px dashed black;
 }
 

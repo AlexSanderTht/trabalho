@@ -5316,12 +5316,12 @@ def return_message_register_info_cabos(dict_request):
         return {'error': f"Falha ao cadastrar item. Erro: {str(e)}"}
 
 
-def register_tala_simples_lst_mat(ObjOs, datas_gerenciar_mats, mats_adc, band_ele):
+def register_tala_simples_lst_mat(ObjOs, datas_gerenciar_mats, mats_adc, band_ele, ObjTipoMat):
     ObjTala = TbLstMatTalas.objects.get(tb_lst_mat_t_id_os=ObjOs, tb_lst_mat_t_tala='SIMPLES',
-                                        tb_lst_mat_t_band_ele=band_ele) if \
+                                        tb_lst_mat_t_band_ele=band_ele, tb_lst_mat_t_id_tipo_material=ObjTipoMat) if \
         TbLstMatTalas.objects.filter(tb_lst_mat_t_id_os=ObjOs, tb_lst_mat_t_tala='SIMPLES',
-                                     tb_lst_mat_t_band_ele=band_ele) else \
-        TbLstMatTalas(tb_lst_mat_t_id_os=ObjOs, tb_lst_mat_t_tala='SIMPLES', tb_lst_mat_t_band_ele=band_ele)
+                                     tb_lst_mat_t_band_ele=band_ele, tb_lst_mat_t_id_tipo_material=ObjTipoMat) else \
+        TbLstMatTalas(tb_lst_mat_t_id_os=ObjOs, tb_lst_mat_t_tala='SIMPLES', tb_lst_mat_t_band_ele=band_ele, tb_lst_mat_t_id_tipo_material=ObjTipoMat)
     ObjTala.save()
     search_mats_adc = TbLstMatTalasMatsAdc.objects.filter(tb_lst_mat_talas_mats_adc_id_tala=ObjTala)
     if search_mats_adc:
@@ -5345,3 +5345,11 @@ def register_tala_simples_lst_mat(ObjOs, datas_gerenciar_mats, mats_adc, band_el
             NewObjFilho = TbLstMatGMatFilhosFiltros(tb_lst_mat_g_mat_ff_id_ft=NewObjFiltro, tb_lst_mat_g_mat_ff_nome=filhos)
             NewObjFilho.save()
     return f'Tala {ObjTala.tb_lst_mat_t_tala} na OS: {ObjTala.tb_lst_mat_t_id_os.tb_os_p_num}'
+
+
+def register_tipo_mat_lst_mat(nome, desc, tipo_selected):
+    ObjTipoMat = TbLstMatTipoMateriais() if not tipo_selected else TbLstMatTipoMateriais.objects.get(pk=tipo_selected)
+    ObjTipoMat.tb_lst_mat_tipo_mater_nome = nome
+    ObjTipoMat.tb_lst_mat_tipo_mater_desc = desc
+    ObjTipoMat.save()
+    return f'{nome} salvo com sucesso!!'
