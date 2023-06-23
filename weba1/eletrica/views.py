@@ -2572,18 +2572,30 @@ class ImportXlsxLstMat(View):
 
     def post(self, request):
         num_os = request.COOKIES['OS']
-        # file_xlsx = upload(request.FILES.get('lst_files_tampa'))
-        file_tampa_xlsx = upload(request.FILES.getlist('FilesComTampa'))
-        file_sem_tampa_xlsx = upload(request.FILES.getlist('FilesSemTampa'))
+        files_tampa_xlsx = upload(request.FILES.getlist('FilesComTampa'))
+        lst_name_use_files_tampa = loads(request.POST.get('lst_files_tampa'))
+        lst_files_tampas = []
+        path_win_tampas = pathlib.Path(files_tampa_xlsx)
+        for file_dir in path_win_tampas.iterdir():
+            if os.path.basename(file_dir) in lst_name_use_files_tampa:
+                lst_files_tampas.append(str(file_dir))
+        files_sem_tampa_xlsx = upload(request.FILES.getlist('FilesSemTampa'))
+        lst_name_use_files_sem_tampa = loads(request.POST.get('lst_files_sem_tampa'))
+        lst_files_sem_tampas = []
+        path_win_sem_tampas = pathlib.Path(files_sem_tampa_xlsx)
+        for file_dir in path_win_sem_tampas.iterdir():
+            if os.path.basename(file_dir) in lst_name_use_files_sem_tampa:
+                lst_files_sem_tampas.append(str(file_dir))
         tipo_material = request.POST.get('tipo_material_selected')
         band_ele = request.POST.get('band_ele')
         length_trecho_reto = float(request.POST.get('trecho_reto') or 1)
         check_sapino = loads(request.POST.get('num_cliente'))
         check_fabricante = loads(request.POST.get('cod_forn'))
-        # task = create_list_materials.delay(file_tampa_xlsx, file_sem_tampa_xlsx, num_os, tipo_material, band_ele, length_bandeja_eletro, check_sapino, check_fabricante)
+        task = create_list_materials.delay(lst_files_tampas, lst_files_sem_tampas, num_os, tipo_material, band_ele,
+                                           length_trecho_reto, check_sapino, check_fabricante)
         # save_task_user_id(task)
-        create_list_materials(file_tampa_xlsx, file_sem_tampa_xlsx, num_os, tipo_material, band_ele, length_trecho_reto, check_sapino, check_fabricante, debug=True)
-        return JsonResponse({'return': 'aaa'})
+        # create_list_materials(lst_files_tampas, lst_files_sem_tampas, num_os, tipo_material, band_ele, length_trecho_reto, check_sapino, check_fabricante, debug=True)
+        return JsonResponse({'task_id': task.id})
 
 
 class LstMatTalaSimples(View):
