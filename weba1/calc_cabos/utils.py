@@ -232,7 +232,7 @@ def calc_cabos_mt(rev_control=False, **kwargs):
         ObjCalc = None
         if not rev_control:
             ObjProj = TbProjeto.objects.get(pk=kwargs['projeto'])
-            ObjCalc = register_calc_mt_in_proj(ObjProj, ObjDadadosSaidaMt, kwargs['calc_selected'], kwargs['method'])
+            ObjCalc = register_calc_mt_in_proj(ObjProj, ObjDadadosSaidaMt)
         dir_file_memorial = fill_excel_calc_MT(ObjDadadosSaidaMt, motor,
                                                ObjCalc) if not rev_control else fill_excel_calc_MT(ObjDadadosSaidaMt,
                                                                                                    motor, ObjCalc,
@@ -1628,7 +1628,7 @@ def registra_dados_saida_mt(ObjDadosEntrada: TbCalcCabosMtRegistroEntrada, datas
     return ObjDadosSaida
 
 
-def register_calc_mt_in_proj(ObjProj: TbProjeto, ObjRs: TbCalcCabosMtRegistroSaida, id_calc, method):
+def register_calc_mt_in_proj(ObjProj: TbProjeto, ObjRs: TbCalcCabosMtRegistroSaida):
     """
     Registra um calculo dentro do projeto
     @param ObjProj: Projeto selecionado pelo usuario
@@ -1638,18 +1638,8 @@ def register_calc_mt_in_proj(ObjProj: TbProjeto, ObjRs: TbCalcCabosMtRegistroSai
     @return: Objeto de calculo
     @rtype: object
     """
-    if method == 'update':
-        ObjCalcMt = TbCalculosMt.objects.get(pk=id_calc)
-        ObjCalcMt.tb_calculos_mt_id_rs_mt = ObjRs
-    else:
-        search_circuit_exists_in_proj = TbCalculosMt.objects.filter(tb_calculos_mt_id_proj=ObjProj,
-                                                                    tb_calculos_mt_id_rs_mt__tb_calc_rs_mt_id_calc_re_mt__tb_calc_re_mt_circuito=
-                                                                    ObjRs.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_circuito)
-        if search_circuit_exists_in_proj:
-            ObjCalcMt = search_circuit_exists_in_proj[first_elemet_queryset]
-            ObjCalcMt.tb_calculos_mt_id_rs_mt = ObjRs
-        else:
-            ObjCalcMt = TbCalculosMt(tb_calculos_mt_id_rs_mt=ObjRs, tb_calculos_mt_id_proj=ObjProj)
+    ObjCalcMt = TbCalculosMt.objects.update_or_create(tb_calculos_mt_id_rs_mt=ObjRs, tb_calculos_mt_id_proj=ObjProj)
+    ObjCalcMt = ObjCalcMt[first_element]
     ObjCalcMt.save()
     return ObjCalcMt
 
