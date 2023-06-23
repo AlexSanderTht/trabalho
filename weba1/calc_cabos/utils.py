@@ -1721,8 +1721,15 @@ def insert_values_in_cell_and_unit(sheet_excel, letter_col, line_number, value, 
     @rtype: None
     """
     try:
-        test_convert = float(value)
-        value_in_cell = str(test_convert).replace('.', ',')
+        if isinstance(value, float):
+            # Trata valor float
+            value_in_cell = str(value).replace('.', ',')
+        elif isinstance(value, int):
+            # Trata valor int
+            value_in_cell = int(value)
+        elif isinstance(value, str):
+            # Trata valor string
+            value_in_cell = value
     except ValueError:
         value_in_cell = value
     sheet_excel[f'{letter_col}{str(line_number)}'] = value_in_cell
