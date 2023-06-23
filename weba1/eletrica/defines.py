@@ -607,3 +607,6 @@ column_material_qtd = 'QTD'
 column_material_compr = 'COMPR.'
 column_material_compr_total = 'COMPR.TOTAL'
 column_material_matcode = 'MATCODE'
+
+delta_float = 0.000001
+

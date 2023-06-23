@@ -50,27 +50,15 @@
 
 
             if (cdg == "" || desc == ""){
-                return swal({
-                            title: "Erro ao cadastrar!",
-                            text: "Por favor, preencha todos os campos para poder cadastrar!",
-                            icon: "warning",
-                        });
+                return swalAlert(false, 'Por favor, preencha todos os campos para poder cadastrar!', 'warning', false)
             }
 
             if (cdg.length > 30){
-                return swal({
-                            title: "Erro ao cadastrar!",
-                            text: "O campo código aceita no maximo 30 caracteres!",
-                            icon: "warning",
-                        });
+                return swalAlert(false, 'O campo código aceita no maximo 30 caracteres!', 'warning', false)
             }
 
             if (desc.length > 100){
-                return swal({
-                            title: "Erro ao cadastrar!",
-                            text: "O campo descrição aceita no maximo 100 caracteres!",
-                            icon: "warning",
-                        });
+                return swalAlert(false, 'O campo descrição aceita no maximo 100 caracteres!', 'warning', false)
             }
 
             $.ajax({
@@ -81,30 +69,25 @@
                   data: { 'tb_acess_nome': cdg,
                           'tb_acess_desc': desc},
                   success: function(data){
-                      clean_forms_cargas()
-                        printAcessorio()
-                        swal({
-                            text: "Cadastrado com sucesso!!",
-                            icon: "success",
-                        });
+                      if (data['success'] == true) {
+                          clean_forms_cargas()
+                          printAcessorio()
+                          return swalAlert(false, 'Cadastrado com sucesso!', 'success', false)
+                      }
+                      else{
+                          return swalAlert(false, 'Houve um erro ao cadastrar o Acessório!', 'error', false)
+                      }
                   },
                   error: function () {
                       clean_forms_cargas()
-                      swal({
-                        title: "Houve um erro ao cadastrar o Acessório!",
-                        text: "Verifique o console do seu navegador!",
-                        icon: "error",
-                    });
+                      return swalAlert(false, 'Houve um erro ao cadastrar o Acessório!', 'error', false)
                   }
 
               });
             }
         else {
-            swal({
-                title: "Erro ao cadastrar!",
-                text: "Já existe um acessório com o código selecionado!",
-                icon: "error",
-            });
+            clean_forms_cargas()
+            return swalAlert(false, 'Já existe um Acessório com o código selecionado!', 'error', false)
         }
     }
 
@@ -114,27 +97,15 @@
         var desc = document.getElementById('motor-acess-desc').value
 
         if (idzao == "" || document.getElementById('selectCargas-search').value == ""){
-             return swal({
-                            title: "Nenhum acessório selecionado!",
-                            text: "Por favor, selecione um acessório para ser alterado!",
-                            icon: "warning",
-                        });
+             return swalAlert(false, 'Por favor, selecione um Acessório para ser alterado!', 'warning', false)
         }
 
         if (cdg.length > 30){
-                return swal({
-                            title: "Erro ao cadastrar!",
-                            text: "O campo código aceita no maximo 30 caracteres!",
-                            icon: "warning",
-                        });
+            return swalAlert(false, 'O campo código aceita no maximo 30 caracteres!', 'warning', false)
             }
 
         if (desc.length > 100){
-                return swal({
-                            title: "Erro ao cadastrar!",
-                            text: "O campo descrição aceita no maximo 100 caracteres!",
-                            icon: "warning",
-                        });
+            return swalAlert(false, 'O campo descrição aceita no maximo 100 caracteres!', 'warning', false)
             }
 
         $.ajax({
@@ -145,19 +116,19 @@
               data: { 'tb_acess_nome': cdg,
                       'tb_acess_desc': desc},
               success: function(data){
-                  clean_forms_cargas()
-                    printAcessorio()
-                    swal({
-                        text: "Atualizado com sucesso!!",
-                        icon: "success",
-                    });
+                  if (data['success'] == true) {
+                      clean_forms_cargas()
+                      printAcessorio()
+                      return swalAlert(false, 'Atualizado com sucesso!', 'success', false)
+                  }
+                  else{
+                      clean_forms_cargas()
+                      return swalAlert(false, 'Ocorreu um erro ao alterar pois já existe um Acessório com este código ou os campos continuaram iguais.', 'error', false)
+                  }
               },
               error: function () {
                   clean_forms_cargas()
-                  swal({
-                    text: "Os campos continuaram iguais!",
-                    icon: "error",
-                });
+                  return swalAlert(false, 'Já existe um Acessório com este código!', 'error', false)
               }
           });
     }
@@ -172,15 +143,26 @@
               success: function(data){
                     clean_forms_cargas()
                     printAcessorio()
-                    alert("Excluido com sucesso")
+                    return swalAlert(false, 'Excluído com sucesso!', 'success', false)
               },
               error: function () {
-                  swal({
-                    text: "'Houve um erro ao excluir o Sinal!!\\nTemos um Sinal por OS vinculado a esse Sinal'",
-                    icon: "error",
-                });
+                  return swalAlert(false, 'Houve um erro ao excluir o Acessório!', 'error', false)
               }
 
           });
 
+    }
+
+    function swalAlert(titulo, texto, icone_img, btn){
+    swal({
+    title: titulo,
+    text: texto,
+    icon: icone_img,
+    button: btn,
+    })
+    $('div.swal-modal').addClass('bordas')
+    $('div.swal-title').addClass('h4')
+    $('button.swal-button').addClass('btn btn-primary px-5 rounded-pill')
+    $('div.swal-text').addClass('text-center')
+    $('div.swal-footer').addClass('d-flex justify-content-center')
     }

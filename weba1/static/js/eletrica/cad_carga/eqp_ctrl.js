@@ -87,7 +87,8 @@ async function FillSearchEquip(TipoEquip, TipoGeral) {
             }
             document.getElementById(`${TipoGeral}SearchSelect`).innerHTML = EquipValues
         } catch (erro) {
-            alert(`Houve um problema: ${erro.message} verifique FillSearchFiled()`);
+            // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+            swalAlert(false, 'é necessário ajustar o tipo de partida do motor!.', 'error', false)
         }
         setTimeout(()=>{
             document.querySelectorAll("div.position-relative > *")[0].style.visibility='hidden'
@@ -113,6 +114,7 @@ async function FillInfoEquip(IdEqp) {
         ClearCarga()
         try {
             let InfoEqp = await RetornaEqpInfo(IdEqp);
+            console.log(InfoEqp)
             let inputs_radio_carga = document.querySelectorAll('[name="eqp-datas-carga-type"]')
             var Equip = InfoEqp['Eqp']['tipo_equip']
             for(let i = 0; i < inputs_radio_carga.length; i++){
@@ -130,7 +132,8 @@ async function FillInfoEquip(IdEqp) {
             WorkingWithSaidasTrafo(InfoEqp, Equip)
             CheckTypeLig('PRIN', 'TypesAliInEqp')
          } catch (e) {
-             alert(`Houve um problema: ${e.message} verifique FillInfoLigacaoEquip()`);
+             // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+            swalAlert(false, 'é necessário ajustar o tipo de partida do motor!.', 'error', false)
         }
         setTimeout(()=>{
             document.querySelectorAll("div.position-relative > *")[0].style.visibility='hidden'
@@ -270,6 +273,7 @@ async function FillFieldsEqp(InfoEqp, All){
         document.getElementById('CargaTipoMotor').value = DadosMotor['tipo_motor']
         document.getElementById('CargaCarcaca').value = DadosMotor['carcaca']
         document.getElementById('CargaIpIn').value = DadosMotor['ip_in']
+        document.getElementById('CargaFpPartida').value = DadosMotor['fp_partida']
         $('#CargaTipoPartida').val(DadosMotor['Partida'])
         change_tipo_partida()
     }
@@ -321,6 +325,8 @@ function VerifyAndGetDatasMotor(){
     var TRotor = document.getElementById('CargaTipoRotor').value
     var NPolos = document.getElementById('CargaPolos').value
     var RPM = document.getElementById('CargRPM').value
+    var fp_partida = document.getElementById('CargaFpPartida').value
+
     if(TPartida=="none"){
         datas_with_error.push('Selecione um Tipo de partida')
     }
@@ -364,7 +370,8 @@ function VerifyAndGetDatasMotor(){
             'TMotor': TMotor,
             'TRotor': TRotor,
             'NPolos': NPolos,
-            'Rot': RPM
+            'Rot': RPM,
+            'FpPartida': fp_partida
         }
     }
 }
@@ -695,8 +702,11 @@ function BtnTypeEqpChecked(id, name, color_checked, color_default){
     }
 }
 
+// Ao clicar na carga busca os acessórios e equipamentos
+document.getElementById('CargasSearchSelect').addEventListener('click', OnclickAcessEquip)
+
 async function OnclickAcessEquip(){
-    $('#ModalAcessEquip').modal('show')
+    // $('#ModalAcessEquip').modal('show')
     var AllAcess = await GetAllAcessEquip()
     FillAllAcessEquip(AllAcess['AllAcess'])
     FillAcessInEquip(AllAcess['AcessInEquip'])
@@ -779,6 +789,9 @@ function DropAcessForTrash(event){
         }
     }
 }
+
+// Exibe os tooltips
+$('[data-toggle="tooltip"]').tooltip();
 
 function HandleIdEqpSelected(){
     var HandleEqpSelected = $('#CargasSearchSelect').val()
@@ -1054,6 +1067,21 @@ function SwalWarning(msg_swal){
                 icon: "warning",
                 button: "Fechar",
     })
+}
+
+// --------------------- Alert para notificar usuario ---------------------//
+function swalAlert(titulo, texto, icone_img, btn){
+    swal({
+        title: titulo,
+        text: texto,
+        icon: icone_img,
+        button: btn,
+    })
+    $('div.swal-modal').addClass('bordas')
+    $('div.swal-title').addClass('h4')
+    $('button.swal-button').addClass('btn btn-primary px-5 rounded-pill')
+    $('div.swal-text').addClass('text-center')
+    $('div.swal-footer').addClass('d-flex justify-content-center')
 }
 
 const paginaA1pro = window.location.href.substring(window.location.href.indexOf('a1pro/')).split('/')[1];

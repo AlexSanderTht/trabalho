@@ -429,6 +429,9 @@
     <!-------------------- Fim Container -------------------->
 
 <script>
+
+    let csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+
     // --------------------- Função valida campos atraves dos parametros de maximo e minimo de caracteres ---------------------//
     function ValidLenght(id_element, min, max) {
         let item = document.getElementById(id_element)

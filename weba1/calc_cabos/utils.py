@@ -26,6 +26,7 @@ from celery_progress.backend import ProgressRecorder
 from celery import shared_task
 import numpy as np
 import xlwings as xw
+from contextlib import closing
 from time import sleep
 app_name = 'calc_cabos'
 
@@ -286,8 +287,8 @@ def calc_cabos_bt(rev_control=False, *args, **kwargs):
         secao_maxima = maxima_secao_cabos
     numero_condutor = float(kwargs['numero_condutor'] or 0)
     harmonicos = float(kwargs['harmonico'] or 0) / 100
-    fator_potencia = float(kwargs['fator_potencia'] or 1)
-    fator_potencia_partida = float(kwargs['fator_potencia_partida'] or 1)
+    fator_potencia = abs(float(kwargs['fator_potencia'] or 1)) if abs(float(kwargs['fator_potencia'] or 1)) <= 1 else 1
+    fator_potencia_partida = abs(float(kwargs['fator_potencia_partida'] or 1)) if abs(float(kwargs['fator_potencia_partida'] or 1)) <= 1 else 1
     material_condutor = kwargs['material_condutor']
     disjuntor = kwargs['disjuntor']
     if not disjuntor:
@@ -2045,7 +2046,7 @@ def download_planilha_excel(self, debug=False):
 
 
 @shared_task(bind=True, name='calc_cabos.utils.gera_zip_excel')
-def gera_book_excel(self, id_proj, bt):
+def gera_book_excel(self, id_proj, bt, debug=False):
     """
     Função gera um book Excel com todos os cálculos do projeto selecionado.
 
@@ -2066,9 +2067,16 @@ def gera_book_excel(self, id_proj, bt):
     client.Dispatch("Excel.Application", pythoncom.CoInitialize())
     app = xw.App(visible=False)
     book_excel = app.books[0]
-    print("Passou book excel")
+    # print("Passou book excel")
     nome_arquivo = ''
-    for calculo in lista_id_calculos:
+    if not debug:
+        progress = ProgressRecorder(gera_book_excel)
+        progress.set_progress(1, 3, 'Iniciando Criação de Books Excel')
+
+    for index, calculo in enumerate(lista_id_calculos):
+        if not debug:
+            progress.set_progress(2 + (index/len(lista_id_calculos)), 3, f'Percorrendo: {index} de {len(lista_id_calculos)}\nAguarde...')
+
         if bt == 'true':
             #  Banco de BT
             nome_proj = calculo.tb_calculos_id_proj.tb_proj_nome  # Pega o nome do projeto para renomear o arquivo .txt com os erros
@@ -2084,17 +2092,19 @@ def gera_book_excel(self, id_proj, bt):
             registro_saida = TbCalcCabosMtRegistroSaida.objects.get(tb_calc_rs_mt_id_memorial=calculo.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_memorial.tb_mem_calc_id)
             memorial_path = TbMemorialCalculo.objects.get(tb_mem_calc_id=registro_saida.tb_calc_rs_mt_id_memorial.tb_mem_calc_id).tb_mem_calc_path_file
         try:
-            print("entrou no try")
-            wb = xw.books.open(memorial_path)
-            print("depois do open")
-            sleep(0.5)
-            aba = nome_circuito
-            wb.sheets.active.name = nome_circuito
-            planilha_destino = book_excel.sheets[0]
-            wb.sheets[f'{aba}'].api.Copy(After=planilha_destino.api)
-            wb.save()
-            wb.close()
-            print("Final do try")
+            # Abre o arquivo de origem
+            with xw.books.open(memorial_path) as memorial:
+                memorial.sheets.active.name = nome_circuito
+
+                # Adiciona uma nova planilha e define o nome
+                planilha_destino = book_excel.sheets[0]
+
+                # Copia a planilha de origem para a planilha de destino
+                memorial.sheets[str(nome_circuito)].api.Copy(Before=planilha_destino.api)
+
+                # Salva o arquivo de destino
+                memorial.save()
+
         except Exception as e:
             texto = f"\nO seguinte erro ocorreu no arquivo {memorial_path}: {str(e)} "
             lista_erro.append(texto)
@@ -2102,13 +2112,21 @@ def gera_book_excel(self, id_proj, bt):
     for erro in lista_erro:
         with open(nome_arquivo, "a") as arquivo:
             arquivo.write(erro)
+    if not debug:
+        progress = ProgressRecorder(gera_book_excel)
+        progress.set_progress(3, 3, 'Salvando arquivo...')
+
     try:
-        sheet = book_excel.sheets[0]
+        # Deleta a planilha em branco
+        sheet = book_excel.sheets["Planilha1"]
         sheet.delete()
+
+        # Salva o arquivo na pasta temporária e após fecha a aplicação
         book_excel.save(tmp + r'\bookExcel.xlsx')
         book_excel.close()
         app.kill()
-    except:
+    except Exception as e:
+        print(e)
         app.kill()
     zip_file = zip_path(tmp)
     return zip_file

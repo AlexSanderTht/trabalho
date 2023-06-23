@@ -32,8 +32,8 @@ class Acessorios(APIView):
         serializer = AcessorioSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save()
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            return JsonResponse({'success': True, 'data': 'Acessório cadastrado com sucesso!'})
+        return JsonResponse({'success': False, 'error': 'Já existe um Acessório com este código.'})
 
 
 class ManipulingAcessorios(APIView):
@@ -53,13 +53,18 @@ class ManipulingAcessorios(APIView):
         """
         acessorio = TbAcessorios.objects.filter(tb_acess_id=pk)
         if request.data['tb_acess_nome'] == acessorio[0].tb_acess_nome and request.data['tb_acess_desc'] == acessorio[0].tb_acess_desc:
-            return Http404
+            return JsonResponse({'success': False, 'error': 'Os valores de nome e descrição são iguais aos valores existentes.'})
         else:
-            acessorio = TbAcessorios.objects.get(tb_acess_id=pk)
-            register_aces = TbAcessorios(tb_acess_id=acessorio.pk, tb_acess_nome=request.data['tb_acess_nome'],
-                                         tb_acess_desc=request.data['tb_acess_desc'])
-            register_aces.save()
-            return JsonResponse({'success': True, 'data': 'Alterado!'})
+            acessorio = TbAcessorios.objects.filter(tb_acess_id=pk)
+            if acessorio.exists():
+                try:
+                    register_aces = TbAcessorios(tb_acess_id=acessorio[0].pk, tb_acess_nome=request.data['tb_acess_nome'],
+                                               tb_acess_desc=request.data['tb_acess_desc'])
+                    register_aces.save()
+                    return JsonResponse({'success': True, 'data': 'Alterado!'})
+                except:
+                    return JsonResponse({'success': False, 'error': 'Ocorreu um erro.'})
+
     def delete(self, request, pk, format=None):
             """
             Método de requisição delete exclui o acessorio do banco
@@ -78,13 +83,22 @@ class Funcao(APIView):
                              'tipos_cabo_func': {ObjTipoCaboFunc.pk: ObjTipoCaboFunc.tb_tc_f_nome for ObjTipoCaboFunc
                                                  in TbTipoCaboFuncao.objects.all()}})
 
-    def post(self, request):
+    # def post(self, request):
+    #     """
+    #     Metodo de requisição post cadastra um novo acessorio no banco
+    #     """
+    #     datas_func = json.loads(request.data['datas_func'])
+    #     retorno = update_or_create_funcao_geral(datas_func)
+    #     return JsonResponse({'return': retorno})
+    def post(self, request, format=None):
         """
         Metodo de requisição post cadastra um novo acessorio no banco
         """
-        datas_func = json.loads(request.data['datas_func'])
-        retorno = update_or_create_funcao_geral(datas_func)
-        return JsonResponse({'return': retorno})
+        serializer = FuncaoSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return JsonResponse({'success': True, 'data': 'Função cadastrado com sucesso!'})
+        return JsonResponse({'success': False, 'error': 'Já existe uma Função com este código.'})
 
 
 class ManipulingFunc(APIView):
@@ -96,18 +110,37 @@ class ManipulingFunc(APIView):
         try:
             return TbFuncaoGeral.objects.get(pk=pk)
         except TbAcessorios.DoesNotExist:
-            raise Http404
+            return JsonResponse({'success': False, 'error': 'Ocorreu um erro.'})
 
     def put(self, request, pk):
         """
         Método de requisição put para atualizar o acessorio no banco
         """
-        funcao = TbFuncaoGeral.objects.get(pk=pk)
-        serializer = FuncaoSerializer(funcao, data=request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        funcao = TbFuncaoGeral.objects.filter(tb_fg_id=pk)
+        data = request.data
+        funcao_0 = funcao[0]
+        if (data['tb_fg_nome'] == funcao_0.tb_fg_nome and
+            data['tb_fg_desc'] == funcao_0.tb_fg_desc and
+            data['tb_fg_tensao'] == funcao_0.tb_fg_tensao and
+            data['tb_fg_tipo'] == funcao_0.tb_fg_tipo and
+            data['tb_fg_id_tc'] == funcao_0.tb_fg_id_tc):
+            return JsonResponse({'success': False, 'error': 'Os valores de nome e descrição são iguais aos valores existentes.'})
+        else:
+            funcao = TbFuncaoGeral.objects.filter(tb_fg_id=pk)
+            if funcao.exists():
+                try:
+                    id_tc = TbTipoCaboFuncao.objects.get(tb_tc_f_id=request.data['tb_fg_id_tc'])
+                    register_func = TbFuncaoGeral(tb_fg_id=funcao[0].pk,
+                                                tb_fg_nome=request.data['tb_fg_nome'],
+                                                tb_fg_desc=request.data['tb_fg_desc'],
+                                                tb_fg_tensao=request.data['tb_fg_tensao'],
+                                                tb_fg_tipo=request.data['tb_fg_tipo'],
+                                                tb_fg_id_tc=id_tc,
+                                                  )
+                    register_func.save()
+                    return JsonResponse({'success': True, 'data': 'Alterado!'})
+                except:
+                    return JsonResponse({'success': False, 'error': 'Ocorreu um erro.'})
 
     def delete(self, request, pk):
         """
@@ -251,11 +284,15 @@ class ManipulingSinais(APIView):
             0].tb_sinais_desc:
             return JsonResponse({'success': False, 'error': 'Os valores de nome e descrição são iguais aos valores existentes.'})
         else:
-            sinal = TbSinais.objects.get(tb_sinais_id=pk)
-            register_sinais = TbSinais(tb_sinais_id=sinal.pk, tb_sinais_nome=request.data['tb_sinais_nome'],
-                                         tb_sinais_desc=request.data['tb_sinais_desc'])
-            register_sinais.save()
-            return JsonResponse({'success': True, 'data': 'Alterado!'})
+            sinal = TbSinais.objects.filter(tb_sinais_id=pk)
+            if sinal.exists():
+                try:
+                    register_sinais = TbSinais(tb_sinais_id=sinal[0].pk, tb_sinais_nome=request.data['tb_sinais_nome'], tb_sinais_desc=request.data['tb_sinais_desc'])
+                    register_sinais.save()
+                    return JsonResponse({'success': True, 'data': 'Alterado!'})
+                except:
+                    return JsonResponse({'success': False, 'error': 'Ocorreu um erro.'})
+
 
     def delete(self, request, pk):
         """
