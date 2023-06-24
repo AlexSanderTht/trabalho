@@ -32,7 +32,7 @@ poppler_path = os.path.join(base_dir, 'poppler-0.68.0', 'bin')
 
 class CadControl:
     def __init__(self):
-        lista_applicatiom = [ver_cad_2016, ver_cad_2023, ver_cad_2008, ver_cad_2012]
+        lista_applicatiom = [ver_cad_2012, ver_cad_2008, ver_cad_2016, ver_cad_2023]
         error = True
         for i in lista_applicatiom:
             try:
@@ -164,9 +164,9 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
                     estrutura_df[key_coda1_estrutura_df].append(all_datas[key][key_coda1_estrutura_df])
                     estrutura_df[key_desc_estrutura_df].append(desc)
                     estrutura_df[key_unid_estrutura_df].append(all_datas[key][key_unid_estrutura_df])
-                    estrutura_df[key_quant_estrutura_df].append(float(str(all_datas[key][key_quant_estrutura_df]).replace(",", '.').replace('-', '0')))
+                    estrutura_df[key_quant_estrutura_df].append(convert_to_float(all_datas[key][key_quant_estrutura_df]))
                 for index, result in enumerate(estrutura_df[key_quant_estrutura_df]):
-                    multiplicador = float(str(multiplicador_quant[0]).replace(",", "."))  # Cria o multiplicador
+                    multiplicador = convert_to_float(multiplicador_quant[0])  # Cria o multiplicador
                     total = multiplicador * result
                     estrutura_df[key_total_estrutura_df].append(total)
                 df = pd.DataFrame(estrutura_df)
@@ -193,7 +193,6 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
     if not debug:
         progress = ProgressRecorder(percorre_dwg)
         progress.set_progress(3, 4, 'Preenchendo Excel')
-
     tmp = create_excel_rev0_lst_mat(soma_quant_coda1, file_xlsx, tmp, lst_files_errors=list_erros)
     return zip_path(tmp)
 
@@ -327,7 +326,8 @@ def create_excel_sheets_separated(dir_workbook_base, max_row, temp_path):
     wb_base = xw.books.open(dir_workbook_base, update_links=False)
     capa_base = wb_base.sheets['CAPA']
     capa_base.api.Copy(Before=wb_abas.sheets(1).api)
-    dir_wb_abas = os.path.join(temp_path, 'tipicos_por_abas.xlsx')
+    time_now = datetime.now().strftime('%H-%M-%S')
+    dir_wb_abas = os.path.join(temp_path, f'abas_tipicos_geracao_{time_now}.xlsx')
     wb_abas.save(dir_wb_abas)
     sheet_rev = wb_base.sheets[1]
     all_codes = [sheet_rev.range((row, index_col_cod_a1_tipicos)).value for row in range(10, max_row)]
@@ -350,8 +350,10 @@ def create_excel_sheets_separated(dir_workbook_base, max_row, temp_path):
     list_name_sheets_not_capa = [sheet.name for sheet in wb_abas.sheets if sheet.name != 'CAPA']
 
     # mover a planilha CAPA para a posição correta
-    wb_abas.sheets['CAPA'].api.Move(Before=wb_abas.sheets[list_name_sheets_not_capa[0]].api)
-
+    try:
+        wb_abas.sheets['CAPA'].api.Move(Before=wb_abas.sheets[list_name_sheets_not_capa[0]].api)
+    except IndexError: # só vai cai nesse index caso o arquivo conter somente a capa
+        pass
     # selecionar a planilha de base
     wb_base = xw.Book(dir_workbook_base)
     sheet_base = wb_base.sheets[1]
@@ -1056,6 +1058,18 @@ def register_file_block_insert(self, file, bloco, debug=False):
     ObjBlock.save()
     return f'Arquivo do bloco {bloco} salvo com sucesso!!'
 
+
+def convert_to_float(string):
+    """
+    Função para converter uma string em float
+    :param string: str() valor a ser convertido
+    :return: float() valor convertido
+    """
+    try:
+        value = float(str(string).replace(",", '.').replace('-', '0'))
+    except ValueError:
+        value = 0
+    return value
 
 @shared_task(bind=True, name='eletrica.register_file_block_insert_band_elet')
 def register_file_block_insert_band_elet(self, file, dict_block, debug=False):
