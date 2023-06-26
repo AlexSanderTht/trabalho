@@ -683,7 +683,7 @@ class DatasEqp(View):
         Equip = data['Eqp']
         Motor = data['Motor']
         Osnum = request.COOKIES['OS']
-        msg_return = insert_or_update_equip(Equip, Motor, Osnum)
+        msg_return = insert_or_update_equip(Equip, Motor, Osnum, data['tipo'])
         return JsonResponse({'data': msg_return})
 
 
