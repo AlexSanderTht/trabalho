@@ -132,6 +132,18 @@ def verify_if_datas_template_correct_mt(df_datas_import: pd.DataFrame):
     error = False
     msg_return = ''
     if list(df_datas_import.columns) == all_columns_df_import_mt:
+        name_all_circuits = [circuito for circuito in list(df_datas_import[import_mt_col_circuito])]
+        set_name_all_circuits = set(name_all_circuits)
+        if not len(set_name_all_circuits) == len(name_all_circuits):
+            duplicated_circuitos = list()
+            for circuito in set_name_all_circuits:
+                cont_circuitos = name_all_circuits.count(circuito)
+                if cont_circuitos > 1:
+                    duplicated_circuitos.append(circuito)
+            msg_return = 'Há Circuitos duplicados: ' + ', '.join(duplicated_circuitos)
+            error = True
+            return {'msg': msg_return, 'status': error}
+
         tipo_carga_correct = {list(df_datas_import[import_bt_col_circuito])[index]: True if tipo_carga else False for index, tipo_carga in
                               enumerate(list(df_datas_import[import_mt_col_tipo_carga]))}
         blind_ent_correct = {list(df_datas_import[import_bt_col_circuito])[index]: True if blind_ent else False for index, blind_ent in
@@ -285,7 +297,21 @@ def verify_if_datas_template_correct(df_datas_import: pd.DataFrame):
     error = False
     msg_return = ''
     if list(df_datas_import.columns) == all_columns_df_import:
+        name_all_circuits = [circuito for circuito in list(df_datas_import[import_bt_col_circuito])]
+        set_name_all_circuits = set(name_all_circuits)
+        if not len(set_name_all_circuits) == len(name_all_circuits):
+            duplicated_circuitos = list()
+            for circuito in set_name_all_circuits:
+                cont_circuitos = name_all_circuits.count(circuito)
+                if cont_circuitos > 1:
+                    duplicated_circuitos.append(circuito)
+
+            msg_return = 'Há Circuitos duplicados: ' + ', '.join(duplicated_circuitos)
+            error = True
+            return {'msg': msg_return, 'status': error}
+
         circuits_correct = [True if circuito else False for circuito in list(df_datas_import[import_bt_col_circuito])]
+
         if not False in circuits_correct:
             tipo_carga_correct = {list(df_datas_import[import_bt_col_circuito])[index]: True if tipo_carga else False for index, tipo_carga in
                                   enumerate(list(df_datas_import[import_bt_col_tipo_carga]))}
