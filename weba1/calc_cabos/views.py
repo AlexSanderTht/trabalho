@@ -140,13 +140,13 @@ class DeleteProjectCalcCabos(View):
 
     def delete(self, request, id_proj):
         name_proj = ''
-        date = datetime.now().strftime('%d-%m-%Y %H:%M:%S')
+        date = datetime.now().strftime('%d-%m-%Y %H-%M-%S')
         ObjProj = TbProjeto.objects.get(pk=id_proj)
 
-        if ' | ' not in ObjProj.tb_proj_nome:
-            name_proj += f"{ObjProj.tb_proj_nome} | {date}"
+        if '_&_' not in ObjProj.tb_proj_nome:
+            name_proj += f"{ObjProj.tb_proj_nome}_&_{date}"
         else:
-            name_proj = ObjProj.tb_proj_nome.split(' | ')[0] + f" | {date}"
+            name_proj = ObjProj.tb_proj_nome.split('_&_')[0] + f"_&_{date}"
 
         ObjProj.tb_proj_status = 'OFF'
         ObjProj.tb_proj_nome = name_proj
@@ -316,6 +316,7 @@ class ImportCalcsBt(View):
     def post(self, request):
         file = upload(request.FILES.get('file_import'))
         id_proj = request.POST.get('id_proj')
+        ListObjCalc = TbCalculos.objects.filter(tb_calculos_id_proj=id_proj).delete()
         task = import_calcs_bt.delay(file, id_proj)
         # task = import_calcs_bt(file, id_proj, True)
         save_task_user_id(task)
@@ -327,6 +328,7 @@ class ImportCalcsMt(View):
     def post(self, request):
         file = upload(request.FILES.get('file_import'))
         id_proj = request.POST.get('id_proj')
+        ListObjCalc = TbCalculosMt.objects.filter(tb_calculos_mt_id_proj=id_proj).delete()
         task = import_calcs_mt.delay(file, id_proj)
         # task = import_calcs_mt(file, id_proj, True)
         save_task_user_id(task)

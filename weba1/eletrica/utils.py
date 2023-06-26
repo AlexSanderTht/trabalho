@@ -1550,7 +1550,8 @@ def register_acess_in_eqp(list_id_acess, Equip: TbEquipEletric):
     IdsAcessEqpDb = [obj_acess_eqp.tb_ace_eqp_id_acess_os.pk for obj_acess_eqp in search_acess_in_equip]
     for id_acess in IdsAcessEqpDb:
         if id_acess in list_id_acess:
-            ...
+            position_in_list_id_acess = list_id_acess.index(id_acess)
+            del list_id_acess[position_in_list_id_acess]
         else:
             # remove elemento da lista list_id_acess e tbm remove do banco
             ObjAcess = TbAcessoriosOs.objects.get(pk=id_acess)
@@ -1560,8 +1561,7 @@ def register_acess_in_eqp(list_id_acess, Equip: TbEquipEletric):
                 ObjLig.delete()
             ObjAcessEqp = TbAcessorioEqp.objects.get(tb_ace_eqp_id_eqp=Equip, tb_ace_eqp_id_acess_os=ObjAcess)
             ObjAcessEqp.delete()
-        position_in_list_id_acess = list_id_acess.find(id_acess)
-        del list_id_acess[position_in_list_id_acess]
+
     if len(list_id_acess) > 0:
         for id_acess_register in list_id_acess:
             ObjAcess = TbAcessoriosOs.objects.get(pk=id_acess_register)
@@ -1569,7 +1569,7 @@ def register_acess_in_eqp(list_id_acess, Equip: TbEquipEletric):
             RegisterAcessEquip.save()
 
 
-def insert_or_update_equip(Equip, Motor, NumOs):
+def insert_or_update_equip(Equip, Motor, NumOs, tipo):
     """
     Função para registrar ou atualizar um equipamento
     :param Equip: dict() Informações do equipamento
@@ -1604,10 +1604,8 @@ def insert_or_update_equip(Equip, Motor, NumOs):
                      column_fabricante: EquipAdjusted['Fabricante'], column_fornecedor: EquipAdjusted['Fornecedor'],
                      column_grau_protecao: EquipAdjusted['GrProt'], column_localizacao: EquipAdjusted['LocalPlanta'],
                      column_ver: EquipAdjusted['Rev']}
-    EqpExists = False
-    if len(EquipAdjusted['IdEqp']) > 0:
-        EqpExists = True
-    if EqpExists:
+
+    if tipo == 'Alterar':
         ObjEqp = TbEquipEletric.objects.get(pk=EquipAdjusted['IdEqp'][0])
         try:
             if EquipAdjusted['TypePn'] == 'PRIN':
@@ -1637,7 +1635,7 @@ def insert_or_update_equip(Equip, Motor, NumOs):
         except IntegrityError:
             msg_return = EquipAdjusted[
                              'TagEqp'] + ' ja é existente, não podemos atualizar, tente novamente com outra Tag!!'
-    else:
+    elif tipo == 'Novo':
         VerifyTagExistsOs = TbEquipEletric.objects.filter(tb_eq_ele_tag=EquipAdjusted['TagEqp'], tb_eq_ele_id_os_p=TbOs)
         if VerifyTagExistsOs:
             msg_return = EquipAdjusted['TagEqp'] + ' ja é existente, registre seu equipamento com uma outra Tag'
