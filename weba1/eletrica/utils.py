@@ -1606,39 +1606,43 @@ def insert_or_update_equip(Equip, Motor, NumOs, tipo):
                      column_ver: EquipAdjusted['Rev']}
 
     if tipo == 'Alterar':
-        ObjEqp = TbEquipEletric.objects.get(pk=EquipAdjusted['IdEqp'][0])
-        try:
-            if EquipAdjusted['TypePn'] == 'PRIN':
-                UpdateSubAreaTagEqp = return_tb_tag_sub_area(SubAreaEqp,
-                                                             ObjEqp.tb_eq_ele_tag)  # atualiza a sub area do equipamento e retorna o objeto de TbEquipSubArea
-                UpdateSubAreaTagEqp.tb_eq_sub_area_tag = EquipAdjusted['TagEqp']  # Atualiza a Tag da TbEquipSubArea
-                UpdateSubAreaTagEqp.save()
-                if EquipAdjusted['TipoEqp'] == 'TR':
-                    register_saidas_in_trafo(ObjEqp, EquipAdjusted['saidas'])
-            return_tb_equip_eletric(TbOs, EquipAdjusted['TagEqp'], EquipAdjusted['TipoEqp'], TipoAlim, register=True,
-                                    TbEquip=ObjEqp, **dict_for_func)
-            register_acess_in_eqp(EquipAdjusted['Acessorios'], ObjEqp)
-            if EquipAdjusted['TipoEqp'] == 'MO':
-                MotorAdjusted = replace_no_data_per_none(Motor)
-                InfoMotor = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=ObjEqp)
-                Tpartida = TbTipoPartida.objects.get(tb_tp_id=MotorAdjusted['TPartida'])
-                InfoMotor.tb_info_motor_id_tp = Tpartida
-                InfoMotor.tb_info_motor_npolos = MotorAdjusted['NPolos']
-                InfoMotor.tb_info_motor_rotacao = MotorAdjusted['Rot']
-                InfoMotor.tb_info_motor_ip_in = MotorAdjusted['IpIn']
-                InfoMotor.tb_info_motor_tipo_rotor = MotorAdjusted['TRotor']
-                InfoMotor.tb_info_motor_tipo_motor = MotorAdjusted['TMotor']
-                InfoMotor.tb_info_motor_carcaca = MotorAdjusted['Carcaca']
-                InfoMotor.tb_info_motor_fp_partida = MotorAdjusted['FpPartida']
-                InfoMotor.save()
-            msg_return = f'{ObjEqp.tb_eq_ele_tag} Atualizado com sucesso!!'
-        except IntegrityError:
-            msg_return = EquipAdjusted[
-                             'TagEqp'] + ' ja é existente, não podemos atualizar, tente novamente com outra Tag!!'
+        VerifyTagExistsOs = TbEquipEletric.objects.filter(tb_eq_ele_tag=EquipAdjusted['TagEqp'], tb_eq_ele_id_os_p=TbOs)
+        if not VerifyTagExistsOs:
+            msg_return = f"{EquipAdjusted['TagEqp']} não existente, não é possível alterar!"
+        else:
+            ObjEqp = TbEquipEletric.objects.get(pk=EquipAdjusted['IdEqp'][0])
+            try:
+                if EquipAdjusted['TypePn'] == 'PRIN':
+                    UpdateSubAreaTagEqp = return_tb_tag_sub_area(SubAreaEqp,
+                                                                 ObjEqp.tb_eq_ele_tag)  # atualiza a sub area do equipamento e retorna o objeto de TbEquipSubArea
+                    UpdateSubAreaTagEqp.tb_eq_sub_area_tag = EquipAdjusted['TagEqp']  # Atualiza a Tag da TbEquipSubArea
+                    UpdateSubAreaTagEqp.save()
+                    if EquipAdjusted['TipoEqp'] == 'TR':
+                        register_saidas_in_trafo(ObjEqp, EquipAdjusted['saidas'])
+                return_tb_equip_eletric(TbOs, EquipAdjusted['TagEqp'], EquipAdjusted['TipoEqp'], TipoAlim, register=True,
+                                        TbEquip=ObjEqp, **dict_for_func)
+                register_acess_in_eqp(EquipAdjusted['Acessorios'], ObjEqp)
+                if EquipAdjusted['TipoEqp'] == 'MO':
+                    MotorAdjusted = replace_no_data_per_none(Motor)
+                    InfoMotor = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=ObjEqp)
+                    Tpartida = TbTipoPartida.objects.get(tb_tp_id=MotorAdjusted['TPartida'])
+                    InfoMotor.tb_info_motor_id_tp = Tpartida
+                    InfoMotor.tb_info_motor_npolos = MotorAdjusted['NPolos']
+                    InfoMotor.tb_info_motor_rotacao = MotorAdjusted['Rot']
+                    InfoMotor.tb_info_motor_ip_in = MotorAdjusted['IpIn']
+                    InfoMotor.tb_info_motor_tipo_rotor = MotorAdjusted['TRotor']
+                    InfoMotor.tb_info_motor_tipo_motor = MotorAdjusted['TMotor']
+                    InfoMotor.tb_info_motor_carcaca = MotorAdjusted['Carcaca']
+                    InfoMotor.tb_info_motor_fp_partida = MotorAdjusted['FpPartida']
+                    InfoMotor.save()
+                msg_return = f'{ObjEqp.tb_eq_ele_tag} Atualizado com sucesso!!'
+            except IntegrityError:
+                msg_return = EquipAdjusted[
+                                 'TagEqp'] + ' ja existe, não podemos atualizar, tente novamente com outra Tag!!'
     elif tipo == 'Novo':
         VerifyTagExistsOs = TbEquipEletric.objects.filter(tb_eq_ele_tag=EquipAdjusted['TagEqp'], tb_eq_ele_id_os_p=TbOs)
         if VerifyTagExistsOs:
-            msg_return = EquipAdjusted['TagEqp'] + ' ja é existente, registre seu equipamento com uma outra Tag'
+            msg_return = EquipAdjusted['TagEqp'] + ' ja existe, registre seu equipamento com uma outra Tag'
         else:
             Eqp = return_tb_equip_eletric(TbOs, EquipAdjusted['TagEqp'], EquipAdjusted['TipoEqp'],
                                           TipoAlim, register=True, TbEquip=None, **dict_for_func)
