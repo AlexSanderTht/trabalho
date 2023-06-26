@@ -114,7 +114,6 @@ async function FillInfoEquip(IdEqp) {
         ClearCarga()
         try {
             let InfoEqp = await RetornaEqpInfo(IdEqp);
-            console.log(InfoEqp)
             let inputs_radio_carga = document.querySelectorAll('[name="eqp-datas-carga-type"]')
             var Equip = InfoEqp['Eqp']['tipo_equip']
             for(let i = 0; i < inputs_radio_carga.length; i++){
@@ -296,7 +295,7 @@ async function RetornaEqpInfo(id_eqp){
     return request
 }
 
-async function SendDatasEqp() {
+async function SendDatasEqp(tipo) {
     /**
      * Função que faz a busca das informações do equipamento selecionado na parte de destino
      * @param {String} Opcao - Opção de seleção (Alterar ou Adicionar)
@@ -306,14 +305,20 @@ async function SendDatasEqp() {
     if(typeof (DatasEqp) == 'string'){
         return manipuling_modal_a1pro('Dados inválidos!!', DatasEqp)
     }
-    await $.ajax({
-        url: `/app/eletrica/a1pro/DatasEqp/`,
-        method: "GET",
-        data: {'data': JSON.stringify(DatasEqp)},
-        contentType: "application/json; charset=utf-8"
-    }).done(function (data) {
-        manipuling_modal_a1pro('Aviso!!', data['data'])
-    })
+    try {
+        // Adiciona o tipo
+        DatasEqp['tipo'] = tipo;
+
+        const response = await $.ajax({
+          url: `/app/eletrica/a1pro/DatasEqp/`,
+          method: "GET",
+          data: { 'data': JSON.stringify(DatasEqp) },
+          contentType: "application/json; charset=utf-8",
+        });
+        manipuling_modal_a1pro('Aviso!!', response['data']);
+    } catch (error) {
+        console.error("Erro durante a execução do AJAX:", error);
+    }
 }
 
 function VerifyAndGetDatasMotor(){
@@ -786,12 +791,49 @@ function DropAcessForTrash(event){
     for (let i = 0; i < AllOptionEqps.length; i++){
         if(IdAcess == AllOptionEqps[i].value){
             AllOptionEqps[i].remove()
+            SendDatasEqp('Alterar')
         }
     }
 }
 
-// Exibe os tooltips
-$('[data-toggle="tooltip"]').tooltip();
+function clickDropAccesForTrash(event) {
+    event.preventDefault()
+    let element_select = document.getElementById('AcessInEquip')
+    let option_select = element_select.options[element_select.selectedIndex]
+
+    if (option_select) {
+        option_select.remove()
+        SendDatasEqp('Alterar')
+
+        // Argumentos possíveis (tipo, mesagem, timeout(milisegundos))
+        messageNotification('success','Acessório removido com sucesso!')
+
+    } else {
+        // Argumentos possíveis (tipo, mesagem, timeout(milisegundos))
+        messageNotification('error','Selecione algum acessório para continuar!')
+    }
+}
+
+function messageNotification(tipo, message, time) {
+    toastr.options = {
+      "closeButton": false,
+      "debug": false,
+      "newestOnTop": false,
+      "progressBar": true,
+      "positionClass": "toast-top-center",
+      "preventDuplicates": true,
+      "onclick": null,
+      "showDuration": "300",
+      "hideDuration": "1000",
+      "timeOut": time ? time.toString() : "5000",
+      "extendedTimeOut": "1000",
+      "showEasing": "swing",
+      "hideEasing": "linear",
+      "showMethod": "fadeIn",
+      "hideMethod": "fadeOut"
+    }
+    toastr[tipo](message)
+}
 
 function HandleIdEqpSelected(){
     var HandleEqpSelected = $('#CargasSearchSelect').val()

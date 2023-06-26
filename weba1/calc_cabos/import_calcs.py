@@ -16,6 +16,20 @@ import xlwings as xl
 import pythoncom
 
 
+def delete_calc_before_import():
+
+    list_ids = []
+
+    try:
+        # Percorre cada item da lista
+        for id in list_ids:
+            ObjCalc = TbCalculos.objects.get(pk=id)
+            name_calc = ObjCalc.tb_calculos_id_rs.tb_calc_rs_id_re.tb_calc_re_circuito
+            # ObjCalc.delete()
+
+    except Exception as e:
+        return {'return': f"Falha ao substituir cargas. Erro: {str(e)}", 'icon': 'error'}
+
 @shared_task(bind=True, name='weba1.calc_cabos.import_calcs_bt')
 def import_calcs_bt(self, dir_file_xlsx, id_proj, debug=False):
     """
