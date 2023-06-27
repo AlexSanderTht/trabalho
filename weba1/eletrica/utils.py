@@ -4211,7 +4211,7 @@ def salva_codigos_sinais_a1mat(ctrl, os_num, id_sinal, cod_sinal):
 
 def salva_codigos_acessorio_a1mat(ctrl, os_num, id_acesorio, cod_acessorio):
     acessorio = TbAcessoriosOs.objects.get(tb_acess_os_id_acess=id_acesorio, tb_acess_os_id_os_p=os_num)
-    obj_acess = TbImportacaoAcessorios.objects.filter(tb_imp_sin_id_os=acessorio.tb_acess_os_id)
+    obj_acess = TbImportacaoAcessorios.objects.filter(tb_imp_acess_os=acessorio.tb_acess_os_id)
 
     if obj_acess.exists():
         obj = obj_acess[0]
