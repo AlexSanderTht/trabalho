@@ -660,10 +660,10 @@ CREATE TABLE if NOT EXISTS tb_lig_registros_saida(
 
 CREATE TABLE IF NOT EXISTS tb_importacao_acessorios(
     tb_imp_acess_id INT NOT NULL AUTO_INCREMENT,
-    tb_imp_acess_os INT NOT NULL ,
+    tb_imp_acess_id_os INT NOT NULL ,
     tb_imp_cod_acess VARCHAR(20) NOT NULL,
     PRIMARY KEY (tb_imp_acess_id),
-    FOREIGN KEY (tb_imp_acess_os) REFERENCES tb_acessorios_os(tb_acess_os_id)
+    FOREIGN KEY (tb_imp_acess_id_os) REFERENCES tb_acessorios_os(tb_acess_os_id)
 );
 
 CREATE TABLE IF NOT EXISTS tb_importacao_sinais(
@@ -672,7 +672,6 @@ CREATE TABLE IF NOT EXISTS tb_importacao_sinais(
     tb_imp_cod_sinais VARCHAR(20) NOT NULL,
     PRIMARY KEY (tb_imp_sin_id),
     FOREIGN KEY (tb_imp_sin_id_os) REFERENCES tb_sinais_os(tb_sos_id)
-
 );
 
 CREATE TABLE IF NOT EXISTS tb_importacao_cabo_codigo(
