@@ -1,6 +1,6 @@
-CREATE DATABASE IF NOT EXISTS db_a1pro_2;
+CREATE DATABASE IF NOT EXISTS db_a1pro;
 
-USE db_a1pro_2;
+USE db_a1pro;
 
 CREATE TABLE IF NOT EXISTS tb_os_projeto (
     tb_os_p_id INT NOT NULL AUTO_INCREMENT,
@@ -439,6 +439,21 @@ CREATE TABLE IF NOT EXISTS tb_secao_nominal_cabos(
     unique key(tb_sec_nc_mm2)
 );
 
+CREATE TABLE IF NOT EXISTS tb_tbr_info (
+    tb_tbr_info_id INT NOT NULL AUTO_INCREMENT,
+    tb_tbr_info_tensao FLOAT NOT NULL ,
+    tb_tbr_info_fator_agrupa FLOAT NOT NULL,
+    tb_tbr_info_tipo_equipamento ENUM('CA', 'TR', 'PN', 'MD', 'MI', 'MS') NOT NULL,
+    tb_tbr_info_corrente_circuito FLOAT NOT NULL,
+    tb_tbr_info_path_arquivo VARCHAR(100) NOT NULL,
+    tb_tbr_info_id_os int NOT NULL,
+    PRIMARY KEY (tb_tbr_info_id),
+    FOREIGN KEY (tb_tbr_info_id_os) REFERENCES tb_os_projeto(tb_os_p_id) ON DELETE CASCADE,
+    UNIQUE KEY (tb_tbr_info_tensao, tb_tbr_info_id_os, tb_tbr_info_tipo_equipamento)
+
+);
+
+
 CREATE TABLE IF NOT EXISTS tb_tbr_load(
     tb_tbr_load_id INT AUTO_INCREMENT,
     tb_tbr_load_id_pot INT NOT NULL,
@@ -453,19 +468,6 @@ CREATE TABLE IF NOT EXISTS tb_tbr_load(
     FOREIGN KEY(tb_tbr_load_id_sec) REFERENCES tb_secao_nominal_cabos(tb_sec_nc_id) ON DELETE CASCADE,
     FOREIGN KEY(tb_tbr_load_id_tbr_info) REFERENCES tb_tbr_info(tb_tbr_info_id) ON DELETE CASCADE,
     UNIQUE KEY(tb_tbr_load_id_sec, tb_tbr_load_quant_sec, tb_tbr_load_id_pot, tb_tbr_load_id_tbr_info)
-
-CREATE TABLE IF NOT EXISTS tb_tbr_info (
-    tb_tbr_info_id INT NOT NULL AUTO_INCREMENT,
-    tb_tbr_info_tensao FLOAT NOT NULL ,
-    tb_tbr_info_fator_agrupa FLOAT NOT NULL,
-    tb_tbr_info_tipo_equipamento ENUM('CA', 'TR', 'PN', 'MD', 'MI', 'MS') NOT NULL,
-    tb_tbr_info_corrente_circuito FLOAT NOT NULL,
-    tb_tbr_info_path_arquivo VARCHAR(100) NOT NULL,
-    tb_tbr_info_id_os int NOT NULL,
-    PRIMARY KEY (tb_tbr_info_id),
-    FOREIGN KEY (tb_tbr_info_id_os) REFERENCES tb_os_projeto(tb_os_p_id) ON DELETE CASCADE,
-    UNIQUE KEY (tb_tbr_info_tensao, tb_tbr_info_id_os, tb_tbr_info_tipo_equipamento)
-
 );
 
 CREATE TABLE IF NOT EXISTS tb_method_calc (
@@ -595,6 +597,7 @@ CREATE TABLE if NOT EXISTS tb_status_geracao_cabo(
 );
 
 CREATE TABLE if NOT EXISTS tb_rota_pdms(
+    tb_r_pdms_id int not null AUTO_INCREMENT,
 	tb_r_pdms_id_lig INT(11) NOT NULL,
     tb_r_pdms_rota text DEFAULT NULL,
     tb_r_pdms_bandeja text DEFAULT NULL,
@@ -645,7 +648,7 @@ CREATE TABLE IF NOT EXISTS tb_area_rev_control(
 	tb_area_rc_id_area INT NOT NULL,
 	tb_area_rc_rev INT NOT NULL,
 	PRIMARY KEY(tb_area_rc_id),
-	FOREIGN KEY(tb_area_rc_id_area) REFERENCES tb_area(tb_area_id),
+	FOREIGN KEY(tb_area_rc_id_area) REFERENCES tb_area(tb_area_id) on delete cascade,
 	UNIQUE KEY(tb_area_rc_id_area)
 );
 
@@ -657,13 +660,14 @@ CREATE TABLE if NOT EXISTS tb_lig_registros_saida(
 	PRIMARY KEY(tb_lig_rs_id),
 	FOREIGN KEY(tb_lig_rs_id_lig) REFERENCES tb_ligacao(tb_lig_id) ON DELETE CASCADE,
 	UNIQUE KEY(tb_lig_rs_id_lig)
+);
 
 CREATE TABLE IF NOT EXISTS tb_importacao_acessorios(
     tb_imp_acess_id INT NOT NULL AUTO_INCREMENT,
     tb_imp_acess_os INT NOT NULL ,
     tb_imp_cod_acess VARCHAR(20) NOT NULL,
     PRIMARY KEY (tb_imp_acess_id),
-    FOREIGN KEY (tb_imp_acess_os) REFERENCES tb_acessorios_os(tb_acess_os_id)
+    FOREIGN KEY (tb_imp_acess_os) REFERENCES tb_acessorios_os(tb_acess_os_id) on delete cascade
 );
 
 CREATE TABLE IF NOT EXISTS tb_importacao_sinais(
@@ -671,7 +675,7 @@ CREATE TABLE IF NOT EXISTS tb_importacao_sinais(
     tb_imp_sin_id_os INT NOT NULL ,
     tb_imp_cod_sinais VARCHAR(20) NOT NULL,
     PRIMARY KEY (tb_imp_sin_id),
-    FOREIGN KEY (tb_imp_sin_id_os) REFERENCES tb_sinais_os(tb_sos_id)
+    FOREIGN KEY (tb_imp_sin_id_os) REFERENCES tb_sinais_os(tb_sos_id) on delete cascade
 
 );
 
@@ -685,7 +689,7 @@ CREATE TABLE IF NOT EXISTS tb_importacao_cabo_codigo(
     tb_imp_cod_pentapolar VARCHAR(20) NOT NULL,
     tb_imp_cod_shield VARCHAR(20) NOT NULL,
     PRIMARY KEY (tb_imp_cod_id),
-    FOREIGN KEY (tb_imp_cod_id_fos) REFERENCES tb_funcao_os(tb_fos_id)
+    FOREIGN KEY (tb_imp_cod_id_fos) REFERENCES tb_funcao_os(tb_fos_id) on delete cascade
 );
 
 CREATE TABLE IF NOT EXISTS tb_importacao_cabos(
@@ -720,7 +724,7 @@ CREATE TABLE IF NOT EXISTS tb_config_calc_cabos_mt(
     tb_config_cc_mt_icc_terra float,
     tb_config_cc_mt_tempo_icc_terra float,
     primary key(tb_config_cc_mt_id),
-    foreign key(tb_config_cc_mt_id_func) references tb_funcao_os(tb_fos_id),
+    foreign key(tb_config_cc_mt_id_func) references tb_funcao_os(tb_fos_id) on delete cascade,
     unique key(tb_config_cc_mt_id_func)
 );
 
@@ -732,7 +736,7 @@ CREATE TABLE IF NOT EXISTS tb_log_funcoes(
     tb_log_func_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP NOT NULL,
     tb_log_func_desc VARCHAR(250) NOT NULL,
     PRIMARY KEY (tb_log_func_id),
-    FOREIGN KEY (tb_log_func_id_func) REFERENCES tb_funcao_geral(tb_fg_id)
+    FOREIGN KEY (tb_log_func_id_func) REFERENCES tb_funcao_geral(tb_fg_id) on delete cascade
 );
 
 CREATE TABLE IF NOT EXISTS tb_fabricantes_geral(
@@ -830,7 +834,7 @@ create table if not exists tb_blocks_tipicos_insercao(
     tb_blocks_in_largura float,
     primary key(tb_blocks_in_id),
     unique key(tb_blocks_in_bloco)
-
+);
 
 create table if not exists tb_gerenciar_tipicos_areas(
     tb_gt_areas_id int auto_increment,
@@ -930,8 +934,6 @@ create table if not exists tb_controle_tipicos_os(
     unique key(tb_ct_os_id_os, tb_ct_os_sus)
 );
 
-
------------------------------------------------------------
 CREATE TABLE if NOT EXISTS tb_area_tipicos_forca (
     tb_area_tip_id int AUTO_INCREMENT NOT NULL ,
     tb_area_tip_identify varchar(5)  NOT NULL ,
@@ -956,9 +958,9 @@ CREATE TABLE if NOT EXISTS tb_materiais_forca(
     tb_mat_fc_code varchar(80) not null,
     tb_mat_fc_quant int not null,
     primary key(tb_mat_fc_id),
-    foreign key(tb_mat_fc_id_os) references tb_os_projeto(tb_os_p_id),
-    foreign key(tb_mat_fc_id_area) references tb_area_tipicos_forca(tb_area_tip_id),
-    foreign key(tb_mat_fc_id_tipo_mat) references tb_tipos_materiais_forca(tb_tm_fc_id),
+    foreign key(tb_mat_fc_id_os) references tb_os_projeto(tb_os_p_id) on delete cascade,
+    foreign key(tb_mat_fc_id_area) references tb_area_tipicos_forca(tb_area_tip_id) on delete cascade,
+    foreign key(tb_mat_fc_id_tipo_mat) references tb_tipos_materiais_forca(tb_tm_fc_id) on delete cascade,
     unique key(tb_mat_fc_id_os, tb_mat_fc_id_area, tb_mat_fc_id_tipo_mat)
 );
 
@@ -976,7 +978,7 @@ CREATE TABLE if NOT EXISTS tb_alim_tipicos_forca (
     tb_alim_tip_desc varchar(50)  NOT NULL ,
     tb_alim_tip_dependency int  NOT NULL ,
     PRIMARY KEY (tb_alim_tip_id),
-    FOREIGN KEY (tb_alim_tip_dependency) REFERENCES tb_acessorios_tipicos_forca(tb_acess_tip_id)
+    FOREIGN KEY (tb_alim_tip_dependency) REFERENCES tb_acessorios_tipicos_forca(tb_acess_tip_id) on delete cascade
 );
 
 CREATE TABLE if NOT EXISTS tb_diameter_eletroduct_tipicos_forca (
@@ -992,7 +994,7 @@ CREATE TABLE if NOT EXISTS tb_materiat_acessorio_tipicos_forca (
     tb_mat_acess_tip_desc varchar(50)  NOT NULL ,
     tb_mat_acess_tip_dependency int  NOT NULL ,
     PRIMARY KEY (tb_mat_acess_tip_id),
-    FOREIGN KEY (tb_alim_tip_dependency) REFERENCES tb_acessorios_tipicos_forca(tb_acess_tip_id)
+    FOREIGN KEY (tb_mat_acess_tip_dependency) REFERENCES tb_acessorios_tipicos_forca(tb_acess_tip_id) on delete cascade
 );
 
 CREATE TABLE if NOT EXISTS tb_bitola_caixa_ligacao_tipicos_forca (
@@ -1023,9 +1025,9 @@ CREATE TABLE if NOT EXISTS tb_info_cabos_secao_mm_diam_externo (
     tb_info_cabo_sec_diam_ext_id INT AUTO_INCREMENT NOT NULL ,
     tb_info_cabo_sec_diam_ext_secao INT NOT NULL,
     tb_info_cabo_sec_diam_ext_valor FLOAT NOT NULL ,
-    tb_info_cabo_sec_diam_ext_formacao ENUM('1 x 1', '1 x 2', '1 x 3', '1 x 4', '1 x 3 + sh') NOT NULL,
+    tb_info_cabo_sec_diam_ext_formacao ENUM('1 x 1', '1 x 2', '1 x 3', '1 x 4', '1 x 3 + sh', '1 x 5') NOT NULL,
     PRIMARY KEY (tb_info_cabo_sec_diam_ext_id),
-    FOREIGN KEY (tb_info_cabo_sec_diam_ext_secao) REFERENCES tb_info_cabos_secao_mm2(tb_info_cabo_sec_id)
+    FOREIGN KEY (tb_info_cabo_sec_diam_ext_secao) REFERENCES tb_info_cabos_secao_mm2(tb_info_cabo_sec_id) on delete cascade
 )
 
 CREATE TABLE if NOT EXISTS tb_info_cabos_diam_nominal (
@@ -1040,7 +1042,7 @@ CREATE TABLE if NOT EXISTS tb_info_cabos_eletroduto_aco_carbono_galv (
     tb_info_cabo_elet_aco_carb_externo FLOAT NOT NULL ,
     tb_info_cabo_elet_aco_carb_diam_nominal INT NOT NULL,
     PRIMARY KEY (tb_info_cabo_elet_aco_carb_id),
-    FOREIGN KEY (tb_info_cabo_elet_aco_carb_diam_nominal) REFERENCES tb_info_cabos_diam_nominal(tb_info_cabo_diam_nom_id)
+    FOREIGN KEY (tb_info_cabo_elet_aco_carb_diam_nominal) REFERENCES tb_info_cabos_diam_nominal(tb_info_cabo_diam_nom_id) on delete cascade
 );
 
 
