@@ -162,6 +162,7 @@
                                     <a class="dropdown-item" id="equipamentos-dropdown" onclick="check_os_and_area('eqps')">Equipamentos</a>
                                     <a class="dropdown-item" id="gav-cubs-dropdown" onclick="print_options_painel()">Gavetas/Cubículos</a>
                                     <a class="dropdown-item" id="tipo-ligacao-dropdown" onclick="ShowModalAndCreateSelectTiposLig();">Tipo de Alimentação</a>
+                                    <a class="dropdown-item" id="tipo-cabo-func" onclick="ShowModalTpcFunc()">Tipo Cabo Função</a>
                                     <a class="dropdown-item" id="sinais-dropdown" onclick="printSinais()">Sinais</a>
                                     <a class="dropdown-item" id="ligacoes-dropdown" onclick="check_os_and_area('cargas')">Ligações</a>
                                     <a class="dropdown-item" id="motor-status-dropdown" onclick="print_options_search('MotorStatus/', 'tb_stt', '#motor-status-select', '#motorstatus', 'motor-status')">Motor status</a>
@@ -238,6 +239,8 @@
                             <!-- Fim Botão de debug do a1pro-->
                         </div>
                     </div>
+
+                    {% include './ModalTipoCaboFuncao.html' %}
 
                     <!--Inicio cadastro_os-->
                     <div class="modal fade" id="cadastro" tabindex="-1" role="dialog" aria-labelledby="cadastroLabel"

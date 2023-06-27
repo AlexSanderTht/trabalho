@@ -5360,3 +5360,17 @@ def register_tala_simples_lst_mat(ObjOs, datas_gerenciar_mats, mats_adc, band_el
             NewObjFilho = TbLstMatGMatFilhosFiltros(tb_lst_mat_g_mat_ff_id_ft=NewObjFiltro, tb_lst_mat_g_mat_ff_nome=filhos)
             NewObjFilho.save()
     return f'Tala {ObjTala.tb_lst_mat_t_tala} na OS: {ObjTala.tb_lst_mat_t_id_os.tb_os_p_num}'
+
+
+def register_or_update_tipo_cabo_func(datas_front):
+    nome = datas_front['nome']
+    sigla = datas_front['sigla']
+    selected = datas_front['selected']
+    if selected:
+        ObjTipoCabo = TbTipoCaboFuncao.objects.get(pk=selected)
+    else:
+        ObjTipoCabo = TbTipoCaboFuncao()
+    ObjTipoCabo.tb_tc_f_nome = nome
+    ObjTipoCabo.tb_tc_f_sigla = sigla
+    ObjTipoCabo.save()
+    return f'Tipo de Cabo salvo!!'

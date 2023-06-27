@@ -1,23 +1,23 @@
-insert into tb_tipo_cabo_funcao(tb_tc_f_nome) values
-('ALIMENTAÇÃO MOTORES'),
-('ALIMENTAÇÃO DE TRANSFORMADORES'),
-('ALIMENTAÇÃO SIST. AUXILIARES'),
-('CONTROLE DE PAINÉIS E TRAFOS'),
-('COMANDO'),
-('COMUNICAÇÃO'),
-('ATERRAMENTO'),
-('TERMOPAR'),
-('TERMOPAR - 4 PARES'),
-('TERMORESISTENCIA'),
-('ALIMENTAÇÃO DE COMANDO'),
-('CONTROLE'),
-('ENCODER'),
-('RESISTÊNCIAS AQUEC. MOTORES'),
-('ALIMENTAÇÃO DE PAINÉIS'),
-('TERMISTORES'),
-('ALIMENTAÇÃO FREIO DE MOTORES'),
-('ALIMENTAÇÃO DE EXCITAÇÃO'),
-('MÉDIA TENSÃO');
+insert into tb_tipo_cabo_funcao(tb_tc_f_nome, tb_tc_f_sigla) values
+('ALIMENTAÇÃO MOTORES', 'ALIMT'),
+('ALIMENTAÇÃO DE TRANSFORMADORES', 'ALITR'),
+('ALIMENTAÇÃO SIST. AUXILIARES', 'ALISA'),
+('CONTROLE DE PAINÉIS E TRAFOS', 'CTPNT'),
+('COMANDO', 'CMNDO'),
+('COMUNICAÇÃO', 'CMNCO'),
+('ATERRAMENTO', 'ATRMT'),
+('TERMOPAR', 'TRMOP'),
+('TERMOPAR - 4 PARES', 'TRMP4'),
+('TERMORESISTENCIA', 'TRMRT'),
+('ALIMENTAÇÃO DE COMANDO', 'ALICM'),
+('CONTROLE', 'CTRLE'),
+('ENCODER', 'ENCDR'),
+('RESISTÊNCIAS AQUEC. MOTORES', 'RSAQM'),
+('ALIMENTAÇÃO DE PAINÉIS', 'ALIPN'),
+('TERMISTORES', 'TRMST'),
+('ALIMENTAÇÃO FREIO DE MOTORES', 'ALIFM'),
+('ALIMENTAÇÃO DE EXCITAÇÃO', 'ALIEX'),
+('MÉDIA TENSÃO', 'MDTSO');
 
 insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('ALI_660',NULL,'ALIMENTACAO', 660, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
 insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('ALI_138',NULL,'ALIMENTACAO', 13800, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));

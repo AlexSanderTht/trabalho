@@ -58,8 +58,9 @@ CREATE TABLE IF NOT EXISTS tb_status(
 CREATE TABLE IF NOT EXISTS tb_tipo_cabo_funcao(
     tb_tc_f_id int auto_increment,
     tb_tc_f_nome varchar(200) not null,
+    tb_tc_f_sigla varchar(5) not null,
     primary key(tb_tc_f_id),
-    unique key(tb_tc_f_nome)
+    unique key(tb_tc_f_sigla)
 );
 
 CREATE TABLE IF NOT EXISTS tb_funcao_geral(
