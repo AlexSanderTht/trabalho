@@ -57,7 +57,7 @@ function GetDatasTipoCaboFunc(){
     var errors = []
 
     if(sigla.length > 0 && sigla.length <= 5){
-        if(VerifySiglaExists(sigla)){
+        if(VerifySiglaExists(sigla, tipo_cabo_selected)){
             errors.push('Sigla')
         }
     }
@@ -101,14 +101,26 @@ async function SendDatasTipoCaboFunc(){
     });
 }
 
-function VerifySiglaExists(sigla){
+function VerifySiglaExists(sigla, id_not_verif){
     let all_options = document.getElementById('all_tipo_cabo').options
     let sigla_exists = false
     for(let i = 0; i < all_options.length; i++){
-        if(all_options[i].title === sigla){
-            sigla_exists = true
-            break
+        if(id_not_verif !== null){
+            if(all_options[i].value !== id_not_verif){
+                if(all_options[i].title === sigla){
+                    sigla_exists = true
+                    break
+                }
+            }
+
         }
+        else{
+            if(all_options[i].title === sigla){
+                sigla_exists = true
+                break
+            }
+        }
+
     }
     return sigla_exists
 }

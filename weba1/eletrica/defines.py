@@ -458,6 +458,7 @@ key_rev_export_lc_pdms = key_rev_export_lc
 key_id_sinal_export_lc_pdms = 'id_sinal'
 key_id_motor_export_lc_pdms = 'id_motor'
 key_id_acess_export_lc_pdms = 'id_acess'
+key_tensao_func_export_lc_pdms = 'tensão'
 
 key_col_min_map_export_lc_pdms = 'col_min'
 key_col_max_map_export_lc_pdms = 'col_max'
@@ -489,7 +490,9 @@ map_index_cols_export_lc_pdms = {key_circuito_export_lc_pdms: {key_col_min_map_e
                                  key_id_motor_export_lc_pdms: {key_col_min_map_export_lc_pdms: 'Y',
                                                                key_col_max_map_export_lc_pdms: 'Y'},
                                  key_id_acess_export_lc_pdms: {key_col_min_map_export_lc_pdms: 'Z',
-                                                               key_col_max_map_export_lc_pdms: 'Z'}}
+                                                               key_col_max_map_export_lc_pdms: 'Z'},
+                                 key_tensao_func_export_lc_pdms: {key_col_min_map_export_lc_pdms: 'AA',
+                                                                  key_col_max_map_export_lc_pdms: 'AA'}}
 
 keys_not_use_in_cabo_not_generate_pdms = [key_circuito_export_lc_pdms, key_tipo_export_lc_pdms, key_class_isol_export_lc_pdms,
                                           key_formacao_export_lc_pdms, key_sec_export_lc_pdms, key_dist_export_lc_pdms,

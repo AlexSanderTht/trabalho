@@ -4731,7 +4731,7 @@ def formacao_padrao_lst_cabos_pdms(formacao):
         elif 'SH' in fase:
             sh = True
 
-    str_return = f"{num_cabos} x 1 + sh" if sh else f"{num_cabos} x 1"
+    str_return = f"1 x {num_cabos} + sh" if sh else f"1 x {num_cabos}"
     return str_return
 
 
@@ -4956,7 +4956,7 @@ def export_lista_cabos_pdms(self, osnum, area, debug=False):
             cell_func.alignment = align_cells_origem
             sheet.merge_cells(f'A{line_insert_values}:W{line_insert_values}')
             create_header_mini_cols = {key_id_sinal_export_lc_pdms: 'ID-Sinal', key_id_motor_export_lc_pdms: 'ID-Motor',
-                                       key_id_acess_export_lc_pdms: 'ID-Acess'}
+                                       key_id_acess_export_lc_pdms: 'ID-Acess', key_tensao_func_export_lc_pdms: 'Tensão'}
             for col in create_header_mini_cols:
                 new_col = sheet.cell(row=line_insert_values, column=column_index_from_string(
                     map_index_cols_export_lc_pdms[col][key_col_min_map_export_lc_pdms]))
@@ -4975,7 +4975,7 @@ def export_lista_cabos_pdms(self, osnum, area, debug=False):
                     if dict_datas_cabo[key_circuito_export_lc_pdms] == '-':
                         cell_content.fill = bg_color_not_cabo
                     sheet.merge_cells(f'{map_index_cols_export_lc_pdms[col][key_col_min_map_export_lc_pdms]}{line_insert_values}:{map_index_cols_export_lc_pdms[col][key_col_max_map_export_lc_pdms]}{line_insert_values}')
-    sheet.print_area = "A1:Z" + str(sheet.max_row)
+    sheet.print_area = "A1:AA" + str(sheet.max_row)
     dir_file_export_lc_pdms = ospath.join(create_path(), f'lc_pdms_{osnum}_{area}.xlsx')
     wb_export_lc_pdms.save(dir_file_export_lc_pdms)
     return dir_file_export_lc_pdms
@@ -5025,6 +5025,7 @@ def get_datas_for_export_lc_pdms(ObjArea, ObjOs, only_cabos=False):
                 dict_append[key_id_sinal_export_lc_pdms] = '-'
                 dict_append[key_id_motor_export_lc_pdms] = id_lig
                 dict_append[key_id_acess_export_lc_pdms] = '-'
+                dict_append[key_tensao_func_export_lc_pdms] = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tensao
                 all_alis_in_area[origem][tipo_func].append(dict_append)
         else:
             if not only_cabos:
@@ -5032,6 +5033,7 @@ def get_datas_for_export_lc_pdms(ObjArea, ObjOs, only_cabos=False):
                 dict_append[key_origem_export_lc_pdms] = origem
                 dict_append[key_destino_export_lc_pdms] = destino
                 dict_append[key_id_motor_export_lc_pdms] = id_lig
+                dict_append[key_tensao_func_export_lc_pdms] = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tensao
                 for key in keys_not_use_in_cabo_not_generate_pdms:
                     dict_append[key] = '-'
                 all_alis_in_area[origem][tipo_func].append(dict_append)
