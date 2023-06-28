@@ -785,9 +785,11 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
     if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_os:
         os_num = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_os
         os_num = str(os_num).split(',')[0].split('.')[0]
+        os_num = try_convert_to_num(os_num)
     if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_area:
         area_num = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_area
         area_num = str(area_num).split(',')[0].split('.')[0]
+        area_num = try_convert_to_num(area_num)
     formacao_cabo = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_tipo_cabo.tb_tcl_tipo
     metodo_ref = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_modo_inst.tb_modo_inst_bt_ref_multipol
     if formacao_cabo == tipo_unipolar:
@@ -1006,8 +1008,12 @@ def fill_excel_calc_MT(ObjRegistroSaida: TbCalcCabosMtRegistroSaida, tem_motor=F
     area_num = '-'
     if ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_os:
         os_num = ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_os
+        os_num = str(os_num).split(',')[0].split('.')[0]
+        os_num = try_convert_to_num(os_num)
     if ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_area:
         area_num = ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_area
+        os_num = str(area_num).split(',')[0].split('.')[0]
+        os_num = try_convert_to_num(os_num)
     if ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind:
         if ObjRegistroSaida.tb_calc_rs_mt_criterio_curto_blind > 6.0:
             secao_blindagem = ObjRegistroSaida.tb_calc_rs_mt_criterio_curto_blind
@@ -2127,3 +2133,16 @@ def gera_book_excel(self, id_proj, bt, debug=False):
         app.kill()
     zip_file = zip_path(tmp)
     return zip_file
+
+
+def try_convert_to_num(number):
+    """
+    Função para tentar converter para número
+    :param number: str()
+    :return: int() or str()
+    """
+    try:
+        number = int(number)
+    except ValueError:
+        number = number
+    return number
