@@ -4935,21 +4935,21 @@ def export_lista_cabos_pdms(self, osnum, area, debug=False):
     if not debug:
         progress.set_progress(3, 3, 'Preenchendo o arquivo')
     for origem in datas_for_excel:
-        line_insert_values += 2
-        cell_origem = sheet.cell(column=column_index_from_string(map_index_cols_export_lc_pdms[key_circuito_export_lc_pdms][key_col_min_map_export_lc_pdms]),
-                                 row=line_insert_values)
-        cell_origem.value = f'ORIGEM:{origem}'
-        cell_origem.border = format_border
-        cell_origem.fill = bg_color_origem
-        cell_origem.font = format_str_origem
-        cell_origem.alignment = align_cells_origem
-        sheet.merge_cells(f'A{line_insert_values}:W{line_insert_values}')
+        # line_insert_values += 2
+        # cell_origem = sheet.cell(column=column_index_from_string(map_index_cols_export_lc_pdms[key_circuito_export_lc_pdms][key_col_min_map_export_lc_pdms]),
+        #                          row=line_insert_values)
+        # cell_origem.value = f'ORIGEM:{origem}'
+        # cell_origem.border = format_border
+        # cell_origem.fill = bg_color_origem
+        # cell_origem.font = format_str_origem
+        # cell_origem.alignment = align_cells_origem
+        # sheet.merge_cells(f'A{line_insert_values}:W{line_insert_values}')
         for func in datas_for_excel[origem]:
             line_insert_values += 2
             cell_func = sheet.cell(column=column_index_from_string(
                 map_index_cols_export_lc_pdms[key_circuito_export_lc_pdms][key_col_min_map_export_lc_pdms]),
                                      row=line_insert_values)
-            cell_func.value = func
+            cell_func.value = f'ORIGEM-{func}:{origem}'
             cell_func.border = format_border
             cell_func.fill = bg_color_origem
             cell_func.font = format_str_origem
@@ -4999,13 +4999,13 @@ def get_datas_for_export_lc_pdms(ObjArea, ObjOs, only_cabos=False):
                                              tb_lig_id_dest_eq_ele__tb_eq_ele_tag__in=TagsInArea)
     all_alis_in_area = {ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag: {} for ObjLig in queryset_ligs}
     for ObjLig in queryset_ligs:
-        all_alis_in_area[ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag][ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_nome] = []
+        all_alis_in_area[ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag][ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_id_tc.tb_tc_f_sigla] = []
     for ObjLig in queryset_ligs:
         origem = ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag.replace(' ', '_')
         destino = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag.replace(' ', '_')
         search_cabos = TbListaCabos.objects.filter(tb_lista_cabos_id_lig=ObjLig)
         id_lig = ObjLig.pk
-        func_name = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_nome
+        tipo_func = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_id_tc.tb_tc_f_sigla
         if search_cabos:
             ObjLc = search_cabos[first_element_queryset]
             for ObjLcTags in TbListaCabosTags.objects.filter(tb_lc_tags_id_lc=ObjLc):
@@ -5025,7 +5025,7 @@ def get_datas_for_export_lc_pdms(ObjArea, ObjOs, only_cabos=False):
                 dict_append[key_id_sinal_export_lc_pdms] = '-'
                 dict_append[key_id_motor_export_lc_pdms] = id_lig
                 dict_append[key_id_acess_export_lc_pdms] = '-'
-                all_alis_in_area[origem][func_name].append(dict_append)
+                all_alis_in_area[origem][tipo_func].append(dict_append)
         else:
             if not only_cabos:
                 dict_append = {}
@@ -5034,7 +5034,7 @@ def get_datas_for_export_lc_pdms(ObjArea, ObjOs, only_cabos=False):
                 dict_append[key_id_motor_export_lc_pdms] = id_lig
                 for key in keys_not_use_in_cabo_not_generate_pdms:
                     dict_append[key] = '-'
-                all_alis_in_area[origem][func_name].append(dict_append)
+                all_alis_in_area[origem][tipo_func].append(dict_append)
     return all_alis_in_area
 
 
