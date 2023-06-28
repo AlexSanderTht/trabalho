@@ -1871,7 +1871,7 @@ class ConvertTemplates(View):
 
     def post(self, request):
         file = upload(request.FILES.get('FileTemplateConvert'))
-        # import_cargas_eletrica(file, request.COOKIES['OS'], debug=False)
+        #task = import_cargas_eletrica(file, request.COOKIES['OS'], debug=True)
         task = import_cargas_eletrica.delay(file, request.COOKIES['OS'], debug=False)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
