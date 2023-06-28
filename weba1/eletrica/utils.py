@@ -4734,7 +4734,7 @@ def formacao_padrao_lst_cabos_pdms(formacao):
         elif 'SH' in fase:
             sh = True
 
-    str_return = f"{num_cabos} x 1 + sh" if sh else f"{num_cabos} x 1"
+    str_return = f"1 x {num_cabos} + sh" if sh else f"1 x {num_cabos}"
     return str_return
 
 
@@ -4938,35 +4938,47 @@ def export_lista_cabos_pdms(self, osnum, area, debug=False):
     if not debug:
         progress.set_progress(3, 3, 'Preenchendo o arquivo')
     for origem in datas_for_excel:
-        line_insert_values += 2
-        cell_origem = sheet.cell(column=column_index_from_string(map_index_cols_export_lc_pdms[key_circuito_export_lc_pdms][key_col_min_map_export_lc_pdms]),
-                                 row=line_insert_values)
-        cell_origem.value = f'ORIGEM:{origem}'
-        cell_origem.border = format_border
-        cell_origem.fill = bg_color_origem
-        cell_origem.font = format_str_origem
-        cell_origem.alignment = align_cells_origem
-        sheet.merge_cells(f'A{line_insert_values}:W{line_insert_values}')
-        create_header_mini_cols = {key_id_sinal_export_lc_pdms: 'ID-Sinal', key_id_motor_export_lc_pdms: 'ID-Motor',
-                                   key_id_acess_export_lc_pdms: 'ID-Acess'}
-        for col in create_header_mini_cols:
-            new_col = sheet.cell(row=line_insert_values, column=column_index_from_string(map_index_cols_export_lc_pdms[col][key_col_min_map_export_lc_pdms]))
-            new_col.border = format_border
-            new_col.font = format_str_content
-            new_col.value = create_header_mini_cols[col]
-        for dict_datas_cabo in datas_for_excel[origem]:
-            line_insert_values += 1
-            for col in dict_datas_cabo:
-                cell_content = sheet.cell(column=column_index_from_string(map_index_cols_export_lc_pdms[col][key_col_min_map_export_lc_pdms]),
-                                          row=line_insert_values)
-                cell_content.value = dict_datas_cabo[col]
-                cell_content.border = format_border
-                cell_content.font = format_str_content
-                cell_content.alignment = align_cells
-                if dict_datas_cabo[key_circuito_export_lc_pdms] == '-':
-                    cell_content.fill = bg_color_not_cabo
-                sheet.merge_cells(f'{map_index_cols_export_lc_pdms[col][key_col_min_map_export_lc_pdms]}{line_insert_values}:{map_index_cols_export_lc_pdms[col][key_col_max_map_export_lc_pdms]}{line_insert_values}')
-    sheet.print_area = "A1:Z" + str(sheet.max_row)
+        # line_insert_values += 2
+        # cell_origem = sheet.cell(column=column_index_from_string(map_index_cols_export_lc_pdms[key_circuito_export_lc_pdms][key_col_min_map_export_lc_pdms]),
+        #                          row=line_insert_values)
+        # cell_origem.value = f'ORIGEM:{origem}'
+        # cell_origem.border = format_border
+        # cell_origem.fill = bg_color_origem
+        # cell_origem.font = format_str_origem
+        # cell_origem.alignment = align_cells_origem
+        # sheet.merge_cells(f'A{line_insert_values}:W{line_insert_values}')
+        for func in datas_for_excel[origem]:
+            line_insert_values += 2
+            cell_func = sheet.cell(column=column_index_from_string(
+                map_index_cols_export_lc_pdms[key_circuito_export_lc_pdms][key_col_min_map_export_lc_pdms]),
+                                     row=line_insert_values)
+            cell_func.value = f'ORIGEM-{func}:{origem}'
+            cell_func.border = format_border
+            cell_func.fill = bg_color_origem
+            cell_func.font = format_str_origem
+            cell_func.alignment = align_cells_origem
+            sheet.merge_cells(f'A{line_insert_values}:W{line_insert_values}')
+            create_header_mini_cols = {key_id_sinal_export_lc_pdms: 'ID-Sinal', key_id_motor_export_lc_pdms: 'ID-Motor',
+                                       key_id_acess_export_lc_pdms: 'ID-Acess', key_tensao_func_export_lc_pdms: 'Tensão'}
+            for col in create_header_mini_cols:
+                new_col = sheet.cell(row=line_insert_values, column=column_index_from_string(
+                    map_index_cols_export_lc_pdms[col][key_col_min_map_export_lc_pdms]))
+                new_col.border = format_border
+                new_col.font = format_str_content
+                new_col.value = create_header_mini_cols[col]
+            for dict_datas_cabo in datas_for_excel[origem][func]:
+                line_insert_values += 1
+                for col in dict_datas_cabo:
+                    cell_content = sheet.cell(column=column_index_from_string(map_index_cols_export_lc_pdms[col][key_col_min_map_export_lc_pdms]),
+                                              row=line_insert_values)
+                    cell_content.value = dict_datas_cabo[col]
+                    cell_content.border = format_border
+                    cell_content.font = format_str_content
+                    cell_content.alignment = align_cells
+                    if dict_datas_cabo[key_circuito_export_lc_pdms] == '-':
+                        cell_content.fill = bg_color_not_cabo
+                    sheet.merge_cells(f'{map_index_cols_export_lc_pdms[col][key_col_min_map_export_lc_pdms]}{line_insert_values}:{map_index_cols_export_lc_pdms[col][key_col_max_map_export_lc_pdms]}{line_insert_values}')
+    sheet.print_area = "A1:AA" + str(sheet.max_row)
     dir_file_export_lc_pdms = ospath.join(create_path(), f'lc_pdms_{osnum}_{area}.xlsx')
     wb_export_lc_pdms.save(dir_file_export_lc_pdms)
     return dir_file_export_lc_pdms
@@ -4988,12 +5000,15 @@ def get_datas_for_export_lc_pdms(ObjArea, ObjOs, only_cabos=False):
                   TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area=ObjArea)]
     queryset_ligs = TbLigacao.objects.filter(tb_lig_id_dest_eq_ele__tb_eq_ele_id_os_p=ObjOs,
                                              tb_lig_id_dest_eq_ele__tb_eq_ele_tag__in=TagsInArea)
-    all_alis_in_area = {ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag: [] for ObjLig in queryset_ligs}
+    all_alis_in_area = {ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag: {} for ObjLig in queryset_ligs}
+    for ObjLig in queryset_ligs:
+        all_alis_in_area[ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag][ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_id_tc.tb_tc_f_sigla] = []
     for ObjLig in queryset_ligs:
         origem = ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag.replace(' ', '_')
         destino = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag.replace(' ', '_')
         search_cabos = TbListaCabos.objects.filter(tb_lista_cabos_id_lig=ObjLig)
         id_lig = ObjLig.pk
+        tipo_func = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_id_tc.tb_tc_f_sigla
         if search_cabos:
             ObjLc = search_cabos[first_element_queryset]
             for ObjLcTags in TbListaCabosTags.objects.filter(tb_lc_tags_id_lc=ObjLc):
@@ -5013,16 +5028,18 @@ def get_datas_for_export_lc_pdms(ObjArea, ObjOs, only_cabos=False):
                 dict_append[key_id_sinal_export_lc_pdms] = '-'
                 dict_append[key_id_motor_export_lc_pdms] = id_lig
                 dict_append[key_id_acess_export_lc_pdms] = '-'
-                all_alis_in_area[origem].append(dict_append)
+                dict_append[key_tensao_func_export_lc_pdms] = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tensao
+                all_alis_in_area[origem][tipo_func].append(dict_append)
         else:
             if not only_cabos:
                 dict_append = {}
                 dict_append[key_origem_export_lc_pdms] = origem
                 dict_append[key_destino_export_lc_pdms] = destino
                 dict_append[key_id_motor_export_lc_pdms] = id_lig
+                dict_append[key_tensao_func_export_lc_pdms] = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tensao
                 for key in keys_not_use_in_cabo_not_generate_pdms:
                     dict_append[key] = '-'
-                all_alis_in_area[origem].append(dict_append)
+                all_alis_in_area[origem][tipo_func].append(dict_append)
     return all_alis_in_area
 
 
@@ -5356,3 +5373,18 @@ def register_tipo_mat_lst_mat(nome, desc, tipo_selected):
     ObjTipoMat.tb_lst_mat_tipo_mater_desc = desc
     ObjTipoMat.save()
     return f'{nome} salvo com sucesso!!'
+
+
+def register_or_update_tipo_cabo_func(datas_front):
+    nome = datas_front['nome']
+    sigla = datas_front['sigla']
+    selected = datas_front['selected']
+    if selected:
+        ObjTipoCabo = TbTipoCaboFuncao.objects.get(pk=selected)
+    else:
+        ObjTipoCabo = TbTipoCaboFuncao()
+    ObjTipoCabo.tb_tc_f_nome = nome
+    ObjTipoCabo.tb_tc_f_sigla = sigla
+    ObjTipoCabo.save()
+    return f'Tipo de Cabo salvo!!'
+

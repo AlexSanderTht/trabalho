@@ -239,7 +239,8 @@ class TbFuncaoGeral(models.Model):
 
 class TbTipoCaboFuncao(models.Model):
     tb_tc_f_id = models.AutoField(primary_key=True)
-    tb_tc_f_nome = models.CharField(unique=True, max_length=200)
+    tb_tc_f_nome = models.CharField(max_length=200)
+    tb_tc_f_sigla = models.CharField(unique=True, max_length=5)
 
     class Meta:
         managed = False

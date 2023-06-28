@@ -2719,3 +2719,28 @@ class LstMataDeParaTampas(View):
                 'codigo_tampa': ObjDePara.tb_lst_mat_dpt_cod_tampa
             })
         return JsonResponse({'lst_datas': lst_return})
+
+
+class TipoCaboFunc(View):
+
+    def get(self, request):
+        return JsonResponse({'return': [{'id': ObjTipoCabo.pk, 'nome': ObjTipoCabo.tb_tc_f_nome, 'sigla': ObjTipoCabo.tb_tc_f_sigla}
+                                        for ObjTipoCabo in TbTipoCaboFuncao.objects.all()]})
+
+    def post(self, request):
+        datas_front = loads(request.POST.get('datas_front'))
+        msg_return = register_or_update_tipo_cabo_func(datas_front)
+        return JsonResponse({'return': msg_return})
+
+
+class DatasTipoCaboFunc(View):
+
+    def get(self, request, id_tipo_cabo):
+        ObjTipoCabo = TbTipoCaboFuncao.objects.get(pk=id_tipo_cabo)
+        return JsonResponse({'return': {'nome': ObjTipoCabo.tb_tc_f_nome, 'sigla': ObjTipoCabo.tb_tc_f_sigla}})
+
+    def delete(self, request, id_tipo_cabo):
+        ObjTipoCabo = TbTipoCaboFuncao.objects.get(pk=id_tipo_cabo)
+        name_del = ObjTipoCabo.tb_tc_f_nome
+        ObjTipoCabo.delete()
+        return JsonResponse({'return': f'{name_del} removido com sucesso!!'})
