@@ -843,7 +843,7 @@ def dict_gerenciamento_task_celery(celery):
     dict_tasks = {}
 
     # Seleciona as tasks neccessárias
-    tasks_selectec = ['aniversario_rh', 'aniversario_sche', 'logs_pfsense', 'cg_to_per', 'os_to_so', 'backup_dbs', 'clear_temp',
+    tasks_selectec = ['aniversario_rh', 'aniversario_sche', 'logs_vpn', 'cg_to_per', 'os_to_so', 'backup_dbs', 'clear_temp',
                       'dash_glpi']
 
     # Percorre dicionário CELERY_BEAT_SCHEDULE

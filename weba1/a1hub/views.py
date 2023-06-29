@@ -315,11 +315,12 @@ class GerenciamentoTasks(View):
             task = main.delay(data_set, debug)
             save_task_user_id(task)
 
-        elif name_task[0] == 'logs_pfsense':
+        elif name_task[0] == 'logs_vpn':
             # Pega o valor da chave dias e converte para inteiro
             dias = int(name_task[1]['days'])
 
             # Chama a função de registro de Logs do pf-sense conforme o parâmetro
+            # task = busca_api(dias)
             task = busca_api.delay(dias)
             save_task_user_id(task)
 
