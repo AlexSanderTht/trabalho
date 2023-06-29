@@ -325,7 +325,7 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'geral.update_table_aniv_schedule',
         'schedule': crontab(minute=0, hour=3)
     },
-    'logs_pfsense': {
+    'logs_vpn': {
         'task': 'geral.tasks.busca_api',
         'schedule': crontab(minute=15, hour=2),
         'args': (2,),
