@@ -592,7 +592,7 @@ class TbFormacaoTagCaractere(models.Model):
     tb_c_ft_caractere_num = models.IntegerField()
     tb_c_ft_selected_option = models.CharField(max_length=6, blank=True, null=True)
     tb_c_ft_apply = models.IntegerField(blank=True, null=True)
-    tb_c_ft_l_or_n = models.CharField(max_length=1, blank=True, null=True)
+    tb_c_ft_l_or_n = models.CharField(max_length=5, blank=True, null=True)
     tb_c_ft_multi_or_uni = models.CharField(max_length=10, blank=True, null=True)
 
     class Meta:
@@ -607,7 +607,7 @@ class TbFormacaoTagCaractereAcess(models.Model):
     tb_c_ft_acess_caractere_num = models.IntegerField()
     tb_c_ft_acess_selected_option = models.CharField(max_length=6, blank=True, null=True)
     tb_c_ft_acess_apply = models.IntegerField(blank=True, null=True)
-    tb_c_ft_acess_l_or_n = models.CharField(max_length=1, blank=True, null=True)
+    tb_c_ft_acess_l_or_n = models.CharField(max_length=5, blank=True, null=True)
     tb_c_ft_acess_id_acess_os = models.ForeignKey(TbAcessoriosOs, models.DO_NOTHING, db_column='tb_c_ft_acess_id_acess_os', blank=True, null=True)
 
     class Meta:
@@ -622,7 +622,7 @@ class TbFormacaoTagCaractereSinal(models.Model):
     tb_c_ft_sin_caractere_num = models.IntegerField()
     tb_c_ft_sin_selected_option = models.CharField(max_length=6, blank=True, null=True)
     tb_c_ft_sin_apply = models.IntegerField(blank=True, null=True)
-    tb_c_ft_sin_l_or_n = models.CharField(max_length=1, blank=True, null=True)
+    tb_c_ft_sin_l_or_n = models.CharField(max_length=5, blank=True, null=True)
     tb_c_ft_sin_id_sinal_os = models.ForeignKey('TbSinaisOs', models.DO_NOTHING, db_column='tb_c_ft_sin_id_sinal_os', blank=True, null=True)
 
     class Meta:
