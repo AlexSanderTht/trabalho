@@ -36,7 +36,7 @@ from django.utils import timezone
 from .a1ferramentas_a1verify import a1_verify
 from engenharia.convertdocs import convert_pdf_jpeg, dwg_to_pdf, convert_docx_pdf
 from .utils import new_report, new_document, update_report, verify_doc_version, block_robodoc_verify
-from a1hub.utils import ProgressTask, create_path
+from a1hub.utils import ProgressTask, create_path, save_task_user_id
 from documentacao.utils import log_documentacao_request
 from a1hub.models import TbPerson
 from weba1.password import grendocs_user, grendocs_password, email_documentacao, password_email_documentacao
@@ -1471,6 +1471,7 @@ class A1FerRobodoc(ProgressTask):
                     if 'ISO' in sub_file and ('.dwg' in sub_file or '.pdf' in sub_file):
                         task = a1_verify.delay(sub_file)
                         # Espera a tarefa terminar.
+                        save_task_user_id(task)
                         while True:
                             if task.status not in ('PROGRESS', 'PENDING'):
                                 break
@@ -1487,6 +1488,7 @@ class A1FerRobodoc(ProgressTask):
                         for arq in arqs:  # Verifica arquivo por arquivo
                             task = a1_verify.delay(arq)
                             # Espera a tarefa terminar.
+                            save_task_user_id(task)
                             while True:
                                 if task.status not in ('PROGRESS', 'PENDING'):
                                     break
@@ -1518,7 +1520,6 @@ class A1FerRobodoc(ProgressTask):
             # Realiza o upload e a atualização do documento no greendocs.
             if not error:
                 try:
-
                     #Verifica se o documento foi encontrado.
                     if nome_atividade in atividades:
                         #Altera o fluxo

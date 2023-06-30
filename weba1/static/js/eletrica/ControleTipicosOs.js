@@ -1,5 +1,5 @@
 const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-async function ChangeSusControleTipicosOs(option_selected){
+async function ChangeSusControleTipicosOs(option_selected, inner_html){
     if(option_selected !== '0'){
         var id_select
         if(option_selected === 'PERFIS DE FIXAÇÃO' || option_selected === 'PERFIS DE SUSTENTAÇÃO'){
@@ -13,7 +13,7 @@ async function ChangeSusControleTipicosOs(option_selected){
             id_select = 'controle_tipicos_os_tipos'
         }
         FilterSelectForTitleControleTipicosOs(id_select, option_selected)
-        await FillDatasExistsInSusOsGerenciarTipicosOs(option_selected)
+        await FillDatasExistsInSusOsGerenciarTipicosOs(inner_html)
     }
     else{
         document.getElementById('controle_tipicos_os_content_items').hidden = true
@@ -69,7 +69,7 @@ async function RequestItemsInTipo(tipo){
 }
 
 function GetDatasForSendControleTipicosOs(){
-    let sus = $('#controle_tipicos_os_sus').val()
+    let sus = document.getElementById('controle_tipicos_os_sus').selectedOptions[0].innerHTML
     let msg_return = null
     if(sus !== '0'){
         var item = null

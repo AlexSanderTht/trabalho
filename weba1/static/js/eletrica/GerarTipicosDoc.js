@@ -423,16 +423,15 @@ function DeleteDoc(){
 
 function ShowContentNumDoc(){
     let select_num_doc = document.getElementById('num_doc').selectedOptions[0]
-    if(select_num_doc.value !== '0'){
-        if(select_num_doc.title !== 'FORÇA E CONTROLE' && select_num_doc.title !== 'SUPORTES E BANDEJAS'){
-            document.getElementById('content_drop_tipicos').hidden = false
+    let relation_containers = {'content_drop_tipicos': ['ATERRAMENTO', 'ALIM. CARGAS ELET', 'ILUMINAÇÃO'], 'content_drop_tipicos_sup_band': ['SUPORTES E BANDEJAS']}
+    for(let id_container in relation_containers){
+        let element_container = document.getElementById(id_container)
+        if(relation_containers[id_container].includes(select_num_doc.title)){
+            element_container.hidden = false
         }
         else{
-            document.getElementById('content_drop_tipicos').hidden = true
+            element_container.hidden = true
         }
-    }
-    else{
-        document.getElementById('content_drop_tipicos').hidden = true
     }
 
 }
@@ -472,6 +471,75 @@ function InitProgressGerarTipicos(task_id){
         }
 }
 
+function SwitchAlertGtDoc(text, error=false){
+    let icon = error?'error':'success'
+    swal({
+        text: text,
+        icon: icon,
+        button: 'Fechar'
+    })
+}
 
+
+function ReturnParamsDropFilesInDropzone(){
+    return {
+        'drop_area_relatorio_pdms': {'id_input': 'arquivo_xlsx_sup_band', 'key_form_data': 'FileRelatPDMS', 'xlsx': true},
+        'drop-area-capa_dwg': {'id_input': 'arquivo_capa_sup_band', 'key_form_data': 'FileCapa', 'xlsx': false},
+        'drop-area-logo_dwg': {'id_input': 'arquivo_logo_sup_band', 'key_form_data': 'FileLogo', 'xlsx': false}
+    }
+}
+
+function ClearDropsZonesBandEle(container){
+    let dropzone_childrens = container.children
+    for(let i = 0; i <dropzone_childrens.length;i++){
+        if(dropzone_childrens[i].id === ""){
+            dropzone_childrens[i].remove()
+        }
+    }
+}
+
+function VerifyFilesSupBand(){
+    let keys_exists_in_form_data = {'FileRelatPDMS': 'Relatório PDMS', 'FileCapa': 'DWG Capa', 'FileLogo': 'DWG Logo'}
+    let list_files_error = []
+    for(let key_form_data in keys_exists_in_form_data){
+        if(!Array.from(formFileSupBand.keys()).includes(key_form_data)){
+            list_files_error.push(keys_exists_in_form_data[key_form_data])
+        }
+    }
+    return list_files_error
+
+}
+
+function SendFilesBandEleGtDoc(){
+    let list_files_error = VerifyFilesSupBand()
+    if(list_files_error.length === 0){
+        formFileSupBand.append('id_num_doc', $('#num_doc').val())
+        $.ajax({
+            url: "/app/eletrica/a1pro/GerarTipicosDoc/GeraTipicosDocSupBand/", // Caminho do Ajax
+            type: "POST", // http method
+            headers:{'X-CSRFToken':csrftoken},
+            dataType: "json",
+            data: formFileSupBand, // Envia form pela solicitação do POST
+            processData: false,
+            contentType: false,
+            success: function (data) {
+                $('#modal_load_celery').modal('show')
+                InitProgressGerarTipicos(data['task_id'])
+            },
+            failure: function () {
+                alert('Algo deu errado! verifique e tente novamente.')
+            }
+        })
+    }
+    else{
+        SwitchAlertGtDoc('Falta inserir os arquivos de: '+ list_files_error.join(', '), true)
+    }
+}
+
+
+function DeleteFileSupBandGtDocs(btn_del, key_form_data){
+    btn_del.parentElement.parentElement.remove()
+    formFileSupBand.delete(key_form_data)
+}
 
 FillSelectAllNumDocs('num_doc')

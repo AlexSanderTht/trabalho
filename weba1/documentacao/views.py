@@ -14,7 +14,7 @@ import datetime as dt
 from datetime import datetime, date
 from json import loads
 from weba1.settings import host_intra, password_intra, user_intra, BLOCK_ROBODOC, ROBODOC_MAX_REQUEST,ti_email, DEBUG, EMAIL_DEBUG
-from a1hub.utils import env_mail
+from a1hub.utils import env_mail, save_task_user_id
 
 class RoboDoc(View):
     @verify_user(tool='RoboDoc')
@@ -42,10 +42,12 @@ class RoboDoc(View):
         observation = request.POST.get('obs')
         if button == 'verify':
             task = task_check_files.delay(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path)
+            save_task_user_id(task)
         else:
             #rb = A1FerRobodoc(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path)
             #task = rb.upload_files(user_info, 'False')
             task = task_upload_files.delay(user_info, observation, tipo_item=tipo_item, projeto=projeto, path=path)
+            save_task_user_id(task)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 
@@ -71,12 +73,15 @@ class ListDoc(View):
             #task = A1FerListDoc(num_os, tipo, path, ambiente, user, 'gera', login)
             #task.gera_ld()
             task = task_gera_ld.delay(num_os, tipo, path, ambiente, user, 'gera', login)
+            save_task_user_id(task)
         elif button == 'upload_letra':
             task = task_upload_lds.delay(num_os, tipo, path, ambiente, user, 'rev', login)
+            save_task_user_id(task)
         elif button == 'upload_new':
             #task = A1FerListDoc(num_os, tipo, path, ambiente, user, 'gera', login)
             #task.upload_lds()
             task = task_upload_lds.delay(num_os, tipo, path, ambiente, user, 'comm', login)
+            save_task_user_id(task)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 

@@ -6,7 +6,7 @@ from django.views import View
 from weba1.utils import verify_user, upload
 from .models import *
 from eletrica.models import *
-from a1hub.utils import return_person_by_login
+from a1hub.utils import return_person_by_login, save_task_user_id
 from .utils import *
 from .import_calcs import import_calcs_bt, import_calcs_mt, export_calcs_mt, export_calcs_bt, export_cargas_bt, \
     configure_export_resumo_proj, export_cargas_mt
@@ -139,9 +139,19 @@ class ProjectControlCalcCabos(View):
 class DeleteProjectCalcCabos(View):
 
     def delete(self, request, id_proj):
+        name_proj = ''
+        date = datetime.now().strftime('%d-%m-%Y %H-%M-%S')
         ObjProj = TbProjeto.objects.get(pk=id_proj)
+
+        if '_&_' not in ObjProj.tb_proj_nome:
+            name_proj += f"{ObjProj.tb_proj_nome}_&_{date}"
+        else:
+            name_proj = ObjProj.tb_proj_nome.split('_&_')[0] + f"_&_{date}"
+
         ObjProj.tb_proj_status = 'OFF'
+        ObjProj.tb_proj_nome = name_proj
         ObjProj.save()
+
         register_logs_project_control(ObjProj, 'DESATIVADO', request.session.get('user_info')['id_user'])
         return JsonResponse({'return': 'Projeto ' + ObjProj.tb_proj_nome + ' removido!!'})
 
@@ -253,11 +263,20 @@ class DatasCalcInProjBt(View):
         ObjCalc = TbCalculos.objects.get(pk=id_calc)
         return JsonResponse({'datas_calc': create_dict_front_calc_exists(ObjCalc.tb_calculos_id_rs.tb_calc_rs_id_re)})
 
-    def delete(self, request, id_calc):
-        ObjCalc = TbCalculos.objects.get(pk=id_calc)
-        name_calc = ObjCalc.tb_calculos_id_rs.tb_calc_rs_id_re.tb_calc_re_circuito
-        ObjCalc.delete()
-        return JsonResponse({'return': f'Calculo {name_calc} removido do projeto'})
+    def post(self, request, id_calc):
+        datos_req = request.POST.getlist('result[]')
+
+        try:
+            # Percorre cada item da lista
+            for id in datos_req:
+                ObjCalc = TbCalculos.objects.get(pk=id)
+                name_calc = ObjCalc.tb_calculos_id_rs.tb_calc_rs_id_re.tb_calc_re_circuito
+                ObjCalc.delete()
+                if len(datos_req) == 1:
+                    return JsonResponse({'return': f'Calculo <b>{name_calc}</b> removido do projeto', 'icon': 'success'})
+            return JsonResponse({'return': '<b>Todos os Cálculo</b> foram removidos do projeto', 'icon': 'success'})
+        except Exception as e:
+            return JsonResponse({'return': f"Falha ao deletar. Erro: {str(e)}", 'icon': 'error'})
 
 
 class CalcsInProjMt(View):
@@ -276,11 +295,20 @@ class DatasCalcInProjMt(View):
         return JsonResponse({'datas_calc': create_dict_front_calc_exists_in_mt(
             ObjCalc.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt)})
 
-    def delete(self, request, id_calc):
-        ObjCalcMt = TbCalculosMt.objects.get(pk=id_calc)
-        name_calc = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_circuito
-        ObjCalcMt.delete()
-        return JsonResponse({'return': f'Calculo {name_calc} removido do projeto'})
+    def post(self, request, id_calc):
+        datos_req = request.POST.getlist('result[]')
+
+        try:
+            # Percorre cada item da lista
+            for id in datos_req:
+                ObjCalcMt = TbCalculosMt.objects.get(pk=id)
+                name_calc = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_circuito
+                ObjCalcMt.delete()
+                if len(datos_req) == 1:
+                    return JsonResponse({'return': f'Calculo <b>{name_calc}</b> removido do projeto', 'icon': 'success'})
+            return JsonResponse({'return': '<b>Todos os Cálculo</b> foram removidos do projeto', 'icon': 'success'})
+        except Exception as e:
+            return JsonResponse({'return': f"Falha ao deletar. Erro: {str(e)}", 'icon': 'error'})
 
 
 class ImportCalcsBt(View):
@@ -288,8 +316,10 @@ class ImportCalcsBt(View):
     def post(self, request):
         file = upload(request.FILES.get('file_import'))
         id_proj = request.POST.get('id_proj')
+        ListObjCalc = TbCalculos.objects.filter(tb_calculos_id_proj=id_proj).delete()
         task = import_calcs_bt.delay(file, id_proj)
         # task = import_calcs_bt(file, id_proj, True)
+        save_task_user_id(task)
         return JsonResponse({'id_task': task.id})
 
 
@@ -298,8 +328,10 @@ class ImportCalcsMt(View):
     def post(self, request):
         file = upload(request.FILES.get('file_import'))
         id_proj = request.POST.get('id_proj')
+        ListObjCalc = TbCalculosMt.objects.filter(tb_calculos_mt_id_proj=id_proj).delete()
         task = import_calcs_mt.delay(file, id_proj)
         # task = import_calcs_mt(file, id_proj, True)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
 
@@ -325,6 +357,7 @@ class GeraBookCalculo(View):
 
         task = convert_excel_file_to_pdf.delay(list_files, projeto, capa, nivel_tensao)
         # task = convert_excel_file_to_pdf(list_files, projeto, capa, nivel_tensao, debug=True)
+        save_task_user_id(task)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 
@@ -341,6 +374,7 @@ class ExportCalcsMt(View):
     def get(self, request, id_proj):
         task = export_calcs_mt.delay(id_proj)
         # task = export_calcs_mt(id_proj, True)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
 
@@ -349,6 +383,7 @@ class ExportCalcsBt(View):
     def get(self, request, id_proj):
         task = export_calcs_bt.delay(id_proj)
         # task = export_calcs_bt(id_proj, True)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
 
@@ -366,6 +401,7 @@ class ExportCargasBt(View):
     def get(self, request, id_proj):
         task = export_cargas_bt.delay(id_proj)
         # task = export_cargas_bt(id_proj, True)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
 
@@ -414,6 +450,7 @@ class CadastrarPlanilha(View):
         file = upload(request.FILES.get('filesPriceXlSX'))
         task = plan_register_cables_pricing.delay(file, person.pk)
         # task = plan_register_cables_pricing(file, person.pk)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
     def get(self, request):
@@ -426,6 +463,7 @@ class DownloadTabelaDePrecos(View):
     def post(self, request):
         task = download_planilha_excel.delay()
         # task = download_planilha_excel()
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
     def get(self, request, id_task):
@@ -462,6 +500,7 @@ class ExportCargasMt(View):
 
     def get(self, request, id_proj):
         task = export_cargas_mt.delay(id_proj=id_proj)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
 
@@ -471,7 +510,8 @@ class GeraBookExcel(View):
         projeto = request.GET.get('Projeto')
         bt = request.GET.get('bt')
         task = gera_book_excel.delay(projeto, bt)
-        # task = gera_book_excel(projeto, bt)
+        # task = gera_book_excel(projeto, bt, debug=True)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
 

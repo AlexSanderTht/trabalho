@@ -78,7 +78,7 @@ def import_cargas_eletrica(self, diretorio_temp, os, debug=False):
                                               dataframe_equip_ele.iterrows()]
         dataframe_equip_ele[column_corrente] = [convert_to_num(vlr[column_corrente]) for i, vlr in
                                                 dataframe_equip_ele.iterrows()]
-        dataframe_equip_ele[column_tensao] = [convert_to_num(vlr[column_tensao], is_trafo=True) for i, vlr in
+        dataframe_equip_ele[column_tensao] = [convert_to_num(vlr[column_tensao], is_trafo=True) if vlr[column_tensao] else [0] for i, vlr in
                                               dataframe_equip_ele.iterrows()]
         dataframe_equip_ele[column_fator_potencia_partida] = [convert_to_num(vlr[column_fator_potencia_partida]) for
                                                               i, vlr in
@@ -143,7 +143,7 @@ def gera_funcao(os_name, dataframe_equip_ele: DataFrame, temporary_path):
     :param temporary_path: str() path temporário que se salvará os arquivos
     :return: tuple() lista com novas funções e dataframe com novas linhas criadas
     """
-
+    list_index_to_delete = list() # essa lista será apendado dodos os indices de linha que só possuem sinal ou ligação para posterior deleção
     list_new_functions = list()
     index_func_name = 1
     index_apend_function = 5
@@ -164,7 +164,11 @@ def gera_funcao(os_name, dataframe_equip_ele: DataFrame, temporary_path):
                 if row_function[index_apend_function]:
                     list_new_functions.append(row_function)
                 dataframe_equip_ele[column_funcao][index] = row_function[index_func_name]
-
+        else:
+            list_index_to_delete.append(index)
+        #as linhas deletadas pela variavel list_index_to_delete serão "recriadas" nos ifs de sinais e acessórios
+        # agora se não houver nem sinal nem acessório ela será retirada pois necessáriamente para não ter alimentação
+        # é necessário ter ou sinal ou acessório.
         if acessorios: # caso especial para dataframe
             for aces in str(acessorios).replace(' ', '').split(','):
                 existent_function = find_existent_function(os_name, row[column_tag_projeto],
@@ -217,6 +221,7 @@ def gera_funcao(os_name, dataframe_equip_ele: DataFrame, temporary_path):
         function_dict['tensao'].append(tensao)
         function_dict['tpc'].append(tipo_cabo)
     fill_file_funcao(function_dict, file_function, temporary_path) # preenche o arquivo de funções e salva ele dentro de temporary_path
+    dataframe_equip_ele = dataframe_equip_ele.drop(list_index_to_delete)
     dataframe_equip_ele = dataframe_equip_ele.append(list_to_apend_dataframe, ignore_index=True)
     return list_new_functions, dataframe_equip_ele
 

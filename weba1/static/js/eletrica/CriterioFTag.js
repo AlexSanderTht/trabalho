@@ -141,6 +141,17 @@ function VerifyFormsSizeOne(id_element){
     }
 }
 
+
+function VerifyFormsSizeFive(id_element){
+    var element = document.getElementById(id_element)
+    if(element.value.length>5){
+        element.className+=' is-invalid '
+    }
+    else {
+        element.classList.remove('is-invalid')
+    }
+}
+
 function ConvertTipoCaboPatternDBorFunc(TipoCabo, PatternDB){
     var TipoCaboParametro = null
     var AllDatas = {'ali': df_tipo_cabo_ali,

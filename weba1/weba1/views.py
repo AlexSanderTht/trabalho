@@ -15,10 +15,13 @@ from django.shortcuts import render, redirect
 from django.http import HttpResponse, FileResponse, JsonResponse
 from django_celery_results.models import TaskResult
 from a1hub.task_test import go_to_sleep
+from a1hub.models import TbHistoricTask
 from .utils import login, verify_user
 from django.template import RequestContext
 from eletrica.tipicos import percorre_dwg, create_excel_sheets_separated
+from a1hub.utils import save_task_user_id
 from os import path as ospath
+
 
 def handler_400(request, exception=None):
     return render(request, '400.html', status=400)
@@ -82,6 +85,6 @@ class Test(View):
 
 
     def post(self, request):
-        task = go_to_sleep.delay(5, 2)
+        task = save_task_user_id(go_to_sleep.delay(5, 2))
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})

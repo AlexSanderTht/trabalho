@@ -9,12 +9,10 @@
       </div>
       <div class="modal-body">
         <div class="col-12">
-
             <div class="row">
                 <div class="col-3 text-right">
                     <label for="dados_doc_num_doc_a1">N°doc.A1:</label>
                 </div>
-
                 <div class="col-7 pr-0">
                     <select class="form-control" id="dados_doc_num_doc_a1" onchange="ChangeNumDoc(this)">
                         <option value="0">---</option>
@@ -22,7 +20,6 @@
                     <input type="text" class="form-control" id="dados_doc_adc_new_num" hidden>
                     <input type="text" class="form-control" id="dados_doc_edit_num" title="" hidden>
                 </div>
-
                 <div class="col-2 pl-1">
                     <button type="button" class="btn btn-warning" id="dados_doc_btn_adc_new_num" onclick="ShowFormAdcNewDocNum()">+</button>
                     <button type="button" class="btn btn-warning" id="dados_doc_btn_save_new_num" onclick="ClickBtnOkAdcNewDocNum()" hidden>OK</button>
@@ -30,12 +27,10 @@
                     <button type="button" class="btn btn-warning" id="dados_doc_btn_del" hidden onclick="DeleteDoc()"><i class="fa-regular fa-circle-xmark"></i></button>
                 </div>
             </div>
-
             <div class="row mt-1">
                 <div class="col-3 text-right">
                     <label for="dados_doc_tipo_doc">Tipo de Doc:</label>
                 </div>
-
                 <div class="col-9">
                     <select class="form-control" id="dados_doc_tipo_doc">
                         <option value="0">Selecione uma Tipo de Documento</option>
@@ -45,32 +40,26 @@
                     </select>
                 </div>
             </div>
-
             <div class="row mt-1">
                 <div class="col-3 text-right p-0">
                     <label for="dados_doc_desc_doc">Descrição do Documento:</label>
                 </div>
-
                 <div class="col-9">
                     <input type="text" class="form-control" id="dados_doc_desc_doc">
                 </div>
             </div>
-
             <div class="row mt-1">
                 <div class="col-3 text-right">
                     <label for="dados_doc_num_cliente">N° Cliente:</label>
                 </div>
-
                 <div class="col-9">
                     <input type="text" class="form-control" id="dados_doc_num_cliente">
                 </div>
             </div>
-
             <div class="row mt-1">
                 <div class="col-3 text-right">
                     <label>Notas:</label>
                 </div>
-
                 <div class="col-9">
                     <div class="notas_dados_doc shadow rounded d-flex flex-wrap justify-content-center" id="dados_doc_all_notas">
                     </div>
@@ -87,7 +76,6 @@
                 </div>
             </div>
         </div>
-
         <div class="col-12">
             <div class="col-12">
                 <h5>Índice de Revisões</h5>
@@ -97,7 +85,6 @@
                     <div class="col-2 text-right">
                         <label for="dados_doc_num_rev_a1">Revisão A1:</label>
                     </div>
-
                     <div class="col-2">
                         <select class="form-control" id="dados_doc_num_rev_a1">
                             {% for rev in nums_rev %}
@@ -105,11 +92,9 @@
                             {% endfor %}
                         </select>
                     </div>
-
                     <div class="col-2 text-right p-0">
                         <label for="dados_doc_num_rev_cliente">Revisão Cliente:</label>
                     </div>
-
                     <div class="col-2">
                         <select class="form-control" id="dados_doc_num_rev_cliente">
                             {% for rev in nums_rev %}
@@ -117,31 +102,25 @@
                             {% endfor %}
                         </select>
                     </div>
-
                     <div class="col-1 text-right">
                         <label for="dados_doc_data">Data:</label>
                     </div>
-
                     <div class="col-3">
                         <input type="date" class="form-control" id="dados_doc_data">
                     </div>
                 </div>
-
                 <div class="row mt-2">
                     <div class="col-2 text-right p-0">
                         <label for="dados_doc_desc_rev">Descrição Rev:</label>
                     </div>
-
                     <div class="col-10">
                         <input type="text" class="form-control" id="dados_doc_desc_rev">
                     </div>
                 </div>
-
                 <div class="row mt-2">
                     <div class="col-2 text-right">
                         <label for="dados_doc_status">Status:</label>
                     </div>
-
                     <div class="col-10">
                         <select class="form-control" id="dados_doc_status">
                             <option value="0">---</option>
@@ -151,28 +130,22 @@
                         </select>
                     </div>
                 </div>
-
                 <div class="row mt-2">
                     <div class="col-2 text-right">
                         <label for="dados_doc_elaborado">Elaborado:</label>
                     </div>
-
                     <div class="col-2">
                         <input type="text" class="form-control" id="dados_doc_elaborado" onchange="VerifyIniciasPerson(this)" onkeyup="UpperText(this)" title="">
                     </div>
-
                     <div class="col-2 text-right">
                         <label for="dados_doc_verificado">Verificado:</label>
                     </div>
-
                     <div class="col-2">
                         <input type="text" class="form-control" id="dados_doc_verificado" onchange="VerifyIniciasPerson(this)" onkeyup="UpperText(this)" title="">
                     </div>
-
                     <div class="col text-right">
                         <label for="dados_doc_aprovado">Aprovado:</label>
                     </div>
-
                     <div class="col-2">
                         <input type="text" class="form-control" id="dados_doc_aprovado" onchange="VerifyIniciasPerson(this)" onkeyup="UpperText(this)" title="">
                     </div>

@@ -193,16 +193,21 @@ async function CriarTabelaSistemas()
             SistemasFiltrados.push({ "ID": SistemasOS[i].tb_sf_id, "Sistema": SistemasOS[i].tb_sf_name, "Rev": SistemasOS[i].tb_sf_rev, "QtdLinhas": QtdLinhas, "Area":AreaSistema, "StatusFlex": StatusSistema, "StatusRequisicao": StatusRequisicao })
         }
     }
-    thead.appendChild(thr);
-    table.appendChild(thead);
-    var tableBody = document.createElement('TBODY');
+    thead.appendChild(thr)
+    table.appendChild(thead)
+    var tableBody = document.createElement('TBODY')
     tableBody.classList.add("tbodyTab")
-    table.appendChild(tableBody);
-    var OSReadOnly = await CheckOSReadOnly();
+    table.appendChild(tableBody)
+    var OSReadOnly = await CheckOSReadOnly()
     for (var i = 0; i < SistemasFiltrados.length; i++)
     {
-       // if (!SistemasFiltrados[i].StatusFlex.includes('F3') || SistemasFiltrados[i].Rev > 0)
-       if(!SistemasFiltrados[i].Sistema.toLowerCase().includes("cancelado")) // Se é um sistema cancelado não aparece na requisição
+        if(SistemasFiltrados[i].Rev > 0 && (SistemasFiltrados[i].StatusRequisicao == "Aguardando Aprovação da Flexibilidade" || SistemasFiltrados[i].StatusRequisicao == "Requisição REPROVADA pela Flexibilidade"))
+        {   
+            // Se é revisão com pendência vai ser mostrado a revisão anterior com status "F4" (Mesmo status da versão anterior). Apenas visual
+            SistemasFiltrados[i].Rev -= 1
+            SistemasFiltrados[i].StatusFlex = StatusF4.tb_st_work_status
+        }
+        if(!SistemasFiltrados[i].Sistema.toLowerCase().includes("cancelado")) // Se é um sistema cancelado não aparece na requisição
         {
             var tr = document.createElement('TR');
             tr.style.display = "table"
@@ -212,86 +217,85 @@ async function CriarTabelaSistemas()
             tableBody.appendChild(tr);
 
             tr.onmouseover = function () {
-                this.style.backgroundColor = "#FF9A0080";
+                this.style.backgroundColor = "#FF9A0080"
             }
 
             tr.onmouseleave = function () {
-                this.style.backgroundColor = 'white';
+                this.style.backgroundColor = 'white'
             }
 
-            var tdSistema = document.createElement('TD');
+            var tdSistema = document.createElement('TD')
             if (SistemasFiltrados[i].Sistema)
             {
-                tdSistema.appendChild(document.createTextNode(SistemasFiltrados[i].Sistema));
+                tdSistema.appendChild(document.createTextNode(SistemasFiltrados[i].Sistema))
             }
             else
             {
-                tdSistema.appendChild(document.createTextNode(''));
+                tdSistema.appendChild(document.createTextNode(''))
                 tdSistema.dataset.valor = ''
             }
             tdSistema.style.width = LarguraSistema + "px"
             tr.appendChild(tdSistema);
 
-            var tdRev = document.createElement('TD');
+            var tdRev = document.createElement('TD')
             if (SistemasFiltrados[i].Rev)
             {
-                tdRev.appendChild(document.createTextNode(SistemasFiltrados[i].Rev));
+                tdRev.appendChild(document.createTextNode(SistemasFiltrados[i].Rev))
             }
             else
             {
-                tdRev.appendChild(document.createTextNode('0'));
+                tdRev.appendChild(document.createTextNode('0'))
             }
             tdRev.style.width = LarguraRev + "px"
             tr.appendChild(tdRev);
 
-            var tdQtdLin = document.createElement('TD');
+            var tdQtdLin = document.createElement('TD')
             if (SistemasFiltrados[i].QtdLinhas)
             {
-                tdQtdLin.appendChild(document.createTextNode(SistemasFiltrados[i].QtdLinhas));
+                tdQtdLin.appendChild(document.createTextNode(SistemasFiltrados[i].QtdLinhas))
             }
             else
             {
-                tdQtdLin.appendChild(document.createTextNode(''));
+                tdQtdLin.appendChild(document.createTextNode(''))
             }
             tdQtdLin.style.width = LarguraSistema + "px"
-            tr.appendChild(tdQtdLin);
+            tr.appendChild(tdQtdLin)
 
-            var tdArea = document.createElement('TD');
+            var tdArea = document.createElement('TD')
             if (SistemasFiltrados[i].Area)
             {
-                tdArea.appendChild(document.createTextNode(SistemasFiltrados[i].Area));
+                tdArea.appendChild(document.createTextNode(SistemasFiltrados[i].Area))
             }
             else
             {
-                tdArea.appendChild(document.createTextNode(''));
+                tdArea.appendChild(document.createTextNode(''))
             }
             tdArea.style.width = LarguraArea + "px"
             tr.appendChild(tdArea);
 
-            var tdStatusFlex = document.createElement('TD');
+            var tdStatusFlex = document.createElement('TD')
             if (SistemasFiltrados[i].StatusFlex)
             {
-                tdStatusFlex.appendChild(document.createTextNode(SistemasFiltrados[i].StatusFlex));
+                tdStatusFlex.appendChild(document.createTextNode(SistemasFiltrados[i].StatusFlex))
             }
             else
             {
-                tdStatusFlex.appendChild(document.createTextNode(''));
+                tdStatusFlex.appendChild(document.createTextNode(''))
             }
             tdStatusFlex.style.backgroundColor = RetornaCorStatus(SistemasFiltrados[i].StatusFlex)
-            tr.appendChild(tdStatusFlex);
-
-            var tdStatusReq = document.createElement('TD');
+            tr.appendChild(tdStatusFlex)
+            var tdStatusReq = document.createElement('TD')
             if (SistemasFiltrados[i].StatusRequisicao)
             {
-                tdStatusReq.appendChild(document.createTextNode(SistemasFiltrados[i].StatusRequisicao));
+                tdStatusReq.appendChild(document.createTextNode(SistemasFiltrados[i].StatusRequisicao))
             }
             else
             {
-                tdStatusReq.appendChild(document.createTextNode(''));
+                tdStatusReq.appendChild(document.createTextNode(''))
             }
             tr.appendChild(tdStatusReq);
 
-            var tdAcoes = document.createElement('TD');
+            var tdAcoes = document.createElement('TD')
             if (SistemasFiltrados[i].QtdLinhas){
                 var TxtAcoes = `<button type="button" onclick="MostrarModalAcoes(${SistemasFiltrados[i].ID})" class="btn btn-primary btn-block btnAcoes">Ações</button>`
             }
@@ -306,17 +310,17 @@ async function CriarTabelaSistemas()
             DivAcoes.innerHTML = TxtAcoes
             DivAcoes.style.overflow = "hidden"
             DivAcoes.style.maxHeight = "18px"
-            DivAcoes.title = "Acessar ações disponíveis para o sistema";
+            DivAcoes.title = "Acessar ações disponíveis para o sistema"
             DivAcoes.style.whiteSpace = "nowrap"
-            tdAcoes.appendChild(DivAcoes);
+            tdAcoes.appendChild(DivAcoes)
             tdAcoes.style.width = LarguraAcoes + "px"
-            tr.appendChild(tdAcoes);
+            tr.appendChild(tdAcoes)
         }
     }
 
     DivTabela.appendChild(table);
 
-    $('#TabelaSistemasTubT').excelTableFilter({ captions: { a_to_z: 'A à Z', z_to_a: 'Z à A', search: 'Pesquisar', select_all: 'Selecionar Todos' } });
+    $('#TabelaSistemasTubT').excelTableFilter({ captions: { a_to_z: 'A à Z', z_to_a: 'Z à A', search: 'Pesquisar', select_all: 'Selecionar Todos' } })
 
     if (ctrl < 3)
     {
@@ -417,6 +421,12 @@ async function CriarTabelaSistemasFlex()
     var OSReadOnly = await CheckOSReadOnly();
     for (var i = 0; i < SistemasFiltrados.length; i++)
     {
+        if(SistemasFiltrados[i].Rev > 0 && (SistemasFiltrados[i].StatusRequisicao == "Aguardando Aprovação da Flexibilidade" || SistemasFiltrados[i].StatusRequisicao == "Requisição REPROVADA pela Flexibilidade"))
+        {   
+            // Se é revisão com pendência vai ser mostrado a revisão anterior com status "F4" (Mesmo status da versão anterior). Apenas visual
+            SistemasFiltrados[i].Rev -= 1
+            SistemasFiltrados[i].StatusFlex = StatusF4.tb_st_work_status
+        }
         var tr = document.createElement('TR');
         tr.style.display = "table"
         tr.style.tableLayout = "fixed"
@@ -495,7 +505,7 @@ async function CriarTabelaSistemasFlex()
         var tdStatusReq = document.createElement('TD');
         if (SistemasFiltrados[i].StatusRequisicao)
         {
-            tdStatusReq.appendChild(document.createTextNode(SistemasFiltrados[i].StatusRequisicao));
+            tdStatusReq.appendChild(document.createTextNode(SistemasFiltrados[i].StatusRequisicao))
         }
         else
         {
@@ -1060,8 +1070,15 @@ function MostrarModalAceitarRequisicao(IDSistema)
             break;
         }
     }
-    var StatusRequsicao = RetornaAprovacaoPendencyFlexSistema(IDSistema)
+    var StatusRequisicao = RetornaAprovacaoPendencyFlexSistema(IDSistema)
     $("#TituloModalAceitarRequisicao").html(`Sistema ${Sistema.tb_sf_name} - R${Sistema.tb_sf_rev}`)
+
+    if(Sistema.tb_sf_rev > 0 || RetornaStatusSistema(Sistema.tb_sf_id) == "Tubulação ajustada (F4)")
+    {
+        // Se é uma requisição de revisão mostra a revisão que sai para a nova [Sistema S001 - R0 → Sistema S001 - R1]
+        $("#TituloModalAceitarRequisicao").html(`Sistema ${Sistema.tb_sf_name} - R${Sistema.tb_sf_rev - 1} \u2192 Sistema ${Sistema.tb_sf_name} - R${Sistema.tb_sf_rev}`)
+    }
+    
     $("#ModalAprovarRequisicao").modal('show')
 }
 
@@ -1097,12 +1114,27 @@ async function MostrarModalAcoes(IDSistema, SistemaCancelado=false)
     {
         if (SistemasOS[i].tb_sf_id == IDSistema)
         {
-            Sistema = SistemasOS[i];
-            break;
+            Sistema = SistemasOS[i]
+            break
         }
     }
-    var StatusRequsicao = RetornaAprovacaoPendencyFlexSistema(IDSistema)
+    var StatusRequisicao = RetornaAprovacaoPendencyFlexSistema(IDSistema)
     $("#TituloModalAcoes").html(`Sistema ${Sistema.tb_sf_name} - R${Sistema.tb_sf_rev}`)
+
+    console.log(RetornaStatusSistema(Sistema.tb_sf_id), Sistema)
+    if((Sistema.tb_sf_rev > 0 || RetornaStatusSistema(Sistema.tb_sf_id) == "Tubulação ajustada (F4)") && (StatusRequisicao == "Aguardando Aprovação da Flexibilidade" || StatusRequisicao == "Requisição REPROVADA pela Flexibilidade"))
+    {
+        // Se é uma requisição de revisão de um sistema com pendência mostra a revisão que sai para a nova [Sistema S003 - R2 → Sistema S003 - R3]
+        $("#TituloModalAcoes").html(`Sistema ${Sistema.tb_sf_name} - R${Sistema.tb_sf_rev - 1} \u2192 Sistema ${Sistema.tb_sf_name} - R${Sistema.tb_sf_rev}`)
+    }
+    else
+    {
+        if((Sistema.tb_sf_rev == 0 && RetornaStatusSistema(Sistema.tb_sf_id) == "Tubulação ajustada (F4)") || (Sistema.tb_sf_rev > 0 || RetornaStatusSistema(Sistema.tb_sf_id) == "Tubulação ajustada (F4)"))
+        {
+            // Se é uma requisição de revisão de um sistema que foi aprovado no R0 ou a primeira revisão (sem pendência)
+            $("#TituloModalAcoes").html(`Sistema ${Sistema.tb_sf_name} - R${Sistema.tb_sf_rev} \u2192 Sistema ${Sistema.tb_sf_name} - R${Sistema.tb_sf_rev + 1}`)
+        }
+    }
     if (Sistema.tb_sf_rev > 0 || RetornaStatusSistema(Sistema.tb_sf_id) == "Tubulação ajustada (F4)")
     {
         CriarTabelaLinhasRevisar(IDSistema)
@@ -1120,7 +1152,7 @@ async function MostrarModalAcoes(IDSistema, SistemaCancelado=false)
         $("#AguardarFlexibilidade").hide()
     }
     else{    
-        if (StatusRequsicao == "Comentários de Flexibilidade Atendidos" || StatusRequsicao == "Aguardando Tubulação" || StatusRequsicao == "Requisição REPROVADA pela Flexibilidade")
+        if (StatusRequisicao == "Comentários de Flexibilidade Atendidos" || StatusRequisicao == "Aguardando Tubulação" || StatusRequisicao == "Requisição REPROVADA pela Flexibilidade")
         {
             
             //Criar Modal Nova Requisição
@@ -1152,7 +1184,7 @@ async function MostrarModalAcoes(IDSistema, SistemaCancelado=false)
             $("#ConfirmarAtenderComentários").hide();
             $("#SistemaCancelado").hide()
         }
-        else if (StatusRequsicao == "Atender Comentários Flexibilidade")
+        else if (StatusRequisicao == "Atender Comentários Flexibilidade")
         {
             //Modal Atender Comentários
             await AtualizarDisponibilidadeModelo3D(IDSistema)

@@ -26,7 +26,8 @@ from celery_progress.backend import ProgressRecorder
 from celery import shared_task
 import numpy as np
 import xlwings as xw
-
+from contextlib import closing
+from time import sleep
 app_name = 'calc_cabos'
 
 
@@ -286,8 +287,8 @@ def calc_cabos_bt(rev_control=False, *args, **kwargs):
         secao_maxima = maxima_secao_cabos
     numero_condutor = float(kwargs['numero_condutor'] or 0)
     harmonicos = float(kwargs['harmonico'] or 0) / 100
-    fator_potencia = float(kwargs['fator_potencia'] or 1)
-    fator_potencia_partida = float(kwargs['fator_potencia_partida'] or 1)
+    fator_potencia = abs(float(kwargs['fator_potencia'] or 1)) if abs(float(kwargs['fator_potencia'] or 1)) <= 1 else 1
+    fator_potencia_partida = abs(float(kwargs['fator_potencia_partida'] or 1)) if abs(float(kwargs['fator_potencia_partida'] or 1)) <= 1 else 1
     material_condutor = kwargs['material_condutor']
     disjuntor = kwargs['disjuntor']
     if not disjuntor:
@@ -784,9 +785,11 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
     if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_os:
         os_num = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_os
         os_num = str(os_num).split(',')[0].split('.')[0]
+        os_num = try_convert_to_num(os_num)
     if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_area:
         area_num = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_area
         area_num = str(area_num).split(',')[0].split('.')[0]
+        area_num = try_convert_to_num(area_num)
     formacao_cabo = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_tipo_cabo.tb_tcl_tipo
     metodo_ref = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_modo_inst.tb_modo_inst_bt_ref_multipol
     if formacao_cabo == tipo_unipolar:
@@ -1005,8 +1008,12 @@ def fill_excel_calc_MT(ObjRegistroSaida: TbCalcCabosMtRegistroSaida, tem_motor=F
     area_num = '-'
     if ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_os:
         os_num = ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_os
+        os_num = str(os_num).split(',')[0].split('.')[0]
+        os_num = try_convert_to_num(os_num)
     if ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_area:
         area_num = ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_area
+        os_num = str(area_num).split(',')[0].split('.')[0]
+        os_num = try_convert_to_num(os_num)
     if ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind:
         if ObjRegistroSaida.tb_calc_rs_mt_criterio_curto_blind > 6.0:
             secao_blindagem = ObjRegistroSaida.tb_calc_rs_mt_criterio_curto_blind
@@ -1653,6 +1660,7 @@ def register_calc_mt_in_proj(ObjProj: TbProjeto, ObjRs: TbCalcCabosMtRegistroSai
     return ObjCalcMt
 
 
+
 def create_dict_front_calc_exists_in_mt(ObjDadosEntrada: TbCalcCabosMtRegistroEntrada):
     """
     Pega o dado de entrada e entrega de forma que o front consiga interpretar
@@ -1720,8 +1728,15 @@ def insert_values_in_cell_and_unit(sheet_excel, letter_col, line_number, value, 
     @rtype: None
     """
     try:
-        test_convert = float(value)
-        value_in_cell = str(test_convert).replace('.', ',')
+        if isinstance(value, float):
+            # Trata valor float
+            value_in_cell = str(value).replace('.', ',')
+        elif isinstance(value, int):
+            # Trata valor int
+            value_in_cell = int(value)
+        elif isinstance(value, str):
+            # Trata valor string
+            value_in_cell = value
     except ValueError:
         value_in_cell = value
     sheet_excel[f'{letter_col}{str(line_number)}'] = value_in_cell
@@ -2045,7 +2060,7 @@ def download_planilha_excel(self, debug=False):
 
 
 @shared_task(bind=True, name='calc_cabos.utils.gera_zip_excel')
-def gera_book_excel(self, id_proj, bt):
+def gera_book_excel(self, id_proj, bt, debug=False):
     """
     Função gera um book Excel com todos os cálculos do projeto selecionado.
 
@@ -2066,7 +2081,16 @@ def gera_book_excel(self, id_proj, bt):
     client.Dispatch("Excel.Application", pythoncom.CoInitialize())
     app = xw.App(visible=False)
     book_excel = app.books[0]
-    for calculo in lista_id_calculos:
+    # print("Passou book excel")
+    nome_arquivo = ''
+    if not debug:
+        progress = ProgressRecorder(gera_book_excel)
+        progress.set_progress(1, 3, 'Iniciando Criação de Books Excel')
+
+    for index, calculo in enumerate(lista_id_calculos):
+        if not debug:
+            progress.set_progress(2 + (index/len(lista_id_calculos)), 3, f'Percorrendo: {index} de {len(lista_id_calculos)}\nAguarde...')
+
         if bt == 'true':
             #  Banco de BT
             nome_proj = calculo.tb_calculos_id_proj.tb_proj_nome  # Pega o nome do projeto para renomear o arquivo .txt com os erros
@@ -2082,12 +2106,19 @@ def gera_book_excel(self, id_proj, bt):
             registro_saida = TbCalcCabosMtRegistroSaida.objects.get(tb_calc_rs_mt_id_memorial=calculo.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_memorial.tb_mem_calc_id)
             memorial_path = TbMemorialCalculo.objects.get(tb_mem_calc_id=registro_saida.tb_calc_rs_mt_id_memorial.tb_mem_calc_id).tb_mem_calc_path_file
         try:
-            wb = xw.Book(memorial_path)
-            aba = wb.sheets.active.name = nome_circuito
-            planilha_destino = book_excel.sheets[0]
-            wb.sheets[f'{aba}'].api.Copy(After=planilha_destino.api)
-            wb.save()
-            wb.close()
+            # Abre o arquivo de origem
+            with xw.books.open(memorial_path) as memorial:
+                memorial.sheets.active.name = nome_circuito
+
+                # Adiciona uma nova planilha e define o nome
+                planilha_destino = book_excel.sheets[0]
+
+                # Copia a planilha de origem para a planilha de destino
+                memorial.sheets[str(nome_circuito)].api.Copy(Before=planilha_destino.api)
+
+                # Salva o arquivo de destino
+                memorial.save()
+
         except Exception as e:
             texto = f"\nO seguinte erro ocorreu no arquivo {memorial_path}: {str(e)} "
             lista_erro.append(texto)
@@ -2095,13 +2126,34 @@ def gera_book_excel(self, id_proj, bt):
     for erro in lista_erro:
         with open(nome_arquivo, "a") as arquivo:
             arquivo.write(erro)
+    if not debug:
+        progress = ProgressRecorder(gera_book_excel)
+        progress.set_progress(3, 3, 'Salvando arquivo...')
+
     try:
-        sheet = book_excel.sheets[0]
+        # Deleta a planilha em branco
+        sheet = book_excel.sheets["Planilha1"]
         sheet.delete()
+
+        # Salva o arquivo na pasta temporária e após fecha a aplicação
         book_excel.save(tmp + r'\bookExcel.xlsx')
         book_excel.close()
         app.kill()
-    except:
+    except Exception as e:
+        print(e)
         app.kill()
     zip_file = zip_path(tmp)
     return zip_file
+
+
+def try_convert_to_num(number):
+    """
+    Função para tentar converter para número
+    :param number: str()
+    :return: int() or str()
+    """
+    try:
+        number = int(number)
+    except ValueError:
+        number = number
+    return number

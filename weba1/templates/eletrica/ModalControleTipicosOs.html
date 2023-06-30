@@ -13,17 +13,19 @@
           <div class="col-4 d-flex align-items-center">
             <label for="controle_tipicos_os_sus">Sustentação:</label>
           </div>
-
           <div class="col-8">
-            <select class="form-control" id="controle_tipicos_os_sus" onchange="ChangeSusControleTipicosOs(this.selectedOptions[0].value)">
+            <select class="form-control" id="controle_tipicos_os_sus" onchange="ChangeSusControleTipicosOs(this.selectedOptions[0].value, this.selectedOptions[0].innerHTML)">
               <option value="0">---</option>
               {% for sus in sustentacoes %}
-                <option value="{{sus}}">{{sus}}</option>
+                {% if sus == 'FIXAÇÃO DE ELETROCALHA' %}
+                  <option value="FIXAÇÃO DE BANDEJA">{{sus}}</option>
+                {% else %}
+                  <option value="{{sus}}">{{sus}}</option>
+                {% endif %}
               {% endfor %}
             </select>
           </div>
         </div>
-
         <div class="col-12 row mt-2" hidden id="controle_tipicos_os_content_items">
             <div class="col-4 d-flex align-items-center">
               <label for="controle_tipicos_os_items">Items:</label>
@@ -40,7 +42,6 @@
             <div class="col-4 d-flex align-items-center">
               <label for="controle_tipicos_os_tipos">Tipos:</label>
             </div>
-
             <div class="col-8">
               <select class="form-control" id="controle_tipicos_os_tipos" onchange="ChangeTipoControleTipicosOs(this.selectedOptions[0].value)">
                 <option value="0">---</option>
@@ -50,9 +51,7 @@
               <label for="controle_tipicos_os_items_in_tipo">
                 Items no Tipo:
               </label>
-              <div class="container-fluid shadow rounded border" id="controle_tipicos_os_items_in_tipo">
-
-              </div>
+              <div class="container-fluid shadow rounded border" id="controle_tipicos_os_items_in_tipo"></div>
             </div>
         </div>
       </div>

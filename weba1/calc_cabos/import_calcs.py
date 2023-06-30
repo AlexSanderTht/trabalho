@@ -16,6 +16,20 @@ import xlwings as xl
 import pythoncom
 
 
+def delete_calc_before_import():
+
+    list_ids = []
+
+    try:
+        # Percorre cada item da lista
+        for id in list_ids:
+            ObjCalc = TbCalculos.objects.get(pk=id)
+            name_calc = ObjCalc.tb_calculos_id_rs.tb_calc_rs_id_re.tb_calc_re_circuito
+            # ObjCalc.delete()
+
+    except Exception as e:
+        return {'return': f"Falha ao substituir cargas. Erro: {str(e)}", 'icon': 'error'}
+
 @shared_task(bind=True, name='weba1.calc_cabos.import_calcs_bt')
 def import_calcs_bt(self, dir_file_xlsx, id_proj, debug=False):
     """
@@ -118,6 +132,18 @@ def verify_if_datas_template_correct_mt(df_datas_import: pd.DataFrame):
     error = False
     msg_return = ''
     if list(df_datas_import.columns) == all_columns_df_import_mt:
+        name_all_circuits = [circuito for circuito in list(df_datas_import[import_mt_col_circuito])]
+        set_name_all_circuits = set(name_all_circuits)
+        if not len(set_name_all_circuits) == len(name_all_circuits):
+            duplicated_circuitos = list()
+            for circuito in set_name_all_circuits:
+                cont_circuitos = name_all_circuits.count(circuito)
+                if cont_circuitos > 1:
+                    duplicated_circuitos.append(circuito)
+            msg_return = 'Há Circuitos duplicados: ' + ', '.join(duplicated_circuitos)
+            error = True
+            return {'msg': msg_return, 'status': error}
+
         tipo_carga_correct = {list(df_datas_import[import_bt_col_circuito])[index]: True if tipo_carga else False for index, tipo_carga in
                               enumerate(list(df_datas_import[import_mt_col_tipo_carga]))}
         blind_ent_correct = {list(df_datas_import[import_bt_col_circuito])[index]: True if blind_ent else False for index, blind_ent in
@@ -233,7 +259,9 @@ def create_dict_row_for_calc_mt(row, id_proj):
             row[import_mt_col_blind_enterrada]) else None,
         'tempo_icc': row[import_mt_col_tempo_icc_terra] if convert_sim_nao_for_true_false(
             row[import_mt_col_blind_enterrada]) else None,
-        'numero_condutores': row[import_mt_col_num_cond_fase]
+        'numero_condutores': row[import_mt_col_num_cond_fase],
+        'method': 'create',
+        'calc_selected': None
     }
 
 
@@ -271,7 +299,21 @@ def verify_if_datas_template_correct(df_datas_import: pd.DataFrame):
     error = False
     msg_return = ''
     if list(df_datas_import.columns) == all_columns_df_import:
+        name_all_circuits = [circuito for circuito in list(df_datas_import[import_bt_col_circuito])]
+        set_name_all_circuits = set(name_all_circuits)
+        if not len(set_name_all_circuits) == len(name_all_circuits):
+            duplicated_circuitos = list()
+            for circuito in set_name_all_circuits:
+                cont_circuitos = name_all_circuits.count(circuito)
+                if cont_circuitos > 1:
+                    duplicated_circuitos.append(circuito)
+
+            msg_return = 'Há Circuitos duplicados: ' + ', '.join(duplicated_circuitos)
+            error = True
+            return {'msg': msg_return, 'status': error}
+
         circuits_correct = [True if circuito else False for circuito in list(df_datas_import[import_bt_col_circuito])]
+
         if not False in circuits_correct:
             tipo_carga_correct = {list(df_datas_import[import_bt_col_circuito])[index]: True if tipo_carga else False for index, tipo_carga in
                                   enumerate(list(df_datas_import[import_bt_col_tipo_carga]))}
@@ -755,6 +797,7 @@ def export_calcs_bt(self, id_proj, debug=False):
     if not debug:
         progress = ProgressRecorder(export_calcs_bt)
         progress.set_progress(1, 3, 'Iniciando Exportação dos cabos')
+        time.sleep(1)
     ObjProj = TbProjeto.objects.get(pk=id_proj)
     search_config_export_bt = TbConfigExportResumoBt.objects.filter(tb_ce_resumo_id_proj=ObjProj)
     dir_file = None
@@ -764,6 +807,7 @@ def export_calcs_bt(self, id_proj, debug=False):
         cols_del = [invert_desc_for_fields[field] for field in ObjConfigExportBt.__dict__ if not bool(ObjConfigExportBt.__dict__[field])]
         if not debug:
             progress.set_progress(2, 3, 'Agrupando os dados dos calculos')
+            time.sleep(1)
         df_all_datas_calcs = create_df_all_datas_calcs_bt(TbCalculos.objects.filter(tb_calculos_id_proj=ObjProj))
         df_cols_visible = df_all_datas_calcs.drop(columns=cols_del)
         if not df_cols_visible.empty:
@@ -771,6 +815,7 @@ def export_calcs_bt(self, id_proj, debug=False):
             ws = file_xlsx.active
             if not debug:
                 progress.set_progress(3, 3, 'Preenchendo o arquivo excel')
+                time.sleep(1)
             fill_excel_export_bt(df_cols_visible, ws, ObjProj.tb_proj_nome)
             dir_file = os.path.join(create_path(), f'export_{ObjProj.tb_proj_nome}_bt.xlsx')
             file_xlsx.save(dir_file)

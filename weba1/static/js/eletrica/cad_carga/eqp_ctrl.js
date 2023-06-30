@@ -87,7 +87,8 @@ async function FillSearchEquip(TipoEquip, TipoGeral) {
             }
             document.getElementById(`${TipoGeral}SearchSelect`).innerHTML = EquipValues
         } catch (erro) {
-            alert(`Houve um problema: ${erro.message} verifique FillSearchFiled()`);
+            // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+            swalAlert(false, 'é necessário ajustar o tipo de partida do motor!.', 'error', false)
         }
         setTimeout(()=>{
             document.querySelectorAll("div.position-relative > *")[0].style.visibility='hidden'
@@ -130,7 +131,8 @@ async function FillInfoEquip(IdEqp) {
             WorkingWithSaidasTrafo(InfoEqp, Equip)
             CheckTypeLig('PRIN', 'TypesAliInEqp')
          } catch (e) {
-             alert(`Houve um problema: ${e.message} verifique FillInfoLigacaoEquip()`);
+             // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+            swalAlert(false, 'é necessário ajustar o tipo de partida do motor!.', 'error', false)
         }
         setTimeout(()=>{
             document.querySelectorAll("div.position-relative > *")[0].style.visibility='hidden'
@@ -270,6 +272,7 @@ async function FillFieldsEqp(InfoEqp, All){
         document.getElementById('CargaTipoMotor').value = DadosMotor['tipo_motor']
         document.getElementById('CargaCarcaca').value = DadosMotor['carcaca']
         document.getElementById('CargaIpIn').value = DadosMotor['ip_in']
+        document.getElementById('CargaFpPartida').value = DadosMotor['fp_partida']
         $('#CargaTipoPartida').val(DadosMotor['Partida'])
         change_tipo_partida()
     }
@@ -292,7 +295,7 @@ async function RetornaEqpInfo(id_eqp){
     return request
 }
 
-async function SendDatasEqp() {
+async function SendDatasEqp(tipo) {
     /**
      * Função que faz a busca das informações do equipamento selecionado na parte de destino
      * @param {String} Opcao - Opção de seleção (Alterar ou Adicionar)
@@ -302,14 +305,20 @@ async function SendDatasEqp() {
     if(typeof (DatasEqp) == 'string'){
         return manipuling_modal_a1pro('Dados inválidos!!', DatasEqp)
     }
-    await $.ajax({
-        url: `/app/eletrica/a1pro/DatasEqp/`,
-        method: "GET",
-        data: {'data': JSON.stringify(DatasEqp)},
-        contentType: "application/json; charset=utf-8"
-    }).done(function (data) {
-        manipuling_modal_a1pro('Aviso!!', data['data'])
-    })
+    try {
+        // Adiciona o tipo
+        DatasEqp['tipo'] = tipo;
+
+        const response = await $.ajax({
+          url: `/app/eletrica/a1pro/DatasEqp/`,
+          method: "GET",
+          data: { 'data': JSON.stringify(DatasEqp) },
+          contentType: "application/json; charset=utf-8",
+        });
+        manipuling_modal_a1pro('Aviso!!', response['data']);
+    } catch (error) {
+        console.error("Erro durante a execução do AJAX:", error);
+    }
 }
 
 function VerifyAndGetDatasMotor(){
@@ -321,6 +330,8 @@ function VerifyAndGetDatasMotor(){
     var TRotor = document.getElementById('CargaTipoRotor').value
     var NPolos = document.getElementById('CargaPolos').value
     var RPM = document.getElementById('CargRPM').value
+    var fp_partida = document.getElementById('CargaFpPartida').value
+
     if(TPartida=="none"){
         datas_with_error.push('Selecione um Tipo de partida')
     }
@@ -364,7 +375,8 @@ function VerifyAndGetDatasMotor(){
             'TMotor': TMotor,
             'TRotor': TRotor,
             'NPolos': NPolos,
-            'Rot': RPM
+            'Rot': RPM,
+            'FpPartida': fp_partida
         }
     }
 }
@@ -695,8 +707,11 @@ function BtnTypeEqpChecked(id, name, color_checked, color_default){
     }
 }
 
+// Ao clicar na carga busca os acessórios e equipamentos
+document.getElementById('CargasSearchSelect').addEventListener('click', OnclickAcessEquip)
+
 async function OnclickAcessEquip(){
-    $('#ModalAcessEquip').modal('show')
+    // $('#ModalAcessEquip').modal('show')
     var AllAcess = await GetAllAcessEquip()
     FillAllAcessEquip(AllAcess['AllAcess'])
     FillAcessInEquip(AllAcess['AcessInEquip'])
@@ -776,8 +791,48 @@ function DropAcessForTrash(event){
     for (let i = 0; i < AllOptionEqps.length; i++){
         if(IdAcess == AllOptionEqps[i].value){
             AllOptionEqps[i].remove()
+            SendDatasEqp('Alterar')
         }
     }
+}
+
+function clickDropAccesForTrash(event) {
+    event.preventDefault()
+    let element_select = document.getElementById('AcessInEquip')
+    let option_select = element_select.options[element_select.selectedIndex]
+
+    if (option_select) {
+        option_select.remove()
+        SendDatasEqp('Alterar')
+
+        // Argumentos possíveis (tipo, mesagem, timeout(milisegundos))
+        messageNotification('success','Acessório removido com sucesso!')
+
+    } else {
+        // Argumentos possíveis (tipo, mesagem, timeout(milisegundos))
+        messageNotification('error','Selecione algum acessório para continuar!')
+    }
+}
+
+function messageNotification(tipo, message, time) {
+    toastr.options = {
+      "closeButton": false,
+      "debug": false,
+      "newestOnTop": false,
+      "progressBar": true,
+      "positionClass": "toast-top-center",
+      "preventDuplicates": true,
+      "onclick": null,
+      "showDuration": "300",
+      "hideDuration": "1000",
+      "timeOut": time ? time.toString() : "5000",
+      "extendedTimeOut": "1000",
+      "showEasing": "swing",
+      "hideEasing": "linear",
+      "showMethod": "fadeIn",
+      "hideMethod": "fadeOut"
+    }
+    toastr[tipo](message)
 }
 
 function HandleIdEqpSelected(){
@@ -1054,6 +1109,21 @@ function SwalWarning(msg_swal){
                 icon: "warning",
                 button: "Fechar",
     })
+}
+
+// --------------------- Alert para notificar usuario ---------------------//
+function swalAlert(titulo, texto, icone_img, btn){
+    swal({
+        title: titulo,
+        text: texto,
+        icon: icone_img,
+        button: btn,
+    })
+    $('div.swal-modal').addClass('bordas')
+    $('div.swal-title').addClass('h4')
+    $('button.swal-button').addClass('btn btn-primary px-5 rounded-pill')
+    $('div.swal-text').addClass('text-center')
+    $('div.swal-footer').addClass('d-flex justify-content-center')
 }
 
 const paginaA1pro = window.location.href.substring(window.location.href.indexOf('a1pro/')).split('/')[1];

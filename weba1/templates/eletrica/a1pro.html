@@ -21,6 +21,8 @@
 {% endblock %}
 {% block main %}
 <link href="{% static 'css/styles.css' %}" rel="stylesheet"/>
+<link href="{% static 'css/styles_model.css' %}" rel="stylesheet"/>
+<link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 <style>
     .dropdown:hover .dropdown-menu {
       display: block;
@@ -67,68 +69,88 @@
                     <div class="tab-content row">
                         <!-- Fim cartao-->
                         <div id="nav-tab-card" class="tab-pane fade show active col-12">
+                            <!-------------------- Campo 1 -------------------->
                             <div class="row">
                                 <div class="col-lg-4">
-                                    <!-- Campo 1-->
-                                    <!-- linha 1-->
-                                    <div class="row" style="width: 1100px;">
-                                        <div>
-                                            <!--Inicio campo n_os-->
-                                            <h7>N° OS</h7>
-                                            <label class=objte for="tipo_os">
-                                                <select class="form-control" id="pro-os" onchange="list_options('pro-area', select=true); print_datas_index();cookies_os();">
-                                                </select>
-                                            </label>
-
-                                            <!--Fim campo n_os-->
-
-                                            <!--Inicio Botão cadastro de n_os -->
-                                            <div id="OS-dropdown" class="subscribe btn btn-warning  rounded-pill shadow-sm"
-                                            data-toggle="modal" data-target="#cadastro" onclick="list_options('os-type', select=true)">...
-                                            </div>
-                                            <br>
-                                            <br>
-                                            <!--Fim Botão cadastro de n_os -->
-
-                                            <!--Inicio campo area-->
-                                            <h7>ÁREA</h7>
-                                            <label class=objte1 for="pro-area">
-                                                <select class="form-control" id="pro-area" onchange="cookies_area()">
-                                                    <option value="none">---</option>
-                                                </select>
-                                            </label>
-                                            <!--Fim campo area-->
-                                            <!--Inicio Botão cadastro de area -->
-                                            <div id="area-dropdown" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="verify_os_scr_index()">...
-                                            </div>
-                                            <!--Fim Botão cadastro de area -->
-
+                                    <!-------------------- Inicio campo n_os -------------------->
+                                    <div class="form-group row">
+                                        <label class="objte col-lg-3 col-form-label" for="pro-os">N° OS</label>
+                                        <div class="col-lg-5 pl-0">
+                                            <select class="form-control" id="pro-os" onchange="list_options('pro-area', select=true); print_datas_index();cookies_os();"></select>
                                         </div>
-
-                                        <!--Incio area de descrição Principal-->
-
-                                        <div style="justify-content:flex-end; margin-left: 20%;">
-                                            <label for='pro-os-project'>PROJETO: </label>
-                                            <input id='pro-os-project' type='text' placeholder="" readonly>
-                                            <label for='pro-os-project-num'>N° PROJETO: </label>
-                                            <input id='pro-os-project-num' type='text' placeholder="" readonly>
-                                            <br>
-                                            <br>
-                                            <label for='pro-os-desc'>DESCRIÇÃO: </label>
-                                            <input id='pro-os-desc' type='text' placeholder="" readonly>
-                                            <br>
-                                            <br>
-                                            <label for='pro-os-unid-fabril'>UNIDADE: </label>
-                                            <input id='pro-os-unid-fabril' type='text' placeholder="" readonly>
-                                            <label for='pro-os-client'>CLIENTE: </label>
-                                            <input id='pro-os-client' type='text' placeholder="" readonly>
+                                        <div class="col-auto">
+                                            <!-------------------- Inicio Botão cadastro de n_os -------------------->
+                                            <button id="OS-dropdown" class="btn btn-warning rounded-pill shadow-sm"
+                                                    data-toggle="modal" data-target="#cadastro"
+                                                    onclick="list_options('os-type', select=true)"><i class="fa-solid fa-ellipsis"></i>
+                                            </button>
+                                            <!-------------------- Fim Botão cadastro de n_os -------------------->
                                         </div>
-                                        <!--Fim de area de descrição Principal -->
-                                    </div>
-                                    <div style="border-width: 15px; color: black;"></div>
+                                    </div><!-------------------- Fim campo n_os -------------------->
+
+                                    <!-------------------- Inicio campo area -------------------->
+                                    <div class="form-group row">
+                                        <label class="objte1 col-lg-3 col-form-label" for="pro-area">ÁREA</label>
+                                        <div class="col-lg-5 pl-0">
+                                            <select class="form-control" id="pro-area" onchange="cookies_area()">
+                                                <option value="none">---</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-auto">
+                                            <!-------------------- Inicio Botão cadastro de area -------------------->
+                                            <button id="area-dropdown" class="subscribe btn btn-warning  rounded-pill shadow-sm"
+                                                    onclick="verify_os_scr_index()"><i class="fa-solid fa-ellipsis"></i>
+                                            </button><!-------------------- Fim Botão cadastro de area -------------------->
+                                        </div>
+                                    </div><!-------------------- Fim campo area -------------------->
                                 </div>
+
+                                <!-------------------- Início area de descrição Principal -------------------->
+                                <div class="col-lg-8">
+                                    <div class="form-row col-lg-12">
+                                        <div class="form-group col-lg-6 d-flex">
+                                            <label class="col-lg-4 col-form-label pl-0" for='pro-os-project'>PROJETO:</label>
+                                            <div class="col-lg-8 pl-0">
+                                                <input id='pro-os-project' class="form-control bg-white" type='text' placeholder="Projeto" readonly>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group col-lg-6 d-flex">
+                                            <label class="col-lg-4 col-form-label px-0" for='pro-os-project-num'>N° PROJETO:</label>
+                                            <div class="col-lg-8 px-0">
+                                                <input id='pro-os-project-num' class="form-control bg-white" type='text' placeholder="N° Projeto" readonly>
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+                                    <div class="form-row col-lg-12">
+                                        <div class="form-group col-lg-12 d-flex">
+                                            <label class="col-lg-2 col-form-label pl-0" for='pro-os-desc'>DESCRIÇÃO:</label>
+                                            <div class="col-lg-10 px-0">
+                                                <input id='pro-os-desc' class="form-control bg-white" type='text' placeholder="Descrição" readonly>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row col-lg-12">
+                                        <div class="form-group col-lg-6 d-flex">
+                                            <label class="col-lg-4 col-form-label pl-0" for='pro-os-unid-fabril'>UNIDADE: </label>
+                                            <div class="col-lg-8 pl-0">
+                                                <input id='pro-os-unid-fabril' class="form-control bg-white" type='text' placeholder="Unidade" readonly>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group col-lg-6 d-flex">
+                                            <label class="col-lg-4 col-form-label pl-0" for='pro-os-client'>CLIENTE:</label>
+                                            <div class="col-lg-8 px-0">
+                                                <input id='pro-os-client' class="form-control bg-white" type='text' placeholder="Cliente" readonly>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div><!--------------------Fim de area de descrição Principal -------------------->
                             </div>
-                            <br>
+
                             <div class="btn-group dropdown" role="group">
                                 <button type="button" class="btn btn-secondary"
                                     aria-haspopup="true" aria-expanded="false">
@@ -140,6 +162,7 @@
                                     <a class="dropdown-item" id="equipamentos-dropdown" onclick="check_os_and_area('eqps')">Equipamentos</a>
                                     <a class="dropdown-item" id="gav-cubs-dropdown" onclick="print_options_painel()">Gavetas/Cubículos</a>
                                     <a class="dropdown-item" id="tipo-ligacao-dropdown" onclick="ShowModalAndCreateSelectTiposLig();">Tipo de Alimentação</a>
+                                    <a class="dropdown-item" id="tipo-cabo-func" onclick="ShowModalTpcFunc()">Tipo Cabo Função</a>
                                     <a class="dropdown-item" id="sinais-dropdown" onclick="printSinais()">Sinais</a>
                                     <a class="dropdown-item" id="ligacoes-dropdown" onclick="check_os_and_area('cargas')">Ligações</a>
                                     <a class="dropdown-item" id="motor-status-dropdown" onclick="print_options_search('MotorStatus/', 'tb_stt', '#motor-status-select', '#motorstatus', 'motor-status')">Motor status</a>
@@ -195,7 +218,9 @@
 <!--                                    <a class="dropdown-item" id="diagrama-trifilar-doc-dropdown" href="#">Diagrama Trifilar</a>-->
                                     <a class="dropdown-item" id="gerar-tipicos-doc-dropdown" onclick="ScreenGerarTipicosDoc()">Gerar Tipicos</a>
                                     <a class="dropdown-item" id="controle-tipicos-doc-dropdown" onclick="ScreenControleTipicos()">Controle de Tipicos</a>
+                                    <a class="dropdown-item" id="controle-tipicos-forca-control-dropdown" onclick="ScreenControleTipicosForcaControle()">Controle de Tipicos Força e Controle</a>
                                     <a class="dropdown-item" id="controle-tipicos-os-doc-dropdown" onclick="ShowModalControleTipicosOs()">Controle de Tipicos por OS</a>
+                                    <a class="dropdown-item" id="list-mat-doc-dropdown" onclick="ShowScreenListaMateriais()">Lista de Materiais</a>
                                 </div>
                             </div>
 
@@ -215,15 +240,19 @@
                         </div>
                     </div>
 
+                    {% include './ModalTipoCaboFuncao.html' %}
+
                     <!--Inicio cadastro_os-->
                     <div class="modal fade" id="cadastro" tabindex="-1" role="dialog" aria-labelledby="cadastroLabel"
-                        aria-hidden="true">
-                        <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width: 800px;  margin-left: -50px; margin-top: 115px;">
-                                <div class="w3-container modal-value">
+                        aria-hidden="true" data-backdrop="static">
+                        <div class="modal-dialog modal-dialog-centered" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="cadastroLabel">Cadastro de OS</h5>
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="document.location.reload(true)">
                                         <span aria-hidden="true">&times;</span>
                                     </button>
+                                </div>
                                     {% include './cadastro_os.html' %}
                                     {% block cadastro_os %}
                                     {% endblock %}
@@ -234,13 +263,15 @@
 
                     <!--Inicio area-->
                     <div class="modal fade" id="area" tabindex="-1" role="dialog" aria-labelledby="areaLabel"
-                         aria-hidden="true">
-                        <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width: 600px; margin-left: 55px; margin-top: 115px;">
-                                <div class="w3-container modal-value">
+                         aria-hidden="true" data-backdrop="static">
+                        <div class="modal-dialog modal-dialog-centered" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="areaLabel">Área</h5>
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close" data-backdrop='static' data-keyboard='false'>
                                         <span aria-hidden="true">&times;</span>
                                     </button>
+                                </div>
                                     {% include './cadastro_area.html' %}
                                     {% block cadastro_area %}
                                     {% endblock %}
@@ -254,47 +285,45 @@
 
                     <!-- AREA-->
                     <div class="modal fade" id="subarea" tabindex="-1" role="dialog" aria-labelledby="subareaLabel" aria-hidden="true" >
-                        <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width: 550px ; margin-left: 75px; margin-top: 115px;" >
-                                <div class="w3-container modal-value">
+                        <div class="modal-dialog modal-dialog-centered" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="subareaLabel">Sub-Área</h5>
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                         <span aria-hidden="true">&times;</span>
                                     </button>
-                                    <div class="modal-header">
-                                        <h5 class="modal-title" id="subareaLabel">Sub-Área</h5>
-                                    </div>
-                                    <div class="modal-body">
+                                </div>
+                                <div class="modal-body">
+                                    <form>
                                         <div class="row"><!-- dentro do sub_area-->
                                             <div class="col-lg-6">
-                                                <div class="row mr-2 mb-3">
-                                                    <td data-toggle="tooltip" title="Inserir codigo ">Código
-                                                      <input type="text" required class="form-control" id="sub-area-cod">
-                                                    </td>
+                                                <div class="form-group">
+                                                    <label for="sub-area-cod">Código</label>
+                                                    <input type="text" required class="form-control" id="sub-area-cod">
+
                                                 </div>
 
-                                                <div class="row mr-2">
-                                                    <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir a descrição">Descrição
-                                                        <input type="text"  required class="form-control" id="sub-area-desc" >
-                                                    </td>
+                                                <div class="form-group">
+                                                    <label for="sub-area-desc">Descrição</label>
+                                                    <input type="text" required class="form-control" id="sub-area-desc">
                                                 </div>
                                             </div>
 
                                             <div class="col-lg-6 border-left">
-                                                <div class="row ml-2">
-                                                    <td  for="area-type">
-                                                        Sub-áreas Cadastradas
-                                                        <select id="sub-area-type" class="form-control" onchange="exec_manipulation_forms_sub_area()">
-                                                        </select>
-                                                    </td>
+                                                <div class="form-group">
+                                                    <label for="sub-area-type">Sub-áreas Cadastradas</label>
+                                                    <select id="sub-area-type" class="form-control"
+                                                            onchange="exec_manipulation_forms_sub_area()">
+                                                    </select>
                                                 </div>
                                             </div>
-                                        </div><!-- dentro do area-->
-                                    </div>
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-warning" onclick="verify_update_sub_area()">Adicionar/Alterar</button>
-                                        <button type="button" class="btn btn-warning" style="margin-left:80px;" onclick="exec_drop_sub_area()">Excluir</button>
-                                        <button type="button" class="btn btn-warning" onclick="clean_forms_sub_area()">Limpar</button>
-                                    </div>
+                                        </div>
+                                    </form>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-primary" onclick="verify_update_sub_area()">Adicionar/Alterar</button>
+                                    <button type="button" class="btn btn-danger" onclick="exec_drop_sub_area()">Excluir</button>
+                                    <button type="button" class="btn btn-warning" onclick="clean_forms_sub_area()">Limpar</button>
                                 </div>
                             </div>
                         </div>
@@ -358,16 +387,13 @@
                                 </div>
                             </div>
                         </div>
-                    </div><!-- Fim  sinais-->
+                    </div><!-- Fimsinais-->
 
                     <!--Inicio motor_status-->
                     <div class="modal fade" id="motorstatus" tabindex="-1" role="dialog" aria-labelledby="motorstatusLabel" aria-hidden="true">
-                        <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width: 600px; margin-top: 115px;">
+                        <div class="modal-dialog rounded-9 " role="document">
+                            <div class="modal-content estl_modal border-0 ">
                                 <div class="w3-container modal-value">
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
                                     {% include './motor_status.html' %}
                                     {% block motor_status %}
                                     {% endblock %}
@@ -375,11 +401,23 @@
                             </div>
                         </div>
                     </div><!-- Fim motor_status-->
+                    <!--Inicio import-->
+                    <div class="modal fade aolado " id="statussmotor" tabindex="-1" role="dialog" aria-labelledby="motorstatusLabel" aria-hidden="true" >
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content" >
+                                <div class="w3-container modal-value">
+                                    {% include './import.html' %}
+                                    {% block import %}
+                                    {% endblock %}
+                                </div>
+                            </div>
+                        </div>
+                    </div><!-- Fim import-->
 
                     <!-- Inicio tipo_partida-->
-                    <div class="modal fade" id="tipopartida" tabindex="-1" role="dialog" aria-labelledby="tipopartidaLabel" aria-hidden="true">
-                        <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width: 700px; margin-top: 115px;">
+                    <div class="modal fade bd-example-modal-lg" id="tipopartida" tabindex="-1" role="dialog" aria-labelledby="tipopartidaLabel" aria-hidden="true" >
+                        <div class="modal-dialog modal-lg" role="document">
+                            <div class="modal-content">
                                 <div class="w3-container modal-value">
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                         <span aria-hidden="true">&times;</span>

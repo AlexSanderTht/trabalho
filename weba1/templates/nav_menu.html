@@ -114,36 +114,45 @@
                         <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_eletrica1"></ion-icon>
                         <ul class="collapse__menu" id="eletrica1">
                             {% if user_info.A1Pro %}
-                                <a class="collapse__sublink" href="/app/eletrica/a1pro/">A1Pro</a>
+                                <a class="collapse__sublink" href="/app/eletrica/a1pro/">A1 Pro</a>
                             {% endif %}
 
                             {% if user_info.A1ProControl %}
-                                <a class="collapse__sublink" href="/app/eletrica/a1procontrol/">A1ProControl</a>
+                                <a class="collapse__sublink" href="/app/eletrica/a1procontrol/">A1 Pro Control</a>
                             {% endif %}
 
                             {% if user_info.A1CalcCabos %}
-                                <a class="collapse__sublink" href="/app/calc_cabos/a1calccabos/">A1CalcBT</a>
+                                <a class="collapse__sublink" href="/app/calc_cabos/a1calccabos/">Calculadora BT</a>
                             {% endif %}
 
                             {% if user_info.A1CalcCabosMT %}
-                                <a class="collapse__sublink" href="/app/calc_cabos/a1calccabosmt/">A1CalcMT</a>
+                                <a class="collapse__sublink" href="/app/calc_cabos/a1calccabosmt/">Calculadora MT</a>
                             {% endif %}
 
                             {% if user_info.ProjectControlCalcCabos %}
-                                <a class="collapse__sublink" href="/app/calc_cabos/projectcontrolcc/">ProjectControlCalcCabos</a>
+                                <a class="collapse__sublink" href="/app/calc_cabos/projectcontrolcc/">Controle de Projetos</a>
                             {% endif %}
 
                             {% if user_info.GerarTipicos %}
-                                <a class="collapse__sublink" href="/app/eletrica/gerar_tipicos/">Gerar Típicos</a>
+                                <a class="collapse__sublink" href="/app/eletrica/gerar_tipicos/">Gerar Lista de Materiais</a>
                             {% endif %}
 
                             {% if user_info.PriceCalcCabos %}
-                                <a class="collapse__sublink" href="/app/calc_cabos/price_cable/">Precificação</a>
+                                <a class="collapse__sublink" href="/app/calc_cabos/price_cable/">Preço de Cabos</a>
                             {% endif %}
 
                             {% if user_info.GerenciarTipicos %}
-                                <a class="collapse__sublink" href="/app/eletrica/GerenciarTipicos/">GerenciarTipicos</a>
+                                <a class="collapse__sublink" href="/app/eletrica/GerenciarTipicos/">Gerenciamento Típicos</a>
                             {% endif %}
+
+                            {% if user_info.A1ProUserCtrl %}
+                                <a class="collapse__sublink" href="/app/eletrica/ControleUser/redirect">Controle Usuário</a>
+                            {% endif %}
+
+                            {% if user_info.A1InfoCabos %}
+                                <a class="collapse__sublink" href="/app/eletrica/InfoCabos/">InfoCabos</a>
+                            {% endif %}
+
                         </ul>
                     </div>
                 {% endif %}
@@ -372,7 +381,7 @@
                 </div>
 
                 <div class="nav__link collapse_nav " id="sair">
-                    <a href="/" id="sair">
+                    <a href="/" onclick="sessionStorage.setItem('chave','')" id="sair">
                         <span class="nav__name ml-1" id="sair">
                         <img src="/static/js/ionicons_5_1_2/src/svg/log-out-outline.svg" class="nav__icon mr-2">
                         Sair</span>

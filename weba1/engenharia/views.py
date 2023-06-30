@@ -11,6 +11,7 @@ from .a1ferramentas_a1tip import tip
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
 from flexibilidade.a1flex_a1sup_flex import A1SupFlex
 from a1hub.models import TbPdmsProject, TbServiceOrder
+from a1hub.utils import save_task_user_id
 from weba1.password import host_review
 import requests
 from rest_framework.response import Response
@@ -38,13 +39,17 @@ class A1MatList(View):
         if options == 'lst_pri':
             # task = lst_pri(path, template, rev, eng=eng, debug=True)
             task = lst_pri.delay(path, template, rev, eng=eng)
+            save_task_user_id(task)
         elif options == 'new_lst_sec':
             task = new_lst_sec.delay(path, template, rev, eng=eng, celery=True)
             # task = new_lst_sec(path, template, rev, eng=eng, celery=False)
+            save_task_user_id(task)
         elif options == 'lst_iso':
             task = lst_iso.delay(path, template, rev, eng=eng)
+            save_task_user_id(task)
         elif options == 'lst_mont':
             task = lst_mont.delay(path, template, rev)
+            save_task_user_id(task)
             # task = lst_mont(path, template, rev, debug=True)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
@@ -70,8 +75,10 @@ class A1List(View):
         rev = int(request.POST.get('revision'))
         if tipo_lista != 'compras':
             task = gerar_lista.delay(file1, file2, tipo_lista, rev)
+            save_task_user_id(task)
         else:
             task = verificar_lista_compra.delay(file1, file2)
+            save_task_user_id(task)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 
@@ -89,6 +96,7 @@ class A1Tip(View):
         ext1 = request.POST.get('ext1')
         ext2 = request.POST.get('ext2')
         task = tip.delay(path, rev, ext1=ext1, ext2=ext2, template=template)
+        save_task_user_id(task)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 
@@ -105,11 +113,14 @@ class ConvertDocs(View):
         options = request.POST.get('options')
         if options == 'dxf':
             task = dxf_to_dwg.delay(path)
+            save_task_user_id(task)
         elif options == 'dwg':
             task = dwg_to_pdf.delay(path)
             # task = dwg_to_pdf(path)
+            save_task_user_id(task)
         elif options == 'pdf':
             task = pdf_merge.delay(path)
+            save_task_user_id(task)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 

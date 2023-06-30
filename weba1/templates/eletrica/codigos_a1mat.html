@@ -107,16 +107,7 @@
                                 </div>
                             </div>
 
-                            <div class="col-lg-3 col-sm-3 mb-2">
-                                <div class="position-relative">
-                                    <label class="form-label" for="cabo_shield"><b>SHIELD</b></label>
-                                    <input onkeyup="ValidLenght(this.id,3,10)" type="text" class="form-control" id="cabo_shield" placeholder="10 caracteres">
-                                    <div class="invalid-feedback">
-                                        Insira de 3 a 10 caracteres
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-lg-3"></div>
+                            <div class="col-lg-6"></div>
                         </div>
 
                         <div class="px-3 pt-3">
@@ -128,7 +119,7 @@
                                 <span>Importar Código</span>
                             </label>
                             <a class="btn btn-warning px-4" onclick="SalvaCodigoCabos()">Salvar código</a>
-                            <a class="btn btn-danger px-4 text-white ml-2" onclick="ClearFieldsCOD()">Limpar Campos</a>
+                            <a class="btn btn-danger px-4 text-white ml-2" onclick="window.location.reload(true)">Limpar Campos</a>
                         </div>
                     </form>
 
@@ -438,22 +429,8 @@
     <!-------------------- Fim Container -------------------->
 
 <script>
-    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
 
-    // --------------------- Função limpa todos os campos inputs ---------------------//
-    function ClearFieldsCOD() {
-        document.getElementById('cabo_unipolar').value = '';
-        document.getElementById('cabo_bipolar').value = '';
-        document.getElementById('cabo_tripolar').value = '';
-        document.getElementById('cabo_tetrapolar').value = '';
-        document.getElementById('cabo_pentapolar').value = '';
-        document.getElementById('cabo_shield').value = '';
-        document.getElementById('cabo-sin').value = '';
-        document.getElementById('cabo-acess').value = '';
-        document.getElementById('terra').value = '';
-        document.getElementById('neutro').value = '';
-        window.location.reload()
-    }
+    let csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
 
     // --------------------- Função valida campos atraves dos parametros de maximo e minimo de caracteres ---------------------//
     function ValidLenght(id_element, min, max) {
@@ -519,7 +496,6 @@
                     document.getElementById('cabo_tripolar').value = '';
                     document.getElementById('cabo_tetrapolar').value = '';
                     document.getElementById('cabo_pentapolar').value = '';
-                    document.getElementById('cabo_shield').value = '';
                 }
             },
             failure: function () {
@@ -535,13 +511,11 @@
         let tripolar = 2
         let tetrapolar = 3
         let pentapolar = 4
-        let shield = 5
         document.getElementById('cabo_unipolar').value = codigos[unipolar]
         document.getElementById('cabo_bipolar').value = codigos[bipolar]
         document.getElementById('cabo_tripolar').value = codigos[tripolar]
         document.getElementById('cabo_tetrapolar').value = codigos[tetrapolar]
         document.getElementById('cabo_pentapolar').value = codigos[pentapolar]
-        document.getElementById('cabo_shield').value = codigos[shield]
 
     }
 
@@ -553,10 +527,9 @@
         let tripolar = document.getElementById('cabo_tripolar').value;
         let tetrapolar = document.getElementById('cabo_tetrapolar').value;
         let pentapolar = document.getElementById('cabo_pentapolar').value;
-        let shield = document.getElementById('cabo_shield').value;
 
-        let list_ids = ['cabo_unipolar', 'cabo_bipolar', 'cabo_tripolar', 'cabo_tetrapolar', 'cabo_pentapolar', 'cabo_shield' ];
-        let list_campos_tamanho = [unipolar.length, bipolar.length, tripolar.length, tetrapolar.length, pentapolar.length, shield.length ]
+        let list_ids = ['cabo_unipolar', 'cabo_bipolar', 'cabo_tripolar', 'cabo_tetrapolar', 'cabo_pentapolar' ];
+        let list_campos_tamanho = [unipolar.length, bipolar.length, tripolar.length, tetrapolar.length, pentapolar.length ]
         let list = []
         list_campos_tamanho.map((x) => {x >= 3 && x <=10 ? list.push(1): list.push(0)})
 
@@ -576,7 +549,6 @@
                 'cabo_tripolar': tripolar,
                 'cabo_tetrapolar': tetrapolar,
                 'cabo_pentapolar': pentapolar,
-                'cabo_shield': shield
             }
              POSTCodAlimentacao(data_dict)
         }else {

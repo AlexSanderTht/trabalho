@@ -301,18 +301,19 @@ class TbLogs(models.Model):
         unique_together = (('tb_log_id_person', 'tb_log_id_tool', 'tb_log_dt_acess'),)
 
 
-class TbLogsPfsense(models.Model):
-    tb_log_pf_id = models.AutoField(primary_key=True)
-    tb_log_pf_id_per = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_log_pf_id_per')
-    tb_log_pf_action = models.CharField(max_length=13)
-    tb_log_pf_ip = models.CharField(max_length=100, blank=True, null=True)
-    tb_log_pf_time = models.DateTimeField(blank=True, null=True)
-    objects: models.Manager()
+class TbLogsVpn(models.Model):
+    tb_log_vpn_id = models.AutoField(primary_key=True)
+    tb_log_vpn_id_per = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_log_vpn_id_per')
+    tb_log_vpn_action = models.CharField(max_length=13)
+    tb_log_vpn_ip = models.CharField(max_length=100, blank=True, null=True)
+    tb_log_vpn_time = models.DateTimeField(blank=True, null=True)
+    tb_log_vpn_receive = models.IntegerField(blank=True, null=True)
+    tb_log_vpn_sent = models.IntegerField(blank=True, null=True)
 
     class Meta:
         managed = False
-        db_table = 'tb_logs_pfsense'
-        unique_together = (('tb_log_pf_id_per', 'tb_log_pf_action', 'tb_log_pf_time'),)
+        db_table = 'tb_logs_vpn'
+        unique_together = (('tb_log_vpn_id_per', 'tb_log_vpn_action', 'tb_log_vpn_time'),)
 
 
 class TbGerenteUnidadesGlpi(models.Model):
@@ -349,3 +350,13 @@ class TbAniverSchedule(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_aniver_schedule'
+
+
+class TbHistoricTask(models.Model):
+    tb_hist_task_id = models.AutoField(primary_key=True)
+    tb_hist_task_id_person = models.IntegerField()
+    tb_hist_task_id_task = models.CharField(max_length=255)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_historic_task'

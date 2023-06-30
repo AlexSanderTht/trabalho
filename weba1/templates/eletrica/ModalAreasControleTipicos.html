@@ -1,49 +1,43 @@
-<div class="modal fade" id="modal_areas_ct" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+{% load static %}
+<div class="modal fade " id="modal_areas_ct" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="exampleModalLabel">Áreas</h5>
+    <div class="modal-content mt-5 shadow border estl_modal" id="testarea">
+      <div class="modal-header border-0">
+        <h5 class="modal-title font-weight-bold mt-2 p-1" id="exampleModalLabel">Áreas</h5>
         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
           <span aria-hidden="true">&times;</span>
         </button>
       </div>
-      <div class="modal-body">
-
-        ...
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-        <button type="button" class="btn btn-primary">Save changes</button>
-
-        <div class="row col-12">
-          <div class="col-7 border-right">
+      <div class="modal-body ">
+        <div class="row">
+          <div class="col-6">
             <div class="col-12 p-0">
-              <div class="label">Nome:</div>
-              <input type="text" class="form-control" id="nome_areas_gt">
+              <label class="col-form-label">Nome:</label>
+              <input type="text" class="form-control input-a1style" id="nome_areas_gt" >
+            </div>
+            <div class="col-12 p-0 mt-1">
+              <label class="col-form-label">Descrição:</label>
+              <input type="text" class="form-control input-a1style" id="desc_areas_gt">
             </div>
           </div>
-
-          <div class="col-5">
+          <div class="col-6">
             <div class="col-12 p-0">
-              <div class="label">Procurar:</div>
-              <input type="text" class="form-control" id="search_areas_gt" onkeyup="FilterSelectsCt(this.value, 'all_areas_gt')">
+              <label class="col-form-label ">Procurar:</label>
+              <input type="text" class="form-control input-a1style " id="search_areas_gt" onkeyup="FilterSelectsCt(this.value, 'all_areas_gt')">
             </div>
-
             <div class="col-12 p-0 mt-2">
-              <select multiple class="form-control" id="all_areas_gt">
-              </select>
+              <select multiple class="form-control input-a1style pe-auto" id="all_areas_gt"></select>
             </div>
-
-            <input type="text" class="form-control" id="selected_areas_gt" hidden>
+            <input type="text" class="form-control input-a1style" id="selected_areas_gt" hidden>
           </div>
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-warning" data-dismiss="modal">Fechar</button>
-        <button type="button" class="btn btn-warning" onclick="SendDatasAreas()">Adicionar/Alterar</button>
-        <button type="button" class="btn btn-warning" onclick="DeleteAreas()">Remover</button>
-        <button type="button" class="btn btn-warning" onclick="ClearFieldsAreas()">Limpar</button>
-
+        <div class="grid d-flex align-self-start mr-auto">
+            <button type="button" class="btn btn-secondary shadow efeitbotl"  onclick="ClearFieldsAreas()">Limpar</button>
+        </div>
+        <button type="button" class="btn btn-danger shadow  efeitbotl"  onclick="DeleteAreas()">Remover</button>
+        <button type="button" class="btn  shadow efeitbote " onclick="SendDatasAreas()" style="">Adicionar/Alterar</button>
       </div>
     </div>
   </div>

@@ -57,8 +57,8 @@
     <div class="container position-relative mt-3 p-4 bg-white bordas border shadow animate__animated animate__pulse">
         {% csrf_token %}
         <div class="col-lg-12 d-flex justify-content-start btn-group btn-group-toggle">
-            <button onclick="changeFilter(this.id, 'seach_rule')" id="btn_campo" class="animate__animated font-weight-bold text-white bg_gradient_orange btn rounded-pill">Pesquisa por Regras</button>
-            <button onclick="changeFilter(this.id, 'seach_field')" id="btn_regra" class="animate__animated btn text-secondary rounded-0 rounded-pill">Pesquisa por Campo</button>
+            <button onclick="changeFilter(this.id, 'seach_rule')" id="btn_campo" class="flex-grow-0 animate__animated font-weight-bold text-white bg_gradient_orange btn rounded-pill">Pesquisa por Regras</button>
+            <button onclick="changeFilter(this.id, 'seach_field')" id="btn_regra" class="flex-grow-0 animate__animated btn text-secondary rounded-0 rounded-pill">Pesquisa por Campo</button>
         </div><!------------------ Fim Botões ------------------>
 
         <!------------------ Início 1° linha Filtro tabela ------------------>
@@ -535,10 +535,10 @@
             document.querySelector('#material_code').innerHTML += select.value;
 
             const span = `
-              <div class="animate__animated animate__jackInTheBox" id="${idElement}" title="${select.value}">
-                <div class="input-group bordas mr-2 mb-2">
-                  <span title="${descMat}" style="font-size: 0.8rem" class="fundo_grad_1 input-group-text border border-left-0 rounded-pill rounded-right text-secondary pr-0 font_size_0_8">${select.textContent}</span>
-                  <div class="input-group-append border border-left-0 rounded-pill rounded-left fundo_grad_1">
+              <div class="animate__animated animate__jackInTheBox text-truncate" id="${idElement}" title="${select.value}">
+                <div class="input-group bordas mr-2 mb-2 flex-nowrap">
+                  <span title="${descMat}" style="font-size: 0.8rem;" class="d-inline-block d-flex align-items-center text-truncate fundo_grad_1 input-group-text border border-left-0 rounded-pill rounded-right text-secondary pr-0 font_size_0_8">${select.textContent}</span>
+                  <div class="input-group-append border border-left-0 rounded-pill rounded-left fundo_grad_1 align-self-start">
                     <button class="btn" type="button" onclick="removerElemento('${idElement}')"><i class="fa-sharp fa-solid fa-circle-xmark text-secondary"></i></button>
                   </div>
                 </div>

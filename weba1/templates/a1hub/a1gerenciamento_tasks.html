@@ -115,14 +115,14 @@
                                 </div>
                             </div>
 
-                            <!---------------- Início card Logs Pfsense ---------------->
+                            <!---------------- Início card Logs VPN ---------------->
                             <div class="card col-lg-3 position-relative shadow bordas">
-                                {% if logs_pfsense.status == 'SUCCESS' %}
+                                {% if logs_vpn.status == 'SUCCESS' %}
                                     <span title="Status task" class="text-success border border-success align-middle rounded-pill px-2 py-0 position-absolute" style="right:10px;top:10px;z-index: 1;">
                                         <i class="fa-regular fa-circle-check pb-1"></i> Success
                                     </span>
                                 {% endif %}
-                                {% if logs_pfsense.status != 'SUCCESS' %}
+                                {% if logs_vpn.status != 'SUCCESS' %}
                                     <span title="Status task" class="text-danger border border-danger align-middle rounded-pill px-2 py-0 position-absolute" style="right:10px;top:10px;z-index: 1;">
                                         <i class="fa-regular fa-circle-xmark pb-1"></i> Failure
                                     </span>
@@ -132,15 +132,15 @@
                                     <img class="w-50" src="{% static 'img_celery_beat/workstation.png' %}">
                                 </div>
                                 <div class="card-body px-0">
-                                    <h5 class="card-title text-center font-weight-bold">Logs PfSense</h5>
-                                    <p class="text-center text-secondary">Esta pega os dados do Graylog e cadastra no banco do a1hub na tb_logs_pfsense.</p>
+                                    <h5 class="card-title text-center font-weight-bold">Logs VPN</h5>
+                                    <p class="text-center text-secondary">Esta pega os dados do Graylog e cadastra no banco do a1hub na tb_logs_vpn.</p>
                                     <div class="d-flex justify-content-start py-2 border-top border-bottom">
                                         <div class="my-auto mr-3">
                                             <i class="fa-regular fa-clock fa-xl text-secondary"></i>
                                         </div>
                                         <div>
                                             <span>Última atualização</span>
-                                            <span class="text-secondary">{{ logs_pfsense.data }}</span>
+                                            <span class="text-secondary">{{ logs_vpn.data }}</span>
                                         </div>
                                     </div>
 
@@ -150,12 +150,12 @@
                                         </div>
                                         <div>
                                             <span>Worker</span><br>
-                                            <span class="text-secondary">{{ logs_pfsense.worker }}</span>
+                                            <span class="text-secondary">{{ logs_vpn.worker }}</span>
                                         </div>
                                     </div>
 
                                     <div class="d-flex justify-content-center pt-2">
-                                        <a href="#" class="btn btn-dark rounded-pill" onclick="OpeModalParameter('logs_pfsense')">
+                                        <a href="#" class="btn btn-dark rounded-pill" onclick="OpeModalParameter('logs_vpn')">
                                             <i class="fa-solid fa-gear"></i> Set parâmetros</a>
                                     </div>
                                 </div>
@@ -508,7 +508,7 @@
             document.getElementById('container_size').hidden = false;
             document.getElementById('container_days').hidden = false;
             document.getElementById('container_checkbox').hidden = true;
-        } else if (task === 'logs_pfsense'){ // Caso seja task logs_pfsense exibe input de dias
+        } else if (task === 'logs_vpn'){ // Caso seja task logs_vpn exibe input de dias
             document.getElementById('container_size').hidden = true;
             document.getElementById('container_days').hidden = false;
             document.getElementById('container_checkbox').hidden = true;
@@ -544,8 +544,8 @@
             dict_set['size'] = result;
             dict_set['days'] = days;
 
-        // Caso seja logs_pfsense pega somente o dia
-        } else if (task === 'logs_pfsense') {
+        // Caso seja logs_vpn pega somente o dia
+        } else if (task === 'logs_vpn') {
             dict_set['days'] = days;
 
         // Caso seja aniversario_rh pega somente o valor da checkbox

@@ -43,40 +43,52 @@
     }
 
     function registerAcessorios(){
-        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-        var cdg = document.getElementById('motor-acess-cod').value
-        var desc = document.getElementById('motor-acess-desc').value
+        if (document.getElementById('selectCargas-search').value == "") {
+            const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+            var cdg = document.getElementById('motor-acess-cod').value
+            var desc = document.getElementById('motor-acess-desc').value
 
 
-        if (cdg == "" || desc == ""){
-            return alert("Por favor preencha os campos para poder cadastrar!")
+            if (cdg == "" || desc == ""){
+                return swalAlert(false, 'Por favor, preencha todos os campos para poder cadastrar!', 'warning', false)
+            }
+
+            if (cdg.length > 30){
+                return swalAlert(false, 'O campo código aceita no maximo 30 caracteres!', 'warning', false)
+            }
+
+            if (desc.length > 100){
+                return swalAlert(false, 'O campo descrição aceita no maximo 100 caracteres!', 'warning', false)
+            }
+
+            $.ajax({
+                  type: "POST",
+                  headers:{'X-CSRFToken':csrftoken},
+                  url: "AllAcess/",
+                  dataType: 'json',
+                  data: { 'tb_acess_nome': cdg,
+                          'tb_acess_desc': desc},
+                  success: function(data){
+                      if (data['success'] == true) {
+                          clean_forms_cargas()
+                          printAcessorio()
+                          return swalAlert(false, 'Cadastrado com sucesso!', 'success', false)
+                      }
+                      else{
+                          return swalAlert(false, 'Houve um erro ao cadastrar o Acessório!', 'error', false)
+                      }
+                  },
+                  error: function () {
+                      clean_forms_cargas()
+                      return swalAlert(false, 'Houve um erro ao cadastrar o Acessório!', 'error', false)
+                  }
+
+              });
+            }
+        else {
+            clean_forms_cargas()
+            return swalAlert(false, 'Já existe um Acessório com o código selecionado!', 'error', false)
         }
-
-        if (cdg.length > 30){
-            return alert("O campo código so aceita no maximo 30 caracteres!!")
-        }
-
-        if (desc.length > 100){
-            return alert("O campo descrição so aceita no maximo 100 caracteres!!")
-        }
-
-        $.ajax({
-              type: "POST",
-              headers:{'X-CSRFToken':csrftoken},
-              url: "AllAcess/",
-              dataType: 'json',
-              data: { 'tb_acess_nome': cdg,
-                      'tb_acess_desc': desc},
-              success: function(data){
-                    printAcessorio()
-                    alert("Acessório cadastrado com sucesso!")
-              },
-              error: function () {
-                  alert('Houve um erro ao cadastrar o Acessório!!')
-              }
-
-          });
-
     }
 
     function updateAcessorios(){
@@ -84,6 +96,17 @@
         var cdg = document.getElementById('motor-acess-cod').value
         var desc = document.getElementById('motor-acess-desc').value
 
+        if (idzao == "" || document.getElementById('selectCargas-search').value == ""){
+             return swalAlert(false, 'Por favor, selecione um Acessório para ser alterado!', 'warning', false)
+        }
+
+        if (cdg.length > 30){
+            return swalAlert(false, 'O campo código aceita no maximo 30 caracteres!', 'warning', false)
+            }
+
+        if (desc.length > 100){
+            return swalAlert(false, 'O campo descrição aceita no maximo 100 caracteres!', 'warning', false)
+            }
 
         $.ajax({
               type: "PUT",
@@ -93,13 +116,20 @@
               data: { 'tb_acess_nome': cdg,
                       'tb_acess_desc': desc},
               success: function(data){
-                    printAcessorio()
-                    alert("Atualizado com sucesso")
+                  if (data['success'] == true) {
+                      clean_forms_cargas()
+                      printAcessorio()
+                      return swalAlert(false, 'Atualizado com sucesso!', 'success', false)
+                  }
+                  else{
+                      clean_forms_cargas()
+                      return swalAlert(false, 'Ocorreu um erro ao alterar pois já existe um Acessório com este código ou os campos continuaram iguais.', 'error', false)
+                  }
               },
               error: function () {
-                  alert('Houve um erro ao atualizar o Acessorio!!')
+                  clean_forms_cargas()
+                  return swalAlert(false, 'Já existe um Acessório com este código!', 'error', false)
               }
-
           });
     }
     function deleteAcessorio(){
@@ -111,21 +141,28 @@
               url: "ManipulingAcess/" + idzao + "/",
               dataType: 'json',
               success: function(data){
+                    clean_forms_cargas()
                     printAcessorio()
-                    alert("Excluido com sucesso")
+                    return swalAlert(false, 'Excluído com sucesso!', 'success', false)
               },
               error: function () {
-                  alert('Houve um erro ao excluir o Acessório!!\nTemos um Acessório por OS vinculado a esse Sinal')
+                  return swalAlert(false, 'Houve um erro ao excluir o Acessório!', 'error', false)
               }
 
           });
 
     }
-    function update_or_create(){
-        if (document.getElementById('selectCargas-search').value == ""){
-            return registerAcessorios()
-        }
-        else{
-            return updateAcessorios()
-        }
+
+    function swalAlert(titulo, texto, icone_img, btn){
+    swal({
+    title: titulo,
+    text: texto,
+    icon: icone_img,
+    button: btn,
+    })
+    $('div.swal-modal').addClass('bordas')
+    $('div.swal-title').addClass('h4')
+    $('button.swal-button').addClass('btn btn-primary px-5 rounded-pill')
+    $('div.swal-text').addClass('text-center')
+    $('div.swal-footer').addClass('d-flex justify-content-center')
     }

@@ -253,7 +253,7 @@ function selected_option(element_id, option_value) {  //Apresenta os dados cadas
                    get 'pro-os'() { return this["os-type"] },
                    get 'pro-area'() { return this["area-type"] } };
 
-    console.log(`Inclui ${dict_valid[element_id].includes($(`${element_id}`).val())}`);
+    // console.log(`Inclui ${dict_valid[element_id].includes($(`${element_id}`).val())}`);
 
     if (Object.keys(dict_dt).includes(element_id) && Object.keys(dict_valid).includes(element_id) ) { // Se a chave do elemento está no dicionário, faz requisição por AJAX
         $.ajax({
@@ -312,7 +312,6 @@ function clear_inputs(owner_id) {
 }
 
 function export_file(owner_id){
-    console.log(owner_id);
     //Faz download do arquivo com os dados do banco.
     var dict_dt = {'data-os': ['TbOsProjeto',  'os-form'],
                    'data-area': ['TbArea', 'area-form'],
@@ -332,7 +331,6 @@ function export_file(owner_id){
 }
 
 function import_file(token, owner_id, e){
-    console.log(owner_id);
     //Faz download do arquivo com os dados do banco.
     var table = '';
     var search = '';
@@ -401,7 +399,6 @@ function import_data(token, owner_id){
             dataType: 'json',
             data: {'csrfmiddlewaretoken': token, 'data': data, 'table': table}
         }).done(function( data ) {
-            console.log(data);
             let message = ` Informações ${table}. ${data['status']}`;
             display_alert(message, alert_id);
         });
@@ -424,7 +421,6 @@ function exclude_selected_data(token, owner_id){
             dataType: 'json',
             data: { 'csrfmiddlewaretoken': token, 'table': dt[0], 'key': dt[1] }
         }).done(function( data ) {
-            console.log(data);
             let message = ` Informações ${dt[3]}. ${data['status']}`;
             display_alert(message, dt[2]);
         });
@@ -442,6 +438,7 @@ function VerifyAndGetDatasOs(update){
     const client = document.getElementById('os-client').value
     const project = document.getElementById('os-project').value
     const num_proj = document.getElementById('os-project-num').value
+    const desc = document.getElementById('os-desc-prj').value
     const initials_client = document.getElementById('os-client-initials').value
     const unid_fabril = document.getElementById('os-unid-fabril').value
     const path = document.getElementById('os-path').value
@@ -491,6 +488,7 @@ function VerifyAndGetDatasOs(update){
             'client': client,
             'project': project,
             'num_proj': num_proj,
+            'desc': desc,
             'initials_client': initials_client,
             'unid_fabril': unid_fabril,
             'path': path
@@ -514,26 +512,47 @@ function import_data_tb_os() {
               dataType: 'json',
               data: DatasOs,
               success: function (data) {
-                  alert(data['return'])
+                  if ('success' in data['return']) {
+                      // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                      swalAlert(false, data['return']['success'], 'success', false)
+                  } else {
+                      // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                      swalAlert(false, data['return']['error'], 'error', false)
+                  }
                   clean_forms()
                   list_options('os-type', select=true)
               }
             });
 }
 
+// --------------------- Alert para notificar usuario ---------------------//
+function swalAlert(titulo, texto, icone_img, btn){
+    swal({
+        title: titulo,
+        text: texto,
+        icon: icone_img,
+        button: btn,
+    })
+    $('div.swal-modal').addClass('bordas')
+    $('div.swal-title').addClass('h4')
+    $('button.swal-button').addClass('btn btn-primary px-5 rounded-pill')
+    $('div.swal-text').addClass('text-center')
+    $('div.swal-footer').addClass('d-flex justify-content-center')
+}
+
 // função para limpar os formularios
 function clean_forms() {
     document.getElementById('os-num').value=""
+    document.getElementById('os-num').readOnly=false
     document.getElementById('os-sep').value=""
     document.getElementById('os-client').value=""
     document.getElementById('os-project').value=""
     document.getElementById('os-project-num').value=""
+    document.getElementById('os-desc-prj').value=""
     document.getElementById('os-client-initials').value=""
     document.getElementById('os-unid-fabril').value=""
     document.getElementById('os-path').value=""
     $('#os-type').val("none")
-    document.getElementById('os-num').readOnly=false
-
 }
 
 // Função para bloquear o formulario search ao comecar a digitar no formulario de numero de os
@@ -571,6 +590,7 @@ class Update_datas{
                       document.getElementById('os-client').value = data['client']
                       document.getElementById('os-project').value = data['project']
                       document.getElementById('os-project-num').value = data['num_proj']
+                      document.getElementById('os-desc-prj').value = data['num_proj']
                       document.getElementById('os-client-initials').value = data['initials']
                       document.getElementById('os-unid-fabril').value = data['unid']
                       document.getElementById('os-path').value = data['path']
@@ -593,7 +613,13 @@ class Update_datas{
               dataType: 'json',
               data: DatasOs,
               success: function (data){
-                  alert(data['return']);
+                  if ('success' in data['return']) {
+                      // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                      swalAlert(false, data['return']['success'], 'success', false)
+                  } else {
+                      // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                      swalAlert(false, data['return']['error'], 'error', false)
+                  }
                   clean_forms()
                   list_options('os-type', select=true)
               }
@@ -638,10 +664,27 @@ function drop_os(){
     obj.drop_os()
 }
 
-                                    // FIM DO CADASTRO DA OS
+function excluirCadastroOS() {
+    swal({
+        text: 'Deseja realmente excluir a OS?',
+        icon: 'warning',
+        buttons: {
+            confirm: {
+                text: "Sim",
+                value: "Sim",
+                className: "swal-button swal-button--confirm bg-danger"
+            },
+            cancel: "Não",
+        },
+        }).then((value) => {
+            if (value) {
+                // Ação a ser executada quando o usuário confirma
+                drop_os()
+            }
+        });
 
+}
 
-                                    // INICIO DO CADASTRAMENTO DE AREA
 // função para cadastrar a area
 function register_area(){
     const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
@@ -1047,6 +1090,7 @@ function print_datas_index(){
           document.getElementById('pro-os-project-num').value = ""
           document.getElementById('pro-os-unid-fabril').value = ""
           document.getElementById('pro-os-client').value = ""
+          document.getElementById('pro-os-desc').value = ""
     }
 }
 
@@ -1055,6 +1099,7 @@ function clean_forms_index(){
     document.getElementById('pro-os-project').value = ""
     document.getElementById('pro-os-project-num').value = ""
     document.getElementById('pro-os-unid-fabril').value = ""
+    document.getElementById('pro-os-desc').value = ""
     document.getElementById('pro-os-client').value = ""
 }
 
@@ -1246,6 +1291,21 @@ function ScreenControleTipicos(){
     }
 }
 
+
+function ScreenControleTipicosForcaControle(){
+    let os_selected = $('#pro-os').val()
+    if(os_selected !== 'none'){
+        window.open('ControleTipicosForcaControle/', '_self')
+    }
+    else{
+        swal({
+            text: 'Favor selecionar uma OS!!',
+            icon: "error",
+            button: 'Fechar'
+        })
+    }
+}
+
 async function ShowModalControleTipicosOs(){
     let os_selected = $('#pro-os').val()
     if(os_selected !== 'none'){
@@ -1288,6 +1348,16 @@ async function FillFormsControleTipicosOs(){
         options_tipos += `<option value="${datas_tipos[i]['id']}" title="${datas_tipos[i]['sus']}">${datas_tipos[i]['tipo']}</option>`
     }
     document.getElementById('controle_tipicos_os_tipos').innerHTML = options_tipos
+}
+
+function ShowScreenListaMateriais(){
+    let os_selected = $('#pro-os').val()
+    if(os_selected !== 'none'){
+        window.open('ListaMateriaisDocTipicos/', '_self')
+    }
+    else{
+        SwitchAlertA1Pro('Favor selecione uma OS!!', true)
+    }
 }
 
 function SwitchAlertA1Pro(text, error=false){

@@ -24,6 +24,7 @@ from pdf2image import convert_from_path
 from win32com.client import Dispatch
 from time import time
 from django.db.models import Q
+from copy import deepcopy
 
 base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 poppler_path = os.path.join(base_dir, 'poppler-0.68.0', 'bin')
@@ -31,7 +32,7 @@ poppler_path = os.path.join(base_dir, 'poppler-0.68.0', 'bin')
 
 class CadControl:
     def __init__(self):
-        lista_applicatiom = [ver_cad_2016, ver_cad_2008, ver_cad_2012]
+        lista_applicatiom = [ver_cad_2021, ver_cad_2012, ver_cad_2008, ver_cad_2016]
         error = True
         for i in lista_applicatiom:
             try:
@@ -151,9 +152,7 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
                 # Cria o DataFrame
                 if list_cod_a1_error:
                     raise Exception("Há códigos de materias que não existem no banco!")
-                estrutura_df = {key_item_estrutura_df: [], key_coda1_estrutura_df: [], key_desc_estrutura_df: [],
-                                key_unid_estrutura_df: [], key_quant_estrutura_df: [], key_total_estrutura_df: [],
-                                key_cod_cliente_estrutura_df: []}
+                estrutura_df = deepcopy(df_lista_materiais)
                 # Preenche o DataFrame
                 for key in all_datas:
                     value_cod_cliente = return_data_field_in_tb_material('material_extra_1', all_datas[key]['CODA1']) if check_sapino else '-'
@@ -165,9 +164,9 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
                     estrutura_df[key_coda1_estrutura_df].append(all_datas[key][key_coda1_estrutura_df])
                     estrutura_df[key_desc_estrutura_df].append(desc)
                     estrutura_df[key_unid_estrutura_df].append(all_datas[key][key_unid_estrutura_df])
-                    estrutura_df[key_quant_estrutura_df].append(float(str(all_datas[key][key_quant_estrutura_df]).replace(",", '.').replace('-', '0')))
+                    estrutura_df[key_quant_estrutura_df].append(convert_to_float(all_datas[key][key_quant_estrutura_df]))
                 for index, result in enumerate(estrutura_df[key_quant_estrutura_df]):
-                    multiplicador = float(str(multiplicador_quant[0]).replace(",", "."))  # Cria o multiplicador
+                    multiplicador = convert_to_float(multiplicador_quant[0])  # Cria o multiplicador
                     total = multiplicador * result
                     estrutura_df[key_total_estrutura_df].append(total)
                 df = pd.DataFrame(estrutura_df)
@@ -194,11 +193,15 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
     if not debug:
         progress = ProgressRecorder(percorre_dwg)
         progress.set_progress(3, 4, 'Preenchendo Excel')
-    workbook = load_workbook(file_xlsx)
+    tmp = create_excel_rev0_lst_mat(soma_quant_coda1, file_xlsx, tmp, lst_files_errors=list_erros)
+    return zip_path(tmp)
+
+
+def create_excel_rev0_lst_mat(df, dir_template, tmp, lst_files_errors=None):
+    workbook = load_workbook(dir_template)
     sheet = workbook['Lista Materiais']
-    soma_quant_coda1[key_item_estrutura_df] = [index + 1 for index, row in soma_quant_coda1.iterrows()]
-    df_codes_with_status = pd.DataFrame({key_cod_a1_in_sheet_status: [], ket_status_in_sheet_status: []})
-    for index, row in soma_quant_coda1.iterrows():
+    df[key_item_estrutura_df] = [index + 1 for index, row in df.iterrows()]
+    for index, row in df.iterrows():
         row_excel = index + line_start_tipicos
         border_format = Border(top=Side(style="thin"),
                                left=Side(style="thin"),
@@ -208,27 +211,24 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
             for index_col in map_index_cols_tipicos[col]:
                 sheet.cell(row=row_excel, column=index_col, value=row[col])
                 sheet.cell(row=row_excel, column=index_col).border = border_format
-        df_codes_with_status = df_codes_with_status.append(pd.DataFrame({key_cod_a1_in_sheet_status:
-                                                                        [row[key_coda1_estrutura_df]],
-                                                                         ket_status_in_sheet_status: ['COMPRA']}),
-                                                                        ignore_index=True)
-    max_row_sheet_rev = soma_quant_coda1.shape[0] + line_start_tipicos
-    sheet.print_area = "A1:K"+str( max_row_sheet_rev - 1)
+    max_row_sheet_rev = df.shape[0] + line_start_tipicos
+    sheet.print_area = "A1:K" + str(max_row_sheet_rev - 1)
     fill_datas_in_capa(0, workbook.worksheets[0])
     create_ref_dates_in_rev_cols(workbook)
-    dir_wb_base = os.path.join(tmp, 'lista de tipicos.xlsx')
+    time_now = datetime.now().strftime('%H-%M-%S')
+    dir_wb_base = os.path.join(tmp, f'lista de tipicos_{time_now}.xlsx')
     workbook.save(dir_wb_base)
     workbook.close()
-    create_excel_sheets_separated(tmp + r'\lista de tipicos.xlsx', max_row_sheet_rev, tmp)
-    f = open(tmp + r'\report_erros.txt', 'a')
-    list_file = [i for i in list_erros]  # apenda lista de erros
-    for i in list_file:
-        f.write(i + '\n')
-    f.close()
+    create_excel_sheets_separated(tmp + fr'\lista de tipicos_{time_now}.xlsx', max_row_sheet_rev, tmp)
+    if lst_files_errors:
+        f = open(tmp + r'\report_erros.txt', 'a')
+        list_file = [i for i in lst_files_errors]  # apenda lista de erros
+        for i in list_file:
+            f.write(i + '\n')
+        f.close()
     # acad_obj.Quit()
     # Faz um zip da pasta com os reports
-    zip_file = zip_path(tmp)
-    return zip_file
+    return tmp
 
 
 def fill_codes_status_in_ocult_sheet(status_sheet, df_codes_with_status):
@@ -323,10 +323,11 @@ def create_excel_sheets_separated(dir_workbook_base, max_row, temp_path):
     None
     """
     wb_abas = xw.Book()
-    wb_base = xw.Book(dir_workbook_base, update_links=False)
+    wb_base = xw.books.open(dir_workbook_base, update_links=False)
     capa_base = wb_base.sheets['CAPA']
     capa_base.api.Copy(Before=wb_abas.sheets(1).api)
-    dir_wb_abas = os.path.join(temp_path, 'tipicos_por_abas.xlsx')
+    time_now = datetime.now().strftime('%H-%M-%S')
+    dir_wb_abas = os.path.join(temp_path, f'abas_tipicos_geracao_{time_now}.xlsx')
     wb_abas.save(dir_wb_abas)
     sheet_rev = wb_base.sheets[1]
     all_codes = [sheet_rev.range((row, index_col_cod_a1_tipicos)).value for row in range(10, max_row)]
@@ -349,8 +350,10 @@ def create_excel_sheets_separated(dir_workbook_base, max_row, temp_path):
     list_name_sheets_not_capa = [sheet.name for sheet in wb_abas.sheets if sheet.name != 'CAPA']
 
     # mover a planilha CAPA para a posição correta
-    wb_abas.sheets['CAPA'].api.Move(Before=wb_abas.sheets[list_name_sheets_not_capa[0]].api)
-
+    try:
+        wb_abas.sheets['CAPA'].api.Move(Before=wb_abas.sheets[list_name_sheets_not_capa[0]].api)
+    except IndexError: # só vai cai nesse index caso o arquivo conter somente a capa
+        pass
     # selecionar a planilha de base
     wb_base = xw.Book(dir_workbook_base)
     sheet_base = wb_base.sheets[1]
@@ -818,7 +821,7 @@ def create_dict_dados_doc_front(ObjDadosDoc):
 
 
 @shared_task(bind=True, name='eletrica.insert_datas_doc_in_dwgs')
-def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, debug=False):
+def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, debug=False):
     """
     Insere os dados referentes ao documento dentro dos blocos nos arquivos DWG
     Parameters
@@ -841,44 +844,51 @@ def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, debug=False):
     if not debug:
         progress.set_progress(2, 2, 'Percorrendo os arquivos')
     for index, dir_file in enumerate(list_dir):
-        sheet_num = index + 1
-        if not debug:
-            progress.set_progress(sheet_num, len(list_dir), f'Percorrendo: {sheet_num} de {len(list_dir)}.\nAguarde...')
-        only_name_file = dir_file.split('\\')[-1]
-        try:
-            acadModel = acad_obj.modelspace(dir_file)
-            for entity in acadModel:
-                name = entity.EntityName
-                if name == 'AcDbBlockReference':
-                    HasAttributes = entity.HasAttributes
-                    if HasAttributes:
-                        attribs = [attrib.TagString for attrib in entity.GetAttributes()]
-                        if attribs == all_attribs_capa:
-                            insert_datas_bloco_capa(entity.GetAttributes(), ObjDoc, sheet_num)
-                        elif attribs == all_attribs_bloco_baixo or attribs == all_attribs_bloco_cima:
-                            insert_datas_bloco_baixo(entity.GetAttributes(), ObjDoc, sheet_num)
-                        elif attribs == all_attribs_bloco_cima_2:
-                            insert_datas_bloco_cima(entity.GetAttributes(), ObjDoc)
-                        elif attribs == all_attribs_capa_a1:
-                            insert_datas_bloco_capa_a1(entity.GetAttributes(), ObjDoc, sheet_num)
-            if save_method == 'num_doc':
-                file_name = f'{ObjDoc.tb_doc_dt_num_doc}-F{sheet_num}.dwg'
-            elif save_method == 'num_cliente':
-                file_name = f'{ObjDoc.tb_doc_dt_num_cliente}-F{sheet_num}.dwg' if ObjDoc.tb_doc_dt_num_cliente else only_name_file
-            else:
-                file_name = only_name_file
-            dir_save = os.path.join(tmp, file_name)
-            acad_obj.save(dir_save)
-            acad_obj.close()
-        except Exception as e:
-            msg_error = only_name_file + ': ' + str(e)
-            list_files_error.append(msg_error)
+        if '.dwg' in dir_file:
+            sheet_num = index + 1
+            if not debug:
+                progress.set_progress(sheet_num, len(list_dir), f'Percorrendo: {sheet_num} de {len(list_dir)}.\nAguarde...')
+            only_name_file = dir_file.split('\\')[-1]
+            try:
+                acadModel = acad_obj.modelspace(dir_file)
+                for entity in acadModel:
+                    name = entity.EntityName
+                    if name == 'AcDbBlockReference':
+                        HasAttributes = entity.HasAttributes
+                        if HasAttributes:
+                            attribs = [attrib.TagString for attrib in entity.GetAttributes()]
+                            if all_attribs_capa == attribs or lista_contem_outros_itens(attribs, all_attribs_capa):
+                                insert_datas_bloco_capa(entity.GetAttributes(), ObjDoc, sheet_num)
+                            elif (all_attribs_bloco_baixo == attribs or lista_contem_outros_itens(attribs, all_attribs_bloco_baixo)) or (all_attribs_bloco_cima == attribs or lista_contem_outros_itens(attribs, all_attribs_bloco_cima)):
+                                insert_datas_bloco_baixo(entity.GetAttributes(), ObjDoc, sheet_num)
+                            elif all_attribs_bloco_cima_2 == attribs or lista_contem_outros_itens(attribs, all_attribs_bloco_cima_2):
+                                insert_datas_bloco_cima(entity.GetAttributes(), ObjDoc, quant=quant)
+                            elif all_attribs_capa_a1 == attribs or lista_contem_outros_itens(attribs, all_attribs_capa_a1):
+                                insert_datas_bloco_capa_a1(entity.GetAttributes(), ObjDoc, sheet_num)
+                if save_method == 'num_doc':
+                    file_name = f'{ObjDoc.tb_doc_dt_num_doc}-F{sheet_num}.dwg'
+                elif save_method == 'num_cliente':
+                    file_name = f'{ObjDoc.tb_doc_dt_num_cliente}-F{sheet_num}.dwg' if ObjDoc.tb_doc_dt_num_cliente else only_name_file
+                else:
+                    file_name = only_name_file
+                dir_save = os.path.join(tmp, file_name)
+                acad_obj.save(dir_save)
+                acad_obj.close()
+            except Exception as e:
+                msg_error = only_name_file + ': ' + str(e)
+                list_files_error.append(msg_error)
+        else:
+            shutil.copy(dir_file, os.path.join(tmp, os.path.basename(dir_file)))
     if not debug:
         progress.set_progress(1, 1, 'Finalizando')
     acad_obj.quit()
     if len(list_files_error) > 0:
         create_txt_file(tmp, ';\n'.join(list_files_error), 'PROBLEMAS NESSES ARQUIVOS:\n', 'files_error.txt')
     return zip_path(tmp)
+
+
+def lista_contem_outros_itens(lista_maior, lista_menor):
+    return all(item in lista_maior for item in lista_menor)
 
 
 def insert_datas_bloco_capa(attribs, ObjDoc, folha_num):
@@ -950,7 +960,7 @@ def insert_datas_bloco_baixo(attribs, ObjDoc, folha_num):
             attrib.TextString = ObjDoc.tb_doc_dt_id_os.tb_os_p_cliente
 
 
-def insert_datas_bloco_cima(attribs, ObjDoc):
+def insert_datas_bloco_cima(attribs, ObjDoc, quant=0):
     """
     Preenche os dados de um bloco especifico que geralmente é localizado na parte superior dos tipicos
     Parameters
@@ -973,6 +983,8 @@ def insert_datas_bloco_cima(attribs, ObjDoc):
             attrib.TextString = ObjDoc.tb_doc_dt_id_os.tb_os_p_projeto
         elif attrib.TagString == cliente_dwg:
             attrib.TextString = ObjDoc.tb_doc_dt_id_os.tb_os_p_cliente
+        elif attrib.TagString == quant_dwg and quant != 0:
+            attrib.TextString = quant
 
 
 def insert_datas_bloco_capa_a1(attribs, ObjDoc, folha_num):
@@ -1046,6 +1058,18 @@ def register_file_block_insert(self, file, bloco, debug=False):
     ObjBlock.save()
     return f'Arquivo do bloco {bloco} salvo com sucesso!!'
 
+
+def convert_to_float(string):
+    """
+    Função para converter uma string em float
+    :param string: str() valor a ser convertido
+    :return: float() valor convertido
+    """
+    try:
+        value = float(str(string).replace(",", '.').replace('-', '0'))
+    except ValueError:
+        value = 0
+    return value
 
 @shared_task(bind=True, name='eletrica.register_file_block_insert_band_elet')
 def register_file_block_insert_band_elet(self, file, dict_block, debug=False):
@@ -1249,8 +1273,14 @@ def verify_material_code_controle_tipicos(material_code):
     return ok
 
 
-def convert_empty_str_for_none(str):
-    return str if str != '' else None
+def convert_empty_str_for_none(string):
+    try:
+        string = float(string)
+    except ValueError:
+        if string == 'null' or string == '':
+            return None
+        else:
+            return string
 
 
 @shared_task(bind=True, name='eletrica.register_file_template_gt')
@@ -1301,6 +1331,10 @@ def register_files_templates_gerenciar_tipicos(self, file_dwg, datas_items, debu
         ObjTemplate.tb_gt_tem_y_footer = datas_items['y_footer']
         ObjTemplate.tb_gt_tem_x_table = datas_items['x_table']
         ObjTemplate.tb_gt_tem_y_table = datas_items['y_table']
+        ObjTemplate.tb_gt_tem_num_fixacao = datas_items['num_fix']
+        ObjTemplate.tb_gt_tem_num_perfilados = datas_items['num_perf']
+        ObjTemplate.tb_gt_tem_x_logo = datas_items['x_logo']
+        ObjTemplate.tb_gt_tem_y_logo = datas_items['y_logo']
         search_items_delete = TbGtTemplatesItems.objects.filter(tb_gt_tem_i_id_file=ObjTemplate)
         for ObjItemTemplate in search_items_delete:
             ObjItemTemplate.delete()
@@ -1308,13 +1342,16 @@ def register_files_templates_gerenciar_tipicos(self, file_dwg, datas_items, debu
     else:
         ObjTemplate = TbGtTemplates(tb_gt_tem_file=new_dir_file, tb_gt_tem_tipico=tipico, tb_gt_tem_img_template=dir_img, tb_gt_tem_x_footer=datas_items['x_footer'],
                                     tb_gt_tem_y_footer=datas_items['y_footer'], tb_gt_tem_x_table=datas_items['x_table'],
-                                    tb_gt_tem_y_table=datas_items['y_table'])
+                                    tb_gt_tem_y_table=datas_items['y_table'], tb_gt_tem_num_fixacao=datas_items['num_fix'],
+                                    tb_gt_tem_num_perfilados=datas_items['num_perf'], tb_gt_tem_x_logo
+                                    =datas_items['x_logo'], tb_gt_tem_y_logo=datas_items['y_logo'])
         action = 'criado'
     ObjTemplate.save()
     for dict_item in items:
         ObjItemTemplate = TbGtTemplatesItems(tb_gt_tem_i_id_file=ObjTemplate, tb_gt_tem_i_num=dict_item['ITEM'],
                                              tb_gt_tem_i_sus=dict_item['SUS'],
-                                             tb_gt_tem_i_code=convert_empty_str_for_none(dict_item['CODE']))
+                                             tb_gt_tem_i_code=convert_empty_str_for_none(dict_item['CODE']),
+                                             tb_gt_tem_i_qntd=convert_empty_str_for_none(dict_item['QNT']))
         ObjItemTemplate.save()
     return f'Tipico {tipico} {action} com sucesso!!'
 
@@ -1356,55 +1393,11 @@ def register_controle_tipicos_os(datas_front, ObjOs: TbOsProjeto):
     return f'Controle de tipicos na OS {ObjOs.tb_os_p_num} {action} com sucesso!!'
 
 
-def lista_tipicos():
+def register_update_tipo_mat_fc(datas_front):
+    ObjTipoMatFC = TbTiposMateriaisForca.objects.get(pk=datas_front['tipo_selected']) if datas_front['tipo_selected'] else TbTiposMateriaisForca()
+    ObjTipoMatFC.tb_tm_fc_nome = datas_front['nome']
+    ObjTipoMatFC.tb_tm_fc_fix = datas_front['fix']
+    ObjTipoMatFC.save()
+    return f"{datas_front['nome']} salvo!!"
 
-    file = r'C:\Users\alexandre.heliezel\Desktop\LISTA-SUP-ELET-SUP-EXT_E_FIBRA (3).xls'
-    cols = [0, 1, 2, 4, 6, 8, 9, 10, 11, 16]
-    excel = pd.read_excel(file, sheet_name=[0], usecols=cols)
-    df = pd.DataFrame(excel[0])
-    df.rename(columns={'DIST. L': 'DIST_L', 'DIST. H': 'DIST_H', 'DIM ENTRE NÍVEL': 'DIM_ENTRE_NIVEL', 'H 2': 'H2',
-                       'L 2': 'L2', 'QTD TOTAL': 'QTD_TOTAL', 'Band./Eletr.': 'BANDEJA_ELETRO'}, inplace=True)
 
-    # Agrupe os dados pela coluna 'TIPICO'
-    grouped = df.groupby('TÍPICO')
-
-    # Crie uma lista vazia para armazenar os resultados
-    result = []
-    list_gates = list()  # GATE
-    list_L1 = list()  # DIST.L
-    list_H1 = list()  # DIST.H
-    list_H2 = list()  # H 2
-    list_L2 = list()  # L 2
-    list_D = list()  # DIM ENTRE NÍVEL
-    list_quant = list()  # qtd total
-    list_gate = list()
-
-    for name, group in grouped:
-        mapa = dict()
-        first_tipico = 0
-        list_niveis = set()
-        tipo = str()
-        for index, row in group.iterrows():
-            tipo = row['TIPO']
-            gate = row['GATE']
-            if 'GATE_' in gate:
-                first_tipico += 1
-                list_gates.append(str(gate.replace('GATE_', "")))
-                list_L1.append(str(row['DIST_L']))
-                list_L2.append(str(row['L2']))
-                list_H1.append(str(row['DIST_H']))
-                list_H2.append(str(row['H2']))
-                # list_niveis.add(str(row['DIM_ENTRE_NIVEL']))
-                list_quant.append(str(row['QTD_TOTAL']))
-            else:
-                if first_tipico == 1:
-                    if row['DIM_ENTRE_NIVEL'] in list_niveis:
-                        mapa[row['DIM_ENTRE_NIVEL']].append(row['BANDEJA_ELETRO'])
-                    else:
-                        mapa[int(row['DIM_ENTRE_NIVEL'])] = list(row['BANDEJA_ELETRO'])
-
-                    list_niveis.add(row['DIM_ENTRE_NIVEL'])
-
-        result.append({'TIPICO': name, 'TIPO': tipo, 'L1': list_L1,
-                       'L2': list_L2, 'H1': list_H1, 'H2': list_H2,
-                       'GATE': list_gates, 'QUANT': list_quant, 'MAPA': mapa})

@@ -55,9 +55,10 @@
             </div><!--------------- Campo text cargas --------------->
 
             <!--------------- Botões inferiores Campo de pesquisa --------------->
-            <button type="button" class="btn btn-warning my-0" id="btn-eqp-adc" onclick="SendDatasEqp()">Adicionar/Alterar</button>
-            <button type="button" class="btn btn-warning my-0" id="btn-eqp-excluir" onclick="OpenModalAreYouSureExclude()">Excluir</button>
-            <button type="button" class="btn btn-warning my-0" onclick="ClearFieldsEquip(true);BtnTypeEqpChecked('not-id', 'btn-type-eqp', 'dark', 'secondary');BtnTypeEqpChecked('not-id', 'type-painel-btn', 'secondary', 'warning');working_buttons_types_paineis(true);">Limpar</button>
+            <button type="button" class="btn btn-success my-0" id="btn-eqp-adc" onclick="SendDatasEqp('Novo')">Adicionar</button>
+            <button type="button" class="btn btn-primary my-0" id="btn-eqp-alterar" onclick="SendDatasEqp('Alterar')">Alterar</button>
+            <button type="button" class="btn btn-danger my-0" id="btn-eqp-excluir" onclick="OpenModalAreYouSureExclude()">Excluir</button>
+            <button type="button" class="btn btn-secondary my-0" onclick="ClearFieldsEquip(true);BtnTypeEqpChecked('not-id', 'btn-type-eqp', 'dark', 'secondary');BtnTypeEqpChecked('not-id', 'type-painel-btn', 'secondary', 'warning');working_buttons_types_paineis(true);">Limpar</button>
             <button type="button" class="btn btn-warning my-1" id="btn-eqp-import" data-toggle="modal" data-target="#CadastroDeCargas">Import/Export</button>
             <button type="button" class="btn btn-warning my-1" onclick="ShowModalConvertTemplate()">Template Convert</button>
             <!--------------- Fim Botões inferiores Campo de pesquisa  --------------->

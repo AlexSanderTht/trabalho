@@ -31,7 +31,7 @@ from datetime import datetime
 import os
 from os import path as ospath
 from weba1.settings import host_intra, password_intra, user_intra
-from a1hub.utils import copy_arq, get_tool_access
+from a1hub.utils import copy_arq, get_tool_access, save_task_user_id
 from django.core.serializers.json import DjangoJSONEncoder
 from .CadastrarSistemas import *
 from .ExportarRelatorios import *
@@ -536,7 +536,7 @@ class A1FlexControleAdmin(View):
                 pipeID = requests.POST.get('pipeID')
                 IDStatus = requests.POST.get('IDStatus')
                 IDSistema = requests.POST.get('IDSistema')
-                Sistema = TbSystemFlex.objects.get(tb_sf_id=IDSistema);
+                Sistema = TbSystemFlex.objects.get(tb_sf_id=IDSistema)
                 DiscFlex = TbDiscipline.objects.get(tb_disc_name="FLEXIBILIDADE")
                 StatusF0 = TbStatus.objects.get(tb_st_id_disc=DiscFlex,tb_st_work_status='Aguardando Tubulação (F0)')
                 StatusF1 = TbStatus.objects.get(tb_st_id_disc=DiscFlex,tb_st_work_status='Liberado para cálculo (F1)')
@@ -790,7 +790,7 @@ class A1FlexAvancarR0R1(View):
 
         PendencyAntigo = TbPendencyFlex.objects.get(tb_pdf_id_sf=SistemaAntigo)
         Pendency = TbPendencyFlex(tb_pdf_id_sf=SistemaNovo, tb_pdf_demand=PendencyAntigo.tb_pdf_demand, tb_pdf_lines_alter=PendencyAntigo.tb_pdf_lines_alter)
-        Pendency.save();
+        Pendency.save()
 
         StatusPendency = TbStatusPendencyFlex.objects.get(tb_spf_name="ACEITO")
         PendencylogAntigo = TbPendencyFlexLogs.objects.get(tb_pdf_log_id_pdf=PendencyAntigo)
@@ -847,6 +847,7 @@ class A1FlexCriarRequisicao(View):
             SystemTime.save()
             enviar_email_requisicao_nova_req(SistemaAntigo.tb_sf_name, SistemaAntigo.tb_sf_id_so, TbFlexActiveSO.objects.get(tb_faso_os=SistemaAntigo.tb_sf_id_so.tb_so_id), SistemaAntigo.tb_sf_rev)
         elif(StatusReq == "Aguardando Tubulação" and SistemaAntigo.tb_sf_rev==0):
+            # É um sistema que nunca foi calculado
             TbWorkSystemAntigo = TbWorkSystemFlex.objects.get(tb_wsf_id_sf=SistemaAntigo)
             TbWorkSystemAntigo.tb_wsf_id_per_request=PersonProjeto
             TbWorkSystemAntigo.tb_wsf_observ=Observacao
@@ -903,6 +904,7 @@ class A1FlexAtualizarRequisicao(View):
     @verify_user(tool='A1FlexReq')
     def post(self, request):
         StatusF1 = TbStatus.objects.get(tb_st_work_status="Liberado para cálculo (F1)")
+        StatusF4 = TbStatus.objects.get(tb_st_work_status='Tubulação ajustada (F4)')
         StatusF1R = TbStatus.objects.get(tb_st_work_status="Para revisão (F1.1)")
         TUTC = pytz.timezone('UTC')
         Username = request.session['user_info']['username']
@@ -911,6 +913,7 @@ class A1FlexAtualizarRequisicao(View):
         IDSistema = request.POST.get('IDSistema')
         Operacao = request.POST.get('Operacao')
         Sistema = TbSystemFlex.objects.get(tb_sf_id=IDSistema)
+        StatusSistema = TbSystemFlexTime.objects.filter(tb_sft_id_sf=Sistema).last()
         Pendency = TbPendencyFlex.objects.get(tb_pdf_id_sf=Sistema)
         StatusPendency = TbStatusPendencyFlex.objects.get(tb_spf_name="NOVO")
         PendencyLog = TbPendencyFlexLogs.objects.get(tb_pdf_log_id_pdf=Pendency, tb_pdf_log_id_spf=StatusPendency)
@@ -922,7 +925,11 @@ class A1FlexAtualizarRequisicao(View):
                 IDSLinhas = Pendency.tb_pdf_lines_alter.split(" ")
                 for idln in IDSLinhas:
                     LinhaAlterar = TbPipeFlex.objects.get(tb_pf_id=idln)
-                    if(Sistema.tb_sf_rev <= 1):
+                    # if(Sistema.tb_sf_rev <= 1):
+                    #  na lógica antiga (acima e comentada) os sistemas que foram aprovados em R0 não iam para o Status "Para revisão (F1.1)".
+                    if(Sistema.tb_sf_rev == 0 and StatusSistema.tb_sft_id_st != StatusF4):
+                        #  Se for um sistema em R0 e status diferente de F4 => Nunca foi calculado
+                        
                         LinhaAlterar.tb_pf_id_st = StatusF1
                         sttLinhas = TbPipeFlexTime(tb_pft_id_st=StatusF1, 
                                                    tb_pft_id_pf=LinhaAlterar,
@@ -938,9 +945,9 @@ class A1FlexAtualizarRequisicao(View):
                         sttLinhas.save()
                     LinhaAlterar.save()
 
-            if(Sistema.tb_sf_rev <= 1):
-                    SFT = TbSystemFlexTime(tb_sft_id_st=StatusF1, tb_sft_id_sf=Sistema, tb_sft_time_update=datetime.now(TUTC))
-                    SFT.save()
+            if(Sistema.tb_sf_rev == 0 and StatusSistema.tb_sft_id_st != StatusF4):
+                SFT = TbSystemFlexTime(tb_sft_id_st=StatusF1, tb_sft_id_sf=Sistema, tb_sft_time_update=datetime.now(TUTC))
+                SFT.save()
             else:
                 SFT = TbSystemFlexTime(tb_sft_id_st=StatusF1R, tb_sft_id_sf=Sistema, tb_sft_time_update=datetime.now(TUTC))
                 SFT.save()
@@ -1019,7 +1026,7 @@ class A1FlexComentariosAtendidosRequisicao(View):
         PendencyLog = TbPendencyFlexLogs.objects.get(tb_pdf_log_id_pdf=Pendency, tb_pdf_log_id_spf=StatusPendency)
         StatusPendencyAtendido = TbStatusPendencyFlex.objects.get(tb_spf_name="ATENDIDO")
         PendencyLog.tb_pdf_log_id_spf = StatusPendencyAtendido;
-        PendencyLog.save();
+        PendencyLog.save()
         SystemTime = TbSystemFlexTime(tb_sft_id_st=StatusF4,
                                           tb_sft_id_sf=Sistema,
                                           tb_sft_time_update=datetime.now(TUTC))
@@ -1925,12 +1932,14 @@ class A1FlexUploadModelo(View):
                             TSK = Limpar_E_Converter_BD.delay(form.cleaned_data['os'], form.cleaned_data['sistema'],
                                                               form.cleaned_data['revisao'],
                                                               form.files['image'].name)
+                            save_task_user_id(TSK)
                             task_id = TSK.task_id
 
                         else:
                             TSK = Converter.delay(form.cleaned_data['os'], form.cleaned_data['sistema'],
                                                   form.cleaned_data['revisao'],
                                                   form.files['image'].name, )
+                            save_task_user_id(TSK)
                             task_id = TSK.task_id
 
                         return render(request, 'flexibilidade/a1flx_p3_upload_modelo_finalizado.html',
@@ -1959,6 +1968,7 @@ class A1FlexUploadModelo(View):
                             TSK = Limpar_E_Converter_BD.delay(form.cleaned_data['os'], form.cleaned_data['sistema'],
                                                               form.cleaned_data['revisao'],
                                                               form.files['image'].name)
+                            save_task_user_id(TSK)
                             task_id = TSK.task_id
                             form.save()
 
@@ -1966,6 +1976,7 @@ class A1FlexUploadModelo(View):
                             TSK = Converter.delay(form.cleaned_data['os'], form.cleaned_data['sistema'],
                                                   form.cleaned_data['revisao'],
                                                   form.files['image'].name, )
+                            save_task_user_id(TSK)
                             task_id = TSK.task_id
                         return render(request, 'flexibilidade/a1flx_p3_upload_modelo_finalizado.html',
                                       {'form': form, 'task_id': task_id, "os": form.cleaned_data['os'],

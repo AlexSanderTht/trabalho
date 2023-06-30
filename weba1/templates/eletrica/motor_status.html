@@ -1,92 +1,44 @@
 {% load static %}
-<div class="modal-header">
-    <h5 class="modal-title" id="motorstatusLabel">Motor Status</h5>
+<div class="modal-header border-0">
+    <h5 class="modal-title font-weight-bold mt-2 p-1" id="motorstatusLabel">Motor Status</h5>
+    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+    </button>
 </div>
 <div class="modal-body">
-    <div class="row" >
-        <div style="border-right: 2px solid rgb(161, 158, 158);  padding-right: 5px;">
-            <div>
-                <div class="col-sm-8" style="float: left;">
-                    <div class="form-group mb-4">
-                        <td data-toggle="tooltip" title="Inserir codigo ">Código
-                         <input type="text" required class="form-control" id="motor-status-cod" >
-                        </td>
-                    </div>
+    <div class="row">
+        <div class="col-6">
+            <form>
+                <div class="form-group ">
+                     <label class="col-form-label" data-toggle="tooltip" title="Inserir codigo">Código</label>
+                     <input type="text" required class="form-control input-a1style" id="motor-status-cod" >
                 </div>
-            </div>
-
-            <div class="col-sm-12" style="float: left;">
-                <div class="form-group mb-4">
-                    <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir a descrição">Descrição
-                        <input type="text"  required class="form-control" id="motor-status-desc">
-                    </td>
+                <div class="form-group ">
+                    <label class="col-form-label" placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir a descrição">Descrição</label>
+                    <input type="text"  required class="form-control input-a1style" id="motor-status-desc">
                 </div>
-            </div>
+            </form>
         </div>
-        <div>
-            <div style="width: 47%; position: absolute;">
-                <div class="col-sm-9" xmlns="http://www.w3.org/1999/html">
-                    <div class="form-group mb-6">
-                        <td  for="tipo_os">
-                            Pesquisa
-                            <div class="divBuscaAcess">
-                                <input type="search" class="txtBuscaAcess" placeholder="Buscar..." id="motor-status-search" title="Pesquise aqui seu Status" onclick="clean_with_backspace('motor-status', 0, 'MotorStatus/', 'tb_stt', '#motor-status-select', '#motorstatus')" onkeyup="filter_options('tb_stt', 'motor-status-search', 'MotorStatus/', '#motorstatus', 'motor-status', '#motor-status-select')"/>
-                                <img src="{% static 'search3.png' %}" id="btnBuscaAcess" alt="Buscar" onclick="filter_options('tb_stt', 'motor-status-search', 'MotorStatus/', '#motorstatus', 'motor-status', '#motor-status-select')"/>
-                            </div>
-                            <br>
-                            <select id="motor-status-select" required class="form-control" multiple>
-                            </select>
-                            <datalist id="motor-status-type-list">
-                            </datalist>
-                        </td>
-                    </div>
+        <div class="col-6">
+            <form>
+                <div class="form-group ">
+                    <label class="col-form-label">Pesquisa</label>
+                    <input type="search" class="form-control" placeholder="Buscar..." id="motor-status-search" title="Pesquise aqui seu Status" onclick="clean_with_backspace('motor-status', 0, 'MotorStatus/', 'tb_stt', '#motor-status-select', '#motorstatus')" onkeyup="filter_options('tb_stt', 'motor-status-search', 'MotorStatus/', '#motorstatus', 'motor-status', '#motor-status-select')"/>
                 </div>
-            </div>
+                <div class="form-group mt-2 ">
+                    <select id="motor-status-select" required class="form-control input-a1style pe-auto" multiple></select>
+                    <datalist id="motor-status-type-list"></datalist>
+                </div>
+            </form>
         </div>
     </div>
-    <br>
 </div>
 
 <div class="modal-footer">
-    <button type="button" class="btn btn-dark" data-toggle="modal" data-target="#status_motor">Import/Export</button>
-    <button type="button" class="btn btn-warning" onclick="what_up_or_create('motor-status', 'MotorStatus/', 'ManiStatus/', 'tb_stt', 0, '#motor-status-select', '#motorstatus')">Adicionar/Alterar</button>
-    <button type="button" class="btn btn-warning" onclick="del_tp_ms('ManiStatus/', '#motor-status-select', 'motor-status', 0, 'MotorStatus/', 'tb_stt', '#motorstatus')">Excluir</button>
-    <button type="button" class="btn btn-warning" onclick="reset_forms('motor-status', 0, 'MotorStatus/', 'tb_stt', '#motor-status-select', '#motorstatus')">Limpar</button>
+    <button type="button" class="btn btn-dark shadow efeitbotl"  data-toggle="modal" data-target="#statussmotor">Import/Export</button>
+    <button type="button" class="btn btn-secondary shadow efeitbotl" onclick="reset_forms('motor-status', 0, 'MotorStatus/', 'tb_stt', '#motor-status-select', '#motorstatus')">Limpar</button>
+    <button type="button" class="btn btn-danger shadow efeitbotl" onclick="del_tp_ms('ManiStatus/', '#motor-status-select', 'motor-status', 0, 'MotorStatus/', 'tb_stt', '#motorstatus')">Excluir</button>
+    <button type="button" class="btn shadow efeitbote" onclick="atualiza('motor-status', 'MotorStatus/', 'ManiStatus/', 'tb_stt', 0, '#motor-status-select', '#motorstatus')">Alterar</button>
+    <button type="button" class="btn btn-success shadow efeitbotl" onclick="what_up_or_create('motor-status', 'MotorStatus/', 'ManiStatus/', 'tb_stt', 0, '#motor-status-select', '#motorstatus')">Adicionar</button>
 </div>
 
-<div class="modal fade" id="status_motor" tabindex="-1" role="dialog" aria-labelledby="ModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-    <div class="modal-content shadow-lg">
-      <div class="modal-header">
-        <h5 class="modal-title" id="ModalLabel">Importar/Exportar Função</h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <div class="modal-body">
-        <div class="input-group mb-3">
-          <div class="custom-file">
-            <label class="custom-file-label" for="file_import_func_motor" id="frase_arquivo_import_func_motor">Selecione um arquivo</label>
-            <input type="file" class="custom-file-input" id="file_import_func_motor" onchange="import_export()">
-          </div>
-        </div>
-        <div id="progress-box-funcao" hidden>
-            <div class='progress-wrapper'>
-                <div id='progress-bar-xd' class='bordas progress-bar progress-bar-striped progress-bar-animated' style="background-color: #68a9ef; width: 0%;"></div>
-            </div><br>
-            <div id="progress-bar-message-xd" class="text-center">Aguardando a Inicialização da tarefa ...</div>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="limpaCampo()">Fechar</button>
-        <button type="button" id="import_func_xd" class="btn btn-primary" onclick="">Exportar</button>
-        <form id='import_func' method="get">
-        </form>
-        <button type="button" class="btn btn-primary" onclick="">Importar</button>
-        <button type="button" class="subscribe btn btn-success shadow" onclick="download_template_motor()">Download Template</button>
-        <form id='download_file_func_motor' method="get">
-        </form>
-      </div>
-    </div>
-    </div>
-</div>

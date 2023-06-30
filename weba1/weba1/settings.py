@@ -64,8 +64,8 @@ else:
     password_glpi = PassMasterGLPI.password
     user_glpi = PassMasterGLPI.user
 
-ALLOWED_HOSTS = ['a1fer-devel.a1.ind.br', '10.9.8.71', '10.9.8.91', 'localhost', '127.0.0.1', 'mic-359', 'mic-368',
-                 'ferramentas.a1.ind.br', 'dev-009']
+ALLOWED_HOSTS = ['a1fer-devel.a1.ind.br', '10.9.8.71', '10.9.8.91', 'localhost', '127.0.0.1', 'ferramentas.a1.ind.br',
+                 'a1fer-devel.a1.com.br', 'ferramentas.a1.com.br']
 
 
 #  CORS_ORIGIN_ALLOW_ALL = False
@@ -102,7 +102,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'corsheaders',
     'civil',
-    'materials'
+    'materials',
 ]
 
 MIDDLEWARE = [
@@ -114,6 +114,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'threadlocals.middleware.ThreadLocalMiddleware',
 ]
 
 ROOT_URLCONF = 'weba1.urls'
@@ -324,7 +325,7 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'geral.update_table_aniv_schedule',
         'schedule': crontab(minute=0, hour=3)
     },
-    'logs_pfsense': {
+    'logs_vpn': {
         'task': 'geral.tasks.busca_api',
         'schedule': crontab(minute=15, hour=2),
         'args': (2,),

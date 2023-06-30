@@ -1,48 +1,57 @@
+{% load static %}
 <div class="modal fade" id="modal_materiais_sus_fix_ct" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" data-backdrop="static" aria-hidden="true">
   <div class="modal-dialog" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="exampleModalLabel">Materiais de Sustentação/Fixação</h5>
+    <div class="modal-content mt-5 shadow border estl_modal border-0">
+      <div class="modal-header border-0">
+        <h5 class="modal-title font-weight-bold mt-2 p-1" id="exampleModalLabel">Materiais de Sustentação/Fixação</h5>
 
         <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="$('#modal_materiais_sus_fix_ct').modal('hide');window.location.reload()">
           <span aria-hidden="true">&times;</span>
         </button>
       </div>
       <div class="modal-body">
-        ...
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-        <button type="button" class="btn btn-primary">Save changes</button>
-        <div class="row col-12">
-            <div class="col-12 p-0">
-              <div class="label">Areas:</div>
-              <select class="form-control" id="area_materiais_gt" onchange="ChangeAreasAndItemsMateriaisSusFix()">
-              </select>
+        <div class="row ">
+            <div class="col-12 ">
+                <form>
+                    <div class="form-group">
+                        <label class="col-form-label">Areas:</label>
+                        <select class="form-control input-a1style" id="area_materiais_gt" onchange="ChangeAreasAndItemsMateriaisSusFix()"></select>
+                    </div>
+                </form>
+            </div>
+            <div class="col-6">
+                <form>
+                    <div class="form-group">
+                        <label class="col-form-label" >Filtro Tipo:</label>
+                        <select class="form-control input-a1style" id="tipo_filtro_items_materiais_gt" onchange="ChangeTipoMateriaisSusFix()"></select>
+                    </div>
+                </form>
+            </div>
+            <div class="col-6">
+                <div class="form-group">
+                    <label class="col-form-label">Items:</label>
+                    <select class="form-control input-a1style" id="items_materiais_gt" onchange="ChangeAreasAndItemsMateriaisSusFix()" disabled></select>
+                </div>
             </div>
 
-            <div class="col-12 p-0 mt-2">
-              <div class="label">Items de Sustentação/Fixação:</div>
-              <select class="form-control" id="items_materiais_gt" onchange="ChangeAreasAndItemsMateriaisSusFix()">
-              </select>
+            <div class="col-12">
+              <label class="col-form-label"> Material:</label>
+              <input type="text" class="form-control input-a1style" id="cdg_materiais_gt" onchange="VerifyMaterialCode(this)">
             </div>
 
-            <div class="col-12 p-0 mt-2">
-              <div class="label">Codigo Material:</div>
-              <input type="text" class="form-control" id="cdg_materiais_gt" onchange="VerifyMaterialCode(this)">
-            </div>
-
-            <div class="col-12 p-0 mt-2">
-              <div class="label">Quantidade:</div>
-              <input type="number" class="form-control" id="qnt_materiais_gt">
+            <div class="col-12">
+              <label class="col-form-label">Quantidade:</label>
+              <input type="number" class="form-control input-a1style" id="qnt_materiais_gt">
             </div>
         </div>
       </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-warning" onclick="$('#modal_materiais_sus_fix_ct').modal('hide');window.location.reload()">Fechar</button>
-        <button type="button" class="btn btn-warning" onclick="DeleteMaterialSusFix()">Remover</button>
-        <button type="button" class="btn btn-warning" onclick="SendDatasMaterialSusFix()">Adicionar/Alterar</button>
-        <button type="button" class="btn btn-warning" onclick="ClearMateriaisSusFix()">Limpar</button>
+      <div class="modal-footer ">
+        <div class="grid d-flex align-self-start mr-auto p-1">
+            <button type="button" class="btn btn-dark shadow mr-2 efeitbotl" onclick="$('#modal_materiais_sus_fix_ct').modal('hide');window.location.reload()">Fechar</button>
+            <button type="button" class="btn btn-secondary shadow efeitbotl" onclick="ClearMateriaisSusFix()">Limpar</button>
+        </div>
+        <button type="button" class="btn btn-danger shadow  efeitbotl" onclick="DeleteMaterialSusFix()">Remover</button>
+        <button type="button" class="btn  shadow efeitbote" onclick="SendDatasMaterialSusFix()">Adicionar/Alterar</button>
       </div>
     </div>
   </div>
