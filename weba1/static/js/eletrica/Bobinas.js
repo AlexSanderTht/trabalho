@@ -520,3 +520,125 @@ function DeleteBobina(id_bobina){
 function ReloadPageBobina(){
     window.location.reload()
 }
+
+// --------------------- Função para converter o tamanho para bytes ---------------------//
+function FormatNumberToBytes(bytes, decimal = 2) {
+    if (!+bytes) return '0 Bytes'
+    const k = 1024
+    const dm = decimal < 0 ? 0 : decimal
+    const tamanho = ['Bytes', 'KB', 'MB', 'GB']
+    const i = Math.floor(Math.log(bytes) / Math.log(k))
+    return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${tamanho[i]}`
+}
+
+let formFileBobinas = new FormData();
+
+// --------------------- Altert para notificar usuario do erro ---------------------//
+function swalAlert(titulo, texto, icone_img, btn){
+    swal({
+        title: titulo,
+        text: texto,
+        icon: icone_img,
+        button: btn,
+    })
+    $('div.swal-modal').addClass('bordas')
+    $('div.swal-title').addClass('h4')
+    $('button.swal-button').addClass('btn btn-primary px-5 rounded-pill')
+    $('div.swal-text').addClass('text-center')
+    $('div.swal-footer').addClass('d-flex justify-content-center')
+}
+
+
+// --------------------- Clase para receber respostas do celery ---------------------//
+let CeleryProgressBarBobinas = (function () {
+    function onSuccessDefault(progressBarElement, progressBarMessageElement, result) {
+        progressBarElement.style.backgroundColor = '#76ce60';
+        progressBarMessageElement.innerHTML = "Success!";
+    }
+
+    function onResultDefault(resultElement, result) {
+        if (resultElement) {
+            resultElement.innerHTML = result;
+        }
+    }
+
+    function onErrorDefault(progressBarElement, progressBarMessageElement, excMessage) {
+        progressBarElement.style.backgroundColor = '#dc4f63';
+        progressBarMessageElement.innerHTML = "Uh-Oh, something went wrong! " + excMessage;
+    }
+
+    function onProgressDefault(progressBarElement, progressBarMessageElement, progress) {
+        progressBarElement.style.backgroundColor = '#68a9ef';
+        progressBarElement.style.width = progress.percent + "%";
+        var description = progress.description || "";
+        progressBarMessageElement.innerHTML = progress.current + ' de ' + progress.total + ' processado. ' + description;
+    }
+
+    function updateProgress (progressUrl, options) {
+        options = options || {};
+        var progressBarElement = options.progressBarElement || document.getElementById(options.progressBarId);
+        var progressBarMessageElement = options.progressBarMessageElement || document.getElementById(options.progressBarMessageId);
+        var onProgress = options.onProgress || onProgressDefault;
+        var onSuccess = options.onSuccess || onSuccessDefault;
+        var onError = options.onError || onErrorDefault;
+        var pollInterval = options.pollInterval || 500;
+        var resultElementId = options.resultElementId || 'celery-result';
+        var resultElement = options.resultElement || document.getElementById(resultElementId);
+        var onResult = options.onResult || onResultDefault;
+
+
+        fetch(progressUrl).then(function(response) {
+            response.json().then(function(data) {
+                if (data.progress) {
+                    onProgress(progressBarElement, progressBarMessageElement, data.progress);
+                }
+                if (!data.complete) {
+                    setTimeout(updateProgress, pollInterval, progressUrl, options);
+                } else {
+                    if (data.success) {
+                        onSuccess(progressBarElement, progressBarMessageElement, data.result);
+                    } else {
+                        onError(progressBarElement, progressBarMessageElement, data.result);
+                    }
+                    if (data.result) {
+                        onResult(resultElement, data.result);
+                    }
+                }
+            });
+        });
+    }
+    return {
+        onSuccessDefault: onSuccessDefault,
+        onResultDefault: onResultDefault,
+        onErrorDefault: onErrorDefault,
+        onProgressDefault: onProgressDefault,
+        initProgressBar: updateProgress,  // just for api cleanliness
+    };
+})();
+
+// --------------------- Função para adicionar classes ao soltar arquivo sobre dropzone ---------------------//
+jQuery(document).ready(function($) {
+    // Ao arrastar o cursor com arquivo sobre o campo dropzone as bordas aumentam
+    $('#drop-area-xlsx-bobinas').on('dragover', function(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      $(this).addClass('upload-hover');
+    })
+
+    // Ao retirar o cursor com arquivo sobre o campo dropzone as bordas diminuem
+    $('#drop-area-xlsx-bobinas').on('dragleave', function(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      $(this).removeClass('upload-hover');
+    })
+
+    // Ao soltar o arquivo sobre o campo chama a função DropArquivo passando os parâmetros
+    $('#drop-area-xlsx-bobinas').on('drop', function(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      $(this).removeClass('upload-hover');
+      let file_xls = event.originalEvent.dataTransfer;
+      // A função abaixo altera o conteudo do campo dropdown
+      dropArquivo('arquivo_xlsx_bobinas','drop-area-xlsx-bobinas','xlsx-bobinas',file_xls)
+    })
+});

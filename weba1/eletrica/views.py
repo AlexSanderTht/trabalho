@@ -1754,6 +1754,13 @@ class Bobinas(View):
         return render(request, 'eletrica/bobinas.html', context=context)
 
 
+class BobinasTemplateExcel(View):
+    def get(self, request):
+        path = 'C:\\A1fer\\htdocs\\a1ferramentas\\templates\\eletrica\\template_plano_de_corte.xlsx'
+        temp_file_xlsx = open(path, 'rb')
+        return FileResponse(temp_file_xlsx, content_type='application/xlsx')
+
+
 class FabricantesGeral(View):
 
     def get(self, request):

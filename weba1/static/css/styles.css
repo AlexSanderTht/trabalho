@@ -1093,13 +1093,13 @@ input:checked + .slider_switch:before {
 
 .content-bobinas{
     width: 1700px;
-    height: 900px;
+    /*height: 900px;*/
     border-radius: 15px;
 }
 
 .todas_bobinas_cadastradas{
-    width: 95%;
-    height: 80%;
+    /*width: 95%;*/
+    /*height: 80%;*/
     overflow-y: auto;
     overflow-x: hidden;
     border-radius: 8px;

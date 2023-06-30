@@ -139,6 +139,7 @@ urlpatterns = [
     path('a1pro/download_template_motor/', TemplateFuncMotor.as_view(), name='TemplateFuncMotor'),
     path('a1pro/log_funcoes/', LogFuncoes.as_view(), name='LogFuncoes'),
     path('a1pro/Bobinas/', Bobinas.as_view(), name='Bobinas'),
+    path('a1pro/Bobinas/TemplateExcel/', BobinasTemplateExcel.as_view(), name='Bobinas'),
     path('a1pro/FabricantesGeral/', FabricantesGeral.as_view(), name='FabricantesGeral'),
     path('a1pro/DownloadTemplateConvert/', DownloadTemplateConvert.as_view(), name='DownloadTemplateConvert'),
     path('a1pro/FabricantesOs/', FabricantesOs.as_view(), name='FabricantesOs'),
