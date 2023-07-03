@@ -131,6 +131,7 @@ async function FillInfoEquip(IdEqp) {
             WorkingWithSaidasTrafo(InfoEqp, Equip)
             CheckTypeLig('PRIN', 'TypesAliInEqp')
          } catch (e) {
+            console.log(e)
              // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
             swalAlert(false, 'é necessário ajustar o tipo de partida do motor!.', 'error', false)
         }
@@ -239,10 +240,10 @@ async function FillFieldsEqp(InfoEqp, All){
     document.getElementById('CargaTagCliente').value = DadosEqp['tag_cliente']
     document.getElementById('CargaFluxograma').value = DadosEqp['fluxograma']
     document.getElementById('CargaLocalPlanta').value = DadosEqp['local_planta']
-    document.getElementById('CargaPotencia').value = DadosEqp['pot_kw']
-    document.getElementById('CargaPotenciaAparente').value = DadosEqp['pot_kva']
-    document.getElementById('CargaPotenciaCavalos').value = DadosEqp['pot_cv']
-    document.getElementById('CargaCorrente').value = DadosEqp['corrente']
+    document.getElementById('CargaPotencia').value = DadosEqp['pot_kw'] ? DadosEqp['pot_kw'].toString().replace(/\./g, ",") : DadosEqp['pot_kw'];
+    document.getElementById('CargaPotenciaAparente').value = DadosEqp['pot_kva'] ? DadosEqp['pot_kva'].toString().replace(/\./g, ",") : DadosEqp['pot_kva'];
+    document.getElementById('CargaPotenciaCavalos').value = DadosEqp['pot_cv'] ? DadosEqp['pot_cv'].toString().replace(/\./g, ",") : DadosEqp['pot_cv'];
+    document.getElementById('CargaCorrente').value = DadosEqp['corrente'] ? DadosEqp['corrente'].toString().replace(/\./g, ",") : DadosEqp['corrente'];
     document.getElementById('CargaTagEqp').value = DadosEqp['tag_eqp']
     document.getElementById('CargaTensao').value = DadosEqp['tensao']
     document.getElementById('CargaProtecao').value = DadosEqp['grau_prot']
@@ -418,6 +419,10 @@ function VerifyAndGetDatasEqp() {
     const DescEN = document.getElementById('CargaDescEN').value
     const Obs = document.getElementById('CargaObservacao').value
     const Acessorios = PickAcessInEquip()
+    let PotKWFormatado = parseFloat(PotKW.replace(",", "."));
+    let PotKVAFormatado = parseFloat(PotKVA.replace(",", "."));
+    let PotCVFormatado = parseFloat(PotCV.replace(",", "."));
+    let PotAFormatado = parseFloat(PotA.replace(",", "."));
 
     var TypePn = 'PRIN'
     //-----------------VERIFICANDO CADA CAMPO CONFORME SEU TIPO NO BANCO ---------------------------------//
@@ -505,6 +510,7 @@ function VerifyAndGetDatasEqp() {
         if(type_selected=='TR'){
             saidas_trafo = GetSaidasTrafo()
         }
+
         return {
             'Eqp': {
                 'Acessorios': Acessorios,
@@ -517,10 +523,10 @@ function VerifyAndGetDatasEqp() {
                 'TagCliente': TagCliente,
                 'Fluxograma': Fluxograma,
                 'LocalPlanta': LocalPlanta,
-                'PotKW': PotKW,
-                'PotKVA': PotKVA,
-                'PotCV': PotCV,
-                'PotA': PotA,
+                'PotKW': PotKWFormatado,
+                'PotKVA': PotKVAFormatado,
+                'PotCV': PotCVFormatado,
+                'PotA': PotAFormatado,
                 'Tensao': Tensao,
                 'GrProt': GrProt,
                 'Fornecedor': Fornecedor,
