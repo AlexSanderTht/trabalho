@@ -10,7 +10,7 @@ import json
 from django.http import JsonResponse
 from a1hub.models import TbPerson, TbToolAccess
 from ..defines import *
-from ..utils import create_morring_ci, create_form_cabo, verify_acess_tool_a1pro, find_area_sub_area_by_os_tag, make_a_call_eqps, update_or_create_funcao_geral
+from ..utils import create_morring_ci, create_form_cabo, verify_acess_tool_a1pro, find_area_sub_area_by_os_tag, make_a_call_eqps, update_or_create_funcao_geral, create_lig
 from django.http import QueryDict
 
 
@@ -881,11 +881,18 @@ class DatasEqpDest(APIView):
 
 class LigEqps(APIView):
 
-    def post(self, request):
+    def put(self, request):
         DatasFront = json.loads(request.data['data'])
         OsNum = request.COOKIES['OS']
         msg_return = make_a_call_eqps(DatasFront['Destino'], DatasFront['Origem'], DatasFront['Func'], DatasFront['SinalAcess'], OsNum, DatasFront['IdLig'])
-        return Response({'return': msg_return})
+        return Response(msg_return)
+
+    def post(self, request):
+        DatasFront = json.loads(request.data['data'])
+        OsNum = request.COOKIES['OS']
+        msg_return = create_lig(DatasFront['Destino'], DatasFront['Origem'], DatasFront['Func'],
+                                      DatasFront['SinalAcess'], OsNum, DatasFront['IdLig'])
+        return Response(msg_return)
 
 
 class LigEqpsFunc(APIView):
