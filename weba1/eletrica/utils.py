@@ -2689,6 +2689,9 @@ def create_tbr_load(TbrInfo: TbTbrInfo, file_xlsx):
     if not (column_pot_in_df_tbr and column_corrente_in_df_tbr in list(df_tbr_format_perfect)):
         return f'Colunas do arquivo excel fora de padrão, padrão correto para colunas de potencia e corrente é {column_pot_in_df_tbr}, {column_corrente_in_df_tbr}!'
     ObjOs = TbrInfo.tb_tbr_info_id_os
+    for col_name in list(df_tbr_format_perfect.columns):
+        if 'Unnamed' in str(col_name):
+            df_tbr_format_perfect.drop(col_name, axis=1, inplace=True)
     register_pot_os(ObjOs, list(df_tbr_format_perfect[column_pot_in_df_tbr]))
     if list(df_tbr_format_perfect.columns).index(column_corrente_in_df_tbr) == 2:  # se o número da indexação da coluna
         # de corrente for = a 2 significa que temos a coluna de CV
@@ -4642,7 +4645,7 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
                 dict_append[key_tensao_export_lc] = tensao
                 dict_append[key_bobina_export_lc] = return_bobiba_in_cabo()
                 dict_append[key_tipo_export_lc] = ObjLcTags.tb_lc_tags_isol
-                dict_append[key_class_isol_export_lc] = f'{ObjLcTags.tb_lc_tags_class_isol} kV'
+                dict_append[key_class_isol_export_lc] = f'{ObjLcTags.tb_lc_tags_class_isol} kV' if not 'kV' in ObjLcTags.tb_lc_tags_class_isol or not 'KV' in ObjLcTags.tb_lc_tags_class_isol else ObjLcTags.tb_lc_tags_class_isol
                 dict_append[key_formacao_export_lc] = discover_formacao_cabo_exists(ObjLc.tb_lista_cabos_method_calc, ObjLig)
                 dict_append[key_sec_export_lc] = ObjLc.tb_lista_cabos_id_sec.tb_sec_nc_mm2
                 dict_append[key_veia_export_lc] = return_veia_in_cabo()
