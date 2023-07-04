@@ -2156,17 +2156,98 @@ def make_a_call_eqps(Destino, Origem, Func, SinalAcess, Osnum, IdLig):
             Lig.tb_lig_id_tali = TipoAlim
             Lig.save()
             complement_str = 'atualizada'
+            msg_return = 'Ligação entre ' + EqpDest.tb_eq_ele_tag + ' e ' + EqpOrig.tb_eq_ele_tag + ' ' + complement_str + ' com sucesso!!'
+            res = {'success': True, 'return': msg_return}
+            return res
+
+    except IntegrityError:
+        msg_return = 'Não podemos fazer essa ligação, pois já existe uma com esses equipamentos e essa função!'
+        res = {'success': False, 'return': msg_return}
+        return res
+
+def create_lig(Destino, Origem, Func, SinalAcess, Osnum, IdLig):
+    """
+        Cria ou atualiza ligação entre equipamentos.
+        param Destino: Dicionario com os dados do equipamento de destino
+        param Origem: Dicionario com os dados do equipamento de Origem
+        param Func: id Função da ligação
+        param SinalAcess: Id do Sinal ou Acessorio, se a função for de sinal é do sinal, se é de acessorio ja é obvio
+        param Osnum: Número da OS
+        return msg_return: Mensagem avisando o que ocorreu na função
+        """
+    ObjOs = TbOsProjeto.objects.get(tb_os_p_num=Osnum)
+    EqpDest = TbEquipEletric.objects.get(pk=Destino['Eqp'])
+    EqpOrig = TbEquipEletric.objects.get(pk=Origem['Eqp'])
+    ObjStatus = TbStatus.objects.get(tb_stt_nome=Destino['Status'])
+    EqpDest.tb_eq_ele_id_stt = ObjStatus
+    EqpDest.save()
+    Funcao = TbFuncaoOs.objects.get(pk=Func)
+    TypeFuncLig = Funcao.tb_fos_id_fg.tb_fg_tipo
+    TypesFunc = {'SINAL': None, 'ACESSORIO': None}
+    if TypeFuncLig == 'SINAL':
+        TypesFunc[TypeFuncLig] = TbSinaisOs.objects.get(pk=SinalAcess)
+    elif TypeFuncLig == 'ACESSORIO':
+        TypesFunc[TypeFuncLig] = TbAcessoriosOs.objects.get(pk=SinalAcess)
+
+    # Vericando se vai ter que cadastrar cubiculos e gavetas
+    CubDest = None
+    GavDest = None
+    if EqpDest.tb_eq_ele_tipo == 'PN':
+        if len(Destino['Gav']) == 0 or len(Destino['Cub']) == 0:
+            # se nao tiver cubiculo ou gaveta não cadastra, so cadastra se tiver os 2 digitados
+            ...
         else:
+            CubDest = return_tb_cub(EqpDest, Destino['Cub'])
+            GavDest = return_tb_gav(CubDest, Destino['Gav'])
+
+    CubOrigem = None
+    GavOrigem = None
+    if EqpOrig.tb_eq_ele_tipo == 'PN':
+        if len(Origem['Gav']) == 0 or len(Origem['Cub']) == 0:
+            # se nao tiver cubiculo ou gaveta não cadastra, so cadastra se tiver os 2 digitados
+            ...
+        else:
+            CubOrigem = return_tb_cub(EqpOrig, Origem['Cub'])
+            GavOrigem = return_tb_gav(CubOrigem, Origem['Gav'])
+
+    # Lidando com area e sub area do equipamento de destino
+    AreaDest = return_tb_area(ObjOs, Destino['Area'])
+    SubAreaDest = return_tb_sub_area(AreaDest, Destino['SubArea'])
+    return_tb_tag_sub_area(SubAreaDest, EqpDest.tb_eq_ele_tag)
+
+    # Lidando com area e sub area do equipamento de origem
+    AreaOrig = return_tb_area(ObjOs, Origem['Area'])
+    SubAreaOrig = return_tb_sub_area(AreaOrig, Origem['SubArea'])
+    return_tb_tag_sub_area(SubAreaOrig, EqpOrig.tb_eq_ele_tag)
+    TipoAlim = TbTipoAlimentacao.objects.get(tb_tali_nome=Destino['Lig'])
+    try:
+        if IdLig == '':
             RegisterLig = TbLigacao(tb_lig_id_dest_eq_ele=EqpOrig, tb_lig_id_orig_eq_ele=EqpDest,
                                     tb_lig_id_orig_gav=GavDest,
                                     tb_lig_id_dest_gav=GavOrigem, tb_lig_id_acess_os=TypesFunc['ACESSORIO'],
                                     tb_lig_id_sos=TypesFunc['SINAL'], tb_lig_id_fos=Funcao, tb_lig_id_tali=TipoAlim)
             RegisterLig.save()
             complement_str = 'criada'
-        msg_return = 'Ligação entre ' + EqpDest.tb_eq_ele_tag + ' e ' + EqpOrig.tb_eq_ele_tag + ' ' + complement_str + ' com sucesso!!'
+            msg_return = 'Ligação entre ' + EqpDest.tb_eq_ele_tag + ' e ' + EqpOrig.tb_eq_ele_tag + ' ' + complement_str + ' com sucesso!!'
+            res = {'success': True, 'return': msg_return}
+            return res
+        else:
+            Lig = TbLigacao.objects.get(pk=IdLig)
+            if Lig.tb_lig_id_fos != Funcao or Lig.tb_lig_id_dest_eq_ele != EqpOrig or Lig.tb_lig_id_orig_eq_ele != EqpDest:
+                RegisterLig = TbLigacao(tb_lig_id_dest_eq_ele=EqpOrig, tb_lig_id_orig_eq_ele=EqpDest,
+                                        tb_lig_id_orig_gav=GavDest,
+                                        tb_lig_id_dest_gav=GavOrigem, tb_lig_id_acess_os=TypesFunc['ACESSORIO'],
+                                        tb_lig_id_sos=TypesFunc['SINAL'], tb_lig_id_fos=Funcao, tb_lig_id_tali=TipoAlim)
+                RegisterLig.save()
+                complement_str = 'criada'
+                msg_return = 'Ligação entre ' + EqpDest.tb_eq_ele_tag + ' e ' + EqpOrig.tb_eq_ele_tag + ' ' + complement_str + ' com sucesso!!'
+                res = {'success': True, 'return': msg_return}
+                return res
+
     except IntegrityError:
-        msg_return = 'Não podemos fazer essa ligação, pois ja temos uma com esses equipamentos e essa função'
-    return msg_return
+        msg_return = 'Não podemos fazer essa ligação, pois já existe uma com esses equipamentos e essa função!'
+        res = {'success': False, 'return': msg_return}
+        return res
 
 
 def return_eqp_orig_and_lig_info(id_lig):
