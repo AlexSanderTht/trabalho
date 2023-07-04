@@ -408,8 +408,11 @@ def cods_in_sheets(all_codes_a1):
             name_sheet = cursor.fetchone()[first_element_queryset].replace('/', ' E ')
         else:
             name_sheet = 'PERFIS E ELEMENTOS DE FIXAÇÃO'
+        if len(name_sheet) > 31:
+            name_sheet = name_sheet[:30]
         if not name_sheet in names_sheets:
             names_sheets[name_sheet] = []
+
         names_sheets[name_sheet].append(code_a1)
     return names_sheets
 
@@ -432,6 +435,7 @@ def create_sheets_and_insert_header(list_sheets, sheet_base, max_column_sheet_ba
     """
     for sheet_name in list_sheets:
         wb_abas = xw.Book(dir_wb_abas, update_links=False)
+
         wb_abas.sheets.add(sheet_name)
         new_sheet_created = wb_abas.sheets[sheet_name]
         sheet_base.range((1, 1), (9, max_column_sheet_base)).copy(new_sheet_created.range((1, 1), (9, max_column_sheet_base)))
@@ -488,13 +492,13 @@ def rev_tipicos(self, dir_file_rev_ant, dir_file_rev_sup, rev_num, debug=False):
     df_file_ant = datas_df_ant.loc[9:]
     df_file_ant.columns = list(datas_df_ant.loc[7].values)
     df_file_ant.dropna(how='all', inplace=True)
-    if None in df_file_ant.columns:
+    if None in list(df_file_ant.columns):
         df_file_ant.drop([None], axis=1, inplace=True)
     datas_df_sup = pd.DataFrame(load_workbook(dir_file_rev_sup).worksheets[1].values)
     df_file_sup = datas_df_sup.loc[9:]
     df_file_sup.columns = list(datas_df_sup.loc[7].values)
     df_file_sup.dropna(how='all', inplace=True)
-    if None in df_file_sup.columns:
+    if None in list(df_file_sup.columns):
         df_file_sup.drop([None], axis=1, inplace=True)
     error_in_cols = verify_num_cols_correct(df_file_ant, df_file_sup, rev_num)
     if not error_in_cols['error']:

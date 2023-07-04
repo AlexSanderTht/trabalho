@@ -959,6 +959,8 @@ class A1Resumotbr(View):
         os_num = request.COOKIES['OS']
         task = import_tbr.delay(json_datas['tensao'], json_datas['fagrup'], json_datas['type_eqp'], json_datas['cc'],
                                 dir_file_xlsx, os_num)
+        # task = import_tbr(json_datas['tensao'], json_datas['fagrup'], json_datas['type_eqp'], json_datas['cc'],
+        #                         dir_file_xlsx, os_num, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 

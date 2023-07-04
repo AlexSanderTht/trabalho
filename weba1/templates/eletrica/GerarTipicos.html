@@ -535,7 +535,7 @@
           $(this).removeClass('upload-hover');
           let file_xls = event.originalEvent.dataTransfer;
           // A função abaixo altera o conteudo do campo dropdown
-          DropArquivo('arquivo_xlsx_rev_0','drop-area-xlsx-rev-0','xlsx',file_xls, null)
+          DropArquivo('arquivo_xlsx_rev_0','drop-area-xlsx-rev-0','xlsx',file_xls, true)
         })
 
         // Ao soltar o arquivo sobre o campo chama a função DropArquivo passando os parâmetros
@@ -545,7 +545,7 @@
           $(this).removeClass('upload-hover');
           let file_xls = event.originalEvent.dataTransfer;
           // A função abaixo altera o conteudo do campo dropdown
-          DropArquivo('arquivo_xlsx_rev_next','drop-area-xlsx-rev-next','xlsx',file_xls, null)
+          DropArquivo('arquivo_xlsx_rev_next','drop-area-xlsx-rev-next','xlsx',file_xls, true)
         })
 
         // Ao soltar o arquivo sobre o campo chama a função DropArquivo passando os parâmetros

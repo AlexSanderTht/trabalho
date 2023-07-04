@@ -109,6 +109,7 @@ function GetAndVerifyDatasConfigCCBt(){
     var desequilibrado = document.getElementById('check_box_desequilibrado').checked
     var checkbox_tempo_livre = document.getElementById('check_box_tempo_livre').checked
     var checkbox_corrente_regulada = document.getElementById('check_box_corrente_regulada').checked
+    var all_funcs = document.getElementById('all_func_config_cc').checked
     var corrente_regulada = null
     var errors = {'nao_selecionados': [], 'invalidos': []}
     if (funcao!= "none"){
@@ -303,7 +304,8 @@ function GetAndVerifyDatasConfigCCBt(){
             'check_corrente_regulada': checkbox_corrente_regulada,
             'checkbox_sobrecarga': checkbox_sobrecarga,
             'checkbox_cc': checkbox_cc,
-            'checkbox_tempo_livre': checkbox_tempo_livre
+            'checkbox_tempo_livre': checkbox_tempo_livre,
+            'all_funcs': all_funcs
         }
     }
     else{
@@ -507,6 +509,7 @@ function GetAndVerifyDatasFormsConfigCCMt(){
     let check_blind_aterrada = document.getElementById('blindagem_enterrada').checked
     let icc_terra = check_blind_aterrada ? document.getElementById('procalc-mt-icc-terra').value: null
     let tempo_icc_terra = check_blind_aterrada ? document.getElementById('procalc-mt-tempo-icc-terra').value: null
+    var all_funcs = document.getElementById('all_func_config_cc').checked
     var error = false
     var msg_alert = ''
     if (func !== "none"){
@@ -574,7 +577,7 @@ function GetAndVerifyDatasFormsConfigCCMt(){
             'queda_tensao_max_partida': queda_tensao_max_partida, 'f_agrup': f_agrup, 'icc': icc, 'tempo_icc': tempo_icc,
             'sec_min': sec_min, 'sec_max': sec_max, 'num_cond': num_cond, 'f_profund': fator_profund,
             'f_resist_termica': fator_resist_termica, 'check_blind': check_blind_aterrada, 'icc_terra': icc_terra,
-            'tempo_icc_terra': tempo_icc_terra
+            'tempo_icc_terra': tempo_icc_terra, 'all_funcs': all_funcs
         }
     }
     else{
