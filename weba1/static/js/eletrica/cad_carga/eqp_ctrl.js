@@ -419,11 +419,11 @@ function VerifyAndGetDatasEqp() {
     const DescEN = document.getElementById('CargaDescEN').value
     const Obs = document.getElementById('CargaObservacao').value
     const Acessorios = PickAcessInEquip()
-    let PotKWFormatado = parseFloat(PotKW.replace(",", "."));
-    let PotKVAFormatado = parseFloat(PotKVA.replace(",", "."));
-    let PotCVFormatado = parseFloat(PotCV.replace(",", "."));
-    let PotAFormatado = parseFloat(PotA.replace(",", "."));
-
+    let PotKWFormatado = PotKW
+    let PotKVAFormatado = PotKVA
+    let PotCVFormatado = PotCV
+    let PotAFormatado = PotA
+    console.log(PotKWFormatado, PotKVAFormatado, PotCVFormatado, PotAFormatado)
     var TypePn = 'PRIN'
     //-----------------VERIFICANDO CADA CAMPO CONFORME SEU TIPO NO BANCO ---------------------------------//
     if (type_selected == ''){
