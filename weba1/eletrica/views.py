@@ -43,6 +43,8 @@ from django.db.models import Q
 from .teste_tipicos import lista_tipicos
 import random
 from a1hub.utils import save_task_user_id
+from openpyxl.utils.dataframe import dataframe_to_rows
+from openpyxl.worksheet.datavalidation import DataValidation
 
 
 def a1pro_list_options(requests):
@@ -1753,12 +1755,66 @@ class Bobinas(View):
                    'bobinas': bobinas}
         return render(request, 'eletrica/bobinas.html', context=context)
 
+    def post(self, request):
+        file = upload(request.FILES.get('filePlanoDeCorte'))
+        task = cadastro_de_bobinas_lote(file, debug=True)
+        # task = cadastro_de_bobinas_lote.delay(file)
+        # save_task_user_id(task)
+        return JsonResponse({'task_id': task.id})
 
 class BobinasTemplateExcel(View):
     def get(self, request):
+        # Cria arquivo temporário
+        temp = create_path()
+
+        # Origem do template Microsoft Excel
         path = 'C:\\A1fer\\htdocs\\a1ferramentas\\templates\\eletrica\\template_plano_de_corte.xlsx'
-        temp_file_xlsx = open(path, 'rb')
-        return FileResponse(temp_file_xlsx, content_type='application/xlsx')
+
+        # Listas de dados necessários
+        list_isol = [ObjIsol.tb_isol_material for ObjIsol in TbIsol.objects.all()]
+        list_cl_isol = [ObjClassIsol.tb_list_ci_desc for ObjClassIsol in TbListClasseIsol.objects.all()]
+        list_formacao = ['1 x 1', '1 x 2', '1 x 3', '1 x 3', '1 x 4', '1 x 5']
+        list_tipo_formacao = ['SINAL/ACESSORIO', 'ALIMENTAÇÃO']
+        list_secao = [ObjSec.tb_sec_nc_mm2 for ObjSec in TbSecaoNominalCabos.objects.all()]
+        lists_validation = [list_isol, list_cl_isol, list_formacao, list_tipo_formacao, list_secao]
+        cell_names = ['B11', 'C11', 'D11', 'E11', 'F11']
+        sheet_names = ['Isolação', 'Cl. isolação', 'Formação', 'Tipo Formação', 'Seção']
+
+        # Carrega o arquivo Excel existente
+        workbook = load_workbook(path)
+
+        # Seleciona a planilha "BOBINAS"
+        worksheet_codes = workbook["BOBINAS"]
+
+        # Adiciona as listas em objetos DataValidation
+        for lista, cell_name, sheet_name in zip(lists_validation, cell_names, sheet_names):
+            try:
+                # Cria um dataframe com os dados a serem sobrescritos na planilha "Família"
+                data = {sheet_name: lista}
+                df = pd.DataFrame(data)
+
+                # Sobrescreve a tabela "family_name" na planilha "Família"
+                worksheet = workbook[sheet_name]
+                worksheet.delete_rows(1, worksheet.max_row)
+                for row in dataframe_to_rows(df, index=False, header=True):
+                    worksheet.append(row)
+
+                # Cria um objeto DataValidation com a lista de opções
+                validation = DataValidation(type="list", formula1=f"='{sheet_name}'!$A$1:$A${len(lista) + 1}")
+
+                # Adiciona a validação de dados na planilha "Códigos"
+                worksheet_codes.add_data_validation(validation)
+
+                # Associa a validação de dados à célula desejada
+                validation.add(cell_name)
+
+            except Exception as e:
+                print(f"Erro ao adicionar validação de dados na planilha {sheet_name}: {e}")
+
+        # Salva o arquivo Excel
+        workbook.save(f'{temp}\\template_plano_de_corte.xlsx')
+        file = open(os.path.normpath(f'{temp}\\template_plano_de_corte.xlsx'), 'rb')
+        return FileResponse(file, content_type='application/xlsx')
 
 
 class FabricantesGeral(View):

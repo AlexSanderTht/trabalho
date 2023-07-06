@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, date
 from requests import get
 from requests.auth import HTTPBasicAuth
 import re
-from a1hub.models import TbPerson, TbLogsPfsense
+from a1hub.models import TbPerson, TbLogsVpn
 from weba1.password import username, password
 import pytz
 

@@ -533,6 +533,86 @@ function FormatNumberToBytes(bytes, decimal = 2) {
 
 let formFileBobinas = new FormData();
 
+// --------------------- Função para cadastrar bobinas ---------------------//
+function sendCoilsToRegister() {
+    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value
+
+    if ($('#xlsx-bobinas').find('#image_xls_bobinas').length !== 0){
+        $.ajax({
+            url: "/app/eletrica/a1pro/Bobinas/", // Caminho do Ajax
+            type: "POST", // http method
+            headers:{'X-CSRFToken':csrf},
+            dataType: "json",
+            data: formFileBobinas, // Envia form pela solicitação do POST
+            processData: false,
+            contentType: false,
+            beforeSend: function(){
+                document.getElementById("progress-box-bobinas").hidden = false;
+                $('#gif_progress_bobinas')[0].hidden = false
+                $('#gif_success_bobinas')[0].hidden = true
+            },
+            success: function (data) {
+                var progressUrl = `/celery-progress/${data["task_id"]}/`
+                CeleryProgressBarBobinas.initProgressBar(progressUrl, {
+                    progressBarId: 'progress-bar-bobinas',
+                    progressBarMessageId: 'progress-bar-message-bobinas',
+                    onSuccess: customSucess,
+                    onError: customError,
+                    onProgress: onProgressCustom
+                })
+                function customSucess(progressBarElement, progressBarMessageElement, result){
+                    $('#gif_progress_bobinas')[0].hidden = true
+                    $('#gif_success_bobinas')[0].hidden = false
+                    progressBarMessageElement.innerHTML = "Sucesso";
+                    progressBarElement.style.backgroundColor = '#76ce60';
+                }
+                function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
+                      progressBarElement.style.backgroundColor = '#68a9ef';
+                      progressBarMessageElement.innerHTML = progress.description || "";
+                      progressBarElement.style.width = progress.percent + "%";
+                      $('#load_gif_bobinas')[0].style.width = progress.percent + "%";
+                }
+
+                function customError(progressBarElement, progressBarMessageElement, excMessage) {
+                      progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + excMessage;
+                      progressBarElement.style.backgroundColor = '#dc4f63';
+
+                      setTimeout(() => {
+                            document.getElementById("progress-box-bobinas").hidden = true
+                            $('#gif_progress_bobinas')[0].hidden = true
+                            $('#gif_success_bobinas')[0].hidden = true
+                      }, 2000)
+                }
+            }
+        });
+    } else {
+        // Argumentos possíveis (tipo, mesagem, timeout(milisegundos))
+        messageNotification('error','Faça o upload de um arquivo para continuar!')
+    }
+}
+
+function messageNotification(tipo, message, time) {
+    toastr.options = {
+      "closeButton": false,
+      "debug": false,
+      "newestOnTop": false,
+      "progressBar": true,
+      "positionClass": "toast-top-center",
+      "preventDuplicates": true,
+      "onclick": null,
+      "showDuration": "300",
+      "hideDuration": "1000",
+      "timeOut": time ? time.toString() : "5000",
+      "extendedTimeOut": "1000",
+      "showEasing": "swing",
+      "hideEasing": "linear",
+      "showMethod": "fadeIn",
+      "hideMethod": "fadeOut"
+    }
+    toastr[tipo](message)
+}
+
+
 // --------------------- Altert para notificar usuario do erro ---------------------//
 function swalAlert(titulo, texto, icone_img, btn){
     swal({

@@ -5356,3 +5356,182 @@ def register_tipo_mat_lst_mat(nome, desc, tipo_selected):
     ObjTipoMat.tb_lst_mat_tipo_mater_desc = desc
     ObjTipoMat.save()
     return f'{nome} salvo com sucesso!!'
+
+
+@shared_task(bind=True, name='eletrica.utils.cadastro_de_bobinas_lote')
+def cadastro_de_bobinas_lote(self, file, debug=False):
+    """
+    Esta função percorre o modelo Excel de Plano de corte
+    e cadastra os valores conforme a validação do preenchimento
+    """
+    # Cria o celery recorder
+    if not debug:
+        progress = ProgressRecorder(cadastro_de_bobinas_lote)
+        progress.set_progress(1, 5, 'Verificando permissão de cadastro...')
+        sleep(1)
+
+    try:
+        document = pd.read_excel(file, sheet_name="BOBINAS", header=9, usecols='A:Z')
+    except:
+        return {'error': 'Não foi possível abrir o arquivo, pois esta diferente do padrão!'}
+
+    header_columns_template = ['CIRCUITO', 'TIPO', 'CL. ISOLAÇÃO', 'FORMAÇÃO',
+                               'SEÇÃO', 'VEIAS', 'ORIGEM', 'COMPRIMENTO', 'NOTAS', 'REV']
+
+    required_header_columns_template = ['CIRCUITO', 'TIPO', 'CL. ISOLAÇÃO', 'FORMAÇÃO',
+                                        'SEÇÃO (mm²)', 'VEIAS', 'ORIGEM', 'COMP. (m)', 'NOTAS', 'REV.']
+
+    if [item for item in list(document.columns)[:14] if 'Unnamed' not in item] != required_header_columns_template:
+        return {'error': 'O Cabeçalho do arquivo que você enviou não está conforme o padrão!'}
+
+    if document.empty:
+        return {'error': 'Preencha o arquivo para prosseguir com o cadastro!'}
+
+    # Lista de tipagem das colunas
+    list_type_validation = ['string', 'string', 'string', 'string', 'string', 'string', 'string',
+                            'numeric', 'string', 'numeric']
+
+    # Cria lista de erros vazia
+    dict_errors = {}
+    list_error = []
+
+    # Atualiza o status do celery
+    if not debug:
+        progress.set_progress(3, 5, 'Verificando preenchimento do arquivo...')
+        sleep(1)
+
+    # Filtra as colunas que não contêm 'Unnamed'
+    document = document.filter(regex=r'^(?!Unnamed)')
+
+    # Verifica se cada coluna tem o tipo de dados correto
+    for col, dtype in zip(header_columns_template, list_type_validation):
+        # Verifica se a coluna não contém NaN
+        if not document[col].isnull().values.any():
+            if dtype == 'numeric':
+                is_correct = pd.to_numeric(document[col], errors='coerce').notnull().all()
+            else:
+                is_correct = document[col].apply(lambda x: isinstance(x, str)).all()
+
+            if not is_correct:
+                index = document.loc[~document[col].apply(
+                    lambda x: isinstance(x, str) if dtype == 'string' else pd.Series(
+                        pd.to_numeric(x, errors='coerce')).notnull().all())].index.tolist()
+                dtype = 'número' if dtype == 'numeric' else 'texto'
+                value = document[col][index[0]]
+                list_error.append(
+                    f"A coluna '{col}' deve ser do tipo {dtype} \n ( linha: '{index[0]}', valor: '{value}' ) \n ")
+                dict_errors['error'] = list_error
+
+        elif col in required_header_columns_template and document[col].isna().any():
+            linhas = document.loc[document[col].isnull()].index.tolist()
+            list_error.append(
+                f"A coluna'{col}' possui dados vazios \n ( linha(s): '{linhas if len(linhas) > 1 else linhas[0]}' ) \n ")
+            dict_errors['error'] = list_error
+
+    # Verifica se foram encontrados erros de tipagem
+    if bool(dict_errors):
+        return dict_errors
+
+    # Itera sobre a lista columns_db e o cabeçalho, e adiciona cada par chave-valor ao dicionário
+    dict_header = {header_col: db_col for db_col, header_col in zip(columns_db, header_columns_template)}
+
+    # Renomeia colunas.
+    document.rename(columns=dict_header, inplace=True)
+
+    # Caso esteja preenchido com PC reescreve para PÇ
+    document.loc[document['material_unit'] == 'PC', 'material_unit'] = 'PÇ'
+
+    # Seta a coluna 'material_unit' para uppercase
+    document['material_unit'] = document['material_unit'].str.upper()
+
+    # Verifica se a unidade está preenchida corretamente
+    document['unit_exists'] = [np.nan if x not in ['PÇ', 'M'] else x
+                               for x in document['material_unit']]
+
+    # Verifica se a família existe
+    document['family_id'] = [TbFamily.objects.get(family_name=i).pk
+                             if TbFamily.objects.filter(family_name=i).exists()
+                             else f"Família '{i}' não encontrada"
+                             for i in document['family_id']]
+
+    # Caso a família não exista preenche a coluna family_error para retornar os erros posteriormente
+    document['family_error'] = [i if 'Família' in str(i)
+                                else np.nan
+                                for i in document['family_id']]
+
+    if not document['family_error'].isnull().values.any():
+        # Percorre os valores diferentes de NaN na coluna "family_error"
+        for index, value in document["family_error"].items():
+            if not pd.isna(value):
+                list_error.append(f"'{value}' na(s) linha(s): {index}")
+                dict_errors['error'] = list_error
+
+    if document['unit_exists'].isnull().values.any():
+        # Percorre os valores diferentes de NaN na coluna "family_error"
+        for index, value in document["unit_exists"].items():
+            if not pd.isna(value):
+                list_error.append(f"Unidade '{value}' não encontrada na(s) linha(s): {index}")
+                dict_errors['error'] = list_error
+
+    # Verifica se foram encontrados erros de preenchimento na família
+    if bool(dict_errors):
+        return dict_errors
+
+    # Rescreve todos os valores NaN para '-'
+    document = document.fillna('-')
+
+    try:
+        # Iterar pelas linhas do arquivo
+        for index, row in document.iterrows():
+            # Atualiza o status do celery
+            if not debug:
+                progress.set_progress(4, 5, 'Salvando cadastros - ' + str(index) + ' de ' + str(len(document.index)))
+                sleep(300 / 1000)
+
+            # Cria Objeto acessivel no models.
+            obj_material = TbMaterial.objects.filter(material_code=row['material_code'])
+
+            # Verifica se o objeto existe e atualiza os dados
+            if obj_material.exists():
+                obj_material = TbMaterial(material_code=row['material_code'],
+                                          material_long_desc=row['material_long_desc'],
+                                          material_short_desc=row['material_short_desc'],
+                                          material_unit=row['material_unit'],
+                                          material_unit_buy=row['material_unit_buy'],
+                                          material_dimension=row['material_dimension'],
+                                          material_weight=row['material_weight'],
+                                          material_manufacturer=row['material_manufacturer'],
+                                          material_supplier=row['material_supplier'],
+                                          family_id=row['family_id'],
+                                          material_extra_1=row['material_extra_1'],
+                                          material_extra_2=row['material_extra_2'],
+                                          material_extra_3=row['material_extra_3'],
+                                          material_log_user=user_info['username'],
+                                          material_log_date=datetime.datetime.now() - relativedelta(hours=3),
+                                          material_rev=obj_material.last().material_rev + 1)
+                obj_material.save()
+
+            # Caso não exista cria um novo material
+            else:
+                obj_material = TbMaterial(material_code=row['material_code'],
+                                          material_long_desc=row['material_long_desc'],
+                                          material_short_desc=row['material_short_desc'],
+                                          material_unit=row['material_unit'],
+                                          material_unit_buy=row['material_unit_buy'],
+                                          material_dimension=row['material_dimension'],
+                                          material_weight=row['material_weight'],
+                                          material_manufacturer=row['material_manufacturer'],
+                                          material_supplier=row['material_supplier'],
+                                          family_id=row['family_id'],
+                                          material_extra_1=row['material_extra_1'],
+                                          material_extra_2=row['material_extra_2'],
+                                          material_extra_3=row['material_extra_3'],
+                                          material_log_user=user_info['username'],
+                                          material_log_date=datetime.datetime.now() - relativedelta(hours=3),
+                                          material_rev=0)
+                obj_material.save()
+
+        return {'success': 'Códigos cadastrados com sucesso'}
+
+    except Exception as e:
+        return {'error': f"Falha ao cadastrar bobinas. Erro: {str(e)}"}
