@@ -347,6 +347,9 @@
                         <span class="nav__name">A1Hub</span>
                         <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_a1hub1"></ion-icon>
                         <ul class="collapse__menu" id="a1hub">
+                            {% if user_info.A1StatisticsFirewall %}
+                            <a class="collapse__sublink" href="/app/a1hub/manage_log_firewall/">A1Logs Firewall</a>
+                            {% endif %}
                             <a class="collapse__sublink" href="/app/a1hub/manage_tasks/">Gerenciamento Tasks</a>
                             {% if user_info.A1HubWorkload %}
                             <a class="collapse__sublink" href="/app/a1hub/hub_workload/">Lançar Workload</a>
