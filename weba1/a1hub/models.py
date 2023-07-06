@@ -316,6 +316,22 @@ class TbLogsVpn(models.Model):
         unique_together = (('tb_log_vpn_id_per', 'tb_log_vpn_action', 'tb_log_vpn_time'),)
 
 
+class TbLogsBlocked(models.Model):
+    tb_logs_blocked_id = models.AutoField(primary_key=True)
+    tb_logs_blocked_policyname = models.CharField(max_length=100, blank=True, null=True)
+    tb_logs_blocked_country = models.CharField(max_length=100, blank=True, null=True)
+    tb_logs_blocked_ip = models.CharField(max_length=100, blank=True, null=True)
+    tb_logs_blocked_time = models.DateTimeField(blank=True, null=True)
+    tb_logs_blocked_receive = models.IntegerField(blank=True, null=True)
+    tb_logs_blocked_sent = models.IntegerField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_logs_blocked'
+        unique_together = (('tb_logs_blocked_policyname', 'tb_logs_blocked_country', 'tb_logs_blocked_ip', 'tb_logs_blocked_time'),)
+
+
+
 class TbGerenteUnidadesGlpi(models.Model):
     tb_und_id = models.AutoField(primary_key=True)
     tb_und_is_manager = models.IntegerField(blank=True, null=True)

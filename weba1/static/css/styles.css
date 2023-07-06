@@ -1546,3 +1546,10 @@ border: transparent;
     -webkit-appearance: none !important;
     -moz-appearance: textfield !important;
 }
+
+.overflow_200_firefox{
+    max-height: 200px;
+    overflow-y: auto;
+    scrollbar-color: #6c757d #d9dadb;
+    scrollbar-width: thin;
+}

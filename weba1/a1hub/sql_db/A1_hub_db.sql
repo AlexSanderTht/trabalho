@@ -605,3 +605,28 @@ CREATE TABLE IF NOT EXISTS tb_historic_task(
     tb_hist_task_task_name VARCHAR(255) NOT NULL,
     PRIMARY KEY (tb_hist_task_id)
 );
+
+CREATE TABLE IF NOT EXISTS tb_logs_vpn (
+  tb_log_vpn_id int(11) NOT NULL AUTO_INCREMENT,
+  tb_log_vpn_id_per int(11) NOT NULL,
+  tb_log_vpn_action enum('connected','disconnected','authenticated','statistics') NOT NULL,
+  tb_log_vpn_ip varchar(100) DEFAULT NULL,
+  tb_log_vpn_time datetime DEFAULT NULL,
+  tb_log_vpn_receive int(100) DEFAULT NULL,
+  tb_log_vpn_sent int(100) DEFAULT NULL,
+  PRIMARY KEY (tb_log_vpn_id),
+  UNIQUE KEY tb_log_pf_id_per (tb_log_vpn_id_per,tb_log_vpn_action,tb_log_vpn_time) USING BTREE,
+  CONSTRAINT FK_tb_logs_vpn_tb_person FOREIGN KEY (tb_log_vpn_id_per) REFERENCES tb_person (tb_per_id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS tb_logs_blocked (
+  tb_logs_blocked_id int(11) NOT NULL AUTO_INCREMENT,
+  tb_logs_blocked_policyname varchar(100) DEFAULT NULL,
+  tb_logs_blocked_country varchar(100) DEFAULT NULL,
+  tb_logs_blocked_ip varchar(100) DEFAULT NULL,
+  tb_logs_blocked_time datetime DEFAULT NULL,
+  tb_logs_blocked_receive int(100) DEFAULT NULL,
+  tb_logs_blocked_sent int(100) DEFAULT NULL,
+  PRIMARY KEY (tb_logs_blocked_id) USING BTREE,
+  UNIQUE KEY (tb_logs_blocked_policyname,tb_logs_blocked_country,tb_logs_blocked_ip,tb_logs_blocked_time) USING BTREE
+)
