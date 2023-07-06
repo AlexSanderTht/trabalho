@@ -1546,3 +1546,7 @@ border: transparent;
     -webkit-appearance: none !important;
     -moz-appearance: textfield !important;
 }
+
+.modal-xl {
+  max-width: 80% !important;
+}
