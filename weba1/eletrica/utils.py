@@ -2770,6 +2770,9 @@ def create_tbr_load(TbrInfo: TbTbrInfo, file_xlsx):
     if not (column_pot_in_df_tbr and column_corrente_in_df_tbr in list(df_tbr_format_perfect)):
         return f'Colunas do arquivo excel fora de padrão, padrão correto para colunas de potencia e corrente é {column_pot_in_df_tbr}, {column_corrente_in_df_tbr}!'
     ObjOs = TbrInfo.tb_tbr_info_id_os
+    for col_name in list(df_tbr_format_perfect.columns):
+        if 'Unnamed' in str(col_name):
+            df_tbr_format_perfect.drop(col_name, axis=1, inplace=True)
     register_pot_os(ObjOs, list(df_tbr_format_perfect[column_pot_in_df_tbr]))
     if list(df_tbr_format_perfect.columns).index(column_corrente_in_df_tbr) == 2:  # se o número da indexação da coluna
         # de corrente for = a 2 significa que temos a coluna de CV
@@ -3664,6 +3667,24 @@ def create_or_update_config_cc_bt(datas_c_cc):
                                             tb_c_cc_bt_check_corrente_regulada=datas_c_cc['check_corrente_regulada'])
         update_or_create = 'criada'
     ObjConfigCCBT.save()
+    if datas_c_cc['all_funcs']:
+        all_funcs_os_bt = TbFuncaoOs.objects.filter(Q(tb_fos_id_os=ObjFuncOs.tb_fos_id_os),
+                                                    ~Q(tb_fos_id_fg__tb_fg_tensao__gt=1000))
+        for ObjFuncOsBt in all_funcs_os_bt:
+            if ObjFuncOsBt.pk != ObjFuncOs.pk:
+                searchObjCCBt = TbConfigCalcCabosBt.objects.filter(tb_c_cc_bt_id_func_os=ObjFuncOsBt)
+                if searchObjCCBt:
+                    ObjCCBt = searchObjCCBt[first_element_queryset]
+                    ObjCCBt.delete()
+
+        for ObjFuncOsBt in all_funcs_os_bt:
+            if ObjFuncOsBt.pk != ObjFuncOs.pk:
+                NewObjCCBt = ObjConfigCCBT
+                NewObjCCBt.pk = None
+                NewObjCCBt.tb_c_cc_bt_id_func_os = ObjFuncOsBt
+                NewObjCCBt.save()
+        return f'Configuração aplicada em todas as funções BT!'
+
     return f'Configuração Calc Cabos BT {update_or_create} na função: {ObjFuncOs.tb_fos_id_fg.tb_fg_nome}'
 
 
@@ -4533,6 +4554,23 @@ def create_update_config_cc_mt(datas_config_cc):
                                             tb_config_cc_mt_tempo_icc_terra=datas_config_cc['tempo_icc_terra'])
         action = 'criada'
     ObjConfigCcMt.save()
+    if datas_config_cc['all_funcs']:
+        all_funcs_os_mt = TbFuncaoOs.objects.filter(tb_fos_id_os=ObjFunc.tb_fos_id_os,
+                                                    tb_fos_id_fg__tb_fg_tensao__gt=1000)
+        for ObjFuncOsMT in all_funcs_os_mt:
+            if ObjFuncOsMT.pk != ObjFunc.pk:
+                searchObjCCMt = TbConfigCalcCabosMt.objects.filter(tb_config_cc_mt_id_func=ObjFuncOsMT)
+                if searchObjCCMt:
+                    ObjCCMt = searchObjCCMt[first_element_queryset]
+                    ObjCCMt.delete()
+
+        for ObjFuncOsMT in all_funcs_os_mt:
+            if ObjFuncOsMT.pk != ObjFunc.pk:
+                NewObjCCMt = ObjConfigCcMt
+                NewObjCCMt.pk = None
+                NewObjCCMt.tb_config_cc_mt_id_func = ObjFuncOsMT
+                NewObjCCMt.save()
+        return f'Configuração aplicada em todas as funções MT!'
     return f'Configuração de calculo de cabos para MT {action} com sucesso!!'
 
 
@@ -4723,7 +4761,7 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
                 dict_append[key_tensao_export_lc] = tensao
                 dict_append[key_bobina_export_lc] = return_bobiba_in_cabo()
                 dict_append[key_tipo_export_lc] = ObjLcTags.tb_lc_tags_isol
-                dict_append[key_class_isol_export_lc] = f'{ObjLcTags.tb_lc_tags_class_isol} kV'
+                dict_append[key_class_isol_export_lc] = f'{ObjLcTags.tb_lc_tags_class_isol} kV' if not 'kV' in ObjLcTags.tb_lc_tags_class_isol or not 'KV' in ObjLcTags.tb_lc_tags_class_isol else ObjLcTags.tb_lc_tags_class_isol
                 dict_append[key_formacao_export_lc] = discover_formacao_cabo_exists(ObjLc.tb_lista_cabos_method_calc, ObjLig)
                 dict_append[key_sec_export_lc] = ObjLc.tb_lista_cabos_id_sec.tb_sec_nc_mm2
                 dict_append[key_veia_export_lc] = return_veia_in_cabo()

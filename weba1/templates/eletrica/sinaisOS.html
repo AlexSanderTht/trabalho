@@ -235,22 +235,19 @@
         var ids_sinais = print_all_sinais_per_os()['ids_sinais']
         const search = document.getElementById('sinais-os-search')
         search.addEventListener('keydown', function (event) {
-            const key = event.key; // const {key} = event; ES6+
-            if (key === "Enter") {
-                var sinalOS = document.getElementById('sinais-os-search').value
-                if (sinalOS.length == 0) {
-                    return $(`#select-all-sinais-os`).html(print_all_sinais_per_os())
+            var sinalOS = document.getElementById('sinais-os-search').value
+            if (sinalOS.length == 0) {
+                return $(`#select-all-sinais-os`).html(print_all_sinais_per_os())
+            }
+            var options = '';
+            $(`#select-all-sinais-os`).html(options)
+            for (keys in ids_sinais) {
+                var name_caps = all_sinais_for_os[ids_sinais[keys]]['Nome'].toUpperCase()
+                if (name_caps.includes(sinalOS.toUpperCase())) {
+                    options += `<option value=${keys} onclick="selectSinaisInOs(${ids_sinais[keys]}); disable_selects('#select-all-sinais')" draggable="true" ondragstart="drag_sos(event, ${keys})">${all_sinais_for_os[ids_sinais[keys]]['Nome']}</option>`
                 }
-                var options = '';
-                $(`#select-all-sinais-os`).html(options)
-                for (keys in ids_sinais) {
-                    var name_caps = all_sinais_for_os[ids_sinais[keys]]['Nome'].toUpperCase()
-                    if (name_caps.includes(sinalOS.toUpperCase())) {
-                        options += `<option value=${keys} onclick="selectSinaisInOs(${ids_sinais[keys]}); disable_selects('#select-all-sinais')" draggable="true" ondragstart="drag_sos(event, ${keys})">${all_sinais_for_os[ids_sinais[keys]]['Nome']}</option>`
-                    }
-                }
-                $(`#select-all-sinais-os`).html(options)
-        }
+            }
+            $(`#select-all-sinais-os`).html(options)
         })
     }
 </script>

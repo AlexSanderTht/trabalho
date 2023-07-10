@@ -3,7 +3,7 @@ function CleanFormsTbr(){
     document.getElementById('tensao_tbr').value=""
     document.getElementById('fator_agrupamento').value=""
     document.getElementById('corrente_continua').value=""
-    RemoveFileExcelDroped()
+    ClearDropzoneTbr()
 }
 function SendTbrBack(){
     var AllDatas = GetTbrDatas()
@@ -43,26 +43,47 @@ function SendTbrBack(){
 
 }
 
-function DropFileExcelTbr(){
-    var file = document.getElementById('file_tbr').files[0]
-    var container_file = `
+var fileTBR = new FormData()
+function DropFileExcelTbr(file_drop=null){
+    var file = file_drop !== null ? file_drop.files[0] : document.getElementById('file_tbr').files[0]
+    let name_file_splited = file.name.split('.')
+    let extension = name_file_splited[name_file_splited.length - 1]
+    if(extension === 'xlsx' || extension === 'csv'){
+        ClearDropzoneTbr()
+        fileTBR.append('file', file)
+        var container_file = `
                     <p class="font-italic text-center w-100 mb-0">Arquivo selecionado</p>
                     <div class="col-8 mx-auto my-2 input-group input-group-sm">
                         <span type="text" class="col form-control bg-white input-group-text">${file.name}</span>
                         <div class="input-group-append">
-                            <button class="btn btn-outline-secondary border bg-white" type="button" onclick="RemoveFileExcelDroped()">
-                                <i class="fa-solid fa-x text-danger">X</i>
+                            <button class="btn btn-outline-secondary border bg-white" type="button" onclick="ClearDropzoneTbr()">
+                                <i class="fa-solid fa-x text-danger"></i>
                             </button>
                         </div>
                     </div>`
-    $('#files-uploads-tbr').html(container_file)
-    $('#content-file-not-droped').hide()
+        $('#files-uploads-tbr').html(container_file)
+        $('#content-file-not-droped').hide()
+    }
+    else{
+        SwitchAlertTBR('Só aceitamos arquivos excel!!!', true)
+    }
+
 }
 
-function RemoveFileExcelDroped(){
-    $('#files-uploads-tbr').html(``)
+function ClearDropzoneTbr(){
+    $('#files-uploads-tbr').html('')
     $('#content-file-not-droped').show()
+    fileTBR.delete('file')
     document.getElementById('file_tbr').value=''
+}
+
+function SwitchAlertTBR(text, error=false){
+    let icon = error?'error':'success'
+    swal({
+        text: text,
+        icon: icon,
+        button: 'Fechar'
+    })
 }
 
 function GetTbrDatas(){
@@ -71,7 +92,6 @@ function GetTbrDatas(){
     var fagrup = document.getElementById('fator_agrupamento').value
     var cc = document.getElementById('corrente_continua').value
     var type_equip = $('#tipo_equip_tbr').val()
-    var file_import = document.getElementById('file_tbr').files[0]
 
     if(tensao.length === 0){
         errors.push('Preencha o campo de tensão!!')
@@ -100,7 +120,7 @@ function GetTbrDatas(){
         }
     }
 
-    if(file_import === undefined){
+    if(fileTBR.get('file') === null){
         errors.push('Para cadastrar uma TBR precisamos do arquivo excel dela!!')
     }
 
@@ -108,14 +128,12 @@ function GetTbrDatas(){
         return errors.join(', ')
     }
     else{
-        let form_data = new FormData()
         let json_datas = {'cc': cc,
                           'type_eqp': type_equip,
                           'fagrup': fagrup,
                           'tensao': tensao}
-        form_data.append('file', file_import)
-        form_data.append('json', JSON.stringify(json_datas))
-        return form_data
+        fileTBR.append('json', JSON.stringify(json_datas))
+        return fileTBR
     }
 }
 

@@ -146,6 +146,7 @@ INSERT INTO tb_tool VALUES (NULL, 'A1InfoCabos', 'Ferramenta para cadastro de ca
 INSERT INTO tb_tool VALUES (NULL, 'A1ProControl', 'Dedicado ao controle de OS dentro do A1pro');
 INSERT INTO tb_tool VALUES (NULL, 'A1QRCode', 'Dedicado a geração de qrcode');
 INSERT INTO tb_tool VALUES (NULL, 'A1NewCodes', 'Ferramenta necessária para cadastrar suportes primários.');
+INSERT INTO tb_tool VALUES (NULL, 'A1StatisticsFirewall', 'Ferramenta para cadastro de logs de segurança.');
 
 INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('A1ProCalc', 'Ferramenta do A1Pro para calculo de Cabos');
 INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('ProjectControlCalcCabos', 'Ambiente de controle de projetos do CalcCabos');
