@@ -263,6 +263,7 @@ async function FillFieldsEqp(InfoEqp, All){
         await change_area_eqps()
         $('#CargaSubArea').val(DadosEqp['sub_area'])
     }
+    document.getElementById('eqps_gerar_cabos').checked = !DadosEqp['gerar_cabo']
 
     ///////////////////////// MOTOR ///////////////////////////////////////////
     if (InfoEqp['Motor']){
@@ -418,6 +419,7 @@ function VerifyAndGetDatasEqp() {
     const DescPT = document.getElementById('CargaDescPT').value
     const DescEN = document.getElementById('CargaDescEN').value
     const Obs = document.getElementById('CargaObservacao').value
+    let gerar_cabo = !document.getElementById('eqps_gerar_cabos').checked ? true : false
     const Acessorios = PickAcessInEquip()
     let PotKWFormatado = PotKW
     let PotKVAFormatado = PotKVA
@@ -537,7 +539,8 @@ function VerifyAndGetDatasEqp() {
                 'DescEN': DescEN,
                 'Obs': Obs,
                 'TypePn': TypePn,
-                'saidas': saidas_trafo
+                'saidas': saidas_trafo,
+                'gerar_cabo': gerar_cabo
             },
             'Motor': DadosMotor
         }

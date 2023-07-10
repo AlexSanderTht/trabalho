@@ -93,6 +93,7 @@ CREATE TABLE IF NOT EXISTS tb_equip_eletric(
     tb_eq_ele_tag VARCHAR(100) NOT NULL,
     tb_eq_ele_tag_cliente VARCHAR(100),
     tb_eq_ele_tipo ENUM('MO', 'PN', 'CA', 'TR', 'BR') NOT NULL,
+    tb_eq_ele_gerar_cabo tinyint not null,
     tb_eq_ele_desc_pt TEXT,
     tb_eq_ele_desc_en TEXT,
     tb_eq_ele_fluxograma VARCHAR(50),

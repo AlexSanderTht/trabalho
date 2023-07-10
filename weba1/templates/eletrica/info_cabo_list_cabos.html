@@ -40,20 +40,14 @@
                    </div>
                 </div>
 
-                <div class="row position-absolute fixed-bottom ml-1">
-                    <div class="col-lg-4">
-                        Padrão A1Pro
-                        <button type="button" class="btn btn-warning w-100">Visualizar</button>
-                        <button type="button" class="btn btn-warning mt-1 w-100">Importar</button>
-                    </div>
+                <div class="row mt-1 mx-1">
+                    <label for="DistCalcListCabos">Dist. utilizada no calculo:</label>
+                    <input type="text" id="DistCalcListCabos" class="form-control" readonly>
+                </div>
+
+                <div class="row ml-1 d-flex justify-content-end align-items-end mt-4">
 
                     <div class="col-lg-4">
-                        Padrão PDMS
-                        <button type="button" class="btn btn-warning w-100">Visualizar</button>
-                        <button type="button" class="btn btn-warning mt-1 w-100" onclick="ModalImportarRotas()">Importar</button>
-                    </div>
-
-                    <div class="col-lg-4 border-left d-flex align-items-end">
                         <button type="button" class="btn btn-warning w-100" onclick="SendDatasCaboBack()">Alterar</button>
                     </div>
                 </div>
@@ -170,13 +164,7 @@
 
     // --------------------- Função para verificar preenchimento do campo de distancia manual ---------------------//
     function ModalImportarRotas() {
-        let distancia = document.getElementById('DistManualListCabos')
-        // Caso o campo de distancia manual esteja preenchido exibe o modal
-        if (Number(distancia.value) === 0 || distancia.length > ''){
-            AlertError('Preencha o campo de distância manual')
-        } else {
-            $('#modal_import_rotas').modal('show')
-        }
+        $('#modal_import_rotas').modal('show')
     }
 
     // --------------------- Função para enviar os dados para o backend ---------------------//
@@ -185,9 +173,6 @@
         // Caso o campo dropdown esteja com arquivo entra neste if
         if(xls.childElementCount !== 1) {
             let list_name_file = ''
-            let distancia = document.getElementById('DistManualListCabos').value
-            let checkbox = document.getElementById('CheckBoxDistManualListCabos').checked?1:0;
-            let dict_dist = {'distancia': distancia,'checkbox': checkbox}
 
             // Adiciona o nome do arquivo a lista de nome
             for (let i = 0; i <xls.children.length;i++) {
@@ -198,7 +183,6 @@
 
             // Apenda ao formdata o nome do arquivo e dict de distancia
             formFileA1proRota.append('listNameFile', list_name_file);
-            formFileA1proRota.append('dict_dist', JSON.stringify(dict_dist));
             const csrf = document.getElementsByName("csrfmiddlewaretoken")
             $.ajax({
                 url: "/app/eletrica/a1pro/ListaCabos/", // Caminho do Ajax

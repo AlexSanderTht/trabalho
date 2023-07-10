@@ -165,7 +165,7 @@ class TbEquipEletric(models.Model):
     tb_eq_ele_grau_protecao = models.CharField(max_length=50, blank=True, null=True)
     tb_eq_ele_obs = models.CharField(max_length=50, blank=True, null=True)
     tb_eq_ele_rev = models.IntegerField(blank=True, null=True)
-    objects: models.Manager()
+    tb_eq_ele_gerar_cabo = models.IntegerField()
 
     class Meta:
         managed = False
