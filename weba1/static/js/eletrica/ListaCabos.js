@@ -62,6 +62,9 @@ function FillFormsDatasCabo(datas_cabo){
     document.getElementById('SecListCabos').value = datas_cabo['secao']
     document.getElementById('QuantCabosListCabos').value = datas_cabo['quant']
     document.getElementById('RevListCabos').value = datas_cabo['rev']
+    document.getElementById('DistCalcListCabos').value = datas_cabo['dist_calc']
+    document.getElementById('DistRotaPdms').value = datas_cabo['dist_rota']
+    document.getElementById('RotaListCabos').value = datas_cabo['rota']
 }
 
 async function FillLigsPerTypeEqp(tipo_eqp){
@@ -197,6 +200,9 @@ function ClearDatasCaboListaCabos(){
     document.getElementById('CheckBoxDistManualListCabos').checked = false
     document.getElementById('DistManualListCabos').value = ''
     document.getElementById('RotaListCabos').value = ''
+    document.getElementById('DistCalcListCabos').value = ''
+    document.getElementById('DistRotaPdms').value = ''
+    document.getElementById('RotaListCabos').value = ''
 }
 
 function ClearListaCabos(all){
@@ -235,7 +241,9 @@ function GetDatasCabo(){
     }
 
     if(error.length === 0){
-        return {'dist_manual': dist_manual, 'rota': rota, 'dist_manual_checkbox': checkbox_dist_manual, 'id_lig': id_lig}
+        return {'dist_manual': dist_manual, 'rota': rota,
+                'dist_manual_checkbox': checkbox_dist_manual, 'id_lig': id_lig,
+                }
     }
     else{
         return error.join(', ')
