@@ -5375,11 +5375,11 @@ def cadastro_de_bobinas_lote(self, file, debug=False):
     except:
         return {'error': 'Não foi possível abrir o arquivo, pois esta diferente do padrão!'}
 
-    header_columns_template = ['CIRCUITO', 'TIPO', 'CL. ISOLAÇÃO', 'FORMAÇÃO',
-                               'SEÇÃO', 'VEIAS', 'ORIGEM', 'COMPRIMENTO', 'NOTAS', 'REV']
+    required_header_columns_template = ['ISOLAÇÃO', 'CL. ISOLAÇÃO', 'FORMAÇÃO', 'TIPO FORMAÇÃO',
+                                        'SEÇÃO (mm²)', 'FABRICANTE', 'COMPRIMENTO', 'CÓDIGO A1']
 
-    required_header_columns_template = ['CIRCUITO', 'TIPO', 'CL. ISOLAÇÃO', 'FORMAÇÃO',
-                                        'SEÇÃO (mm²)', 'VEIAS', 'ORIGEM', 'COMP. (m)', 'NOTAS', 'REV.']
+    # Filtra as colunas que não contêm 'Unnamed'
+    document = document.filter(regex=r'^(?!Unnamed)')
 
     if [item for item in list(document.columns)[:14] if 'Unnamed' not in item] != required_header_columns_template:
         return {'error': 'O Cabeçalho do arquivo que você enviou não está conforme o padrão!'}
@@ -5388,8 +5388,7 @@ def cadastro_de_bobinas_lote(self, file, debug=False):
         return {'error': 'Preencha o arquivo para prosseguir com o cadastro!'}
 
     # Lista de tipagem das colunas
-    list_type_validation = ['string', 'string', 'string', 'string', 'string', 'string', 'string',
-                            'numeric', 'string', 'numeric']
+    list_type_validation = ['string', 'string', 'string', 'string', 'numeric', 'string', 'numeric', 'string']
 
     # Cria lista de erros vazia
     dict_errors = {}
@@ -5400,11 +5399,8 @@ def cadastro_de_bobinas_lote(self, file, debug=False):
         progress.set_progress(3, 5, 'Verificando preenchimento do arquivo...')
         sleep(1)
 
-    # Filtra as colunas que não contêm 'Unnamed'
-    document = document.filter(regex=r'^(?!Unnamed)')
-
     # Verifica se cada coluna tem o tipo de dados correto
-    for col, dtype in zip(header_columns_template, list_type_validation):
+    for col, dtype in zip(required_header_columns_template, list_type_validation):
         # Verifica se a coluna não contém NaN
         if not document[col].isnull().values.any():
             if dtype == 'numeric':
@@ -5432,48 +5428,24 @@ def cadastro_de_bobinas_lote(self, file, debug=False):
     if bool(dict_errors):
         return dict_errors
 
-    # Itera sobre a lista columns_db e o cabeçalho, e adiciona cada par chave-valor ao dicionário
-    dict_header = {header_col: db_col for db_col, header_col in zip(columns_db, header_columns_template)}
+    # Listas de dados necessários
+    list_isol = [ObjIsol.tb_isol_material for ObjIsol in TbIsol.objects.all()]
+    list_cl_isol = [ObjClassIsol.tb_list_ci_desc for ObjClassIsol in TbListClasseIsol.objects.all()]
+    list_formacao = ['1 x 1', '1 x 2', '1 x 3', '1 x 3', '1 x 4', '1 x 5']
+    list_tipo_formacao = ['SINAL/ACESSORIO', 'ALIMENTAÇÃO']
+    list_secao = [ObjSec.tb_sec_nc_mm2 for ObjSec in TbSecaoNominalCabos.objects.all()]
+    list_verification = [list_isol, list_cl_isol, list_formacao, list_tipo_formacao, list_secao]
 
-    # Renomeia colunas.
-    document.rename(columns=dict_header, inplace=True)
+    # Verificar os valores das listas nas colunas correspondentes do DataFrame
+    for list_valid, name_column in zip(list_verification, required_header_columns_template):
+        error_rows = document.loc[~document[name_column].isin(list_valid)]
+        for index, row in error_rows.iterrows():
+            erro = f"Erro na coluna '{name_column}', linha {index}: '{row[name_column]}' não encontrado"
+            list_error.append(erro)
+    # Adiciona a lista de erros ao dicionário
+    dict_errors['error'] = list_error
 
-    # Caso esteja preenchido com PC reescreve para PÇ
-    document.loc[document['material_unit'] == 'PC', 'material_unit'] = 'PÇ'
-
-    # Seta a coluna 'material_unit' para uppercase
-    document['material_unit'] = document['material_unit'].str.upper()
-
-    # Verifica se a unidade está preenchida corretamente
-    document['unit_exists'] = [np.nan if x not in ['PÇ', 'M'] else x
-                               for x in document['material_unit']]
-
-    # Verifica se a família existe
-    document['family_id'] = [TbFamily.objects.get(family_name=i).pk
-                             if TbFamily.objects.filter(family_name=i).exists()
-                             else f"Família '{i}' não encontrada"
-                             for i in document['family_id']]
-
-    # Caso a família não exista preenche a coluna family_error para retornar os erros posteriormente
-    document['family_error'] = [i if 'Família' in str(i)
-                                else np.nan
-                                for i in document['family_id']]
-
-    if not document['family_error'].isnull().values.any():
-        # Percorre os valores diferentes de NaN na coluna "family_error"
-        for index, value in document["family_error"].items():
-            if not pd.isna(value):
-                list_error.append(f"'{value}' na(s) linha(s): {index}")
-                dict_errors['error'] = list_error
-
-    if document['unit_exists'].isnull().values.any():
-        # Percorre os valores diferentes de NaN na coluna "family_error"
-        for index, value in document["unit_exists"].items():
-            if not pd.isna(value):
-                list_error.append(f"Unidade '{value}' não encontrada na(s) linha(s): {index}")
-                dict_errors['error'] = list_error
-
-    # Verifica se foram encontrados erros de preenchimento na família
+    # Verifica se foram encontrados erros de preenchimento
     if bool(dict_errors):
         return dict_errors
 
@@ -5485,51 +5457,37 @@ def cadastro_de_bobinas_lote(self, file, debug=False):
         for index, row in document.iterrows():
             # Atualiza o status do celery
             if not debug:
-                progress.set_progress(4, 5, 'Salvando cadastros - ' + str(index) + ' de ' + str(len(document.index)))
+                progress.set_progress(4 + (index/len(document.index)), 5, 'Salvando cadastros - ' + str(index) + ' de ' + str(len(document.index)))
                 sleep(300 / 1000)
 
-            # Cria Objeto acessivel no models.
-            obj_material = TbMaterial.objects.filter(material_code=row['material_code'])
-
-            # Verifica se o objeto existe e atualiza os dados
-            if obj_material.exists():
-                obj_material = TbMaterial(material_code=row['material_code'],
-                                          material_long_desc=row['material_long_desc'],
-                                          material_short_desc=row['material_short_desc'],
-                                          material_unit=row['material_unit'],
-                                          material_unit_buy=row['material_unit_buy'],
-                                          material_dimension=row['material_dimension'],
-                                          material_weight=row['material_weight'],
-                                          material_manufacturer=row['material_manufacturer'],
-                                          material_supplier=row['material_supplier'],
-                                          family_id=row['family_id'],
-                                          material_extra_1=row['material_extra_1'],
-                                          material_extra_2=row['material_extra_2'],
-                                          material_extra_3=row['material_extra_3'],
-                                          material_log_user=user_info['username'],
-                                          material_log_date=datetime.datetime.now() - relativedelta(hours=3),
-                                          material_rev=obj_material.last().material_rev + 1)
-                obj_material.save()
-
-            # Caso não exista cria um novo material
+            ObjClassIsol = TbListClasseIsol.objects.get(pk=row['CL. ISOLAÇÃO'])
+            ObjIsol = TbIsol.objects.get(pk=row['ISOLAÇÃO'])
+            ObjSecao = TbSecaoNominalCabos.objects.get(pk=row['SEÇÃO (mm²)'])
+            ObjFabricante = TbFabricantesOs.objects.get(pk=row['FABRICANTE'])
+            if row['bobina_selected']:
+                ObjBobina = TbBobinas.objects.get(pk=row['bobina_selected'])
+                ObjBobina.tb_bobinas_id_class_isol = ObjClassIsol
+                ObjBobina.tb_bobinas_id_isol = ObjIsol
+                ObjBobina.tb_bobinas_id_sec = ObjSecao
+                ObjBobina.tb_bobinas_id_fab_os = ObjFabricante
+                ObjBobina.tb_bobinas_coda1 = row['CÓDIGO A1']
+                ObjBobina.tb_bobinas_comprimento = row['COMPRIMENTO']
+                ObjBobina.tb_bobinas_tipo_formacao = row['TIPO FORMAÇÃO']
+                ObjBobina.tb_bobinas_formacao = row['FORMAÇÃO']
             else:
-                obj_material = TbMaterial(material_code=row['material_code'],
-                                          material_long_desc=row['material_long_desc'],
-                                          material_short_desc=row['material_short_desc'],
-                                          material_unit=row['material_unit'],
-                                          material_unit_buy=row['material_unit_buy'],
-                                          material_dimension=row['material_dimension'],
-                                          material_weight=row['material_weight'],
-                                          material_manufacturer=row['material_manufacturer'],
-                                          material_supplier=row['material_supplier'],
-                                          family_id=row['family_id'],
-                                          material_extra_1=row['material_extra_1'],
-                                          material_extra_2=row['material_extra_2'],
-                                          material_extra_3=row['material_extra_3'],
-                                          material_log_user=user_info['username'],
-                                          material_log_date=datetime.datetime.now() - relativedelta(hours=3),
-                                          material_rev=0)
-                obj_material.save()
+                search_if_bobina_exists = TbBobinas.objects.filter(tb_bobinas_id_class_isol=ObjClassIsol,
+                                                                   tb_bobinas_id_isol=ObjIsol,
+                                                                   tb_bobinas_id_sec=ObjSecao,
+                                                                   tb_bobinas_id_fab_os=ObjFabricante,
+                                                                   tb_bobinas_formacao=row['FORMAÇÃO'])
+                if not search_if_bobina_exists:
+                    ObjBobina = TbBobinas(tb_bobinas_id_class_isol=ObjClassIsol, tb_bobinas_id_isol=ObjIsol,
+                                          tb_bobinas_id_sec=ObjSecao,
+                                          tb_bobinas_id_fab_os=ObjFabricante, tb_bobinas_coda1=row['CÓDIGO A1'],
+                                          tb_bobinas_comprimento=row['COMPRIMENTO'],
+                                          tb_bobinas_tipo_formacao=row['TIPO FORMAÇÃO'],
+                                          tb_bobinas_formacao=row['FORMAÇÃO'])
+            ObjBobina.save()
 
         return {'success': 'Códigos cadastrados com sucesso'}
 

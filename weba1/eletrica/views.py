@@ -1757,8 +1757,9 @@ class Bobinas(View):
 
     def post(self, request):
         file = upload(request.FILES.get('filePlanoDeCorte'))
-        task = cadastro_de_bobinas_lote(file, debug=True)
-        # task = cadastro_de_bobinas_lote.delay(file)
+
+        # task = cadastro_de_bobinas_lote(file, debug=True)
+        task = cadastro_de_bobinas_lote.delay(file)
         # save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 

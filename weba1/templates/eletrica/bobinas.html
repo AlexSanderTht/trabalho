@@ -174,7 +174,7 @@
                             <img id="gif_progress_bobinas" class="float-right" style="height: 40px;" src="{% static 'run-sonic.gif' %}" alt="GIF progress-bar">
                             <img hidden id="gif_success_bobinas" class="float-right" style="height: 40px;" src="{% static 'sonic-success.gif' %}" alt="GIF progress-bar">
                         </div>
-                        <div class='progress-wrapper'>
+                        <div class='progress-wrapper text-center'>
                             <div id='progress-bar-bobinas' class='bordas progress-bar progress-bar-striped progress-bar-animated' style="background-color: #68a9ef; width: 0%;">&nbsp;</div>
                         </div><br>
                         <div id="progress-bar-message-bobinas" class="text-center">Aguardando a Inicialização da tarefa ...</div>
@@ -239,12 +239,10 @@
             let extension = name_file.split('.').pop();
             if (extension === 'xls' || extension === 'xlsx'){
                 if (itens.length === 1) {
-                    console.log(name_file.split(' '))
                     let tamanho = FormatNumberToBytes(form[i].size) //Recebe o tamanho para o formato em bytes
                     if (name_file.split(' ').length <= 1){
-                        broken_name_file = name_file.match(/.{1,18}/g).join(' ') //Caso o nome do arquivo seja maior que 18 caracteres a string é quebrada
+                        name_file = name_file.match(/.{1,18}/g).join(' ') //Caso o nome do arquivo seja maior que 18 caracteres a string é quebrada
                     }
-                    console.log(broken_name_file)
                     formFileBobinas.append('filePlanoDeCorte', form[i]);
                     drop = `<div class="col-5 bordas mx-auto my-1 input-group border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown position-relative">
                         <button onclick="window.location.reload(true)" title="Remove arquivo" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" style="right:0px;top:0px;z-index: 1;">
@@ -252,7 +250,7 @@
                         </button>
                         <img id="image_xls_bobinas" class="my-2 w-75 mx-auto" src="{% static 'XLS.png' %}" alt="Image XLSX">
                         <span type="text" class="py-2 w-100 border-bottom font-weight-bold">${tamanho}</span>
-                        <span type="text" title="${name_file}" class="py-2 mx-2 text-center">${broken_name_file}</span>
+                        <span type="text" title="${name_file}" class="py-2 mx-2 text-center">${name_file}</span>
                     </div>`
 
                     drop_container.innerHTML = drop;

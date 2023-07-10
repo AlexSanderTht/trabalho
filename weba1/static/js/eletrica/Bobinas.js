@@ -565,6 +565,10 @@ function sendCoilsToRegister() {
                     $('#gif_success_bobinas')[0].hidden = false
                     progressBarMessageElement.innerHTML = "Sucesso";
                     progressBarElement.style.backgroundColor = '#76ce60';
+                    setTimeout(()=>{
+                        document.getElementById("progress-box-bobinas").hidden = true;
+                        window.location.reload(true)
+                    }, 3000);
                 }
                 function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
                       progressBarElement.style.backgroundColor = '#68a9ef';
