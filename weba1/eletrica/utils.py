@@ -5465,29 +5465,34 @@ def cadastro_de_bobinas_lote(self, file, debug=False):
             ObjSecao = TbSecaoNominalCabos.objects.get(pk=row['SEÇÃO (mm²)'])
             ObjFabricante = TbFabricantesOs.objects.get(pk=row['FABRICANTE'])
             if row['bobina_selected']:
-                ObjBobina = TbBobinas.objects.get(pk=row['bobina_selected'])
-                ObjBobina.tb_bobinas_id_class_isol = ObjClassIsol
-                ObjBobina.tb_bobinas_id_isol = ObjIsol
-                ObjBobina.tb_bobinas_id_sec = ObjSecao
-                ObjBobina.tb_bobinas_id_fab_os = ObjFabricante
-                ObjBobina.tb_bobinas_coda1 = row['CÓDIGO A1']
-                ObjBobina.tb_bobinas_comprimento = row['COMPRIMENTO']
-                ObjBobina.tb_bobinas_tipo_formacao = row['TIPO FORMAÇÃO']
-                ObjBobina.tb_bobinas_formacao = row['FORMAÇÃO']
+
             else:
                 search_if_bobina_exists = TbBobinas.objects.filter(tb_bobinas_id_class_isol=ObjClassIsol,
                                                                    tb_bobinas_id_isol=ObjIsol,
                                                                    tb_bobinas_id_sec=ObjSecao,
                                                                    tb_bobinas_id_fab_os=ObjFabricante,
                                                                    tb_bobinas_formacao=row['FORMAÇÃO'])
-                if not search_if_bobina_exists:
-                    ObjBobina = TbBobinas(tb_bobinas_id_class_isol=ObjClassIsol, tb_bobinas_id_isol=ObjIsol,
+                if search_if_bobina_exists.exists():
+                    ObjBobina = search_if_bobina_exists[0]
+                    ObjBobina.tb_bobinas_id_class_isol = ObjClassIsol
+                    ObjBobina.tb_bobinas_id_isol = ObjIsol
+                    ObjBobina.tb_bobinas_id_sec = ObjSecao
+                    ObjBobina.tb_bobinas_id_fab_os = ObjFabricante
+                    ObjBobina.tb_bobinas_coda1 = row['CÓDIGO A1']
+                    ObjBobina.tb_bobinas_comprimento = row['COMPRIMENTO']
+                    ObjBobina.tb_bobinas_tipo_formacao = row['TIPO FORMAÇÃO']
+                    ObjBobina.tb_bobinas_formacao = row['FORMAÇÃO']
+                    ObjBobina.save()
+                else:
+                    ObjBobina = TbBobinas(tb_bobinas_id_class_isol=ObjClassIsol,
+                                          tb_bobinas_id_isol=ObjIsol,
                                           tb_bobinas_id_sec=ObjSecao,
-                                          tb_bobinas_id_fab_os=ObjFabricante, tb_bobinas_coda1=row['CÓDIGO A1'],
+                                          tb_bobinas_id_fab_os=ObjFabricante,
+                                          tb_bobinas_coda1=row['CÓDIGO A1'],
                                           tb_bobinas_comprimento=row['COMPRIMENTO'],
                                           tb_bobinas_tipo_formacao=row['TIPO FORMAÇÃO'],
                                           tb_bobinas_formacao=row['FORMAÇÃO'])
-            ObjBobina.save()
+                    ObjBobina.save()
 
         return {'success': 'Códigos cadastrados com sucesso'}
 

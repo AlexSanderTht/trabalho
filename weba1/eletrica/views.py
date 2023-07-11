@@ -1760,7 +1760,7 @@ class Bobinas(View):
 
         # task = cadastro_de_bobinas_lote(file, debug=True)
         task = cadastro_de_bobinas_lote.delay(file)
-        # save_task_user_id(task)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
 class BobinasTemplateExcel(View):
