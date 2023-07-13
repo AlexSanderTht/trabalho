@@ -514,7 +514,7 @@ def return_tb_equip_eletric(Os: TbOsProjeto, TagEquip, TipoEquip, TipoLigacao=No
             tb_equip = tb_equip[first_element_queryset]
         else:
             tb_equip = TbEquipEletric(tb_eq_ele_id_stt=tb_status, tb_eq_ele_id_os_p=Os, tb_eq_ele_tag=TagEquip,
-                                      tb_eq_ele_tipo=TipoEquip)
+                                      tb_eq_ele_tipo=TipoEquip, tb_eq_ele_gerar_cabo=True)
             tb_equip.save()
         is_lig_aux = False
         tb_ali_aux = None
