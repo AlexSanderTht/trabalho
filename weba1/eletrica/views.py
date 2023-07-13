@@ -621,7 +621,8 @@ class RetornaEqpInfo(View):
                        'fabricante': ObjEquipamento.tb_eq_ele_fabricante, 'rev': ObjEquipamento.tb_eq_ele_rev,
                        'desc_pt': ObjEquipamento.tb_eq_ele_desc_pt, 'desc_en': ObjEquipamento.tb_eq_ele_desc_en,
                        'obs': ObjEquipamento.tb_eq_ele_obs, 'area': AreaEqp, 'sub_area': SubAreaEqp,
-                       'acessorios': AcessInEqp, 'auxiliares': AuxInEquip, 'tipo_equip': ObjEquipamento.tb_eq_ele_tipo}
+                       'acessorios': AcessInEqp, 'auxiliares': AuxInEquip, 'tipo_equip': ObjEquipamento.tb_eq_ele_tipo,
+                       'gerar_cabo': bool(ObjEquipamento.tb_eq_ele_gerar_cabo)}
         Motor = {}
         if ObjEquipamento.tb_eq_ele_tipo == 'MO':
             ObjMotor = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=ObjEquipamento)
@@ -983,14 +984,13 @@ class ListaCabos(View):
     def post(self, request):
         file = upload(request.FILES.getlist('filesRotaXlSX'))
         name_file = request.POST.get('listNameFile')
-        dict_dist = json.loads(request.POST.get('dict_dist'))
         if '.xls' in file:
             file_rota = file
         else:
             file_rota = f'{file}\\{name_file}'
         try:
             # function = file_import_rotas(file_rota, dict_dist, request.COOKIES['OS'], request.COOKIES['Area'])
-            function = file_import_rotas.delay(file_rota, dict_dist, request.COOKIES['OS'], request.COOKIES['Area'])
+            function = file_import_rotas.delay(file_rota, request.COOKIES['OS'], request.COOKIES['Area'])
             save_task_user_id(function)
             return JsonResponse({'task_id': function.id})
             # return JsonResponse({'response': function})
@@ -1339,10 +1339,17 @@ class DatasCaboListCabos(View):
         ObjAlimentador = ObjLig.tb_lig_id_dest_eq_ele
         gav_carga = ''
         gav_ali = ''
+        dist_rota = TbRotaPdms.objects.get(tb_r_pdms_id_lig=ObjLig).tb_r_pdms_dist_rota if TbRotaPdms.objects.filter(tb_r_pdms_id_lig=ObjLig) else ''
+        rota = ''
+        search_rota_pdms = TbRotaPdms.objects.filter(tb_r_pdms_id_lig=ObjLig)
+        if search_rota_pdms:
+            ObjRota = search_rota_pdms[first_element_queryset]
+            dist_rota = ObjRota.tb_r_pdms_dist_rota if ObjRota.tb_r_pdms_dist_rota else ''
+            rota = ObjRota.tb_r_pdms_rota if ObjRota.tb_r_pdms_rota else ''
         if ObjLig.tb_lig_id_orig_gav:
-            gav_carga = ObjLig.tb_lig_id_orig_gav.tb_gav_nome
+            gav_carga = f'{ObjLig.tb_lig_id_orig_gav.tb_gav_id_cub.tb_cub_nome}/{ObjLig.tb_lig_id_orig_gav.tb_gav_nome}'
         if ObjLig.tb_lig_id_dest_gav:
-            gav_ali = ObjLig.tb_lig_id_dest_gav.tb_gav_nome
+            gav_ali = f'{ObjLig.tb_lig_id_dest_gav.tb_gav_id_cub.tb_cub_nome}/{ObjLig.tb_lig_id_dest_gav.tb_gav_nome}'
         datas_return = {'tag_carga': ObjCarga.tb_eq_ele_tag, 'gav_carga': gav_carga,
                         'tag_ali': ObjAlimentador.tb_eq_ele_tag, 'gav_ali': gav_ali,
                         'class_isol': ObjListaCabosTags.tb_lc_tags_class_isol,
@@ -1350,7 +1357,9 @@ class DatasCaboListCabos(View):
                         'secao': ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_id_sec.tb_sec_nc_mm2,
                         'quant': ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_quant_sec,
                         'formacao': ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_polaridade,
-                        'rev': ObjListaCabosTags.tb_lc_tags_rev_cabo}
+                        'rev': ObjListaCabosTags.tb_lc_tags_rev_cabo, 'dist_calc': get_distance_for_use_parameter(ObjLig),
+                        'dist_rota': dist_rota, 'rota': rota
+                        }
         return JsonResponse({'DatasCabo': datas_return})
 
 

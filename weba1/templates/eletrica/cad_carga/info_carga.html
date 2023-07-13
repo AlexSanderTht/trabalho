@@ -2,9 +2,33 @@
 
 {%block info_carga%}
     <div class="nome_origem">
-        <button class="btn_mais" type="button" data-toggle="collapse" data-target="#CargaColapseMenuCarga" aria-expanded="false" aria-controls="CargaColapseMenuCarga">
-            +
-        </button>Dados Equipamento
+        <div class="row">
+            <div class="col-6">
+                <button class="btn_mais" type="button" data-toggle="collapse" data-target="#CargaColapseMenuCarga" aria-expanded="false" aria-controls="CargaColapseMenuCarga">
+                    +
+                </button>Dados Equipamento
+            </div>
+
+            <div class="col-6">
+                <div class="row d-flex justify-content-center radius_10 bg-secondary text-white">
+                    <div class="col-5 text-center">
+                        GERAR CABO
+                    </div>
+
+                    <div class="col-2">
+                        <label class="switch_toggle mb-0 mt-1">
+                            <input type="checkbox" value="NAO" id="eqps_gerar_cabos">
+                            <span class="slider_switch round"></span>
+                        </label>
+                    </div>
+
+                    <div class="col-5 text-center">
+                        NÃO GERAR
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </div>
 
     <div class="collapse multi-collapse" id="CargaColapseMenuCarga">

@@ -45,6 +45,7 @@ column_acessorio = key_acessorio = 'acessorio'
 column_obs = key_obs = 'obs'
 column_ver = key_ver = 'ver'
 column_tem_alimentacao = key_tem_alimentacao = 'alimentacao'
+column_gerar_cabo = key_gerar_cabo = 'gerar_cabo'
 
 
 key_desc = 'desc'
