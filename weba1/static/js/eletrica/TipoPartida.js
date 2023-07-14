@@ -485,7 +485,7 @@ function updateTipoPartida() {
         $.ajax({
             type: "PUT",
             headers: {'X-CSRFToken': csrftoken},
-            url: "ManTP/" + id_partida + "/",
+            url: "ManTP/" + id_partida,
             dataType: 'json',
             data: {
                 'tb_tp_nome': cdg,
@@ -539,6 +539,5 @@ function selectPartida(id) {
     document.getElementById('tipo-partida-cod').value = partida_with_ref[id]['Nome']
     document.getElementById('tipo-partida-desc').value = partida_with_ref[id]['Desc']
     document.getElementById('tipo-partida-search').value = partida_with_ref[id]['Nome']
-    partida_no_ref['Tipo'] = document.querySelector('input[name="tipo-partida-options"]:checked')
 
 }
