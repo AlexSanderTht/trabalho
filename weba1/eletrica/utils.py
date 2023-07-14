@@ -5361,7 +5361,7 @@ def register_tipo_mat_lst_mat(nome, desc, tipo_selected):
 @shared_task(bind=True, name='eletrica.utils.cadastro_de_bobinas_lote')
 def cadastro_de_bobinas_lote(self, file, debug=False):
     """
-    Esta função percorre o modelo Excel de Plano de corte
+    Esta função percorre o modelo Excel de Bobinas
     e cadastra os valores conforme a validação do preenchimento
     """
     # Cria o celery recorder
@@ -5464,35 +5464,187 @@ def cadastro_de_bobinas_lote(self, file, debug=False):
             ObjIsol = TbIsol.objects.get(pk=row['ISOLAÇÃO'])
             ObjSecao = TbSecaoNominalCabos.objects.get(pk=row['SEÇÃO (mm²)'])
             ObjFabricante = TbFabricantesOs.objects.get(pk=row['FABRICANTE'])
-            if row['bobina_selected']:
 
+            search_if_bobina_exists = TbBobinas.objects.filter(tb_bobinas_id_class_isol=ObjClassIsol,
+                                                               tb_bobinas_id_isol=ObjIsol,
+                                                               tb_bobinas_id_sec=ObjSecao,
+                                                               tb_bobinas_id_fab_os=ObjFabricante,
+                                                               tb_bobinas_formacao=row['FORMAÇÃO'])
+            if search_if_bobina_exists.exists():
+                ObjBobina = search_if_bobina_exists[0]
+                ObjBobina.tb_bobinas_id_class_isol = ObjClassIsol
+                ObjBobina.tb_bobinas_id_isol = ObjIsol
+                ObjBobina.tb_bobinas_id_sec = ObjSecao
+                ObjBobina.tb_bobinas_id_fab_os = ObjFabricante
+                ObjBobina.tb_bobinas_coda1 = row['CÓDIGO A1']
+                ObjBobina.tb_bobinas_comprimento = row['COMPRIMENTO']
+                ObjBobina.tb_bobinas_tipo_formacao = row['TIPO FORMAÇÃO']
+                ObjBobina.tb_bobinas_formacao = row['FORMAÇÃO']
+                ObjBobina.save()
             else:
-                search_if_bobina_exists = TbBobinas.objects.filter(tb_bobinas_id_class_isol=ObjClassIsol,
-                                                                   tb_bobinas_id_isol=ObjIsol,
-                                                                   tb_bobinas_id_sec=ObjSecao,
-                                                                   tb_bobinas_id_fab_os=ObjFabricante,
-                                                                   tb_bobinas_formacao=row['FORMAÇÃO'])
-                if search_if_bobina_exists.exists():
-                    ObjBobina = search_if_bobina_exists[0]
-                    ObjBobina.tb_bobinas_id_class_isol = ObjClassIsol
-                    ObjBobina.tb_bobinas_id_isol = ObjIsol
-                    ObjBobina.tb_bobinas_id_sec = ObjSecao
-                    ObjBobina.tb_bobinas_id_fab_os = ObjFabricante
-                    ObjBobina.tb_bobinas_coda1 = row['CÓDIGO A1']
-                    ObjBobina.tb_bobinas_comprimento = row['COMPRIMENTO']
-                    ObjBobina.tb_bobinas_tipo_formacao = row['TIPO FORMAÇÃO']
-                    ObjBobina.tb_bobinas_formacao = row['FORMAÇÃO']
-                    ObjBobina.save()
-                else:
-                    ObjBobina = TbBobinas(tb_bobinas_id_class_isol=ObjClassIsol,
-                                          tb_bobinas_id_isol=ObjIsol,
-                                          tb_bobinas_id_sec=ObjSecao,
-                                          tb_bobinas_id_fab_os=ObjFabricante,
-                                          tb_bobinas_coda1=row['CÓDIGO A1'],
-                                          tb_bobinas_comprimento=row['COMPRIMENTO'],
-                                          tb_bobinas_tipo_formacao=row['TIPO FORMAÇÃO'],
-                                          tb_bobinas_formacao=row['FORMAÇÃO'])
-                    ObjBobina.save()
+                ObjBobina = TbBobinas(tb_bobinas_id_class_isol=ObjClassIsol,
+                                      tb_bobinas_id_isol=ObjIsol,
+                                      tb_bobinas_id_sec=ObjSecao,
+                                      tb_bobinas_id_fab_os=ObjFabricante,
+                                      tb_bobinas_coda1=row['CÓDIGO A1'],
+                                      tb_bobinas_comprimento=row['COMPRIMENTO'],
+                                      tb_bobinas_tipo_formacao=row['TIPO FORMAÇÃO'],
+                                      tb_bobinas_formacao=row['FORMAÇÃO'])
+                ObjBobina.save()
+
+        return {'success': 'Códigos cadastrados com sucesso'}
+
+    except Exception as e:
+        return {'error': f"Falha ao cadastrar bobinas. Erro: {str(e)}"}
+
+
+@shared_task(bind=True, name='eletrica.utils.cadastro_de_bobinas_plano_de_corte')
+def cadastro_de_bobinas_plano_de_corte(self, file, debug=False):
+    """
+    Esta função percorre o modelo Excel de Plano de corte
+    e cadastra os valores conforme a validação do preenchimento
+    """
+    # Cria o celery recorder
+    if not debug:
+        progress = ProgressRecorder(cadastro_de_bobinas_plano_de_corte)
+        progress.set_progress(1, 5, 'Verificando permissão de cadastro...')
+        sleep(1)
+
+    try:
+        document = pd.read_excel(file, sheet_name="BOBINAS", header=9, usecols='A:Z')
+    except:
+        return {'error': 'Não foi possível abrir o arquivo, pois esta diferente do padrão!'}
+
+    required_header_columns_template = ['CIRCUITO', 'TIPO', 'CL. ISOLAÇÃO', 'FORMAÇÃO',
+                                        'SEÇÃO (mm²)', 'VEIAS', 'COMP. (m)', 'REV.']
+
+    # Filtra as colunas que não contêm 'Unnamed'
+    document = document.filter(regex=r'^(?!Unnamed)')
+
+    if [item for item in list(document.columns)[:14] if 'Unnamed' not in item] != required_header_columns_template:
+        return {'error': 'O Cabeçalho do arquivo que você enviou não está conforme o padrão!'}
+
+    if document.empty:
+        return {'error': 'Preencha o arquivo para prosseguir com o cadastro!'}
+
+    # Cria coluna BOBINA a ser preenchida através do CIRCUITO e preenche os valores Nan
+    document["BOBINA"] = document["CIRCUITO"].mask(document["CIRCUITO"].str.startswith("BOBINA:", na=False))
+    document["BOBINA"].ffill(inplace=True)
+
+    # Remove linhas nan e as linhas que contem BOBINA
+    document = document.dropna(subset=["CIRCUITO"])
+    document = document[document["CIRCUITO"] != "BOBINA:"]
+
+    # Reseta o indice do dataframe
+    document.reset_index(drop=True, inplace=True)
+
+    # Remove primeira linha e valores nan da coluna TIPO
+    document = document.drop(document.index[0])
+    document = document.dropna(subset=["TIPO"])
+
+    # Lista de tipagem das colunas
+    list_type_validation = ['string', 'string', 'string', 'string', 'numeric', 'string', 'numeric', 'numeric']
+
+    # Cria lista de erros vazia
+    dict_errors = {}
+    list_error = []
+
+    # Atualiza o status do celery
+    if not debug:
+        progress.set_progress(3, 5, 'Verificando preenchimento do arquivo...')
+        sleep(1)
+
+    # Verifica se cada coluna tem o tipo de dados correto
+    for col, dtype in zip(required_header_columns_template, list_type_validation):
+        # Verifica se a coluna não contém NaN
+        if not document[col].isnull().values.any():
+            if dtype == 'numeric':
+                is_correct = pd.to_numeric(document[col], errors='coerce').notnull().all()
+            else:
+                is_correct = document[col].apply(lambda x: isinstance(x, str)).all()
+
+            if not is_correct:
+                index = document.loc[~document[col].apply(
+                    lambda x: isinstance(x, str) if dtype == 'string' else pd.Series(
+                        pd.to_numeric(x, errors='coerce')).notnull().all())].index.tolist()
+                dtype = 'número' if dtype == 'numeric' else 'texto'
+                value = document[col][index[0]]
+                list_error.append(
+                    f"A coluna '{col}' deve ser do tipo {dtype} \n ( linha: '{index[0]}', valor: '{value}' ) \n ")
+                dict_errors['error'] = list_error
+
+        elif col in required_header_columns_template and document[col].isna().any():
+            linhas = document.loc[document[col].isnull()].index.tolist()
+            list_error.append(
+                f"A coluna'{col}' possui dados vazios \n ( linha(s): '{linhas if len(linhas) > 1 else linhas[0]}' ) \n ")
+            dict_errors['error'] = list_error
+
+    # Verifica se foram encontrados erros de tipagem
+    if bool(dict_errors):
+        return dict_errors
+
+    # Listas de dados necessários
+    list_isol = [ObjIsol.tb_isol_material for ObjIsol in TbIsol.objects.all()]
+    list_cl_isol = [ObjClassIsol.tb_list_ci_desc for ObjClassIsol in TbListClasseIsol.objects.all()]
+    list_formacao = ['1 x 1', '1 x 2', '1 x 3', '1 x 3', '1 x 4', '1 x 5']
+    list_secao = [ObjSec.tb_sec_nc_mm2 for ObjSec in TbSecaoNominalCabos.objects.all()]
+    list_verification = [list_isol, list_cl_isol, list_formacao, list_secao]
+
+    # Verificar os valores das listas nas colunas correspondentes do DataFrame
+    for list_valid, name_column in zip(list_verification, required_header_columns_template):
+        error_rows = document.loc[~document[name_column].isin(list_valid)]
+        for index, row in error_rows.iterrows():
+            erro = f"Erro na coluna '{name_column}', linha {index}: '{row[name_column]}' não encontrado"
+            list_error.append(erro)
+    # Adiciona a lista de erros ao dicionário
+    dict_errors['error'] = list_error
+
+    # Verifica se foram encontrados erros de preenchimento
+    if bool(dict_errors):
+        return dict_errors
+
+    # Rescreve todos os valores NaN para '-'
+    document = document.fillna('-')
+
+    try:
+        # Iterar pelas linhas do arquivo
+        for index, row in document.iterrows():
+            # Atualiza o status do celery
+            if not debug:
+                progress.set_progress(4 + (index/len(document.index)), 5, 'Salvando cadastros - ' + str(index) + ' de ' + str(len(document.index)))
+                sleep(300 / 1000)
+
+            ObjClassIsol = TbListClasseIsol.objects.get(pk=row['CL. ISOLAÇÃO'])
+            ObjIsol = TbIsol.objects.get(pk=row['ISOLAÇÃO'])
+            ObjSecao = TbSecaoNominalCabos.objects.get(pk=row['SEÇÃO (mm²)'])
+            ObjFabricante = TbFabricantesOs.objects.get(pk=row['FABRICANTE'])
+
+            search_if_bobina_exists = TbBobinas.objects.filter(tb_bobinas_id_class_isol=ObjClassIsol,
+                                                               tb_bobinas_id_isol=ObjIsol,
+                                                               tb_bobinas_id_sec=ObjSecao,
+                                                               tb_bobinas_id_fab_os=ObjFabricante,
+                                                               tb_bobinas_formacao=row['FORMAÇÃO'])
+            if search_if_bobina_exists.exists():
+                ObjBobina = search_if_bobina_exists[0]
+                ObjBobina.tb_bobinas_id_class_isol = ObjClassIsol
+                ObjBobina.tb_bobinas_id_isol = ObjIsol
+                ObjBobina.tb_bobinas_id_sec = ObjSecao
+                ObjBobina.tb_bobinas_id_fab_os = ObjFabricante
+                ObjBobina.tb_bobinas_coda1 = row['CÓDIGO A1']
+                ObjBobina.tb_bobinas_comprimento = row['COMPRIMENTO']
+                ObjBobina.tb_bobinas_tipo_formacao = row['TIPO FORMAÇÃO']
+                ObjBobina.tb_bobinas_formacao = row['FORMAÇÃO']
+                ObjBobina.save()
+            else:
+                ObjBobina = TbBobinas(tb_bobinas_id_class_isol=ObjClassIsol,
+                                      tb_bobinas_id_isol=ObjIsol,
+                                      tb_bobinas_id_sec=ObjSecao,
+                                      tb_bobinas_id_fab_os=ObjFabricante,
+                                      tb_bobinas_coda1=row['CÓDIGO A1'],
+                                      tb_bobinas_comprimento=row['COMPRIMENTO'],
+                                      tb_bobinas_tipo_formacao=row['TIPO FORMAÇÃO'],
+                                      tb_bobinas_formacao=row['FORMAÇÃO'])
+                ObjBobina.save()
 
         return {'success': 'Códigos cadastrados com sucesso'}
 

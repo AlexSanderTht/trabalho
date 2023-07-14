@@ -1291,6 +1291,20 @@ function ScreenControleTipicos(){
     }
 }
 
+function ScreenCadastroPlanoDeCorte(){
+    let os_selected = $('#pro-os').val()
+    if(os_selected !== 'none'){
+        window.open('PlanoDeCorte/', '_self')
+    }
+    else{
+        swal({
+            text: 'Favor selecione uma OS!!',
+            icon: "error",
+            button: 'Fechar'
+        })
+    }
+}
+
 
 function ScreenControleTipicosForcaControle(){
     let os_selected = $('#pro-os').val()

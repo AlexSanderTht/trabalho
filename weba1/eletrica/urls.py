@@ -200,7 +200,7 @@ urlpatterns = [
     path('a1pro/ListaMateriaisDocTipicos/ImportXlsxLstMat/', ImportXlsxLstMat.as_view(), name='ImportXlsxLstMat'),
     path('a1pro/ListaMateriaisDocTipicos/DatasInTalaLstMat/<str:tipo_tala>/', DatasInTalaLstMat.as_view(), name='DatasInTalaLstMat'),
     path('a1pro/ListaMateriaisDocTipicos/LstMataDeParaTampas/<int:id_tipo_mat>/', LstMataDeParaTampas.as_view(), name='LstMataDeParaTampas'),
-
+    path('a1pro/PlanoDeCorte/', PlanoDeCorte.as_view(), name='PlanoDeCorte'),
     path('', include(route.urls)),
 ]
 

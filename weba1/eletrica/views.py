@@ -2783,3 +2783,19 @@ class LstMataDeParaTampas(View):
                 'codigo_tampa': ObjDePara.tb_lst_mat_dpt_cod_tampa
             })
         return JsonResponse({'lst_datas': lst_return})
+
+
+class PlanoDeCorte(View):
+    def get(self, request):
+        bobinas = TbBobinas.objects.all()
+
+        return render(request, 'eletrica/PlanoDeCorte.html', context={'BobinasOS': bobinas})
+
+
+    def post(self, request):
+        file = upload(request.FILES.get('filePlanoDeCorte'))
+        user_info = request.session['user_info']
+        # task = percorre_template_a1mat.delay(file)
+        task = cadastro_de_bobinas_plano_de_corte(file, debug=True)
+        # save_task_user_id(task)
+        return JsonResponse({'task_id': task.id})
