@@ -1310,3 +1310,19 @@ class TbVeias(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_veias'
+
+
+class TbPlanoDeCorte(models.Model):
+    tb_plano_corte_id = models.AutoField(primary_key=True)
+    tb_plano_corte_id_area = models.ForeignKey(TbArea, models.DO_NOTHING, db_column='tb_plano_corte_id_area')
+    tb_plano_corte_id_class_isol = models.ForeignKey(TbListClasseIsol, models.DO_NOTHING, db_column='tb_plano_corte_id_class_isol')
+    tb_plano_corte_id_isol = models.ForeignKey(TbIsol, models.DO_NOTHING, db_column='tb_plano_corte_id_isol')
+    tb_plano_corte_id_sec = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_plano_corte_id_sec')
+    tb_plano_corte_circuito = models.CharField(max_length=80)
+    tb_plano_corte_comprimento = models.FloatField()
+    tb_plano_corte_formacao = models.CharField(max_length=30)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_plano_de_corte'
+        unique_together = (('tb_plano_corte_id_class_isol', 'tb_plano_corte_id_isol', 'tb_plano_corte_id_sec', 'tb_plano_corte_circuito', 'tb_plano_corte_formacao'),)

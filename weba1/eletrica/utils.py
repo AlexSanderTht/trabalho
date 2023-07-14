@@ -37,6 +37,7 @@ import xlwings as xw
 import shutil
 import pythoncom
 import copy
+from threadlocals.threadlocals import get_current_request
 
 
 def return_list(tb, info=None):
@@ -5434,7 +5435,9 @@ def cadastro_de_bobinas_lote(self, file, debug=False):
     list_formacao = ['1 x 1', '1 x 2', '1 x 3', '1 x 3', '1 x 4', '1 x 5']
     list_tipo_formacao = ['SINAL/ACESSORIO', 'ALIMENTAÇÃO']
     list_secao = [ObjSec.tb_sec_nc_mm2 for ObjSec in TbSecaoNominalCabos.objects.all()]
-    list_verification = [list_isol, list_cl_isol, list_formacao, list_tipo_formacao, list_secao]
+    list_fabricante = [j.tb_fabg_nome for i in TbFabricantesOs.objects.filter(tb_fab_os_id_os__tb_os_p_num=get_current_request().COOKIES['OS'])
+                       for j in TbFabricantesGeral.objects.filter(pk=i.tb_fab_os_id_fabg)]
+    list_verification = [list_isol, list_cl_isol, list_formacao, list_tipo_formacao, list_secao, list_fabricante]
 
     # Verificar os valores das listas nas colunas correspondentes do DataFrame
     for list_valid, name_column in zip(list_verification, required_header_columns_template):
@@ -5499,7 +5502,7 @@ def cadastro_de_bobinas_lote(self, file, debug=False):
 
 
 @shared_task(bind=True, name='eletrica.utils.cadastro_de_bobinas_plano_de_corte')
-def cadastro_de_bobinas_plano_de_corte(self, file, debug=False):
+def cadastro_de_bobinas_plano_de_corte(self, file, area, debug=False):
     """
     Esta função percorre o modelo Excel de Plano de corte
     e cadastra os valores conforme a validação do preenchimento
@@ -5527,20 +5530,18 @@ def cadastro_de_bobinas_plano_de_corte(self, file, debug=False):
     if document.empty:
         return {'error': 'Preencha o arquivo para prosseguir com o cadastro!'}
 
-    # Cria coluna BOBINA a ser preenchida através do CIRCUITO e preenche os valores Nan
-    document["BOBINA"] = document["CIRCUITO"].mask(document["CIRCUITO"].str.startswith("BOBINA:", na=False))
+    # Remove primeira linha do Dataframe
+    document = document.drop(document.index[0])
+
+    # Cria coluna BOBINA a ser preenchida através do CIRCUITO e preenchimento dos valores Nan com a BOBINA
+    document["BOBINA"] = document["CIRCUITO"].str.extract(r'(BOBINA:.*$)')
     document["BOBINA"].ffill(inplace=True)
 
-    # Remove linhas nan e as linhas que contem BOBINA
-    document = document.dropna(subset=["CIRCUITO"])
-    document = document[document["CIRCUITO"] != "BOBINA:"]
+    # Remove linhas nan e das colunas "CIRCUITO" e "TIPO".
+    document = document.dropna(subset=["CIRCUITO", "TIPO"])
 
     # Reseta o indice do dataframe
     document.reset_index(drop=True, inplace=True)
-
-    # Remove primeira linha e valores nan da coluna TIPO
-    document = document.drop(document.index[0])
-    document = document.dropna(subset=["TIPO"])
 
     # Lista de tipagem das colunas
     list_type_validation = ['string', 'string', 'string', 'string', 'numeric', 'string', 'numeric', 'numeric']
@@ -5583,12 +5584,63 @@ def cadastro_de_bobinas_plano_de_corte(self, file, debug=False):
     if bool(dict_errors):
         return dict_errors
 
-    # Listas de dados necessários
+    # Busca a area e verifica se a TAG existe
+    tb_area = TbArea.objects.filter(tb_area_nome=area)
+
+    # Verifica se não existe a Area
+    if not tb_area.exists():
+        list_error.append("Area não encontrada.")
+        dict_errors['error'] = list_error
+        return dict_errors
+    else:
+        tb_sub_area = TbSubArea.objects.filter(tb_sub_area_id_area__in=tb_area)
+
+        # Verifica se não existe a SubArea
+        if not tb_sub_area.exists():
+            list_error.append("SubArea não encontrada.")
+            dict_errors['error'] = list_error
+            return dict_errors
+        else:
+            tb_equip_sub_area = TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__in=tb_sub_area)
+
+            # Verifica se não existe o equipamento na subarea
+            if not tb_equip_sub_area.exists():
+                list_error.append("Equipamento da SubArea não encontrado.")
+                dict_errors['error'] = list_error
+                return dict_errors
+            else:
+                tb_equipamento = TbEquipEletric.objects.filter(tb_eq_ele_tag__in=tb_equip_sub_area)
+
+                # Verifica se não existe a TAG
+                if not tb_equipamento.exists():
+                    list_error.append("Equipamento não encontrado.")
+                    dict_errors['error'] = list_error
+                    return dict_errors
+                else:
+                    tb_ligacao = TbLigacao.objects.filter(tb_lista_cabos_id_lig__in=tb_equipamento)
+
+                    # Verifica se não existe o equipamento
+                    if not tb_equipamento.exists():
+                        list_error.append("Ligação não encontrada.")
+                        dict_errors['error'] = list_error
+                        return dict_errors
+                    else:
+                        tb_lista_tag = TbListaCabos.objects.filter(tb_lc_tags_id_lc__in=tb_ligacao)
+
+                        # Verifica se não existe a TAG
+                        if not tb_lista_tag.exists():
+                            list_error.append("TAG's não encontrada.")
+                            dict_errors['error'] = list_error
+                            return dict_errors
+                        else:
+                            list_tags = [ObjTag.tb_lc_tags_tag_cabo for ObjTag in tb_lista_tag]
+
+    # Lista todos as características dos cabos necessárias
     list_isol = [ObjIsol.tb_isol_material for ObjIsol in TbIsol.objects.all()]
     list_cl_isol = [ObjClassIsol.tb_list_ci_desc for ObjClassIsol in TbListClasseIsol.objects.all()]
     list_formacao = ['1 x 1', '1 x 2', '1 x 3', '1 x 3', '1 x 4', '1 x 5']
     list_secao = [ObjSec.tb_sec_nc_mm2 for ObjSec in TbSecaoNominalCabos.objects.all()]
-    list_verification = [list_isol, list_cl_isol, list_formacao, list_secao]
+    list_verification = [list_tags, list_isol, list_cl_isol, list_formacao, list_secao]
 
     # Verificar os valores das listas nas colunas correspondentes do DataFrame
     for list_valid, name_column in zip(list_verification, required_header_columns_template):
@@ -5596,6 +5648,7 @@ def cadastro_de_bobinas_plano_de_corte(self, file, debug=False):
         for index, row in error_rows.iterrows():
             erro = f"Erro na coluna '{name_column}', linha {index}: '{row[name_column]}' não encontrado"
             list_error.append(erro)
+
     # Adiciona a lista de erros ao dicionário
     dict_errors['error'] = list_error
 
@@ -5617,34 +5670,34 @@ def cadastro_de_bobinas_plano_de_corte(self, file, debug=False):
             ObjClassIsol = TbListClasseIsol.objects.get(pk=row['CL. ISOLAÇÃO'])
             ObjIsol = TbIsol.objects.get(pk=row['ISOLAÇÃO'])
             ObjSecao = TbSecaoNominalCabos.objects.get(pk=row['SEÇÃO (mm²)'])
-            ObjFabricante = TbFabricantesOs.objects.get(pk=row['FABRICANTE'])
 
-            search_if_bobina_exists = TbBobinas.objects.filter(tb_bobinas_id_class_isol=ObjClassIsol,
-                                                               tb_bobinas_id_isol=ObjIsol,
-                                                               tb_bobinas_id_sec=ObjSecao,
-                                                               tb_bobinas_id_fab_os=ObjFabricante,
+            search_if_bobina_exists = TbPlanoDeCorte.objects.filter(
+                                                               tb_plano_corte_id_area=tb_area.pk,
+                                                               tb_plano_corte_id_class_isol=ObjClassIsol,
+                                                               tb_plano_corte_id_isol=ObjIsol,
+                                                               tb_plano_corte_id_sec=ObjSecao,
+                                                               tb_plano_corte_circuito=row['CIRCUITO'],
                                                                tb_bobinas_formacao=row['FORMAÇÃO'])
             if search_if_bobina_exists.exists():
-                ObjBobina = search_if_bobina_exists[0]
-                ObjBobina.tb_bobinas_id_class_isol = ObjClassIsol
-                ObjBobina.tb_bobinas_id_isol = ObjIsol
-                ObjBobina.tb_bobinas_id_sec = ObjSecao
-                ObjBobina.tb_bobinas_id_fab_os = ObjFabricante
-                ObjBobina.tb_bobinas_coda1 = row['CÓDIGO A1']
-                ObjBobina.tb_bobinas_comprimento = row['COMPRIMENTO']
-                ObjBobina.tb_bobinas_tipo_formacao = row['TIPO FORMAÇÃO']
-                ObjBobina.tb_bobinas_formacao = row['FORMAÇÃO']
-                ObjBobina.save()
+                ObjPlanoDeCorte = search_if_bobina_exists[0]
+                ObjPlanoDeCorte.tb_plano_corte_id_area = tb_area.pk
+                ObjPlanoDeCorte.tb_plano_corte_id_class_isol = ObjClassIsol
+                ObjPlanoDeCorte.tb_plano_corte_id_isol = ObjIsol
+                ObjPlanoDeCorte.tb_plano_corte_id_sec = ObjSecao
+                ObjPlanoDeCorte.tb_plano_corte_circuito = ObjFabricante
+                ObjPlanoDeCorte.tb_plano_corte_formacao = row['CÓDIGO A1']
+                ObjPlanoDeCorte.tb_plano_corte_comprimento = row['COMPRIMENTO']
+                ObjPlanoDeCorte.save()
             else:
-                ObjBobina = TbBobinas(tb_bobinas_id_class_isol=ObjClassIsol,
-                                      tb_bobinas_id_isol=ObjIsol,
-                                      tb_bobinas_id_sec=ObjSecao,
-                                      tb_bobinas_id_fab_os=ObjFabricante,
-                                      tb_bobinas_coda1=row['CÓDIGO A1'],
-                                      tb_bobinas_comprimento=row['COMPRIMENTO'],
-                                      tb_bobinas_tipo_formacao=row['TIPO FORMAÇÃO'],
-                                      tb_bobinas_formacao=row['FORMAÇÃO'])
-                ObjBobina.save()
+                ObjPlanoDeCorte = TbPlanoDeCorte(tb_area.pk,
+                                      tb_plano_corte_id_area=ObjClassIsol,
+                                      tb_plano_corte_id_class_isol=ObjIsol,
+                                      tb_plano_corte_id_isol=ObjSecao,
+                                      tb_plano_corte_id_sec=ObjFabricante,
+                                      tb_plano_corte_circuito=row['CÓDIGO A1'],
+                                      tb_plano_corte_formacao=row['COMPRIMENTO'],
+                                      tb_plano_corte_comprimento=row['TIPO FORMAÇÃO'])
+                ObjPlanoDeCorte.save()
 
         return {'success': 'Códigos cadastrados com sucesso'}
 

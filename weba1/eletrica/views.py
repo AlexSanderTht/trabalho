@@ -2794,8 +2794,8 @@ class PlanoDeCorte(View):
 
     def post(self, request):
         file = upload(request.FILES.get('filePlanoDeCorte'))
-        user_info = request.session['user_info']
-        # task = percorre_template_a1mat.delay(file)
-        task = cadastro_de_bobinas_plano_de_corte(file, debug=True)
+        area = request.COOKIES['Area']
+        # task = percorre_template_a1mat.delay(file, area)
+        task = cadastro_de_bobinas_plano_de_corte(file, area, debug=True)
         # save_task_user_id(task)
         return JsonResponse({'task_id': task.id})

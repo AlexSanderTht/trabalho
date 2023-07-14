@@ -1136,3 +1136,20 @@ CREATE TABLE if NOT EXISTS tb_lst_mat_de_para_tampas(
     foreign key(tb_lst_mat_dpt_id_os) references tb_os_projeto(tb_os_p_id) on delete cascade,
     foreign key(tb_lst_mat_dpt_id_tipo_mat) references tb_lst_mat_tipo_materiais(tb_lst_mat_tipo_mater_id) on delete cascade
 );
+
+CREATE TABLE if NOT EXISTS tb_plano_de_corte(
+    tb_plano_corte_id INT auto_increment,
+    tb_plano_corte_id_area INT NOT NULL,
+    tb_plano_corte_id_class_isol INT NOT NULL,
+    tb_plano_corte_id_isol INT NOT NULL,
+    tb_plano_corte_id_sec INT NOT NULL,
+    tb_plano_corte_circuito VARCHAR(80) NOT NULL,
+    tb_plano_corte_comprimento FLOAT NOT NULL,
+    tb_plano_corte_formacao VARCHAR(30) NOT NULL,
+    PRIMARY KEY(tb_plano_corte_id),
+    FOREIGN KEY(tb_plano_corte_id_area) REFERENCES tb_area(tb_area_id) ON DELETE CASCADE,
+    FOREIGN KEY(tb_plano_corte_id_class_isol) REFERENCES tb_list_classe_isol(tb_list_ci_id) ON DELETE CASCADE,
+    FOREIGN KEY(tb_plano_corte_id_isol) REFERENCES tb_isol(tb_isol_id) ON DELETE CASCADE,
+    FOREIGN KEY(tb_plano_corte_id_sec) REFERENCES tb_secao_nominal_cabos(tb_sec_nc_id) ON DELETE CASCADE,
+    UNIQUE KEY(tb_plano_corte_id_class_isol, tb_plano_corte_id_isol, tb_plano_corte_id_sec, tb_plano_corte_circuito, tb_plano_corte_formacao)
+);
