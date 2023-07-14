@@ -1,3 +1,7 @@
+var partida_no_ref = {}
+var partida_with_ref = {}
+var id_partida = ""
+
 async function handle_datas(url, tb_name, id_modal){
     // Função generica que pega os dados tanto de tipo de partida quanto motos status
     var field_name = tb_name + '_nome'
@@ -129,7 +133,7 @@ async function reg_tp_ms(elements, url, tb_name, tipo, id_select, modal){
     if (cdg.length > 50){
         return swal({
           title: "Erro!",
-          text: "A quantidade maxima de caracteres permita em código é de 50, verifique esse campo e tente novamente!!",
+          text: "A quantidade máxima de caracteres permitida em código é de 50. Verifique esse campo e tente novamente!",
           icon: 'error',
           button: "Fechar",
         });
@@ -137,7 +141,7 @@ async function reg_tp_ms(elements, url, tb_name, tipo, id_select, modal){
     if (desc.length > 200){
         return swal({
           title: "Erro!",
-          text: "A quantidade maxima de caracteres permita em descrição é de 200, verifique esse campo e tente novamente!!",
+          text: "A quantidade máxima de caracteres permitida em descrição é de 200. Verifique esse campo e tente novamente!",
           icon: 'error',
           button: "Fechar",
         });
@@ -253,7 +257,7 @@ async function update_tp_ms(tb_name, elements, tipo, url, id_select, id_modal, u
     if (cdg.length > 50){
         return swal({
                   title: "Atenção!",
-                  text: "A quantidade maxima de caracteres permita em código é de 50, verifique esse campo e tente novamente!!",
+                  text: "A quantidade máxima de caracteres permitida em código é de 50. Verifique esse campo e tente novamente!",
                   icon: 'info',
                   button: "Fechar",
         })
@@ -261,7 +265,7 @@ async function update_tp_ms(tb_name, elements, tipo, url, id_select, id_modal, u
     if (desc.length > 200){
         return swal({
                   title: "Atenção!",
-                  text: "A quantidade maxima de caracteres permita em descrição é de 200, verifique esse campo e tente novamente!!",
+                  text: "A quantidade máxima de caracteres permitida em descrição é de 200. Verifique esse campo e tente novamente!",
                   icon: 'info',
                   button: "Fechar",
         })
@@ -400,7 +404,7 @@ async function del_tp_ms(url, id_select, elements, tipo, url_all, tb_name, id_mo
     if(ids.length == 0){
         return swal({
           title: "Atenção!",
-          text: "Selecione um código  para remover",
+          text: "Selecione um código para remover",
           icon: 'info',
           button: "Fechar",
         });
@@ -434,11 +438,107 @@ async function del_tp_ms(url, id_select, elements, tipo, url_all, tb_name, id_mo
           failure: function(error){
             return swal({
               title: "Atenção!",
-              text: "Selecione um código  para remover",
+              text: "Selecione um código para remover",
               icon: 'info',
               button: "Fechar",
             });
          },
         })
     }
+}
+
+
+function updateTipoPartida() {
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    let cdg = document.getElementById("tipo-partida-cod").value
+    let desc = document.getElementById("tipo-partida-desc").value
+    let tipo = document.querySelector('input[name="tipo-partida-options"]:checked').value
+
+    if (id_partida == "" || document.getElementById('tipo-partida-search').value == ""){
+            return swalAlert(false, 'Por favor, selecione um Tipo de Partida para ser alterado!', 'warning', false)
+        }
+
+    if (cdg.length > 50) {
+        return swal({
+            title: "Erro!",
+            text: "A quantidade máxima de caracteres permitida em código é de 50. Verifique esse campo e tente novamente!",
+            icon: 'error',
+            button: "Fechar",
+        });
+    }
+    if (desc.length > 200) {
+        return swal({
+            title: "Erro!",
+            text: "A quantidade máxima de caracteres permitida em descrição é de 200. Verifique esse campo e tente novamente!",
+            icon: 'error',
+            button: "Fechar",
+        });
+    }
+    if (cdg.length == 0 | desc.length == 0) {
+        return swal({
+            title: "Atenção!",
+            text: "Digite todos os campos corretamente!!",
+            icon: 'info',
+            button: "Fechar",
+        });
+    }
+        $.ajax({
+            type: "PUT",
+            headers: {'X-CSRFToken': csrftoken},
+            url: "ManTP/" + id_partida + "/",
+            dataType: 'json',
+            data: {
+                'tb_tp_nome': cdg,
+                'tb_tp_desc': desc,
+                'tb_tp_tipo': tipo
+            },
+            success: function (data) {
+                if (data['success'] == true) {
+                    return swalAlert(false, 'Atualizado com sucesso!', 'success', false)
+                } else {
+                    return swalAlert(false, 'Ocorreu um erro ao alterar pois já existe um Tipo de Partida com este código ou os campos continuaram iguais.', 'error', false)
+                }
+            },
+            error: function () {
+                return swalAlert(false, 'Já existe um Tipo de Partida com este código!', 'error', false)
+            }
+        });
+}
+
+
+function printPartidas(){
+    if ($(`#pro-os`).val() == 'none'){
+        return alert("Selecione uma OS")
+    }
+    var options_partida='';
+    $.ajax({
+          type: "GET",
+          url: "TPartida/",
+          dataType: 'json',
+          success: function (data){
+              for (i in data) {
+                  options_partida += `<option value=${data[i]['tb_tp_id']} onclick="selectPartida(${data[i]['tb_tp_id']})">${data[i]['tb_tp_nome']}</option>`
+                  partida_no_ref['Nome'] = data[i]['tb_tp_nome']
+                  partida_no_ref['Desc'] = data[i]['tb_tp_desc']
+                  partida_no_ref['Tipo'] = data[i]['tb_tp_tipo']
+                  partida_with_ref[data[i]['tb_tp_id']] = partida_no_ref
+                  partida_no_ref = {}
+              }
+              $(`#tipo-partida-select`).html(options_partida)
+          },
+          failure: function(error){
+              alert("erro")
+          },
+    })
+    $('#tipopartida').modal('show')
+    return options_partida
+}
+
+function selectPartida(id) {
+    id_partida = id
+    document.getElementById('tipo-partida-cod').value = partida_with_ref[id]['Nome']
+    document.getElementById('tipo-partida-desc').value = partida_with_ref[id]['Desc']
+    document.getElementById('tipo-partida-search').value = partida_with_ref[id]['Nome']
+    partida_no_ref['Tipo'] = document.querySelector('input[name="tipo-partida-options"]:checked')
+
 }
