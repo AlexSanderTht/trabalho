@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 
 <div class="container mt-5">
+    <button class="btn btn-primary btn-warning position-absolute" style="z-index: 1000" onclick="window.history.go(-1)">Voltar</button>
     {% csrf_token %}
     <!------------------ Cabeçalho da ferramenta de converter PDF ------------------>
     <div class="row justify-content-center animate__animated animate__pulse">
@@ -51,6 +52,14 @@
                                                     </div>
                                                 </div>
                                             </div><!------------------ Fim Dropzone TXT ------------------>
+
+                                            <!------------------ Início Celery Progress ------------------>
+                                            <div id="progress-box-plan-corte" class="text-center mt-3 w-100" hidden>
+                                                <div class='progress-wrapper d-flex flex-wrap'>
+                                                    <div id='progress-bar-plan-corte' class='bordas progress-bar progress-bar-striped progress-bar-animated' style="background-color: #68a9ef; width: 0%;">&nbsp;</div>
+                                                </div>
+                                                <span id="progress-bar-message-plan-corte">Aguardando a Inicialização da tarefa ...</span>
+                                            </div><!------------------ Fim Celery Progress ------------------>
                                         </div>
                                     </div><!------------------ Fim Dropzone ------------------>
                                 </div>
@@ -66,7 +75,7 @@
                                                     <div class="input-group-prepend my-auto text-secondary pr-3">
                                                         <i class="fa-solid fa-circle-half-stroke"></i>
                                                     </div>
-                                                    <span type="text" title="{{ bobina.tb_bobinas_coda1 }}" class="col border-0 input-group-text bg-white text-truncate">{{ bobina.tb_bobinas_coda1 }}</span>
+                                                    <span type="text" title="{{ bobina.tb_plan_corte_coda1 }}" class="col border-0 input-group-text bg-white text-truncate">{{ bobina.tb_bobinas_coda1 }}</span>
                                                 </div>
                                             {% endfor %}
                                         {% else %}
@@ -86,6 +95,73 @@
 <script>
     let formFileLogsFirewall = new FormData();
 
+    // --------------------- Classe para receber respostas do celery ---------------------//
+    let CeleryProgressBarPlanCorte = (function () {
+    function onSuccessDefault(progressBarElement, progressBarMessageElement, result) {
+        progressBarElement.style.backgroundColor = '#76ce60';
+        progressBarMessageElement.innerHTML = "Success!";
+    }
+
+    function onResultDefault(resultElement, result) {
+        if (resultElement) {
+            resultElement.innerHTML = result;
+        }
+    }
+
+    function onErrorDefault(progressBarElement, progressBarMessageElement, excMessage) {
+        progressBarElement.style.backgroundColor = '#dc4f63';
+        progressBarMessageElement.innerHTML = "Uh-Oh, something went wrong! " + excMessage;
+    }
+
+    function onProgressDefault(progressBarElement, progressBarMessageElement, progress) {
+        progressBarElement.style.backgroundColor = '#68a9ef';
+        progressBarElement.style.width = progress.percent + "%";
+        var description = progress.description || "";
+        progressBarMessageElement.innerHTML = progress.current + ' de ' + progress.total + ' processado. ' + description;
+    }
+
+    function updateProgress (progressUrl, options) {
+        options = options || {};
+        var progressBarElement = options.progressBarElement || document.getElementById(options.progressBarId);
+        var progressBarMessageElement = options.progressBarMessageElement || document.getElementById(options.progressBarMessageId);
+        var onProgress = options.onProgress || onProgressDefault;
+        var onSuccess = options.onSuccess || onSuccessDefault;
+        var onError = options.onError || onErrorDefault;
+        var pollInterval = options.pollInterval || 500;
+        var resultElementId = options.resultElementId || 'celery-result';
+        var resultElement = options.resultElement || document.getElementById(resultElementId);
+        var onResult = options.onResult || onResultDefault;
+
+
+        fetch(progressUrl).then(function(response) {
+            response.json().then(function(data) {
+                if (data.progress) {
+                    onProgress(progressBarElement, progressBarMessageElement, data.progress);
+                }
+                if (!data.complete) {
+                    setTimeout(updateProgress, pollInterval, progressUrl, options);
+                } else {
+                    if (data.success) {
+                        onSuccess(progressBarElement, progressBarMessageElement, data.result);
+                    } else {
+                        onError(progressBarElement, progressBarMessageElement, data.result);
+                    }
+                    if (data.result) {
+                        onResult(resultElement, data.result);
+                    }
+                }
+            });
+        });
+    }
+    return {
+        onSuccessDefault: onSuccessDefault,
+        onResultDefault: onResultDefault,
+        onErrorDefault: onErrorDefault,
+        onProgressDefault: onProgressDefault,
+        initProgressBar: updateProgress,  // just for api cleanliness
+    };
+})();
+
     // --------------------- Função envia os dados para função de cadastro no backend ---------------------//
     function SendValuesToRegistration() {
         const csrf = document.getElementsByName("csrfmiddlewaretoken")
@@ -97,12 +173,61 @@
             data: formFileLogsFirewall, // Envia form pela solicitação do POST
             processData: false,
             contentType: false,
+            beforeSend: function(){
+                document.getElementById("progress-box-plan-corte").hidden = false;
+            },
             success: function (data) {
-                let chave = Object.keys(data)[0];
-                let valor = data[chave];
+                var progressUrl = `/celery-progress/${data["task_id"]}/`
+                CeleryProgressBarPlanCorte.initProgressBar(progressUrl, {
+                    progressBarId: 'progress-bar-plan-corte',
+                    progressBarMessageId: 'progress-bar-message-plan-corte',
+                    onSuccess: customSucess,
+                    onError: customError,
+                    onProgress: onProgressCustom
+                })
 
-                // Argumentos possíveis (tipo, mesagem, timeout(milisegundos))
-                messageNotification(chave,valor)
+                function customSucess(progressBarElement, progressBarMessageElement, result){
+                    let chave = Object.keys(result)[0];
+                    let valor = result[chave];
+
+                    if (chave === 'success') {
+                        progressBarMessageElement.innerHTML = "Sucesso";
+                        progressBarElement.style.backgroundColor = '#76ce60';
+
+                        // Argumentos possíveis (tipo, mensagem, timeout em milissegundos)
+                        messageNotification(chave, valor);
+                    } else {
+                        progressBarMessageElement.innerHTML = "Houve um erro inesperado: " + valor;
+                        progressBarElement.style.backgroundColor = '#dc4f63';
+
+                        // Argumentos possíveis (tipo, mensagem, timeout em milissegundos)
+                        messageNotification(chave, valor, 10000);
+                    }
+
+                    setTimeout(() => {
+                        document.getElementById("progress-box-plan-corte").hidden = true;
+
+                        if (chave === 'success') {
+                            window.location.reload(true);
+                        }
+                    }, 3000);
+                }
+
+                function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
+                    progressBarElement.style.backgroundColor = '#68a9ef';
+                    progressBarMessageElement.innerHTML = progress.description || "";
+                    progressBarElement.style.width = progress.percent + "%";
+                }
+
+                function customError(progressBarElement, progressBarMessageElement, excMessage) {
+                      let chave = Object.keys(excMessage)[0];
+                      let valor = excMessage[chave];
+                      progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + valor;
+                      progressBarElement.style.backgroundColor = '#dc4f63';
+
+                      // Argumentos possíveis (tipo, mensagem, timeout em milissegundos)
+                      messageNotification(chave, valor, 10000);
+                }
             },
             failure: function () {
                 // Argumentos possíveis (tipo, mesagem, timeout(milisegundos))

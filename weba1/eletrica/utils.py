@@ -5684,7 +5684,7 @@ def cadastro_de_bobinas_plano_de_corte(self, file, area, debug=False):
                 ObjPlanoDeCorte.tb_plano_corte_id_class_isol = ObjClassIsol
                 ObjPlanoDeCorte.tb_plano_corte_id_isol = ObjIsol
                 ObjPlanoDeCorte.tb_plano_corte_id_sec = ObjSecao
-                ObjPlanoDeCorte.tb_plano_corte_circuito = ObjFabricante
+                ObjPlanoDeCorte.tb_plano_corte_circuito = row['CIRCUITO']
                 ObjPlanoDeCorte.tb_plano_corte_formacao = row['CÓDIGO A1']
                 ObjPlanoDeCorte.tb_plano_corte_comprimento = row['COMPRIMENTO']
                 ObjPlanoDeCorte.save()
@@ -5693,7 +5693,7 @@ def cadastro_de_bobinas_plano_de_corte(self, file, area, debug=False):
                                       tb_plano_corte_id_area=ObjClassIsol,
                                       tb_plano_corte_id_class_isol=ObjIsol,
                                       tb_plano_corte_id_isol=ObjSecao,
-                                      tb_plano_corte_id_sec=ObjFabricante,
+                                      tb_plano_corte_id_sec=row['CIRCUITO'],
                                       tb_plano_corte_circuito=row['CÓDIGO A1'],
                                       tb_plano_corte_formacao=row['COMPRIMENTO'],
                                       tb_plano_corte_comprimento=row['TIPO FORMAÇÃO'])

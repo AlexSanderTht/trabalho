@@ -633,7 +633,7 @@ function swalAlert(titulo, texto, icone_img, btn){
 }
 
 
-// --------------------- Clase para receber respostas do celery ---------------------//
+// --------------------- Classe para receber respostas do celery ---------------------//
 let CeleryProgressBarBobinas = (function () {
     function onSuccessDefault(progressBarElement, progressBarMessageElement, result) {
         progressBarElement.style.backgroundColor = '#76ce60';
