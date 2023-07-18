@@ -539,5 +539,5 @@ function selectPartida(id) {
     document.getElementById('tipo-partida-cod').value = partida_with_ref[id]['Nome']
     document.getElementById('tipo-partida-desc').value = partida_with_ref[id]['Desc']
     document.getElementById('tipo-partida-search').value = partida_with_ref[id]['Nome']
-
+    document.querySelector('input[value="' + partida_with_ref[id]['Tipo'] + '"]').checked = true
 }
