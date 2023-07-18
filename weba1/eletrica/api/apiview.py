@@ -650,9 +650,9 @@ class TipoPartida(APIView):
 
     def post(self, request):
         """
-        Metodo de requisição post cadastra um novo sinal no banco
+        Metodo de requisição post cadastra um novo Tipo de Partida no banco
         """
-        serializer = SinaisSerializer(data=request.data)
+        serializer = TipoPartidaSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save()
             return JsonResponse({'success': True, 'data': 'Tipo de Partida cadastrado com sucesso!'})

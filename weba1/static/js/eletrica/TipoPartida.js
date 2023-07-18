@@ -541,3 +541,69 @@ function selectPartida(id) {
     document.getElementById('tipo-partida-search').value = partida_with_ref[id]['Nome']
     document.querySelector('input[value="' + partida_with_ref[id]['Tipo'] + '"]').checked = true
 }
+
+
+function adicionarPartida() {
+    if (id_partida == "" || document.getElementById('tipo-partida-search').value == ""){
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        var cdg = document.getElementById('tipo-partida-cod').value
+        var desc = document.getElementById('tipo-partida-desc').value
+        let tipo = document.querySelector('input[name="tipo-partida-options"]:checked').value
+
+
+        if (cdg == "" || desc == ""){
+            // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+            return swalAlert(false, 'Por favor, preencha todos os campos para poder cadastrar!', 'warning', false)
+        }
+
+        if (cdg.length > 30){
+            return swalAlert(false, 'O campo código aceita no máximo 30 caracteres!', 'warning', false)
+        }
+
+        if (desc.length > 100){
+            return swalAlert(false, 'O campo descrição aceita no máximo 100 caracteres!', 'warning', false)
+        }
+
+        if (tipo == ""){
+            return swalAlert(false, 'Favor, selecionar um critério!', 'warning', false)
+        }
+
+        $.ajax({
+              type: "POST",
+              headers:{'X-CSRFToken':csrftoken},
+              url: "TPartida/",
+              dataType: 'json',
+              data: { 'tb_tp_nome': cdg,
+                      'tb_tp_desc': desc,
+                      'tb_tp_tipo': tipo},
+
+              success: function(data){
+                  if (data['success'] == true){
+                  printPartidas()
+                  clean_all_forms_partida()
+                  return swalAlert(false, 'Cadastrado com sucesso!', 'success', false)
+                }
+                  else{
+                      return swalAlert(false, 'Já existe um Tipo de Partida com este código!', 'error', false)
+                  }
+              },
+              error: function (data) {
+                  clean_all_forms_partida()
+                  return swalAlert(false, 'Houve um erro ao cadastrar o Tipo de Partida!', 'error', false)
+            }
+          });
+        }
+                else {
+                    clean_all_forms_partida()
+                    return swalAlert(false, 'Já existe um Tipo de Partida com este código!', 'error', false)
+                }
+}
+
+
+function clean_all_forms_partida(id){
+    id_partida = id
+    document.getElementById('tipo-partida-search').value = ""
+    document.getElementById('tipo-partida-cod').value = ""
+    document.getElementById('tipo-partida-desc').value = ""
+    document.querySelector('input[name="tipo-partida-options"]').checked = false
+}
