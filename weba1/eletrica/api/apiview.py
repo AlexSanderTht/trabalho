@@ -681,8 +681,8 @@ class ManiTP(APIView):
                 except:
                     return JsonResponse({'success': False, 'error': 'Ocorreu um erro.'})
 
-    def delete(self, request, id):
-        tp = TbTipoPartida.objects.get(pk=id)
+    def delete(self, request, pk):
+        tp = TbTipoPartida.objects.get(pk=pk)
         try:
             tp.delete()
             return Response({'success': 'Tipo de Partida removido com sucesso'})

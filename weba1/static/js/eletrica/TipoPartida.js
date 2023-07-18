@@ -418,7 +418,6 @@ async function del_tp_ms(url, id_select, elements, tipo, url_all, tb_name, id_mo
           success: function (data){
               if (data['success']){
                   swal({
-                      title: "Atenção!",
                       text: (data['success']),
                       icon: 'success',
                       button: "Fechar",
