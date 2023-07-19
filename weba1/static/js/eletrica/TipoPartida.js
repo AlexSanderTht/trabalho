@@ -423,6 +423,7 @@ async function del_tp_ms(url, id_select, elements, tipo, url_all, tb_name, id_mo
                       button: "Fechar",
                   })
                   reset_forms(elements, tipo, url_all, tb_name, id_select, id_modal)
+                  printPartidas()
               }
               else{
                   swal({
@@ -432,6 +433,7 @@ async function del_tp_ms(url, id_select, elements, tipo, url_all, tb_name, id_mo
                       button: "Fechar",
                   })
                   reset_forms(elements, tipo, url_all, tb_name, id_select, id_modal)
+                  printPartidas()
               }
           },
           failure: function(error){
@@ -543,7 +545,6 @@ function selectPartida(id) {
 
 
 function adicionarPartida() {
-    if (id_partida == "" || document.getElementById('tipo-partida-search').value == ""){
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
         var cdg = document.getElementById('tipo-partida-cod').value
         var desc = document.getElementById('tipo-partida-desc').value
@@ -591,11 +592,6 @@ function adicionarPartida() {
                   return swalAlert(false, 'Houve um erro ao cadastrar o Tipo de Partida!', 'error', false)
             }
           });
-        }
-                else {
-                    clean_all_forms_partida()
-                    return swalAlert(false, 'Já existe um Tipo de Partida com este código!', 'error', false)
-                }
 }
 
 
