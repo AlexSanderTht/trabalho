@@ -606,13 +606,22 @@ df_lista_materiais = {key_item_estrutura_df: [], key_coda1_estrutura_df: [], key
 
 tampa = 'TAMPA'
 sem_tampa = 'SEM_TAMPA'
-nome_arquivo_material_log_txt = 'file_material_problem.txt'
+perfis = 'PERFIS'
+dwgs = 'DWGS'
+arquivos_com_ou_sem_tampa_log_txt = 'arquivos_com_ou_sem_tampa_log.txt'
+perfis_log_txt = 'perfis_log.txt'
+dwgs_log_txt = 'dwg_log.txt'
 dict_calc_materiais_pc = 'PC'
 dict_calc_materiais_quant = 'QUANT'
+dict_calc_materiais_len_band_eletro = 'LEN_BAN_ELET'
 column_material_qtd = 'QTD'
 column_material_compr = 'COMPR.'
 column_material_compr_total = 'COMPR.TOTAL'
 column_material_matcode = 'MATCODE'
+
+column_perfil_coda1 = 'Código do A1MAT'
+column_perfil_comprimento_total = 'COMP. TOTAL(Metros)'
+column_perfil_quantidade_total = ' Quant. de barras(6 metros)'
 
 delta_float = 0.000001
 
