@@ -274,7 +274,7 @@ function ChangeElementFilterAllDatas(id_select_all_datas, title_filter, id_eleme
 }
 
 async function GetValuesGrupos(){
-    let nome = document.getElementById('nome_tipos_gt').value
+    let nome = document.getElementById('nome_grupo_gt').value
     let tipo_selected = GetItemSelectedSelectMultiple('all_grupos_gt')
     var fields_error = []
     if(nome.length > 0 && nome.length <= 150){
