@@ -3254,22 +3254,25 @@ def create_tags_cabos_lig(ObjLig: TbLigacao, quant, formacao, sistema=None):
     if tipo_func != tipo_funcao_alimentacao:
         for quant_cabos in range(1, int(quant) + 1):
             tag_cabo = ''
-            for carac_num in range(2, 5 + 1):
+            for carac_num in range(2, 9 + 1):
                 ObjFTagCSinal = None
                 ObjFTagCAcess = None
                 if tipo_func == tipo_funcao_sinal:
                     ObjFTagCSinal = return_formacao_tag_caractere_sinal(ObjFTag, carac_num, ObjLig.tb_lig_id_sos)
+                    apply = bool(ObjFTagCSinal.tb_c_ft_sin_apply)
                     selected_option = ObjFTagCSinal.tb_c_ft_sin_selected_option
                     datas_carac = create_dict_for_ftag_carac(ObjFTagCSinal.tb_c_ft_sin_apply,
                                                              ObjFTagCSinal.tb_c_ft_sin_l_or_n)
                 else:
                     ObjFTagCAcess = return_formacao_tag_caractere_acessorio(ObjFTag, carac_num,
                                                                             ObjLig.tb_lig_id_acess_os)
+                    apply = bool(ObjFTagCAcess.tb_c_ft_acess_apply)
                     selected_option = ObjFTagCAcess.tb_c_ft_acess_selected_option
                     datas_carac = create_dict_for_ftag_carac(ObjFTagCAcess.tb_c_ft_acess_apply,
                                                              ObjFTagCAcess.tb_c_ft_acess_l_or_n)
-                tag_cabo += str(get_caractere_the_time(ObjLig, selected_option, datas_carac, quant_cabos,
-                                                       ObjFTagCSinal=ObjFTagCSinal, ObjFTagCAcess=ObjFTagCAcess))
+                if apply:
+                    tag_cabo += str(get_caractere_the_time(ObjLig, selected_option, datas_carac, quant_cabos,
+                                                           ObjFTagCSinal=ObjFTagCSinal, ObjFTagCAcess=ObjFTagCAcess))
             AllCabos[quant_cabos] = {key_tag_cabo: tag_selected_name + first_caractere + tag_cabo, key_nivel_cabo: None}
     else:
         if not sistema:
@@ -3288,14 +3291,15 @@ def create_tags_cabos_lig(ObjLig: TbLigacao, quant, formacao, sistema=None):
                         nivel_cabo = get_nivel_tensao_carga(ObjLig)
                         for quant_fase in range(1, fase + 1):
                             tag_cabo = ''
-                            for carac_num in range(2, 5 + 1):
+                            for carac_num in range(2, 9 + 1):
                                 ObjFTagC = return_formacao_tag_caractere(ObjFTag, carac_num, unipolar_ftag)
                                 datas_carac = create_dict_for_ftag_carac(ObjFTagC.tb_c_ft_apply,
                                                                          ObjFTagC.tb_c_ft_l_or_n)
-                                tag_cabo += str(get_caractere_the_time(ObjLig, ObjFTagC.tb_c_ft_selected_option,
-                                                                       datas_carac, quant_fase,
-                                                                       transform_fase_in_int_for_letter[quant_fase],
-                                                                       ObjFTagC=ObjFTagC))
+                                if bool(ObjFTagC.tb_c_ft_apply):
+                                    tag_cabo += str(get_caractere_the_time(ObjLig, ObjFTagC.tb_c_ft_selected_option,
+                                                                           datas_carac, quant_cabos,
+                                                                           transform_fase_in_int_for_letter[quant_fase],
+                                                                           ObjFTagC=ObjFTagC))
                             AllCabos[f'{quant_cabos}-{transform_fase_in_int_for_letter[quant_fase]}'] = \
                                 {key_tag_cabo: tag_selected_name + first_caractere + tag_cabo,
                                  key_nivel_cabo: nivel_cabo}
@@ -3304,23 +3308,25 @@ def create_tags_cabos_lig(ObjLig: TbLigacao, quant, formacao, sistema=None):
                         ObjFTag = return_formacao_tag(ObjOs, fase)
                         tag_selected_name = verify_and_return_tag_selected(ObjLig, ObjFTag.tb_ft_tag_selected)
                         first_caractere = ObjFTag.tb_ft_first_caractere if ObjFTag.tb_ft_first_caractere else ''
-                        for carac_num in range(2, 5 + 1):
+                        for carac_num in range(2, 9 + 1):
                             ObjFTagC = return_formacao_tag_caractere(ObjFTag, carac_num, unipolar_ftag)
                             datas_carac = create_dict_for_ftag_carac(ObjFTagC.tb_c_ft_apply, ObjFTagC.tb_c_ft_l_or_n)
-                            tag_cabo += str(get_caractere_the_time(ObjLig, ObjFTagC.tb_c_ft_selected_option,
-                                                                   datas_carac, quant_cabos, ObjFTagC=ObjFTagC))
+                            if bool(ObjFTagC.tb_c_ft_apply):
+                                tag_cabo += str(get_caractere_the_time(ObjLig, ObjFTagC.tb_c_ft_selected_option,
+                                                                       datas_carac, quant_cabos, ObjFTagC=ObjFTagC))
                         AllCabos[f'{quant_cabos}-{fase}'] = {key_tag_cabo: tag_selected_name + first_caractere +
                                                                            tag_cabo, key_nivel_cabo: fase}
         else:
             for quant_cabos in range(1, int(quant) + 1):
                 tag_cabo = ''
                 nivel_cabo = get_nivel_tensao_carga(ObjLig)
-                for carac_num in range(2, 5 + 1):
+                for carac_num in range(2, 9 + 1):
                     ObjFTagC = return_formacao_tag_caractere(ObjFTag, carac_num, multipolar_ftag)
                     selected_option = ObjFTagC.tb_c_ft_selected_option
                     datas_carac = create_dict_for_ftag_carac(ObjFTagC.tb_c_ft_apply, ObjFTagC.tb_c_ft_l_or_n)
-                    tag_cabo += str(get_caractere_the_time(ObjLig, selected_option, datas_carac, quant_cabos,
-                                                           ObjFTagC=ObjFTagC))
+                    if bool(ObjFTagC.tb_c_ft_apply):
+                        tag_cabo += str(get_caractere_the_time(ObjLig, selected_option, datas_carac, quant_cabos,
+                                                               ObjFTagC=ObjFTagC))
                 AllCabos[quant_cabos] = {key_tag_cabo: tag_selected_name + first_caractere + tag_cabo,
                                          key_nivel_cabo: nivel_cabo}
     return AllCabos
