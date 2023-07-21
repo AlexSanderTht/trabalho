@@ -846,35 +846,53 @@ create table if not exists tb_gerenciar_tipicos_areas(
     unique key(tb_gt_areas_nome)
 );
 
-create table if not exists tb_gerenciar_tipicos_tipos_sus_fix(
-    tb_gt_sus_fix_id int auto_increment,
-    tb_gt_sus_fix_nome varchar(150) not null,
-    tb_gt_sus_fix_sustentacao enum('PERFIS DE FIXAÇÃO', 'PERFIS DE SUSTENTAÇÃO', 'FIXAÇÃO DE BANDEJA', 'FIXAÇÃO DO SUPORTE', 'FIXAÇÃO ENTRE PERFILADOS') not null,
-    primary key(tb_gt_sus_fix_id),
-    unique key(tb_gt_sus_fix_nome)
+create table if not exists tb_gerenciar_tipicos_materiais(
+    tb_gt_mat_id int auto_increment,
+    tb_gt_mat_nome varchar(100) not null,
+    tb_gt_mat_desc varchar(240) not null,
+    primary key(tb_gt_mat_id),
+    unique key(tb_gt_mat_nome)
 );
 
-create table if not exists tb_gerenciar_tipicos_items_sus_fix(
-    tb_gt_items_sus_fix_id int auto_increment,
-    tb_gt_items_sus_fix_nome varchar(150) not null,
-    tb_gt_items_sus_id_tipo int not null,
-    primary key(tb_gt_items_sus_fix_id),
-    foreign key(tb_gt_items_sus_id_tipo) references tb_gerenciar_tipicos_tipos_sus_fix(tb_gt_sus_fix_id) on delete cascade
+create table if not exists tb_gerenciar_tipicos_grupos(
+    tb_gt_gp_id int auto_increment,
+    tb_gt_gp_nome varchar(240) not null,
+    primary key(tb_gt_gp_id),
+    unique key(tb_gt_gp_nome)
 );
 
-create table if not exists tb_gerenciar_tipicos_materiais_sus_fix(
-    tb_gt_mat_sus_fix_id int auto_increment,
-    tb_gt_mat_sus_fix_id_os int not null,
-    tb_gt_mat_sus_fix_id_area int not null,
-    tb_gt_mat_sus_fix_id_items int not null,
-    tb_gt_mat_sus_fix_material_code varchar(60) not null,
-    tb_gt_mat_sus_fix_quant int not null,
-    primary key(tb_gt_mat_sus_fix_id),
-    foreign key(tb_gt_mat_sus_fix_id_os) references tb_os_projeto(tb_os_p_id) on delete cascade,
-    foreign key(tb_gt_mat_sus_fix_id_area) references tb_gerenciar_tipicos_areas(tb_gt_areas_id) on delete cascade,
-    foreign key(tb_gt_mat_sus_fix_id_items) references tb_gerenciar_tipicos_items_sus_fix(tb_gt_items_sus_fix_id) on delete cascade,
-    unique key(tb_gt_mat_sus_fix_id_os, tb_gt_mat_sus_fix_id_area, tb_gt_mat_sus_fix_id_items)
+create table if not exists tb_gerenciar_tipicos_gps_bandejas(
+    tb_gt_gp_band_id int auto_increment,
+    tb_gt_gp_band_tipo enum('BANDEJA', 'ELETROCALHA') not null,
+    tb_gt_gp_band_vista_planta tinyint not null,
+    tb_gt_gp_band_nome varchar(80) not null,
+    primary key(tb_gt_gp_band_id),
+    unique key(tb_gt_gp_band_nome)
+);
 
+create table if not exists tb_gerenciar_tipicos_mats_gp(
+    tb_gt_mt_gp_id int auto_increment,
+    tb_gt_mt_gp_id_mat int not null,
+    tb_gt_mt_gp_id_gp int,
+    tb_gt_mt_gp_id_gp_band int,
+    primary key(tb_gt_mt_gp_id),
+    foreign key(tb_gt_mt_gp_id_mat) references tb_gerenciar_tipicos_materiais(tb_gt_mat_id) on delete cascade,
+    foreign key(tb_gt_mt_gp_id_gp) references tb_gerenciar_tipicos_grupos(tb_gt_gp_id) on delete cascade,
+    foreign key(tb_gt_mt_gp_id_gp_band) references tb_gerenciar_tipicos_gps_bandejas(tb_gt_gp_band_id) on delete cascade,
+    unique key(tb_gt_mt_gp_id_mat, tb_gt_mt_gp_id_gp, tb_gt_mt_gp_id_gp_band)
+);
+
+create table if not exists tb_gerenciar_tipicos_mats_codes(
+    tb_gt_mt_cd_id int auto_increment,
+    tb_gt_mt_cd_id_area int not null,
+    tb_gt_mt_cd_id_os int not null,
+    tb_gt_mt_cd_id_mat int not null,
+    tb_gt_mt_cd_cod_mat varchar(60) not null,
+    primary key(tb_gt_mt_cd_id),
+    foreign key(tb_gt_mt_cd_id_area) references tb_gerenciar_tipicos_areas(tb_gt_areas_id) on delete cascade,
+    foreign key(tb_gt_mt_cd_id_os) references tb_os_projeto(tb_os_p_id) on delete cascade,
+    foreign key(tb_gt_mt_cd_id_mat) references tb_gerenciar_tipicos_materiais(tb_gt_mat_id) on delete cascade,
+    unique key(tb_gt_mt_cd_id_area, tb_gt_mt_cd_id_os, tb_gt_mt_cd_id_mat)
 );
 
 CREATE TABLE IF NOT EXISTS tb_blocks_tipicos_band_elet(
@@ -899,14 +917,13 @@ create table if not exists tb_gt_templates(
     tb_gt_tem_file varchar(255) not null,
     tb_gt_tem_tipico varchar(80) not null,
     tb_gt_tem_img_template varchar(255) not null,
-    tb_gt_tem_num_fixacao float not null,
-    tb_gt_tem_num_perfilados float not null,
     tb_gt_tem_x_footer float not null,
     tb_gt_tem_y_footer float not null,
     tb_gt_tem_x_table float not null,
     tb_gt_tem_y_table float not null,
     tb_gt_tem_x_logo float not null,
     tb_gt_tem_y_logo float not null,
+    tb_tb_tem_vista_em_plata int not null,
     primary key(tb_gt_tem_id),
     unique key(tb_gt_tem_tipico)
 );
@@ -915,11 +932,13 @@ create table if not exists tb_gt_templates_items(
     tb_gt_tem_i_id int auto_increment,
     tb_gt_tem_i_id_file int not null,
     tb_gt_tem_i_num int not null,
-    tb_gt_tem_i_sus enum('PERFIS DE FIXAÇÃO', 'PERFIS DE SUSTENTAÇÃO', 'FIXAÇÃO DE BANDEJA', 'FIXAÇÃO DE ELETROCALHA', 'FIXAÇÃO DO SUPORTE', 'FIXAÇÃO ENTRE PERFILADOS', 'code') not null,
-    tb_gt_tem_i_code varchar(60),
-    tb_gt_tem_i_qntd float,
+    tb_gt_tem_i_id_gt_mat int not null,
+    tb_gt_tem_i_id_gt_gp int not null,
+    tb_gt_tem_i_quant int not null,
     primary key(tb_gt_tem_i_id),
     foreign key(tb_gt_tem_i_id_file) references tb_gt_templates(tb_gt_tem_id) on delete cascade,
+    foreign key(tb_gt_tem_i_id_gt_mat) references tb_gerenciar_tipicos_materiais(tb_gt_mat_id) on delete cascade,
+    foreign key(tb_gt_tem_i_id_gt_gp) references tb_gerenciar_tipicos_grupos(tb_gt_gp_id) on delete cascade,
     unique key(tb_gt_tem_i_id_file, tb_gt_tem_i_num)
 );
 
@@ -1137,6 +1156,8 @@ CREATE TABLE if NOT EXISTS tb_lst_mat_de_para_tampas(
     tb_lst_mat_dpt_band_ele enum('BANDEJA','ELETROCALHA') not null,
     tb_lst_mat_dpt_cod varchar(80) not null,
     tb_lst_mat_dpt_cod_tampa varchar(80) not null,
+    tb_lst_mat_dpt_presilha varchar(80) not null,
+    tb_lst_mat_dpt_quant float not null,
     primary key(tb_lst_mat_dpt_id),
     foreign key(tb_lst_mat_dpt_id_os) references tb_os_projeto(tb_os_p_id) on delete cascade,
     foreign key(tb_lst_mat_dpt_id_tipo_mat) references tb_lst_mat_tipo_materiais(tb_lst_mat_tipo_mater_id) on delete cascade

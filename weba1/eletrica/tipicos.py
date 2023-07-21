@@ -52,7 +52,7 @@ class CadControl:
             self.win32.ActiveDocument.close()
         else:
             self.win32.ActiveDocument.Close()
-        sleep(1)
+        sleep(2)
 
     def modelspace(self, file_path):
         if self.versao_cad == ver_cad_2008:
@@ -195,6 +195,76 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
         progress.set_progress(3, 4, 'Preenchendo Excel')
     tmp = create_excel_rev0_lst_mat(soma_quant_coda1, file_xlsx, tmp, lst_files_errors=list_erros)
     return zip_path(tmp)
+
+
+def meterials_from_dwg(acad_obj: CadControl, path_dwg):
+    acadModel = acad_obj.modelspace(path_dwg)
+    dict_materials = dict()
+    list_cod_a1_error = list()
+    multiplicador_quant = 0
+    try:
+        for entity in acadModel:
+            name = entity.EntityName
+            if name == 'AcDbBlockReference':
+                HasAttributes = entity.HasAttributes
+                if HasAttributes:
+                    key = None
+                    list_valid_block = [True if attrib.TagString in list_itens_block_tipico else False
+                                        for attrib in entity.GetAttributes()]
+                    block_tipico_is_valid = True
+                    for i in list_valid_block:
+                        if not i:
+                            block_tipico_is_valid = False
+
+                    list_valid_block_ext = [True if attrib.TagString in list_itens_block_externo_tipico else False
+                                            for attrib in entity.GetAttributes()]
+
+                    block_externo_is_valid = True
+                    for i in list_valid_block_ext:
+                        if not i:
+                            block_externo_is_valid = False
+
+                    if block_tipico_is_valid:
+                        quant = ''
+                        material = ''
+                        for attrib in entity.GetAttributes():
+                            if attrib.TagString == name_block_tipico_coda1:
+                                material = return_data_field_in_tb_material('material_code', attrib.TextString)
+                                if material == '-':
+                                    list_cod_a1_error.append(attrib.TextString)
+                                    break
+                            if attrib.TagString == name_block_tipico_quant:
+                                quant = attrib.TextString
+
+                        if quant and material and (material != '-'):
+                            if material in dict_materials:
+                                dict_materials[material] += convert_to_float(quant)
+                            else:
+                                dict_materials[material] = convert_to_float(quant)
+
+                    if block_externo_is_valid:
+                        for attrib in entity.GetAttributes():
+                            if attrib.TagString == 'QUANT':
+                                mult = attrib.TextString
+                                multiplicador_quant = convert_to_float(mult)  # pega o valor de QUANT global
+                                break
+        if not dict_materials:
+            raise Exception('Típico não tem nenhuma informação de material!\n')
+        # Cria o DataFrame
+        if list_cod_a1_error:
+            raise Exception("Há códigos de materias que não existem no banco!\n")
+    except Exception as e:
+        adicional_string = ''
+        if list_cod_a1_error:
+            adicional_string = "Materiais não encontrados: " + ','.join(list_cod_a1_error)
+        acad_obj.close()
+        return False, f'{e}{adicional_string}'
+
+    for key, value in dict_materials.items():
+        dict_materials[key] = value * multiplicador_quant
+
+    acad_obj.close()
+    return True, dict_materials
 
 
 def create_excel_rev0_lst_mat(df, dir_template, tmp, lst_files_errors=None):
@@ -1242,35 +1312,33 @@ def controle_tipicos_materiais_os(ObjOs):
     -------
     O dicionario
     """
-    materiais_os = TbGerenciarTipicosMateriaisSusFix.objects.filter(tb_gt_mat_sus_fix_id_os=ObjOs)
-    dict_structure_prin = {ObjMateriais.tb_gt_mat_sus_fix_id_items.tb_gt_items_sus_id_tipo.tb_gt_sus_fix_nome: {} for ObjMateriais in materiais_os}
-    all_items = {ObjMaterial.tb_gt_mat_sus_fix_id_items.tb_gt_items_sus_fix_nome: {} for ObjMaterial in materiais_os}
-    for ObjMaterial in materiais_os:
-        all_items[ObjMaterial.tb_gt_mat_sus_fix_id_items.tb_gt_items_sus_fix_nome][ObjMaterial.tb_gt_mat_sus_fix_id_area.tb_gt_areas_nome] = {
-            'code': ObjMaterial.tb_gt_mat_sus_fix_material_code, 'quant': ObjMaterial.tb_gt_mat_sus_fix_quant
-        }
-    for ObjMaterial in materiais_os:
-        dict_structure_prin[ObjMaterial.tb_gt_mat_sus_fix_id_items.tb_gt_items_sus_id_tipo.tb_gt_sus_fix_nome] = {}
-    for ObjMaterial in materiais_os:
-        dict_structure_prin[ObjMaterial.tb_gt_mat_sus_fix_id_items.tb_gt_items_sus_id_tipo.tb_gt_sus_fix_nome][ObjMaterial.tb_gt_mat_sus_fix_id_items.tb_gt_items_sus_fix_nome] = all_items[ObjMaterial.tb_gt_mat_sus_fix_id_items.tb_gt_items_sus_fix_nome]
-    all_areas = list({ObjMaterial.tb_gt_mat_sus_fix_id_area.tb_gt_areas_nome for ObjMaterial in materiais_os})
-    dict_return = {}
-    for tipo in dict_structure_prin:
-        dict_areas = {area: []for area in all_areas}
-        dict_item = {'item': []}
-        new_dict = {**dict_item, **dict_areas}
-        for item in dict_structure_prin[tipo]:
-            new_dict['item'].append(item)
-            areas_appended = []
-            for area in dict_structure_prin[tipo][item]:
-                areas_appended.append(area)
-                new_dict[area].append(f"{dict_structure_prin[tipo][item][area]['code']}/{dict_structure_prin[tipo][item][area]['quant']}")
-            for key in new_dict:
-                if key != 'item':
-                    if not key in areas_appended:
-                        new_dict[key].append(None)
-        dict_return[tipo] = new_dict
-    return dict_return
+    all_objs_mats_cods = TbGerenciarTipicosMatsCodes.objects.filter(tb_gt_mt_cd_id_os=ObjOs)
+    col_mat = 'Materiais'
+    list_header_table = []
+    for ObjMatCode in all_objs_mats_cods:
+        list_header_table.append(ObjMatCode.tb_gt_mt_cd_id_area.tb_gt_areas_nome)
+    list_header_table = list(set(list_header_table))
+    list_header_table.insert(0, col_mat)
+    dict_table_return = {col: [] for col in list_header_table}
+    all_objs_mats = TbGerenciarTipicosMateriais.objects.all()
+    for ObjMat in all_objs_mats:
+        search_objs_mats_code_os = TbGerenciarTipicosMatsCodes.objects.filter(tb_gt_mt_cd_id_os=ObjOs,
+                                                                              tb_gt_mt_cd_id_mat=ObjMat)
+        if search_objs_mats_code_os:
+            dict_table_return[col_mat].append(ObjMat.tb_gt_mat_nome)
+            areas_use = []
+            for ObjMatCode in search_objs_mats_code_os:
+                dict_table_return[ObjMatCode.tb_gt_mt_cd_id_area.tb_gt_areas_nome].append(ObjMatCode.tb_gt_mt_cd_cod_mat)
+                areas_use.append(ObjMatCode.tb_gt_mt_cd_id_area.tb_gt_areas_nome)
+            for col in dict_table_return:
+                if col != col_mat:
+                    if not col in areas_use:
+                        dict_table_return[col].append('-')
+    return dict_table_return
+
+
+
+
 
 
 def verify_material_code_controle_tipicos(material_code):
@@ -1339,10 +1407,9 @@ def register_files_templates_gerenciar_tipicos(self, file_dwg, datas_items, debu
         ObjTemplate.tb_gt_tem_y_footer = datas_items['y_footer']
         ObjTemplate.tb_gt_tem_x_table = datas_items['x_table']
         ObjTemplate.tb_gt_tem_y_table = datas_items['y_table']
-        ObjTemplate.tb_gt_tem_num_fixacao = datas_items['num_fix']
-        ObjTemplate.tb_gt_tem_num_perfilados = datas_items['num_perf']
         ObjTemplate.tb_gt_tem_x_logo = datas_items['x_logo']
         ObjTemplate.tb_gt_tem_y_logo = datas_items['y_logo']
+        ObjTemplate.tb_tb_tem_vista_em_plata = datas_items['vista_em_planta']
         search_items_delete = TbGtTemplatesItems.objects.filter(tb_gt_tem_i_id_file=ObjTemplate)
         for ObjItemTemplate in search_items_delete:
             ObjItemTemplate.delete()
@@ -1350,16 +1417,18 @@ def register_files_templates_gerenciar_tipicos(self, file_dwg, datas_items, debu
     else:
         ObjTemplate = TbGtTemplates(tb_gt_tem_file=new_dir_file, tb_gt_tem_tipico=tipico, tb_gt_tem_img_template=dir_img, tb_gt_tem_x_footer=datas_items['x_footer'],
                                     tb_gt_tem_y_footer=datas_items['y_footer'], tb_gt_tem_x_table=datas_items['x_table'],
-                                    tb_gt_tem_y_table=datas_items['y_table'], tb_gt_tem_num_fixacao=datas_items['num_fix'],
-                                    tb_gt_tem_num_perfilados=datas_items['num_perf'], tb_gt_tem_x_logo
-                                    =datas_items['x_logo'], tb_gt_tem_y_logo=datas_items['y_logo'])
+                                    tb_gt_tem_y_table=datas_items['y_table'], tb_gt_tem_x_logo=datas_items['x_logo'],
+                                    tb_gt_tem_y_logo=datas_items['y_logo'], tb_tb_tem_vista_em_plata=datas_items['vista_em_planta'])
         action = 'criado'
     ObjTemplate.save()
-    for dict_item in items:
-        ObjItemTemplate = TbGtTemplatesItems(tb_gt_tem_i_id_file=ObjTemplate, tb_gt_tem_i_num=dict_item['ITEM'],
-                                             tb_gt_tem_i_sus=dict_item['SUS'],
-                                             tb_gt_tem_i_code=convert_empty_str_for_none(dict_item['CODE']),
-                                             tb_gt_tem_i_qntd=convert_empty_str_for_none(dict_item['QNT']))
+    for key, dict_item in items.items():
+        ObjMaterialSup = TbGerenciarTipicosMateriais.objects.get(pk=convert_to_int(dict_item['id_materiais']))
+        ObjGrupSup = TbGerenciarTipicosGrupos.objects.get(pk=convert_to_int(dict_item['id_grupo']))
+        ObjItemTemplate = TbGtTemplatesItems(tb_gt_tem_i_id_file=ObjTemplate,
+                                             tb_gt_tem_i_num=key,
+                                             tb_gt_tem_i_id_gt_mat=ObjMaterialSup,
+                                             tb_gt_tem_i_id_gt_gp=ObjGrupSup,
+                                             tb_gt_tem_i_quant=convert_to_int(dict_item['quantidade']))
         ObjItemTemplate.save()
     return f'Tipico {tipico} {action} com sucesso!!'
 
@@ -1369,13 +1438,13 @@ def reduce_names_cards_dwgs_exists(name):
 
 
 def copy_os_controle_tipicos(ObjOsCopy, ObjOsPaste):
-    search_registers_exists_os_paste = TbGerenciarTipicosMateriaisSusFix.objects.filter(tb_gt_mat_sus_fix_id_os=ObjOsPaste)
-    for ObjMaterialSusFixOsPaste in search_registers_exists_os_paste:
-        ObjMaterialSusFixOsPaste.delete()
-    for ObjMaterialSusFixOsCopy in TbGerenciarTipicosMateriaisSusFix.objects.filter(tb_gt_mat_sus_fix_id_os=ObjOsCopy):
-        NewObjMaterial = ObjMaterialSusFixOsCopy
+    search_registers_exists_os_paste = TbGerenciarTipicosMatsCodes.objects.filter(tb_gt_mt_cd_id_os=ObjOsPaste)
+    for ObjMatCodeOsPaste in search_registers_exists_os_paste:
+        ObjMatCodeOsPaste.delete()
+    for ObjMatCodeOsCopy in TbGerenciarTipicosMatsCodes.objects.filter(tb_gt_mt_cd_id_os=ObjOsCopy):
+        NewObjMaterial = ObjMatCodeOsCopy
         NewObjMaterial.pk = None
-        NewObjMaterial.tb_gt_mat_sus_fix_id_os = ObjOsPaste
+        NewObjMaterial.tb_gt_mt_cd_id_os = ObjOsPaste
         NewObjMaterial.save()
     return f'Materiais da OS {ObjOsCopy.tb_os_p_num} copiados para a OS {ObjOsPaste.tb_os_p_num}!!'
 
@@ -1409,3 +1478,13 @@ def register_update_tipo_mat_fc(datas_front):
     return f"{datas_front['nome']} salvo!!"
 
 
+def convert_to_int(numb):
+    """
+    Função para converter um numero para inteiro e retornar zero caso não seja possivel
+    :param numb: str() valor a ser convertido
+    :return: int() valor convertido
+    """
+    try:
+        return int(numb)
+    except ValueError:
+        return 0

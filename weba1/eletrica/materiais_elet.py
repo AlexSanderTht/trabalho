@@ -14,20 +14,19 @@ from celery_progress.backend import ProgressRecorder
 from .tipicos import CadControl
 from copy import deepcopy
 from .tipicos import *
-
+from math import ceil
 
 @shared_task(bind=True, name='materiais_elet.create_list_materials')
-def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, num_os, tipo_material, band_ele, len_trecho_reto, check_sapino=False, check_fabricante=False, debug=False):
+def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, list_files_perfil, list_files_dwg,  num_os, check_sapino=False, check_fabricante=False, debug=False):
     """
     Função que recebe varias arquivos para listas de materiais ja separados para calcular materiais de tampa ou não, depois disso
     encontra a partir dos filtros cadastrados as grapas e cria a lista de materiais.
     :param self: paramentro da shared task
     :param list_files_com_tampa: list() lista com todos os arquivos com tampa
     :param list_files_sem_tampa:  list() lista com todos os arquivos sem tampa
+    :param list_files_perfil: list() lista com todos os arquivos de perfis
+    :param list_files_dwg:  list() lista com todos os arquivos dwgs
     :param num_os: str() número da os
-    :param tipo_material: str() tipo de material cadastrado no front para diferenciar os vários cadastramentos das talas
-    :param band_ele: str() 'ELETROCALHA' OU 'BANDEJA'
-    :param len_trecho_reto: float() valores padrões '3' ou '6'
     :param check_sapino: bool() True para contabilizar o sapno na descrição do material
     :param check_fabricante: bool() True para contabilizar o fabricante na descrição do material
     :param debug: bool() Booleano para debugar a função quando for necessário
@@ -38,12 +37,20 @@ def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, num_
         total_list_files.extend([(tampa, file) for file in list_files_com_tampa])
     if list_files_sem_tampa:
         total_list_files.extend([(sem_tampa, file) for file in list_files_sem_tampa])
-
+    if list_files_perfil:
+        total_list_files.extend([(perfis, file) for file in list_files_perfil])
+    if list_files_dwg:
+        total_list_files.extend([(dwgs, file) for file in list_files_dwg])
+    acad_obj = CadControl()
     path_to_save = create_path()
     dict_materiais = dict() # dicionário composto por {'codigo_material': {'PC': 0.0, 'QUANT': 0.0}}
+    dict_materiais_tampas = dict()  # dicionário composto por {'codigo_material': {'PC': 0.0, 'QUANT': 0.0, 'LEN_BAN_ELET': (3 OU 6)}} apenas para contabilizar tampas
     dict_total_materiais = dict()
-
-    file_error = open(path_to_save + '\\' + nome_arquivo_material_log_txt, 'w+')
+    dict_materiais_dwgs = dict()
+    dict_materiais_perfis = dict()
+    file_error_com_sem_tampa = open(path_to_save + '\\' + arquivos_com_ou_sem_tampa_log_txt, 'w+')
+    file_error_perfis = open(path_to_save + '\\' + perfis_log_txt, 'w+')
+    file_error_dwg = open(path_to_save + '\\' + dwgs_log_txt, 'w+')
 
     if not debug:
         progress = ProgressRecorder(create_list_materials)
@@ -54,59 +61,132 @@ def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, num_
     # inteira das peças na chave 'PC'
     # e guarga também a quantidade em 'QUANT' em milimetro da peça caso haja valores quebrados para peça E além disso
     # guarda 'dict_total_materiais' que o dicionário que vai armazenar todos os materiais
+    index_tamanho_trecho_reto = 0
+    index_file = 1
     for index_files, tuple_total_list in enumerate(total_list_files):
-        check_tampa, file_tampa = tuple_total_list
-        name_file = str(file_tampa).split('\\')[-1]
-        df_com_tampa = pd.read_excel(file_tampa, index_col=None, header=0, usecols=[column_material_qtd,
-                                                                                    column_material_compr,
-                                                                                    column_material_compr_total,
-                                                                                    column_material_matcode])
-        len_file = len(df_com_tampa)
-        for index, row in df_com_tampa.iterrows():
-            if not debug:
-                progress.set_progress(round((index_files * index), 2), round((total_arquivos * len_file), 2), f'Coletando materiais do arquivo {name_file}, {index} de  {len_file}')
-            dict_material_aux = count_quant_material(row[column_material_qtd], row[column_material_compr], row[column_material_compr_total])
 
-            if row[column_material_matcode] in dict_materiais: # adicionando materiais da lista
-                didc_map_aux = dict_materiais[row[column_material_matcode]]
-                didc_map_aux[dict_calc_materiais_pc] += dict_material_aux[dict_calc_materiais_pc]
-                didc_map_aux[dict_calc_materiais_quant] += dict_material_aux[dict_calc_materiais_quant]
-            else:
-                dict_materiais[row[column_material_matcode]] = dict_material_aux
+        file_type, path_file = tuple_total_list
 
-            dict_total_materiais_aux = find_tala_from_matcode(row[column_material_matcode], tipo_material, band_ele, num_os)
-            if dict_total_materiais_aux:
-                for key, value in dict_total_materiais_aux.items():
-                    if key in dict_total_materiais:
-                        dict_total_materiais[key] += value
-                    else:
-                        dict_total_materiais[key] = value
-            else:
-                file_error.write(f'Arquivo: {name_file}, com o código {row[column_material_matcode]} não possui um filtro compativel \n')
-
-            if check_tampa == tampa:
-                codigo_tampa = find_de_para_tampa(num_os, tipo_material, band_ele, row[column_material_matcode])
-                if not codigo_tampa:
-                    file_error.write(f'Arquivo: {name_file}, com o código {row[column_material_matcode]} Não possui uma tampa cadastrada \n')
+        if file_type == tampa or file_type == sem_tampa:
+            try:
+                len_trecho_reto = convert_to_float(path_file[index_tamanho_trecho_reto])
+                path_file = path_file[index_file]
+                extention = find_extention_file(path_file)
+                name_file = str(path_file).split('\\')[-1]
+                if extention == 'CSV':
+                    df_com_tampa = pd.read_csv(path_file, index_col=None, header=0, usecols=[column_material_qtd,
+                                                                                               column_material_compr,
+                                                                                               column_material_compr_total,
+                                                                                               column_material_matcode],
+                                                encoding='unicode_escape', delimiter=';')
                 else:
+                    df_com_tampa = pd.read_excel(path_file, index_col=None, header=0, usecols=[column_material_qtd,
+                                                                                                column_material_compr,
+                                                                                                column_material_compr_total,
+                                                                                                column_material_matcode])
 
-                    if codigo_tampa in dict_materiais:  # faz a mesma coisa com o trecho reto para contabilizar igual
-                        didc_map_aux = dict_materiais[codigo_tampa]
-                        didc_map_aux[dict_calc_materiais_pc] += dict_material_aux[dict_calc_materiais_pc]
-                        didc_map_aux[dict_calc_materiais_quant] += dict_material_aux[dict_calc_materiais_quant]
+                len_file = len(df_com_tampa)
+                for index, row in df_com_tampa.iterrows():
+                    if not debug:
+                        progress.set_progress(round((index_files * index), 2), round((total_arquivos * len_file), 2), f'Coletando materiais do arquivo {name_file}, {index} de  {len_file}')
+                    dict_material_aux = count_quant_material(row[column_material_qtd], row[column_material_compr], row[column_material_compr_total])
+                    dict_material_aux[dict_calc_materiais_len_band_eletro] = len_trecho_reto
+                    if file_type == sem_tampa:
+                        if row[column_material_matcode] in dict_materiais: # adicionando materiais da lista
+                            didc_map_aux = dict_materiais[row[column_material_matcode]]
+                            didc_map_aux[dict_calc_materiais_pc] += dict_material_aux[dict_calc_materiais_pc]
+                            didc_map_aux[dict_calc_materiais_quant] += convert_to_float(dict_material_aux[dict_calc_materiais_quant])
+                        else:
+                            dict_materiais[row[column_material_matcode]] = dict_material_aux
+
+                        dict_total_materiais_aux = find_tala_from_matcode(row[column_material_matcode], num_os)
+                        if dict_total_materiais_aux:
+                            for key, value in dict_total_materiais_aux.items():
+                                add_value_into_dict(dict_total_materiais, key, value)
+                        else:
+                            file_error_com_sem_tampa.write(f'Arquivo: {name_file}, com o código {row[column_material_matcode]} não possui um filtro compativel \n')
                     else:
-                        dict_materiais[codigo_tampa] = deepcopy(dict_material_aux)
+                        material_tampa, material_presilha, quant_presilha = find_de_para_tampa(num_os, row[column_material_matcode])
+                        if not material_tampa:
+                            file_error_com_sem_tampa.write(f'Arquivo: {name_file}, com o código {row[column_material_matcode]} Não possui uma tampa cadastrada \n')
+                            continue
+                        else:
+                            if row[column_material_matcode] in dict_materiais: # adicionando materiais da lista
+                                didc_map_aux = dict_materiais_tampas[row[column_material_matcode]]
+                                didc_map_aux[dict_calc_materiais_pc] += dict_material_aux[dict_calc_materiais_pc]
+                                didc_map_aux[dict_calc_materiais_quant] += dict_material_aux[dict_calc_materiais_quant]
+                                didc_map_aux[dict_calc_materiais_len_band_eletro] = len_trecho_reto
+                            else:
+                                dict_materiais_tampas[row[column_material_matcode]] = dict_material_aux
+            except:
+                file_name = str(path_file).split('\\')[-1]
+                file_error_com_sem_tampa.write(f'Houve um problema ao abrir o arquivo {file_name}\n')
+                continue
+        elif file_type == perfis:
+            file_name = str(path_file).split('\\')[-1]
+            if not debug:
+                progress.set_progress(round(index_files, 2), round(total_arquivos, 2),
+                                      f'Coletando materiais do arquivo {file_name}')
+            try:
+                extention = find_extention_file(path_file)
+                if extention == 'CSV':
+                    df_com_tampa = pd.read_csv(path_file, index_col=None, header=0, usecols=[column_perfil_coda1, column_perfil_comprimento_total, column_perfil_quantidade_total], encoding='unicode_escape', delimiter=';')
+                else:
+                    df_com_tampa = pd.read_excel(path_file, index_col=None, header=0, usecols=[column_perfil_coda1, column_perfil_comprimento_total, column_perfil_quantidade_total])
 
-    file_error.close()
+                for index, row in df_com_tampa.iterrows():
+                    material = return_data_field_in_tb_material('material_code', row[column_perfil_coda1])
+                    if material == '-':
+                        file_error_perfis.write(f"{str(row)} -> não há um código de material para essa linha\n")
+                    else:
+                        quant_perfil = ceil(convert_to_float(row[column_perfil_comprimento_total]) / 6) * 6
+                        add_value_into_dict(dict_materiais_perfis, material, quant_perfil)
+            except:
+                file_error_perfis.write(f'Houve um problema ao processar o arquivo {file_name}\n')
+                continue
+        elif file_type == dwgs:
+            file_name = str(path_file).split('\\')[-1]
+            if not debug:
+                progress.set_progress(round(index_files, 2), round(total_arquivos, 2),
+                                      f'Coletando materiais do arquivo {file_name}')
+            try:
+                result, dict_or_string_error = meterials_from_dwg(acad_obj, path_file)
+                if result:
+                    for key, value in dict_or_string_error.items():
+                        add_value_into_dict(dict_materiais_dwgs, key, value)
+                else:
+                    file_error_dwg.write(dict_or_string_error)
+            except:
+                file_name = str(path_file).split('\\')[-1]
+                file_error_dwg.write(f'Houve um problema ao processar o arquivo {file_name}\n')
+                continue
+
+    #for para calcular os materiais de todas as tampas
+    for key, value in dict_materiais_tampas.items():
+        if value[dict_calc_materiais_quant] > 0:
+            value[dict_calc_materiais_pc] += round(value[dict_calc_materiais_quant] / (value[dict_calc_materiais_len_band_eletro] * 1000), 0)
+        material_tampa, material_presilha, quant_presilha = find_de_para_tampa(num_os, key)
+        add_value_into_dict(dict_total_materiais, material_tampa, value[dict_calc_materiais_pc])
+        if material_presilha != '-':
+            add_value_into_dict(dict_total_materiais, material_presilha, value[dict_calc_materiais_pc] * quant_presilha)
+
     #salva em 'dict_total_materiais' calculando no processo todas as peças em 'dict_materiais'
     for key, value in dict_materiais.items():
         if value[dict_calc_materiais_quant] > 0:
-            value[dict_calc_materiais_pc] += round(value[dict_calc_materiais_quant] / (len_trecho_reto * 1000), 0)
-        if key in dict_total_materiais:
-            dict_total_materiais[key] += value[dict_calc_materiais_pc]
-        else:
-            dict_total_materiais[key] = value[dict_calc_materiais_pc]
+            value[dict_calc_materiais_pc] += round(value[dict_calc_materiais_quant] / (value[dict_calc_materiais_len_band_eletro] * 1000), 0)
+        add_value_into_dict(dict_total_materiais, key, value[dict_calc_materiais_pc])
+
+    for key, value in dict_materiais_dwgs.items():
+        add_value_into_dict(dict_total_materiais, key, convert_to_float(value))
+
+    for key, value in dict_materiais_perfis.items():
+        add_value_into_dict(dict_total_materiais, key, value)
     estrutura_df = deepcopy(df_lista_materiais)
+
+    file_error_com_sem_tampa.close()
+    file_error_perfis.close()
+    file_error_dwg.close()
+    acad_obj.quit()
 
     len_codigos = len(dict_total_materiais)
     df = pd.DataFrame({})
@@ -142,6 +222,79 @@ def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, num_
     return zip_path_file
 
 
+def copy_talas_from_os(os_atual, copy_os):
+    """
+    Função para copiar as talas de uma determinada Os selecionada
+    :param os_atual: TbOsProjeto() os atual
+    :param copy_os: TbOsProjeto() os que se deseja copiar os dados
+    :return: None
+    """
+    search_de_para_exists = TbLstMatDeParaTampas.objects.filter(tb_lst_mat_dpt_id_os=os_atual)
+    if search_de_para_exists:
+        for ObjDePara in search_de_para_exists:
+            ObjDePara.delete()
+
+    list_tampas = TbLstMatDeParaTampas.objects.filter(tb_lst_mat_dpt_id_os=copy_os)
+    for ObjTampa in list_tampas:
+        ObjTampa.pk = None
+        ObjTampa.save()
+
+    list_talas_atual = TbLstMatTalas.objects.filter(tb_lst_mat_t_id_os=os_atual) # essa deleção é para deletar todos os filhos por causa do cascade
+    for tala in list_talas_atual:
+        tala.delete()
+
+    list_talas_os_copy = TbLstMatTalas.objects.filter(tb_lst_mat_t_id_os=copy_os)
+
+    for tala in list_talas_os_copy:
+
+        filtros_talas = TbLstMatTalasFiltros.objects.filter(tb_lst_mat_tf_id_tala=tala)
+
+        materiais_adicionais = TbLstMatTalasMatsAdc.objects.filter(tb_lst_mat_talas_mats_adc_id_tala=tala)
+
+        filtros_talas_simples = TbLstMatGMatFiltros.objects.filter(tb_lst_mat_g_mat_ft_id_tala=tala)
+
+        tala.pk = None
+        tala.tb_lst_mat_t_id_os = os_atual
+        tala.save()
+
+        for filtro_tala in filtros_talas:
+            filtro_tala.pk = None
+            filtro_tala.tb_lst_mat_tf_id_tala = tala
+            filtro_tala.save()
+
+        for mat_adc in materiais_adicionais:
+            mat_adc.pk = None
+            mat_adc.tb_lst_mat_talas_mats_adc_id_tala = tala
+            mat_adc.save()
+
+        for filtro_tala_smp in filtros_talas_simples:
+
+            filhos_filtros = TbLstMatGMatFilhosFiltros.objects.filter(tb_lst_mat_g_mat_ff_id_ft=filtro_tala_smp)
+
+            filtro_tala_smp.pk = None
+            filtro_tala_smp.tb_lst_mat_g_mat_ft_id_tala = tala
+            filtro_tala_smp.save()
+
+            for filho_filtro in filhos_filtros:
+                filho_filtro.pk = None
+                filho_filtro.tb_lst_mat_g_mat_ff_id_ft = filtro_tala_smp
+                filho_filtro.save()
+
+
+def add_value_into_dict(dict_to_add: dict, key, value):
+    """
+    função adicionar um valor em um dicionário ou somar a um valor já existente
+    :param dict_to_add: dict() dicionário para soma
+    :param key: str() chave
+    :param value: float() valor
+    :return: None
+    """
+    if key in dict_to_add:
+        dict_to_add[key] += value
+    else:
+        dict_to_add[key] = value
+
+
 def count_quant_material(quant, cmpr, cmpr_total):
     """
     Função que retorna o dicionário ou com uma fração das bandejas/eletrocalhas ou com a peça inteira
@@ -158,7 +311,7 @@ def count_quant_material(quant, cmpr, cmpr_total):
         return {dict_calc_materiais_pc: float(quant), dict_calc_materiais_quant: 0.0}
 
 
-def find_tala_from_matcode(matcode, tipo_material, band_eletro, num_os):
+def find_tala_from_matcode(matcode, num_os):
     """
     Função que é responsável por encontrar a tala para o tipo de material a partir de um filtro que foi cadastrado
     essas talas possuem materiais adicionais que são contabilizados na lista de materiais e que também estão no banco
@@ -168,38 +321,49 @@ def find_tala_from_matcode(matcode, tipo_material, band_eletro, num_os):
     :param band_ele: str() 'ELETROCALHA' OU 'BANDEJA'
     :return: dict() {'codigo_material': valor} Ex -> {'MMAVPI00100': '2', 'MVE0NE5000O': '3' ...}
     """
-    obj_tipo_material = TbLstMatTipoMateriais.objects.get(tb_lst_mat_tipo_mater_id=tipo_material)
+    tipos_materiais = [tipo_material.pk for tipo_material in TbLstMatTipoMateriais.objects.all()]
+    for tipo_material in tipos_materiais:
+        for band_eletro in (bloco_bandeja, bloco_eletrocalha):
+            obj_tipo_material = TbLstMatTipoMateriais.objects.get(tb_lst_mat_tipo_mater_id=tipo_material)
 
-    obj_os = TbOsProjeto.objects.get(tb_os_p_num=num_os)
+            obj_os = TbOsProjeto.objects.get(tb_os_p_num=num_os)
 
-    objs_tala_articulada = TbLstMatTalas.objects.filter(tb_lst_mat_t_id_os=obj_os,
-                                                       tb_lst_mat_t_id_tipo_material=obj_tipo_material,
-                                                       tb_lst_mat_t_band_ele=band_eletro)
+            objs_tala_articulada = TbLstMatTalas.objects.filter(tb_lst_mat_t_id_os=obj_os,
+                                                               tb_lst_mat_t_id_tipo_material=obj_tipo_material,
+                                                               tb_lst_mat_t_band_ele=band_eletro)
 
-    for obj_tala in objs_tala_articulada: # aqui em todas as talas para verificar se possui alguma delas cadastradas para aquela OS
-        if obj_tala.tb_lst_mat_t_tala == tala_articulada or obj_tala.tb_lst_mat_t_tala == tala_reta:
-            filtros_tala_reta_articulada = TbLstMatTalasFiltros.objects.filter(tb_lst_mat_tf_id_tala=obj_tala)
-            if filtros_tala_reta_articulada.exists():
-                for filtro_tala_reta_articulada in filtros_tala_reta_articulada:
-                    matcode_filter = filtro_tala_reta_articulada.tb_lst_mat_tf_code
-                    if '%' in matcode_filter:
-                        split_percent = str(matcode_filter).split('%')
-                        matcode_filter = split_percent[first_element_list]
+            for obj_tala in objs_tala_articulada: # aqui em todas as talas para verificar se possui alguma delas cadastradas para aquela OS
+                if obj_tala.tb_lst_mat_t_tala == tala_articulada or obj_tala.tb_lst_mat_t_tala == tala_reta:
+                    filtros_tala_reta_articulada = TbLstMatTalasFiltros.objects.filter(tb_lst_mat_tf_id_tala=obj_tala)
+                    if filtros_tala_reta_articulada.exists():
+                        for filtro_tala_reta_articulada in filtros_tala_reta_articulada:
+                            matcode_filter = filtro_tala_reta_articulada.tb_lst_mat_tf_code
+                            if '%' in matcode_filter:
+                                split_percent = str(matcode_filter).split('%')
+                                matcode_filter = split_percent[first_element_list]
 
-                    if matcode_filter in matcode:
-                        return return_list_material_talas(obj_tala)
+                            if matcode_filter in matcode:
+                                return return_list_material_talas(obj_tala)
 
-        if obj_tala.tb_lst_mat_t_tala == tala_simples: # quando for tala simples é necessário pegar o grupo que que está naquela OS
-            qset_filtros = TbLstMatGMatFilhosFiltros.objects.filter(tb_lst_mat_g_mat_ff_id_ft__tb_lst_mat_g_mat_ft_id_tala=obj_tala)
+                if obj_tala.tb_lst_mat_t_tala == tala_simples: # quando for tala simples é necessário pegar o grupo que que está naquela OS
+                    qset_filtros = TbLstMatGMatFilhosFiltros.objects.filter(tb_lst_mat_g_mat_ff_id_ft__tb_lst_mat_g_mat_ft_id_tala=obj_tala)
 
-            for filtro in qset_filtros:
-                matcode_filtro = filtro.tb_lst_mat_g_mat_ff_nome
-                if '%' in matcode_filtro:
-                    matcode_filtro = str(matcode_filtro).split('%')[first_element_list]
+                    for filtro in qset_filtros:
+                        matcode_filtro = filtro.tb_lst_mat_g_mat_ff_nome
+                        if '%' in matcode_filtro:
+                            matcode_filtro = str(matcode_filtro).split('%')[first_element_list]
 
-                if matcode_filtro in matcode:
-                    return return_list_material_talas(obj_tala, quant=filtro.tb_lst_mat_g_mat_ff_id_ft.tb_lst_mat_g_mat_ft_qnt_talas)
+                        if matcode_filtro in matcode:
+                            return return_list_material_talas(obj_tala, quant=filtro.tb_lst_mat_g_mat_ff_id_ft.tb_lst_mat_g_mat_ft_qnt_talas)
     return None
+
+
+def find_extention_file(path_file: str):
+    max_len_caracters_of_extetion_file = 4
+    extention = path_file.split('.')[-1]
+    if len(extention) > max_len_caracters_of_extetion_file:
+        extention = ''
+    return extention.upper()
 
 
 def return_list_material_talas(obj_talas: TbLstMatTalas, quant=1):
@@ -218,26 +382,28 @@ def return_list_material_talas(obj_talas: TbLstMatTalas, quant=1):
     return dict_material
 
 
-def find_de_para_tampa(num_os, tipo_material, band_elet, matcode):
+def find_de_para_tampa(num_os, matcode,):
     """
     Função para encontrar o matcode da tampa que foi cadastrado
     :param num_os: str() número da os
     :param tipo_material: str() tipo de material cadastrado no front para diferenciar os vários cadastramentos das talas
     :param band_elet: str() 'ELETROCALHA' OU 'BANDEJA'
     :param matcode: str() código do a1mat
-    :return: str() código do material
+    :return: tuple() (código da tampa, código presilha, quantidade presilha)
     """
+    tipos_materiais = [tipo_material.pk for tipo_material in TbLstMatTipoMateriais.objects.all()]
+    for tipo_material in tipos_materiais:
+        for band_elet in (bloco_bandeja, bloco_eletrocalha):
+            obj_depara_tampa = TbLstMatDeParaTampas.objects.filter(
+                tb_lst_mat_dpt_id_tipo_mat__tb_lst_mat_tipo_mater_id=tipo_material,
+                tb_lst_mat_dpt_id_os__tb_os_p_num=num_os,
+                tb_lst_mat_dpt_band_ele=band_elet,
+                tb_lst_mat_dpt_cod=matcode)
 
-    obj_depara_tampa = TbLstMatDeParaTampas.objects.filter(
-        tb_lst_mat_dpt_id_tipo_mat__tb_lst_mat_tipo_mater_id=tipo_material,
-        tb_lst_mat_dpt_id_os__tb_os_p_num=num_os,
-        tb_lst_mat_dpt_band_ele=band_elet,
-        tb_lst_mat_dpt_cod=matcode)
-
-    if obj_depara_tampa.exists():
-        obj_depara_tampa = obj_depara_tampa[first_element_queryset]
-        return obj_depara_tampa.tb_lst_mat_dpt_cod_tampa
-    return None
+            if obj_depara_tampa.exists():
+                obj_depara_tampa = obj_depara_tampa[first_element_queryset]
+                return obj_depara_tampa.tb_lst_mat_dpt_cod_tampa, obj_depara_tampa.tb_lst_mat_dpt_presilha, obj_depara_tampa.tb_lst_mat_dpt_quant
+    return None, None, None
 
 
 def path_or_file_to_list_of_files(path):

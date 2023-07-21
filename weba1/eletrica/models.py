@@ -992,38 +992,59 @@ class TbGerenciarTipicosAreas(models.Model):
         db_table = 'tb_gerenciar_tipicos_areas'
 
 
-class TbGerenciarTipicosItemsSusFix(models.Model):
-    tb_gt_items_sus_fix_id = models.AutoField(primary_key=True)
-    tb_gt_items_sus_fix_nome = models.CharField(max_length=150)
-    tb_gt_items_sus_id_tipo = models.ForeignKey('TbGerenciarTipicosTiposSusFix', models.DO_NOTHING, db_column='tb_gt_items_sus_id_tipo')
+class TbGerenciarTipicosGpsBandejas(models.Model):
+    tb_gt_gp_band_id = models.AutoField(primary_key=True)
+    tb_gt_gp_band_tipo = models.CharField(max_length=11)
+    tb_gt_gp_band_vista_planta = models.IntegerField()
+    tb_gt_gp_band_nome = models.CharField(unique=True, max_length=80)
 
     class Meta:
         managed = False
-        db_table = 'tb_gerenciar_tipicos_items_sus_fix'
+        db_table = 'tb_gerenciar_tipicos_gps_bandejas'
 
 
-class TbGerenciarTipicosMateriaisSusFix(models.Model):
-    tb_gt_mat_sus_fix_id = models.AutoField(primary_key=True)
-    tb_gt_mat_sus_fix_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_gt_mat_sus_fix_id_os')
-    tb_gt_mat_sus_fix_id_area = models.ForeignKey(TbGerenciarTipicosAreas, models.DO_NOTHING, db_column='tb_gt_mat_sus_fix_id_area')
-    tb_gt_mat_sus_fix_id_items = models.ForeignKey(TbGerenciarTipicosItemsSusFix, models.DO_NOTHING, db_column='tb_gt_mat_sus_fix_id_items')
-    tb_gt_mat_sus_fix_material_code = models.CharField(max_length=60)
-    tb_gt_mat_sus_fix_quant = models.IntegerField()
+class TbGerenciarTipicosGrupos(models.Model):
+    tb_gt_gp_id = models.AutoField(primary_key=True)
+    tb_gt_gp_nome = models.CharField(unique=True, max_length=240)
 
     class Meta:
         managed = False
-        db_table = 'tb_gerenciar_tipicos_materiais_sus_fix'
-        unique_together = (('tb_gt_mat_sus_fix_id_os', 'tb_gt_mat_sus_fix_id_area', 'tb_gt_mat_sus_fix_id_items'),)
+        db_table = 'tb_gerenciar_tipicos_grupos'
 
 
-class TbGerenciarTipicosTiposSusFix(models.Model):
-    tb_gt_sus_fix_id = models.AutoField(primary_key=True)
-    tb_gt_sus_fix_nome = models.CharField(unique=True, max_length=150)
-    tb_gt_sus_fix_sustentacao = models.CharField(max_length=24)
+class TbGerenciarTipicosMateriais(models.Model):
+    tb_gt_mat_id = models.AutoField(primary_key=True)
+    tb_gt_mat_nome = models.CharField(unique=True, max_length=100)
+    tb_gt_mat_desc = models.CharField(max_length=240)
 
     class Meta:
         managed = False
-        db_table = 'tb_gerenciar_tipicos_tipos_sus_fix'
+        db_table = 'tb_gerenciar_tipicos_materiais'
+
+
+class TbGerenciarTipicosMatsCodes(models.Model):
+    tb_gt_mt_cd_id = models.AutoField(primary_key=True)
+    tb_gt_mt_cd_id_area = models.ForeignKey(TbGerenciarTipicosAreas, models.DO_NOTHING, db_column='tb_gt_mt_cd_id_area')
+    tb_gt_mt_cd_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_gt_mt_cd_id_os')
+    tb_gt_mt_cd_id_mat = models.ForeignKey(TbGerenciarTipicosMateriais, models.DO_NOTHING, db_column='tb_gt_mt_cd_id_mat')
+    tb_gt_mt_cd_cod_mat = models.CharField(max_length=60)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_gerenciar_tipicos_mats_codes'
+        unique_together = (('tb_gt_mt_cd_id_area', 'tb_gt_mt_cd_id_os', 'tb_gt_mt_cd_id_mat'),)
+
+
+class TbGerenciarTipicosMatsGp(models.Model):
+    tb_gt_mt_gp_id = models.AutoField(primary_key=True)
+    tb_gt_mt_gp_id_mat = models.ForeignKey(TbGerenciarTipicosMateriais, models.DO_NOTHING, db_column='tb_gt_mt_gp_id_mat')
+    tb_gt_mt_gp_id_gp = models.ForeignKey(TbGerenciarTipicosGrupos, models.DO_NOTHING, db_column='tb_gt_mt_gp_id_gp', blank=True, null=True)
+    tb_gt_mt_gp_id_gp_band = models.ForeignKey(TbGerenciarTipicosGpsBandejas, models.DO_NOTHING, db_column='tb_gt_mt_gp_id_gp_band', blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_gerenciar_tipicos_mats_gp'
+        unique_together = (('tb_gt_mt_gp_id_mat', 'tb_gt_mt_gp_id_gp', 'tb_gt_mt_gp_id_gp_band'),)
 
 
 class TbGtTemplates(models.Model):
@@ -1035,10 +1056,9 @@ class TbGtTemplates(models.Model):
     tb_gt_tem_y_footer = models.FloatField()
     tb_gt_tem_x_table = models.FloatField()
     tb_gt_tem_y_table = models.FloatField()
-    tb_gt_tem_num_fixacao = models.FloatField()
-    tb_gt_tem_num_perfilados = models.FloatField()
     tb_gt_tem_x_logo = models.FloatField()
     tb_gt_tem_y_logo = models.FloatField()
+    tb_tb_tem_vista_em_plata = models.IntegerField()
 
     class Meta:
         managed = False
@@ -1049,27 +1069,14 @@ class TbGtTemplatesItems(models.Model):
     tb_gt_tem_i_id = models.AutoField(primary_key=True)
     tb_gt_tem_i_id_file = models.ForeignKey(TbGtTemplates, models.DO_NOTHING, db_column='tb_gt_tem_i_id_file')
     tb_gt_tem_i_num = models.IntegerField()
-    tb_gt_tem_i_sus = models.CharField(max_length=24)
-    tb_gt_tem_i_code = models.CharField(max_length=60, blank=True, null=True)
-    tb_gt_tem_i_qntd = models.FloatField()
+    tb_gt_tem_i_id_gt_mat = models.ForeignKey(TbGerenciarTipicosMateriais, models.DO_NOTHING, db_column='tb_gt_tem_i_id_gt_mat')
+    tb_gt_tem_i_id_gt_gp = models.ForeignKey(TbGerenciarTipicosGrupos, models.DO_NOTHING, db_column='tb_gt_tem_i_id_gt_gp')
+    tb_gt_tem_i_quant = models.IntegerField()
 
     class Meta:
         managed = False
         db_table = 'tb_gt_templates_items'
         unique_together = (('tb_gt_tem_i_id_file', 'tb_gt_tem_i_num'),)
-
-
-class TbControleTipicosOs(models.Model):
-    tb_ct_os_id = models.AutoField(primary_key=True)
-    tb_ct_os_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_ct_os_id_os')
-    tb_ct_os_sus = models.CharField(max_length=24)
-    tb_ct_os_id_item = models.ForeignKey('TbGerenciarTipicosItemsSusFix', models.DO_NOTHING, db_column='tb_ct_os_id_item', blank=True, null=True)
-    tb_ct_os_id_tipo = models.ForeignKey('TbGerenciarTipicosTiposSusFix', models.DO_NOTHING, db_column='tb_ct_os_id_tipo')
-
-    class Meta:
-        managed = False
-        db_table = 'tb_controle_tipicos_os'
-        unique_together = (('tb_ct_os_id_os', 'tb_ct_os_sus'),)
 
 
 class TbTipicosForcaAcessorios(models.Model):
@@ -1283,7 +1290,6 @@ class TbLstMatGMatFiltros(models.Model):
         unique_together = (('tb_lst_mat_g_mat_ft_id_tala', 'tb_lst_mat_g_mat_ft_filter_name'),)
 
 
-
 class TbLstMatDeParaTampas(models.Model):
     tb_lst_mat_dpt_id = models.AutoField(primary_key=True)
     tb_lst_mat_dpt_id_os = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_lst_mat_dpt_id_os')
@@ -1291,11 +1297,12 @@ class TbLstMatDeParaTampas(models.Model):
     tb_lst_mat_dpt_band_ele = models.CharField(max_length=11)
     tb_lst_mat_dpt_cod = models.CharField(max_length=80)
     tb_lst_mat_dpt_cod_tampa = models.CharField(max_length=80)
+    tb_lst_mat_dpt_presilha = models.CharField(max_length=80)
+    tb_lst_mat_dpt_quant = models.FloatField()
 
     class Meta:
         managed = False
         db_table = 'tb_lst_mat_de_para_tampas'
-
 
 
 class TbVeias(models.Model):
