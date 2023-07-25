@@ -1076,7 +1076,7 @@ function print_datas_index(){
                   }
                   else{
                       document.getElementById('pro-os-project').value = data['project']
-                      document.getElementById('pro-os-project-num').value = data['num_proj']
+                      document.getElementById('pro-os-project-num').value = data['num_os']
                       document.getElementById('pro-os-unid-fabril').value = data['unid']
                       document.getElementById('pro-os-client').value = data['client']
                       document.getElementById('pro-os-desc').value = data['desc']

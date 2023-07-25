@@ -429,6 +429,7 @@ class PrintDatasOsIndex(View):
         else:  # se encontrar manda pro front end
             obj = search_os[0]
             datas = {
+                'num_os' : obj.tb_os_p_num,
                 'project': obj.tb_os_p_projeto,
                 'num_proj': obj.tb_os_p_desc,
                 'unid': obj.tb_os_p_uni_fabril,
