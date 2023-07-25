@@ -1146,10 +1146,12 @@ CREATE TABLE if NOT EXISTS tb_plano_de_corte(
     tb_plano_corte_circuito VARCHAR(80) NOT NULL,
     tb_plano_corte_comprimento FLOAT NOT NULL,
     tb_plano_corte_formacao VARCHAR(30) NOT NULL,
+    tb_plano_corte_id_bobina INT NOT NULL,
     PRIMARY KEY(tb_plano_corte_id),
     FOREIGN KEY(tb_plano_corte_id_area) REFERENCES tb_area(tb_area_id) ON DELETE CASCADE,
     FOREIGN KEY(tb_plano_corte_id_class_isol) REFERENCES tb_list_classe_isol(tb_list_ci_id) ON DELETE CASCADE,
     FOREIGN KEY(tb_plano_corte_id_isol) REFERENCES tb_isol(tb_isol_id) ON DELETE CASCADE,
     FOREIGN KEY(tb_plano_corte_id_sec) REFERENCES tb_secao_nominal_cabos(tb_sec_nc_id) ON DELETE CASCADE,
-    UNIQUE KEY(tb_plano_corte_id_class_isol, tb_plano_corte_id_isol, tb_plano_corte_id_sec, tb_plano_corte_circuito, tb_plano_corte_formacao)
+    FOREIGN KEY(tb_plano_corte_id_bobina) REFERENCES tb_bobinas(tb_bobinas_id) ON DELETE CASCADE,
+    UNIQUE KEY(tb_plano_corte_id_class_isol, tb_plano_corte_id_isol, tb_plano_corte_id_sec, tb_plano_corte_circuito, tb_plano_corte_formacao, tb_plano_corte_id_bobina)
 );

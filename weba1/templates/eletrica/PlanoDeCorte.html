@@ -7,7 +7,8 @@
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 
 <div class="container mt-5">
-    <button class="btn btn-primary btn-warning position-absolute" style="z-index: 1000" onclick="window.history.go(-1)">Voltar</button>
+    <button class="btn btn-primary btn-secondary position-absolute rounded-pill" style="z-index: 1000" onclick="window.history.go(-1)">
+        <i class="fa-solid fa-circle-arrow-left pr-2"></i>Voltar</button>
     {% csrf_token %}
     <!------------------ Cabeçalho da ferramenta de converter PDF ------------------>
     <div class="row justify-content-center animate__animated animate__pulse">
@@ -31,7 +32,7 @@
             <div class="tab-content border border-top-0 p-3 bg-white shadow">
                   <div class="tab-pane fade show active mt-2" id="nav-home" role="tabpanel" aria-labelledby="nav-home-tab">
                       <div class="row px-2">
-                            <div class="form-group text-left col-md-6 col-lg-5 d-flex pr-2">
+                            <div class="form-group text-left col-md-12 col-lg-5 d-flex pr-2">
                                 <div class="card mb-0 flex-grow-1 bg-light p-3">
                                     <!------------------ Inicio Dropzone ------------------>
                                     <div class="col-lg-12" id="form">
@@ -65,24 +66,35 @@
                                 </div>
                             </div>
                             <!------------------ Início Materiais referente a OS ------------------>
-                            <div class="form-group text-left col-md-9 col-lg-7 d-flex">
-                                <div class="bd-callout bd-callout-default my-0 bg-light w-100">
-                                    <h6>Bobinas Cadastradas na OS</h6>
-                                    <div class="row justify-content-center border rounded overflow_200_firefox">
-                                        {% if BobinasOS %}
-                                            {% for bobina in BobinasOS %}
-                                                <div class="col-lg-10 my-1 input-group rounded-pill border input-group-sm bg-white shadow animate__animated animate__zoomInDown">
-                                                    <div class="input-group-prepend my-auto text-secondary pr-3">
-                                                        <i class="fa-solid fa-circle-half-stroke"></i>
+                            <div class="form-group text-left col-md-12 col-lg-7 d-flex">
+                                <div class="bd-callout bd-callout-default my-0 bg-light col-12">
+                                    <div class="row h-100">
+                                        <div class="col-md-12 col-lg-5">
+                                            <a id="link_download_plano" class="btn btn-primary" href="#" role="button" hidden>Link</a>
+                                            <h6>Ações:</h6>
+                                            <button class="btn btn-info text-white w-100" onclick="SendValuesToRegistration('generate')">
+                                                <i class="fa-regular fa-file-lines pr-2"></i>Gerar plano de corte
+                                            </button>
+                                        </div>
+                                        <div class="col-md-12 col-lg-7 d-flex flex-column">
+                                            <h6>Bobinas Cadastradas na OS:</h6>
+                                            <div class=" border rounded overflow_200_firefox flex-grow-1 bg-white">
+                                                {% if BobinasOS %}
+                                                        {% for bobinas in BobinasOS %}
+                                                            <div class="col-lg-10 my-1 mx-auto input-group rounded-pill border input-group-sm bg-white shadow animate__animated animate__zoomInDown">
+                                                                <div class="input-group-prepend my-auto text-secondary pr-3">
+                                                                    <i class="fa-solid fa-circle-half-stroke"></i>
+                                                                </div>
+                                                                <span type="text" title="{{ bobinas }}" class="col border-0 input-group-text bg-white text-truncate">{{ bobinas }}</span>
+                                                            </div>
+                                                        {% endfor %}
+                                                {% else %}
+                                                    <div class="col-12 d-flex align-items-center justify-content-center h-100">
+                                                        <p class="text-center">Nenhuma bobina encontrado</p>
                                                     </div>
-                                                    <span type="text" title="{{ bobina.tb_plan_corte_coda1 }}" class="col border-0 input-group-text bg-white text-truncate">{{ bobina.tb_bobinas_coda1 }}</span>
-                                                </div>
-                                            {% endfor %}
-                                        {% else %}
-                                            <div class="col-12">
-                                                <p class="text-center">Nenhum bobina encontrado</p>
+                                                {% endif %}
                                             </div>
-                                        {% endif %}
+                                        </div>
                                     </div>
                                 </div>
                             </div><!------------------ Fim Materiais referente a OS ------------------>
@@ -163,8 +175,9 @@
 })();
 
     // --------------------- Função envia os dados para função de cadastro no backend ---------------------//
-    function SendValuesToRegistration() {
+    function SendValuesToRegistration(action) {
         const csrf = document.getElementsByName("csrfmiddlewaretoken")
+        formFileLogsFirewall.append('action', action);
         $.ajax({
             url: "/app/eletrica/a1pro/PlanoDeCorte/", // Caminho do Ajax
             type: "POST", // http method
@@ -196,12 +209,24 @@
 
                         // Argumentos possíveis (tipo, mensagem, timeout em milissegundos)
                         messageNotification(chave, valor);
+                    } if (chave === 'info') {
+                        console.log(chave, valor)
+                        progressBarMessageElement.innerHTML = "Sucesso";
+                        progressBarElement.style.backgroundColor = '#76ce60';
+
+                        // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                        swalAlert(false, valor[1], 'success', false);
+
+                        // Faz download do arquivo
+                        let diretorioURL = valor[0].split('\\');
+                        window.open("/app/eletrica/a1pro/PlanoDeCorte/DownloadPlanoDeCorte/" + diretorioURL[diretorioURL.length-1], '_self');
+
                     } else {
-                        progressBarMessageElement.innerHTML = "Houve um erro inesperado: " + valor;
+                        progressBarMessageElement.innerHTML = "Houve um erro inesperado!";
                         progressBarElement.style.backgroundColor = '#dc4f63';
 
-                        // Argumentos possíveis (tipo, mensagem, timeout em milissegundos)
-                        messageNotification(chave, valor, 10000);
+                        // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                        swalAlert(false, valor, chave, false);
                     }
 
                     setTimeout(() => {
@@ -220,13 +245,14 @@
                 }
 
                 function customError(progressBarElement, progressBarMessageElement, excMessage) {
-                      let chave = Object.keys(excMessage)[0];
-                      let valor = excMessage[chave];
-                      progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + valor;
-                      progressBarElement.style.backgroundColor = '#dc4f63';
+                    let chave = Object.keys(excMessage)[0];
+                    let valor = excMessage[chave];
+                    progressBarMessageElement.innerHTML = "Houve um erro inesperado!";
+                    progressBarElement.style.backgroundColor = '#dc4f63';
+                    console.log(chave, valor)
 
-                      // Argumentos possíveis (tipo, mensagem, timeout em milissegundos)
-                      messageNotification(chave, valor, 10000);
+                    // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                    swalAlert(false, valor, chave, false);
                 }
             },
             failure: function () {
@@ -234,6 +260,21 @@
                 messageNotification('error','Algo deu errado! verifique e tente novamente.')
             }
         })
+    }
+
+    // --------------------- Alert para notificar usuario ---------------------//
+    function swalAlert(titulo, texto, icone_img, btn){
+        swal({
+            title: titulo,
+            text: texto,
+            icon: icone_img,
+            button: btn,
+        })
+        $('div.swal-modal').addClass('bordas')
+        $('div.swal-title').addClass('h4')
+        $('button.swal-button').addClass('btn btn-primary px-5 rounded-pill')
+        $('div.swal-text').addClass('text-center')
+        $('div.swal-footer').addClass('d-flex justify-content-center')
     }
 
     // --------------------- Função para converter o tamanho para bytes ---------------------//
@@ -281,7 +322,7 @@
                                     <img class="my-2 w-50 mx-auto" src="{% static 'XLS.png' %}" alt="Image XLSX">
                                     <span type="text" title="${name_file}" class="py-2 w-100 border-bottom font-weight-bold">${tamanho}</span>
                                     <span type="text" title="${name_file}" class="py-2 mx-2 text-center">${name_file}</span>
-                                    <button onclick="SendValuesToRegistration()" type="button" class="btn btn-success rounded-pill my-2 mx-auto w-75">
+                                    <button onclick="SendValuesToRegistration('file')" type="button" class="btn btn-success rounded-pill my-2 mx-auto w-75">
                                         <i class="fa-solid fa-paper-plane pr-2"></i>Cadastrar
                                     </button>
                                 </div>`

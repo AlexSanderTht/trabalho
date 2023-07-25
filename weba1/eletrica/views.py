@@ -1769,12 +1769,12 @@ class BobinasTemplateExcel(View):
         temp = create_path()
 
         # Origem do template Microsoft Excel
-        path = 'C:\\A1fer\\htdocs\\a1ferramentas\\templates\\eletrica\\template_plano_de_corte.xlsx'
+        path = 'C:\\A1fer\\htdocs\\a1ferramentas\\templates\\eletrica\\template_bobinas.xlsx'
 
         # Listas de dados necessários
         list_isol = [ObjIsol.tb_isol_material for ObjIsol in TbIsol.objects.all()]
         list_cl_isol = [ObjClassIsol.tb_list_ci_desc for ObjClassIsol in TbListClasseIsol.objects.all()]
-        list_formacao = ['1 x 1', '1 x 2', '1 x 3', '1 x 3', '1 x 4', '1 x 5']
+        list_formacao = ['1 x 1', '1 x 2', '1 x 3', '1 x 3 + SH', '1 x 4', '1 x 5']
         list_tipo_formacao = ['SINAL/ACESSORIO', 'ALIMENTAÇÃO']
         list_secao = [ObjSec.tb_sec_nc_mm2 for ObjSec in TbSecaoNominalCabos.objects.all()]
         lists_validation = [list_isol, list_cl_isol, list_formacao, list_tipo_formacao, list_secao]
@@ -1813,8 +1813,8 @@ class BobinasTemplateExcel(View):
                 print(f"Erro ao adicionar validação de dados na planilha {sheet_name}: {e}")
 
         # Salva o arquivo Excel
-        workbook.save(f'{temp}\\template_plano_de_corte.xlsx')
-        file = open(os.path.normpath(f'{temp}\\template_plano_de_corte.xlsx'), 'rb')
+        workbook.save(f'{temp}\\template_bobinas.xlsx')
+        file = open(os.path.normpath(f'{temp}\\template_bobinas.xlsx'), 'rb')
         return FileResponse(file, content_type='application/xlsx')
 
 
@@ -2787,15 +2787,26 @@ class LstMataDeParaTampas(View):
 
 class PlanoDeCorte(View):
     def get(self, request):
-        bobinas = TbBobinas.objects.all()
-
-        return render(request, 'eletrica/PlanoDeCorte.html', context={'BobinasOS': bobinas})
+        plan_corte = list(set([i.tb_plano_corte_id_bobina.tb_bobinas_coda1 for i in TbPlanoDeCorte.objects.all()]))
+        return render(request, 'eletrica/PlanoDeCorte.html', context={'BobinasOS': plan_corte})
 
 
     def post(self, request):
         file = upload(request.FILES.get('filePlanoDeCorte'))
+        action = request.POST.get('action')
+        Os = request.COOKIES['OS']
         area = request.COOKIES['Area']
-        # task = cadastro_de_bobinas_plano_de_corte.delay(file, area)
-        task = cadastro_de_bobinas_plano_de_corte(file, area, debug=True)
+        task = cadastro_de_bobinas_plano_de_corte.delay(file, Os, area, action)
+        # task = cadastro_de_bobinas_plano_de_corte(file, Os, area, action, debug=True)
         # save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
+
+
+class DownloadPlanoDeCorte(View):
+    def get(self, request, dir_file):
+        path = f'C:\\A1fer\\htdocs\\Temp\\{dir_file}\\template_plano_de_corte.xlsx'
+        with open(path, 'rb') as excel:
+            response = HttpResponse(excel.read(), content_type="application/zip")
+            response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(path)
+            return response
+
