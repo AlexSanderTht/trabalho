@@ -649,24 +649,40 @@ class TipoPartida(APIView):
         return Response(serializer.data)
 
     def post(self, request):
+        """
+        Metodo de requisição post cadastra um novo Tipo de Partida no banco
+        """
         serializer = TipoPartidaSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save()
-            return Response({'success': 'Tipo de partida cadastrado com sucesso!!'})
-        return Response({'erro': 'Verifique se esse código ja está cadastrado e tente novamente!!'})
+            return JsonResponse({'success': True, 'data': 'Tipo de Partida cadastrado com sucesso!'})
+        return JsonResponse({'success': False, 'error': 'Já existe um Tipo de Partida com este código.'})
+
 
 class ManiTP(APIView):
 
-    def put(self, request, id):
-        tp = TbTipoPartida.objects.get(pk=id)
-        serializer = TipoPartidaSerializer(tp, data=request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response({'success': 'Tipo de partida atualizado com sucesso!!'})
-        return Response({'erro': 'Houve um erro ao atualizar o Tipo de partida, verifique se esse novo código je está cadastrado no sistema e tente novamente!!'})
+    def put(self, request, pk):
+        """
+        Método de requisição put para atualizar o tipo de partida no banco
+        """
+        partida = TbTipoPartida.objects.filter(tb_tp_id=pk)
+        if request.data['tb_tp_nome'] == partida[0].tb_tp_nome and request.data['tb_tp_desc'] == partida[
+            0].tb_tp_desc and request.data['tb_tp_tipo'] == partida[0].tb_tp_tipo:
+            return JsonResponse(
+                {'success': False, 'error': 'Os valores de nome e descrição são iguais aos valores existentes.'})
+        else:
+            partida = TbTipoPartida.objects.filter(tb_tp_id=pk)
+            if partida.exists():
+                try:
+                    register_tp = TbTipoPartida(tb_tp_id=partida[0].pk, tb_tp_nome=request.data['tb_tp_nome'],
+                                                tb_tp_desc=request.data['tb_tp_desc'], tb_tp_tipo=request.data['tb_tp_tipo'] )
+                    register_tp.save()
+                    return JsonResponse({'success': True, 'data': 'Alterado!'})
+                except:
+                    return JsonResponse({'success': False, 'error': 'Ocorreu um erro.'})
 
-    def delete(self, request, id):
-        tp = TbTipoPartida.objects.get(pk=id)
+    def delete(self, request, pk):
+        tp = TbTipoPartida.objects.get(pk=pk)
         try:
             tp.delete()
             return Response({'success': 'Tipo de Partida removido com sucesso'})

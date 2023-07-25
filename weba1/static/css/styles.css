@@ -1602,6 +1602,7 @@ border: transparent;
     -moz-appearance: textfield !important;
 }
 
+
 .overflow_200_firefox{
     max-height: 200px;
     overflow-y: auto;
@@ -1622,3 +1623,8 @@ border: transparent;
     opacity: 0.5;
     border: 2px dashed grey;
 }
+
+.modal-xl {
+  max-width: 80% !important;
+}
+
