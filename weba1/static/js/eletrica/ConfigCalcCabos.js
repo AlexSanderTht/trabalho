@@ -81,6 +81,18 @@ function SendConfigCCBack(){
     });
 }
 
+function ReturnCheckboxSelected(name){
+    let all_checkbox = document.getElementsByName(name)
+    var check_return = null
+    for (let i = 0; i < all_checkbox.length; i++){
+        if(all_checkbox[i].checked){
+            check_return = all_checkbox[i].value
+            break
+        }
+    }
+    return check_return
+}
+
 function GetAndVerifyDatasConfigCCBt(){
     var checkbox_cc = document.getElementById('check_box_cc').checked
     var checkbox_sobrecarga = document.getElementById('check_box_sobrecarga').checked
@@ -88,7 +100,6 @@ function GetAndVerifyDatasConfigCCBt(){
     var maneira_instalar = $('#procalc-install-mode').val()
     var sistema = document.getElementById('procalc-system').selectedOptions[0].title
     var cabo = $('#procalc-cable').val()
-    var tipo_cabo = {'id': document.getElementById('tipo_cabo').selectedOptions[0].value, 'tipo_cabo': document.getElementById('tipo_cabo').selectedOptions[0].innerHTML}
     var temperatura_ambiente = Number(document.getElementById('procalc-install-mode').selectedOptions[0].title) === 0 ? $('#procalc-temperature-env').val() : $('#procalc-temperature-solo').val()
     var select_conformacao_cabos = document.getElementById('unipolar_conformacao')
     var conformacao_cabos = {'id': select_conformacao_cabos.options[select_conformacao_cabos.selectedIndex].value, 'value': select_conformacao_cabos.options[select_conformacao_cabos.selectedIndex].innerHTML}
@@ -109,10 +120,24 @@ function GetAndVerifyDatasConfigCCBt(){
     var desequilibrado = document.getElementById('check_box_desequilibrado').checked
     var checkbox_tempo_livre = document.getElementById('check_box_tempo_livre').checked
     var checkbox_corrente_regulada = document.getElementById('check_box_corrente_regulada').checked
+    let unipolar_checked = ReturnCheckboxSelected('checkbox-formacao-bt-cc')
+    let uni_value_pot = document.getElementById('pot-bt-formacao')
+    let uni_value_sec = document.getElementById('sec-bt-formacao')
+    let impares = ReturnCheckboxSelected('impar_cc_bt')
+    let pares = ReturnCheckboxSelected('par_cc_bt')
     var all_funcs = document.getElementById('all_func_config_cc').checked
     var corrente_regulada = null
     var errors = {'nao_selecionados': [], 'invalidos': []}
     if (funcao!= "none"){
+
+        if(Array.from(uni_value_pot.classList).includes('is-invalid')){
+            errors['invalidos'].push('Se potência')
+        }
+
+        if(Array.from(uni_value_sec.classList).includes('is-invalid')){
+            errors['invalidos'].push('Se seção')
+        }
+
         if(maneira_instalar === '0'){
             errors['nao_selecionados'].push('Maneira de instalar')
         }
@@ -123,29 +148,18 @@ function GetAndVerifyDatasConfigCCBt(){
             errors['nao_selecionados'].push('Cabo')
         }
 
-        if(tipo_cabo['id'] === '0'){
-            errors['nao_selecionados'].push('Tipo Cabo')
+        if(conformacao_cabos['id'] === '0'){
+            errors['nao_selecionados'].push('Conformação Cabos')
         }
         else{
-            if(tipo_cabo['tipo_cabo'] === 'UNIPOLAR'){
-                if(conformacao_cabos['id'] === '0'){
-                    errors['nao_selecionados'].push('Conformação Cabos')
+            if(conformacao_cabos['value'] === 'Justaposto espaçado Horizontal' || conformacao_cabos['value'] === 'Justaposto espaçado Vertical'){
+                if(dist_unipolar === '0'){
+                    errors['nao_selecionados'].push('Distancia Unipolar')
                 }
-                else{
-                    if(conformacao_cabos['value'] === 'Justaposto espaçado Horizontal' || conformacao_cabos['value'] === 'Justaposto espaçado Vertical'){
-                        if(dist_unipolar === '0'){
-                            errors['nao_selecionados'].push('Distancia Unipolar')
-                        }
-                    }
-                    else{
-                        dist_unipolar = null
-                    }
-                }
-            }
-            else{
-                conformacao_cabos = null
             }
         }
+
+
 
         if(temperatura_ambiente === '0'){
             errors['nao_selecionados'].push('Temperatura ambiente')
@@ -282,7 +296,6 @@ function GetAndVerifyDatasConfigCCBt(){
             'maneira_instalar': maneira_instalar,
             'sistema': sistema,
             'cabo': cabo,
-            'tipo_cabo': tipo_cabo['id'],
             'temperatura_ambiente': temperatura_ambiente,
             'conformacao_cabos': conformacao_cabos,
             'dist_unipolar': dist_unipolar,
@@ -305,7 +318,12 @@ function GetAndVerifyDatasConfigCCBt(){
             'checkbox_sobrecarga': checkbox_sobrecarga,
             'checkbox_cc': checkbox_cc,
             'checkbox_tempo_livre': checkbox_tempo_livre,
-            'all_funcs': all_funcs
+            'all_funcs': all_funcs,
+            'unipolar_checked': unipolar_checked,
+            'uni_value_pot': uni_value_pot.value === ''?null:uni_value_pot.value,
+            'uni_value_sec': uni_value_sec.value === ''?null:uni_value_sec.value,
+            'impares': impares,
+            'pares': pares
         }
     }
     else{
@@ -322,7 +340,6 @@ function GetAndVerifyDatasConfigCCBt(){
 
 function FillFormsConfigCCBT(datas_forms){
     var sistema = document.getElementById('procalc-system')
-    var tipo_cabo = document.getElementById('tipo_cabo')
     var confomacao_cabos = document.getElementById('unipolar_conformacao')
     var content_conformacao = null
     var all_radios_dp = document.querySelectorAll('[name="checkbox_disp_prot"]')
@@ -337,17 +354,9 @@ function FillFormsConfigCCBT(datas_forms){
             break
         }
     }
-    Fill_Tipo_Cabo(sistema)
     $('#procalc-cable').val(datas_forms['cabo'])
     fill_temperatura(document.getElementById('procalc-cable').selectedOptions[0].title)
-    for(let i = 0; i < tipo_cabo.options.length; i++){
-        if(tipo_cabo.options[i].value == datas_forms['tipo_cabo']){
-            tipo_cabo.selectedIndex = i
-            break
-        }
-    }
     $('#'+id_temperatura).val(datas_forms['temperatura_ambiente'])
-    ShowConformacaoCabos(datas_forms['tipo_cabo'])
     for(let i = 0; i < confomacao_cabos.options.length; i++){
         if(confomacao_cabos.options[i].value == datas_forms['conformacao_cabos']){
             confomacao_cabos.selectedIndex = i
@@ -355,7 +364,6 @@ function FillFormsConfigCCBT(datas_forms){
             break
         }
     }
-    ShowEspacamentoUnipolar(content_conformacao)
     $('#unipolar_espacameno').val(datas_forms['dist_unipolar'])
     $('#material_condutor').val(datas_forms['material_cond'])
     document.getElementById('procalc-clustering-factor').value = datas_forms['fator_agrup']
@@ -424,8 +432,25 @@ function FillFormsConfigCCBT(datas_forms){
     document.getElementById('procalc-circuit-current-limit').value = datas_forms['corrente_curto_lim']
     document.getElementById('procalc-drop-voltage-circuit').value = datas_forms['queda_tensao_circuito']
     document.getElementById('procalc-drop-voltage-circuit-start').value = datas_forms['queda_tensao_partida']
+    CheckCheckboxPName(datas_forms['unipolar_checked'], 'checkbox-formacao-bt-cc')
+    document.getElementById('pot-bt-formacao').value = datas_forms['uni_value_pot']
+    document.getElementById('sec-bt-formacao').value = datas_forms['uni_value_sec']
+    CheckCheckboxPName(datas_forms['impares'], 'impar_cc_bt')
+    CheckCheckboxPName(datas_forms['pares'], 'par_cc_bt')
 }
 
+function CheckCheckboxPName(value, name){
+    let all_checkboxes = document.getElementsByName(name)
+    for (let i = 0; i < all_checkboxes.length; i++){
+        if(all_checkboxes[i].value === value){
+            all_checkboxes[i].checked = true
+
+        }
+        else{
+            all_checkboxes[i].checked = false
+        }
+    }
+}
 function GetDispProtSelected(){
     var all_radios = document.querySelectorAll('[name="checkbox_disp_prot"]')
     var element_selected = null

@@ -717,7 +717,6 @@ class TbConfigCalcCabosBt(models.Model):
     tb_c_cc_bt_id_sistema = models.IntegerField()
     tb_c_cc_bt_id_cabo = models.IntegerField()
     tb_c_cc_bt_id_func_os = models.OneToOneField('TbFuncaoOs', models.DO_NOTHING, db_column='tb_c_cc_bt_id_func_os')
-    tb_c_cc_bt_id_tipo_cabo = models.IntegerField()
     tb_c_cc_bt_id_conform = models.IntegerField(blank=True, null=True)
     tb_c_cc_bt_id_dist_uni = models.IntegerField(blank=True, null=True)
     tb_c_cc_bt_id_temp_ambiente = models.IntegerField()
@@ -740,6 +739,11 @@ class TbConfigCalcCabosBt(models.Model):
     tb_c_cc_bt_sobrecarga = models.IntegerField()
     tb_c_cc_bt_curto_circuito = models.IntegerField()
     tb_c_cc_bt_check_corrente_regulada = models.IntegerField()
+    tb_c_cc_bt_unipolar_checked = models.CharField(max_length=3, blank=True, null=True)
+    tb_c_cc_bt_uni_pot_value = models.FloatField(blank=True, null=True)
+    tb_c_cc_bt_uni_sec_value = models.FloatField(blank=True, null=True)
+    tb_c_cc_bt_uni_impares = models.CharField(max_length=3, blank=True, null=True)
+    tb_c_cc_bt_uni_pares = models.CharField(max_length=3, blank=True, null=True)
 
     class Meta:
         managed = False

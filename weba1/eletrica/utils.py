@@ -3615,16 +3615,13 @@ def create_or_update_config_cc_bt(datas_c_cc):
     return: String dizendo se foi criado ou atualizado a configuração de calculo de cabos da função.
     """
     ObjFuncOs = TbFuncaoOs.objects.get(pk=datas_c_cc['funcao'])
-    conformacao_cabo = None
-    if datas_c_cc['conformacao_cabos']:
-        conformacao_cabo = datas_c_cc['conformacao_cabos']['id']
+    conformacao_cabo = datas_c_cc['conformacao_cabos']['id']
     search_config_cc_bt = TbConfigCalcCabosBt.objects.filter(tb_c_cc_bt_id_func_os=ObjFuncOs)
     if search_config_cc_bt:
         ObjConfigCCBT = search_config_cc_bt[first_element_queryset]
         ObjConfigCCBT.tb_c_cc_bt_id_modo_instal = datas_c_cc['maneira_instalar']
         ObjConfigCCBT.tb_c_cc_bt_id_sistema = datas_c_cc['sistema']
         ObjConfigCCBT.tb_c_cc_bt_id_cabo = datas_c_cc['cabo']
-        ObjConfigCCBT.tb_c_cc_bt_id_tipo_cabo = datas_c_cc['tipo_cabo']
         ObjConfigCCBT.tb_c_cc_bt_id_temp_ambiente = datas_c_cc['temperatura_ambiente']
         ObjConfigCCBT.tb_c_cc_bt_id_conform = conformacao_cabo
         ObjConfigCCBT.tb_c_cc_bt_id_dist_uni = datas_c_cc['dist_unipolar']
@@ -3647,13 +3644,17 @@ def create_or_update_config_cc_bt(datas_c_cc):
         ObjConfigCCBT.tb_c_cc_bt_sobrecarga = datas_c_cc['checkbox_sobrecarga']
         ObjConfigCCBT.tb_c_cc_bt_curto_circuito = datas_c_cc['checkbox_cc']
         ObjConfigCCBT.tb_c_cc_bt_check_corrente_regulada = datas_c_cc['check_corrente_regulada']
+        ObjConfigCCBT.tb_c_cc_bt_unipolar_checked = datas_c_cc['unipolar_checked']
+        ObjConfigCCBT.tb_c_cc_bt_uni_pot_value = datas_c_cc['uni_value_pot']
+        ObjConfigCCBT.tb_c_cc_bt_uni_sec_value = datas_c_cc['uni_value_sec']
+        ObjConfigCCBT.tb_c_cc_bt_uni_impares = datas_c_cc['impares']
+        ObjConfigCCBT.tb_c_cc_bt_uni_pares = datas_c_cc['pares']
         update_or_create = 'atualiza'
     else:
         ObjConfigCCBT = TbConfigCalcCabosBt(tb_c_cc_bt_id_func_os=ObjFuncOs,
                                             tb_c_cc_bt_id_modo_instal=datas_c_cc['maneira_instalar'],
                                             tb_c_cc_bt_id_sistema=datas_c_cc['sistema'],
                                             tb_c_cc_bt_id_cabo=datas_c_cc['cabo'],
-                                            tb_c_cc_bt_id_tipo_cabo=datas_c_cc['tipo_cabo'],
                                             tb_c_cc_bt_id_temp_ambiente=datas_c_cc['temperatura_ambiente'],
                                             tb_c_cc_bt_id_conform=conformacao_cabo,
                                             tb_c_cc_bt_id_dist_uni=datas_c_cc['dist_unipolar'],
@@ -3676,7 +3677,13 @@ def create_or_update_config_cc_bt(datas_c_cc):
                                             tb_c_cc_bt_tempo_livre=datas_c_cc['checkbox_tempo_livre'],
                                             tb_c_cc_bt_sobrecarga=datas_c_cc['checkbox_sobrecarga'],
                                             tb_c_cc_bt_curto_circuito=datas_c_cc['checkbox_cc'],
-                                            tb_c_cc_bt_check_corrente_regulada=datas_c_cc['check_corrente_regulada'])
+                                            tb_c_cc_bt_check_corrente_regulada=datas_c_cc['check_corrente_regulada'],
+                                            tb_c_cc_bt_unipolar_checked=datas_c_cc['unipolar_checked'],
+                                            tb_c_cc_bt_uni_pot_value=datas_c_cc['uni_value_pot'],
+                                            tb_c_cc_bt_uni_sec_value=datas_c_cc['uni_value_sec'],
+                                            tb_c_cc_bt_uni_impares=datas_c_cc['impares'],
+                                            tb_c_cc_bt_uni_pares=datas_c_cc['pares']
+                                            )
         update_or_create = 'criada'
     ObjConfigCCBT.save()
     if datas_c_cc['all_funcs']:
@@ -3756,7 +3763,6 @@ def create_forms_data_front_c_cc_bt(ObjConfigCCBt: TbConfigCalcCabosBt):
         'maneira_install': ObjConfigCCBt.tb_c_cc_bt_id_modo_instal,
         'sistema': ObjConfigCCBt.tb_c_cc_bt_id_sistema,
         'cabo': ObjConfigCCBt.tb_c_cc_bt_id_cabo,
-        'tipo_cabo': ObjConfigCCBt.tb_c_cc_bt_id_tipo_cabo,
         'temperatura_ambiente': ObjConfigCCBt.tb_c_cc_bt_id_temp_ambiente,
         'conformacao_cabos': ObjConfigCCBt.tb_c_cc_bt_id_conform,
         'dist_unipolar': ObjConfigCCBt.tb_c_cc_bt_id_dist_uni,
@@ -3778,7 +3784,12 @@ def create_forms_data_front_c_cc_bt(ObjConfigCCBt: TbConfigCalcCabosBt):
         'checkbox_tempo_livre': ObjConfigCCBt.tb_c_cc_bt_tempo_livre,
         'checkbox_cc': ObjConfigCCBt.tb_c_cc_bt_curto_circuito,
         'checkbox_sobrecarga': ObjConfigCCBt.tb_c_cc_bt_sobrecarga,
-        'checkbox_corrente_regulada': ObjConfigCCBt.tb_c_cc_bt_check_corrente_regulada
+        'checkbox_corrente_regulada': ObjConfigCCBt.tb_c_cc_bt_check_corrente_regulada,
+        'unipolar_checked': ObjConfigCCBt.tb_c_cc_bt_unipolar_checked,
+        'uni_value_pot': ObjConfigCCBt.tb_c_cc_bt_uni_pot_value,
+        'uni_value_sec': ObjConfigCCBt.tb_c_cc_bt_uni_sec_value,
+        'impares': ObjConfigCCBt.tb_c_cc_bt_uni_impares,
+        'pares': ObjConfigCCBt.tb_c_cc_bt_uni_pares
     }
 
 
@@ -4193,7 +4204,9 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
                     search_config_cc = TbConfigCalcCabosBt.objects.filter(tb_c_cc_bt_id_func_os=FuncaoOs)
                     if search_config_cc:
                         ObjConfigCC = search_config_cc[first_element_queryset]
+
                         kwargs_for_calc_cabos_bt = create_dict_calc_cabos_bt(ObjLig, ObjConfigCC)
+                        
                         if kwargs_for_calc_cabos_bt:
                             result_calc = calc_cabos_bt(rev_control=True, **kwargs_for_calc_cabos_bt)
                             if result_calc['status']:

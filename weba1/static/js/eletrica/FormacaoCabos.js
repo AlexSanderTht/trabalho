@@ -139,14 +139,12 @@ function block_checkbox(p_or_s, type){
     if(p_or_s == 'secao'){
         document.getElementById('checkbox-pot-'+type).checked=false
         document.getElementById('checkbox-sec-'+type).checked=true
-        document.getElementById('pot-'+type+'-formacao').readOnly=true
-        document.getElementById('sec-'+type+'-formacao').readOnly=false
+
     }
     else{
         document.getElementById('checkbox-sec-'+type).checked=false
         document.getElementById('checkbox-pot-'+type).checked=true
-        document.getElementById('sec-'+type+'-formacao').readOnly=true
-        document.getElementById('pot-'+type+'-formacao').readOnly=false
+
     }
 }
 
