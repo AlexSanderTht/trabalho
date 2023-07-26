@@ -998,32 +998,29 @@ class ListaCabos(View):
             return JsonResponse({'response': {'error': 'Não foi possivel cadastrar os dados pois a função retornou erro!'}})
 
 
-class MethodCalc(View):
+class DistMedia(View):
     def get(self, request):
-        DatasReturn = {'Method': '', 'Dist': ''}
+        dist = ''
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
-        SearchMethodCalc = TbMethodCalc.objects.filter(tb_mc_id_os=ObjOs)
-        if SearchMethodCalc:
-            ObjMethodCalc = SearchMethodCalc[first_element_queryset]
-            DatasReturn['Method'] = ObjMethodCalc.tb_mc_method
-            DatasReturn['Dist'] = ObjMethodCalc.tb_mc_dist
-        return JsonResponse({'DatasMethodCalc': DatasReturn})
+        SearchDistMedia = TbDistMedia.objects.filter(tb_dm_id_os=ObjOs)
+        if SearchDistMedia:
+            ObjDistMedia = SearchDistMedia[first_element_queryset]
+            dist = ObjDistMedia.tb_mc_dist
+        return JsonResponse({'dist': dist})
 
     def post(self, request):
-        DatasMethodCalc = json.loads(request.POST.get('DatasMethodCalc'))
+        dist = json.loads(request.POST.get('dist_media'))['dist']
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
-        SearchMethodCalc = TbMethodCalc.objects.filter(tb_mc_id_os=ObjOs)
-        if SearchMethodCalc:
-            ObjMethodCalc = SearchMethodCalc[first_element_queryset]
-            ObjMethodCalc.tb_mc_method = DatasMethodCalc['Method']
-            ObjMethodCalc.tb_mc_dist = float(DatasMethodCalc['Dist'])
-            ctrl = 'Atualizado'
+        SearchDistMedia = TbDistMedia.objects.filter(tb_dm_id_os=ObjOs)
+        if SearchDistMedia:
+            ObjDistMedia = SearchDistMedia[first_element_queryset]
+            ObjDistMedia.tb_mc_dist = dist
+            ctrl = 'Atualizada'
         else:
-            ObjMethodCalc = TbMethodCalc(tb_mc_id_os=ObjOs, tb_mc_method=DatasMethodCalc['Method'],
-                                         tb_mc_dist=float(DatasMethodCalc['Dist']))
-            ctrl = 'Criado'
-        ObjMethodCalc.save()
-        return JsonResponse({'return': f'Método de cálculo {ctrl} na OS: {ObjOs.tb_os_p_num}'})
+            ObjDistMedia = TbDistMedia(tb_dm_id_os=ObjOs, tb_mc_dist=dist)
+            ctrl = 'Criada'
+        ObjDistMedia.save()
+        return JsonResponse({'return': f'Distância Média {ctrl} na OS: {ObjOs.tb_os_p_num}'})
 
 
 class FormacaoTag(View):

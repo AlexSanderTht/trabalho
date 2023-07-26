@@ -562,15 +562,14 @@ class TbTbrLoad(models.Model):
         unique_together = (('tb_tbr_load_id_sec', 'tb_tbr_load_quant_sec', 'tb_tbr_load_id_pot', 'tb_tbr_load_id_tbr_info'),)
 
 
-class TbMethodCalc(models.Model):
-    tb_mc_id = models.AutoField(primary_key=True)
-    tb_mc_id_os = models.OneToOneField('TbOsProjeto', models.DO_NOTHING, db_column='tb_mc_id_os')
-    tb_mc_method = models.CharField(max_length=9, blank=True, null=True)
+class TbDistMedia(models.Model):
+    tb_dm_id = models.AutoField(primary_key=True)
+    tb_dm_id_os = models.OneToOneField('TbOsProjeto', models.DO_NOTHING, db_column='tb_dm_id_os')
     tb_mc_dist = models.FloatField()
 
     class Meta:
         managed = False
-        db_table = 'tb_method_calc'
+        db_table = 'tb_dist_media'
 
 
 class TbFormacaoTag(models.Model):
