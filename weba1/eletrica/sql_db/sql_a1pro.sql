@@ -468,15 +468,15 @@ CREATE TABLE IF NOT EXISTS tb_tbr_info (
 
 );
 
-CREATE TABLE IF NOT EXISTS tb_method_calc (
-	tb_mc_id INT AUTO_INCREMENT,
-	tb_mc_id_os INT NOT NULL,
-	tb_mc_method ENUM('TBR', 'CALCCABOS'),
-    tb_mc_dist float not null,
-	PRIMARY KEY(tb_mc_id),
-	FOREIGN KEY(tb_mc_id_os) REFERENCES tb_os_projeto(tb_os_p_id) ON DELETE CASCADE,
-	UNIQUE KEY(tb_mc_id_os)
-);
+-- CREATE TABLE IF NOT EXISTS tb_method_calc (
+-- 	tb_mc_id INT AUTO_INCREMENT,
+-- 	tb_mc_id_os INT NOT NULL,
+-- 	tb_mc_method ENUM('TBR', 'CALCCABOS'),
+--     tb_mc_dist float not null,
+-- 	PRIMARY KEY(tb_mc_id),
+-- 	FOREIGN KEY(tb_mc_id_os) REFERENCES tb_os_projeto(tb_os_p_id) ON DELETE CASCADE,
+-- 	UNIQUE KEY(tb_mc_id_os)
+-- );
 
 CREATE TABLE IF NOT EXISTS tb_formacao_tag (
 	tb_ft_id INT AUTO_INCREMENT,
@@ -1143,7 +1143,7 @@ CREATE TABLE if NOT EXISTS tb_plano_de_corte(
     tb_plano_corte_id_class_isol INT NOT NULL,
     tb_plano_corte_id_isol INT NOT NULL,
     tb_plano_corte_id_sec INT NOT NULL,
-    tb_plano_corte_circuito VARCHAR(80) NOT NULL,
+    tb_plano_corte_id_plan_bobina INT NOT NULL,
     tb_plano_corte_comprimento FLOAT NOT NULL,
     tb_plano_corte_formacao VARCHAR(30) NOT NULL,
     tb_plano_corte_id_bobina INT NOT NULL,
@@ -1153,5 +1153,15 @@ CREATE TABLE if NOT EXISTS tb_plano_de_corte(
     FOREIGN KEY(tb_plano_corte_id_isol) REFERENCES tb_isol(tb_isol_id) ON DELETE CASCADE,
     FOREIGN KEY(tb_plano_corte_id_sec) REFERENCES tb_secao_nominal_cabos(tb_sec_nc_id) ON DELETE CASCADE,
     FOREIGN KEY(tb_plano_corte_id_bobina) REFERENCES tb_bobinas(tb_bobinas_id) ON DELETE CASCADE,
-    UNIQUE KEY(tb_plano_corte_id_class_isol, tb_plano_corte_id_isol, tb_plano_corte_id_sec, tb_plano_corte_circuito, tb_plano_corte_formacao, tb_plano_corte_id_bobina)
+    FOREIGN KEY(tb_plano_corte_id_plan_bobina) REFERENCES tb_plano_de_corte_bobina(tb_plano_corte_bobina_id) ON DELETE CASCADE,
+    UNIQUE KEY(tb_plano_corte_id_class_isol, tb_plano_corte_id_isol, tb_plano_corte_id_sec, tb_plano_corte_id_plan_bobina, tb_plano_corte_formacao, tb_plano_corte_id_bobina)
+);
+
+
+CREATE TABLE if NOT EXISTS tb_plano_de_corte_bobina(
+    tb_plano_corte_bobina_id INT auto_increment,
+    tb_plano_corte_bobina_name VARCHAR(100) NOT NULL,
+    tb_plano_corte_bobina_circuito VARCHAR(100) NOT NULL,
+    PRIMARY KEY(tb_plano_corte_bobina_id),
+    UNIQUE KEY(tb_plano_corte_bobina_name, tb_plano_corte_bobina_circuito)
 );

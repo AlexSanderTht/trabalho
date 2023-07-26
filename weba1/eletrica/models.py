@@ -561,15 +561,15 @@ class TbTbrLoad(models.Model):
         unique_together = (('tb_tbr_load_id_sec', 'tb_tbr_load_quant_sec', 'tb_tbr_load_id_pot', 'tb_tbr_load_id_tbr_info'),)
 
 
-class TbMethodCalc(models.Model):
-    tb_mc_id = models.AutoField(primary_key=True)
-    tb_mc_id_os = models.OneToOneField('TbOsProjeto', models.DO_NOTHING, db_column='tb_mc_id_os')
-    tb_mc_method = models.CharField(max_length=9, blank=True, null=True)
-    tb_mc_dist = models.FloatField()
-
-    class Meta:
-        managed = False
-        db_table = 'tb_method_calc'
+# class TbMethodCalc(models.Model):
+#     tb_mc_id = models.AutoField(primary_key=True)
+#     tb_mc_id_os = models.OneToOneField('TbOsProjeto', models.DO_NOTHING, db_column='tb_mc_id_os')
+#     tb_mc_method = models.CharField(max_length=9, blank=True, null=True)
+#     tb_mc_dist = models.FloatField()
+#
+#     class Meta:
+#         managed = False
+#         db_table = 'tb_method_calc'
 
 
 class TbFormacaoTag(models.Model):
@@ -1318,7 +1318,7 @@ class TbPlanoDeCorte(models.Model):
     tb_plano_corte_id_class_isol = models.ForeignKey(TbListClasseIsol, models.DO_NOTHING, db_column='tb_plano_corte_id_class_isol')
     tb_plano_corte_id_isol = models.ForeignKey(TbIsol, models.DO_NOTHING, db_column='tb_plano_corte_id_isol')
     tb_plano_corte_id_sec = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_plano_corte_id_sec')
-    tb_plano_corte_circuito = models.CharField(max_length=80)
+    tb_plano_corte_id_plan_bobina = models.ForeignKey('TbPlanoDeCorteBobina', models.DO_NOTHING, db_column='tb_plano_corte_id_plan_bobina')
     tb_plano_corte_comprimento = models.FloatField()
     tb_plano_corte_formacao = models.CharField(max_length=30)
     tb_plano_corte_id_bobina = models.ForeignKey(TbBobinas, models.DO_NOTHING, db_column='tb_plano_corte_id_bobina')
@@ -1326,4 +1326,15 @@ class TbPlanoDeCorte(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_plano_de_corte'
-        unique_together = (('tb_plano_corte_id_class_isol', 'tb_plano_corte_id_isol', 'tb_plano_corte_id_sec', 'tb_plano_corte_circuito', 'tb_plano_corte_formacao', 'tb_plano_corte_id_bobina'),)
+        unique_together = (('tb_plano_corte_id_class_isol', 'tb_plano_corte_id_isol', 'tb_plano_corte_id_sec', 'tb_plano_corte_id_plan_bobina', 'tb_plano_corte_formacao', 'tb_plano_corte_id_bobina'),)
+
+
+class TbPlanoDeCorteBobina(models.Model):
+    tb_plano_corte_bobina_id = models.AutoField(primary_key=True)
+    tb_plano_corte_bobina_name = models.CharField(max_length=100)
+    tb_plano_corte_bobina_circuito = models.CharField(max_length=100)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_plano_de_corte_bobina'
+        unique_together = (('tb_plano_corte_bobina_name', 'tb_plano_corte_bobina_circuito'),)

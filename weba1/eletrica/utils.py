@@ -5717,16 +5717,49 @@ def cadastro_de_bobinas_plano_de_corte(self, file, Os, area, action, debug=False
             if bool(list_error):
                 return dict_errors
 
+            index_bobina = 0
+            current_bobina = None
+            soma_total = 0
+            df_aux = pd.DataFrame()
             # Iterar pelas linhas do dataframe
             for index, row in df_plano_corte.iterrows():
+                # Incrementa o index da bobina
+                if current_bobina != row['ID_BOBINA']:
+                    # Inicia nova bobina
+                    index_bobina += 1
+                    current_bobina = row['ID_BOBINA']
+                    soma_total = 0
+
+                # Verifica se a soma é menor ou igual a COMP_BOBINA
+                if soma_total + row['COMP. (m)'] <= row['COMP_BOBINA']:
+                    soma_total += row['COMP. (m)']
+                else:
+                    # Se a soma for maior que COMP_BOBINA, cria um novo NAME_BOBINA
+                    index_bobina += 1
+                    current_bobina = row['ID_BOBINA']
+                    soma_total = row['COMP. (m)']
+
+                # Define o novo 'NAME_BOBINA' e a soma_total na nova coluna 'TOTAL'
+                name = f'{area}-{str(index_bobina).zfill(3)}'
+                row['TOTAL'] = soma_total
+                row['NAME_BOBINA'] = name
+                df_aux = df_aux.append(row)
+
+            # Redefine os índices do DataFrame 'df_aux'
+            df_aux.reset_index(drop=True, inplace=True)
+
+            # Iterar pelas linhas do dataframe
+            for total, group_df in df_aux.groupby('NAME_BOBINA'):
+                # Pega o maior valor conforme o agrupamento
+                max_value = group_df['TOTAL'].max()
+
                 # Atualiza o status do celery
                 if not debug:
                     progress.set_progress(3 + (index / len(df_plano_corte.index)), 5,
-                                          'Salvando cadastros - ' + str(index) + ' de ' + str(len(df_plano_corte.index)))
-                    sleep(300 / 1000)
-
+                                          'Salvando cadastros - ' + str(index) + ' de ' + str(
+                                              len(df_plano_corte.index)))
                 # Registra os dados no banco
-                register_datas_plano_de_corte_in_db(row, tb_area)
+                register_datas_plano_de_corte_in_db(group_df, max_value, group_df['NAME_BOBINA'], tb_area)
 
             # Formata dataframe e valores de acordo com o template
             df_format = formatar_dataframe_plano_de_corte(df_plano_corte, area)
@@ -6001,39 +6034,58 @@ def formatar_dataframe_plano_de_corte(df, area):
     return df_resultado
 
 
-def register_datas_plano_de_corte_in_db(row, tb_area):
+def register_datas_plano_de_corte_in_db(row, soma_total, name, tb_area):
     ObjClassIsol = TbListClasseIsol.objects.get(pk=row['CL. ISOLAÇÃO'])
     ObjIsol = TbIsol.objects.get(pk=row['TIPO'])
     ObjSecao = TbSecaoNominalCabos.objects.get(pk=row['SEÇÃO (mm²)'])
-    ObjBobina = TbBobinas.objects.get(pk=row['ID_BOBINA'])
+    ObjTbBobina = TbBobinas.objects.get(pk=row['ID_BOBINA'])
 
-    search_if_bobina_exists = TbPlanoDeCorte.objects.filter(
+    # Verifica se a bobina existe
+    search_if_bobina_exists = TbPlanoDeCorteBobina.objects.filter(tb_plano_corte_bobina_name=name,
+                                                                  tb_plano_corte_bobina_circuito=row['CIRCUITO'])
+
+    if search_if_bobina_exists.exists():
+        obj_bobina = search_if_bobina_exists[0]
+        obj_bobina.tb_plano_corte_bobina_name = name
+        obj_bobina.tb_plano_corte_bobina_circuito = row['CIRCUITO']
+        obj_bobina.save()
+
+    else:
+        obj_bobina = TbPlanoDeCorteBobina(tb_plano_corte_bobina_name=name,
+                                          tb_plano_corte_bobina_circuito=row['CIRCUITO'])
+        obj_bobina.save()
+
+    # Verifica se o plano de corte existe
+    search_if_plan_corte_exists = TbPlanoDeCorte.objects.filter(
         tb_plano_corte_id_area=tb_area[0].pk,
         tb_plano_corte_id_class_isol=ObjClassIsol,
         tb_plano_corte_id_isol=ObjIsol,
         tb_plano_corte_id_sec=ObjSecao,
-        tb_plano_corte_circuito=row['CIRCUITO'],
+        tb_plano_corte_id_plan_bobina=search_if_bobina_exists[0],
+        tb_plano_corte_comprimento=soma_total,
         tb_plano_corte_formacao=row['FORMAÇÃO'],
-        tb_plano_corte_id_bobina=ObjBobina)
+        tb_plano_corte_id_bobina=ObjTbBobina)
 
-    if search_if_bobina_exists.exists():
+    if search_if_plan_corte_exists.exists():
         ObjPlanoDeCorte = search_if_bobina_exists[0]
         ObjPlanoDeCorte.tb_plano_corte_id_area = tb_area[0]
         ObjPlanoDeCorte.tb_plano_corte_id_class_isol = ObjClassIsol
         ObjPlanoDeCorte.tb_plano_corte_id_isol = ObjIsol
         ObjPlanoDeCorte.tb_plano_corte_id_sec = ObjSecao
-        ObjPlanoDeCorte.tb_plano_corte_circuito = row['CIRCUITO']
+        ObjPlanoDeCorte.tb_plano_corte_id_plan_bobina = search_if_bobina_exists[0]
         ObjPlanoDeCorte.tb_plano_corte_formacao = row['FORMAÇÃO']
-        ObjPlanoDeCorte.tb_plano_corte_comprimento = row['COMP. (m)']
-        ObjPlanoDeCorte.tb_plano_corte_id_bobina = ObjBobina
+        ObjPlanoDeCorte.tb_plano_corte_comprimento = soma_total
+        ObjPlanoDeCorte.tb_plano_corte_id_bobina = ObjTbBobina
         ObjPlanoDeCorte.save()
+
     else:
         ObjPlanoDeCorte = TbPlanoDeCorte(tb_plano_corte_id_area=tb_area[0],
                                              tb_plano_corte_id_class_isol=ObjClassIsol,
                                              tb_plano_corte_id_isol=ObjIsol,
                                              tb_plano_corte_id_sec=ObjSecao,
-                                             tb_plano_corte_circuito=row['CIRCUITO'],
+                                             tb_plano_corte_id_plan_bobina=search_if_bobina_exists[0],
                                              tb_plano_corte_formacao=row['FORMAÇÃO'],
-                                             tb_plano_corte_id_bobina=ObjBobina,
-                                             tb_plano_corte_comprimento=row['COMP. (m)'])
+                                             tb_plano_corte_comprimento=soma_total,
+                                             tb_plano_corte_id_bobina=ObjTbBobina)
+
         ObjPlanoDeCorte.save()
