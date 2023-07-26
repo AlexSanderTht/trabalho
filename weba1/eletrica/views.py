@@ -2142,7 +2142,8 @@ class DatasGrupos(View):
 class AllDatasMateriaisGt(View):
 
     def get(self, request):
-        return JsonResponse({'all_datas': [{'id': ObjMat.pk, 'nome': ObjMat.tb_gt_mat_nome} for ObjMat in TbGerenciarTipicosMateriais.objects.all()]})
+        dict_infos = [{'id': ObjMat.pk, 'nome': ObjMat.tb_gt_mat_nome} for ObjMat in TbGerenciarTipicosMateriais.objects.all()]
+        return JsonResponse({'all_datas': dict_infos})
 
     def post(self, request):
         datas_front = loads(request.POST.get('datas_front'))['values']
@@ -2243,15 +2244,18 @@ class VerifyMaterialCodeArea(View):
 
     def get(self, request):
         code = loads(request.GET.get('datas_front'))['code']
-        code_ok = verify_material_code_controle_tipicos(code)
-        return JsonResponse({'ok': code_ok})
+        code_ok = verify_material_code_controle_tipicos(code, desc=True)
+        matcode = '-'
+        if code_ok:
+            matcode = code_ok
+            code_ok = True
+        return JsonResponse({'matcode': matcode, 'ok':code_ok})
 
 
 class ControleTipicosForcaControle(View):
 
     def get(self, request):
         return render(request, 'eletrica/ControleTipicosForcaControle.html')
-
 
     def post(self, request):
         dict_request = json.loads(request.POST.get('new_item'))

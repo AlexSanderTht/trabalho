@@ -253,8 +253,10 @@ async function ShowModalGrupos(){
 
 function FillSelectAllGrupos(all_grupos){
     var str_grupos_html = ``
+    let title_str = ''
     for(let i = 0; i < all_grupos.length; i++){
-        str_grupos_html += `<option value="${all_grupos[i]['id']}" onclick="ClickGrupo(${all_grupos[i]['id']})">${all_grupos[i]['nome']}</option>`
+        title_str = all_grupos[i]['nome'].toString().replace('"', '').replace('<', '').replace('>', '')
+        str_grupos_html += `<option value="${all_grupos[i]['id']}" onclick="ClickGrupo(${all_grupos[i]['id']})" title="${title_str}">${all_grupos[i]['nome']}</option>`
     }
     document.getElementById('all_grupos_gt').innerHTML = str_grupos_html
 }
@@ -410,8 +412,10 @@ async function RequestAllMatGt(){
 
 function FillSelectAllMats(all_items){
     var options_select_html = ``
+    let title_str = ''
     for(let i = 0; i < all_items.length; i++){
-        options_select_html += `<option value="${all_items[i]['id']}" onclick="ClickIMatGt(${all_items[i]['id']})">${all_items[i]['nome']}</option>`
+        title_str = all_items[i]['nome'].toString().replace('"', '').replace('<', '').replace('>', '')
+        options_select_html += `<option value="${all_items[i]['id']}" onclick="ClickIMatGt(${all_items[i]['id']})" title="${title_str}">${all_items[i]['nome']}</option>`
     }
     document.getElementById('all_mat_gt').innerHTML = options_select_html
 }
@@ -641,6 +645,7 @@ function ClearMateriaisCodGt(){
     $('#mats_mat_cdg_gt').val('0')
     document.getElementById('cods_mat_cdg_gt').value = ''
     document.getElementById('cods_mat_cdg_gt').title = ''
+    document.getElementById('cods_mat_cdg_gt_desc').value = ''
     RemoveClassIsInvalid('cods_mat_cdg_gt')
 }
 
@@ -657,7 +662,7 @@ function ChangeAreasAndMatInMateriaisCod(){
             success: function (data) {
                 let datas_return = data['datas_material']
                 document.getElementById('cods_mat_cdg_gt').value = datas_return['code']
-                VerifyMaterialCode(document.getElementById('cods_mat_cdg_gt'))
+                VerifyMaterialCode(document.getElementById('cods_mat_cdg_gt'), 'cods_mat_cdg_gt_desc')
             },
             failure: function (error) {
             },
@@ -709,7 +714,7 @@ function DeleteMaterialCod(){
 
 }
 
-function VerifyMaterialCode(element_material_code){
+function VerifyMaterialCode(element_material_code, id_input_html=null){
     $.ajax({
         type: "GET",
         headers: {'X-CSRFToken': csrftoken},
@@ -718,15 +723,39 @@ function VerifyMaterialCode(element_material_code){
         data: {'datas_front':JSON.stringify({'code': element_material_code.value})},
         success: function (data) {
             let ok = data['ok']
+            let matcode = data['matcode']
             let title = '0'
             if(ok){
                 RemoveClassIsInvalid(element_material_code.id)
                 title = '1'
+                if(~id_input_html){
+                    document.getElementById(`${id_input_html}`).value = matcode
+                }
+
             }
             else{
+                document.getElementById(`${id_input_html}`).value = '-'
                 ClassIsInvalid(element_material_code.id)
             }
             element_material_code.title = title
+        },
+        failure: function (error) {
+        },
+    });
+}
+
+
+function VerifyMaterialCodeDesc(element_material_code, id_input_html){
+    $.ajax({
+        type: "POST",
+        headers: {'X-CSRFToken': csrftoken},
+        url: "VerifyMaterialCodeArea/",
+        dataType: 'json',
+        data: {'datas_front':JSON.stringify({'code': element_material_code.value})},
+        success: function (data) {
+            let matcode = data['matcode']
+            let title = '0'
+            document.getElementById(id_input_html).value = matcode
         },
         failure: function (error) {
         },
@@ -805,8 +834,10 @@ async function RequestAllGruposBand(){
 
 function FillSelectGruposBand(datas_grupos_band){
     var str_options = ``
+    let title_str = ''
     for(let i = 0; i < datas_grupos_band.length; i++){
-        str_options += `<option value="${datas_grupos_band[i]['id']}" title="${datas_grupos_band[i]['tipo']}" onclick="ClickGrupoBand(${datas_grupos_band[i]['id']})">${datas_grupos_band[i]['nome']}</option>`
+        title_str = datas_grupos_band[i]['nome'].toString().replace('"', '').replace('<', '').replace('>', '')
+        str_options += `<option value="${datas_grupos_band[i]['id']}" title="${title_str}" onclick="ClickGrupoBand(${datas_grupos_band[i]['id']})">${datas_grupos_band[i]['nome']}</option>`
     }
     document.getElementById('all_grupos_band_gt').innerHTML = str_options
 }
@@ -953,6 +984,7 @@ async function RequestAllDatasMatsGps(){
 
 function FillSelectMatsInMatsGps(datas_mat){
     let options = ``
+    console.log(datas_mat)
     for(let i = 0; i < datas_mat.length; i++){
         options += `<option value="${datas_mat[i]['id']}" draggable="true" ondragstart="DragStartMatInMatsGps(event, ${datas_mat[i]['id']})">${datas_mat[i]['nome']}</option>`
     }
@@ -961,14 +993,16 @@ function FillSelectMatsInMatsGps(datas_mat){
 
 function FillDatasGpsNormaisEBand(datas_grps, id_element_gp, tipo_gp){
     let str_html = ``
+    let title_str = ''
     for(let gp in datas_grps){
         let mats_in_gp = datas_grps[gp]
         let str_html_mats_gp = ``
         for(let i = 0; i < mats_in_gp.length; i++){
+            title_str = mats_in_gp[i]['nome'].toString().replace('"', '').replace('<', '').replace('>', '')
             str_html_mats_gp += `<div class="row mx-1 d-flex justify-content-end mt-1">
                                     <div class="col-10 radius_10 bg-secondary">
                                       <div class="row">
-                                        <div class="col-8 text-truncate">
+                                        <div class="col-8 text-truncate" title="${title_str}">
                                           ${mats_in_gp[i]['nome']}
                                         </div>
                                         <div class="col-4 d-flex justify-content-end align-items-center">

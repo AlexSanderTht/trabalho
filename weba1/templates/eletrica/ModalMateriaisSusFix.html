@@ -1,7 +1,7 @@
 {% load static %}
 
 <div class="modal fade" id="modal_materiais_codigos_gt" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" data-backdrop="static" aria-hidden="true">
-  <div class="modal-dialog" role="document">
+  <div class="modal-dialog modal-lg" role="document">
     <div class="modal-content mt-5 shadow border estl_modal border-0">
       <div class="modal-header border-0">
         <h5 class="modal-title font-weight-bold mt-2 p-1" id="exampleModalLabel">Materiais Códigos</h5>
@@ -28,7 +28,12 @@
             </div>
             <div class="col-12">
               <label class="col-form-label">Código Material:</label>
-              <input type="text" class="form-control input-a1style" id="cods_mat_cdg_gt" onchange="VerifyMaterialCode(this)">
+              <input type="text" class="form-control input-a1style" id="cods_mat_cdg_gt" onchange="VerifyMaterialCode(this, 'cods_mat_cdg_gt_desc')">
+            </div>
+
+            <div class="col-12">
+              <label class="col-form-label">Descrição código do material:</label>
+              <input type="text" class="form-control input-a1style" id="cods_mat_cdg_gt_desc" readonly>
             </div>
 
         </div>

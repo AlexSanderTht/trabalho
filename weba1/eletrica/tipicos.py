@@ -1339,15 +1339,14 @@ def controle_tipicos_materiais_os(ObjOs):
     return dict_table_return
 
 
-
-
-
-
-def verify_material_code_controle_tipicos(material_code):
+def verify_material_code_controle_tipicos(material_code, desc=False):
     ok = False
     search_material = TbMaterial.objects.filter(material_code=material_code)
-    if search_material:
+    if search_material.exists():
         ok = True
+        if desc:
+            search_material = search_material[first_element_queryset]
+            return search_material.material_long_desc
     return ok
 
 
