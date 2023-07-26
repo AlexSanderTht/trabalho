@@ -3054,11 +3054,7 @@ def get_distance_for_use_parameter(ObjLig: TbLigacao):
     return distancia_return -> Distancia que foi descoberta dentro da função
     """
     ObjOs = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p
-    search_method_calc = TbMethodCalc.objects.filter(tb_mc_id_os=ObjOs)
-    if search_method_calc:
-        distancia_media = search_method_calc[first_element_queryset].tb_mc_dist
-    else:
-        distancia_media = None
+    distancia_media = 100
     search_rota_pdms = TbRotaPdms.objects.filter(tb_r_pdms_id_lig=ObjLig)
     if search_rota_pdms:
         ObjRotaPdms = search_rota_pdms[first_element_queryset]
