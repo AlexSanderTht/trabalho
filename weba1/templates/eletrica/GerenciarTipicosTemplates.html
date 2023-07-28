@@ -20,36 +20,6 @@
                 </div>
             </div>
             <div class="col mt-5 ">
-                <div class="input-group mb-4 ">
-                    <div class="search-box border border-secondary-subtle d-flex justify-content-end float-end"  >
-                       <input type="search"  class="search-text" id="SerchTemp" placeholder="Pesquisar..." onkeyup="FilterTipicosTempl(this.value)" >
-                       <a id="search-button" class="search-btn">
-                         <img class="loupe-white" src="{% static 'search_FILL0_wght400_GRAD0_opsz48.svg' %}">
-                       </a>
-                    </div>
-                </div>
-                <div class="row px-2  scrolim">
-                    <div class="col-12">
-                        <div class="row">
-                            {% for id_template, nome_template in Templates.items %}
-                                <div class="col-4 name_filter_templ" onclick="ClickTemplatesSaveGt('{{id_template}}')" title="{{nome_template}}">
-                                    <div class="list-group-item d-flex  justify-content-between align-content-center">
-                                        <img  src="{% static 'DWG.png' %}" alt="Image TXT"  width="30">
-                                        <div class="ml-2">
-                                            <span type="text" class="mb-0">{{nome_template}}</span>
-                                        </div>
-                                        <div class="excluir">
-                                            <button title="Remover arquivo" id="buttomt" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" >
-                                                <i class="fas fa-times-circle fa-xl" onclick="DeleteTemplateSaveGt('{{id_template}}')"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            {% endfor %}
-                        </div>
-                    </div>
-                </div>
-
                 <div class="d-grid gap-2 float-right p-1">
                     <button type="button" class="btn btn-outline-danger me-md-2" onclick="ClearDropZoneTemplate(true)">Limpar</button>
                     <button type="button" class="btn btn-outline-success" onclick="SendFileDwgTemplate()">Salvar</button>
@@ -67,6 +37,40 @@
         </div>
     </div>
 </div>
+
+
+<div id="div_all_templates" hidden>
+    <div class="input-group mb-4 ">
+        <div class="search-box border border-secondary-subtle d-flex justify-content-end float-end"  >
+           <input type="search"  class="search-text" id="SerchTemp" placeholder="Pesquisar..." onkeyup="FilterTipicosTempl(this.value)" >
+           <a id="search-button" class="search-btn">
+             <img class="loupe-white" src="{% static 'search_FILL0_wght400_GRAD0_opsz48.svg' %}">
+           </a>
+        </div>
+    </div>
+    <div class="row px-2  scrolim">
+        <div class="col-12">
+            <div class="row">
+                {% for id_template, nome_template in Templates.items %}
+                    <div class="col-2 name_filter_templ" onclick="ClickTemplatesSaveGt('{{id_template}}')" title="{{nome_template}}">
+                        <div class="list-group-item d-flex  justify-content-between align-content-center">
+                            <img  src="{% static 'DWG.png' %}" alt="Image TXT"  width="30">
+                            <div class="ml-2">
+                                <span type="text" class="mb-0">{{nome_template}}</span>
+                            </div>
+                            <div class="excluir">
+                                <button title="Remover arquivo" id="buttomt" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" >
+                                    <i class="fas fa-times-circle fa-xl" onclick="DeleteTemplateSaveGt('{{id_template}}')"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
     var FilesTemplate = new FormData()
 
