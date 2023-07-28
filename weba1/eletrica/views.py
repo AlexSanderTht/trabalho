@@ -2925,3 +2925,24 @@ class MatInGrp(View):
             NewObjMatGp.save()
             dict_return = {'msg': f'Material adicionado no grupo {name_gp}!!'}
         return JsonResponse({'return': dict_return})
+
+
+class GerenciarTagsTipicos(View):
+    def get(self, request):
+        dict_items = pd.DataFrame([(i.tb_gt_tem_id
+               ,i.tb_gt_tem_tipico[0:12]
+               ,i.tb_gt_tem_tipico)
+            for i in TbGtTemplates.objects.all()],
+            columns=['id', 'header_text', 'checkbox_group'])
+
+        # Agrupar os itens com o mesmo nome no segundo campo
+        grouped_data = dict_items.groupby('header_text')
+
+        # Criar uma lista de cards com os dados apropriados
+        cards_data = []
+        for name, group in grouped_data:
+            checkboxes = [[val, idx] for idx, val in zip(group['checkbox_group'], group['id'])]
+            cards_data.append({'header_text': name, 'checkbox': checkboxes})
+
+        return render(request, 'eletrica/GerenciarTagsTipicos.html',
+                      context={'ListGtTemplates': cards_data})
