@@ -5516,7 +5516,32 @@ def cadastro_de_bobinas_plano_de_corte(self, file, Os, area, action, debug=False
             sleep(1)
 
         try:
-            document = pd.read_excel(file, sheet_name="BOBINAS", header=9, usecols='A:Z')
+            sheet_name = 'BOBINAS'
+            header_row = 9
+            usecols = 'A:Z'
+
+            # Carregar o arquivo Excel com openpyxl para obter informações sobre o estilo das células
+            wb = load_workbook(file, read_only=True, data_only=True)
+            ws = wb[sheet_name]
+
+            # Inicializar listas para armazenar os dados
+            data = []
+            tachados = []
+
+            # Iterar através das linhas da planilha
+            for row in ws.iter_rows(min_row=header_row + 1, values_only=True):
+                # Verificar se o estilo da célula tem tachado (strikethrough)
+                cell_a = ws.cell(row=header_row + 1, column=1)
+                if cell_a.value is not None and cell_a.font.strikethrough:
+                    tachados.append(True)
+                else:
+                    tachados.append(False)
+                data.append(list(row))
+
+            # Criar o DataFrame a partir das listas de dados e tachados
+            document = pd.DataFrame(data, columns=ws[header_row])
+            document['TACHADO'] = tachados
+            # document = pd.read_excel(file, sheet_name="BOBINAS", header=9, usecols='A:Z')
         except:
             return {'error': 'Não foi possível abrir o arquivo, pois esta diferente do padrão!'}
 
@@ -5594,7 +5619,7 @@ def cadastro_de_bobinas_plano_de_corte(self, file, Os, area, action, debug=False
         tb_area = TbArea.objects.filter(tb_area_nome=area, tb_area_id_os_p__tb_os_p_num=Os)
 
         # Busca plano de corte existente
-        existing_cutting_plan = TbPlanoDeCorte.objects.filter(tb_plano_corte_id_area=tb_area[0].pk)
+        existing_cutting_plan = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area[0].pk)
 
         if action == 'file':
             if existing_cutting_plan.exists():
@@ -5745,17 +5770,22 @@ def cadastro_de_bobinas_plano_de_corte(self, file, Os, area, action, debug=False
             df_aux.reset_index(drop=True, inplace=True)
 
             # Iterar pelas linhas do dataframe
-            for total, group_df in df_aux.groupby('NAME_BOBINA'):
-                # Pega o maior valor conforme o agrupamento
-                max_value = group_df['TOTAL'].max()
+            for index, row in df_aux.iterrows():
+                name_bobina = row['NAME_BOBINA']
+                total = row['TOTAL']
 
                 # Atualiza o status do celery
                 if not debug:
                     progress.set_progress(3 + (index / len(df_plano_corte.index)), 5,
                                           'Salvando cadastros - ' + str(index) + ' de ' + str(
                                               len(df_plano_corte.index)))
+
+                # Pega o maior valor para o agrupamento com base no nome da bobina
+                group_df = df_aux[df_aux['NAME_BOBINA'] == name_bobina]
+                max_value = group_df['TOTAL'].max()
+
                 # Registra os dados no banco
-                register_datas_plano_de_corte_in_db(group_df, max_value, group_df['NAME_BOBINA'], tb_area)
+                register_datas_plano_de_corte_in_db(row, max_value, name_bobina, tb_area)
 
             # Formata dataframe e valores de acordo com o template
             df_format = formatar_dataframe_plano_de_corte(df_plano_corte, area)
@@ -6037,22 +6067,32 @@ def register_datas_plano_de_corte_in_db(row, soma_total, name, tb_area):
     ObjTbBobina = TbBobinas.objects.get(pk=row['ID_BOBINA'])
 
     # Verifica se a bobina existe
-    search_if_bobina_exists = TbPlanoDeCorteBobina.objects.filter(tb_plano_corte_bobina_name=name,
-                                                                  tb_plano_corte_bobina_circuito=row['CIRCUITO'])
+    search_if_bobina_exists = TbPlanoDeCorteBobina.objects.filter(tb_plano_corte_bobina_name=name)
 
     if search_if_bobina_exists.exists():
         obj_bobina = search_if_bobina_exists[0]
         obj_bobina.tb_plano_corte_bobina_name = name
-        obj_bobina.tb_plano_corte_bobina_circuito = row['CIRCUITO']
+        obj_bobina.save()
+    else:
+        obj_bobina = TbPlanoDeCorteBobina(tb_plano_corte_bobina_name=name)
         obj_bobina.save()
 
+    # Verifica se a bobina existe
+    search_if_cabo_exists = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=search_if_bobina_exists[0].pk,
+                                                               tb_plano_corte_cabos_desc=row['CIRCUITO'])
+
+    if search_if_cabo_exists.exists():
+        obj_cabo = search_if_bobina_exists[0]
+        obj_cabo.tb_plano_corte_cabos_id_bobina = search_if_bobina_exists[0]
+        obj_cabo.tb_plano_corte_cabos_desc = row['CIRCUITO']
+        obj_cabo.save()
     else:
-        obj_bobina = TbPlanoDeCorteBobina(tb_plano_corte_bobina_name=name,
-                                          tb_plano_corte_bobina_circuito=row['CIRCUITO'])
-        obj_bobina.save()
+        obj_cabo = TbPlanoDeCorteCabos(tb_plano_corte_cabos_id_bobina=search_if_bobina_exists[0],
+                                       tb_plano_corte_cabos_desc=row['CIRCUITO'])
+        obj_cabo.save()
 
     # Verifica se o plano de corte existe
-    search_if_plan_corte_exists = TbPlanoDeCorte.objects.filter(
+    search_if_plan_corte_exists = TbPlanoDeCorteArea.objects.filter(
         tb_plano_corte_id_area=tb_area[0].pk,
         tb_plano_corte_id_class_isol=ObjClassIsol,
         tb_plano_corte_id_isol=ObjIsol,
@@ -6075,7 +6115,7 @@ def register_datas_plano_de_corte_in_db(row, soma_total, name, tb_area):
         ObjPlanoDeCorte.save()
 
     else:
-        ObjPlanoDeCorte = TbPlanoDeCorte(tb_plano_corte_id_area=tb_area[0],
+        ObjPlanoDeCorte = TbPlanoDeCorteArea(tb_plano_corte_id_area=tb_area[0],
                                              tb_plano_corte_id_class_isol=ObjClassIsol,
                                              tb_plano_corte_id_isol=ObjIsol,
                                              tb_plano_corte_id_sec=ObjSecao,

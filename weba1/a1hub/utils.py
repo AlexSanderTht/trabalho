@@ -689,6 +689,12 @@ def intranet_to_hub_cg(self):
                 search_filter=f'(&(uidNumber={uidnumb}))',
                 attributes=['sAMAccountName'])
 
+            if not conn.entries:
+                conn.search(
+                    search_base='OU=UsersInativos,OU=A1,DC=ad,DC=a1,DC=ind,DC=br',
+                    search_filter=f'(&(uidNumber={uidnumb}))',
+                    attributes=['sAMAccountName'])
+
         sAMAccountName = None
         if conn.entries:
             for result in conn.entries:
@@ -696,7 +702,7 @@ def intranet_to_hub_cg(self):
 
         tb_per = TbPerson.objects.filter(tb_per_id_cg=person.tb_cg_id)
 
-        contrato = TbCgContrato.objects.filter(tb_cg_c_id_cg=person.tb_cg_id, tb_cg_c_status__in=['1', '3', '4'])
+        contrato = TbCgContrato.objects.filter(tb_cg_c_id_cg=person.tb_cg_id, tb_cg_c_status__in=['1', '2', '3', '4'])
 
         if contrato:
             status = 1

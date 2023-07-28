@@ -1137,7 +1137,7 @@ CREATE TABLE if NOT EXISTS tb_lst_mat_de_para_tampas(
     foreign key(tb_lst_mat_dpt_id_tipo_mat) references tb_lst_mat_tipo_materiais(tb_lst_mat_tipo_mater_id) on delete cascade
 );
 
-CREATE TABLE if NOT EXISTS tb_plano_de_corte(
+CREATE TABLE if NOT EXISTS tb_plano_de_corte_area(
     tb_plano_corte_id INT auto_increment,
     tb_plano_corte_id_area INT NOT NULL,
     tb_plano_corte_id_class_isol INT NOT NULL,
@@ -1161,7 +1161,14 @@ CREATE TABLE if NOT EXISTS tb_plano_de_corte(
 CREATE TABLE if NOT EXISTS tb_plano_de_corte_bobina(
     tb_plano_corte_bobina_id INT auto_increment,
     tb_plano_corte_bobina_name VARCHAR(100) NOT NULL,
-    tb_plano_corte_bobina_circuito VARCHAR(100) NOT NULL,
-    PRIMARY KEY(tb_plano_corte_bobina_id),
-    UNIQUE KEY(tb_plano_corte_bobina_name, tb_plano_corte_bobina_circuito)
+    PRIMARY KEY(tb_plano_corte_bobina_id)
+);
+
+
+CREATE TABLE if NOT EXISTS tb_plano_de_corte_cabos(
+    tb_plano_corte_cabos_id INT auto_increment,
+    tb_plano_corte_cabos_id_bobina INT NOT NULL,
+    tb_plano_corte_cabos_desc VARCHAR(100) NOT NULL,
+    PRIMARY KEY(tb_plano_corte_cabos_id),
+    FOREIGN KEY(tb_plano_corte_cabos_id_bobina) REFERENCES tb_plano_de_corte_bobina(tb_plano_corte_bobina_id) ON DELETE CASCADE
 );

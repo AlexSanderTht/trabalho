@@ -2787,7 +2787,7 @@ class LstMataDeParaTampas(View):
 
 class PlanoDeCorte(View):
     def get(self, request):
-        plan_corte = list(set([i.tb_plano_corte_id_bobina.tb_bobinas_coda1 for i in TbPlanoDeCorte.objects.all()]))
+        plan_corte = list(set([i.tb_plano_corte_id_bobina.tb_bobinas_coda1 for i in TbPlanoDeCorteArea.objects.all()]))
         return render(request, 'eletrica/PlanoDeCorte.html', context={'BobinasOS': plan_corte})
 
 
@@ -2796,8 +2796,8 @@ class PlanoDeCorte(View):
         action = request.POST.get('action')
         Os = request.COOKIES['OS']
         area = request.COOKIES['Area']
-        task = cadastro_de_bobinas_plano_de_corte.delay(file, Os, area, action)
-        # task = cadastro_de_bobinas_plano_de_corte(file, Os, area, action, debug=True)
+        # task = cadastro_de_bobinas_plano_de_corte.delay(file, Os, area, action)
+        task = cadastro_de_bobinas_plano_de_corte(file, Os, area, action, debug=True)
         # save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
