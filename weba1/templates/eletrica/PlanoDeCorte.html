@@ -72,13 +72,23 @@
                                         <div class="col-md-12 col-lg-5">
                                             <a id="link_download_plano" class="btn btn-primary" href="#" role="button" hidden>Link</a>
                                             <h6>Ações:</h6>
-                                            <button class="btn btn-info text-white w-100" onclick="SendValuesToRegistration('generate')">
+                                            <button class="btn btn-info text-white w-100 mb-3" onclick="SendValuesToRegistration('generate')">
                                                 <i class="fa-regular fa-file-lines pr-2"></i>Gerar plano de corte
                                             </button>
+
+                                            <div class="form-group">
+                                                <label for="comp_bobina">Comprimento da Bobina</label>
+                                                <input type="text" class="form-control" id="comp_bobina">
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label for="folga_bobina">Folga da Bobina(%)</label>
+                                                <input type="text" class="form-control" id="folga_bobina">
+                                            </div>
                                         </div>
                                         <div class="col-md-12 col-lg-7 d-flex flex-column">
                                             <h6>Bobinas Cadastradas na OS:</h6>
-                                            <div class=" border rounded overflow_200_firefox flex-grow-1 bg-white">
+                                            <div class=" border rounded overflow_firefox flex-grow-1 bg-white">
                                                 {% if BobinasOS %}
                                                         {% for bobinas in BobinasOS %}
                                                             <div class="col-lg-10 my-1 mx-auto input-group rounded-pill border input-group-sm bg-white shadow animate__animated animate__zoomInDown">

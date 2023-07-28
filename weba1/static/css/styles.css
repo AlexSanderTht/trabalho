@@ -1542,8 +1542,8 @@ border: transparent;
     border-bottom: 2px dashed black;
 }
 
-.overflow_200_firefox{
-    max-height: 200px;
+.overflow_firefox{
+    max-height: 100%;
     overflow-y: auto;
     scrollbar-color: #6c757d #d9dadb;
     scrollbar-width: thin;

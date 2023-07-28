@@ -2787,7 +2787,16 @@ class LstMataDeParaTampas(View):
 
 class PlanoDeCorte(View):
     def get(self, request):
-        plan_corte = list(set([i.tb_plano_corte_id_bobina.tb_bobinas_coda1 for i in TbPlanoDeCorteArea.objects.all()]))
+        area = request.COOKIES['Area']
+        plan_corte = [(i.tb_plano_corte_id_plan_bobina,
+                       i.tb_plano_corte_id_plan_bobina.tb_plano_corte_bobina_name,
+                       i.tb_plano_corte_comprimento,
+                       j.pk,
+                       j.tb_plano_corte_cabos_desc,
+                       get_distance_for_use_parameter(obj_tag.tb_lista_cabos_id.tb_lista_cabos_id_lig))
+                       for i in TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area)
+                       for j in TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=i.tb_plano_corte_id_plan_bobina)
+                       for obj_tag in TbListaCabosTags.objects.filter(tb_lc_tags_tag_cabo=j.tb_plano_corte_cabos_desc)]
         return render(request, 'eletrica/PlanoDeCorte.html', context={'BobinasOS': plan_corte})
 
 

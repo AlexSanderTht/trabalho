@@ -1168,7 +1168,9 @@ CREATE TABLE if NOT EXISTS tb_plano_de_corte_bobina(
 CREATE TABLE if NOT EXISTS tb_plano_de_corte_cabos(
     tb_plano_corte_cabos_id INT auto_increment,
     tb_plano_corte_cabos_id_bobina INT NOT NULL,
+    tb_plano_corte_cabos_id_lc_tags INT NOT NULL,
     tb_plano_corte_cabos_desc VARCHAR(100) NOT NULL,
+
     PRIMARY KEY(tb_plano_corte_cabos_id),
     FOREIGN KEY(tb_plano_corte_cabos_id_bobina) REFERENCES tb_plano_de_corte_bobina(tb_plano_corte_bobina_id) ON DELETE CASCADE
 );
