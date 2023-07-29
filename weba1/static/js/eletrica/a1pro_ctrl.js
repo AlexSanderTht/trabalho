@@ -1277,6 +1277,23 @@ function ScreenGerarTipicosDoc(){
     }
 }
 
+function screenGerenciarTagsTipicos(){
+    const os_value = $('#pro-os').val();
+    if(os_value !== 'none'){
+        console.log('hmmm')
+        window.open('/app/eletrica/a1pro/GerenciarTagsTipicos/', '_self')
+        // window.open('/app/eletrica/a1pro/GerarTipicosDoc/', '_self')
+    }
+    else{
+        swal({
+            title: "Atenção!",
+            text: 'Favor selecionar uma OS!!',
+            icon: "warning",
+            button: 'Fechar'
+        })
+    }
+}
+
 function ScreenControleTipicos(){
     let os_selected = $('#pro-os').val()
     if(os_selected !== 'none'){
