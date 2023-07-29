@@ -619,6 +619,9 @@ column_material_compr = 'COMPR.'
 column_material_compr_total = 'COMPR.TOTAL'
 column_material_matcode = 'MATCODE'
 
+fixacao_perfil = 'PERFIL'
+fixacao_perfilado = 'PERFILADO'
+
 column_perfil_coda1 = 'Código do A1MAT'
 column_perfil_comprimento_total = 'COMP. TOTAL(Metros)'
 column_perfil_quantidade_total = ' Quant. de barras(6 metros)'

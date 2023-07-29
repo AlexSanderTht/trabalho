@@ -2291,10 +2291,20 @@ class MateriaisFromGrupos(View):
 class GerarTipicosTemplates(View):
 
     def post(self, request):
-        file_dwg = upload(request.FILES.get('FileTemplate'))
+        files_dwg = upload(request.FILES.getlist('FileTemplate'))
         datas_items = loads(request.POST.get('datas_file'))
-        task = register_files_templates_gerenciar_tipicos.delay(file_dwg, datas_items)
-        # "task = register_files_templates_gerenciar_tipicos(file_dwg, datas_items, debug=True)
+        list_dwg = loads(request.POST.get('list_dwgs'))
+        list_dwgs_valid = dict()
+        files_dwg = path_or_file_to_list_of_files(files_dwg)
+        if files_dwg:
+            for file_dir in files_dwg:
+                for files in list_dwg:
+                    if files and (files in file_dir):
+                        files = str(files).split('.')[first_element_list]
+                        list_dwgs_valid[files] = file_dir
+
+        task = register_files_templates_gerenciar_tipicos.delay(list_dwgs_valid, datas_items)
+        #task = register_files_templates_gerenciar_tipicos(list_dwgs_valid, datas_items, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -2318,11 +2328,13 @@ class DatasTemplateSelectedGt(View):
 
     def get(self, request, id_template):
         ObjTemplate = TbGtTemplates.objects.get(pk=id_template)
+        tipo_fixacao = True if ObjTemplate.tb_gt_tem_fixacao == fixacao_perfil else False
         dict_return = {'id_tempate': ObjTemplate.tb_gt_tem_id, 'nome': ObjTemplate.tb_gt_tem_tipico,
                        'x_footer': ObjTemplate.tb_gt_tem_x_footer,
                        'y_footer': ObjTemplate.tb_gt_tem_y_footer, 'x_table': ObjTemplate.tb_gt_tem_x_table,
                        'y_table': ObjTemplate.tb_gt_tem_y_table, 'x_logo': ObjTemplate.tb_gt_tem_x_logo,
-                       'y_logo': ObjTemplate.tb_gt_tem_y_logo, 'vista_em_planta': ObjTemplate.tb_tb_tem_vista_em_plata,
+                       'y_logo': ObjTemplate.tb_gt_tem_y_logo, 'vista_em_planta': ObjTemplate.tb_gt_tem_vista_em_plata,
+                       'fixacao_em_perfil': tipo_fixacao,
                         'items': []}
         for ObjItemsTemplates in TbGtTemplatesItems.objects.filter(tb_gt_tem_i_id_file=ObjTemplate):
             dict_return['items'].append({'num_item': ObjItemsTemplates.tb_gt_tem_i_num,
@@ -2342,7 +2354,6 @@ class CopyOsControleTipicos(View):
         return JsonResponse({'return': msg_return})
 
 
-
 class SaveMedidasBlocksInsert(View):
 
     def post(self, request):
@@ -2352,6 +2363,7 @@ class SaveMedidasBlocksInsert(View):
         ObjBlockInsert.tb_blocks_in_largura = float(datas_front['larg']) if datas_front['larg'] else None
         ObjBlockInsert.save()
         return JsonResponse({'return': f'Medidas salvas no bloco de {ObjBlockInsert.tb_blocks_in_bloco}!!'})
+
 
 class DatasFormsControleTipicosOs(View):
 

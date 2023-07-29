@@ -923,7 +923,8 @@ create table if not exists tb_gt_templates(
     tb_gt_tem_y_table float not null,
     tb_gt_tem_x_logo float not null,
     tb_gt_tem_y_logo float not null,
-    tb_tb_tem_vista_em_plata int not null,
+    tb_gt_tem_vista_em_plata int not null,
+    tb_gt_tem_fixacao enum('PERFIL', 'PERFILADO') null,
     primary key(tb_gt_tem_id),
     unique key(tb_gt_tem_tipico)
 );

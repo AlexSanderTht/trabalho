@@ -1058,7 +1058,8 @@ class TbGtTemplates(models.Model):
     tb_gt_tem_y_table = models.FloatField()
     tb_gt_tem_x_logo = models.FloatField()
     tb_gt_tem_y_logo = models.FloatField()
-    tb_tb_tem_vista_em_plata = models.IntegerField()
+    tb_gt_tem_vista_em_plata = models.IntegerField()
+    tb_gt_tem_fixacao = models.CharField(max_length=10)
 
     class Meta:
         managed = False

@@ -1361,22 +1361,19 @@ def convert_empty_str_for_none(string):
 
 
 @shared_task(bind=True, name='eletrica.register_file_template_gt')
-def register_files_templates_gerenciar_tipicos(self, file_dwg, datas_items, debug=False):
+def register_files_templates_gerenciar_tipicos(self, list_file_dwg, datas_items, debug=False):
     """
     Registra o TEMPLATE no diretorio especifico e transforma ele em imagem para exibição no front
     Parameters
-    ----------
-    file_dwg: Diretorio do arquivo enviado pelo front
-    datas_items: Dados respectivos aos items do arquivo
-    debug: Controla o modo debug do celery
 
-    Returns
-    -------
-    Mensagem com o status doq rolou na função
+    :param self: filha de shared task
+    :param list_file_dwg: Diretorio do arquivo enviado pelo front
+    :param datas_items: Dados respectivos aos items do arquivo
+    :param debug: Controla o modo debug do celery
+    :return: str() string de status
     """
-    tipico = datas_items['nome']
+    #tipico = datas_items['nome']
     items = datas_items['items']
-    template_selected = datas_items['template_selected']
     if not debug:
         progress = ProgressRecorder(register_files_templates_gerenciar_tipicos)
         progress.set_progress(1, 3, 'Verificando diretorios!')
@@ -1388,50 +1385,61 @@ def register_files_templates_gerenciar_tipicos(self, file_dwg, datas_items, debu
     dir_path_templates = os.path.join(dir_path_blocks, name_path_templates_gerenciar_tipicos)
     if not os.path.exists(dir_path_templates):
         os.mkdir(dir_path_templates)
-    new_dir_file = os.path.join(dir_path_templates, f"{tipico}.dwg")
-    if not debug:
-        progress.set_progress(2, 3, 'Colocando o arquivo no diretorio especifico!')
-    if os.path.exists(new_dir_file):
-        for file_in_path in os.listdir(dir_path_templates):
-            if tipico in file_in_path:
-                os.remove(os.path.join(dir_path_templates, file_in_path))
-    shutil.move(file_dwg, new_dir_file)
-    if not debug:
-        progress.set_progress(3, 3, 'Trasformando DWG em imagem')
-    dir_img = convert_dwg_for_img([new_dir_file])
-    if template_selected:
-        ObjTemplate = TbGtTemplates.objects.get(pk=template_selected)
-        ObjTemplate.tb_gt_tem_file = new_dir_file
-        ObjTemplate.tb_gt_tem_tipico = tipico
-        ObjTemplate.tb_gt_tem_img_template = dir_img
-        ObjTemplate.tb_gt_tem_x_footer = datas_items['x_footer']
-        ObjTemplate.tb_gt_tem_y_footer = datas_items['y_footer']
-        ObjTemplate.tb_gt_tem_x_table = datas_items['x_table']
-        ObjTemplate.tb_gt_tem_y_table = datas_items['y_table']
-        ObjTemplate.tb_gt_tem_x_logo = datas_items['x_logo']
-        ObjTemplate.tb_gt_tem_y_logo = datas_items['y_logo']
-        ObjTemplate.tb_tb_tem_vista_em_plata = datas_items['vista_em_planta']
-        search_items_delete = TbGtTemplatesItems.objects.filter(tb_gt_tem_i_id_file=ObjTemplate)
-        for ObjItemTemplate in search_items_delete:
-            ObjItemTemplate.delete()
-        action = 'atualizado'
-    else:
-        ObjTemplate = TbGtTemplates(tb_gt_tem_file=new_dir_file, tb_gt_tem_tipico=tipico, tb_gt_tem_img_template=dir_img, tb_gt_tem_x_footer=datas_items['x_footer'],
-                                    tb_gt_tem_y_footer=datas_items['y_footer'], tb_gt_tem_x_table=datas_items['x_table'],
-                                    tb_gt_tem_y_table=datas_items['y_table'], tb_gt_tem_x_logo=datas_items['x_logo'],
-                                    tb_gt_tem_y_logo=datas_items['y_logo'], tb_tb_tem_vista_em_plata=datas_items['vista_em_planta'])
-        action = 'criado'
-    ObjTemplate.save()
-    for key, dict_item in items.items():
-        ObjMaterialSup = TbGerenciarTipicosMateriais.objects.get(pk=convert_to_int(dict_item['id_materiais']))
-        ObjGrupSup = TbGerenciarTipicosGrupos.objects.get(pk=convert_to_int(dict_item['id_grupo']))
-        ObjItemTemplate = TbGtTemplatesItems(tb_gt_tem_i_id_file=ObjTemplate,
-                                             tb_gt_tem_i_num=key,
-                                             tb_gt_tem_i_id_gt_mat=ObjMaterialSup,
-                                             tb_gt_tem_i_id_gt_gp=ObjGrupSup,
-                                             tb_gt_tem_i_quant=convert_to_int(dict_item['quantidade']))
-        ObjItemTemplate.save()
-    return f'Tipico {tipico} {action} com sucesso!!'
+    index = 0
+    for tipico_name, file_dwg in list_file_dwg.items():
+        index += 1
+        new_dir_file = os.path.join(dir_path_templates, f"{tipico_name}.dwg")
+        if not debug:
+            progress.set_progress(index, len(list_file_dwg), f'Colocando o arquivo {tipico_name} no diretorio especifico!')
+        if os.path.exists(new_dir_file):
+            for file_in_path in os.listdir(dir_path_templates):
+                if tipico_name in file_in_path:
+                    os.remove(os.path.join(dir_path_templates, file_in_path))
+        shutil.move(file_dwg, new_dir_file)
+        if not debug:
+            progress.set_progress(index, len(list_file_dwg), f'Trasformando {tipico_name} em imagem')
+        dir_img = convert_dwg_for_img([new_dir_file])
+        template_selected = TbGtTemplates.objects.filter(tb_gt_tem_tipico=tipico_name)
+
+        if datas_items['fixacao_em_perfil']:
+            tipo_fixacao = fixacao_perfil
+        else:
+            tipo_fixacao = fixacao_perfilado
+
+        if template_selected.exists():
+            ObjTemplate = template_selected[first_element_queryset]
+            ObjTemplate.tb_gt_tem_file = new_dir_file
+            ObjTemplate.tb_gt_tem_tipico = tipico_name
+            ObjTemplate.tb_gt_tem_img_template = dir_img
+            ObjTemplate.tb_gt_tem_x_footer = datas_items['x_footer']
+            ObjTemplate.tb_gt_tem_y_footer = datas_items['y_footer']
+            ObjTemplate.tb_gt_tem_x_table = datas_items['x_table']
+            ObjTemplate.tb_gt_tem_y_table = datas_items['y_table']
+            ObjTemplate.tb_gt_tem_x_logo = datas_items['x_logo']
+            ObjTemplate.tb_gt_tem_y_logo = datas_items['y_logo']
+            ObjTemplate.tb_gt_tem_vista_em_plata = datas_items['vista_em_planta']
+            ObjTemplate.tb_gt_tem_fixacao = tipo_fixacao
+            search_items_delete = TbGtTemplatesItems.objects.filter(tb_gt_tem_i_id_file=ObjTemplate)
+            for ObjItemTemplate in search_items_delete:
+                ObjItemTemplate.delete()
+        else:
+            ObjTemplate = TbGtTemplates(tb_gt_tem_file=new_dir_file, tb_gt_tem_tipico=tipico_name, tb_gt_tem_img_template=dir_img, tb_gt_tem_x_footer=datas_items['x_footer'],
+                                        tb_gt_tem_y_footer=datas_items['y_footer'], tb_gt_tem_x_table=datas_items['x_table'],
+                                        tb_gt_tem_y_table=datas_items['y_table'], tb_gt_tem_x_logo=datas_items['x_logo'],
+                                        tb_gt_tem_y_logo=datas_items['y_logo'], tb_gt_tem_vista_em_plata=datas_items['vista_em_planta'],
+                                        tb_gt_tem_fixacao=tipo_fixacao)
+        ObjTemplate.save()
+        for key, dict_item in items.items():
+            ObjMaterialSup = TbGerenciarTipicosMateriais.objects.get(pk=convert_to_int(dict_item['id_materiais']))
+            ObjGrupSup = TbGerenciarTipicosGrupos.objects.get(pk=convert_to_int(dict_item['id_grupo']))
+            ObjItemTemplate = TbGtTemplatesItems(tb_gt_tem_i_id_file=ObjTemplate,
+                                                 tb_gt_tem_i_num=key,
+                                                 tb_gt_tem_i_id_gt_mat=ObjMaterialSup,
+                                                 tb_gt_tem_i_id_gt_gp=ObjGrupSup,
+                                                 tb_gt_tem_i_quant=convert_to_int(dict_item['quantidade']))
+            ObjItemTemplate.save()
+
+    return f'Tipicos cadastrados com sucesso!!'
 
 
 def reduce_names_cards_dwgs_exists(name):
