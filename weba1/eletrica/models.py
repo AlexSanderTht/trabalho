@@ -997,6 +997,7 @@ class TbGerenciarTipicosGpsBandejas(models.Model):
     tb_gt_gp_band_tipo = models.CharField(max_length=11)
     tb_gt_gp_band_vista_planta = models.IntegerField()
     tb_gt_gp_band_nome = models.CharField(unique=True, max_length=80)
+    tb_gt_gp_fixacao = models.CharField(max_length=12)
 
     class Meta:
         managed = False

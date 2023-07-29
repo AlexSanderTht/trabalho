@@ -866,6 +866,7 @@ create table if not exists tb_gerenciar_tipicos_gps_bandejas(
     tb_gt_gp_band_tipo enum('BANDEJA', 'ELETROCALHA') not null,
     tb_gt_gp_band_vista_planta tinyint not null,
     tb_gt_gp_band_nome varchar(80) not null,
+    tb_gt_gp_fixacao enum('PERFIL', 'PERFILADO') not null,
     primary key(tb_gt_gp_band_id),
     unique key(tb_gt_gp_band_nome)
 );

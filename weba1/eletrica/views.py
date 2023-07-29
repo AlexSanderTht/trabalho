@@ -2843,7 +2843,7 @@ class DatasTipoCaboFunc(View):
 class GruposBandGT(View):
 
     def get(self, request):
-        return JsonResponse({'return': [{'id': ObjGpBand.pk, 'nome': ObjGpBand.tb_gt_gp_band_nome, 'tipo': ObjGpBand.tb_gt_gp_band_tipo} for ObjGpBand in TbGerenciarTipicosGpsBandejas.objects.all()]})
+        return JsonResponse({'return': [{'id': ObjGpBand.pk, 'nome': ObjGpBand.tb_gt_gp_band_nome, 'tipo': ObjGpBand.tb_gt_gp_band_tipo, 'fixacao': ObjGpBand.tb_gt_gp_fixacao} for ObjGpBand in TbGerenciarTipicosGpsBandejas.objects.all()]})
 
     def post(self, request):
         datas_front = loads(request.POST.get('datas_front'))
@@ -2855,6 +2855,7 @@ class GruposBandGT(View):
             action = 'criado'
         ObjGpBand.tb_gt_gp_band_tipo = datas_front['tipo']
         ObjGpBand.tb_gt_gp_band_nome = datas_front['nome']
+        ObjGpBand.tb_gt_gp_fixacao = datas_front['fixacao']
         ObjGpBand.tb_gt_gp_band_vista_planta = datas_front['vista_planta']
         ObjGpBand.save()
         return JsonResponse({'return': f'Grupo {action} com sucesso!!'})
@@ -2866,6 +2867,7 @@ class DatasGruposBandGT(View):
         ObjGpBand = TbGerenciarTipicosGpsBandejas.objects.get(pk=id_gp_band)
         return JsonResponse({'return': {'nome': ObjGpBand.tb_gt_gp_band_nome,
                                         'tipo': ObjGpBand.tb_gt_gp_band_tipo,
+                                        'fixacao': ObjGpBand.tb_gt_gp_fixacao,
                                         'vista_planta': bool(ObjGpBand.tb_gt_gp_band_vista_planta)}})
 
     def delete(self, request, id_gp_band):

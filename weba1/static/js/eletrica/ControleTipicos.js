@@ -860,6 +860,7 @@ async function ClickGrupoBand(id_gp_band){
 function FillFormsGrupoBand(datas_gp_band){
     document.getElementById('nome_grupo_band_gt').value = datas_gp_band['nome']
     $('#tipo_grupo_band_gt').val(datas_gp_band['tipo'])
+    $('#tipo_grupo_fixacao').val(datas_gp_band['fixacao'])
     document.getElementById('vp_grupo_band_gt').checked = datas_gp_band['vista_planta']
 }
 
@@ -867,6 +868,7 @@ function GetAndVerifyDatasGrupoBand(){
     let grupo_selected = GetItemSelectedSelectMultiple('all_grupos_band_gt')
     let nome = document.getElementById('nome_grupo_band_gt').value
     let tipo = $('#tipo_grupo_band_gt').val()
+    let fixacao = $('#tipo_grupo_fixacao').val()
     let vista_planta = document.getElementById('vp_grupo_band_gt').checked
     var fields_error = []
     if(nome.length > 0 && nome.length <= 80){
@@ -886,6 +888,7 @@ function GetAndVerifyDatasGrupoBand(){
         return {
             'nome': nome,
             'tipo': tipo,
+            'fixacao': fixacao,
             'vista_planta': vista_planta,
             'selected': grupo_selected
         }
