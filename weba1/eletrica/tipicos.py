@@ -168,7 +168,10 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
                     estrutura_df[key_unid_estrutura_df].append(all_datas[key][key_unid_estrutura_df])
                     estrutura_df[key_quant_estrutura_df].append(convert_to_float(all_datas[key][key_quant_estrutura_df]))
                 for index, result in enumerate(estrutura_df[key_quant_estrutura_df]):
-                    multiplicador = convert_to_float(multiplicador_quant[0])  # Cria o multiplicador
+                    if multiplicador_quant:
+                        multiplicador = convert_to_float(multiplicador_quant[0])  # Cria o multiplicador
+                    else:
+                        multiplicador = 1
                     total = multiplicador * result
                     estrutura_df[key_total_estrutura_df].append(total)
                 df = pd.DataFrame(estrutura_df)
