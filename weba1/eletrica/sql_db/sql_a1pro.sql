@@ -876,6 +876,7 @@ create table if not exists tb_gerenciar_tipicos_mats_gp(
     tb_gt_mt_gp_id_mat int not null,
     tb_gt_mt_gp_id_gp int,
     tb_gt_mt_gp_id_gp_band int,
+    tb_gt_mt_gp_quant int,
     primary key(tb_gt_mt_gp_id),
     foreign key(tb_gt_mt_gp_id_mat) references tb_gerenciar_tipicos_materiais(tb_gt_mat_id) on delete cascade,
     foreign key(tb_gt_mt_gp_id_gp) references tb_gerenciar_tipicos_grupos(tb_gt_gp_id) on delete cascade,

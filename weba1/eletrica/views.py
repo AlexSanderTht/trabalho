@@ -2415,7 +2415,8 @@ class GeraTipicosDocSupBand(View):
         file_capa = upload(request.FILES.get('FileCapa'))
         file_logo = upload(request.FILES.get('FileLogo'))
         id_doc = request.POST.get('id_num_doc')
-        task = lista_tipicos.delay(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo)
+        #task = lista_tipicos.delay(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo)
+        task = lista_tipicos(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -2884,15 +2885,19 @@ class AllDatasMatsGps(View):
         queryset_mats_gps_normal = TbGerenciarTipicosGrupos.objects.all()
         dict_mats_gps_normal = {ObjGp.tb_gt_gp_nome: [] for ObjGp in queryset_mats_gps_normal}
         for ObjMatGp in TbGerenciarTipicosMatsGp.objects.filter(tb_gt_mt_gp_id_gp_band=None):
-            dict_mats_gps_normal[ObjMatGp.tb_gt_mt_gp_id_gp.tb_gt_gp_nome].append({'id': ObjMatGp.tb_gt_mt_gp_id_mat.pk,
+            dict_mats_gps_normal[ObjMatGp.tb_gt_mt_gp_id_gp.tb_gt_gp_nome].append({'pk': ObjMatGp.pk,
+                                                                                    'id': ObjMatGp.tb_gt_mt_gp_id_mat.pk,
                                                                                    'nome': ObjMatGp.tb_gt_mt_gp_id_mat.tb_gt_mat_nome,
-                                                                                   'id_gp': ObjMatGp.tb_gt_mt_gp_id_gp.pk})
+                                                                                   'id_gp': ObjMatGp.tb_gt_mt_gp_id_gp.pk,
+                                                                                   'quant':ObjMatGp.tb_gt_mt_gp_quant})
         queryset_mats_gps_band = TbGerenciarTipicosGpsBandejas.objects.all()
         dict_mats_gps_band = {ObjGp.tb_gt_gp_band_nome: [] for ObjGp in queryset_mats_gps_band}
         for ObjMatGp in TbGerenciarTipicosMatsGp.objects.filter(tb_gt_mt_gp_id_gp=None):
-            dict_mats_gps_band[ObjMatGp.tb_gt_mt_gp_id_gp_band.tb_gt_gp_band_nome].append({'id': ObjMatGp.tb_gt_mt_gp_id_mat.pk,
+            dict_mats_gps_band[ObjMatGp.tb_gt_mt_gp_id_gp_band.tb_gt_gp_band_nome].append({'pk': ObjMatGp.pk,
+                                                                                'id': ObjMatGp.tb_gt_mt_gp_id_mat.pk,
                                                                                  'nome': ObjMatGp.tb_gt_mt_gp_id_mat.tb_gt_mat_nome,
-                                                                                 'id_gp': ObjMatGp.tb_gt_mt_gp_id_gp_band.pk})
+                                                                                 'id_gp': ObjMatGp.tb_gt_mt_gp_id_gp_band.pk,
+                                                                                 'quant':ObjMatGp.tb_gt_mt_gp_quant})
         return JsonResponse({'datas_return': {'mats': mats,
                                               'mats_gp_normal': dict_mats_gps_normal,
                                               'mats_gp_band': dict_mats_gps_band}})
@@ -2912,6 +2917,15 @@ class AllDatasMatsGps(View):
                                                         tb_gt_mt_gp_id_gp_band=ObjGpBand)
         ObjMatGp.delete()
         return JsonResponse({'return': f'Material removido do grupo {name_gp}!!'})
+
+
+class AlteraQuantGpsMat(View):
+    def post(self, request):
+        datas_front = loads(request.POST.get('datas_front'))
+        ObjMatGp = TbGerenciarTipicosMatsGp.objects.get(pk=datas_front['id_gp_mat'])
+        ObjMatGp.tb_gt_mt_gp_quant = convert_to_int(datas_front['quant'])
+        ObjMatGp.save()
+        return JsonResponse({'return': f'Quantidade do grupo alterada!!'})
 
 
 class MatInGrp(View):
@@ -2935,7 +2949,8 @@ class MatInGrp(View):
         else:
             NewObjMatGp = TbGerenciarTipicosMatsGp(tb_gt_mt_gp_id_mat=ObjMat,
                                                    tb_gt_mt_gp_id_gp=ObjGp,
-                                                   tb_gt_mt_gp_id_gp_band=ObjGpBand)
+                                                   tb_gt_mt_gp_id_gp_band=ObjGpBand,
+                                                   tb_gt_mt_gp_quant=1)
             NewObjMatGp.save()
             dict_return = {'msg': f'Material adicionado no grupo {name_gp}!!'}
         return JsonResponse({'return': dict_return})

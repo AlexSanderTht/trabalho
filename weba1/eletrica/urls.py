@@ -191,6 +191,7 @@ urlpatterns = [
     path('a1pro/ControleTipicos/GruposBandGT/', GruposBandGT.as_view(), name='GruposBandGT'),
     path('a1pro/ControleTipicos/DatasGruposBandGT/<int:id_gp_band>/', DatasGruposBandGT.as_view(), name='GruposBandGT'),
     path('a1pro/ControleTipicos/AllDatasMatsGps/', AllDatasMatsGps.as_view(), name='AllDatasMatsGps'),
+    path('a1pro/ControleTipicos/AlteraQuantGpsMat/', AlteraQuantGpsMat.as_view(), name='AlteraQuantGpsMat'),
     path('a1pro/ControleTipicos/MatInGrp/', MatInGrp.as_view(), name='MatInGrp'),
     path('ControleUser/', ControleUser.as_view(), name='ControleUser'),
     path('ControleUser/redirect', ControleUserRedirect.as_view(), name='ControleUserRedirect'),

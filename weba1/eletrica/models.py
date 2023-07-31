@@ -1041,6 +1041,7 @@ class TbGerenciarTipicosMatsGp(models.Model):
     tb_gt_mt_gp_id_mat = models.ForeignKey(TbGerenciarTipicosMateriais, models.DO_NOTHING, db_column='tb_gt_mt_gp_id_mat')
     tb_gt_mt_gp_id_gp = models.ForeignKey(TbGerenciarTipicosGrupos, models.DO_NOTHING, db_column='tb_gt_mt_gp_id_gp', blank=True, null=True)
     tb_gt_mt_gp_id_gp_band = models.ForeignKey(TbGerenciarTipicosGpsBandejas, models.DO_NOTHING, db_column='tb_gt_mt_gp_id_gp_band', blank=True, null=True)
+    tb_gt_mt_gp_quant = models.IntegerField()
 
     class Meta:
         managed = False

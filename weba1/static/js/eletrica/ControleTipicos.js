@@ -987,7 +987,6 @@ async function RequestAllDatasMatsGps(){
 
 function FillSelectMatsInMatsGps(datas_mat){
     let options = ``
-    console.log(datas_mat)
     for(let i = 0; i < datas_mat.length; i++){
         options += `<option value="${datas_mat[i]['id']}" draggable="true" ondragstart="DragStartMatInMatsGps(event, ${datas_mat[i]['id']})">${datas_mat[i]['nome']}</option>`
     }
@@ -1003,6 +1002,10 @@ function FillDatasGpsNormaisEBand(datas_grps, id_element_gp, tipo_gp){
         for(let i = 0; i < mats_in_gp.length; i++){
             title_str = mats_in_gp[i]['nome'].toString().replace('"', '').replace('<', '').replace('>', '')
             str_html_mats_gp += `<div class="row mx-1 d-flex justify-content-end mt-1">
+                                    <div class="col-1 radius_10 bg-secondary">
+                                        Qtd:
+                                        <input value="${mats_in_gp[i]['quant']}" onchange="AddQuantInMat(this, ${mats_in_gp[i]['pk']})">
+                                    </div>
                                     <div class="col-10 radius_10 bg-secondary">
                                       <div class="row">
                                         <div class="col-8 text-truncate" title="${title_str}">
@@ -1060,6 +1063,25 @@ async function DeleteMatInGp(tipo_gp, id_gp, id_mat){
         data: {'datas_front': JSON.stringify({'tipo_gp': tipo_gp,
                                                     'id_gp': id_gp,
                                                     'id_mat': id_mat})},
+        success: function (data) {
+            FillAllFormsMatsGps()
+            SwitchAlertCT(data['return'])
+        },
+        failure: function (error) {
+        },
+    });
+}
+
+async function AddQuantInMat(dom_js_input, id_group_material){
+    let quant = dom_js_input.value
+    $.ajax({
+        type: "POST",
+        headers: {'X-CSRFToken': csrftoken},
+        url: "AlteraQuantGpsMat/",
+        dataType: 'json',
+        data: {'datas_front': JSON.stringify({'quant': quant,
+                                                    'id_gp_mat': id_group_material,
+                                                    })},
         success: function (data) {
             FillAllFormsMatsGps()
             SwitchAlertCT(data['return'])
