@@ -65,7 +65,7 @@ else:
     user_glpi = PassMasterGLPI.user
 
 ALLOWED_HOSTS = ['a1fer-devel.a1.ind.br', '10.9.8.71', '10.9.8.91', 'localhost', '127.0.0.1', 'ferramentas.a1.ind.br',
-                 'a1fer-devel.a1.com.br', 'ferramentas.a1.com.br']
+                 'a1fer-devel.a1.com.br', 'ferramentas.a1.com.br', 'a1fer-devel-2.a1.ind.br', 'a1fer-devel-2.a1.com.br']
 
 
 #  CORS_ORIGIN_ALLOW_ALL = False
