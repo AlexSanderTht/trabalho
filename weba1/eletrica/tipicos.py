@@ -71,6 +71,7 @@ class CadControl:
 
     def quit(self):
         self.win32.Quit()
+        os.system(f"C:\\a1fer\\kill_cad.bat")
 
     def save(self, dir_save):
         self.win32.ActiveDocument.SaveAs(dir_save)
