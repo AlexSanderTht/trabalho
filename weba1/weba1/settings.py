@@ -372,6 +372,10 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'a1hub.send_reports_per_unit_to_managers',
         'schedule': crontab(minute=0, hour=6, day_of_month=1),
     },
+    'cadastra_tags': {
+        'task': 'eletrica.utils.register_tags_default_in_db_a1pro',
+        'schedule': crontab(minute=0, hour=23),
+    },
     #'update-history': {
     #    'task': 'documentacao.utils.update_history',
     #    'schedule': crontab(minute=0, hour=19)

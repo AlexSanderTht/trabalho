@@ -945,6 +945,14 @@ create table if not exists tb_gt_templates_items(
     unique key(tb_gt_tem_i_id_file, tb_gt_tem_i_num)
 );
 
+create table if not exists tb_gt_manage_tags_templates(
+    tb_gt_manage_tag_tem_id int auto_increment,
+    tb_gt_manage_tag_tem_codigo int not null,
+    tb_gt_manage_tag_tem_bloco int not null,
+    primary key(tb_gt_manage_tag_tem_id),
+    unique key(tb_gt_manage_tag_tem_codigo, tb_gt_manage_tag_tem_bloco)
+);
+
 create table if not exists tb_controle_tipicos_os(
     tb_ct_os_id int auto_increment,
     tb_ct_os_id_os int not null,

@@ -1321,3 +1321,14 @@ class TbVeias(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_veias'
+
+
+class TbGtManageTagsTemplates(models.Model):
+    tb_gt_manage_tag_tem_id = models.AutoField(primary_key=True)
+    tb_gt_manage_tag_tem_codigo = models.CharField(max_length=50)
+    tb_gt_manage_tag_tem_bloco = models.CharField(max_length=50)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_gt_manage_tags_templates'
+        unique_together = (('tb_gt_manage_tag_tem_codigo', 'tb_gt_manage_tag_tem_bloco'),)

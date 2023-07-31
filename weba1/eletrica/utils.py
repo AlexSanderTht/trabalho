@@ -5519,3 +5519,40 @@ def register_or_update_tipo_cabo_func(datas_front):
     ObjTipoCabo.save()
     return f'Tipo de Cabo salvo!!'
 
+
+@shared_task(bind=True, name='eletrica.utils.register_tags_default_in_db_a1pro')
+def register_tags_default_in_db_a1pro(self):
+    '''
+    Função para cadastrar Tags ainda não registradas
+    na tabela (tb_gt_manage_tags_templates)
+    '''
+    # Cria o Dataframe com base na tabela geral
+    df = pd.DataFrame([(i.tb_gt_tem_id
+                        , i.tb_gt_tem_tipico[0:11]
+                        # ,i.tb_gt_tem_tipico[0:12]
+                        , i.tb_gt_tem_tipico)
+                       for i in TbGtTemplates.objects.all()],
+                      columns=['id', 'header_code', 'full_code'])
+
+    # Adiciona uma coluna indicando se é a primeira linha de cada grupo 'header_text'
+    df['primeira_linha'] = ~df.duplicated('header_code')
+
+    # Filtra o DataFrame para manter apenas as primeiras linhas de cada grupo
+    df_filtered = df[df['primeira_linha']]
+
+    # Remove a coluna auxiliar 'primeira_linha'
+    df_filtered = df_filtered.drop(columns='primeira_linha')
+
+    # Percorre o dataframe para cadastrar os valores ainda não existentes
+    for index, row in df_filtered.iterrows():
+        # Busca queryset no banco
+        tb_manage_tags = TbGtManageTagsTemplates.objects.filter(
+            tb_gt_manage_tag_tem_codigo=row['header_code'])
+
+        # Verifica se o bloco não existe
+        if not tb_manage_tags.exists():
+            tb_manage_tags = TbGtManageTagsTemplates(tb_gt_manage_tag_tem_codigo=row['header_code'],
+                                                     tb_gt_manage_tag_tem_bloco=row['full_code'])
+            tb_manage_tags.save()
+
+    print('Tags verificadas e cadastradas em tb_gt_manage_tags_templates.')
