@@ -56,7 +56,8 @@
     }
 
     .paginationjs .paginationjs-pages li.active {
-        background-color: #d9dadb !important;
+        background-color: #007bff !important;
+        color: #FFFFFF !important;
     }
 
 </style>
@@ -114,7 +115,7 @@
                                             <!---------------- Início Conteiner para salvar ---------------->
                                             <div class="d-flex">
                                                 <small class="form-text text-muted mr-auto">Árvore de visualização de blocos.</small>
-                                                <button type="button" class="btn btn-warning rounded-pill py-0 mr-2" onclick="saveTagsChanged('find')">
+                                                <button type="button" class="btn btn-warning rounded-pill py-0 mr-2" onclick="saveTagsChanged('find')"  data-toggle="tooltip" data-placement="top" title="Caso a checkbox de alguma TAG não esteja preenchida, clique aqui!">
                                                     <i class="fa-solid fa-circle-info"></i> Buscar TAG's
                                                 </button>
                                                 <button type="button" class="btn btn-primary rounded-pill py-0" onclick="saveTagsChanged('save')">
@@ -150,18 +151,17 @@
 <script>
     // Cria paginação nas TAG's'
     var originalObject = {};
-    paginationListTask()
+    paginationTagsTipicos()
 
     // --------------------- Aplica paginação as TAG's ---------------------//
-    function paginationListTask() {
+    function paginationTagsTipicos() {
         let lista_tags = {{ ListGtTemplates | safe }}
         $('#pagination-tags-container').pagination({
             dataSource: lista_tags, // Substitua por sua fonte de dados real
             pageSize: 7, // Quantidade de cards exibidos por página
             autoHidePrevious: true,
             autoHideNext: true,
-            prevText: 'Previous',
-            nextText: 'Next',
+            showSizeChanger: true,
             callback: function (data, pagination) {
                 var container = $('#accordion');
 
@@ -173,10 +173,10 @@
                 container.html(html);
             },
             afterRender: function () {
-                $('#container-list-tag-blocos li.paginationjs-prev').find('a').addClass('px-2 text-primary font_size_0_8 bg-transparent');
-                $('#container-list-tag-blocos li.paginationjs-page').find('a').addClass('text-secondary font_size_0_8 bg-transparent');
-                $('#container-list-tag-blocos li.paginationjs-next').find('a').addClass('px-2 text-primary font_size_0_8 bg-transparent');
-                $('#container-list-tag-blocos div.paginationjs').addClass('d-flex justify-content-start my-2 ');
+                $('#container-list-tag-blocos li.paginationjs-prev').find('a').addClass('px-2  font_size_0_8 bg-transparent');
+                $('#container-list-tag-blocos li.paginationjs-page').find('a').addClass(' font_size_0_8 bg-transparent');
+                $('#container-list-tag-blocos li.paginationjs-next').find('a').addClass('px-2  font_size_0_8 bg-transparent');
+                $('#container-list-tag-blocos div.paginationjs').addClass('d-flex justify-content-between my-2 ');
                 $('#container-list-tag-blocos div.paginationjs').find('ul').addClass('pagination pagination-sm justify-content-start');
             }
         });

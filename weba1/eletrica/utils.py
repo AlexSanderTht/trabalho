@@ -5528,8 +5528,7 @@ def register_tags_default_in_db_a1pro(self):
     '''
     # Cria o Dataframe com base na tabela geral
     df = pd.DataFrame([(i.tb_gt_tem_id
-                        , i.tb_gt_tem_tipico[0:11]
-                        # ,i.tb_gt_tem_tipico[0:12]
+                        ,i.tb_gt_tem_tipico[0:12]
                         , i.tb_gt_tem_tipico)
                        for i in TbGtTemplates.objects.all()],
                       columns=['id', 'header_code', 'full_code'])
