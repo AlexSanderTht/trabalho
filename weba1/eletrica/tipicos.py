@@ -45,6 +45,10 @@ class CadControl:
                 error = False
                 break
             except Exception:
+                try:
+                    self.quit()
+                except Exception:
+                    continue
                 continue
         if error:
             raise Exception("Error Licence!, licence not found")
