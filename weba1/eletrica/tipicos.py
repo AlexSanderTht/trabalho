@@ -32,7 +32,7 @@ poppler_path = os.path.join(base_dir, 'poppler-0.68.0', 'bin')
 
 class CadControl:
     def __init__(self):
-        lista_applicatiom = [ver_cad_2020, ver_cad_2020, ver_cad_2012, ver_cad_2008, ver_cad_2016]
+        lista_applicatiom = [ver_cad_2020, ver_cad_2012, ver_cad_2020, ver_cad_2008, ver_cad_2020]
         error = True
         for i in lista_applicatiom:
             try:
