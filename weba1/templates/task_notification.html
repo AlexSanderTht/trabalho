@@ -278,11 +278,11 @@
                 container.html(html);
             },
             afterRender: function () {
-                $('li.paginationjs-prev').find('a').addClass('px-2 text-primary font_size_0_8 bg-transparent');
-                $('li.paginationjs-page').find('a').addClass('text-primary font_size_0_8 bg-transparent');
-                $('li.paginationjs-next').find('a').addClass('px-2 text-primary font_size_0_8 bg-transparent');
-                $('div.paginationjs').addClass('d-flex justify-content-start my-2 ');
-                $('div.paginationjs').find('ul').addClass('pagination pagination-sm justify-content-start');
+                $('#pagination-container li.paginationjs-prev').find('a').addClass('px-2 text-primary font_size_0_8 bg-transparent');
+                $('#pagination-container li.paginationjs-page').find('a').addClass('text-primary font_size_0_8 bg-transparent');
+                $('#pagination-container li.paginationjs-next').find('a').addClass('px-2 text-primary font_size_0_8 bg-transparent');
+                $('#pagination-container div.paginationjs').addClass('d-flex justify-content-start my-2 ');
+                $('#pagination-container div.paginationjs').find('ul').addClass('pagination pagination-sm justify-content-start');
             }
         });
 

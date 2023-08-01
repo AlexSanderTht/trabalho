@@ -2958,20 +2958,75 @@ class MatInGrp(View):
 
 class GerenciarTagsTipicos(View):
     def get(self, request):
-        dict_items = pd.DataFrame([(i.tb_gt_tem_id
+        dict_gt_tem = pd.DataFrame([(i.tb_gt_tem_id
                ,i.tb_gt_tem_tipico[0:12]
                ,i.tb_gt_tem_tipico)
             for i in TbGtTemplates.objects.all()],
-            columns=['id', 'header_text', 'checkbox_group'])
+            columns=['id', 'header_code', 'full_code'])
 
-        # Agrupar os itens com o mesmo nome no segundo campo
-        grouped_data = dict_items.groupby('header_text')
+        dict_manage_tag = pd.DataFrame([(i.pk
+                                    ,i.tb_gt_manage_tag_tem_codigo
+                                    ,i.tb_gt_manage_tag_tem_bloco)
+                                   for i in TbGtManageTagsTemplates.objects.all()],
+                                  columns=['id', 'header_code', 'full_code'])
 
-        # Criar uma lista de cards com os dados apropriados
+        # Verificar se o valor da coluna 'CheckboxValue' do df1 está presente no df2
+        dict_gt_tem['checked'] = dict_gt_tem['full_code'].isin(dict_manage_tag['full_code'])
+
+        # Converte a coluna "checked" para string (True para "True" e False para "False")
+        dict_gt_tem['checked'] = dict_gt_tem['checked'].map(str)
+
+        # Agrupa os itens com o mesmo nome no segundo campo
+        grouped_data = dict_gt_tem.groupby('header_code')
+
+        # Cria uma lista de cards com os dados apropriados
         cards_data = []
         for name, group in grouped_data:
-            checkboxes = [[val, idx] for idx, val in zip(group['checkbox_group'], group['id'])]
-            cards_data.append({'header_text': name, 'checkbox': checkboxes})
+            checkboxes = [[val, check, idx] for idx, check, val in zip(group['full_code'], group['checked'], group['id'])]
+            cards_data.append({'header_code': name, 'checkbox': checkboxes})
+
+        # Conta itens distintos na coluna 'header_text'
+        num_distinct_items = dict_gt_tem['header_code'].nunique()
 
         return render(request, 'eletrica/GerenciarTagsTipicos.html',
-                      context={'ListGtTemplates': cards_data})
+                      context={'ListGtTemplates': cards_data, 'LenghtItens': num_distinct_items})
+
+    def post(self, request):
+        dict_tags = json.loads(request.POST.get('dictResult'))
+        action = request.POST.get('action')
+        list_message = []
+        dict_message = {}
+
+        if action == 'find':
+            # task = register_tags_default_in_db_a1pro()
+            task = register_tags_default_in_db_a1pro.delay()
+            save_task_user_id(task)
+            return JsonResponse({'success': "TAG dos blocos a serem usados atualizados!"})
+
+        else:
+            try:
+                for key, value in dict_tags.items():
+                    tb_manage_tags = TbGtManageTagsTemplates.objects.filter(tb_gt_manage_tag_tem_codigo=key)
+
+                    # Verifica se o bloco existe
+                    if tb_manage_tags.exists():
+                        tb_manage_tags = tb_manage_tags[0]
+                        tb_manage_tags.tb_gt_manage_tag_tem_codigo = key
+                        tb_manage_tags.tb_gt_manage_tag_tem_bloco = value
+                        tb_manage_tags.save()
+                        list_message.append(f"Bloco referente ao código ('{key}') atualizado")
+                        dict_message['success'] = list_message
+
+                    else:
+                        tb_manage_tags = TbGtManageTagsTemplates(tb_gt_manage_tag_tem_codigo=key,
+                                                                 tb_gt_manage_tag_tem_bloco=value)
+                        tb_manage_tags.save()
+                        list_message.append(f"Bloco referente ao código ('{key}') relacionado")
+                        dict_message['success'] = list_message
+            except Exception as e:
+                dict_message['error'] = f"Falha ao relacionar blocos. Erro: {str(e)}"
+
+            # List comprehension para verificar se o valor é uma lista e fazer o join
+            dict_message = {chave: ', '.join(valor) if isinstance(valor, list) else valor for chave, valor in dict_message.items()}
+
+            return JsonResponse(dict_message)
