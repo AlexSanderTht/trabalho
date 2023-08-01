@@ -32,22 +32,29 @@ poppler_path = os.path.join(base_dir, 'poppler-0.68.0', 'bin')
 
 class CadControl:
     def __init__(self):
-        lista_applicatiom = [ver_cad_2020, ver_cad_2020, ver_cad_2012, ver_cad_2008, ver_cad_2016]
+        lista_applicatiom = [ver_cad_2023, ver_cad_2022, ver_cad_2020, ver_cad_2008, ver_cad_2012]
         error = True
+        break_loop = False
         for i in lista_applicatiom:
-            try:
-                win = win32com.client.Dispatch(i, pythoncom.CoInitialize())
-                win.Visible = True
-                self.versao_cad = i
-                self.win32 = win
-                self.modelspace("C:\A1Fer\htdocs\Teste_DWG\Teste_DWG.dwg")
-                self.close()
-                error = False
+            for j in range(0, 3):
+                try:
+                    win = win32com.client.Dispatch(i, pythoncom.CoInitialize())
+                    win.Visible = True
+                    self.versao_cad = i
+                    self.win32 = win
+                    self.modelspace(copy_block("C:\A1Fer\htdocs\Teste_DWG\Teste_DWG.dwg", 'teste.dwg'))
+                    self.close()
+                    error = False
+                    break_loop = True
+                    break
+                except Exception:
+                    continue
+
+            if break_loop:
                 break
-            except Exception:
-                continue
         if error:
             raise Exception("Error Licence!, licence not found")
+
 
     def close(self):
         if self.versao_cad == ver_cad_2008:
@@ -1497,3 +1504,17 @@ def convert_to_int(numb):
         return int(numb)
     except ValueError:
         return 0
+
+
+def copy_block(path_block_to_copy, name_file):
+    """
+    Funcao para copiar um bloco para uma pasta temporaria
+    :param path_block_to_copy: caminho do bloco que se deseja copiar
+    :param name_file: nome do bloco que se deseja colar
+    :return: caminho do bloco copiado.
+    """
+    temp_path = create_path()
+    path_copy = temp_path + '\\' + name_file
+    shutil.copy(path_block_to_copy, path_copy)
+
+    return path_copy

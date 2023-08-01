@@ -11,7 +11,7 @@ import pandas as pd
 from .tipicos import insert_datas_doc_in_dwgs
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
-from .tipicos import CadControl
+from .tipicos import CadControl, copy_block
 
 pos_x_position = 0
 pos_y_position = 1
@@ -84,6 +84,7 @@ def try_copy_block(doc):
     try:
         # Seleciona todo o desenho
         doc.SendCommand('_AI_SELALL\n')
+        sleep(0.5)
         # Copia o bloco para o clipboard
         doc.SendCommand('_copyclip\n')
         sleep(1.3)
@@ -285,14 +286,15 @@ def gerar_tipico(num_os, tipico_dict, logo_dwg_path=None):
     ############################################# pega materiais dos circulos que existem no dwg e estão configurados na os ####################################
     for ObjItemTemplate in search_items_in_template:
 
-        tipicos_materiais_codes = TbGerenciarTipicosMatsCodes.objects.filter(tb_gt_mt_cd_cod_mat=ObjItemTemplate.tb_gt_tem_i_id_gt_mat,
+        tipicos_materiais_codes = TbGerenciarTipicosMatsCodes.objects.filter(tb_gt_mt_cd_id_mat=ObjItemTemplate.tb_gt_tem_i_id_gt_mat,
                                                                              tb_gt_mt_cd_id_area__tb_gt_areas_desc=area_tipico,
                                                                              tb_gt_mt_cd_id_os=ObjOs)
         if tipicos_materiais_codes.exists():
-            ObjMaterial = TbMaterial.objects.filter(material_code=ObjItemTemplate.tb_gt_mt_cd_cod_mat)
+            tipicos_materiais_codes = tipicos_materiais_codes[first_element_queryset]
+            ObjMaterial = TbMaterial.objects.filter(material_code=tipicos_materiais_codes.tb_gt_mt_cd_cod_mat)
             if ObjMaterial.exists():  # caso onde o material está preenchido no template de forma manual
                 ObjMaterial = ObjMaterial[first_element_queryset]
-                dict_circles_materials[ObjItemTemplate.tb_gt_tem_i_num] = ObjMaterial, ObjItemTemplate.tb_gt_tem_i_qntd or 0
+                dict_circles_materials[ObjItemTemplate.tb_gt_tem_i_num] = ObjMaterial, ObjItemTemplate.tb_gt_tem_i_quant or 0
             else:
                 return False, f"Tipico {tipico} no item {ObjItemTemplate.tb_gt_tem_i_num} na area {area_tipico} não possui um material válido cadastrado"
         else:
@@ -309,10 +311,10 @@ def gerar_tipico(num_os, tipico_dict, logo_dwg_path=None):
         ObjMatInGroupBand = TbGerenciarTipicosMatsGp.objects.filter(tb_gt_mt_gp_id_gp_band=ObGrTipBand)
         ObjMatInGroupElet = TbGerenciarTipicosMatsGp.objects.filter(tb_gt_mt_gp_id_gp_band=ObGrTipElet)
 
-        if ObjMatInGroupBand.exits() and ObjMatInGroupElet.exists():
+        if ObjMatInGroupBand.exists() and ObjMatInGroupElet.exists():
 
             for item_group in ObjMatInGroupElet:
-                mat_bandeja_eletro = TbGerenciarTipicosMatsCodes.objects.filter(tb_gt_mt_cd_cod_mat=item_group.tb_gt_mt_gp_id_mat.tb_gt_tem_i_id_gt_mat,
+                mat_bandeja_eletro = TbGerenciarTipicosMatsCodes.objects.filter(tb_gt_mt_cd_id_mat=item_group.tb_gt_mt_gp_id_mat,
                                                                                 tb_gt_mt_cd_id_area__tb_gt_areas_desc=area_tipico,
                                                                                 tb_gt_mt_cd_id_os=ObjOs)
                 if mat_bandeja_eletro.exists(): #verificando se há material code dentro dos materiais associados ao grupo
@@ -320,10 +322,10 @@ def gerar_tipico(num_os, tipico_dict, logo_dwg_path=None):
                     ObjMaterial = TbMaterial.objects.filter(material_code=mat_bandeja_eletro.tb_gt_mt_cd_cod_mat)
                     if ObjMaterial.exists():  # caso onde o material está preenchido no template de forma manual
                         ObjMaterial = ObjMaterial[first_element_queryset]
-                        list_materiais_elet.append((ObjMaterial, item_group.tb_gt_mt_gp_quant * quant_total_elet ))
+                        list_materiais_band.append((ObjMaterial, item_group.tb_gt_mt_gp_quant * quant_total_elet ))
 
             for item_group in ObjMatInGroupBand:
-                mat_bandeja_band = TbGerenciarTipicosMatsCodes.objects.filter(tb_gt_mt_cd_cod_mat=item_group.tb_gt_mt_gp_id_mat.tb_gt_tem_i_id_gt_mat,
+                mat_bandeja_band = TbGerenciarTipicosMatsCodes.objects.filter(tb_gt_mt_cd_id_mat=item_group.tb_gt_mt_gp_id_mat,
                                                                                 tb_gt_mt_cd_id_area__tb_gt_areas_desc=area_tipico,
                                                                                 tb_gt_mt_cd_id_os=ObjOs)
                 if mat_bandeja_band.exists(): #verificando se há material code dentro dos materiais associados ao grupo
@@ -367,7 +369,7 @@ def gerar_tipico(num_os, tipico_dict, logo_dwg_path=None):
             continue
         #preenche o cabeçalho
         cabecalho_doc = acad.Documents.Open(copy_block(obj_block_cabecalho.tb_blocks_in_file, block_cabecalho + '.dwg'))
-        sleep(1)
+        sleep(1.7)
         if topic == key_tipico_gate:
             info_to_fill = '-'
         else:
@@ -485,7 +487,7 @@ def insert_block_in_cad(doc_principal, doc_to_insert, x_to_insert, y_to_insert):
     """
     try_copy_block(doc_to_insert)
     doc_principal.SendCommand(f'_pasteclip\n{x_to_insert},{y_to_insert}\n')
-    sleep(0.5)
+    sleep(1)
 
 
 def edit_info_block(doc_principal, dict_info: dict):
@@ -504,26 +506,12 @@ def edit_info_block(doc_principal, dict_info: dict):
                 HasAttributes = entity.HasAttributes
                 if HasAttributes:
                     attribs = entity.GetAttributes()
-                    sleep(0.1)
+                    sleep(0.2)
                     for attrib in attribs:
                         if attrib.TagString == key:
                             attrib.TextString = value
-                            sleep(0.2)
+                            sleep(0.3)
     sleep(0.5)
-
-
-def copy_block(path_block_to_copy, name_file):
-    """
-    Funcao para copiar um bloco para uma pasta temporaria
-    :param path_block_to_copy: caminho do bloco que se deseja copiar
-    :param name_file: nome do bloco que se deseja colar
-    :return: caminho do bloco copiado.
-    """
-    temp_path = create_path()
-    path_copy = temp_path + '\\' + name_file
-    shutil.copy(path_block_to_copy, path_copy)
-
-    return path_copy
 
 
 def count_sequential_numbers_not_in_list(excluded_list):
