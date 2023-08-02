@@ -472,14 +472,13 @@ CREATE TABLE IF NOT EXISTS tb_tbr_load(
     UNIQUE KEY(tb_tbr_load_id_sec, tb_tbr_load_quant_sec, tb_tbr_load_id_pot, tb_tbr_load_id_tbr_info)
 );
 
-CREATE TABLE IF NOT EXISTS tb_method_calc (
-	tb_mc_id INT AUTO_INCREMENT,
-	tb_mc_id_os INT NOT NULL,
-	tb_mc_method ENUM('TBR', 'CALCCABOS'),
+CREATE TABLE IF NOT EXISTS tb_dist_media(
+	tb_dm_id INT AUTO_INCREMENT,
+	tb_dm_id_os INT NOT NULL,
     tb_mc_dist float not null,
-	PRIMARY KEY(tb_mc_id),
-	FOREIGN KEY(tb_mc_id_os) REFERENCES tb_os_projeto(tb_os_p_id) ON DELETE CASCADE,
-	UNIQUE KEY(tb_mc_id_os)
+	PRIMARY KEY(tb_dm_id),
+	FOREIGN KEY(tb_dm_id_os) REFERENCES tb_os_projeto(tb_os_p_id) ON DELETE CASCADE,
+	UNIQUE KEY(tb_dm_id_os)
 );
 
 CREATE TABLE IF NOT EXISTS tb_formacao_tag (
@@ -583,7 +582,7 @@ CREATE TABLE if NOT EXISTS tb_lista_cabos_tags(
 	tb_lc_tags_class_isol VARCHAR(70) NOT NULL,
 	tb_lc_tags_isol VARCHAR(70) NOT NULL,
 	tb_lc_tags_nivel_tensao ENUM('BT', 'MT', 'TERRA', 'NEUTRO'),
-    tb_lc_tags_rev_cabo INT NOT NULL,
+    tb_lc_tags_form_cabo varchar(30),
 	PRIMARY KEY(tb_lc_tags_id),
 	FOREIGN KEY(tb_lc_tags_id_lc) REFERENCES tb_lista_cabos(tb_lista_cabos_id) ON DELETE CASCADE
 );
@@ -617,7 +616,6 @@ CREATE TABLE IF NOT EXISTS tb_config_calc_cabos_bt(
     tb_c_cc_bt_id_sistema INT NOT NULL,
     tb_c_cc_bt_id_cabo INT NOT NULL,
     tb_c_cc_bt_id_func_os INT NOT NULL,
-    tb_c_cc_bt_id_tipo_cabo INT NOT NULL,
     tb_c_cc_bt_id_conform INT,
     tb_c_cc_bt_id_dist_uni INT,
     tb_c_cc_bt_id_temp_ambiente INT NOT NULL,
@@ -640,6 +638,11 @@ CREATE TABLE IF NOT EXISTS tb_config_calc_cabos_bt(
     tb_c_cc_bt_sobrecarga TINYINT not null,
     tb_c_cc_bt_curto_circuito TINYINT not null,
     tb_c_cc_bt_check_corrente_regulada TINYINT not null,
+    tb_c_cc_bt_unipolar_checked enum('POT', 'SEC'),
+    tb_c_cc_bt_uni_pot_value float,
+    tb_c_cc_bt_uni_sec_value float,
+    tb_c_cc_bt_uni_impares enum('1X3', '1X4'),
+    tb_c_cc_bt_uni_pares enum('1X3', '1X4'),
     PRIMARY KEY(tb_c_cc_bt_id),
     FOREIGN KEY(tb_c_cc_bt_id_func_os) REFERENCES tb_funcao_os(tb_fos_id) ON DELETE CASCADE,
     UNIQUE KEY(tb_c_cc_bt_id_func_os)

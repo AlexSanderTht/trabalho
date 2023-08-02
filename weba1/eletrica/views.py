@@ -999,32 +999,29 @@ class ListaCabos(View):
             return JsonResponse({'response': {'error': 'Não foi possivel cadastrar os dados pois a função retornou erro!'}})
 
 
-class MethodCalc(View):
+class DistMedia(View):
     def get(self, request):
-        DatasReturn = {'Method': '', 'Dist': ''}
+        dist = ''
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
-        SearchMethodCalc = TbMethodCalc.objects.filter(tb_mc_id_os=ObjOs)
-        if SearchMethodCalc:
-            ObjMethodCalc = SearchMethodCalc[first_element_queryset]
-            DatasReturn['Method'] = ObjMethodCalc.tb_mc_method
-            DatasReturn['Dist'] = ObjMethodCalc.tb_mc_dist
-        return JsonResponse({'DatasMethodCalc': DatasReturn})
+        SearchDistMedia = TbDistMedia.objects.filter(tb_dm_id_os=ObjOs)
+        if SearchDistMedia:
+            ObjDistMedia = SearchDistMedia[first_element_queryset]
+            dist = ObjDistMedia.tb_mc_dist
+        return JsonResponse({'dist': dist})
 
     def post(self, request):
-        DatasMethodCalc = json.loads(request.POST.get('DatasMethodCalc'))
+        dist = json.loads(request.POST.get('dist_media'))['dist']
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
-        SearchMethodCalc = TbMethodCalc.objects.filter(tb_mc_id_os=ObjOs)
-        if SearchMethodCalc:
-            ObjMethodCalc = SearchMethodCalc[first_element_queryset]
-            ObjMethodCalc.tb_mc_method = DatasMethodCalc['Method']
-            ObjMethodCalc.tb_mc_dist = float(DatasMethodCalc['Dist'])
-            ctrl = 'Atualizado'
+        SearchDistMedia = TbDistMedia.objects.filter(tb_dm_id_os=ObjOs)
+        if SearchDistMedia:
+            ObjDistMedia = SearchDistMedia[first_element_queryset]
+            ObjDistMedia.tb_mc_dist = dist
+            ctrl = 'Atualizada'
         else:
-            ObjMethodCalc = TbMethodCalc(tb_mc_id_os=ObjOs, tb_mc_method=DatasMethodCalc['Method'],
-                                         tb_mc_dist=float(DatasMethodCalc['Dist']))
-            ctrl = 'Criado'
-        ObjMethodCalc.save()
-        return JsonResponse({'return': f'Método de cálculo {ctrl} na OS: {ObjOs.tb_os_p_num}'})
+            ObjDistMedia = TbDistMedia(tb_dm_id_os=ObjOs, tb_mc_dist=dist)
+            ctrl = 'Criada'
+        ObjDistMedia.save()
+        return JsonResponse({'return': f'Distância Média {ctrl} na OS: {ObjOs.tb_os_p_num}'})
 
 
 class FormacaoTag(View):
@@ -1252,7 +1249,7 @@ class CreateTagsInOs(View):
 
     def get(self, request):
         task = create_cabos_in_os.delay(request.COOKIES['OS'], request.COOKIES['Area'])
-        #task = create_cabos_in_os(request.COOKIES['OS'], request.COOKIES['Area'], debug=True)
+        # task = create_cabos_in_os(request.COOKIES['OS'], request.COOKIES['Area'], debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -1358,8 +1355,8 @@ class DatasCaboListCabos(View):
                         'secao': ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_id_sec.tb_sec_nc_mm2,
                         'quant': ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_quant_sec,
                         'formacao': ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_polaridade,
-                        'rev': ObjListaCabosTags.tb_lc_tags_rev_cabo, 'dist_calc': get_distance_for_use_parameter(ObjLig),
-                        'dist_rota': dist_rota, 'rota': rota
+                        'form_lst_tag': ObjListaCabosTags.tb_lc_tags_form_cabo, 'dist_calc': get_distance_for_use_parameter(ObjLig),
+                        'dist_rota': dist_rota, 'rota': rota, 'form_f_tag': ObjListaCabosTags.tb_lc_tags_form_cabo,
                         }
         return JsonResponse({'DatasCabo': datas_return})
 
@@ -2415,8 +2412,13 @@ class GeraTipicosDocSupBand(View):
         file_capa = upload(request.FILES.get('FileCapa'))
         file_logo = upload(request.FILES.get('FileLogo'))
         id_doc = request.POST.get('id_num_doc')
+<<<<<<< HEAD
         #task = lista_tipicos.delay(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo)
         task = lista_tipicos(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo, debug=True)
+=======
+        task = lista_tipicos.delay(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo)
+        #task = lista_tipicos(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo, debug=True)
+>>>>>>> 7f14697df96c7cd80a8d8ee6818e2a6cfeb33c4d
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 

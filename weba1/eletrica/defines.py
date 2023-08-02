@@ -276,6 +276,7 @@ key_class_isol_cabo = 'class_isol_cabo'
 key_isol_cabo = 'isol_cabo'
 key_rev_cabo = 'rev_cabo'
 key_rota_cabo = 'rota_cabo'
+key_formacao_cabo = 'form_lst_cabos_tag'
 # FIM CHAVEAMENTO CAMPOS LISTA CABOS TAGS
 
 
