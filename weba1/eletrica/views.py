@@ -2072,8 +2072,8 @@ class ControleTipicosTables(View):
 
     def get(self, request):
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
-        dict_table = controle_tipicos_materiais_os(ObjOs)
-        return JsonResponse({'tables': dict_table})
+        dict_table, dict_mat_desc = controle_tipicos_materiais_os(ObjOs)
+        return JsonResponse({'tables': dict_table, 'mat_disc': dict_mat_desc})
 
 
 class AllAreasControleTipicos(View):
@@ -2415,8 +2415,8 @@ class GeraTipicosDocSupBand(View):
         file_capa = upload(request.FILES.get('FileCapa'))
         file_logo = upload(request.FILES.get('FileLogo'))
         id_doc = request.POST.get('id_num_doc')
-        task = lista_tipicos.delay(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo)
-        #task = lista_tipicos(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo, debug=True)
+        #task = lista_tipicos.delay(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo)
+        task = lista_tipicos(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 

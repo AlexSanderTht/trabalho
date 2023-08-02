@@ -8,24 +8,35 @@ function CreateTablesCt(){
         dataType: 'json',
         data: {},
         success: function (data) {
-            FillTablesCt(data['tables'])
+            FillTablesCt(data['tables'], data['mat_disc'])
         },
         failure: function (error) {
         },
     });
 }
 
-function FillTablesCt(datas_tables){
+function FillTablesCt(datas_tables, material_desc){
     var table = ``
     var header = ``
     var body = ``
     for(let col in datas_tables) {
         header += `<th scope="col" class="text-nowrap">${col}</th>`
     }
+    let json_mat_desc
     for(let i = 0; i < datas_tables['Materiais'].length; i++) {
+        json_mat_desc = datas_tables['Materiais']
         let tr = ``
+        let title_str
         for(let col in datas_tables){
-            tr += `<td class="text-nowrap">${datas_tables[col][i]}</td>`
+
+            title_str = material_desc[datas_tables[col][i]]
+
+            if(title_str === undefined){
+                title_str = ''
+            }
+            console.log(title_str)
+            title_str = title_str.toString().replace('"','').replace("<",'').replace(">",'')
+            tr += `<td title="${title_str}" class="text-nowrap">${datas_tables[col][i]}</td>`
         }
         body += `<tr>${tr}</tr>`
     }

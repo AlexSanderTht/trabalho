@@ -1324,6 +1324,7 @@ def controle_tipicos_materiais_os(ObjOs):
     all_objs_mats_cods = TbGerenciarTipicosMatsCodes.objects.filter(tb_gt_mt_cd_id_os=ObjOs)
     col_mat = 'Materiais'
     list_header_table = []
+    dict_mat_desc = {}
     for ObjMatCode in all_objs_mats_cods:
         list_header_table.append(ObjMatCode.tb_gt_mt_cd_id_area.tb_gt_areas_nome)
     list_header_table = list(set(list_header_table))
@@ -1339,11 +1340,12 @@ def controle_tipicos_materiais_os(ObjOs):
             for ObjMatCode in search_objs_mats_code_os:
                 dict_table_return[ObjMatCode.tb_gt_mt_cd_id_area.tb_gt_areas_nome].append(ObjMatCode.tb_gt_mt_cd_cod_mat)
                 areas_use.append(ObjMatCode.tb_gt_mt_cd_id_area.tb_gt_areas_nome)
+                dict_mat_desc[ObjMatCode.tb_gt_mt_cd_cod_mat] = verify_material_code_controle_tipicos(ObjMatCode.tb_gt_mt_cd_cod_mat, desc=True)
             for col in dict_table_return:
                 if col != col_mat:
                     if not col in areas_use:
                         dict_table_return[col].append('-')
-    return dict_table_return
+    return dict_table_return, dict_mat_desc
 
 
 def verify_material_code_controle_tipicos(material_code, desc=False):
