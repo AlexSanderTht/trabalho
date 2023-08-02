@@ -32,26 +32,29 @@ poppler_path = os.path.join(base_dir, 'poppler-0.68.0', 'bin')
 
 class CadControl:
     def __init__(self):
-        lista_applicatiom = [ver_cad_2020, ver_cad_2012, ver_cad_2020, ver_cad_2008, ver_cad_2020]
+        lista_applicatiom = [ver_cad_2023, ver_cad_2022, ver_cad_2020, ver_cad_2008, ver_cad_2012]
         error = True
+        break_loop = False
         for i in lista_applicatiom:
-            try:
-                win = win32com.client.Dispatch(i, pythoncom.CoInitialize())
-                win.Visible = True
-                self.versao_cad = i
-                self.win32 = win
-                self.modelspace("C:\A1Fer\htdocs\Teste_DWG\Teste_DWG.dwg")
-                self.close()
-                error = False
-                break
-            except Exception:
+            for j in range(0, 3):
                 try:
-                    self.quit()
+                    win = win32com.client.Dispatch(i, pythoncom.CoInitialize())
+                    win.Visible = True
+                    self.versao_cad = i
+                    self.win32 = win
+                    self.modelspace(copy_block("C:\A1Fer\htdocs\Teste_DWG\Teste_DWG.dwg", 'teste.dwg'))
+                    self.close()
+                    error = False
+                    break_loop = True
+                    break
                 except Exception:
                     continue
-                continue
+
+            if break_loop:
+                break
         if error:
             raise Exception("Error Licence!, licence not found")
+
 
     def close(self):
         if self.versao_cad == ver_cad_2008:
@@ -1325,6 +1328,7 @@ def controle_tipicos_materiais_os(ObjOs):
     all_objs_mats_cods = TbGerenciarTipicosMatsCodes.objects.filter(tb_gt_mt_cd_id_os=ObjOs)
     col_mat = 'Materiais'
     list_header_table = []
+    dict_mat_desc = {}
     for ObjMatCode in all_objs_mats_cods:
         list_header_table.append(ObjMatCode.tb_gt_mt_cd_id_area.tb_gt_areas_nome)
     list_header_table = list(set(list_header_table))
@@ -1340,11 +1344,12 @@ def controle_tipicos_materiais_os(ObjOs):
             for ObjMatCode in search_objs_mats_code_os:
                 dict_table_return[ObjMatCode.tb_gt_mt_cd_id_area.tb_gt_areas_nome].append(ObjMatCode.tb_gt_mt_cd_cod_mat)
                 areas_use.append(ObjMatCode.tb_gt_mt_cd_id_area.tb_gt_areas_nome)
+                dict_mat_desc[ObjMatCode.tb_gt_mt_cd_cod_mat] = verify_material_code_controle_tipicos(ObjMatCode.tb_gt_mt_cd_cod_mat, desc=True)
             for col in dict_table_return:
                 if col != col_mat:
                     if not col in areas_use:
                         dict_table_return[col].append('-')
-    return dict_table_return
+    return dict_table_return, dict_mat_desc
 
 
 def verify_material_code_controle_tipicos(material_code, desc=False):
@@ -1369,22 +1374,19 @@ def convert_empty_str_for_none(string):
 
 
 @shared_task(bind=True, name='eletrica.register_file_template_gt')
-def register_files_templates_gerenciar_tipicos(self, file_dwg, datas_items, debug=False):
+def register_files_templates_gerenciar_tipicos(self, list_file_dwg, datas_items, debug=False):
     """
     Registra o TEMPLATE no diretorio especifico e transforma ele em imagem para exibição no front
     Parameters
-    ----------
-    file_dwg: Diretorio do arquivo enviado pelo front
-    datas_items: Dados respectivos aos items do arquivo
-    debug: Controla o modo debug do celery
 
-    Returns
-    -------
-    Mensagem com o status doq rolou na função
+    :param self: filha de shared task
+    :param list_file_dwg: Diretorio do arquivo enviado pelo front
+    :param datas_items: Dados respectivos aos items do arquivo
+    :param debug: Controla o modo debug do celery
+    :return: str() string de status
     """
-    tipico = datas_items['nome']
+    #tipico = datas_items['nome']
     items = datas_items['items']
-    template_selected = datas_items['template_selected']
     if not debug:
         progress = ProgressRecorder(register_files_templates_gerenciar_tipicos)
         progress.set_progress(1, 3, 'Verificando diretorios!')
@@ -1396,50 +1398,61 @@ def register_files_templates_gerenciar_tipicos(self, file_dwg, datas_items, debu
     dir_path_templates = os.path.join(dir_path_blocks, name_path_templates_gerenciar_tipicos)
     if not os.path.exists(dir_path_templates):
         os.mkdir(dir_path_templates)
-    new_dir_file = os.path.join(dir_path_templates, f"{tipico}.dwg")
-    if not debug:
-        progress.set_progress(2, 3, 'Colocando o arquivo no diretorio especifico!')
-    if os.path.exists(new_dir_file):
-        for file_in_path in os.listdir(dir_path_templates):
-            if tipico in file_in_path:
-                os.remove(os.path.join(dir_path_templates, file_in_path))
-    shutil.move(file_dwg, new_dir_file)
-    if not debug:
-        progress.set_progress(3, 3, 'Trasformando DWG em imagem')
-    dir_img = convert_dwg_for_img([new_dir_file])
-    if template_selected:
-        ObjTemplate = TbGtTemplates.objects.get(pk=template_selected)
-        ObjTemplate.tb_gt_tem_file = new_dir_file
-        ObjTemplate.tb_gt_tem_tipico = tipico
-        ObjTemplate.tb_gt_tem_img_template = dir_img
-        ObjTemplate.tb_gt_tem_x_footer = datas_items['x_footer']
-        ObjTemplate.tb_gt_tem_y_footer = datas_items['y_footer']
-        ObjTemplate.tb_gt_tem_x_table = datas_items['x_table']
-        ObjTemplate.tb_gt_tem_y_table = datas_items['y_table']
-        ObjTemplate.tb_gt_tem_x_logo = datas_items['x_logo']
-        ObjTemplate.tb_gt_tem_y_logo = datas_items['y_logo']
-        ObjTemplate.tb_tb_tem_vista_em_plata = datas_items['vista_em_planta']
-        search_items_delete = TbGtTemplatesItems.objects.filter(tb_gt_tem_i_id_file=ObjTemplate)
-        for ObjItemTemplate in search_items_delete:
-            ObjItemTemplate.delete()
-        action = 'atualizado'
-    else:
-        ObjTemplate = TbGtTemplates(tb_gt_tem_file=new_dir_file, tb_gt_tem_tipico=tipico, tb_gt_tem_img_template=dir_img, tb_gt_tem_x_footer=datas_items['x_footer'],
-                                    tb_gt_tem_y_footer=datas_items['y_footer'], tb_gt_tem_x_table=datas_items['x_table'],
-                                    tb_gt_tem_y_table=datas_items['y_table'], tb_gt_tem_x_logo=datas_items['x_logo'],
-                                    tb_gt_tem_y_logo=datas_items['y_logo'], tb_tb_tem_vista_em_plata=datas_items['vista_em_planta'])
-        action = 'criado'
-    ObjTemplate.save()
-    for key, dict_item in items.items():
-        ObjMaterialSup = TbGerenciarTipicosMateriais.objects.get(pk=convert_to_int(dict_item['id_materiais']))
-        ObjGrupSup = TbGerenciarTipicosGrupos.objects.get(pk=convert_to_int(dict_item['id_grupo']))
-        ObjItemTemplate = TbGtTemplatesItems(tb_gt_tem_i_id_file=ObjTemplate,
-                                             tb_gt_tem_i_num=key,
-                                             tb_gt_tem_i_id_gt_mat=ObjMaterialSup,
-                                             tb_gt_tem_i_id_gt_gp=ObjGrupSup,
-                                             tb_gt_tem_i_quant=convert_to_int(dict_item['quantidade']))
-        ObjItemTemplate.save()
-    return f'Tipico {tipico} {action} com sucesso!!'
+    index = 0
+    for tipico_name, file_dwg in list_file_dwg.items():
+        index += 1
+        new_dir_file = os.path.join(dir_path_templates, f"{tipico_name}.dwg")
+        if not debug:
+            progress.set_progress(index, len(list_file_dwg), f'Colocando o arquivo {tipico_name} no diretorio especifico!')
+        if os.path.exists(new_dir_file):
+            for file_in_path in os.listdir(dir_path_templates):
+                if tipico_name in file_in_path:
+                    os.remove(os.path.join(dir_path_templates, file_in_path))
+        shutil.move(file_dwg, new_dir_file)
+        if not debug:
+            progress.set_progress(index, len(list_file_dwg), f'Trasformando {tipico_name} em imagem')
+        dir_img = convert_dwg_for_img([new_dir_file])
+        template_selected = TbGtTemplates.objects.filter(tb_gt_tem_tipico=tipico_name)
+
+        if datas_items['fixacao_em_perfil']:
+            tipo_fixacao = fixacao_perfil
+        else:
+            tipo_fixacao = fixacao_perfilado
+
+        if template_selected.exists():
+            ObjTemplate = template_selected[first_element_queryset]
+            ObjTemplate.tb_gt_tem_file = new_dir_file
+            ObjTemplate.tb_gt_tem_tipico = tipico_name
+            ObjTemplate.tb_gt_tem_img_template = dir_img
+            ObjTemplate.tb_gt_tem_x_footer = datas_items['x_footer']
+            ObjTemplate.tb_gt_tem_y_footer = datas_items['y_footer']
+            ObjTemplate.tb_gt_tem_x_table = datas_items['x_table']
+            ObjTemplate.tb_gt_tem_y_table = datas_items['y_table']
+            ObjTemplate.tb_gt_tem_x_logo = datas_items['x_logo']
+            ObjTemplate.tb_gt_tem_y_logo = datas_items['y_logo']
+            ObjTemplate.tb_gt_tem_vista_em_plata = datas_items['vista_em_planta']
+            ObjTemplate.tb_gt_tem_fixacao = tipo_fixacao
+            search_items_delete = TbGtTemplatesItems.objects.filter(tb_gt_tem_i_id_file=ObjTemplate)
+            for ObjItemTemplate in search_items_delete:
+                ObjItemTemplate.delete()
+        else:
+            ObjTemplate = TbGtTemplates(tb_gt_tem_file=new_dir_file, tb_gt_tem_tipico=tipico_name, tb_gt_tem_img_template=dir_img, tb_gt_tem_x_footer=datas_items['x_footer'],
+                                        tb_gt_tem_y_footer=datas_items['y_footer'], tb_gt_tem_x_table=datas_items['x_table'],
+                                        tb_gt_tem_y_table=datas_items['y_table'], tb_gt_tem_x_logo=datas_items['x_logo'],
+                                        tb_gt_tem_y_logo=datas_items['y_logo'], tb_gt_tem_vista_em_plata=datas_items['vista_em_planta'],
+                                        tb_gt_tem_fixacao=tipo_fixacao)
+        ObjTemplate.save()
+        for key, dict_item in items.items():
+            ObjMaterialSup = TbGerenciarTipicosMateriais.objects.get(pk=convert_to_int(dict_item['id_materiais']))
+            ObjGrupSup = TbGerenciarTipicosGrupos.objects.get(pk=convert_to_int(dict_item['id_grupo']))
+            ObjItemTemplate = TbGtTemplatesItems(tb_gt_tem_i_id_file=ObjTemplate,
+                                                 tb_gt_tem_i_num=key,
+                                                 tb_gt_tem_i_id_gt_mat=ObjMaterialSup,
+                                                 tb_gt_tem_i_id_gt_gp=ObjGrupSup,
+                                                 tb_gt_tem_i_quant=convert_to_int(dict_item['quantidade']))
+            ObjItemTemplate.save()
+
+    return f'Tipicos cadastrados com sucesso!!'
 
 
 def reduce_names_cards_dwgs_exists(name):
@@ -1497,3 +1510,17 @@ def convert_to_int(numb):
         return int(numb)
     except ValueError:
         return 0
+
+
+def copy_block(path_block_to_copy, name_file):
+    """
+    Funcao para copiar um bloco para uma pasta temporaria
+    :param path_block_to_copy: caminho do bloco que se deseja copiar
+    :param name_file: nome do bloco que se deseja colar
+    :return: caminho do bloco copiado.
+    """
+    temp_path = create_path()
+    path_copy = temp_path + '\\' + name_file
+    shutil.copy(path_block_to_copy, path_copy)
+
+    return path_copy

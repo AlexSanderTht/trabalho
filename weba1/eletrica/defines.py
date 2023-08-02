@@ -294,6 +294,7 @@ name_path_memoriais_config_cc = 'Memoriais Config CC'
 
 # PARTE DE TIPICOS
 ver_cad_2023 = 'AutoCAD.Application.24.2'
+ver_cad_2022 = 'AutoCAD.Application.24.1'
 ver_cad_2020 = 'AutoCAD.Application.23.1'
 ver_cad_2016 = 'AutoCAD.Application.20.1'
 ver_cad_2012 = 'AutoCAD.Application.18.2'
@@ -618,6 +619,9 @@ column_material_qtd = 'QTD'
 column_material_compr = 'COMPR.'
 column_material_compr_total = 'COMPR.TOTAL'
 column_material_matcode = 'MATCODE'
+
+fixacao_perfil = 'PERFIL'
+fixacao_perfilado = 'PERFILADO'
 
 column_perfil_coda1 = 'Código do A1MAT'
 column_perfil_comprimento_total = 'COMP. TOTAL(Metros)'

@@ -997,6 +997,7 @@ class TbGerenciarTipicosGpsBandejas(models.Model):
     tb_gt_gp_band_tipo = models.CharField(max_length=11)
     tb_gt_gp_band_vista_planta = models.IntegerField()
     tb_gt_gp_band_nome = models.CharField(unique=True, max_length=80)
+    tb_gt_gp_fixacao = models.CharField(max_length=12)
 
     class Meta:
         managed = False
@@ -1040,6 +1041,7 @@ class TbGerenciarTipicosMatsGp(models.Model):
     tb_gt_mt_gp_id_mat = models.ForeignKey(TbGerenciarTipicosMateriais, models.DO_NOTHING, db_column='tb_gt_mt_gp_id_mat')
     tb_gt_mt_gp_id_gp = models.ForeignKey(TbGerenciarTipicosGrupos, models.DO_NOTHING, db_column='tb_gt_mt_gp_id_gp', blank=True, null=True)
     tb_gt_mt_gp_id_gp_band = models.ForeignKey(TbGerenciarTipicosGpsBandejas, models.DO_NOTHING, db_column='tb_gt_mt_gp_id_gp_band', blank=True, null=True)
+    tb_gt_mt_gp_quant = models.IntegerField()
 
     class Meta:
         managed = False
@@ -1058,7 +1060,8 @@ class TbGtTemplates(models.Model):
     tb_gt_tem_y_table = models.FloatField()
     tb_gt_tem_x_logo = models.FloatField()
     tb_gt_tem_y_logo = models.FloatField()
-    tb_tb_tem_vista_em_plata = models.IntegerField()
+    tb_gt_tem_vista_em_plata = models.IntegerField()
+    tb_gt_tem_fixacao = models.CharField(max_length=10)
 
     class Meta:
         managed = False
@@ -1318,3 +1321,14 @@ class TbVeias(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_veias'
+
+
+class TbGtManageTagsTemplates(models.Model):
+    tb_gt_manage_tag_tem_id = models.AutoField(primary_key=True)
+    tb_gt_manage_tag_tem_codigo = models.CharField(max_length=50)
+    tb_gt_manage_tag_tem_bloco = models.CharField(max_length=50)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_gt_manage_tags_templates'
+        unique_together = (('tb_gt_manage_tag_tem_codigo', 'tb_gt_manage_tag_tem_bloco'),)

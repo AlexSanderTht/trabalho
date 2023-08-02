@@ -2072,8 +2072,8 @@ class ControleTipicosTables(View):
 
     def get(self, request):
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
-        dict_table = controle_tipicos_materiais_os(ObjOs)
-        return JsonResponse({'tables': dict_table})
+        dict_table, dict_mat_desc = controle_tipicos_materiais_os(ObjOs)
+        return JsonResponse({'tables': dict_table, 'mat_disc': dict_mat_desc})
 
 
 class AllAreasControleTipicos(View):
@@ -2291,10 +2291,20 @@ class MateriaisFromGrupos(View):
 class GerarTipicosTemplates(View):
 
     def post(self, request):
-        file_dwg = upload(request.FILES.get('FileTemplate'))
+        files_dwg = upload(request.FILES.getlist('FileTemplate'))
         datas_items = loads(request.POST.get('datas_file'))
-        task = register_files_templates_gerenciar_tipicos.delay(file_dwg, datas_items)
-        # "task = register_files_templates_gerenciar_tipicos(file_dwg, datas_items, debug=True)
+        list_dwg = loads(request.POST.get('list_dwgs'))
+        list_dwgs_valid = dict()
+        files_dwg = path_or_file_to_list_of_files(files_dwg)
+        if files_dwg:
+            for file_dir in files_dwg:
+                for files in list_dwg:
+                    if files and (files in file_dir):
+                        files = str(files).split('.')[first_element_list]
+                        list_dwgs_valid[files] = file_dir
+
+        task = register_files_templates_gerenciar_tipicos.delay(list_dwgs_valid, datas_items)
+        #task = register_files_templates_gerenciar_tipicos(list_dwgs_valid, datas_items, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -2318,11 +2328,13 @@ class DatasTemplateSelectedGt(View):
 
     def get(self, request, id_template):
         ObjTemplate = TbGtTemplates.objects.get(pk=id_template)
+        tipo_fixacao = True if ObjTemplate.tb_gt_tem_fixacao == fixacao_perfil else False
         dict_return = {'id_tempate': ObjTemplate.tb_gt_tem_id, 'nome': ObjTemplate.tb_gt_tem_tipico,
                        'x_footer': ObjTemplate.tb_gt_tem_x_footer,
                        'y_footer': ObjTemplate.tb_gt_tem_y_footer, 'x_table': ObjTemplate.tb_gt_tem_x_table,
                        'y_table': ObjTemplate.tb_gt_tem_y_table, 'x_logo': ObjTemplate.tb_gt_tem_x_logo,
-                       'y_logo': ObjTemplate.tb_gt_tem_y_logo, 'vista_em_planta': ObjTemplate.tb_tb_tem_vista_em_plata,
+                       'y_logo': ObjTemplate.tb_gt_tem_y_logo, 'vista_em_planta': ObjTemplate.tb_gt_tem_vista_em_plata,
+                       'fixacao_em_perfil': tipo_fixacao,
                         'items': []}
         for ObjItemsTemplates in TbGtTemplatesItems.objects.filter(tb_gt_tem_i_id_file=ObjTemplate):
             dict_return['items'].append({'num_item': ObjItemsTemplates.tb_gt_tem_i_num,
@@ -2342,7 +2354,6 @@ class CopyOsControleTipicos(View):
         return JsonResponse({'return': msg_return})
 
 
-
 class SaveMedidasBlocksInsert(View):
 
     def post(self, request):
@@ -2352,6 +2363,7 @@ class SaveMedidasBlocksInsert(View):
         ObjBlockInsert.tb_blocks_in_largura = float(datas_front['larg']) if datas_front['larg'] else None
         ObjBlockInsert.save()
         return JsonResponse({'return': f'Medidas salvas no bloco de {ObjBlockInsert.tb_blocks_in_bloco}!!'})
+
 
 class DatasFormsControleTipicosOs(View):
 
@@ -2403,7 +2415,8 @@ class GeraTipicosDocSupBand(View):
         file_capa = upload(request.FILES.get('FileCapa'))
         file_logo = upload(request.FILES.get('FileLogo'))
         id_doc = request.POST.get('id_num_doc')
-        task = lista_tipicos.delay(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo)
+        #task = lista_tipicos.delay(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo)
+        task = lista_tipicos(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -2831,7 +2844,7 @@ class DatasTipoCaboFunc(View):
 class GruposBandGT(View):
 
     def get(self, request):
-        return JsonResponse({'return': [{'id': ObjGpBand.pk, 'nome': ObjGpBand.tb_gt_gp_band_nome, 'tipo': ObjGpBand.tb_gt_gp_band_tipo} for ObjGpBand in TbGerenciarTipicosGpsBandejas.objects.all()]})
+        return JsonResponse({'return': [{'id': ObjGpBand.pk, 'nome': ObjGpBand.tb_gt_gp_band_nome, 'tipo': ObjGpBand.tb_gt_gp_band_tipo, 'fixacao': ObjGpBand.tb_gt_gp_fixacao} for ObjGpBand in TbGerenciarTipicosGpsBandejas.objects.all()]})
 
     def post(self, request):
         datas_front = loads(request.POST.get('datas_front'))
@@ -2843,6 +2856,7 @@ class GruposBandGT(View):
             action = 'criado'
         ObjGpBand.tb_gt_gp_band_tipo = datas_front['tipo']
         ObjGpBand.tb_gt_gp_band_nome = datas_front['nome']
+        ObjGpBand.tb_gt_gp_fixacao = datas_front['fixacao']
         ObjGpBand.tb_gt_gp_band_vista_planta = datas_front['vista_planta']
         ObjGpBand.save()
         return JsonResponse({'return': f'Grupo {action} com sucesso!!'})
@@ -2854,6 +2868,7 @@ class DatasGruposBandGT(View):
         ObjGpBand = TbGerenciarTipicosGpsBandejas.objects.get(pk=id_gp_band)
         return JsonResponse({'return': {'nome': ObjGpBand.tb_gt_gp_band_nome,
                                         'tipo': ObjGpBand.tb_gt_gp_band_tipo,
+                                        'fixacao': ObjGpBand.tb_gt_gp_fixacao,
                                         'vista_planta': bool(ObjGpBand.tb_gt_gp_band_vista_planta)}})
 
     def delete(self, request, id_gp_band):
@@ -2870,15 +2885,19 @@ class AllDatasMatsGps(View):
         queryset_mats_gps_normal = TbGerenciarTipicosGrupos.objects.all()
         dict_mats_gps_normal = {ObjGp.tb_gt_gp_nome: [] for ObjGp in queryset_mats_gps_normal}
         for ObjMatGp in TbGerenciarTipicosMatsGp.objects.filter(tb_gt_mt_gp_id_gp_band=None):
-            dict_mats_gps_normal[ObjMatGp.tb_gt_mt_gp_id_gp.tb_gt_gp_nome].append({'id': ObjMatGp.tb_gt_mt_gp_id_mat.pk,
+            dict_mats_gps_normal[ObjMatGp.tb_gt_mt_gp_id_gp.tb_gt_gp_nome].append({'pk': ObjMatGp.pk,
+                                                                                    'id': ObjMatGp.tb_gt_mt_gp_id_mat.pk,
                                                                                    'nome': ObjMatGp.tb_gt_mt_gp_id_mat.tb_gt_mat_nome,
-                                                                                   'id_gp': ObjMatGp.tb_gt_mt_gp_id_gp.pk})
+                                                                                   'id_gp': ObjMatGp.tb_gt_mt_gp_id_gp.pk,
+                                                                                   'quant':ObjMatGp.tb_gt_mt_gp_quant})
         queryset_mats_gps_band = TbGerenciarTipicosGpsBandejas.objects.all()
         dict_mats_gps_band = {ObjGp.tb_gt_gp_band_nome: [] for ObjGp in queryset_mats_gps_band}
         for ObjMatGp in TbGerenciarTipicosMatsGp.objects.filter(tb_gt_mt_gp_id_gp=None):
-            dict_mats_gps_band[ObjMatGp.tb_gt_mt_gp_id_gp_band.tb_gt_gp_band_nome].append({'id': ObjMatGp.tb_gt_mt_gp_id_mat.pk,
+            dict_mats_gps_band[ObjMatGp.tb_gt_mt_gp_id_gp_band.tb_gt_gp_band_nome].append({'pk': ObjMatGp.pk,
+                                                                                'id': ObjMatGp.tb_gt_mt_gp_id_mat.pk,
                                                                                  'nome': ObjMatGp.tb_gt_mt_gp_id_mat.tb_gt_mat_nome,
-                                                                                 'id_gp': ObjMatGp.tb_gt_mt_gp_id_gp_band.pk})
+                                                                                 'id_gp': ObjMatGp.tb_gt_mt_gp_id_gp_band.pk,
+                                                                                 'quant':ObjMatGp.tb_gt_mt_gp_quant})
         return JsonResponse({'datas_return': {'mats': mats,
                                               'mats_gp_normal': dict_mats_gps_normal,
                                               'mats_gp_band': dict_mats_gps_band}})
@@ -2898,6 +2917,15 @@ class AllDatasMatsGps(View):
                                                         tb_gt_mt_gp_id_gp_band=ObjGpBand)
         ObjMatGp.delete()
         return JsonResponse({'return': f'Material removido do grupo {name_gp}!!'})
+
+
+class AlteraQuantGpsMat(View):
+    def post(self, request):
+        datas_front = loads(request.POST.get('datas_front'))
+        ObjMatGp = TbGerenciarTipicosMatsGp.objects.get(pk=datas_front['id_gp_mat'])
+        ObjMatGp.tb_gt_mt_gp_quant = convert_to_int(datas_front['quant'])
+        ObjMatGp.save()
+        return JsonResponse({'return': f'Quantidade do grupo alterada!!'})
 
 
 class MatInGrp(View):
@@ -2921,7 +2949,84 @@ class MatInGrp(View):
         else:
             NewObjMatGp = TbGerenciarTipicosMatsGp(tb_gt_mt_gp_id_mat=ObjMat,
                                                    tb_gt_mt_gp_id_gp=ObjGp,
-                                                   tb_gt_mt_gp_id_gp_band=ObjGpBand)
+                                                   tb_gt_mt_gp_id_gp_band=ObjGpBand,
+                                                   tb_gt_mt_gp_quant=1)
             NewObjMatGp.save()
             dict_return = {'msg': f'Material adicionado no grupo {name_gp}!!'}
         return JsonResponse({'return': dict_return})
+
+
+class GerenciarTagsTipicos(View):
+    def get(self, request):
+        dict_gt_tem = pd.DataFrame([(i.tb_gt_tem_id
+               ,i.tb_gt_tem_tipico[0:12]
+               ,i.tb_gt_tem_tipico)
+            for i in TbGtTemplates.objects.all()],
+            columns=['id', 'header_code', 'full_code'])
+
+        dict_manage_tag = pd.DataFrame([(i.pk
+                                    ,i.tb_gt_manage_tag_tem_codigo
+                                    ,i.tb_gt_manage_tag_tem_bloco)
+                                   for i in TbGtManageTagsTemplates.objects.all()],
+                                  columns=['id', 'header_code', 'full_code'])
+
+        # Verificar se o valor da coluna 'CheckboxValue' do df1 está presente no df2
+        dict_gt_tem['checked'] = dict_gt_tem['full_code'].isin(dict_manage_tag['full_code'])
+
+        # Converte a coluna "checked" para string (True para "True" e False para "False")
+        dict_gt_tem['checked'] = dict_gt_tem['checked'].map(str)
+
+        # Agrupa os itens com o mesmo nome no segundo campo
+        grouped_data = dict_gt_tem.groupby('header_code')
+
+        # Cria uma lista de cards com os dados apropriados
+        cards_data = []
+        for name, group in grouped_data:
+            checkboxes = [[val, check, idx] for idx, check, val in zip(group['full_code'], group['checked'], group['id'])]
+            cards_data.append({'header_code': name, 'checkbox': checkboxes})
+
+        # Conta itens distintos na coluna 'header_text'
+        num_distinct_items = dict_gt_tem['header_code'].nunique()
+
+        return render(request, 'eletrica/GerenciarTagsTipicos.html',
+                      context={'ListGtTemplates': cards_data, 'LenghtItens': num_distinct_items})
+
+    def post(self, request):
+        dict_tags = json.loads(request.POST.get('dictResult'))
+        action = request.POST.get('action')
+        list_message = []
+        dict_message = {}
+
+        if action == 'find':
+            # task = register_tags_default_in_db_a1pro()
+            task = register_tags_default_in_db_a1pro.delay()
+            save_task_user_id(task)
+            return JsonResponse({'success': "TAG dos blocos a serem usados atualizados!"})
+
+        else:
+            try:
+                for key, value in dict_tags.items():
+                    tb_manage_tags = TbGtManageTagsTemplates.objects.filter(tb_gt_manage_tag_tem_codigo=key)
+
+                    # Verifica se o bloco existe
+                    if tb_manage_tags.exists():
+                        tb_manage_tags = tb_manage_tags[0]
+                        tb_manage_tags.tb_gt_manage_tag_tem_codigo = key
+                        tb_manage_tags.tb_gt_manage_tag_tem_bloco = value
+                        tb_manage_tags.save()
+                        list_message.append(f"Bloco referente ao código ('{key}') atualizado")
+                        dict_message['success'] = list_message
+
+                    else:
+                        tb_manage_tags = TbGtManageTagsTemplates(tb_gt_manage_tag_tem_codigo=key,
+                                                                 tb_gt_manage_tag_tem_bloco=value)
+                        tb_manage_tags.save()
+                        list_message.append(f"Bloco referente ao código ('{key}') relacionado")
+                        dict_message['success'] = list_message
+            except Exception as e:
+                dict_message['error'] = f"Falha ao relacionar blocos. Erro: {str(e)}"
+
+            # List comprehension para verificar se o valor é uma lista e fazer o join
+            dict_message = {chave: ', '.join(valor) if isinstance(valor, list) else valor for chave, valor in dict_message.items()}
+
+            return JsonResponse(dict_message)

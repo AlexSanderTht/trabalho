@@ -151,9 +151,13 @@ function InitProgressGerenciarTipicos(task_id){
 
 function NavMenuTipicos(id_show){
     let all_ids = ['content_insert_blocks', 'content_templates', 'template_tipicos_band_eletro']
+    if(id_show === 'content_templates'){
+        document.getElementById('div_all_templates').hidden = false
+    }else{
+        document.getElementById('div_all_templates').hidden = true
+    }
     for (let i = 0; i <all_ids.length;i++){
         document.getElementById(all_ids[i]).hidden = all_ids[i] === id_show?false:true
-
     }
 }
 
@@ -269,14 +273,6 @@ function DeleteCardItemTemplatesGt(item){
     document.getElementById(`card_item_${item}`).remove()
 }
 
-function AddNameInTipicoTemplates(){
-    let form_nome_tipico = document.getElementById('templates_new_name_tipico')
-    if(form_nome_tipico.value.length > 0){
-        document.getElementById('templates_nome_tipico').innerHTML = form_nome_tipico.value
-        form_nome_tipico.value = ''
-    }
-}
-
 function DeleteFileTemplate(btn_del){
     btn_del.parentElement.parentElement.parentElement.remove()
     FilesTemplate.delete('FileTemplate')
@@ -324,11 +320,21 @@ function VerifyCodeCardOk(input){
 }
 
 function SendFileDwgTemplate(){
+
+    let lst_files_dwg = []
+    let items_dropzone_dwg = document.getElementById('cardzone_files_template').children
+
+    for (let i = 0; i <items_dropzone_dwg.length;i++){
+        if(items_dropzone_dwg[i].id === ''){
+            lst_files_dwg.push(items_dropzone_dwg[i].title)
+        }
+    }
     let datas_file = GetDatasFileDwgTemplates()
     if(typeof datas_file === "string"){
         return SwitchAlertGt(datas_file, true)
     }
     FilesTemplate.append('datas_file', JSON.stringify(datas_file))
+    FilesTemplate.append('list_dwgs', JSON.stringify(lst_files_dwg))
     if(FilesTemplate.get('FileTemplate')!==null){
         $.ajax({
             url: "/app/eletrica/GerenciarTipicos/Templates/", // Caminho do Ajax
@@ -384,7 +390,6 @@ function GetDatasFileDwgTemplates(){
     let dict_erros = {}
     let template_selected = document.getElementById('template_exists_selected').value !== ''?document.getElementById('template_exists_selected').value:null
     if(items !== null){
-        let nome_tipico = document.getElementById('templates_nome_tipico').innerHTML
         let x_footer = document.getElementById('templates_x_footer').value
         let y_footer = document.getElementById('templates_y_footer').value
         let x_table = document.getElementById('templates_x_table').value
@@ -392,6 +397,7 @@ function GetDatasFileDwgTemplates(){
         let x_logo = document.getElementById('templates_x_logo').value
         let y_logo = document.getElementById('templates_y_logo').value
         let vista_em_planta = document.getElementById('tamplates_vista_em_planta').checked
+        let fixacao_em_perfil = document.getElementById('tamplates_radio_perfil').checked
         let list_errors = []
 
         for (let key in items){
@@ -413,7 +419,6 @@ function GetDatasFileDwgTemplates(){
         }
         else{
             return {
-                'nome': nome_tipico,
                 'items': items,
                 'template_selected': template_selected,
                 'x_footer': x_footer,
@@ -422,8 +427,8 @@ function GetDatasFileDwgTemplates(){
                 'y_table': y_table,
                 'x_logo': x_logo,
                 'y_logo': y_logo,
-                'vista_em_planta': vista_em_planta
-
+                'vista_em_planta': vista_em_planta,
+                'fixacao_em_perfil': fixacao_em_perfil,
             }
         }
     }
@@ -527,15 +532,10 @@ function ClearDropZoneTemplate(clear_id=false){
     if(clear_id){
         document.getElementById('template_exists_selected').value = ''
         document.getElementById('img_dwg_template').src = ''
+        document.getElementById('templates_content_cards').innerHTML = ''
     }
     FilesTemplate.delete('FileTemplate')
-    let content_dropzone = document.getElementById('cardzone_files_template').children
-    for (let i = 0; i <content_dropzone.length;i++){
-        let class_list = Array.from(content_dropzone[i].classList)
-        if(!class_list.includes('dwgs_insert')){
-            content_dropzone[i].remove()
-        }
-    }
+    document.getElementById('templates_content_cards').innerHTML = ''
 }
 
 

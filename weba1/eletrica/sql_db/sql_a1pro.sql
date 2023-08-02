@@ -866,6 +866,7 @@ create table if not exists tb_gerenciar_tipicos_gps_bandejas(
     tb_gt_gp_band_tipo enum('BANDEJA', 'ELETROCALHA') not null,
     tb_gt_gp_band_vista_planta tinyint not null,
     tb_gt_gp_band_nome varchar(80) not null,
+    tb_gt_gp_fixacao enum('PERFIL', 'PERFILADO') not null,
     primary key(tb_gt_gp_band_id),
     unique key(tb_gt_gp_band_nome)
 );
@@ -875,6 +876,7 @@ create table if not exists tb_gerenciar_tipicos_mats_gp(
     tb_gt_mt_gp_id_mat int not null,
     tb_gt_mt_gp_id_gp int,
     tb_gt_mt_gp_id_gp_band int,
+    tb_gt_mt_gp_quant int,
     primary key(tb_gt_mt_gp_id),
     foreign key(tb_gt_mt_gp_id_mat) references tb_gerenciar_tipicos_materiais(tb_gt_mat_id) on delete cascade,
     foreign key(tb_gt_mt_gp_id_gp) references tb_gerenciar_tipicos_grupos(tb_gt_gp_id) on delete cascade,
@@ -923,7 +925,8 @@ create table if not exists tb_gt_templates(
     tb_gt_tem_y_table float not null,
     tb_gt_tem_x_logo float not null,
     tb_gt_tem_y_logo float not null,
-    tb_tb_tem_vista_em_plata int not null,
+    tb_gt_tem_vista_em_plata int not null,
+    tb_gt_tem_fixacao enum('PERFIL', 'PERFILADO') null,
     primary key(tb_gt_tem_id),
     unique key(tb_gt_tem_tipico)
 );
@@ -940,6 +943,14 @@ create table if not exists tb_gt_templates_items(
     foreign key(tb_gt_tem_i_id_gt_mat) references tb_gerenciar_tipicos_materiais(tb_gt_mat_id) on delete cascade,
     foreign key(tb_gt_tem_i_id_gt_gp) references tb_gerenciar_tipicos_grupos(tb_gt_gp_id) on delete cascade,
     unique key(tb_gt_tem_i_id_file, tb_gt_tem_i_num)
+);
+
+create table if not exists tb_gt_manage_tags_templates(
+    tb_gt_manage_tag_tem_id int auto_increment,
+    tb_gt_manage_tag_tem_codigo int not null,
+    tb_gt_manage_tag_tem_bloco int not null,
+    primary key(tb_gt_manage_tag_tem_id),
+    unique key(tb_gt_manage_tag_tem_codigo, tb_gt_manage_tag_tem_bloco)
 );
 
 create table if not exists tb_controle_tipicos_os(
