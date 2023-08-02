@@ -472,24 +472,14 @@
                             </legend>
 
                             <div class="row mx-4">
-                                <div class="col">
-                                    <input class="form-check-input" type="checkbox" id="imp-1x3" value="1X3" name="impar_cc_bt" onchange="document.getElementById('imp-1x4').checked=false">
-                                    <label class="form-check-label" for="imp-1x3">
-                                      1 x 3
-                                    </label>
-                                </div>
+                                <select id="select_impar_cc_bt" class="form-control" onchange="ChangeImpares()">
+                                    <option value="0">NENHUM</option>
+                                    <option value="1X3">1X3</option>
+                                    <option value="1X4">1X4</option>
+                                </select>
                             </div>
-
                             <br>
 
-                            <div class="row mx-4">
-                                <div class="col">
-                                    <input class="form-check-input" type="checkbox" id="imp-1x4" value="1X4" name="impar_cc_bt" onchange="document.getElementById('imp-1x3').checked=false">
-                                    <label class="form-check-label" for="imp-1x4">
-                                      1 x 4
-                                    </label>
-                                </div>
-                            </div>
 
                         </fieldset>
                         <br>
@@ -502,24 +492,13 @@
                             </legend>
 
                             <div class="row mx-4">
-                                <div class="col">
-                                    <input class="form-check-input" type="checkbox" id="par-1x3" value="1X3" name="par_cc_bt" onchange="document.getElementById('par-1x4').checked=false">
-                                    <label class="form-check-label" for="par-1x3">
-                                      1 x 3
-                                    </label>
-                                </div>
+                                <select id="select_par_cc_bt" class="form-control" disabled>
+                                    <option value="0">NENHUM</option>
+                                    <option value="1X3">1X3</option>
+                                    <option value="1X4">1X4</option>
+                                </select>
                             </div>
-
                             <br>
-
-                            <div class="row mx-4">
-                                <div class="col">
-                                    <input class="form-check-input" type="checkbox" id="par-1x4" value="1X4" name="par_cc_bt" onchange="document.getElementById('par-1x3').checked=false">
-                                    <label class="form-check-label" for="par-1x4">
-                                      1 x 4
-                                    </label>
-                                </div>
-                            </div>
 
                         </fieldset>
                         <br>

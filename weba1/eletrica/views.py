@@ -1248,7 +1248,7 @@ class CreateTagsInOs(View):
 
     def get(self, request):
         task = create_cabos_in_os.delay(request.COOKIES['OS'], request.COOKIES['Area'])
-        #task = create_cabos_in_os(request.COOKIES['OS'], request.COOKIES['Area'], debug=True)
+        # task = create_cabos_in_os(request.COOKIES['OS'], request.COOKIES['Area'], debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -1354,8 +1354,8 @@ class DatasCaboListCabos(View):
                         'secao': ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_id_sec.tb_sec_nc_mm2,
                         'quant': ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_quant_sec,
                         'formacao': ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_polaridade,
-                        'rev': ObjListaCabosTags.tb_lc_tags_rev_cabo, 'dist_calc': get_distance_for_use_parameter(ObjLig),
-                        'dist_rota': dist_rota, 'rota': rota
+                        'form_lst_tag': ObjListaCabosTags.tb_lc_tags_form_cabo, 'dist_calc': get_distance_for_use_parameter(ObjLig),
+                        'dist_rota': dist_rota, 'rota': rota, 'form_f_tag': ObjListaCabosTags.tb_lc_tags_form_cabo,
                         }
         return JsonResponse({'DatasCabo': datas_return})
 

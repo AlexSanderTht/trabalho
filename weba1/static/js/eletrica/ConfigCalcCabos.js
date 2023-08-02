@@ -123,8 +123,8 @@ function GetAndVerifyDatasConfigCCBt(){
     let unipolar_checked = ReturnCheckboxSelected('checkbox-formacao-bt-cc')
     let uni_value_pot = document.getElementById('pot-bt-formacao')
     let uni_value_sec = document.getElementById('sec-bt-formacao')
-    let impares = ReturnCheckboxSelected('impar_cc_bt')
-    let pares = ReturnCheckboxSelected('par_cc_bt')
+    let impares = $('#select_impar_cc_bt').val() === '0'? null : $('#select_impar_cc_bt').val()
+    let pares = $('#select_par_cc_bt').val() === '0'? null : $('#select_par_cc_bt').val()
     var all_funcs = document.getElementById('all_func_config_cc').checked
     var corrente_regulada = null
     var errors = {'nao_selecionados': [], 'invalidos': []}
@@ -435,8 +435,8 @@ function FillFormsConfigCCBT(datas_forms){
     CheckCheckboxPName(datas_forms['unipolar_checked'], 'checkbox-formacao-bt-cc')
     document.getElementById('pot-bt-formacao').value = datas_forms['uni_value_pot']
     document.getElementById('sec-bt-formacao').value = datas_forms['uni_value_sec']
-    CheckCheckboxPName(datas_forms['impares'], 'impar_cc_bt')
-    CheckCheckboxPName(datas_forms['pares'], 'par_cc_bt')
+    $('#select_impar_cc_bt').val(datas_forms['impares'])
+    ChangeImpares()
 }
 
 function CheckCheckboxPName(value, name){
@@ -640,4 +640,13 @@ async function FillFormsConfigCcMt(datas_config_cc_mt){
     }
     document.getElementById('fator_dist_terra').value = datas_config_cc_mt['f_profund']
     document.getElementById('fator_resist_termica').value = datas_config_cc_mt['f_resist_termica']
+}
+
+function ChangeImpares(){
+    let value_par = '0'
+    let impar_selected = $('#select_impar_cc_bt').val()
+    if(impar_selected !== '0'){
+        value_par = impar_selected === '1X3'?'1X4':'1X3'
+    }
+    $('#select_par_cc_bt').val(value_par)
 }

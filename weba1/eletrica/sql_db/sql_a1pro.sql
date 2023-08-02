@@ -582,7 +582,7 @@ CREATE TABLE if NOT EXISTS tb_lista_cabos_tags(
 	tb_lc_tags_class_isol VARCHAR(70) NOT NULL,
 	tb_lc_tags_isol VARCHAR(70) NOT NULL,
 	tb_lc_tags_nivel_tensao ENUM('BT', 'MT', 'TERRA', 'NEUTRO'),
-    tb_lc_tags_rev_cabo INT NOT NULL,
+    tb_lc_tags_form_cabo varchar(30),
 	PRIMARY KEY(tb_lc_tags_id),
 	FOREIGN KEY(tb_lc_tags_id_lc) REFERENCES tb_lista_cabos(tb_lista_cabos_id) ON DELETE CASCADE
 );
