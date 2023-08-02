@@ -4,6 +4,15 @@
 
 INSERT INTO tb_tool_disc(tb_td_id_disc, tb_td_id_tool, tb_td_level) VALUES
 ((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'ELETRICA'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1Pro'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'ELETRICA'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1CalcCabos'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'ELETRICA'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1CalcCabosMT'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'ELETRICA'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1ProControl'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'ELETRICA'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1ProUserCtrl'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'ELETRICA'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1InfoCabos'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'ELETRICA'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'GerarTipicos'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'ELETRICA'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'GerenciarTipicos'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'ELETRICA'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'PriceCalcCabos'), 1),FOI
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'ELETRICA'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'ProjectControlCalcCabos'), 1),
 ((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'ENERGIA'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1Energia'), 1),
 ((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'CIVIL'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1CIVCadastrarAtividade'), 2),
 ((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'CIVIL'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1CIVGerenciamento'), 2),
@@ -16,6 +25,7 @@ INSERT INTO tb_tool_disc(tb_td_id_disc, tb_td_id_tool, tb_td_level) VALUES
 ((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'DOCUMENTAÇÃO'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1Templates'), 2),
 ((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'DOCUMENTAÇÃO'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1ListDocDash'), 2),
 ((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'DOCUMENTAÇÃO'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'RobodocDash'), 2),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'DOCUMENTAÇÃO'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1DocumentacaoCtrl'), 2),
 ((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1FlexVao'), 1),
 ((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1FlexLira'), 1),
 ((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1FlexRigidez'), 1),
