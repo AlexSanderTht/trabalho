@@ -4856,7 +4856,7 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
                 dict_append[key_dist_export_lc] = get_distance_for_use_parameter(ObjLig)
                 dict_append[key_percurso_export_lc] = '-' if not TbRotaPdms.objects.filter(tb_r_pdms_id_lig=ObjLig) else TbRotaPdms.objects.get(tb_r_pdms_id_lig=ObjLig).tb_r_pdms_rota
                 dict_append[key_notas_export_lc] = '-'
-                dict_append[key_rev_export_lc] = ObjLcTags.tb_lc_tags_rev_cabo
+                dict_append[key_rev_export_lc] = 0
                 dict_append[key_funcao_export_lc] = funcao
                 all_alis_in_area[tipo_cabo_func][ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag].append(dict_append)
         else:
@@ -5223,7 +5223,7 @@ def get_datas_for_export_lc_pdms(ObjArea, ObjOs, only_cabos=False):
                 dict_append[key_percurso_export_lc_pdms] = '-' if not TbRotaPdms.objects.filter(
                     tb_r_pdms_id_lig=ObjLig) else TbRotaPdms.objects.get(tb_r_pdms_id_lig=ObjLig).tb_r_pdms_rota
                 dict_append[key_notas_export_lc_pdms] = '-'
-                dict_append[key_rev_export_lc_pdms] = ObjLcTags.tb_lc_tags_rev_cabo
+                dict_append[key_rev_export_lc_pdms] = 0
                 dict_append[key_id_sinal_export_lc_pdms] = '-'
                 dict_append[key_id_motor_export_lc_pdms] = id_lig
                 dict_append[key_id_acess_export_lc_pdms] = '-'
