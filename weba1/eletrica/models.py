@@ -562,15 +562,14 @@ class TbTbrLoad(models.Model):
         unique_together = (('tb_tbr_load_id_sec', 'tb_tbr_load_quant_sec', 'tb_tbr_load_id_pot', 'tb_tbr_load_id_tbr_info'),)
 
 
-class TbMethodCalc(models.Model):
-    tb_mc_id = models.AutoField(primary_key=True)
-    tb_mc_id_os = models.OneToOneField('TbOsProjeto', models.DO_NOTHING, db_column='tb_mc_id_os')
-    tb_mc_method = models.CharField(max_length=9, blank=True, null=True)
+class TbDistMedia(models.Model):
+    tb_dm_id = models.AutoField(primary_key=True)
+    tb_dm_id_os = models.OneToOneField('TbOsProjeto', models.DO_NOTHING, db_column='tb_dm_id_os')
     tb_mc_dist = models.FloatField()
 
     class Meta:
         managed = False
-        db_table = 'tb_method_calc'
+        db_table = 'tb_dist_media'
 
 
 class TbFormacaoTag(models.Model):
@@ -671,7 +670,6 @@ class TbListaCabos(models.Model):
         managed = False
         db_table = 'tb_lista_cabos'
 
-
 class TbListaCabosTags(models.Model):
     tb_lc_tags_id = models.AutoField(primary_key=True)
     tb_lc_tags_id_lc = models.ForeignKey(TbListaCabos, models.DO_NOTHING, db_column='tb_lc_tags_id_lc')
@@ -679,7 +677,7 @@ class TbListaCabosTags(models.Model):
     tb_lc_tags_class_isol = models.CharField(max_length=70)
     tb_lc_tags_isol = models.CharField(max_length=70)
     tb_lc_tags_nivel_tensao = models.CharField(max_length=6, blank=True, null=True)
-    tb_lc_tags_rev_cabo = models.IntegerField()
+    tb_lc_tags_form_cabo = models.CharField(max_length=30, blank=True, null=True)
 
     class Meta:
         managed = False
@@ -717,7 +715,6 @@ class TbConfigCalcCabosBt(models.Model):
     tb_c_cc_bt_id_sistema = models.IntegerField()
     tb_c_cc_bt_id_cabo = models.IntegerField()
     tb_c_cc_bt_id_func_os = models.OneToOneField('TbFuncaoOs', models.DO_NOTHING, db_column='tb_c_cc_bt_id_func_os')
-    tb_c_cc_bt_id_tipo_cabo = models.IntegerField()
     tb_c_cc_bt_id_conform = models.IntegerField(blank=True, null=True)
     tb_c_cc_bt_id_dist_uni = models.IntegerField(blank=True, null=True)
     tb_c_cc_bt_id_temp_ambiente = models.IntegerField()
@@ -740,6 +737,11 @@ class TbConfigCalcCabosBt(models.Model):
     tb_c_cc_bt_sobrecarga = models.IntegerField()
     tb_c_cc_bt_curto_circuito = models.IntegerField()
     tb_c_cc_bt_check_corrente_regulada = models.IntegerField()
+    tb_c_cc_bt_unipolar_checked = models.CharField(max_length=3, blank=True, null=True)
+    tb_c_cc_bt_uni_pot_value = models.FloatField(blank=True, null=True)
+    tb_c_cc_bt_uni_sec_value = models.FloatField(blank=True, null=True)
+    tb_c_cc_bt_uni_impares = models.CharField(max_length=3, blank=True, null=True)
+    tb_c_cc_bt_uni_pares = models.CharField(max_length=3, blank=True, null=True)
 
     class Meta:
         managed = False
