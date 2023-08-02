@@ -220,7 +220,6 @@
                         // Argumentos possíveis (tipo, mensagem, timeout em milissegundos)
                         messageNotification(chave, valor);
                     } if (chave === 'info') {
-                        console.log(chave, valor)
                         progressBarMessageElement.innerHTML = "Sucesso";
                         progressBarElement.style.backgroundColor = '#76ce60';
 
@@ -234,9 +233,13 @@
                     } else {
                         progressBarMessageElement.innerHTML = "Houve um erro inesperado!";
                         progressBarElement.style.backgroundColor = '#dc4f63';
+                        if (Array.isArray(valor)) {
+                            valor = valor.join(', \n');
+                        }
 
                         // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
                         swalAlert(false, valor, chave, false);
+                        $('div.swal-text').addClass('font_size_0_8')
                     }
 
                     setTimeout(() => {

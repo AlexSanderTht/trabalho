@@ -11,7 +11,8 @@ from openpyxl.styles import Border, Side, Font, Alignment, PatternFill
 from a1hub.models import TbServiceOrder
 
 from calc_cabos.utils import calc_cabos_bt, calc_cabos_mt, discover_formacao_cabo_mt
-
+import re
+import requests
 import calc_cabos.models as cc_md
 from os import mkdir
 
@@ -39,6 +40,7 @@ import shutil
 import pythoncom
 import copy
 from threadlocals.threadlocals import get_current_request
+from materials.models import TbMaterial
 
 
 def return_list(tb, info=None):
@@ -5525,28 +5527,24 @@ def cadastro_de_bobinas_plano_de_corte(self, file, Os, area, action, debug=False
             ws = wb[sheet_name]
 
             # Inicializar listas para armazenar os dados
-            data = []
-            tachados = []
+            linhas_tachadas = set()
 
             # Iterar através das linhas da planilha
-            for row in ws.iter_rows(min_row=header_row + 1, values_only=True):
-                # Verificar se o estilo da célula tem tachado (strikethrough)
-                cell_a = ws.cell(row=header_row + 1, column=1)
-                if cell_a.value is not None and cell_a.font.strikethrough:
-                    tachados.append(True)
-                else:
-                    tachados.append(False)
-                data.append(list(row))
+            for row in ws.iter_rows(min_row=1, min_col=1, max_row=ws.max_row, max_col=ws.max_column):
+                for cell in row:
+                    if cell.value is not None:
+                        # Verifica se a linha esta tachada
+                        if cell.font.strikethrough:
+                            # Adiciona o N° da linha ao conjunto e subtrai as linhas antes do cabeçalho
+                            linhas_tachadas.add(cell.row - 10)
 
-            # Criar o DataFrame a partir das listas de dados e tachados
-            document = pd.DataFrame(data, columns=ws[header_row])
-            document['TACHADO'] = tachados
-            # document = pd.read_excel(file, sheet_name="BOBINAS", header=9, usecols='A:Z')
+            # Lê o arquivo excel como um DataFrame
+            document = pd.read_excel(file, sheet_name="BOBINAS", header=9, usecols='A:Z')
         except:
             return {'error': 'Não foi possível abrir o arquivo, pois esta diferente do padrão!'}
 
         required_header_columns_template = ['CIRCUITO', 'TIPO', 'CL. ISOLAÇÃO', 'FORMAÇÃO',
-                                            'SEÇÃO (mm²)', 'CÓDIGO', 'COMP. (m)']
+                                            'SEÇÃO (mm²)', 'VEIAS', 'CÓDIGO', 'COMP. (m)']
 
         # Filtra as colunas que não contêm 'Unnamed'
         document = document.filter(regex=r'^(?!Unnamed)')
@@ -5556,6 +5554,12 @@ def cadastro_de_bobinas_plano_de_corte(self, file, Os, area, action, debug=False
 
         if document.empty:
             return {'error': 'Preencha o arquivo para prosseguir com o cadastro!'}
+
+        # Adiciona uma coluna 'TACHADO' inicialmente com valor False
+        document['TACHADO'] = False
+
+        # Define os valores True para as linhas tachadas
+        document.loc[list(linhas_tachadas), 'TACHADO'] = True
 
         # Remove primeira linha do Dataframe
         document = document.drop(document.index[0])
@@ -5571,7 +5575,7 @@ def cadastro_de_bobinas_plano_de_corte(self, file, Os, area, action, debug=False
         document.reset_index(drop=True, inplace=True)
 
         # Lista de tipagem das colunas
-        list_type_validation = ['string', 'string', 'string', 'string', 'numeric', 'string', 'numeric', 'numeric']
+        list_type_validation = ['string', 'string', 'string', 'string', 'numeric', 'string', 'string', 'numeric']
 
         # Atualiza o status do celery
         if not debug:
@@ -5690,6 +5694,7 @@ def cadastro_de_bobinas_plano_de_corte(self, file, Os, area, action, debug=False
                 return dict_errors
             else:
                 tb_lista_tag = TbListaCabos.objects.filter(tb_lista_cabos_id_lig__in=[i.tb_r_pdms_id_lig for i in tb_rota])
+                tb_lista_tag = TbListaCabos.objects.filter(tb_lista_cabos_id_lig__in=[i.tb_r_pdms_id_lig for i in tb_rota])
 
                 # Verifica se não existe a TAG
                 if not tb_lista_tag.exists():
@@ -5701,16 +5706,17 @@ def cadastro_de_bobinas_plano_de_corte(self, file, Os, area, action, debug=False
             df_plano_corte = pd.DataFrame([(obj_tag.tb_lc_tags_tag_cabo,
                                   TbIsol.objects.filter(tb_isol_material=obj_tag.tb_lc_tags_isol)[0].tb_isol_id,
                                   TbListClasseIsol.objects.filter(tb_list_ci_desc=obj_tag.tb_lc_tags_class_isol.replace('.0', '') + ' KV')[0].tb_list_ci_id,
-                                  '1 x 4',
-                                  # discover_formacao_cabo_exists(obj_list_cabos.tb_lista_cabos_method_calc, obj_list_cabos.tb_lista_cabos_id_lig, pdms=True),
+                                  # '1 x 4',
+                                  obj_tag.tb_lc_tags_form_cabo,
                                   obj_list_cabos.tb_lista_cabos_id_sec.tb_sec_nc_id,
+                                  '-',
                                   '-',
                                   get_distance_for_use_parameter(obj_list_cabos.tb_lista_cabos_id_lig))
                                   for obj_tag in TbListaCabosTags.objects.filter(tb_lc_tags_id_lc__in=tb_lista_tag)
                                   for obj_list_cabos in TbListaCabos.objects.filter(tb_lista_cabos_id=obj_tag.tb_lc_tags_id_lc.tb_lista_cabos_id)])
 
             # Adiciona nome as colunas do Dataframe
-            df_plano_corte.columns = ['CIRCUITO', 'TIPO', 'CL. ISOLAÇÃO', 'FORMAÇÃO', 'SEÇÃO (mm²)', 'CÓDIGO', 'COMP. (m)']
+            df_plano_corte.columns = ['CIRCUITO', 'TIPO', 'CL. ISOLAÇÃO', 'FORMAÇÃO', 'SEÇÃO (mm²)', 'VEIAS', 'CÓDIGO', 'COMP. (m)']
 
             # Percorre o Dataframe buscando as Bobinas compativeis
             for index, row in df_plano_corte.iterrows():
@@ -5718,7 +5724,6 @@ def cadastro_de_bobinas_plano_de_corte(self, file, Os, area, action, debug=False
                                          tb_bobinas_id_isol=row['TIPO'],
                                          tb_bobinas_id_sec=row['SEÇÃO (mm²)'],
                                          tb_bobinas_formacao=row['FORMAÇÃO'])
-                                         # tb_bobinas_id_fab_os=row['FORMAÇÃO'])
 
                 # Verifica se a bobina não existe
                 if not td_bobina.exists():
@@ -5730,6 +5735,7 @@ def cadastro_de_bobinas_plano_de_corte(self, file, Os, area, action, debug=False
                     df_plano_corte.at[index, 'ID_BOBINA'] = td_bobina[0].tb_bobinas_id
                     df_plano_corte.at[index, 'COMP_BOBINA'] = td_bobina[0].tb_bobinas_comprimento
                     df_plano_corte.at[index, 'CÓDIGO'] = td_bobina[0].tb_bobinas_coda1
+                    df_plano_corte.at[index, 'VEIAS'] = get_colors_cables_a1mat(td_bobina[0].tb_bobinas_coda1)
 
             # Adiciona a lista de erros ao dicionário
             dict_errors['error'] = list_error
@@ -5831,7 +5837,7 @@ def cadastro_de_bobinas_plano_de_corte(self, file, Os, area, action, debug=False
                         yellow_fill = PatternFill(start_color='FFFF00', end_color='FFFF00', fill_type='solid')
                         cell.fill = yellow_fill
 
-                        # Define a fonte para Arial tamanho 10 e em negrito
+                        # Define a fonte para Arial tamanho 12 e em negrito
                         cell.font = Font(name='Arial', size=12, bold=True)
 
                         # Adiciona as bordas apropriadas
@@ -5846,7 +5852,7 @@ def cadastro_de_bobinas_plano_de_corte(self, file, Os, area, action, debug=False
                             cell.border = cell.border + Border(left=left_border, top=top_border, bottom=bottom_border)
 
                         # Identifica se é a última na linha
-                        elif c_idx == 6:
+                        elif c_idx == 7:
                             cell.border = cell.border + Border(right=right_border, top=top_border, bottom=bottom_border)
 
                         # Célula intermediária na linha
@@ -5854,11 +5860,11 @@ def cadastro_de_bobinas_plano_de_corte(self, file, Os, area, action, debug=False
                             cell.border = cell.border + Border(top=top_border, bottom=bottom_border)
 
                     elif "TOTAL" in str(row):
-                        # Definir a fonte para Arial tamanho 10
-                        cell.font = Font(name='Arial', size=10, bold=True)
+                        # Definir a fonte para Arial tamanho 8
+                        cell.font = Font(name='Arial', size=8, bold=True)
 
                         # Identifica se é a penúltima ou última célula da linha
-                        if c_idx in [5, 6]:
+                        if c_idx in [6, 7]:
                             # Adicionar bordas às células
                             cell.border = Border(left=Side(style='thin'),
                                                  right=Side(style='thin'),
@@ -5875,8 +5881,8 @@ def cadastro_de_bobinas_plano_de_corte(self, file, Os, area, action, debug=False
                                              top=Side(style='thin'),
                                              bottom=Side(style='thin'))
 
-                        # Definir a fonte para Arial tamanho 10
-                        cell.font = Font(name='Arial', size=10, bold=False)
+                        # Definir a fonte para Arial tamanho 8
+                        cell.font = Font(name='Arial', size=8, bold=False)
 
                     else:
                         cell.border = None
@@ -5951,6 +5957,7 @@ def formatar_dataframe_plano_de_corte(df, area):
                     'CL. ISOLAÇÃO': '',
                     'FORMAÇÃO': '',
                     'SEÇÃO (mm²)': '',
+                    'VEIAS': '',
                     'CÓDIGO': 'TOTAL',
                     'COMP. (m)': soma_total,
                     'ID_BOBINA': '',
@@ -5963,6 +5970,7 @@ def formatar_dataframe_plano_de_corte(df, area):
                     'CL. ISOLAÇÃO': '',
                     'FORMAÇÃO': '',
                     'SEÇÃO (mm²)': '',
+                    'VEIAS': '',
                     'CÓDIGO': '',
                     'COMP. (m)': '',
                     'ID_BOBINA': '',
@@ -5980,6 +5988,7 @@ def formatar_dataframe_plano_de_corte(df, area):
                 'CL. ISOLAÇÃO': '',
                 'FORMAÇÃO': '',
                 'SEÇÃO (mm²)': '',
+                'VEIAS': '',
                 'CÓDIGO': '',
                 'COMP. (m)': '',
                 'ID_BOBINA': '',
@@ -5997,6 +6006,7 @@ def formatar_dataframe_plano_de_corte(df, area):
                 'CL. ISOLAÇÃO': '',
                 'FORMAÇÃO': '',
                 'SEÇÃO (mm²)': '',
+                'VEIAS': '',
                 'CÓDIGO': 'TOTAL',
                 'COMP. (m)': soma_total,
                 'ID_BOBINA': '',
@@ -6009,6 +6019,7 @@ def formatar_dataframe_plano_de_corte(df, area):
                 'CL. ISOLAÇÃO': '',
                 'FORMAÇÃO': '',
                 'SEÇÃO (mm²)': '',
+                'VEIAS': '',
                 'CÓDIGO': '',
                 'COMP. (m)': '',
                 'ID_BOBINA': '',
@@ -6026,6 +6037,7 @@ def formatar_dataframe_plano_de_corte(df, area):
                 'CL. ISOLAÇÃO': '',
                 'FORMAÇÃO': '',
                 'SEÇÃO (mm²)': '',
+                'VEIAS': '',
                 'CÓDIGO': '',
                 'COMP. (m)': '',
                 'ID_BOBINA': '',
@@ -6040,6 +6052,7 @@ def formatar_dataframe_plano_de_corte(df, area):
         'CL. ISOLAÇÃO': '',
         'FORMAÇÃO': '',
         'SEÇÃO (mm²)': '',
+        'VEIAS': '',
         'CÓDIGO': 'TOTAL',
         'COMP. (m)': soma_total,
         'ID_BOBINA': '',
@@ -6125,3 +6138,67 @@ def register_datas_plano_de_corte_in_db(row, soma_total, name, tb_area):
                                              tb_plano_corte_id_bobina=ObjTbBobina)
 
         ObjPlanoDeCorte.save()
+
+
+def get_colors_cables_a1mat(code):
+    """
+    Busca a cor conforme o código do cabo
+    """
+    textos_entre_parenteses = ''
+    try:
+        df = pd.DataFrame([(i.material_long_desc)
+                       # for i in TbMaterial.objects.filter(eval("Q(material_code__istartswith='JC')")).order_by('-material_rev')])[0]
+                       for i in TbMaterial.objects.filter(material_code=code).order_by('-material_rev')])[0]
+    except:
+        return ''
+
+    # Percorre as linhas do DataFrame
+    for _, texto in df.iteritems():
+        # Verifica se o texto contém 'VEIA COLORIDA' ou 'VEIAS COLORIDAS'
+        if 'VEIA COLORIDA' in texto:
+            # Busca o texto entre parênteses usando a expressão regular
+            matches = re.findall(r'VEIA COLORIDA \((.*?)\)', texto)
+            if not matches:
+                matches = re.findall(r'VEIA COLORIDA  \((.*?)\)', texto)
+
+            # Adiciona o texto encontrado ao conjunto
+            textos_entre_parenteses = matches[0]
+
+        elif 'VEIAS COLORIDAS' in texto:
+            # Busca o texto entre parênteses usando a expressão regular
+            matches = re.findall(r'VEIAS COLORIDAS \((.*?)\)', texto)
+            if matches:
+                # Adiciona o texto encontrado ao conjunto
+                textos_entre_parenteses = matches[0]
+
+    if textos_entre_parenteses == '':
+        return ''
+    else:
+        # Verificar se o texto contém "CONDUTOR EM"
+        if re.search(r'\b\d+(?:\.\º)?\s*(?:CONDUTOR(?:\s+EM)?)\s*', textos_entre_parenteses):
+            # Usa o primeiro padrão para remover "CONDUTOR EM"
+            pattern = r'\b\d+(?:\.\º)?\s*(?:CONDUTOR(?:\s+EM)?)\s*'
+
+        else:
+            # Usa o segundo padrão para remover apenas "CONDUTOR"
+            pattern = r'\b\d+(?:\º)?\s*(?:CONDUTOR(?:\s+EM)?)\s*'
+
+        # Substituir os condutores por uma string vazia
+        cleaned_text = re.sub(pattern, '', textos_entre_parenteses)
+        cleaned_text = cleaned_text[1:] if cleaned_text[0] == ' ' else cleaned_text
+        cleaned_text = cleaned_text.replace('AZUL CLARO', 'AZUL-CLARO')
+        cleaned_text = cleaned_text.replace('MARRON', 'MARROM')
+        cleaned_text = cleaned_text.replace('VERMELHO', 'VERMELHA')
+
+        cores = cleaned_text.split(',')
+
+        # Substituir cada cor pela sua sigla no dicionário
+        for i, cor in enumerate(cores):
+            for c, sigla in dict_color_plan_corte.items():
+                cor = cor.replace(c, sigla)
+            cores[i] = cor.strip()
+
+        # Une as cores novamente em uma única string usando ', ' como separador
+        texto_formatado = ', '.join(cores)
+
+        return texto_formatado
