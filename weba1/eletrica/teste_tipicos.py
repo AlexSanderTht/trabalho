@@ -11,7 +11,7 @@ import pandas as pd
 from .tipicos import insert_datas_doc_in_dwgs
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
-from .tipicos import CadControl
+from .tipicos import CadControl, copy_block
 
 pos_x_position = 0
 pos_y_position = 1
@@ -84,6 +84,7 @@ def try_copy_block(doc):
     try:
         # Seleciona todo o desenho
         doc.SendCommand('_AI_SELALL\n')
+        sleep(0.5)
         # Copia o bloco para o clipboard
         doc.SendCommand('_copyclip\n')
         sleep(1.3)
@@ -261,84 +262,84 @@ def gerar_tipico(num_os, tipico_dict, logo_dwg_path=None):
     search_items_in_template = TbGtTemplatesItems.objects.filter(tb_gt_tem_i_id_file=ObjTemplate)
     dict_items_rodape = {}
 
-    ctcl_tipico_fix = TbControleTipicosOs.objects.filter(tb_ct_os_id_os=ObjOs, tb_ct_os_sus=sustentacao_perfis_fix)
-    ctcl_tipico_sus = TbControleTipicosOs.objects.filter(tb_ct_os_id_os=ObjOs, tb_ct_os_sus=sustentacao_perfis_sus)
-    ctcl_tipico_band_eletr = TbControleTipicosOs.objects.filter(tb_ct_os_id_os=ObjOs, tb_ct_os_sus=sustentacao_fix_band)
-    ctcl_tipico_eletr = TbControleTipicosOs.objects.filter(tb_ct_os_id_os=ObjOs, tb_ct_os_sus=sustentacao_fix_band)
-    ctcl_tipico_sup = TbControleTipicosOs.objects.filter(tb_ct_os_id_os=ObjOs, tb_ct_os_sus=sustentacao_fix_sup)
-    ctcl_tipico_perf = TbControleTipicosOs.objects.filter(tb_ct_os_id_os=ObjOs, tb_ct_os_sus=sustentacao_fix_perf)
-
-    if ctcl_tipico_fix.exists() and ctcl_tipico_sus.exists() and\
-            ctcl_tipico_band_eletr.exists() and ctcl_tipico_sup.exists() and ctcl_tipico_perf.exists() and ctcl_tipico_eletr.exists():
-        ctcl_tipico_fix = ctcl_tipico_fix[first_element_queryset]
-        ctcl_tipico_sus = ctcl_tipico_sus[first_element_queryset]
-        ctcl_tipico_band_eletr = ctcl_tipico_band_eletr[first_element_queryset]
-        ctcl_tipico_eletr = ctcl_tipico_eletr[first_element_queryset]
-        ctcl_tipico_sup = ctcl_tipico_sup[first_element_queryset]
-        ctcl_tipico_perf = ctcl_tipico_perf[first_element_queryset]
-    else:
-        close_doc(doc1)
-        return False, f"{tipico}: Não há uma configuração na OS para o controle de tipicos por OS"
+    # ctcl_tipico_fix = TbControleTipicosOs.objects.filter(tb_ct_os_id_os=ObjOs, tb_ct_os_sus=sustentacao_perfis_fix)
+    # ctcl_tipico_sus = TbControleTipicosOs.objects.filter(tb_ct_os_id_os=ObjOs, tb_ct_os_sus=sustentacao_perfis_sus)
+    # ctcl_tipico_band_eletr = TbControleTipicosOs.objects.filter(tb_ct_os_id_os=ObjOs, tb_ct_os_sus=sustentacao_fix_band)
+    # ctcl_tipico_eletr = TbControleTipicosOs.objects.filter(tb_ct_os_id_os=ObjOs, tb_ct_os_sus=sustentacao_fix_band)
+    # ctcl_tipico_sup = TbControleTipicosOs.objects.filter(tb_ct_os_id_os=ObjOs, tb_ct_os_sus=sustentacao_fix_sup)
+    # ctcl_tipico_perf = TbControleTipicosOs.objects.filter(tb_ct_os_id_os=ObjOs, tb_ct_os_sus=sustentacao_fix_perf)
+    #
+    # if ctcl_tipico_fix.exists() and ctcl_tipico_sus.exists() and\
+    #         ctcl_tipico_band_eletr.exists() and ctcl_tipico_sup.exists() and ctcl_tipico_perf.exists() and ctcl_tipico_eletr.exists():
+    #     ctcl_tipico_fix = ctcl_tipico_fix[first_element_queryset]
+    #     ctcl_tipico_sus = ctcl_tipico_sus[first_element_queryset]
+    #     ctcl_tipico_band_eletr = ctcl_tipico_band_eletr[first_element_queryset]
+    #     ctcl_tipico_eletr = ctcl_tipico_eletr[first_element_queryset]
+    #     ctcl_tipico_sup = ctcl_tipico_sup[first_element_queryset]
+    #     ctcl_tipico_perf = ctcl_tipico_perf[first_element_queryset]
+    # else:
+    #     close_doc(doc1)
+    #     return False, f"{tipico}: Não há uma configuração na OS para o controle de tipicos por OS"
     # aqui procura dentro dos números que já estão pre-setados no template
     index_fix_sup = 0 # index para não pegar o mesmo material quando TbGerenciarTipicosMateriaisSusFix retornar uma lista com mais de 1 item
     index_fix_perf = 0
     ############################################# pega materiais dos circulos que existem no dwg e estão configurados na os ####################################
     for ObjItemTemplate in search_items_in_template:
 
-        if ObjItemTemplate.tb_gt_tem_i_code:
-            ObjMaterial = TbMaterial.objects.filter(material_code=ObjItemTemplate.tb_gt_tem_i_code)
-            if ObjMaterial.exists():# caso onde o material está preenchido no template de forma manual
+        tipicos_materiais_codes = TbGerenciarTipicosMatsCodes.objects.filter(tb_gt_mt_cd_id_mat=ObjItemTemplate.tb_gt_tem_i_id_gt_mat,
+                                                                             tb_gt_mt_cd_id_area__tb_gt_areas_desc=area_tipico,
+                                                                             tb_gt_mt_cd_id_os=ObjOs)
+        if tipicos_materiais_codes.exists():
+            tipicos_materiais_codes = tipicos_materiais_codes[first_element_queryset]
+            ObjMaterial = TbMaterial.objects.filter(material_code=tipicos_materiais_codes.tb_gt_mt_cd_cod_mat)
+            if ObjMaterial.exists():  # caso onde o material está preenchido no template de forma manual
                 ObjMaterial = ObjMaterial[first_element_queryset]
-                dict_circles_materials[ObjItemTemplate.tb_gt_tem_i_num] = ObjMaterial, ObjItemTemplate.tb_gt_tem_i_qntd or 0
-                continue
+                dict_circles_materials[ObjItemTemplate.tb_gt_tem_i_num] = ObjMaterial, ObjItemTemplate.tb_gt_tem_i_quant or 0
+            else:
+                return False, f"Tipico {tipico} no item {ObjItemTemplate.tb_gt_tem_i_num} na area {area_tipico} não possui um material válido cadastrado"
+        else:
+            return False, f"Tipico {tipico} no item {ObjItemTemplate.tb_gt_tem_i_num} na area {area_tipico} não possui um material válido cadastrado"
+    #procura grupos de bandejas e eletrocalhas
+    ObGrTipBand = TbGerenciarTipicosGpsBandejas.objects.filter(tb_gt_gp_band_tipo=bloco_bandeja, tb_gt_gp_band_vista_planta=ObjTemplate.tb_gt_tem_vista_em_plata, tb_gt_gp_fixacao=ObjTemplate.tb_gt_tem_fixacao)
+    ObGrTipElet = TbGerenciarTipicosGpsBandejas.objects.filter(tb_gt_gp_band_tipo=bloco_eletrocalha, tb_gt_gp_band_vista_planta=ObjTemplate.tb_gt_tem_vista_em_plata, tb_gt_gp_fixacao=ObjTemplate.tb_gt_tem_fixacao)
+    list_materiais_band = list()
+    list_materiais_elet = list()
+    if ObGrTipBand.exists() and ObGrTipElet.exists():
+        ObGrTipBand = ObGrTipBand[first_element_queryset]
+        ObGrTipElet = ObGrTipElet[first_element_queryset]
+        # dentro do grupo procura os materiais associados
+        ObjMatInGroupBand = TbGerenciarTipicosMatsGp.objects.filter(tb_gt_mt_gp_id_gp_band=ObGrTipBand)
+        ObjMatInGroupElet = TbGerenciarTipicosMatsGp.objects.filter(tb_gt_mt_gp_id_gp_band=ObGrTipElet)
 
-        tipo_sustentacao = ObjItemTemplate.tb_gt_tem_i_sus
+        if ObjMatInGroupBand.exists() and ObjMatInGroupElet.exists():
 
-        if tipo_sustentacao == sustentacao_perfis_fix:
-            ObjGTMSF = TbGerenciarTipicosMateriaisSusFix.objects.filter(tb_gt_mat_sus_fix_id_os=ObjOs,
-                                                             tb_gt_mat_sus_fix_id_area__tb_gt_areas_desc=area_tipico,
-                                                             tb_gt_mat_sus_fix_id_items=ctcl_tipico_fix.tb_ct_os_id_item)
-            if ObjGTMSF.exists():
-                ObjGTMSF = ObjGTMSF[first_element_queryset]
-                dict_circles_materials[ObjItemTemplate.tb_gt_tem_i_num] = TbMaterial.objects.get(material_code=ObjGTMSF.tb_gt_mat_sus_fix_material_code), ObjGTMSF.tb_gt_mat_sus_fix_quant
+            for item_group in ObjMatInGroupElet:
+                mat_bandeja_eletro = TbGerenciarTipicosMatsCodes.objects.filter(tb_gt_mt_cd_id_mat=item_group.tb_gt_mt_gp_id_mat,
+                                                                                tb_gt_mt_cd_id_area__tb_gt_areas_desc=area_tipico,
+                                                                                tb_gt_mt_cd_id_os=ObjOs)
+                if mat_bandeja_eletro.exists(): #verificando se há material code dentro dos materiais associados ao grupo
+                    mat_bandeja_eletro = mat_bandeja_eletro[first_element_queryset]
+                    ObjMaterial = TbMaterial.objects.filter(material_code=mat_bandeja_eletro.tb_gt_mt_cd_cod_mat)
+                    if ObjMaterial.exists():  # caso onde o material está preenchido no template de forma manual
+                        ObjMaterial = ObjMaterial[first_element_queryset]
+                        list_materiais_band.append((ObjMaterial, item_group.tb_gt_mt_gp_quant * quant_total_band ))
 
-        if tipo_sustentacao == sustentacao_perfis_sus:
-            ObjGTMSF = TbGerenciarTipicosMateriaisSusFix.objects.filter(tb_gt_mat_sus_fix_id_os=ObjOs,
-                                                             tb_gt_mat_sus_fix_id_area__tb_gt_areas_desc=area_tipico,
-                                                             tb_gt_mat_sus_fix_id_items=ctcl_tipico_sus.tb_ct_os_id_item)
-            if ObjGTMSF.exists():
-                ObjGTMSF = ObjGTMSF[first_element_queryset]
-                dict_circles_materials[ObjItemTemplate.tb_gt_tem_i_num] = TbMaterial.objects.get(material_code=ObjGTMSF.tb_gt_mat_sus_fix_material_code), ObjGTMSF.tb_gt_mat_sus_fix_quant
+            for item_group in ObjMatInGroupBand:
+                mat_bandeja_band = TbGerenciarTipicosMatsCodes.objects.filter(tb_gt_mt_cd_id_mat=item_group.tb_gt_mt_gp_id_mat,
+                                                                                tb_gt_mt_cd_id_area__tb_gt_areas_desc=area_tipico,
+                                                                                tb_gt_mt_cd_id_os=ObjOs)
+                if mat_bandeja_band.exists(): #verificando se há material code dentro dos materiais associados ao grupo
+                    mat_bandeja_band = mat_bandeja_band[first_element_queryset]
+                    ObjMaterial = TbMaterial.objects.filter(material_code=mat_bandeja_band.tb_gt_mt_cd_cod_mat)
+                    if ObjMaterial.exists():  # caso onde o material está preenchido no template de forma manual
+                        ObjMaterial = ObjMaterial[first_element_queryset]
+                        list_materiais_elet.append((ObjMaterial, item_group.tb_gt_mt_gp_quant * quant_total_elet ))
 
-        if tipo_sustentacao == sustentacao_fix_sup:
-            ObjGTMSF = TbGerenciarTipicosMateriaisSusFix.objects.filter(tb_gt_mat_sus_fix_id_os=ObjOs,
-                                                             tb_gt_mat_sus_fix_id_area__tb_gt_areas_desc=area_tipico,
-                                                             tb_gt_mat_sus_fix_id_items__tb_gt_items_sus_id_tipo=ctcl_tipico_sup.tb_ct_os_id_tipo)
-            if ObjGTMSF.exists() and len(ObjGTMSF) >= (index_fix_sup + 1):
-                dict_circles_materials[ObjItemTemplate.tb_gt_tem_i_num] = TbMaterial.objects.get(material_code=ObjGTMSF[index_fix_sup].tb_gt_mat_sus_fix_material_code), ObjGTMSF[index_fix_sup].tb_gt_mat_sus_fix_quant * ObjTemplate.tb_gt_tem_num_fixacao
-                index_fix_sup += 1
-
-        if tipo_sustentacao == sustentacao_fix_perf:
-            ObjGTMSF = TbGerenciarTipicosMateriaisSusFix.objects.filter(tb_gt_mat_sus_fix_id_os=ObjOs,
-                                                                        tb_gt_mat_sus_fix_id_area__tb_gt_areas_desc=area_tipico,
-                                                                        tb_gt_mat_sus_fix_id_items__tb_gt_items_sus_id_tipo=ctcl_tipico_perf.tb_ct_os_id_tipo)
-            if ObjGTMSF.exists() and len(ObjGTMSF) >= (index_fix_perf + 1):
-                dict_circles_materials[ObjItemTemplate.tb_gt_tem_i_num] = TbMaterial.objects.get(
-                    material_code=ObjGTMSF[index_fix_perf].tb_gt_mat_sus_fix_material_code), ObjGTMSF[index_fix_sup].tb_gt_mat_sus_fix_quant * ObjTemplate.tb_gt_tem_num_perfilados
-                index_fix_perf += 1
-
-    ObjGTMSFBand = TbGerenciarTipicosMateriaisSusFix.objects.filter(tb_gt_mat_sus_fix_id_os=ObjOs,
-                                                                tb_gt_mat_sus_fix_id_area__tb_gt_areas_desc=area_tipico,
-                                                                tb_gt_mat_sus_fix_id_items__tb_gt_items_sus_id_tipo=ctcl_tipico_band_eletr.tb_ct_os_id_tipo)
-
-    ObjGTMSFElet = TbGerenciarTipicosMateriaisSusFix.objects.filter(tb_gt_mat_sus_fix_id_os=ObjOs,
-                                                                tb_gt_mat_sus_fix_id_area__tb_gt_areas_desc=area_tipico,
-                                                                tb_gt_mat_sus_fix_id_items__tb_gt_items_sus_id_tipo=ctcl_tipico_eletr.tb_ct_os_id_tipo)
+    else:
+        return False, f'Não há uma grupo de bandeja e eletrocalha cadastrado para o típico {tipico}'
 
     ######################################################################################################################################
 
-    list_materiais_band = [(TbMaterial.objects.get(material_code=obj.tb_gt_mat_sus_fix_material_code), obj.tb_gt_mat_sus_fix_quant * quant_total_band) for obj in ObjGTMSFBand]
-    list_materiais_elet = [(TbMaterial.objects.get(material_code=obj.tb_gt_mat_sus_fix_material_code), obj.tb_gt_mat_sus_fix_quant * quant_total_elet) for obj in ObjGTMSFElet]
 
     ########################################### deleta circulos do dwg que não são necessários #############################################
     existing_circles_with_material = [str(i) for i in dict_circles_materials.keys()]
@@ -368,7 +369,7 @@ def gerar_tipico(num_os, tipico_dict, logo_dwg_path=None):
             continue
         #preenche o cabeçalho
         cabecalho_doc = acad.Documents.Open(copy_block(obj_block_cabecalho.tb_blocks_in_file, block_cabecalho + '.dwg'))
-        sleep(1)
+        sleep(1.7)
         if topic == key_tipico_gate:
             info_to_fill = '-'
         else:
@@ -486,7 +487,7 @@ def insert_block_in_cad(doc_principal, doc_to_insert, x_to_insert, y_to_insert):
     """
     try_copy_block(doc_to_insert)
     doc_principal.SendCommand(f'_pasteclip\n{x_to_insert},{y_to_insert}\n')
-    sleep(0.5)
+    sleep(1)
 
 
 def edit_info_block(doc_principal, dict_info: dict):
@@ -505,26 +506,12 @@ def edit_info_block(doc_principal, dict_info: dict):
                 HasAttributes = entity.HasAttributes
                 if HasAttributes:
                     attribs = entity.GetAttributes()
-                    sleep(0.1)
+                    sleep(0.2)
                     for attrib in attribs:
                         if attrib.TagString == key:
                             attrib.TextString = value
-                            sleep(0.2)
+                            sleep(0.3)
     sleep(0.5)
-
-
-def copy_block(path_block_to_copy, name_file):
-    """
-    Funcao para copiar um bloco para uma pasta temporaria
-    :param path_block_to_copy: caminho do bloco que se deseja copiar
-    :param name_file: nome do bloco que se deseja colar
-    :return: caminho do bloco copiado.
-    """
-    temp_path = create_path()
-    path_copy = temp_path + '\\' + name_file
-    shutil.copy(path_block_to_copy, path_copy)
-
-    return path_copy
 
 
 def count_sequential_numbers_not_in_list(excluded_list):

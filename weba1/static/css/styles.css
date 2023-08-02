@@ -1199,6 +1199,14 @@ input:checked + .slider_switch:before {
     max-height: 650px;
 }
 
+.scroll_templates_drop_down{
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-color: #03add1 white;
+    scrollbar-width: thin;
+    max-height: 200px;
+}
+
 .max_size_dropzone_tipicos_doc{
     max-height: 100%;
 }
@@ -1329,6 +1337,11 @@ input:checked + .slider_switch:before {
 .scrolim{
     overflow: scroll;
     height: 190px;
+}
+
+.scrolim_template{
+    overflow: scroll;
+    height: 400px;
 }
 
 #buttomt{
@@ -1626,5 +1639,13 @@ border: transparent;
 
 .modal-xl {
   max-width: 80% !important;
+}
+
+.list-tags-tipico-container {
+    max-height: 400px;
+    overflow-y: scroll;
+    padding-right: 10px;
+    scrollbar-color: #6c757d #d9dadb;
+    scrollbar-width: thin;
 }
 
