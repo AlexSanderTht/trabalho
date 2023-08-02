@@ -860,6 +860,7 @@ async function ClickGrupoBand(id_gp_band){
 function FillFormsGrupoBand(datas_gp_band){
     document.getElementById('nome_grupo_band_gt').value = datas_gp_band['nome']
     $('#tipo_grupo_band_gt').val(datas_gp_band['tipo'])
+    $('#tipo_grupo_fixacao').val(datas_gp_band['fixacao'])
     document.getElementById('vp_grupo_band_gt').checked = datas_gp_band['vista_planta']
 }
 
@@ -867,6 +868,7 @@ function GetAndVerifyDatasGrupoBand(){
     let grupo_selected = GetItemSelectedSelectMultiple('all_grupos_band_gt')
     let nome = document.getElementById('nome_grupo_band_gt').value
     let tipo = $('#tipo_grupo_band_gt').val()
+    let fixacao = $('#tipo_grupo_fixacao').val()
     let vista_planta = document.getElementById('vp_grupo_band_gt').checked
     var fields_error = []
     if(nome.length > 0 && nome.length <= 80){
@@ -886,6 +888,7 @@ function GetAndVerifyDatasGrupoBand(){
         return {
             'nome': nome,
             'tipo': tipo,
+            'fixacao': fixacao,
             'vista_planta': vista_planta,
             'selected': grupo_selected
         }
@@ -984,7 +987,6 @@ async function RequestAllDatasMatsGps(){
 
 function FillSelectMatsInMatsGps(datas_mat){
     let options = ``
-    console.log(datas_mat)
     for(let i = 0; i < datas_mat.length; i++){
         options += `<option value="${datas_mat[i]['id']}" draggable="true" ondragstart="DragStartMatInMatsGps(event, ${datas_mat[i]['id']})">${datas_mat[i]['nome']}</option>`
     }
@@ -1000,6 +1002,10 @@ function FillDatasGpsNormaisEBand(datas_grps, id_element_gp, tipo_gp){
         for(let i = 0; i < mats_in_gp.length; i++){
             title_str = mats_in_gp[i]['nome'].toString().replace('"', '').replace('<', '').replace('>', '')
             str_html_mats_gp += `<div class="row mx-1 d-flex justify-content-end mt-1">
+                                    <div class="col-1 radius_10 bg-secondary">
+                                        Qtd:
+                                        <input value="${mats_in_gp[i]['quant']}" onchange="AddQuantInMat(this, ${mats_in_gp[i]['pk']})">
+                                    </div>
                                     <div class="col-10 radius_10 bg-secondary">
                                       <div class="row">
                                         <div class="col-8 text-truncate" title="${title_str}">
@@ -1057,6 +1063,25 @@ async function DeleteMatInGp(tipo_gp, id_gp, id_mat){
         data: {'datas_front': JSON.stringify({'tipo_gp': tipo_gp,
                                                     'id_gp': id_gp,
                                                     'id_mat': id_mat})},
+        success: function (data) {
+            FillAllFormsMatsGps()
+            SwitchAlertCT(data['return'])
+        },
+        failure: function (error) {
+        },
+    });
+}
+
+async function AddQuantInMat(dom_js_input, id_group_material){
+    let quant = dom_js_input.value
+    $.ajax({
+        type: "POST",
+        headers: {'X-CSRFToken': csrftoken},
+        url: "AlteraQuantGpsMat/",
+        dataType: 'json',
+        data: {'datas_front': JSON.stringify({'quant': quant,
+                                                    'id_gp_mat': id_group_material,
+                                                    })},
         success: function (data) {
             FillAllFormsMatsGps()
             SwitchAlertCT(data['return'])

@@ -29,8 +29,8 @@
                 </div>
             </div>
         </div>
-       <div class="col-2 col-sm-2 col-md-2 col-lg-2">
-            <div class="card card-anime border-0 shadow" onclick="$('#modal_tipos_gp_gt').modal('show')">
+        <div class="col-2 col-sm-2 col-md-2 col-lg-2">
+            <div class="card card-anime border-0 shadow" onclick="ShowModalGrupos()">
                  <div class="card-body">
                       <div class="d-inline-block rounded card-tipos">
                          <img class="img-color  align-self-start mr-3" src="{% static 'quadrado.gif' %}" width="30"/>
@@ -38,14 +38,24 @@
                     <h6 class="card-text  d-inline-block overflow-hidden ellipsis text-nowrap align-middle text-truncate w-75 mb-0 p-3">Grupos</h6>
                 </div>
             </div>
-       </div>
+        </div>
+        <div class="col-2 col-sm-2 col-md-2 col-lg-2">
+            <div class="card card-anime border-0 shadow" onclick="ShowModalGruposBand()">
+                <div class="card-body">
+                    <div class="d-inline-block rounded card-tipos">
+                        <img  class="align-self-start mr-3" src="{% static 'quadrado.gif' %}" width="30"/>
+                    </div>
+                    <h6 class="card-text d-inline-block overflow-hidden ellipsis text-nowrap w-50  align-middle mb-0 p-3 ">Grupos em Bandeja</h6>
+                </div>
+            </div>
+        </div>
         <div class="col-3 col-sm-3 col-md-3 col-lg-3">
             <div class="card card-anime border-0 shadow" onclick="ShowModalMatsGps()">
                 <div class="card-body">
                     <div class="d-inline-block rounded card-area">
                         <img  class="align-self-start mr-3" src="{% static 'Design-sem-nome-4--unscreen (1).gif' %}" width="30"/>
                     </div>
-                    <h6 class="card-text d-inline-block overflow-hidden ellipsis text-nowrap w-50 text-truncate align-middle mb-0 p-3 ">Materiais Em Grupos</h6>
+                    <h6 class="card-text d-inline-block overflow-hidden ellipsis text-nowrap w-50  align-middle mb-0 p-3 ">Materiais Em Grupos</h6>
                 </div>
             </div>
         </div>
