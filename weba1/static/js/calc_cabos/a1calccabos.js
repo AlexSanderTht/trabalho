@@ -62,6 +62,7 @@ function ShowEspacamentoUnipolar(conformacao) {
 
 function VerifyFormsCalcBt(id_element, range_min, range_max) {
     var val_element = document.getElementById(id_element).value
+    console.log(val_element)
     var list_class_element = Array.from(document.getElementById(id_element).classList)
     if (list_class_element.includes('bg-danger')) {
         RemoveClassIsInvalid(id_element)

@@ -193,7 +193,7 @@
                                     <a class="dropdown-item" id="formacao-cabos-dropdown" onclick="fill_select_func_form_cabo()">Formação dos Cabos</a>
                                     <a class="dropdown-item" id="criterio-formacao-tag-dropdown" onclick="verify_selects_show_modal('criterios_tag'); working_with_nav_menu('crit-tag-alimentacao',['crit-tag-alimentacao', 'crit-tag-sinal', 'crit-tag-acessorio', 'crit-tag-neutro', 'crit-tag-terra']);FillFTagExistsInOs();">Critério Formação TAG</a>
                                     <a class="dropdown-item" id="codigos-a1mat-dropdown"  onclick="get_page_a1_mat()" >Códigos - A1MAT</a>
-                                    <a class="dropdown-item" id="method-calc-dropdown" onclick="ShowMethodCalc()">Método de Cálculo</a>
+                                    <a class="dropdown-item" id="method-calc-dropdown" onclick="ShowDistMedia()">Distância Média</a>
                                     <a class="dropdown-item" id="lista-de-cabos-dropdown" onclick="OpenScreenListaCabos()">Lista de Cabos</a>
 <!--                                    <a class="dropdown-item" id="contagem-cabos-dropdown" data-toggle="modal" data-target="#contagemcabos">Contagem de Cabos</a>-->
                                     <a class="dropdown-item" id="bobinas-dropdown" onclick="window.open('/app/eletrica/a1pro/Bobinas/', '_self')">Bobinas</a>
@@ -361,7 +361,7 @@
 
 
                     <!-- Modal de pergunta o metodo de calculo que vai ser utilizado na lista de cabos -->
-                    {% include './AskMethodCalc.html' %}
+                    {% include './AskDistMedia.html' %}
                     {% block ask_method_calc %}
                     {% endblock %}
                     <!-- Fim Modal de pergunta o metodo de calculo que vai ser utilizado na lista de cabos -->

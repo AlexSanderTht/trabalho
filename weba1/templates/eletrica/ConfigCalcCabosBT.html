@@ -57,19 +57,7 @@
         </div>
     </div>
 
-    <div class="row mt-1 ml-1">
-        <div class="col-lg-3 text-left">
-            <label for="tipo_cabo">Tipo Cabo:</label>
-        </div>
-        <div class="col-lg-2 pr-0">
-            <select class="form-control" id="tipo_cabo" onchange="ShowConformacaoCabos(this.selectedOptions[0].innerHTML)">
-                    <option value="0">---</option>
-            </select>
-            <div class="invalid-feedback">
-                Prencha corretamente!
-            </div>
-        </div>
-    </div>
+
 
 
     <div class="row mt-1 ml-1">
@@ -101,12 +89,12 @@
     </div>
 
 
-    <div class="row mt-1 ml-1" id="conformacao_cabos_unipolar" hidden>
+    <div class="row mt-1 ml-1" id="conformacao_cabos_unipolar">
         <div class="col-lg-3 text-left">
             <label for="unipolar_conformacao">Conformação cabos:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <select class="form-control" id="unipolar_conformacao" onchange="ShowEspacamentoUnipolar(this.selectedOptions[0].innerHTML)">
+            <select class="form-control" id="unipolar_conformacao">
                 <option value="0">---</option>
                 {%for id_conformacao, conformacao in conformacao_unipolar%}
                 <option value="{{id_conformacao}}">{{conformacao}}</option>
@@ -115,7 +103,7 @@
         </div>
     </div>
 
-    <div class="row mt-1 ml-1" id="disctancia_cabos_unipolar" hidden>
+    <div class="row mt-1 ml-1" id="disctancia_cabos_unipolar">
         <div class="col-lg-3 text-left">
             <label for="unipolar_espacameno">Distancia Unipolar:</label>
         </div>
@@ -437,6 +425,87 @@
             </label>
         </div>
 
+    </div>
+
+    <div class="row mx-3 mt-2">
+        <div class="col-sm-4">
+            <input class="form-check-input" type="checkbox" name="checkbox-formacao-bt-cc" id="checkbox-pot-bt" value="POT" onchange="block_checkbox('potencia', 'bt')">
+            <label class="form-check-label" for="checkbox-pot-bt"> Se potência ></label>
+        </div>
+
+        <div class="col-sm-4">
+            <input type="text" class="form-control" id="pot-bt-formacao" onkeyup="block_checkbox('potencia', 'bt');VerifyFormsCalcBt(this.id, 0, false)">
+        </div>
+
+        <div class="col-sm-4 d-flex justify-content-center">
+            <label for="inputZip">Cabo Unipolar (1 x 1)</label>
+        </div>
+    </div>
+    <br>
+    <div class="row mx-3">
+        <div class="col-sm-4">
+            <input class="form-check-input" type="checkbox" name="checkbox-formacao-bt-cc" id="checkbox-sec-bt" value="SEC" onchange="block_checkbox('secao', 'bt')">
+            <label class="form-check-label" for="checkbox-sec-bt"> Se seção ></label>
+        </div>
+
+        <div class="col-sm-4">
+            <input type="text" class="form-control" id="sec-bt-formacao" onkeyup="block_checkbox('secao', 'bt');VerifyFormsCalcBt(this.id, 0, false)">
+        </div>
+
+        <div class="col-sm-4 d-flex justify-content-center">
+            <label for="inputZip">Cabo Unipolar (1 x 1)</label>
+        </div>
+    </div>
+
+    <div class="row mt-2 mb-2">
+        <div class="col-sm col-md-8 col-xl">
+            <fieldset class="border">
+                <legend>
+                    <h6><b>Cabos Multipolares</b></h6>
+                </legend>
+                <div class="row mx-2">
+
+                    <div class="col sm-2">
+                        <fieldset class="border">
+                            <legend>
+                                <h6><b>Cabos ímpares</b></h6>
+                            </legend>
+
+                            <div class="row mx-4">
+                                <select id="select_impar_cc_bt" class="form-control" onchange="ChangeImpares()">
+                                    <option value="0">NENHUM</option>
+                                    <option value="1X3">1X3</option>
+                                    <option value="1X4">1X4</option>
+                                </select>
+                            </div>
+                            <br>
+
+
+                        </fieldset>
+                        <br>
+                    </div>
+
+                    <div class="col sm-2">
+                        <fieldset class="border">
+                            <legend>
+                                <h6><b>Cabos Pares</b></h6>
+                            </legend>
+
+                            <div class="row mx-4">
+                                <select id="select_par_cc_bt" class="form-control" disabled>
+                                    <option value="0">NENHUM</option>
+                                    <option value="1X3">1X3</option>
+                                    <option value="1X4">1X4</option>
+                                </select>
+                            </div>
+                            <br>
+
+                        </fieldset>
+                        <br>
+                    </div>
+                </div>
+            </fieldset>
+        </div>
     </div>
 
 </div>
