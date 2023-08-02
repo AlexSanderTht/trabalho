@@ -459,14 +459,9 @@
                     <div class="modal fade" id="funcao" tabindex="-1" role="dialog" aria-labelledby="motoracessoriosLabel" aria-hidden="true">
                         <div class="modal-dialog" role="document">
                             <div class="modal-content" style="width: 700px; margin-top: 115px; ">
-                                <div class="w3-container modal-value">
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                    {% include './funcao.html' %}
-                                    {% block funcao %}
-                                    {% endblock %}
-                                </div>
+                                {% include './funcao.html' %}
+                                {% block funcao %}
+                                {% endblock %}
                             </div>
                         </div>
                     </div><!-- Fim Função-->

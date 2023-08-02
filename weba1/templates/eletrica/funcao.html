@@ -3,6 +3,9 @@
 <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
 <div class="modal-header">
     <h5 class="modal-title" id="motoracessoriosLabel">Função</h5>
+    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+    </button>
 </div>
 <br>
 <!--Inicio da Interface -->
@@ -91,7 +94,7 @@
             <form id="envia_logs" method="post"></form>
         </div>
         <div class="col-lg-6">
-            <button type="button" class="btn btn-dark"  data-toggle="modal" data-target="#impex">Import/Export</button>
+            <button type="button" class="btn btn-dark" onclick="$('#impex').modal('show')">Import/Export</button>
             <button type="button" class="btn btn-warning" onclick="deleteFunc()">Excluir</button>
             <button type="button" class="btn btn-warning" onclick="clean_all_forms_func()">Limpar</button>
         </div>
@@ -411,15 +414,13 @@
                     function customSucess(progressBarElement, progressBarMessageElement, result) {
                         progressBarElement.style.backgroundColor = '#76ce60';
                         progressBarMessageElement.textContent = "Importado com successo!";
-                        swal({
-                            text: "Enviado com sucesso!",
-                            icon: "success",
-                            button: false,
-                        });
-                        setTimeout(()=>{swal.close()}, 2000)
-                        setTimeout(()=>{document.getElementById("progress-box-funcao").hidden = true},2000)
                         limpaCampo();
-                        document.getElementById("row_load_elements").hidden = true;
+                        swalAlert(false, 'Atualizado com sucesso!', 'success', false)
+                        setTimeout(()=>{
+                            swal.close()
+                            document.getElementById("progress-box-funcao").hidden = true
+                            document.getElementById("row_load_elements").hidden = true;
+                        },2000)
                     }
 
                     function customError(progressBarElement, progressBarMessageElement, excMessage) {
