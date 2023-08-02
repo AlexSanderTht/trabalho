@@ -4239,8 +4239,8 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
                         id_tipo_cabo = cc_md.TbTipoCaboLigacao.objects.filter(Q(tb_tcl_id_sis_lig=ObjSistema),
                                                                               ~Q(tb_tcl_tipo='UNIPOLAR'))[
                             first_element_queryset].pk
-                        id_tipo_cabo_uni = cc_md.TbTipoCaboLigacao.objects.filter(tb_tcl_id_sis_lig=ObjSistema, tb_tcl_tipo='UNIPOLAR')[
-                            first_element_queryset].pk
+                        id_tipo_cabo_uni = cc_md.TbTipoCaboLigacao.objects.filter(tb_tcl_id_sis_lig=ObjSistema,
+                                                                                  tb_tcl_tipo='UNIPOLAR')[first_element_queryset].pk
                         if ObjConfigCC.tb_c_cc_bt_unipolar_checked == 'POT':
                             if ObjConfigCC.tb_c_cc_bt_uni_pot_value:
                                 pot_carga = update_or_create_pot_in_wats_carga(ObjLig, True)
@@ -4254,7 +4254,7 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
                                     result_calc = calc_cabos_bt(rev_control=True, **kwargs_for_calc_cabos_bt)
                                     if result_calc['status']:
                                         sec_calc = cc_md.TbCalcCabosRegistroSaida.objects.get(pk=result_calc['data']).tb_calc_rs_sec_nom_cond_fase
-                                        if ObjConfigCC.tb_c_cc_bt_uni_sec_value > sec_calc:
+                                        if sec_calc > ObjConfigCC.tb_c_cc_bt_uni_sec_value:
                                             id_tipo_cabo = id_tipo_cabo_uni
                         kwargs_for_calc_cabos_bt = create_dict_calc_cabos_bt(ObjLig, ObjConfigCC, id_tipo_cabo)
                         
