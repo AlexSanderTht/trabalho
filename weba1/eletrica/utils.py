@@ -5501,7 +5501,7 @@ def cadastro_de_bobinas_lote(self, file, debug=False):
 
 
 @shared_task(bind=True, name='eletrica.utils.cadastro_de_bobinas_plano_de_corte')
-def cadastro_de_bobinas_plano_de_corte(self, file, Os, area, action, debug=False):
+def cadastro_de_bobinas_plano_de_corte(self, Os, area, debug=False):
     """
     Esta função percorre o modelo Excel de Plano de corte
     e cadastra os valores conforme a validação do preenchimento
@@ -5510,113 +5510,113 @@ def cadastro_de_bobinas_plano_de_corte(self, file, Os, area, action, debug=False
     dict_errors = {}
     list_error = []
 
-    if file is not None:
-        # Cria o celery recorder
-        if not debug:
-            progress = ProgressRecorder(cadastro_de_bobinas_plano_de_corte)
-            progress.set_progress(1, 5, 'Verificando permissão de cadastro...')
-            sleep(1)
-
-        try:
-            sheet_name = 'BOBINAS'
-            header_row = 9
-            usecols = 'A:Z'
-
-            # Carregar o arquivo Excel com openpyxl para obter informações sobre o estilo das células
-            wb = load_workbook(file, read_only=True, data_only=True)
-            ws = wb[sheet_name]
-
-            # Inicializar listas para armazenar os dados
-            linhas_tachadas = set()
-
-            # Iterar através das linhas da planilha
-            for row in ws.iter_rows(min_row=1, min_col=1, max_row=ws.max_row, max_col=ws.max_column):
-                for cell in row:
-                    if cell.value is not None:
-                        # Verifica se a linha esta tachada
-                        if cell.font.strikethrough:
-                            # Adiciona o N° da linha ao conjunto e subtrai as linhas antes do cabeçalho
-                            linhas_tachadas.add(cell.row - 10)
-
-            # Lê o arquivo excel como um DataFrame
-            document = pd.read_excel(file, sheet_name="BOBINAS", header=9, usecols='A:Z')
-        except:
-            return {'error': 'Não foi possível abrir o arquivo, pois esta diferente do padrão!'}
-
-        required_header_columns_template = ['CIRCUITO', 'TIPO', 'CL. ISOLAÇÃO', 'FORMAÇÃO',
-                                            'SEÇÃO (mm²)', 'VEIAS', 'CÓDIGO', 'COMP. (m)']
-
-        # Filtra as colunas que não contêm 'Unnamed'
-        document = document.filter(regex=r'^(?!Unnamed)')
-
-        if [item for item in list(document.columns)[:14] if 'Unnamed' not in item] != required_header_columns_template:
-            return {'error': 'O Cabeçalho do arquivo que você enviou não está conforme o padrão!'}
-
-        if document.empty:
-            return {'error': 'Preencha o arquivo para prosseguir com o cadastro!'}
-
-        # Adiciona uma coluna 'TACHADO' inicialmente com valor False
-        document['TACHADO'] = False
-
-        # Define os valores True para as linhas tachadas
-        document.loc[list(linhas_tachadas), 'TACHADO'] = True
-
-        # Remove primeira linha do Dataframe
-        document = document.drop(document.index[0])
-
-        # Cria coluna BOBINA a ser preenchida através do CIRCUITO e preenchimento dos valores Nan com a BOBINA
-        document["BOBINA"] = document["CIRCUITO"].str.extract(r'(BOBINA:.*$)')
-        document["BOBINA"].ffill(inplace=True)
-
-        # Remove linhas nan e das colunas "CIRCUITO" e "TIPO".
-        document = document.dropna(subset=["CIRCUITO", "TIPO"])
-
-        # Reseta o indice do dataframe
-        document.reset_index(drop=True, inplace=True)
-
-        # Lista de tipagem das colunas
-        list_type_validation = ['string', 'string', 'string', 'string', 'numeric', 'string', 'string', 'numeric']
-
-        # Atualiza o status do celery
-        if not debug:
-            progress.set_progress(3, 5, 'Verificando preenchimento do arquivo...')
-            sleep(1)
-
-        # Verifica se cada coluna tem o tipo de dados correto
-        for col, dtype in zip(required_header_columns_template, list_type_validation):
-            # Verifica se a coluna não contém NaN
-            if not document[col].isnull().values.any():
-                if dtype == 'numeric':
-                    is_correct = pd.to_numeric(document[col], errors='coerce').notnull().all()
-                else:
-                    is_correct = document[col].apply(lambda x: isinstance(x, str)).all()
-
-                if not is_correct:
-                    index = document.loc[~document[col].apply(
-                        lambda x: isinstance(x, str) if dtype == 'string' else pd.Series(
-                            pd.to_numeric(x, errors='coerce')).notnull().all())].index.tolist()
-                    dtype = 'número' if dtype == 'numeric' else 'texto'
-                    value = document[col][index[0]]
-                    list_error.append(
-                        f"A coluna '{col}' deve ser do tipo {dtype} \n ( linha: '{index[0]}', valor: '{value}' ) \n ")
-                    dict_errors['error'] = list_error
-
-            elif col in required_header_columns_template and document[col].isna().any():
-                linhas = document.loc[document[col].isnull()].index.tolist()
-                list_error.append(
-                    f"A coluna'{col}' possui dados vazios \n ( linha(s): '{linhas if len(linhas) > 1 else linhas[0]}' ) \n ")
-                dict_errors['error'] = list_error
-
-        # Verifica se foram encontrados erros de tipagem
-        if bool(dict_errors):
-            return dict_errors
-
-    else:
-        # Cria o celery recorder
-        if not debug:
-            progress = ProgressRecorder(cadastro_de_bobinas_plano_de_corte)
-            progress.set_progress(1, 5, 'Verificando requisitos de geração...')
-            sleep(1)
+    # if file is not None:
+    #     # Cria o celery recorder
+    #     if not debug:
+    #         progress = ProgressRecorder(cadastro_de_bobinas_plano_de_corte)
+    #         progress.set_progress(1, 5, 'Verificando permissão de cadastro...')
+    #         sleep(1)
+    #
+    #     try:
+    #         # Parâmetros de leitura do arquivo
+    #         sheet_name = 'BOBINAS'
+    #         header_row = 9
+    #
+    #         # Carregar o arquivo Excel com openpyxl para obter informações sobre o estilo das células
+    #         wb = load_workbook(file, read_only=True, data_only=True)
+    #         ws = wb[sheet_name]
+    #
+    #         # Inicializar listas para armazenar os dados
+    #         linhas_tachadas = set()
+    #
+    #         # Iterar através das linhas da planilha
+    #         for row in ws.iter_rows(min_row=1, min_col=1, max_row=ws.max_row, max_col=ws.max_column):
+    #             for cell in row:
+    #                 if cell.value is not None:
+    #                     # Verifica se a linha esta tachada
+    #                     if cell.font.strikethrough:
+    #                         # Adiciona o N° da linha ao conjunto e subtrai as linhas antes do cabeçalho
+    #                         linhas_tachadas.add(cell.row - (header_row + 1))
+    #
+    #         # Lê o arquivo excel como um DataFrame
+    #         document = pd.read_excel(file, sheet_name="BOBINAS", header=header_row, usecols='A:Z')
+    #     except:
+    #         return {'error': 'Não foi possível abrir o arquivo, pois esta diferente do padrão!'}
+    #
+    #     required_header_columns_template = ['CIRCUITO', 'TIPO', 'CL. ISOLAÇÃO', 'FORMAÇÃO',
+    #                                         'SEÇÃO (mm²)', 'VEIAS', 'CÓDIGO', 'COMP. (m)']
+    #
+    #     # Filtra as colunas que não contêm 'Unnamed'
+    #     document = document.filter(regex=r'^(?!Unnamed)')
+    #
+    #     if [item for item in list(document.columns)[:14] if 'Unnamed' not in item] != required_header_columns_template:
+    #         return {'error': 'O Cabeçalho do arquivo que você enviou não está conforme o padrão!'}
+    #
+    #     if document.empty:
+    #         return {'error': 'Preencha o arquivo para prosseguir com o cadastro!'}
+    #
+    #     # Adiciona uma coluna 'TACHADO' inicialmente com valor False
+    #     document['TACHADO'] = False
+    #
+    #     # Define os valores True para as linhas tachadas
+    #     document.loc[list(linhas_tachadas), 'TACHADO'] = True
+    #
+    #     # Remove primeira linha do Dataframe
+    #     document = document.drop(document.index[0])
+    #
+    #     # Cria coluna BOBINA a ser preenchida através do CIRCUITO e preenchimento dos valores Nan com a BOBINA
+    #     document["BOBINA"] = document["CIRCUITO"].str.extract(r'(BOBINA:.*$)')
+    #     document["BOBINA"].ffill(inplace=True)
+    #
+    #     # Remove linhas nan e das colunas "CIRCUITO" e "TIPO".
+    #     document = document.dropna(subset=["CIRCUITO", "TIPO"])
+    #
+    #     # Reseta o indice do dataframe
+    #     document.reset_index(drop=True, inplace=True)
+    #
+    #     # Lista de tipagem das colunas
+    #     list_type_validation = ['string', 'string', 'string', 'string', 'numeric', 'string', 'string', 'numeric']
+    #
+    #     # Atualiza o status do celery
+    #     if not debug:
+    #         progress.set_progress(3, 5, 'Verificando preenchimento do arquivo...')
+    #         sleep(1)
+    #
+    #     # Verifica se cada coluna tem o tipo de dados correto
+    #     for col, dtype in zip(required_header_columns_template, list_type_validation):
+    #         # Verifica se a coluna não contém NaN
+    #         if not document[col].isnull().values.any():
+    #             if dtype == 'numeric':
+    #                 is_correct = pd.to_numeric(document[col], errors='coerce').notnull().all()
+    #             else:
+    #                 is_correct = document[col].apply(lambda x: isinstance(x, str)).all()
+    #
+    #             if not is_correct:
+    #                 index = document.loc[~document[col].apply(
+    #                     lambda x: isinstance(x, str) if dtype == 'string' else pd.Series(
+    #                         pd.to_numeric(x, errors='coerce')).notnull().all())].index.tolist()
+    #                 dtype = 'número' if dtype == 'numeric' else 'texto'
+    #                 value = document[col][index[0]]
+    #                 list_error.append(
+    #                     f"A coluna '{col}' deve ser do tipo {dtype} \n ( linha: '{index[0]}', valor: '{value}' ) \n ")
+    #                 dict_errors['error'] = list_error
+    #
+    #         elif col in required_header_columns_template and document[col].isna().any():
+    #             linhas = document.loc[document[col].isnull()].index.tolist()
+    #             list_error.append(
+    #                 f"A coluna'{col}' possui dados vazios \n ( linha(s): '{linhas if len(linhas) > 1 else linhas[0]}' ) \n ")
+    #             dict_errors['error'] = list_error
+    #
+    #     # Verifica se foram encontrados erros de tipagem
+    #     if bool(dict_errors):
+    #         return dict_errors
+    #
+    # else:
+    # Cria o celery recorder
+    if not debug:
+        progress = ProgressRecorder(cadastro_de_bobinas_plano_de_corte)
+        progress.set_progress(1, 5, 'Verificando requisitos de geração...')
+        sleep(1)
 
     try:
         # Busca a area e verifica se a TAG existe
@@ -5624,10 +5624,6 @@ def cadastro_de_bobinas_plano_de_corte(self, file, Os, area, action, debug=False
 
         # Busca plano de corte existente
         existing_cutting_plan = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area[0].pk)
-
-        if action == 'file':
-            if existing_cutting_plan.exists():
-                return {'error': 'É necessário gerar o plano de corte antes de dropar o arquivo!'}
 
         # Verifica se não existe a Area
         if not tb_area.exists():
@@ -5679,259 +5675,277 @@ def cadastro_de_bobinas_plano_de_corte(self, file, Os, area, action, debug=False
                                 list_tags = [ObjTag.tb_lc_tags_tag_cabo for ObjTag in
                                              TbListaCabosTags.objects.filter(tb_lc_tags_id_lc__in=tb_lista_tag)]
 
-        if action != 'file':
-            # Atualiza o status do celery
-            if not debug:
-                progress.set_progress(2, 5, 'Verificando preenchimento do arquivo...')
-                sleep(1)
+        # if action != 'file':
+        # Atualiza o status do celery
+        if not debug:
+            progress.set_progress(2, 5, 'Verificando preenchimento do arquivo...')
+            sleep(1)
 
-            tb_rota = TbRotaPdms.objects.filter(tb_r_pdms_id_lig__in=tb_ligacao)
+        tb_rota = TbRotaPdms.objects.filter(tb_r_pdms_id_lig__in=tb_ligacao)
 
-            # Verifica se não existe a Rota
-            if not tb_rota.exists():
-                list_error.append("Rotas não encontrada.")
+        # Verifica se não existe a Rota
+        if not tb_rota.exists():
+            list_error.append("Rotas não encontrada.")
+            dict_errors['error'] = list_error
+            return dict_errors
+        else:
+            tb_lista_tag = TbListaCabos.objects.filter(tb_lista_cabos_id_lig__in=[i.tb_r_pdms_id_lig for i in tb_rota])
+
+            # Verifica se não existe a TAG
+            if not tb_lista_tag.exists():
+                list_error.append("TAG's não encontrada.")
                 dict_errors['error'] = list_error
                 return dict_errors
+
+        # Cria dataframe com base nos filtros
+        df_plano_corte = pd.DataFrame([(obj_tag.tb_lc_tags_tag_cabo,
+                              TbIsol.objects.filter(tb_isol_material=obj_tag.tb_lc_tags_isol)[0].tb_isol_id,
+                              TbListClasseIsol.objects.filter(tb_list_ci_desc=obj_tag.tb_lc_tags_class_isol.replace('.0', '') + ' KV')[0].tb_list_ci_id,
+                              obj_tag.tb_lc_tags_form_cabo,
+                              obj_list_cabos.tb_lista_cabos_id_sec.tb_sec_nc_id,
+                              '-',
+                              '-',
+                              get_distance_for_use_parameter(obj_list_cabos.tb_lista_cabos_id_lig))
+                              for obj_tag in TbListaCabosTags.objects.filter(tb_lc_tags_id_lc__in=tb_lista_tag)
+                              for obj_list_cabos in TbListaCabos.objects.filter(tb_lista_cabos_id=obj_tag.tb_lc_tags_id_lc.tb_lista_cabos_id)])
+
+        # Adiciona nome as colunas do Dataframe
+        df_plano_corte.columns = ['CIRCUITO', 'TIPO', 'CL. ISOLAÇÃO', 'FORMAÇÃO', 'SEÇÃO (mm²)', 'VEIAS', 'CÓDIGO', 'COMP. (m)']
+
+        # Percorre o Dataframe buscando as Bobinas compativeis
+        for index, row in df_plano_corte.iterrows():
+            td_bobina = TbBobinas.objects.filter(tb_bobinas_id_class_isol=row['CL. ISOLAÇÃO'],
+                                     tb_bobinas_id_isol=row['TIPO'],
+                                     tb_bobinas_id_sec=row['SEÇÃO (mm²)'],
+                                     tb_bobinas_formacao=row['FORMAÇÃO'])
+
+            # Verifica se a bobina não existe
+            if not td_bobina.exists():
+                erro = f"Configuração de bobina para o cabo ('{row['CIRCUITO']}') não encontrada."
+                list_error.append(erro)
+                df_plano_corte.at[index, 'ID_BOBINA'] = None
+                df_plano_corte.at[index, 'COMP_BOBINA'] = None
             else:
-                tb_lista_tag = TbListaCabos.objects.filter(tb_lista_cabos_id_lig__in=[i.tb_r_pdms_id_lig for i in tb_rota])
-                tb_lista_tag = TbListaCabos.objects.filter(tb_lista_cabos_id_lig__in=[i.tb_r_pdms_id_lig for i in tb_rota])
+                df_plano_corte.at[index, 'ID_BOBINA'] = td_bobina[0].tb_bobinas_id
+                df_plano_corte.at[index, 'COMP_BOBINA'] = td_bobina[0].tb_bobinas_comprimento
+                df_plano_corte.at[index, 'CÓDIGO'] = td_bobina[0].tb_bobinas_coda1
+                df_plano_corte.at[index, 'VEIAS'] = get_colors_cables_a1mat(td_bobina[0].tb_bobinas_coda1)
 
-                # Verifica se não existe a TAG
-                if not tb_lista_tag.exists():
-                    list_error.append("TAG's não encontrada.")
-                    dict_errors['error'] = list_error
-                    return dict_errors
+        # Adiciona a lista de erros ao dicionário
+        dict_errors['error'] = list_error
 
-            # Cria dataframe com base nos filtros
-            df_plano_corte = pd.DataFrame([(obj_tag.tb_lc_tags_tag_cabo,
-                                  TbIsol.objects.filter(tb_isol_material=obj_tag.tb_lc_tags_isol)[0].tb_isol_id,
-                                  TbListClasseIsol.objects.filter(tb_list_ci_desc=obj_tag.tb_lc_tags_class_isol.replace('.0', '') + ' KV')[0].tb_list_ci_id,
-                                  # '1 x 4',
-                                  obj_tag.tb_lc_tags_form_cabo,
-                                  obj_list_cabos.tb_lista_cabos_id_sec.tb_sec_nc_id,
-                                  '-',
-                                  '-',
-                                  get_distance_for_use_parameter(obj_list_cabos.tb_lista_cabos_id_lig))
-                                  for obj_tag in TbListaCabosTags.objects.filter(tb_lc_tags_id_lc__in=tb_lista_tag)
-                                  for obj_list_cabos in TbListaCabos.objects.filter(tb_lista_cabos_id=obj_tag.tb_lc_tags_id_lc.tb_lista_cabos_id)])
+        # Verifica se foram encontrados erros de preenchimento
+        if bool(list_error):
+            return dict_errors
 
-            # Adiciona nome as colunas do Dataframe
-            df_plano_corte.columns = ['CIRCUITO', 'TIPO', 'CL. ISOLAÇÃO', 'FORMAÇÃO', 'SEÇÃO (mm²)', 'VEIAS', 'CÓDIGO', 'COMP. (m)']
+        index_bobina = 0
+        current_bobina = None
+        soma_total = 0
+        df_aux = pd.DataFrame()
+        # Iterar pelas linhas do dataframe
+        for index, row in df_plano_corte.iterrows():
+            # Incrementa o index da bobina
+            if current_bobina != row['ID_BOBINA']:
+                # Inicia nova bobina
+                index_bobina += 1
+                current_bobina = row['ID_BOBINA']
+                soma_total = 0
 
-            # Percorre o Dataframe buscando as Bobinas compativeis
-            for index, row in df_plano_corte.iterrows():
-                td_bobina = TbBobinas.objects.filter(tb_bobinas_id_class_isol=row['CL. ISOLAÇÃO'],
-                                         tb_bobinas_id_isol=row['TIPO'],
-                                         tb_bobinas_id_sec=row['SEÇÃO (mm²)'],
-                                         tb_bobinas_formacao=row['FORMAÇÃO'])
+            # Verifica se a soma é menor ou igual a COMP_BOBINA
+            if soma_total + row['COMP. (m)'] <= row['COMP_BOBINA']:
+                soma_total += row['COMP. (m)']
+            else:
+                # Se a soma for maior que COMP_BOBINA, cria um novo NAME_BOBINA
+                index_bobina += 1
+                current_bobina = row['ID_BOBINA']
+                soma_total = row['COMP. (m)']
 
-                # Verifica se a bobina não existe
-                if not td_bobina.exists():
-                    erro = f"Configuração de bobina para o cabo ('{row['CIRCUITO']}') não encontrada."
-                    list_error.append(erro)
-                    df_plano_corte.at[index, 'ID_BOBINA'] = None
-                    df_plano_corte.at[index, 'COMP_BOBINA'] = None
-                else:
-                    df_plano_corte.at[index, 'ID_BOBINA'] = td_bobina[0].tb_bobinas_id
-                    df_plano_corte.at[index, 'COMP_BOBINA'] = td_bobina[0].tb_bobinas_comprimento
-                    df_plano_corte.at[index, 'CÓDIGO'] = td_bobina[0].tb_bobinas_coda1
-                    df_plano_corte.at[index, 'VEIAS'] = get_colors_cables_a1mat(td_bobina[0].tb_bobinas_coda1)
+            # Define o novo 'NAME_BOBINA' e a soma_total na nova coluna 'TOTAL'
+            name = f'{area}-{str(index_bobina).zfill(3)}'
+            row['TOTAL'] = soma_total
+            row['NAME_BOBINA'] = name
+            df_aux = df_aux.append(row)
 
-            # Adiciona a lista de erros ao dicionário
-            dict_errors['error'] = list_error
+        # Redefine os índices do DataFrame 'df_aux'
+        df_aux.reset_index(drop=True, inplace=True)
 
-            # Verifica se foram encontrados erros de preenchimento
-            if bool(list_error):
-                return dict_errors
+        # Iterar pelas linhas do dataframe
+        for index, row in df_aux.iterrows():
+            # Atualiza o status do celery
+            if not debug:
+                progress.set_progress(3 + (index / len(df_plano_corte.index)), 5,
+                                      'Salvando cadastros - ' + str(index) + ' de ' + str(
+                                          len(df_plano_corte.index)))
 
-            index_bobina = 0
-            current_bobina = None
-            soma_total = 0
-            df_aux = pd.DataFrame()
-            # Iterar pelas linhas do dataframe
-            for index, row in df_plano_corte.iterrows():
-                # Incrementa o index da bobina
-                if current_bobina != row['ID_BOBINA']:
-                    # Inicia nova bobina
-                    index_bobina += 1
-                    current_bobina = row['ID_BOBINA']
-                    soma_total = 0
+            # Pega o maior valor para o agrupamento com base no nome da bobina
+            name_bobina = row['NAME_BOBINA']
+            group_df = df_aux[df_aux['NAME_BOBINA'] == name_bobina]
+            max_value = group_df['TOTAL'].max()
 
-                # Verifica se a soma é menor ou igual a COMP_BOBINA
-                if soma_total + row['COMP. (m)'] <= row['COMP_BOBINA']:
-                    soma_total += row['COMP. (m)']
-                else:
-                    # Se a soma for maior que COMP_BOBINA, cria um novo NAME_BOBINA
-                    index_bobina += 1
-                    current_bobina = row['ID_BOBINA']
-                    soma_total = row['COMP. (m)']
+            # Registra os dados no banco
+            register_datas_plano_de_corte_in_db(row, max_value, name_bobina, tb_area, list_error)
 
-                # Define o novo 'NAME_BOBINA' e a soma_total na nova coluna 'TOTAL'
-                name = f'{area}-{str(index_bobina).zfill(3)}'
-                row['TOTAL'] = soma_total
-                row['NAME_BOBINA'] = name
-                df_aux = df_aux.append(row)
+        # Formata dataframe e valores de acordo com o template
+        df_format = formatar_dataframe_plano_de_corte(df_aux, area)
 
-            # Redefine os índices do DataFrame 'df_aux'
-            df_aux.reset_index(drop=True, inplace=True)
+        # Cria pasta temporária
+        temp = create_path()
 
-            # Iterar pelas linhas do dataframe
-            for index, row in df_aux.iterrows():
-                name_bobina = row['NAME_BOBINA']
-                total = row['TOTAL']
+        # Caminho do template excel
+        pasta_atual = r'C:\A1fer\htdocs\a1ferramentas\templates\eletrica\template_plano_de_corte.xlsx'
 
-                # Atualiza o status do celery
-                if not debug:
-                    progress.set_progress(3 + (index / len(df_plano_corte.index)), 5,
-                                          'Salvando cadastros - ' + str(index) + ' de ' + str(
-                                              len(df_plano_corte.index)))
+        # Copia o arquivo template para a nova pasta
+        excel_new_file = os.path.join(temp, 'template_plano_de_corte.xlsx')
+        shutil.copy(pasta_atual, excel_new_file)
 
-                # Pega o maior valor para o agrupamento com base no nome da bobina
-                group_df = df_aux[df_aux['NAME_BOBINA'] == name_bobina]
-                max_value = group_df['TOTAL'].max()
+        # Carrega o arquivo Excel com o openpyxl
+        wb = openpyxl.load_workbook(excel_new_file)
 
-                # Registra os dados no banco
-                register_datas_plano_de_corte_in_db(row, max_value, name_bobina, tb_area)
+        # Escolhe a planilha 'BOBINA' ou criar uma nova se não existir
+        sheet_name = 'BOBINAS'
 
-            # Formata dataframe e valores de acordo com o template
-            df_format = formatar_dataframe_plano_de_corte(df_plano_corte, area)
+        # Seleciona a planilha para escrever os dados
+        sheet = wb[sheet_name]
 
-            # Cria pasta temporária
-            temp = create_path()
+        # Escreve o DataFrame no Excel a partir da célula B12
+        start_row = 12
+        start_col = 2
+        for r_idx, row in enumerate(df_format.values):
+            # Atualiza o status do celery
+            if not debug:
+                progress.set_progress(4 + (r_idx / len(df_format.index)), 5,
+                                      'Preenchendo linhas - ' + str(r_idx) + ' de ' + str(len(df_format.index)))
+            for c_idx, value in enumerate(row):
+                cell = sheet.cell(row=r_idx + start_row, column=c_idx + start_col, value=value)
 
-            # Caminho do template excel
-            pasta_atual = r'C:\A1fer\htdocs\a1ferramentas\templates\eletrica\template_plano_de_corte.xlsx'
+                # Centralizar o texto nas células
+                cell.alignment = Alignment(horizontal='center', vertical='center')
 
-            # Copia o arquivo template para a nova pasta
-            excel_new_file = os.path.join(temp, 'template_plano_de_corte.xlsx')
-            shutil.copy(pasta_atual, excel_new_file)
+                # Definir a altura de todas as linhas para 16,5
+                sheet.row_dimensions[cell.row].height = 16.5
 
-            # Carrega o arquivo Excel com o openpyxl
-            wb = openpyxl.load_workbook(excel_new_file)
+                # Verifica e pinta a linha de amarelo
+                if "BOBINA" in str(row):
+                    yellow_fill = PatternFill(start_color='FFFF00', end_color='FFFF00', fill_type='solid')
+                    cell.fill = yellow_fill
 
-            # Escolhe a planilha 'BOBINA' ou criar uma nova se não existir
-            sheet_name = 'BOBINAS'
+                    # Define a fonte para Arial tamanho 12 e em negrito
+                    cell.font = Font(name='Arial', size=12, bold=True)
 
-            # Seleciona a planilha para escrever os dados
-            sheet = wb[sheet_name]
+                    # Adiciona as bordas apropriadas
+                    border_style = "thin"
+                    left_border = Side(border_style=border_style)
+                    right_border = Side(border_style=border_style)
+                    top_border = Side(border_style=border_style)
+                    bottom_border = Side(border_style=border_style)
 
-            # Escreve o DataFrame no Excel a partir da célula B12
-            start_row = 12
-            start_col = 2
-            for r_idx, row in enumerate(df_format.values):
-                # Atualiza o status do celery
-                if not debug:
-                    progress.set_progress(4 + (r_idx / len(df_format.index)), 5,
-                                          'Preenchendo linhas - ' + str(r_idx) + ' de ' + str(len(df_format.index)))
-                for c_idx, value in enumerate(row):
-                    cell = sheet.cell(row=r_idx + start_row, column=c_idx + start_col, value=value)
+                    # Identifica se é a primeira célula na linha
+                    if c_idx == 0:
+                        cell.border = cell.border + Border(left=left_border, top=top_border, bottom=bottom_border)
 
-                    # Centralizar o texto nas células
-                    cell.alignment = Alignment(horizontal='center', vertical='center')
+                    # Identifica se é a última na linha
+                    elif c_idx == 7:
+                        cell.border = cell.border + Border(right=right_border, top=top_border, bottom=bottom_border)
 
-                    # Definir a altura de todas as linhas para 16,5
-                    sheet.row_dimensions[cell.row].height = 16.5
+                    # Célula intermediária na linha
+                    else:
+                        cell.border = cell.border + Border(top=top_border, bottom=bottom_border)
 
-                    # Verifica e pinta a linha de amarelo
-                    if "BOBINA" in str(row):
-                        yellow_fill = PatternFill(start_color='FFFF00', end_color='FFFF00', fill_type='solid')
-                        cell.fill = yellow_fill
+                elif "TOTAL" in str(row):
+                    # Definir a fonte para Arial tamanho 8
+                    cell.font = Font(name='Arial', size=8, bold=True)
 
-                        # Define a fonte para Arial tamanho 12 e em negrito
-                        cell.font = Font(name='Arial', size=12, bold=True)
-
-                        # Adiciona as bordas apropriadas
-                        border_style = "thin"
-                        left_border = Side(border_style=border_style)
-                        right_border = Side(border_style=border_style)
-                        top_border = Side(border_style=border_style)
-                        bottom_border = Side(border_style=border_style)
-
-                        # Identifica se é a primeira célula na linha
-                        if c_idx == 0:
-                            cell.border = cell.border + Border(left=left_border, top=top_border, bottom=bottom_border)
-
-                        # Identifica se é a última na linha
-                        elif c_idx == 7:
-                            cell.border = cell.border + Border(right=right_border, top=top_border, bottom=bottom_border)
-
-                        # Célula intermediária na linha
-                        else:
-                            cell.border = cell.border + Border(top=top_border, bottom=bottom_border)
-
-                    elif "TOTAL" in str(row):
-                        # Definir a fonte para Arial tamanho 8
-                        cell.font = Font(name='Arial', size=8, bold=True)
-
-                        # Identifica se é a penúltima ou última célula da linha
-                        if c_idx in [6, 7]:
-                            # Adicionar bordas às células
-                            cell.border = Border(left=Side(style='thin'),
-                                                 right=Side(style='thin'),
-                                                 top=Side(style='thin'),
-                                                 bottom=Side(style='thin'))
-                        else:
-                            cell.border = None
-
-                    # Verifica se a célula está vazia e adicionar bordas em todos os cantos
-                    elif not all(elem == '' for elem in row):
+                    # Identifica se é a penúltima ou última célula da linha
+                    if c_idx in [6, 7]:
                         # Adicionar bordas às células
                         cell.border = Border(left=Side(style='thin'),
                                              right=Side(style='thin'),
                                              top=Side(style='thin'),
                                              bottom=Side(style='thin'))
-
-                        # Definir a fonte para Arial tamanho 8
-                        cell.font = Font(name='Arial', size=8, bold=False)
-
                     else:
                         cell.border = None
 
-            # Salva as alterações no arquivo
-            wb.save(excel_new_file)
+                # Verifica se a célula está vazia e adicionar bordas em todos os cantos
+                elif not all(elem == '' for elem in row):
+                    # Adicionar bordas às células
+                    cell.border = Border(left=Side(style='thin'),
+                                         right=Side(style='thin'),
+                                         top=Side(style='thin'),
+                                         bottom=Side(style='thin'))
 
-            return {'info': [temp, 'Êxito na geração de cabos. Fazendo download do arquivo...']}
+                    # Definir a fonte para Arial tamanho 8
+                    cell.font = Font(name='Arial', size=8, bold=False)
 
-        else:
-            if existing_cutting_plan.exists():
-                return {'error': 'É necessário gerar o plano de corte antes de dropar o arquivo!'}
+                else:
+                    cell.border = None
 
-            # Lista todos as características dos cabos necessárias
-            list_isol = [ObjIsol.tb_isol_material for ObjIsol in TbIsol.objects.all()]
-            list_cl_isol = [ObjClassIsol.tb_list_ci_desc for ObjClassIsol in TbListClasseIsol.objects.all()]
-            list_formacao = ['1 x 1', '1 x 2', '1 x 3', '1 x 3 + SH', '1 x 4', '1 x 5']
-            list_secao = [ObjSec.tb_sec_nc_mm2 for ObjSec in TbSecaoNominalCabos.objects.all()]
-            list_verification = [list_tags, list_isol, list_cl_isol, list_formacao, list_secao]
+        # Salva as alterações no arquivo
+        wb.save(excel_new_file)
 
-            # Verificar os valores das listas nas colunas correspondentes do DataFrame
-            for list_valid, name_column in zip(list_verification, required_header_columns_template):
-                error_rows = document.loc[~document[name_column].isin(list_valid)]
-                for index, row in error_rows.iterrows():
-                    erro = f"Erro na coluna '{name_column}', linha {index}: '{row[name_column]}' não encontrado"
-                    list_error.append(erro)
+        return {'info': [temp, 'Êxito na geração de cabos. Fazendo download do arquivo...']}
 
-            # Adiciona a lista de erros ao dicionário
-            dict_errors['error'] = list_error
-
-            # Verifica se foram encontrados erros de preenchimento
-            if bool(dict_errors):
-                return dict_errors
-
-            # Rescreve todos os valores NaN para '-'
-            document = document.fillna('-')
-
-            # Iterar pelas linhas do arquivo
-            for index, row in document.iterrows():
-                # Atualiza o status do celery
-                if not debug:
-                    progress.set_progress(4 + (index/len(document.index)), 5, 'Salvando cadastros - ' + str(index) + ' de ' + str(len(document.index)))
-                    sleep(300 / 1000)
-
-                # Registra os dados no banco
-                register_datas_plano_de_corte_in_db(row, tb_area)
-
-
-            return {'success': 'Códigos cadastrados com sucesso'}
+        # else:
+        #     # Lista todos as características dos cabos necessárias
+        #     list_isol = [ObjIsol.tb_isol_material for ObjIsol in TbIsol.objects.all()]
+        #     list_cl_isol = [ObjClassIsol.tb_list_ci_desc for ObjClassIsol in TbListClasseIsol.objects.all()]
+        #     list_formacao = ['1 x 1', '1 x 2', '1 x 3', '1 x 3 + SH', '1 x 4', '1 x 5']
+        #     list_secao = [ObjSec.tb_sec_nc_mm2 for ObjSec in TbSecaoNominalCabos.objects.all()]
+        #     list_verification = [list_tags, list_isol, list_cl_isol, list_formacao, list_secao]
+        #
+        #     # Verificar os valores das listas nas colunas correspondentes do DataFrame
+        #     for list_valid, name_column in zip(list_verification, required_header_columns_template):
+        #         error_rows = document.loc[~document[name_column].isin(list_valid)]
+        #         for index, row in error_rows.iterrows():
+        #             erro = f"Erro na coluna '{name_column}', linha {index}: '{row[name_column]}' não encontrado"
+        #             list_error.append(erro)
+        #
+        #     # Adiciona a lista de erros ao dicionário
+        #     dict_errors['error'] = list_error
+        #
+        #     # Verifica se foram encontrados erros de preenchimento
+        #     if bool(dict_errors):
+        #         return dict_errors
+        #
+        #     # Rescreve todos os valores NaN para '-'
+        #     document = document.fillna('-')
+        #
+        #     # Percorre o Dataframe buscando as Bobinas compativeis
+        #     for index, row in document.iterrows():
+        #         td_bobina = TbBobinas.objects.filter(tb_bobinas_id_class_isol=row['CL. ISOLAÇÃO'],
+        #                                              tb_bobinas_id_isol=row['TIPO'],
+        #                                              tb_bobinas_id_sec=row['SEÇÃO (mm²)'],
+        #                                              tb_bobinas_formacao=row['FORMAÇÃO'])
+        #
+        #         # Verifica se a bobina não existe
+        #         if not td_bobina.exists():
+        #             erro = f"Configuração de bobina para o cabo ('{row['CIRCUITO']}') não encontrada."
+        #             list_error.append(erro)
+        #             document.at[index, 'ID_BOBINA'] = None
+        #             document.at[index, 'COMP_BOBINA'] = None
+        #         else:
+        #             document.at[index, 'ID_BOBINA'] = td_bobina[0].tb_bobinas_id
+        #             document.at[index, 'COMP_BOBINA'] = td_bobina[0].tb_bobinas_comprimento
+        #
+        #     # Iterar pelas linhas do arquivo
+        #     for index, row in document.iterrows():
+        #         # Atualiza o status do celery
+        #         if not debug:
+        #             progress.set_progress(4 + (index/len(document.index)), 5, 'Salvando cadastros - ' + str(index) + ' de ' + str(len(document.index)))
+        #             sleep(300 / 1000)
+        #
+        #         # Pega o maior valor para o agrupamento com base no nome da bobina
+        #         name_bobina = row['NAME_BOBINA']
+        #         group_df = document[document['NAME_BOBINA'] == name_bobina]
+        #         max_value = group_df['TOTAL'].max()
+        #
+        #         # Registra os dados no banco
+        #         retorno = register_datas_plano_de_corte_in_db(row, max_value, name_bobina, tb_area, action, list_error)
+        #
+        #         # Verifica se a função possui retorno
+        #         if retorno is not None:
+        #             list_error.append(retorno)
+        #
+        #     return {'success': 'Códigos atualizados com sucesso'}
 
     except Exception as e:
         return {'error': f"Falha na geração do plano de corte. Erro: {str(e)}"}
@@ -5980,7 +5994,6 @@ def formatar_dataframe_plano_de_corte(df, area):
             # Iniciar nova bobina
             bobina_count += 1
             current_bobina = row['ID_BOBINA']
-            soma_total = 0
 
             df_resultado = df_resultado.append({
                 'CIRCUITO': f'BOBINA: {area}-{str(bobina_count).zfill(3)}',
@@ -5995,55 +6008,51 @@ def formatar_dataframe_plano_de_corte(df, area):
                 'COMP_BOBINA': '',
             }, ignore_index=True)
 
-        if soma_total + row['COMP. (m)'] <= row['COMP_BOBINA']:
-            soma_total += row['COMP. (m)']
-            df_resultado = df_resultado.append(row)
-        else:
-            # Adicionar linha de total parcial da bobina atual
-            df_resultado = df_resultado.append({
-                'CIRCUITO': '',
-                'TIPO': '',
-                'CL. ISOLAÇÃO': '',
-                'FORMAÇÃO': '',
-                'SEÇÃO (mm²)': '',
-                'VEIAS': '',
-                'CÓDIGO': 'TOTAL',
-                'COMP. (m)': soma_total,
-                'ID_BOBINA': '',
-                'COMP_BOBINA': '',
-            }, ignore_index=True)
+        # Adicionar linha de total parcial da bobina atual
+        df_resultado = df_resultado.append({
+            'CIRCUITO': '',
+            'TIPO': '',
+            'CL. ISOLAÇÃO': '',
+            'FORMAÇÃO': '',
+            'SEÇÃO (mm²)': '',
+            'VEIAS': '',
+            'CÓDIGO': 'TOTAL',
+            'COMP. (m)': row['TOTAL'],
+            'ID_BOBINA': '',
+            'COMP_BOBINA': '',
+        }, ignore_index=True)
 
-            df_resultado = df_resultado.append({
-                'CIRCUITO': '',
-                'TIPO': '',
-                'CL. ISOLAÇÃO': '',
-                'FORMAÇÃO': '',
-                'SEÇÃO (mm²)': '',
-                'VEIAS': '',
-                'CÓDIGO': '',
-                'COMP. (m)': '',
-                'ID_BOBINA': '',
-                'COMP_BOBINA': '',
-            }, ignore_index=True)
+        df_resultado = df_resultado.append({
+            'CIRCUITO': '',
+            'TIPO': '',
+            'CL. ISOLAÇÃO': '',
+            'FORMAÇÃO': '',
+            'SEÇÃO (mm²)': '',
+            'VEIAS': '',
+            'CÓDIGO': '',
+            'COMP. (m)': '',
+            'ID_BOBINA': '',
+            'COMP_BOBINA': '',
+        }, ignore_index=True)
 
-            # Iniciar nova bobina
-            bobina_count += 1
-            current_bobina = row['ID_BOBINA']
-            soma_total = row['COMP. (m)']
+        # Iniciar nova bobina
+        bobina_count += 1
+        current_bobina = row['ID_BOBINA']
+        soma_total = row['TOTAL']
 
-            df_resultado = df_resultado.append({
-                'CIRCUITO': f'BOBINA: {area}-{str(bobina_count).zfill(3)}',
-                'TIPO': '',
-                'CL. ISOLAÇÃO': '',
-                'FORMAÇÃO': '',
-                'SEÇÃO (mm²)': '',
-                'VEIAS': '',
-                'CÓDIGO': '',
-                'COMP. (m)': '',
-                'ID_BOBINA': '',
-                'COMP_BOBINA': '',
-            }, ignore_index=True)
-            df_resultado = df_resultado.append(row)
+        df_resultado = df_resultado.append({
+            'CIRCUITO': f'BOBINA: {area}-{str(bobina_count).zfill(3)}',
+            'TIPO': '',
+            'CL. ISOLAÇÃO': '',
+            'FORMAÇÃO': '',
+            'SEÇÃO (mm²)': '',
+            'VEIAS': '',
+            'CÓDIGO': '',
+            'COMP. (m)': '',
+            'ID_BOBINA': '',
+            'COMP_BOBINA': '',
+        }, ignore_index=True)
+        df_resultado = df_resultado.append(row)
 
     # Adiciona linha de total da última bobina
     df_resultado = df_resultado.append({
@@ -6073,7 +6082,7 @@ def formatar_dataframe_plano_de_corte(df, area):
     return df_resultado
 
 
-def register_datas_plano_de_corte_in_db(row, soma_total, name, tb_area):
+def register_datas_plano_de_corte_in_db(row, soma_total, name, tb_area, list_error):
     ObjClassIsol = TbListClasseIsol.objects.get(pk=row['CL. ISOLAÇÃO'])
     ObjIsol = TbIsol.objects.get(pk=row['TIPO'])
     ObjSecao = TbSecaoNominalCabos.objects.get(pk=row['SEÇÃO (mm²)'])

@@ -2789,23 +2789,52 @@ class PlanoDeCorte(View):
     def get(self, request):
         area = request.COOKIES['Area']
         os_num = request.COOKIES['OS']
-        plan_corte = [(i.tb_plano_corte_id_plan_bobina,
-                       i.tb_plano_corte_id_plan_bobina.tb_plano_corte_bobina_name,
-                       j.tb_plano_corte_id_bobina.tb_plano_corte_bobina_name,
-                       i.tb_plano_corte_comprimento)
-                       for i in TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area)
-                       for j in TbTipoCaboFolga.objects.filter(tb_tc_f_id_os__tb_os_p_num=os_num
-                                                               )]
-        return render(request, 'eletrica/PlanoDeCorte.html', context={'BobinasOS': plan_corte})
+
+        # Busca a area e verifica se a TAG existe
+        tb_area = TbArea.objects.filter(tb_area_nome=area, tb_area_id_os_p__tb_os_p_num=os_num)
+
+        # Verifica se existe a Area
+        if tb_area.exists():
+            tb_sub_area = TbSubArea.objects.filter(tb_sub_area_id_area__in=tb_area)
+
+            # Verifica se existe a SubArea
+            if tb_sub_area.exists():
+                tb_equip_sub_area = TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__in=tb_sub_area)
+
+                # Verifica se existe o equipamento na subarea
+                if tb_equip_sub_area.exists():
+                    tb_equipamento = TbEquipEletric.objects.filter(
+                        tb_eq_ele_tag__in=[i.tb_eq_sub_area_tag for i in tb_equip_sub_area])
+
+                    # Verifica se existe a TAG
+                    if tb_equipamento.exists():
+                        tb_ligacao = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__in=tb_equipamento)
+
+                        # Verifica se existe o equipamento
+                        if tb_equipamento.exists():
+                            tb_lista_tag = TbListaCabos.objects.filter(tb_lista_cabos_id_lig__in=tb_ligacao)
+
+                            # Verifica se existe a TAG
+                            if  tb_lista_tag.exists():
+                                list_tags = TbListaCabosTags.objects.filter(tb_lc_tags_id_lc__in=tb_lista_tag)
+
+        plan_corte = [[i.pk,i.tb_plano_corte_id_plan_bobina.tb_plano_corte_bobina_name,
+                           [TbListaCabosTags.objects.filter(tb_lc_tags_tag_cabo=k.tb_plano_corte_cabos_desc)
+                           for k in [j for j in TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=i.tb_plano_corte_id_plan_bobina.pk)]],
+                           i.tb_plano_corte_comprimento]
+                           for i in TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area[0].pk)
+                          ]
+
+        return render(request, 'eletrica/PlanoDeCorte.html', context={'PlanoDeCorte': plan_corte, 'ListaDeTags': list_tags[0:5], 'LenghtItens': len(list_tags) })
 
 
     def post(self, request):
-        file = upload(request.FILES.get('filePlanoDeCorte'))
-        action = request.POST.get('action')
+        # file = upload(request.FILES.get('filePlanoDeCorte'))
+        # action = request.POST.get('action')
         Os = request.COOKIES['OS']
         area = request.COOKIES['Area']
         # task = cadastro_de_bobinas_plano_de_corte.delay(file, Os, area, action)
-        task = cadastro_de_bobinas_plano_de_corte(file, Os, area, action, debug=True)
+        task = cadastro_de_bobinas_plano_de_corte(Os, area, debug=True)
         # save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 

@@ -5,6 +5,65 @@
 {% endblock %}
 {% block main %}
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
+<style>
+    .form{
+        position: relative;
+    }
+
+    .form .fa-search{
+        position: absolute;
+        top: 10px;
+        left: 15px;
+        color: #9ca3af;
+    }
+
+    .form button:nth-of-type(1){
+        position: absolute;
+        right: 65px;
+        top: 5px;
+        padding: 2px;
+    }
+
+    .form button:nth-of-type(2){
+        position: absolute;
+        right: 17px;
+        top: 5px;
+        padding: 2px;
+        border-left: 1px solid #d1d5db;
+    }
+
+    .left-pan{
+        padding-left: 7px;
+    }
+
+    .left-pan i{
+       padding-left: 10px;
+    }
+
+    .form-input{
+        text-indent: 25px;
+    }
+
+    .list-tags-cabo-container {
+        max-height: 400px;
+        overflow-y: scroll;
+        padding-right: 10px;
+        scrollbar-color: #6c757d #d9dadb;
+        scrollbar-width: thin;
+    }
+
+    .list-tags-bobina-container {
+        max-height: 400px;
+        overflow-y: scroll;
+        padding-right: 15px;
+        scrollbar-color: #6c757d #d9dadb;
+        scrollbar-width: thin;
+    }
+
+
+</style>
+<script src="{% static 'js/Sortable.min.js' %}"></script>
+
 
 <div class="container mt-5">
     <button class="btn btn-primary btn-secondary position-absolute rounded-pill" style="z-index: 1000" onclick="window.history.go(-1)">
@@ -30,92 +89,237 @@
             </nav>
 
             <div class="tab-content border border-top-0 p-3 bg-white shadow">
-                  <div class="tab-pane fade show active mt-2" id="nav-home" role="tabpanel" aria-labelledby="nav-home-tab">
-                      <div class="row px-2">
-                            <div class="form-group text-left col-md-12 col-lg-5 d-flex pr-2">
-                                <div class="card mb-0 flex-grow-1 bg-light p-3">
-                                    <!------------------ Inicio Dropzone ------------------>
-                                    <div class="col-lg-12" id="form">
-                                        {% csrf_token %}
-                                        <div class="form-row">
-                                            <!------------------ Inicio Dropzone XLSX ------------------>
-                                            <div class="col-sm-12 col-md-12 col-lg-12 card_dropzone_green bg-white row align-items-center py-3 ml-0 px-0" id="drop-area-xlsx">
-                                                <div class="text-center w-100" id="xlsx">
-                                                    <div class="my-5">
-                                                        <!------------------ Inicio Message ------------------>
-                                                        <span class="font-italic text-success">Arraste e solte o arquivo (*.xlsx) ou</span><br>
-                                                        <span class="font-italic text-success">click em import para fazer o upload.</span><br>
-                                                        <!------------------ Fim Message ------------------>
-                                                        <label class="mt-2 btn btn-success rounded-pill text-white">
-                                                            <input multiple="multiple" accept=".xlsx" class="hidden" type="file" id="arquivo_xlsx" onchange="DropArquivo('arquivo_xlsx','drop-area-xlsx','xlsx',null)"/>
-                                                            <i class="fa-solid fa-upload"></i> Import XLSX
-                                                        </label>
-                                                    </div>
-                                                </div>
-                                            </div><!------------------ Fim Dropzone TXT ------------------>
-
-                                            <!------------------ Início Celery Progress ------------------>
-                                            <div id="progress-box-plan-corte" class="text-center mt-3 w-100" hidden>
-                                                <div class='progress-wrapper d-flex flex-wrap'>
-                                                    <div id='progress-bar-plan-corte' class='bordas progress-bar progress-bar-striped progress-bar-animated' style="background-color: #68a9ef; width: 0%;">&nbsp;</div>
-                                                </div>
-                                                <span id="progress-bar-message-plan-corte">Aguardando a Inicialização da tarefa ...</span>
-                                            </div><!------------------ Fim Celery Progress ------------------>
+                <div class="tab-pane fade show active" id="nav-home" role="tabpanel" aria-labelledby="nav-home-tab">
+                    <form>
+                        <div class="row">
+                            <div class="form-group text-left col-md-12 col-lg-5 d-flex">
+                                <div class="card mb-0 flex-grow-1 bg-light">
+                                    <div class="card-body" id="container-list-tag-blocos">
+                                        <div class="d-flex justify-content-between">
+                                           <h5>Lista de Bobinas</h5>
+                                           <button type="button" class="btn btn-outline-primary rounded-pill py-0 mb-2 btn-sm">
+                                               Total: <span class="badge badge-primary ml-2">{{ LenghtItens }}</span>
+                                           </button>
                                         </div>
-                                    </div><!------------------ Fim Dropzone ------------------>
-                                </div>
-                            </div>
-                            <!------------------ Início Materiais referente a OS ------------------>
-                            <div class="form-group text-left col-md-12 col-lg-7 d-flex">
-                                <div class="bd-callout bd-callout-default my-0 bg-light col-12">
-                                    <div class="row h-100">
-                                        <div class="col-md-12 col-lg-5">
-                                            <a id="link_download_plano" class="btn btn-primary" href="#" role="button" hidden>Link</a>
-                                            <h6>Ações:</h6>
-                                            <button class="btn btn-info text-white w-100 mb-3" onclick="SendValuesToRegistration('generate')">
-                                                <i class="fa-regular fa-file-lines pr-2"></i>Gerar plano de corte
+                                        <p>Clique e segure sobre o nome do cabo que deseja adicionar á bobina, ou selecione e confirme para gerar o plano de corte.</p>
+                                        <div class="form mb-3 rounded">
+                                            <i class="fa fa-search position-absolute"></i>
+                                            <input id="search_tag" type="text" class="form-control form-input" onkeyup="showItensTagCabo(this.value, 'accordion')" placeholder="Pesquisar...">
+                                            <button type="button" data-toggle="tooltip" data-placement="top" title="Clique para expadir todos os itens." class="position-absolute" onclick="toggleClassExpandCollapse('container-list-tag-blocos')">
+                                                <i class="fa-solid fa-arrows-up-down text-secondary"></i>
                                             </button>
-
-                                            <div class="form-group">
-                                                <label for="comp_bobina">Comprimento da Bobina</label>
-                                                <input type="text" class="form-control" id="comp_bobina">
-                                            </div>
-
-                                            <div class="form-group">
-                                                <label for="folga_bobina">Folga da Bobina(%)</label>
-                                                <input type="text" class="form-control" id="folga_bobina">
-                                            </div>
+                                            <button type="button" data-toggle="tooltip" data-placement="top" title="Clique para limpar o filtro." class="left-pan position-absolute" onclick="$('#search_tag')[0].value = ''">
+                                                <i class="fa-regular fa-circle-xmark fa-lg text-danger"></i>
+                                            </button>
                                         </div>
-                                        <div class="col-md-12 col-lg-7 d-flex flex-column">
-                                            <h6>Bobinas Cadastradas na OS:</h6>
-                                            <div class=" border rounded overflow_firefox flex-grow-1 bg-white">
-                                                {% if BobinasOS %}
-                                                        {% for bobinas in BobinasOS %}
-                                                            <div class="col-lg-10 my-1 mx-auto input-group rounded-pill border input-group-sm bg-white shadow animate__animated animate__zoomInDown">
-                                                                <div class="input-group-prepend my-auto text-secondary pr-3">
-                                                                    <i class="fa-solid fa-circle-half-stroke"></i>
+                                        <!---------------- Início Lista de Tags ---------------->
+                                        <div id="accordion" class="list-tags-cabo-container column">
+                                            {% if ListaDeTags %}
+                                                {% for tag in ListaDeTags %}
+                                                    <div class="card mb-1 task">
+                                                        <div class="card-header p-1" id="heading_{{ tag.pk }}">
+                                                            <h5 class="mb-0" >
+                                                                <a class="btn btn-link w-100 text-left font_size_0_8" data-toggle="collapse" data-target="#collapse_tag_{{ tag.pk }}" aria-expanded="true" aria-controls="collapse_tag_{{ tag.pk }}">
+                                                                    <i class="fa-solid fa-code-branch text-primary pr-2"></i>{{ tag.tb_lc_tags_tag_cabo }}
+                                                                </a>
+                                                            </h5>
+                                                        </div>
+                                                        <div id="collapse_tag_{{ tag.pk }}" title="{{ tag.tb_lc_tags_tag_cabo }}" class="collapse" aria-labelledby="heading_{{ tag.pk }}" data-parent="#accordion">
+                                                            <div class="card-body font_size_0_8 d-flex py-2">
+                                                                <div class="d-flex justify-content-start py-2 pr-3">
+                                                                    <div class="my-auto mr-3">
+                                                                        <i class="fa-solid fa-circle-half-stroke  text-secondary"></i>
+                                                                    </div>
+                                                                    <div class="d-flex flex-column">
+                                                                        <span>Class. Isol.</span>
+                                                                        <span class="text-secondary">{% if tag.tb_lc_tags_class_isol != None %}{{tag.tb_lc_tags_class_isol}}{% endif %}</span>
+                                                                    </div>
                                                                 </div>
-                                                                <span type="text" title="{{ bobinas }}" class="col border-0 input-group-text bg-white text-truncate">{{ bobinas }}</span>
+
+                                                                <div class="d-flex justify-content-start py-2 border-left border-right px-3">
+                                                                    <div class="my-auto mr-3">
+                                                                        <i class="fa-solid fa-cubes text-danger"></i>
+                                                                    </div>
+                                                                    <div class="d-flex flex-column">
+                                                                        <span>Isolação</span><br>
+                                                                        <span class="text-secondary">{% if tag.tb_lc_tags_isol != None %}{{tag.tb_lc_tags_isol}}{% endif %}</span>
+                                                                    </div>
+                                                                </div>
+
+                                                                <div class="d-flex justify-content-start py-2 pl-3">
+                                                                    <div class="my-auto mr-3">
+                                                                        <i class="fa-solid fa-arrow-up-right-dots text-info"></i>
+                                                                    </div>
+                                                                    <div class="d-flex flex-column">
+                                                                        <span>Formação</span><br>
+                                                                        <span class="text-secondary">{% if tag.tb_lc_tags_form_cabo != None %}{{tag.tb_lc_tags_form_cabo}}{% endif %}</span>
+                                                                    </div>
+                                                                </div>
                                                             </div>
-                                                        {% endfor %}
-                                                {% else %}
-                                                    <div class="col-12 d-flex align-items-center justify-content-center h-100">
-                                                        <p class="text-center">Nenhuma bobina encontrado</p>
+                                                        </div>
                                                     </div>
-                                                {% endif %}
-                                            </div>
+                                                {% endfor %}
+                                            {% endif %}
                                         </div>
+
+                                        <!---------------- Início Barra de Navegação ---------------->
+                                        <div id="pagination-tags-cabos-container"></div>
+
+                                        <!---------------- Início Conteiner para salvar ---------------->
+                                        <div class="d-flex">
+                                            <small class="form-text text-muted mr-auto">Árvore de visualização de Cabos.</small>
+                                            <button type="button" class="btn btn-primary btn-sm rounded-pill py-0 mt-1" onclick="SendValuesToRegistration()">
+                                                <i class="fa-solid fa-circle-check"></i> Gerar Plano
+                                            </button>
+                                        </div><!---------------- Fim Conteiner para salvar ---------------->
+
+                                        <!------------------ Início Celery Progress ------------------>
+                                        <div id="progress-box-plan-corte" class="text-center mt-3 w-100" hidden>
+                                            <div class='progress-wrapper d-flex flex-wrap'>
+                                                <div id='progress-bar-plan-corte' class='bordas progress-bar progress-bar-striped progress-bar-animated' style="background-color: #68a9ef; width: 0%;">&nbsp;</div>
+                                            </div>
+                                            <span id="progress-bar-message-plan-corte">Aguardando a Inicialização da tarefa ...</span>
+                                        </div><!------------------ Fim Celery Progress ------------------>
                                     </div>
                                 </div>
-                            </div><!------------------ Fim Materiais referente a OS ------------------>
-                      </div>
-                  </div>
+                            </div>
+                            <!------------------ Início exibição de imagem ------------------>
+                            <div class="form-group text-left col-md-12 col-lg-7 d-flex">
+                                <div class="bd-callout bd-callout-default my-0 bg-light w-100 d-flex flex-column">
+                                    <h6>Visualizar Cadastros</h6>
+                                    <div class="flex-grow-1 d-flex justify-content-center align-items-start">
+                                        {% if PlanoDeCorte %}
+                                            <div class="d-flex flex-column w-100 px-2 list-tags-bobina-container" id="bobinas_plan_corte">
+                                                <div class="bg-light position-sticky fixed-top">
+                                                    <div class="form mb-3 rounded">
+                                                         <i class="fa fa-search position-absolute"></i>
+                                                         <input id="search_bobina_tag" type="text" class="form-control form-input" onkeyup="showItensTagCabo(this.value, 'bobinas_plan_corte')" placeholder="Pesquisar...">
+                                                         <button type="button" data-toggle="tooltip" data-placement="top" title="Clique para expadir todos os itens." class="position-absolute" onclick="toggleClassExpandCollapse('bobinas_plan_corte')">
+                                                             <i class="fa-solid fa-arrows-up-down text-secondary"></i>
+                                                         </button>
+                                                         <button type="button" data-toggle="tooltip" data-placement="top" title="Clique para limpar o filtro." class="left-pan position-absolute" onclick="$('#search_bobina_tag')[0].value = ''">
+                                                             <i class="fa-regular fa-circle-xmark fa-lg text-danger"></i>
+                                                         </button>
+                                                    </div>
+                                                </div>
+                                                {% for plan in PlanoDeCorte %}
+                                                    <div class="card border-0 mb-1">
+                                                        <div class="card-header border rounded mb-0 p-1">
+                                                            <h5 class="mb-0">
+                                                                <a class="btn btn-link w-100 text-left" data-toggle="collapse" data-target="#collapse_bobina_{{ plan.0 }}" aria-expanded="true" aria-controls="collapse_bobina_{{ plan.0 }}">
+                                                                    <i class="fa-solid fa-ring text-secondary pr-2"></i>{{ plan.1 }}
+                                                                </a>
+                                                            </h5>
+                                                        </div>
+                                                        <div id="collapse_bobina_{{ plan.0 }}" class="collapse bg-light" aria-labelledby="collapse_bobina_{{ plan.0 }}" data-parent="#bobinas_plan_corte">
+                                                            <div class="card-body pt-1 pr-1" id="tree_bobinas_{{ plan.0 }}">
+                                                                {% for tag in plan.2 %}
+                                                                    <div class="card mb-1 task">
+                                                                        <div class="card-header bg-white p-1">
+                                                                            <h5 class="mb-0" >
+                                                                                <a class="btn btn-link w-100 text-left font_size_0_8" data-toggle="collapse" data-target="#collapse_bobina_tag_{{ tag.0.pk }}" aria-expanded="true" aria-controls="collapse_bobina_tag_{{ tag.0.pk }}">
+                                                                                    <i class="fa-solid fa-code-branch text-primary pr-2"></i>{{ tag.0.tb_lc_tags_tag_cabo }}
+                                                                                </a>
+                                                                            </h5>
+                                                                        </div>
+                                                                        <div id="collapse_bobina_tag_{{ tag.0.pk }}" title="{{ tag.tb_lc_tags_tag_cabo }}" class="collapse font_size_0_7" aria-labelledby="heading_{{ tag.0.pk }}" data-parent="#tree_bobinas_{{ plan.0 }}">
+                                                                            <div class="card-body font_size_0_8 d-flex px-2">
+                                                                                <div class="d-flex justify-content-start py-2 pr-3">
+                                                                                    <div class="my-auto mr-3">
+                                                                                        <i class="fa-solid fa-circle-half-stroke  text-secondary"></i>
+                                                                                    </div>
+                                                                                    <div class="d-flex flex-column">
+                                                                                        <span>Class. Isol.</span>
+                                                                                        <span class="text-secondary">{% if tag.0.tb_lc_tags_class_isol != None %}{{tag.0.tb_lc_tags_class_isol}}{% endif %}</span>
+                                                                                    </div>
+                                                                                </div>
+
+                                                                                <div class="d-flex justify-content-start py-2 border-left border-right px-3">
+                                                                                    <div class="my-auto mr-3">
+                                                                                        <i class="fa-solid fa-cubes text-danger"></i>
+                                                                                    </div>
+                                                                                    <div class="d-flex flex-column">
+                                                                                        <span>Isolação</span><br>
+                                                                                        <span class="text-secondary">{% if tag.0.tb_lc_tags_isol != None %}{{tag.0.tb_lc_tags_isol}}{% endif %}</span>
+                                                                                    </div>
+                                                                                </div>
+
+                                                                                <div class="d-flex justify-content-start py-2 pl-3">
+                                                                                    <div class="my-auto mr-3">
+                                                                                        <i class="fa-solid fa-arrow-up-right-dots text-info"></i>
+                                                                                    </div>
+                                                                                    <div class="d-flex flex-column">
+                                                                                        <span>Formação</span><br>
+                                                                                        <span class="text-secondary">{% if tag.0.tb_lc_tags_form_cabo != None %}{{tag.0.tb_lc_tags_form_cabo}}{% endif %}</span>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                {% endfor %}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                {% endfor %}
+                                            </div>
+                                        {% else %}
+                                            <div class="text-center animate__animated animate__flipInX" id="text_notify_image">
+                                                <i class="fa-solid fa-eye-slash text-secondary fa-2xl mb-4"></i>
+                                                <p>Nenhuma visualização disponível.</p>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div><!------------------ Fim exibição de imagem ------------------>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
     </div>
 </div>
 <script>
-    let formFileLogsFirewall = new FormData();
+    // Cria paginação nas TAG's' dos cabos
+    // paginationTagsListCabos()
+
+    const list_id_bobina = document.querySelectorAll("#bobinas_plan_corte .collapse.bg-light div.card-body.pt-1")
+    const options = {
+        group: 'kanban',
+        animation: 150,
+    };
+
+    new Sortable(document.getElementById('accordion'), options);
+    for (let i = 0; i < list_id_bobina.length; i++){
+        new Sortable(document.getElementById(list_id_bobina[i].id), options);
+    }
+
+    //  const tasks = document.querySelectorAll('.task');
+    //
+    // tasks.forEach(task => {
+    //     task.addEventListener('dragstart', dragStart);
+    //     task.addEventListener('dragover', dragOver);
+    //     task.addEventListener('drop', drop);
+    // });
+    //
+    // function dragStart(event) {
+    //     event.dataTransfer.setData('text/plain', event.target);
+    //     console.log(event)
+    //     console.log(event.target.id)
+    // }
+    //
+    // function dragOver(event) {
+    //     event.preventDefault();
+    // }
+    //
+    // function drop(event) {
+    //     event.preventDefault();
+    //     const taskId = event.dataTransfer.getData('text/plain');
+    //     const task = document.getElementById(taskId);
+    //     console.log(taskId)
+    //     event.target.appendChild(task.cloneNode(true)); // Clona o nó da tarefa
+    //     task.parentNode.removeChild(task); // Remove a tarefa original
+    // }
+
 
     // --------------------- Classe para receber respostas do celery ---------------------//
     let CeleryProgressBarPlanCorte = (function () {
@@ -184,16 +388,163 @@
     };
 })();
 
+    function toggleClassExpandCollapse(id) {
+        const icon_expand = document.querySelector('#'+ id +' button i');
+        const collapseElement = $('#' + id + ' .collapse');
+
+        if (collapseElement.hasClass('show')) {
+            // Elemento está visíve
+            collapseElement.removeClass('show');
+            collapseElement.addClass('hide');
+            icon_expand.classList.remove("fa-arrow-up-long");
+            icon_expand.classList.add("fa-arrows-up-down");
+        } else {
+            // Elemento está oculto
+            icon_expand.classList.remove("fa-arrows-up-down");
+            icon_expand.classList.add("fa-arrow-up-long");
+            collapseElement.removeClass('hide');
+            collapseElement.addClass('show');
+        }
+    }
+
+    // --------------------- Função para exibir/esconder TAG's ---------------------//
+    function showItensTagCabo(search, id){
+        var allNames = document.querySelectorAll("#"+ id +" .collapse");
+
+        for (let i = 0; i < allNames.length; i++) {
+            let projet_name = allNames[i].title.toUpperCase();
+            let shouldShow = projet_name.includes(search.toUpperCase());
+            allNames[i].hidden = !shouldShow;
+            allNames[i].parentElement.hidden = !shouldShow;
+        }
+    }
+
+    // --------------------- Aplica paginação as TAG's ---------------------//
+    // function paginationTagsListCabos() {
+    //     let lista_tags = {{ ListaDeTags | safe }}
+    //     $('#pagination-tags-cabos-container').pagination({
+    //         dataSource: lista_tags, // Substitua por sua fonte de dados real
+    //         pageSize: 7, // Quantidade de cards exibidos por página
+    //         autoHidePrevious: true,
+    //         autoHideNext: true,
+    //         showSizeChanger: true,
+    //         callback: function (data, pagination) {
+    //             var container = $('#accordion');
+    //
+    //             // Limpa o campo dos cartões primeiramente
+    //             container.empty();
+    //
+    //             // Preenche todos os cartões
+    //             let html = templateCardsTagCabo(data);
+    //             container.html(html);
+    //         },
+    //         afterRender: function () {
+    //             $('#container-list-tag-blocos li.paginationjs-prev').find('a').addClass('px-2  font_size_0_8 bg-transparent');
+    //             $('#container-list-tag-blocos li.paginationjs-page').find('a').addClass(' font_size_0_8 bg-transparent');
+    //             $('#container-list-tag-blocos li.paginationjs-next').find('a').addClass('px-2  font_size_0_8 bg-transparent');
+    //             $('#container-list-tag-blocos div.paginationjs').addClass('d-flex justify-content-between my-2 ');
+    //             $('#container-list-tag-blocos div.paginationjs').find('ul').addClass('pagination pagination-sm justify-content-start');
+    //         }
+    //     });
+    // }
+
+    // --------------------- Função para atualizar a página ---------------------//
+    function templateCardsTagCabo(data) {
+        // Cria template HTML
+        let template_html = '';
+
+        // Percorre cada array do objeto
+        data.forEach(function (row) {
+            var cardHTML = `
+                <div class="card border-0 mb-1">
+                    <div class="card-header border rounded mb-0 p-1">
+                        <h5 class="mb-0">
+                            <a class="btn btn-link w-100 text-left" data-toggle="collapse" data-target="#collapse_bobina_{{ plan.0 }}" aria-expanded="true" aria-controls="collapse_bobina_{{ plan.0 }}">
+                                <i class="fa-solid fa-ring text-secondary pr-2"></i>{{ plan.1 }}
+                            </a>
+                        </h5>
+                    </div>
+                    <div id="collapse_bobina_{{ plan.0 }}" class="collapse bg-light" aria-labelledby="collapse_bobina_{{ plan.0 }}" data-parent="#accordion">
+                        <div class="card-body pt-1 pr-1" id="tree_bobinas_{{ plan.0 }}">
+            `;
+
+            // Adicionar checkboxes
+            for (var i = 0; i < row.checkbox.length; i++) {
+                var checkbox = row.checkbox[i];
+                var checkedAttribute = checkbox[1] === 'True' ? "checked" : "";
+                if (checkedAttribute === 'checked') {
+                    originalObject[row.header_code.replace(/ /g, '_')]=checkbox[2]
+                }
+
+                cardHTML += `
+                    <div class="card mb-1 task">
+                        <div class="card-header bg-white p-1" >
+                            <h5 class="mb-0" >
+                                <a class="btn btn-link w-100 text-left font_size_0_8" data-toggle="collapse" data-target="#collapse_bobina_tag_{{ tag.0.pk }}" aria-expanded="true" aria-controls="collapse_bobina_tag_{{ tag.0.pk }}">
+                                    <i class="fa-solid fa-code-branch text-primary pr-2"></i>{{ tag.0.tb_lc_tags_tag_cabo }}
+                                </a>
+                            </h5>
+                        </div>
+                        <div id="collapse_bobina_tag_{{ tag.0.pk }}" title="{{ tag.tb_lc_tags_tag_cabo }}" class="collapse font_size_0_7" aria-labelledby="heading_{{ tag.0.pk }}" data-parent="#accordion">
+                            <div class="card-body font_size_0_8 d-flex px-2">
+                                <div class="d-flex justify-content-start py-2 pr-3">
+                                    <div class="my-auto mr-3">
+                                        <i class="fa-solid fa-circle-half-stroke  text-secondary"></i>
+                                    </div>
+                                    <div class="d-flex flex-column">
+                                        <span>Class. Isol.</span>
+                                        <span class="text-secondary">{% if tag.0.tb_lc_tags_class_isol != None %}{{tag.0.tb_lc_tags_class_isol}}{% endif %}</span>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex justify-content-start py-2 border-left border-right px-3">
+                                    <div class="my-auto mr-3">
+                                        <i class="fa-solid fa-cubes text-danger"></i>
+                                    </div>
+                                    <div class="d-flex flex-column">
+                                        <span>Isolação</span><br>
+                                        <span class="text-secondary">{% if tag.0.tb_lc_tags_isol != None %}{{tag.0.tb_lc_tags_isol}}{% endif %}</span>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex justify-content-start py-2 pl-3">
+                                    <div class="my-auto mr-3">
+                                        <i class="fa-solid fa-arrow-up-right-dots text-info"></i>
+                                    </div>
+                                    <div class="d-flex flex-column">
+                                        <span>Formação</span><br>
+                                        <span class="text-secondary">{% if tag.0.tb_lc_tags_form_cabo != None %}{{tag.0.tb_lc_tags_form_cabo}}{% endif %}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                     </div>
+                `;
+            }
+
+            cardHTML += `
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Adiciona o elemento ao HTML
+            template_html += cardHTML;
+        });
+
+        return template_html;
+    }
+
+
     // --------------------- Função envia os dados para função de cadastro no backend ---------------------//
-    function SendValuesToRegistration(action) {
+    function SendValuesToRegistration() {
         const csrf = document.getElementsByName("csrfmiddlewaretoken")
-        formFileLogsFirewall.append('action', action);
         $.ajax({
             url: "/app/eletrica/a1pro/PlanoDeCorte/", // Caminho do Ajax
             type: "POST", // http method
             headers:{'X-CSRFToken':csrf[0].value},
             dataType: "json",
-            data: formFileLogsFirewall, // Envia form pela solicitação do POST
+            // data: {'action': action}, // Envia form pela solicitação do POST
             processData: false,
             contentType: false,
             beforeSend: function(){
@@ -290,66 +641,6 @@
         $('div.swal-footer').addClass('d-flex justify-content-center')
     }
 
-    // --------------------- Função para converter o tamanho para bytes ---------------------//
-    function FormatNumberToBytes(bytes, decimal = 2) {
-        if (!+bytes) return '0 Bytes'
-        const k = 1024
-        const dm = decimal < 0 ? 0 : decimal
-        const tamanho = ['Bytes', 'KB', 'MB', 'GB']
-        const i = Math.floor(Math.log(bytes) / Math.log(k))
-        return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${tamanho[i]}`
-    }
-
-    // --------------------- Função adiciona campo visual nos dropzones ---------------------//
-    function DropArquivo(id_input,id_drop,campo,arquivo) {
-        let drop_container = document.getElementById(campo);
-        let file = document.getElementById(id_input);
-        let form;
-        let name_file;
-        let drop = '';
-        let itens = $('#'+id_drop)[0].children
-
-        // Caso não seja dropado o arquivo é recebido via id
-        if (arquivo !== null) {
-            form = arquivo.files;
-        } else {
-            form = file.files;
-        }
-
-        for (let i = 0; i <form.length;i++){
-            name_file = form[i].name
-            let extension = name_file.split('.').pop();
-            if (extension === campo){
-                if (campo === 'xlsx'){
-                    if (itens.length === 1) {
-                        let tamanho = FormatNumberToBytes(form[i].size) //Recebe o tamanho para o formato em bytes
-                        if (name_file.split(' ').length <= 1){
-                            name_file = name_file.match(/.{1,18}/g).join(' ') //Caso o nome do arquivo seja maior que 18 caracteres a string é quebrada
-                        }
-
-                        formFileLogsFirewall.append('filePlanoDeCorte', form[i]);
-                        drop = `<div class="col-6 bordas mx-auto text-center input-group border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown position-relative">
-                                    <button onclick="window.location.reload(true)" title="Remove arquivo" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" style="right:0px;top:0px;z-index: 1;">
-                                        <i class="fas fa-times-circle fa-xl"></i>
-                                    </button>
-                                    <img class="my-2 w-50 mx-auto" src="{% static 'XLS.png' %}" alt="Image XLSX">
-                                    <span type="text" title="${name_file}" class="py-2 w-100 border-bottom font-weight-bold">${tamanho}</span>
-                                    <span type="text" title="${name_file}" class="py-2 mx-2 text-center">${name_file}</span>
-                                    <button onclick="SendValuesToRegistration('file')" type="button" class="btn btn-success rounded-pill my-2 mx-auto w-75">
-                                        <i class="fa-solid fa-paper-plane pr-2"></i>Cadastrar
-                                    </button>
-                                </div>`
-
-                        drop_container.innerHTML = drop;
-                    }
-                }
-            } else {
-                // Argumentos possíveis (tipo, mesagem, timeout(milisegundos))
-                messageNotification('error','Extensão diferente de (.xlsx)!')
-            }
-        }
-    }
-
     // --------------------- Função genérica para notificar avisos ---------------------//
     function messageNotification(tipo, message, time) {
         toastr.options = {
@@ -372,32 +663,5 @@
         toastr[tipo](message)
     }
 
-    // --------------------- Usa Jquery para capturar eventos na página ---------------------//
-    jQuery(document).ready(function($) {
-        // Ao arrastar o cursor com arquivo sobre o campo dropzone as bordas aumentam
-        $('#drop-area-xlsx').on('dragover', function(event) {
-          event.preventDefault();
-          event.stopPropagation();
-          $(this).addClass('upload-hover');
-        })
-
-        // Ao retirar o cursor com arquivo sobre o campo dropzone as bordas diminuem
-        $('#drop-area-xlsx').on('dragleave', function(event) {
-          event.preventDefault();
-          event.stopPropagation();
-          $(this).removeClass('upload-hover');
-        })
-
-        // Ao soltar o arquivo sobre o campo chama a função DropArquivo passando os parâmetros
-        $('#drop-area-xlsx').on('drop', function(event) {
-          event.preventDefault();
-          event.stopPropagation();
-          $(this).removeClass('upload-hover');
-          let file_xlsx = event.originalEvent.dataTransfer;
-          // A função abaixo altera o conteudo do campo dropdown
-          DropArquivo('arquivo_xlsx','drop-area-xlsx','xlsx',file_xlsx)
-        })
-
-    });
 </script>
 {% endblock %}
