@@ -20,11 +20,11 @@
     <div class="row justify-content-center">
         <!------------- Botões superiores ------------->
         <div class="col-lg-12" id="btn_ligacao_select">
-            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-lig" id="btn-mt-lig" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-lig', 'dark', 'secondary');FillSearchFiled('Motores', 'Cargas')">Motores</button>
-            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-lig" id="btn-tr-lig" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-lig', 'dark', 'secondary');FillSearchFiled('Transformadores', 'Cargas')">Transformadores</button>
-            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-lig" id="btn-pn-lig" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-lig', 'dark', 'secondary');FillSearchFiled('Paineis', 'Cargas')">Paineis</button>
-            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-lig" id="btn-ca-lig" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-lig', 'dark', 'secondary');FillSearchFiled('CargasAuxiliares', 'Cargas')">Cargas Auxiliares</button>
-            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-lig" id="btn-br-lig" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-lig', 'dark', 'secondary');FillSearchFiled('Barramento', 'Cargas')">Barramento</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-lig" id="btn-mt-lig" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-lig', 'dark', 'secondary');FillSearchFiled('Motores', 'Cargas');countItemsLig()">Motores</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-lig" id="btn-tr-lig" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-lig', 'dark', 'secondary');FillSearchFiled('Transformadores', 'Cargas');countItemsLig()">Transformadores</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-lig" id="btn-pn-lig" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-lig', 'dark', 'secondary');FillSearchFiled('Paineis', 'Cargas');countItemsLig()">Paineis</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-lig" id="btn-ca-lig" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-lig', 'dark', 'secondary');FillSearchFiled('CargasAuxiliares', 'Cargas');countItemsLig()">Cargas Auxiliares</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-lig" id="btn-br-lig" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-lig', 'dark', 'secondary');FillSearchFiled('Barramento', 'Cargas');countItemsLig()">Barramento</button>
         </div><!--------------- Fim Botões superiores --------------->
 
         <!--------------- Campo de pesquisa --------------->
@@ -39,6 +39,10 @@
                     {% endwith %}
                 </div>
             </div><!--------------- Campo text cargas --------------->
+
+            <div class="label_total" id="total_lig">
+              Total: <label id="itemCountLig"></label>
+            </div>
 
             <!--------------- Botões inferiores Campo de pesquisa --------------->
             <button type="button" class="btn btn-success" onclick="SendDatasLig()">Adicionar</button>
