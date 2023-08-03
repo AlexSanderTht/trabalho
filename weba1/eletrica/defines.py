@@ -294,8 +294,10 @@ convert_dp_a1calc_to_configcc = {'CAIXA ABERTA': 'Caixa Aberta', 'CAIXA MOLDADA'
 name_path_memoriais_config_cc = 'Memoriais Config CC'
 
 # PARTE DE TIPICOS
+ver_cad_2024 = 'AutoCAD.Application.24.3'
 ver_cad_2023 = 'AutoCAD.Application.24.2'
 ver_cad_2022 = 'AutoCAD.Application.24.1'
+ver_cad_2021 = 'AutoCAD.Application.24.0'
 ver_cad_2020 = 'AutoCAD.Application.23.1'
 ver_cad_2016 = 'AutoCAD.Application.20.1'
 ver_cad_2012 = 'AutoCAD.Application.18.2'

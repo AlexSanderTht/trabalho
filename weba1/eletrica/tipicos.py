@@ -32,14 +32,18 @@ poppler_path = os.path.join(base_dir, 'poppler-0.68.0', 'bin')
 
 class CadControl:
     def __init__(self):
-        lista_applicatiom = [ver_cad_2023, ver_cad_2022, ver_cad_2020, ver_cad_2008, ver_cad_2012]
+        lista_applicatiom = [ver_cad_2024, ver_cad_2023, ver_cad_2021, ver_cad_2008, ver_cad_2012]
         error = True
         break_loop = False
         for i in lista_applicatiom:
             for j in range(0, 3):
                 try:
+                    os.system(f"C:\\a1fer\\kill_cad.bat")
+                    sleep(2)
                     win = win32com.client.Dispatch(i, pythoncom.CoInitialize())
+                    sleep(1)
                     win.Visible = True
+                    sleep(1)
                     self.versao_cad = i
                     self.win32 = win
                     self.modelspace(copy_block("C:\A1Fer\htdocs\Teste_DWG\Teste_DWG.dwg", 'teste.dwg'))
@@ -54,7 +58,6 @@ class CadControl:
                 break
         if error:
             raise Exception("Error Licence!, licence not found")
-
 
     def close(self):
         if self.versao_cad == ver_cad_2008:
