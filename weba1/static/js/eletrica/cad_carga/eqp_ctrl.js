@@ -700,14 +700,9 @@ async function GetSubAreasPerOs(area){
 function countItems() {
     setTimeout(()=>{
             document.getElementById("itemCount").innerText = $('#CargasSearchSelect option').length
-        }, 1200)
+        }, 1000)
 }
 
-function countItemsLig() {
-    setTimeout(()=>{
-            document.getElementById("itemCountLig").innerText = $('#CargasSearchSelect option').length
-        }, 1200)
-}
 
 function BtnTypeEqpChecked(id, name, color_checked, color_default){
     var list_elements = document.querySelectorAll("[name=" + name + "]")
