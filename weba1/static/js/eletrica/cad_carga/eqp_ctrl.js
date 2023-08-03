@@ -697,6 +697,13 @@ async function GetSubAreasPerOs(area){
     return datas
 }
 
+function countItems() {
+    setTimeout(()=>{
+            document.getElementById("itemCount").innerText = $('#CargasSearchSelect option').length
+        }, 1500)
+}
+
+
 function BtnTypeEqpChecked(id, name, color_checked, color_default){
     var list_elements = document.querySelectorAll("[name=" + name + "]")
     var class_list= 'tablinks btn btn-'
