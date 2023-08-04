@@ -605,6 +605,17 @@ async function GetSinaisAcessPerFunc(IdEquip, SinalAcess){
     });
 }
 
+function countItemsLigDest() {
+    setTimeout(()=>{
+        document.getElementById("itemCountLigDest").innerText = $('#DestinoSearchSelect option').length
+    }, 100)
+}
+
+function countItemsLig() {
+    setTimeout(()=>{
+            document.getElementById("itemCountLig").innerText = $('#CargasSearchSelect option').length
+        }, 1200)
+}
 
 async function FillEquipsOrigAndFillDest(TagOrig, TypeEqp) {
     document.querySelectorAll("div.position-relative > *")[2].style.visibility=''
@@ -617,6 +628,7 @@ async function FillEquipsOrigAndFillDest(TagOrig, TypeEqp) {
         document.querySelectorAll("div.position-relative > *")[2].style.visibility='hidden'
         document.querySelectorAll("div.position-relative > *")[2].classList.remove('animate__zoomIn')
     }, 500)
+    countItemsLigDest()
 }
 async function AutoFillOrig(InfoLig){
     await CreateSelectOrigem(InfoLig['Orig']['TypeEqp'])
