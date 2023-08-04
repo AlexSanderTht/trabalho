@@ -322,7 +322,7 @@ def gerar_tipico(num_os, tipico_dict, logo_dwg_path=None):
                     ObjMaterial = TbMaterial.objects.filter(material_code=mat_bandeja_eletro.tb_gt_mt_cd_cod_mat)
                     if ObjMaterial.exists():  # caso onde o material está preenchido no template de forma manual
                         ObjMaterial = ObjMaterial[first_element_queryset]
-                        list_materiais_band.append((ObjMaterial, item_group.tb_gt_mt_gp_quant * quant_total_band ))
+                        list_materiais_elet.append((ObjMaterial, item_group.tb_gt_mt_gp_quant * quant_total_elet ))
 
             for item_group in ObjMatInGroupBand:
                 mat_bandeja_band = TbGerenciarTipicosMatsCodes.objects.filter(tb_gt_mt_cd_id_mat=item_group.tb_gt_mt_gp_id_mat,
@@ -333,7 +333,7 @@ def gerar_tipico(num_os, tipico_dict, logo_dwg_path=None):
                     ObjMaterial = TbMaterial.objects.filter(material_code=mat_bandeja_band.tb_gt_mt_cd_cod_mat)
                     if ObjMaterial.exists():  # caso onde o material está preenchido no template de forma manual
                         ObjMaterial = ObjMaterial[first_element_queryset]
-                        list_materiais_elet.append((ObjMaterial, item_group.tb_gt_mt_gp_quant * quant_total_elet ))
+                        list_materiais_band.append((ObjMaterial, item_group.tb_gt_mt_gp_quant * quant_total_band ))
 
     else:
         return False, f'Não há uma grupo de bandeja e eletrocalha cadastrado para o típico {tipico}'
