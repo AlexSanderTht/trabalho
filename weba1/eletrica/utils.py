@@ -1219,7 +1219,7 @@ def convert_to_num(string, is_trafo=False):
                     vec_num.append(float(value))
                 return vec_num
             else:
-                return float(str(string).replace('.', '').replace(',', '.'))
+                return float(str(string).replace(',', '.'))
         except:
             return None
     else:
