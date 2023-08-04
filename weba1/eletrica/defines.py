@@ -277,11 +277,12 @@ key_isol_cabo = 'isol_cabo'
 key_rev_cabo = 'rev_cabo'
 key_rota_cabo = 'rota_cabo'
 key_formacao_cabo = 'form_lst_cabos_tag'
+key_sec_lst_cabos_tags = 'sec_lst_cabos_tag'
 # FIM CHAVEAMENTO CAMPOS LISTA CABOS TAGS
 
 
 # CHAVEAMENTO CAMPOS LISTA CABOS
-key_sec_lista_cabos = 'sec_lista_cabos'
+
 key_quant_sec_lista_cabos = 'quant_sec_lista_cabos'
 key_formacao_lista_cabos = 'formacao_lista_cabos'
 key_mc_lista_cabos = 'method_calc_lista_cabos'

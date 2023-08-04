@@ -1352,7 +1352,7 @@ class DatasCaboListCabos(View):
                         'tag_ali': ObjAlimentador.tb_eq_ele_tag, 'gav_ali': gav_ali,
                         'class_isol': ObjListaCabosTags.tb_lc_tags_class_isol,
                         'isol': ObjListaCabosTags.tb_lc_tags_isol,
-                        'secao': ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_id_sec.tb_sec_nc_mm2,
+                        'secao': ObjListaCabosTags.tb_lc_tags_sec_calc,
                         'quant': ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_quant_sec,
                         'formacao': ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_polaridade,
                         'form_lst_tag': ObjListaCabosTags.tb_lc_tags_form_cabo, 'dist_calc': get_distance_for_use_parameter(ObjLig),
