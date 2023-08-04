@@ -565,7 +565,6 @@ CREATE TABLE if NOT EXISTS tb_formacao_tag_fases(
 CREATE TABLE if NOT EXISTS tb_lista_cabos(
 	tb_lista_cabos_id INT AUTO_INCREMENT,
 	tb_lista_cabos_id_lig INT NOT NULL,
-	tb_lista_cabos_id_sec INT NOT NULL,
 	tb_lista_cabos_quant_sec INT NOT NULL,
 	tb_lista_cabos_polaridade VARCHAR(50) NOT NULL,
 	tb_lista_cabos_method_calc ENUM('TBR', 'CALCCABOS') NOT NULL,
@@ -580,6 +579,7 @@ CREATE TABLE if NOT EXISTS tb_lista_cabos_tags(
 	tb_lc_tags_id_lc INT NOT NULL,
 	tb_lc_tags_tag_cabo VARCHAR(256) NOT NULL,
 	tb_lc_tags_class_isol VARCHAR(70) NOT NULL,
+    tb_lc_tags_sec_calc float NOT NULL,
 	tb_lc_tags_isol VARCHAR(70) NOT NULL,
 	tb_lc_tags_nivel_tensao ENUM('BT', 'MT', 'TERRA', 'NEUTRO'),
     tb_lc_tags_form_cabo varchar(30),

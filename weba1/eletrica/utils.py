@@ -3485,7 +3485,7 @@ def create_tags_with_method_calc_tbr(ObjLig: TbLigacao):
                         tags_lig[cabo][key_class_isol_cabo] = class_isol
                         tags_lig[cabo][key_isol_cabo] = isol
                 if not not_isol_class_isol:
-                    DatasListaCabos = {key_sec_lista_cabos: ObjSec, key_quant_sec_lista_cabos: int(quant),
+                    DatasListaCabos = {key_quant_sec_lista_cabos: int(quant),
                                        key_formacao_lista_cabos: polaridade_cabo, key_mc_lista_cabos: 'TBR'}
                     ObjListaCabos = return_lista_cabos(ObjLig, DatasListaCabos)
                     for cabo in tags_lig:
@@ -3596,13 +3596,11 @@ def return_lista_cabos(ObjLig: TbLigacao, DatasListaCabos):
     SearchListaCabos = TbListaCabos.objects.filter(tb_lista_cabos_id_lig=ObjLig)
     if SearchListaCabos:
         ObjListaCabos = SearchListaCabos[first_element_queryset]
-        ObjListaCabos.tb_lista_cabos_id_sec = DatasListaCabos[key_sec_lista_cabos]
         ObjListaCabos.tb_lista_cabos_quant_sec = DatasListaCabos[key_quant_sec_lista_cabos]
         ObjListaCabos.tb_lista_cabos_polaridade = DatasListaCabos[key_formacao_lista_cabos]
         ObjListaCabos.tb_lista_cabos_method_calc = DatasListaCabos[key_mc_lista_cabos]
     else:
         ObjListaCabos = TbListaCabos(tb_lista_cabos_id_lig=ObjLig,
-                                     tb_lista_cabos_id_sec=DatasListaCabos[key_sec_lista_cabos],
                                      tb_lista_cabos_quant_sec=DatasListaCabos[key_quant_sec_lista_cabos],
                                      tb_lista_cabos_polaridade=DatasListaCabos[key_formacao_lista_cabos],
                                      tb_lista_cabos_method_calc=DatasListaCabos[key_mc_lista_cabos])
@@ -3626,7 +3624,8 @@ def return_lista_cabos_tags(ObjListaCabos: TbListaCabos, TagCabo, DatasListaCabo
                                         tb_lc_tags_class_isol=DatasListaCabosTags[key_class_isol_cabo],
                                         tb_lc_tags_isol=DatasListaCabosTags[key_isol_cabo],
                                         tb_lc_tags_nivel_tensao=DatasListaCabosTags[key_nivel_cabo],
-                                        tb_lc_tags_form_cabo=DatasListaCabosTags[key_formacao_cabo])
+                                        tb_lc_tags_form_cabo=DatasListaCabosTags[key_formacao_cabo],
+                                        tb_lc_tags_sec_calc=DatasListaCabosTags[key_sec_lst_cabos_tags])
     ObjListaCabosTag.save()
     return ObjListaCabosTag
 
@@ -4227,7 +4226,7 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
             isol = None
             class_isol = None
             quant_sec = None
-            sec = None
+            sec_calc = None
             formacao_in_ftag = None
             if FuncaoOs.tb_fos_id_fg.tb_fg_tipo == tipo_funcao_alimentacao:
                 if FuncaoOs.tb_fos_id_fg.tb_fg_tensao < 1000:
@@ -4263,7 +4262,9 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
                             if result_calc['status']:
                                 register_tb_lig_registros_saida(ObjLig, result_calc['data'], 'BT')
                                 ObjRegistrosSaida = cc_md.TbCalcCabosRegistroSaida.objects.get(pk=result_calc['data'])
-                                sec = return_tb_secao_nominal_cabos(ObjRegistrosSaida.tb_calc_rs_sec_nom_cond_fase)
+                                sec_calc = ObjRegistrosSaida.tb_calc_rs_sec_nom_cond_fase
+                                sec_neutro = ObjRegistrosSaida.tb_calc_rs_secao_neutro
+                                sec_terra = ObjRegistrosSaida.tb_calc_rs_secao_terra
                                 quant_sec = ObjRegistrosSaida.tb_calc_rs_numero_cond_calc
                                 formacao = cc_md.TbTipoCaboLigacao.objects.get(
                                     pk=id_tipo_cabo).tb_tcl_tipo
@@ -4293,7 +4294,9 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
                             if result_calc['status']:
                                 register_tb_lig_registros_saida(ObjLig, result_calc['data'], 'MT')
                                 ObjRegistroSaidaMt = cc_md.TbCalcCabosMtRegistroSaida.objects.get(pk=result_calc['data'])
-                                sec = return_tb_secao_nominal_cabos(ObjRegistroSaidaMt.tb_calc_rs_mt_sec_nom)
+                                sec_calc = ObjRegistroSaidaMt.tb_calc_rs_mt_sec_nom
+                                sec_neutro = None
+                                sec_terra = None
                                 quant_sec = ObjRegistroSaidaMt.tb_calc_rs_mt_num_condutores
                                 formacao = discover_formacao_cabo_mt(ObjRegistroSaidaMt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tipo_cabo_uni_multi)
                                 sistema = '3F'
@@ -4317,7 +4320,9 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
                     isol = datas_setup['isol']
                     class_isol = datas_setup['class_isol']
                     quant_sec = datas_setup['quant']
-                    sec = return_tb_secao_nominal_cabos(datas_setup['sec'])
+                    sec_calc = datas_setup['sec']
+                    sec_neutro = None
+                    sec_terra = None
                     formacao = multipolar_ftag
                     sistema = None
                     formacao_in_ftag = datas_setup['form']
@@ -4328,13 +4333,18 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
                 if formacao == 'UNIPOLAR':
                     formacao_in_ftag = '1 x 1'
                 tags_in_lig = create_tags_cabos_lig(ObjLig, quant_sec, formacao, sistema)
-                datas_lista_cabos = {key_sec_lista_cabos: sec, key_quant_sec_lista_cabos: quant_sec,
+                if formacao == 'UNIPOLAR':
+                    tags_in_lig = insert_sec_in_tags_unipolar(tags_in_lig, sec_calc, sec_neutro, sec_terra)
+                else:
+                    tags_in_lig = insert_sec_in_tags_multipolar(tags_in_lig, sec_calc)
+                datas_lista_cabos = {key_quant_sec_lista_cabos: quant_sec,
                                      key_formacao_lista_cabos: formacao, key_mc_lista_cabos: 'CALCCABOS'}
                 ObjListaCabos = return_lista_cabos(ObjLig, datas_lista_cabos)
                 for cabo in tags_in_lig:
                     datas_lista_cabos_tag = {key_nivel_cabo: tags_in_lig[cabo][key_nivel_cabo],
                                              key_class_isol_cabo: class_isol,
-                                             key_isol_cabo: isol, key_formacao_cabo: formacao_in_ftag}
+                                             key_isol_cabo: isol, key_formacao_cabo: formacao_in_ftag,
+                                             key_sec_lst_cabos_tags: float(str(tags_in_lig[cabo][key_sec_lst_cabos_tags]).replace(',', '.'))}
                     tag = tags_in_lig[cabo][key_tag_cabo]
                     return_lista_cabos_tags(ObjListaCabos, tag, datas_lista_cabos_tag)
                 desc_status = 'OK'
@@ -4346,6 +4356,74 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
         status_gtag = status_error_gcabos
         desc_status = 'Algum dos equipamentos dessa ligação está setado para não gerar os cabos'
     return desc_status, status_gtag
+
+
+def insert_sec_in_tags_multipolar(tags_in_lig, sec_calc):
+    dict_with_sec = tags_in_lig
+    for cabo in dict_with_sec:
+        dict_with_sec[cabo][key_sec_lst_cabos_tags] = sec_calc
+    return dict_with_sec
+
+
+def insert_sec_in_tags_unipolar(tags_in_lig, sec_calc, sec_neutro, sec_terra):
+    quant_neutro = 0
+    quant_terra = 0
+    for cabo in tags_in_lig:
+        if tags_in_lig[cabo][key_nivel_cabo] == 'NEUTRO':
+            quant_neutro += 1
+        elif tags_in_lig[cabo][key_nivel_cabo] == 'TERRA':
+            quant_terra += 1
+    if quant_neutro > 0:
+        if quant_neutro == 1:
+            dict_with_sec = del_cabos_neutros_terras_not_use_in_cabos_lig(quant_neutro, 'NEUTRO', tags_in_lig,
+                                                                          sec_calc, sec_neutro, sec_terra, [], delete=False)
+        else:
+            new_quant_neutro = quant_neutro % 2 + 1
+            dict_with_sec = del_cabos_neutros_terras_not_use_in_cabos_lig(new_quant_neutro, 'NEUTRO', tags_in_lig,
+                                                                          sec_calc, sec_neutro, sec_terra, [], delete=True)
+    else:
+        dict_with_sec = del_cabos_neutros_terras_not_use_in_cabos_lig(quant_neutro, 'NEUTRO', tags_in_lig,
+                                                                      sec_calc, sec_neutro, sec_terra, [], delete=False)
+    tags_in_lig = dict_with_sec
+    niveis_ja_verificados = ['BT', 'NEUTRO']
+    if quant_terra > 0:
+        if quant_terra == 1:
+            dict_with_sec = del_cabos_neutros_terras_not_use_in_cabos_lig(quant_terra, 'TERRA', tags_in_lig,
+                                                                          sec_calc, sec_neutro, sec_terra,
+                                                                          niveis_ja_verificados, delete=False)
+        else:
+            new_quant_terra = quant_terra % 2 + 1
+            dict_with_sec = del_cabos_neutros_terras_not_use_in_cabos_lig(new_quant_terra, 'TERRA', tags_in_lig,
+                                                                          sec_calc, sec_neutro, sec_terra,
+                                                                          niveis_ja_verificados, delete=True)
+    else:
+        dict_with_sec = del_cabos_neutros_terras_not_use_in_cabos_lig(quant_neutro, 'TERRA', tags_in_lig,
+                                                                      sec_calc, sec_neutro, sec_terra,
+                                                                      niveis_ja_verificados, delete=False)
+    return dict_with_sec
+
+
+def del_cabos_neutros_terras_not_use_in_cabos_lig(new_quant_neutro, neutro_or_terra, tags_in_lig,
+                                                  sec_calc, sec_neutro, sec_terra, niveis_ja_verificados, delete=True):
+    news_tags_in_lig = tags_in_lig
+    sec_in_nivel = sec_neutro if neutro_or_terra == 'NEUTRO' else sec_terra
+    if delete:
+        keys_del = []
+        quant_neutro_terra = 0
+        for cabo in tags_in_lig:
+            if tags_in_lig[cabo][key_nivel_cabo] == neutro_or_terra:
+                quant_neutro_terra += 1
+                if quant_neutro_terra > new_quant_neutro:
+                    keys_del.append(cabo)
+        for key in keys_del:
+            news_tags_in_lig.pop(key)
+        sec_in_nivel = sec_calc
+    for cabo in news_tags_in_lig:
+        if not news_tags_in_lig[cabo][key_nivel_cabo] in niveis_ja_verificados:
+            news_tags_in_lig[cabo][key_sec_lst_cabos_tags] = sec_in_nivel if news_tags_in_lig[cabo][key_nivel_cabo] == \
+                                                                             neutro_or_terra else sec_calc
+    return news_tags_in_lig
+
 
 
 def salva_codigos_alimentacao_a1mat(ctrl, num_os, funcao_OS, UNIPOLAR, BIPOLAR, TRIPOLAR, TETRAPOLAR, PENTAPOLAR):
@@ -4847,7 +4925,7 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
                 dict_append[key_tipo_export_lc] = ObjLcTags.tb_lc_tags_isol
                 dict_append[key_class_isol_export_lc] = f'{ObjLcTags.tb_lc_tags_class_isol} kV' if not 'kV' in ObjLcTags.tb_lc_tags_class_isol or not 'KV' in ObjLcTags.tb_lc_tags_class_isol else ObjLcTags.tb_lc_tags_class_isol
                 dict_append[key_formacao_export_lc] = discover_formacao_cabo_exists(ObjLc.tb_lista_cabos_method_calc, ObjLig)
-                dict_append[key_sec_export_lc] = ObjLc.tb_lista_cabos_id_sec.tb_sec_nc_mm2
+                dict_append[key_sec_export_lc] = ObjLcTags.tb_lc_tags_sec_calc
                 dict_append[key_veia_export_lc] = return_veia_in_cabo()
                 dict_append[key_origem_export_lc] = origem
                 dict_append[key_gav_origem_export_lc] = cub_gav_orig
@@ -5216,7 +5294,7 @@ def get_datas_for_export_lc_pdms(ObjArea, ObjOs, only_cabos=False):
                 dict_append[key_tipo_export_lc_pdms] = ObjLcTags.tb_lc_tags_isol
                 dict_append[key_class_isol_export_lc_pdms] = f'{ObjLcTags.tb_lc_tags_class_isol} kV'
                 dict_append[key_formacao_export_lc_pdms] = discover_formacao_cabo_exists(ObjLc.tb_lista_cabos_method_calc, ObjLig, pdms=True)
-                dict_append[key_sec_export_lc_pdms] = ObjLc.tb_lista_cabos_id_sec.tb_sec_nc_mm2
+                dict_append[key_sec_export_lc_pdms] = ObjLcTags.tb_lc_tags_sec_calc
                 dict_append[key_origem_export_lc_pdms] = origem
                 dict_append[key_destino_export_lc_pdms] = destino
                 dict_append[key_dist_export_lc_pdms] = get_distance_for_use_parameter(ObjLig)

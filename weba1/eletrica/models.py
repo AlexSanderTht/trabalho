@@ -661,7 +661,6 @@ class TbFormacaoTagTensao(models.Model):
 class TbListaCabos(models.Model):
     tb_lista_cabos_id = models.AutoField(primary_key=True)
     tb_lista_cabos_id_lig = models.OneToOneField(TbLigacao, models.DO_NOTHING, db_column='tb_lista_cabos_id_lig')
-    tb_lista_cabos_id_sec = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_lista_cabos_id_sec')
     tb_lista_cabos_quant_sec = models.IntegerField()
     tb_lista_cabos_polaridade = models.CharField(max_length=50)
     tb_lista_cabos_method_calc = models.CharField(max_length=9)
@@ -669,6 +668,7 @@ class TbListaCabos(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_lista_cabos'
+
 
 class TbListaCabosTags(models.Model):
     tb_lc_tags_id = models.AutoField(primary_key=True)
@@ -678,6 +678,7 @@ class TbListaCabosTags(models.Model):
     tb_lc_tags_isol = models.CharField(max_length=70)
     tb_lc_tags_nivel_tensao = models.CharField(max_length=6, blank=True, null=True)
     tb_lc_tags_form_cabo = models.CharField(max_length=30, blank=True, null=True)
+    tb_lc_tags_sec_calc = models.FloatField(blank=True, null=True)
 
     class Meta:
         managed = False
