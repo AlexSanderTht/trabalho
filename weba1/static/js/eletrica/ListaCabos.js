@@ -101,6 +101,7 @@ function OnClickCargaListCabos(id_lig){
     FillCabosListCabos(id_lig)
     FillDatasCarga(id_lig)
     ClearDatasCaboListaCabos()
+    countItemsListaDest()
 }
 function FillCabosListCabos(id_lig){
     $.ajax({
