@@ -47,6 +47,11 @@
                     </td>
                     <br>
                     <td  for="area-type">
+                        Tensão
+                        <input type="text" id="funcOS-tensao" class="form-control" readonly>
+                    </td>
+                    <br>
+                    <td  for="area-type">
                         Tipo
                         <input type="text" id="funcOS-type" class="form-control" readonly>
                     </td>
@@ -55,8 +60,11 @@
         </div>
 
     </div>
+
+    <div class="col-12 mt-2">
+        <button type="button" class="btn btn-secondary" style="margin-left:53%; bottom: 11%; position: absolute" id="btn_del" ondragover="hover_fos(event)" ondragleave="changecolor(event, 'gray', 'btn_del')" ondrop="drop_fos(event)" title="Arraste a função por OS até aqui para exclui-la." onclick="drop_with_2_clicks()">🗑️</button>
+    </div>
 </div>
-    <button type="button" class="btn btn-secondary" style="margin-left:53%; bottom: 11%; position: absolute" id="btn_del" ondragover="hover_fos(event)" ondragleave="changecolor(event, 'gray', 'btn_del')" ondrop="drop_fos(event)" title="Arraste a função por OS até aqui para exclui-la." onclick="drop_with_2_clicks()">🗑️</button>
 <script>
 
     var funcs_for_os = {}
@@ -149,6 +157,7 @@
     function FillDatasFuncSelectedInOs(datas_func){
         document.getElementById('funcOS-cdg').value = datas_func['nome_func']
         document.getElementById('funcOS-desc').value = datas_func['desc_func']
+        document.getElementById('funcOS-tensao').value = datas_func['tensao_func']
         document.getElementById('funcOS-type').value = datas_func['tipo_func']
     }
 
