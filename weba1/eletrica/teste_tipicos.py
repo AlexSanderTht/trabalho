@@ -84,14 +84,14 @@ def try_copy_block(doc):
     try:
         # Seleciona todo o desenho
         doc.SendCommand('_AI_SELALL\n')
-        sleep(0.5)
+        sleep(0.3)
         # Copia o bloco para o clipboard
         doc.SendCommand('_copyclip\n')
-        sleep(0.9)
+        sleep(0.3)
     finally:
         # Fecha o documento
         close_doc(doc)
-        sleep(0.9)
+        sleep(0.5)
 
 
 def gerar_tipico(num_os, tipico_dict, logo_dwg_path=None):
@@ -497,7 +497,7 @@ def edit_info_block(doc_principal, dict_info: dict):
     :param dict_info: dict() chaves e valores que se deseja encontrar dentro do DWG
     :return: None
     """
-    sleep(1.2)
+    sleep(0.5)
     entry = doc_principal.ModelSpace
     for key, value in dict_info.items():
         for entity in entry:
@@ -510,8 +510,8 @@ def edit_info_block(doc_principal, dict_info: dict):
                     for attrib in attribs:
                         if attrib.TagString == key:
                             attrib.TextString = value
-                            sleep(0.2)
-    sleep(0.5)
+                            sleep(0.1)
+    sleep(0.3)
 
 
 def count_sequential_numbers_not_in_list(excluded_list):
