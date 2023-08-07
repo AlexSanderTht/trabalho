@@ -20,11 +20,11 @@
     <div class="row justify-content-center">
         <!------------- Botões superiores ------------->
         <div class="col-lg-12">
-            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-mt-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillLigsPerTypeEqp(df_tipo_eqp_motor)">Motores</button>
-            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-tr-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillLigsPerTypeEqp(df_tipo_eqp_trafo)">Transformadores</button>
-            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-pn-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillLigsPerTypeEqp(df_tipo_eqp_painel)">Paineis</button>
-            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-ca-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillLigsPerTypeEqp(df_tipo_eqp_carga_aux)">Cargas Auxiliares</button>
-            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-br-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillLigsPerTypeEqp(df_tipo_eqp_barramento)">Barramento</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-mt-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillLigsPerTypeEqp(df_tipo_eqp_motor);countItemsLista()">Motores</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-tr-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillLigsPerTypeEqp(df_tipo_eqp_trafo);countItemsLista()">Transformadores</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-pn-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillLigsPerTypeEqp(df_tipo_eqp_painel);countItemsLista()">Paineis</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-ca-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillLigsPerTypeEqp(df_tipo_eqp_carga_aux);countItemsLista()">Cargas Auxiliares</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-br-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillLigsPerTypeEqp(df_tipo_eqp_barramento);countItemsLista()">Barramento</button>
             <button type="button" class="tablinks btn btn-warning" onclick="CreateTagsCabosInOs()">Gerar Cabos</button>
             <button class="btn btn-warning dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                 Export
@@ -48,6 +48,10 @@
                 </div>
             </div><!--------------- Campo text cargas --------------->
 
+            <div class="label_total" id="total_lista">
+              Total: <label id="itemCountLista"></label>
+            </div>
+
             <div class="col-lg-12">
                 <div id='progress-bar-list-cabos' class='progress-bar h-50'>&nbsp;</div>
                 <div id="progress-bar-message-list-cabos"></div>
@@ -66,6 +70,10 @@
                     {% endwith %}
                 </div>
             </div><!--------------- Campo text cargas --------------->
+
+            <div class="label_total" id="total_lista_dest">
+              Total: <label id="itemCountListaDest"></label>
+            </div>
              <!--------------- Botões inferiores Campo de pesquisa --------------->
 
             <div class="row">

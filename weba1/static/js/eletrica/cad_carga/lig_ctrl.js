@@ -710,3 +710,16 @@ async function RetornaLigacaoInfo(IdLigacao) {
     })
     return request
 }
+
+
+function countItemsListaDest() {
+    setTimeout(()=>{
+        document.getElementById("itemCountListaDest").innerText = $('#ListCabosCabosSearchSelect option').length
+    }, 100)
+}
+
+function countItemsLista() {
+    setTimeout(()=>{
+            document.getElementById("itemCountLista").innerText = $('#ListCabosCargasSearchSelect option').length
+        }, 2000)
+}
