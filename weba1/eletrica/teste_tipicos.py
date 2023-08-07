@@ -12,6 +12,7 @@ from .tipicos import insert_datas_doc_in_dwgs
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 from .tipicos import CadControl, copy_block
+from pyautocad.contrib.tables import Table
 
 pos_x_position = 0
 pos_y_position = 1
