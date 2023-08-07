@@ -87,11 +87,11 @@ def try_copy_block(doc):
         sleep(0.5)
         # Copia o bloco para o clipboard
         doc.SendCommand('_copyclip\n')
-        sleep(1.3)
+        sleep(0.9)
     finally:
         # Fecha o documento
         close_doc(doc)
-        sleep(1.3)
+        sleep(0.9)
 
 
 def gerar_tipico(num_os, tipico_dict, logo_dwg_path=None):
@@ -157,11 +157,11 @@ def gerar_tipico(num_os, tipico_dict, logo_dwg_path=None):
     excluded_list_of_numbers = list()
     # Abrindo o arquivo "file1.dwg"
     doc1 = acad.Documents.Open(copy_block(ObjTemplate.tb_gt_tem_file, f'{ObjTemplate.tb_gt_tem_tipico}.dwg'))
-    sleep(2.5)
+    sleep(1.5)
     logo_pos_x = ObjTemplate.tb_gt_tem_x_logo
     logo_pos_y = ObjTemplate.tb_gt_tem_y_logo
     doc_logo = acad.Documents.Open(copy_block(logo_dwg_path, block_logo + '.dwg'))
-    sleep(2.5)
+    sleep(1.5)
     insert_block_in_cad(doc1, doc_logo, logo_pos_x, logo_pos_y)
 
     quant_total_tipicos = 0
@@ -369,7 +369,7 @@ def gerar_tipico(num_os, tipico_dict, logo_dwg_path=None):
             continue
         #preenche o cabeçalho
         cabecalho_doc = acad.Documents.Open(copy_block(obj_block_cabecalho.tb_blocks_in_file, block_cabecalho + '.dwg'))
-        sleep(1.7)
+        sleep(0.5)
         if topic == key_tipico_gate:
             info_to_fill = '-'
         else:
@@ -422,7 +422,7 @@ def gerar_tipico(num_os, tipico_dict, logo_dwg_path=None):
                         ref_circle_y = ref_circle_y + coordenada_suport_y
                         for num_circle in range(1, qnt_use + 1):
                             doc3 = acad.Documents.Open(copy_block(obj_block_inser.tb_blocks_in_file, block_indicador + '.dwg'))
-                            sleep(1.7)
+                            sleep(0.5)
                             number_of_insert_circle = count_sequential_numbers_not_in_list(excluded_list_of_numbers)
                             excluded_list_of_numbers.append(number_of_insert_circle)
                             edit_info_block(doc3, {block_indicador_value: number_of_insert_circle})
@@ -439,7 +439,7 @@ def gerar_tipico(num_os, tipico_dict, logo_dwg_path=None):
 
                 # Abre o documento contendo o bloco
                 doc2 = acad.Documents.Open(copy_block(obj_eletr_band.tb_block_tip_be_path_dwg, bloco_bandeja + '.dwg'))
-                sleep(1.5)
+                sleep(0.5)
                 insert_block_in_cad(doc1, doc2, coordenada_suport_x, coordenada_suport_y)
                 len_band_elet_prev = obj_eletr_band.tb_block_tip_be_width
                 #close_doc(doc2)
@@ -497,7 +497,7 @@ def edit_info_block(doc_principal, dict_info: dict):
     :param dict_info: dict() chaves e valores que se deseja encontrar dentro do DWG
     :return: None
     """
-    sleep(1.7)
+    sleep(1.2)
     entry = doc_principal.ModelSpace
     for key, value in dict_info.items():
         for entity in entry:
@@ -506,11 +506,11 @@ def edit_info_block(doc_principal, dict_info: dict):
                 HasAttributes = entity.HasAttributes
                 if HasAttributes:
                     attribs = entity.GetAttributes()
-                    sleep(0.2)
+                    sleep(0.1)
                     for attrib in attribs:
                         if attrib.TagString == key:
                             attrib.TextString = value
-                            sleep(0.3)
+                            sleep(0.2)
     sleep(0.5)
 
 
