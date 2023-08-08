@@ -76,7 +76,6 @@ class CadControl:
         return acadModel.ModelSpace
 
     def quit(self):
-        self.win32.Quit()
         os.system(f"C:\\a1fer\\kill_cad.bat")
 
     def save(self, dir_save):
