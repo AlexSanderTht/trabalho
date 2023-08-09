@@ -4238,8 +4238,11 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
                         id_tipo_cabo = cc_md.TbTipoCaboLigacao.objects.filter(Q(tb_tcl_id_sis_lig=ObjSistema),
                                                                               ~Q(tb_tcl_tipo='UNIPOLAR'))[
                             first_element_queryset].pk
-                        id_tipo_cabo_uni = cc_md.TbTipoCaboLigacao.objects.filter(tb_tcl_id_sis_lig=ObjSistema,
-                                                                                  tb_tcl_tipo='UNIPOLAR')[first_element_queryset].pk
+                        try:
+                            id_tipo_cabo_uni = cc_md.TbTipoCaboLigacao.objects.filter(tb_tcl_id_sis_lig=ObjSistema,
+                                                                                      tb_tcl_tipo='UNIPOLAR')[first_element_queryset].pk
+                        except IndexError:
+                            id_tipo_cabo_uni = id_tipo_cabo
                         if ObjConfigCC.tb_c_cc_bt_unipolar_checked == 'POT':
                             if ObjConfigCC.tb_c_cc_bt_uni_pot_value:
                                 pot_carga = update_or_create_pot_in_wats_carga(ObjLig, True)

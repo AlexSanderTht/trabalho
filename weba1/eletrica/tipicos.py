@@ -20,6 +20,7 @@ from engenharia.a1ferramentas_a1mat_listas import create_txt_file
 from materials.models import TbMaterial
 import xlwings as xw
 from json import dumps, loads
+from math import ceil
 from pdf2image import convert_from_path
 from win32com.client import Dispatch
 from time import time
@@ -171,8 +172,9 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
                     value_cod_cliente = return_data_field_in_tb_material('material_extra_1', all_datas[key]['CODA1']) if check_sapino else '-'
                     desc = return_data_field_in_tb_material('material_long_desc', all_datas[key]['CODA1'])
                     if check_fabricante:
-                        desc += f" {return_data_field_in_tb_material('material_supplier', all_datas[key]['CODA1'])}"
-                    estrutura_df[key_cod_cliente_estrutura_df].append(value_cod_cliente)
+                        desc += f" {return_data_field_in_tb_material('material_manufacturer', all_datas[key]['CODA1'])} " \
+                                f"- {return_data_field_in_tb_material('material_supplier', all_datas[key]['CODA1'])}"
+                    estrutura_df[key_cod_cliente_estrutura_df].append(value_cod_cliente if value_cod_cliente else '-')
                     estrutura_df[key_item_estrutura_df].append(all_datas[key][key_item_estrutura_df])
                     estrutura_df[key_coda1_estrutura_df].append(all_datas[key][key_coda1_estrutura_df])
                     estrutura_df[key_desc_estrutura_df].append(desc)
@@ -184,7 +186,7 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
                     else:
                         multiplicador = 1
                     total = multiplicador * result
-                    estrutura_df[key_total_estrutura_df].append(total)
+                    estrutura_df[key_total_estrutura_df].append(ceil(total))
                 df = pd.DataFrame(estrutura_df)
                 lista_df.append(df)
                 lista_todos_df = pd.concat(lista_df)
@@ -287,6 +289,8 @@ def create_excel_rev0_lst_mat(df, dir_template, tmp, lst_files_errors=None):
     workbook = load_workbook(dir_template)
     sheet = workbook['Lista Materiais']
     df[key_item_estrutura_df] = [index + 1 for index, row in df.iterrows()]
+    alignment_geral = Alignment(horizontal='center', vertical='center')
+    alignment_desc = Alignment(horizontal='left', vertical='center', wrap_text=True)
     for index, row in df.iterrows():
         row_excel = index + line_start_tipicos
         border_format = Border(top=Side(style="thin"),
@@ -295,8 +299,11 @@ def create_excel_rev0_lst_mat(df, dir_template, tmp, lst_files_errors=None):
                                bottom=Side(style="thin"))
         for col in row.index:
             for index_col in map_index_cols_tipicos[col]:
+                align = alignment_desc if index_col == index_col_desc_tipicos else alignment_geral
                 sheet.cell(row=row_excel, column=index_col, value=row[col])
                 sheet.cell(row=row_excel, column=index_col).border = border_format
+                sheet.cell(row=row_excel, column=index_col).alignment = align
+
     max_row_sheet_rev = df.shape[0] + line_start_tipicos
     sheet.print_area = "A1:K" + str(max_row_sheet_rev - 1)
     fill_datas_in_capa(0, workbook.worksheets[0])
@@ -418,6 +425,7 @@ def create_excel_sheets_separated(dir_workbook_base, max_row, temp_path):
     sheet_rev = wb_base.sheets[1]
     all_codes = [sheet_rev.range((row, index_col_cod_a1_tipicos)).value for row in range(10, max_row)]
     map_sheet_cols = cods_in_sheets(all_codes)
+    count_sheets = {sheet_name: 0 for sheet_name in map_sheet_cols}
     max_col_base = load_workbook(dir_workbook_base).worksheets[1].max_column
     wb_abas.close()
     wb_abas = create_sheets_and_insert_header(map_sheet_cols.keys(), sheet_rev, max_col_base, dir_wb_abas, dir_workbook_base)
@@ -425,8 +433,10 @@ def create_excel_sheets_separated(dir_workbook_base, max_row, temp_path):
         cod_a1 = sheet_rev.range((row, index_col_cod_a1_tipicos)).value
         for sheet_name in map_sheet_cols:
             if cod_a1 in map_sheet_cols[sheet_name]:
+                count_sheets[sheet_name] += 1
                 index_row = get_row_number_insert_in_sheet(dir_wb_abas, sheet_name)
                 sheet_rev.range((row, 1), (row, max_col_base)).copy(wb_abas.sheets[sheet_name].range((index_row, 1), (index_row, max_col_base)))
+                wb_abas.sheets[sheet_name].range(f'A{index_row}').value = count_sheets[sheet_name]
                 wb_abas.save()
 
     # remover a última planilha
@@ -525,6 +535,7 @@ def create_sheets_and_insert_header(list_sheets, sheet_base, max_column_sheet_ba
         wb_abas.sheets.add(sheet_name)
         new_sheet_created = wb_abas.sheets[sheet_name]
         sheet_base.range((1, 1), (9, max_column_sheet_base)).copy(new_sheet_created.range((1, 1), (9, max_column_sheet_base)))
+        new_sheet_created.range('C2').value = sheet_name
         wb_abas.save()
         wb_abas.close()
         # wb_base_px = load_workbook(dir_wb_base)
@@ -578,12 +589,14 @@ def rev_tipicos(self, dir_file_rev_ant, dir_file_rev_sup, rev_num, debug=False):
     df_file_ant = datas_df_ant.loc[9:]
     df_file_ant.columns = list(datas_df_ant.loc[7].values)
     df_file_ant.dropna(how='all', inplace=True)
+    df_file_ant = df_file_ant.sort_values(by='DESCRIÇÃO')
     if None in list(df_file_ant.columns):
         df_file_ant.drop([None], axis=1, inplace=True)
     datas_df_sup = pd.DataFrame(load_workbook(dir_file_rev_sup).worksheets[1].values)
     df_file_sup = datas_df_sup.loc[9:]
     df_file_sup.columns = list(datas_df_sup.loc[7].values)
     df_file_sup.dropna(how='all', inplace=True)
+    df_file_sup = df_file_sup.sort_values(by='DESCRIÇÃO')
     if None in list(df_file_sup.columns):
         df_file_sup.drop([None], axis=1, inplace=True)
     error_in_cols = verify_num_cols_correct(df_file_ant, df_file_sup, rev_num)
@@ -591,6 +604,7 @@ def rev_tipicos(self, dir_file_rev_ant, dir_file_rev_sup, rev_num, debug=False):
         if not debug:
             progress.set_progress(2, 3, 'Fazendo Comparação dos arquivos')
         df_comp_rev = dataframe_comp_rev_with_status_in_cells(df_file_ant, df_file_sup, rev_num)
+        order_column_item_in_df_compare_revs(df_comp_rev)
         max_row_comp_rev = df_comp_rev.shape[0]
         tmp_path, dir_file_new_rev = create_excel_comp_revs(df_comp_rev, dir_file_rev_ant, rev_num)
         if not debug:
@@ -603,6 +617,15 @@ def rev_tipicos(self, dir_file_rev_ant, dir_file_rev_sup, rev_num, debug=False):
                         'error_report.txt')
         data_return = zip_path(tmp_error)
     return {'status': error_in_cols, 'data_return': data_return}
+
+
+def order_column_item_in_df_compare_revs(df):
+    count_rows = 0
+    for index, row in df.iterrows():
+        count_rows += 1
+        data_cell_json = loads(row[df.columns[0]])
+        row[df.columns[0]] = dumps({key_value_cell_comp_rev: count_rows, key_status_cell_comp_rev:
+            data_cell_json[key_status_cell_comp_rev]})
 
 
 def dataframe_comp_rev_with_status_in_cells(df_file_ant, df_file_sup, rev_num):
@@ -624,17 +647,20 @@ def dataframe_comp_rev_with_status_in_cells(df_file_ant, df_file_sup, rev_num):
         search_code_df_sup = df_file_sup.query(f"`{col_coda1_in_df_comp_rev}` == '{row[col_coda1_in_df_comp_rev]}' ")
         if not search_code_df_sup.empty:
             for index_sup, row_search in search_code_df_sup.iterrows():
-                balance = row_search[new_rev.columns[-1]] - row[new_rev.columns[-1]]
-                row[new_rev.columns[index_col_new_rev]] = balance
-                for index_col, name_col in enumerate(new_rev.columns):
-                    if (not index_col in all_index_not_verify_update) or (index_col == index_col_new_rev):
-                        status = 'updated' if row_search[new_rev.columns[index_col]] != row[new_rev.columns[index_col]] else 'same'
-                        row[new_rev.columns[index_col]] = dumps({key_value_cell_comp_rev: row_search[new_rev.columns[index_col]] if index_col!=index_col_new_rev else row[new_rev.columns[index_col]], key_status_cell_comp_rev: status})
-                    else:
-                        row[new_rev.columns[index_col]] = dumps({key_value_cell_comp_rev: row[new_rev.columns[index_col]], key_status_cell_comp_rev: 'same'})
-                new_rev = new_rev.append(row)
-                df_file_sup.drop([index_sup], axis=0, inplace=True)
-                df_file_ant.drop([index_ant], axis=0, inplace=True)
+                if int(row_search[new_rev.columns[-1]]) > 0:
+                    balance = row_search[new_rev.columns[-1]] - row[new_rev.columns[-1]]
+                    row[new_rev.columns[index_col_new_rev]] = balance
+                    for index_col, name_col in enumerate(new_rev.columns):
+                        if (not index_col in all_index_not_verify_update) or (index_col == index_col_new_rev):
+                            status = 'updated' if row_search[new_rev.columns[index_col]] != row[new_rev.columns[index_col]] else 'same'
+                            row[new_rev.columns[index_col]] = dumps({key_value_cell_comp_rev: row_search[new_rev.columns[index_col]] if index_col!=index_col_new_rev else row[new_rev.columns[index_col]], key_status_cell_comp_rev: status})
+                        else:
+                            row[new_rev.columns[index_col]] = dumps({key_value_cell_comp_rev: row[new_rev.columns[index_col]], key_status_cell_comp_rev: 'same'})
+                    new_rev = new_rev.append(row)
+                    df_file_sup.drop([index_sup], axis=0, inplace=True)
+                    df_file_ant.drop([index_ant], axis=0, inplace=True)
+                else:
+                    df_file_sup.drop([index_sup], axis=0, inplace=True)
     if not df_file_ant.empty:
         for index, row in df_file_ant.iterrows():
             row[df_file_ant.columns[index_col_new_rev]] = row[new_rev.columns[-1]]
