@@ -3866,43 +3866,44 @@ def update_or_create_pot_in_wats_carga(ObjLig: TbLigacao, return_pot=False):
     error_in_update = False
     ObjTali = ObjLig.tb_lig_id_tali
     potencia = None
-    if ObjTali.tb_tali_nome == 'PRIN':
-        ObjCarga = ObjLig.tb_lig_id_orig_eq_ele
-        if (not ObjCarga.tb_eq_ele_potencia_kw and not ObjCarga.tb_eq_ele_potencia_cv and not ObjCarga.tb_eq_ele_potencia_kva) or (not ObjCarga.tb_eq_ele_tensao):
-            error_in_update = True
-        else:
-            fp = ObjCarga.tb_eq_ele_fp if ObjCarga.tb_eq_ele_fp else 1
-            if ObjCarga.tb_eq_ele_potencia_kw:
-                potencia = ObjCarga.tb_eq_ele_potencia_kw
-            elif ObjCarga.tb_eq_ele_potencia_cv:
-                potencia = ObjCarga.tb_eq_ele_potencia_cv * 0.7355
+    if ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo != 'ALIMENTACAO':
+        if ObjTali.tb_tali_nome == 'PRIN':
+            ObjCarga = ObjLig.tb_lig_id_orig_eq_ele
+            if (not ObjCarga.tb_eq_ele_potencia_kw and not ObjCarga.tb_eq_ele_potencia_cv and not ObjCarga.tb_eq_ele_potencia_kva) or (not ObjCarga.tb_eq_ele_tensao):
+                error_in_update = True
             else:
-                potencia = ObjCarga.tb_eq_ele_potencia_kva or 0
-                potencia = fp * potencia
-            kwargs_update_eqp = {column_pot_kw: potencia, column_status: ObjCarga.tb_eq_ele_id_stt.tb_stt_nome, key_fator_potencia: fp}
-            return_tb_equip_eletric(ObjCarga.tb_eq_ele_id_os_p, ObjCarga.tb_eq_ele_tag, ObjCarga.tb_eq_ele_tipo,
-                                    TbEquip=ObjCarga,
-                                    **kwargs_update_eqp)
-    else:
-        ObjAliAux = TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele,
-                                                 tb_ali_aux_id_tali=ObjTali)
-        if (not ObjAliAux.tb_ali_aux_potencia_kw and not ObjAliAux.tb_ali_aux_potencia_kva and not ObjAliAux.tb_ali_aux_potencia_cv) or (not ObjAliAux.tb_ali_aux_tensao):
-            error_in_update = True
+                fp = ObjCarga.tb_eq_ele_fp if ObjCarga.tb_eq_ele_fp else 1
+                if ObjCarga.tb_eq_ele_potencia_kw:
+                    potencia = ObjCarga.tb_eq_ele_potencia_kw
+                elif ObjCarga.tb_eq_ele_potencia_cv:
+                    potencia = ObjCarga.tb_eq_ele_potencia_cv * 0.7355
+                else:
+                    potencia = ObjCarga.tb_eq_ele_potencia_kva or 0
+                    potencia = fp * potencia
+                kwargs_update_eqp = {column_pot_kw: potencia, column_status: ObjCarga.tb_eq_ele_id_stt.tb_stt_nome, key_fator_potencia: fp}
+                return_tb_equip_eletric(ObjCarga.tb_eq_ele_id_os_p, ObjCarga.tb_eq_ele_tag, ObjCarga.tb_eq_ele_tipo,
+                                        TbEquip=ObjCarga,
+                                        **kwargs_update_eqp)
         else:
-            fp = ObjAliAux.tb_ali_aux_fp if ObjAliAux.tb_ali_aux_fp else 1
-            if ObjAliAux.tb_ali_aux_potencia_kw:
-                potencia = ObjAliAux.tb_ali_aux_potencia_kw
-            elif ObjAliAux.tb_ali_aux_potencia_cv:
-                potencia = ObjAliAux.tb_ali_aux_potencia_cv * 0.7355
+            ObjAliAux = TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele,
+                                                     tb_ali_aux_id_tali=ObjTali)
+            if (not ObjAliAux.tb_ali_aux_potencia_kw and not ObjAliAux.tb_ali_aux_potencia_kva and not ObjAliAux.tb_ali_aux_potencia_cv) or (not ObjAliAux.tb_ali_aux_tensao):
+                error_in_update = True
             else:
-                potencia = fp * ObjAliAux.tb_ali_aux_potencia_kva
-            kwargs_update_ali_aux = {column_status: ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_stt.tb_stt_nome,
-                                     column_pot_kw: potencia, key_fator_potencia: fp}
-            return_tb_equip_eletric(Os=ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p,
-                                    TagEquip=ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag,
-                                    TipoEquip=ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo,
-                                    TipoLigacao=ObjTali, TbEquip=ObjLig.tb_lig_id_orig_eq_ele,
-                                    **kwargs_update_ali_aux)
+                fp = ObjAliAux.tb_ali_aux_fp if ObjAliAux.tb_ali_aux_fp else 1
+                if ObjAliAux.tb_ali_aux_potencia_kw:
+                    potencia = ObjAliAux.tb_ali_aux_potencia_kw
+                elif ObjAliAux.tb_ali_aux_potencia_cv:
+                    potencia = ObjAliAux.tb_ali_aux_potencia_cv * 0.7355
+                else:
+                    potencia = fp * ObjAliAux.tb_ali_aux_potencia_kva
+                kwargs_update_ali_aux = {column_status: ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_stt.tb_stt_nome,
+                                         column_pot_kw: potencia, key_fator_potencia: fp}
+                return_tb_equip_eletric(Os=ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p,
+                                        TagEquip=ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag,
+                                        TipoEquip=ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo,
+                                        TipoLigacao=ObjTali, TbEquip=ObjLig.tb_lig_id_orig_eq_ele,
+                                        **kwargs_update_ali_aux)
     if return_pot:
         return potencia
     else:
@@ -3928,9 +3929,11 @@ def get_corrente_in_eqp(ObjLig: TbLigacao):
                 corrente = pot_kw / ObjEqp.tb_eq_ele_tensao * fp
             elif ObjEqp.tb_eq_ele_potencia_kva:
                 corrente = ObjEqp.tb_eq_ele_potencia_kva / ObjEqp.tb_eq_ele_tensao
-            else:
+            elif ObjEqp.tb_eq_ele_potencia_cv:
                 pot_kw = ObjEqp.tb_eq_ele_potencia_cv * 0.7355
                 corrente = pot_kw / ObjEqp.tb_eq_ele_tensao * fp
+            else:
+                corrente = 0.01
             kwargs_update_eqp = {column_pot_kw: pot_kw, column_fator_potencia: fp, column_corrente: corrente,
                                  column_status: ObjEqp.tb_eq_ele_id_stt.tb_stt_nome}
             return_tb_equip_eletric(ObjEqp.tb_eq_ele_id_os_p, ObjEqp.tb_eq_ele_tag, ObjEqp.tb_eq_ele_tipo,
@@ -4116,6 +4119,9 @@ def create_dict_calc_cabos_bt(ObjLig: TbLigacao, ObjConfigCC: TbConfigCalcCabosB
                                                  tb_ali_aux_id_tali=ObjLig.tb_lig_id_tali)
         if not ObjAliAux.tb_ali_aux_tensao:
             error = True
+    else:
+        if not ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao:
+            error = True
     if not error:
         kwargs_func_calc = {
             'circuito': '-',
@@ -4215,7 +4221,8 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
     """
     desc_status, status_gtag = '', ''
     error_in_update_pot = update_or_create_pot_in_wats_carga(ObjLig)
-    tensao_carga = float(ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao or 0)
+    ObjTali = ObjLig.tb_lig_id_tali
+    tensao_carga = float(ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao or 0) if ObjTali.tb_tali_nome == 'PRIN' else float(TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele, tb_ali_aux_id_tali=ObjTali).tb_ali_aux_tensao or 0)
     tensao_funcao = float(ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tensao or 0)
     if ((tensao_carga + delta_float) < tensao_funcao) or ((tensao_carga - delta_float) > tensao_funcao):
         status_gtag = status_error_gcabos
@@ -4870,7 +4877,7 @@ def export_lista_cabos(self, os_num, area, cols_selected, debug=False):
             cell_origem.fill = bg_color_origem
             cell_origem.font = format_str_origem
             cell_origem.alignment = align_cells_origem
-            sheet_working.merge_cells(f'A{line_insert_values}:R{line_insert_values}')
+            sheet_working.merge_cells(f'A{line_insert_values}:Q{line_insert_values}')
             for dict_datas_cabo in datas_for_excel_export[sheet_names][origem]:
                 line_insert_values += 1
                 for col in dict_datas_cabo:
@@ -4917,9 +4924,11 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
         cub_gav_orig = return_cub_gav_in_lig(ObjLig)
         dest = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag
         cub_gav_dest = return_cub_gav_in_lig(ObjLig, True)
-        funcao = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_nome
         tipo_cabo_func = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_id_tc.tb_tc_f_nome
         search_cabos = TbListaCabos.objects.filter(tb_lista_cabos_id_lig=ObjLig)
+        desc_func = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_desc if ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_desc else '-'
+        obs_eqp = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_obs if ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_obs else '-'
+        notas = desc_func if ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo != 'ALIMENTACAO' else obs_eqp
         if search_cabos:
             ObjLc = search_cabos[first_element_queryset]
             for ObjLcTags in TbListaCabosTags.objects.filter(tb_lc_tags_id_lc=ObjLc):
@@ -4930,7 +4939,7 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
                 dict_append[key_bobina_export_lc] = return_bobiba_in_cabo()
                 dict_append[key_tipo_export_lc] = ObjLcTags.tb_lc_tags_isol
                 dict_append[key_class_isol_export_lc] = f'{ObjLcTags.tb_lc_tags_class_isol} kV' if not 'kV' in ObjLcTags.tb_lc_tags_class_isol or not 'KV' in ObjLcTags.tb_lc_tags_class_isol else ObjLcTags.tb_lc_tags_class_isol
-                dict_append[key_formacao_export_lc] = discover_formacao_cabo_exists(ObjLc.tb_lista_cabos_method_calc, ObjLig)
+                dict_append[key_formacao_export_lc] = discover_formacao_cabo_exists(ObjLc.tb_lista_cabos_method_calc, ObjLig, pdms=True)
                 dict_append[key_sec_export_lc] = ObjLcTags.tb_lc_tags_sec_calc
                 dict_append[key_veia_export_lc] = return_veia_in_cabo()
                 dict_append[key_origem_export_lc] = origem
@@ -4939,9 +4948,8 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
                 dict_append[key_gav_dest_export_lc] = cub_gav_dest
                 dict_append[key_dist_export_lc] = get_distance_for_use_parameter(ObjLig)
                 dict_append[key_percurso_export_lc] = '-' if not TbRotaPdms.objects.filter(tb_r_pdms_id_lig=ObjLig) else TbRotaPdms.objects.get(tb_r_pdms_id_lig=ObjLig).tb_r_pdms_rota
-                dict_append[key_notas_export_lc] = '-'
+                dict_append[key_notas_export_lc] = notas
                 dict_append[key_rev_export_lc] = 0
-                dict_append[key_funcao_export_lc] = funcao
                 all_alis_in_area[tipo_cabo_func][ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag].append(dict_append)
         else:
             dict_append = {}
@@ -4951,7 +4959,7 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
             dict_append[key_gav_origem_export_lc] = cub_gav_orig
             dict_append[key_destino_export_lc] = dest
             dict_append[key_gav_dest_export_lc] = cub_gav_dest
-            dict_append[key_funcao_export_lc] = funcao
+            dict_append[key_notas_export_lc] = notas
             for key in keys_not_use_in_cabo_not_generate:
                 dict_append[key] = '-'
             all_alis_in_area[tipo_cabo_func][ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag].append(dict_append)
