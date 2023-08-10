@@ -900,14 +900,14 @@ class LigEqps(APIView):
     def put(self, request):
         DatasFront = json.loads(request.data['data'])
         OsNum = request.COOKIES['OS']
-        msg_return = make_a_call_eqps(DatasFront['Destino'], DatasFront['Origem'], DatasFront['Func'], DatasFront['SinalAcess'], OsNum, DatasFront['IdLig'])
+        msg_return = make_a_call_eqps(DatasFront['Destino'], DatasFront['Origem'], DatasFront['Func'], DatasFront['SinalAcess'], OsNum, DatasFront['IdLig'], DatasFront['gera_cabo_lig'])
         return Response(msg_return)
 
     def post(self, request):
         DatasFront = json.loads(request.data['data'])
         OsNum = request.COOKIES['OS']
         msg_return = create_lig(DatasFront['Destino'], DatasFront['Origem'], DatasFront['Func'],
-                                      DatasFront['SinalAcess'], OsNum, DatasFront['IdLig'])
+                                      DatasFront['SinalAcess'], OsNum, DatasFront['IdLig'], DatasFront['gera_cabo_lig'])
         return Response(msg_return)
 
 

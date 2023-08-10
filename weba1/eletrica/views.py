@@ -572,7 +572,8 @@ class RetornaEquipOrigTag(View):
         EquipsOrigReturn = [
             {'id_lig': obj.pk, 'id': obj.tb_lig_id_dest_eq_ele.pk, 'tag': obj.tb_lig_id_dest_eq_ele.tb_eq_ele_tag,
              'tipo_func': obj.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo,
-             'func': obj.tb_lig_id_fos.tb_fos_id_fg.tb_fg_nome, 'sinal_acess': get_sinal_or_acess_lig(obj)} for obj in
+             'func': obj.tb_lig_id_fos.tb_fos_id_fg.tb_fg_nome, 'sinal_acess': get_sinal_or_acess_lig(obj),
+             'gera_cabos_lig': not obj.tb_lig_gera_cabos} for obj in
             SearchLigInEquip]
         return JsonResponse({'EquipsMorrings': EquipsOrigReturn})
 

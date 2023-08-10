@@ -248,6 +248,7 @@ CREATE TABLE IF NOT EXISTS tb_ligacao(
     tb_lig_id_sos INT,
     tb_lig_id_fos INT NOT NULL,
     tb_lig_id_tali INT NOT NULL,
+    tb_lig_gera_cabos int NOT NULL default 1,
     PRIMARY KEY (tb_lig_id),
     UNIQUE KEY (tb_lig_id_orig_eq_ele, tb_lig_id_dest_eq_ele, tb_lig_id_fos),
     FOREIGN KEY (tb_lig_id_tali) REFERENCES  tb_tipo_alimentacao(tb_tali_id) ON DELETE CASCADE ,
