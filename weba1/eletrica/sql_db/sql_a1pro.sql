@@ -1143,7 +1143,7 @@ CREATE TABLE if NOT EXISTS tb_plano_de_corte_area(
     tb_plano_corte_id_class_isol INT NOT NULL,
     tb_plano_corte_id_isol INT NOT NULL,
     tb_plano_corte_id_sec INT NOT NULL,
-    tb_plano_corte_id_plan_bobina INT NOT NULL,
+    tb_plano_corte_bobina_name varchar(50) NOT NULL,
     tb_plano_corte_comprimento FLOAT NOT NULL,
     tb_plano_corte_formacao VARCHAR(30) NOT NULL,
     tb_plano_corte_id_bobina INT NOT NULL,
@@ -1153,24 +1153,21 @@ CREATE TABLE if NOT EXISTS tb_plano_de_corte_area(
     FOREIGN KEY(tb_plano_corte_id_isol) REFERENCES tb_isol(tb_isol_id) ON DELETE CASCADE,
     FOREIGN KEY(tb_plano_corte_id_sec) REFERENCES tb_secao_nominal_cabos(tb_sec_nc_id) ON DELETE CASCADE,
     FOREIGN KEY(tb_plano_corte_id_bobina) REFERENCES tb_bobinas(tb_bobinas_id) ON DELETE CASCADE,
-    FOREIGN KEY(tb_plano_corte_id_plan_bobina) REFERENCES tb_plano_de_corte_bobina(tb_plano_corte_bobina_id) ON DELETE CASCADE,
-    UNIQUE KEY(tb_plano_corte_id_class_isol, tb_plano_corte_id_isol, tb_plano_corte_id_sec, tb_plano_corte_id_plan_bobina, tb_plano_corte_formacao, tb_plano_corte_id_bobina)
+    UNIQUE KEY(tb_plano_corte_id_class_isol, tb_plano_corte_id_isol, tb_plano_corte_id_sec, tb_plano_corte_bobina_name, tb_plano_corte_formacao, tb_plano_corte_id_bobina)
 );
 
+CREATE TABLE IF NOT EXISTS tb_plano_de_corte_cabos (
+  tb_plano_corte_cabos_id int NOT NULL AUTO_INCREMENT,
+  tb_plano_corte_cabos_id_bobina int NOT NULL,
+  tb_plano_corte_cabos_desc varchar(100) NOT NULL,
+  PRIMARY KEY (tb_plano_corte_cabos_id),
+  FOREIGN KEY (tb_plano_corte_cabos_id_bobina) REFERENCES tb_plano_de_corte_area(tb_plano_corte_id) ON DELETE CASCADE
+)
 
-CREATE TABLE if NOT EXISTS tb_plano_de_corte_bobina(
-    tb_plano_corte_bobina_id INT auto_increment,
-    tb_plano_corte_bobina_name VARCHAR(100) NOT NULL,
-    PRIMARY KEY(tb_plano_corte_bobina_id)
-);
-
-
-CREATE TABLE if NOT EXISTS tb_plano_de_corte_cabos(
-    tb_plano_corte_cabos_id INT auto_increment,
-    tb_plano_corte_cabos_id_bobina INT NOT NULL,
-    tb_plano_corte_cabos_id_lc_tags INT NOT NULL,
-    tb_plano_corte_cabos_desc VARCHAR(100) NOT NULL,
-
-    PRIMARY KEY(tb_plano_corte_cabos_id),
-    FOREIGN KEY(tb_plano_corte_cabos_id_bobina) REFERENCES tb_plano_de_corte_bobina(tb_plano_corte_bobina_id) ON DELETE CASCADE
-);
+CREATE TABLE IF NOT EXISTS tb_plano_de_corte_cabos_lixeira (
+  tb_plano_corte_cabos_id int NOT NULL AUTO_INCREMENT,
+  tb_plano_corte_cabos_id_bobina int NOT NULL,
+  tb_plano_corte_cabos_desc varchar(100) NOT NULL,
+  PRIMARY KEY (tb_plano_corte_cabos_id),
+  FOREIGN KEY (tb_plano_corte_cabos_id_bobina) REFERENCES tb_plano_de_corte_area(tb_plano_corte_id) ON DELETE CASCADE
+)

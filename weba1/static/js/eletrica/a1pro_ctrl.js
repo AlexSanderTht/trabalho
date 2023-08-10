@@ -1293,12 +1293,32 @@ function ScreenControleTipicos(){
 
 function ScreenCadastroPlanoDeCorte(){
     let os_selected = $('#pro-os').val()
-    if(os_selected !== 'none'){
-        window.open('PlanoDeCorte/', '_self')
+    let area_selected = $('#pro-area').val()
+    if(os_selected !== 'none' && area_selected !== 'none'){
+        $.ajax({
+            type: "GET",
+            url: "PlanoDeCorte/",
+            dataType: 'json',
+            data: {},
+            success: function (data){
+                let chave = Object.keys(data)[0]
+                let valor = data[chave]
+
+                if ('success' === chave) {
+                    window.open('PlanoDeCorte/Render/', '_self')
+                } else {
+                    swal({
+                        text: valor,
+                        icon: "error",
+                        button: false
+                    })
+                }
+            }
+        });
     }
     else{
         swal({
-            text: 'Favor selecione uma OS!!',
+            text: 'Favor selecione uma OS e Area!!',
             icon: "error",
             button: 'Fechar'
         })
