@@ -444,7 +444,7 @@ def return_tb_acessorios_os(tb_acessorios: TbAcessorios, tb_os: TbOsProjeto, reg
 def return_tb_ligacao(EquipOrig: TbEquipEletric, EquipDest: TbEquipEletric, FuncaoOs: TbFuncaoOs, TipoLigacao,
                       GavOrig=None,
                       GavDest=None, AcessOs=None,
-                      Sinal_os=None, register=True):
+                      Sinal_os=None, register=True, gera_cabos=True):
     """
     Função para retornar TbLigacao ou para deletar a ligação criada.
     :param EquipOrig: obj() TbEquipamento de origem
@@ -463,7 +463,7 @@ def return_tb_ligacao(EquipOrig: TbEquipEletric, EquipDest: TbEquipEletric, Func
             tb_lig = tb_lig[first_element_queryset]
         else:
             tb_lig = TbLigacao(tb_lig_id_orig_eq_ele=EquipOrig, tb_lig_id_dest_eq_ele=EquipDest, tb_lig_id_fos=FuncaoOs,
-                               tb_lig_id_tali=TipoLigacao)
+                               tb_lig_id_tali=TipoLigacao, tb_lig_gera_cabos=gera_cabos)
             tb_lig.save()
         tb_lig.tb_lig_id_orig_gav = GavOrig
         tb_lig.tb_lig_id_dest_gav = GavDest
@@ -598,7 +598,7 @@ def return_tb_equip_eletric(Os: TbOsProjeto, TagEquip, TipoEquip, TipoLigacao=No
                             value == type_equip_trafo or value == type_equip_barramento:
                         tb_equip.tb_eq_ele_tipo = value
                 elif key == key_gerar_cabo:
-                    tb_equip.tb_eq_ele_gerar_cabo = int(value)
+                    tb_equip.tb_eq_ele_gerar_cabo = True
             if is_lig_aux:
                 tb_ali_aux.save()
             else:
@@ -1284,7 +1284,7 @@ def put_dados(dataframe: DataFrame):
             return_tb_ligacao(EquipOrig, EquipDest, GavOrig=GavOr,
                               GavDest=GavDt, Sinal_os=sinal_equip, AcessOs=acessorio_equip,
                               FuncaoOs=row[column_aux_import_funcao_os],
-                              TipoLigacao=row[column_aux_import_tipo_alimentacao])
+                              TipoLigacao=row[column_aux_import_tipo_alimentacao], gera_cabos=True)
         else:
             tb_ligacao = tb_ligacao[first_element_queryset]
             tb_ligacao.tb_lig_id_orig_gav = GavOr
@@ -2090,7 +2090,7 @@ def filter_paineis_os(tipopn, all_paineis):
     return paineis
 
 
-def make_a_call_eqps(Destino, Origem, Func, SinalAcess, Osnum, IdLig):
+def make_a_call_eqps(Destino, Origem, Func, SinalAcess, Osnum, IdLig, gera_cabo_lig):
     """
     Cria ou atualiza ligação entre equipamentos.
     param Destino: Dicionario com os dados do equipamento de destino
@@ -2098,6 +2098,7 @@ def make_a_call_eqps(Destino, Origem, Func, SinalAcess, Osnum, IdLig):
     param Func: id Função da ligação
     param SinalAcess: Id do Sinal ou Acessorio, se a função for de sinal é do sinal, se é de acessorio ja é obvio
     param Osnum: Número da OS
+    gera_cabo_lig -> booleano para gerar ou não cabos
     return msg_return: Mensagem avisando o que ocorreu na função
     """
     ObjOs = TbOsProjeto.objects.get(tb_os_p_num=Osnum)
@@ -2113,7 +2114,7 @@ def make_a_call_eqps(Destino, Origem, Func, SinalAcess, Osnum, IdLig):
         TypesFunc[TypeFuncLig] = TbSinaisOs.objects.get(pk=SinalAcess)
     elif TypeFuncLig == 'ACESSORIO':
         TypesFunc[TypeFuncLig] = TbAcessoriosOs.objects.get(pk=SinalAcess)
-
+    gerar_cabo = True if not gera_cabo_lig else False
     # Vericando se vai ter que cadastrar cubiculos e gavetas
     CubDest = None
     GavDest = None
@@ -2156,6 +2157,7 @@ def make_a_call_eqps(Destino, Origem, Func, SinalAcess, Osnum, IdLig):
             Lig.tb_lig_id_acess_os = TypesFunc['ACESSORIO']
             Lig.tb_lig_id_sos = TypesFunc['SINAL']
             Lig.tb_lig_id_tali = TipoAlim
+            Lig.tb_lig_gera_cabos = gerar_cabo
             Lig.save()
             complement_str = 'atualizada'
             msg_return = 'Ligação entre ' + EqpDest.tb_eq_ele_tag + ' e ' + EqpOrig.tb_eq_ele_tag + ' ' + complement_str + ' com sucesso!!'
@@ -2167,7 +2169,7 @@ def make_a_call_eqps(Destino, Origem, Func, SinalAcess, Osnum, IdLig):
         res = {'success': False, 'return': msg_return}
         return res
 
-def create_lig(Destino, Origem, Func, SinalAcess, Osnum, IdLig):
+def create_lig(Destino, Origem, Func, SinalAcess, Osnum, IdLig, gera_cabo_lig):
     """
         Cria ou atualiza ligação entre equipamentos.
         param Destino: Dicionario com os dados do equipamento de destino
@@ -2175,6 +2177,7 @@ def create_lig(Destino, Origem, Func, SinalAcess, Osnum, IdLig):
         param Func: id Função da ligação
         param SinalAcess: Id do Sinal ou Acessorio, se a função for de sinal é do sinal, se é de acessorio ja é obvio
         param Osnum: Número da OS
+        param gera_cabo_lig -> booleano para gerar ou não cabos
         return msg_return: Mensagem avisando o que ocorreu na função
         """
     ObjOs = TbOsProjeto.objects.get(tb_os_p_num=Osnum)
@@ -2183,6 +2186,7 @@ def create_lig(Destino, Origem, Func, SinalAcess, Osnum, IdLig):
     ObjStatus = TbStatus.objects.get(tb_stt_nome=Destino['Status'])
     EqpDest.tb_eq_ele_id_stt = ObjStatus
     EqpDest.save()
+    gerar_cabo = True if not gera_cabo_lig else False
     Funcao = TbFuncaoOs.objects.get(pk=Func)
     TypeFuncLig = Funcao.tb_fos_id_fg.tb_fg_tipo
     TypesFunc = {'SINAL': None, 'ACESSORIO': None}
@@ -2227,7 +2231,8 @@ def create_lig(Destino, Origem, Func, SinalAcess, Osnum, IdLig):
             RegisterLig = TbLigacao(tb_lig_id_dest_eq_ele=EqpOrig, tb_lig_id_orig_eq_ele=EqpDest,
                                     tb_lig_id_orig_gav=GavDest,
                                     tb_lig_id_dest_gav=GavOrigem, tb_lig_id_acess_os=TypesFunc['ACESSORIO'],
-                                    tb_lig_id_sos=TypesFunc['SINAL'], tb_lig_id_fos=Funcao, tb_lig_id_tali=TipoAlim)
+                                    tb_lig_id_sos=TypesFunc['SINAL'], tb_lig_id_fos=Funcao, tb_lig_id_tali=TipoAlim,
+                                    tb_lig_gera_cabos=gerar_cabo)
             RegisterLig.save()
             complement_str = 'criada'
             msg_return = 'Ligação entre ' + EqpDest.tb_eq_ele_tag + ' e ' + EqpOrig.tb_eq_ele_tag + ' ' + complement_str + ' com sucesso!!'
@@ -2239,7 +2244,8 @@ def create_lig(Destino, Origem, Func, SinalAcess, Osnum, IdLig):
                 RegisterLig = TbLigacao(tb_lig_id_dest_eq_ele=EqpOrig, tb_lig_id_orig_eq_ele=EqpDest,
                                         tb_lig_id_orig_gav=GavDest,
                                         tb_lig_id_dest_gav=GavOrigem, tb_lig_id_acess_os=TypesFunc['ACESSORIO'],
-                                        tb_lig_id_sos=TypesFunc['SINAL'], tb_lig_id_fos=Funcao, tb_lig_id_tali=TipoAlim)
+                                        tb_lig_id_sos=TypesFunc['SINAL'], tb_lig_id_fos=Funcao, tb_lig_id_tali=TipoAlim,
+                                        tb_lig_gera_cabos=gerar_cabo)
                 RegisterLig.save()
                 complement_str = 'criada'
                 msg_return = 'Ligação entre ' + EqpDest.tb_eq_ele_tag + ' e ' + EqpOrig.tb_eq_ele_tag + ' ' + complement_str + ' com sucesso!!'
@@ -2284,7 +2290,8 @@ def return_eqp_orig_and_lig_info(id_lig):
                    'Orig': {'Cub': CubOrig,
                             'Gav': GavOrig,
                             'Eqp': EqpOrig,
-                            'TypeEqp': TypeEqpOrig}}
+                            'TypeEqp': TypeEqpOrig},
+                   'gerar_cabos': not Lig.tb_lig_gera_cabos}
     return DatasReturn
 
 
@@ -3465,7 +3472,7 @@ def create_tags_with_method_calc_tbr(ObjLig: TbLigacao):
     @return: Status do calculo, Descrição do calculo
     @rtype: tuple
     """
-    if bool(ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_gerar_cabo) and bool(ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_gerar_cabo):
+    if bool(ObjLig.tb_lig_gera_cabos):
         quant, sec, desc_error = return_sec_quant_polaridade_in_lig(ObjLig)
         if quant and sec:
             sec = float(str(sec.replace(',', '.')))
@@ -3506,7 +3513,7 @@ def create_tags_with_method_calc_tbr(ObjLig: TbLigacao):
             desc_status = desc_error
             status_gtag = status_error_gcabos
     else:
-        desc_status = 'Algum dos equipamentos dessa ligação está setado para não gerar o cabo'
+        desc_status = 'Ligação setada para não ser feito o cálculo do cabo'
         status_gtag = status_error_gcabos
     return desc_status, status_gtag
 
@@ -4218,7 +4225,7 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
         status_gtag = status_error_gcabos
         desc_status = 'Há uma diferença entre as tensões da carga e da função da ligação'
         return desc_status, status_gtag
-    if bool(ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_gerar_cabo) and bool(ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_gerar_cabo):
+    if bool(ObjLig.tb_lig_gera_cabos):
         if not error_in_update_pot:
             FuncaoOs = ObjLig.tb_lig_id_fos
 
@@ -4238,8 +4245,11 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
                         id_tipo_cabo = cc_md.TbTipoCaboLigacao.objects.filter(Q(tb_tcl_id_sis_lig=ObjSistema),
                                                                               ~Q(tb_tcl_tipo='UNIPOLAR'))[
                             first_element_queryset].pk
-                        id_tipo_cabo_uni = cc_md.TbTipoCaboLigacao.objects.filter(tb_tcl_id_sis_lig=ObjSistema,
-                                                                                  tb_tcl_tipo='UNIPOLAR')[first_element_queryset].pk
+                        try:
+                            id_tipo_cabo_uni = cc_md.TbTipoCaboLigacao.objects.filter(tb_tcl_id_sis_lig=ObjSistema,
+                                                                                      tb_tcl_tipo='UNIPOLAR')[first_element_queryset].pk
+                        except IndexError:
+                            id_tipo_cabo_uni = id_tipo_cabo
                         if ObjConfigCC.tb_c_cc_bt_unipolar_checked == 'POT':
                             if ObjConfigCC.tb_c_cc_bt_uni_pot_value:
                                 pot_carga = update_or_create_pot_in_wats_carga(ObjLig, True)
@@ -4354,7 +4364,7 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
             desc_status = 'Está faltando preencher alguns campos da carga!!'
     else:
         status_gtag = status_error_gcabos
-        desc_status = 'Algum dos equipamentos dessa ligação está setado para não gerar os cabos'
+        desc_status = 'Ligação está setada para não gerar o cabo'
     return desc_status, status_gtag
 
 

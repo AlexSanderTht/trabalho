@@ -60,6 +60,8 @@ async function FillInfoLigacao(IdLigacao) {
         let InfoLig = DatasReturned['LigInfos']
         await AutoFillOrig(InfoLig)
         await WorkingFuncCubsGavs(InfoLig)
+        document.getElementById('ligs_gerar_cabos').checked = InfoLig['gerar_cabos']
+
         document.getElementById('IdLig').value = IdLigacao
 
     } catch (e) {
@@ -486,7 +488,7 @@ function GetDatasLig(){
     var EqpOrigSubArea = $('#CargaSubAreaOrigem').val()
     var EqpOrigCub = document.getElementById('CargaCubiculoOrigem').value
     var EqpOrigGav = document.getElementById('CargaGavetaOrigem').value
-
+    let gera_cabos_lig = document.getElementById("ligs_gerar_cabos").checked
     //Verificação
     if(EqpDest == "none"){
         Errors.push('Selecione um Equipamento de Destino')
@@ -525,7 +527,7 @@ function GetDatasLig(){
             'Cub': EqpOrigCub,
             'Gav': EqpOrigGav
         }
-        return {'Destino': Destino, 'Origem': Origem, 'Func': Func, 'SinalAcess': SinalAcess, 'IdLig': document.getElementById('IdLig').value}
+        return {'Destino': Destino, 'Origem': Origem, 'Func': Func, 'SinalAcess': SinalAcess, 'IdLig': document.getElementById('IdLig').value, 'gera_cabo_lig': gera_cabos_lig }
     }
 }
 

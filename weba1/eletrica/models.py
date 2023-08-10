@@ -334,6 +334,7 @@ class TbLigacao(models.Model):
     tb_lig_id_sos = models.ForeignKey('TbSinaisOs', models.DO_NOTHING, db_column='tb_lig_id_sos', blank=True, null=True)
     tb_lig_id_fos = models.ForeignKey(TbFuncaoOs, models.DO_NOTHING, db_column='tb_lig_id_fos')
     tb_lig_id_tali = models.ForeignKey(TbTipoAlimentacao, models.DO_NOTHING, db_column='tb_lig_id_tali')
+    tb_lig_gera_cabos = models.IntegerField()
     objects: models.Manager()
 
     class Meta:
