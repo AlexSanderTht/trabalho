@@ -507,13 +507,15 @@
                     const searchElement = parentSupremeElement.querySelector('[data-coil-comp="comp"]')
                     const configCoilCable = parentSupremeElement.dataset.configCable
                     const configElementCable = droppedElement.children[0].dataset.configCable
+                    const searchDroppedElelment = droppedElement.querySelector('[data-sortable-cable="cabo"]')
                     var ctrl = 0
 
                     if (searchElement) {
                         var maxCompBobina = parseFloat(searchElement.title)
                         var currentCompBobina = parseFloat(searchElement.innerText.split('Comp.(m): ')[1])
+                        var total = parseFloat(searchDroppedElelment.title) + currentCompBobina
 
-                        if (currentCompBobina > maxCompBobina || configCoilCable !== configElementCable) {
+                        if (total > maxCompBobina || configCoilCable !== configElementCable) {
                             // Não permite o drop
                             ctrl = 1
                             if (configCoilCable !== configElementCable) {
