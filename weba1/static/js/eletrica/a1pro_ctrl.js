@@ -437,11 +437,12 @@ function VerifyAndGetDatasOs(update){
     const sep = document.getElementById('os-sep').value
     const client = document.getElementById('os-client').value
     const project = document.getElementById('os-project').value
-    const num_proj = document.getElementById('os-project-num').value
+    const num_proj = '-'
     const desc = document.getElementById('os-desc-prj').value
     const initials_client = document.getElementById('os-client-initials').value
     const unid_fabril = document.getElementById('os-unid-fabril').value
     const path = document.getElementById('os-path').value
+
     if(num===""||project===""||client===""||path===""||num_proj===""){
         Errors.push("Os campos de Número, Projeto, Cliente e Pasta da OS são obrigatorios")
     }
