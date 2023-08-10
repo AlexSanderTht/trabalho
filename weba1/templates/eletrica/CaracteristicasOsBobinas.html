@@ -13,7 +13,7 @@
               <label for="os_carac_tipo_cabo">Tipo de Cabo:</label>
               <select class="form-control" id="os_carac_tipo_cabo" onchange="ChangeTipoCaboFolga()">
                 <option value="0">---</option>
-                {% for id, value in secao.items %}
+                {% for id, value in tipos_cabo.items %}
                   <option value="{{id}}">{{value}}</option>
                 {% endfor %}
               </select>

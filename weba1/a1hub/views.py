@@ -328,6 +328,7 @@ class GerenciamentoTasks(View):
         elif name_task[0] == 'cg_to_per':
             # Chama a função de tb_cadastro_geral (db_intranet) para tb_person (db_a1hub)
             task = intranet_to_hub_cg.delay()
+            # task = intranet_to_hub_cg()
             save_task_user_id(task)
 
         elif name_task[0] == 'os_to_so':

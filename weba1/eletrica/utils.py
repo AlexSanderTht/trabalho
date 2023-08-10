@@ -1,5 +1,3 @@
-import json
-import logging
 from datetime import timezone, timedelta
 from win32com import client
 import numpy as np
@@ -7,12 +5,10 @@ import openpyxl
 import pandas
 import xlwings
 import pythoncom
+from openpyxl.styles import Border, Side, Font, Alignment, PatternFill
 from a1hub.models import TbServiceOrder
-
 from calc_cabos.utils import calc_cabos_bt, calc_cabos_mt, discover_formacao_cabo_mt
-
 import calc_cabos.models as cc_md
-from os import mkdir
 
 from django.utils.datetime_safe import datetime
 from openpyxl import load_workbook
@@ -29,7 +25,6 @@ from django.db import transaction
 from django.db.models import Q
 from django.db import IntegrityError
 from django.shortcuts import render
-from a1hist.defines import dir_path_htdocs
 from openpyxl.utils import get_column_letter, column_index_from_string
 import xlrd
 from time import sleep
@@ -37,6 +32,7 @@ import xlwings as xw
 import shutil
 import pythoncom
 import copy
+from threadlocals.threadlocals import get_current_request
 
 
 def return_list(tb, info=None):
@@ -4485,7 +4481,7 @@ def salva_codigos_sinais_a1mat(ctrl, os_num, id_sinal, cod_sinal):
 
 def salva_codigos_acessorio_a1mat(ctrl, os_num, id_acesorio, cod_acessorio):
     acessorio = TbAcessoriosOs.objects.get(tb_acess_os_id_acess=id_acesorio, tb_acess_os_id_os_p=os_num)
-    obj_acess = TbImportacaoAcessorios.objects.filter(tb_imp_sin_id_os=acessorio.tb_acess_os_id)
+    obj_acess = TbImportacaoAcessorios.objects.filter(tb_imp_acess_os=acessorio.tb_acess_os_id)
 
     if obj_acess.exists():
         obj = obj_acess[0]
@@ -5711,3 +5707,144 @@ def register_tags_default_in_db_a1pro(self):
             tb_manage_tags.save()
 
     print('Tags verificadas e cadastradas em tb_gt_manage_tags_templates.')
+
+@shared_task(bind=True, name='eletrica.utils.cadastro_de_bobinas_lote')
+def cadastro_de_bobinas_lote(self, file, debug=False):
+    """
+    Esta função percorre o modelo Excel de Bobinas
+    e cadastra os valores conforme a validação do preenchimento
+    """
+    # Cria o celery recorder
+    if not debug:
+        progress = ProgressRecorder(cadastro_de_bobinas_lote)
+        progress.set_progress(1, 5, 'Verificando permissão de cadastro...')
+        sleep(1)
+
+    try:
+        document = pd.read_excel(file, sheet_name="BOBINAS", header=9, usecols='A:Z')
+    except:
+        return {'error': 'Não foi possível abrir o arquivo, pois esta diferente do padrão!'}
+
+    required_header_columns_template = ['ISOLAÇÃO', 'CL. ISOLAÇÃO', 'FORMAÇÃO', 'TIPO FORMAÇÃO',
+                                        'SEÇÃO (mm²)', 'FABRICANTE', 'COMPRIMENTO', 'CÓDIGO A1']
+
+    # Filtra as colunas que não contêm 'Unnamed'
+    document = document.filter(regex=r'^(?!Unnamed)')
+
+    if [item for item in list(document.columns)[:14] if 'Unnamed' not in item] != required_header_columns_template:
+        return {'error': 'O Cabeçalho do arquivo que você enviou não está conforme o padrão!'}
+
+    if document.empty:
+        return {'error': 'Preencha o arquivo para prosseguir com o cadastro!'}
+
+    # Lista de tipagem das colunas
+    list_type_validation = ['string', 'string', 'string', 'string', 'numeric', 'string', 'numeric', 'string']
+
+    # Cria lista de erros vazia
+    dict_errors = {}
+    list_error = []
+
+    # Atualiza o status do celery
+    if not debug:
+        progress.set_progress(3, 5, 'Verificando preenchimento do arquivo...')
+        sleep(1)
+
+    # Verifica se cada coluna tem o tipo de dados correto
+    for col, dtype in zip(required_header_columns_template, list_type_validation):
+        # Verifica se a coluna não contém NaN
+        if not document[col].isnull().values.any():
+            if dtype == 'numeric':
+                is_correct = pd.to_numeric(document[col], errors='coerce').notnull().all()
+            else:
+                is_correct = document[col].apply(lambda x: isinstance(x, str)).all()
+
+            if not is_correct:
+                index = document.loc[~document[col].apply(
+                    lambda x: isinstance(x, str) if dtype == 'string' else pd.Series(
+                        pd.to_numeric(x, errors='coerce')).notnull().all())].index.tolist()
+                dtype = 'número' if dtype == 'numeric' else 'texto'
+                value = document[col][index[0]]
+                list_error.append(
+                    f"A coluna '{col}' deve ser do tipo {dtype} \n ( linha: '{index[0]}', valor: '{value}' ) \n ")
+                dict_errors['error'] = list_error
+
+        elif col in required_header_columns_template and document[col].isna().any():
+            linhas = document.loc[document[col].isnull()].index.tolist()
+            list_error.append(
+                f"A coluna'{col}' possui dados vazios \n ( linha(s): '{linhas if len(linhas) > 1 else linhas[0]}' ) \n ")
+            dict_errors['error'] = list_error
+
+    # Verifica se foram encontrados erros de tipagem
+    if bool(dict_errors):
+        return dict_errors
+
+    # Listas de dados necessários
+    list_isol = [ObjIsol.tb_isol_material for ObjIsol in TbIsol.objects.all()]
+    list_cl_isol = [ObjClassIsol.tb_list_ci_desc for ObjClassIsol in TbListClasseIsol.objects.all()]
+    list_formacao = ['1 x 1', '1 x 2', '1 x 3', '1 x 3 + SH', '1 x 4', '1 x 5']
+    list_tipo_formacao = ['SINAL/ACESSORIO', 'ALIMENTAÇÃO']
+    list_secao = [ObjSec.tb_sec_nc_mm2 for ObjSec in TbSecaoNominalCabos.objects.all()]
+    list_fabricante = [j.tb_fabg_nome for i in TbFabricantesOs.objects.filter(tb_fab_os_id_os__tb_os_p_num=get_current_request().COOKIES['OS'])
+                       for j in TbFabricantesGeral.objects.filter(pk=i.tb_fab_os_id_fabg)]
+    list_verification = [list_isol, list_cl_isol, list_formacao, list_tipo_formacao, list_secao, list_fabricante]
+
+    # Verificar os valores das listas nas colunas correspondentes do DataFrame
+    for list_valid, name_column in zip(list_verification, required_header_columns_template):
+        error_rows = document.loc[~document[name_column].isin(list_valid)]
+        for index, row in error_rows.iterrows():
+            erro = f"Erro na coluna '{name_column}', linha {index}: '{row[name_column]}' não encontrado"
+            list_error.append(erro)
+    # Adiciona a lista de erros ao dicionário
+    dict_errors['error'] = list_error
+
+    # Verifica se foram encontrados erros de preenchimento
+    if bool(dict_errors):
+        return dict_errors
+
+    # Rescreve todos os valores NaN para '-'
+    document = document.fillna('-')
+
+    try:
+        # Iterar pelas linhas do arquivo
+        for index, row in document.iterrows():
+            # Atualiza o status do celery
+            if not debug:
+                progress.set_progress(4 + (index/len(document.index)), 5, 'Salvando cadastros - ' + str(index) + ' de ' + str(len(document.index)))
+                sleep(300 / 1000)
+
+            ObjClassIsol = TbListClasseIsol.objects.get(pk=row['CL. ISOLAÇÃO'])
+            ObjIsol = TbIsol.objects.get(pk=row['ISOLAÇÃO'])
+            ObjSecao = TbSecaoNominalCabos.objects.get(pk=row['SEÇÃO (mm²)'])
+            ObjFabricante = TbFabricantesOs.objects.get(pk=row['FABRICANTE'])
+
+            search_if_bobina_exists = TbBobinas.objects.filter(tb_bobinas_id_class_isol=ObjClassIsol,
+                                                               tb_bobinas_id_isol=ObjIsol,
+                                                               tb_bobinas_id_sec=ObjSecao,
+                                                               tb_bobinas_id_fab_os=ObjFabricante,
+                                                               tb_bobinas_formacao=row['FORMAÇÃO'])
+            if search_if_bobina_exists.exists():
+                ObjBobina = search_if_bobina_exists[0]
+                ObjBobina.tb_bobinas_id_class_isol = ObjClassIsol
+                ObjBobina.tb_bobinas_id_isol = ObjIsol
+                ObjBobina.tb_bobinas_id_sec = ObjSecao
+                ObjBobina.tb_bobinas_id_fab_os = ObjFabricante
+                ObjBobina.tb_bobinas_coda1 = row['CÓDIGO A1']
+                ObjBobina.tb_bobinas_comprimento = row['COMPRIMENTO']
+                ObjBobina.tb_bobinas_tipo_formacao = row['TIPO FORMAÇÃO']
+                ObjBobina.tb_bobinas_formacao = row['FORMAÇÃO']
+                ObjBobina.save()
+            else:
+                ObjBobina = TbBobinas(tb_bobinas_id_class_isol=ObjClassIsol,
+                                      tb_bobinas_id_isol=ObjIsol,
+                                      tb_bobinas_id_sec=ObjSecao,
+                                      tb_bobinas_id_fab_os=ObjFabricante,
+                                      tb_bobinas_coda1=row['CÓDIGO A1'],
+                                      tb_bobinas_comprimento=row['COMPRIMENTO'],
+                                      tb_bobinas_tipo_formacao=row['TIPO FORMAÇÃO'],
+                                      tb_bobinas_formacao=row['FORMAÇÃO'])
+                ObjBobina.save()
+
+        return {'success': 'Códigos cadastrados com sucesso'}
+
+    except Exception as e:
+        return {'error': f"Falha ao cadastrar bobinas. Erro: {str(e)}"}

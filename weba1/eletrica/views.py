@@ -43,6 +43,10 @@ from django.db.models import Q
 from .teste_tipicos import lista_tipicos
 import random
 from a1hub.utils import save_task_user_id
+from openpyxl.utils.dataframe import dataframe_to_rows
+from openpyxl.worksheet.datavalidation import DataValidation
+from django.forms.models import model_to_dict
+from .plano_de_corte import cadastro_de_bobinas_plano_de_corte
 
 
 def a1pro_list_options(requests):
@@ -1763,6 +1767,68 @@ class Bobinas(View):
                    'bobinas': bobinas}
         return render(request, 'eletrica/bobinas.html', context=context)
 
+    def post(self, request):
+        file = upload(request.FILES.get('filePlanoDeCorte'))
+
+        # task = cadastro_de_bobinas_lote(file, debug=True)
+        task = cadastro_de_bobinas_lote.delay(file)
+        save_task_user_id(task)
+        return JsonResponse({'task_id': task.id})
+
+class BobinasTemplateExcel(View):
+    def get(self, request):
+        # Cria arquivo temporário
+        temp = create_path()
+
+        # Origem do template Microsoft Excel
+        path = 'C:\\A1fer\\htdocs\\a1ferramentas\\templates\\eletrica\\template_bobinas.xlsx'
+
+        # Listas de dados necessários
+        list_isol = [ObjIsol.tb_isol_material for ObjIsol in TbIsol.objects.all()]
+        list_cl_isol = [ObjClassIsol.tb_list_ci_desc for ObjClassIsol in TbListClasseIsol.objects.all()]
+        list_formacao = ['1 x 1', '1 x 2', '1 x 3', '1 x 3 + SH', '1 x 4', '1 x 5']
+        list_tipo_formacao = ['SINAL/ACESSORIO', 'ALIMENTAÇÃO']
+        list_secao = [ObjSec.tb_sec_nc_mm2 for ObjSec in TbSecaoNominalCabos.objects.all()]
+        lists_validation = [list_isol, list_cl_isol, list_formacao, list_tipo_formacao, list_secao]
+        cell_names = ['B11', 'C11', 'D11', 'E11', 'F11']
+        sheet_names = ['Isolação', 'Cl. isolação', 'Formação', 'Tipo Formação', 'Seção']
+
+        # Carrega o arquivo Excel existente
+        workbook = load_workbook(path)
+
+        # Seleciona a planilha "BOBINAS"
+        worksheet_codes = workbook["BOBINAS"]
+
+        # Adiciona as listas em objetos DataValidation
+        for lista, cell_name, sheet_name in zip(lists_validation, cell_names, sheet_names):
+            try:
+                # Cria um dataframe com os dados a serem sobrescritos na planilha "Família"
+                data = {sheet_name: lista}
+                df = pd.DataFrame(data)
+
+                # Sobrescreve a tabela "family_name" na planilha "Família"
+                worksheet = workbook[sheet_name]
+                worksheet.delete_rows(1, worksheet.max_row)
+                for row in dataframe_to_rows(df, index=False, header=True):
+                    worksheet.append(row)
+
+                # Cria um objeto DataValidation com a lista de opções
+                validation = DataValidation(type="list", formula1=f"='{sheet_name}'!$A$1:$A${len(lista) + 1}")
+
+                # Adiciona a validação de dados na planilha "Códigos"
+                worksheet_codes.add_data_validation(validation)
+
+                # Associa a validação de dados à célula desejada
+                validation.add(cell_name)
+
+            except Exception as e:
+                print(f"Erro ao adicionar validação de dados na planilha {sheet_name}: {e}")
+
+        # Salva o arquivo Excel
+        workbook.save(f'{temp}\\template_bobinas.xlsx')
+        file = open(os.path.normpath(f'{temp}\\template_bobinas.xlsx'), 'rb')
+        return FileResponse(file, content_type='application/xlsx')
+
 
 class FabricantesGeral(View):
 
@@ -3027,3 +3093,256 @@ class GerenciarTagsTipicos(View):
             dict_message = {chave: ', '.join(valor) if isinstance(valor, list) else valor for chave, valor in dict_message.items()}
 
             return JsonResponse(dict_message)
+
+class PlanoDeCorte(View):
+    def get(self, request):
+        area = request.COOKIES['Area']
+        os_num = request.COOKIES['OS']
+
+        # Busca a area e verifica se a TAG existe
+        tb_area = TbArea.objects.filter(tb_area_nome=area, tb_area_id_os_p__tb_os_p_num=os_num)
+
+        # Verifica se não existe a Area
+        if not tb_area.exists():
+            return JsonResponse({'error': "Area não encontrada."})
+        else:
+            tb_sub_area = TbSubArea.objects.filter(tb_sub_area_id_area__in=tb_area)
+
+            # Verifica se não existe a SubArea
+            if not tb_sub_area.exists():
+                return JsonResponse({'error': "SubArea não encontrada."})
+            else:
+                tb_equip_sub_area = TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__in=tb_sub_area)
+
+                # Verifica se não existe o equipamento na subarea
+                if not tb_equip_sub_area.exists():
+                    return JsonResponse({'error': "Equipamento da SubArea não encontrado."})
+                else:
+                    tb_equipamento = TbEquipEletric.objects.filter(
+                        tb_eq_ele_tag__in=[i.tb_eq_sub_area_tag for i in tb_equip_sub_area])
+
+                    # Verifica se não existe a TAG
+                    if not tb_equipamento.exists():
+                        return JsonResponse({'error': "Equipamento não encontrado."})
+                    else:
+                        tb_ligacao = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__in=tb_equipamento)
+
+                        # Verifica se não existe o equipamento
+                        if not tb_ligacao.exists():
+                            return JsonResponse({'error': "Ligação não encontrada."})
+                        else:
+                            tb_lista_tag = TbListaCabos.objects.filter(tb_lista_cabos_id_lig__in=tb_ligacao)
+
+                            # Verifica se não existe a TAG
+                            if not tb_lista_tag.exists():
+                                return JsonResponse({'error': "Cabos não encontrados."})
+                            else:
+                                list_tags = [
+                                    {key: value if value is not None else 'null' for key, value in dict(item).items()}
+                                    for item in
+                                    TbListaCabosTags.objects.filter(tb_lc_tags_id_lc__in=tb_lista_tag).values()]
+
+                                # Verifica se não existe a TAG
+                                if not list_tags:
+                                    return JsonResponse({'error': "TAG's não encontradas."})
+                                else:
+                                    return JsonResponse({'success': ""})
+
+
+class PlanoDeCorteRender(View):
+    def get(self, request):
+        area = request.COOKIES['Area']
+        os_num = request.COOKIES['OS']
+        bobinas = TbBobinas.objects.all()
+
+        # Busca a area e verifica se a TAG existe
+        tb_area = TbArea.objects.filter(tb_area_nome=area, tb_area_id_os_p__tb_os_p_num=os_num)
+
+        # Verifica se não existe a Area
+        if not tb_area.exists():
+            return JsonResponse({'error': "Area não encontrada."})
+        else:
+            tb_lixeira = [j.tb_plano_corte_cabos_desc
+                          for j in TbPlanoDeCorteCabosLixeira.objects.filter(
+                    tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_area=tb_area[0].pk)]
+
+            tb_cabos_utilizados = [j.tb_plano_corte_cabos_desc
+                          for j in TbPlanoDeCorteCabos.objects.filter(
+                    tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_area=tb_area[0].pk)]
+
+            tb_sub_area = TbSubArea.objects.filter(tb_sub_area_id_area__in=tb_area)
+
+            # Verifica se não existe a SubArea
+            if not tb_sub_area.exists():
+                return JsonResponse({'error': "SubArea não encontrada."})
+            else:
+                tb_equip_sub_area = TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__in=tb_sub_area)
+
+                # Verifica se não existe o equipamento na subarea
+                if not tb_equip_sub_area.exists():
+                    return JsonResponse({'error': "Equipamento da SubArea não encontrado."})
+                else:
+                    tb_equipamento = TbEquipEletric.objects.filter(
+                        tb_eq_ele_tag__in=[i.tb_eq_sub_area_tag for i in tb_equip_sub_area])
+
+                    # Verifica se não existe a TAG
+                    if not tb_equipamento.exists():
+                        return JsonResponse({'error': "Equipamento não encontrado."})
+                    else:
+                        tb_ligacao = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__in=tb_equipamento)
+
+                        # Verifica se não existe o equipamento
+                        if not tb_ligacao.exists():
+                            return JsonResponse({'error': "Ligação não encontrada."})
+                        else:
+                            tb_lista_tag = TbListaCabos.objects.filter(tb_lista_cabos_id_lig__in=tb_ligacao)
+
+                            # Verifica se não existe a TAG
+                            if not tb_lista_tag.exists():
+                                return JsonResponse({'error': "Cabos não encontrados."})
+                            else:
+                                list_tags = [{key: value if value is not None else 'null' for key, value in dict(item).items()}
+                                             for item in TbListaCabosTags.objects.filter(tb_lc_tags_id_lc__in=tb_lista_tag).values()
+                                             if item['tb_lc_tags_tag_cabo'] not in tb_cabos_utilizados]
+
+                                # Verifica se não existe a TAG
+                                if not list_tags:
+                                    return JsonResponse({'error': "TAG's não encontradas."})
+                                else:
+                                    for item in list_tags:
+                                        item['distance'] = get_distance_for_use_parameter(
+                                            TbListaCabos.objects.get(
+                                                tb_lista_cabos_id=item['tb_lc_tags_id_lc_id']
+                                            ).tb_lista_cabos_id_lig)
+
+                                        data_id_class_isol = TbListClasseIsol.objects.filter(
+                                                            tb_list_ci_desc=item['tb_lc_tags_class_isol'].replace('.0', '').replace(' KV', '') + ' KV')[
+                                                            0].tb_list_ci_id
+                                        find_secao = item['tb_lc_tags_sec_calc'] if item['tb_lc_tags_sec_calc'] != 'null' else 1
+                                        data_id_isol = TbIsol.objects.filter(tb_isol_material=item['tb_lc_tags_isol'])[0].tb_isol_id
+                                        data_id_sec = TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2=find_secao)[0].pk
+                                        data_form_text = item['tb_lc_tags_form_cabo'] if item['tb_lc_tags_form_cabo'] != 'null' else '1 x 1'
+                                        item['config_bobina'] = f'|{data_id_class_isol}|{data_id_isol}|{data_id_sec}|{data_form_text}|'
+
+                # Cria Lista de Bobinas e cabos do plano de corte
+                plan_corte = [
+                    [i.pk,
+                     i.tb_plano_corte_bobina_name,
+                     [
+                          model_to_dict(
+                         TbListaCabosTags.objects.get(
+                             tb_lc_tags_tag_cabo=k.tb_plano_corte_cabos_desc))
+                         for k in TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=i.pk)
+                         if k.tb_plano_corte_cabos_desc not in tb_lixeira and TbListaCabosTags.objects.filter(
+                        tb_lc_tags_tag_cabo=k.tb_plano_corte_cabos_desc).exists()
+                     ],
+                     i.tb_plano_corte_comprimento,
+                     i.tb_plano_corte_id_bobina.tb_bobinas_comprimento,
+                     i.tb_plano_corte_id_bobina.tb_bobinas_id,
+                     f'|{i.tb_plano_corte_id_class_isol.pk}|{i.tb_plano_corte_id_isol.pk}|{i.tb_plano_corte_id_sec.pk}|{i.tb_plano_corte_formacao}|'
+                    ] for i in TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area[0].pk)
+                ]
+
+                # Cria Lista de Bobinas e cabos excluídos do plano de corte
+                plan_corte_exclude = [
+                    [j.pk,
+                     j.tb_plano_corte_bobina_name,
+                     [
+                         model_to_dict(
+                             TbListaCabosTags.objects.get(
+                                 tb_lc_tags_tag_cabo=k.tb_plano_corte_cabos_desc))
+                         for k in TbPlanoDeCorteCabosLixeira.objects.filter(tb_plano_corte_cabos_id_bobina=j.pk)
+                         if TbListaCabosTags.objects.filter(
+                         tb_lc_tags_tag_cabo=k.tb_plano_corte_cabos_desc).exists()
+                     ],
+                     j.tb_plano_corte_id_bobina.tb_bobinas_id,
+                     ]
+                    for i in TbPlanoDeCorteCabosLixeira.objects.filter(
+                        tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_area=tb_area[0].pk).values('tb_plano_corte_cabos_id_bobina').distinct()
+                    for j in TbPlanoDeCorteArea.objects.filter(pk=i['tb_plano_corte_cabos_id_bobina'])
+                ]
+
+                # Percorre o plano de corte existente e adiciona o comprimento dos cabos
+                for item in plan_corte:
+                    for dict_list in item[2]:
+                        dict_list['distance'] = get_distance_for_use_parameter(
+                            TbListaCabos.objects.get(
+                                tb_lista_cabos_id=dict_list['tb_lc_tags_id_lc']
+                            ).tb_lista_cabos_id_lig)
+
+
+        return render(request, 'eletrica/PlanoDeCorte.html', context={'PlanoDeCorte': plan_corte,
+                                                                      'ItensLixeira': plan_corte_exclude,
+                                                                      'ListaDeTags': list_tags,
+                                                                      'LenghtItens': len(list_tags),
+                                                                      'LenghtItensLixeira': len(plan_corte_exclude),
+                                                                      'BobinasGerais': bobinas})
+
+
+    def post(self, request):
+        action = request.POST.get('action')
+        dict_request = json.loads(request.POST.get('dict'))
+        Os = request.COOKIES['OS']
+        area = request.COOKIES['Area']
+        task = cadastro_de_bobinas_plano_de_corte.delay(Os, area, action, dict_request)
+        # task = cadastro_de_bobinas_plano_de_corte(Os, area, action, dict_request, debug=True)
+        save_task_user_id(task)
+        return JsonResponse({'task_id': task.id})
+
+
+class DownloadPlanoDeCorte(View):
+    def get(self, request, dir_file):
+        path = f'C:\\A1fer\\htdocs\\Temp\\{dir_file}'
+        with open(path, 'rb') as excel:
+            response = HttpResponse(excel.read(), content_type="application/zip")
+            response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(path)
+            return response
+
+
+class DeletePlanoDeCorte(View):
+    def post(self, request):
+        element_request = json.loads(request.POST.get('dict'))
+
+        try:
+            if element_request['item'] == 'unique':
+                obj_cabo = TbPlanoDeCorteCabos.objects.filter(
+                    tb_plano_corte_cabos_id_bobina=element_request['id_bobina'],
+                    tb_plano_corte_cabos_desc=element_request['tag_cabo'])
+
+                if obj_cabo.exists():
+                    # Deleta o cabo do plano de corte
+                    obj_cabo.delete()
+
+                    # Busca distancia do cabo
+                    distance_cabo = get_distance_for_use_parameter(TbListaCabosTags.objects.get(
+                            tb_lc_tags_id=element_request['id_cabo']
+                        ).tb_lc_tags_id_lc.tb_lista_cabos_id_lig)
+
+                    # Atualiza a distancia da bobina
+                    obj_bobina = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id=element_request['id_bobina'])[0]
+                    obj_bobina.tb_plano_corte_comprimento = obj_bobina.tb_plano_corte_comprimento - distance_cabo
+                    obj_bobina.save()
+
+                    # Registra o histórico de exclusão do cabo
+
+                    obj_lixeira = TbPlanoDeCorteCabosLixeira(
+                        tb_plano_corte_cabos_id_bobina=obj_bobina,
+                        tb_plano_corte_cabos_desc=element_request['tag_cabo'])
+                    obj_lixeira.save()
+
+                    return JsonResponse({'success': f"({element_request['tag_cabo']}) - removido com sucesso!"})
+                else:
+                    return JsonResponse({'error': f"({element_request['tag_cabo']}) - não encontrado no banco!"})
+
+            elif element_request['item'] == 'all':
+                # Busca a bobina existente
+                obj_bobina = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id=element_request['id_bobina'])
+
+                # Deleta a bobina e todos os cabos relacionados
+                obj_bobina.delete()
+
+                return JsonResponse({'success': f"({element_request['tag_cabo']}) - removido com sucesso!"})
+
+        except Exception as e:
+            return JsonResponse({'error': f"Falha na exclusão do item. Erro: {str(e)}"})
+

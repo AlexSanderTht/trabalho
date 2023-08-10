@@ -141,6 +141,7 @@ urlpatterns = [
     path('a1pro/download_template_motor/', TemplateFuncMotor.as_view(), name='TemplateFuncMotor'),
     path('a1pro/log_funcoes/', LogFuncoes.as_view(), name='LogFuncoes'),
     path('a1pro/Bobinas/', Bobinas.as_view(), name='Bobinas'),
+    path('a1pro/Bobinas/TemplateExcel/', BobinasTemplateExcel.as_view(), name='Bobinas'),
     path('a1pro/FabricantesGeral/', FabricantesGeral.as_view(), name='FabricantesGeral'),
     path('a1pro/DownloadTemplateConvert/', DownloadTemplateConvert.as_view(), name='DownloadTemplateConvert'),
     path('a1pro/FabricantesOs/', FabricantesOs.as_view(), name='FabricantesOs'),
@@ -210,6 +211,10 @@ urlpatterns = [
     path('a1pro/ListaMateriaisDocTipicos/LstMataDeParaTampas/<int:id_tipo_mat>/', LstMataDeParaTampas.as_view(), name='LstMataDeParaTampas'),
     path('a1pro/ListaMateriaisDocTipicos/FindCodsDeOaraTampas/', FindCodsDeOaraTampas.as_view(), name='FindCodsDeOaraTampas'),
     path('a1pro/ListaMateriaisDocTipicos/CopyMateriaisLltMat/', CopyMateriaisLltMat.as_view(), name='CopyMateriaisLltMat'),
+    path('a1pro/PlanoDeCorte/', PlanoDeCorte.as_view(), name='PlanoDeCorte'),
+    path('a1pro/PlanoDeCorte/Render/', PlanoDeCorteRender.as_view(), name='PlanoDeCorteRender'),
+    path('a1pro/PlanoDeCorte/Render/DownloadPlanoDeCorte/<str:dir_file>', DownloadPlanoDeCorte.as_view(), name='DownloadPlanoDeCorte'),
+    path('a1pro/PlanoDeCorte/Render/DeletePlanoDeCorte/', DeletePlanoDeCorte.as_view(), name='DeletePlanoDeCorte'),
     path('', include(route.urls)),
 ]
 
