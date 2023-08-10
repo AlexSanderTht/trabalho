@@ -435,7 +435,7 @@ key_veia_export_lc = 'veia'
 
 keys_not_use_in_cabo_not_generate = [key_circuito_export_lc, key_tipo_export_lc, key_class_isol_export_lc,
                                      key_formacao_export_lc, key_sec_export_lc, key_dist_export_lc, key_percurso_export_lc,
-                                     key_rev_export_lc, key_notas_export_lc, key_bobina_export_lc, key_veia_export_lc]
+                                     key_rev_export_lc, key_bobina_export_lc, key_veia_export_lc]
 
 cols_lc_verify = [key_tensao_export_lc, key_potencia_export_lc, key_veia_export_lc]
 
@@ -446,7 +446,7 @@ map_index_cols_export_lc = {key_circuito_export_lc: 1, key_potencia_export_lc: 2
                             key_tipo_export_lc: 5, key_class_isol_export_lc: 6, key_formacao_export_lc: 7, key_sec_export_lc: 8,
                             key_veia_export_lc: 9, key_origem_export_lc: 10, key_gav_origem_export_lc: 11, key_destino_export_lc: 12,
                             key_gav_dest_export_lc: 13, key_dist_export_lc: 14, key_percurso_export_lc: 15, key_notas_export_lc: 16,
-                            key_rev_export_lc: 17, key_funcao_export_lc: 18}
+                            key_rev_export_lc: 17}
 
 dir_template_export_lc = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'novo_template_lc.xlsx')
 # FIM LISTA DE CABOS
