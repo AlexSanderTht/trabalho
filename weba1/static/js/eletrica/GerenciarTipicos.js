@@ -150,7 +150,7 @@ function InitProgressGerenciarTipicos(task_id){
 
 
 function NavMenuTipicos(id_show){
-    let all_ids = ['content_insert_blocks', 'content_templates', 'template_tipicos_band_eletro']
+    let all_ids = ['content_insert_blocks', 'content_templates', 'template_tipicos_band_eletro', 'content_talas']
     if(id_show === 'content_templates'){
         document.getElementById('div_all_templates').hidden = false
     }else{
