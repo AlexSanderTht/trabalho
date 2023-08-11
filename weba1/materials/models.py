@@ -1,18 +1,11 @@
-# This is an auto-generated Django model module.
-# You'll have to do the following manually to clean this up:
-#   * Rearrange models' order
-#   * Make sure each model has one field with primary_key=True
-#   * Make sure each ForeignKey and OneToOneField has `on_delete` set to the desired behavior
-#   * Remove `managed = False` lines if you wish to allow Django to create, modify, and delete the table
-# Feel free to rename the models, but don't rename db_table values or field names.
 from django.db import models
 
 
 class TbArea(models.Model):
     area_id = models.BigAutoField(primary_key=True)
     project_id = models.BigIntegerField(blank=True, null=True)
-    area_code = models.CharField(max_length=10, db_collation='latin1_general_cs', blank=True, null=True)
-    area_name = models.CharField(max_length=100, db_collation='latin1_general_cs', blank=True, null=True)
+    area_code = models.CharField(max_length=10, blank=True, null=True)
+    area_name = models.CharField(max_length=100, blank=True, null=True)
     area_mfactor = models.FloatField(blank=True, null=True)
 
     class Meta:
@@ -23,7 +16,7 @@ class TbArea(models.Model):
 class TbCatalog(models.Model):
     catalog_id = models.BigAutoField(primary_key=True)
     catalog_order = models.BigIntegerField(blank=True, null=True)
-    catalog_name = models.CharField(max_length=50, db_collation='latin1_general_cs', blank=True, null=True)
+    catalog_name = models.CharField(max_length=50, blank=True, null=True)
 
     class Meta:
         managed = False
@@ -32,8 +25,8 @@ class TbCatalog(models.Model):
 
 class TbConfig(models.Model):
     config_id = models.BigAutoField(primary_key=True)
-    config_param = models.CharField(max_length=100, db_collation='latin1_general_cs', blank=True, null=True)
-    config_value = models.CharField(max_length=100, db_collation='latin1_general_cs', blank=True, null=True)
+    config_param = models.CharField(max_length=100, blank=True, null=True)
+    config_value = models.CharField(max_length=100, blank=True, null=True)
 
     class Meta:
         managed = False
@@ -43,7 +36,7 @@ class TbConfig(models.Model):
 class TbFamily(models.Model):
     family_id = models.BigAutoField(primary_key=True)
     family_order = models.BigIntegerField(blank=True, null=True)
-    family_name = models.CharField(max_length=50, db_collation='latin1_general_cs', blank=True, null=True)
+    family_name = models.CharField(max_length=50, blank=True, null=True)
 
     class Meta:
         managed = False
@@ -53,8 +46,8 @@ class TbFamily(models.Model):
 class TbGroup(models.Model):
     group_id = models.BigAutoField(primary_key=True)
     catalog_id = models.BigIntegerField(blank=True, null=True)
-    group_code = models.CharField(unique=True, max_length=50, db_collation='latin1_general_cs', blank=True, null=True)
-    group_name = models.CharField(max_length=150, db_collation='latin1_general_cs', blank=True, null=True)
+    group_code = models.CharField(unique=True, max_length=50, blank=True, null=True)
+    group_name = models.CharField(max_length=150, blank=True, null=True)
 
     class Meta:
         managed = False
@@ -66,10 +59,10 @@ class TbGroupItem(models.Model):
     group_id = models.BigIntegerField(blank=True, null=True)
     material_id = models.BigIntegerField(blank=True, null=True)
     item_qty = models.FloatField(blank=True, null=True)
-    item_dim_1 = models.CharField(max_length=25, db_collation='latin1_general_cs', blank=True, null=True)
-    item_dim_2 = models.CharField(max_length=25, db_collation='latin1_general_cs', blank=True, null=True)
-    item_dim_3 = models.CharField(max_length=25, db_collation='latin1_general_cs', blank=True, null=True)
-    item_class = models.CharField(max_length=25, db_collation='latin1_general_cs', blank=True, null=True)
+    item_dim_1 = models.CharField(max_length=25, blank=True, null=True)
+    item_dim_2 = models.CharField(max_length=25, blank=True, null=True)
+    item_dim_3 = models.CharField(max_length=25, blank=True, null=True)
+    item_class = models.CharField(max_length=25, blank=True, null=True)
 
     class Meta:
         managed = False
@@ -100,8 +93,8 @@ class TbInk(models.Model):
 class TbList(models.Model):
     list_id = models.BigAutoField(primary_key=True)
     project_id = models.BigIntegerField(blank=True, null=True)
-    list_code = models.CharField(max_length=150, db_collation='latin1_general_cs', blank=True, null=True)
-    list_name = models.CharField(max_length=150, db_collation='latin1_general_cs', blank=True, null=True)
+    list_code = models.CharField(max_length=150, blank=True, null=True)
+    list_name = models.CharField(max_length=150, blank=True, null=True)
 
     class Meta:
         managed = False
@@ -121,9 +114,9 @@ class TbListArea(models.Model):
 class TbListRevision(models.Model):
     revision_id = models.BigAutoField(primary_key=True)
     list_id = models.BigIntegerField(blank=True, null=True)
-    revision_number = models.CharField(max_length=3, db_collation='latin1_general_cs', blank=True, null=True)
-    revision_desc = models.CharField(max_length=150, db_collation='latin1_general_cs', blank=True, null=True)
-    revision_owner = models.CharField(max_length=50, db_collation='latin1_general_cs', blank=True, null=True)
+    revision_number = models.CharField(max_length=3, blank=True, null=True)
+    revision_desc = models.CharField(max_length=150, blank=True, null=True)
+    revision_owner = models.CharField(max_length=50, blank=True, null=True)
     revision_date = models.DateTimeField(blank=True, null=True)
 
     class Meta:
@@ -133,19 +126,19 @@ class TbListRevision(models.Model):
 
 class TbMaterial(models.Model):
     material_id = models.BigAutoField(primary_key=True)
-    material_code = models.CharField(max_length=20, db_collation='latin1_general_cs', blank=True, null=True)
-    material_long_desc = models.TextField(db_collation='latin1_general_cs', blank=True, null=True)
-    material_short_desc = models.CharField(max_length=150, db_collation='latin1_general_cs', blank=True, null=True)
-    material_unit = models.CharField(max_length=25, db_collation='latin1_general_cs', blank=True, null=True)
-    material_unit_buy = models.CharField(max_length=25, db_collation='latin1_general_cs', blank=True, null=True)
-    material_dimension = models.CharField(max_length=50, db_collation='latin1_general_cs', blank=True, null=True)
+    material_code = models.CharField(max_length=20, blank=True, null=True)
+    material_long_desc = models.TextField(blank=True, null=True)
+    material_short_desc = models.CharField(max_length=150, blank=True, null=True)
+    material_unit = models.CharField(max_length=25, blank=True, null=True)
+    material_unit_buy = models.CharField(max_length=25, blank=True, null=True)
+    material_dimension = models.CharField(max_length=50, blank=True, null=True)
     material_weight = models.FloatField(blank=True, null=True)
-    material_manufacturer = models.CharField(max_length=50, db_collation='latin1_general_cs', blank=True, null=True)
-    material_supplier = models.CharField(max_length=50, db_collation='latin1_general_cs', blank=True, null=True)
+    material_manufacturer = models.CharField(max_length=50, blank=True, null=True)
+    material_supplier = models.CharField(max_length=50, blank=True, null=True)
     family_id = models.BigIntegerField(blank=True, null=True)
-    material_extra_1 = models.CharField(max_length=100, db_collation='latin1_general_cs', blank=True, null=True)
-    material_extra_2 = models.CharField(max_length=100, db_collation='latin1_general_cs', blank=True, null=True)
-    material_extra_3 = models.CharField(max_length=100, db_collation='latin1_general_cs', blank=True, null=True)
+    material_extra_1 = models.CharField(max_length=100, blank=True, null=True)
+    material_extra_2 = models.CharField(max_length=100, blank=True, null=True)
+    material_extra_3 = models.CharField(max_length=100, blank=True, null=True)
 
     class Meta:
         managed = False
@@ -168,20 +161,20 @@ class TbMaterialEng(models.Model):
 class TbMaterialRevision(models.Model):
     material_revision_id = models.BigAutoField(primary_key=True)
     material_revision_id_material = models.IntegerField()
-    material_revision_code = models.CharField(max_length=20, db_collation='latin1_general_cs', blank=True, null=True)
-    material_revision_long_desc = models.TextField(db_collation='latin1_general_cs', blank=True, null=True)
-    material_revision_short_desc = models.CharField(max_length=150, db_collation='latin1_general_cs', blank=True, null=True)
-    material_revision_unit = models.CharField(max_length=25, db_collation='latin1_general_cs', blank=True, null=True)
-    material_revision_unit_buy = models.CharField(max_length=25, db_collation='latin1_general_cs', blank=True, null=True)
-    material_revision_dimension = models.CharField(max_length=50, db_collation='latin1_general_cs', blank=True, null=True)
+    material_revision_code = models.CharField(max_length=20, blank=True, null=True)
+    material_revision_long_desc = models.TextField(blank=True, null=True)
+    material_revision_short_desc = models.CharField(max_length=150, blank=True, null=True)
+    material_revision_unit = models.CharField(max_length=25, blank=True, null=True)
+    material_revision_unit_buy = models.CharField(max_length=25, blank=True, null=True)
+    material_revision_dimension = models.CharField(max_length=50, blank=True, null=True)
     material_revision_weight = models.FloatField(blank=True, null=True)
-    material_revision_manufacturer = models.CharField(max_length=50, db_collation='latin1_general_cs', blank=True, null=True)
-    material_revision_supplier = models.CharField(max_length=50, db_collation='latin1_general_cs', blank=True, null=True)
+    material_revision_manufacturer = models.CharField(max_length=50, blank=True, null=True)
+    material_revision_supplier = models.CharField(max_length=50, blank=True, null=True)
     material_revision_family_id = models.BigIntegerField(blank=True, null=True)
-    material_revision_extra_1 = models.CharField(max_length=100, db_collation='latin1_general_cs', blank=True, null=True)
-    material_revision_extra_2 = models.CharField(max_length=100, db_collation='latin1_general_cs', blank=True, null=True)
-    material_revision_extra_3 = models.CharField(max_length=100, db_collation='latin1_general_cs', blank=True, null=True)
-    material_revision_log_user = models.CharField(max_length=50, db_collation='latin1_general_ci', blank=True, null=True)
+    material_revision_extra_1 = models.CharField(max_length=100, blank=True, null=True)
+    material_revision_extra_2 = models.CharField(max_length=100, blank=True, null=True)
+    material_revision_extra_3 = models.CharField(max_length=100, blank=True, null=True)
+    material_revision_log_user = models.CharField(max_length=50, blank=True, null=True)
     material_revision_log_date = models.DateTimeField(blank=True, null=True)
     material_revision_rev = models.IntegerField(blank=True, null=True)
 
@@ -208,8 +201,8 @@ class TbPrimarySuports(models.Model):
 class TbPrivilege(models.Model):
     privilege_id = models.BigAutoField(primary_key=True)
     privilege_order = models.BigIntegerField(blank=True, null=True)
-    privilege_name = models.CharField(max_length=20, db_collation='latin1_general_cs', blank=True, null=True)
-    privilege_info = models.CharField(max_length=255, db_collation='latin1_general_cs', blank=True, null=True)
+    privilege_name = models.CharField(max_length=20, blank=True, null=True)
+    privilege_info = models.CharField(max_length=255, blank=True, null=True)
 
     class Meta:
         managed = False
@@ -219,7 +212,7 @@ class TbPrivilege(models.Model):
 class TbProduct(models.Model):
     product_id = models.BigAutoField(primary_key=True)
     area_id = models.BigIntegerField(blank=True, null=True)
-    product_code = models.CharField(max_length=150, db_collation='latin1_general_cs', blank=True, null=True)
+    product_code = models.CharField(max_length=150, blank=True, null=True)
 
     class Meta:
         managed = False
@@ -242,9 +235,9 @@ class TbProductMaterial(models.Model):
     product_id = models.BigIntegerField(blank=True, null=True)
     material_id = models.BigIntegerField(blank=True, null=True)
     material_qty = models.FloatField(blank=True, null=True)
-    material_dim_1 = models.CharField(max_length=25, db_collation='latin1_general_cs', blank=True, null=True)
-    material_dim_2 = models.CharField(max_length=25, db_collation='latin1_general_cs', blank=True, null=True)
-    material_dim_3 = models.CharField(max_length=25, db_collation='latin1_general_cs', blank=True, null=True)
+    material_dim_1 = models.CharField(max_length=25, blank=True, null=True)
+    material_dim_2 = models.CharField(max_length=25, blank=True, null=True)
+    material_dim_3 = models.CharField(max_length=25, blank=True, null=True)
 
     class Meta:
         managed = False
@@ -253,9 +246,9 @@ class TbProductMaterial(models.Model):
 
 class TbProject(models.Model):
     project_id = models.BigAutoField(primary_key=True)
-    project_code = models.CharField(max_length=10, db_collation='latin1_general_cs', blank=True, null=True)
-    project_name = models.CharField(max_length=250, db_collation='latin1_general_cs', blank=True, null=True)
-    project_client = models.CharField(max_length=100, db_collation='latin1_general_cs', blank=True, null=True)
+    project_code = models.CharField(max_length=10, blank=True, null=True)
+    project_name = models.CharField(max_length=250, blank=True, null=True)
+    project_client = models.CharField(max_length=100, blank=True, null=True)
 
     class Meta:
         managed = False
@@ -280,12 +273,12 @@ class TbRevisionItem(models.Model):
     revision_id = models.BigIntegerField(blank=True, null=True)
     area_id = models.BigIntegerField(blank=True, null=True)
     product_id = models.BigIntegerField(blank=True, null=True)
-    mat_gro_type = models.CharField(max_length=1, db_collation='latin1_general_cs', blank=True, null=True)
+    mat_gro_type = models.CharField(max_length=1, blank=True, null=True)
     mat_gro_id = models.BigIntegerField(blank=True, null=True)
     mat_gro_qty = models.FloatField(blank=True, null=True)
-    mat_gro_dim_1 = models.CharField(max_length=25, db_collation='latin1_general_cs', blank=True, null=True)
-    mat_gro_dim_2 = models.CharField(max_length=25, db_collation='latin1_general_cs', blank=True, null=True)
-    mat_gro_dim_3 = models.CharField(max_length=25, db_collation='latin1_general_cs', blank=True, null=True)
+    mat_gro_dim_1 = models.CharField(max_length=25, blank=True, null=True)
+    mat_gro_dim_2 = models.CharField(max_length=25, blank=True, null=True)
+    mat_gro_dim_3 = models.CharField(max_length=25, blank=True, null=True)
 
     class Meta:
         managed = False
@@ -295,8 +288,8 @@ class TbRevisionItem(models.Model):
 class TbRule(models.Model):
     rule_id = models.BigAutoField(primary_key=True)
     rule_owner = models.BigIntegerField(blank=True, null=True)
-    rule_code = models.CharField(max_length=5, db_collation='latin1_general_cs', blank=True, null=True)
-    rule_name = models.CharField(max_length=255, db_collation='latin1_general_cs', blank=True, null=True)
+    rule_code = models.CharField(max_length=5, blank=True, null=True)
+    rule_name = models.CharField(max_length=255, blank=True, null=True)
 
     class Meta:
         managed = False
@@ -307,8 +300,8 @@ class TbRuleItem(models.Model):
     item_id = models.BigAutoField(primary_key=True)
     rule_id = models.BigIntegerField(blank=True, null=True)
     item_order = models.IntegerField(blank=True, null=True)
-    item_code = models.CharField(max_length=5, db_collation='latin1_general_cs', blank=True, null=True)
-    item_name = models.CharField(max_length=255, db_collation='latin1_general_cs', blank=True, null=True)
+    item_code = models.CharField(max_length=5, blank=True, null=True)
+    item_name = models.CharField(max_length=255, blank=True, null=True)
 
     class Meta:
         managed = False
@@ -330,9 +323,9 @@ class TbSuportsDc(models.Model):
 
 class TbUser(models.Model):
     user_id = models.BigAutoField(primary_key=True)
-    user_code = models.CharField(max_length=10, db_collation='latin1_general_cs', blank=True, null=True)
-    user_name = models.CharField(max_length=100, db_collation='latin1_general_cs', blank=True, null=True)
-    user_pass = models.CharField(max_length=20, db_collation='latin1_general_cs', blank=True, null=True)
+    user_code = models.CharField(max_length=10, blank=True, null=True)
+    user_name = models.CharField(max_length=100, blank=True, null=True)
+    user_pass = models.CharField(max_length=20, blank=True, null=True)
     privilege_id = models.BigIntegerField(blank=True, null=True)
     user_active = models.IntegerField(blank=True, null=True)
 
