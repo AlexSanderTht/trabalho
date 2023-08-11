@@ -107,8 +107,16 @@ def cadastro_de_bobinas_plano_de_corte(self, Os, area, action, dict_request, deb
             else:
                 tb_lista_tag = TbListaCabos.objects.filter(tb_lista_cabos_id_lig__in=[i.tb_r_pdms_id_lig for i in tb_rota])
 
+                # Busca as Tag's com base na rota
+                tb_lista_tag = [obj_tag.tb_lc_tags_tag_cabo
+                        for obj_tag in TbListaCabosTags.objects.filter(tb_lc_tags_id_lc__in=tb_lista_tag)
+                        if obj_tag.tb_lc_tags_tag_cabo not in list_tags]
+
+                # Junta as duas listas de TAG's de rotas e ligação sem rotas
+                tb_lista_tag = tb_lista_tag + list_tags
+
                 # Verifica se não existe a TAG
-                if not tb_lista_tag.exists():
+                if not tb_lista_tag:
                     list_error.append("TAG's não encontrada.")
                     dict_errors['error'] = list_error
                     return dict_errors
@@ -129,7 +137,7 @@ def cadastro_de_bobinas_plano_de_corte(self, Os, area, action, dict_request, deb
                                       '-',
                                       '-',
                                       get_distance_for_use_parameter(obj_list_cabos.tb_lista_cabos_id_lig), False)
-                                      for obj_tag in TbListaCabosTags.objects.filter(tb_lc_tags_id_lc__in=tb_lista_tag)
+                                      for obj_tag in TbListaCabosTags.objects.filter(tb_lc_tags_tag_cabo__in=tb_lista_tag)
                                       for obj_list_cabos in TbListaCabos.objects.filter(tb_lista_cabos_id=obj_tag.tb_lc_tags_id_lc.tb_lista_cabos_id)])
 
                 # Adiciona nome as colunas do Dataframe
@@ -420,8 +428,7 @@ def formatar_dataframe_plano_de_corte(df, area):
 
     # Percorre cada linha do DataFrame
     for index, row in df.iterrows():
-        soma_total = row['TOTAL']
-        if current_bobina != row['ID_BOBINA']:
+        if current_bobina != row['NAME_BOBINA']:
             # Adiciona linha de total da bobina anterior (se existir)
             if current_bobina is not None:
                 df_resultado = df_resultado.append({
@@ -449,7 +456,8 @@ def formatar_dataframe_plano_de_corte(df, area):
                 }, ignore_index=True)
 
             # Iniciar nova bobina
-            current_bobina = row['ID_BOBINA']
+            current_bobina = row['NAME_BOBINA']
+            # soma_total = 0
 
             df_resultado = df_resultado.append({
                 'CIRCUITO': f'BOBINA: {row["NAME_BOBINA"]}',
@@ -463,6 +471,10 @@ def formatar_dataframe_plano_de_corte(df, area):
                 'TACHADO': row['TACHADO'],
             }, ignore_index=True)
 
+        current_bobina = row['NAME_BOBINA']
+        soma_total = row['TOTAL']
+
+        # Adiciona a cabo a bobina
         df_resultado = df_resultado.append({
             'CIRCUITO': row['CIRCUITO'],
             'TIPO': row['TIPO'],

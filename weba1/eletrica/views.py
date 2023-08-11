@@ -3229,9 +3229,9 @@ class PlanoDeCorteRender(View):
                     [i.pk,
                      i.tb_plano_corte_bobina_name,
                      [
-                          model_to_dict(
-                         TbListaCabosTags.objects.get(
-                             tb_lc_tags_tag_cabo=k.tb_plano_corte_cabos_desc))
+                         model_to_dict(
+                             TbListaCabosTags.objects.filter(
+                                 tb_lc_tags_tag_cabo=k.tb_plano_corte_cabos_desc).first())
                          for k in TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=i.pk)
                          if k.tb_plano_corte_cabos_desc not in tb_lixeira and TbListaCabosTags.objects.filter(
                         tb_lc_tags_tag_cabo=k.tb_plano_corte_cabos_desc).exists()
