@@ -7,9 +7,15 @@
 {% block main %}
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 
+
+<div class="text-justify m-3">
+    <button type="button" style="z-index: 1000" class="btn btn-primary btn-warning position-absolute" onclick="window.history.go(-1)">Voltar</button>
+</div>
+
+
 <div class="container-fluid mt-3">
     <div class="row d-flex justify-content-center">
-        <h3>Lista de Materiais</h3>
+        <h3>Lista de Materiais Sup. e Band.</h3>
     </div>
 
     <div class="row d-flex justify-content-center">
@@ -21,28 +27,8 @@
             <div class="row h-100">
                 <div class="col-8 border-right border-success pr-0">
                      <div class="col-12 mt-1 text-center font_size_headers_lst_mat">
-                        Dropzone XLSX:
+                        Campos Adicionais da Lista de Materiais:
                      </div>
-
-                    <div class="row d-flex justify-content-center mt-2 mb-2">
-                        <div class="col-3 border-bottom">
-                            Trecho Reto:
-                        </div>
-
-                        <div class="col-3 d-flex text-center border-bottom">
-                            <input class="form-check-input" type="radio" name="radios_techo_reto" value="3">
-                            <label class="form-check-label">
-                                3m
-                            </label>
-                        </div>
-
-                        <div class="col-3 d-flex text-center border-bottom">
-                            <input class="form-check-input" type="radio" name="radios_techo_reto" value="6">
-                            <label class="form-check-label">
-                                6m
-                            </label>
-                        </div>
-                    </div>
 
                     <div class="row mt-1 ml-5">
                         <div class="col-6">
@@ -66,10 +52,13 @@
                         </div>
                     </div>
 
+                    <div class="col-12 mt-1 text-center font_size_headers_lst_mat">
+                        Dropzone XLSX:
+                    </div>
 
 
                     <div class="col-12 mt-2">
-                        Sem tampa:
+                        Relatório de bandejas - E3D:
                     </div>
                      <div class="row card_dropzone_green px-0 mx-3 animate__animated animate__fadeIn mt-2 scroll_dropzones_lst_mat" id="dropzone_xlsx_lst_mat">
                         <div class="text-center w-100" id="xlsx">
@@ -78,14 +67,14 @@
                             <span class="font-italic text-success">click em import para fazer o upload.</span><br>
                             <!------------------ Fim Message ------------------>
                             <label class="mt-2 btn btn-success rounded-pill text-white">
-                                <input multiple="multiple" accept=".xlsx" class="hidden" type="file" id="arquivo_xlsx_lst_mat" onchange="DropFileInLstMat('dropzone_xlsx_lst_mat', this.id, 'FilesSemTampa')"/>
+                                <input multiple="multiple" accept=".xlsx,.csv" class="hidden" type="file" id="arquivo_xlsx_lst_mat" onchange="DropFileInLstMat('dropzone_xlsx_lst_mat', this.id, 'FilesSemTampa')"/>
                                 <i class="fa-solid fa-upload"></i> Import XLSX
                             </label>
                         </div>
                      </div>
 
                     <div class="col-12 mt-2">
-                        Com tampa:
+                        Relatório de bandejas (Apenas P/ Tampas) - E3D:
                     </div>
                      <div class="row card_dropzone_green px-0 mx-3 animate__animated animate__fadeIn mt-2 scroll_dropzones_lst_mat" id="dropzone_xlsx_tampa_lst_mat">
                         <div class="text-center w-100" id="xlsx_tampa">
@@ -94,15 +83,57 @@
                             <span class="font-italic text-success">click em import para fazer o upload.</span><br>
                             <!------------------ Fim Message ------------------>
                             <label class="mt-2 btn btn-success rounded-pill text-white">
-                                <input multiple="multiple" accept=".xlsx" class="hidden" type="file" id="arquivo_xlsx_tampa_lst_mat" onchange="DropFileInLstMat('dropzone_xlsx_tampa_lst_mat', this.id, 'FilesComTampa')"/>
+                                <input multiple="multiple" accept=".xlsx,.csv" class="hidden" type="file" id="arquivo_xlsx_tampa_lst_mat" onchange="DropFileInLstMat('dropzone_xlsx_tampa_lst_mat', this.id, 'FilesComTampa')"/>
                                 <i class="fa-solid fa-upload"></i> Import XLSX
                             </label>
                         </div>
                      </div>
 
                     <div class="col-12 mt-2">
+                        Relatório de Suportes (Perfis) - E3D:
+                    </div>
+                     <div class="row card_dropzone_green px-0 mx-3 animate__animated animate__fadeIn mt-2 scroll_dropzones_lst_mat" id="dropzone_xlsx_perfis_lst_mat">
+                        <div class="text-center w-100" id="xlsx_perfis">
+                            <!------------------ Inicio Message ------------------>
+                            <span class="font-italic text-success">Arraste e solte o arquivo (*.xlsx) ou</span><br>
+                            <span class="font-italic text-success">click em import para fazer o upload.</span><br>
+                            <!------------------ Fim Message ------------------>
+                            <label class="mt-2 btn btn-success rounded-pill text-white">
+                                <input multiple="multiple" accept=".xlsx,.csv" class="hidden" type="file" id="arquivo_xlsx_perfis_lst_mat" onchange="DropFileInLstMat('dropzone_xlsx_perfis_lst_mat', this.id, 'FilesPerfis', null, 1)"/>
+                                <i class="fa-solid fa-upload"></i> Import XLSX
+                            </label>
+                        </div>
+                     </div>
+
+                    <div class="col-12 mt-1 text-center font_size_headers_lst_mat">
+                        Dropzone DWG:
+                    </div>
+
+                    <div class="col-12 mt-2">
+                        Arquivos de Detalhes Típicos (DWG):
+                    </div>
+                     <div class="row card_dropzone_blue px-0 mx-3 animate__animated animate__fadeIn mt-2 scroll_dropzones_lst_mat" id="dropzone_dwg_lst_mat">
+                        <div class="text-center w-100" id="dwg">
+                            <!------------------ Inicio Message ------------------>
+                            <span class="font-italic text-primary">Arraste e solte o arquivo (*.dwg) ou</span><br>
+                            <span class="font-italic text-primary">click em import para fazer o upload.</span><br>
+                            <!------------------ Fim Message ------------------>
+                            <label class="mt-2 btn btn-primary rounded-pill text-white">
+                                <input multiple="multiple" accept=".dwg,.DWG" class="hidden" type="file" id="arquivo_dwg_lst_mat" onchange="DropFileInLstMat('dropzone_dwg_lst_mat', this.id, 'FilesDWG', null, 2)"/>
+                                <i class="fa-solid fa-upload"></i> Import DWG
+                            </label>
+                        </div>
+                     </div>
+
+
+                    <div class="col-12 mt-2">
                         <button type="button" class="btn btn-secondary mb-2" onclick="SendFileXlsxLstMat()">Enviar</button>
                     </div>
+                </div>
+
+                <div hidden >
+                    <label for="lst_mat_band_ele_checkbox">Input escondido para salvar estado, bandeja ou eletrocalha</label>
+                    <input id="lst_mat_band_ele_checkbox">
                 </div>
 
                 <div class="col-4">
@@ -120,33 +151,15 @@
                     </div>
 
                     <div class="col-12 d-flex justify-content-center font_size_headers_lst_mat">
-                        Talas
+                        TALAS BANDEJAS
                     </div>
-
-                    <div class="row d-flex justify-content-center mt-1 radius_10 bg-secondary text-white mx-2 mr-4">
-                        <div class="col-3">
-                            Bandeja
-                        </div>
-
-                        <div class="col-2">
-                            <label class="switch_toggle mb-0 mt-1">
-                                <input type="checkbox" value="ELETROCALHA" id="lst_mat_band_ele_checkbox">
-                                <span class="slider_switch round"></span>
-                            </label>
-                        </div>
-
-                        <div class="col-3">
-                            Eletrocalha
-                        </div>
-                    </div>
-
 
                     <div class="row mt-2">
                         <div class="col-9">
                             ARTICULADA:
                         </div>
                         <div class="col-2">
-                            <button type="button" class="btn btn-secondary" onclick="ShowModalTalasLstMat('ARTICULADA')">...</button>
+                            <button type="button" class="btn btn-secondary" onclick="ShowModalTalasLstMat('ARTICULADA', 'BANDEJA')">...</button>
                         </div>
                     </div>
 
@@ -156,7 +169,7 @@
                         </div>
 
                         <div class="col-2">
-                            <button type="button" class="btn btn-secondary" onclick="ShowModalTalasLstMat('RETA')">...</button>
+                            <button type="button" class="btn btn-secondary" onclick="ShowModalTalasLstMat('RETA', 'BANDEJA')">...</button>
                         </div>
                     </div>
 
@@ -167,7 +180,7 @@
                         </div>
 
                         <div class="col-2">
-                            <button type="button" class="btn btn-secondary" onclick="ShowModalTalaSimplesLstMat()">...</button>
+                            <button type="button" class="btn btn-secondary" onclick="ShowModalTalaSimplesLstMat('BANDEJA')">...</button>
                         </div>
                     </div>
 
@@ -177,10 +190,73 @@
                         </div>
 
                         <div class="col-2">
-                            <button type="button" class="btn btn-secondary" onclick="ShowModalDeParaLstMat()">...</button>
+                            <button type="button" class="btn btn-secondary" onclick="ShowModalDeParaLstMat('BANDEJA')">...</button>
                         </div>
                     </div>
 
+
+                    <div class="col-12 d-flex justify-content-center font_size_headers_lst_mat">
+                        TALAS ELETROCALHA
+                    </div>
+
+                    <div class="row mt-2">
+                        <div class="col-9">
+                            ARTICULADA:
+                        </div>
+                        <div class="col-2">
+                            <button type="button" class="btn btn-secondary" onclick="ShowModalTalasLstMat('ARTICULADA', 'ELETROCALHA')">...</button>
+                        </div>
+                    </div>
+
+                    <div class="row mt-1">
+                        <div class="col-9">
+                            RETA:
+                        </div>
+
+                        <div class="col-2">
+                            <button type="button" class="btn btn-secondary" onclick="ShowModalTalasLstMat('RETA', 'ELETROCALHA')">...</button>
+                        </div>
+                    </div>
+
+                    <div class="row mt-1 mb-2">
+
+                        <div class="col-9">
+                            SIMPLES:
+                        </div>
+
+                        <div class="col-2">
+                            <button type="button" class="btn btn-secondary" onclick="ShowModalTalaSimplesLstMat('ELETROCALHA')">...</button>
+                        </div>
+                    </div>
+
+                    <div class="row mt-1">
+                        <div class="col-9">
+                            DePara Materiais Tampa:
+                        </div>
+
+                        <div class="col-2">
+                            <button type="button" class="btn btn-secondary" onclick="ShowModalDeParaLstMat('ELETROCALHA')">...</button>
+                        </div>
+                    </div>
+
+                    <div class="col-12 d-flex justify-content-center font_size_headers_lst_mat">
+                        Copiar da Os
+                    </div>
+
+                    <div class="row mt-1">
+                        <div class="col3">
+                            <select  class="form-control" id="copy_materiais">
+                                <option value="0">---</option>
+                                {% for i in list_os%}
+                                <option value="{{i.pk}}"> {{i.tb_os_p_num}}</option>
+                                {% endfor%}
+                            </select>
+                        </div>
+
+                        <div class="col-2">
+                            <button type="button" class="btn btn-secondary" onclick="copy_os_material()">Copiar</button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -198,7 +274,31 @@
 <script>
     let formFileLstMat = new FormData();
 
-    function DropFileInLstMat(id_dropzone, id_input, key_form_data, files_event=null){
+    function copy_os_material(){
+        let select_material = document.getElementById('copy_materiais').selectedOptions[0]
+        let id_os = 0
+        if (select_material.value === 0){
+            SwitchAlertLstMat('É necessário selecionar uma OS!')
+        }else{
+            id_os = select_material.value
+            $.ajax({
+                type: "GET",
+                headers: {'X-CSRFToken': csrftokenlst_mat},
+                url: "CopyMateriaisLltMat/",
+                dataType: 'json',
+                data: {'datas_front': JSON.stringify({
+                        'id_os': id_os,
+                    })},
+                success: function (data) {
+                    SwitchAlertLstMat(data['return'])
+                },
+                failure: function (error) {
+                },
+            });
+        }
+    }
+    function DropFileInLstMat(id_dropzone, id_input, key_form_data, files_event=null, dwg_or_xlsx=0){
+        /// dwg_or_xlsx = 0 para cair na regra dos 3 ou 6 metros, 1 para cair na regra do xlsx simples e 2 para cair na regra do dwg
         let container_drop_file = document.getElementById(id_dropzone)
         let input_file = document.getElementById(id_input)
         let files = files_event === null ? input_file.files:files_event.files
@@ -207,12 +307,52 @@
             let error_file = false
             let name_file_splited = file.name.split('.')
             let extension = name_file_splited[name_file_splited.length - 1]
-            if(extension !== 'xlsx' && extension !== 'csv'){
+            extension = extension.toUpperCase()
+            console.log(extension, dwg_or_xlsx)
+            if((extension === 'XSLX' || extension === 'CSV') && (dwg_or_xlsx !== 0 && dwg_or_xlsx !== 1)){
                 error_file = true
             }
+            if ((dwg_or_xlsx !== 2) && (extension === 'DWG')){
+                error_file = true
+            }
+
             if(!error_file){
                 formFileLstMat.append(key_form_data, file)
-                container_drop_file.innerHTML += `<div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown" title="${file.name}">
+                if(dwg_or_xlsx === 0){
+
+                     container_drop_file.innerHTML += `<div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown" title="${file.name}">
+                                                                <div class="input-group-prepend my-auto px-1">
+                                                                    <img src="{% static 'XLS.png' %}" style="height:20px">
+                                                                </div>
+                                                                <span class="col-6 my-1 text-truncate" type="text">${file.name}</span>
+                                                                <div class="col-4">
+                                                                    <label class="switch_list_material align-middle my-1">
+                                                                        <input type="checkbox">
+                                                                        <div class="slider_list_material round">
+                                                                            <div id="toggle-on" class="on" type="button">
+                                                                                <span class="d-inline">
+                                                                                    <span>6 metros</span>
+                                                                                </span>
+                                                                            </div>
+                                                                            <div id="toggle-off" class="off" type="button">
+                                                                                <span class="d-inline">
+                                                                                    <span>3 metros</span>
+                                                                                </span>
+                                                                            </div>
+                                                                        </div>
+                                                                    </label>
+                                                                </div>
+                                                                <div class="input-group-append ml-auto">
+                                                                    <button class="btn btn-outline-danger rounded-pill px-2 border-0" type="button" onclick="DeleFileXlsxLstMat(this)">
+                                                                        <i class="fas fa-times-circle fa-lg"></i>
+                                                                    </button>
+                                                                </div>
+
+                                                        </div>
+                                                   </div>`
+                }
+                else if(dwg_or_xlsx === 1){
+                    container_drop_file.innerHTML += `<div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown" title="${file.name}">
                                                         <div class="input-group-prepend my-auto px-1">
                                                             <img class="" src="{% static 'XLS.png' %}" style="height:20px">
                                                         </div>
@@ -223,6 +363,20 @@
                                                             </button>
                                                         </div>
                                                    </div>`
+                }
+                else{
+                    container_drop_file.innerHTML += `<div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown" title="${file.name}">
+                                    <div class="input-group-prepend my-auto px-1">
+                                        <img class="" src="{% static 'DWG.png' %}" style="height:20px">
+                                    </div>
+                                    <span type="text" title="${file.name}" class="col border-0 input-group-text bg-white text-truncate">${file.name}</span>
+                                    <div class="input-group-append">
+                                        <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button" onclick="DeleFileXlsxLstMat(this)">
+                                            <i class="fas fa-times-circle fa-lg"></i>
+                                        </button>
+                                    </div>
+                               </div>`
+                }
             }
             else{
                 formFileLstMat.delete(key_form_data)
@@ -230,6 +384,12 @@
             }
         }
         input_file.value = ''
+    }
+    function limit_string(string = '') {
+        if(string.length > 15)
+            return string.substring(0, 10) + '...'
+        else
+            return string
     }
 
     jQuery(document).ready(function($) {
@@ -251,6 +411,7 @@
           event_2.stopPropagation();
           $(this).removeClass('upload-hover-blue');
           let files = event_2.originalEvent.dataTransfer;
+          console.log(files)
           // A função abaixo altera o conteudo do campo dropdown
           DropFileInLstMat('dropzone_xlsx_lst_mat', 'arquivo_xlsx_lst_mat', 'FilesSemTampa', files)
         })
@@ -279,6 +440,50 @@
         })
 
         $('#dropzone_xlsx_tampa_lst_mat').on('dragleave', function(event_2) {
+          event_2.preventDefault();
+          event_2.stopPropagation();
+          $(this).removeClass('upload-hover-blue');
+        })
+
+ //////////////////////////////////////////////////////////////////////////////////////////////////////
+        $('#dropzone_xlsx_perfis_lst_mat').on('dragover', function(event_2) {
+          event_2.preventDefault();
+          event_2.stopPropagation();
+          $(this).addClass('upload-hover-blue');
+        })
+
+        $('#dropzone_xlsx_perfis_lst_mat').on('drop', function(event_2) {
+          event_2.preventDefault();
+          event_2.stopPropagation();
+          $(this).removeClass('upload-hover-blue');
+          let files = event_2.originalEvent.dataTransfer;
+          // A função abaixo altera o conteudo do campo dropdown
+          DropFileInLstMat('dropzone_xlsx_perfis_lst_mat', 'arquivo_xlsx_perfis_lst_mat', 'FilesPerfis', files,1)
+        })
+
+        $('#dropzone_xlsx_perfis_lst_mat').on('dragleave', function(event_2) {
+          event_2.preventDefault();
+          event_2.stopPropagation();
+          $(this).removeClass('upload-hover-blue');
+        })
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+        $('#dropzone_dwg_lst_mat').on('dragover', function(event_2) {
+          event_2.preventDefault();
+          event_2.stopPropagation();
+          $(this).addClass('upload-hover-blue');
+        })
+
+        $('#dropzone_dwg_lst_mat').on('drop', function(event_2) {
+          event_2.preventDefault();
+          event_2.stopPropagation();
+          $(this).removeClass('upload-hover-blue');
+          let files = event_2.originalEvent.dataTransfer;
+          // A função abaixo altera o conteudo do campo dropdown
+          DropFileInLstMat('dropzone_dwg_lst_mat', 'arquivo_dwg_lst_mat', 'FilesDWG', files, 2)
+        })
+
+        $('#dropzone_dwg_lst_mat').on('dragleave', function(event_2) {
           event_2.preventDefault();
           event_2.stopPropagation();
           $(this).removeClass('upload-hover-blue');

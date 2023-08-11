@@ -20,11 +20,11 @@
     <div class="row justify-content-center">
         <!------------- Botões superiores ------------->
         <div class="col-lg-12" id="btn_ligacao_select">
-            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-lig" id="btn-mt-lig" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-lig', 'dark', 'secondary');FillSearchFiled('Motores', 'Cargas')">Motores</button>
-            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-lig" id="btn-tr-lig" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-lig', 'dark', 'secondary');FillSearchFiled('Transformadores', 'Cargas')">Transformadores</button>
-            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-lig" id="btn-pn-lig" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-lig', 'dark', 'secondary');FillSearchFiled('Paineis', 'Cargas')">Paineis</button>
-            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-lig" id="btn-ca-lig" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-lig', 'dark', 'secondary');FillSearchFiled('CargasAuxiliares', 'Cargas')">Cargas Auxiliares</button>
-            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-lig" id="btn-br-lig" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-lig', 'dark', 'secondary');FillSearchFiled('Barramento', 'Cargas')">Barramento</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-lig" id="btn-mt-lig" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-lig', 'dark', 'secondary');FillSearchFiled('Motores', 'Cargas');countItemsLig()">Motores</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-lig" id="btn-tr-lig" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-lig', 'dark', 'secondary');FillSearchFiled('Transformadores', 'Cargas');countItemsLig()">Transformadores</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-lig" id="btn-pn-lig" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-lig', 'dark', 'secondary');FillSearchFiled('Paineis', 'Cargas');countItemsLig()">Paineis</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-lig" id="btn-ca-lig" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-lig', 'dark', 'secondary');FillSearchFiled('CargasAuxiliares', 'Cargas');countItemsLig()">Cargas Auxiliares</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-lig" id="btn-br-lig" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-lig', 'dark', 'secondary');FillSearchFiled('Barramento', 'Cargas');countItemsLig()">Barramento</button>
         </div><!--------------- Fim Botões superiores --------------->
 
         <!--------------- Campo de pesquisa --------------->
@@ -40,8 +40,13 @@
                 </div>
             </div><!--------------- Campo text cargas --------------->
 
+            <div class="label_total" id="total_lig">
+              Total: <label id="itemCountLig"></label>
+            </div>
+
             <!--------------- Botões inferiores Campo de pesquisa --------------->
-            <button type="button" class="btn btn-warning" id="btn-lig-adc" onclick="SendDatasLig()">Adicionar/Alterar</button>
+            <button type="button" class="btn btn-success" onclick="SendDatasLig()">Adicionar</button>
+            <button type="button" class="btn btn-primary" onclick="UpdateDatasLig()">Alterar</button>
             <button type="button" class="btn btn-warning" id="btn-lig-excluir" onclick="OpenModalExcludeLig()">Excluir</button>
             <button type="button" class="btn btn-warning" onclick="ClearFields(true);BtnTypeEqpChecked('not-id', 'type-eqps-lig', 'dark', 'secondary')">Limpar</button>
             <button type="button" class="btn btn-warning my-1" id="btn-lig-import" data-toggle="modal" data-target="#CadastroDeCargas">Import/Export</button>
@@ -59,12 +64,35 @@
                     {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
                     {% endwith %}
                 </div>
+
             </div><!--------------- Campo text cargas --------------->
+
+            <div class="label_total" id="total_lig_dest">
+                Total: <label id="itemCountLigDest"></label>
+            </div>
 
         </div><!--------------- Fim campo text Destino --------------->
 
         <!--------------- Início formulários dropdown expansível --------------->
         <div class="col-lg-5 mt-lg-3">
+            <div class="col-6">
+                <div class="row d-flex justify-content-center radius_10 bg-secondary text-white">
+                    <div class="col-5 text-center">
+                        GERAR CABO
+                    </div>
+
+                    <div class="col-2">
+                        <label class="switch_toggle mb-0 mt-1">
+                            <input type="checkbox" value="NAO" id="ligs_gerar_cabos">
+                            <span class="slider_switch round"></span>
+                        </label>
+                    </div>
+
+                    <div class="col-5 text-center">
+                        NÃO GERAR
+                    </div>
+                </div>
+            </div>
             {% include "eletrica/cad_carga/tag_cub_gav.html"%}
             {% include "eletrica/cad_carga/info_alimentador.html"%}
             <br>

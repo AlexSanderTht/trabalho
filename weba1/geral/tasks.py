@@ -115,3 +115,4 @@ def busca_api(self, dias=1):
                 except:
                     continue
     return True
+

@@ -185,17 +185,16 @@ class FindDescA1MatFull(View):
                                       TbFamily.objects.get(family_id=i.family_id).family_name if i.family_id else "",
                                       i.material_extra_1,
                                       i.material_extra_2,
-                                      i.material_extra_3,
-                                      i.material_rev)
-                                     for i in TbMaterial.objects.filter(eval(string_concat)).order_by('-material_rev')][
+                                      i.material_extra_3)
+                                     for i in TbMaterial.objects.filter(eval(string_concat))][
                                     :500])
         try:
             tb_materials.columns = ['material_code', 'material_long_desc', 'material_short_desc',
                                     'material_unit', 'material_unit_buy', 'material_dimension', 'material_weight',
                                     'material_manufacturer', 'material_supplier', 'family', 'material_extra_1',
-                                    'material_extra_2', 'material_extra_3', 'material_rev']
-            tb_materials = tb_materials.groupby(by='material_code').first().reset_index()
-            tb_materials = tb_materials.drop('material_rev', axis=1).to_dict('records')
+                                    'material_extra_2', 'material_extra_3']
+
+            tb_materials = tb_materials.to_dict('records')
         except:
             tb_materials = []
         header = ['Copiar', 'Código', 'Descrição completa', 'Descrição resumida', 'Un. Medida', 'Un. Compra', 'Dimensão',

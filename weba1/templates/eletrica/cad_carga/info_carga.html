@@ -2,9 +2,33 @@
 
 {%block info_carga%}
     <div class="nome_origem">
-        <button class="btn_mais" type="button" data-toggle="collapse" data-target="#CargaColapseMenuCarga" aria-expanded="false" aria-controls="CargaColapseMenuCarga">
-            +
-        </button>Dados Equipamento
+        <div class="row">
+            <div class="col-6">
+                <button class="btn_mais" type="button" data-toggle="collapse" data-target="#CargaColapseMenuCarga" aria-expanded="false" aria-controls="CargaColapseMenuCarga">
+                    +
+                </button>Dados Equipamento
+            </div>
+
+            <div class="col-6" hidden>
+                <div class="row d-flex justify-content-center radius_10 bg-secondary text-white">
+                    <div class="col-5 text-center">
+                        GERAR CABO
+                    </div>
+
+                    <div class="col-2">
+                        <label class="switch_toggle mb-0 mt-1">
+                            <input type="checkbox" value="NAO" id="eqps_gerar_cabos">
+                            <span class="slider_switch round"></span>
+                        </label>
+                    </div>
+
+                    <div class="col-5 text-center">
+                        NÃO GERAR
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </div>
 
     <div class="collapse multi-collapse" id="CargaColapseMenuCarga">
@@ -92,7 +116,7 @@
                 <div class="col-sm-2 col-lg-3">
                     <div class="form-group mb-4">
                         <label for="CargaPotencia" data-toggle="" title="Inserir número do pot">Pot (KW)</label>
-                        <input type="text" required class="form-control" id="CargaPotencia">
+                        <input type="number" step=".01" required class="form-control hide_arrows" id="CargaPotencia">
                     </div>
                 </div>
                 <!--Fim bloco Pot (KW)-->
@@ -101,7 +125,7 @@
                 <div class="col-sm-2 col-lg-3">
                     <div class="form-group mb-4">
                         <label for="CargaPotenciaAparente" data-toggle="" title="Inserir número do pot">Pot (KVA)</label>
-                        <input type="text" required class="form-control" id="CargaPotenciaAparente">
+                        <input type="number" required class="form-control hide_arrows" id="CargaPotenciaAparente">
                     </div>
                 </div>
                 <!--Fim bloco Pot (KVA)-->
@@ -110,7 +134,7 @@
                 <div class="col-sm-2 col-lg-3">
                     <div class="form-group mb-4">
                         <label for="CargaPotenciaCavalos" data-toggle="" title="Inserir número do pot">Pot (CV)</label>
-                        <input type="text" required class="form-control" id="CargaPotenciaCavalos">
+                        <input type="number" required class="form-control hide_arrows" id="CargaPotenciaCavalos">
                     </div>
                 </div>
                 <!--Fim bloco Pot (CV)-->
@@ -119,7 +143,7 @@
                 <div class="col-sm-2 col-lg-3" >
                     <div class="form-group mb-4">
                         <label for="CargaCorrente" data-toggle="" title="Inserir o valor da corrente">Corrente(A) </label>
-                        <input type="text" required class="form-control" id="CargaCorrente">
+                        <input type="number" required class="form-control hide_arrows" id="CargaCorrente">
                     </div>
                 </div>
                 <!--Fim do bloco corrente-->
@@ -153,7 +177,7 @@
                 <!--Fim do bloco Fornecedor-->
 
                 <div class="col-sm-2 col-lg-3 d-flex align-items-center">
-                    <button type="button" class="btn btn-secondary w-100 h-50" id="btn-eqp-acess" onclick="OnclickAcessEquip();">Acessorios</button>
+                    <button type="button" class="btn btn-secondary w-100 h-50" id="btn-eqp-acess" onclick="OnclickAcessEquip();" hidden="">Acessorios</button>
                 </div>
 
             </div>

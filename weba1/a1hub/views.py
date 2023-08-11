@@ -15,11 +15,12 @@ from geral.tasks import *
 from .task_test import *
 from geral.aniv import main, update_table_aniv_schedule
 from weba1.settings import EMAIL_DEBUG
+import mimetypes
 
 # Importações de classes e objetos prórpios
 from .a1_hub import task_wl_dash_p, task_consulta_dados
 from .class_a1hub.class_work import Workload
-from weba1.utils import verify_user
+from weba1.utils import verify_user, upload
 from weba1.tasks import dump_db, backup_db
 from .utils import *
 from .glpi import send_reports_per_unit_to_managers
@@ -327,6 +328,7 @@ class GerenciamentoTasks(View):
         elif name_task[0] == 'cg_to_per':
             # Chama a função de tb_cadastro_geral (db_intranet) para tb_person (db_a1hub)
             task = intranet_to_hub_cg.delay()
+            # task = intranet_to_hub_cg()
             save_task_user_id(task)
 
         elif name_task[0] == 'os_to_so':
@@ -391,3 +393,31 @@ class TaskHitoric(View):
 
         except Exception as e:
             return JsonResponse({'last_result': f"Erro: {str(e)}"})
+
+
+class A1HubManageLogsFirewall(View):
+    def get(self, request):
+        # Caminho para logs blocked VPN
+        path_firewall = 'C:\\A1fer\\htdocs\\firewall'
+        arquivos = os.listdir(path_firewall)
+        return render(request, 'a1hub/a1hub_statistics_firewall.html', context={'ArquivosLog': arquivos})
+
+    def post(self, request):
+        file = upload(request.FILES.get('fileTXT'))
+        task = register_logs_blocked_in_firewall(file)
+        return JsonResponse(task)
+
+
+class A1HubManageLogsFirewallDownload(View):
+    def get(self, request, name_file):
+        # Caminho completo do arquivo de texto
+        caminho_arquivo = "C:\\A1fer\\htdocs\\firewall\\" + name_file
+
+        # Verifica se o arquivo existe
+        if os.path.exists(caminho_arquivo):
+            # Abre o arquivo de texto e retorna para download
+            file_log = open(caminho_arquivo, 'rb')
+            return FileResponse(file_log, content_type='application/zip')
+
+        else:
+            return {'error': f"Arquivo - ({name_file}) - Não encontrado!"}

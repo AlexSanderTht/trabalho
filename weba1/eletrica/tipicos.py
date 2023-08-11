@@ -20,6 +20,7 @@ from engenharia.a1ferramentas_a1mat_listas import create_txt_file
 from materials.models import TbMaterial
 import xlwings as xw
 from json import dumps, loads
+from math import ceil
 from pdf2image import convert_from_path
 from win32com.client import Dispatch
 from time import time
@@ -32,18 +33,30 @@ poppler_path = os.path.join(base_dir, 'poppler-0.68.0', 'bin')
 
 class CadControl:
     def __init__(self):
-        lista_applicatiom = [ver_cad_2021, ver_cad_2012, ver_cad_2008, ver_cad_2016]
+        lista_applicatiom = [ver_cad_2016, ver_cad_2008, ver_cad_2024, ver_cad_2023, ver_cad_2021, ver_cad_2012]
         error = True
+        break_loop = False
         for i in lista_applicatiom:
-            try:
-                win = win32com.client.Dispatch(i, pythoncom.CoInitialize())
-                win.Visible = True
-                self.versao_cad = i
-                self.win32 = win
-                error = False
+            for j in range(0, 3):
+                try:
+                    os.system(f"C:\\a1fer\\kill_cad.bat")
+                    sleep(2)
+                    win = win32com.client.Dispatch(i, pythoncom.CoInitialize())
+                    sleep(1)
+                    win.Visible = True
+                    sleep(1)
+                    self.versao_cad = i
+                    self.win32 = win
+                    self.modelspace(copy_block("C:\A1Fer\htdocs\Teste_DWG\Teste_DWG.dwg", 'teste.dwg'))
+                    self.close()
+                    error = False
+                    break_loop = True
+                    break
+                except Exception:
+                    continue
+
+            if break_loop:
                 break
-            except:
-                continue
         if error:
             raise Exception("Error Licence!, licence not found")
 
@@ -52,7 +65,7 @@ class CadControl:
             self.win32.ActiveDocument.close()
         else:
             self.win32.ActiveDocument.Close()
-        sleep(1)
+        sleep(2)
 
     def modelspace(self, file_path):
         if self.versao_cad == ver_cad_2008:
@@ -64,7 +77,7 @@ class CadControl:
         return acadModel.ModelSpace
 
     def quit(self):
-        self.win32.Quit()
+        os.system(f"C:\\a1fer\\kill_cad.bat")
 
     def save(self, dir_save):
         self.win32.ActiveDocument.SaveAs(dir_save)
@@ -158,17 +171,21 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
                     value_cod_cliente = return_data_field_in_tb_material('material_extra_1', all_datas[key]['CODA1']) if check_sapino else '-'
                     desc = return_data_field_in_tb_material('material_long_desc', all_datas[key]['CODA1'])
                     if check_fabricante:
-                        desc += f" {return_data_field_in_tb_material('material_supplier', all_datas[key]['CODA1'])}"
-                    estrutura_df[key_cod_cliente_estrutura_df].append(value_cod_cliente)
+                        desc += f" {return_data_field_in_tb_material('material_manufacturer', all_datas[key]['CODA1'])} " \
+                                f"- {return_data_field_in_tb_material('material_supplier', all_datas[key]['CODA1'])}"
+                    estrutura_df[key_cod_cliente_estrutura_df].append(value_cod_cliente if value_cod_cliente else '-')
                     estrutura_df[key_item_estrutura_df].append(all_datas[key][key_item_estrutura_df])
                     estrutura_df[key_coda1_estrutura_df].append(all_datas[key][key_coda1_estrutura_df])
                     estrutura_df[key_desc_estrutura_df].append(desc)
                     estrutura_df[key_unid_estrutura_df].append(all_datas[key][key_unid_estrutura_df])
                     estrutura_df[key_quant_estrutura_df].append(convert_to_float(all_datas[key][key_quant_estrutura_df]))
                 for index, result in enumerate(estrutura_df[key_quant_estrutura_df]):
-                    multiplicador = convert_to_float(multiplicador_quant[0])  # Cria o multiplicador
+                    if multiplicador_quant:
+                        multiplicador = convert_to_float(multiplicador_quant[0])  # Cria o multiplicador
+                    else:
+                        multiplicador = 1
                     total = multiplicador * result
-                    estrutura_df[key_total_estrutura_df].append(total)
+                    estrutura_df[key_total_estrutura_df].append(ceil(total))
                 df = pd.DataFrame(estrutura_df)
                 lista_df.append(df)
                 lista_todos_df = pd.concat(lista_df)
@@ -197,10 +214,82 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
     return zip_path(tmp)
 
 
+def meterials_from_dwg(acad_obj: CadControl, path_dwg):
+    acadModel = acad_obj.modelspace(path_dwg)
+    dict_materials = dict()
+    list_cod_a1_error = list()
+    multiplicador_quant = 0
+    try:
+        for entity in acadModel:
+            name = entity.EntityName
+            if name == 'AcDbBlockReference':
+                HasAttributes = entity.HasAttributes
+                if HasAttributes:
+                    key = None
+                    list_valid_block = [True if attrib.TagString in list_itens_block_tipico else False
+                                        for attrib in entity.GetAttributes()]
+                    block_tipico_is_valid = True
+                    for i in list_valid_block:
+                        if not i:
+                            block_tipico_is_valid = False
+
+                    list_valid_block_ext = [True if attrib.TagString in list_itens_block_externo_tipico else False
+                                            for attrib in entity.GetAttributes()]
+
+                    block_externo_is_valid = True
+                    for i in list_valid_block_ext:
+                        if not i:
+                            block_externo_is_valid = False
+
+                    if block_tipico_is_valid:
+                        quant = ''
+                        material = ''
+                        for attrib in entity.GetAttributes():
+                            if attrib.TagString == name_block_tipico_coda1:
+                                material = return_data_field_in_tb_material('material_code', attrib.TextString)
+                                if material == '-':
+                                    list_cod_a1_error.append(attrib.TextString)
+                                    break
+                            if attrib.TagString == name_block_tipico_quant:
+                                quant = attrib.TextString
+
+                        if quant and material and (material != '-'):
+                            if material in dict_materials:
+                                dict_materials[material] += convert_to_float(quant)
+                            else:
+                                dict_materials[material] = convert_to_float(quant)
+
+                    if block_externo_is_valid:
+                        for attrib in entity.GetAttributes():
+                            if attrib.TagString == 'QUANT':
+                                mult = attrib.TextString
+                                multiplicador_quant = convert_to_float(mult)  # pega o valor de QUANT global
+                                break
+        if not dict_materials:
+            raise Exception('Típico não tem nenhuma informação de material!\n')
+        # Cria o DataFrame
+        if list_cod_a1_error:
+            raise Exception("Há códigos de materias que não existem no banco!\n")
+    except Exception as e:
+        adicional_string = ''
+        if list_cod_a1_error:
+            adicional_string = "Materiais não encontrados: " + ','.join(list_cod_a1_error)
+        acad_obj.close()
+        return False, f'{e}{adicional_string}'
+
+    for key, value in dict_materials.items():
+        dict_materials[key] = value * multiplicador_quant
+
+    acad_obj.close()
+    return True, dict_materials
+
+
 def create_excel_rev0_lst_mat(df, dir_template, tmp, lst_files_errors=None):
     workbook = load_workbook(dir_template)
     sheet = workbook['Lista Materiais']
     df[key_item_estrutura_df] = [index + 1 for index, row in df.iterrows()]
+    alignment_geral = Alignment(horizontal='center', vertical='center')
+    alignment_desc = Alignment(horizontal='left', vertical='center', wrap_text=True)
     for index, row in df.iterrows():
         row_excel = index + line_start_tipicos
         border_format = Border(top=Side(style="thin"),
@@ -209,8 +298,11 @@ def create_excel_rev0_lst_mat(df, dir_template, tmp, lst_files_errors=None):
                                bottom=Side(style="thin"))
         for col in row.index:
             for index_col in map_index_cols_tipicos[col]:
+                align = alignment_desc if index_col == index_col_desc_tipicos else alignment_geral
                 sheet.cell(row=row_excel, column=index_col, value=row[col])
                 sheet.cell(row=row_excel, column=index_col).border = border_format
+                sheet.cell(row=row_excel, column=index_col).alignment = align
+
     max_row_sheet_rev = df.shape[0] + line_start_tipicos
     sheet.print_area = "A1:K" + str(max_row_sheet_rev - 1)
     fill_datas_in_capa(0, workbook.worksheets[0])
@@ -332,6 +424,7 @@ def create_excel_sheets_separated(dir_workbook_base, max_row, temp_path):
     sheet_rev = wb_base.sheets[1]
     all_codes = [sheet_rev.range((row, index_col_cod_a1_tipicos)).value for row in range(10, max_row)]
     map_sheet_cols = cods_in_sheets(all_codes)
+    count_sheets = {sheet_name: 0 for sheet_name in map_sheet_cols}
     max_col_base = load_workbook(dir_workbook_base).worksheets[1].max_column
     wb_abas.close()
     wb_abas = create_sheets_and_insert_header(map_sheet_cols.keys(), sheet_rev, max_col_base, dir_wb_abas, dir_workbook_base)
@@ -339,8 +432,10 @@ def create_excel_sheets_separated(dir_workbook_base, max_row, temp_path):
         cod_a1 = sheet_rev.range((row, index_col_cod_a1_tipicos)).value
         for sheet_name in map_sheet_cols:
             if cod_a1 in map_sheet_cols[sheet_name]:
+                count_sheets[sheet_name] += 1
                 index_row = get_row_number_insert_in_sheet(dir_wb_abas, sheet_name)
                 sheet_rev.range((row, 1), (row, max_col_base)).copy(wb_abas.sheets[sheet_name].range((index_row, 1), (index_row, max_col_base)))
+                wb_abas.sheets[sheet_name].range(f'A{index_row}').value = count_sheets[sheet_name]
                 wb_abas.save()
 
     # remover a última planilha
@@ -408,8 +503,11 @@ def cods_in_sheets(all_codes_a1):
             name_sheet = cursor.fetchone()[first_element_queryset].replace('/', ' E ')
         else:
             name_sheet = 'PERFIS E ELEMENTOS DE FIXAÇÃO'
+        if len(name_sheet) > 31:
+            name_sheet = name_sheet[:30]
         if not name_sheet in names_sheets:
             names_sheets[name_sheet] = []
+
         names_sheets[name_sheet].append(code_a1)
     return names_sheets
 
@@ -432,9 +530,11 @@ def create_sheets_and_insert_header(list_sheets, sheet_base, max_column_sheet_ba
     """
     for sheet_name in list_sheets:
         wb_abas = xw.Book(dir_wb_abas, update_links=False)
+
         wb_abas.sheets.add(sheet_name)
         new_sheet_created = wb_abas.sheets[sheet_name]
         sheet_base.range((1, 1), (9, max_column_sheet_base)).copy(new_sheet_created.range((1, 1), (9, max_column_sheet_base)))
+        new_sheet_created.range('C2').value = sheet_name
         wb_abas.save()
         wb_abas.close()
         # wb_base_px = load_workbook(dir_wb_base)
@@ -488,15 +588,22 @@ def rev_tipicos(self, dir_file_rev_ant, dir_file_rev_sup, rev_num, debug=False):
     df_file_ant = datas_df_ant.loc[9:]
     df_file_ant.columns = list(datas_df_ant.loc[7].values)
     df_file_ant.dropna(how='all', inplace=True)
+    df_file_ant = df_file_ant.sort_values(by='DESCRIÇÃO')
+    if None in list(df_file_ant.columns):
+        df_file_ant.drop([None], axis=1, inplace=True)
     datas_df_sup = pd.DataFrame(load_workbook(dir_file_rev_sup).worksheets[1].values)
     df_file_sup = datas_df_sup.loc[9:]
     df_file_sup.columns = list(datas_df_sup.loc[7].values)
     df_file_sup.dropna(how='all', inplace=True)
+    df_file_sup = df_file_sup.sort_values(by='DESCRIÇÃO')
+    if None in list(df_file_sup.columns):
+        df_file_sup.drop([None], axis=1, inplace=True)
     error_in_cols = verify_num_cols_correct(df_file_ant, df_file_sup, rev_num)
     if not error_in_cols['error']:
         if not debug:
             progress.set_progress(2, 3, 'Fazendo Comparação dos arquivos')
         df_comp_rev = dataframe_comp_rev_with_status_in_cells(df_file_ant, df_file_sup, rev_num)
+        order_column_item_in_df_compare_revs(df_comp_rev)
         max_row_comp_rev = df_comp_rev.shape[0]
         tmp_path, dir_file_new_rev = create_excel_comp_revs(df_comp_rev, dir_file_rev_ant, rev_num)
         if not debug:
@@ -509,6 +616,15 @@ def rev_tipicos(self, dir_file_rev_ant, dir_file_rev_sup, rev_num, debug=False):
                         'error_report.txt')
         data_return = zip_path(tmp_error)
     return {'status': error_in_cols, 'data_return': data_return}
+
+
+def order_column_item_in_df_compare_revs(df):
+    count_rows = 0
+    for index, row in df.iterrows():
+        count_rows += 1
+        data_cell_json = loads(row[df.columns[0]])
+        row[df.columns[0]] = dumps({key_value_cell_comp_rev: count_rows, key_status_cell_comp_rev:
+            data_cell_json[key_status_cell_comp_rev]})
 
 
 def dataframe_comp_rev_with_status_in_cells(df_file_ant, df_file_sup, rev_num):
@@ -530,17 +646,20 @@ def dataframe_comp_rev_with_status_in_cells(df_file_ant, df_file_sup, rev_num):
         search_code_df_sup = df_file_sup.query(f"`{col_coda1_in_df_comp_rev}` == '{row[col_coda1_in_df_comp_rev]}' ")
         if not search_code_df_sup.empty:
             for index_sup, row_search in search_code_df_sup.iterrows():
-                balance = row_search[new_rev.columns[-1]] - row[new_rev.columns[-1]]
-                row[new_rev.columns[index_col_new_rev]] = balance
-                for index_col, name_col in enumerate(new_rev.columns):
-                    if (not index_col in all_index_not_verify_update) or (index_col == index_col_new_rev):
-                        status = 'updated' if row_search[new_rev.columns[index_col]] != row[new_rev.columns[index_col]] else 'same'
-                        row[new_rev.columns[index_col]] = dumps({key_value_cell_comp_rev: row_search[new_rev.columns[index_col]] if index_col!=index_col_new_rev else row[new_rev.columns[index_col]], key_status_cell_comp_rev: status})
-                    else:
-                        row[new_rev.columns[index_col]] = dumps({key_value_cell_comp_rev: row[new_rev.columns[index_col]], key_status_cell_comp_rev: 'same'})
-                new_rev = new_rev.append(row)
-                df_file_sup.drop([index_sup], axis=0, inplace=True)
-                df_file_ant.drop([index_ant], axis=0, inplace=True)
+                if int(row_search[new_rev.columns[-1]]) > 0:
+                    balance = row_search[new_rev.columns[-1]] - row[new_rev.columns[-1]]
+                    row[new_rev.columns[index_col_new_rev]] = balance
+                    for index_col, name_col in enumerate(new_rev.columns):
+                        if (not index_col in all_index_not_verify_update) or (index_col == index_col_new_rev):
+                            status = 'updated' if row_search[new_rev.columns[index_col]] != row[new_rev.columns[index_col]] else 'same'
+                            row[new_rev.columns[index_col]] = dumps({key_value_cell_comp_rev: row_search[new_rev.columns[index_col]] if index_col!=index_col_new_rev else row[new_rev.columns[index_col]], key_status_cell_comp_rev: status})
+                        else:
+                            row[new_rev.columns[index_col]] = dumps({key_value_cell_comp_rev: row[new_rev.columns[index_col]], key_status_cell_comp_rev: 'same'})
+                    new_rev = new_rev.append(row)
+                    df_file_sup.drop([index_sup], axis=0, inplace=True)
+                    df_file_ant.drop([index_ant], axis=0, inplace=True)
+                else:
+                    df_file_sup.drop([index_sup], axis=0, inplace=True)
     if not df_file_ant.empty:
         for index, row in df_file_ant.iterrows():
             row[df_file_ant.columns[index_col_new_rev]] = row[new_rev.columns[-1]]
@@ -1234,42 +1353,41 @@ def controle_tipicos_materiais_os(ObjOs):
     -------
     O dicionario
     """
-    materiais_os = TbGerenciarTipicosMateriaisSusFix.objects.filter(tb_gt_mat_sus_fix_id_os=ObjOs)
-    dict_structure_prin = {ObjMateriais.tb_gt_mat_sus_fix_id_items.tb_gt_items_sus_id_tipo.tb_gt_sus_fix_nome: {} for ObjMateriais in materiais_os}
-    all_items = {ObjMaterial.tb_gt_mat_sus_fix_id_items.tb_gt_items_sus_fix_nome: {} for ObjMaterial in materiais_os}
-    for ObjMaterial in materiais_os:
-        all_items[ObjMaterial.tb_gt_mat_sus_fix_id_items.tb_gt_items_sus_fix_nome][ObjMaterial.tb_gt_mat_sus_fix_id_area.tb_gt_areas_nome] = {
-            'code': ObjMaterial.tb_gt_mat_sus_fix_material_code, 'quant': ObjMaterial.tb_gt_mat_sus_fix_quant
-        }
-    for ObjMaterial in materiais_os:
-        dict_structure_prin[ObjMaterial.tb_gt_mat_sus_fix_id_items.tb_gt_items_sus_id_tipo.tb_gt_sus_fix_nome] = {}
-    for ObjMaterial in materiais_os:
-        dict_structure_prin[ObjMaterial.tb_gt_mat_sus_fix_id_items.tb_gt_items_sus_id_tipo.tb_gt_sus_fix_nome][ObjMaterial.tb_gt_mat_sus_fix_id_items.tb_gt_items_sus_fix_nome] = all_items[ObjMaterial.tb_gt_mat_sus_fix_id_items.tb_gt_items_sus_fix_nome]
-    all_areas = list({ObjMaterial.tb_gt_mat_sus_fix_id_area.tb_gt_areas_nome for ObjMaterial in materiais_os})
-    dict_return = {}
-    for tipo in dict_structure_prin:
-        dict_areas = {area: []for area in all_areas}
-        dict_item = {'item': []}
-        new_dict = {**dict_item, **dict_areas}
-        for item in dict_structure_prin[tipo]:
-            new_dict['item'].append(item)
-            areas_appended = []
-            for area in dict_structure_prin[tipo][item]:
-                areas_appended.append(area)
-                new_dict[area].append(f"{dict_structure_prin[tipo][item][area]['code']}/{dict_structure_prin[tipo][item][area]['quant']}")
-            for key in new_dict:
-                if key != 'item':
-                    if not key in areas_appended:
-                        new_dict[key].append(None)
-        dict_return[tipo] = new_dict
-    return dict_return
+    all_objs_mats_cods = TbGerenciarTipicosMatsCodes.objects.filter(tb_gt_mt_cd_id_os=ObjOs)
+    col_mat = 'Materiais'
+    list_header_table = []
+    dict_mat_desc = {}
+    for ObjMatCode in all_objs_mats_cods:
+        list_header_table.append(ObjMatCode.tb_gt_mt_cd_id_area.tb_gt_areas_nome)
+    list_header_table = list(set(list_header_table))
+    list_header_table.insert(0, col_mat)
+    dict_table_return = {col: [] for col in list_header_table}
+    all_objs_mats = TbGerenciarTipicosMateriais.objects.all()
+    for ObjMat in all_objs_mats:
+        search_objs_mats_code_os = TbGerenciarTipicosMatsCodes.objects.filter(tb_gt_mt_cd_id_os=ObjOs,
+                                                                              tb_gt_mt_cd_id_mat=ObjMat)
+        if search_objs_mats_code_os:
+            dict_table_return[col_mat].append(ObjMat.tb_gt_mat_nome)
+            areas_use = []
+            for ObjMatCode in search_objs_mats_code_os:
+                dict_table_return[ObjMatCode.tb_gt_mt_cd_id_area.tb_gt_areas_nome].append(ObjMatCode.tb_gt_mt_cd_cod_mat)
+                areas_use.append(ObjMatCode.tb_gt_mt_cd_id_area.tb_gt_areas_nome)
+                dict_mat_desc[ObjMatCode.tb_gt_mt_cd_cod_mat] = verify_material_code_controle_tipicos(ObjMatCode.tb_gt_mt_cd_cod_mat, desc=True)
+            for col in dict_table_return:
+                if col != col_mat:
+                    if not col in areas_use:
+                        dict_table_return[col].append('-')
+    return dict_table_return, dict_mat_desc
 
 
-def verify_material_code_controle_tipicos(material_code):
+def verify_material_code_controle_tipicos(material_code, desc=False):
     ok = False
     search_material = TbMaterial.objects.filter(material_code=material_code)
-    if search_material:
+    if search_material.exists():
         ok = True
+        if desc:
+            search_material = search_material[first_element_queryset]
+            return search_material.material_long_desc
     return ok
 
 
@@ -1284,22 +1402,19 @@ def convert_empty_str_for_none(string):
 
 
 @shared_task(bind=True, name='eletrica.register_file_template_gt')
-def register_files_templates_gerenciar_tipicos(self, file_dwg, datas_items, debug=False):
+def register_files_templates_gerenciar_tipicos(self, list_file_dwg, datas_items, debug=False):
     """
     Registra o TEMPLATE no diretorio especifico e transforma ele em imagem para exibição no front
     Parameters
-    ----------
-    file_dwg: Diretorio do arquivo enviado pelo front
-    datas_items: Dados respectivos aos items do arquivo
-    debug: Controla o modo debug do celery
 
-    Returns
-    -------
-    Mensagem com o status doq rolou na função
+    :param self: filha de shared task
+    :param list_file_dwg: Diretorio do arquivo enviado pelo front
+    :param datas_items: Dados respectivos aos items do arquivo
+    :param debug: Controla o modo debug do celery
+    :return: str() string de status
     """
-    tipico = datas_items['nome']
+    #tipico = datas_items['nome']
     items = datas_items['items']
-    template_selected = datas_items['template_selected']
     if not debug:
         progress = ProgressRecorder(register_files_templates_gerenciar_tipicos)
         progress.set_progress(1, 3, 'Verificando diretorios!')
@@ -1311,49 +1426,61 @@ def register_files_templates_gerenciar_tipicos(self, file_dwg, datas_items, debu
     dir_path_templates = os.path.join(dir_path_blocks, name_path_templates_gerenciar_tipicos)
     if not os.path.exists(dir_path_templates):
         os.mkdir(dir_path_templates)
-    new_dir_file = os.path.join(dir_path_templates, f"{tipico}.dwg")
-    if not debug:
-        progress.set_progress(2, 3, 'Colocando o arquivo no diretorio especifico!')
-    if os.path.exists(new_dir_file):
-        for file_in_path in os.listdir(dir_path_templates):
-            if tipico in file_in_path:
-                os.remove(os.path.join(dir_path_templates, file_in_path))
-    shutil.move(file_dwg, new_dir_file)
-    if not debug:
-        progress.set_progress(3, 3, 'Trasformando DWG em imagem')
-    dir_img = convert_dwg_for_img([new_dir_file])
-    if template_selected:
-        ObjTemplate = TbGtTemplates.objects.get(pk=template_selected)
-        ObjTemplate.tb_gt_tem_file = new_dir_file
-        ObjTemplate.tb_gt_tem_tipico = tipico
-        ObjTemplate.tb_gt_tem_img_template = dir_img
-        ObjTemplate.tb_gt_tem_x_footer = datas_items['x_footer']
-        ObjTemplate.tb_gt_tem_y_footer = datas_items['y_footer']
-        ObjTemplate.tb_gt_tem_x_table = datas_items['x_table']
-        ObjTemplate.tb_gt_tem_y_table = datas_items['y_table']
-        ObjTemplate.tb_gt_tem_num_fixacao = datas_items['num_fix']
-        ObjTemplate.tb_gt_tem_num_perfilados = datas_items['num_perf']
-        ObjTemplate.tb_gt_tem_x_logo = datas_items['x_logo']
-        ObjTemplate.tb_gt_tem_y_logo = datas_items['y_logo']
-        search_items_delete = TbGtTemplatesItems.objects.filter(tb_gt_tem_i_id_file=ObjTemplate)
-        for ObjItemTemplate in search_items_delete:
-            ObjItemTemplate.delete()
-        action = 'atualizado'
-    else:
-        ObjTemplate = TbGtTemplates(tb_gt_tem_file=new_dir_file, tb_gt_tem_tipico=tipico, tb_gt_tem_img_template=dir_img, tb_gt_tem_x_footer=datas_items['x_footer'],
-                                    tb_gt_tem_y_footer=datas_items['y_footer'], tb_gt_tem_x_table=datas_items['x_table'],
-                                    tb_gt_tem_y_table=datas_items['y_table'], tb_gt_tem_num_fixacao=datas_items['num_fix'],
-                                    tb_gt_tem_num_perfilados=datas_items['num_perf'], tb_gt_tem_x_logo
-                                    =datas_items['x_logo'], tb_gt_tem_y_logo=datas_items['y_logo'])
-        action = 'criado'
-    ObjTemplate.save()
-    for dict_item in items:
-        ObjItemTemplate = TbGtTemplatesItems(tb_gt_tem_i_id_file=ObjTemplate, tb_gt_tem_i_num=dict_item['ITEM'],
-                                             tb_gt_tem_i_sus=dict_item['SUS'],
-                                             tb_gt_tem_i_code=convert_empty_str_for_none(dict_item['CODE']),
-                                             tb_gt_tem_i_qntd=convert_empty_str_for_none(dict_item['QNT']))
-        ObjItemTemplate.save()
-    return f'Tipico {tipico} {action} com sucesso!!'
+    index = 0
+    for tipico_name, file_dwg in list_file_dwg.items():
+        index += 1
+        new_dir_file = os.path.join(dir_path_templates, f"{tipico_name}.dwg")
+        if not debug:
+            progress.set_progress(index, len(list_file_dwg), f'Colocando o arquivo {tipico_name} no diretorio especifico!')
+        if os.path.exists(new_dir_file):
+            for file_in_path in os.listdir(dir_path_templates):
+                if tipico_name in file_in_path:
+                    os.remove(os.path.join(dir_path_templates, file_in_path))
+        shutil.move(file_dwg, new_dir_file)
+        if not debug:
+            progress.set_progress(index, len(list_file_dwg), f'Trasformando {tipico_name} em imagem')
+        dir_img = convert_dwg_for_img([new_dir_file])
+        template_selected = TbGtTemplates.objects.filter(tb_gt_tem_tipico=tipico_name)
+
+        if datas_items['fixacao_em_perfil']:
+            tipo_fixacao = fixacao_perfil
+        else:
+            tipo_fixacao = fixacao_perfilado
+
+        if template_selected.exists():
+            ObjTemplate = template_selected[first_element_queryset]
+            ObjTemplate.tb_gt_tem_file = new_dir_file
+            ObjTemplate.tb_gt_tem_tipico = tipico_name
+            ObjTemplate.tb_gt_tem_img_template = dir_img
+            ObjTemplate.tb_gt_tem_x_footer = datas_items['x_footer']
+            ObjTemplate.tb_gt_tem_y_footer = datas_items['y_footer']
+            ObjTemplate.tb_gt_tem_x_table = datas_items['x_table']
+            ObjTemplate.tb_gt_tem_y_table = datas_items['y_table']
+            ObjTemplate.tb_gt_tem_x_logo = datas_items['x_logo']
+            ObjTemplate.tb_gt_tem_y_logo = datas_items['y_logo']
+            ObjTemplate.tb_gt_tem_vista_em_plata = datas_items['vista_em_planta']
+            ObjTemplate.tb_gt_tem_fixacao = tipo_fixacao
+            search_items_delete = TbGtTemplatesItems.objects.filter(tb_gt_tem_i_id_file=ObjTemplate)
+            for ObjItemTemplate in search_items_delete:
+                ObjItemTemplate.delete()
+        else:
+            ObjTemplate = TbGtTemplates(tb_gt_tem_file=new_dir_file, tb_gt_tem_tipico=tipico_name, tb_gt_tem_img_template=dir_img, tb_gt_tem_x_footer=datas_items['x_footer'],
+                                        tb_gt_tem_y_footer=datas_items['y_footer'], tb_gt_tem_x_table=datas_items['x_table'],
+                                        tb_gt_tem_y_table=datas_items['y_table'], tb_gt_tem_x_logo=datas_items['x_logo'],
+                                        tb_gt_tem_y_logo=datas_items['y_logo'], tb_gt_tem_vista_em_plata=datas_items['vista_em_planta'],
+                                        tb_gt_tem_fixacao=tipo_fixacao)
+        ObjTemplate.save()
+        for key, dict_item in items.items():
+            ObjMaterialSup = TbGerenciarTipicosMateriais.objects.get(pk=convert_to_int(dict_item['id_materiais']))
+            ObjGrupSup = TbGerenciarTipicosGrupos.objects.get(pk=convert_to_int(dict_item['id_grupo']))
+            ObjItemTemplate = TbGtTemplatesItems(tb_gt_tem_i_id_file=ObjTemplate,
+                                                 tb_gt_tem_i_num=key,
+                                                 tb_gt_tem_i_id_gt_mat=ObjMaterialSup,
+                                                 tb_gt_tem_i_id_gt_gp=ObjGrupSup,
+                                                 tb_gt_tem_i_quant=convert_to_int(dict_item['quantidade']))
+            ObjItemTemplate.save()
+
+    return f'Tipicos cadastrados com sucesso!!'
 
 
 def reduce_names_cards_dwgs_exists(name):
@@ -1361,13 +1488,13 @@ def reduce_names_cards_dwgs_exists(name):
 
 
 def copy_os_controle_tipicos(ObjOsCopy, ObjOsPaste):
-    search_registers_exists_os_paste = TbGerenciarTipicosMateriaisSusFix.objects.filter(tb_gt_mat_sus_fix_id_os=ObjOsPaste)
-    for ObjMaterialSusFixOsPaste in search_registers_exists_os_paste:
-        ObjMaterialSusFixOsPaste.delete()
-    for ObjMaterialSusFixOsCopy in TbGerenciarTipicosMateriaisSusFix.objects.filter(tb_gt_mat_sus_fix_id_os=ObjOsCopy):
-        NewObjMaterial = ObjMaterialSusFixOsCopy
+    search_registers_exists_os_paste = TbGerenciarTipicosMatsCodes.objects.filter(tb_gt_mt_cd_id_os=ObjOsPaste)
+    for ObjMatCodeOsPaste in search_registers_exists_os_paste:
+        ObjMatCodeOsPaste.delete()
+    for ObjMatCodeOsCopy in TbGerenciarTipicosMatsCodes.objects.filter(tb_gt_mt_cd_id_os=ObjOsCopy):
+        NewObjMaterial = ObjMatCodeOsCopy
         NewObjMaterial.pk = None
-        NewObjMaterial.tb_gt_mat_sus_fix_id_os = ObjOsPaste
+        NewObjMaterial.tb_gt_mt_cd_id_os = ObjOsPaste
         NewObjMaterial.save()
     return f'Materiais da OS {ObjOsCopy.tb_os_p_num} copiados para a OS {ObjOsPaste.tb_os_p_num}!!'
 
@@ -1401,3 +1528,27 @@ def register_update_tipo_mat_fc(datas_front):
     return f"{datas_front['nome']} salvo!!"
 
 
+def convert_to_int(numb):
+    """
+    Função para converter um numero para inteiro e retornar zero caso não seja possivel
+    :param numb: str() valor a ser convertido
+    :return: int() valor convertido
+    """
+    try:
+        return int(numb)
+    except ValueError:
+        return 0
+
+
+def copy_block(path_block_to_copy, name_file):
+    """
+    Funcao para copiar um bloco para uma pasta temporaria
+    :param path_block_to_copy: caminho do bloco que se deseja copiar
+    :param name_file: nome do bloco que se deseja colar
+    :return: caminho do bloco copiado.
+    """
+    temp_path = create_path()
+    path_copy = temp_path + '\\' + name_file
+    shutil.copy(path_block_to_copy, path_copy)
+
+    return path_copy

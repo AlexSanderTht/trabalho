@@ -65,7 +65,8 @@ else:
     user_glpi = PassMasterGLPI.user
 
 ALLOWED_HOSTS = ['a1fer-devel.a1.ind.br', '10.9.8.71', '10.9.8.91', 'localhost', '127.0.0.1', 'ferramentas.a1.ind.br',
-                 'a1fer-devel.a1.com.br', 'ferramentas.a1.com.br']
+                 'a1fer-devel.a1.com.br', 'ferramentas.a1.com.br', 'a1fer-devel-2.a1.ind.br', 'a1fer-devel-2.ad.a1.ind.br',
+                 '10.9.8.74']
 
 
 #  CORS_ORIGIN_ALLOW_ALL = False
@@ -371,6 +372,10 @@ CELERY_BEAT_SCHEDULE = {
     'dash_glpi': {
         'task': 'a1hub.send_reports_per_unit_to_managers',
         'schedule': crontab(minute=0, hour=6, day_of_month=1),
+    },
+    'cadastra_tags': {
+        'task': 'eletrica.utils.register_tags_default_in_db_a1pro',
+        'schedule': crontab(minute=0, hour=23),
     },
     #'update-history': {
     #    'task': 'documentacao.utils.update_history',

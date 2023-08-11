@@ -437,11 +437,12 @@ function VerifyAndGetDatasOs(update){
     const sep = document.getElementById('os-sep').value
     const client = document.getElementById('os-client').value
     const project = document.getElementById('os-project').value
-    const num_proj = document.getElementById('os-project-num').value
+    const num_proj = '-'
     const desc = document.getElementById('os-desc-prj').value
     const initials_client = document.getElementById('os-client-initials').value
     const unid_fabril = document.getElementById('os-unid-fabril').value
     const path = document.getElementById('os-path').value
+
     if(num===""||project===""||client===""||path===""||num_proj===""){
         Errors.push("Os campos de Número, Projeto, Cliente e Pasta da OS são obrigatorios")
     }
@@ -1076,7 +1077,7 @@ function print_datas_index(){
                   }
                   else{
                       document.getElementById('pro-os-project').value = data['project']
-                      document.getElementById('pro-os-project-num').value = data['num_proj']
+                      document.getElementById('pro-os-project-num').value = data['num_os']
                       document.getElementById('pro-os-unid-fabril').value = data['unid']
                       document.getElementById('pro-os-client').value = data['client']
                       document.getElementById('pro-os-desc').value = data['desc']
@@ -1277,6 +1278,23 @@ function ScreenGerarTipicosDoc(){
     }
 }
 
+function screenGerenciarTagsTipicos(){
+    const os_value = $('#pro-os').val();
+    if(os_value !== 'none'){
+        console.log('hmmm')
+        window.open('/app/eletrica/a1pro/GerenciarTagsTipicos/', '_self')
+        // window.open('/app/eletrica/a1pro/GerarTipicosDoc/', '_self')
+    }
+    else{
+        swal({
+            title: "Atenção!",
+            text: 'Favor selecionar uma OS!!',
+            icon: "warning",
+            button: 'Fechar'
+        })
+    }
+}
+
 function ScreenControleTipicos(){
     let os_selected = $('#pro-os').val()
     if(os_selected !== 'none'){
@@ -1285,6 +1303,40 @@ function ScreenControleTipicos(){
     else{
         swal({
             text: 'Favor selecione uma OS!!',
+            icon: "error",
+            button: 'Fechar'
+        })
+    }
+}
+
+function ScreenCadastroPlanoDeCorte(){
+    let os_selected = $('#pro-os').val()
+    let area_selected = $('#pro-area').val()
+    if(os_selected !== 'none' && area_selected !== 'none'){
+        $.ajax({
+            type: "GET",
+            url: "PlanoDeCorte/",
+            dataType: 'json',
+            data: {},
+            success: function (data){
+                let chave = Object.keys(data)[0]
+                let valor = data[chave]
+
+                if ('success' === chave) {
+                    window.open('PlanoDeCorte/Render/', '_self')
+                } else {
+                    swal({
+                        text: valor,
+                        icon: "error",
+                        button: false
+                    })
+                }
+            }
+        });
+    }
+    else{
+        swal({
+            text: 'Favor selecione uma OS e Area!!',
             icon: "error",
             button: 'Fechar'
         })
@@ -1306,49 +1358,6 @@ function ScreenControleTipicosForcaControle(){
     }
 }
 
-async function ShowModalControleTipicosOs(){
-    let os_selected = $('#pro-os').val()
-    if(os_selected !== 'none'){
-        await FillFormsControleTipicosOs()
-        $('#modal_controle_tipicos_os').modal('show')
-    }
-    else{
-        SwitchAlertA1Pro('Favor selecione uma OS!!', true)
-    }
-}
-
-async function RequestDatasFormsControleTipicosOs(){
-    var datas_return
-    await $.ajax({
-        type: "GET",
-        headers: {'X-CSRFToken': csrftoken},
-        url: "/app/eletrica/a1pro/ControleTipicosOs/",
-        dataType: 'json',
-        data: {},
-        success: function (data) {
-            datas_return = data
-        },
-        failure: function (error) {
-        },
-    });
-    return datas_return
-}
-
-async function FillFormsControleTipicosOs(){
-    let datas_forms = await RequestDatasFormsControleTipicosOs()
-    let datas_items = datas_forms['items']
-    let datas_tipos = datas_forms['tipos']
-    let options_items = `<option value="0">---</option>`
-    let options_tipos = options_items
-    for (let i = 0; i <datas_items.length;i++){
-        options_items += `<option value="${datas_items[i]['id']}" title="${datas_items[i]['sus']}">${datas_items[i]['item']}/${datas_items[i]['tipo']}</option>`
-    }
-    document.getElementById('controle_tipicos_os_items').innerHTML = options_items
-    for (let i = 0; i <datas_tipos.length;i++){
-        options_tipos += `<option value="${datas_tipos[i]['id']}" title="${datas_tipos[i]['sus']}">${datas_tipos[i]['tipo']}</option>`
-    }
-    document.getElementById('controle_tipicos_os_tipos').innerHTML = options_tipos
-}
 
 function ShowScreenListaMateriais(){
     let os_selected = $('#pro-os').val()

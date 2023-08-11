@@ -864,6 +864,61 @@ input:checked + .slider_btn:before {
     transform: translateX(117px);
 }
 
+
+.switch_list_material {
+    position: relative;
+    display: inline-block;
+    width: 103px;
+    height: 22px;
+}
+.switch_list_material input {display:none;}
+
+.slider_list_material {
+    position: absolute;
+    display: inline-block;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #343a40;
+    -webkit-transition: .4s;
+    transition: .4s;
+}
+
+.slider_list_material:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 2px;
+    bottom: 2px;
+    background-color: white;
+    -webkit-transition: .4s;
+    transition: .4s;
+}
+
+input:checked + .slider_list_material {background-color: #146ebe;}
+
+input:focus + .slider_list_material {box-shadow: 0 0 1px #2196F3;}
+
+input:checked + .slider_list_material:before {
+    -webkit-transform: translateX(80px);
+    -ms-transform: translateX(80px);
+    transform: translateX(80px);
+}
+
+input:checked+ .slider_list_material .on {display: block;}
+
+input:checked + .slider_list_material .off {display: none;}
+
+/*--------- END --------*/
+
+/* Rounded sliders */
+.slider_list_material.round {border-radius: 15px;}
+
+.slider_list_material.round:before {border-radius: 50%;}
+
 /*------ ADDED CSS ---------*/
 .on {display: none;}
 
@@ -1093,13 +1148,13 @@ input:checked + .slider_switch:before {
 
 .content-bobinas{
     width: 1700px;
-    height: 900px;
+    /*height: 900px;*/
     border-radius: 15px;
 }
 
 .todas_bobinas_cadastradas{
-    width: 95%;
-    height: 80%;
+    /*width: 95%;*/
+    /*height: 80%;*/
     overflow-y: auto;
     overflow-x: hidden;
     border-radius: 8px;
@@ -1142,6 +1197,14 @@ input:checked + .slider_switch:before {
     scrollbar-color: #03add1 white;
     scrollbar-width: thin;
     max-height: 650px;
+}
+
+.scroll_templates_drop_down{
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-color: #03add1 white;
+    scrollbar-width: thin;
+    max-height: 200px;
 }
 
 .max_size_dropzone_tipicos_doc{
@@ -1274,6 +1337,11 @@ input:checked + .slider_switch:before {
 .scrolim{
     overflow: scroll;
     height: 190px;
+}
+
+.scrolim_template{
+    overflow: scroll;
+    height: 400px;
 }
 
 #buttomt{
@@ -1540,5 +1608,45 @@ border: transparent;
     border-left: 2px dashed black;
     border-right: 2px dashed black;
     border-bottom: 2px dashed black;
+}
+
+
+.hide_arrows{
+    -webkit-appearance: none !important;
+    -moz-appearance: textfield !important;
+}
+
+.overflow_firefox{
+    max-height: 100%;
+    overflow-y: auto;
+    scrollbar-color: #6c757d #d9dadb;
+    scrollbar-width: thin;
+}
+
+
+.groups_in_mats_groups{
+    height: 400px;
+    overflow-y: auto;
+    scrollbar-color: #6c757d #d9dadb;
+    scrollbar-width: thin;
+    border-radius: 15px;
+}
+
+.drag_over_grps{
+    cursor: pointer;
+    opacity: 0.5;
+    border: 2px dashed grey;
+}
+
+.modal-xl {
+  max-width: 80% !important;
+}
+
+.list-tags-tipico-container {
+    max-height: 400px;
+    overflow-y: scroll;
+    padding-right: 10px;
+    scrollbar-color: #6c757d #d9dadb;
+    scrollbar-width: thin;
 }
 

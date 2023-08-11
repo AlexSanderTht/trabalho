@@ -45,6 +45,7 @@ column_acessorio = key_acessorio = 'acessorio'
 column_obs = key_obs = 'obs'
 column_ver = key_ver = 'ver'
 column_tem_alimentacao = key_tem_alimentacao = 'alimentacao'
+column_gerar_cabo = key_gerar_cabo = 'gerar_cabo'
 
 
 key_desc = 'desc'
@@ -73,6 +74,7 @@ column_aux_import_funcao_os = 'funcao_os'
 column_aux_import_os = 'os'
 column_aux_style = 'style'
 column_aux_default_0 = 'Unnamed: 0'
+column_aux_None = 'None'
 column_aux_status_check = 'status_ali'
 column_aux_duplicated = 'duplicated'
 tipo_funcao_alimentacao = 'ALIMENTACAO'
@@ -274,11 +276,13 @@ key_class_isol_cabo = 'class_isol_cabo'
 key_isol_cabo = 'isol_cabo'
 key_rev_cabo = 'rev_cabo'
 key_rota_cabo = 'rota_cabo'
+key_formacao_cabo = 'form_lst_cabos_tag'
+key_sec_lst_cabos_tags = 'sec_lst_cabos_tag'
 # FIM CHAVEAMENTO CAMPOS LISTA CABOS TAGS
 
 
 # CHAVEAMENTO CAMPOS LISTA CABOS
-key_sec_lista_cabos = 'sec_lista_cabos'
+
 key_quant_sec_lista_cabos = 'quant_sec_lista_cabos'
 key_formacao_lista_cabos = 'formacao_lista_cabos'
 key_mc_lista_cabos = 'method_calc_lista_cabos'
@@ -291,8 +295,11 @@ convert_dp_a1calc_to_configcc = {'CAIXA ABERTA': 'Caixa Aberta', 'CAIXA MOLDADA'
 name_path_memoriais_config_cc = 'Memoriais Config CC'
 
 # PARTE DE TIPICOS
+ver_cad_2024 = 'AutoCAD.Application.24.3'
 ver_cad_2023 = 'AutoCAD.Application.24.2'
+ver_cad_2022 = 'AutoCAD.Application.24.1'
 ver_cad_2021 = 'AutoCAD.Application.24.0'
+ver_cad_2020 = 'AutoCAD.Application.23.1'
 ver_cad_2016 = 'AutoCAD.Application.20.1'
 ver_cad_2012 = 'AutoCAD.Application.18.2'
 ver_cad_2008 = 'AutoCAD.Application.17.1'
@@ -428,7 +435,7 @@ key_veia_export_lc = 'veia'
 
 keys_not_use_in_cabo_not_generate = [key_circuito_export_lc, key_tipo_export_lc, key_class_isol_export_lc,
                                      key_formacao_export_lc, key_sec_export_lc, key_dist_export_lc, key_percurso_export_lc,
-                                     key_rev_export_lc, key_notas_export_lc, key_bobina_export_lc, key_veia_export_lc]
+                                     key_rev_export_lc, key_bobina_export_lc, key_veia_export_lc]
 
 cols_lc_verify = [key_tensao_export_lc, key_potencia_export_lc, key_veia_export_lc]
 
@@ -439,7 +446,7 @@ map_index_cols_export_lc = {key_circuito_export_lc: 1, key_potencia_export_lc: 2
                             key_tipo_export_lc: 5, key_class_isol_export_lc: 6, key_formacao_export_lc: 7, key_sec_export_lc: 8,
                             key_veia_export_lc: 9, key_origem_export_lc: 10, key_gav_origem_export_lc: 11, key_destino_export_lc: 12,
                             key_gav_dest_export_lc: 13, key_dist_export_lc: 14, key_percurso_export_lc: 15, key_notas_export_lc: 16,
-                            key_rev_export_lc: 17, key_funcao_export_lc: 18}
+                            key_rev_export_lc: 17}
 
 dir_template_export_lc = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'novo_template_lc.xlsx')
 # FIM LISTA DE CABOS
@@ -604,13 +611,31 @@ df_lista_materiais = {key_item_estrutura_df: [], key_coda1_estrutura_df: [], key
 
 tampa = 'TAMPA'
 sem_tampa = 'SEM_TAMPA'
-nome_arquivo_material_log_txt = 'file_material_problem.txt'
+perfis = 'PERFIS'
+dwgs = 'DWGS'
+arquivos_com_ou_sem_tampa_log_txt = 'arquivos_com_ou_sem_tampa_log.txt'
+perfis_log_txt = 'perfis_log.txt'
+dwgs_log_txt = 'dwg_log.txt'
 dict_calc_materiais_pc = 'PC'
 dict_calc_materiais_quant = 'QUANT'
+dict_calc_materiais_len_band_eletro = 'LEN_BAN_ELET'
 column_material_qtd = 'QTD'
 column_material_compr = 'COMPR.'
 column_material_compr_total = 'COMPR.TOTAL'
 column_material_matcode = 'MATCODE'
 
+fixacao_perfil = 'PERFIL'
+fixacao_perfilado = 'PERFILADO'
+
+column_perfil_coda1 = 'Código do A1MAT'
+column_perfil_comprimento_total = 'COMP. TOTAL(Metros)'
+column_perfil_quantidade_total = ' Quant. de barras(6 metros)'
+
 delta_float = 0.000001
 
+##################################### Importação Plano de Corte #####################################
+dict_secao_cod_a1mat = {"D": 1.5, "E": 2.5, "F": 4, "G": 6, "H": 10, "I": 16, "J": 25, "K": 35,
+                       "L": 50, "M": 70, "N": 95, "O": 120, "P": 150, "Q": 185, "R": 240}
+
+dict_color_plan_corte = {'PRETA': 'Pt', 'BRANCA': 'Br', 'VERMELHA': 'Vm', 'AZUL-CLARO': 'Ac', 'AZUL': 'Az',
+              'VERDE': 'Vd', 'AMARELA': 'Am', 'LARANJA': 'Lr', 'MARROM': 'Mr', 'CINZA': 'Cz'}

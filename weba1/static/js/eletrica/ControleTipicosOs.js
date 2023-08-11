@@ -1,4 +1,4 @@
-const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+// const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
 async function ChangeSusControleTipicosOs(option_selected, inner_html){
     if(option_selected !== '0'){
         var id_select
@@ -52,6 +52,7 @@ async function ChangeTipoControleTipicosOs(tipo_selected){
 }
 
 async function RequestItemsInTipo(tipo){
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
     var datas_return
     await $.ajax({
         type: "GET",
@@ -102,6 +103,7 @@ function GetDatasForSendControleTipicosOs(){
 }
 
 function SendDatasControleTipicosOs(){
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
     let datas_forms = GetDatasForSendControleTipicosOs()
     if(typeof datas_forms === "string"){
         return SwitchAlertA1Pro(datas_forms, true)
@@ -121,6 +123,7 @@ function SendDatasControleTipicosOs(){
 }
 
 async function RequestDatasSusInOsGerenciarTipicosOs(sus){
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
     var datas_return
     await $.ajax({
         type: "GET",
@@ -154,6 +157,7 @@ async function FillDatasExistsInSusOsGerenciarTipicosOs(sus){
 }
 
 function DeleteDatasSusControleTipicosOs(){
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
     let sus = $('#controle_tipicos_os_sus').val()
     $.ajax({
         type: "DELETE",

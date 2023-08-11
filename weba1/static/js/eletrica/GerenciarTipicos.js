@@ -151,9 +151,13 @@ function InitProgressGerenciarTipicos(task_id){
 
 function NavMenuTipicos(id_show){
     let all_ids = ['content_insert_blocks', 'content_templates', 'template_tipicos_band_eletro']
+    if(id_show === 'content_templates'){
+        document.getElementById('div_all_templates').hidden = false
+    }else{
+        document.getElementById('div_all_templates').hidden = true
+    }
     for (let i = 0; i <all_ids.length;i++){
         document.getElementById(all_ids[i]).hidden = all_ids[i] === id_show?false:true
-
     }
 }
 
@@ -162,83 +166,56 @@ async function CreateNovoItemTemplate(){
     let item = document.getElementById('templates_number_new_item').value
     if(item.length > 0){
         if(!VerifyCardItemExists(item)){
-            let options_select = await CreateStrHtmlOptionsSelectSus()
+            let options_select = await CreateStrHtmlOptionsSelectGrupos()
             let html_card = `
-                        <div class="col-5 bg-secondary radius_10 h-100 d-flex align-items-center mb-2 mx-1 animate__animated animate__zoomInDown">
+                        <div id="card_item_${item}" class="col-5 bg-secondary radius_10 h-100 d-flex align-items-center mb-2 mx-1 animate__animated animate__zoomInDown">
                             <div class="col-2">
                                 <b>${item}</b>
+                                <input hidden id="card_item_id_${item}" value="${item}">
                             </div>
 
                             <div class="col-10 mb-2">
                                 <div class="col-12">
-                                    <label class="text-right w-100">Sustentação: <button onclick="DeleteCardItemTemplatesGt(this)" title="Remove Card" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" style="right:-26px;top:0px;"><i class="fas fa-times-circle fa-xl"></i></button></label>
-                                    <select class="form-control form-control-sm" id="" onchange="ChangeSustentacaoInCard(this)">
-                                      ${options_select}
-                                      <option value="code">Código Material</option>
+                                    <button onclick="DeleteCardItemTemplatesGt(${item})" title="Remove Card" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" style="right:-26px;top:0px;"><i class="fas fa-times-circle fa-xl"></i></button>
+                                    <br>
+                                    <label class="text-right w-100">Grupos:</label>
+                                    <select class="form-control form-control-sm" id="grupos_band_eletr_${item}" onclick="CreateStrHtmlOptionsSelectMateriaisGrupos(${item}, this.selectedOptions[0].value)">
+                                        ${options_select}
+                                    </select>
+                                    <label class="text-right w-100">Materiais:</label>
+                                    <select class="form-control form-control-sm" id="materiais_grupos_band_eletr_${item}" >
+                                        <option value="0">---</option>
                                     </select>
                                 </div>
 
-                                <div class="col-12" hidden>
-                                    <label class="text-right w-100">Code:</label>
-                                    <input class="form-control form-control-sm" type="text" onchange="VerifyCodeCardOk(this)" title="0">
-                                    <div class="col-12 p-0">
-                                        <label class="text-right w-100">Quantidade:</label>
-                                        <input class="form-control form-control-sm" type="number">
-                                    </div>
+                                <div class="col-12" >
+                                    <label class="text-right w-100">Quantidade:</label>
+                                    <input class="form-control form-control-sm" type="number" id="materiais_grupos_band_eletr_quant_${item}">
                                 </div>
                             </div>
                         </div>`
-            document.getElementById('templates_content_cards').innerHTML += html_card
+            document.getElementById('templates_content_cards').insertAdjacentHTML('beforeend', html_card);
+        }else {
+            SwitchAlertGt("Já existe um item com esse número", true)
         }
     }
 
 }
-
-function ChangeSustentacaoInCard(elemento_select){
-    let sus = elemento_select.selectedOptions[0].value
-    let hidden = sus === 'code'?false:true
-    let element_pai = elemento_select.parentElement
-    if(!hidden){
-        element_pai.nextElementSibling.classList.remove('hidden')
-    }
-    element_pai.nextElementSibling.hidden = hidden
-}
-
-
-function GetArrayAllCardsTemplates(){
-    let content_cards = document.getElementById('templates_content_cards')
-    if(content_cards !== null){
-        return $.map(content_cards.children, function(element) {return {'ITEM': element.children[0].children[0].innerHTML,
-            'SUS': element.children[1].children[0].children[1].selectedOptions[0].value,
-            'CODE': element.children[1].children[1].children[1].value,
-            'CODE_OK': element.children[1].children[1].children[1].title,
-            'QNT': element.children[1].children[1].children[2].children[1].value}});
-    }
-    else{
-        return null
-    }
-
-}
-
 
 function VerifyCardItemExists(item){
-    let all_items = GetArrayAllCardsTemplates()
-    let exists = false
-    for (let i = 0; i <all_items.length;i++){
-        if(all_items[i]['ITEM'] === item){
-            exists = true
-            break
-        }
-    }
-    return exists
+    let all_items = document.getElementById(`card_item_${item}`)
+    if (all_items === null)
+        return false
+    else
+        return true
 }
 
-async function RequestAllSustentacoes(){
+async function RequestAllGrupos(){
     var datas_return
     await $.ajax({
         type: "GET",
         headers: {'X-CSRFToken': csrftoken},
-        url: "AllSusGerenciarTipicos/",
+        url: "AllSusGerenciarTipicosGrupos/",
         dataType: 'json',
         data: {},
         success: function (data) {
@@ -250,26 +227,50 @@ async function RequestAllSustentacoes(){
     return datas_return
 }
 
-async function CreateStrHtmlOptionsSelectSus(sus_selected=null){
-    let list_sus = await RequestAllSustentacoes()
+async function RequestMaterialFromGrupos(id_grupo){
+    var datas_return
+    await $.ajax({
+        type: "GET",
+        headers: {'X-CSRFToken': csrftoken},
+        url: `MaterialFromTipicosGrupos/${id_grupo}/`,
+        dataType: 'json',
+        data: {},
+        success: function (data) {
+            datas_return = data['all_sus']
+        },
+        failure: function (error) {
+        },
+    });
+    return datas_return
+}
+
+async function CreateStrHtmlOptionsSelectGrupos(){
+    let list_sus = await RequestAllGrupos() //retorna tupla onde a posição 0 é o id e a posição 1 é o nome
     let str_options = `<option value="0">---</option>`
     for (let i = 0; i <list_sus.length;i++){
-        let selected = sus_selected!==null?sus_selected === list_sus[i]?'selected':'':''
-        str_options += `<option value="${list_sus[i]}" ${selected}>${list_sus[i]}</option>`
+        str_options += `<option value="${list_sus[i][0]}">${list_sus[i][1]}</option>`
     }
     return str_options
 }
 
-function DeleteCardItemTemplatesGt(btn_del){
-    btn_del.parentElement.parentElement.parentElement.parentElement.remove()
+async function CreateStrHtmlOptionsSelectMateriaisGrupos(num_item, id_grupo){
+    let select_material = document.getElementById(`materiais_grupos_band_eletr_${num_item}`)
+    let str_options = `<option value="0">---</option>`
+    if(id_grupo === '0' || id_grupo === 0){
+
+        select_material.innerHTML = str_options
+        return false
+    }
+    let list_sus = await RequestMaterialFromGrupos(id_grupo) //retorna tupla onde a posição 0 é o id e a posição 1 é o nome
+    for (let i = 0; i <list_sus.length;i++){
+        str_options += `<option value="${list_sus[i][0]}">${list_sus[i][1]}</option>`
+    }
+    select_material.innerHTML = str_options
+    return true
 }
 
-function AddNameInTipicoTemplates(){
-    let form_nome_tipico = document.getElementById('templates_new_name_tipico')
-    if(form_nome_tipico.value.length > 0){
-        document.getElementById('templates_nome_tipico').innerHTML = form_nome_tipico.value
-        form_nome_tipico.value = ''
-    }
+function DeleteCardItemTemplatesGt(item){
+    document.getElementById(`card_item_${item}`).remove()
 }
 
 function DeleteFileTemplate(btn_del){
@@ -319,11 +320,21 @@ function VerifyCodeCardOk(input){
 }
 
 function SendFileDwgTemplate(){
+
+    let lst_files_dwg = []
+    let items_dropzone_dwg = document.getElementById('cardzone_files_template').children
+
+    for (let i = 0; i <items_dropzone_dwg.length;i++){
+        if(items_dropzone_dwg[i].id === ''){
+            lst_files_dwg.push(items_dropzone_dwg[i].title)
+        }
+    }
     let datas_file = GetDatasFileDwgTemplates()
     if(typeof datas_file === "string"){
         return SwitchAlertGt(datas_file, true)
     }
     FilesTemplate.append('datas_file', JSON.stringify(datas_file))
+    FilesTemplate.append('list_dwgs', JSON.stringify(lst_files_dwg))
     if(FilesTemplate.get('FileTemplate')!==null){
         $.ajax({
             url: "/app/eletrica/GerenciarTipicos/Templates/", // Caminho do Ajax
@@ -349,81 +360,75 @@ function SendFileDwgTemplate(){
 
 }
 
+
+function GetArrayAllCardsTemplates(){
+    let list_of_itens = []
+    let list_of_cards =  document.querySelectorAll("[id^='card_item_id_']")
+    for(let i =0; i < list_of_cards.length; i++){
+        list_of_itens.push(list_of_cards[i].value)
+    }
+    let obj_itens = {}
+    let id_grupo = 0
+    let id_materiais = 0
+    let quantidade = 0
+    let num_item = 0
+    for(let j =0; j < list_of_itens.length; j++){
+        num_item = list_of_itens[j]
+
+        id_grupo = document.getElementById(`grupos_band_eletr_${list_of_itens[j]}`).selectedOptions[0].value
+        id_materiais = document.getElementById(`materiais_grupos_band_eletr_${list_of_itens[j]}`).selectedOptions[0].value
+        quantidade = document.getElementById(`materiais_grupos_band_eletr_quant_${list_of_itens[j]}`).value
+
+        obj_itens[num_item] = {'id_grupo': id_grupo, 'id_materiais': id_materiais, 'quantidade': quantidade}
+    }
+    return obj_itens
+}
+
+
 function GetDatasFileDwgTemplates(){
     let items = GetArrayAllCardsTemplates()
     let dict_erros = {}
     let template_selected = document.getElementById('template_exists_selected').value !== ''?document.getElementById('template_exists_selected').value:null
     if(items !== null){
-        let nome_tipico = document.getElementById('templates_nome_tipico').innerHTML
         let x_footer = document.getElementById('templates_x_footer').value
         let y_footer = document.getElementById('templates_y_footer').value
         let x_table = document.getElementById('templates_x_table').value
         let y_table = document.getElementById('templates_y_table').value
         let x_logo = document.getElementById('templates_x_logo').value
         let y_logo = document.getElementById('templates_y_logo').value
-        let num_fix = document.getElementById('templates_new_num_fix').value
-        let num_perf = document.getElementById('templates_new_num_perf').value
-        let medidas = {
-            'X Rodapé': x_footer,
-            'Y Rodapé': y_footer,
-            'X Tabela': x_table,
-            'Y Tabela': y_table,
-            'N° Fixação': num_fix,
-            'N° Perfilados': num_perf,
-            'X Logo': x_logo,
-            'Y Logo': y_logo
-        }
-        for (let i = 0; i <items.length;i++){
-            var list_errors = []
-            if(items[i]['SUS'] === '0'){
-                list_errors.push('Sustentação')
+        let vista_em_planta = document.getElementById('tamplates_vista_em_planta').checked
+        let fixacao_em_perfil = document.getElementById('tamplates_radio_perfil').checked
+        let list_errors = []
+
+        for (let key in items){
+
+            if(items[key]['id_grupo'] === '0'){
+                list_errors.push(`Erro no item ${key} -> Grupo não selecionado\n`)
             }
-            else{
-                if(items[i]['SUS'] === 'code'){
-                    if(items[i]['CODE_OK'] === '0' || items[i]['CODE'] === ''){
-                        list_errors.push('Codigo')
-                    }
-                    else{
-                        if(items[i]['QNT'] === ''){
-                            list_errors.push('Quantidade')
-                        }
-                    }
-                }
-            }
-            if(list_errors.length > 0){
-                dict_erros[items[i]['ITEM']] = list_errors
+            if(items[key]['id_materiais'] === '0'){
+                list_errors.push(`Erro no item ${key} -> Material não selecionado\n`)
             }
         }
 
-        for(let medida in medidas){
-            var list_errors = []
-            if(medidas[medida] === ''){
-                list_errors.push('Número invalido')
-            }
-            if (list_errors.length > 0){
-                dict_erros[medida] = list_errors
-            }
-        }
-        if(Object.keys(dict_erros).length > 0){
-            var str_erros = 'Items inválidos:\n'
-            for(let item in dict_erros){
-                str_erros += item + ': ' + dict_erros[item].join(' e ') + '\n'
+        if(list_errors.length > 0){
+            let  str_erros = 'Items inválidos:\n'
+            for(let i=0;i < list_errors.length; i++){
+                str_erros += list_errors[i]
             }
             return str_erros
         }
         else{
             return {
-                'nome': nome_tipico,
                 'items': items,
                 'template_selected': template_selected,
                 'x_footer': x_footer,
                 'y_footer': y_footer,
                 'x_table': x_table,
                 'y_table': y_table,
-                'num_fix': num_fix,
-                'num_perf': num_perf,
                 'x_logo': x_logo,
-                'y_logo': y_logo
+                'y_logo': y_logo,
+                'vista_em_planta': vista_em_planta,
+                'fixacao_em_perfil': fixacao_em_perfil,
             }
         }
     }
@@ -488,55 +493,49 @@ async function GetDatasTemplateExistsGt(id_template){
 }
 
 async function CreateItemsHtmlInTemplateFileExists(dict_item){
-    let class_hidden_row_code = dict_item['SUS'] === 'code'?'':'hidden'
-    let options_select = await CreateSelectCardExistTemplates(dict_item['SUS'])
-    let card_html = `<div class="col-5 bg-secondary radius_10 h-100 d-flex align-items-center mb-2 mx-1 animate__animated animate__zoomInDown">
-                        <div class="col-2">
-                            <b>${dict_item['ITEM']}</b>
-                        </div>
+    let num_item = dict_item['num_item']
+    let quant = dict_item['quantidade']
+    //let options_select = await CreateSelectCardExistTemplates(dict_item['SUS'])
+    let options_select = await CreateStrHtmlOptionsSelectGrupos()
 
-                        <div class="col-10 mb-2">
-                            <div class="col-12">
-                                <label class="text-right w-100">Sustentação: <button onclick="DeleteCardItemTemplatesGt(this)" title="Remove Card" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" style="right:-26px;top:0px;"><i class="fas fa-times-circle fa-xl"></i></button></label>
-                                <select class="form-control form-control-sm" id="" onchange="ChangeSustentacaoInCard(this)">
-                                   ${options_select}
-                                </select>
+    let card_html = `<div id="card_item_${num_item}" class="col-5 bg-secondary radius_10 h-100 d-flex align-items-center mb-2 mx-1 animate__animated animate__zoomInDown">
+                            <div class="col-2">
+                                <b>${num_item}</b>
+                                <input hidden id="card_item_id_${num_item}" value="${num_item}">
                             </div>
 
-                            <div class="col-12 ${class_hidden_row_code}">
-                                <label class="text-right w-100">Code:</label>
-                                <input class="form-control form-control-sm" type="text" onchange="VerifyCodeCardOk(this)" title="1" value="${dict_item['CODE']}">
-                                <div class="col-12 p-0">
+                            <div class="col-10 mb-2">
+                                <div class="col-12">
+                                    <button onclick="DeleteCardItemTemplatesGt(${num_item})" title="Remove Card" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" style="right:-26px;top:0px;"><i class="fas fa-times-circle fa-xl"></i></button>
+                                    <br>
+                                    <label class="text-right w-100">Grupos:</label>
+                                    <select class="form-control form-control-sm" id="grupos_band_eletr_${num_item}" onclick="CreateStrHtmlOptionsSelectMateriaisGrupos(${num_item}, this.selectedOptions[0].value)">
+                                        ${options_select}
+                                    </select>
+                                    <label class="text-right w-100">Materiais:</label>
+                                    <select class="form-control form-control-sm" id="materiais_grupos_band_eletr_${num_item}" >
+                                        <option value="0">---</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-12" >
                                     <label class="text-right w-100">Quantidade:</label>
-                                    <input class="form-control form-control-sm" type="number" value="${dict_item['QNT']}">
+                                    <input class="form-control form-control-sm" type="number" id="materiais_grupos_band_eletr_quant_${num_item}" value="${quant}">
                                 </div>
                             </div>
-                        </div>
-                    </div>`
+                        </div>`
 
     return card_html
-}
-
-async function CreateSelectCardExistTemplates(sus){
-    let str_options = await CreateStrHtmlOptionsSelectSus(sus)
-    let selected_code = sus === 'code'?'selected':''
-    str_options += `<option value="code" ${selected_code}>Código Material</option>`
-    return str_options
 }
 
 function ClearDropZoneTemplate(clear_id=false){
     if(clear_id){
         document.getElementById('template_exists_selected').value = ''
         document.getElementById('img_dwg_template').src = ''
+        document.getElementById('templates_content_cards').innerHTML = ''
     }
     FilesTemplate.delete('FileTemplate')
-    let content_dropzone = document.getElementById('cardzone_files_template').children
-    for (let i = 0; i <content_dropzone.length;i++){
-        let class_list = Array.from(content_dropzone[i].classList)
-        if(!class_list.includes('dwgs_insert')){
-            content_dropzone[i].remove()
-        }
-    }
+    document.getElementById('templates_content_cards').innerHTML = ''
 }
 
 

@@ -192,3 +192,15 @@ display: inline-block;
 .bg-red-option-eqp{
     background-color: #fe857f;
 }
+
+.label_total {
+    font-size: 100%;
+    position: relative;
+    padding: 0.8em;
+    margin-bottom: 1em;
+    color: #fff;
+    border: 2px solid rgb(200, 200, 200);
+    border-radius: 20px;
+    max-width: max-content;
+    background-color: #6c757d;
+}

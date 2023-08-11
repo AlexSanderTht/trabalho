@@ -20,11 +20,11 @@
     <div class="row justify-content-center">
         <!------------- Botões superiores ------------->
         <div class="col-lg-12">
-            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-mt-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillLigsPerTypeEqp(df_tipo_eqp_motor)">Motores</button>
-            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-tr-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillLigsPerTypeEqp(df_tipo_eqp_trafo)">Transformadores</button>
-            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-pn-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillLigsPerTypeEqp(df_tipo_eqp_painel)">Paineis</button>
-            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-ca-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillLigsPerTypeEqp(df_tipo_eqp_carga_aux)">Cargas Auxiliares</button>
-            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-br-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillLigsPerTypeEqp(df_tipo_eqp_barramento)">Barramento</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-mt-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillLigsPerTypeEqp(df_tipo_eqp_motor);countItemsLista()">Motores</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-tr-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillLigsPerTypeEqp(df_tipo_eqp_trafo);countItemsLista()">Transformadores</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-pn-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillLigsPerTypeEqp(df_tipo_eqp_painel);countItemsLista()">Paineis</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-ca-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillLigsPerTypeEqp(df_tipo_eqp_carga_aux);countItemsLista()">Cargas Auxiliares</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-br-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillLigsPerTypeEqp(df_tipo_eqp_barramento);countItemsLista()">Barramento</button>
             <button type="button" class="tablinks btn btn-warning" onclick="CreateTagsCabosInOs()">Gerar Cabos</button>
             <button class="btn btn-warning dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                 Export
@@ -33,6 +33,7 @@
                 <a class="dropdown-item" onclick="ShowModalSelectCols()">Padrão A1Pro</a>
                 <a class="dropdown-item" onclick="ExportLcPdms()">Padrão PDMS</a>
             </div>
+            <button type="button" class="tablinks btn btn-warning" onclick="ModalImportarRotas()">Import Rotas</button>
         </div><!--------------- Fim Botões superiores --------------->
 
         <!--------------- Campo de pesquisa --------------->
@@ -46,6 +47,10 @@
                     {% endwith %}
                 </div>
             </div><!--------------- Campo text cargas --------------->
+
+            <div class="label_total" id="total_lista">
+              Total: <label id="itemCountLista"></label>
+            </div>
 
             <div class="col-lg-12">
                 <div id='progress-bar-list-cabos' class='progress-bar h-50'>&nbsp;</div>
@@ -65,6 +70,10 @@
                     {% endwith %}
                 </div>
             </div><!--------------- Campo text cargas --------------->
+
+            <div class="label_total" id="total_lista_dest">
+              Total: <label id="itemCountListaDest"></label>
+            </div>
              <!--------------- Botões inferiores Campo de pesquisa --------------->
 
             <div class="row">
@@ -95,6 +104,49 @@
             {% include "catracas/modal_load.html"%}
         {% endwith %}
     </div>
+
+    <!------------------ Início Modal Import rotas ------------------>
+    <div class="modal fade" id="modal_import_rotas" role="dialog" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content bordas">
+                <div class="modal-header">
+                    <h4 id="titulo" class="modal-title text-center w-100">Cadastrar Rotas</h4>
+                    <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
+                </div>
+
+                <div class="modal-body text-center">
+                    <!------------------ Inicio Dropzone XLSX ------------------>
+                    <div class="col card_dropzone py-3 mr-0" id="drop-area-xls-rota">
+                        <div class="text-center w-100" id="xls">
+                            <!------------------ Inicio Message ------------------>
+                            <span class="font-italic text-success">Arraste e solte o template (*.xls) ou</span><br>
+                            <span class="font-italic text-success">click em import para fazer o upload.</span><br>
+                            <!------------------ Fim Message ------------------>
+                            <label class="mt-2 btn btn-success rounded-pill text-white">
+                                <input multiple="multiple" accept=".xls, .xls" class="hidden" type="file" id="arquivo_xls" onchange="DropArquivoRotas('arquivo_xls','drop-area-xls-rota','xls',null)"/>
+                                <i class="fa-solid fa-upload"></i> Import xls
+                            </label>
+                        </div>
+                    </div><!------------------ Fim Dropzone XLSX ------------------>
+
+                    <div id="progress-box-lista" hidden>
+                        <div class="progress-wrapper mt-3">
+                            <div id="progress-bar-lista" class="bordas progress-bar progress-bar-striped progress-bar-animated" style="background-color: #68a9ef; width: 0%;">&nbsp;</div>
+                        </div><br>
+                        <div id="progress-bar-message-lista" class="text-center">Aguardando a Inicialização da tarefa...</div>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <a class="btn btn-secondary text-white shadow rounded-pill">
+                       Download Tabela
+                    </a>
+                    <button type="submit" class="btn btn-warning shadow rounded-pill" onclick="SendFileImportRota()">Cadastrar</button>
+                    <div class="loader" id="loaderUploadArquivo"></div>
+                </div>
+            </div>
+        </div>
+    </div><!------------------ Fim Modal Import rotas ------------------>
 </div>
 
 <script src="{% static 'js/eletrica/a1pro_ctrl.js' %}"></script>
@@ -102,7 +154,11 @@
 <script type=text/javascript src="{% static 'js/eletrica/cad_carga/lig_ctrl.js' %} "></script>
 <script type=text/javascript src="{% static 'js/eletrica/ListaCabos.js' %} "></script>
 <script type=text/javascript src="{% static 'js/eletrica/DefinesA1Pro.js' %} "></script>
-
+<script>
+    function ModalImportarRotas() {
+        $('#modal_import_rotas').modal('show')
+    }
+</script>
 
 {% include "eletrica/LoadWheelModal.html"%}
 {% include "eletrica/SimNaoModal.html"%}

@@ -131,6 +131,7 @@ async function FillInfoEquip(IdEqp) {
             WorkingWithSaidasTrafo(InfoEqp, Equip)
             CheckTypeLig('PRIN', 'TypesAliInEqp')
          } catch (e) {
+            console.log(e)
              // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
             swalAlert(false, 'é necessário ajustar o tipo de partida do motor!.', 'error', false)
         }
@@ -239,10 +240,10 @@ async function FillFieldsEqp(InfoEqp, All){
     document.getElementById('CargaTagCliente').value = DadosEqp['tag_cliente']
     document.getElementById('CargaFluxograma').value = DadosEqp['fluxograma']
     document.getElementById('CargaLocalPlanta').value = DadosEqp['local_planta']
-    document.getElementById('CargaPotencia').value = DadosEqp['pot_kw']
-    document.getElementById('CargaPotenciaAparente').value = DadosEqp['pot_kva']
-    document.getElementById('CargaPotenciaCavalos').value = DadosEqp['pot_cv']
-    document.getElementById('CargaCorrente').value = DadosEqp['corrente']
+    document.getElementById('CargaPotencia').value = DadosEqp['pot_kw'] ? DadosEqp['pot_kw'].toString().replace(/\./g, ",") : DadosEqp['pot_kw'];
+    document.getElementById('CargaPotenciaAparente').value = DadosEqp['pot_kva'] ? DadosEqp['pot_kva'].toString().replace(/\./g, ",") : DadosEqp['pot_kva'];
+    document.getElementById('CargaPotenciaCavalos').value = DadosEqp['pot_cv'] ? DadosEqp['pot_cv'].toString().replace(/\./g, ",") : DadosEqp['pot_cv'];
+    document.getElementById('CargaCorrente').value = DadosEqp['corrente'] ? DadosEqp['corrente'].toString().replace(/\./g, ",") : DadosEqp['corrente'];
     document.getElementById('CargaTagEqp').value = DadosEqp['tag_eqp']
     document.getElementById('CargaTensao').value = DadosEqp['tensao']
     document.getElementById('CargaProtecao').value = DadosEqp['grau_prot']
@@ -262,6 +263,7 @@ async function FillFieldsEqp(InfoEqp, All){
         await change_area_eqps()
         $('#CargaSubArea').val(DadosEqp['sub_area'])
     }
+    document.getElementById('eqps_gerar_cabos').checked = !DadosEqp['gerar_cabo']
 
     ///////////////////////// MOTOR ///////////////////////////////////////////
     if (InfoEqp['Motor']){
@@ -417,8 +419,13 @@ function VerifyAndGetDatasEqp() {
     const DescPT = document.getElementById('CargaDescPT').value
     const DescEN = document.getElementById('CargaDescEN').value
     const Obs = document.getElementById('CargaObservacao').value
+    let gerar_cabo = !document.getElementById('eqps_gerar_cabos').checked ? true : false
     const Acessorios = PickAcessInEquip()
-
+    let PotKWFormatado = PotKW
+    let PotKVAFormatado = PotKVA
+    let PotCVFormatado = PotCV
+    let PotAFormatado = PotA
+    console.log(PotKWFormatado, PotKVAFormatado, PotCVFormatado, PotAFormatado)
     var TypePn = 'PRIN'
     //-----------------VERIFICANDO CADA CAMPO CONFORME SEU TIPO NO BANCO ---------------------------------//
     if (type_selected == ''){
@@ -505,6 +512,7 @@ function VerifyAndGetDatasEqp() {
         if(type_selected=='TR'){
             saidas_trafo = GetSaidasTrafo()
         }
+
         return {
             'Eqp': {
                 'Acessorios': Acessorios,
@@ -517,10 +525,10 @@ function VerifyAndGetDatasEqp() {
                 'TagCliente': TagCliente,
                 'Fluxograma': Fluxograma,
                 'LocalPlanta': LocalPlanta,
-                'PotKW': PotKW,
-                'PotKVA': PotKVA,
-                'PotCV': PotCV,
-                'PotA': PotA,
+                'PotKW': PotKWFormatado,
+                'PotKVA': PotKVAFormatado,
+                'PotCV': PotCVFormatado,
+                'PotA': PotAFormatado,
                 'Tensao': Tensao,
                 'GrProt': GrProt,
                 'Fornecedor': Fornecedor,
@@ -531,7 +539,8 @@ function VerifyAndGetDatasEqp() {
                 'DescEN': DescEN,
                 'Obs': Obs,
                 'TypePn': TypePn,
-                'saidas': saidas_trafo
+                'saidas': saidas_trafo,
+                'gerar_cabo': gerar_cabo
             },
             'Motor': DadosMotor
         }
@@ -687,6 +696,13 @@ async function GetSubAreasPerOs(area){
     })
     return datas
 }
+
+function countItems() {
+    setTimeout(()=>{
+            document.getElementById("itemCount").innerText = $('#CargasSearchSelect option').length
+        }, 1000)
+}
+
 
 function BtnTypeEqpChecked(id, name, color_checked, color_default){
     var list_elements = document.querySelectorAll("[name=" + name + "]")

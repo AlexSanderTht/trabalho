@@ -9,17 +9,19 @@
 <link rel="stylesheet" href="{% static 'css/flexibilidade/jquery.dataTables.min.css' %}"/>
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 <div class="container-fluid h-100">
-    <div class="col-12 mt-4">
-        <h3 class="ml-2"><b>Bobinas</b></h3>
+
+    <div class="col-lg-12 mt-4 mb-3">
+        <button class="btn btn-primary btn-warning position-absolute" onclick="window.history.go(-1)">Voltar</button>
+        <h3 class="text-center"><b>Bobinas</b></h3>
     </div>
     <div class="container-fluid d-flex justify-content-center">
         <div class="bg-white shadow content-bobinas">
-            <div class="row h-100">
-                <div class="col-3 h-100 border-right ml-2">
-                    <div class="col-12 mt-2">
+            <div class="row">
+                <div class="col-md-6 col-lg-3 h-100 border-right">
+                    <div class="col-lg-12 text-center mt-2">
                         <h5><b>OS Selecionada: {{os_num}}</b></h5>
                     </div>
-                    <div class="col-12 mt-5">
+                    <div class="col-12 mt-3">
                         <label for="isolacao_bobina">Material Isolação:</label>
                         <select class="form-control" id="isolacao_bobina">
                           <option value="0">Selecione uma Isolação</option>
@@ -83,27 +85,30 @@
                         <input type="number" class="form-control" id="comprimento_bobina">
                     </div>
 
-                    <div class="row mt-4 d-flex justify-content-around">
-                        <div class="col-6 text-right">
-                            <button type="button" class="btn btn-warning" onclick="ShowModalCaracOs()">Caracteristicas da OS</button>
+                    <div class="col-lg-12 my-3 row no-gutters">
+                        <div class="col-sm-12 col-md-6 col-lg-6 col-xl-6">
+                            <button type="button" class="btn btn-sm btn-warning btn-block px-2" onclick="ShowModalCaracOs()">Caracteristicas da OS</button>
                         </div>
-                        <div class="col- text-right p-0">
-                            <button type="button" class="btn btn-warning" onclick="SendDatasBobinas()">Salvar</button>
+                        <div class="col-sm-12 col-md-6 col-lg-6 col-xl-3 px-3">
+                            <button type="button" class="btn btn-sm btn-primary btn-block" onclick="SendDatasBobinas()">Salvar</button>
                         </div>
-                        <div class="col text-left">
-                            <button type="button" class="btn btn-warning" onclick="window.location.reload(true)">Limpar</button>
+                        <div class="col-sm-12 col-md-6 col-lg-6 col-xl-3">
+                            <button type="button" class="btn btn-sm btn-danger btn-block" onclick="window.location.reload(true)">Limpar</button>
+                        </div>
+                        <div class="col-12 mt-3">
+                            <button type="button" class="btn btn-sm btn-success btn-block" data-toggle="modal" data-target="#modal_import">Importar</button>
                         </div>
                     </div>
-
                 </div>
-                <div class="col h-100">
+
+                <div class="col-lg-9">
                     <div class="container-fluid mt-3">
                         <div class="col-12 text-left">
                             <h4>Cadastradas</h4>
                         </div>
                     </div>
-                    <div class="todas_bobinas_cadastradas shadow font_size_all_items_bobina">
-                        <table id="TableBobinas">
+                    <div class="border p-4 shadow font_size_0_8 mr-3">
+                        <table class="table table-sm table-hover" id="TableBobinas">
                             <thead>
                                 <tr>
                                     <th>Isolação</th>
@@ -121,15 +126,15 @@
                             <tbody>
                             {% for obj_bobina in bobinas %}
                                 <tr onclick="OnClickBobinaCadastrada({{obj_bobina.pk}}, this)">
-                                    <td class="text-center">{{obj_bobina.tb_bobinas_id_isol.tb_isol_material}}</td>
-                                    <td class="text-center">{{obj_bobina.tb_bobinas_id_class_isol.tb_list_ci_desc}}</td>
-                                    <td class="text-center">{{obj_bobina.tb_bobinas_formacao}}</td>
-                                    <td class="text-center">{{obj_bobina.tb_bobinas_tipo_formacao}}</td>
-                                    <td class="text-center">{{obj_bobina.tb_bobinas_id_sec.tb_sec_nc_mm2}}</td>
-                                    <td class="text-center">{{obj_bobina.tb_bobinas_id_fab_os.tb_fab_os_id_fabg.tb_fabg_nome}}</td>
-                                    <td class="text-center">{{obj_bobina.tb_bobinas_comprimento}}</td>
-                                    <td class="text-center">{{obj_bobina.tb_bobinas_coda1}}</td>
-                                    <td class="text-center"><i class="fa-solid fa-xmark" onclick="DeleteBobina({{obj_bobina.pk}})"></i></td>
+                                    <td class="text-center py-1">{{obj_bobina.tb_bobinas_id_isol.tb_isol_material}}</td>
+                                    <td class="text-center py-1">{{obj_bobina.tb_bobinas_id_class_isol.tb_list_ci_desc}}</td>
+                                    <td class="text-center py-1">{{obj_bobina.tb_bobinas_formacao}}</td>
+                                    <td class="text-center py-1">{{obj_bobina.tb_bobinas_tipo_formacao}}</td>
+                                    <td class="text-center py-1">{{obj_bobina.tb_bobinas_id_sec.tb_sec_nc_mm2}}</td>
+                                    <td class="text-center py-1">{{obj_bobina.tb_bobinas_id_fab_os.tb_fab_os_id_fabg.tb_fabg_nome}}</td>
+                                    <td class="text-center py-1">{{obj_bobina.tb_bobinas_comprimento}}</td>
+                                    <td class="text-center py-1">{{obj_bobina.tb_bobinas_coda1}}</td>
+                                    <td class="text-center py-1"><i class="fa-solid fa-xmark" onclick="DeleteBobina({{obj_bobina.pk}})"></i></td>
                                 </tr>
                             {% endfor %}
                             </tbody>
@@ -141,6 +146,51 @@
         </div>
     </div>
 
+    <!------------------ Início Modal Mensagem Submit ------------------>
+    <div class="modal fade" id="modal_import" role="dialog" aria-labelledby="ModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content bordas">
+                <div class="modal-header">
+                    <h4 id="titulo" class="modal-title text-center w-100">Cadastrar Bobinas</h4>
+                    <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
+                </div>
+
+                <div class="modal-body" data-backdrop="static" data-keyboard="false">
+                    <!------------------ Inicio Dropzone XLSX ------------------>
+                    <div class="col card_dropzone py-3 mr-0 text-center" id="drop-area-xlsx-bobinas">
+                        <div class="text-center w-100" id="xlsx-bobinas">
+                            <!------------------ Inicio Message ------------------>
+                            <span class="font-italic text-success">Arraste e solte o template (*.xlsx) ou</span><br>
+                            <span class="font-italic text-success">click em import para fazer o upload.</span><br>
+                            <!------------------ Fim Message ------------------>
+                            <label class="mt-2 btn btn-success rounded-pill text-white">
+                                <input multiple="multiple" accept=".xlsx" class="hidden" type="file" id="arquivo_xlsx_bobinas" onchange="dropArquivo('arquivo_xlsx_bobinas','drop-area-xlsx-bobinas','xlsx-bobinas',null)"/>
+                                <i class="fa-solid fa-upload"></i> Import xlsx
+                            </label>
+                        </div>
+                    </div><!------------------ Fim Dropzone XLSX ------------------>
+
+                    <div id="progress-box-bobinas" class="text-center mt-3" hidden>
+                        <div id="load_gif_bobinas" style="width: 0%;">
+                            <img id="gif_progress_bobinas" class="float-right" style="height: 40px;" src="{% static 'run-sonic.gif' %}" alt="GIF progress-bar">
+                            <img hidden id="gif_success_bobinas" class="float-right" style="height: 40px;" src="{% static 'sonic-success.gif' %}" alt="GIF progress-bar">
+                        </div>
+                        <div class='progress-wrapper text-center'>
+                            <div id='progress-bar-bobinas' class='bordas progress-bar progress-bar-striped progress-bar-animated' style="background-color: #68a9ef; width: 0%;">&nbsp;</div>
+                        </div><br>
+                        <div id="progress-bar-message-bobinas" class="text-center">Aguardando a Inicialização da tarefa ...</div>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <a class="btn btn-success shadow rounded-pill" href="/app/eletrica/a1pro/Bobinas/TemplateExcel/">Download Template</a>
+                    <button type="submit" class="btn btn-warning shadow rounded-pill" onclick="sendCoilsToRegister()">Cadastrar</button>
+                    <div class="loader" id="loaderUploadArquivo"></div>
+                </div>
+            </div>
+        </div>
+    </div><!------------------ Fim Modal Mensagem Submit ------------------>
+
 </div>
 {% include './FabricantesInBobinas.html' %}
 {% include './CaracteristicasOsBobinas.html' %}
@@ -151,7 +201,12 @@
 
     $(document).ready(function (){
         $('#TableBobinas').DataTable({
+            "sDom": "<'row'<'col-sm-12 col-md-6'f><'col-sm-12 col-md-6 d-flex justify-content-end form-inline pb-2'l>>" +
+                        "<'row'<'col-sm-12 col-md-12 col-lg-12'tr>>" +
+                        "<'row mt-3'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
             "scrollCollapse": true,
+            "scrollY": "475px",
+            // "scrollX": true,
             "paging": false,
             "bFilter": true,
             "info": false,
@@ -167,5 +222,45 @@
         $('tr').addClass('saidas_existentes')
     })
 
+    // --------------------- Função adiciona campo visual nos dropzones ---------------------//
+    function dropArquivo(id_input,id_drop,campo,arquivo) {
+        let drop_container = document.getElementById(campo);
+        let file = document.getElementById(id_input);
+        let form;
+        let name_file;
+        let broken_name_file;
+        let drop = '';
+        let itens = $('#'+id_drop)[0].children
+
+        // Caso não seja dropado o arquivo é recebido via id
+        form = arquivo !== null ? arquivo.files : file.files;
+
+        for (let i = 0; i <form.length;i++){
+            name_file = form[i].name
+            let extension = name_file.split('.').pop();
+            if (extension === 'xls' || extension === 'xlsx'){
+                if (itens.length === 1) {
+                    let tamanho = FormatNumberToBytes(form[i].size) //Recebe o tamanho para o formato em bytes
+                    if (name_file.split(' ').length <= 1){
+                        name_file = name_file.match(/.{1,18}/g).join(' ') //Caso o nome do arquivo seja maior que 18 caracteres a string é quebrada
+                    }
+                    formFileBobinas.append('filePlanoDeCorte', form[i]);
+                    drop = `<div class="col-5 bordas mx-auto my-1 input-group border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown position-relative">
+                        <button onclick="window.location.reload(true)" title="Remove arquivo" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" style="right:0px;top:0px;z-index: 1;">
+                            <i class="fas fa-times-circle fa-xl"></i>
+                        </button>
+                        <img id="image_xls_bobinas" class="my-2 w-75 mx-auto" src="{% static 'XLS.png' %}" alt="Image XLSX">
+                        <span type="text" class="py-2 w-100 border-bottom font-weight-bold">${tamanho}</span>
+                        <span type="text" title="${name_file}" class="py-2 mx-2 text-center">${name_file}</span>
+                    </div>`
+
+                    drop_container.innerHTML = drop;
+                }
+            } else {
+                // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                swalAlert(false, 'Extensão do campo diferente de (.xlsx)!', 'warning', false)
+            }
+        }
+    }
 </script>
 {% endblock %}

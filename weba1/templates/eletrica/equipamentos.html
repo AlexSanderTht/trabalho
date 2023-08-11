@@ -22,11 +22,11 @@
         <!--------------- Botões superiores --------------->
         <div class="col-lg-12 row justify-content-center">
             <div class="col-lg-4 px-0">
-                <button type="button" class="tablinks btn btn-secondary" name="btn-type-eqp" id="btn-motor-eqp" onclick="BtnTypeEqpChecked(this.id, 'btn-type-eqp', 'dark', 'secondary');FillSearchEquip('Motores', 'Cargas')">Motores</button>
-                <button type="button" class="tablinks btn btn-secondary" name="btn-type-eqp" id="btn-transf-eqp" onclick="BtnTypeEqpChecked(this.id, 'btn-type-eqp', 'dark', 'secondary');FillSearchEquip('Transformadores', 'Cargas')">Transformadores</button>
-                <button type="button" class="tablinks btn btn-secondary" name="btn-type-eqp" id="btn-paineis-eqp" onclick="BtnTypeEqpChecked(this.id, 'btn-type-eqp', 'dark', 'secondary');FillSearchEquip('Paineis', 'Cargas');BtnTypeEqpChecked('type-painel-btn-prin', 'type-painel-btn', 'secondary', 'warning')">Paineis</button>
-                <button type="button" class="tablinks btn btn-secondary my-1" name="btn-type-eqp" id="btn-caux-eqp" onclick="BtnTypeEqpChecked(this.id, 'btn-type-eqp', 'dark', 'secondary');FillSearchEquip('CargasAuxiliares', 'Cargas')">Cargas Auxiliares</button>
-                <button type="button" class="tablinks btn btn-secondary my-1" name="btn-type-eqp" id="btn-berra-eqp" onclick="BtnTypeEqpChecked(this.id, 'btn-type-eqp', 'dark', 'secondary');FillSearchEquip('Barramento', 'Cargas')">Barramento</button>
+                <button type="button" class="tablinks btn btn-secondary" name="btn-type-eqp" id="btn-motor-eqp" onclick="BtnTypeEqpChecked(this.id, 'btn-type-eqp', 'dark', 'secondary');FillSearchEquip('Motores', 'Cargas');countItems()">Motores</button>
+                <button type="button" class="tablinks btn btn-secondary" name="btn-type-eqp" id="btn-transf-eqp" onclick="BtnTypeEqpChecked(this.id, 'btn-type-eqp', 'dark', 'secondary');FillSearchEquip('Transformadores', 'Cargas');countItems()">Transformadores</button>
+                <button type="button" class="tablinks btn btn-secondary" name="btn-type-eqp" id="btn-paineis-eqp" onclick="BtnTypeEqpChecked(this.id, 'btn-type-eqp', 'dark', 'secondary');FillSearchEquip('Paineis', 'Cargas');BtnTypeEqpChecked('type-painel-btn-prin', 'type-painel-btn', 'secondary', 'warning');countItems()">Paineis</button>
+                <button type="button" class="tablinks btn btn-secondary my-1" name="btn-type-eqp" id="btn-caux-eqp" onclick="BtnTypeEqpChecked(this.id, 'btn-type-eqp', 'dark', 'secondary');FillSearchEquip('CargasAuxiliares', 'Cargas');countItems()">Cargas Auxiliares</button>
+                <button type="button" class="tablinks btn btn-secondary my-1" name="btn-type-eqp" id="btn-berra-eqp" onclick="BtnTypeEqpChecked(this.id, 'btn-type-eqp', 'dark', 'secondary');FillSearchEquip('Barramento', 'Cargas');countItems()">Barramento</button>
             </div>
 
             <div class="col-lg-5 px-4">
@@ -54,7 +54,12 @@
                 </div>
             </div><!--------------- Campo text cargas --------------->
 
+            <div class="label_total" id="total_eqp">
+              Total: <label id="itemCount"></label>
+            </div>
+
             <!--------------- Botões inferiores Campo de pesquisa --------------->
+
             <button type="button" class="btn btn-success my-0" id="btn-eqp-adc" onclick="SendDatasEqp('Novo')">Adicionar</button>
             <button type="button" class="btn btn-primary my-0" id="btn-eqp-alterar" onclick="SendDatasEqp('Alterar')">Alterar</button>
             <button type="button" class="btn btn-danger my-0" id="btn-eqp-excluir" onclick="OpenModalAreYouSureExclude()">Excluir</button>
