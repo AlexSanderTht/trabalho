@@ -33,7 +33,7 @@ import locale
 import base64
 import zipfile
 import pandas as pd
-from materials.models import TbMaterial, TbFamily
+from materials.models import TbMaterial, TbFamily, TbMaterialRevision
 import numpy as np
 from dateutil.relativedelta import relativedelta
 from time import sleep
@@ -999,23 +999,68 @@ def percorre_template_a1mat(self, file, user_info, debug=False):
 
             # Verifica se o objeto existe e atualiza os dados
             if obj_material.exists():
-                obj_material = TbMaterial(material_code=row['material_code'],
-                                          material_long_desc=row['material_long_desc'],
-                                          material_short_desc=row['material_short_desc'],
-                                          material_unit=row['material_unit'],
-                                          material_unit_buy=row['material_unit_buy'],
-                                          material_dimension=row['material_dimension'],
-                                          material_weight=row['material_weight'],
-                                          material_manufacturer=row['material_manufacturer'],
-                                          material_supplier=row['material_supplier'],
-                                          family_id=row['family_id'],
-                                          material_extra_1=row['material_extra_1'],
-                                          material_extra_2=row['material_extra_2'],
-                                          material_extra_3=row['material_extra_3'],
-                                          material_log_user=user_info['username'],
-                                          material_log_date=datetime.datetime.now() - relativedelta(hours=3),
-                                          material_rev=obj_material.last().material_rev + 1)
+                obj_material = obj_material[0]
+                obj_material.material_code = row['material_code']
+                obj_material.material_long_desc = row['material_long_desc']
+                obj_material.material_short_desc = row['material_short_desc']
+                obj_material.material_unit = row['material_unit']
+                obj_material.material_unit_buy = row['material_unit_buy']
+                obj_material.material_dimension = row['material_dimension']
+                obj_material.material_weight = row['material_weight']
+                obj_material.material_manufacturer = row['material_manufacturer']
+                obj_material.material_supplier = row['material_supplier']
+                obj_material.family_id = row['family_id']
+                obj_material.material_extra_1 = row['material_extra_1']
+                obj_material.material_extra_2 = row['material_extra_2']
+                obj_material.material_extra_3 = row['material_extra_3']
                 obj_material.save()
+
+                # Busca revisão se existente.
+                obj_material_rev = TbMaterialRevision.objects.filter(material_revision_code=row['material_code'])
+
+                # Verifica se o objeto existe e atualiza os dados
+                if obj_material_rev.exists():
+                    obj_material_rev = TbMaterialRevision(
+                        material_revision_id_material=obj_material.pk,
+                        material_revision_code=row['material_code'],
+                        material_revision_long_desc=row['material_long_desc'],
+                        material_revision_short_desc=row['material_short_desc'],
+                        material_revision_unit=row['material_unit'],
+                        material_revision_unit_buy=row['material_unit_buy'],
+                        material_revision_dimension=row['material_dimension'],
+                        material_revision_weight=row['material_weight'],
+                        material_revision_manufacturer=row['material_manufacturer'],
+                        material_revision_supplier=row['material_supplier'],
+                        material_revision_family_id=row['family_id'],
+                        material_revision_extra_1=row['material_extra_1'],
+                        material_revision_extra_2=row['material_extra_2'],
+                        material_revision_extra_3=row['material_extra_3'],
+                        material_revision_log_user=user_info['username'],
+                        material_revision_log_date=datetime.datetime.now() - relativedelta(hours=3),
+                        material_revision_rev=obj_material_rev[0].material_revision_rev + 1)
+                    obj_material_rev.save()
+
+                # Caso não exista cria um novo material
+                else:
+                    obj_material_rev = TbMaterialRevision(
+                                              material_revision_id_material=obj_material.pk,
+                                              material_revision_code=row['material_code'],
+                                              material_revision_long_desc=row['material_long_desc'],
+                                              material_revision_short_desc=row['material_short_desc'],
+                                              material_revision_unit=row['material_unit'],
+                                              material_revision_unit_buy=row['material_unit_buy'],
+                                              material_revision_dimension=row['material_dimension'],
+                                              material_revision_weight=row['material_weight'],
+                                              material_revision_manufacturer=row['material_manufacturer'],
+                                              material_revision_supplier=row['material_supplier'],
+                                              material_revision_family_id=row['family_id'],
+                                              material_revision_extra_1=row['material_extra_1'],
+                                              material_revision_extra_2=row['material_extra_2'],
+                                              material_revision_extra_3=row['material_extra_3'],
+                                              material_revision_log_user=user_info['username'],
+                                              material_revision_log_date=datetime.datetime.now() - relativedelta(hours=3),
+                                              material_revision_rev=0)
+                    obj_material_rev.save()
 
             # Caso não exista cria um novo material
             else:
@@ -1031,11 +1076,28 @@ def percorre_template_a1mat(self, file, user_info, debug=False):
                                           family_id=row['family_id'],
                                           material_extra_1=row['material_extra_1'],
                                           material_extra_2=row['material_extra_2'],
-                                          material_extra_3=row['material_extra_3'],
-                                          material_log_user=user_info['username'],
-                                          material_log_date=datetime.datetime.now() - relativedelta(hours=3),
-                                          material_rev=0)
+                                          material_extra_3=row['material_extra_3'])
                 obj_material.save()
+
+                obj_material_rev = TbMaterialRevision(
+                    material_revision_id_material=obj_material.pk,
+                    material_revision_code=row['material_code'],
+                    material_revision_long_desc=row['material_long_desc'],
+                    material_revision_short_desc=row['material_short_desc'],
+                    material_revision_unit=row['material_unit'],
+                    material_revision_unit_buy=row['material_unit_buy'],
+                    material_revision_dimension=row['material_dimension'],
+                    material_revision_weight=row['material_weight'],
+                    material_revision_manufacturer=row['material_manufacturer'],
+                    material_revision_supplier=row['material_supplier'],
+                    material_revision_family_id=row['family_id'],
+                    material_revision_extra_1=row['material_extra_1'],
+                    material_revision_extra_2=row['material_extra_2'],
+                    material_revision_extra_3=row['material_extra_3'],
+                    material_revision_log_user=user_info['username'],
+                    material_revision_log_date=datetime.datetime.now() - relativedelta(hours=3),
+                    material_revision_rev=0)
+                obj_material_rev.save()
 
         return {'success': 'Códigos cadastrados com sucesso'}
 
