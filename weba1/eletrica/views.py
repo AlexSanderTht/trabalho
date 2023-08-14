@@ -1468,7 +1468,7 @@ class ConfigCodigosA1MAT(View):
         func = TbFuncaoOs.objects.filter(tb_fos_id_os=os_num)
         sin = TbSinaisOs.objects.filter(tb_sos_id_os_p=os_num)
         acess = TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p=os_num)
-        context = {'Funcao': func, 'Sinais': sin, 'Acessorios': acess}
+        context = {'Funcao': func, 'Sinais': sin, 'Acessorios': acess, 'Secao': dict_secao_cod_a1mat}
 
         return render(request, 'eletrica/codigos_a1mat.html', context=context)
 
@@ -1551,6 +1551,34 @@ class CadastraTerraNeutro(View):
         dados = json.loads(request.POST.get('SalvaTerraNeutro'))
         os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
         result = salva_codigos_terra_neutro_a1mat(0, os_num, dados['terra'], dados['neutro'])
+        return JsonResponse({'response': result})
+
+
+class CadastraTerminais(View):
+    def post(self, request):
+        dados = json.loads(request.POST.get('SalvaTerminais'))
+        os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        obj = TbImportacaoTerminais.objects.filter(tb_imp_term_id_os=os_num,
+                                                        tb_imp_term_sec=dict_secao_cod_a1mat[dados['secao']],
+                                                        tb_imp_term_tipo_curto=dados['tipo_curto'] + dados['secao'],
+                                                        tb_imp_term_tipo_longo=dados['tipo_longo'] + dados['secao'])
+        if obj.exists():
+            obj = obj[0]
+            obj.tb_imp_term_id_os = os_num
+            obj.tb_imp_term_sec = dict_secao_cod_a1mat[dados['secao']]
+            obj.tb_imp_term_tipo_curto = dados['tipo_curto'] + dados['secao']
+            obj.tb_imp_term_tipo_longo = dados['tipo_longo'] + dados['secao']
+            obj.save()
+            result = 'Código atualizado'
+        else:
+            obj = TbImportacaoTerminais(
+                tb_imp_term_id_os=os_num,
+                tb_imp_term_sec=dict_secao_cod_a1mat[dados['secao']],
+                tb_imp_term_tipo_curto=dados['tipo_curto'] + dados['secao'],
+                tb_imp_term_tipo_longo=dados['tipo_longo'] + dados['secao'])
+            obj.save()
+            result = 'Código cadastrado'
+
         return JsonResponse({'response': result})
 
 

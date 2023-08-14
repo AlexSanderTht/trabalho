@@ -1373,3 +1373,14 @@ class TbPlanoDeCorteCabosLixeira(models.Model):
         managed = False
         db_table = 'tb_plano_de_corte_cabos_lixeira'
 
+
+class TbImportacaoTerminais(models.Model):
+    tb_imp_term_id = models.AutoField(primary_key=True)
+    tb_imp_term_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_imp_term_id_os')
+    tb_imp_term_sec = models.FloatField()
+    tb_imp_term_tipo_curto = models.CharField(max_length=20)
+    tb_imp_term_tipo_longo = models.CharField(max_length=20)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_importacao_terminais'
