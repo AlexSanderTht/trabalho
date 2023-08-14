@@ -131,6 +131,7 @@ urlpatterns = [
     path('a1pro/CadastraSinais/', CadastraSinais.as_view(), name='CadastraSinais'),
     path('a1pro/CadastraAcessorios/', CadastraAcessorios.as_view(), name='CadastraAcessorios'),
     path('a1pro/CadastraTerraNeutro/', CadastraTerraNeutro.as_view(), name='CadastraTerraNeutro'),
+    path('a1pro/CadastraTerminais/', CadastraTerminais.as_view(), name='CadastraTerminais'),
     path('a1pro/download_template_cod_a1mat/', TemplateCodA1mat.as_view(), name='TemplateCodA1mat'),
     path('gerar_tipicos/TemplateTipicos/', TemplateTipicos.as_view(), name='TemplateTipicos'),
     path('a1pro/download_template_a1pro/', TemplateFunc.as_view(), name='TemplateFunc'),

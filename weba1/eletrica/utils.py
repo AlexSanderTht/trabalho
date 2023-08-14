@@ -4506,7 +4506,9 @@ def salva_codigos_acessorio_a1mat(ctrl, os_num, id_acesorio, cod_acessorio):
 
 
 def salva_codigos_terra_neutro_a1mat(ctrl, num_os, terra, neutro):
-    obj_cabo = TbImportacaoCabos.objects.filter(tb_imp_cabos_id_os=num_os)
+    obj_cabo = TbImportacaoCabos.objects.filter(tb_imp_cabos_id_os=num_os,
+                                                tb_imp_cabos_cod_terra=terra,
+                                                tb_imp_cabos_cod_neutro=neutro)
     if obj_cabo.exists():
         obj = obj_cabo[0]
         obj.tb_imp_cabos_id_os = num_os
