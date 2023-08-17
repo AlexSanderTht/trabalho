@@ -230,6 +230,7 @@
                                     <a class="dropdown-item" id="gerar-tipicos-doc-dropdown" onclick="ScreenGerarTipicosDoc()">Gerar Tipicos</a>
                                     <a class="dropdown-item" id="list-mat-doc-dropdown" onclick="ShowScreenListaMateriais()">Lista de Materiais Sup. e Band.</a>
                                     <a class="dropdown-item" id="cad-plano-corte-dropdown" onclick="ScreenCadastroPlanoDeCorte()">Cadastro de Plano de Corte</a>
+                                    <a class="dropdown-item" id="list-mat-plano-corte-dropdown" onclick="ExportacaoListaMateriaisPlanoDeCorte()">Lista de Materiais Plano de Corte</a>
                                 </div>
                             </div>
 
@@ -771,6 +772,32 @@
                       </div>
                     </div>
                     <!-- Fim modal verificação de exclusão gav -->
+
+                    <!------------------ inicio Campo modal duplicata Colaborador ------------------>
+                    <div class="modal fade" id="modal_loading_list_material">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content bordas">
+                                <div class="modal-header position-relative">
+                                    <h4 class="modal-title text-center w-100 text-danger">Atenção</h4>
+                                    <button type="button" class="close position-absolute" style="right: 5%" data-dismiss="modal"><span>×</span></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div id="progress-box-list-material-plan-corte" class="col-lg-12 mt-3 font_size_0_8 mb-3" hidden>
+                                        <div id="load-gif-list-material-plan-corte" style="width: 0%;height: 30px;">
+                                            <img id="gif-progress-list-material-plan-corte" class="float-right" style="height: 40px;" src="{% static 'run-sonic.gif' %}" alt="GIF progress-bar">
+                                            <img hidden id="gif-success-list-material-plan-corte" class="float-right" style="height: 40px;" src="{% static 'sonic-success.gif' %}" alt="GIF complete-progress-bar">
+                                        </div>
+                                        <div class='progress-wrapper text-center'>
+                                            <div id='progress-bar-list-material-plan-corte' class='bordas progress-bar progress-bar-striped progress-bar-animated' style="background-color: #68a9ef; width: 0%;">&nbsp;</div>
+                                        </div><br>
+                                        <div id="progress-bar-message-list-material-plan-corte" class="text-center">Aguardando a Inicialização da tarefa ...</div>
+                                    </div>
+                                    <hr>
+                                    <img src="{% static 'digitando.gif' %}">
+                                </div>
+                            </div>
+                        </div>
+                     </div><!------------------ Fim Campo modal duplicata Colaborador ------------------>
 
                     <!-- Modal de Warning feito para usar no a1pro, facilmente manipulado com js-->
                     {% include './modal_warning.html' %}

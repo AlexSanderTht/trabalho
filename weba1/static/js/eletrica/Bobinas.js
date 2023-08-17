@@ -369,27 +369,27 @@ function GetAndVerifyDatasBobinas(){
     let cod_a1 = document.getElementById('coda1_bobina').value
     let bobina_selected = document.getElementById('bobina_selected').value !== ''? document.getElementById('bobina_selected').value:null
     var invalid_fields = []
-    if (isol === '0'){
+    if (isol === '0' || isol === null){
         invalid_fields.push('Isolação')
     }
 
-    if (class_isol === '0'){
+    if (class_isol === '0' || class_isol === null){
         invalid_fields.push('Classe de Isolação')
     }
 
-    if (formacao.value === '0'){
+    if (formacao.value === '0' || formacao.value === null){
         invalid_fields.push('Formação')
     }
 
-    if (secao === '0'){
+    if (secao === '0' || secao === null){
         invalid_fields.push('Seção')
     }
 
-    if(fabricante === '0'){
+    if(fabricante === '0' || fabricante === null){
         invalid_fields.push('Fabricante')
     }
 
-    if(comprimento.length>0){
+    if(comprimento.length > 0){
         if(isNaN(Number(comprimento))){
             invalid_fields.push('Comprimento')
         }
@@ -398,7 +398,7 @@ function GetAndVerifyDatasBobinas(){
         invalid_fields.push('Comprimento')
     }
 
-    if(cod_a1.length === 0){
+    if(cod_a1.length === 0 || cod_a1.length === null){
         invalid_fields.push('Cod.A1')
     }
 
@@ -414,8 +414,7 @@ function GetAndVerifyDatasBobinas(){
             'comprimento': comprimento,
             'bobina_selected': bobina_selected
         }
-    }
-    else{
+    } else {
         return invalid_fields.join(', ')
     }
 }

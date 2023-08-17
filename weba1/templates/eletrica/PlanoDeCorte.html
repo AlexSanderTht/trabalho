@@ -317,7 +317,7 @@
                                                             <div class="card-body pt-1 pr-1" data-sortable-field="cabos" id="tree_bobinas_{{ plan.0 }}">
                                                                 {% for tag in plan.2 %}
                                                                     <div class="card mb-1 task" id="card_cable_register_{{ tag.tb_lc_tags_id }}">
-                                                                        <div class="card-header bg-white p-1">
+                                                                        <div class="card-header bg-white p-1" data-config-cable="{{ plan.6}}">
                                                                             <h5 class="mb-0" >
                                                                                 <a class="btn btn-link w-100 text-left font_size_0_8 d-flex justify-content-between align-items-center" data-toggle="collapse" data-target="#collapse_bobina_tag_{{ tag.tb_lc_tags_id }}" aria-expanded="true" aria-controls="collapse_bobina_tag_{{ tag.tb_lc_tags_id }}">
                                                                                     <i class="fa-solid fa-code-branch text-primary pr-2"></i>
@@ -703,7 +703,8 @@
             // Fecha modal de inserção
             $('#modalNewConfigCoil').modal('hide')
         } else {
-          console.log("O ID da bobina não segue o padrão esperado.");
+            // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+            swalAlert(false, 'O ID da bobina não segue o padrão esperado.', 'error', false);
         }
     }
 
@@ -737,10 +738,11 @@
 
     function ajaxDeleteElementOfPlan(item, tag, pk_bobina, pk_cabo) {
         const csrf = document.getElementsByName("csrfmiddlewaretoken")
-        var dict_update = {'item': item, 'tag_cabo': tag, 'id_bobina': pk_bobina, 'id_cabo': pk_cabo}
+        var dict_update = {'item': item, 'tag_cabo': tag,
+            'id_bobina': pk_bobina, 'id_cabo': pk_cabo}
 
         $.ajax({
-            url: "/app/eletrica/a1pro/PlanoDeCorte/Render/DeletePlanoDeCorte/", // Caminho do Ajax
+            url: "/app/eletrica/a1pro/PlanoDeCorte/Render/UpdatePlanoDeCorte/", // Caminho do Ajax
             type: "POST", // http method
             headers:{'X-CSRFToken':csrf[0].value},
             dataType: "json",
@@ -811,7 +813,7 @@
                 for (let i = 0; i < smallElement.length; i++) {
                     dict_coils_update = {'bobina_name': bobinaElement.querySelectorAll('[data-coil-name="coils"]')[0].innerText,
                                         'id_bobina_plan': idBobinaElement[idBobinaElement.length-1],
-                                        'info_cabo': bobinaElement.dataset.dictNewCoil,
+                                        'info_cabo': smallElement[i].parentElement.parentElement.parentElement.parentElement.id.split('card_cable_register_')[1],
                                         'tag_cabo': smallElement[i].parentElement.querySelectorAll('[data-name-cable-coil="name"]')[0].innerText,
                                         'comp_cabo': smallElement[i].title}
                     list_coils_update.push(dict_coils_update)
@@ -1121,7 +1123,7 @@
                             function customSucess(progressBarElement, progressBarMessageElement, result){
                                 let chave = Object.keys(result)[0];
                                 let valor = result[chave];
-                                console.log(valor)
+                                // console.log(valor)
 
                                 if (chave === 'success') {
                                     progressBarMessageElement.innerHTML = "Sucesso";

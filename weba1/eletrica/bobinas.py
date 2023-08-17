@@ -75,7 +75,10 @@ def register_or_update_bobinas(datas_bobinas):
         ObjBobina.tb_bobinas_id_isol = ObjIsol
         ObjBobina.tb_bobinas_id_sec = ObjSecao
         ObjBobina.tb_bobinas_id_fab_os = ObjFabricante
-        ObjBobina.tb_bobinas_coda1 = datas_bobinas['cod_a1']
+        ObjBobina.tb_bobinas_coda1 = datas_bobinas['cod_a1'] + [key
+            for key, val in dict_secao_cod_a1mat.items()
+            if val == TbSecaoNominalCabos.objects.get(
+                pk=datas_bobinas['secao']).tb_sec_nc_mm2][0]
         ObjBobina.tb_bobinas_comprimento = datas_bobinas['comprimento']
         ObjBobina.tb_bobinas_tipo_formacao = datas_bobinas['tipo_formacao']
         ObjBobina.tb_bobinas_formacao = datas_bobinas['formacao']
@@ -89,7 +92,10 @@ def register_or_update_bobinas(datas_bobinas):
             return {'error': True, 'msg_return': 'Bobina ja existente'}
         else:
             ObjBobina = TbBobinas(tb_bobinas_id_class_isol=ObjClassIsol, tb_bobinas_id_isol=ObjIsol, tb_bobinas_id_sec=ObjSecao,
-                                  tb_bobinas_id_fab_os=ObjFabricante, tb_bobinas_coda1=datas_bobinas['cod_a1'],
+                                  tb_bobinas_id_fab_os=ObjFabricante, tb_bobinas_coda1=datas_bobinas['cod_a1'] + [key
+                                    for key, val in dict_secao_cod_a1mat.items()
+                                    if val == TbSecaoNominalCabos.objects.get(
+                                        pk=datas_bobinas['secao']).tb_sec_nc_mm2][0],
                                   tb_bobinas_comprimento=datas_bobinas['comprimento'],
                                   tb_bobinas_tipo_formacao=datas_bobinas['tipo_formacao'], tb_bobinas_formacao=datas_bobinas['formacao'])
             action = 'criada'

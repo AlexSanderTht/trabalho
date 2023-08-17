@@ -215,7 +215,8 @@ urlpatterns = [
     path('a1pro/PlanoDeCorte/', PlanoDeCorte.as_view(), name='PlanoDeCorte'),
     path('a1pro/PlanoDeCorte/Render/', PlanoDeCorteRender.as_view(), name='PlanoDeCorteRender'),
     path('a1pro/PlanoDeCorte/Render/DownloadPlanoDeCorte/<str:dir_file>', DownloadPlanoDeCorte.as_view(), name='DownloadPlanoDeCorte'),
-    path('a1pro/PlanoDeCorte/Render/DeletePlanoDeCorte/', DeletePlanoDeCorte.as_view(), name='DeletePlanoDeCorte'),
+    path('a1pro/PlanoDeCorte/Render/UpdatePlanoDeCorte/', UpdatePlanoDeCorte.as_view(), name='UpdatePlanoDeCorte'),
+    path('a1pro/ListaMateriais/', ListaMateriaisPlanoDeCorte.as_view(), name='ListaMateriaisPlanoDeCorte'),
     path('', include(route.urls)),
 ]
 

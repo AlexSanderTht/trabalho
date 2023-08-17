@@ -6,9 +6,18 @@
 {% endblock %}
 
 {% block main %}
+<style>
+    .list-tags-cabo-container {
+        max-height: 400px;
+        overflow-y: scroll;
+        padding-right: 10px;
+        scrollbar-color: #6c757d #d9dadb;
+        scrollbar-width: thin;
+    }
+</style>
 
 <div class="text-justify m-3">
-    <button type="button" style="z-index: 1000" class="btn btn-primary btn-warning position-absolute" onclick="window.open(window.location.origin + '/app/eletrica/a1pro')">Voltar</button>
+    <button type="button" style="z-index: 1" class="btn btn-primary btn-warning position-absolute" onclick="window.location.replace(window.location.origin + '/app/eletrica/a1pro')">Voltar</button>
 </div>
 
 <!-------------------- Início Container -------------------->
@@ -319,15 +328,23 @@
     </div>
 
     <!-------------------- Início Modal Load -------------------->
-    <div class="modal fade" id="modal_mensagem_load">
+    <div class="modal fade" id="modal_loading_cod_list_material">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content" >
-                 <div class="d-flex justify-content-center">
+            <div class="modal-content bordas">
+                <div class="modal-body text-center">
+                    <div class="d-flex justify-content-center">
                         <img class="w-75" src="{% static 'check_file.gif' %}" >
-                 </div>
-                <h3 class="modal-title text-center text-success w-100"><b>Atenção!</b></h3>
-                <div class="modal-body text-center" >
-                    <p>Percorrendo arquivo por favor aguarde...</p>
+                    </div>
+                    <div id="progress-box-list-material" class="col-lg-12 mt-3 font_size_0_8 my-3" hidden>
+                        <div id="load-gif-cod-list-material" style="width: 0%;height: 30px;">
+                            <img id="gif-progress-cod-list-material" class="float-right" style="height: 40px;" src="{% static 'run-sonic.gif' %}" alt="GIF progress-bar">
+                            <img hidden id="gif-success-cod-list-material" class="float-right" style="height: 40px;" src="{% static 'sonic-success.gif' %}" alt="GIF complete-progress-bar">
+                        </div>
+                        <div class='progress-wrapper text-center'>
+                            <div id='progress-bar-cod-list-material' class='bordas progress-bar progress-bar-striped progress-bar-animated' style="background-color: #68a9ef; width: 0%;">&nbsp;</div>
+                        </div><br>
+                        <div id="progress-bar-message-cod-list-material" class="text-center">Aguardando a Inicialização da tarefa ...</div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -355,7 +372,6 @@
         let form = new FormData()
         form.append('CodA1mat', file)
 
-        $('#modal_mensagem_load').modal('show')
         $.ajax({
             url: "/app/eletrica/a1pro/download_template_cod_a1mat/",
             type: "POST",
@@ -364,18 +380,74 @@
             data: form,
             processData: false,
             contentType: false,
+            beforeSend: function(){
+                $('#modal_loading_cod_list_material').modal('show')
+                document.getElementById("progress-box-list-material").hidden = false;
+                $('#gif-progress-cod-list-material')[0].hidden = false
+                $('#gif-success-cod-list-material')[0].hidden = true
+            },
             success: function(data){
-                setTimeout(()=>{
-                    $('#modal_mensagem_load').modal('hide')
-                    if (data['response'].includes('sucesso!')){
-                        // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
-                        swalAlert(false, data['response'], 'success', false);
-                    } else {
-                        // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
-                        swalAlert(false, data['response'], 'error', false);
+                var progressUrl = `/celery-progress/${data["task_id"]}/`
+                CeleryCustomProgressBar.initProgressBar(progressUrl, {
+                    progressBarId: 'progress-bar-cod-list-material',
+                    progressBarMessageId: 'progress-bar-message-cod-list-material',
+                    onSuccess: customSucess,
+                    onError: customError,
+                    onProgress: onProgressCustom
+                })
 
+                function customSucess(progressBarElement, progressBarMessageElement, result){
+                    $('#gif-progress-cod-list-material')[0].hidden = true
+                    $('#gif-success-cod-list-material')[0].hidden = false
+                    $('#modal_loading_cod_list_material').modal('hide')
+                    let chave = Object.keys(result)[0];
+                    let valor = result[chave];
+
+                    if (Array.isArray(valor)) {
+                        valor = valor.join(', \n');
                     }
-                },1000)
+
+                    if (chave === 'success') {
+                        progressBarMessageElement.innerHTML = "Sucesso";
+                        progressBarElement.style.backgroundColor = '#76ce60';
+                        // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                        swalAlert(false, valor, chave, false);
+
+                    } else {
+                        progressBarMessageElement.innerHTML = "Houve um erro inesperado!";
+                        progressBarElement.style.backgroundColor = '#dc4f63';
+
+                        // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                        swalAlert(false, valor, chave, false);
+                        $('div.swal-text').addClass('font_size_0_8 list-tags-cabo-container')
+                    }
+
+                    setTimeout(() => {
+                        document.getElementById("progress-box-list-material").hidden = true;
+
+                        if (chave === 'success') {
+                            window.location.reload(true);
+                        }
+                    }, 3000);
+                }
+
+                function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
+                      progressBarElement.style.backgroundColor = '#68a9ef';
+                      progressBarMessageElement.innerHTML = progress.description || "";
+                      progressBarElement.style.width = progress.percent + "%";
+                      $('#load-gif-cod-list-material')[0].style.width = progress.percent + "%";
+                }
+
+                function customError(progressBarElement, progressBarMessageElement, excMessage) {
+                      progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + excMessage;
+                      progressBarElement.style.backgroundColor = '#dc4f63';
+
+                      setTimeout(() => {
+                            document.getElementById("progress-box-list-material").hidden = true
+                            $('#gif-progress-cod-list-material')[0].hidden = true
+                            $('#gif-progress-cod-list-material')[0].hidden = true
+                      }, 2000)
+                }
             },
             failure: function () {
                   alert('Algo deu errado ao buscar os códigos referente a função!')
@@ -692,6 +764,73 @@
         $('div.swal-text').addClass('text-center')
         $('div.swal-footer').addClass('d-flex justify-content-center')
     }
+
+    // --------------------- Clase para receber respostas do celery ---------------------//
+    let CeleryCustomProgressBar = (function () {
+    function onSuccessDefault(progressBarElement, progressBarMessageElement, result) {
+        progressBarElement.style.backgroundColor = '#76ce60';
+        progressBarMessageElement.innerHTML = "Success!";
+    }
+
+    function onResultDefault(resultElement, result) {
+        if (resultElement) {
+            resultElement.innerHTML = result;
+        }
+    }
+
+    function onErrorDefault(progressBarElement, progressBarMessageElement, excMessage) {
+        progressBarElement.style.backgroundColor = '#dc4f63';
+        progressBarMessageElement.innerHTML = "Uh-Oh, something went wrong! " + excMessage;
+    }
+
+    function onProgressDefault(progressBarElement, progressBarMessageElement, progress) {
+        progressBarElement.style.backgroundColor = '#68a9ef';
+        progressBarElement.style.width = progress.percent + "%";
+        var description = progress.description || "";
+        progressBarMessageElement.innerHTML = progress.current + ' de ' + progress.total + ' processado. ' + description;
+    }
+
+    function updateProgress (progressUrl, options) {
+        options = options || {};
+        var progressBarElement = options.progressBarElement || document.getElementById(options.progressBarId);
+        var progressBarMessageElement = options.progressBarMessageElement || document.getElementById(options.progressBarMessageId);
+        var onProgress = options.onProgress || onProgressDefault;
+        var onSuccess = options.onSuccess || onSuccessDefault;
+        var onError = options.onError || onErrorDefault;
+        var pollInterval = options.pollInterval || 500;
+        var resultElementId = options.resultElementId || 'celery-result';
+        var resultElement = options.resultElement || document.getElementById(resultElementId);
+        var onResult = options.onResult || onResultDefault;
+
+
+        fetch(progressUrl).then(function(response) {
+            response.json().then(function(data) {
+                if (data.progress) {
+                    onProgress(progressBarElement, progressBarMessageElement, data.progress);
+                }
+                if (!data.complete) {
+                    setTimeout(updateProgress, pollInterval, progressUrl, options);
+                } else {
+                    if (data.success) {
+                        onSuccess(progressBarElement, progressBarMessageElement, data.result);
+                    } else {
+                        onError(progressBarElement, progressBarMessageElement, data.result);
+                    }
+                    if (data.result) {
+                        onResult(resultElement, data.result);
+                    }
+                }
+            });
+        });
+    }
+    return {
+        onSuccessDefault: onSuccessDefault,
+        onResultDefault: onResultDefault,
+        onErrorDefault: onErrorDefault,
+        onProgressDefault: onProgressDefault,
+        initProgressBar: updateProgress,  // just for api cleanliness
+    };
+})();
 
 
 </script>

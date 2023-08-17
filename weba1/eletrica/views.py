@@ -1542,8 +1542,10 @@ class TemplateCodA1mat(View):
     def post(self, request):
         file = upload(request.FILES.get('CodA1mat'))
         os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
-        result_xlsx = percorre_excel_e_trata_dados(os_num, file)
-        return JsonResponse({'response': result_xlsx})
+        task = percorre_excel_e_trata_dados.delay(os_num, file)
+        # task = percorre_excel_e_trata_dados(os_num, file, True)
+        # save_task_user_id(task)
+        return JsonResponse({'task_id': task.task_id})
 
 
 class CadastraTerraNeutro(View):
@@ -1784,7 +1786,8 @@ class Bobinas(View):
         class_isol = {ObjClassIsol.pk: ObjClassIsol.tb_list_ci_desc for ObjClassIsol in TbListClasseIsol.objects.all()}
         formacao_sin_acess = [{'nome': ObjFormacao.tb_form_desc, 'tipo': 'SINAL/ACESSORIO'} for ObjFormacao in TbFormacao.objects.all()]
         formacao_ali = [{'nome': form, 'tipo': 'ALIMENTAÇÃO'} for form in ['3F + T', '3F + N', '3F + T + N', '3F', 'F + N + T', 'F + F + T']]
-        secao = {ObjSec.pk: ObjSec.tb_sec_nc_mm2 for ObjSec in TbSecaoNominalCabos.objects.all()}
+        secao = {ObjSec.pk: ObjSec.tb_sec_nc_mm2 for ObjSec in TbSecaoNominalCabos.objects.all()
+                 if ObjSec.tb_sec_nc_mm2 >= 1.5 and ObjSec.tb_sec_nc_mm2 <= 240 }
         tipos_cabo_func = {ObjTpc.pk: ObjTpc.tb_tc_f_nome for ObjTpc in TbTipoCaboFuncao.objects.all()}
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
         fabricantes_os = {ObjFabOs.pk: ObjFabOs.tb_fab_os_id_fabg.tb_fabg_nome for ObjFabOs in TbFabricantesOs.objects.filter(tb_fab_os_id_os=ObjOs)}
@@ -3277,8 +3280,8 @@ class PlanoDeCorteRender(View):
                      j.tb_plano_corte_bobina_name,
                      [
                          model_to_dict(
-                             TbListaCabosTags.objects.get(
-                                 tb_lc_tags_tag_cabo=k.tb_plano_corte_cabos_desc))
+                             TbListaCabosTags.objects.filter(
+                                 tb_lc_tags_tag_cabo=k.tb_plano_corte_cabos_desc).first())
                          for k in TbPlanoDeCorteCabosLixeira.objects.filter(tb_plano_corte_cabos_id_bobina=j.pk)
                          if TbListaCabosTags.objects.filter(
                          tb_lc_tags_tag_cabo=k.tb_plano_corte_cabos_desc).exists()
@@ -3327,7 +3330,7 @@ class DownloadPlanoDeCorte(View):
             return response
 
 
-class DeletePlanoDeCorte(View):
+class UpdatePlanoDeCorte(View):
     def post(self, request):
         element_request = json.loads(request.POST.get('dict'))
 
@@ -3352,7 +3355,6 @@ class DeletePlanoDeCorte(View):
                     obj_bobina.save()
 
                     # Registra o histórico de exclusão do cabo
-
                     obj_lixeira = TbPlanoDeCorteCabosLixeira(
                         tb_plano_corte_cabos_id_bobina=obj_bobina,
                         tb_plano_corte_cabos_desc=element_request['tag_cabo'])
@@ -3374,3 +3376,14 @@ class DeletePlanoDeCorte(View):
         except Exception as e:
             return JsonResponse({'error': f"Falha na exclusão do item. Erro: {str(e)}"})
 
+
+
+class ListaMateriaisPlanoDeCorte(View):
+
+    def get(self, request):
+        os_num = request.COOKIES['OS']
+        area = request.COOKIES['Area']
+        task = export_list_material_plano_de_corte.delay(os_num, area)
+        # task = export_list_material_plano_de_corte(os_num, area, debug=True)
+        # save_task_user_id(task)
+        return JsonResponse({'task_id': task.id})
