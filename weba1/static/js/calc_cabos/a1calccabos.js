@@ -2947,4 +2947,3 @@ async function VerifyCircuitoOkMt(method, id_selected, proj, circuito){
     })
     return {'error': error, 'msg_return': msg_return}
 }
-

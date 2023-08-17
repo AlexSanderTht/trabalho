@@ -1,0 +1,111 @@
+{% block bookpdf %}
+
+
+<div class="modal-header">
+    <h5 class="modal-title text-center w-100">Selecione a Capa</h5>
+    <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
+</div>
+<div class="modal-body text-center">
+    <div class="input-group mb-3">
+        <div class="custom-file">
+            <input accept=".pdf" type="file" class="custom-file-input" id="BookArquivoUpload" onchange="DropFileCapaBook()">
+            <label class="custom-file-label text-left" for="BookArquivoUpload" id="TextInputFileBook">Selecione o PDF</label>
+        </div>
+        <button type="button" class="btn butof px-3 ml-2" onclick="MemorialCalcPDF(document.getElementById('pro-os').value)">Enviar</button>
+    </div>
+
+    <div id="progress-box-book">
+        <div class="mx-auto px-3" id="div_bar_task_book" hidden="">
+            <div class="rounded-lg p-1 w-100">
+                <div class="tab-content">
+                    <div id="nav-tab-card" class="tab-pane fade show active">
+                        <div class="progress-wrapper">
+                            <div id="progress-bar" class="bordas progress-bar progress-bar-striped progress-bar-animated">&nbsp;</div>
+                        </div>
+                        <div id="progress-bar-message-book"><br><span>Aguardando Inicialização da tarefa ...</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+function MemorialCalcPDF(os) {
+    let csrftoken = document.getElementsByName("csrfmiddlewaretoken")
+    let file = document.getElementById('BookArquivoUpload').files[0]
+    let extension = file.name.split('.').pop().toUpperCase();
+    if(os !== '0'){
+        if (extension === 'PDF') {
+            let bookFileMemorial = new FormData();
+            bookFileMemorial.append('Capa',file);
+            bookFileMemorial.append('OS', os)
+            $.ajax({
+              url: "MemorialCalculoPDF/", // Caminho do Ajax
+              type: "POST", // http method
+              headers:{'X-CSRFToken': csrftoken[0].value},
+              dataType: "json",
+              data: bookFileMemorial,
+              cache: false,
+              processData: false,
+              contentType: false,// Envia dados pela solicitação do POST
+              beforeSend: function () {
+                  document.getElementById("progress-box-book").hidden = false;
+              },
+              success: function (data){
+                    var progressUrl = `/celery-progress/${data["task_id"]}/`
+                    CeleryProgressBarCalcCabos.initProgressBar(progressUrl, {
+                        progressBarId: 'progress-bar-book',
+                        progressBarMessageId: 'progress-bar-message-book',
+                        onSuccess: customSucess,
+                        onError: customError,
+                        onProgress: onProgressCustom
+                    })
+
+                    function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
+                        progressBarElement.style.backgroundColor = '#68a9ef';
+                        progressBarMessageElement.innerHTML = progress.description || "";
+                        progressBarElement.style.width = progress.percent + "%";
+                    }
+
+                    function customSucess(progressBarElement, progressBarMessageElement, result){
+                          progressBarElement.style.backgroundColor = '#76ce60';
+                          progressBarMessageElement.innerHTML = "Sucesso";
+                          // let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["task_id"] + '/'
+                          // Pausa o cronômetro
+                          clearInterval(cronometroCalcCabos);
+                          setTimeout(() => {
+                                document.getElementById("progress-box-book").hidden = true
+                          }, 2000)
+                          // document.getElementById('download_file_memorial').action = url_download
+                          // document.getElementById('download_file_memorial').submit()
+                    }
+
+                    function customError(progressBarElement, progressBarMessageElement, excMessage) {
+                          progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + excMessage;
+                          progressBarElement.style.backgroundColor = '#dc4f63';
+                          // Pausa o cronômetro
+                          clearInterval(cronometroCalcCabos);
+                          setTimeout(() => {
+                                document.getElementById("progress-box-book").hidden = true
+                          }, 2000)
+                    }
+              }
+              ,
+              failure: function () {
+                  alert('Algo deu errado ao fazer o Download! verifique e tente novamente.')
+              }
+        })
+        } else {
+            alert('Arquivo selecionado não é do tipo (.pdf)')
+        }
+    }
+    else{
+        alert('Selecione a OS para continuar!')
+    }
+}
+
+</script>
+
+{% endblock %}

@@ -210,6 +210,7 @@ urlpatterns = [
     path('a1pro/ListaMateriaisDocTipicos/LstMataDeParaTampas/<int:id_tipo_mat>/', LstMataDeParaTampas.as_view(), name='LstMataDeParaTampas'),
     path('a1pro/ListaMateriaisDocTipicos/FindCodsDeOaraTampas/', FindCodsDeOaraTampas.as_view(), name='FindCodsDeOaraTampas'),
     path('a1pro/ListaMateriaisDocTipicos/CopyMateriaisLltMat/', CopyMateriaisLltMat.as_view(), name='CopyMateriaisLltMat'),
+    path('a1pro/MemorialCalculoPDF/', MemorialCalculoPDF.as_view(), name='MemorialCalculoPDF'),
     path('', include(route.urls)),
 ]
 

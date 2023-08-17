@@ -229,6 +229,8 @@
 <!--                                    <a class="dropdown-item" id="diagrama-trifilar-doc-dropdown" href="#">Diagrama Trifilar</a>-->
                                     <a class="dropdown-item" id="gerar-tipicos-doc-dropdown" onclick="ScreenGerarTipicosDoc()">Gerar Tipicos</a>
                                     <a class="dropdown-item" id="list-mat-doc-dropdown" onclick="ShowScreenListaMateriais()">Lista de Materiais Sup. e Band.</a>
+                                    <a class="dropdown-item" id="gera-book-excel" onclick="">Memorial Cálculo Excel</a>
+                                    <a class="dropdown-item" id="gera-book-pdf" onclick="$('#bookpdf').modal('show')">Memorial Cálculo PDF</a>
                                 </div>
                             </div>
 
@@ -249,6 +251,18 @@
                     </div>
 
                     {% include './ModalTipoCaboFuncao.html' %}
+
+                    <div class="modal" id="bookpdf" tabindex="-1" role="dialog" aria-labelledby="motoracessoriosLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content" style="width: 700px; margin-top: 115px; ">
+                                <div class="w3-container modal-value">
+                                    {% include './gera_book_pdf.html' %}
+                                    {% block bookpdf %}
+                                    {% endblock %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
                     <!--Inicio cadastro_os-->
                     <div class="modal fade" id="cadastro" tabindex="-1" role="dialog" aria-labelledby="cadastroLabel"

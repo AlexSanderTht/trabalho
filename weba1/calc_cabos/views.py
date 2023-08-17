@@ -346,7 +346,7 @@ class DownloadFileReturnImport(View):
 class GeraBookCalculo(View):
 
     def post(self, request):
-        projeto = request.POST['Projeto']
+        projeto = request.POST['OS']
         nivel_tensao = request.POST['NivelTensao']
         ObjProj = TbProjeto.objects.get(pk=projeto)
         capa = upload(request.FILES.get('Capa'))
