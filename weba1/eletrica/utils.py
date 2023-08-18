@@ -5978,7 +5978,7 @@ def export_list_material_plano_de_corte(self, num_os, area, debug=False):
         pasta_atual = r'C:\A1fer\htdocs\a1ferramentas\templates\eletrica\novo_template_tipicos.xlsx'
 
         # Copia o arquivo template para a nova pasta
-        excel_new_file = os.path.join(temp, 'novo_template_tipicos  .xlsx')
+        excel_new_file = os.path.join(temp, 'novo_template_tipicos.xlsx')
         shutil.copy(pasta_atual, excel_new_file)
 
         # Carrega o arquivo Excel com o openpyxl
