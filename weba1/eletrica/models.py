@@ -1369,6 +1369,23 @@ class TbPlanoDeCorteCabosLixeira(models.Model):
         db_table = 'tb_plano_de_corte_cabos_lixeira'
 
 
+class TbGtFilesTalasChumb(models.Model):
+    tb_gt_ftc_id = models.AutoField(primary_key=True)
+    tb_gt_ftc_tipo = models.CharField(max_length=11)
+    tb_gt_ftc_dir_dwg = models.CharField(max_length=255)
+    tb_gt_ftc_img_dwg = models.CharField(max_length=255)
+    tb_gt_ftc_rodape_x = models.FloatField()
+    tb_gt_ftc_rodape_y = models.FloatField()
+    tb_gt_ftc_tabela_x = models.FloatField()
+    tb_gt_ftc_tabela_y = models.FloatField()
+    tb_gt_ftc_logo_x = models.FloatField()
+    tb_gt_ftc_logo_y = models.FloatField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_gt_files_talas_chumb'
+
+
 class TbImportacaoTerminais(models.Model):
     tb_imp_term_id = models.AutoField(primary_key=True)
     tb_imp_term_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_imp_term_id_os')
@@ -1379,3 +1396,4 @@ class TbImportacaoTerminais(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_importacao_terminais'
+

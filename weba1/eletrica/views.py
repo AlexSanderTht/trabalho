@@ -2073,7 +2073,7 @@ class GerenciarTipicos(View):
 
     @verify_user(tool='GerenciarTipicos')
     def get(self, request):
-        context = {'Blocos': {}, 'BandEletr': list(), 'Templates': {}}
+        context = {'Blocos': {}, 'BandEletr': list(), 'Templates': {}, 'TALAS': {}, 'CHUMBADORES': {}}
         for ObjBlock in TbBlocksTipicosInsercao.objects.all():
             context['Blocos'][ObjBlock.tb_blocks_in_bloco] = {}
             context['Blocos'][ObjBlock.tb_blocks_in_bloco]['id'] = ObjBlock.pk
@@ -2087,6 +2087,8 @@ class GerenciarTipicos(View):
             context['BandEletr'] = list_aux
         for ObjTemplate in TbGtTemplates.objects.all():
             context['Templates'][ObjTemplate.pk] = ObjTemplate.tb_gt_tem_tipico
+        for ObjTalaChumbs in TbGtFilesTalasChumb.objects.all():
+            context[ObjTalaChumbs.tb_gt_ftc_tipo][ObjTalaChumbs.pk] = ospath.basename(ObjTalaChumbs.tb_gt_ftc_dir_dwg)
         return render(request, 'eletrica/GerenciarTipicos.html', context)
 
     def post(self, request):
@@ -3377,6 +3379,46 @@ class UpdatePlanoDeCorte(View):
             return JsonResponse({'error': f"Falha na exclusão do item. Erro: {str(e)}"})
 
 
+class GTFilesDwgsTalasChumbs(View):
+
+    def post(self, request):
+        datas_forms = loads(request.POST.get('datas_forms'))
+        dwgs = upload(request.FILES.getlist(datas_forms['key_form_data']))
+        list_names_files_front = datas_forms['names_files']
+        list_names_files_use = []
+        if ospath.isfile(dwgs):
+            if ospath.basename(dwgs) in list_names_files_front:
+                list_names_files_use.append(str(dwgs))
+        else:
+            path_win = pathlib.Path(dwgs)
+            for file in path_win.iterdir():
+                if os.path.basename(file) in list_names_files_front:
+                    if file.is_file():
+                        list_names_files_use.append(str(file))
+        task = convert_dwgs_in_images_and_register.delay(datas_forms, list_names_files_use)
+        # task = convert_dwgs_in_images_and_register(datas_forms, list_names_files_use, debug=True)
+        return JsonResponse({'task_id': task.id})
+
+    def get(self, request, id_tala_chumbs):
+        ObjTalaChumbs = TbGtFilesTalasChumb.objects.get(pk=id_tala_chumbs)
+        try:
+            file = open(ObjTalaChumbs.tb_gt_ftc_img_dwg, 'rb')
+            base_64_img = base64.b64encode(file.read()).decode()
+        except:
+            base_64_img = empty_img
+        medidas = {'x_footer': ObjTalaChumbs.tb_gt_ftc_rodape_x, 'y_footer': ObjTalaChumbs.tb_gt_ftc_rodape_y,
+                   'x_table': ObjTalaChumbs.tb_gt_ftc_tabela_x, 'y_table': ObjTalaChumbs.tb_gt_ftc_tabela_y,
+                   'x_logo': ObjTalaChumbs.tb_gt_ftc_logo_x, 'y_logo': ObjTalaChumbs.tb_gt_ftc_logo_y}
+        return JsonResponse({'img': base_64_img, 'name_file': ospath.basename(ObjTalaChumbs.tb_gt_ftc_dir_dwg),
+                             'tipo': ObjTalaChumbs.tb_gt_ftc_tipo, 'medidas': medidas})
+
+    def delete(self, request, id_tala_chumbs):
+        ObjTalasChumbs = TbGtFilesTalasChumb.objects.get(pk=id_tala_chumbs)
+        tipo = ObjTalasChumbs.tb_gt_ftc_tipo
+        name_file = ospath.basename(ObjTalasChumbs.tb_gt_ftc_dir_dwg)
+        ObjTalasChumbs.delete()
+        return JsonResponse({'return': f'Arquivo {name_file} de {tipo} removido!!', 'tipo': tipo})
+
 
 class ListaMateriaisPlanoDeCorte(View):
 
@@ -3387,3 +3429,4 @@ class ListaMateriaisPlanoDeCorte(View):
         # task = export_list_material_plano_de_corte(os_num, area, debug=True)
         # save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
+
