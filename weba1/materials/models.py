@@ -139,9 +139,6 @@ class TbMaterial(models.Model):
     material_extra_1 = models.CharField(max_length=100, blank=True, null=True)
     material_extra_2 = models.CharField(max_length=100, blank=True, null=True)
     material_extra_3 = models.CharField(max_length=100, blank=True, null=True)
-    material_log_user = models.CharField(max_length=30, blank=True, null=True)
-    material_log_date = models.DateTimeField(blank=True, null=True)
-    material_rev = models.IntegerField(blank=True, null=True)
 
     class Meta:
         managed = False
@@ -159,6 +156,31 @@ class TbMaterialEng(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_material_eng'
+
+
+class TbMaterialRevision(models.Model):
+    material_revision_id = models.BigAutoField(primary_key=True)
+    material_revision_id_material = models.IntegerField()
+    material_revision_code = models.CharField(max_length=20, blank=True, null=True)
+    material_revision_long_desc = models.TextField(blank=True, null=True)
+    material_revision_short_desc = models.CharField(max_length=150, blank=True, null=True)
+    material_revision_unit = models.CharField(max_length=25, blank=True, null=True)
+    material_revision_unit_buy = models.CharField(max_length=25, blank=True, null=True)
+    material_revision_dimension = models.CharField(max_length=50, blank=True, null=True)
+    material_revision_weight = models.FloatField(blank=True, null=True)
+    material_revision_manufacturer = models.CharField(max_length=50, blank=True, null=True)
+    material_revision_supplier = models.CharField(max_length=50, blank=True, null=True)
+    material_revision_family_id = models.BigIntegerField(blank=True, null=True)
+    material_revision_extra_1 = models.CharField(max_length=100, blank=True, null=True)
+    material_revision_extra_2 = models.CharField(max_length=100, blank=True, null=True)
+    material_revision_extra_3 = models.CharField(max_length=100, blank=True, null=True)
+    material_revision_log_user = models.CharField(max_length=50, blank=True, null=True)
+    material_revision_log_date = models.DateTimeField(blank=True, null=True)
+    material_revision_rev = models.IntegerField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_material_revision'
 
 
 class TbPrimarySuports(models.Model):

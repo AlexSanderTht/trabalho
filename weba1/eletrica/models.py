@@ -773,7 +773,7 @@ class TbLigRegistrosSaida(models.Model):
 
 class TbImportacaoAcessorios(models.Model):
     tb_imp_acess_id = models.AutoField(primary_key=True)
-    tb_imp_acess_os = models.ForeignKey(TbAcessoriosOs, models.DO_NOTHING, db_column='tb_imp_acess_os')
+    tb_imp_acess_id_os = models.ForeignKey(TbAcessoriosOs, models.DO_NOTHING, db_column='tb_imp_acess_id_os')
     tb_imp_cod_acess = models.CharField(max_length=20)
 
     class Meta:
@@ -784,16 +784,11 @@ class TbImportacaoAcessorios(models.Model):
 class TbImportacaoCaboCodigo(models.Model):
     tb_imp_cod_id = models.AutoField(primary_key=True)
     tb_imp_cod_id_fos = models.OneToOneField(TbFuncaoOs, models.DO_NOTHING, db_column='tb_imp_cod_id_fos')
-    tb_imp_cod_unipolar = models.CharField(max_length=8, blank=True, null=True)
-    tb_imp_id_veias_unipolar = models.ForeignKey('TbVeias', models.DO_NOTHING, db_column='tb_imp_id_veias_unipolar', blank=False, null=False, related_name='tb_imp_id_veias_unipolar_set')
-    tb_imp_cod_bipolar = models.CharField(max_length=8, blank=True, null=True)
-    tb_imp_id_veias_bipolar = models.ForeignKey('TbVeias', models.DO_NOTHING, db_column='tb_imp_id_veias_bipolar', blank=False, null=False, related_name='tb_imp_id_veias_bipolar_set')
-    tb_imp_cod_tripolar = models.CharField(max_length=8, blank=True, null=True)
-    tb_imp_id_veias_tripolar = models.ForeignKey('TbVeias', models.DO_NOTHING, db_column='tb_imp_id_veias_tripolar', blank=False, null=False, related_name='tb_imp_id_veias_tripolar_set')
-    tb_imp_cod_tetrapolar = models.CharField(max_length=8, blank=True, null=True)
-    tb_imp_id_veias_tetrapolar = models.ForeignKey('TbVeias', models.DO_NOTHING, db_column='tb_imp_id_veias_tetrapolar', blank=False, null=False, related_name='tb_imp_id_veias_tetrapolar_set')
-    tb_imp_cod_pentapolar = models.CharField(max_length=8, blank=True, null=True)
-    tb_imp_id_veias_pentapolar = models.ForeignKey('TbVeias', models.DO_NOTHING, db_column='tb_imp_id_veias_pentapolar', blank=False, null=False, related_name='tb_imp_id_veias_pentapolar_set')
+    tb_imp_cod_unipolar = models.CharField(max_length=11, blank=True, null=True)
+    tb_imp_cod_bipolar = models.CharField(max_length=11, blank=True, null=True)
+    tb_imp_cod_tripolar = models.CharField(max_length=11, blank=True, null=True)
+    tb_imp_cod_tetrapolar = models.CharField(max_length=11, blank=True, null=True)
+    tb_imp_cod_pentapolar = models.CharField(max_length=11, blank=True, null=True)
 
     class Meta:
         managed = False
@@ -1389,4 +1384,16 @@ class TbGtFilesTalasChumb(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_gt_files_talas_chumb'
+
+
+class TbImportacaoTerminais(models.Model):
+    tb_imp_term_id = models.AutoField(primary_key=True)
+    tb_imp_term_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_imp_term_id_os')
+    tb_imp_term_sec = models.FloatField()
+    tb_imp_term_tipo_curto = models.CharField(max_length=20)
+    tb_imp_term_tipo_longo = models.CharField(max_length=20)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_importacao_terminais'
 

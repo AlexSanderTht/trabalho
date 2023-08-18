@@ -2788,12 +2788,13 @@ function GeraBookExcel(bt=true) {
                     progressBarElement.style.backgroundColor = '#76ce60';
                     let url_download = '/app/calc_cabos/a1calccabos/GeraBookExcel/' + data["task_id"]
                     window.open(url_download, '_self')
-                    document.getElementById("row_load_elements").hidden = true;
+
                     swal({
                             text: "Book gerado com sucesso!",
                             icon: "success",
                             button: false,
                         });
+
                     setTimeout(()=>{swal.close()}, 2000)
                     // Pausa o cronômetro
                     clearInterval(cronometroCalcCabos);

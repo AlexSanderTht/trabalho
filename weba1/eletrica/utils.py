@@ -33,6 +33,7 @@ import shutil
 import pythoncom
 import copy
 from threadlocals.threadlocals import get_current_request
+from materials.models import TbMaterial
 
 
 def return_list(tb, info=None):
@@ -4488,7 +4489,7 @@ def salva_codigos_sinais_a1mat(ctrl, os_num, id_sinal, cod_sinal):
 
 def salva_codigos_acessorio_a1mat(ctrl, os_num, id_acesorio, cod_acessorio):
     acessorio = TbAcessoriosOs.objects.get(tb_acess_os_id_acess=id_acesorio, tb_acess_os_id_os_p=os_num)
-    obj_acess = TbImportacaoAcessorios.objects.filter(tb_imp_acess_os=acessorio.tb_acess_os_id)
+    obj_acess = TbImportacaoAcessorios.objects.filter(tb_imp_acess_id_os=acessorio.tb_acess_os_id)
 
     if obj_acess.exists():
         obj = obj_acess[0]
@@ -4498,7 +4499,7 @@ def salva_codigos_acessorio_a1mat(ctrl, os_num, id_acesorio, cod_acessorio):
             return 'Código atualizado'
     else:
         obj = TbImportacaoAcessorios(
-            tb_imp_acess_os=acessorio,
+            tb_imp_acess_id_os=acessorio,
             tb_imp_cod_acess=cod_acessorio)
         obj.save()
         if ctrl == 0:
@@ -4506,7 +4507,9 @@ def salva_codigos_acessorio_a1mat(ctrl, os_num, id_acesorio, cod_acessorio):
 
 
 def salva_codigos_terra_neutro_a1mat(ctrl, num_os, terra, neutro):
-    obj_cabo = TbImportacaoCabos.objects.filter(tb_imp_cabos_id_os=num_os)
+    obj_cabo = TbImportacaoCabos.objects.filter(tb_imp_cabos_id_os=num_os,
+                                                tb_imp_cabos_cod_terra=terra,
+                                                tb_imp_cabos_cod_neutro=neutro)
     if obj_cabo.exists():
         obj = obj_cabo[0]
         obj.tb_imp_cabos_id_os = num_os
@@ -4525,150 +4528,217 @@ def salva_codigos_terra_neutro_a1mat(ctrl, num_os, terra, neutro):
             return 'Código cadastrado'
 
 
-def percorre_excel_e_trata_dados(os_num, file):
+@shared_task(bind=True, name='eletrica.utils.percorre_excel_e_trata_dados')
+def percorre_excel_e_trata_dados(self, os_num, file, debug=False):
+    """
+    Função para percorrer, verificar e tradar códigos de materiais antes de cadastrar.
+    """
+    # Cria o celery recorder
+    if not debug:
+        progress = ProgressRecorder(percorre_excel_e_trata_dados)
+        progress.set_progress(1, 5, 'Verificando requisitos de cadastro...')
+        sleep(1)
+
     try:
-        document_xlsx = pd.read_excel(file, header=3)
-    except:
-        return 'Não foi possível abrir o arquivo, pois o tipo é diferente de (.xlsx)!'
-    if document_xlsx.empty:
-        return 'Arquivo vazio, favor preencher antes de importar para ferramenta!'
-    document_xlsx.drop(index=document_xlsx.index[0], axis=0, inplace=True)
-    df_codigos = document_xlsx.dropna(axis=1, how='all')
-    define_dict_cod = {'FUNCAO': [3, 10], 'UNIPOLAR': [3, 10], 'BIPOLAR': [3, 10], 'TRIPOLAR': [3, 10],
-                       'TETRAPOLAR': [3, 10], 'PENTAPOLAR': [3, 10], 'SHIELD': [3, 10],
-                       'NOME SINAIS': [2, 10], 'CODIGO SIANIS': [3, 11], 'NOME ACESSORIOS': [2, 10],
-                       'CÓDIGO ACESSORIOS': [3, 11], 'CÓDIGO TERRA': [3, 10], 'CÓDIGO NEUTRO': [3, 10]}
+        try:
+            document_xlsx = pd.read_excel(file, header=3)
+        except:
+            return {'error': 'Não foi possível abrir o arquivo, pois o tipo é diferente de (.xlsx)!'}
+        if document_xlsx.empty:
+            return {'error': 'Arquivo vazio, favor preencher antes de importar para ferramenta!'}
+        document_xlsx.drop(index=document_xlsx.index[0], axis=0, inplace=True)
+        df_codigos = document_xlsx.dropna(axis=1, how='all')
+        define_dict_cod = {'FUNCAO': 100, 'UNIPOLAR': 10, 'BIPOLAR': 10, 'TRIPOLAR': 10,
+                           'TETRAPOLAR': 10, 'PENTAPOLAR': 10, 'SHIELD': 10,
+                           'NOME SINAIS': 10, 'CODIGO SINAIS': 11, 'NOME ACESSORIOS': 10,
+                           'CÓDIGO ACESSORIOS': 11, 'CÓDIGO TERRA': 10, 'CÓDIGO NEUTRO': 10}
 
-    df_alimentacao = df_codigos.iloc[:, 0:7]
-    df_sinais = df_codigos.iloc[:, 7:9]
-    df_acessorios = df_codigos.iloc[:, 9:11]
-    df_terra_neutro = df_codigos.iloc[:, 11:13]
+        df_alimentacao = df_codigos.iloc[:, 0:7]
+        df_sinais = df_codigos.iloc[:, 7:9]
+        df_acessorios = df_codigos.iloc[:, 9:11]
+        df_terra_neutro = df_codigos.iloc[:, 11:13]
 
-    list_item = []
-    success_item = []
-    if not df_alimentacao.empty:
-        # Busca o Id da função conforme a string na coluna FUNCAO
-        df_alimentacao['id_funcao'] = [TbFuncaoGeral.objects.get(tb_fg_nome=i).tb_fg_id
-                                       if TbFuncaoGeral.objects.filter(tb_fg_nome=i) else np.nan
-                                       for i in df_alimentacao['FUNCAO'].tolist()]
+        list_item = []
+        success_item = []
+        if not df_alimentacao.empty:
+            # Atualiza o status do celery
+            if not debug:
+                progress.set_progress(2, 4, 'Percorendo alimentações...')
+                sleep(500/1000)
 
-        # Verifica se contém valores nulos no dataframe
-        if df_alimentacao['id_funcao'].isnull().any():
-            nan_rows = df_alimentacao[df_alimentacao['id_funcao'].isnull()]
-            name_unique = [i for i in nan_rows['FUNCAO'].unique()]
-            str_list = ', '.join(name_unique)
-            str_list += ' - não encontrado(s), nome da função diferente do A1pro.'
-            return str_list
-        else:
-            # Percorre dataframe de alimentação e verifica se a quantidade de caracteres esta de acordo
-            for index, row in df_alimentacao.iterrows():
-                for item in row.index.values:
-                    if item in define_dict_cod:
-                        if not len(row[item]) in range(define_dict_cod[item][0], define_dict_cod[item][1]):
-                            list_item += [row[item] + ' - tamanho dos caracteres devem ser entre ' + str(
-                                define_dict_cod[item][0]) + ' e ' + str(define_dict_cod[item][1])]
+            # Remove todas as linhas que contêm pelo menos um valor NaN
+            df_alimentacao = df_alimentacao.dropna()
 
-            # Caso encontre erros retorna as respectivas linhas
-            if list_item:
-                str_list = ', \n'.join(list_item)
-                return str_list
+            # Busca o Id da função conforme a string na coluna FUNCAO
+            df_alimentacao['id_funcao'] = [TbFuncaoOs.objects.filter(tb_fos_id_fg__tb_fg_nome=i, tb_fos_id_os__tb_os_p_id=os_num)[0].tb_fos_id_fg.pk
+                                           if TbFuncaoOs.objects.filter(tb_fos_id_fg__tb_fg_nome=i, tb_fos_id_os__tb_os_p_id=os_num)
+                                           else np.nan
+                                           for i in df_alimentacao['FUNCAO'].tolist()]
+
+            # Verifica se contém valores nulos no dataframe
+            if df_alimentacao['id_funcao'].isnull().any():
+                nan_rows = df_alimentacao[df_alimentacao['id_funcao'].isnull()]
+                name_unique = [i for i in nan_rows['FUNCAO'].unique()]
+                str_list = ', \n'.join(name_unique)
+                str_list += ' - não encontrado(s), nome da função diferente do A1pro.'
+                return {'error': str_list}
             else:
-                # Cadastra dados no banco através da função abaixo
+                # Percorre dataframe de alimentação e verifica se a quantidade de caracteres esta de acordo
                 for index, row in df_alimentacao.iterrows():
-                    salva_codigos_alimentacao_a1mat(1, os_num, row['id_funcao'], row['UNIPOLAR'],
-                                                    row['BIPOLAR'],
-                                                    row['TRIPOLAR'], row['TETRAPOLAR'], row['PENTAPOLAR'])
-                success_item += ['Alimentação cadastradas com sucesso!']
+                    for item in row.index.values:
+                        if item != 'FUNCAO':
+                            if item in define_dict_cod:
+                                if not len(row[item]) == define_dict_cod[item]:
+                                    list_item += [row[item] + ' - tamanho do código deve ser de ' + str(
+                                        define_dict_cod[item]) + ' caracteres']
 
-    if not df_sinais.empty:
-        # Busca o Id do sinal conforme a string na coluna NOME SINAIS
-        df_sinais['id_sinal'] = [TbSinaisOs.objects.get(tb_sos_id_sinais__tb_sinais_nome=i,
-                                                        tb_sos_id_os_p=os_num).tb_sos_id_sinais.pk
-                                 if TbSinaisOs.objects.filter(tb_sos_id_sinais__tb_sinais_nome=i,
-                                                              tb_sos_id_os_p=os_num) else np.nan for
-                                 i in df_sinais['NOME SINAIS'].tolist()]
+                # Caso encontre erros retorna as respectivas linhas
+                if list_item:
+                    str_list = ', \n'.join(list_item)
+                    return {'error': str_list}
+                else:
+                    # Atualiza o status do celery
+                    if not debug:
+                        progress.set_progress(3, 4, 'Salvando dados...')
+                        sleep(300 / 1000)
 
-        # Verifica se contém valores nulos no dataframe
-        if df_sinais['id_sinal'].isnull().any():
-            nan_rows = df_sinais[df_sinais['id_sinal'].isnull()]
-            name_unique = [i for i in nan_rows['NOME SINAIS'].unique()]
-            str_list = ', '.join(name_unique)
-            str_list += ' não encontrado(s), nome dos sinais diferentes do A1pro.'
-            return str_list
-        else:
-            # Percorre dataframe de sinais e verifica se a quantidade de caracteres esta de acordo
-            for index, row in df_sinais.iterrows():
-                for item in row.index.values:
-                    if item in define_dict_cod:
-                        if not len(row[item]) in range(define_dict_cod[item][0], define_dict_cod[item][1]):
-                            list_item += [row[item] + ' - tamanho dos caracteres devem ser entre ' + str(
-                                define_dict_cod[item][0]) + ' e ' + str(define_dict_cod[item][1])]
+                    # Cadastra dados no banco através da função abaixo
+                    for index, row in df_alimentacao.iterrows():
+                        salva_codigos_alimentacao_a1mat(1, os_num, row['id_funcao'], row['UNIPOLAR'],
+                                                        row['BIPOLAR'],
+                                                        row['TRIPOLAR'], row['TETRAPOLAR'], row['PENTAPOLAR'])
+                    success_item += ['Alimentação cadastradas com sucesso!']
 
-            # Caso encontre erros retorna as respectivas linhas
-            if list_item:
-                str_list = ', \n'.join(list_item)
-                return str_list
+        if not df_sinais.empty:
+            # Atualiza o status do celery
+            if not debug:
+                progress.set_progress(2, 5, 'Percorendo sinais...')
+                sleep(500 / 1000)
+
+            # Remove todas as linhas que contêm pelo menos um valor NaN
+            df_sinais = df_sinais.dropna()
+
+            # Busca o Id do sinal conforme a string na coluna NOME SINAIS
+            df_sinais['id_sinal'] = [TbSinaisOs.objects.get(tb_sos_id_sinais__tb_sinais_nome=i,
+                                                            tb_sos_id_os_p=os_num).tb_sos_id_sinais.pk
+                                     if TbSinaisOs.objects.filter(tb_sos_id_sinais__tb_sinais_nome=i,
+                                                                  tb_sos_id_os_p=os_num) else np.nan for
+                                     i in df_sinais['NOME SINAIS'].tolist()]
+
+            # Verifica se contém valores nulos no dataframe
+            if df_sinais['id_sinal'].isnull().any():
+                nan_rows = df_sinais[df_sinais['id_sinal'].isnull()]
+                name_unique = [i for i in nan_rows['NOME SINAIS'].unique()]
+                str_list = ', '.join(name_unique)
+                str_list += ' não encontrado(s), nome dos sinais diferentes do A1pro.'
+                return {'error': str_list}
             else:
-                # Cadastra dados no banco através da função abaixo
+                # Percorre dataframe de sinais e verifica se a quantidade de caracteres esta de acordo
                 for index, row in df_sinais.iterrows():
-                    salva_codigos_sinais_a1mat(1, os_num, row['id_sinal'], row['CODIGO SINAIS'])
-                success_item += ['Sinais cadastrados com sucesso!']
+                    for item in row.index.values:
+                        if item in define_dict_cod:
+                            if not len(row['CODIGO SINAIS']) == define_dict_cod['CODIGO SINAIS']:
+                                list_item += [row[item] + ' - tamanho do código deve ser de ' + str(
+                                    define_dict_cod[item]) + ' caracteres']
 
-    if not df_acessorios.empty:
-        # Busca o Id do acessorio conforme a string na coluna NOME ACESSORIOS
-        df_acessorios['id_acessorio'] = [TbAcessoriosOs.objects.get(tb_acess_os_id_acess__tb_acess_nome=i,
-                                                                    tb_acess_os_id_os_p=os_num)
-                                         if TbAcessoriosOs.objects.filter(tb_acess_os_id_acess__tb_acess_nome=i,
-                                                                          tb_acess_os_id_os_p=os_num)
-                                         else np.nan for i in df_acessorios['NOME ACESSORIOS'].tolist()]
+                # Caso encontre erros retorna as respectivas linhas
+                if list_item:
+                    str_list = ', \n'.join(list_item)
+                    return {'error': str_list}
+                else:
+                    # Atualiza o status do celery
+                    if not debug:
+                        progress.set_progress(2.5, 5, 'Salvando dados...')
+                        sleep(300 / 1000)
 
-        # Verifica se contém valores nulos no dataframe
-        if df_acessorios['id_acessorio'].isnull().any():
-            nan_rows = df_acessorios[df_acessorios['id_acessorio'].isnull()]
-            name_unique = [i for i in nan_rows['NOME ACESSORIOS'].unique()]
-            str_list = ', '.join(name_unique)
-            str_list += ' não encontrado(s), nome dos acessorio diferentes do A1pro.'
-            return str_list
-        else:
+                    # Cadastra dados no banco através da função abaixo
+                    for index, row in df_sinais.iterrows():
+                        salva_codigos_sinais_a1mat(1, os_num, row['id_sinal'], row['CODIGO SINAIS'])
+                    success_item += ['Sinais cadastrados com sucesso!']
+
+        if not df_acessorios.empty:
+            # Atualiza o status do celery
+            if not debug:
+                progress.set_progress(3, 5, 'Percorendo acessórios...')
+                sleep(500 / 1000)
+
+            # Remove todas as linhas que contêm pelo menos um valor NaN
+            df_acessorios = df_acessorios.dropna()
+
+            # Busca o Id do acessorio conforme a string na coluna NOME ACESSORIOS
+            df_acessorios['id_acessorio'] = [TbAcessoriosOs.objects.get(tb_acess_os_id_acess__tb_acess_nome=i,
+                                                                        tb_acess_os_id_os_p=os_num).tb_acess_os_id_acess.pk
+                                             if TbAcessoriosOs.objects.filter(tb_acess_os_id_acess__tb_acess_nome=i,
+                                                                              tb_acess_os_id_os_p=os_num)
+                                             else np.nan for i in df_acessorios[' NOME ACESSORIOS'].tolist()]
+
+            # Verifica se contém valores nulos no dataframe
+            if df_acessorios['id_acessorio'].isnull().any():
+                nan_rows = df_acessorios[df_acessorios['id_acessorio'].isnull()]
+                name_unique = [i for i in nan_rows[' NOME ACESSORIOS'].unique()]
+                str_list = ', '.join(name_unique)
+                str_list += ' não encontrado(s), nome dos acessorio diferentes do A1pro.'
+                return {'error': str_list}
+            else:
+                # Percorre dataframe de acessórios e verifica se a quantidade de caracteres esta de acordo
+                for index, row in df_acessorios.iterrows():
+                    for item in row.index.values:
+                        if item in define_dict_cod:
+                            if not len(row['CÓDIGO ACESSORIOS']) == define_dict_cod['CÓDIGO ACESSORIOS']:
+                                list_item += [row[item] + ' - tamanho do código deve ser de ' + str(
+                                    define_dict_cod[item]) + ' caracteres']
+
+                # Caso encontre erros retorna as respectivas linhas
+                if list_item:
+                    str_list = ', \n'.join(list_item)
+                    return {'error': str_list}
+                else:
+                    # Atualiza o status do celery
+                    if not debug:
+                        progress.set_progress(3.5, 5, 'Salvando dados...')
+                        sleep(300 / 1000)
+
+                    # Cadastra dados no banco através da função abaixo
+                    for index, row in df_acessorios.iterrows():
+                        salva_codigos_acessorio_a1mat(1, os_num, row['id_acessorio'], row['CODIGO ACESSORIOS '])
+                    success_item += ['Acessórios cadastrados com sucesso!']
+
+        if not df_terra_neutro.empty:
+            # Atualiza o status do celery
+            if not debug:
+                progress.set_progress(4, 5, 'Percorendo Terra e Neutro...')
+                sleep(500 / 1000)
+
+            # Remove todas as linhas que contêm pelo menos um valor NaN
+            df_terra_neutro = df_terra_neutro.dropna()
+
             # Percorre dataframe de acessórios e verifica se a quantidade de caracteres esta de acordo
-            for index, row in df_acessorios.iterrows():
+            for index, row in df_terra_neutro.iterrows():
                 for item in row.index.values:
                     if item in define_dict_cod:
-                        if not len(row[item]) in range(define_dict_cod[item][0], define_dict_cod[item][1]):
-                            list_item += [row[item] + ' - tamanho dos caracteres devem ser entre ' + str(
-                                define_dict_cod[item][0]) + ' e ' + str(define_dict_cod[item][1])]
+                        if not len(row[item]) == define_dict_cod[item]:
+                            list_item += [row[item] + ' - tamanho do código deve ser de ' + str(
+                                    define_dict_cod[item]) + ' caracteres']
 
             # Caso encontre erros retorna as respectivas linhas
             if list_item:
                 str_list = ', \n'.join(list_item)
-                return str_list
+                return {'error': str_list}
             else:
+                # Atualiza o status do celery
+                if not debug:
+                    progress.set_progress(4.5, 5, 'Salvando dados...')
+                    sleep(300 / 1000)
+
                 # Cadastra dados no banco através da função abaixo
-                for index, row in df_acessorios.iterrows():
-                    salva_codigos_acessorio_a1mat(1, os_num, row['id_acessorio'], row['CODIGO ACESSORIOS'])
-                success_item += ['Acessórios cadastrados com sucesso!']
+                for index, row in df_terra_neutro.iterrows():
+                    salva_codigos_terra_neutro_a1mat(1, os_num, row['CODIGO TERRA'], row['CODIGO NEUTRO'])
+                success_item += ['Terra e Neutro cadastrados com sucesso!']
 
-    if not df_terra_neutro.empty:
-        # Percorre dataframe de acessórios e verifica se a quantidade de caracteres esta de acordo
-        for index, row in df_terra_neutro.iterrows():
-            for item in row.index.values:
-                if item in define_dict_cod:
-                    if not len(row[item]) in range(define_dict_cod[item][0], define_dict_cod[item][1]):
-                        list_item += [row[item] + ' - tamanho dos caracteres devem ser entre ' + str(
-                            define_dict_cod[item][0]) + ' e ' + str(define_dict_cod[item][1])]
-
-        # Caso encontre erros retorna as respectivas linhas
-        if list_item:
-            str_list = ', \n'.join(list_item)
-            return str_list
-        else:
-            # Cadastra dados no banco através da função abaixo
-            for index, row in df_terra_neutro.iterrows():
-                salva_codigos_terra_neutro_a1mat(1, os_num, row['CODIGO TERRA'], row['CODIGO NEUTRO'])
-            success_item += ['Terra e Neutro cadastrados com sucesso!']
-
-    str_list = ', \n'.join(success_item)
-    return str_list
+        str_list = ', \n'.join(success_item)
+        return {'success': str_list}
+    except Exception as e:
+        return {'error': f"Falha na geração do plano de corte. Erro: {str(e)}"}
 
 
 
@@ -5856,3 +5926,118 @@ def cadastro_de_bobinas_lote(self, file, debug=False):
 
     except Exception as e:
         return {'error': f"Falha ao cadastrar bobinas. Erro: {str(e)}"}
+
+
+@shared_task(bind=True, name='eletrica.utils.export_list_material_plano_de_corte')
+def export_list_material_plano_de_corte(self, num_os, area, debug=False):
+    """
+    Esta função percorre o modelo Excel de Plano de corte
+    e cadastra os valores conforme a validação do preenchimento
+    """
+    # Cria lista de erros vazia
+    dict_errors = {}
+    list_error = []
+
+    # Cria o celery recorder
+    if not debug:
+        progress = ProgressRecorder(export_list_material_plano_de_corte)
+        progress.set_progress(1, 4, 'Buscando dados...')
+        sleep(1)
+
+    try:
+        # Busca a area e verifica se a TAG existe
+        tb_area = TbArea.objects.filter(tb_area_nome=area, tb_area_id_os_p__tb_os_p_num=num_os)
+
+        # Cria dataframe auxiliar com base na tag da lixeira
+        df_plano_corte = pd.DataFrame([(
+                    value.tb_plano_corte_id_bobina.tb_bobinas_coda1,
+                    '-',
+                    i.material_long_desc,
+                    i.material_unit,
+                    value.tb_plano_corte_comprimento,
+                    '-',
+                    '-',
+                    '-',
+                    '-',
+                    value.tb_plano_corte_comprimento)
+                 for value in TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area[0].pk)
+                 for i in TbMaterial.objects.filter(material_code=value.tb_plano_corte_id_bobina.tb_bobinas_coda1)])
+
+        # Adiciona coluna index
+        df_plano_corte.insert(0, 'INDEX', df_plano_corte.index + 1)
+
+        # Atualiza o status do celery
+        if not debug:
+            progress.set_progress(2, 4, 'Criando arquivo excel...')
+            sleep(500/1000)
+
+        # Cria pasta temporária
+        temp = create_path()
+
+        # Caminho do template excel
+        pasta_atual = r'C:\A1fer\htdocs\a1ferramentas\templates\eletrica\novo_template_tipicos.xlsx'
+
+        # Copia o arquivo template para a nova pasta
+        excel_new_file = os.path.join(temp, 'novo_template_tipicos.xlsx')
+        shutil.copy(pasta_atual, excel_new_file)
+
+        # Carrega o arquivo Excel com o openpyxl
+        wb = openpyxl.load_workbook(excel_new_file)
+
+        # Escolhe a planilha 'BOBINA' ou criar uma nova se não existir
+        sheet_name = 'Lista Materiais'
+
+        # Seleciona a planilha para escrever os dados
+        sheet = wb[sheet_name]
+
+        # Escreve o DataFrame no Excel a partir da célula B12
+        start_row = 10
+        start_col = 1
+        for r_idx, row in enumerate(df_plano_corte.values):
+            # Atualiza o status do celery
+            if not debug:
+                progress.set_progress(3 + (r_idx / len(df_plano_corte.index)), 4,
+                                      'Preenchendo linhas - ' + str(r_idx) + ' de ' + str(len(df_plano_corte.index)))
+                sleep(100 / 1000)
+            for c_idx, value in enumerate(row):
+                cell = sheet.cell(row=r_idx + start_row, column=c_idx + start_col, value=value)
+
+                # Identifica se é a primeira célula na linha
+                if c_idx == 3:
+                    # Centraliza o texto nas células
+                    cell.alignment = Alignment(horizontal='left', vertical='center', wrapText=True)
+                else:
+                    # Centraliza o texto nas células
+                    cell.alignment = Alignment(horizontal='center', vertical='center', wrapText=True)
+
+                # Adiciona bordas às células
+                cell.border = Border(left=Side(style='thin'),
+                                     right=Side(style='thin'),
+                                     top=Side(style='thin'),
+                                     bottom=Side(style='thin'))
+
+                # Define a fonte para Arial tamanho 8
+                cell.font = Font(name='Arial', size=8, bold=False)
+
+                # Quebra de linha automática para conteúdo longo
+                # cell.alignment.wrap_text = True
+
+
+        # Salva as alterações no arquivo
+        wb.save(excel_new_file)
+
+        name_file = os.path.join(temp, 'Lista de errros encontrados.txt')
+
+        for erro in list_error:
+            with open(name_file, "a") as arquivo:
+                arquivo.write(erro + '\n')
+
+        zip_file = zip_path(temp)
+
+        return {'info': [zip_file, 'Êxito na exportação de materiais. Fazendo download do arquivo...', list_error]}
+
+
+
+
+    except Exception as e:
+        return {'error': f"Falha na geração da lista de materiais. Erro: {str(e)}"}

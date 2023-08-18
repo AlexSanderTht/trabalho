@@ -363,8 +363,9 @@
             if (jsonData.hasOwnProperty(key)) {
                 let row = tbody.insertRow();
                 let obj = jsonData[key];
-                let isFirstCellV = obj.hasOwnProperty(Object.keys(obj)[0]) && obj[Object.keys(obj)[0]].startsWith('V');
 
+                let isFirstCellV = obj.hasOwnProperty(Object.keys(obj)[0]) && obj[Object.keys(obj)[0]].startsWith('V');
+                console.log(isFirstCellV)
                 // Cria uma nova célula para o ícone e adiciona a classe 'px-2'
                 let iconCell = row.insertCell();
 
@@ -439,7 +440,7 @@
                 "order": [[1, 'asc']],
                 "columnDefs": [
                   { "width": "50px", "targets": 0},
-                  { "width": "100px", "targets": [1,4,5,6,7,8,9,10,11,12,13]},
+                  { "width": "100px", "targets": [1,4,5,6,7,8,9,10,11,12]},
                   { "width": "450px", "targets": 2 },
                   { "width": "350px", "targets": 3 },
                 ],
