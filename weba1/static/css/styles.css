@@ -1196,7 +1196,7 @@ input:checked + .slider_switch:before {
     overflow-x: hidden;
     scrollbar-color: #03add1 white;
     scrollbar-width: thin;
-    max-height: 650px;
+    height: 400px;
 }
 
 .scroll_templates_drop_down{
@@ -1393,7 +1393,9 @@ background: linear-gradient(to right, rgb(252, 74, 26), rgb(247, 183, 51));
  background: linear-gradient(to right, rgb(252, 74, 26), rgb(247, 183, 51));}
 #filetemplate{
  background: linear-gradient(to right, rgb(252, 74, 26), rgb(247, 183, 51));
-}#filetalas{
+}#forms_files_talas{
+ background: linear-gradient(to right, rgb(252, 74, 26), rgb(247, 183, 51));
+}#forms_files_chumbs{
  background: linear-gradient(to right, rgb(252, 74, 26), rgb(247, 183, 51));
 }
 

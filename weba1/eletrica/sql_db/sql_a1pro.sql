@@ -1212,7 +1212,7 @@ CREATE TABLE IF NOT EXISTS tb_plano_de_corte_cabos (
   tb_plano_corte_cabos_desc varchar(100) NOT NULL,
   PRIMARY KEY (tb_plano_corte_cabos_id),
   FOREIGN KEY (tb_plano_corte_cabos_id_bobina) REFERENCES tb_plano_de_corte_area(tb_plano_corte_id) ON DELETE CASCADE
-)
+);
 
 CREATE TABLE IF NOT EXISTS tb_plano_de_corte_cabos_lixeira (
   tb_plano_corte_cabos_id int NOT NULL AUTO_INCREMENT,
@@ -1220,4 +1220,18 @@ CREATE TABLE IF NOT EXISTS tb_plano_de_corte_cabos_lixeira (
   tb_plano_corte_cabos_desc varchar(100) NOT NULL,
   PRIMARY KEY (tb_plano_corte_cabos_id),
   FOREIGN KEY (tb_plano_corte_cabos_id_bobina) REFERENCES tb_plano_de_corte_area(tb_plano_corte_id) ON DELETE CASCADE
-)
+);
+
+CREATE TABLE IF NOT EXISTS tb_gt_files_talas_chumb(
+    tb_gt_ftc_id int auto_increment,
+    tb_gt_ftc_tipo enum('TALAS', 'CHUMBADORES') not null,
+    tb_gt_ftc_dir_dwg varchar(255) not null,
+    tb_gt_ftc_img_dwg varchar(255) not null,
+    tb_gt_ftc_rodape_x float not null,
+    tb_gt_ftc_rodape_y float not null,
+    tb_gt_ftc_tabela_x float not null,
+    tb_gt_ftc_tabela_y float not null,
+    tb_gt_ftc_logo_x float not null,
+    tb_gt_ftc_logo_y float not null,
+    primary key(tb_gt_ftc_id)
+);

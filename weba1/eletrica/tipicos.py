@@ -1552,3 +1552,33 @@ def copy_block(path_block_to_copy, name_file):
     shutil.copy(path_block_to_copy, path_copy)
 
     return path_copy
+
+@shared_task(bind=True, name='eletrica.convert_dwgs_in_images_and_register')
+def convert_dwgs_in_images_and_register(self, datas_forms, list_files, debug=False):
+    if not debug:
+        progress = ProgressRecorder(convert_dwgs_in_images_and_register)
+        progress.set_progress(1, 1, 'Preparando diretórios!!')
+    if not os.path.exists(dir_path_gerenciar_tipicos):
+        os.mkdir(dir_path_gerenciar_tipicos)
+    path_talas_chumbs = os.path.join(dir_path_gerenciar_tipicos, datas_forms['tala_chumbs'])
+    if not os.path.exists(path_talas_chumbs):
+        os.mkdir(path_talas_chumbs)
+    for index, file in enumerate(list_files):
+        if not debug:
+            progress.set_progress(index + 1, len(list_files), 'Convertendo arquivos DWG em imagem!!')
+        new_dir_file = os.path.join(path_talas_chumbs, os.path.basename(file))
+        shutil.move(file, new_dir_file)
+        dir_img = convert_dwg_for_img([new_dir_file])
+        ObjTalasChumbs = TbGtFilesTalasChumb() if not datas_forms['id_file_selected'] else TbGtFilesTalasChumb.objects.get(pk=datas_forms['id_file_selected'])
+        ObjTalasChumbs.tb_gt_ftc_tipo = datas_forms['tala_chumbs']
+        ObjTalasChumbs.tb_gt_ftc_dir_dwg = new_dir_file
+        ObjTalasChumbs.tb_gt_ftc_img_dwg = dir_img
+        ObjTalasChumbs.tb_gt_ftc_rodape_x = datas_forms['x_rodape']
+        ObjTalasChumbs.tb_gt_ftc_rodape_y = datas_forms['y_rodape']
+        ObjTalasChumbs.tb_gt_ftc_tabela_x = datas_forms['x_table']
+        ObjTalasChumbs.tb_gt_ftc_tabela_y = datas_forms['y_table']
+        ObjTalasChumbs.tb_gt_ftc_logo_x = datas_forms['x_logo']
+        ObjTalasChumbs.tb_gt_ftc_logo_y = datas_forms['y_logo']
+        ObjTalasChumbs.save()
+    return f"Arquivos de {datas_forms['tala_chumbs']} registrados com sucesso!!"
+
