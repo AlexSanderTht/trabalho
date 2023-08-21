@@ -1800,9 +1800,9 @@ class Bobinas(View):
 
     def post(self, request):
         file = upload(request.FILES.get('filePlanoDeCorte'))
-
-        # task = cadastro_de_bobinas_lote(file, debug=True)
-        task = cadastro_de_bobinas_lote.delay(file)
+        num_os = request.COOKIES['OS']
+        # task = cadastro_de_bobinas_lote(file, num_os debug=True)
+        task = cadastro_de_bobinas_lote.delay(file, num_os)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -1817,7 +1817,7 @@ class BobinasTemplateExcel(View):
         # Listas de dados necessários
         list_isol = [ObjIsol.tb_isol_material for ObjIsol in TbIsol.objects.all()]
         list_cl_isol = [ObjClassIsol.tb_list_ci_desc for ObjClassIsol in TbListClasseIsol.objects.all()]
-        list_formacao = ['1 x 1', '1 x 2', '1 x 3', '1 x 3 + SH', '1 x 4', '1 x 5']
+        list_formacao = ['1 x 1', '1 x 2', '1 x 3', '1 x 3 + sh', '1 x 4', '1 x 5']
         list_tipo_formacao = ['SINAL/ACESSORIO', 'ALIMENTAÇÃO']
         list_secao = [ObjSec.tb_sec_nc_mm2 for ObjSec in TbSecaoNominalCabos.objects.all()]
         lists_validation = [list_isol, list_cl_isol, list_formacao, list_tipo_formacao, list_secao]
