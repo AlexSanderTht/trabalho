@@ -5873,11 +5873,11 @@ def cadastro_de_bobinas_lote(self, file, num_os, debug=False):
         for index, row in error_rows.iterrows():
             erro = f"Erro na coluna '{name_column}', linha {index}: '{row[name_column]}' não encontrado"
             list_error.append(erro)
-    # Adiciona a lista de erros ao dicionário
-    dict_errors['error'] = list_error
+            # Adiciona a lista de erros ao dicionário
+            dict_errors['error'] = list_error
 
     # Verifica se foram encontrados erros de preenchimento
-    if bool(dict_errors):
+    if bool(list_error):
         return dict_errors
 
     # Rescreve todos os valores NaN para '-'
@@ -5889,17 +5889,19 @@ def cadastro_de_bobinas_lote(self, file, num_os, debug=False):
             # Atualiza o status do celery
             if not debug:
                 progress.set_progress(4 + (index/len(document.index)), 5, 'Salvando cadastros - ' + str(index) + ' de ' + str(len(document.index)))
-                sleep(300 / 1000)
+                sleep(100 / 1000)
 
-            ObjClassIsol = TbListClasseIsol.objects.get(pk=row['CL. ISOLAÇÃO'])
-            ObjIsol = TbIsol.objects.get(pk=row['ISOLAÇÃO'])
-            ObjSecao = TbSecaoNominalCabos.objects.get(pk=row['SEÇÃO (mm²)'])
-            ObjFabricante = TbFabricantesOs.objects.get(pk=row['FABRICANTE'])
+            ObjClassIsol = TbListClasseIsol.objects.get(tb_list_ci_desc=row['CL. ISOLAÇÃO'])
+            ObjIsol = TbIsol.objects.get(tb_isol_material=row['ISOLAÇÃO'])
+            ObjSecao = TbSecaoNominalCabos.objects.get(tb_sec_nc_mm2=row['SEÇÃO (mm²)'])
+            ObjFabricante = TbFabricantesOs.objects.get(tb_fab_os_id_fabg__tb_fabg_nome=row['FABRICANTE'],
+                                                        tb_fab_os_id_os__tb_os_p_num=num_os)
 
             search_if_bobina_exists = TbBobinas.objects.filter(tb_bobinas_id_class_isol=ObjClassIsol,
                                                                tb_bobinas_id_isol=ObjIsol,
                                                                tb_bobinas_id_sec=ObjSecao,
                                                                tb_bobinas_id_fab_os=ObjFabricante,
+                                                               tb_bobinas_coda1=row['CÓDIGO A1'],
                                                                tb_bobinas_formacao=row['FORMAÇÃO'])
             if search_if_bobina_exists.exists():
                 ObjBobina = search_if_bobina_exists[0]
