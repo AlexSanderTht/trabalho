@@ -98,13 +98,6 @@ def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, list
                             didc_map_aux[dict_calc_materiais_quant] += convert_to_float(dict_material_aux[dict_calc_materiais_quant])
                         else:
                             dict_materiais[row[column_material_matcode]] = dict_material_aux
-
-                        dict_total_materiais_aux = find_tala_from_matcode(row[column_material_matcode], num_os)
-                        if dict_total_materiais_aux:
-                            for key, value in dict_total_materiais_aux.items():
-                                add_value_into_dict(dict_total_materiais, key, value)
-                        else:
-                            file_error_com_sem_tampa.write(f'Arquivo: {name_file}, com o código {row[column_material_matcode]} não possui um filtro compativel \n')
                     else:
                         material_tampa, material_presilha, quant_presilha = find_de_para_tampa(num_os, row[column_material_matcode])
                         if not material_tampa:
@@ -164,17 +157,33 @@ def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, list
     #for para calcular os materiais de todas as tampas
     for key, value in dict_materiais_tampas.items():
         if value[dict_calc_materiais_quant] > 0:
-            value[dict_calc_materiais_pc] += round(value[dict_calc_materiais_quant] / (value[dict_calc_materiais_len_band_eletro] * 1000), 0)
+            value[dict_calc_materiais_pc] += round(value[dict_calc_materiais_quant] / 3000, 0)
+        if value[dict_calc_materiais_len_band_eletro] > 3:
+            quant_aux = ceil(value[dict_calc_materiais_pc] / 2)
+        else:
+            quant_aux = value[dict_calc_materiais_pc]
         material_tampa, material_presilha, quant_presilha = find_de_para_tampa(num_os, key)
-        add_value_into_dict(dict_total_materiais, material_tampa, value[dict_calc_materiais_pc])
+        add_value_into_dict(dict_total_materiais, material_tampa, quant_aux)
         if material_presilha != '-':
-            add_value_into_dict(dict_total_materiais, material_presilha, value[dict_calc_materiais_pc] * quant_presilha)
+            add_value_into_dict(dict_total_materiais, material_presilha, quant_aux * quant_presilha)
 
     #salva em 'dict_total_materiais' calculando no processo todas as peças em 'dict_materiais'
     for key, value in dict_materiais.items():
+
         if value[dict_calc_materiais_quant] > 0:
-            value[dict_calc_materiais_pc] += round(value[dict_calc_materiais_quant] / (value[dict_calc_materiais_len_band_eletro] * 1000), 0)
-        add_value_into_dict(dict_total_materiais, key, value[dict_calc_materiais_pc])
+            value[dict_calc_materiais_pc] += round(value[dict_calc_materiais_quant] / 3000, 0)
+        if value[dict_calc_materiais_len_band_eletro] > 3:
+            quant_aux = ceil(value[dict_calc_materiais_pc] / 2)
+        else:
+            quant_aux = value[dict_calc_materiais_pc]
+        add_value_into_dict(dict_total_materiais, key, quant_aux)
+
+        dict_total_materiais_aux = find_tala_from_matcode(key, num_os)
+        if dict_total_materiais_aux:
+            for key_, value_ in dict_total_materiais_aux.items():
+                add_value_into_dict(dict_total_materiais, key_, value_ * quant_aux)
+        else:
+            file_error_com_sem_tampa.write(f'O código {key} não possui um filtro compativel \n')
 
     for key, value in dict_materiais_dwgs.items():
         add_value_into_dict(dict_total_materiais, key, convert_to_float(value))
