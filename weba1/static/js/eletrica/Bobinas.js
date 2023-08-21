@@ -562,13 +562,32 @@ function sendCoilsToRegister() {
                 function customSucess(progressBarElement, progressBarMessageElement, result){
                     $('#gif_progress_bobinas')[0].hidden = true
                     $('#gif_success_bobinas')[0].hidden = false
-                    progressBarMessageElement.innerHTML = "Sucesso";
-                    progressBarElement.style.backgroundColor = '#76ce60';
+                    let chave = Object.keys(result)[0];
+                    let valor = result[chave];
+
+                    if (chave === 'success') {
+                        progressBarMessageElement.innerHTML = "Sucesso";
+                        progressBarElement.style.backgroundColor = '#76ce60';
+
+                        // Argumentos possíveis (tipo, mensagem, timeout em milissegundos)
+                        swalAlert(false, valor, chave, false);
+                    } else {
+                        progressBarMessageElement.innerHTML = "Houve um erro inesperado!";
+                        progressBarElement.style.backgroundColor = '#dc4f63';
+                        if (Array.isArray(valor)) {
+                            valor = valor.join(', \n');
+                        }
+
+                        // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                        swalAlert(false, valor, chave, false);
+                        $('div.swal-text').addClass('font_size_0_8 list-tags-cabo-container')
+                    }
+
                     setTimeout(()=>{
                         document.getElementById("progress-box-bobinas").hidden = true;
-                        window.location.reload(true)
                     }, 3000);
                 }
+
                 function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
                       progressBarElement.style.backgroundColor = '#68a9ef';
                       progressBarMessageElement.innerHTML = progress.description || "";

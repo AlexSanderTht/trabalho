@@ -5787,7 +5787,7 @@ def register_tags_default_in_db_a1pro(self):
     print('Tags verificadas e cadastradas em tb_gt_manage_tags_templates.')
 
 @shared_task(bind=True, name='eletrica.utils.cadastro_de_bobinas_lote')
-def cadastro_de_bobinas_lote(self, file, debug=False):
+def cadastro_de_bobinas_lote(self, file, num_os, debug=False):
     """
     Esta função percorre o modelo Excel de Bobinas
     e cadastra os valores conforme a validação do preenchimento
@@ -5862,8 +5862,9 @@ def cadastro_de_bobinas_lote(self, file, debug=False):
     list_formacao = ['1 x 1', '1 x 2', '1 x 3', '1 x 3 + SH', '1 x 4', '1 x 5']
     list_tipo_formacao = ['SINAL/ACESSORIO', 'ALIMENTAÇÃO']
     list_secao = [ObjSec.tb_sec_nc_mm2 for ObjSec in TbSecaoNominalCabos.objects.all()]
-    list_fabricante = [j.tb_fabg_nome for i in TbFabricantesOs.objects.filter(tb_fab_os_id_os__tb_os_p_num=get_current_request().COOKIES['OS'])
-                       for j in TbFabricantesGeral.objects.filter(pk=i.tb_fab_os_id_fabg)]
+    list_fabricante = [j.tb_fabg_nome for i in TbFabricantesOs.objects.filter(tb_fab_os_id_os__tb_os_p_num=num_os)
+                       for j in TbFabricantesGeral.objects.filter(pk=i.tb_fab_os_id_fabg.pk)]
+
     list_verification = [list_isol, list_cl_isol, list_formacao, list_tipo_formacao, list_secao, list_fabricante]
 
     # Verificar os valores das listas nas colunas correspondentes do DataFrame
