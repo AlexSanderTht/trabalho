@@ -808,7 +808,6 @@ create table if not exists tb_bobinas(
     foreign key(tb_bobinas_id_isol) references tb_isol(tb_isol_id) on delete cascade,
     foreign key(tb_bobinas_id_sec) references tb_secao_nominal_cabos(tb_sec_nc_id) on delete cascade,
     foreign key(tb_bobinas_id_fab_os) references tb_fabricantes_os(tb_fab_os_id) on delete cascade,
-    unique key(tb_bobinas_id_class_isol, tb_bobinas_id_isol, tb_bobinas_id_sec, tb_bobinas_id_fab_os, tb_bobinas_formacao)
 );
 
 

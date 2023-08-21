@@ -904,7 +904,6 @@ class TbBobinas(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_bobinas'
-        unique_together = (('tb_bobinas_id_class_isol', 'tb_bobinas_id_isol', 'tb_bobinas_id_sec', 'tb_bobinas_id_fab_os', 'tb_bobinas_formacao'),)
 
 
 class TbTipoDocDetalhesTipicos(models.Model):
