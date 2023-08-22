@@ -2,6 +2,7 @@ import json
 import logging
 from datetime import timezone, timedelta
 
+import PyPDF2
 from pdfrw import PdfFileReader, PdfFileWriter
 from win32com import client
 import numpy as np
@@ -41,7 +42,7 @@ import pythoncom
 import copy
 
 from calc_cabos.defines import DMPAPER_A4
-from engenharia.convertdocs import settings_pdf, path_format
+from engenharia.convertdocs import path_format, settings_pdf
 
 
 def return_list(tb, info=None):
@@ -5708,12 +5709,12 @@ def register_tags_default_in_db_a1pro(self):
     print('Tags verificadas e cadastradas em tb_gt_manage_tags_templates.')
 
 @shared_task(bind=True, name='eletrica.utils.convert_excel_file_to_pdf_memorial')
-def convert_excel_file_to_pdf_memorial(self, list_files, os, capa, debug=False):
+def convert_excel_file_to_pdf_memorial(self, list_files, os_proj, capa, debug=False):
     """
     Função dedicada a exportar arquivos Microsoft excel para o formato PDF e mergealos
     """
 
-    tmp = create_path()  # cria pasta temporaria
+    tmp = os.path.dirname(capa) # cria pasta temporaria
     if '.pdf' in capa:  # Adiciona capa a pasta temporária e renomeia
         if not os.path.exists(('\\').join(capa.split('\\')[:-1]) + '\\' + r'1a.pdf'):
             new_name = ('\\').join(capa.split('\\')[:-1]) + '\\' + r'1a.pdf'
@@ -5727,40 +5728,38 @@ def convert_excel_file_to_pdf_memorial(self, list_files, os, capa, debug=False):
     excel = client.Dispatch("Excel.Application", pythoncom.CoInitialize())
     excel.Visible = False
     for index, file in enumerate(list_files):
-        if not debug:
-            progress.set_progress(2, 5, 'Convertendo para PDF - ' + str(index) + ' de ' + str(len(list_files)))
+        if os.path.isfile(file):
+            if not debug:
+                progress.set_progress(2, 5, 'Convertendo para PDF - ' + str(index) + ' de ' + str(len(list_files)))
 
-        # Abre o arquivo Excel
-        name_file = file.split('\\')[-1].split('.xlsx')[0]  # pega somente o nome do arquivo, sem a extensão
-        sheets = excel.Workbooks.Open(file)
-        work_sheets = sheets.Worksheets[1]
-        work_sheets.PageSetup.PaperSize = DMPAPER_A4  # seta tamanho A3 para folha, com base em: https://learn.microsoft.com/pt-br/windows/win32/intl/paper-sizes?redirectedfrom=MSDN
+            # Abre o arquivo Excel
+            name_file = file.split('\\')[-1].split('.xlsx')[0]  # pega somente o nome do arquivo, sem a extensão
+            sheets = excel.Workbooks.Open(file)
+            work_sheets = sheets.Worksheets[1]
+            work_sheets.PageSetup.PaperSize = DMPAPER_A4  # seta tamanho A3 para folha, com base em: https://learn.microsoft.com/pt-br/windows/win32/intl/paper-sizes?redirectedfrom=MSDN
 
-        # Exporta arquivo para PDF e salva na pasta temporária
-        work_sheets.ExportAsFixedFormat(0, ('\\').join(capa.name.split('\\')[:-1]) + '\\' + name_file + r'.pdf')
-        sheets.Close(True)
+            # Exporta arquivo para PDF e salva na pasta temporária
+            work_sheets.ExportAsFixedFormat(0, tmp + '\\' + name_file + r'.pdf')
+            sheets.Close(True)
 
     # Função brabíssima que mescla os PDFs, gerando o book
     if not debug:
         progress.set_progress(3, 5, 'Agrupando arquivos')
     book = PdfFileWriter()  # Cria variável do book
-    list_dir, path = path_format(('\\').join(capa.split('\\')[:-1]))
-    list_dir.sort()
-    pasta_pdfs = [f.lower() for f in list_dir]
-    for pdf in pasta_pdfs:  # Varre pdf por pdf e insere no book
-        if '.pdf' in pdf:
-            try:
-                pdf_reader = PdfFileReader(os.path.join(path, pdf), strict=False)
-                if pdf_reader.isEncrypted:
-                    pdf_reader.decrypt('')
-                for page in range(pdf_reader.getNumPages()):  # Varre as páginas do pdf em questão
-                    book.addPage(pdf_reader.getPage(page))
-            except Exception as ex:  # Não mescla caso tenha ocorrido erro, contudo não trava o usuário por conta de um único arquivo
-                print(ex)
+    # Obtém uma lista de todos os arquivos PDF na pasta.
+    path_files = os.listdir(tmp)
+    input_files = [os.path.join(tmp, f) for f in path_files if f.endswith(".pdf")]
+
+    # Itera sobre os arquivos PDF de entrada e os adiciona ao objeto PDFWriter.
+    for input_file in input_files:
+        with open(input_file, "rb") as f:
+            reader = PdfFileReader(f)
+            for page in reader.pages:
+                book.addPage(page)
     if not debug:
         progress.set_progress(4, 5, 'Salvando arquivo')
-    file_out = os.path.join(tmp, 'Book_projeto_' + os + '_' + '.pdf')
+    file_out = os.path.join(tmp, 'Book_projeto_' + os_proj + '.pdf')
     with open(file_out, 'wb') as fh:  # Cria o book na pasta
         book.write(fh)
-    settings_pdf(file_out)
+    # settings_pdf(file_out)
     return file_out

@@ -3033,10 +3033,10 @@ class GerenciarTagsTipicos(View):
 class MemorialCalculoPDF(View):
 
     def post(self, request):
-        os = request.COOKIES['OS']
-        capa = request.FILES.get('Capa')
+        os_num = request.COOKIES['OS']
+        capa = upload(request.FILES.get('Capa'))
         list_files = []
-        ObjOS = TbOsProjeto.objects.get(tb_os_p_num=os)
+        ObjOS = TbOsProjeto.objects.get(tb_os_p_num=os_num)
         equip = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=ObjOS.tb_os_p_id)
         for i in equip:
             id_equip = TbEquipEletric.objects.get(tb_eq_ele_id=i.pk)
@@ -3049,8 +3049,15 @@ class MemorialCalculoPDF(View):
                     id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_lig_rs_id)
                     path_memorial = id_memorial[0].tb_mem_calc_path_file
                     list_files.append(path_memorial)
-        # task = convert_excel_file_to_pdf_memorial.delay(list_files, os, capa)
-        task = convert_excel_file_to_pdf_memorial(list_files, os, capa, debug=True)
-        # save_task_user_id(task)
-        # request.session['task_id'] = task.task_id
-        return JsonResponse({'task_id': task.task_id})
+        task = convert_excel_file_to_pdf_memorial.delay(list_files, os_num, capa)
+        # task = convert_excel_file_to_pdf_memorial(list_files, os_num, capa, debug=True)
+        save_task_user_id(task)
+        return JsonResponse({'task_id': task.id})
+
+
+class DownloadBookPDF(View):
+
+    def get(self, request, task_id):
+        path = TaskResult.objects.get(task_id=task_id).result.replace('"', '')
+        file = open(os.path.normpath(path), 'rb')
+        return FileResponse(file, content_type='application/zip')
