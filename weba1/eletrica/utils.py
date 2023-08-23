@@ -44,6 +44,8 @@ import copy
 from calc_cabos.defines import DMPAPER_A4
 from engenharia.convertdocs import path_format, settings_pdf
 
+from calc_cabos.models import TbProjeto
+
 
 def return_list(tb, info=None):
     """
@@ -5763,3 +5765,79 @@ def convert_excel_file_to_pdf_memorial(self, list_files, os_proj, capa, debug=Fa
         book.write(fh)
     # settings_pdf(file_out)
     return file_out
+
+
+@shared_task(bind=True, name='eletrica.utils.book_memorial_excel')
+def gera_book_excel_memorial(self, list_files, os_num, debug=False):
+    """
+    Função gera um book Excel com todos os cálculos do projeto selecionado.
+
+    os_num: id do projeto recebido do front
+
+    """
+    tmp = create_path()
+    ObjProj = TbProjeto.objects.get(pk=os_num)
+    lista_erro = []
+    horario = str(datetime.now())
+    data, hora = horario.split('.')
+    data_arrumada = data[:11]
+    client.Dispatch("Excel.Application", pythoncom.CoInitialize())
+    app = xw.App(visible=False)
+    book_excel = app.books[0]
+    # print("Passou book excel")
+    nome_arquivo = ''
+    if not debug:
+        progress = ProgressRecorder(gera_book_excel_memorial)
+        progress.set_progress(1, 3, 'Iniciando Criação de Books Excel')
+
+    for index, calculo in enumerate(list_files):
+        # if not debug:
+        #     progress.set_progress(2 + (index/len(list_files)), 3, f'Percorrendo: {index} de {len(list_files)}\nAguarde...')
+
+        nome_proj = 'FILE'  # Pega o nome do projeto para renomear o arquivo .txt com os erros
+        nome_circuito = calculo.split("\\")[-1].split('.')[0]  # Pega o nome do circuito para renomear a aba da planilha no Excel
+        if ' ' in nome_circuito:
+            renomear_circuito = nome_circuito.replace(" ", "")
+            nome_circuito = renomear_circuito.split('-')[0]
+
+        nome_arquivo = tmp + '\\' + nome_proj + ' ' + data_arrumada + "-ERRO.txt"
+
+        try:
+            # Abre o arquivo de origem
+            with xw.books.open(calculo) as memorial:
+                memorial.sheets.active.name = nome_circuito
+
+                # Adiciona uma nova planilha e define o nome
+                planilha_destino = book_excel.sheets[0]
+
+                # Copia a planilha de origem para a planilha de destino
+                memorial.sheets[str(nome_circuito)].api.Copy(Before=planilha_destino.api)
+
+                # Salva o arquivo de destino
+                memorial.save()
+
+        except Exception as e:
+            texto = f"\nO seguinte erro ocorreu no arquivo {calculo}: {str(e)} "
+            lista_erro.append(texto)
+            pass
+    for erro in lista_erro:
+        with open(nome_arquivo, "a") as arquivo:
+            arquivo.write(erro)
+    if not debug:
+        progress = ProgressRecorder(gera_book_excel_memorial)
+        progress.set_progress(3, 3, 'Salvando arquivo...')
+
+    try:
+        # Deleta a planilha em branco
+        sheet = book_excel.sheets["Planilha1"]
+        sheet.delete()
+
+        # Salva o arquivo na pasta temporária e após fecha a aplicação
+        book_excel.save(tmp + r'\bookExcel.xlsx')
+        book_excel.close()
+        app.kill()
+    except Exception as e:
+        print(e)
+        app.kill()
+    zip_file = zip_path(tmp)
+    return zip_file

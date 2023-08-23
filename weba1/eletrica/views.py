@@ -3061,3 +3061,33 @@ class DownloadBookPDF(View):
         path = TaskResult.objects.get(task_id=task_id).result.replace('"', '')
         file = open(os.path.normpath(path), 'rb')
         return FileResponse(file, content_type='application/zip')
+
+
+class MemorialCalculoExcel(View):
+
+    def post(self, request):
+        os_num = request.COOKIES['OS']
+        list_files = []
+        ObjOS = TbOsProjeto.objects.get(tb_os_p_num=os_num)
+        equip = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=ObjOS.tb_os_p_id)
+        for i in equip:
+            id_equip = TbEquipEletric.objects.get(tb_eq_ele_id=i.pk)
+            lig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=id_equip.pk)
+            for sl in lig:
+                id_lig = sl.tb_lig_id
+                id_rs = TbLigRegistrosSaida.objects.filter(tb_lig_rs_id_lig=id_lig)
+                if id_rs:
+                    id_lig_rs_id = id_rs[0].tb_lig_rs_id_rs
+                    id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_lig_rs_id)
+                    path_memorial = id_memorial[0].tb_mem_calc_path_file
+                    list_files.append(path_memorial)
+        task = gera_book_excel_memorial.delay(list_files, os_num)
+        # task = gera_book_excel_memorial(list_files, os_num, debug=True)
+        save_task_user_id(task)
+        return JsonResponse({'task_id': task.id})
+
+
+    def get(self, request, task_id):
+        path = TaskResult.objects.get(task_id=task_id).result.replace('"', '')
+        file = open(os.path.normpath(path), 'rb')
+        return FileResponse(file, content_type='application/zip')
