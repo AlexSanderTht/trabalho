@@ -1,5 +1,7 @@
 {% block bookpdf %}
+{% load static %}
 
+<link href="{% static 'css/hamster.css' %} " rel="stylesheet" />
 
 <div class="modal-header">
     <h5 class="modal-title text-center w-100">Selecione a Capa</h5>
@@ -15,9 +17,27 @@
     </div>
 
     <div class="mx-auto px-3" id="div_bar_task_book" hidden="">
+        <div role="img" class="wheel-and-hamster mx-auto mb-3 animate__animated">
+            <div class="wheel"></div>
+                <div class="hamster">
+                    <div class="hamster__body">
+                        <div class="hamster__head">
+                            <div class="hamster__ear"></div>
+                            <div class="hamster__eye"></div>
+                            <div class="hamster__nose"></div>
+                        </div>
+                        <div class="hamster__limb hamster__limb--fr"></div>
+                        <div class="hamster__limb hamster__limb--fl"></div>
+                        <div class="hamster__limb hamster__limb--br"></div>
+                        <div class="hamster__limb hamster__limb--bl"></div>
+                        <div class="hamster__tail"></div>
+                    </div>
+                </div>
+	        <div class="spoke"></div>
+        </div>
         <div class="rounded-lg p-1 w-100">
             <div class="tab-content">
-                <div id="nav-tab-card" class="tab-pane fade show active">
+                <div id="nav-tab-card" class="tab-pane fade show active d-flex flex-column">
                     <div class="progress-wrapper">
                         <div id="progress-bar-book" class="bordas progress-bar progress-bar-striped progress-bar-animated">&nbsp;</div>
                     </div>
@@ -77,9 +97,17 @@ function MemorialCalcPDF(os) {
                         function customSucess(progressBarElement, progressBarMessageElement, result) {
                             progressBarElement.style.backgroundColor = '#76ce60';
                             progressBarMessageElement.innerHTML = "Sucesso";
+                            let hamster = document.querySelector('.wheel-and-hamster')
                             let url_download = 'DownloadBookPDF/' + data["task_id"]
                             document.getElementById('download_file_memorial_pdf').action = url_download
                             document.getElementById('download_file_memorial_pdf').submit()
+                            hamster.classList.add('animate__backOutLeft')
+                            hamster.addEventListener('animationend', function () {
+                                hamster.classList.remove('animate__backOutLeft');
+                                progressBarElement.style.backgroundColor = '#68a9ef';
+                                progressBarMessageElement.innerHTML = "Aguardando Inicialização da tarefa..."
+                                progressBarElement.style.width = '0%'
+                            });
                             // Pausa o cronômetro
                             setTimeout(() => {
                                 document.getElementById("div_bar_task_book").hidden = true

@@ -3081,8 +3081,8 @@ class MemorialCalculoExcel(View):
                     id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_lig_rs_id)
                     path_memorial = id_memorial[0].tb_mem_calc_path_file
                     list_files.append(path_memorial)
-        task = gera_book_excel_memorial.delay(list_files, os_num)
-        # task = gera_book_excel_memorial(list_files, os_num, debug=True)
+        task = gera_book_excel_memorial.delay(list_files)
+        # task = gera_book_excel_memorial(list_files, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 

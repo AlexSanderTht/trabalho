@@ -5768,7 +5768,7 @@ def convert_excel_file_to_pdf_memorial(self, list_files, os_proj, capa, debug=Fa
 
 
 @shared_task(bind=True, name='eletrica.utils.book_memorial_excel')
-def gera_book_excel_memorial(self, list_files, os_num, debug=False):
+def gera_book_excel_memorial(self, list_files, debug=False):
     """
     Função gera um book Excel com todos os cálculos do projeto selecionado.
 
@@ -5776,7 +5776,6 @@ def gera_book_excel_memorial(self, list_files, os_num, debug=False):
 
     """
     tmp = create_path()
-    ObjProj = TbProjeto.objects.get(pk=os_num)
     lista_erro = []
     horario = str(datetime.now())
     data, hora = horario.split('.')
