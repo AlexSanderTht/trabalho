@@ -17,7 +17,7 @@
     </div>
 
     <div class="mx-auto px-3" id="div_bar_task_book" hidden="">
-        <div role="img" class="wheel-and-hamster mx-auto mb-3 animate__animated">
+        <div id="hamsterzinho" role="img" class="wheel-and-hamster mx-auto mb-3 animate__animated">
             <div class="wheel"></div>
                 <div class="hamster">
                     <div class="hamster__body">
@@ -97,7 +97,7 @@ function MemorialCalcPDF(os) {
                         function customSucess(progressBarElement, progressBarMessageElement, result) {
                             progressBarElement.style.backgroundColor = '#76ce60';
                             progressBarMessageElement.innerHTML = "Sucesso";
-                            let hamster = document.querySelector('.wheel-and-hamster')
+                            let hamster = document.getElementById('hamsterzinho')
                             let url_download = 'DownloadBookPDF/' + data["task_id"]
                             document.getElementById('download_file_memorial_pdf').action = url_download
                             document.getElementById('download_file_memorial_pdf').submit()

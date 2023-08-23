@@ -9,7 +9,7 @@
 </div>
 <div class="modal-body text-center">
     <div class="mx-auto px-3" id="div_bar_task_book_excel" hidden="">
-        <div role="img" class="wheel-and-hamster mx-auto mb-3 animate__animated">
+        <div id="hamstein" role="img" class="wheel-and-hamster mx-auto mb-3 animate__animated">
             <div class="wheel"></div>
                 <div class="hamster">
                     <div class="hamster__body">
@@ -81,7 +81,7 @@ function MemorialBookExcel(os) {
                 function customSucess(progressBarElement, progressBarMessageElement, result) {
                     progressBarElement.style.backgroundColor = '#76ce60';
                     progressBarMessageElement.innerHTML = "Sucesso";
-                    let hamster = document.querySelector('.wheel-and-hamster')
+                    let hamster = document.getElementById('hamstein')
                     let url_download = 'DownloadBookExcelMemorial/' + data["task_id"]
                     document.getElementById('download_file_memorial_excel').action = url_download
                     document.getElementById('download_file_memorial_excel').submit()
