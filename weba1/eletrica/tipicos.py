@@ -1582,3 +1582,18 @@ def convert_dwgs_in_images_and_register(self, datas_forms, list_files, debug=Fal
         ObjTalasChumbs.save()
     return f"Arquivos de {datas_forms['tala_chumbs']} registrados com sucesso!!"
 
+
+def order_chumbs_per_groups(ObjOs):
+    all_chumbs = TbGtFilesTalasChumb.objects.filter(tb_gt_ftc_tipo='CHUMBADORES')
+    list_groups = list(set([os.path.basename(ObjChumbs.tb_gt_ftc_dir_dwg).split('_')[0].replace('.dwg', '') for ObjChumbs in all_chumbs]))
+    dict_return = {gp: [] for gp in list_groups}
+    for ObjChumbs in all_chumbs:
+        name_file = os.path.basename(ObjChumbs.tb_gt_ftc_dir_dwg)
+        for gp in list_groups:
+            if gp in name_file:
+                exists_in_os = False
+                search_file_in_os = TbGtChumbsOs.objects.filter(tb_gt_c_os_id_os=ObjOs, tb_gt_c_os_id_chumb=ObjChumbs)
+                if search_file_in_os:
+                    exists_in_os = True
+                dict_return[gp].append({'name_file': name_file, 'id_file': ObjChumbs.pk, 'check': exists_in_os})
+    return dict_return

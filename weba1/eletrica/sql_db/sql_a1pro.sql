@@ -1244,3 +1244,22 @@ CREATE TABLE IF NOT EXISTS tb_gt_files_talas_chumb(
     tb_gt_ftc_logo_y float not null,
     primary key(tb_gt_ftc_id)
 );
+
+CREATE TABLE IF NOT EXISTS tb_gt_talas_os(
+    tb_gt_t_os_id int auto_increment,
+    tb_gt_t_os_id_os int not null,
+    tb_gt_t_os_id_tala int not null,
+    primary key(tb_gt_t_os_id),
+    foreign key(tb_gt_t_os_id_os) references tb_os_projeto(tb_os_p_id) on delete cascade,
+    foreign key(tb_gt_t_os_id_tala) references tb_gt_files_talas_chumb(tb_gt_ftc_id) on delete cascade
+);
+
+
+CREATE TABLE IF NOT EXISTS tb_gt_chumbs_os(
+    tb_gt_c_os_id int auto_increment,
+    tb_gt_c_os_id_os int not null,
+    tb_gt_c_os_id_chumb int not null,
+    primary key(tb_gt_c_os_id),
+    foreign key(tb_gt_c_os_id_os) references tb_os_projeto(tb_os_p_id) on delete cascade,
+    foreign key(tb_gt_t_os_id_chumb) references tb_gt_files_talas_chumb(tb_gt_ftc_id) on delete cascade
+);

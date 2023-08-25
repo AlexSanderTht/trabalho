@@ -1396,3 +1396,22 @@ class TbImportacaoTerminais(models.Model):
         managed = False
         db_table = 'tb_importacao_terminais'
 
+
+class TbGtTalasOs(models.Model):
+    tb_gt_t_os_id = models.AutoField(primary_key=True)
+    tb_gt_t_os_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_gt_t_os_id_os')
+    tb_gt_t_os_id_tala = models.ForeignKey(TbGtFilesTalasChumb, models.DO_NOTHING, db_column='tb_gt_t_os_id_tala')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_gt_talas_os'
+
+
+class TbGtChumbsOs(models.Model):
+    tb_gt_c_os_id = models.AutoField(primary_key=True)
+    tb_gt_c_os_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_gt_c_os_id_os')
+    tb_gt_c_os_id_chumb = models.ForeignKey('TbGtFilesTalasChumb', models.DO_NOTHING, db_column='tb_gt_c_os_id_chumb')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_gt_chumbs_os'
