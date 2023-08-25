@@ -1005,10 +1005,12 @@ class TbGerenciarTipicosGpsBandejas(models.Model):
 class TbGerenciarTipicosGrupos(models.Model):
     tb_gt_gp_id = models.AutoField(primary_key=True)
     tb_gt_gp_nome = models.CharField(unique=True, max_length=240)
+    tb_gt_gp_tipo_grupo = models.CharField(max_length=7)
 
     class Meta:
         managed = False
         db_table = 'tb_gerenciar_tipicos_grupos'
+
 
 
 class TbGerenciarTipicosMateriais(models.Model):

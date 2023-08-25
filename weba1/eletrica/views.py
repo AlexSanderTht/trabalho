@@ -2073,7 +2073,7 @@ class GerenciarTipicos(View):
 
     @verify_user(tool='GerenciarTipicos')
     def get(self, request):
-        context = {'Blocos': {}, 'BandEletr': list(), 'Templates': {}, 'TALAS': {}, 'CHUMBADORES': {}}
+        context = {'Blocos': {}, 'BandEletr': list(), 'Templates': {}, 'TALAS': {}, 'CHUMBADORES': {}, 'GRUPOS_TEMPLATES': {}}
         for ObjBlock in TbBlocksTipicosInsercao.objects.all():
             context['Blocos'][ObjBlock.tb_blocks_in_bloco] = {}
             context['Blocos'][ObjBlock.tb_blocks_in_bloco]['id'] = ObjBlock.pk
@@ -2089,6 +2089,8 @@ class GerenciarTipicos(View):
             context['Templates'][ObjTemplate.pk] = ObjTemplate.tb_gt_tem_tipico
         for ObjTalaChumbs in TbGtFilesTalasChumb.objects.all():
             context[ObjTalaChumbs.tb_gt_ftc_tipo][ObjTalaChumbs.pk] = ospath.basename(ObjTalaChumbs.tb_gt_ftc_dir_dwg)
+        for ObjGp in TbGerenciarTipicosGrupos.objects.all():
+            context['GRUPOS_TEMPLATES'][ObjGp.pk] = ObjGp.tb_gt_gp_nome
         return render(request, 'eletrica/GerenciarTipicos.html', context)
 
     def post(self, request):
