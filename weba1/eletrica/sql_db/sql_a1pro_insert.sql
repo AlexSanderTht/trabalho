@@ -253,8 +253,8 @@ INSERT INTO tb_isol(tb_isol_material) VALUES
 
 INSERT INTO tb_list_classe_isol(tb_list_ci_desc) VALUES
 ('0.6/1 KV'),
-('750 V'),
-('300 V'),
+('0.75 KV'),
+('0.3 KV'),
 ('3.6/6 KV'),
 ('6/10 KV'),
 ('8.7/15 KV'),

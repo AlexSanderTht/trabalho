@@ -33,7 +33,7 @@ import shutil
 import pythoncom
 import copy
 from threadlocals.threadlocals import get_current_request
-from materials.models import TbMaterial
+from materials.models import TbMaterial, TbRule
 
 
 def return_list(tb, info=None):
@@ -6039,8 +6039,36 @@ def export_list_material_plano_de_corte(self, num_os, area, debug=False):
 
         return {'info': [zip_file, 'Êxito na exportação de materiais. Fazendo download do arquivo...', list_error]}
 
-
-
-
     except Exception as e:
         return {'error': f"Falha na geração da lista de materiais. Erro: {str(e)}"}
+
+def verify_rule_in_code_a1mat(tipo_curto, dados):
+    code = None
+    sub_code = None
+    result = None
+    for letra in tipo_curto[0].material_code:
+        if code is None:
+            regra_pai = TbRule.objects.filter(rule_owner=0, rule_code=letra)
+        elif sub_code is not None:
+            regra_pai = TbRule.objects.filter(rule_owner=id_pai, rule_code=sub_code + letra)
+        else:
+            regra_pai = TbRule.objects.filter(rule_owner=id_pai, rule_code=letra)
+
+        if regra_pai.exists():
+            if len(regra_pai) == 1:
+                # Incrementa o código
+                id_pai = regra_pai[0].rule_id
+                code = regra_pai[0].rule_code
+            else:
+                sub_code = letra
+
+        else:
+            if sub_code is not None:
+                if len(sub_code) == 2:
+                    result = {'error': f"Emento não encontrado {dados['tipo_curto']}"}
+                    break
+            else:
+                sub_code = letra
+
+    if result:
+        return result

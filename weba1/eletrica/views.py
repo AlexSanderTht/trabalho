@@ -1559,29 +1559,58 @@ class CadastraTerraNeutro(View):
 class CadastraTerminais(View):
     def post(self, request):
         dados = json.loads(request.POST.get('SalvaTerminais'))
-        os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
-        obj = TbImportacaoTerminais.objects.filter(tb_imp_term_id_os=os_num,
-                                                        tb_imp_term_sec=dict_secao_cod_a1mat[dados['secao']],
-                                                        tb_imp_term_tipo_curto=dados['tipo_curto'] + dados['secao'],
-                                                        tb_imp_term_tipo_longo=dados['tipo_longo'] + dados['secao'])
-        if obj.exists():
-            obj = obj[0]
-            obj.tb_imp_term_id_os = os_num
-            obj.tb_imp_term_sec = dict_secao_cod_a1mat[dados['secao']]
-            obj.tb_imp_term_tipo_curto = dados['tipo_curto'] + dados['secao']
-            obj.tb_imp_term_tipo_longo = dados['tipo_longo'] + dados['secao']
-            obj.save()
-            result = 'Código atualizado'
-        else:
-            obj = TbImportacaoTerminais(
-                tb_imp_term_id_os=os_num,
-                tb_imp_term_sec=dict_secao_cod_a1mat[dados['secao']],
-                tb_imp_term_tipo_curto=dados['tipo_curto'] + dados['secao'],
-                tb_imp_term_tipo_longo=dados['tipo_longo'] + dados['secao'])
-            obj.save()
-            result = 'Código cadastrado'
+        try:
+            # Busca objeto OS e códigos dos materiais
+            os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
 
-        return JsonResponse({'response': result})
+            # Caso materias não forem preenchidos retorna erro
+            if dados['tipo_curto'] == '' and dados['tipo_longo'] == '':
+                return JsonResponse(
+                    {'error': f"Falha no cadastro dos terminais. Códigos não encontrados no banco de materiais!"})
+
+            # Verifica se material tipo_curto existe
+            if dados['tipo_curto'] != '':
+                tipo_curto = TbMaterial.objects.filter(material_code__istartswith=dados['tipo_curto'])
+                if tipo_curto.exists():
+                    tipo_curto = verify_rule_in_code_a1mat(tipo_curto, dados)
+                    dados['tipo_curto'] = tipo_curto[0].material_code
+
+            # Verifica se material tipo_longo existe
+            if dados['tipo_longo'] != '':
+                tipo_longo = TbMaterial.objects.filter(material_code__istartswith=dados['tipo_longo'])
+                if tipo_longo.exists():
+                    dados['tipo_longo'] = tipo_longo[0].material_code
+
+            # Busca objeto de importação dos terminais
+            obj = TbImportacaoTerminais.objects.filter(tb_imp_term_id_os=os_num,
+                                                            tb_imp_term_sec=dict_secao_cod_a1mat[dados['secao']],
+                                                            tb_imp_term_tipo_curto=dados['tipo_curto'],
+                                                            tb_imp_term_tipo_longo=dados['tipo_longo'])
+            # Verifica se o objeto existe
+            if obj.exists():
+                obj = obj[0]
+                obj.tb_imp_term_id_os = os_num
+                obj.tb_imp_term_sec = dict_secao_cod_a1mat[dados['secao']]
+                obj.tb_imp_term_tipo_curto = dados['tipo_curto']
+                obj.tb_imp_term_tipo_longo = dados['tipo_longo']
+                obj.save()
+                result = {'success': 'Código atualizado'}
+
+            # Caso não existe cria um objeto novo no db
+            else:
+                obj = TbImportacaoTerminais(
+                    tb_imp_term_id_os=os_num,
+                    tb_imp_term_sec=dict_secao_cod_a1mat[dados['secao']],
+                    tb_imp_term_tipo_curto=dados['tipo_curto'],
+                    tb_imp_term_tipo_longo=dados['tipo_longo'])
+                obj.save()
+                result = {'success': 'Código cadastrado'}
+
+            return JsonResponse(result)
+
+        # Caso alguma exceção inesperada aconteça retorna erro
+        except Exception as e:
+            return JsonResponse({'error': f"Falha no cadastro dos terminais. Erro: {str(e)}"})
 
 
 class DistanciasInLig(View):
@@ -1783,11 +1812,11 @@ class Bobinas(View):
 
     def get(self, request):
         isol = {ObjIsol.pk: ObjIsol.tb_isol_material for ObjIsol in TbIsol.objects.all()}
-        class_isol = {ObjClassIsol.pk: ObjClassIsol.tb_list_ci_desc for ObjClassIsol in TbListClasseIsol.objects.all()}
+        class_isol = {ObjClassIsol.pk: ObjClassIsol.tb_list_ci_desc.replace('.', ',') for ObjClassIsol in TbListClasseIsol.objects.all()}
         formacao_sin_acess = [{'nome': ObjFormacao.tb_form_desc, 'tipo': 'SINAL/ACESSORIO'} for ObjFormacao in TbFormacao.objects.all()]
         formacao_ali = [{'nome': form, 'tipo': 'ALIMENTAÇÃO'} for form in ['3F + T', '3F + N', '3F + T + N', '3F', 'F + N + T', 'F + F + T']]
         secao = {ObjSec.pk: ObjSec.tb_sec_nc_mm2 for ObjSec in TbSecaoNominalCabos.objects.all()
-                 if ObjSec.tb_sec_nc_mm2 >= 1.5 and ObjSec.tb_sec_nc_mm2 <= 240 }
+                 if ObjSec.tb_sec_nc_mm2 <= 240 }
         tipos_cabo_func = {ObjTpc.pk: ObjTpc.tb_tc_f_nome for ObjTpc in TbTipoCaboFuncao.objects.all()}
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
         fabricantes_os = {ObjFabOs.pk: ObjFabOs.tb_fab_os_id_fabg.tb_fabg_nome for ObjFabOs in TbFabricantesOs.objects.filter(tb_fab_os_id_os=ObjOs)}
@@ -1817,9 +1846,10 @@ class BobinasTemplateExcel(View):
         # Listas de dados necessários
         list_isol = [ObjIsol.tb_isol_material for ObjIsol in TbIsol.objects.all()]
         list_cl_isol = [ObjClassIsol.tb_list_ci_desc for ObjClassIsol in TbListClasseIsol.objects.all()]
-        list_formacao = ['1 x 1', '1 x 2', '1 x 3', '1 x 3 + sh', '1 x 4', '1 x 5']
+        list_formacao = [ObjFormacao.tb_form_desc for ObjFormacao in TbFormacao.objects.all()]
         list_tipo_formacao = ['SINAL/ACESSORIO', 'ALIMENTAÇÃO']
-        list_secao = [ObjSec.tb_sec_nc_mm2 for ObjSec in TbSecaoNominalCabos.objects.all()]
+        list_secao = [ObjSec.tb_sec_nc_mm2 for ObjSec in TbSecaoNominalCabos.objects.all()
+                      if ObjSec.tb_sec_nc_mm2 <= 240]
         lists_validation = [list_isol, list_cl_isol, list_formacao, list_tipo_formacao, list_secao]
         cell_names = ['B11', 'C11', 'D11', 'E11', 'F11']
         sheet_names = ['Isolação', 'Cl. isolação', 'Formação', 'Tipo Formação', 'Seção']
