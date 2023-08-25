@@ -1,4 +1,7 @@
 from datetime import timezone, timedelta
+
+import PyPDF2
+from pdfrw import PdfFileReader, PdfFileWriter
 from win32com import client
 import numpy as np
 import openpyxl
@@ -34,6 +37,11 @@ import pythoncom
 import copy
 from threadlocals.threadlocals import get_current_request
 from materials.models import TbMaterial
+
+from calc_cabos.defines import DMPAPER_A4
+from engenharia.convertdocs import path_format, settings_pdf
+
+from calc_cabos.models import TbProjeto
 
 
 def return_list(tb, info=None):
@@ -5786,6 +5794,7 @@ def register_tags_default_in_db_a1pro(self):
 
     print('Tags verificadas e cadastradas em tb_gt_manage_tags_templates.')
 
+
 @shared_task(bind=True, name='eletrica.utils.cadastro_de_bobinas_lote')
 def cadastro_de_bobinas_lote(self, file, num_os, debug=False):
     """
@@ -6039,8 +6048,138 @@ def export_list_material_plano_de_corte(self, num_os, area, debug=False):
 
         return {'info': [zip_file, 'Êxito na exportação de materiais. Fazendo download do arquivo...', list_error]}
 
-
-
-
     except Exception as e:
         return {'error': f"Falha na geração da lista de materiais. Erro: {str(e)}"}
+
+
+@shared_task(bind=True, name='eletrica.utils.convert_excel_file_to_pdf_memorial')
+def convert_excel_file_to_pdf_memorial(self, list_files, os_proj, capa, debug=False):
+    """
+    Função dedicada a exportar arquivos Microsoft excel para o formato PDF e mergealos
+    """
+
+    tmp = os.path.dirname(capa) # cria pasta temporaria
+    if '.pdf' in capa:  # Adiciona capa a pasta temporária e renomeia
+        if not os.path.exists(('\\').join(capa.split('\\')[:-1]) + '\\' + r'1a.pdf'):
+            new_name = ('\\').join(capa.split('\\')[:-1]) + '\\' + r'1a.pdf'
+            os.rename(capa, new_name)
+
+    if not debug:
+        progress = ProgressRecorder(convert_excel_file_to_pdf_memorial)
+        progress.set_progress(1, 5, 'Abrindo aplicação Excel')
+
+    # Abre a aplicação Microsoft Excel
+    excel = client.Dispatch("Excel.Application", pythoncom.CoInitialize())
+    excel.Visible = False
+    for index, file in enumerate(list_files):
+        if os.path.isfile(file):
+            if not debug:
+                progress.set_progress(2, 5, 'Convertendo para PDF - ' + str(index) + ' de ' + str(len(list_files)))
+
+            # Abre o arquivo Excel
+            name_file = file.split('\\')[-1].split('.xlsx')[0]  # pega somente o nome do arquivo, sem a extensão
+            sheets = excel.Workbooks.Open(file)
+            work_sheets = sheets.Worksheets[1]
+            work_sheets.PageSetup.PaperSize = DMPAPER_A4  # seta tamanho A3 para folha, com base em: https://learn.microsoft.com/pt-br/windows/win32/intl/paper-sizes?redirectedfrom=MSDN
+
+            # Exporta arquivo para PDF e salva na pasta temporária
+            work_sheets.ExportAsFixedFormat(0, tmp + '\\' + name_file + r'.pdf')
+            sheets.Close(True)
+
+    # Função brabíssima que mescla os PDFs, gerando o book
+    if not debug:
+        progress.set_progress(3, 5, 'Agrupando arquivos')
+    book = PdfFileWriter()  # Cria variável do book
+    # Obtém uma lista de todos os arquivos PDF na pasta.
+    path_files = os.listdir(tmp)
+    input_files = [os.path.join(tmp, f) for f in path_files if f.endswith(".pdf")]
+
+    # Itera sobre os arquivos PDF de entrada e os adiciona ao objeto PDFWriter.
+    for input_file in input_files:
+        with open(input_file, "rb") as f:
+            reader = PdfFileReader(f)
+            for page in reader.pages:
+                book.addPage(page)
+    if not debug:
+        progress.set_progress(4, 5, 'Salvando arquivo')
+    file_out = os.path.join(tmp, 'Book_projeto_' + os_proj + '.pdf')
+    with open(file_out, 'wb') as fh:  # Cria o book na pasta
+        book.write(fh)
+    # settings_pdf(file_out)
+    return file_out
+
+
+@shared_task(bind=True, name='eletrica.utils.book_memorial_excel')
+def gera_book_excel_memorial(self, list_files, debug=False):
+    """
+    Função gera um book Excel com todos os cálculos do projeto selecionado.
+
+    os_num: id do projeto recebido do front
+
+    """
+    tmp = create_path()
+    lista_erro = []
+    horario = str(datetime.now())
+    data, hora = horario.split('.')
+    data_arrumada = data[:11]
+    client.Dispatch("Excel.Application", pythoncom.CoInitialize())
+    app = xw.App(visible=False)
+    book_excel = app.books[0]
+    # print("Passou book excel")
+    nome_arquivo = ''
+    if not debug:
+        progress = ProgressRecorder(gera_book_excel_memorial)
+        progress.set_progress(1, 3, 'Iniciando Criação de Books Excel')
+
+    for index, calculo in enumerate(list_files):
+        # if not debug:
+        #     progress.set_progress(2 + (index/len(list_files)), 3, f'Percorrendo: {index} de {len(list_files)}\nAguarde...')
+
+        nome_proj = 'FILE'  # Pega o nome do projeto para renomear o arquivo .txt com os erros
+        nome_circuito = calculo.split("\\")[-1].split('.')[0]  # Pega o nome do circuito para renomear a aba da planilha no Excel
+        if ' ' in nome_circuito:
+            renomear_circuito = nome_circuito.replace(" ", "")
+            nome_circuito = renomear_circuito.split('-')[0]
+
+        nome_arquivo = tmp + '\\' + nome_proj + ' ' + data_arrumada + "-ERRO.txt"
+
+        try:
+            # Abre o arquivo de origem
+            with xw.books.open(calculo) as memorial:
+                memorial.sheets.active.name = nome_circuito
+
+                # Adiciona uma nova planilha e define o nome
+                planilha_destino = book_excel.sheets[0]
+
+                # Copia a planilha de origem para a planilha de destino
+                memorial.sheets[str(nome_circuito)].api.Copy(Before=planilha_destino.api)
+
+                # Salva o arquivo de destino
+                memorial.save()
+
+        except Exception as e:
+            texto = f"\nO seguinte erro ocorreu no arquivo {calculo}: {str(e)} "
+            lista_erro.append(texto)
+            pass
+    for erro in lista_erro:
+        with open(nome_arquivo, "a") as arquivo:
+            arquivo.write(erro)
+    if not debug:
+        progress = ProgressRecorder(gera_book_excel_memorial)
+        progress.set_progress(3, 3, 'Salvando arquivo...')
+
+    try:
+        # Deleta a planilha em branco
+        sheet = book_excel.sheets["Planilha1"]
+        sheet.delete()
+
+        # Salva o arquivo na pasta temporária e após fecha a aplicação
+        book_excel.save(tmp + r'\bookExcel.xlsx')
+        book_excel.close()
+        app.kill()
+    except Exception as e:
+        print(e)
+        app.kill()
+    zip_file = zip_path(tmp)
+    return zip_file
+

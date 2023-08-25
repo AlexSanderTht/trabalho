@@ -740,7 +740,6 @@
         const csrf = document.getElementsByName("csrfmiddlewaretoken")
         var dict_update = {'item': item, 'tag_cabo': tag,
             'id_bobina': pk_bobina, 'id_cabo': pk_cabo}
-
         $.ajax({
             url: "/app/eletrica/a1pro/PlanoDeCorte/Render/UpdatePlanoDeCorte/", // Caminho do Ajax
             type: "POST", // http method
@@ -1123,7 +1122,6 @@
                             function customSucess(progressBarElement, progressBarMessageElement, result){
                                 let chave = Object.keys(result)[0];
                                 let valor = result[chave];
-                                // console.log(valor)
 
                                 if (chave === 'success') {
                                     progressBarMessageElement.innerHTML = "Sucesso";
