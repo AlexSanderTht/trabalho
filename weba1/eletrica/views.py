@@ -3430,3 +3430,70 @@ class ListaMateriaisPlanoDeCorte(View):
         # save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
+
+class GerenciarTalasChumbsOs(View):
+
+    def get(self, request):
+        len_talas = len(TbGtFilesTalasChumb.objects.filter(tb_gt_ftc_tipo='TALAS'))
+        len_chumbs = len(TbGtFilesTalasChumb.objects.filter(tb_gt_ftc_tipo='CHUMBADORES'))
+        return render(request, 'eletrica/GerenciarTalasChumbsOs.html', context={'len_talas': len_talas, 'len_chumbs': len_chumbs})
+
+    def post(self, request):
+        list_talas_in_os = loads(request.POST.get('talas_in_os'))
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        search_talas_in_os = TbGtTalasOs.objects.filter(tb_gt_t_os_id_os=ObjOs)
+        if search_talas_in_os:
+            for ObjTalaOs in search_talas_in_os:
+                ObjTalaOs.delete()
+        for id_tala in list_talas_in_os:
+            ObjTala = TbGtFilesTalasChumb.objects.get(pk=id_tala)
+            NewObjTalaOs = TbGtTalasOs(tb_gt_t_os_id_os=ObjOs, tb_gt_t_os_id_tala=ObjTala)
+            NewObjTalaOs.save()
+        return JsonResponse({'return': f'Talas Marcadas na OS: {ObjOs.tb_os_p_num}!!!'})
+
+
+class GTalasAllTalas(View):
+
+    def get(self, request):
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        AllTalas = TbGtFilesTalasChumb.objects.filter(tb_gt_ftc_tipo='TALAS')
+        dict_return = {}
+        for ObjTala in AllTalas:
+            exists_in_os = False
+            search_obj_tala_os = TbGtTalasOs.objects.filter(tb_gt_t_os_id_os=ObjOs, tb_gt_t_os_id_tala=ObjTala)
+            if search_obj_tala_os:
+                exists_in_os = True
+            dict_return[ObjTala.pk] = {'name_file': ospath.basename(ObjTala.tb_gt_ftc_dir_dwg), 'check': exists_in_os}
+        return JsonResponse({'return': dict_return})
+
+
+class RenderDwgImageTalas(View):
+
+    def get(self, request, id_tala):
+        ObjTalaChumbs = TbGtFilesTalasChumb.objects.get(pk=id_tala)
+        try:
+            file = open(ObjTalaChumbs.tb_gt_ftc_img_dwg, 'rb')
+            base_64_img = base64.b64encode(file.read()).decode()
+        except:
+            base_64_img = empty_img
+        return JsonResponse({'img': base_64_img})
+
+
+class GChumbsAllChumbs(View):
+
+    def get(self, request):
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        chumbs_groups = order_chumbs_per_groups(ObjOs)
+        return JsonResponse({'chumbs_groups': chumbs_groups})
+
+    def post(self, request):
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        list_id_chumbs = loads(request.POST.get('chumbs_checked'))
+        search_chumbs_in_os = TbGtChumbsOs.objects.filter(tb_gt_c_os_id_os=ObjOs)
+        for ObjChumbOs in search_chumbs_in_os:
+            ObjChumbOs.delete()
+        for id_chumbs in list_id_chumbs:
+            ObjFileChumb = TbGtFilesTalasChumb.objects.get(pk=id_chumbs)
+            NewObjChumbOs = TbGtChumbsOs(tb_gt_c_os_id_os=ObjOs, tb_gt_c_os_id_chumb=ObjFileChumb)
+            NewObjChumbOs.save()
+        return JsonResponse({'return': F'Chumbadores marcados na OS: {ObjOs.tb_os_p_num}'})

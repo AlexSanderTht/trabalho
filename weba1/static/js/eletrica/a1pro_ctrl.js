@@ -1488,6 +1488,16 @@ function ShowScreenListaMateriais(){
     }
 }
 
+function ShowScreenGerenciarTalasChumbs(){
+    let os_selected = $('#pro-os').val()
+    if(os_selected !== 'none'){
+        window.open('GerenciarTalasChumbsOs/', '_self')
+    }
+    else{
+        SwitchAlertA1Pro('Favor selecione uma OS!!', true)
+    }
+}
+
 function SwitchAlertA1Pro(text, error=false){
     let icon = error?'error':'success'
     swal({

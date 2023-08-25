@@ -1649,8 +1649,13 @@ border: transparent;
 .list-tags-tipico-container {
     max-height: 400px;
     overflow-y: scroll;
+    overflow-x: hidden;
     padding-right: 10px;
     scrollbar-color: #6c757d #d9dadb;
     scrollbar-width: thin;
 }
 
+.hover_dwgs_talas_chumbs_os:hover{
+    opacity: 0.6;
+    cursor: pointer;
+}
