@@ -109,6 +109,7 @@ header_import_equipamentos_eletrica = [column_id, column_area, column_sub_area, 
                               column_tensao_alimentador, column_cub_gav_saida, column_cub_gav_ent, column_sinal,
                               column_acessorio, column_obs, column_ver]
 
+header_lista_de_motores = []
 list_column_numeric = [column_pot_kw, column_pot_kva, column_pot_cv,
                        column_corrente, column_tensao, column_fator_potencia,
                        column_rendimento, column_rpm, column_n_polos, column_ver, column_fator_potencia_partida]
@@ -182,6 +183,7 @@ status_equip_preliminar = 'PR'
 arq_import_equipamentos = 'import_carga.xlsx'
 arq_readme_importacao = 'readme_importacao.md'
 arq_import_funcao = 'export_funcs.xlsx'
+arq_lista_motores = 'lista_motores.xlsx'
 sheet_name_import_equipamentos = 'equip_ligacao'
 row_plan_carga_os = 1
 column_plan_carga_os = 2
@@ -639,3 +641,27 @@ dict_secao_cod_a1mat = {"D": 1.5, "E": 2.5, "F": 4, "G": 6, "H": 10, "I": 16, "J
 
 dict_color_plan_corte = {'PRETA': 'Pt', 'BRANCA': 'Br', 'VERMELHA': 'Vm', 'AZUL-CLARO': 'Ac', 'AZUL': 'Az',
               'VERDE': 'Vd', 'AMARELA': 'Am', 'LARANJA': 'Lr', 'MARROM': 'Mr', 'CINZA': 'Cz'}
+
+row_initial_lista_motores = 20
+
+column_lista_motores_tag_equip = 1
+column_lista_motores_tag_client = 2
+column_lista_motores_descricao = 3
+column_lista_motores_potencia_kw = 4
+column_lista_motores_potencia_cv = 5
+column_lista_motores_rotacao = 6
+column_lista_motores_num_polos = 7
+column_lista_motores_tensao = 8
+column_lista_motores_corrente = 9
+column_lista_motores_tipo_acionamento = 10
+column_lista_motores_tipo_ip_in = 11
+column_lista_motores_carcaca = 12
+column_lista_motores_forma_construtiva = 13
+column_lista_motores_forma_acessorio = 14
+column_lista_motores_fabricante = 15
+column_lista_motores_fornecedor = 16
+column_lista_motores_status = 17
+column_lista_motores_alimentador = 18
+column_lista_motores_gaveta = 19
+column_lista_motores_observacao = 20
+column_lista_motores_rev = 21
