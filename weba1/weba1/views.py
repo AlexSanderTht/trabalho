@@ -76,11 +76,11 @@ class Manual(View):
                             'A1-001-MUT-004 Manual A1 Ferramentas.pdf')
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
 
-from geral.aniv import main
+from eletrica.import_ele import export_lista_motores
 class Test(View):
     #@verify_user()
     def get(self, request):
-        main('17-01-2023', debug=True)
+        export_lista_motores('2252', debug=True)
         return render(request, 'test.html')
 
 
