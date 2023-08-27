@@ -508,23 +508,34 @@ def export_lista_motores(self, OsNum, debug=False):
     :param debug: bool() paramentro para se debugar a task
     :return: str() retorna os valores
     """
+
     TbOs = TbOsProjeto.objects.get(tb_os_p_num=OsNum)
     list_motores = (type_equip_motor, TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=TbOs,
                                                                tb_lig_id_orig_eq_ele__tb_eq_ele_tipo=type_equip_motor,
+                                                               tb_lig_id_fos__tb_fos_id_fg__tb_fg_tipo= tipo_funcao_alimentacao,
                                                                tb_lig_id_tali__tb_tali_nome=type_ligacao_prin))
+
     list_paineis = (type_equip_painel, TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=TbOs,
                                                                 tb_lig_id_orig_eq_ele__tb_eq_ele_tipo=type_equip_painel,
+                                                                tb_lig_id_fos__tb_fos_id_fg__tb_fg_tipo=tipo_funcao_alimentacao,
                                                                 tb_lig_id_tali__tb_tali_nome=type_ligacao_prin))
     list_carga_aux = (type_equip_carga_auxiliar, TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=TbOs,
                                                                           tb_lig_id_orig_eq_ele__tb_eq_ele_tipo=type_equip_carga_auxiliar,
+                                                                          tb_lig_id_fos__tb_fos_id_fg__tb_fg_tipo=tipo_funcao_alimentacao,
                                                                           tb_lig_id_tali__tb_tali_nome=type_ligacao_prin))
     list_transformadores = (type_equip_trafo, TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=TbOs,
                                                                        tb_lig_id_orig_eq_ele__tb_eq_ele_tipo=type_equip_trafo,
+                                                                       tb_lig_id_fos__tb_fos_id_fg__tb_fg_tipo=tipo_funcao_alimentacao,
                                                                        tb_lig_id_tali__tb_tali_nome=type_ligacao_prin))
     list_barramento = (type_equip_barramento, TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=TbOs,
                                                                        tb_lig_id_orig_eq_ele__tb_eq_ele_tipo=type_equip_barramento,
+                                                                       tb_lig_id_fos__tb_fos_id_fg__tb_fg_tipo=tipo_funcao_alimentacao,
                                                                        tb_lig_id_tali__tb_tali_nome=type_ligacao_prin))
-
+    index_progress = 0
+    len_all_equips = len(list_motores) + len(list_paineis) + len(list_carga_aux) + len(list_transformadores) + len(list_barramento)
+    if not debug:
+        progress = ProgressRecorder(export_plan)
+        progress.set_progress(index_progress, len_all_equips, 'Iniciando a exportação')
     tmp = create_path()
     file_path = ospath.join(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))), 'templates',
                             app_name,
@@ -535,7 +546,9 @@ def export_lista_motores(self, OsNum, debug=False):
     ref_workbook = openpyxl.load_workbook(file_path_temp)
     thin_border = Border(bottom=Side(style='thin'))
     for type_equip, list_obj_equips in [list_motores, list_paineis, list_carga_aux, list_transformadores, list_barramento]:
-
+        index_progress += 1
+        if not debug:
+            progress.set_progress(index_progress, len_all_equips, f'Gerando lista: {index_progress} de {len_all_equips} equipamentos')
         if type_equip == type_equip_motor:
             active_workbook = ref_workbook['MOTORES']
         elif type_equip == type_equip_painel:
@@ -558,7 +571,17 @@ def export_lista_motores(self, OsNum, debug=False):
             tipo_acionamento = '-'
             ip_in = '-'
             carcaca = '-'
-            acessorios = '-'
+            gav = obj_equip.tb_lig_id_orig_gav
+            if not gav:
+                gav = '-'
+            else:
+                gav = gav.tb_gav_nome
+            acessorios = TbAcessorioEqp.objects.filter(tb_ace_eqp_id_eqp=obj_equip.tb_lig_id_orig_eq_ele)
+            if acessorios.exists():
+                acessorios = [i.tb_ace_eqp_id_acess_os.tb_acess_os_id_acess.tb_acess_nome for i in acessorios]
+                acessorios = ','.join(acessorios)
+            else:
+                acessorios = '-'
 
             if type_equip == type_equip_motor:
                 obj_info_motor = TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=obj_equip.tb_lig_id_orig_eq_ele)
@@ -572,7 +595,7 @@ def export_lista_motores(self, OsNum, debug=False):
 
             active_workbook.cell(row=(index + row_initial_lista_motores), column=column_lista_motores_rotacao, value=rotacao_motor).border = thin_border
             active_workbook.cell(row=(index + row_initial_lista_motores), column=column_lista_motores_num_polos, value=num_polos).border = thin_border
-            active_workbook.cell(row=(index + row_initial_lista_motores), column=column_lista_motores_tipo_acionamento,value=tipo_acionamento).border = thin_border
+            active_workbook.cell(row=(index + row_initial_lista_motores), column=column_lista_motores_tipo_acionamento, value=tipo_acionamento).border = thin_border
             active_workbook.cell(row=(index + row_initial_lista_motores), column=column_lista_motores_tipo_ip_in, value=ip_in).border = thin_border
             active_workbook.cell(row=(index + row_initial_lista_motores), column=column_lista_motores_carcaca, value=carcaca).border = thin_border
             active_workbook.cell(row=(index + row_initial_lista_motores), column=column_lista_motores_forma_acessorio, value=acessorios).border = thin_border
@@ -583,7 +606,7 @@ def export_lista_motores(self, OsNum, debug=False):
             active_workbook.cell(row=(index + row_initial_lista_motores), column=column_lista_motores_forma_construtiva, value=obj_equip.tb_lig_id_orig_eq_ele.tb_eq_ele_forma_construtiva).border = thin_border
             active_workbook.cell(row=(index + row_initial_lista_motores), column=column_lista_motores_fornecedor, value=obj_equip.tb_lig_id_orig_eq_ele.tb_eq_ele_fornecedor).border = thin_border
             active_workbook.cell(row=(index + row_initial_lista_motores), column=column_lista_motores_alimentador, value=obj_equip.tb_lig_id_dest_eq_ele.tb_eq_ele_tag).border = thin_border
-            active_workbook.cell(row=(index + row_initial_lista_motores), column=column_lista_motores_gaveta, value='-').border = thin_border #obj_equip.tb_lig_id_orig_eq_ele.tb_eq_ele_tag)
+            active_workbook.cell(row=(index + row_initial_lista_motores), column=column_lista_motores_gaveta, value=gav).border = thin_border #obj_equip.tb_lig_id_orig_eq_ele.tb_eq_ele_tag)
             active_workbook.cell(row=(index + row_initial_lista_motores), column=column_lista_motores_observacao, value=obj_equip.tb_lig_id_orig_eq_ele.tb_eq_ele_obs).border = thin_border
             active_workbook.cell(row=(index + row_initial_lista_motores), column=column_lista_motores_rev, value=obj_equip.tb_lig_id_orig_eq_ele.tb_eq_ele_rev).border = thin_border
         active_workbook.print_area = f'A1:Y{row_initial_lista_motores + len(list_obj_equips)}'
