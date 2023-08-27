@@ -3564,3 +3564,14 @@ class MemorialCalculoExcel(View):
         file = open(os.path.normpath(path), 'rb')
         return FileResponse(file, content_type='application/zip')
 
+
+class ListaMotores(View):
+
+    def post(self, request):
+        os_num = request.COOKIES['OS']
+        list_files = []
+        task = export_lista_motores.delay(os_num)
+        # task = export_lista_motores(os_num, debug=True)
+        save_task_user_id(task)
+        return JsonResponse({'task_id': task.id})
+

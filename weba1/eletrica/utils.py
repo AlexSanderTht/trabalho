@@ -4032,7 +4032,7 @@ def create_dict_calc_cabos_mt(ObjLig: TbLigacao, ObjConfigCCMt: TbConfigCalcCabo
         list_with_errors = verify_tensao_and_queda_tensao_partida(ObjLig, ObjConfigCCMt)
         if len(list_with_errors) == 0:
             kwargs_func = {
-                'Circuito': '-',
+                'Circuito': f'{ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag} - {ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag}',
                 'ManeiraInstalar': ObjConfigCCMt.tb_config_cc_mt_id_maneira_intall,
                 'TensaoServico': ObjCarga.tb_eq_ele_tensao if ObjLig.tb_lig_id_tali.tb_tali_nome == 'PRIN' else return_ali_aux_lig(
                     ObjLig, 'tb_ali_aux_tensao'),
@@ -4133,7 +4133,7 @@ def create_dict_calc_cabos_bt(ObjLig: TbLigacao, ObjConfigCC: TbConfigCalcCabosB
             error = True
     if not error:
         kwargs_func_calc = {
-            'circuito': '-',
+            'circuito': f'{ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag} - {ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag}',
             'os': ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p.tb_os_p_num,
             'area': find_area_sub_area_by_os_tag(ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p,
                                                  ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag)[first_element_list],
