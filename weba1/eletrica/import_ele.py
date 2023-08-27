@@ -534,7 +534,7 @@ def export_lista_motores(self, OsNum, debug=False):
     index_progress = 0
     len_all_equips = len(list_motores) + len(list_paineis) + len(list_carga_aux) + len(list_transformadores) + len(list_barramento)
     if not debug:
-        progress = ProgressRecorder(export_plan)
+        progress = ProgressRecorder(export_lista_motores)
         progress.set_progress(index_progress, len_all_equips, 'Iniciando a exportação')
     tmp = create_path()
     file_path = ospath.join(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))), 'templates',
