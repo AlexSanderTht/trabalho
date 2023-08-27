@@ -48,6 +48,8 @@ from openpyxl.worksheet.datavalidation import DataValidation
 from django.forms.models import model_to_dict
 from .plano_de_corte import cadastro_de_bobinas_plano_de_corte
 
+from calc_cabos.models import TbCalculos, TbMemorialCalculo
+
 
 def a1pro_list_options(requests):
     """
@@ -3127,6 +3129,7 @@ class GerenciarTagsTipicos(View):
 
             return JsonResponse(dict_message)
 
+
 class PlanoDeCorte(View):
     def get(self, request):
         area = request.COOKIES['Area']
@@ -3323,6 +3326,31 @@ class PlanoDeCorteRender(View):
         return JsonResponse({'task_id': task.id})
 
 
+class MemorialCalculoPDF(View):
+
+    def post(self, request):
+        os_num = request.COOKIES['OS']
+        capa = upload(request.FILES.get('Capa'))
+        list_files = []
+        ObjOS = TbOsProjeto.objects.get(tb_os_p_num=os_num)
+        equip = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=ObjOS.tb_os_p_id)
+        for i in equip:
+            id_equip = TbEquipEletric.objects.get(tb_eq_ele_id=i.pk)
+            lig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=id_equip.pk)
+            for sl in lig:
+                id_lig = sl.tb_lig_id
+                id_rs = TbLigRegistrosSaida.objects.filter(tb_lig_rs_id_lig=id_lig)
+                if id_rs:
+                    id_lig_rs_id = id_rs[0].tb_lig_rs_id_rs
+                    id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_lig_rs_id)
+                    path_memorial = id_memorial[0].tb_mem_calc_path_file
+                    list_files.append(path_memorial)
+        task = convert_excel_file_to_pdf_memorial.delay(list_files, os_num, capa)
+        # task = convert_excel_file_to_pdf_memorial(list_files, os_num, capa, debug=True)
+        save_task_user_id(task)
+        return JsonResponse({'task_id': task.id})
+
+
 class DownloadPlanoDeCorte(View):
     def get(self, request, dir_file):
         path = f'C:\\A1fer\\htdocs\\Temp\\{dir_file}'
@@ -3429,4 +3457,110 @@ class ListaMateriaisPlanoDeCorte(View):
         # task = export_list_material_plano_de_corte(os_num, area, debug=True)
         # save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
+
+
+class GerenciarTalasChumbsOs(View):
+
+    def get(self, request):
+        len_talas = len(TbGtFilesTalasChumb.objects.filter(tb_gt_ftc_tipo='TALAS'))
+        len_chumbs = len(TbGtFilesTalasChumb.objects.filter(tb_gt_ftc_tipo='CHUMBADORES'))
+        return render(request, 'eletrica/GerenciarTalasChumbsOs.html', context={'len_talas': len_talas, 'len_chumbs': len_chumbs})
+
+    def post(self, request):
+        list_talas_in_os = loads(request.POST.get('talas_in_os'))
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        search_talas_in_os = TbGtTalasOs.objects.filter(tb_gt_t_os_id_os=ObjOs)
+        if search_talas_in_os:
+            for ObjTalaOs in search_talas_in_os:
+                ObjTalaOs.delete()
+        for id_tala in list_talas_in_os:
+            ObjTala = TbGtFilesTalasChumb.objects.get(pk=id_tala)
+            NewObjTalaOs = TbGtTalasOs(tb_gt_t_os_id_os=ObjOs, tb_gt_t_os_id_tala=ObjTala)
+            NewObjTalaOs.save()
+        return JsonResponse({'return': f'Talas Marcadas na OS: {ObjOs.tb_os_p_num}!!!'})
+
+
+class GTalasAllTalas(View):
+
+    def get(self, request):
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        AllTalas = TbGtFilesTalasChumb.objects.filter(tb_gt_ftc_tipo='TALAS')
+        dict_return = {}
+        for ObjTala in AllTalas:
+            exists_in_os = False
+            search_obj_tala_os = TbGtTalasOs.objects.filter(tb_gt_t_os_id_os=ObjOs, tb_gt_t_os_id_tala=ObjTala)
+            if search_obj_tala_os:
+                exists_in_os = True
+            dict_return[ObjTala.pk] = {'name_file': ospath.basename(ObjTala.tb_gt_ftc_dir_dwg), 'check': exists_in_os}
+        return JsonResponse({'return': dict_return})
+
+
+class RenderDwgImageTalas(View):
+
+    def get(self, request, id_tala):
+        ObjTalaChumbs = TbGtFilesTalasChumb.objects.get(pk=id_tala)
+        try:
+            file = open(ObjTalaChumbs.tb_gt_ftc_img_dwg, 'rb')
+            base_64_img = base64.b64encode(file.read()).decode()
+        except:
+            base_64_img = empty_img
+        return JsonResponse({'img': base_64_img})
+
+
+class GChumbsAllChumbs(View):
+
+    def get(self, request):
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        chumbs_groups = order_chumbs_per_groups(ObjOs)
+        return JsonResponse({'chumbs_groups': chumbs_groups})
+
+    def post(self, request):
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        list_id_chumbs = loads(request.POST.get('chumbs_checked'))
+        search_chumbs_in_os = TbGtChumbsOs.objects.filter(tb_gt_c_os_id_os=ObjOs)
+        for ObjChumbOs in search_chumbs_in_os:
+            ObjChumbOs.delete()
+        for id_chumbs in list_id_chumbs:
+            ObjFileChumb = TbGtFilesTalasChumb.objects.get(pk=id_chumbs)
+            NewObjChumbOs = TbGtChumbsOs(tb_gt_c_os_id_os=ObjOs, tb_gt_c_os_id_chumb=ObjFileChumb)
+            NewObjChumbOs.save()
+        return JsonResponse({'return': F'Chumbadores marcados na OS: {ObjOs.tb_os_p_num}'})
+
+
+class DownloadBookPDF(View):
+
+    def get(self, request, task_id):
+        path = TaskResult.objects.get(task_id=task_id).result.replace('"', '')
+        file = open(os.path.normpath(path), 'rb')
+        return FileResponse(file, content_type='application/zip')
+
+
+class MemorialCalculoExcel(View):
+
+    def post(self, request):
+        os_num = request.COOKIES['OS']
+        list_files = []
+        ObjOS = TbOsProjeto.objects.get(tb_os_p_num=os_num)
+        equip = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=ObjOS.tb_os_p_id)
+        for i in equip:
+            id_equip = TbEquipEletric.objects.get(tb_eq_ele_id=i.pk)
+            lig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=id_equip.pk)
+            for sl in lig:
+                id_lig = sl.tb_lig_id
+                id_rs = TbLigRegistrosSaida.objects.filter(tb_lig_rs_id_lig=id_lig)
+                if id_rs:
+                    id_lig_rs_id = id_rs[0].tb_lig_rs_id_rs
+                    id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_lig_rs_id)
+                    path_memorial = id_memorial[0].tb_mem_calc_path_file
+                    list_files.append(path_memorial)
+        task = gera_book_excel_memorial.delay(list_files)
+        # task = gera_book_excel_memorial(list_files, debug=True)
+        save_task_user_id(task)
+        return JsonResponse({'task_id': task.id})
+
+
+    def get(self, request, task_id):
+        path = TaskResult.objects.get(task_id=task_id).result.replace('"', '')
+        file = open(os.path.normpath(path), 'rb')
+        return FileResponse(file, content_type='application/zip')
 

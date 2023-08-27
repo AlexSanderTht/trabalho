@@ -238,7 +238,6 @@ def cadastro_de_bobinas_plano_de_corte(self, Os, area, action, dict_request, deb
 
             # Concatena os dataframes exibindo o histórico de exclusão
             df_plano_corte = pd.concat([df_plano_corte, df_aux_bobina_exclude], ignore_index=True)
-
             # Preencher os valores NaN em "CIRCUITO" com o valor correspondente
             for idx, row in df_plano_corte.iterrows():
                 if row.isna().any():
@@ -294,7 +293,6 @@ def cadastro_de_bobinas_plano_de_corte(self, Os, area, action, dict_request, deb
 
         # Removendo linhas com valores NaN
         df_plano_corte = df_plano_corte.dropna()
-
         # Redefine os índices do DataFrame após a remoção
         df_plano_corte.reset_index(drop=True, inplace=True)
 

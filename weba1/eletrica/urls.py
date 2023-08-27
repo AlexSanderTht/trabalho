@@ -162,6 +162,10 @@ urlpatterns = [
     path('a1pro/GerarTipicosDoc/GeraTipicosDocSupBand/', GeraTipicosDocSupBand.as_view(), name='GeraTipicosDocSupBand'),
     path('a1pro/GerarTipicosDoc/DownloadFilesDwg/<slug:id_task>/', DownloadFilesDwg.as_view(), name='DownloadFilesDwg'),
     path('a1pro/GerenciarTagsTipicos/', GerenciarTagsTipicos.as_view(), name='GerenciarTagsTipicos'),
+    path('a1pro/GerenciarTalasChumbsOs/', GerenciarTalasChumbsOs.as_view(), name='GerenciarTalasChumbsOs'),
+    path('a1pro/GerenciarTalasChumbsOs/GTalasAllTalas/', GTalasAllTalas.as_view(), name='GTalasAllTalas'),
+    path('a1pro/GerenciarTalasChumbsOs/RenderDwgImageTalas/<int:id_tala>/', RenderDwgImageTalas.as_view(), name='RenderDwgImageTalas'),
+    path('a1pro/GerenciarTalasChumbsOs/GChumbsAllChumbs/', GChumbsAllChumbs.as_view(), name='GChumbsAllChumbs'),
     path('GerenciarTipicos/', GerenciarTipicos.as_view(), name='GerenciarTipicos'),
     path('GerenciarTipicos/SaveMedidasBlocksInsert/', SaveMedidasBlocksInsert.as_view(), name='SaveMedidasBlocksInsert'),
     path('GerenciarTipicos/Templates/', GerarTipicosTemplates.as_view(), name='GerarTipicosTemplates'),
@@ -219,6 +223,10 @@ urlpatterns = [
     path('a1pro/PlanoDeCorte/Render/DownloadPlanoDeCorte/<str:dir_file>', DownloadPlanoDeCorte.as_view(), name='DownloadPlanoDeCorte'),
     path('a1pro/PlanoDeCorte/Render/UpdatePlanoDeCorte/', UpdatePlanoDeCorte.as_view(), name='UpdatePlanoDeCorte'),
     path('a1pro/ListaMateriais/', ListaMateriaisPlanoDeCorte.as_view(), name='ListaMateriaisPlanoDeCorte'),
+    path('a1pro/MemorialCalculoPDF/', MemorialCalculoPDF.as_view(), name='MemorialCalculoPDF'),
+    path('a1pro/DownloadBookPDF/<str:task_id>/', DownloadBookPDF.as_view(), name='DownloadBookPDF'),
+    path('a1pro/MemorialCalculoExcel/', MemorialCalculoExcel.as_view(), name='MemorialCalculoExcel'),
+    path('a1pro/DownloadBookExcelMemorial/<str:task_id>/', MemorialCalculoExcel.as_view(), name='MemorialCalculoExcel'),
     path('', include(route.urls)),
 ]
 
