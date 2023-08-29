@@ -954,7 +954,7 @@ async function DeleteGrupoBand(){
         });
     }
     else{
-        return SwitchAlertCT('Selecione um Grupo para remover!!')
+        return SwitchAlertCT('Selecione um Grupo para remover!!', true)
     }
 }
 
