@@ -80,7 +80,7 @@
 
                                                     <div class="form-group">
                                                         <label class="form-label" for="cabo_unipolar"><b>Unipolar</b></label>
-                                                        <input oninput="ValidLenght(this.id, 10)" type="text" class="form-control" id="cabo_unipolar" placeholder="10 caracteres">
+                                                        <input oninput="ValidLenght(this.id, 10)" maxlength="10" type="text" class="form-control" id="cabo_unipolar" placeholder="10 caracteres">
                                                         <div class="invalid-feedback">
                                                             Insira 10 caracteres!
                                                         </div>
@@ -88,7 +88,7 @@
 
                                                     <div class="form-group">
                                                         <label class="form-label" for="cabo_bipolar"><b>Bipolar</b></label>
-                                                        <input onkeyup="ValidLenght(this.id, 10)" type="text" class="form-control" id="cabo_bipolar"  placeholder="10 caracteres" >
+                                                        <input onkeyup="ValidLenght(this.id, 10)" maxlength="10" type="text" class="form-control" id="cabo_bipolar"  placeholder="10 caracteres" >
                                                         <div class="invalid-feedback">
                                                             Insira 10 caracteres!
                                                         </div>
@@ -96,7 +96,7 @@
 
                                                     <div class="form-group">
                                                         <label class="form-label" for="cabo_tripolar"><b>Tripolar</b></label>
-                                                        <input onkeyup="ValidLenght(this.id, 10)" type="text" class="form-control" id="cabo_tripolar" placeholder="10 caracteres" >
+                                                        <input onkeyup="ValidLenght(this.id, 10)" maxlength="10" type="text" class="form-control" id="cabo_tripolar" placeholder="10 caracteres" >
                                                         <div class="invalid-feedback">
                                                             Insira 10 caracteres!
                                                         </div>
@@ -104,7 +104,7 @@
 
                                                     <div class="form-group">
                                                         <label class="form-label" for="cabo_tetrapolar"><b>Tetrapolar</b></label>
-                                                        <input onkeyup="ValidLenght(this.id, 10)" type="text"  class="form-control" id="cabo_tetrapolar" placeholder="10 caracteres">
+                                                        <input onkeyup="ValidLenght(this.id, 10)" maxlength="10" type="text"  class="form-control" id="cabo_tetrapolar" placeholder="10 caracteres">
                                                          <div class="invalid-feedback">
                                                             Insira 10 caracteres!
                                                         </div>
@@ -112,7 +112,7 @@
 
                                                     <div class="form-group">
                                                         <label class="form-label" for="cabo_pentapolar"><b>Pentapolar</b></label>
-                                                        <input onkeyup="ValidLenght(this.id, 10)" type="text" class="form-control" id="cabo_pentapolar" placeholder="10 caracteres">
+                                                        <input onkeyup="ValidLenght(this.id, 10)" maxlength="10" type="text" class="form-control" id="cabo_pentapolar" placeholder="10 caracteres">
                                                         <div class="invalid-feedback">
                                                             Insira 10 caracteres!
                                                         </div>
@@ -163,7 +163,7 @@
                                                 <div class="border rounded p-3 h-100 bg-white">
                                                     <div class="form-group">
                                                         <label class="form-label" for="terra">Terra</label>
-                                                        <input onkeyup="ValidLenght(this.id, 10)" type="text" class="form-control" id="terra" placeholder="10 caracteres">
+                                                        <input onkeyup="ValidLenght(this.id, 10)" maxlength="10" type="text" class="form-control" id="terra" placeholder="10 caracteres">
                                                         <div class="invalid-feedback">
                                                             Insira 10 caracteres!
                                                         </div>
@@ -171,7 +171,7 @@
 
                                                     <div class="form-group">
                                                         <label class="form-label" for="neutro">Neutro</label>
-                                                        <input onkeyup="ValidLenght(this.id, 10)" type="text" class="form-control" id="neutro" placeholder="10 caracteres">
+                                                        <input onkeyup="ValidLenght(this.id, 10)" maxlength="10" type="text" class="form-control" id="neutro" placeholder="10 caracteres">
                                                         <div class="invalid-feedback">
                                                             Insira 10 caracteres!
                                                         </div>
@@ -223,7 +223,7 @@
                                                                 Selecione a seção!
                                                             </div>
                                                         </div>
-                                                        <input placeholder="9 caracteres" type="text" onkeyup="ValidLenght(this.id, 10)" class="form-control flex-grow-1" id="tipo_curto">
+                                                        <input placeholder="9 caracteres" type="text" maxlength="10" onkeyup="ValidLenght(this.id, 10)" class="form-control flex-grow-1" id="tipo_curto">
                                                         <div class="invalid-feedback">
                                                             Insira 9 caracteres!
                                                         </div>
@@ -231,7 +231,7 @@
 
                                                     <div class="form-group">
                                                         <label class="font-weight-bold">TIPO LONGO</label>
-                                                        <input placeholder="9 caracteres" type="text" onkeyup="ValidLenght(this.id, 10)" class="form-control" id="tipo_longo">
+                                                        <input placeholder="9 caracteres" type="text" maxlength="10" onkeyup="ValidLenght(this.id, 10)" class="form-control" id="tipo_longo">
                                                         <div class="invalid-feedback">
                                                             Insira 9 caracteres!
                                                         </div>
@@ -280,7 +280,7 @@
                                                                 {% endfor %}
                                                             </select>
 
-                                                            <input onkeyup="ValidLenght(this.id, 11)" type="text" class="form-control ml-2 flex-grow-1" id="cabo-sin" placeholder="11 caracteres">
+                                                            <input onkeyup="ValidLenght(this.id, 11)" maxlength="11" type="text" class="form-control ml-2 flex-grow-1" id="cabo-sin" placeholder="11 caracteres">
                                                             <div class="invalid-feedback">
                                                                 Insira 11 caracteres!
                                                             </div>
@@ -295,7 +295,7 @@
                                                                     <option id="{{h.tb_acess_os_id_acess.pk}}">{{h.tb_acess_os_id_acess.tb_acess_nome}}</option>
                                                                 {% endfor %}
                                                             </select>
-                                                            <input onkeyup="ValidLenght(this.id, 11)" type="text" class="form-control ml-2 flex-grow-1" id="cabo-acess" placeholder="11 caracteres">
+                                                            <input onkeyup="ValidLenght(this.id, 11)" maxlength="11" type="text" class="form-control ml-2 flex-grow-1" id="cabo-acess" placeholder="11 caracteres">
                                                             <div class="invalid-feedback">
                                                                 Insira 11 caracteres!
                                                             </div>
@@ -583,11 +583,15 @@
              dataType: "json",
              data:{'CODcabos': JSON.stringify(data_dict)},
              success: function (data){
+                 let chave = Object.keys(data)[0];
+                 let valor = data[chave];
                  // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
-                 swalAlert(false, data['response'], 'success', false);
+                 swalAlert(false, valor, chave, false);
+                 $('div.swal-text').addClass('font_size_0_8 list-tags-cabo-container')
              },
              failure: function() {
-                 alert('Algo deu errado ao enviar os     de alimentação!')
+                 // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                 swalAlert(false, 'Algo deu errado ao enviar os dados de alimentação!', 'error', false);
              }
          });
     }
@@ -619,13 +623,13 @@
         let select = document.getElementById('sinais').selectedOptions[0].id
         let item = document.getElementById('cabo-sin');
 
-        if (item.value.length !== 10 || item.value.length === null) {
+        if (item.value.length !== 11 || item.value.length === null) {
             item.classList.add('is-invalid')
         }else{
             item.classList.remove('is-invalid')
         }
 
-        if(item.value.length === 10){
+        if(item.value.length === 11){
             let data_dict = {
                 'SelectSinal': select,
                 'sinal': item.value
@@ -664,13 +668,13 @@
         let select_acesso = document.getElementById('acessorios').selectedOptions[0].id
         let acess = document.getElementById('cabo-acess');
 
-        if (acess.value.length !== 10 || acess.value.length === null) {
+        if (acess.value.length !== 11 || acess.value.length === null) {
             acess.classList.add('is-invalid')
         }else{
             acess.classList.remove('is-invalid')
         }
 
-        if(acess.value.length === 10 && acess.value.length !== 0){
+        if(acess.value.length === 11 && acess.value.length !== 0){
             let data_dict = {
                 'SelectAcesso': select_acesso,
                 'acessorio':acess.value
@@ -691,8 +695,10 @@
             dataType:"json",
             data:{ 'SalvaSinal': JSON.stringify(data_dict)},
             success: function(data){
+                let chave = Object.keys(data)[0];
+                let valor = data[chave];
                 // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
-                swalAlert(false, data_dict['sinal'] +' - '+ data['response'], 'success', false);
+                swalAlert(false, data_dict['sinal'] +' - '+ valor, chave, false);
             },
             failure: function (){
                 alert('Algo deu errado ao cadastrar cabos de sinais e acessórios.')
@@ -709,8 +715,10 @@
             dataType:"json",
             data:{ 'SalvaAcessorios': JSON.stringify(data_dict)},
             success: function(data){
+                let chave = Object.keys(data)[0];
+                let valor = data[chave];
                 // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
-                swalAlert(false, data_dict['acessorio'] +' - '+ data['response'], 'success', false);
+                swalAlert(false, data_dict['acessorio'] +' - '+ valor, chave, false);
             },
             failure: function (){
                 alert('Algo deu errado ao cadastrar cabos de sinais e acessórios.')
@@ -739,8 +747,10 @@
                 dataType:"json",
                 data:{ 'SalvaTerraNeutro': JSON.stringify(data_dict)},
                 success: function(data){
+                    let chave = Object.keys(data)[0];
+                    let valor = data[chave];
                     // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
-                    swalAlert(false, data['response'], 'success', false);
+                    swalAlert(false, valor, chave, false);
                 },
                 failure: function (){
                     alert('Algo deu errado ao cadastrar cabos de sinais e acessórios.')

@@ -4454,7 +4454,7 @@ def salva_codigos_alimentacao_a1mat(ctrl, num_os, funcao_OS, UNIPOLAR, BIPOLAR, 
         obj.tb_imp_cod_pentapolar = PENTAPOLAR
         obj.save()
         if ctrl == 0:
-            return 'Códigos atualizados'
+            return {'success': 'Códigos atualizados'}
     else:
         obj = TbImportacaoCaboCodigo(
             tb_imp_cod_id_fos=objfunc_a1,
@@ -4465,7 +4465,7 @@ def salva_codigos_alimentacao_a1mat(ctrl, num_os, funcao_OS, UNIPOLAR, BIPOLAR, 
             tb_imp_cod_pentapolar=PENTAPOLAR)
         obj.save()
         if ctrl == 0:
-            return 'Códigos cadastrados'
+            return {'success': 'Códigos cadastrados'}
 
 
 def salva_codigos_sinais_a1mat(ctrl, os_num, id_sinal, cod_sinal):
@@ -4477,14 +4477,14 @@ def salva_codigos_sinais_a1mat(ctrl, os_num, id_sinal, cod_sinal):
         obj.tb_imp_cod_sinais = cod_sinal
         obj.save()
         if ctrl == 0:
-            return 'Código atualizado'
+            return {'success': 'Códigos atualizados'}
     else:
         obj = TbImportacaoSinais(tb_imp_sin_id_os=sinal,
                                  tb_imp_cod_sinais=cod_sinal)
 
         obj.save()
         if ctrl == 0:
-            return 'Código cadastrado'
+            return {'success': 'Códigos cadastrados'}
 
 
 def salva_codigos_acessorio_a1mat(ctrl, os_num, id_acesorio, cod_acessorio):
@@ -4496,14 +4496,14 @@ def salva_codigos_acessorio_a1mat(ctrl, os_num, id_acesorio, cod_acessorio):
         obj.tb_imp_cod_acess = cod_acessorio
         obj.save()
         if ctrl == 0:
-            return 'Código atualizado'
+            return {'success': 'Códigos atualizados'}
     else:
         obj = TbImportacaoAcessorios(
             tb_imp_acess_id_os=acessorio,
             tb_imp_cod_acess=cod_acessorio)
         obj.save()
         if ctrl == 0:
-            return 'Código cadastrado'
+            return {'success': 'Códigos cadastrados'}
 
 
 def salva_codigos_terra_neutro_a1mat(ctrl, num_os, terra, neutro):
@@ -4517,7 +4517,7 @@ def salva_codigos_terra_neutro_a1mat(ctrl, num_os, terra, neutro):
         obj.tb_imp_cabos_cod_neutro = neutro
         obj.save()
         if ctrl == 0:
-            return 'Código atualizado'
+            return {'success': 'Códigos atualizados'}
     else:
         obj = TbImportacaoCabos(
             tb_imp_cabos_id_os=num_os,
@@ -4525,7 +4525,63 @@ def salva_codigos_terra_neutro_a1mat(ctrl, num_os, terra, neutro):
             tb_imp_cabos_cod_neutro=neutro)
         obj.save()
         if ctrl == 0:
-            return 'Código cadastrado'
+            return {'success': 'Códigos cadastrados'}
+
+
+def salva_codigos_terminais_tipo_curto_e_longo_a1mat(os_num, dados):
+    try:
+        # Caso materias não forem preenchidos retorna erro
+        if dados['tipo_curto'] == '' and dados['tipo_longo'] == '':
+            return {'error': f"Falha no cadastro dos terminais. Códigos não encontrados no banco de materiais!"}
+
+        # Verifica se material tipo_curto existe
+        if dados['tipo_curto'] != '':
+            if not dados['tipo_curto'].startswith('JTCO'):
+                return {'error': f"Falha no cadastro dos terminais. Código({dados['tipo_curto']}) fora do padrão ('JTCO')!"}
+            else:
+                tipo_curto = TbMaterial.objects.filter(material_code__istartswith=dados['tipo_curto'])
+                if tipo_curto.exists():
+                    dados['tipo_curto'] = verify_rule_in_code_a1mat(tipo_curto)
+                else:
+                    return {'error': f"Falha no cadastro dos terminais. Código({dados['tipo_curto']}) não encontrado!"}
+        # Verifica se material tipo_longo existe
+        if dados['tipo_longo'] != '':
+            if not dados['tipo_longo'].startswith('JTCO'):
+                return {'error': f"Falha no cadastro dos terminais. Código({dados['tipo_longo']}) fora do padrão ('JTCO')!"}
+            else:
+                tipo_longo = TbMaterial.objects.filter(material_code__istartswith=dados['tipo_longo'])
+                if tipo_longo.exists():
+                    dados['tipo_longo'] = verify_rule_in_code_a1mat(tipo_longo)
+                else:
+                    return {'error': f"Falha no cadastro dos terminais. Código({dados['tipo_longo']}) não encontrado!"}
+
+        # Busca objeto de importação dos terminais
+        obj = TbImportacaoTerminais.objects.filter(tb_imp_term_id_os=os_num,
+                                                        tb_imp_term_sec=dict_secao_cod_a1mat[dados['secao']])
+        # Verifica se o objeto existe
+        if obj.exists():
+            obj = obj[0]
+            obj.tb_imp_term_id_os = os_num
+            obj.tb_imp_term_sec = dict_secao_cod_a1mat[dados['secao']]
+            obj.tb_imp_term_tipo_curto = dados['tipo_curto']
+            obj.tb_imp_term_tipo_longo = dados['tipo_longo']
+            obj.save()
+            result = {'success': 'Código(s) atualizado(s)'}
+
+        # Caso não existe cria um objeto novo no db
+        else:
+            obj = TbImportacaoTerminais(
+                tb_imp_term_id_os=os_num,
+                tb_imp_term_sec=dict_secao_cod_a1mat[dados['secao']],
+                tb_imp_term_tipo_curto=dados['tipo_curto'],
+                tb_imp_term_tipo_longo=dados['tipo_longo'])
+            obj.save()
+            result = {'success': 'Código(s) cadastrado(s)'}
+
+        return result
+
+    except Exception as e:
+        return {'error': f"Falha na geração do plano de corte. Erro: {str(e)}"}
 
 
 @shared_task(bind=True, name='eletrica.utils.percorre_excel_e_trata_dados')
@@ -4550,7 +4606,7 @@ def percorre_excel_e_trata_dados(self, os_num, file, debug=False):
         df_codigos = document_xlsx.dropna(axis=1, how='all')
         define_dict_cod = {'FUNCAO': 100, 'UNIPOLAR': 10, 'BIPOLAR': 10, 'TRIPOLAR': 10,
                            'TETRAPOLAR': 10, 'PENTAPOLAR': 10, 'SHIELD': 10,
-                           'NOME SINAIS': 10, 'CODIGO SINAIS': 11, 'NOME ACESSORIOS': 10,
+                           'NOME SINAIS': 11, 'CODIGO SINAIS': 11, 'NOME ACESSORIOS': 11,
                            'CÓDIGO ACESSORIOS': 11, 'CÓDIGO TERRA': 10, 'CÓDIGO NEUTRO': 10}
 
         df_alimentacao = df_codigos.iloc[:, 0:7]
@@ -4571,7 +4627,7 @@ def percorre_excel_e_trata_dados(self, os_num, file, debug=False):
 
             # Busca o Id da função conforme a string na coluna FUNCAO
             df_alimentacao['id_funcao'] = [TbFuncaoOs.objects.filter(tb_fos_id_fg__tb_fg_nome=i, tb_fos_id_os__tb_os_p_id=os_num)[0].tb_fos_id_fg.pk
-                                           if TbFuncaoOs.objects.filter(tb_fos_id_fg__tb_fg_nome=i, tb_fos_id_os__tb_os_p_id=os_num)
+                                           if TbFuncaoOs.objects.filter(tb_fos_id_fg__tb_fg_nome=i, tb_fos_id_os__tb_os_p_id=os_num).exists()
                                            else np.nan
                                            for i in df_alimentacao['FUNCAO'].tolist()]
 
@@ -4591,6 +4647,10 @@ def percorre_excel_e_trata_dados(self, os_num, file, debug=False):
                                 if not len(row[item]) == define_dict_cod[item]:
                                     list_item += [row[item] + ' - tamanho do código deve ser de ' + str(
                                         define_dict_cod[item]) + ' caracteres']
+                                else:
+                                    list_material_not_exists = TbMaterial.objects.filter(material_code__istartswith=row[item])
+                                    if not list_material_not_exists:
+                                        list_item += [row[item] + ' - Código não encontrados no banco de materiais']
 
                 # Caso encontre erros retorna as respectivas linhas
                 if list_item:
@@ -4636,10 +4696,15 @@ def percorre_excel_e_trata_dados(self, os_num, file, debug=False):
                 # Percorre dataframe de sinais e verifica se a quantidade de caracteres esta de acordo
                 for index, row in df_sinais.iterrows():
                     for item in row.index.values:
-                        if item in define_dict_cod:
-                            if not len(row['CODIGO SINAIS']) == define_dict_cod['CODIGO SINAIS']:
-                                list_item += [row[item] + ' - tamanho do código deve ser de ' + str(
-                                    define_dict_cod[item]) + ' caracteres']
+                        if item != 'NOME SINAIS':
+                            if item in define_dict_cod:
+                                if not len(row['CODIGO SINAIS']) == define_dict_cod['CODIGO SINAIS']:
+                                    list_item += [row[item] + ' - tamanho do código deve ser de ' + str(
+                                        define_dict_cod[item]) + ' caracteres']
+                                else:
+                                    list_material_not_exists = TbMaterial.objects.filter(material_code__istartswith=row[item])
+                                    if not list_material_not_exists:
+                                        list_item += [row[item] + ' - Código não encontrados no banco de materiais']
 
                 # Caso encontre erros retorna as respectivas linhas
                 if list_item:
@@ -4683,10 +4748,15 @@ def percorre_excel_e_trata_dados(self, os_num, file, debug=False):
                 # Percorre dataframe de acessórios e verifica se a quantidade de caracteres esta de acordo
                 for index, row in df_acessorios.iterrows():
                     for item in row.index.values:
-                        if item in define_dict_cod:
-                            if not len(row['CÓDIGO ACESSORIOS']) == define_dict_cod['CÓDIGO ACESSORIOS']:
-                                list_item += [row[item] + ' - tamanho do código deve ser de ' + str(
-                                    define_dict_cod[item]) + ' caracteres']
+                        if item != ' NOME ACESSORIOS':
+                            if item in define_dict_cod:
+                                if not len(row['CÓDIGO ACESSORIOS']) == define_dict_cod['CÓDIGO ACESSORIOS']:
+                                    list_item += [row[item] + ' - tamanho do código deve ser de ' + str(
+                                        define_dict_cod[item]) + ' caracteres']
+                                else:
+                                    list_material_not_exists = TbMaterial.objects.filter(material_code__istartswith=row[item])
+                                    if not list_material_not_exists:
+                                        list_item += [row[item] + ' - Código não encontrados no banco de materiais']
 
                 # Caso encontre erros retorna as respectivas linhas
                 if list_item:
@@ -4719,6 +4789,10 @@ def percorre_excel_e_trata_dados(self, os_num, file, debug=False):
                         if not len(row[item]) == define_dict_cod[item]:
                             list_item += [row[item] + ' - tamanho do código deve ser de ' + str(
                                     define_dict_cod[item]) + ' caracteres']
+                        else:
+                            list_material_not_exists = TbMaterial.objects.filter(material_code__istartswith=row[item])
+                            if not list_material_not_exists:
+                                list_item += [row[item] + ' - Código não encontrados no banco de materiais']
 
             # Caso encontre erros retorna as respectivas linhas
             if list_item:
@@ -4738,7 +4812,7 @@ def percorre_excel_e_trata_dados(self, os_num, file, debug=False):
         str_list = ', \n'.join(success_item)
         return {'success': str_list}
     except Exception as e:
-        return {'error': f"Falha na geração do plano de corte. Erro: {str(e)}"}
+        return {'error': f"Falha no cadastro de códigos dos materiais. Erro: {str(e)}"}
 
 
 
@@ -5876,6 +5950,17 @@ def cadastro_de_bobinas_lote(self, file, num_os, debug=False):
             # Adiciona a lista de erros ao dicionário
             dict_errors['error'] = list_error
 
+    # Verifica se os códigos preenchidos no template Excel existem no banco de materiais.
+    for index, row in document.iterrows():
+        caracter_secao = [key for key, val in dict_secao_cod_a1mat.items()
+                          if val == TbSecaoNominalCabos.objects.get(tb_sec_nc_mm2=row['SEÇÃO (mm²)']).tb_sec_nc_mm2][0]
+        list_material_not_exists = TbMaterial.objects.filter(
+            material_code__istartswith=row['CÓDIGO A1'] + caracter_secao)
+        if not list_material_not_exists:
+            erro = f'{row["CÓDIGO A1"] + caracter_secao} - Código não encontrados no banco de materiais'
+            list_error.append(erro)
+            dict_errors['error'] = list_error
+
     # Verifica se foram encontrados erros de preenchimento
     if bool(list_error):
         return dict_errors
@@ -6042,33 +6127,16 @@ def export_list_material_plano_de_corte(self, num_os, area, debug=False):
     except Exception as e:
         return {'error': f"Falha na geração da lista de materiais. Erro: {str(e)}"}
 
-def verify_rule_in_code_a1mat(tipo_curto, dados):
-    code = None
-    sub_code = None
-    result = None
-    for letra in tipo_curto[0].material_code:
-        if code is None:
-            regra_pai = TbRule.objects.filter(rule_owner=0, rule_code=letra)
-        elif sub_code is not None:
-            regra_pai = TbRule.objects.filter(rule_owner=id_pai, rule_code=sub_code + letra)
-        else:
-            regra_pai = TbRule.objects.filter(rule_owner=id_pai, rule_code=letra)
+def verify_rule_in_code_a1mat(objetos_filtrados):
+    # Crie uma lista de tuplas contendo (valor, material_code)
+    furos_e_material_code = [
+        (float(i.material_dimension.split('Ø FURO ')[1].replace('MM.', '').replace(',', '.')), i.material_code) for i in
+        objetos_filtrados]
 
-        if regra_pai.exists():
-            if len(regra_pai) == 1:
-                # Incrementa o código
-                id_pai = regra_pai[0].rule_id
-                code = regra_pai[0].rule_code
-            else:
-                sub_code = letra
+    # Encontre o maior valor na lista de valores
+    maior_furo = max(furos_e_material_code, key=lambda x: x[0])[0]
 
-        else:
-            if sub_code is not None:
-                if len(sub_code) == 2:
-                    result = {'error': f"Emento não encontrado {dados['tipo_curto']}"}
-                    break
-            else:
-                sub_code = letra
+    # Agora, você pode encontrar o material_code correspondente ao maior valor
+    material_code_do_maior_furo = next(item[1] for item in furos_e_material_code if item[0] == maior_furo)
 
-    if result:
-        return result
+    return material_code_do_maior_furo

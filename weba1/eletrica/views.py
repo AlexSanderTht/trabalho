@@ -46,7 +46,7 @@ from a1hub.utils import save_task_user_id
 from openpyxl.utils.dataframe import dataframe_to_rows
 from openpyxl.worksheet.datavalidation import DataValidation
 from django.forms.models import model_to_dict
-from .plano_de_corte import cadastro_de_bobinas_plano_de_corte
+from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, get_colors_cables_a1mat
 
 
 def a1pro_list_options(requests):
@@ -1489,12 +1489,22 @@ class ConfigCodigosA1MAT(View):
 class CadastraAlimentacao(View):
     def post(self, request):
         id_cadastro = json.loads(request.POST.get('CODcabos'))
-        os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
-        result = salva_codigos_alimentacao_a1mat(0, os_num, id_cadastro['funcao_OS'],
-                                                 id_cadastro['cabo_unipolar'], id_cadastro['cabo_bipolar'],
-                                                 id_cadastro['cabo_tripolar'], id_cadastro['cabo_tetrapolar'],
-                                                 id_cadastro['cabo_pentapolar'])
-        return JsonResponse({'response': result})
+        try:
+            os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
+            list_material_not_exists = [valor
+                    for chave, valor in id_cadastro.items()
+                    if not TbMaterial.objects.filter(material_code__istartswith=valor) and chave != 'funcao_OS']
+            if not list_material_not_exists:
+                result = salva_codigos_alimentacao_a1mat(0, os_num, id_cadastro['funcao_OS'],
+                                                         id_cadastro['cabo_unipolar'], id_cadastro['cabo_bipolar'],
+                                                         id_cadastro['cabo_tripolar'], id_cadastro['cabo_tetrapolar'],
+                                                         id_cadastro['cabo_pentapolar'])
+                return JsonResponse(result)
+            else:
+                return JsonResponse({'error': f'Código(s) não encontrados no banco de materiais: {", ".join(list_material_not_exists)}'})
+
+        except Exception as e:
+            return JsonResponse({'error': f"Falha no cadastro de codigos de alimentação. Erro: {str(e)}"})
 
 
 class CadastraSinais(View):
@@ -1508,9 +1518,20 @@ class CadastraSinais(View):
 
     def get(self, request):
         id_sinal = json.loads(request.GET.get('SalvaSinal'))
-        os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
-        result = salva_codigos_sinais_a1mat(0, os_num, id_sinal['SelectSinal'], id_sinal['sinal'])
-        return JsonResponse({'response': result})
+        try:
+            os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
+            list_material_not_exists = [valor
+                                        for chave, valor in id_sinal.items()
+                                        if not TbMaterial.objects.filter(
+                    material_code__istartswith=valor)]
+            if not list_material_not_exists:
+                result = salva_codigos_sinais_a1mat(0, os_num, id_sinal['SelectSinal'], id_sinal['sinal'])
+                return JsonResponse(result)
+            else:
+                return JsonResponse({'error': f'Código(s) não encontrados no banco de materiais: {", ".join(list_material_not_exists)}'})
+
+        except Exception as e:
+            return JsonResponse({'error': f"Falha no cadastro de códigos de sinais. Erro: {str(e)}"})
 
 
 class CadastraAcessorios(View):
@@ -1519,16 +1540,29 @@ class CadastraAcessorios(View):
         id_acessorio = json.loads(request.POST.get('BuscaAcess'))
         os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
         acessorio_os = TbAcessoriosOs.objects.get(tb_acess_os_id_acess=id_acessorio,
-                                                  tb_acess_os_id_os_p=os_num)
+                                                          tb_acess_os_id_os_p=os_num)
         cod_acess = [a.tb_imp_cod_acess for a in
                      TbImportacaoAcessorios.objects.filter(tb_imp_acess_os=acessorio_os.tb_acess_os_id)]
         return JsonResponse({'cod_acessorio': cod_acess})
 
+
     def get(self, request):
         id_acessorio = json.loads(request.GET.get('SalvaAcessorios'))
-        os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
-        result = salva_codigos_acessorio_a1mat(0, os_num, id_acessorio['SelectAcesso'], id_acessorio['acessorio'])
-        return JsonResponse({'response': result})
+        try:
+            os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
+            list_material_not_exists = [valor
+                                        for chave, valor in id_acessorio.items()
+                                        if not TbMaterial.objects.filter(
+                    material_code__istartswith=valor)]
+            if not list_material_not_exists:
+                result = salva_codigos_acessorio_a1mat(0, os_num, id_acessorio['SelectAcesso'], id_acessorio['acessorio'])
+                return JsonResponse(result)
+            else:
+                return JsonResponse(
+                {'error': f'Código(s) não encontrados no banco de materiais: {", ".join(list_material_not_exists)}'})
+
+        except Exception as e:
+            return JsonResponse({'error': f"Falha no cadastro de códigos de acesssórios. Erro: {str(e)}"})
 
 
 class TemplateCodA1mat(View):
@@ -1544,16 +1578,28 @@ class TemplateCodA1mat(View):
         os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
         task = percorre_excel_e_trata_dados.delay(os_num, file)
         # task = percorre_excel_e_trata_dados(os_num, file, True)
-        # save_task_user_id(task)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.task_id})
 
 
 class CadastraTerraNeutro(View):
     def post(self, request):
         dados = json.loads(request.POST.get('SalvaTerraNeutro'))
-        os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
-        result = salva_codigos_terra_neutro_a1mat(0, os_num, dados['terra'], dados['neutro'])
-        return JsonResponse({'response': result})
+        try:
+            os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
+            list_material_not_exists = [valor
+                                        for chave, valor in dados.items()
+                                        if not TbMaterial.objects.filter(
+                    material_code__istartswith=valor)]
+            if not list_material_not_exists:
+                result = salva_codigos_terra_neutro_a1mat(0, os_num, dados['terra'], dados['neutro'])
+                return JsonResponse(result)
+            else:
+                return JsonResponse(
+                {'error': f'Código(s) não encontrados no banco de materiais: {", ".join(list_material_not_exists)}'})
+
+        except Exception as e:
+            return JsonResponse({'error': f"Falha no cadastro de códigos de terra e neutro. Erro: {str(e)}"})
 
 
 class CadastraTerminais(View):
@@ -1562,49 +1608,7 @@ class CadastraTerminais(View):
         try:
             # Busca objeto OS e códigos dos materiais
             os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
-
-            # Caso materias não forem preenchidos retorna erro
-            if dados['tipo_curto'] == '' and dados['tipo_longo'] == '':
-                return JsonResponse(
-                    {'error': f"Falha no cadastro dos terminais. Códigos não encontrados no banco de materiais!"})
-
-            # Verifica se material tipo_curto existe
-            if dados['tipo_curto'] != '':
-                tipo_curto = TbMaterial.objects.filter(material_code__istartswith=dados['tipo_curto'])
-                if tipo_curto.exists():
-                    tipo_curto = verify_rule_in_code_a1mat(tipo_curto, dados)
-                    dados['tipo_curto'] = tipo_curto[0].material_code
-
-            # Verifica se material tipo_longo existe
-            if dados['tipo_longo'] != '':
-                tipo_longo = TbMaterial.objects.filter(material_code__istartswith=dados['tipo_longo'])
-                if tipo_longo.exists():
-                    dados['tipo_longo'] = tipo_longo[0].material_code
-
-            # Busca objeto de importação dos terminais
-            obj = TbImportacaoTerminais.objects.filter(tb_imp_term_id_os=os_num,
-                                                            tb_imp_term_sec=dict_secao_cod_a1mat[dados['secao']],
-                                                            tb_imp_term_tipo_curto=dados['tipo_curto'],
-                                                            tb_imp_term_tipo_longo=dados['tipo_longo'])
-            # Verifica se o objeto existe
-            if obj.exists():
-                obj = obj[0]
-                obj.tb_imp_term_id_os = os_num
-                obj.tb_imp_term_sec = dict_secao_cod_a1mat[dados['secao']]
-                obj.tb_imp_term_tipo_curto = dados['tipo_curto']
-                obj.tb_imp_term_tipo_longo = dados['tipo_longo']
-                obj.save()
-                result = {'success': 'Código atualizado'}
-
-            # Caso não existe cria um objeto novo no db
-            else:
-                obj = TbImportacaoTerminais(
-                    tb_imp_term_id_os=os_num,
-                    tb_imp_term_sec=dict_secao_cod_a1mat[dados['secao']],
-                    tb_imp_term_tipo_curto=dados['tipo_curto'],
-                    tb_imp_term_tipo_longo=dados['tipo_longo'])
-                obj.save()
-                result = {'success': 'Código cadastrado'}
+            result = salva_codigos_terminais_tipo_curto_e_longo_a1mat(os_num, dados)
 
             return JsonResponse(result)
 
@@ -3347,9 +3351,9 @@ class PlanoDeCorteRender(View):
         dict_request = json.loads(request.POST.get('dict'))
         Os = request.COOKIES['OS']
         area = request.COOKIES['Area']
-        task = cadastro_de_bobinas_plano_de_corte.delay(Os, area, action, dict_request)
-        # task = cadastro_de_bobinas_plano_de_corte(Os, area, action, dict_request, debug=True)
-        save_task_user_id(task)
+        # task = cadastro_de_bobinas_plano_de_corte.delay(Os, area, action, dict_request)
+        task = cadastro_de_bobinas_plano_de_corte(Os, area, action, dict_request, debug=True)
+        # save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
 
@@ -3373,26 +3377,40 @@ class UpdatePlanoDeCorte(View):
                     tb_plano_corte_cabos_desc=element_request['tag_cabo'])
 
                 if obj_cabo.exists():
-                    # Deleta o cabo do plano de corte
-                    obj_cabo.delete()
-
-                    # Busca distancia do cabo
-                    distance_cabo = get_distance_for_use_parameter(TbListaCabosTags.objects.get(
-                            tb_lc_tags_id=element_request['id_cabo']
-                        ).tb_lc_tags_id_lc.tb_lista_cabos_id_lig)
-
-                    # Atualiza a distancia da bobina
+                    # Busca o elemento bobina
                     obj_bobina = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id=element_request['id_bobina'])[0]
-                    obj_bobina.tb_plano_corte_comprimento = obj_bobina.tb_plano_corte_comprimento - distance_cabo
-                    obj_bobina.save()
 
                     # Registra o histórico de exclusão do cabo
                     obj_lixeira = TbPlanoDeCorteCabosLixeira(
                         tb_plano_corte_cabos_id_bobina=obj_bobina,
-                        tb_plano_corte_cabos_desc=element_request['tag_cabo'])
+                        tb_plano_corte_cabos_desc=element_request['tag_cabo'],
+                        tb_plano_corte_cabos_comp=obj_cabo[0].tb_plano_corte_cabos_comp,
+                        tb_plano_corte_cabos_status=obj_cabo[0].tb_plano_corte_cabos_status,
+                        tb_plano_corte_cabos_rev=obj_cabo[0].tb_plano_corte_cabos_rev)
                     obj_lixeira.save()
 
-                    return JsonResponse({'success': f"({element_request['tag_cabo']}) - removido com sucesso!"})
+                    # Deleta o cabo do plano de corte
+                    obj_cabo.delete()
+
+                    # Verifica status do plano
+                    if element_request['status'] == 'Consolidado':
+                        # Busca a area na OS
+                        tb_area = TbArea.objects.filter(tb_area_nome=request.COOKIES['Area'],
+                                                        tb_area_id_os_p__tb_os_p_num=request.COOKIES['OS'])
+
+                        # Busca cabos naquela area
+                        lista_de_cabos = TbPlanoDeCorteCabos.objects.filter(
+                            tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_area=tb_area[0])
+
+                        # Verifica se existem cabos na area
+                        if lista_de_cabos.exists():
+                            # Percorre a lista de cabos atualizando a revisão após a exclusão
+                            for cabo in lista_de_cabos:
+                                obj_cabo = TbPlanoDeCorteCabos.objects.get(pk=cabo.pk)
+                                obj_cabo.tb_plano_corte_cabos_rev = obj_cabo.tb_plano_corte_cabos_rev + 1
+                                obj_cabo.save()
+
+                    return JsonResponse({'success': f"({element_request['tag_cabo']}) - removido e revisão do plano atualizada com sucesso!"})
                 else:
                     return JsonResponse({'error': f"({element_request['tag_cabo']}) - não encontrado no banco!"})
 
@@ -3403,7 +3421,25 @@ class UpdatePlanoDeCorte(View):
                 # Deleta a bobina e todos os cabos relacionados
                 obj_bobina.delete()
 
-                return JsonResponse({'success': f"({element_request['tag_cabo']}) - removido com sucesso!"})
+                # Verifica status do plano
+                if element_request['status'] == 'Consolidado':
+                    # Busca a area na OS
+                    tb_area = TbArea.objects.filter(tb_area_nome=request.COOKIES['Area'],
+                                                    tb_area_id_os_p__tb_os_p_num=request.COOKIES['OS'])
+
+                    # Busca cabos naquela area
+                    lista_de_cabos = TbPlanoDeCorteCabos.objects.filter(
+                        tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_area=tb_area[0])
+
+                    # Verifica se existem cabos na area
+                    if lista_de_cabos.exists():
+                        # Percorre a lista de cabos atualizando a revisão após a exclusão
+                        for cabo in lista_de_cabos:
+                            obj_cabo = TbPlanoDeCorteCabos.objects.get(pk=cabo.pk)
+                            obj_cabo.tb_plano_corte_cabos_rev = obj_cabo.tb_plano_corte_cabos_rev + 1
+                            obj_cabo.save()
+
+                return JsonResponse({'success': f"({element_request['tag_cabo']}) - removida e revisão do plano atualizada com sucesso!"})
 
         except Exception as e:
             return JsonResponse({'error': f"Falha na exclusão do item. Erro: {str(e)}"})
