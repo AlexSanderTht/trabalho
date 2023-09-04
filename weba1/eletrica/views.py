@@ -2789,7 +2789,7 @@ class ImportXlsxLstMat(View):
         check_fabricante = loads(request.POST.get('cod_forn'))
         task = create_list_materials.delay(lst_files_tampas, lst_files_sem_tampas, lst_perfis, lst_files_dwg, num_os, check_sapino, check_fabricante)
         save_task_user_id(task)
-        task = create_list_materials(lst_files_tampas, lst_files_sem_tampas, lst_perfis, lst_files_dwg, num_os, check_sapino, check_fabricante, debug=True)
+        #task = create_list_materials(lst_files_tampas, lst_files_sem_tampas, lst_perfis, lst_files_dwg, num_os, check_sapino, check_fabricante, debug=True)
         return JsonResponse({'task_id': task.id})
 
 
