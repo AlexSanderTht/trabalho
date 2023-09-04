@@ -198,10 +198,10 @@ async function AddGroupInTemplate(id_template=null){
             let content_html_tipo_gp = datas_gp['tipo_gp'] === 'FIXACAO' || datas_gp['tipo_gp'] === 'NORMAL' ? `<input type="number" class="form-control form-control-sm" value="${value_quant_gp}">`:datas_gp['tipo_gp']
             document.getElementById('templates_groups_add').innerHTML += `<div class="container-fluid mt-1">
                                                                                         <div class="row col-12 radius_10 ${ReturnClassBgGpTemplates(datas_gp['tipo_gp'])} ml-3" title="${gp}">
-                                                                                            <div class="col-2 d-flex align-items-center">
+                                                                                            <div class="col-1 d-flex align-items-center">
                                                                                                 <i class="fa-solid fa-xmark hover_dwgs_talas_chumbs_os" onclick="DeleteGroupInTemplate(this)"></i>
                                                                                             </div>
-                                                                                            <div class="col-6 d-flex align-items-center text-truncate">
+                                                                                            <div class="col-7 d-flex align-items-center text-truncate">
                                                                                                 ${datas_gp['gp_name']}
                                                                                             </div>
                                                                                             <div class="col-1 d-flex align-items-center">
