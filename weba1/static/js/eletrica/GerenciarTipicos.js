@@ -528,7 +528,6 @@ async function ClickTemplatesSaveGt(id_template){
         failure: function (error) {
         },
     });
-    await FillFileTemplateExistsInDropzone(id_template)
 }
 
 function DeleteTemplateSaveGt(id_template){
@@ -923,7 +922,6 @@ function GetMatsInTemplates(){
         }
         let all_mats_in_gp = elements_gp[i].children[1].children
         for (let j = 0; j <all_mats_in_gp.length;j++){
-            console.log(all_mats_in_gp[j])
             dict_return[gp].push({'id_mat': all_mats_in_gp[j].title,
                 'num_item': all_mats_in_gp[j].children[0].children[0].value,
                 'quant_gp': quant_gp, 'nome_mat': all_mats_in_gp[j].children[1].children[0].innerText})
