@@ -197,7 +197,8 @@ def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, list
     file_error_com_sem_tampa.close()
     file_error_perfis.close()
     file_error_dwg.close()
-    acad_obj.quit()
+    if list_files_dwg:
+        acad_obj.quit()
 
     len_codigos = len(dict_total_materiais)
     df = pd.DataFrame({})
