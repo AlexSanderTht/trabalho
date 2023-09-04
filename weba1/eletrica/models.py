@@ -1049,39 +1049,6 @@ class TbGerenciarTipicosMatsGp(models.Model):
         unique_together = (('tb_gt_mt_gp_id_mat', 'tb_gt_mt_gp_id_gp', 'tb_gt_mt_gp_id_gp_band'),)
 
 
-class TbGtTemplates(models.Model):
-    tb_gt_tem_id = models.AutoField(primary_key=True)
-    tb_gt_tem_file = models.CharField(max_length=255)
-    tb_gt_tem_tipico = models.CharField(unique=True, max_length=80)
-    tb_gt_tem_img_template = models.CharField(max_length=255)
-    tb_gt_tem_x_footer = models.FloatField()
-    tb_gt_tem_y_footer = models.FloatField()
-    tb_gt_tem_x_table = models.FloatField()
-    tb_gt_tem_y_table = models.FloatField()
-    tb_gt_tem_x_logo = models.FloatField()
-    tb_gt_tem_y_logo = models.FloatField()
-    tb_gt_tem_vista_em_plata = models.IntegerField()
-    tb_gt_tem_fixacao = models.CharField(max_length=10)
-
-    class Meta:
-        managed = False
-        db_table = 'tb_gt_templates'
-
-
-class TbGtTemplatesItems(models.Model):
-    tb_gt_tem_i_id = models.AutoField(primary_key=True)
-    tb_gt_tem_i_id_file = models.ForeignKey(TbGtTemplates, models.DO_NOTHING, db_column='tb_gt_tem_i_id_file')
-    tb_gt_tem_i_num = models.IntegerField()
-    tb_gt_tem_i_id_gt_mat = models.ForeignKey(TbGerenciarTipicosMateriais, models.DO_NOTHING, db_column='tb_gt_tem_i_id_gt_mat')
-    tb_gt_tem_i_id_gt_gp = models.ForeignKey(TbGerenciarTipicosGrupos, models.DO_NOTHING, db_column='tb_gt_tem_i_id_gt_gp')
-    tb_gt_tem_i_quant = models.IntegerField()
-
-    class Meta:
-        managed = False
-        db_table = 'tb_gt_templates_items'
-        unique_together = (('tb_gt_tem_i_id_file', 'tb_gt_tem_i_num'),)
-
-
 class TbTipicosForcaAcessorios(models.Model):
     tb_acess_tip_id = models.AutoField(primary_key=True)
     tb_acess_tip_identify = models.CharField(max_length=5)
@@ -1417,3 +1384,37 @@ class TbGtChumbsOs(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_gt_chumbs_os'
+
+
+class TbGtTemplates(models.Model):
+    tb_gt_tem_id = models.AutoField(primary_key=True)
+    tb_gt_tem_file = models.CharField(max_length=255)
+    tb_gt_tem_tipico = models.CharField(unique=True, max_length=80)
+    tb_gt_tem_img_template = models.CharField(max_length=255)
+    tb_gt_tem_x_footer = models.FloatField()
+    tb_gt_tem_y_footer = models.FloatField()
+    tb_gt_tem_x_table = models.FloatField()
+    tb_gt_tem_y_table = models.FloatField()
+    tb_gt_tem_x_logo = models.FloatField()
+    tb_gt_tem_y_logo = models.FloatField()
+    tb_gt_tem_id_chumbs = models.ForeignKey(TbGtFilesTalasChumb, models.DO_NOTHING, db_column='tb_gt_tem_id_chumbs')
+    tb_gt_tem_quant_chumbs = models.IntegerField()
+    tb_gt_tem_fixacao = models.CharField(max_length=9, blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_gt_templates'
+
+
+class TbGtTemplatesMats(models.Model):
+    tb_gt_tem_mt_id = models.AutoField(primary_key=True)
+    tb_gt_tem_mt_id_file = models.ForeignKey(TbGtTemplates, models.DO_NOTHING, db_column='tb_gt_tem_mt_id_file')
+    tb_gt_tem_mt_id_mat = models.ForeignKey(TbGerenciarTipicosMateriais, models.DO_NOTHING, db_column='tb_gt_tem_mt_id_mat')
+    tb_gt_tem_mt_mat_num = models.IntegerField()
+    tb_gt_tem_mt_id_gp = models.ForeignKey(TbGerenciarTipicosGrupos, models.DO_NOTHING, db_column='tb_gt_tem_mt_id_gp')
+    tb_gt_tem_mt_qnt_gp = models.IntegerField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_gt_templates_mats'
+        unique_together = (('tb_gt_tem_mt_id_file', 'tb_gt_tem_mt_mat_num'),)

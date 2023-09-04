@@ -879,6 +879,7 @@ create table if not exists tb_gerenciar_tipicos_materiais(
 create table if not exists tb_gerenciar_tipicos_grupos(
     tb_gt_gp_id int auto_increment,
     tb_gt_gp_nome varchar(240) not null,
+    tb_gt_gp_tipo_grupo ENUM('NORMAL','FIXACAO','NIVEIS','UNITARIO') not null,
     primary key(tb_gt_gp_id),
     unique key(tb_gt_gp_nome)
 );
@@ -947,24 +948,26 @@ create table if not exists tb_gt_templates(
     tb_gt_tem_y_table float not null,
     tb_gt_tem_x_logo float not null,
     tb_gt_tem_y_logo float not null,
-    tb_gt_tem_vista_em_plata int not null,
+    tb_gt_tem_id_chumbs int not null,
+    tb_gt_tem_quant_chumbs int not null,
     tb_gt_tem_fixacao enum('PERFIL', 'PERFILADO') null,
     primary key(tb_gt_tem_id),
+    foreign key(tb_gt_tem_id_chumbs) references tb_gt_files_talas_chumb(tb_gt_ftc_id) on delete cascade,
     unique key(tb_gt_tem_tipico)
 );
 
-create table if not exists tb_gt_templates_items(
-    tb_gt_tem_i_id int auto_increment,
-    tb_gt_tem_i_id_file int not null,
-    tb_gt_tem_i_num int not null,
-    tb_gt_tem_i_id_gt_mat int not null,
-    tb_gt_tem_i_id_gt_gp int not null,
-    tb_gt_tem_i_quant int not null,
-    primary key(tb_gt_tem_i_id),
-    foreign key(tb_gt_tem_i_id_file) references tb_gt_templates(tb_gt_tem_id) on delete cascade,
-    foreign key(tb_gt_tem_i_id_gt_mat) references tb_gerenciar_tipicos_materiais(tb_gt_mat_id) on delete cascade,
-    foreign key(tb_gt_tem_i_id_gt_gp) references tb_gerenciar_tipicos_grupos(tb_gt_gp_id) on delete cascade,
-    unique key(tb_gt_tem_i_id_file, tb_gt_tem_i_num)
+create table if not exists tb_gt_templates_mats(
+    tb_gt_tem_mt_id int auto_increment,
+    tb_gt_tem_mt_id_file int not null,
+    tb_gt_tem_mt_id_mat int not null,
+    tb_gt_tem_mt_mat_num int not null,
+    tb_gt_tem_mt_id_gp int not null,
+    tb_gt_tem_mt_qnt_gp int,
+    primary key(tb_gt_tem_mt_id),
+    foreign key(tb_gt_tem_mt_id_file) references tb_gt_templates(tb_gt_tem_id) on delete cascade,
+    foreign key(tb_gt_tem_mt_id_gp) references tb_gerenciar_tipicos_grupos(tb_gt_gp_id) on delete cascade,
+    foreign key(tb_gt_tem_mt_id_mat) references tb_gerenciar_tipicos_materiais(tb_gt_mat_id) on delete cascade,
+    unique key(tb_gt_tem_mt_id_file, tb_gt_tem_mt_mat_num)
 );
 
 create table if not exists tb_gt_manage_tags_templates(

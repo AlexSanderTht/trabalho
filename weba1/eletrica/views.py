@@ -2384,15 +2384,40 @@ class MateriaisFromGrupos(View):
         grupo_obj = TbGerenciarTipicosGrupos.objects.get(pk=id_grupo)
         list_materiais_of_grupo = [i.tb_gt_mt_gp_id_mat for i in TbGerenciarTipicosMatsGp.objects.filter(tb_gt_mt_gp_id_gp=grupo_obj)]
         tuple_name = [(i.pk, i.tb_gt_mat_nome) for i in list_materiais_of_grupo]
-        return JsonResponse({'all_sus': tuple_name})
+        return JsonResponse({'all_sus': tuple_name, 'gp_name': grupo_obj.tb_gt_gp_nome, 'tipo_gp': grupo_obj.tb_gt_gp_tipo_grupo})
+
+
+class MatsInTemplate(View):
+
+    def get(self, request, id_grupo, id_template):
+        grupo_obj = TbGerenciarTipicosGrupos.objects.get(pk=id_grupo)
+        ObjTemplate = TbGtTemplates.objects.get(pk=id_template)
+        mats_in_grp = [(ObjTemMat.tb_gt_tem_mt_id_mat.pk, ObjTemMat.tb_gt_tem_mt_id_mat.tb_gt_mat_nome,
+                        ObjTemMat.tb_gt_tem_mt_mat_num, ObjTemMat.tb_gt_tem_mt_qnt_gp) for ObjTemMat in
+                       TbGtTemplatesMats.objects.filter(tb_gt_tem_mt_id_gp=grupo_obj, tb_gt_tem_mt_id_file=ObjTemplate)]
+        return JsonResponse({'mats': mats_in_grp})
+
+
+class GroupsInTemplate(View):
+
+    def get(self, request, id_template):
+        ObjTemplate = TbGtTemplates.objects.get(pk=id_template)
+        all_gps = list({ObjTemMat.tb_gt_tem_mt_id_gp.pk for ObjTemMat in TbGtTemplatesMats.objects.filter(tb_gt_tem_mt_id_file=ObjTemplate)})
+        return JsonResponse({'all_gps': all_gps, 'fix_band': ObjTemplate.tb_gt_tem_fixacao,
+                             'id_chumb': ObjTemplate.tb_gt_tem_id_chumbs.pk, 'quant_chumb': ObjTemplate.tb_gt_tem_quant_chumbs})
 
 
 class GerarTipicosTemplates(View):
 
     def post(self, request):
         files_dwg = upload(request.FILES.getlist('FileTemplate'))
-        datas_items = loads(request.POST.get('datas_file'))
-        list_dwg = loads(request.POST.get('list_dwgs'))
+        datas_front = loads(request.POST.get('datas_file'))
+        list_dwg = datas_front['lst_names_files']
+        medidas = datas_front['medidas']
+        id_chumb = datas_front['id_chumb']
+        quant_chumb = datas_front['quant_chumb']
+        fix_perfil = datas_front['fix_perfil']
+        datas_mats = datas_front['datas_mats']
         list_dwgs_valid = dict()
         files_dwg = path_or_file_to_list_of_files(files_dwg)
         if files_dwg:
@@ -2402,7 +2427,8 @@ class GerarTipicosTemplates(View):
                         files = str(files).split('.')[first_element_list]
                         list_dwgs_valid[files] = file_dir
 
-        task = register_files_templates_gerenciar_tipicos.delay(list_dwgs_valid, datas_items)
+        task = register_files_templates_gerenciar_tipicos.delay(list_dwgs_valid, medidas, id_chumb, quant_chumb,
+                                                                fix_perfil, datas_mats)
         #task = register_files_templates_gerenciar_tipicos(list_dwgs_valid, datas_items, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
@@ -2427,20 +2453,21 @@ class DatasTemplateSelectedGt(View):
 
     def get(self, request, id_template):
         ObjTemplate = TbGtTemplates.objects.get(pk=id_template)
-        tipo_fixacao = True if ObjTemplate.tb_gt_tem_fixacao == fixacao_perfil else False
-        dict_return = {'id_tempate': ObjTemplate.tb_gt_tem_id, 'nome': ObjTemplate.tb_gt_tem_tipico,
+        dict_return = {'nome': ObjTemplate.tb_gt_tem_tipico,
                        'x_footer': ObjTemplate.tb_gt_tem_x_footer,
                        'y_footer': ObjTemplate.tb_gt_tem_y_footer, 'x_table': ObjTemplate.tb_gt_tem_x_table,
                        'y_table': ObjTemplate.tb_gt_tem_y_table, 'x_logo': ObjTemplate.tb_gt_tem_x_logo,
-                       'y_logo': ObjTemplate.tb_gt_tem_y_logo, 'vista_em_planta': ObjTemplate.tb_gt_tem_vista_em_plata,
-                       'fixacao_em_perfil': tipo_fixacao,
-                        'items': []}
-        for ObjItemsTemplates in TbGtTemplatesItems.objects.filter(tb_gt_tem_i_id_file=ObjTemplate):
-            dict_return['items'].append({'num_item': ObjItemsTemplates.tb_gt_tem_i_num,
-                                         'id_material': ObjItemsTemplates.tb_gt_tem_i_id_gt_mat.pk,
-                                         'id_grupo': ObjItemsTemplates.tb_gt_tem_i_id_gt_gp.pk,
-                                         'quantidade': ObjItemsTemplates.tb_gt_tem_i_quant}
-                                        )
+                       'y_logo': ObjTemplate.tb_gt_tem_y_logo, 'id_chumb': ObjTemplate.tb_gt_tem_id_chumbs.pk,
+                       'quant_chumb': ObjTemplate.tb_gt_tem_quant_chumbs,
+                       'mats': {}}
+        queryset_mats_in_template = TbGtTemplatesMats.objects.filter(tb_gt_tem_mt_id_file=ObjTemplate)
+        for ObjMatsTemplates in queryset_mats_in_template:
+            dict_return['mats'][ObjMatsTemplates.tb_gt_tem_mt_id_gp.pk] = []
+        for ObjMatsTemplates in queryset_mats_in_template:
+            ObjGp = ObjMatsTemplates.tb_gt_tem_mt_id_gp
+            dict_return['mats'][ObjGp.pk].append({'num_item': ObjMatsTemplates.tb_gt_tem_mt_mat_num,
+                                                  'id_material': ObjMatsTemplates.tb_gt_tem_mt_id_mat.pk,
+                                                  'quant_gp': ObjMatsTemplates.tb_gt_tem_mt_qnt_gp})
         return JsonResponse({'items': dict_return})
 
 
