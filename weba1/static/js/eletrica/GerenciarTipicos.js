@@ -187,7 +187,7 @@ async function AddGroupInTemplate(id_template=null){
                                             <div class="col-2">
                                                 <input type="number" class="form-control form-control-sm" placeholder="Item" value="${num_item}">
                                             </div>
-                                            <div class="col-6 radius_10 bg-secondary">
+                                            <div class="col-8 radius_10 bg-secondary">
                                                 <div class="row d-flex justify-content-center">
                                                     ${nome_mat}
                                                 </div>
