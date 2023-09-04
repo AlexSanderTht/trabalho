@@ -41,7 +41,9 @@ def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, list
         total_list_files.extend([(perfis, file) for file in list_files_perfil])
     if list_files_dwg:
         total_list_files.extend([(dwgs, file) for file in list_files_dwg])
-    acad_obj = CadControl()
+        acad_obj = CadControl()
+    else:
+        acad_obj = None
     path_to_save = create_path()
     dict_materiais = dict() # dicionário composto por {'codigo_material': {'PC': 0.0, 'QUANT': 0.0}}
     dict_materiais_tampas = dict()  # dicionário composto por {'codigo_material': {'PC': 0.0, 'QUANT': 0.0, 'LEN_BAN_ELET': (3 OU 6)}} apenas para contabilizar tampas
