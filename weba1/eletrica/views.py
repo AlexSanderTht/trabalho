@@ -46,7 +46,7 @@ from a1hub.utils import save_task_user_id
 from openpyxl.utils.dataframe import dataframe_to_rows
 from openpyxl.worksheet.datavalidation import DataValidation
 from django.forms.models import model_to_dict
-from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, get_colors_cables_a1mat
+from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte
 
 
 def a1pro_list_options(requests):
@@ -3347,18 +3347,25 @@ class PlanoDeCorteRender(View):
 
 
     def post(self, request):
-        action = request.POST.get('action')
         dict_request = json.loads(request.POST.get('dict'))
         Os = request.COOKIES['OS']
         area = request.COOKIES['Area']
-        # task = cadastro_de_bobinas_plano_de_corte.delay(Os, area, action, dict_request)
-        task = cadastro_de_bobinas_plano_de_corte(Os, area, action, dict_request, debug=True)
+        # tb_area = TbArea.objects.filter(tb_area_nome=area, tb_area_id_os_p__tb_os_p_num=Os)
+        # obj_area_plan = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area[0].pk)
+        # obj_area_plan.delete()
+        # task = cadastro_de_bobinas_plano_de_corte.delay(Os, area, dict_request)
+        task = cadastro_de_bobinas_plano_de_corte(Os, area, dict_request, debug=True)
         # save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
 
 class DownloadPlanoDeCorte(View):
     def get(self, request, dir_file):
+        if dir_file == 'download':
+            Os = request.COOKIES['OS']
+            area = TbArea.objects.filter(tb_area_nome=request.COOKIES['Area'], tb_area_id_os_p__tb_os_p_num=Os)
+            dir_file = download_plano_de_corte(Os, area)
+
         path = f'C:\\A1fer\\htdocs\\Temp\\{dir_file}'
         with open(path, 'rb') as excel:
             response = HttpResponse(excel.read(), content_type="application/zip")
@@ -3496,3 +3503,6 @@ class ListaMateriaisPlanoDeCorte(View):
         # save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
+
+def dash_app(request):
+    return render(request, 'antedeguemon.html')

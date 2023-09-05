@@ -314,6 +314,7 @@ class GerenciamentoTasks(View):
             debug = False if name_task[1]['checkbox'] else True
             data_set = name_task[1]['date_aniv']
             task = main.delay(data_set, debug)
+            # task = main(data_set, debug)
             save_task_user_id(task)
 
         elif name_task[0] == 'logs_vpn':

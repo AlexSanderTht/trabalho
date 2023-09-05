@@ -258,10 +258,11 @@
                                     <h6>Visualizar Cadastros</h6>
                                     {% if PlanoDeCorte %}
                                     <div class="position-absolute" style="right: 1rem;">
-                                        <button type="button" class="btn btn-secondary rounded-pill py-0"
-                                                onclick="SendValuesToRegistration('update')">
+                                        <a href="/app/eletrica/a1pro/PlanoDeCorte/Render/DownloadPlanoDeCorte/download"
+                                           onclick="downloadPlanCorte()"
+                                           class="btn btn-secondary rounded-pill py-0">
                                             <i class="fa-solid fa-file-arrow-down pr-2"></i>Baixar Plano
-                                        </button>
+                                        </a>
                                     </div>
                                     <div class="flex-grow-1 d-flex justify-content-center align-items-start mb-4 mt-2">
                                         <div class="d-flex align-items-start flex-column w-100 px-2 list-tags-bobina-container" id="bobinas_plan_corte">
@@ -288,6 +289,7 @@
                                                     </div>
                                                 </div>
                                             </div>
+                                            {{ graph|escapejs }}
 
                                             {% for plan in PlanoDeCorte %}
                                                 <div class="card mb-1 w-100 animate__animated"
@@ -480,6 +482,23 @@
             </div>
         </div>
     </div><!------------------ Fim Modal Notificação ------------------>
+
+    <!------------------ Início Modal Notificação ------------------>
+    <div class="modal fade" id="modalDownloadPlan" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content bordas">
+                <div class="modal-body">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                    </button>
+                    <div class="text-center">
+                        <img class="w-75" src="{% static 'digitando.gif' %}" alt="imagem aguardando dowload.">
+                        <p class="mt-3">Por favor aguarde,<br> o plano de corte será baixado em breve.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div><!------------------ Fim Modal Notificação ------------------>
 </div>
 <script>
     // Cria paginação nas TAG's' dos cabos e Drag and Drop
@@ -507,6 +526,13 @@
         document.getElementById('TableBobinas_filter').parentElement.classList.add('d-flex')
         document.getElementById('TableBobinas_filter').parentElement.classList.add('justify-content-start')
     })
+
+    function downloadPlanCorte() {
+        $('#modalDownloadPlan').modal('show');
+        setTimeout(()=>{
+            $('#modalDownloadPlan').modal('hide')
+        }, 5000)
+    }
 
     function toggleCheckboxConsolidated() {
         var checkbox = document.getElementById("check_block_plan"); // Pega o elemento checkbox
@@ -853,8 +879,10 @@
     function readCoilsAndCables() {
         var node_list_bobina = document.querySelectorAll('[data-sortable-field="cabos"]')
         var list_id_bobina = Array.from(node_list_bobina).map(element => element.id);
+        var inputStatus = document.getElementById("check_block_plan");
         var list_coils_update = []
         var dict_coils_update = {}
+        list_coils_update.push({'status': inputStatus.checked})
 
         for (let i = 0; i < list_id_bobina.length; i++) {
             if (list_id_bobina[i] !== 'accordion') {
@@ -1021,8 +1049,8 @@
     function SendValuesToRegistration(action) {
         const csrf = document.getElementsByName("csrfmiddlewaretoken")
         var inputStatus = document.getElementById("text_block_plan");
-        var text_swal = action !== 'update' ? 'Deseja gerar o plano de corte novamente (<b>tem certeza</b>)?' +
-            '<br> ao confirmar <b>todos os dados</b> anteriores <b>serão excluídos</b>!' : 'Deseja <b>atualizar</b> o plano de corte? o status da area esta <b>${inputStatus.innerText}</b>!';
+        var text_swal = action !== 'update' ? `Deseja gerar o plano de corte?` +
+            '<br> ao confirmar a <b>revisão 0</b> será <b>emitida</b>!' : `Deseja <b>atualizar</b> o plano de corte? o status da area esta <b>${inputStatus.innerText}</b>!`;
         var dict_update = '';
         if (action === 'update') {
             dict_update = readCoilsAndCables()
@@ -1044,14 +1072,12 @@
                 },
             }).then((value) => {
                 if (value === 'Sim') {
-                    // Adiciona o status e faz o ajax
-                    dict_update['status'] = inputStatus.innerText
                     $.ajax({
                         url: "/app/eletrica/a1pro/PlanoDeCorte/Render/", // Caminho do Ajax
                         type: "POST", // http method
                         headers:{'X-CSRFToken':csrf[0].value},
                         dataType: "json",
-                        data: {'action': action, 'dict': JSON.stringify(dict_update)}, // Envia form pela solicitação do POST
+                        data: {'dict': JSON.stringify(dict_update)}, // Envia form pela solicitação do POST
                         beforeSend: function(){
                             document.getElementById("progress-box-plan-corte").hidden = false;
                         },
@@ -1160,7 +1186,7 @@
                         type: "POST", // http method
                         headers:{'X-CSRFToken':csrf[0].value},
                         dataType: "json",
-                        data: {'action': action, 'dict': JSON.stringify(dict_update)}, // Envia form pela solicitação do POST
+                        data: {'dict': JSON.stringify(dict_update)}, // Envia form pela solicitação do POST
                         beforeSend: function(){
                             document.getElementById("progress-box-plan-corte").hidden = false;
                         },
