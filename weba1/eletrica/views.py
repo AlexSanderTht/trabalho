@@ -2073,7 +2073,7 @@ class GerenciarTipicos(View):
 
     @verify_user(tool='GerenciarTipicos')
     def get(self, request):
-        context = {'Blocos': {}, 'BandEletr': list(), 'Templates': {}, 'TALAS': {}, 'CHUMBADORES': {}, 'GRUPOS_TEMPLATES': {}}
+        context = {'Blocos': {}, 'BandEletr': list(), 'Templates': {}, 'TALAS': {}, 'CHUMBADORES': {}, 'GRUPOS_TEMPLATES': {},  'BAND_ELET': {}}
         for ObjBlock in TbBlocksTipicosInsercao.objects.all():
             context['Blocos'][ObjBlock.tb_blocks_in_bloco] = {}
             context['Blocos'][ObjBlock.tb_blocks_in_bloco]['id'] = ObjBlock.pk
@@ -3156,6 +3156,7 @@ class GerenciarTagsTipicos(View):
 
             return JsonResponse(dict_message)
 
+
 class PlanoDeCorte(View):
     def get(self, request):
         area = request.COOKIES['Area']
@@ -3465,7 +3466,8 @@ class GerenciarTalasChumbsOs(View):
     def get(self, request):
         len_talas = len(TbGtFilesTalasChumb.objects.filter(tb_gt_ftc_tipo='TALAS'))
         len_chumbs = len(TbGtFilesTalasChumb.objects.filter(tb_gt_ftc_tipo='CHUMBADORES'))
-        return render(request, 'eletrica/GerenciarTalasChumbsOs.html', context={'len_talas': len_talas, 'len_chumbs': len_chumbs})
+        len_band_elet = len(TbGtFilesTalasChumb.objects.filter(tb_gt_ftc_tipo='BAND_ELET'))
+        return render(request, 'eletrica/GerenciarTalasChumbsOs.html', context={'len_talas': len_talas, 'len_chumbs': len_chumbs, 'len_band_elet': len_band_elet})
 
     def post(self, request):
         list_talas_in_os = loads(request.POST.get('talas_in_os'))
@@ -3513,7 +3515,8 @@ class GChumbsAllChumbs(View):
     def get(self, request):
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
         chumbs_groups = order_chumbs_per_groups(ObjOs)
-        return JsonResponse({'chumbs_groups': chumbs_groups})
+        band_elet_groups = order_chumbs_per_groups(ObjOs, type_chumb='BAND_ELET')
+        return JsonResponse({'chumbs_groups': chumbs_groups, 'bnad_elet_groups': band_elet_groups})
 
     def post(self, request):
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])

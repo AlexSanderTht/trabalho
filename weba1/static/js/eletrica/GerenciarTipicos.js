@@ -151,7 +151,7 @@ function InitProgressGerenciarTipicos(task_id){
 
 
 function NavMenuTipicos(id_show){
-    let all_ids = ['content_insert_blocks', 'content_templates', 'template_tipicos_band_eletro', 'content_talas', 'content_chumbs']
+    let all_ids = ['content_insert_blocks', 'content_templates', 'template_tipicos_band_eletro', 'content_talas', 'content_chumbs', 'content_bandeja_eletrocalhas']
     if(id_show === 'content_templates'){
         document.getElementById('div_all_templates').hidden = false
     }else{
@@ -620,7 +620,14 @@ function ClearDropZoneTemplate(){
 
 var FilesTalasChumbs = new FormData()
 function DropArquivosTalasChumbs(talas_chumbs, dwg_image, file_drop=null){
-    let ids_elements = talas_chumbs === 'TALAS'? {'input': 'arquivo_dwg_tala', 'forms_file': 'forms_files_talas', 'key_form_data': 'FilesTala', 'content_files': 'content_files_talas', 'value_data_name_file': 'name_file_tala'}: {'input': 'arquivo_dwg_chumbs', 'forms_file': 'forms_files_chumbs', 'key_form_data': 'FilesChumbs', 'content_files': 'content_files_chumbs', 'value_data_name_file': 'name_file_chumbs'}
+    let ids_elements
+    if(talas_chumbs === 'TALAS'){
+        ids_elements = {'input': 'arquivo_dwg_tala', 'forms_file': 'forms_files_talas', 'key_form_data': 'FilesTala', 'content_files': 'content_files_talas', 'value_data_name_file': 'name_file_tala'}
+    }else if(talas_chumbs === 'CHUMBADORES'){
+        ids_elements = {'input': 'arquivo_dwg_chumbs', 'forms_file': 'forms_files_chumbs', 'key_form_data': 'FilesChumbs', 'content_files': 'content_files_chumbs', 'value_data_name_file': 'name_file_chumbs'}
+    }else{
+        ids_elements = {'input': 'arquivo_dwg_band_elet', 'forms_file': 'forms_files_band_elet', 'key_form_data': 'FilesBandElet', 'content_files': 'content_files_band_elet', 'value_data_name_file': 'name_file_band_elet'}
+    }
     let form_file = document.getElementById(ids_elements['forms_file']);
     let input_file = document.getElementById(ids_elements['input']);
     let element_content_files = document.getElementById(ids_elements['content_files'])
@@ -724,13 +731,29 @@ function SendFilesDwgTalasChumbs(talas_chumbs){
 }
 
 function ReturnKeyInFormData(talas_chumbs){
-    return talas_chumbs === 'TALAS'? 'FilesTala' : 'FilesChumbs'
+    if(talas_chumbs === 'TALAS'){
+        return 'FilesTala'
+    }else if(talas_chumbs === 'CHUMBADORES'){
+        return 'FilesChumbs'
+    }else{
+        return 'FilesBandElet'
+    }
 }
 
 function GetAndVerifDatasFilesTalasChumbs(talas_chumbs){
     let key_in_form_data = ReturnKeyInFormData(talas_chumbs)
-    let word_patterns_in_ids = talas_chumbs === 'TALAS'? 'tala' : 'chumbs'
-    let value_data_name_file = talas_chumbs === 'TALAS'? 'name_file_tala' : 'name_file_chumbs'
+    let word_patterns_in_ids
+    let value_data_name_file
+    if(talas_chumbs === 'TALAS'){
+        word_patterns_in_ids = 'tala'
+        value_data_name_file = 'name_file_tala'
+    }else if(talas_chumbs === 'CHUMBADORES'){
+        word_patterns_in_ids = 'chumbs'
+        value_data_name_file = 'name_file_chumbs'
+    }else{
+        word_patterns_in_ids = 'band_elet'
+        value_data_name_file = 'name_file_band_elet'
+    }
     let x_rodape = document.getElementById(word_patterns_in_ids + '_x_footer').value === '' ? 0 : document.getElementById(word_patterns_in_ids + '_x_footer').value
     let y_rodape = document.getElementById(word_patterns_in_ids + '_y_footer').value === '' ? 0 : document.getElementById(word_patterns_in_ids + '_y_footer').value
     let x_table = document.getElementById(word_patterns_in_ids + '_x_table').value === '' ? 0 : document.getElementById(word_patterns_in_ids + '_x_table').value
@@ -786,12 +809,26 @@ function ClickTalasChumbsExists(id_talas_chumbs, img_jinja){
 }
 
 function MarkIdSelectedTalasChumbs(talas_chumbs, id){
-    let id_input = talas_chumbs === 'TALAS' ? 'tala_exists_selected' : 'chumbs_exists_selected'
+    let id_input
+    if(talas_chumbs === 'TALAS'){
+        id_input = 'tala_exists_selected'
+    }else if(talas_chumbs === 'CHUMBADORES'){
+        id_input = 'chumbs_exists_selected'
+    }else{
+        id_input = 'band_elet_exists_selected'
+    }
     document.getElementById(id_input).value = id
 }
 
 function GetIdSelectedTalasChumbs(talas_chumbs){
-    let id_input = talas_chumbs === 'TALAS' ? 'tala_exists_selected' : 'chumbs_exists_selected'
+    let id_input
+    if(talas_chumbs === 'TALAS'){
+        id_input = 'tala_exists_selected'
+    }else if(talas_chumbs === 'CHUMBADORES'){
+        id_input = 'chumbs_exists_selected'
+    }else{
+        id_input = 'band_elet_exists_selected'
+    }
     return document.getElementById(id_input).value === '' ? null : document.getElementById(id_input).value
 }
 function ReturnListNameFilesInDropZone(value_data_name_file){
@@ -804,13 +841,27 @@ function ReturnListNameFilesInDropZone(value_data_name_file){
 }
 
 function ShowImgDwgInTalasChumbs(img_base_64, talas_chumbs){
-    let id_element_img = talas_chumbs === 'TALAS' ? 'img_dwg_tala' : 'img_dwg_chumbs'
+    let id_element_img
+    if(talas_chumbs === 'TALAS'){
+        id_element_img = 'img_dwg_tala'
+    }else if(talas_chumbs === 'CHUMBADORES'){
+        id_element_img = 'img_dwg_chumbs'
+    }else{
+        id_element_img = 'img_dwg_band_elet'
+    }
     document.getElementById(id_element_img).src = `data:image/png;base64,${img_base_64}`
 }
 
 function FillDatasFileTalasChumbsInDropzone(medidas, name_file, talas_chumbs, img_jinja, id_selected){
     MarkIdSelectedTalasChumbs(talas_chumbs, id_selected)
-    let dict_aux = talas_chumbs === 'TALAS' ? {'pattern_in_id': 'tala', 'value_data_name_file': 'name_file_tala', 'id_element_files': 'content_files_talas', 'form_files': 'forms_files_talas'} : {'pattern_in_id': 'chumbs', 'value_data_name_file': 'name_file_chumbs', 'id_element_files': 'content_files_chumbs', 'form_files': 'forms_files_chumbs'}
+    let dict_aux
+    if(talas_chumbs === 'TALAS'){
+        dict_aux = {'pattern_in_id': 'tala', 'value_data_name_file': 'name_file_tala', 'id_element_files': 'content_files_talas', 'form_files': 'forms_files_talas'}
+    }else if(talas_chumbs === 'CHUMBADORES'){
+        dict_aux = {'pattern_in_id': 'chumbs', 'value_data_name_file': 'name_file_chumbs', 'id_element_files': 'content_files_chumbs', 'form_files': 'forms_files_chumbs'}
+    }else{
+        dict_aux = {'pattern_in_id': 'band_elet', 'value_data_name_file': 'name_file_band_elet', 'id_element_files': 'content_files_band_elet', 'form_files': 'forms_files_band_elet'}
+    }
     let inner_html_file = `
                         <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12 mx-auto input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown hover_dwgs_gerenciar_tipicos mb-2">
                             <div class="input-group-prepend my-auto px-1">
@@ -868,7 +919,14 @@ function DeleteFileTalasChumbsExists(id){
 }
 
 function ReturnIdContainerTalasChumbs(talas_chumbs){
-    return talas_chumbs === 'TALAS' ? 'content_talas' : 'content_chumbs'
+    
+    if(talas_chumbs === 'TALAS'){
+        return 'content_talas'
+    }else if(talas_chumbs === 'CHUMBADORES'){
+        return 'content_chumbs'
+    }else{
+        return "content_bandeja_eletrocalhas"
+    }
 }
 
 function FilterFilesExistsTalasChumbs(id_content_files, value_input){

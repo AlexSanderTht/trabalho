@@ -1236,7 +1236,7 @@ CREATE TABLE IF NOT EXISTS tb_plano_de_corte_cabos_lixeira (
 
 CREATE TABLE IF NOT EXISTS tb_gt_files_talas_chumb(
     tb_gt_ftc_id int auto_increment,
-    tb_gt_ftc_tipo enum('TALAS', 'CHUMBADORES') not null,
+    tb_gt_ftc_tipo enum('TALAS', 'CHUMBADORES', 'BAND_ELET') not null,
     tb_gt_ftc_dir_dwg varchar(255) not null,
     tb_gt_ftc_img_dwg varchar(255) not null,
     tb_gt_ftc_rodape_x float not null,

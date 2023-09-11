@@ -114,7 +114,9 @@ function SendTalasCheckedInOs(){
 
 async function FillAllChumbsInContainer(){
     let all_chumbs = await RequestAllChumbs()
+    let all_band_elet = await RequestAllBandElet()
     FillContainerChumbs(all_chumbs)
+    FillContainerChumbs(all_band_elet, 'band_elet')
 }
 
 async function RequestAllChumbs(){
@@ -134,17 +136,34 @@ async function RequestAllChumbs(){
     return datas_return
 }
 
-function FillContainerChumbs(all_chumbs){
+async function RequestAllBandElet(){
+    var datas_return
+    await $.ajax({
+        type: "GET",
+        headers: {'X-CSRFToken': csrftoken_talas_chumbs},
+        url: "/app/eletrica/a1pro/GerenciarTalasChumbsOs/GChumbsAllChumbs/",
+        dataType: 'json',
+        data: {},
+        success: function (data) {
+            datas_return = data['bnad_elet_groups']
+        },
+        failure: function (error) {
+        },
+    });
+    return datas_return
+}
+
+function FillContainerChumbs(all_chumbs, type_chumb='chumbs') {
     let inner_html_container = ``
-    for(let group in all_chumbs){
+    for (let group in all_chumbs) {
         let card_body = ``
         let id_header = 'card_header_' + group
         let id_collapse_body = 'collapse_' + group
         let name_checkbox = 'radios_' + group
-        for (let i = 0; i <all_chumbs[group].length;i++){
+        for (let i = 0; i < all_chumbs[group].length; i++) {
             let obj_file = all_chumbs[group][i]
-            let check = obj_file['check']?`checked`:``
-            card_body += `<input type="radio" name="${name_checkbox}" onclick="ShowImgDwgGerenciarTalas(${obj_file['id_file']}, 'chumbs')" value="${obj_file['id_file']}" ${check}>
+            let check = obj_file['check'] ? `checked` : ``
+            card_body += `<input type="radio" name="${name_checkbox}" onclick="ShowImgDwgGerenciarTalas(${obj_file['id_file']}, '${type_chumb}')" value="${obj_file['id_file']}" ${check}>
                           <label>${obj_file['name_file']}</label><br>`
         }
         inner_html_container += `<div class="card mb-1" title="${group}">
@@ -163,11 +182,22 @@ function FillContainerChumbs(all_chumbs){
                                     </div>
                                 </div>`
     }
-    document.getElementById('content_cards_tipicos_chumbs').innerHTML = inner_html_container
+    if (type_chumb === 'chumbs') {
+        document.getElementById('content_cards_tipicos_chumbs').innerHTML = inner_html_container
+    } else {
+        document.getElementById('content_cards_tipicos_band_elet').innerHTML = inner_html_container
+    }
+
 }
 
-function GetFilesSelectedInChumbsOs(){
-    let input = document.querySelectorAll("#content_cards_tipicos_chumbs .collapse input[type='radio']");
+function GetFilesSelectedInChumbsOs(type_chumb='chumbs'){
+    let input
+    if(type_chumb==='chumbs'){
+         input = document.querySelectorAll("#content_cards_tipicos_chumbs .collapse input[type='radio']");
+    }else{
+        input = document.querySelectorAll("#content_cards_tipicos_band_elet .collapse input[type='radio']");
+    }
+
     var list_chumbs_in_os = []
     for(let i = 0; i < input.length; i++){
         if (input[i].checked) {
@@ -177,8 +207,8 @@ function GetFilesSelectedInChumbsOs(){
     return list_chumbs_in_os
 }
 
-function SendFilesCheckedChumbs(){
-    let files_checked = GetFilesSelectedInChumbsOs()
+function SendFilesCheckedChumbs(type_chumb='chumbs'){
+    let files_checked = GetFilesSelectedInChumbsOs(type_chumb)
     $.ajax({
         type: "POST",
         headers: {'X-CSRFToken': csrftoken_talas_chumbs},
