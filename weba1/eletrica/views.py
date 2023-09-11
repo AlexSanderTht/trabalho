@@ -997,7 +997,7 @@ class ListaCabos(View):
         else:
             file_rota = f'{file}\\{name_file}'
         try:
-            # function = file_import_rotas(file_rota, dict_dist, request.COOKIES['OS'], request.COOKIES['Area'])
+            #function = file_import_rotas(file_rota, request.COOKIES['OS'], request.COOKIES['Area'], debug=True)
             function = file_import_rotas.delay(file_rota, request.COOKIES['OS'], request.COOKIES['Area'])
             save_task_user_id(function)
             return JsonResponse({'task_id': function.id})

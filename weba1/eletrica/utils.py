@@ -5196,7 +5196,11 @@ def file_import_rotas(self, file, OS, Area, debug=False):
         return {'error': str_list}
 
     # Define o tipo inteiro para as coluna ID e comprimento
-    df = df.astype({'ID': int, 'Comprimento': int})
+    df['Comprimento'] = [convert_to_int(i) for i in df['Comprimento']]
+    df['ID'] = [convert_to_int(i) for i in df['ID']]
+    for i in df['ID']:
+        if i == 0:
+            return {'error': 'ID com valor zero!'}
 
     # Retorna mensagem e status de progresso via Celery
     if not debug:
@@ -6183,3 +6187,27 @@ def gera_book_excel_memorial(self, list_files, debug=False):
     zip_file = zip_path(tmp)
     return zip_file
 
+
+def convert_to_int(numb):
+    """
+    Função para converter um numero para inteiro e retornar zero caso não seja possivel
+    :param numb: str() valor a ser convertido
+    :return: int() valor convertido
+    """
+    try:
+        return int(numb)
+    except ValueError:
+        return 0
+
+
+def convert_to_float(string):
+    """
+    Função para converter uma string em float
+    :param string: str() valor a ser convertido
+    :return: float() valor convertido
+    """
+    try:
+        value = float(str(string).replace(",", '.').replace('-', '0'))
+    except ValueError:
+        value = 0
+    return value

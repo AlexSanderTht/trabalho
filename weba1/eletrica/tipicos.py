@@ -10,6 +10,7 @@ from openpyxl.utils import get_column_letter
 from openpyxl import load_workbook
 from a1hub.utils import create_path, zip_path
 from a1hub.models import TbPerson
+from .utils import *
 from pyodbc import connect
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
@@ -1178,18 +1179,6 @@ def register_file_block_insert(self, file, bloco, debug=False):
     return f'Arquivo do bloco {bloco} salvo com sucesso!!'
 
 
-def convert_to_float(string):
-    """
-    Função para converter uma string em float
-    :param string: str() valor a ser convertido
-    :return: float() valor convertido
-    """
-    try:
-        value = float(str(string).replace(",", '.').replace('-', '0'))
-    except ValueError:
-        value = 0
-    return value
-
 @shared_task(bind=True, name='eletrica.register_file_block_insert_band_elet')
 def register_file_block_insert_band_elet(self, file, dict_block, debug=False):
     bloco = dict_block['nome_tipico']
@@ -1526,18 +1515,6 @@ def register_update_tipo_mat_fc(datas_front):
     ObjTipoMatFC.tb_tm_fc_fix = datas_front['fix']
     ObjTipoMatFC.save()
     return f"{datas_front['nome']} salvo!!"
-
-
-def convert_to_int(numb):
-    """
-    Função para converter um numero para inteiro e retornar zero caso não seja possivel
-    :param numb: str() valor a ser convertido
-    :return: int() valor convertido
-    """
-    try:
-        return int(numb)
-    except ValueError:
-        return 0
 
 
 def copy_block(path_block_to_copy, name_file):
