@@ -214,7 +214,7 @@ function SendFilesCheckedChumbs(type_chumb='chumbs'){
         headers: {'X-CSRFToken': csrftoken_talas_chumbs},
         url: "/app/eletrica/a1pro/GerenciarTalasChumbsOs/GChumbsAllChumbs/",
         dataType: 'json',
-        data: {'chumbs_checked': JSON.stringify(files_checked)},
+        data: {'chumbs_checked': JSON.stringify(files_checked), 'type_chumb': JSON.stringify(type_chumb)},
         success: function (data) {
             SwitchAlertGTalasChumbs(data['return'])
         },

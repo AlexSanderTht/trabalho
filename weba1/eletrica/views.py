@@ -3521,11 +3521,18 @@ class GChumbsAllChumbs(View):
     def post(self, request):
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
         list_id_chumbs = loads(request.POST.get('chumbs_checked'))
-        search_chumbs_in_os = TbGtChumbsOs.objects.filter(tb_gt_c_os_id_os=ObjOs)
+        type_chumbs = loads(request.POST.get('type_chumb'))
+        if type_chumbs == 'chumbs':
+            search_chumbs_in_os = TbGtChumbsOs.objects.filter(tb_gt_c_os_id_os=ObjOs, tb_gt_c_os_type='CHUMBADORES')
+        else:
+            search_chumbs_in_os = TbGtChumbsOs.objects.filter(tb_gt_c_os_id_os=ObjOs, tb_gt_c_os_type='BAND_ELET')
         for ObjChumbOs in search_chumbs_in_os:
             ObjChumbOs.delete()
         for id_chumbs in list_id_chumbs:
             ObjFileChumb = TbGtFilesTalasChumb.objects.get(pk=id_chumbs)
-            NewObjChumbOs = TbGtChumbsOs(tb_gt_c_os_id_os=ObjOs, tb_gt_c_os_id_chumb=ObjFileChumb)
+            if type_chumbs == 'chumbs':
+                NewObjChumbOs = TbGtChumbsOs(tb_gt_c_os_id_os=ObjOs, tb_gt_c_os_id_chumb=ObjFileChumb, tb_gt_c_os_type='CHUMBADORES')
+            else:
+                NewObjChumbOs = TbGtChumbsOs(tb_gt_c_os_id_os=ObjOs, tb_gt_c_os_id_chumb=ObjFileChumb, tb_gt_c_os_type='BAND_ELET')
             NewObjChumbOs.save()
         return JsonResponse({'return': F'Chumbadores marcados na OS: {ObjOs.tb_os_p_num}'})

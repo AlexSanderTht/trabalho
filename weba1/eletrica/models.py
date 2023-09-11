@@ -1380,6 +1380,7 @@ class TbGtChumbsOs(models.Model):
     tb_gt_c_os_id = models.AutoField(primary_key=True)
     tb_gt_c_os_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_gt_c_os_id_os')
     tb_gt_c_os_id_chumb = models.ForeignKey('TbGtFilesTalasChumb', models.DO_NOTHING, db_column='tb_gt_c_os_id_chumb')
+    tb_gt_c_os_type = models.CharField(max_length=11, blank=True, null=True)
 
     class Meta:
         managed = False
