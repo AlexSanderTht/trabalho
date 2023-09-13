@@ -1391,7 +1391,7 @@ def convert_empty_str_for_none(string):
 
 
 @shared_task(bind=True, name='eletrica.register_file_template_gt')
-def register_files_templates_gerenciar_tipicos(self, list_file_dwg, datas_items, debug=False):
+def register_files_templates_gerenciar_tipicos(self, list_file_dwg, medidas, id_chumb, quant_chumb, fix_perfil, datas_mats, debug=False):
     """
     Registra o TEMPLATE no diretorio especifico e transforma ele em imagem para exibição no front
     Parameters
@@ -1402,8 +1402,6 @@ def register_files_templates_gerenciar_tipicos(self, list_file_dwg, datas_items,
     :param debug: Controla o modo debug do celery
     :return: str() string de status
     """
-    #tipico = datas_items['nome']
-    items = datas_items['items']
     if not debug:
         progress = ProgressRecorder(register_files_templates_gerenciar_tipicos)
         progress.set_progress(1, 3, 'Verificando diretorios!')
@@ -1416,6 +1414,7 @@ def register_files_templates_gerenciar_tipicos(self, list_file_dwg, datas_items,
     if not os.path.exists(dir_path_templates):
         os.mkdir(dir_path_templates)
     index = 0
+    ObjChumb = TbGtFilesTalasChumb.objects.get(pk=id_chumb)
     for tipico_name, file_dwg in list_file_dwg.items():
         index += 1
         new_dir_file = os.path.join(dir_path_templates, f"{tipico_name}.dwg")
@@ -1431,44 +1430,42 @@ def register_files_templates_gerenciar_tipicos(self, list_file_dwg, datas_items,
         dir_img = convert_dwg_for_img([new_dir_file])
         template_selected = TbGtTemplates.objects.filter(tb_gt_tem_tipico=tipico_name)
 
-        if datas_items['fixacao_em_perfil']:
+        if fix_perfil:
             tipo_fixacao = fixacao_perfil
         else:
             tipo_fixacao = fixacao_perfilado
-
         if template_selected.exists():
             ObjTemplate = template_selected[first_element_queryset]
             ObjTemplate.tb_gt_tem_file = new_dir_file
             ObjTemplate.tb_gt_tem_tipico = tipico_name
             ObjTemplate.tb_gt_tem_img_template = dir_img
-            ObjTemplate.tb_gt_tem_x_footer = datas_items['x_footer']
-            ObjTemplate.tb_gt_tem_y_footer = datas_items['y_footer']
-            ObjTemplate.tb_gt_tem_x_table = datas_items['x_table']
-            ObjTemplate.tb_gt_tem_y_table = datas_items['y_table']
-            ObjTemplate.tb_gt_tem_x_logo = datas_items['x_logo']
-            ObjTemplate.tb_gt_tem_y_logo = datas_items['y_logo']
-            ObjTemplate.tb_gt_tem_vista_em_plata = datas_items['vista_em_planta']
+            ObjTemplate.tb_gt_tem_x_footer = medidas['x_footer']
+            ObjTemplate.tb_gt_tem_y_footer = medidas['y_footer']
+            ObjTemplate.tb_gt_tem_x_table = medidas['x_table']
+            ObjTemplate.tb_gt_tem_y_table = medidas['y_table']
+            ObjTemplate.tb_gt_tem_x_logo = medidas['x_logo']
+            ObjTemplate.tb_gt_tem_y_logo = medidas['y_logo']
             ObjTemplate.tb_gt_tem_fixacao = tipo_fixacao
-            search_items_delete = TbGtTemplatesItems.objects.filter(tb_gt_tem_i_id_file=ObjTemplate)
-            for ObjItemTemplate in search_items_delete:
-                ObjItemTemplate.delete()
+            ObjTemplate.tb_gt_tem_quant_chumbs = quant_chumb
+            ObjTemplate.tb_gt_tem_id_chumbs = ObjChumb
+            search_mats_delete = TbGtTemplatesMats.objects.filter(tb_gt_tem_mt_id_file=ObjTemplate)
+            for ObjMatTemplate in search_mats_delete:
+                ObjMatTemplate.delete()
         else:
-            ObjTemplate = TbGtTemplates(tb_gt_tem_file=new_dir_file, tb_gt_tem_tipico=tipico_name, tb_gt_tem_img_template=dir_img, tb_gt_tem_x_footer=datas_items['x_footer'],
-                                        tb_gt_tem_y_footer=datas_items['y_footer'], tb_gt_tem_x_table=datas_items['x_table'],
-                                        tb_gt_tem_y_table=datas_items['y_table'], tb_gt_tem_x_logo=datas_items['x_logo'],
-                                        tb_gt_tem_y_logo=datas_items['y_logo'], tb_gt_tem_vista_em_plata=datas_items['vista_em_planta'],
-                                        tb_gt_tem_fixacao=tipo_fixacao)
+            ObjTemplate = TbGtTemplates(tb_gt_tem_file=new_dir_file, tb_gt_tem_tipico=tipico_name, tb_gt_tem_img_template=dir_img, tb_gt_tem_x_footer=medidas['x_footer'],
+                                        tb_gt_tem_y_footer=medidas['y_footer'], tb_gt_tem_x_table=medidas['x_table'],
+                                        tb_gt_tem_y_table=medidas['y_table'], tb_gt_tem_x_logo=medidas['x_logo'],
+                                        tb_gt_tem_y_logo=medidas['y_logo'], tb_gt_tem_quant_chumbs=quant_chumb,
+                                        tb_gt_tem_fixacao=tipo_fixacao, tb_gt_tem_id_chumbs=ObjChumb)
         ObjTemplate.save()
-        for key, dict_item in items.items():
-            ObjMaterialSup = TbGerenciarTipicosMateriais.objects.get(pk=convert_to_int(dict_item['id_materiais']))
-            ObjGrupSup = TbGerenciarTipicosGrupos.objects.get(pk=convert_to_int(dict_item['id_grupo']))
-            ObjItemTemplate = TbGtTemplatesItems(tb_gt_tem_i_id_file=ObjTemplate,
-                                                 tb_gt_tem_i_num=key,
-                                                 tb_gt_tem_i_id_gt_mat=ObjMaterialSup,
-                                                 tb_gt_tem_i_id_gt_gp=ObjGrupSup,
-                                                 tb_gt_tem_i_quant=convert_to_int(dict_item['quantidade']))
-            ObjItemTemplate.save()
-
+        for id_gp in datas_mats:
+            ObjGp = TbGerenciarTipicosGrupos.objects.get(pk=id_gp)
+            for dict_mat in datas_mats[id_gp]:
+                ObjMat = TbGerenciarTipicosMateriais.objects.get(pk=dict_mat['id_mat'])
+                ObjMatTemplate = TbGtTemplatesMats(tb_gt_tem_mt_id_file=ObjTemplate, tb_gt_tem_mt_id_mat=ObjMat,
+                                                   tb_gt_tem_mt_mat_num=dict_mat['num_item'],
+                                                   tb_gt_tem_mt_id_gp=ObjGp, tb_gt_tem_mt_qnt_gp=dict_mat['quant_gp'])
+                ObjMatTemplate.save()
     return f'Tipicos cadastrados com sucesso!!'
 
 
@@ -1560,8 +1557,11 @@ def convert_dwgs_in_images_and_register(self, datas_forms, list_files, debug=Fal
     return f"Arquivos de {datas_forms['tala_chumbs']} registrados com sucesso!!"
 
 
-def order_chumbs_per_groups(ObjOs):
-    all_chumbs = TbGtFilesTalasChumb.objects.filter(tb_gt_ftc_tipo='CHUMBADORES')
+def order_chumbs_per_groups(ObjOs, type_chumb='CHUMBADORES'):
+    if type_chumb == 'CHUMBADORES':
+        all_chumbs = TbGtFilesTalasChumb.objects.filter(tb_gt_ftc_tipo='CHUMBADORES')
+    else:
+        all_chumbs = TbGtFilesTalasChumb.objects.filter(tb_gt_ftc_tipo='BAND_ELET')
     list_groups = list(set([os.path.basename(ObjChumbs.tb_gt_ftc_dir_dwg).split('_')[0].replace('.dwg', '') for ObjChumbs in all_chumbs]))
     dict_return = {gp: [] for gp in list_groups}
     for ObjChumbs in all_chumbs:
