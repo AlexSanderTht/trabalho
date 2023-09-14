@@ -3,6 +3,27 @@
 {% block head %}
 <title>Plano de Cortes</title>
 {% endblock %}
+
+{% block help %}
+<b>1.	Geraçao de plano de corte</b></br>
+1.1.	Busca cabos na lista de cabos;</br>
+1.2.	Busca bobinas compativeis com os cabos;</br>
+1.3.	Dimensiona os cabos conforme a bobina;</br>
+1.4.	Registra bobinas e cabos no plano;</br>
+1.5.	Gera o plano de corte excel(.xlsx) com os logs de erros (.txt).</br>
+
+<b>2.	Atualização de plano de corte</b></br>
+2.1.	Verifica alterações nos cabos;</br>
+2.1.1.	Busca bobinas compativeis;</br>
+2.1.2.	Dimensiona os cabos conforme a bobina;</br>
+2.1.3.	Atualiza as informações dos cabos(se consolidado sobe REV.);</br>
+2.1.4.	Registra o histórico de exclusão;</br>
+2.2.	Busca cabos na lista de cabos (exceto os já existentes);</br>
+2.2.1.	Atualiza as informações dos cabos(se consolidado sobe REV.);</br>
+2.2.2.	Registra o histórico de exclusão;</br>
+2.3.	Gera o plano de corte excel(.xlsx) com os logs de erros (.txt).</br>
+{% endblock %}
+
 {% block main %}
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 <style>
