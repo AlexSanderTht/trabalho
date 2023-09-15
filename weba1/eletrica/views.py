@@ -2075,7 +2075,8 @@ class GerenciarTipicos(View):
 
     @verify_user(tool='GerenciarTipicos')
     def get(self, request):
-        context = {'Blocos': {}, 'BandEletr': list(), 'Templates': {}, 'TALAS': {}, 'CHUMBADORES': {}, 'GRUPOS_TEMPLATES': {},  'BAND_ELET': {}}
+        context = {'Blocos': {}, 'BandEletr': list(), 'Templates': {}, 'TALAS': {}, 'CHUMBADORES': {},
+                   'GRUPOS_TEMPLATES': {}, 'GRUPOS_TEMPLATES_TALAS': {},  'BAND_ELET': {}, 'CHUMBS_UNIQ': {}}
         for ObjBlock in TbBlocksTipicosInsercao.objects.all():
             context['Blocos'][ObjBlock.tb_blocks_in_bloco] = {}
             context['Blocos'][ObjBlock.tb_blocks_in_bloco]['id'] = ObjBlock.pk
@@ -2091,8 +2092,17 @@ class GerenciarTipicos(View):
             context['Templates'][ObjTemplate.pk] = ObjTemplate.tb_gt_tem_tipico
         for ObjTalaChumbs in TbGtFilesTalasChumb.objects.all():
             context[ObjTalaChumbs.tb_gt_ftc_tipo][ObjTalaChumbs.pk] = ospath.basename(ObjTalaChumbs.tb_gt_ftc_dir_dwg)
-        for ObjGp in TbGerenciarTipicosGrupos.objects.all():
-            context['GRUPOS_TEMPLATES'][ObjGp.pk] = ObjGp.tb_gt_gp_nome
+        for ObjGp in TbGerenciarTipicosGrupos.objects.filter(~Q(tb_gt_gp_tipo_grupo='TALAS')):
+            context['GRUPOS_TEMPLATES'][ObjGp.pk] = ObjGp.tb_gt_gp_nome + f' - (Tipo: {ObjGp.tb_gt_gp_tipo_grupo})'
+        for ObjGp in TbGerenciarTipicosGrupos.objects.filter(tb_gt_gp_tipo_grupo='TALAS'):
+            context['GRUPOS_TEMPLATES_TALAS'][ObjGp.pk] = ObjGp.tb_gt_gp_nome + f' - (Tipo: {ObjGp.tb_gt_gp_tipo_grupo})'
+        objs_chumbs = TbGtFilesTalasChumb.objects.filter(tb_gt_ftc_tipo__in=['CHUMBADORES'])
+        if objs_chumbs.exists():
+            name_chumbs = list(set([str(ospath.basename(i.tb_gt_ftc_dir_dwg)).split('_')[0] for i in objs_chumbs]))
+        else:
+            name_chumbs = list()
+        for index, name_chumb in enumerate(name_chumbs):
+            context['CHUMBS_UNIQ'][index] = name_chumb
         return render(request, 'eletrica/GerenciarTipicos.html', context)
 
     def post(self, request):
@@ -2219,9 +2229,10 @@ class AllDatasGrupos(View):
         if datas_front['selected']:
             ObjGrupo = TbGerenciarTipicosGrupos.objects.get(pk=datas_front['selected'])
             ObjGrupo.tb_gt_gp_nome = datas_front['nome']
+            ObjGrupo.tb_gt_gp_tipo_grupo = datas_front['tipo_gp']
             action = 'atualizado'
         else:
-            ObjGrupo = TbGerenciarTipicosGrupos(tb_gt_gp_nome=datas_front['nome'])
+            ObjGrupo = TbGerenciarTipicosGrupos(tb_gt_gp_nome=datas_front['nome'], tb_gt_gp_tipo_grupo=datas_front['tipo_gp'])
             action = 'criado'
         ObjGrupo.save()
         return JsonResponse({'return': f'Grupo {action} com sucesso!!'})
@@ -2231,7 +2242,7 @@ class DatasGrupos(View):
 
     def get(self, request, id_grupo):
         ObjGrupo = TbGerenciarTipicosGrupos.objects.get(pk=id_grupo)
-        return JsonResponse({'return': ObjGrupo.tb_gt_gp_nome})
+        return JsonResponse({'nome_gp': ObjGrupo.tb_gt_gp_nome, 'tipo_gp': ObjGrupo.tb_gt_gp_tipo_grupo})
 
     def delete(self, request, id_grupo):
         ObjGrupo = TbGerenciarTipicosGrupos.objects.get(pk=id_grupo)
@@ -2406,7 +2417,7 @@ class GroupsInTemplate(View):
         ObjTemplate = TbGtTemplates.objects.get(pk=id_template)
         all_gps = list({ObjTemMat.tb_gt_tem_mt_id_gp.pk for ObjTemMat in TbGtTemplatesMats.objects.filter(tb_gt_tem_mt_id_file=ObjTemplate)})
         return JsonResponse({'all_gps': all_gps, 'fix_band': ObjTemplate.tb_gt_tem_fixacao,
-                             'id_chumb': ObjTemplate.tb_gt_tem_id_chumbs.pk, 'quant_chumb': ObjTemplate.tb_gt_tem_quant_chumbs})
+                             'id_chumb': ObjTemplate.tb_gt_tem_chumbs, 'quant_chumb': ObjTemplate.tb_gt_tem_quant_chumbs})
 
 
 class GerarTipicosTemplates(View):
@@ -2459,7 +2470,7 @@ class DatasTemplateSelectedGt(View):
                        'x_footer': ObjTemplate.tb_gt_tem_x_footer,
                        'y_footer': ObjTemplate.tb_gt_tem_y_footer, 'x_table': ObjTemplate.tb_gt_tem_x_table,
                        'y_table': ObjTemplate.tb_gt_tem_y_table, 'x_logo': ObjTemplate.tb_gt_tem_x_logo,
-                       'y_logo': ObjTemplate.tb_gt_tem_y_logo, 'id_chumb': ObjTemplate.tb_gt_tem_id_chumbs.pk,
+                       'y_logo': ObjTemplate.tb_gt_tem_y_logo, 'id_chumb': ObjTemplate.tb_gt_tem_chumbs,
                        'quant_chumb': ObjTemplate.tb_gt_tem_quant_chumbs,
                        'mats': {}}
         queryset_mats_in_template = TbGtTemplatesMats.objects.filter(tb_gt_tem_mt_id_file=ObjTemplate)
@@ -3011,6 +3022,7 @@ class AllDatasMatsGps(View):
         mats = [{'id': ObjMat.pk, 'nome': ObjMat.tb_gt_mat_nome} for ObjMat in TbGerenciarTipicosMateriais.objects.all()]
         queryset_mats_gps_normal = TbGerenciarTipicosGrupos.objects.all()
         dict_mats_gps_normal = {ObjGp.tb_gt_gp_nome: [] for ObjGp in queryset_mats_gps_normal}
+        dict_mats_gps_normal_tipo = {ObjGp.tb_gt_gp_nome: ObjGp.tb_gt_gp_tipo_grupo for ObjGp in queryset_mats_gps_normal}
         for ObjMatGp in TbGerenciarTipicosMatsGp.objects.filter(tb_gt_mt_gp_id_gp_band=None):
             dict_mats_gps_normal[ObjMatGp.tb_gt_mt_gp_id_gp.tb_gt_gp_nome].append({'pk': ObjMatGp.pk,
                                                                                     'id': ObjMatGp.tb_gt_mt_gp_id_mat.pk,
@@ -3027,6 +3039,7 @@ class AllDatasMatsGps(View):
                                                                                  'quant':ObjMatGp.tb_gt_mt_gp_quant})
         return JsonResponse({'datas_return': {'mats': mats,
                                               'mats_gp_normal': dict_mats_gps_normal,
+                                              'mats_gp_tipo': dict_mats_gps_normal_tipo,
                                               'mats_gp_band': dict_mats_gps_band}})
 
     def post(self, request):
@@ -3453,11 +3466,17 @@ class GTFilesDwgsTalasChumbs(View):
                     if file.is_file():
                         list_names_files_use.append(str(file))
         task = convert_dwgs_in_images_and_register.delay(datas_forms, list_names_files_use)
-        # task = convert_dwgs_in_images_and_register(datas_forms, list_names_files_use, debug=True)
+        #task = convert_dwgs_in_images_and_register(datas_forms, list_names_files_use, debug=True)
         return JsonResponse({'task_id': task.id})
 
     def get(self, request, id_tala_chumbs):
         ObjTalaChumbs = TbGtFilesTalasChumb.objects.get(pk=id_tala_chumbs)
+        group_talas  = '0'
+        if ObjTalaChumbs.tb_gt_ftc_tipo == 'TALAS':
+            ObjGroupTalas = TbGtTalasGroup.objects.filter(tb_gt_ta_gr_id_gt_ftc=ObjTalaChumbs)
+            if ObjGroupTalas.exists():
+                ObjGroupTalas = ObjGroupTalas[first_element_queryset]
+                group_talas = ObjGroupTalas.tb_gt_ta_gr_id_gt_gp.pk
         try:
             file = open(ObjTalaChumbs.tb_gt_ftc_img_dwg, 'rb')
             base_64_img = base64.b64encode(file.read()).decode()
@@ -3465,7 +3484,8 @@ class GTFilesDwgsTalasChumbs(View):
             base_64_img = empty_img
         medidas = {'x_footer': ObjTalaChumbs.tb_gt_ftc_rodape_x, 'y_footer': ObjTalaChumbs.tb_gt_ftc_rodape_y,
                    'x_table': ObjTalaChumbs.tb_gt_ftc_tabela_x, 'y_table': ObjTalaChumbs.tb_gt_ftc_tabela_y,
-                   'x_logo': ObjTalaChumbs.tb_gt_ftc_logo_x, 'y_logo': ObjTalaChumbs.tb_gt_ftc_logo_y}
+                   'x_logo': ObjTalaChumbs.tb_gt_ftc_logo_x, 'y_logo': ObjTalaChumbs.tb_gt_ftc_logo_y,
+                   'group_talas': group_talas}
         return JsonResponse({'img': base_64_img, 'name_file': ospath.basename(ObjTalaChumbs.tb_gt_ftc_dir_dwg),
                              'tipo': ObjTalaChumbs.tb_gt_ftc_tipo, 'medidas': medidas})
 
@@ -3556,7 +3576,7 @@ class GChumbsAllChumbs(View):
         for ObjChumbOs in search_chumbs_in_os:
             ObjChumbOs.delete()
         for id_chumbs in list_id_chumbs:
-            ObjFileChumb = TbGtFilesTalasChumb.objects.get(pk=id_chumbs)
+            ObjFileChumb = TbGtFilesTalasChumb.objects.get(pkJ=id_chumbs)
             if type_chumbs == 'chumbs':
                 NewObjChumbOs = TbGtChumbsOs(tb_gt_c_os_id_os=ObjOs, tb_gt_c_os_id_chumb=ObjFileChumb, tb_gt_c_os_type='CHUMBADORES')
             else:

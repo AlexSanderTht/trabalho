@@ -879,7 +879,7 @@ create table if not exists tb_gerenciar_tipicos_materiais(
 create table if not exists tb_gerenciar_tipicos_grupos(
     tb_gt_gp_id int auto_increment,
     tb_gt_gp_nome varchar(240) not null,
-    tb_gt_gp_tipo_grupo ENUM('NORMAL','FIXACAO','NIVEIS','UNITARIO') not null,
+    tb_gt_gp_tipo_grupo ENUM('NORMAL','FIXACAO','NIVEIS','UNITARIO', 'TALAS') not null,
     primary key(tb_gt_gp_id),
     unique key(tb_gt_gp_nome)
 );
@@ -948,11 +948,10 @@ create table if not exists tb_gt_templates(
     tb_gt_tem_y_table float not null,
     tb_gt_tem_x_logo float not null,
     tb_gt_tem_y_logo float not null,
-    tb_gt_tem_id_chumbs int not null,
+    tb_gt_tem_chumbs VARCHAR(100),
     tb_gt_tem_quant_chumbs int not null,
     tb_gt_tem_fixacao enum('PERFIL', 'PERFILADO') null,
     primary key(tb_gt_tem_id),
-    foreign key(tb_gt_tem_id_chumbs) references tb_gt_files_talas_chumb(tb_gt_ftc_id) on delete cascade,
     unique key(tb_gt_tem_tipico)
 );
 
@@ -1246,6 +1245,16 @@ CREATE TABLE IF NOT EXISTS tb_gt_files_talas_chumb(
     tb_gt_ftc_logo_x float not null,
     tb_gt_ftc_logo_y float not null,
     primary key(tb_gt_ftc_id)
+);
+
+create table if not exists tb_gt_talas_group(
+    tb_gt_ta_gr_id int auto_increment,
+    tb_gt_ta_gr_id_gt_ftc int not null,
+    tb_gt_ta_gr_id_gt_gp int not null,
+    primary key(tb_gt_ta_gr_id),
+    foreign key (tb_gt_ta_gr_id_gt_ftc) references tb_gt_files_talas_chumb(tb_gt_ftc_id) on delete cascade,
+    foreign key (tb_gt_ta_gr_id_gt_gp) references tb_gerenciar_tipicos_grupos(tb_gt_gp_id) on delete cascade,
+    unique key(tb_gt_ta_gr_id_gt_ftc)
 );
 
 CREATE TABLE IF NOT EXISTS tb_gt_talas_os(

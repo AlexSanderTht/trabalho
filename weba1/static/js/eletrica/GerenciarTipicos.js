@@ -195,17 +195,18 @@ async function AddGroupInTemplate(id_template=null){
                                       </div>`
             }
             let value_quant_gp = quant_gp === null ? '': quant_gp
-            let content_html_tipo_gp = datas_gp['tipo_gp'] === 'FIXACAO' || datas_gp['tipo_gp'] === 'NORMAL' ? `<input type="number" class="form-control form-control-sm" value="${value_quant_gp}">`:datas_gp['tipo_gp']
-            document.getElementById('templates_groups_add').innerHTML += `<div class="container-fluid mt-1">
-                                                                                        <div class="row col-12 radius_10 ${ReturnClassBgGpTemplates(datas_gp['tipo_gp'])} ml-3" title="${gp}">
+            let content_html_tipo_gp = datas_gp['tipo_gp'] === 'FIXACAO' || datas_gp['tipo_gp'] === 'NORMAL' ? `<input type="number" class="form-control form-control-sm" title="${datas_gp['tipo_gp']}" value="${value_quant_gp}">`:datas_gp['tipo_gp']
+            document.getElementById('templates_groups_add').insertAdjacentHTML(
+                'beforeend',`<div class="container-fluid mt-1">
+                                                                                        <div class="row col-12 radius_10 ${ReturnClassBgGpTemplates(datas_gp['tipo_gp'])} ml-3" >
                                                                                             <div class="col-1 d-flex align-items-center">
                                                                                                 <i class="fa-solid fa-xmark hover_dwgs_talas_chumbs_os" onclick="DeleteGroupInTemplate(this)"></i>
                                                                                             </div>
                                                                                             <div class="col-7 d-flex align-items-center text-truncate">
-                                                                                                ${datas_gp['gp_name']}
+                                                                                                ${datas_gp['gp_name']}  - (Tipo: ${datas_gp['tipo_gp']})
                                                                                             </div>
                                                                                             <div class="col-1 d-flex align-items-center">
-                                                                                                X
+                                                                                                
                                                                                             </div>
                                                                                             <div class="col-3 d-flex justify-content-end my-2" title="${datas_gp['tipo_gp']}">
                                                                                                 ${content_html_tipo_gp}
@@ -216,6 +217,7 @@ async function AddGroupInTemplate(id_template=null){
                                                                                             ${container_mats_gp}
                                                                                         </div>
                                                                                     </div>`
+            );
 
         }else {
             SwitchAlertGt("Já existe esse grupo no template!!", true)
@@ -744,6 +746,7 @@ function GetAndVerifDatasFilesTalasChumbs(talas_chumbs){
     let key_in_form_data = ReturnKeyInFormData(talas_chumbs)
     let word_patterns_in_ids
     let value_data_name_file
+    let errors = []
     if(talas_chumbs === 'TALAS'){
         word_patterns_in_ids = 'tala'
         value_data_name_file = 'name_file_tala'
@@ -754,6 +757,13 @@ function GetAndVerifDatasFilesTalasChumbs(talas_chumbs){
         word_patterns_in_ids = 'band_elet'
         value_data_name_file = 'name_file_band_elet'
     }
+    let group_talas = ''
+    if(talas_chumbs === 'TALAS'){
+        group_talas = document.getElementById('grupos_files_talas').value
+        if(group_talas === "0"){
+            errors.push("É necessário selecionar o grupo de talas!")
+        }
+    }
     let x_rodape = document.getElementById(word_patterns_in_ids + '_x_footer').value === '' ? 0 : document.getElementById(word_patterns_in_ids + '_x_footer').value
     let y_rodape = document.getElementById(word_patterns_in_ids + '_y_footer').value === '' ? 0 : document.getElementById(word_patterns_in_ids + '_y_footer').value
     let x_table = document.getElementById(word_patterns_in_ids + '_x_table').value === '' ? 0 : document.getElementById(word_patterns_in_ids + '_x_table').value
@@ -762,7 +772,7 @@ function GetAndVerifDatasFilesTalasChumbs(talas_chumbs){
     let y_logo = document.getElementById(word_patterns_in_ids + '_y_logo').value === '' ? 0 : document.getElementById(word_patterns_in_ids + '_y_logo').value
     let names_files = ReturnListNameFilesInDropZone(value_data_name_file)
     let id_file_selected = GetIdSelectedTalasChumbs(talas_chumbs)
-    var errors = []
+
     if(FilesTalasChumbs.get(key_in_form_data) === null){
         errors.push('Arquivo DWG')
     }
@@ -782,7 +792,8 @@ function GetAndVerifDatasFilesTalasChumbs(talas_chumbs){
             'y_logo': y_logo,
             'key_form_data': key_in_form_data,
             'tala_chumbs': talas_chumbs,
-            'id_file_selected': id_file_selected
+            'id_file_selected': id_file_selected,
+            'group_talas': group_talas
         }
     }
     else{
@@ -856,6 +867,7 @@ function FillDatasFileTalasChumbsInDropzone(medidas, name_file, talas_chumbs, im
     MarkIdSelectedTalasChumbs(talas_chumbs, id_selected)
     let dict_aux
     if(talas_chumbs === 'TALAS'){
+        document.getElementById('grupos_files_talas').value = medidas['group_talas']
         dict_aux = {'pattern_in_id': 'tala', 'value_data_name_file': 'name_file_tala', 'id_element_files': 'content_files_talas', 'form_files': 'forms_files_talas'}
     }else if(talas_chumbs === 'CHUMBADORES'){
         dict_aux = {'pattern_in_id': 'chumbs', 'value_data_name_file': 'name_file_chumbs', 'id_element_files': 'content_files_chumbs', 'form_files': 'forms_files_chumbs'}
@@ -897,6 +909,7 @@ function ClearDropzoneTalasChumbs(talas_chumbs){
     document.getElementById(dict_aux['pattern_in_id'] + '_y_table').value = ''
     document.getElementById(dict_aux['pattern_in_id'] + '_x_logo').value = ''
     document.getElementById(dict_aux['pattern_in_id'] + '_y_logo').value = ''
+    document.getElementById('grupos_files_talas').value = 0
     MarkIdSelectedTalasChumbs(talas_chumbs, '')
 
 }
@@ -953,22 +966,35 @@ function ReturnClassBgGpTemplates(tipo_gp){
     let class_return
     if(tipo_gp === 'FIXACAO'){
         class_return = 'bg-info'
-    }
-    else if(tipo_gp === 'NIVEIS'){
+    }else if(tipo_gp === 'NIVEIS'){
         class_return = 'bg-danger'
-    }
-    else if(tipo_gp === 'UNITARIO'){
+    }else if(tipo_gp === 'UNITARIO'){
         class_return = 'bg-warning'
-    }
-    else{
+    }else if(tipo_gp === 'TALAS'){
+        class_return = 'bg-light'
+    }else{
         class_return = 'bg-success'
     }
     return class_return
 }
 
+
+function contains(arr, key, val) {
+  for (var i = 0; i < arr.length; i++) {
+    if (arr[i][key] === val) return true;
+  }
+  return false;
+}
+
+
 function GetMatsInTemplates(){
     let dict_return = {}
     let elements_gp = document.getElementById('templates_groups_add').children
+    let list_of_itens = {}
+    let num_item
+    let nome_mat
+    let list_of_erros = []
+    let list_of_errors = []
     for (let i = 0; i <elements_gp.length;i++){
         let gp = elements_gp[i].children[0].title
         dict_return[gp] = []
@@ -980,17 +1006,39 @@ function GetMatsInTemplates(){
         }
         let all_mats_in_gp = elements_gp[i].children[1].children
         for (let j = 0; j <all_mats_in_gp.length;j++){
+            num_item = all_mats_in_gp[j].children[0].children[0].value
+            nome_mat = all_mats_in_gp[j].children[1].children[0].innerText
             dict_return[gp].push({'id_mat': all_mats_in_gp[j].title,
-                'num_item': all_mats_in_gp[j].children[0].children[0].value,
-                'quant_gp': quant_gp, 'nome_mat': all_mats_in_gp[j].children[1].children[0].innerText})
-        }
+                'num_item': num_item,
+                'quant_gp': quant_gp, 'nome_mat': nome_mat})
+            if (num_item in list_of_itens){
+                if(list_of_itens[num_item] !== nome_mat){
+                     list_of_errors.push(`ERROR: item ${num_item} associado a materiais diferentes: ${list_of_itens[num_item]}---${nome_mat}`)
+                }
 
+            }else{
+                list_of_itens[num_item] =  nome_mat
+            }
+
+        }
     }
-    return dict_return
+    if(elements_gp.length === 0)
+    {
+       return [false, ['Não há Grupos']]
+    }else if(list_of_errors.length === 0 ){
+        return [true, dict_return]
+    }else{
+        return [false, list_of_errors]
+    }
+
 }
 
 function GetAndVerifyDatasMatsTemplates(){
     let datas_mats = GetMatsInTemplates()
+    if(datas_mats[0] === false){
+
+        return  datas_mats[1].join(',\n')
+    }
     let id_chumb = $('#chumbadores_templates').val()
     let quant_chumbs = document.getElementById('quant_chumbs_templates').value
     let x_footer = document.getElementById('templates_x_footer').value === '' ? 0 : document.getElementById('templates_x_footer').value

@@ -1398,7 +1398,7 @@ class TbGtTemplates(models.Model):
     tb_gt_tem_y_table = models.FloatField()
     tb_gt_tem_x_logo = models.FloatField()
     tb_gt_tem_y_logo = models.FloatField()
-    tb_gt_tem_id_chumbs = models.ForeignKey(TbGtFilesTalasChumb, models.DO_NOTHING, db_column='tb_gt_tem_id_chumbs')
+    tb_gt_tem_chumbs = models.CharField(max_length=100, blank=True, null=True)
     tb_gt_tem_quant_chumbs = models.IntegerField()
     tb_gt_tem_fixacao = models.CharField(max_length=9, blank=True, null=True)
 
@@ -1419,3 +1419,13 @@ class TbGtTemplatesMats(models.Model):
         managed = False
         db_table = 'tb_gt_templates_mats'
         unique_together = (('tb_gt_tem_mt_id_file', 'tb_gt_tem_mt_mat_num'),)
+
+
+class TbGtTalasGroup(models.Model):
+    tb_gt_ta_gr_id = models.AutoField(primary_key=True)
+    tb_gt_ta_gr_id_gt_ftc = models.OneToOneField(TbGtFilesTalasChumb, models.DO_NOTHING, db_column='tb_gt_ta_gr_id_gt_ftc')
+    tb_gt_ta_gr_id_gt_gp = models.ForeignKey(TbGerenciarTipicosGrupos, models.DO_NOTHING, db_column='tb_gt_ta_gr_id_gt_gp')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_gt_talas_group'
