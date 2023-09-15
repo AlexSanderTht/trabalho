@@ -34,7 +34,6 @@ function FillTablesCt(datas_tables, material_desc){
             if(title_str === undefined){
                 title_str = ''
             }
-            console.log(title_str)
             title_str = title_str.toString().replace('"','').replace("<",'').replace(">",'')
             tr += `<td title="${title_str}" class="text-nowrap">${datas_tables[col][i]}</td>`
         }
@@ -288,6 +287,7 @@ function ChangeElementFilterAllDatas(id_select_all_datas, title_filter, id_eleme
 
 async function GetValuesGrupos(){
     let nome = document.getElementById('nome_grupo_gt').value
+    let tipo_gp = document.getElementById('tipo_grupo_gt').value
     let tipo_selected = GetItemSelectedSelectMultiple('all_grupos_gt')
     var fields_error = []
     if(nome.length > 0 && nome.length <= 150){
@@ -301,7 +301,8 @@ async function GetValuesGrupos(){
     if(fields_error.length === 0){
         return {
             'nome': nome,
-            'selected': tipo_selected
+            'selected': tipo_selected,
+            'tipo_gp': tipo_gp
         }
     }
     else{
@@ -333,6 +334,7 @@ function VerifyOptionExistsSelect(id_select, inner_html, value){
 
 async function SendValuesGrupos(){
     let values = await GetValuesGrupos()
+    console.log(values)
     if(typeof values === "string"){
         return SwitchAlertCT('Campos inválidos: ' + values, true)
     }
@@ -366,7 +368,8 @@ function ClickGrupo(id_grupo){
         dataType: 'json',
         data: {},
         success: function (data) {
-            document.getElementById('nome_grupo_gt').value = data['return']
+            document.getElementById('nome_grupo_gt').value = data['nome_gp']
+            document.getElementById('tipo_grupo_gt').value = data['tipo_gp']
         },
         failure: function (error) {
         },
@@ -1004,10 +1007,36 @@ function FillSelectMatsInMatsGps(datas_mat){
     document.getElementById('mats_mats_gps_gt').innerHTML = options
 }
 
-function FillDatasGpsNormaisEBand(datas_grps, id_element_gp, tipo_gp){
+
+function ReturnClassBgGpTemplates(tipo_gp){
+    let class_return
+    if(tipo_gp === 'FIXACAO'){
+        class_return = 'bg-info'
+    }else if(tipo_gp === 'NIVEIS'){
+        class_return = 'bg-danger'
+    }else if(tipo_gp === 'UNITARIO'){
+        class_return = 'bg-warning'
+    }else if(tipo_gp === 'TALAS'){
+        class_return = 'bg-light'
+    }else{
+        class_return = 'bg-success'
+    }
+    return class_return
+}
+
+
+function FillDatasGpsNormaisEBand(datas_grps, id_element_gp, tipo_gp, tipo_grupo=null){
     let str_html = ``
     let title_str = ''
+    let style_tipo_gp = ''
+    let tipo_group_gp = ``
     for(let gp in datas_grps){
+        style_tipo_gp = 'bg-warning'
+
+        if (tipo_grupo !== null){
+            tipo_group_gp = `  -  (Tipo: ${tipo_grupo[gp]})`
+            style_tipo_gp = ReturnClassBgGpTemplates(tipo_grupo[gp])
+        }
         let mats_in_gp = datas_grps[gp]
         let str_html_mats_gp = ``
         for(let i = 0; i < mats_in_gp.length; i++){
@@ -1030,9 +1059,9 @@ function FillDatasGpsNormaisEBand(datas_grps, id_element_gp, tipo_gp){
                                  </div>`
         }
         str_html += `<div class="container mt-2">
-                        <div class="row radius_10 bg-warning mx-1" ondragover="DragOverInGp(event, this)" ondragleave="DragLeaveInGp(event, this)" ondrop="DropMatInGp(event, '${gp}', '${tipo_gp}')">
+                        <div class="row radius_10 ${style_tipo_gp} mx-1" ondragover="DragOverInGp(event, this)" ondragleave="DragLeaveInGp(event, this)" ondrop="DropMatInGp(event, '${gp}', '${tipo_gp}')">
                           <span class="ml-1 text-truncate">
-                            ${gp}
+                            ${gp}${tipo_group_gp}
                           </span>
                         </div>
         
@@ -1051,7 +1080,7 @@ function DragStartMatInMatsGps(event, id_mat){
 async function FillAllFormsMatsGps(){
     let datas_mats_gps = await RequestAllDatasMatsGps()
     FillSelectMatsInMatsGps(datas_mats_gps['mats'])
-    FillDatasGpsNormaisEBand(datas_mats_gps['mats_gp_normal'], 'gp_normal_mats_gps_gt', 'NORMAL')
+    FillDatasGpsNormaisEBand(datas_mats_gps['mats_gp_normal'], 'gp_normal_mats_gps_gt', 'NORMAL', datas_mats_gps['mats_gp_tipo'])
     FillDatasGpsNormaisEBand(datas_mats_gps['mats_gp_band'], 'gp_band_mats_gps_gt', 'ELETROCALHA/BANDEJA')
 }
 

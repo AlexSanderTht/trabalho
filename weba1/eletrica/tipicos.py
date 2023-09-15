@@ -1414,7 +1414,7 @@ def register_files_templates_gerenciar_tipicos(self, list_file_dwg, medidas, id_
     if not os.path.exists(dir_path_templates):
         os.mkdir(dir_path_templates)
     index = 0
-    ObjChumb = TbGtFilesTalasChumb.objects.get(pk=id_chumb)
+    name_chumb =id_chumb
     for tipico_name, file_dwg in list_file_dwg.items():
         index += 1
         new_dir_file = os.path.join(dir_path_templates, f"{tipico_name}.dwg")
@@ -1447,7 +1447,7 @@ def register_files_templates_gerenciar_tipicos(self, list_file_dwg, medidas, id_
             ObjTemplate.tb_gt_tem_y_logo = medidas['y_logo']
             ObjTemplate.tb_gt_tem_fixacao = tipo_fixacao
             ObjTemplate.tb_gt_tem_quant_chumbs = quant_chumb
-            ObjTemplate.tb_gt_tem_id_chumbs = ObjChumb
+            ObjTemplate.tb_gt_tem_chumbs = name_chumb
             search_mats_delete = TbGtTemplatesMats.objects.filter(tb_gt_tem_mt_id_file=ObjTemplate)
             for ObjMatTemplate in search_mats_delete:
                 ObjMatTemplate.delete()
@@ -1456,7 +1456,7 @@ def register_files_templates_gerenciar_tipicos(self, list_file_dwg, medidas, id_
                                         tb_gt_tem_y_footer=medidas['y_footer'], tb_gt_tem_x_table=medidas['x_table'],
                                         tb_gt_tem_y_table=medidas['y_table'], tb_gt_tem_x_logo=medidas['x_logo'],
                                         tb_gt_tem_y_logo=medidas['y_logo'], tb_gt_tem_quant_chumbs=quant_chumb,
-                                        tb_gt_tem_fixacao=tipo_fixacao, tb_gt_tem_id_chumbs=ObjChumb)
+                                        tb_gt_tem_fixacao=tipo_fixacao, tb_gt_tem_chumbs=name_chumb)
         ObjTemplate.save()
         for id_gp in datas_mats:
             ObjGp = TbGerenciarTipicosGrupos.objects.get(pk=id_gp)
@@ -1527,6 +1527,7 @@ def copy_block(path_block_to_copy, name_file):
 
     return path_copy
 
+
 @shared_task(bind=True, name='eletrica.convert_dwgs_in_images_and_register')
 def convert_dwgs_in_images_and_register(self, datas_forms, list_files, debug=False):
     if not debug:
@@ -1544,7 +1545,9 @@ def convert_dwgs_in_images_and_register(self, datas_forms, list_files, debug=Fal
         shutil.move(file, new_dir_file)
         dir_img = convert_dwg_for_img([new_dir_file])
         ObjTalasChumbs = TbGtFilesTalasChumb() if not datas_forms['id_file_selected'] else TbGtFilesTalasChumb.objects.get(pk=datas_forms['id_file_selected'])
-        ObjTalasChumbs.tb_gt_ftc_tipo = datas_forms['tala_chumbs']
+
+        tipo_tala_chumbs = datas_forms['tala_chumbs']
+        ObjTalasChumbs.tb_gt_ftc_tipo = tipo_tala_chumbs
         ObjTalasChumbs.tb_gt_ftc_dir_dwg = new_dir_file
         ObjTalasChumbs.tb_gt_ftc_img_dwg = dir_img
         ObjTalasChumbs.tb_gt_ftc_rodape_x = datas_forms['x_rodape']
@@ -1554,6 +1557,17 @@ def convert_dwgs_in_images_and_register(self, datas_forms, list_files, debug=Fal
         ObjTalasChumbs.tb_gt_ftc_logo_x = datas_forms['x_logo']
         ObjTalasChumbs.tb_gt_ftc_logo_y = datas_forms['y_logo']
         ObjTalasChumbs.save()
+        if tipo_tala_chumbs == 'TALAS':
+            ObjGroup = TbGerenciarTipicosGrupos.objects.get(tb_gt_gp_id=datas_forms['group_talas'])
+            ObjTalasGroup = TbGtTalasGroup.objects.filter(tb_gt_ta_gr_id_gt_ftc=ObjTalasChumbs)
+            if ObjTalasGroup.exists():
+                ObjTalasGroup = ObjTalasGroup[first_element_queryset]
+                ObjTalasGroup.tb_gt_ta_gr_id_gt_gp = ObjGroup
+            else:
+                ObjTalasGroup = TbGtTalasGroup(tb_gt_ta_gr_id_gt_ftc=ObjTalasChumbs, tb_gt_ta_gr_id_gt_gp=ObjGroup)
+
+            ObjTalasGroup.save()
+
     return f"Arquivos de {datas_forms['tala_chumbs']} registrados com sucesso!!"
 
 

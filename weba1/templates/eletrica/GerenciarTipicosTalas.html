@@ -23,6 +23,16 @@
                 </div>
                 <div class="container-fluid radius_10 animate__animated animate__zoomInDown mb-2" id="forms_files_talas" hidden>
                     <br>
+                    <div class="col-xs-9 col-sm-9 col-md-9 col-lg-9">
+                            Grupo Talas:
+                            <select class="form-control" id="grupos_files_talas">
+                                <option value="0">---</option>
+                                {% for id_gp, nome_gp in GRUPOS_TEMPLATES_TALAS.items %}
+                                    <option value="{{id_gp}}">{{nome_gp}}</option>
+                                {% endfor %}
+                            </select>
+                    </div>
+                    <br>
                     <div class="row mt-1 d-flex justify-content-around">
                         <div class="col-3 bg-secondary radius_10 mb-1">
                             <div class="col-12 text-center">
