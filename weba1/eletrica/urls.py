@@ -230,6 +230,7 @@ urlpatterns = [
     path('a1pro/MemorialCalculoExcel/', MemorialCalculoExcel.as_view(), name='MemorialCalculoExcel'),
     path('a1pro/ListaMotores/', ListaMotores.as_view(), name='ListaMotores'),
     path('a1pro/DownloadBookExcelMemorial/<str:task_id>/', MemorialCalculoExcel.as_view(), name='MemorialCalculoExcel'),
+    path('a1pro/ListaMateriais/', ListaMateriaisPlanoDeCorte.as_view(), name='ListaMateriaisPlanoDeCorte'),
     path('', include(route.urls)),
 ]
 

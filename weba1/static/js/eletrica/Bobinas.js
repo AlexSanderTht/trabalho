@@ -437,13 +437,12 @@ function SendDatasBobinas(){
         dataType: 'json',
         data: {'datas_bobinas': JSON.stringify(datas_bobinas)},
         success: function (data) {
-            let title_swal = !data['return']['error']?'Sucesso':'Opa'
             let icon_swal = !data['return']['error']?'success':'error'
             swal({
-                title: title_swal,
+                title: false,
                 text: data['return']['msg_return'],
                 icon: icon_swal,
-                button: 'Fechar'
+                button: false
             })
             if(!data['return']['error']){
                 document.getElementsByClassName('swal-button--confirm')[0].onclick = ReloadPageBobina
@@ -564,6 +563,7 @@ function sendCoilsToRegister() {
                     $('#gif_success_bobinas')[0].hidden = false
                     let chave = Object.keys(result)[0];
                     let valor = result[chave];
+                    console.log(result)
 
                     if (chave === 'success') {
                         progressBarMessageElement.innerHTML = "Sucesso";

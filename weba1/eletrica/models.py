@@ -1300,6 +1300,7 @@ class TbGtManageTagsTemplates(models.Model):
         db_table = 'tb_gt_manage_tags_templates'
         unique_together = (('tb_gt_manage_tag_tem_codigo', 'tb_gt_manage_tag_tem_bloco'),)
 
+
 class TbPlanoDeCorteArea(models.Model):
     tb_plano_corte_id = models.AutoField(primary_key=True)
     tb_plano_corte_id_area = models.ForeignKey(TbArea, models.DO_NOTHING, db_column='tb_plano_corte_id_area')
@@ -1321,6 +1322,9 @@ class TbPlanoDeCorteCabos(models.Model):
     tb_plano_corte_cabos_id = models.AutoField(primary_key=True)
     tb_plano_corte_cabos_id_bobina = models.ForeignKey(TbPlanoDeCorteArea, models.DO_NOTHING, db_column='tb_plano_corte_cabos_id_bobina')
     tb_plano_corte_cabos_desc = models.CharField(max_length=100)
+    tb_plano_corte_cabos_comp = models.FloatField()
+    tb_plano_corte_cabos_status = models.CharField(max_length=11)
+    tb_plano_corte_cabos_rev = models.IntegerField()
 
     class Meta:
         managed = False
@@ -1331,6 +1335,9 @@ class TbPlanoDeCorteCabosLixeira(models.Model):
     tb_plano_corte_cabos_id = models.AutoField(primary_key=True)
     tb_plano_corte_cabos_id_bobina = models.ForeignKey(TbPlanoDeCorteArea, models.DO_NOTHING, db_column='tb_plano_corte_cabos_id_bobina')
     tb_plano_corte_cabos_desc = models.CharField(max_length=100)
+    tb_plano_corte_cabos_comp = models.FloatField()
+    tb_plano_corte_cabos_status = models.CharField(max_length=11)
+    tb_plano_corte_cabos_rev = models.IntegerField()
 
     class Meta:
         managed = False

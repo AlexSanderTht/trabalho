@@ -104,6 +104,7 @@ INSTALLED_APPS = [
     'corsheaders',
     'civil',
     'materials',
+    'django_plotly_dash.apps.DjangoPlotlyDashConfig'
 ]
 
 MIDDLEWARE = [
