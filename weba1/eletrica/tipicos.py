@@ -1414,7 +1414,7 @@ def register_files_templates_gerenciar_tipicos(self, list_file_dwg, medidas, id_
     if not os.path.exists(dir_path_templates):
         os.mkdir(dir_path_templates)
     index = 0
-    name_chumb =id_chumb
+    name_chumb = None if (id_chumb == 0 or id_chumb == '0')  else id_chumb
     for tipico_name, file_dwg in list_file_dwg.items():
         index += 1
         new_dir_file = os.path.join(dir_path_templates, f"{tipico_name}.dwg")

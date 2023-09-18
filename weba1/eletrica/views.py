@@ -2416,8 +2416,9 @@ class GroupsInTemplate(View):
     def get(self, request, id_template):
         ObjTemplate = TbGtTemplates.objects.get(pk=id_template)
         all_gps = list({ObjTemMat.tb_gt_tem_mt_id_gp.pk for ObjTemMat in TbGtTemplatesMats.objects.filter(tb_gt_tem_mt_id_file=ObjTemplate)})
+        id_chumbs =ObjTemplate.tb_gt_tem_chumbs if ObjTemplate.tb_gt_tem_chumbs else '0'
         return JsonResponse({'all_gps': all_gps, 'fix_band': ObjTemplate.tb_gt_tem_fixacao,
-                             'id_chumb': ObjTemplate.tb_gt_tem_chumbs, 'quant_chumb': ObjTemplate.tb_gt_tem_quant_chumbs})
+                             'id_chumb': id_chumbs, 'quant_chumb': ObjTemplate.tb_gt_tem_quant_chumbs})
 
 
 class GerarTipicosTemplates(View):
@@ -2442,7 +2443,8 @@ class GerarTipicosTemplates(View):
 
         task = register_files_templates_gerenciar_tipicos.delay(list_dwgs_valid, medidas, id_chumb, quant_chumb,
                                                                 fix_perfil, datas_mats)
-        #task = register_files_templates_gerenciar_tipicos(list_dwgs_valid, datas_items, debug=True)
+        #task = register_files_templates_gerenciar_tipicos(list_dwgs_valid, medidas, id_chumb, quant_chumb,
+        #                                                        fix_perfil, datas_mats, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 

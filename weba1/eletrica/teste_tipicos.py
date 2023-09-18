@@ -259,7 +259,7 @@ def gerar_tipico(num_os, tipico_dict, logo_dwg_path=None):
     list_circles_existing = get_circles_existing(doc1)
     dict_circles_materials = {}
     excluded_list_of_numbers.extend([int(i) for i in list_circles_existing])
-    search_items_in_template = TbGtTemplatesItems.objects.filter(tb_gt_tem_i_id_file=ObjTemplate)
+    search_items_in_template = TbGtTemplatesMats.objects.filter(tb_gt_tem_mt_id_file=ObjTemplate)
     dict_items_rodape = {}
 
     # ctcl_tipico_fix = TbControleTipicosOs.objects.filter(tb_ct_os_id_os=ObjOs, tb_ct_os_sus=sustentacao_perfis_fix)
