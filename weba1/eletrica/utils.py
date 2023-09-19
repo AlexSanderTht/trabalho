@@ -5203,8 +5203,6 @@ def formacao_padrao_lst_cabos_pdms(formacao):
     return str_return
 
 
-
-
 @shared_task(bind=True, name='eletrica.utils.file_import_rotas')
 def file_import_rotas(self, file, OS, Area, debug=False):
     """
@@ -5302,7 +5300,7 @@ def file_import_rotas(self, file, OS, Area, debug=False):
     try:
         for index, row in df.iterrows():
             obj = TbRotaPdms.objects.filter(tb_r_pdms_id_lig=row['ID'])
-
+            rota_invertida = ','.join(str(row['Rota']).split(',')[::-1])
             if obj.exists():
                 obj = obj[0]
                 obj.tb_r_pdms_id_lig = TbLigacao.objects.get(tb_lig_id=row['ID'])
@@ -5312,9 +5310,10 @@ def file_import_rotas(self, file, OS, Area, debug=False):
                 obj.save()
             else:
                 obj = TbRotaPdms(tb_r_pdms_id_lig=TbLigacao.objects.get(tb_lig_id=row['ID']),
-                                 tb_r_pdms_rota=row['Rota'],
+                                 tb_r_pdms_rota=rota_invertida,
                                  tb_r_pdms_bandeja=row['Bandejas'],
-                                 tb_r_pdms_dist_rota=row['Comprimento'])
+                                 tb_r_pdms_dist_rota=row['Comprimento'],
+                                 tb_r_pdms_dist_manual_checked=False)
                 obj.save()
 
         return {'success': 'Dados cadastrados com sucesso!'}
