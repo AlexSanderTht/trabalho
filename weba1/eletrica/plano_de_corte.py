@@ -3,7 +3,7 @@ import json
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 from .models import *
-from .utils import get_distance_for_use_parameter
+from .utils import get_distance_for_use_parameter, get_colors_cables_a1mat
 from a1hub.utils import create_path, zip_path
 import pandas as pd
 from time import sleep
@@ -1274,67 +1274,3 @@ def register_datas_plano_de_corte_in_db(row, soma_total, name, tb_area, status):
                                        tb_plano_corte_cabos_rev=0)
         obj_cabo.save()
 
-
-def get_colors_cables_a1mat(code):
-    """
-    Busca a cor conforme o código do cabo
-    """
-    textos_entre_parenteses = ''
-    try:
-        df = pd.DataFrame([(i.material_long_desc)
-                       for i in TbMaterial.objects.filter(material_code=code)])[0]
-    except:
-        return ''
-
-    # Percorre as linhas do DataFrame
-    for _, texto in df.iteritems():
-        # Verifica se o texto contém 'VEIA COLORIDA' ou 'VEIAS COLORIDAS'
-        if 'VEIA COLORIDA' in texto:
-            # Busca o texto entre parênteses usando a expressão regular
-            matches = re.findall(r'VEIA COLORIDA \((.*?)\)', texto)
-            if not matches:
-                matches = re.findall(r'VEIA COLORIDA  \((.*?)\)', texto)
-
-            # Adiciona o texto encontrado ao conjunto
-            textos_entre_parenteses = matches[0]
-
-        elif 'VEIAS COLORIDAS' in texto:
-            # Busca o texto entre parênteses usando a expressão regular
-            matches = re.findall(r'VEIAS COLORIDAS \((.*?)\)', texto)
-            if matches:
-                # Adiciona o texto encontrado ao conjunto
-                textos_entre_parenteses = matches[0]
-        break
-
-    if textos_entre_parenteses == '':
-        return ''
-    else:
-        # Verificar se o texto contém "CONDUTOR EM"
-        if re.search(r'\b\d+(?:\.\º)?\s*(?:CONDUTOR(?:\s+EM)?)\s*', textos_entre_parenteses):
-            # Usa o primeiro padrão para remover "CONDUTOR EM"
-            pattern = r'\b\d+(?:\.\º)?\s*(?:CONDUTOR(?:\s+EM)?)\s*'
-
-        else:
-            # Usa o segundo padrão para remover apenas "CONDUTOR"
-            pattern = r'\b\d+(?:\º)?\s*(?:CONDUTOR(?:\s+EM)?)\s*'
-
-        # Substituir os condutores por uma string vazia
-        cleaned_text = re.sub(pattern, '', textos_entre_parenteses)
-        cleaned_text = cleaned_text[1:] if cleaned_text[0] == ' ' else cleaned_text
-        cleaned_text = cleaned_text.replace('AZUL CLARO', 'AZUL-CLARO')
-        cleaned_text = cleaned_text.replace('MARRON', 'MARROM')
-        cleaned_text = cleaned_text.replace('VERMELHO', 'VERMELHA')
-
-        cores = cleaned_text.split(',')
-
-        # Substituir cada cor pela sua sigla no dicionário
-        for i, cor in enumerate(cores):
-            for c, sigla in dict_color_plan_corte.items():
-                cor = cor.replace(c, sigla)
-            cores[i] = cor.strip()
-
-        # Une as cores novamente em uma única string usando ', ' como separador
-        texto_formatado = ', '.join(cores)
-        texto_formatado = texto_formatado.replace('E', 'e')
-
-        return texto_formatado

@@ -451,6 +451,7 @@ map_index_cols_export_lc = {key_circuito_export_lc: 1, key_potencia_export_lc: 2
                             key_rev_export_lc: 17}
 
 dir_template_export_lc = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'novo_template_lc.xlsx')
+dir_template_empty_file = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'empty_file.xlsx')
 # FIM LISTA DE CABOS
 
 # LISTA CABOS PDMS

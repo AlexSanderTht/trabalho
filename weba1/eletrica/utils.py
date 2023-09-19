@@ -37,10 +37,9 @@ import pythoncom
 import copy
 from threadlocals.threadlocals import get_current_request
 from materials.models import TbMaterial, TbRule
-
 from calc_cabos.defines import DMPAPER_A4
 from engenharia.convertdocs import path_format, settings_pdf
-
+import re
 from calc_cabos.models import TbProjeto
 
 
@@ -3168,6 +3167,7 @@ def get_distance_for_use_parameter(ObjLig: TbLigacao):
         distancia_return = distancia_media
     return distancia_return
 
+
 def create_dict_for_ftag_carac(apply, l_or_n):
     """
     Cria o dicionario no formato que precisa ser enviado como parametro na função get_caractere_the_time
@@ -4989,15 +4989,18 @@ def export_lista_cabos(self, os_num, area, cols_selected, debug=False):
     if not debug:
         progress = ProgressRecorder(export_lista_cabos)
         progress.set_progress(1, 3, 'Gerando os cabos para iniciar a exportação')
-    create_cabos_in_os(os_num, area, debug=True)
+    #create_cabos_in_os(os_num, area, debug=True)
+    app = xw.App(visible=True, add_book=True)
     ObjOs = return_tb_os(os_num)
     ObjArea = return_tb_area(ObjOs, area)
     if not debug:
         progress.set_progress(2, 3, 'Organizando os dados para preencher o arquivo')
     datas_for_excel_export = get_datas_for_export_lc(ObjArea, ObjOs)
-    wb_base = xw.Book(dir_template_export_lc)
+    wb_base = xw.books.open(dir_template_export_lc)
+
     dir_new_xlsx_abas = os.path.join(create_path(), 'lc_separeted_abas.xlsx')
-    new_wb = xw.Book()
+    new_wb = xw.books.open(dir_template_empty_file)
+
     for sheet_name in datas_for_excel_export:
         wb_base.sheets[0].name = sheet_name
         wb_base.sheets[sheet_name].api.Copy(After=new_wb.sheets[0].api)
@@ -5046,6 +5049,7 @@ def export_lista_cabos(self, os_num, area, cols_selected, debug=False):
     file_xlsx.remove(file_xlsx['Planilha1'])
     dir_file_export_lc = os.path.join(create_path(), f'lc_{os_num}_{area}.xlsx')
     file_xlsx.save(dir_file_export_lc)
+    app.quit()
     return dir_file_export_lc
 
 
@@ -5080,6 +5084,7 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
         search_cabos = TbListaCabos.objects.filter(tb_lista_cabos_id_lig=ObjLig)
         desc_func = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_desc if ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_desc else '-'
         obs_eqp = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_obs if ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_obs else '-'
+
         notas = desc_func if ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo != 'ALIMENTACAO' else obs_eqp
         if search_cabos:
             ObjLc = search_cabos[first_element_queryset]
@@ -5088,12 +5093,12 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
                 dict_append[key_circuito_export_lc] = ObjLcTags.tb_lc_tags_tag_cabo
                 dict_append[key_potencia_export_lc] = potencia
                 dict_append[key_tensao_export_lc] = tensao
-                dict_append[key_bobina_export_lc] = return_bobiba_in_cabo()
+                dict_append[key_bobina_export_lc] = return_bobiba_in_cabo(ObjArea, ObjLcTags.tb_lc_tags_tag_cabo)
                 dict_append[key_tipo_export_lc] = ObjLcTags.tb_lc_tags_isol
-                dict_append[key_class_isol_export_lc] = f'{ObjLcTags.tb_lc_tags_class_isol} kV' if not 'kV' in ObjLcTags.tb_lc_tags_class_isol or not 'KV' in ObjLcTags.tb_lc_tags_class_isol else ObjLcTags.tb_lc_tags_class_isol
-                dict_append[key_formacao_export_lc] = discover_formacao_cabo_exists(ObjLc.tb_lista_cabos_method_calc, ObjLig, pdms=True)
+                dict_append[key_class_isol_export_lc] = f'{str(ObjLcTags.tb_lc_tags_class_isol).replace("KV", "").replace("kV", "")} kV' #if 'kV' not in ObjLcTags.tb_lc_tags_class_isol or 'KV' not in ObjLcTags.tb_lc_tags_class_isol else ObjLcTags.tb_lc_tags_class_isol
+                dict_append[key_formacao_export_lc] = ObjLcTags.tb_lc_tags_form_cabo #discover_formacao_cabo_exists(ObjLc.tb_lista_cabos_method_calc, ObjLig, pdms=True)
                 dict_append[key_sec_export_lc] = ObjLcTags.tb_lc_tags_sec_calc
-                dict_append[key_veia_export_lc] = return_veia_in_cabo()
+                dict_append[key_veia_export_lc] = return_veia_in_cabo(ObjArea, ObjLcTags.tb_lc_tags_tag_cabo)
                 dict_append[key_origem_export_lc] = origem
                 dict_append[key_gav_origem_export_lc] = cub_gav_orig
                 dict_append[key_destino_export_lc] = dest
@@ -5117,10 +5122,22 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
             all_alis_in_area[tipo_cabo_func][ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag].append(dict_append)
     return all_alis_in_area
 
-def return_bobiba_in_cabo():
+
+def return_bobiba_in_cabo(ObjArea, tag_cabo_gerado):
+    plan_cortes_cabo = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_desc=tag_cabo_gerado, tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_area=ObjArea)
+    if plan_cortes_cabo.exists():
+        plan_cortes_cabo = plan_cortes_cabo[first_element_queryset]
+        bobina_plan_cortes = plan_cortes_cabo.tb_plano_corte_cabos_id_bobina.tb_plano_corte_bobina_name
+        return bobina_plan_cortes
     return '-'
 
-def return_veia_in_cabo():
+
+def return_veia_in_cabo(ObjArea, tag_cabo_gerado):
+    plan_cortes_cabo = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_desc=tag_cabo_gerado, tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_area=ObjArea)
+    if plan_cortes_cabo.exists():
+        plan_cortes_cabo = plan_cortes_cabo[first_element_queryset]
+        veias_plan_cortes = get_colors_cables_a1mat(plan_cortes_cabo.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_bobina.tb_bobinas_coda1)
+        return veias_plan_cortes
     return '-'
 
 def return_cub_gav_in_lig(ObjLig, orig=False):
@@ -6312,3 +6329,67 @@ def verify_rule_in_code_a1mat(objetos_filtrados):
 
     return material_code_do_maior_furo
 
+
+def get_colors_cables_a1mat(code):
+    """
+    Busca a cor conforme o código do cabo
+    """
+    textos_entre_parenteses = ''
+    try:
+        df = pd.DataFrame([(i.material_long_desc)
+                       for i in TbMaterial.objects.filter(material_code=code)])[0]
+    except:
+        return ''
+
+    # Percorre as linhas do DataFrame
+    for _, texto in df.iteritems():
+        # Verifica se o texto contém 'VEIA COLORIDA' ou 'VEIAS COLORIDAS'
+        if 'VEIA COLORIDA' in texto:
+            # Busca o texto entre parênteses usando a expressão regular
+            matches = re.findall(r'VEIA COLORIDA \((.*?)\)', texto)
+            if not matches:
+                matches = re.findall(r'VEIA COLORIDA  \((.*?)\)', texto)
+
+            # Adiciona o texto encontrado ao conjunto
+            textos_entre_parenteses = matches[0]
+
+        elif 'VEIAS COLORIDAS' in texto:
+            # Busca o texto entre parênteses usando a expressão regular
+            matches = re.findall(r'VEIAS COLORIDAS \((.*?)\)', texto)
+            if matches:
+                # Adiciona o texto encontrado ao conjunto
+                textos_entre_parenteses = matches[0]
+        break
+
+    if textos_entre_parenteses == '':
+        return ''
+    else:
+        # Verificar se o texto contém "CONDUTOR EM"
+        if re.search(r'\b\d+(?:\.\º)?\s*(?:CONDUTOR(?:\s+EM)?)\s*', textos_entre_parenteses):
+            # Usa o primeiro padrão para remover "CONDUTOR EM"
+            pattern = r'\b\d+(?:\.\º)?\s*(?:CONDUTOR(?:\s+EM)?)\s*'
+
+        else:
+            # Usa o segundo padrão para remover apenas "CONDUTOR"
+            pattern = r'\b\d+(?:\º)?\s*(?:CONDUTOR(?:\s+EM)?)\s*'
+
+        # Substituir os condutores por uma string vazia
+        cleaned_text = re.sub(pattern, '', textos_entre_parenteses)
+        cleaned_text = cleaned_text[1:] if cleaned_text[0] == ' ' else cleaned_text
+        cleaned_text = cleaned_text.replace('AZUL CLARO', 'AZUL-CLARO')
+        cleaned_text = cleaned_text.replace('MARRON', 'MARROM')
+        cleaned_text = cleaned_text.replace('VERMELHO', 'VERMELHA')
+
+        cores = cleaned_text.split(',')
+
+        # Substituir cada cor pela sua sigla no dicionário
+        for i, cor in enumerate(cores):
+            for c, sigla in dict_color_plan_corte.items():
+                cor = cor.replace(c, sigla)
+            cores[i] = cor.strip()
+
+        # Une as cores novamente em uma única string usando ', ' como separador
+        texto_formatado = ', '.join(cores)
+        texto_formatado = texto_formatado.replace('E', 'e')
+
+        return texto_formatado
