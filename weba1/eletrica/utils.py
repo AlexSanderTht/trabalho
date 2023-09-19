@@ -4986,6 +4986,7 @@ def export_lista_cabos(self, os_num, area, cols_selected, debug=False):
     -------
     Diretório do arquivo que a função gerou
     """
+    pythoncom.CoInitialize()
     if not debug:
         progress = ProgressRecorder(export_lista_cabos)
         progress.set_progress(1, 3, 'Gerando os cabos para iniciar a exportação')
