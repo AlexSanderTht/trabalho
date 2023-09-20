@@ -1012,7 +1012,6 @@ class TbGerenciarTipicosGrupos(models.Model):
         db_table = 'tb_gerenciar_tipicos_grupos'
 
 
-
 class TbGerenciarTipicosMateriais(models.Model):
     tb_gt_mat_id = models.AutoField(primary_key=True)
     tb_gt_mat_nome = models.CharField(unique=True, max_length=100)
