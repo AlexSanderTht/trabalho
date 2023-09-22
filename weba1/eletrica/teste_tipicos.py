@@ -382,6 +382,7 @@ def gerar_tipico(num_os, tipico_dict, logo_dwg_path=None):
         table_tipico_y -= heigth_celula
         # preenche as informações referentes ao cabeçalho colocado
         celula_doc = acad.Documents.Open(copy_block(obj_block_celula.tb_blocks_in_file, block_celula + '.dwg'))
+        sleep(0.7)
         edit_info_block(celula_doc, topic)
         insert_block_in_cad(doc1, celula_doc, table_tipico_x, table_tipico_y)
 
@@ -390,7 +391,7 @@ def gerar_tipico(num_os, tipico_dict, logo_dwg_path=None):
     dict_circles_materials = {v: k for k, v in dict(dict_aux).items()}
     #insere blocos dos materiais
     ObjBlockInsertLinha = search_block_linha_insert[first_element_queryset]
-    heigth_linha = obj_block_linha.tb_blocks_in_altura
+    heigth_linha = obj_block_linha.tb_blocks_in_altura or 0
     linha_tipico_x = ObjTemplate.tb_gt_tem_x_footer
     linha_tipico_y = ObjTemplate.tb_gt_tem_y_footer
     index_material_tuple_material_quant = 0
@@ -404,7 +405,7 @@ def gerar_tipico(num_os, tipico_dict, logo_dwg_path=None):
                          name_block_tipico_desc: desc, name_block_tipico_unid: material_unit
                          }
         doc_linha = acad.Documents.Open(copy_block(ObjBlockInsertLinha.tb_blocks_in_file, block_linha + '.dwg'))
-        sleep(0.5)
+        sleep(0.7)
         edit_info_block(doc_linha, dict_material)
         insert_block_in_cad(doc1, doc_linha, linha_tipico_x, linha_tipico_y)
         linha_tipico_y += heigth_linha
@@ -414,6 +415,69 @@ def gerar_tipico(num_os, tipico_dict, logo_dwg_path=None):
     close_doc(doc1)
 
     return True, merged_file
+
+
+def gerar_talas(num_os, area_tipico, logo_dwg_path=None):
+    ObjOs = TbOsProjeto.objects.filter(tb_os_p_num=num_os)
+    if ObjOs.exists():
+        ObjOs = ObjOs[first_element_queryset]
+    else:
+        return False, 'Não foi possivel encontrar a OS'
+
+    # abre bloco de linha para montagem da tabela
+    obj_block_linha = TbBlocksTipicosInsercao.objects.filter(tb_blocks_in_bloco=block_linha)
+    if obj_block_linha.exists():
+        obj_block_linha = obj_block_linha[first_element_queryset]
+    else:
+        return False, f"Não há um bloco de Linha cadastrado"
+    acad = CadControl().win32
+    acad.Visible = True
+    list_tala_os = TbGtTalasOs.objects.filter(tb_gt_t_os_id_os=ObjOs)
+    heigth_linha = obj_block_linha.tb_blocks_in_altura or 0
+    list_of_tipicos_talas = list()
+    for index, tala_os in enumerate(list_tala_os):
+        tala = tala_os.tb_gt_t_os_id_tala
+        main_file = copy_block(tala.tb_gt_ftc_dir_dwg, f'TALA__{index}' + '.dwg')
+        doc1 = acad.Documents.Open(main_file)
+        sleep(1.5)
+
+        group_tala = TbGtTalasGroup.objects.filter(tb_gt_ta_gr_id_gt_ftc=tala)
+        material_pos_x = tala.tb_gt_ftc_rodape_x
+        material_pos_y = tala.tb_gt_ftc_rodape_y
+        if group_tala.exists():
+            group_tala = group_tala[first_element_queryset]
+            materials_group_talas = TbGerenciarTipicosMatsGp.objects.filter(tb_gt_mt_gp_id_gp=group_tala.tb_gt_ta_gr_id_gt_gp)
+
+            for index_material, material_gp in enumerate(materials_group_talas):
+                material = TbGerenciarTipicosMatsCodes.objects.filter(tb_gt_mt_cd_id_os=ObjOs,
+                                                           tb_gt_mt_cd_id_area__tb_gt_areas_desc=area_tipico,
+                                                           tb_gt_mt_cd_id_mat=material_gp.tb_gt_mt_gp_id_mat)
+                if material.exists():
+                    material = material[first_element_queryset]
+                    doc_linha = acad.Documents.Open(copy_block(obj_block_linha.tb_blocks_in_file, block_linha + '.dwg'))
+                    sleep(0.7)
+                    desc_material = return_data_field_in_tb_material('material_short_desc', material.tb_gt_mt_cd_cod_mat)
+                    material_unit = return_data_field_in_tb_material('material_unit', material.tb_gt_mt_cd_cod_mat)
+                    desc = (desc_material[:120] + '..') if len(desc_material) > 120 else desc_material
+                    dict_material = {name_block_tipico_quant: materials_group_talas.tb_gt_mt_gp_quant,
+                                     name_bloco_tipico_item: index_material, name_block_tipico_coda1: material.tb_gt_mt_cd_cod_mat,
+                                     name_block_tipico_desc: desc, name_block_tipico_unid: material_unit
+                                     }
+                    edit_info_block(doc_linha, dict_material)
+                    material_pos_y += heigth_linha
+
+        logo_pos_x = tala.tb_gt_ftc_logo_x
+        logo_pos_y = tala.tb_gt_ftc_logo_y
+
+        doc_logo = acad.Documents.Open(copy_block(logo_dwg_path, block_logo + '.dwg'))
+        sleep(1.5)
+        insert_block_in_cad(doc1, doc_logo, logo_pos_x, logo_pos_y)
+
+        doc1.SaveAs(main_file)
+        close_doc(doc1)
+        list_of_tipicos_talas.append(main_file)
+
+    return True, list_of_tipicos_talas
 
 
 def insert_block_in_cad(doc_principal, doc_to_insert, x_to_insert, y_to_insert):
@@ -427,7 +491,7 @@ def insert_block_in_cad(doc_principal, doc_to_insert, x_to_insert, y_to_insert):
     """
     try_copy_block(doc_to_insert)
     doc_principal.SendCommand(f'_pasteclip\n{x_to_insert},{y_to_insert}\n')
-    sleep(1)
+    sleep(1.3)
 
 
 def edit_info_block(doc_principal, dict_info: dict):
@@ -490,7 +554,7 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
     results = []
     if not debug:
         progress.set_progress(2, 3, 'Organizando dados do Excel')
-
+    area_tipicos = 'SC'
     for name, group in grouped:
         dict_table = dict()
 
@@ -498,19 +562,20 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
         first_tipico = 0
         list_niveis = set()
         tipo = str()
+        list_niveis_tables = list()
         for index, row in group.iterrows():
             tipo = row[column_excel_tipico_tipo]
             gate = row[column_excel_tipico_gate]
             if 'GATE_' in gate:
                 first_tipico += 1
-                dict_table = {key_tipico_gate: gate.replace('GATE_', ""),
+                list_niveis_tables.append({key_tipico_gate: gate.replace('GATE_', ""),
                               key_tipico_L1: row[key_tipico_L1],
                               key_tipico_L2: row[key_tipico_L2],
                               key_tipico_H1: row[key_tipico_H1],
                               key_tipico_H2: row[key_tipico_H2],
                               key_qtde: row[key_tipico_quant],
                               key_tipico_D: row[key_tipico_D],
-                              }
+                              })
             else:
                 if first_tipico == 1:
                     if row[key_tipico_D] in list_niveis:
@@ -519,33 +584,14 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
                         mapa[int(row[key_tipico_D])] = list(row[key_band_eletro])
                     list_niveis.add(row[key_tipico_D])
         results.append(
-            {key_tipico_nome: name, key_tipico_area: tipo, key_table_tipicos: [dict_table], key_tipico_mapa: mapa})
-
-        #     if 'GATE_' in gate:
-        #         first_tipico += 1
-        #         list_gates.append(str(gate.replace('GATE_', "")))
-        #         list_L1.append(str(row[key_tipico_L1]))
-        #         list_L2.append(str(row[key_tipico_L2]))
-        #         list_H1.append(str(row[key_tipico_H1]))
-        #         list_H2.append(str(row[key_tipico_H2]))
-        #         list_quant.append(str(row[key_tipico_quant]))
-        #         list_D.append(str(row[key_tipico_D]))
-        #     else:
-        #         if first_tipico == 1:
-        #             if row[key_tipico_D] in list_niveis:
-        #                 mapa[row[key_tipico_D]].append(row[key_band_eletro])
-        #             else:
-        #                 mapa[int(row[key_tipico_D])] = list(row[key_band_eletro])
-        #
-        #             list_niveis.add(row[key_tipico_D])
-        #
-
-
+            {key_tipico_nome: name, key_tipico_area: tipo, key_table_tipicos: list_niveis_tables, key_tipico_mapa: mapa})
+        area_tipicos = tipo
     list_results = list()
     list_erros = list()
     if not debug:
         progress.set_progress(3, 3, 'Iniciando criação dos tipicos!!')
     for index, dict_mapa in enumerate(results):
+        continue
         if not debug:
             progress.set_progress(index + 1, len(results), f'Tipico {index + 1}/{len(results)}')
         try:
@@ -559,7 +605,7 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
         else:
             list_erros.append(path_or_result)
     path_to_copy = create_path()
-
+    return_response, list_of_talas = gerar_talas(num_os,area_tipicos, logo_dwg_path=logo_dwg)
     file_error = open(path_to_copy + '\\' + 'falha_de_tipicos.txt', 'w+')
     for error in list_erros:
         file_error.write(f'{error}\n')

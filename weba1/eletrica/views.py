@@ -3578,7 +3578,7 @@ class GChumbsAllChumbs(View):
         for ObjChumbOs in search_chumbs_in_os:
             ObjChumbOs.delete()
         for id_chumbs in list_id_chumbs:
-            ObjFileChumb = TbGtFilesTalasChumb.objects.get(pkJ=id_chumbs)
+            ObjFileChumb = TbGtFilesTalasChumb.objects.get(pk=id_chumbs)
             if type_chumbs == 'chumbs':
                 NewObjChumbOs = TbGtChumbsOs(tb_gt_c_os_id_os=ObjOs, tb_gt_c_os_id_chumb=ObjFileChumb, tb_gt_c_os_type='CHUMBADORES')
             else:
