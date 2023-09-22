@@ -295,9 +295,12 @@ function DistanciasLig(id_lig){
 }
 
 function FillDistanciasLig(dist_lig){
+
     document.getElementById('CheckBoxDistManualListCabos').checked = dist_lig['dist_manual_checked']
     document.getElementById('DistManualListCabos').value = dist_lig['dist_manual']
     document.getElementById('DistRotaPdms').value = dist_lig['dist_rota']
+    document.getElementById('RotaListCabos').value = dist_lig['rota']
+
 }
 
 function ExportLc(){
