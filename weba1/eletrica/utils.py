@@ -5304,7 +5304,7 @@ def file_import_rotas(self, file, OS, Area, debug=False):
             if obj.exists():
                 obj = obj[0]
                 obj.tb_r_pdms_id_lig = TbLigacao.objects.get(tb_lig_id=row['ID'])
-                obj.tb_r_pdms_rota = row['Rota']
+                obj.tb_r_pdms_rota = rota_invertida
                 obj.tb_r_pdms_bandeja = row['Bandejas']
                 obj.tb_r_pdms_dist_rota = row['Comprimento']
                 obj.save()
