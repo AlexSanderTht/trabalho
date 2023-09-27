@@ -238,6 +238,7 @@ async function FillDatasInTemplateExists(id_template){
     else{
         document.getElementById('tamplates_radio_perfil').checked = true
     }
+    document.getElementById('template_vista_em_planta').checked = all_datas_template['vista_planta']
     for (let i = 0; i <all_grps.length;i++){
         $('#grupos_files_templates').val(all_grps[i])
         await AddGroupInTemplate(id_template)
@@ -614,6 +615,7 @@ function ClearDropZoneTemplate(){
     $('#chumbadores_templates').val('0')
     document.getElementById('quant_chumbs_templates').value = ''
     document.getElementById('tamplates_radio_perfil').checked = false
+    document.getElementById('template_vista_em_planta').checked = false
     document.getElementById('tamplates_radio_perfilado').checked = false
     document.getElementById('templates_groups_add').innerHTML = ''
     FilesTemplate.delete('FileTemplate')
@@ -1056,6 +1058,7 @@ function GetAndVerifyDatasMatsTemplates(){
     let medidas = {'x_footer': x_footer, 'y_footer': y_footer, 'x_table': x_table, 'y_table': y_table, 'x_logo': x_logo,
                    'y_logo': y_logo}
     let fixacao_perfil = document.getElementById('tamplates_radio_perfil').checked
+    let vista_planta = document.getElementById('template_vista_em_planta').checked
     let fixacao_perfilado = document.getElementById('tamplates_radio_perfilado').checked
     let lst_names_files_use = GetNamesFilesInCardsTemplates()
     var all_msgs_errors = []
@@ -1090,7 +1093,8 @@ function GetAndVerifyDatasMatsTemplates(){
                 'quant_chumb': quant_chumbs,
                 'fix_perfil': fixacao_perfil,
                 'datas_mats': datas_mats,
-                'lst_names_files': lst_names_files_use}
+                'lst_names_files': lst_names_files_use,
+                'vista_planta': vista_planta}
     }
     else{
         return all_msgs_errors.join(',\n')

@@ -1354,7 +1354,7 @@ def convert_empty_str_for_none(string):
 
 
 @shared_task(bind=True, name='eletrica.register_file_template_gt')
-def register_files_templates_gerenciar_tipicos(self, list_file_dwg, medidas, id_chumb, quant_chumb, fix_perfil, datas_mats, debug=False):
+def register_files_templates_gerenciar_tipicos(self, list_file_dwg, medidas, id_chumb, quant_chumb, fix_perfil, datas_mats, vista_planta, debug=False):
     """
     Registra o TEMPLATE no diretorio especifico e transforma ele em imagem para exibição no front
     Parameters
@@ -1411,6 +1411,7 @@ def register_files_templates_gerenciar_tipicos(self, list_file_dwg, medidas, id_
             ObjTemplate.tb_gt_tem_fixacao = tipo_fixacao
             ObjTemplate.tb_gt_tem_quant_chumbs = quant_chumb
             ObjTemplate.tb_gt_tem_chumbs = name_chumb
+            ObjTemplate.tb_gt_tem_vista_planta = vista_planta
             search_mats_delete = TbGtTemplatesMats.objects.filter(tb_gt_tem_mt_id_file=ObjTemplate)
             for ObjMatTemplate in search_mats_delete:
                 ObjMatTemplate.delete()
@@ -1419,7 +1420,7 @@ def register_files_templates_gerenciar_tipicos(self, list_file_dwg, medidas, id_
                                         tb_gt_tem_y_footer=medidas['y_footer'], tb_gt_tem_x_table=medidas['x_table'],
                                         tb_gt_tem_y_table=medidas['y_table'], tb_gt_tem_x_logo=medidas['x_logo'],
                                         tb_gt_tem_y_logo=medidas['y_logo'], tb_gt_tem_quant_chumbs=quant_chumb,
-                                        tb_gt_tem_fixacao=tipo_fixacao, tb_gt_tem_chumbs=name_chumb)
+                                        tb_gt_tem_fixacao=tipo_fixacao, tb_gt_tem_chumbs=name_chumb, tb_gt_tem_vista_planta=vista_planta)
         ObjTemplate.save()
         for id_gp in datas_mats:
             ObjGp = TbGerenciarTipicosGrupos.objects.get(pk=id_gp)

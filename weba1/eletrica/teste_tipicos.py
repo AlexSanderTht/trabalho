@@ -444,6 +444,7 @@ def gerar_talas(num_os, area_tipico, logo_dwg_path=None):
         group_tala = TbGtTalasGroup.objects.filter(tb_gt_ta_gr_id_gt_ftc=tala)
         material_pos_x = tala.tb_gt_ftc_rodape_x
         material_pos_y = tala.tb_gt_ftc_rodape_y
+        list_of_circles_to_delete = list()
         if group_tala.exists():
             group_tala = group_tala[first_element_queryset]
             materials_group_talas = TbGerenciarTipicosMatsGp.objects.filter(tb_gt_mt_gp_id_gp=group_tala.tb_gt_ta_gr_id_gt_gp)
@@ -459,13 +460,17 @@ def gerar_talas(num_os, area_tipico, logo_dwg_path=None):
                     desc_material = return_data_field_in_tb_material('material_short_desc', material.tb_gt_mt_cd_cod_mat)
                     material_unit = return_data_field_in_tb_material('material_unit', material.tb_gt_mt_cd_cod_mat)
                     desc = (desc_material[:120] + '..') if len(desc_material) > 120 else desc_material
-                    dict_material = {name_block_tipico_quant: materials_group_talas.tb_gt_mt_gp_quant,
-                                     name_bloco_tipico_item: index_material, name_block_tipico_coda1: material.tb_gt_mt_cd_cod_mat,
+                    dict_material = {name_block_tipico_quant: material_gp.tb_gt_mt_gp_quant,
+                                     name_bloco_tipico_item: index_material + 1, name_block_tipico_coda1: material.tb_gt_mt_cd_cod_mat,
                                      name_block_tipico_desc: desc, name_block_tipico_unid: material_unit
                                      }
                     edit_info_block(doc_linha, dict_material)
+                    insert_block_in_cad(doc1, doc_linha, material_pos_x, material_pos_y)
                     material_pos_y += heigth_linha
-
+                else:
+                    list_of_circles_to_delete.append(index_material + 1)
+        delete_existing_circles(doc1, list_of_circles_to_delete)
+        sleep(0.5)
         logo_pos_x = tala.tb_gt_ftc_logo_x
         logo_pos_y = tala.tb_gt_ftc_logo_y
 
@@ -478,6 +483,157 @@ def gerar_talas(num_os, area_tipico, logo_dwg_path=None):
         list_of_tipicos_talas.append(main_file)
 
     return True, list_of_tipicos_talas
+
+
+def gerar_bandejas_eletrocalhas(num_os, all_maps, logo_dwg_path=None):
+
+    # abre bloco de linha para montagem da tabela
+    obj_block_linha = TbBlocksTipicosInsercao.objects.filter(tb_blocks_in_bloco=block_linha)
+    if obj_block_linha.exists():
+        obj_block_linha = obj_block_linha[first_element_queryset]
+    else:
+        return False, f"Não há um bloco de Linha cadastrado"
+
+    ObjOs = TbOsProjeto.objects.filter(tb_os_p_num=num_os)
+    list_of_errors = list()
+    list_tipicos_band_elet = list()
+    if ObjOs.exists():
+        ObjOs = ObjOs[first_element_queryset]
+    else:
+        return False, 'Não foi possivel encontrar a OS'
+
+    # Abre o documento contendo o bloco circulo
+    obj_block_inser = TbBlocksTipicosInsercao.objects.filter(tb_blocks_in_bloco=block_indicador)
+    if obj_block_inser.exists():
+        obj_block_inser = obj_block_inser[first_element_queryset]
+    else:
+        return False, f"Não há um bloco de inserção cadastrado"
+    obj_bandeja = None
+    obj_eletrocalha = None
+    objs_eletrocalha_bandeja_os = TbGtChumbsOs.objects.filter(tb_gt_c_os_id_os=ObjOs, tb_gt_c_os_type='BAND_ELET')
+    if objs_eletrocalha_bandeja_os.exists():
+        if len(objs_eletrocalha_bandeja_os) >= 2:
+            for obj_eletrocalha_bandeja in objs_eletrocalha_bandeja_os:
+                if 'BANDEJA' in str(obj_eletrocalha_bandeja.tb_gt_c_os_id_chumb.tb_gt_ftc_dir_dwg).upper():
+                    obj_bandeja = obj_eletrocalha_bandeja.tb_gt_c_os_id_chumb
+                else:
+                    obj_eletrocalha = obj_eletrocalha_bandeja.tb_gt_c_os_id_chumb
+            if not obj_bandeja or not obj_bandeja:
+                return False, 'Não há uma configuração de bandejas na OS'
+        else:
+            return False, 'Não há uma configuração de bandejas na OS'
+    else:
+        return False, 'Não há uma configuração de bandejas na OS'
+
+    area_tipico = all_maps['AREA']
+    del all_maps['AREA']
+    list_bandeja = list()
+    dict_unique_obj_band = dict()
+    dict_quan_obj_band = dict()
+    for nome_tipico, dict_band_elet in all_maps.items():
+
+        tipico = str(area_tipico) + '-' + str(nome_tipico)
+        tipico_name = str()  # Tratamento para subistituir o X nas posições do nome do tipico para pegar o dwg correto
+        for index, letter in enumerate(tipico):
+            if index in name_tipico_position_with_X:
+                tipico_name += 'X'
+            else:
+                tipico_name += letter
+
+        ObjTemplate = TbGtTemplates.objects.filter(tb_gt_tem_tipico=tipico_name)
+        if ObjTemplate.exists():
+            ObjTemplate = ObjTemplate[first_element_queryset]
+        else:
+            list_of_errors.append(f'{tipico}: Não foi possivel encontrar o tipico {tipico}, cadastrado na base de dados')
+            continue
+        if dict_band_elet['B'] != 0:
+            obj_band_elet = TbGerenciarTipicosGpsBandejas.objects.filter(tb_gt_gp_band_tipo='BANDEJA',
+                                                                        tb_gt_gp_band_vista_planta=ObjTemplate.tb_gt_tem_vista_planta,
+                                                                        tb_gt_gp_fixacao=ObjTemplate.tb_gt_tem_fixacao)
+            if obj_band_elet.exists():
+                obj_band_elet = obj_band_elet[first_element_queryset]
+                if obj_band_elet.pk not in dict_unique_obj_band:
+                    dict_unique_obj_band[obj_band_elet.pk] = obj_band_elet
+                    add_value_into_dict(dict_quan_obj_band, obj_band_elet.pk, dict_band_elet['B'])
+                else:
+                    add_value_into_dict(dict_quan_obj_band, obj_band_elet.pk, dict_band_elet['B'])
+        if dict_band_elet['E'] != 0:
+
+            obj_band_elet = TbGerenciarTipicosGpsBandejas.objects.filter(tb_gt_gp_band_tipo='ELETROCALHA',
+                                                                        tb_gt_gp_band_vista_planta=ObjTemplate.tb_gt_tem_vista_planta,
+                                                                        tb_gt_gp_fixacao=ObjTemplate.tb_gt_tem_fixacao)
+            if obj_band_elet.exists():
+                obj_band_elet = obj_band_elet[first_element_queryset]
+                if obj_band_elet.pk not in dict_unique_obj_band:
+                    dict_unique_obj_band[obj_band_elet.pk] = obj_band_elet
+                    add_value_into_dict(dict_quan_obj_band, obj_band_elet.pk, dict_band_elet['E'])
+                else:
+                    add_value_into_dict(dict_quan_obj_band, obj_band_elet.pk, dict_band_elet['E'])
+
+    acad = CadControl().win32
+    acad.Visible = True
+    heigth_linha = obj_block_linha.tb_blocks_in_altura or 0
+
+    for key, value in dict_unique_obj_band.items():
+        index_tipicos = 1
+        materias_obj = TbGerenciarTipicosMatsGp.objects.filter(tb_gt_mt_gp_id_gp_band=value)
+        if value.tb_gt_gp_band_tipo == 'BANDEJA':
+            file_name = copy_block(obj_bandeja.tb_gt_ftc_dir_dwg, f'BANDEJA__{index_tipicos}' + '.dwg')
+            main_file = acad.Documents.Open(file_name)
+            sleep(0.5)
+            ref_circle_x = obj_bandeja.tb_gt_ftc_tabela_x
+            ref_circle_y = obj_bandeja.tb_gt_ftc_tabela_y
+            ref_rodape_x = obj_bandeja.tb_gt_ftc_rodape_x
+            ref_rodape_y = obj_bandeja.tb_gt_ftc_rodape_y
+            ref_logo_x = obj_bandeja.tb_gt_ftc_logo_x
+            ref_logo_y = obj_bandeja.tb_gt_ftc_logo_y
+        else:
+            file_name = copy_block(obj_eletrocalha.tb_gt_ftc_dir_dwg, f'ELETROCALHA__{index_tipicos}' + '.dwg')
+            main_file = acad.Documents.Open(file_name)
+            sleep(0.5)
+            ref_circle_x = obj_eletrocalha.tb_gt_ftc_tabela_x
+            ref_circle_y = obj_eletrocalha.tb_gt_ftc_tabela_y
+            ref_rodape_x = obj_eletrocalha.tb_gt_ftc_rodape_x
+            ref_rodape_y = obj_eletrocalha.tb_gt_ftc_rodape_y
+            ref_logo_x = obj_eletrocalha.tb_gt_ftc_logo_x
+            ref_logo_y = obj_eletrocalha.tb_gt_ftc_logo_y
+
+        doc_logo = acad.Documents.Open(copy_block(logo_dwg_path, block_logo + '.dwg'))
+        sleep(1.5)
+        insert_block_in_cad(main_file, doc_logo, ref_logo_x, ref_logo_y)
+
+        for index, obj_mat in enumerate(materias_obj):
+            doc3 = acad.Documents.Open(copy_block(obj_block_inser.tb_blocks_in_file, block_indicador + '.dwg'))
+            edit_info_block(doc3, {block_indicador_value: index + 1})
+            insert_block_in_cad(main_file, doc3, ref_circle_x, ref_circle_y)
+            ref_circle_x += obj_block_inser.tb_blocks_in_largura
+            obj_cod_material = TbGerenciarTipicosMatsCodes.objects.filter(tb_gt_mt_cd_id_mat=obj_mat.tb_gt_mt_gp_id_mat,
+                                                                          tb_gt_mt_cd_id_os=ObjOs,
+                                                                          tb_gt_mt_cd_id_area__tb_gt_areas_desc=area_tipico)
+            if obj_cod_material.exists():
+                obj_cod_material = obj_cod_material[first_element_queryset]
+                doc_linha = acad.Documents.Open(copy_block(obj_block_linha.tb_blocks_in_file, block_linha + '.dwg'))
+                sleep(0.7)
+                desc_material = return_data_field_in_tb_material('material_short_desc', obj_cod_material.tb_gt_mt_cd_cod_mat)
+                material_unit = return_data_field_in_tb_material('material_unit', obj_cod_material.tb_gt_mt_cd_cod_mat)
+                desc = (desc_material[:120] + '..') if len(desc_material) > 120 else desc_material
+                dict_material = {name_block_tipico_quant: obj_mat.tb_gt_mt_gp_quant,
+                                 name_bloco_tipico_item: index + 1,
+                                 name_block_tipico_coda1: obj_cod_material.tb_gt_mt_cd_cod_mat,
+                                 name_block_tipico_desc: desc, name_block_tipico_unid: material_unit
+                                 }
+                edit_info_block(doc_linha, dict_material)
+                insert_block_in_cad(main_file, doc_linha, ref_rodape_x, ref_rodape_y)
+                ref_rodape_y += heigth_linha
+
+
+        index_tipicos +=1
+        main_file.SaveAs(file_name)
+        close_doc(main_file)
+        list_tipicos_band_elet.append(file_name)
+
+    return True, list_tipicos_band_elet
+
 
 
 def insert_block_in_cad(doc_principal, doc_to_insert, x_to_insert, y_to_insert):
@@ -555,6 +711,7 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
     if not debug:
         progress.set_progress(2, 3, 'Organizando dados do Excel')
     area_tipicos = 'SC'
+    dict_band_elet = dict()
     for name, group in grouped:
         dict_table = dict()
 
@@ -563,6 +720,7 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
         list_niveis = set()
         tipo = str()
         list_niveis_tables = list()
+
         for index, row in group.iterrows():
             tipo = row[column_excel_tipico_tipo]
             gate = row[column_excel_tipico_gate]
@@ -578,6 +736,18 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
                               })
             else:
                 if first_tipico == 1:
+                    if name in dict_band_elet:
+                        if row[key_band_eletro] == 'B':
+                            dict_band_elet[name]['B'] += 1
+                        else:
+                            dict_band_elet[name]['E'] += 1
+                    else:
+                        if row[key_band_eletro] == 'B':
+                            dict_band_elet[name] = {'E': 0, 'B': 1}
+                        else:
+                            dict_band_elet[name] = {'E': 1, 'B': 0}
+
+
                     if row[key_tipico_D] in list_niveis:
                         mapa[row[key_tipico_D]].append(row[key_band_eletro])
                     else:
@@ -586,6 +756,7 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
         results.append(
             {key_tipico_nome: name, key_tipico_area: tipo, key_table_tipicos: list_niveis_tables, key_tipico_mapa: mapa})
         area_tipicos = tipo
+    dict_band_elet['AREA'] = area_tipicos
     list_results = list()
     list_erros = list()
     if not debug:
@@ -605,10 +776,19 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
         else:
             list_erros.append(path_or_result)
     path_to_copy = create_path()
-    return_response, list_of_talas = gerar_talas(num_os,area_tipicos, logo_dwg_path=logo_dwg)
+    return_response_talas, list_of_talas = gerar_talas(num_os, area_tipicos, logo_dwg_path=logo_dwg)
+    return_response_band, list_of_band_elet = gerar_bandejas_eletrocalhas(num_os, dict_band_elet, logo_dwg_path=logo_dwg)
     file_error = open(path_to_copy + '\\' + 'falha_de_tipicos.txt', 'w+')
     for error in list_erros:
         file_error.write(f'{error}\n')
+    if not return_response_talas:
+        file_error.write(f'{list_of_talas}\n')
+    else:
+        copy_all_files_to_one_directory(list_of_talas, path_to_copy)
+    if not return_response_band:
+        file_error.write(f'{return_response_band}\n')
+    else:
+        copy_all_files_to_one_directory(list_of_band_elet, path_to_copy)
     file_error.close()
     list_results.append(capa_dwg)
     copy_all_files_to_one_directory(list_results, path_to_copy)

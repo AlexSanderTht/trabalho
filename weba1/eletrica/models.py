@@ -1400,6 +1400,7 @@ class TbGtTemplates(models.Model):
     tb_gt_tem_chumbs = models.CharField(max_length=100, blank=True, null=True)
     tb_gt_tem_quant_chumbs = models.IntegerField()
     tb_gt_tem_fixacao = models.CharField(max_length=9, blank=True, null=True)
+    tb_gt_tem_vista_planta = models.IntegerField()
 
     class Meta:
         managed = False

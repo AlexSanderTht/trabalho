@@ -2418,7 +2418,8 @@ class GroupsInTemplate(View):
         all_gps = list({ObjTemMat.tb_gt_tem_mt_id_gp.pk for ObjTemMat in TbGtTemplatesMats.objects.filter(tb_gt_tem_mt_id_file=ObjTemplate)})
         id_chumbs =ObjTemplate.tb_gt_tem_chumbs if ObjTemplate.tb_gt_tem_chumbs else '0'
         return JsonResponse({'all_gps': all_gps, 'fix_band': ObjTemplate.tb_gt_tem_fixacao,
-                             'id_chumb': id_chumbs, 'quant_chumb': ObjTemplate.tb_gt_tem_quant_chumbs})
+                             'id_chumb': id_chumbs, 'quant_chumb': ObjTemplate.tb_gt_tem_quant_chumbs,
+                             'vista_planta': ObjTemplate.tb_gt_tem_vista_planta})
 
 
 class GerarTipicosTemplates(View):
@@ -2432,6 +2433,7 @@ class GerarTipicosTemplates(View):
         quant_chumb = datas_front['quant_chumb']
         fix_perfil = datas_front['fix_perfil']
         datas_mats = datas_front['datas_mats']
+        vista_planta = datas_front['vista_planta']
         list_dwgs_valid = dict()
         files_dwg = path_or_file_to_list_of_files(files_dwg)
         if files_dwg:
@@ -2442,7 +2444,7 @@ class GerarTipicosTemplates(View):
                         list_dwgs_valid[files] = file_dir
 
         task = register_files_templates_gerenciar_tipicos.delay(list_dwgs_valid, medidas, id_chumb, quant_chumb,
-                                                                fix_perfil, datas_mats)
+                                                                fix_perfil, datas_mats, vista_planta)
         #task = register_files_templates_gerenciar_tipicos(list_dwgs_valid, medidas, id_chumb, quant_chumb,
         #                                                        fix_perfil, datas_mats, debug=True)
         save_task_user_id(task)
