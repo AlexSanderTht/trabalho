@@ -950,6 +950,7 @@ create table if not exists tb_gt_templates(
     tb_gt_tem_y_logo float not null,
     tb_gt_tem_chumbs VARCHAR(100),
     tb_gt_tem_quant_chumbs int not null,
+    tb_gt_tem_vista_planta int,
     tb_gt_tem_fixacao enum('PERFIL', 'PERFILADO') null,
     primary key(tb_gt_tem_id),
     unique key(tb_gt_tem_tipico)

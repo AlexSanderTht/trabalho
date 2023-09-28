@@ -2450,8 +2450,10 @@ class GroupsInTemplate(View):
     def get(self, request, id_template):
         ObjTemplate = TbGtTemplates.objects.get(pk=id_template)
         all_gps = list({ObjTemMat.tb_gt_tem_mt_id_gp.pk for ObjTemMat in TbGtTemplatesMats.objects.filter(tb_gt_tem_mt_id_file=ObjTemplate)})
+        id_chumbs =ObjTemplate.tb_gt_tem_chumbs if ObjTemplate.tb_gt_tem_chumbs else '0'
         return JsonResponse({'all_gps': all_gps, 'fix_band': ObjTemplate.tb_gt_tem_fixacao,
-                             'id_chumb': ObjTemplate.tb_gt_tem_chumbs, 'quant_chumb': ObjTemplate.tb_gt_tem_quant_chumbs})
+                             'id_chumb': id_chumbs, 'quant_chumb': ObjTemplate.tb_gt_tem_quant_chumbs,
+                             'vista_planta': ObjTemplate.tb_gt_tem_vista_planta})
 
 
 class GerarTipicosTemplates(View):
@@ -2465,6 +2467,7 @@ class GerarTipicosTemplates(View):
         quant_chumb = datas_front['quant_chumb']
         fix_perfil = datas_front['fix_perfil']
         datas_mats = datas_front['datas_mats']
+        vista_planta = datas_front['vista_planta']
         list_dwgs_valid = dict()
         files_dwg = path_or_file_to_list_of_files(files_dwg)
         if files_dwg:
@@ -2475,8 +2478,9 @@ class GerarTipicosTemplates(View):
                         list_dwgs_valid[files] = file_dir
 
         task = register_files_templates_gerenciar_tipicos.delay(list_dwgs_valid, medidas, id_chumb, quant_chumb,
-                                                                fix_perfil, datas_mats)
-        #task = register_files_templates_gerenciar_tipicos(list_dwgs_valid, datas_items, debug=True)
+                                                                fix_perfil, datas_mats, vista_planta)
+        #task = register_files_templates_gerenciar_tipicos(list_dwgs_valid, medidas, id_chumb, quant_chumb,
+        #                                                        fix_perfil, datas_mats, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -3649,7 +3653,7 @@ class GChumbsAllChumbs(View):
         for ObjChumbOs in search_chumbs_in_os:
             ObjChumbOs.delete()
         for id_chumbs in list_id_chumbs:
-            ObjFileChumb = TbGtFilesTalasChumb.objects.get(pkJ=id_chumbs)
+            ObjFileChumb = TbGtFilesTalasChumb.objects.get(pk=id_chumbs)
             if type_chumbs == 'chumbs':
                 NewObjChumbOs = TbGtChumbsOs(tb_gt_c_os_id_os=ObjOs, tb_gt_c_os_id_chumb=ObjFileChumb, tb_gt_c_os_type='CHUMBADORES')
             else:

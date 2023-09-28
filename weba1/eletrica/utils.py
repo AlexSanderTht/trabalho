@@ -35,6 +35,8 @@ import xlwings as xw
 import shutil
 import pythoncom
 import copy
+from pyodbc import connect
+from weba1.settings import host_intra, password_intra, user_intra
 from threadlocals.threadlocals import get_current_request
 from materials.models import TbMaterial, TbRule
 from calc_cabos.defines import DMPAPER_A4
@@ -6315,6 +6317,7 @@ def convert_to_float(string):
     return value
 
 
+<<<<<<< HEAD
 def verify_rule_in_code_a1mat(objetos_filtrados):
     # Crie uma lista de tuplas contendo (valor, material_code)
     furos_e_material_code = [
@@ -6393,3 +6396,40 @@ def get_colors_cables_a1mat(code):
         texto_formatado = texto_formatado.replace('E', 'e')
 
         return texto_formatado
+=======
+def get_connection_db_materials():
+    """
+    Faz a conexao com o banco db_materials
+    Returns
+    -------
+    Conexao e cursor
+    """
+    con = connect(
+        "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=" + host_intra + ";DATABASE=db_materials;USER=" + user_intra + ";PASSWORD=" + password_intra + ";CHARSET=latin1",
+        ansi=True)
+    cursor = con.cursor()
+    return con, cursor
+
+
+def return_data_field_in_tb_material(field, coda1):
+    """
+    Funçãozinha que retorna o campo especifado do registro referente ao codigo
+    Parameters
+    ----------
+    field: nome do campo na tabela de tb_material
+    coda1: codigo que vai ser utilizado como parametro de pesquisa
+
+    Returns
+    -------
+    O dado do campo solicitado
+    """
+    con, cursor = get_connection_db_materials()
+    query_for_verify_exists = f"select {field} from tb_material where material_code = '{coda1}';"
+    cursor.execute(query_for_verify_exists)
+    return_query = cursor.fetchone()
+    if not return_query:
+        return '-'
+    data_field = return_query[0]
+    con.close()
+    return data_field
+>>>>>>> Feature_A1Ferramentas_A1Pro_20230918_tipicos_sup_band

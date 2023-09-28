@@ -169,6 +169,7 @@ async function AddGroupInTemplate(id_template=null){
         if(!VerifyGpTemplateExists(gp)){
             let mats_in_gp
             let datas_gp = await RequestMaterialFromGrupos(gp, true)
+            console.log(datas_gp)
             if(id_template === null){
                 mats_in_gp = datas_gp['all_sus']
             }
@@ -198,7 +199,7 @@ async function AddGroupInTemplate(id_template=null){
             let content_html_tipo_gp = datas_gp['tipo_gp'] === 'FIXACAO' || datas_gp['tipo_gp'] === 'NORMAL' ? `<input type="number" class="form-control form-control-sm" title="${datas_gp['tipo_gp']}" value="${value_quant_gp}">`:datas_gp['tipo_gp']
             document.getElementById('templates_groups_add').insertAdjacentHTML(
                 'beforeend',`<div class="container-fluid mt-1">
-                                                                                        <div class="row col-12 radius_10 ${ReturnClassBgGpTemplates(datas_gp['tipo_gp'])} ml-3" >
+                                                                                        <div class="row col-12 radius_10 ${ReturnClassBgGpTemplates(datas_gp['tipo_gp'])} ml-3" title="${gp}">
                                                                                             <div class="col-1 d-flex align-items-center">
                                                                                                 <i class="fa-solid fa-xmark hover_dwgs_talas_chumbs_os" onclick="DeleteGroupInTemplate(this)"></i>
                                                                                             </div>
@@ -237,6 +238,7 @@ async function FillDatasInTemplateExists(id_template){
     else{
         document.getElementById('tamplates_radio_perfil').checked = true
     }
+    document.getElementById('template_vista_em_planta').checked = all_datas_template['vista_planta']
     for (let i = 0; i <all_grps.length;i++){
         $('#grupos_files_templates').val(all_grps[i])
         await AddGroupInTemplate(id_template)
@@ -613,6 +615,7 @@ function ClearDropZoneTemplate(){
     $('#chumbadores_templates').val('0')
     document.getElementById('quant_chumbs_templates').value = ''
     document.getElementById('tamplates_radio_perfil').checked = false
+    document.getElementById('template_vista_em_planta').checked = false
     document.getElementById('tamplates_radio_perfilado').checked = false
     document.getElementById('templates_groups_add').innerHTML = ''
     FilesTemplate.delete('FileTemplate')
@@ -995,8 +998,10 @@ function GetMatsInTemplates(){
     let nome_mat
     let list_of_erros = []
     let list_of_errors = []
+    let gp
     for (let i = 0; i <elements_gp.length;i++){
-        let gp = elements_gp[i].children[0].title
+        gp = elements_gp[i].children[0].title
+        console.log(gp)
         dict_return[gp] = []
         // pegar o form de quant
         let col_tipo_gp = elements_gp[i].children[0].children[3]
@@ -1038,7 +1043,10 @@ function GetAndVerifyDatasMatsTemplates(){
     if(datas_mats[0] === false){
 
         return  datas_mats[1].join(',\n')
+    }else{
+        datas_mats = datas_mats[1]
     }
+
     let id_chumb = $('#chumbadores_templates').val()
     let quant_chumbs = document.getElementById('quant_chumbs_templates').value
     let x_footer = document.getElementById('templates_x_footer').value === '' ? 0 : document.getElementById('templates_x_footer').value
@@ -1050,6 +1058,7 @@ function GetAndVerifyDatasMatsTemplates(){
     let medidas = {'x_footer': x_footer, 'y_footer': y_footer, 'x_table': x_table, 'y_table': y_table, 'x_logo': x_logo,
                    'y_logo': y_logo}
     let fixacao_perfil = document.getElementById('tamplates_radio_perfil').checked
+    let vista_planta = document.getElementById('template_vista_em_planta').checked
     let fixacao_perfilado = document.getElementById('tamplates_radio_perfilado').checked
     let lst_names_files_use = GetNamesFilesInCardsTemplates()
     var all_msgs_errors = []
@@ -1072,9 +1081,6 @@ function GetAndVerifyDatasMatsTemplates(){
         all_msgs_errors.push('Adicione Grupos nesse template')
     }
 
-    if(id_chumb === '0'){
-        all_msgs_errors.push('Selecione um Chumbador')
-    }
     if(quant_chumbs === ''){
         all_msgs_errors.push('Quantidade de Chumbador inválida')
     }
@@ -1087,7 +1093,8 @@ function GetAndVerifyDatasMatsTemplates(){
                 'quant_chumb': quant_chumbs,
                 'fix_perfil': fixacao_perfil,
                 'datas_mats': datas_mats,
-                'lst_names_files': lst_names_files_use}
+                'lst_names_files': lst_names_files_use,
+                'vista_planta': vista_planta}
     }
     else{
         return all_msgs_errors.join(',\n')

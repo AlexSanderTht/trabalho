@@ -365,43 +365,6 @@ def fill_datas_in_capa_xlwings(rev_num, sheet_capa):
     # sheet_capa.range((line_insert, index_col_data_capa)).number_format = 'dd/mm/YYYY'
 
 
-def return_data_field_in_tb_material(field, coda1):
-    """
-    Funçãozinha que retorna o campo especifado do registro referente ao codigo
-    Parameters
-    ----------
-    field: nome do campo na tabela de tb_material
-    coda1: codigo que vai ser utilizado como parametro de pesquisa
-
-    Returns
-    -------
-    O dado do campo solicitado
-    """
-    con, cursor = get_connection_db_materials()
-    query_for_verify_exists = f"select {field} from tb_material where material_code = '{coda1}';"
-    cursor.execute(query_for_verify_exists)
-    return_query = cursor.fetchone()
-    if not return_query:
-        return '-'
-    data_field = return_query[0]
-    con.close()
-    return data_field
-
-
-def get_connection_db_materials():
-    """
-    Faz a conexao com o banco db_materials
-    Returns
-    -------
-    Conexao e cursor
-    """
-    con = connect(
-        "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=" + host_intra + ";DATABASE=db_materials;USER=" + user_intra + ";PASSWORD=" + password_intra + ";CHARSET=latin1",
-        ansi=True)
-    cursor = con.cursor()
-    return con, cursor
-
-
 def create_excel_sheets_separated(dir_workbook_base, max_row, temp_path):
     """
     Cria outro arquivo excel separando os codigos por abas
@@ -941,7 +904,7 @@ def create_dict_dados_doc_front(ObjDadosDoc):
 
 
 @shared_task(bind=True, name='eletrica.insert_datas_doc_in_dwgs')
-def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, debug=False):
+def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, error_list=None, debug=False):
     """
     Insere os dados referentes ao documento dentro dos blocos nos arquivos DWG
     Parameters
@@ -1002,6 +965,8 @@ def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, debug
     if not debug:
         progress.set_progress(1, 1, 'Finalizando')
     acad_obj.quit()
+    if error_list:
+        list_files_error.extend(error_list)
     if len(list_files_error) > 0:
         create_txt_file(tmp, ';\n'.join(list_files_error), 'PROBLEMAS NESSES ARQUIVOS:\n', 'files_error.txt')
     return zip_path(tmp)
@@ -1391,7 +1356,7 @@ def convert_empty_str_for_none(string):
 
 
 @shared_task(bind=True, name='eletrica.register_file_template_gt')
-def register_files_templates_gerenciar_tipicos(self, list_file_dwg, medidas, id_chumb, quant_chumb, fix_perfil, datas_mats, debug=False):
+def register_files_templates_gerenciar_tipicos(self, list_file_dwg, medidas, id_chumb, quant_chumb, fix_perfil, datas_mats, vista_planta, debug=False):
     """
     Registra o TEMPLATE no diretorio especifico e transforma ele em imagem para exibição no front
     Parameters
@@ -1414,7 +1379,7 @@ def register_files_templates_gerenciar_tipicos(self, list_file_dwg, medidas, id_
     if not os.path.exists(dir_path_templates):
         os.mkdir(dir_path_templates)
     index = 0
-    name_chumb =id_chumb
+    name_chumb = None if (id_chumb == 0 or id_chumb == '0')  else id_chumb
     for tipico_name, file_dwg in list_file_dwg.items():
         index += 1
         new_dir_file = os.path.join(dir_path_templates, f"{tipico_name}.dwg")
@@ -1448,6 +1413,7 @@ def register_files_templates_gerenciar_tipicos(self, list_file_dwg, medidas, id_
             ObjTemplate.tb_gt_tem_fixacao = tipo_fixacao
             ObjTemplate.tb_gt_tem_quant_chumbs = quant_chumb
             ObjTemplate.tb_gt_tem_chumbs = name_chumb
+            ObjTemplate.tb_gt_tem_vista_planta = vista_planta
             search_mats_delete = TbGtTemplatesMats.objects.filter(tb_gt_tem_mt_id_file=ObjTemplate)
             for ObjMatTemplate in search_mats_delete:
                 ObjMatTemplate.delete()
@@ -1456,7 +1422,7 @@ def register_files_templates_gerenciar_tipicos(self, list_file_dwg, medidas, id_
                                         tb_gt_tem_y_footer=medidas['y_footer'], tb_gt_tem_x_table=medidas['x_table'],
                                         tb_gt_tem_y_table=medidas['y_table'], tb_gt_tem_x_logo=medidas['x_logo'],
                                         tb_gt_tem_y_logo=medidas['y_logo'], tb_gt_tem_quant_chumbs=quant_chumb,
-                                        tb_gt_tem_fixacao=tipo_fixacao, tb_gt_tem_chumbs=name_chumb)
+                                        tb_gt_tem_fixacao=tipo_fixacao, tb_gt_tem_chumbs=name_chumb, tb_gt_tem_vista_planta=vista_planta)
         ObjTemplate.save()
         for id_gp in datas_mats:
             ObjGp = TbGerenciarTipicosGrupos.objects.get(pk=id_gp)
@@ -1483,7 +1449,6 @@ def copy_os_controle_tipicos(ObjOsCopy, ObjOsPaste):
         NewObjMaterial.tb_gt_mt_cd_id_os = ObjOsPaste
         NewObjMaterial.save()
     return f'Materiais da OS {ObjOsCopy.tb_os_p_num} copiados para a OS {ObjOsPaste.tb_os_p_num}!!'
-
 
 
 def register_controle_tipicos_os(datas_front, ObjOs: TbOsProjeto):
