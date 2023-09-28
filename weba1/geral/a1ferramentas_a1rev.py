@@ -53,7 +53,7 @@ def fc_extrato(template):
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
-def rev_xlsx(self, arq1, arq2, key1, key2=None, tipo_lista=None, seq=None):
+def rev_xlsx(self, arq1, arq2, key1, key2=None, tipo_lista=None, seq=None, debug=False):
     """
     Revisa o arquivo xlsx. Em amarelo aparecem as mudanças, demais cores são da revisão atual que não são removidas.
 
@@ -81,17 +81,20 @@ def rev_xlsx(self, arq1, arq2, key1, key2=None, tipo_lista=None, seq=None):
 
     """
     tmp = create_path()
-    progress_recorder = ProgressRecorder(self)
-    progress_recorder.set_progress(0, 2, 'Carregando documentos')
+    if not debug:
+        progress_recorder = ProgressRecorder(self)
+        progress_recorder.set_progress(0, 2, 'Carregando documentos')
     if tipo_lista == 'controladoria':
         pyxl_wb, pd_wb = fc_extrato(arq2)
     else:
         pyxl_wb, pd_wb = carregar_excel(arq1, arq2)
-    progress_recorder.set_progress(1, 2, 'Revisando documentos')
+    if not debug:
+        progress_recorder.set_progress(1, 2, 'Revisando documentos')
     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, key1, key2, 2, seq=seq, tipo_lista=tipo_lista)
     new_template = ospath.join(tmp, 'revisado-' + ospath.basename(arq2))
     pyxl_wb.save(new_template)
-    progress_recorder.set_progress(2, 2, 'Enviando documentos')
+    if not debug:
+        progress_recorder.set_progress(2, 2, 'Enviando documentos')
     # Faz um zip da pasta com os reports
     zip_file = zip_path(tmp)
     return zip_file
