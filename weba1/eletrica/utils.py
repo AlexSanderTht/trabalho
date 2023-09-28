@@ -6317,7 +6317,6 @@ def convert_to_float(string):
     return value
 
 
-<<<<<<< HEAD
 def verify_rule_in_code_a1mat(objetos_filtrados):
     # Crie uma lista de tuplas contendo (valor, material_code)
     furos_e_material_code = [
@@ -6396,7 +6395,8 @@ def get_colors_cables_a1mat(code):
         texto_formatado = texto_formatado.replace('E', 'e')
 
         return texto_formatado
-=======
+
+
 def get_connection_db_materials():
     """
     Faz a conexao com o banco db_materials
@@ -6432,4 +6432,4 @@ def return_data_field_in_tb_material(field, coda1):
     data_field = return_query[0]
     con.close()
     return data_field
->>>>>>> Feature_A1Ferramentas_A1Pro_20230918_tipicos_sup_band
+
