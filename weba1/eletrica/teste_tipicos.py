@@ -278,33 +278,6 @@ def gerar_tipico(num_os, tipico_dict, logo_dwg_path=None):
                 # Soma o centro da bandeja conforme o loop index do loop
 
                 coordenada_suport_x += rest_center_obj + len_band_elet_prev
-                # coordenada_end_block = dict_info_linhas[key - 1][pos_y_position] - 0.375  # Subtrai altura a partir de 0 do eixo X
-
-                # if obj_eletr_band.tb_block_tip_be_first_blk == 1:
-                #     # Pega a chave referente ao nome do bloco
-                #
-                #     if obj_block_inser.tb_blocks_in_largura:
-                #         qnt_use = qnt_circles_band if obj_eletr_band.tb_block_tip_be_type == bloco_bandeja else qnt_circles_ele
-                #         ref_circle_x, ref_circle_y = (obj_eletr_band.tb_block_tip_be_first_blk_x) , obj_eletr_band.tb_block_tip_be_first_blk_y - (obj_block_inser.tb_blocks_in_altura/2) # esse 3 virá da tela de inserção de tipicos
-                #         ref_circle_x = ref_circle_x + coordenada_suport_x
-                #         ref_circle_y = ref_circle_y + coordenada_suport_y
-                #         for num_circle in range(1, qnt_use + 1):
-                #             doc3 = acad.Documents.Open(copy_block(obj_block_inser.tb_blocks_in_file, block_indicador + '.dwg'))
-                #             sleep(0.5)
-                #             number_of_insert_circle = count_sequential_numbers_not_in_list(excluded_list_of_numbers)
-                #             excluded_list_of_numbers.append(number_of_insert_circle)
-                #             edit_info_block(doc3, {block_indicador_value: number_of_insert_circle})
-                #             insert_block_in_cad(doc1, doc3, ref_circle_x, ref_circle_y)
-                #             ref_circle_x += obj_block_inser.tb_blocks_in_largura
-                #             # parte para inserir os materiais da bandeja/eletrocalha
-                #             if obj_eletr_band.tb_block_tip_be_type == bloco_bandeja:
-                #                 dict_circles_materials[number_of_insert_circle] = list_materiais_band[num_circle - 1]
-                #             if obj_eletr_band.tb_block_tip_be_type == bloco_eletrocalha:
-                #                 dict_circles_materials[number_of_insert_circle] = list_materiais_elet[num_circle - 1]
-                #     else:
-                #         close_doc(doc1)
-                #         return False, f"{tipico}: No bloco INDICADOR não há dimenções, necessário ajustar essa configuração"
-
                 # Abre o documento contendo o bloco
                 doc2 = acad.Documents.Open(copy_block(obj_eletr_band.tb_block_tip_be_path_dwg, bloco_bandeja + '.dwg'))
                 sleep(0.5)
@@ -456,7 +429,7 @@ def gerar_talas(num_os, area_tipico, logo_dwg_path=None):
                 if material.exists():
                     material = material[first_element_queryset]
                     doc_linha = acad.Documents.Open(copy_block(obj_block_linha.tb_blocks_in_file, block_linha + '.dwg'))
-                    sleep(0.7)
+                    sleep(1)
                     desc_material = return_data_field_in_tb_material('material_short_desc', material.tb_gt_mt_cd_cod_mat)
                     material_unit = return_data_field_in_tb_material('material_unit', material.tb_gt_mt_cd_cod_mat)
                     desc = (desc_material[:120] + '..') if len(desc_material) > 120 else desc_material
@@ -475,7 +448,7 @@ def gerar_talas(num_os, area_tipico, logo_dwg_path=None):
         logo_pos_y = tala.tb_gt_ftc_logo_y
 
         doc_logo = acad.Documents.Open(copy_block(logo_dwg_path, block_logo + '.dwg'))
-        sleep(1.5)
+        sleep(1)
         insert_block_in_cad(doc1, doc_logo, logo_pos_x, logo_pos_y)
 
         doc1.SaveAs(main_file)
@@ -580,7 +553,7 @@ def gerar_bandejas_eletrocalhas(num_os, all_maps, logo_dwg_path=None):
         if value.tb_gt_gp_band_tipo == 'BANDEJA':
             file_name = copy_block(obj_bandeja.tb_gt_ftc_dir_dwg, f'BANDEJA__{index_tipicos}' + '.dwg')
             main_file = acad.Documents.Open(file_name)
-            sleep(0.5)
+            sleep(1)
             ref_circle_x = obj_bandeja.tb_gt_ftc_tabela_x
             ref_circle_y = obj_bandeja.tb_gt_ftc_tabela_y
             ref_rodape_x = obj_bandeja.tb_gt_ftc_rodape_x
@@ -590,7 +563,7 @@ def gerar_bandejas_eletrocalhas(num_os, all_maps, logo_dwg_path=None):
         else:
             file_name = copy_block(obj_eletrocalha.tb_gt_ftc_dir_dwg, f'ELETROCALHA__{index_tipicos}' + '.dwg')
             main_file = acad.Documents.Open(file_name)
-            sleep(0.5)
+            sleep(1)
             ref_circle_x = obj_eletrocalha.tb_gt_ftc_tabela_x
             ref_circle_y = obj_eletrocalha.tb_gt_ftc_tabela_y
             ref_rodape_x = obj_eletrocalha.tb_gt_ftc_rodape_x
@@ -598,12 +571,14 @@ def gerar_bandejas_eletrocalhas(num_os, all_maps, logo_dwg_path=None):
             ref_logo_x = obj_eletrocalha.tb_gt_ftc_logo_x
             ref_logo_y = obj_eletrocalha.tb_gt_ftc_logo_y
 
+        edit_info_block(main_file, {key_tipico_quant: dict_quan_obj_band[key]})
         doc_logo = acad.Documents.Open(copy_block(logo_dwg_path, block_logo + '.dwg'))
-        sleep(1.5)
+        sleep(1)
         insert_block_in_cad(main_file, doc_logo, ref_logo_x, ref_logo_y)
 
         for index, obj_mat in enumerate(materias_obj):
             doc3 = acad.Documents.Open(copy_block(obj_block_inser.tb_blocks_in_file, block_indicador + '.dwg'))
+            sleep(1)
             edit_info_block(doc3, {block_indicador_value: index + 1})
             insert_block_in_cad(main_file, doc3, ref_circle_x, ref_circle_y)
             ref_circle_x += obj_block_inser.tb_blocks_in_largura
@@ -613,7 +588,7 @@ def gerar_bandejas_eletrocalhas(num_os, all_maps, logo_dwg_path=None):
             if obj_cod_material.exists():
                 obj_cod_material = obj_cod_material[first_element_queryset]
                 doc_linha = acad.Documents.Open(copy_block(obj_block_linha.tb_blocks_in_file, block_linha + '.dwg'))
-                sleep(0.7)
+                sleep(1)
                 desc_material = return_data_field_in_tb_material('material_short_desc', obj_cod_material.tb_gt_mt_cd_cod_mat)
                 material_unit = return_data_field_in_tb_material('material_unit', obj_cod_material.tb_gt_mt_cd_cod_mat)
                 desc = (desc_material[:120] + '..') if len(desc_material) > 120 else desc_material
@@ -626,7 +601,6 @@ def gerar_bandejas_eletrocalhas(num_os, all_maps, logo_dwg_path=None):
                 insert_block_in_cad(main_file, doc_linha, ref_rodape_x, ref_rodape_y)
                 ref_rodape_y += heigth_linha
 
-
         index_tipicos +=1
         main_file.SaveAs(file_name)
         close_doc(main_file)
@@ -634,6 +608,85 @@ def gerar_bandejas_eletrocalhas(num_os, all_maps, logo_dwg_path=None):
 
     return True, list_tipicos_band_elet
 
+
+def gerar_chumbadores(num_os, all_maps, logo_dwg_path=None):
+
+    ObjOs = TbOsProjeto.objects.filter(tb_os_p_num=num_os)
+    list_of_errors = list()
+    list_tipicos_band_elet = list()
+    if ObjOs.exists():
+        ObjOs = ObjOs[first_element_queryset]
+    else:
+        return False, 'Não foi possivel encontrar a OS'
+
+    # abre bloco de linha para montagem da tabela
+    obj_block_tag = TbBlocksTipicosInsercao.objects.filter(tb_blocks_in_bloco=block_tag)
+    if obj_block_tag.exists():
+        obj_block_tag = obj_block_tag[first_element_queryset]
+    else:
+        list_of_errors.append(f"Não há um bloco de Linha cadastrado")
+
+    dict_chumbadores = dict()
+    dict_chumbs_tipicos = dict()
+    for index_chumb, dict_mapa in enumerate(all_maps):
+        quant_tipicos = len(dict_mapa['TABLE'])
+        real_tipico_name = str(dict_mapa[key_tipico_area]) + '-' + str(dict_mapa[key_tipico_nome])
+        tipico = str(dict_mapa[key_tipico_area]) + '-' + str(dict_mapa[key_tipico_nome])
+        tipico_name = str()  # Tratamento para subistituir o X nas posições do nome do tipico para pegar o dwg correto
+        for index, letter in enumerate(tipico):
+            if index in name_tipico_position_with_X:
+                tipico_name += 'X'
+            else:
+                tipico_name += letter
+
+        ObjTemplate = TbGtTemplates.objects.filter(tb_gt_tem_tipico=tipico_name)
+        if ObjTemplate.exists():
+            ObjTemplate = ObjTemplate[first_element_queryset]
+            if ObjTemplate.tb_gt_tem_chumbs:
+                add_value_into_dict(dict_chumbadores, ObjTemplate.tb_gt_tem_chumbs, quant_tipicos * dict_mapa[key_table_tipicos][first_element_queryset][key_qtde])
+                if ObjTemplate.tb_gt_tem_chumbs in dict_chumbs_tipicos:
+                    dict_chumbs_tipicos[ObjTemplate.tb_gt_tem_chumbs].append(real_tipico_name)
+                else:
+                    dict_chumbs_tipicos[ObjTemplate.tb_gt_tem_chumbs] = [real_tipico_name]
+        else:
+            list_of_errors.append(f'{tipico}: Não foi possivel encontrar o tipico {tipico}, cadastrado na base de dados')
+
+    acad = CadControl().win32
+    acad.Visible = True
+
+    for key, value in dict_chumbadores.items():
+        objs_chumbs_os = TbGtChumbsOs.objects.filter(tb_gt_c_os_id_os=ObjOs, tb_gt_c_os_type='CHUMBADORES', tb_gt_c_os_id_chumb__tb_gt_ftc_dir_dwg__icontains=key)
+        if not objs_chumbs_os.exists():
+            return False, 'Não há uma configuração de chumbadores na OS'
+        else:
+            objs_chumbs_os = objs_chumbs_os[first_element_queryset]
+            ref_logo_x = objs_chumbs_os.tb_gt_c_os_id_chumb.tb_gt_ftc_logo_x
+            ref_logo_y = objs_chumbs_os.tb_gt_c_os_id_chumb.tb_gt_ftc_logo_y
+            ref_table_x = objs_chumbs_os.tb_gt_c_os_id_chumb.tb_gt_ftc_tabela_x
+            ref_table_y = objs_chumbs_os.tb_gt_c_os_id_chumb.tb_gt_ftc_tabela_y
+
+            file_name = copy_block(objs_chumbs_os.tb_gt_c_os_id_chumb.tb_gt_ftc_dir_dwg, f'{key}' + '.dwg')
+            main_file = acad.Documents.Open(file_name)
+            sleep(1)
+            edit_info_block(main_file, {key_tipico_quant: value})
+            doc_logo = acad.Documents.Open(copy_block(logo_dwg_path, block_logo + '.dwg'))
+            sleep(1)
+            insert_block_in_cad(main_file, doc_logo, ref_logo_x, ref_logo_y)
+            list_of_tipicos = dict_chumbs_tipicos[key]
+            heigth_linha = obj_block_tag.tb_blocks_in_altura or 0
+
+            for tpc_name in list_of_tipicos:
+                doc_tag = acad.Documents.Open(copy_block(obj_block_tag.tb_blocks_in_file, block_tag + '.dwg'))
+                sleep(1)
+                edit_info_block(doc_tag, {key_tag: tpc_name})
+                insert_block_in_cad(main_file, doc_tag, ref_table_x, ref_table_y)
+                ref_table_y -= heigth_linha
+
+        main_file.SaveAs(file_name)
+        close_doc(main_file)
+        list_tipicos_band_elet.append(file_name)
+
+    return True, list_tipicos_band_elet
 
 
 def insert_block_in_cad(doc_principal, doc_to_insert, x_to_insert, y_to_insert):
@@ -671,7 +724,7 @@ def edit_info_block(doc_principal, dict_info: dict):
                         if attrib.TagString == key:
                             attrib.TextString = value
                             sleep(0.1)
-    sleep(0.3)
+    sleep(0.4)
 
 
 def count_sequential_numbers_not_in_list(excluded_list):
@@ -762,7 +815,6 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
     if not debug:
         progress.set_progress(3, 3, 'Iniciando criação dos tipicos!!')
     for index, dict_mapa in enumerate(results):
-        continue
         if not debug:
             progress.set_progress(index + 1, len(results), f'Tipico {index + 1}/{len(results)}')
         try:
@@ -776,23 +828,48 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
         else:
             list_erros.append(path_or_result)
     path_to_copy = create_path()
-    return_response_talas, list_of_talas = gerar_talas(num_os, area_tipicos, logo_dwg_path=logo_dwg)
-    return_response_band, list_of_band_elet = gerar_bandejas_eletrocalhas(num_os, dict_band_elet, logo_dwg_path=logo_dwg)
+    if not debug:
+        progress.set_progress(4, 7, f'Gerando Tipicos de talas')
+    try:
+        return_response_talas, list_of_talas = gerar_talas(num_os, area_tipicos, logo_dwg_path=logo_dwg)
+    except:
+        return_response_talas, list_of_talas = False, ["Houve um problema com o cad na geração de talas"]
+
+    if not debug:
+        progress.set_progress(5, 7, f'Gerando Tipicos de eletrocalhas e bandejas')
+    try:
+        return_response_band, list_of_band_elet = gerar_bandejas_eletrocalhas(num_os, dict_band_elet, logo_dwg_path=logo_dwg)
+    except:
+        return_response_band, list_of_band_elet = False, ["Houve um problema com o cad na tipicos de bandeja e eletrocalha"]
+    if not debug:
+        progress.set_progress(6, 7, f'Gerando Tipicos de eletrocalhas e bandejas')
+    try:
+        return_response_chumb, list_of_chumb = gerar_chumbadores(num_os, results, logo_dwg_path=logo_dwg)
+    except:
+        return_response_chumb, list_of_chumb = False, ["Houve um problema com o cad na tipicos de chumbadores"]
+
     file_error = open(path_to_copy + '\\' + 'falha_de_tipicos.txt', 'w+')
     for error in list_erros:
         file_error.write(f'{error}\n')
     if not return_response_talas:
+        file_error.write(f'\n\nTALAS:\n\n')
         file_error.write(f'{list_of_talas}\n')
     else:
         copy_all_files_to_one_directory(list_of_talas, path_to_copy)
     if not return_response_band:
+        file_error.write(f'\n\nBANDEJAS E ELETROCALHAS:\n\n')
         file_error.write(f'{return_response_band}\n')
     else:
         copy_all_files_to_one_directory(list_of_band_elet, path_to_copy)
+    if not return_response_chumb:
+        file_error.write(f'\n\nCHUMBADORES:\n\n')
+        file_error.write(f'{return_response_chumb}\n')
+    else:
+        copy_all_files_to_one_directory(list_of_chumb, path_to_copy)
     file_error.close()
     list_results.append(capa_dwg)
     copy_all_files_to_one_directory(list_results, path_to_copy)
-    list_files_path_pasted = [os.path.join(path_to_copy, file_name) for file_name in os.listdir(path_to_copy)]
+    list_files_path_pasted = [os.path.join(path_to_copy, file_name) for file_name in os.listdir(path_to_copy) if ('dwg' in file_name or 'DWG' in file_name)]
     if not debug:
         progress.set_progress(1, 1, 'Preenchendo cabeçalhos dos tipicos')
     path_files_attribs_insert = insert_datas_doc_in_dwgs(list_files_path_pasted, id_doc, 'num_doc', debug=True)

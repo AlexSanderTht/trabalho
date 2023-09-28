@@ -543,6 +543,7 @@ block_cabecalho = 'CABECALHO'
 block_celula = 'CELULA'
 block_logo = 'LOGO'
 block_linha = 'LINHA'
+block_tag = 'TAG'
 
 block_indicador_value = 'NUM'
 
@@ -577,6 +578,7 @@ key_tipico_quant = 'QUANT'
 key_tipico_gate = 'GATE'
 key_band_eletro = 'BANDEJA_ELETRO'
 key_table_tipicos = 'TABLE'
+key_tag = 'TAG'
 
 column_excel_tipico_dist_l = 'DIST. L'
 column_excel_tipico_dist_h = 'DIST. H'
