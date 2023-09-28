@@ -904,7 +904,7 @@ def create_dict_dados_doc_front(ObjDadosDoc):
 
 
 @shared_task(bind=True, name='eletrica.insert_datas_doc_in_dwgs')
-def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, debug=False):
+def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, error_list=None, debug=False):
     """
     Insere os dados referentes ao documento dentro dos blocos nos arquivos DWG
     Parameters
@@ -965,6 +965,8 @@ def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, debug
     if not debug:
         progress.set_progress(1, 1, 'Finalizando')
     acad_obj.quit()
+    if error_list:
+        list_files_error.extend(error_list)
     if len(list_files_error) > 0:
         create_txt_file(tmp, ';\n'.join(list_files_error), 'PROBLEMAS NESSES ARQUIVOS:\n', 'files_error.txt')
     return zip_path(tmp)
