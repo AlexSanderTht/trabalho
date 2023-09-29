@@ -927,44 +927,43 @@ def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, error
     if not debug:
         progress.set_progress(2, 2, 'Percorrendo os arquivos')
     for index, dir_file in enumerate(list_dir):
-        if '.dwg' in dir_file:
-            sheet_num = index + 1
-            if not debug:
-                progress.set_progress(sheet_num, len(list_dir), f'Percorrendo: {sheet_num} de {len(list_dir)}.\nAguarde...')
-            only_name_file = dir_file.split('\\')[-1]
-            try:
-                acadModel = acad_obj.modelspace(dir_file)
-                for entity in acadModel:
-                    name = entity.EntityName
-                    if name == 'AcDbBlockReference':
-                        HasAttributes = entity.HasAttributes
-                        if HasAttributes:
-                            attribs = [attrib.TagString for attrib in entity.GetAttributes()]
-                            if all_attribs_capa == attribs or lista_contem_outros_itens(attribs, all_attribs_capa):
-                                insert_datas_bloco_capa(entity.GetAttributes(), ObjDoc, sheet_num)
-                            elif (all_attribs_bloco_baixo == attribs or lista_contem_outros_itens(attribs, all_attribs_bloco_baixo)) or (all_attribs_bloco_cima == attribs or lista_contem_outros_itens(attribs, all_attribs_bloco_cima)):
-                                insert_datas_bloco_baixo(entity.GetAttributes(), ObjDoc, sheet_num)
-                            elif all_attribs_bloco_cima_2 == attribs or lista_contem_outros_itens(attribs, all_attribs_bloco_cima_2):
-                                insert_datas_bloco_cima(entity.GetAttributes(), ObjDoc, quant=quant)
-                            elif all_attribs_capa_a1 == attribs or lista_contem_outros_itens(attribs, all_attribs_capa_a1):
-                                insert_datas_bloco_capa_a1(entity.GetAttributes(), ObjDoc, sheet_num)
-                if save_method == 'num_doc':
-                    file_name = f'{ObjDoc.tb_doc_dt_num_doc}-F{sheet_num}.dwg'
-                elif save_method == 'num_cliente':
-                    file_name = f'{ObjDoc.tb_doc_dt_num_cliente}-F{sheet_num}.dwg' if ObjDoc.tb_doc_dt_num_cliente else only_name_file
-                else:
-                    file_name = only_name_file
-                dir_save = os.path.join(tmp, file_name)
-                acad_obj.save(dir_save)
-                acad_obj.close()
-            except Exception as e:
-                msg_error = only_name_file + ': ' + str(e)
-                list_files_error.append(msg_error)
-        else:
-            shutil.copy(dir_file, os.path.join(tmp, os.path.basename(dir_file)))
+        acad_obj = CadControl()
+        sheet_num = index + 1
+        if not debug:
+            progress.set_progress(sheet_num, len(list_dir), f'Percorrendo: {sheet_num} de {len(list_dir)}.\nAguarde...')
+        only_name_file = dir_file.split('\\')[-1]
+        try:
+            acadModel = acad_obj.modelspace(dir_file)
+            for entity in acadModel:
+                name = entity.EntityName
+                if name == 'AcDbBlockReference':
+                    HasAttributes = entity.HasAttributes
+                    if HasAttributes:
+                        attribs = [attrib.TagString for attrib in entity.GetAttributes()]
+                        if all_attribs_capa == attribs or lista_contem_outros_itens(attribs, all_attribs_capa):
+                            insert_datas_bloco_capa(entity.GetAttributes(), ObjDoc, sheet_num)
+                        elif (all_attribs_bloco_baixo == attribs or lista_contem_outros_itens(attribs, all_attribs_bloco_baixo)) or (all_attribs_bloco_cima == attribs or lista_contem_outros_itens(attribs, all_attribs_bloco_cima)):
+                            insert_datas_bloco_baixo(entity.GetAttributes(), ObjDoc, sheet_num)
+                        elif all_attribs_bloco_cima_2 == attribs or lista_contem_outros_itens(attribs, all_attribs_bloco_cima_2):
+                            insert_datas_bloco_cima(entity.GetAttributes(), ObjDoc, quant=quant)
+                        elif all_attribs_capa_a1 == attribs or lista_contem_outros_itens(attribs, all_attribs_capa_a1):
+                            insert_datas_bloco_capa_a1(entity.GetAttributes(), ObjDoc, sheet_num)
+            if save_method == 'num_doc':
+                file_name = f'{ObjDoc.tb_doc_dt_num_doc}-F{sheet_num}.dwg'
+            elif save_method == 'num_cliente':
+                file_name = f'{ObjDoc.tb_doc_dt_num_cliente}-F{sheet_num}.dwg' if ObjDoc.tb_doc_dt_num_cliente else only_name_file
+            else:
+                file_name = only_name_file
+            dir_save = os.path.join(tmp, file_name)
+            acad_obj.save(dir_save)
+            acad_obj.close()
+            acad_obj.quit()
+        except Exception as e:
+            msg_error = only_name_file + ': ' + str(e)
+            list_files_error.append(msg_error)
+
     if not debug:
         progress.set_progress(1, 1, 'Finalizando')
-    acad_obj.quit()
     if error_list:
         list_files_error.extend(error_list)
     if len(list_files_error) > 0:
