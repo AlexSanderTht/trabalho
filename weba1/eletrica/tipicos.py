@@ -949,13 +949,21 @@ def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, error
                     if HasAttributes:
                         attribs = [attrib.TagString for attrib in entity.GetAttributes()]
                         if all_attribs_capa == attribs or lista_contem_outros_itens(attribs, all_attribs_capa):
-                            insert_datas_bloco_capa(entity.GetAttributes(), ObjDoc, sheet_num)
+                            atributos = entity.GetAttributes()
+                            sleep(0.5)
+                            insert_datas_bloco_capa(atributos, ObjDoc, sheet_num)
                         elif (all_attribs_bloco_baixo == attribs or lista_contem_outros_itens(attribs, all_attribs_bloco_baixo)) or (all_attribs_bloco_cima == attribs or lista_contem_outros_itens(attribs, all_attribs_bloco_cima)):
-                            insert_datas_bloco_baixo(entity.GetAttributes(), ObjDoc, sheet_num)
+                            atributos = entity.GetAttributes()
+                            sleep(0.5)
+                            insert_datas_bloco_baixo(atributos, ObjDoc, sheet_num)
                         elif all_attribs_bloco_cima_2 == attribs or lista_contem_outros_itens(attribs, all_attribs_bloco_cima_2):
-                            insert_datas_bloco_cima(entity.GetAttributes(), ObjDoc, quant=quant)
+                            atributos = entity.GetAttributes()
+                            sleep(0.5)
+                            insert_datas_bloco_cima(atributos, ObjDoc, quant=quant)
                         elif all_attribs_capa_a1 == attribs or lista_contem_outros_itens(attribs, all_attribs_capa_a1):
-                            insert_datas_bloco_capa_a1(entity.GetAttributes(), ObjDoc, sheet_num)
+                            atributos = entity.GetAttributes()
+                            sleep(0.5)
+                            insert_datas_bloco_capa_a1(atributos, ObjDoc, sheet_num)
             if save_method == 'num_doc':
                 file_name = f'{ObjDoc.tb_doc_dt_num_doc}-F{sheet_num}.dwg'
             elif save_method == 'num_cliente':
