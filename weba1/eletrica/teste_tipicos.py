@@ -870,7 +870,7 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
     list_results.append(capa_dwg)
     copy_all_files_to_one_directory(list_results, path_to_copy)
     list_files_path_pasted = [os.path.join(path_to_copy, file_name) for file_name in os.listdir(path_to_copy) if ('dwg' in file_name or 'DWG' in file_name)]
-    list_files_errors = [os.path.join(path_to_copy, file_name) for file_name in os.listdir(path_to_copy) if not ('dwg' in file_name or 'DWG' in file_name)]
+    list_files_errors = [os.path.join(path_to_copy, file_name) for file_name in os.listdir(path_to_copy) if ('txt' in file_name or 'TXT' in file_name)]
     if not debug:
         progress.set_progress(1, 1, 'Preenchendo cabeçalhos dos tipicos')
     path_files_attribs_insert = insert_datas_doc_in_dwgs(list_files_path_pasted, id_doc, 'num_doc', error_list=list_files_errors,debug=True)

@@ -83,6 +83,10 @@ class CadControl:
     def save(self, dir_save):
         self.win32.ActiveDocument.SaveAs(dir_save)
 
+    def try_open_file(self):
+        self.modelspace(copy_block("C:\A1Fer\htdocs\Teste_DWG\Teste_DWG.dwg", 'teste.dwg'))
+        self.close()
+
 
 @shared_task(bind=True, name='eletrica.tipicos.percorre_dwg')
 def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debug=False):
@@ -924,10 +928,14 @@ def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, error
     acad_obj = CadControl()
     list_files_error = []
     tmp = create_path()
+    acad_obj = CadControl()
     if not debug:
         progress.set_progress(2, 2, 'Percorrendo os arquivos')
     for index, dir_file in enumerate(list_dir):
-        acad_obj = CadControl()
+        try:
+            acad_obj.try_open_file()
+        except:
+            acad_obj = CadControl()
         sheet_num = index + 1
         if not debug:
             progress.set_progress(sheet_num, len(list_dir), f'Percorrendo: {sheet_num} de {len(list_dir)}.\nAguarde...')
@@ -957,11 +965,11 @@ def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, error
             dir_save = os.path.join(tmp, file_name)
             acad_obj.save(dir_save)
             acad_obj.close()
-            acad_obj.quit()
+
         except Exception as e:
             msg_error = only_name_file + ': ' + str(e)
             list_files_error.append(msg_error)
-
+    acad_obj.quit()
     if not debug:
         progress.set_progress(1, 1, 'Finalizando')
     if error_list:
