@@ -184,16 +184,6 @@
                         </div>
                     </div>
 
-                    <div class="row mt-1">
-                        <div class="col-9">
-                            DePara Materiais Tampa:
-                        </div>
-
-                        <div class="col-2">
-                            <button type="button" class="btn btn-secondary" onclick="ShowModalDeParaLstMat('BANDEJA')">...</button>
-                        </div>
-                    </div>
-
 
                     <div class="col-12 d-flex justify-content-center font_size_headers_lst_mat">
                         TALAS ELETROCALHA
@@ -229,23 +219,14 @@
                         </div>
                     </div>
 
-                    <div class="row mt-1">
-                        <div class="col-9">
-                            DePara Materiais Tampa:
-                        </div>
-
-                        <div class="col-2">
-                            <button type="button" class="btn btn-secondary" onclick="ShowModalDeParaLstMat('ELETROCALHA')">...</button>
-                        </div>
-                    </div>
 
                     <div class="col-12 d-flex justify-content-center font_size_headers_lst_mat">
                         Copiar da Os
                     </div>
 
-                    <div class="row mt-1">
+                    <div class="row mt-1 font_size_headers_lst_mat">
                         <div class="col3">
-                            <select  class="form-control" id="copy_materiais">
+                            <select  class="form-control " id="copy_materiais">
                                 <option value="0">---</option>
                                 {% for i in list_os%}
                                 <option value="{{i.pk}}"> {{i.tb_os_p_num}}</option>
@@ -253,8 +234,52 @@
                             </select>
                         </div>
 
-                        <div class="col-2">
+                        <div class="col-2 ">
                             <button type="button" class="btn btn-secondary" onclick="copy_os_material()">Copiar</button>
+                        </div>
+                    </div>
+
+                    <div class="row mt-1">
+                        <div class="col-9">
+                            Filtro para tampa 6m
+                        </div>
+                        <div class="col-9">
+                            <input class="font_size_headers_lst_mat">
+                        </div>
+                    </div>
+
+                    <div class="col-12 d-flex justify-content-center font_size_headers_lst_mat">
+                        Area Global
+                    </div>
+
+                    <div class="row d-flex justify-content-center mt-1 mx-2 mr-4 border-bottom">
+                        <div class="col-5 p-0 d-flex align-items-center mb-1">
+                            Tipos de Tampa
+                        </div>
+                        <div class="col-5 mb-1">
+                            <select class="form-control" id="lst_mat_tipos_tampa">
+                                <option value="0">---</option>
+                            </select>
+                        </div>
+                        <button type="button" class="btn btn-secondary mb-1" onclick="ShowModalTiposTampas()">...</button>
+                    </div>
+
+
+                    <div class="row mt-1">
+                        <div class="col-9">
+                            Tampas Eletrocalha:
+                        </div>
+
+                        <div class="col-2">
+                            <button type="button" class="btn btn-secondary" onclick="ShowModalDeParaLstMat('ELETROCALHA')">...</button>
+                        </div>
+
+                        <div class="col-9">
+                            Tampas Bandeja:
+                        </div>
+
+                        <div class="col-2">
+                            <button type="button" class="btn btn-secondary" onclick="ShowModalDeParaLstMat('BANDEJA')">...</button>
                         </div>
                     </div>
                 </div>
@@ -267,6 +292,7 @@
 {% include './ModalFilterCodeLstMat.html' %}
 {% include './ModalTalaSimplesLstMat.html' %}
 {% include './ModalTipoMateriais.html' %}
+{% include './ModalTipoTampa.html' %}
 {% include './ModalDeParaTampasLstMat.html' %}
 {% include './ModalLoadCelery.html' %}
 

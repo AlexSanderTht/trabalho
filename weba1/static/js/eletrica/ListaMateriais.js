@@ -133,6 +133,11 @@ async function ShowModalTiposMateriais(){
     $('#modal_tipo_material').modal('show')
 }
 
+async function ShowModalTiposTampas(){
+    await FillTiposTamp()
+    $('#modal_tipo_tampa').modal('show')
+}
+
 async function SendDatasTiposMatLstMat(){
     let datas_tipo_mat = GetAndVerifyDatasTiposMatLstMat()
     if(typeof datas_tipo_mat === "string"){
@@ -147,6 +152,26 @@ async function SendDatasTiposMatLstMat(){
         success: function (data) {
             SwitchAlertLstMat(data['return'])
             FillTiposMat()
+        },
+        failure: function (error) {
+        },
+    });
+}
+
+async function SendDatasTiposTampLstTamp(){
+    let datas_tipo_mat = GetAndVerifyDatasTiposTampLstTamp()
+    if(typeof datas_tipo_mat === "string"){
+        return SwitchAlertLstMat(datas_tipo_mat, true)
+    }
+    await $.ajax({
+        type: "POST",
+        headers: {'X-CSRFToken': csrftokenlst_mat},
+        url: "LstMatTiposTamp/",
+        dataType: 'json',
+        data: {'datas_front': JSON.stringify(datas_tipo_mat)},
+        success: function (data) {
+            SwitchAlertLstMat(data['return'])
+            FillTiposTamp()
         },
         failure: function (error) {
         },
@@ -168,15 +193,67 @@ function ClickTipoMatLstMatExists(id_tipo_mat){
     });
 }
 
+function ClickTipoMatLstTampExists(id_tipo_tamp){
+    $.ajax({
+        type: "GET",
+        headers: {'X-CSRFToken': csrftokenlst_mat},
+        url: "LstMatDatasTipoTamp/" + id_tipo_tamp + "/",
+        dataType: 'json',
+        data: {},
+        success: function (data) {
+            FillFormsTipoMatLstTamp(data['return'])
+        },
+        failure: function (error) {
+        },
+    });
+}
+
+
 function FillFormsTipoMatLstMat(dict_datas){
     document.getElementById('nome_tipo_material').value = dict_datas['nome']
     document.getElementById('desc_tipo_material').value = dict_datas['desc']
+}
+
+function FillFormsTipoMatLstTamp(dict_datas){
+    document.getElementById('nome_tipo_tampa').value = dict_datas['nome']
+    document.getElementById('desc_tipo_tampa').value = dict_datas['desc']
 }
 
 function GetAndVerifyDatasTiposMatLstMat(){
     let nome = document.getElementById('nome_tipo_material').value
     let desc = document.getElementById('desc_tipo_material').value
     let tipo_selected = $('#all_tipo_materiais').val()[0] !== undefined ? $('#all_tipo_materiais').val()[0] : null
+    let errors = []
+
+    if(nome.length === 0){
+        errors.push('Nome')
+    }
+    else{
+        if(VerifyTipoMatExists(nome)){
+            errors.push('Nome')
+        }
+    }
+
+    if(desc.length === 0){
+        errors.push('Descrição')
+    }
+
+    if(errors.length === 0){
+        return {
+            'nome': nome,
+            'desc': desc,
+            'tipo_selected': tipo_selected
+        }
+    }
+    else{
+        return 'Campos inválidos: ' + errors.join(' e ')
+    }
+}
+
+function GetAndVerifyDatasTiposTampLstTamp(){
+    let nome = document.getElementById('nome_tipo_tampa').value
+    let desc = document.getElementById('desc_tipo_tampa').value
+    let tipo_selected = $('#all_tipo_tampas').val()[0] !== undefined ? $('#all_tipo_tampas').val()[0] : null
     let errors = []
 
     if(nome.length === 0){
@@ -225,6 +302,15 @@ async function FillTiposMat(){
     document.getElementById('all_tipo_materiais').innerHTML = str_select_html
 }
 
+async function FillTiposTamp(){
+    let datas_tipos_mat = await RequestTiposTamp()
+    var str_select_html = ``
+    for (let i = 0; i <datas_tipos_mat.length;i++){
+        str_select_html += `<option value="${datas_tipos_mat[i]['id']}" onclick="ClickTipoMatLstMatExists(this.value)">${datas_tipos_mat[i]['nome']}</option>`
+    }
+    document.getElementById('all_tipo_tampas').innerHTML = str_select_html
+}
+
 function FilterOptionsTipoMatInSelect(inner_html){
     let options_select = document.getElementById('all_tipo_materiais').options
     for (let i = 0; i <options_select.length;i++){
@@ -232,9 +318,23 @@ function FilterOptionsTipoMatInSelect(inner_html){
         options_select[i].hidden = hidden
     }
 }
+
+function FilterOptionsTipoTampInSelect(inner_html){
+    let options_select = document.getElementById('all_tipo_tampas').options
+    for (let i = 0; i <options_select.length;i++){
+        let hidden = options_select[i].innerText.includes(inner_html) ? false : true
+        options_select[i].hidden = hidden
+    }
+}
+
 function ClearFormsTipoMatLstMat(){
     FillFormsTipoMatLstMat({'nome': '', 'desc': ''})
     $('#all_tipo_materiais').val(0)
+}
+
+function ClearFormsTipoTampLstTamp(){
+    FillFormsTipoMatLstTamp({'nome': '', 'desc': ''})
+    $('#all_tipo_tampas').val(0)
 }
 async function RequestTiposMat(){
     var datas_return
@@ -242,6 +342,23 @@ async function RequestTiposMat(){
         type: "GET",
         headers: {'X-CSRFToken': csrftokenlst_mat},
         url: "LstMatTiposMat/",
+        dataType: 'json',
+        data: {},
+        success: function (data) {
+            datas_return = data['return']
+        },
+        failure: function (error) {
+        },
+    });
+    return datas_return
+}
+
+async function RequestTiposTamp(){
+    var datas_return
+    await $.ajax({
+        type: "GET",
+        headers: {'X-CSRFToken': csrftokenlst_mat},
+        url: "LstMatTiposTamp/",
         dataType: 'json',
         data: {},
         success: function (data) {
@@ -268,6 +385,28 @@ async function DeleteTipoMatLstMat(){
             success: function (data) {
                 SwitchAlertLstMat(data['return'])
                 FillTiposMat()
+            },
+            failure: function (error) {
+            },
+        });
+    }
+}
+
+async function DeleteTipoTampLstTamp(){
+    let tipo_mat_selected = $('#all_tipo_tampas').val()[0]
+    if(tipo_mat_selected === undefined){
+        return SwitchAlertLstMat('Selecione um Tipo de Tampa para remover!!', true)
+    }
+    else{
+        await $.ajax({
+            type: "DELETE",
+            headers: {'X-CSRFToken': csrftokenlst_mat},
+            url: "LstMatTiposTamp/" + tipo_mat_selected + "/",
+            dataType: 'json',
+            data: {},
+            success: function (data) {
+                SwitchAlertLstMat(data['return'])
+                FillTiposTamp()
             },
             failure: function (error) {
             },
@@ -725,15 +864,27 @@ async function FillSelectTiposMatTelaPrincialLstMat(){
     document.getElementById('lst_mat_tipos_mat').innerHTML = str_options
 }
 
+async function FillSelectTiposMatTelaPrincialLstTamp(){
+    let tipos_mat = await RequestTiposTamp()
+    let str_options = `<option value="0">---</option>`
+    for (let i = 0; i <tipos_mat.length;i++){
+        str_options += `<option value="${tipos_mat[i]['id']}">${tipos_mat[i]['nome']}</option>`
+    }
+    document.getElementById('lst_mat_tipos_tampa').innerHTML = str_options
+}
+
 function ReturnTipoMatSelectedLstMat(){
     return $('#lst_mat_tipos_mat').val()
+}
+
+function ReturnTipoMatSelectedLstTamp(){
+    return $('#lst_mat_tipos_tampa').val()
 }
 
 
 function DeleteRowTableDeParaLstMat(btn_del){
     btn_del.parentElement.parentElement.remove()
 }
-
 function AdcDeParaTampasLstMat(cod=null, cod_tampa=null, presillhas=null, quant_presilhas=null){
     if(cod.length > 0 && cod_tampa.length > 0){
         if(cod.includes(' ') || cod_tampa.includes(' ')){
@@ -808,7 +959,7 @@ function GetAllMatsDeParaTampa(){
 function SaveDeParaTampasLstMat(){
     let all_de_para = GetAllMatsDeParaTampa()
     let band_ele = ReturnValueSelectedCheckboxBandEle()
-    let tipo_mat = ReturnTipoMatSelectedLstMat()
+    let tipo_mat = ReturnTipoMatSelectedLstTamp()
     $.ajax({
         type: "POST",
         headers: {'X-CSRFToken': csrftokenlst_mat},
@@ -828,12 +979,12 @@ function SaveDeParaTampasLstMat(){
 
 async function RequestDatasDePara(band_eletro){
     let band_ele = band_eletro
-    let tipo_mat = ReturnTipoMatSelectedLstMat()
+    let tipo_tamp = ReturnTipoMatSelectedLstTamp()
     var datas_return
     await $.ajax({
         type: "GET",
         headers: {'X-CSRFToken': csrftokenlst_mat},
-        url: "LstMataDeParaTampas/" + tipo_mat + "/",
+        url: "LstMataDeParaTampas/" + tipo_tamp + "/",
         dataType: 'json',
         data: {'band_ele': band_ele},
         success: function (data) {
@@ -854,13 +1005,13 @@ async function FillDeParaExists(band_eletro){
 
 async function ShowModalDeParaLstMat(band_eletro){
     document.getElementById('lst_mat_band_ele_checkbox').value = band_eletro
-    if(ReturnTipoMatSelectedLstMat() !== '0'){
+    if(ReturnTipoMatSelectedLstTamp() !== '0'){
         ClearDeParaModal()
         await FillDeParaExists(band_eletro)
         $('#modal_de_para_tampas').modal('show')
     }
     else{
-        SwitchAlertLstMat('Selecione um tipo de material!!', true)
+        SwitchAlertLstMat('Selecione um tipo de Tampa!!', true)
     }
 }
 
@@ -870,3 +1021,4 @@ function ClearDeParaModal(){
 
 
 FillSelectTiposMatTelaPrincialLstMat()
+FillSelectTiposMatTelaPrincialLstTamp()

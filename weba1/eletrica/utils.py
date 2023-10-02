@@ -5841,6 +5841,14 @@ def register_tipo_mat_lst_mat(nome, desc, tipo_selected):
     return f'{nome} salvo com sucesso!!'
 
 
+def register_tipo_mat_lst_tamp(nome, desc, tipo_selected):
+    ObjTipoTamp = TbLstMatTipoTampas() if not tipo_selected else TbLstMatTipoTampas.objects.get(pk=tipo_selected)
+    ObjTipoTamp.tb_lst_mat_tipo_tamp_nome = nome
+    ObjTipoTamp.tb_lst_mat_tipo_tamp_desc = desc
+    ObjTipoTamp.save()
+    return f'{nome} salvo com sucesso!!'
+
+
 def register_or_update_tipo_cabo_func(datas_front):
     nome = datas_front['nome']
     sigla = datas_front['sigla']

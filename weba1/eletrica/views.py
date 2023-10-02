@@ -2923,12 +2923,37 @@ class LstMatTiposMat(View):
         return JsonResponse({'return': f'{name_del} removido com sucesso!!'})
 
 
+class LstMatTiposTamp(View):
+
+    def get(self, request):
+        return JsonResponse({'return': [{'id': ObjTipoTamp.pk, 'nome': ObjTipoTamp.tb_lst_mat_tipo_tamp_nome} for ObjTipoTamp in TbLstMatTipoTampas.objects.all()]})
+
+    def post(self, request):
+        datas_front = loads(request.POST.get('datas_front'))
+        msg_return = register_tipo_mat_lst_tamp(datas_front['nome'], datas_front['desc'], datas_front['tipo_selected'])
+        return JsonResponse({'return': msg_return})
+
+    def delete(self, request, id_tipo_mat):
+        ObjTipoTamp = TbLstMatTipoTampas.objects.get(pk=id_tipo_mat)
+        name_del = ObjTipoTamp.tb_lst_mat_tipo_tamp_nome
+        ObjTipoTamp.delete()
+        return JsonResponse({'return': f'{name_del} removido com sucesso!!'})
+
+
 class LstMatDatasTipoMat(View):
 
     def get(self, request, id_tipo_mat):
         ObjTipoMat = TbLstMatTipoMateriais.objects.get(pk=id_tipo_mat)
         return JsonResponse({'return': {'nome': ObjTipoMat.tb_lst_mat_tipo_mater_nome,
                                         'desc': ObjTipoMat.tb_lst_mat_tipo_mater_desc}})
+
+
+class LstMatDatasTipoTamp(View):
+
+    def get(self, request, id_tipo_tamp):
+        ObjTipoTamp = TbLstMatTipoTampas.objects.get(pk=id_tipo_tamp)
+        return JsonResponse({'return': {'nome': ObjTipoTamp.tb_lst_mat_tipo_mater_nome,
+                                        'desc': ObjTipoTamp.tb_lst_mat_tipo_mater_desc}})
 
 
 class FindCodsDeOaraTampas(View):
@@ -2957,16 +2982,16 @@ class LstMataDeParaTampas(View):
 
     def post(self, request, id_tipo_mat):
         datas_front = loads(request.POST.get('datas_front'))
-        ObjTipoMat = TbLstMatTipoMateriais.objects.get(pk=id_tipo_mat)
-        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        ObjTipoMat = TbLstMatTipoTampas.objects.get(pk=id_tipo_mat)
         band_ele = datas_front['band_ele']
         de_para_codes = datas_front['de_para']
-        search_de_para_exists = TbLstMatDeParaTampas.objects.filter(tb_lst_mat_dpt_id_os=ObjOs, tb_lst_mat_dpt_id_tipo_mat=ObjTipoMat, tb_lst_mat_dpt_band_ele=band_ele)
+        search_de_para_exists = TbLstMatDeParaTampas.objects.filter(tb_lst_mat_dpt_id_tipo_tamp=ObjTipoMat,
+                                                                    tb_lst_mat_dpt_band_ele=band_ele)
         if search_de_para_exists:
             for ObjDePara in search_de_para_exists:
                 ObjDePara.delete()
         for code in de_para_codes:
-            NewObjDePara = TbLstMatDeParaTampas(tb_lst_mat_dpt_id_os=ObjOs, tb_lst_mat_dpt_id_tipo_mat=ObjTipoMat,
+            NewObjDePara = TbLstMatDeParaTampas(tb_lst_mat_dpt_id_tipo_tamp=ObjTipoMat,
                                                 tb_lst_mat_dpt_band_ele=band_ele, tb_lst_mat_dpt_cod=code['codigo'],
                                                 tb_lst_mat_dpt_cod_tampa=code['codigo_tampa'],
                                                 tb_lst_mat_dpt_presilha=code['presilhas'],
@@ -2975,12 +3000,10 @@ class LstMataDeParaTampas(View):
         return JsonResponse({'return': 'DePara salvo!!'})
 
     def get(self, request, id_tipo_mat):
-        ObjTipoMat = TbLstMatTipoMateriais.objects.get(pk=id_tipo_mat)
-        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        ObjTipoTamp = TbLstMatTipoTampas.objects.get(pk=id_tipo_mat)
         band_ele = request.GET.get('band_ele')
         lst_return = []
-        search_de_paras = TbLstMatDeParaTampas.objects.filter(tb_lst_mat_dpt_id_os=ObjOs,
-                                                              tb_lst_mat_dpt_id_tipo_mat=ObjTipoMat,
+        search_de_paras = TbLstMatDeParaTampas.objects.filter(tb_lst_mat_dpt_id_tipo_tamp=ObjTipoTamp,
                                                               tb_lst_mat_dpt_band_ele=band_ele)
         for ObjDePara in search_de_paras:
             lst_return.append({
