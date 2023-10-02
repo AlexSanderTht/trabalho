@@ -169,7 +169,6 @@ async function AddGroupInTemplate(id_template=null){
         if(!VerifyGpTemplateExists(gp)){
             let mats_in_gp
             let datas_gp = await RequestMaterialFromGrupos(gp, true)
-            console.log(datas_gp)
             if(id_template === null){
                 mats_in_gp = datas_gp['all_sus']
             }
@@ -182,9 +181,11 @@ async function AddGroupInTemplate(id_template=null){
             for (let i = 0; i <mats_in_gp.length;i++){
                 let id_mat = mats_in_gp[i][0]
                 let nome_mat = mats_in_gp[i][1]
-                let qtde_material = mats_in_gp[i][2]
+                //let qtde_material = mats_in_gp[i][2]
+                //console.log(qtde_material)
                 let num_item = id_template === null ? '':mats_in_gp[i][2]
                 quant_gp = id_template === null ? null : mats_in_gp[i][3]
+                let quantidade_material_gp =  mats_in_gp[i][4]
                 container_mats_gp += `<div class="row d-flex justify-content-end mt-1" title="${id_mat}">
                                             
                                             <div class="col-2">
@@ -199,7 +200,7 @@ async function AddGroupInTemplate(id_template=null){
                                             <div class="col-1 radius_10 bg-secondary">
                                                 qtde
                                                 <div class="row d-flex justify-content-center">
-                                                    ${qtde_material}
+                                                    ${quantidade_material_gp}
                                                 </div>
                                             </div>
                                       </div>`

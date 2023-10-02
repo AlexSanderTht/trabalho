@@ -2430,7 +2430,7 @@ class MateriaisFromGrupos(View):
     def get(self, request, id_grupo):
         grupo_obj = TbGerenciarTipicosGrupos.objects.get(pk=id_grupo)
         list_materiais_of_grupo = [(i.tb_gt_mt_gp_id_mat, i.tb_gt_mt_gp_quant) for i in TbGerenciarTipicosMatsGp.objects.filter(tb_gt_mt_gp_id_gp=grupo_obj)]
-        tuple_name = [(i.pk, i.tb_gt_mat_nome, j) for i, j in list_materiais_of_grupo]
+        tuple_name = [(i.pk, i.tb_gt_mat_nome, None, None, j) for i, j in list_materiais_of_grupo]
         return JsonResponse({'all_sus': tuple_name, 'gp_name': grupo_obj.tb_gt_gp_nome, 'tipo_gp': grupo_obj.tb_gt_gp_tipo_grupo})
 
 
@@ -2439,9 +2439,17 @@ class MatsInTemplate(View):
     def get(self, request, id_grupo, id_template):
         grupo_obj = TbGerenciarTipicosGrupos.objects.get(pk=id_grupo)
         ObjTemplate = TbGtTemplates.objects.get(pk=id_template)
-        mats_in_grp = [(ObjTemMat.tb_gt_tem_mt_id_mat.pk, ObjTemMat.tb_gt_tem_mt_id_mat.tb_gt_mat_nome,
-                        ObjTemMat.tb_gt_tem_mt_mat_num, ObjTemMat.tb_gt_tem_mt_qnt_gp) for ObjTemMat in
-                       TbGtTemplatesMats.objects.filter(tb_gt_tem_mt_id_gp=grupo_obj, tb_gt_tem_mt_id_file=ObjTemplate)]
+        mats_in_grp = list()
+        for ObjTemMat in TbGtTemplatesMats.objects.filter(tb_gt_tem_mt_id_gp=grupo_obj, tb_gt_tem_mt_id_file=ObjTemplate):
+            ObjGerenTip = TbGerenciarTipicosMatsGp.objects.filter(tb_gt_mt_gp_id_gp=grupo_obj, tb_gt_mt_gp_id_mat=ObjTemMat.tb_gt_tem_mt_id_mat)
+            if ObjGerenTip.exists():
+                ObjGerenTip = ObjGerenTip[first_element_queryset]
+                quant_material_gp = ObjGerenTip.tb_gt_mt_gp_quant or 0
+            else:
+                quant_material_gp = 0
+            mats_in_grp.append((ObjTemMat.tb_gt_tem_mt_id_mat.pk, ObjTemMat.tb_gt_tem_mt_id_mat.tb_gt_mat_nome,
+                            ObjTemMat.tb_gt_tem_mt_mat_num, ObjTemMat.tb_gt_tem_mt_qnt_gp, quant_material_gp))
+
         return JsonResponse({'mats': mats_in_grp})
 
 
