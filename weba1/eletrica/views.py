@@ -2429,8 +2429,8 @@ class AllSusGerenciarTipicosGrupos(View):
 class MateriaisFromGrupos(View):
     def get(self, request, id_grupo):
         grupo_obj = TbGerenciarTipicosGrupos.objects.get(pk=id_grupo)
-        list_materiais_of_grupo = [i.tb_gt_mt_gp_id_mat for i in TbGerenciarTipicosMatsGp.objects.filter(tb_gt_mt_gp_id_gp=grupo_obj)]
-        tuple_name = [(i.pk, i.tb_gt_mat_nome) for i in list_materiais_of_grupo]
+        list_materiais_of_grupo = [(i.tb_gt_mt_gp_id_mat, i.tb_gt_mt_gp_quant) for i in TbGerenciarTipicosMatsGp.objects.filter(tb_gt_mt_gp_id_gp=grupo_obj)]
+        tuple_name = [(i.pk, i.tb_gt_mat_nome, j) for i, j in list_materiais_of_grupo]
         return JsonResponse({'all_sus': tuple_name, 'gp_name': grupo_obj.tb_gt_gp_nome, 'tipo_gp': grupo_obj.tb_gt_gp_tipo_grupo})
 
 

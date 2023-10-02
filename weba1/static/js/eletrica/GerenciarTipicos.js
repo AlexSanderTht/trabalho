@@ -182,15 +182,24 @@ async function AddGroupInTemplate(id_template=null){
             for (let i = 0; i <mats_in_gp.length;i++){
                 let id_mat = mats_in_gp[i][0]
                 let nome_mat = mats_in_gp[i][1]
+                let qtde_material = mats_in_gp[i][2]
                 let num_item = id_template === null ? '':mats_in_gp[i][2]
                 quant_gp = id_template === null ? null : mats_in_gp[i][3]
                 container_mats_gp += `<div class="row d-flex justify-content-end mt-1" title="${id_mat}">
+                                            
                                             <div class="col-2">
+                                                N° Item:
                                                 <input type="number" class="form-control form-control-sm" placeholder="Item" value="${num_item}">
                                             </div>
                                             <div class="col-8 radius_10 bg-secondary">
                                                 <div class="row d-flex justify-content-center">
                                                     ${nome_mat}
+                                                </div>
+                                            </div>
+                                            <div class="col-1 radius_10 bg-secondary">
+                                                qtde
+                                                <div class="row d-flex justify-content-center">
+                                                    ${qtde_material}
                                                 </div>
                                             </div>
                                       </div>`
