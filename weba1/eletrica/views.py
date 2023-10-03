@@ -2849,7 +2849,8 @@ class ImportXlsxLstMat(View):
 
         files_dwg = upload(request.FILES.getlist('FilesDWG'))
         lst_dwg = loads(request.POST.get('let_dwgs'))
-
+        id_tipo_tampa = request.POST.get('id_tipo_tampa')
+        filtro_trecho_reto_6m = request.POST.get('filtro_trecho_6m')
         if not isinstance(lst_dwg, list):
             lst_dwg = [lst_dwg]
 
@@ -2865,9 +2866,9 @@ class ImportXlsxLstMat(View):
         ###########################################################################################################
         check_sapino = loads(request.POST.get('num_cliente'))
         check_fabricante = loads(request.POST.get('cod_forn'))
-        task = create_list_materials.delay(lst_files_tampas, lst_files_sem_tampas, lst_perfis, lst_files_dwg, num_os, check_sapino, check_fabricante)
+        task = create_list_materials.delay(lst_files_tampas, lst_files_sem_tampas, lst_perfis, lst_files_dwg, num_os, id_tipo_tampa, filtro_trecho_reto_6m, check_sapino, check_fabricante)
         save_task_user_id(task)
-        #task = create_list_materials(lst_files_tampas, lst_files_sem_tampas, lst_perfis, lst_files_dwg, num_os, check_sapino, check_fabricante, debug=True)
+        #task = create_list_materials(lst_files_tampas, lst_files_sem_tampas, lst_perfis, lst_files_dwg, num_os, id_tipo_tampa, filtro_trecho_reto_6m, check_sapino, check_fabricante, debug=True)
         return JsonResponse({'task_id': task.id})
 
 
@@ -2952,8 +2953,8 @@ class LstMatDatasTipoTamp(View):
 
     def get(self, request, id_tipo_tamp):
         ObjTipoTamp = TbLstMatTipoTampas.objects.get(pk=id_tipo_tamp)
-        return JsonResponse({'return': {'nome': ObjTipoTamp.tb_lst_mat_tipo_mater_nome,
-                                        'desc': ObjTipoTamp.tb_lst_mat_tipo_mater_desc}})
+        return JsonResponse({'return': {'nome': ObjTipoTamp.tb_lst_mat_tipo_tamp_nome,
+                                        'desc': ObjTipoTamp.tb_lst_mat_tipo_tamp_desc}})
 
 
 class FindCodsDeOaraTampas(View):

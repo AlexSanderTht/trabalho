@@ -306,7 +306,7 @@ async function FillTiposTamp(){
     let datas_tipos_mat = await RequestTiposTamp()
     var str_select_html = ``
     for (let i = 0; i <datas_tipos_mat.length;i++){
-        str_select_html += `<option value="${datas_tipos_mat[i]['id']}" onclick="ClickTipoMatLstMatExists(this.value)">${datas_tipos_mat[i]['nome']}</option>`
+        str_select_html += `<option value="${datas_tipos_mat[i]['id']}" onclick="ClickTipoMatLstTampExists(this.value)">${datas_tipos_mat[i]['nome']}</option>`
     }
     document.getElementById('all_tipo_tampas').innerHTML = str_select_html
 }
@@ -507,6 +507,8 @@ function SendFileXlsxLstMat(){
     let check_box_checked = false
     let len_bandeja_eletro = 0
     let index = 0
+    let id_tipo_tampa = document.getElementById("lst_mat_tipos_tampa").selectedOptions[0].value
+    let filtro_trecho_6m = document.getElementById("filtro_trecho_6m").value
     for (let i = 0; i <items_dropzone_sem_tampa.length;i++){
         if(items_dropzone_sem_tampa[i].id === ''){
 
@@ -532,6 +534,9 @@ function SendFileXlsxLstMat(){
             lst_files_tampa[index] = {'name_file': items_dropzone_com_tampa[i].title, 'len': len_bandeja_eletro}
         }
     }
+    if(lst_files_tampa.length > 0  && id_tipo_tampa === '0'){
+        return SwitchAlertLstMat('É Necessário selecionar um tipo de tampa antes de enviar!!', true)
+    }
     for (let i = 0; i <items_dropzone_perfis.length;i++){
         if(items_dropzone_perfis[i].id === ''){
             let_files_perfis.push(items_dropzone_perfis[i].title)
@@ -554,6 +559,8 @@ function SendFileXlsxLstMat(){
         formFileLstMat.append('let_dwgs', JSON.stringify(let_dwgs))
         formFileLstMat.append('num_cliente', checkbox_num_client)
         formFileLstMat.append('cod_forn', checkbox_cod)
+        formFileLstMat.append('id_tipo_tampa', id_tipo_tampa)
+        formFileLstMat.append('filtro_trecho_6m', filtro_trecho_6m)
         $.ajax({
             url: "ImportXlsxLstMat/", // Caminho do Ajax
             type: "POST", // http method
@@ -572,7 +579,6 @@ function SendFileXlsxLstMat(){
             }
         })
     }
-
 }
 
 function InitProgressLstMat(task_id){
