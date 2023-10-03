@@ -1425,7 +1425,7 @@ class TbGtTemplatesMats(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_gt_templates_mats'
-        unique_together = (('tb_gt_tem_mt_id_file', 'tb_gt_tem_mt_mat_num'),)
+        unique_together = (('tb_gt_tem_mt_id_file', 'tb_gt_tem_mt_mat_num', 'tb_gt_tem_mt_id_gp'),)
 
 
 class TbGtTalasGroup(models.Model):

@@ -2486,9 +2486,9 @@ class GerarTipicosTemplates(View):
                         list_dwgs_valid[files] = file_dir
 
         task = register_files_templates_gerenciar_tipicos.delay(list_dwgs_valid, medidas, id_chumb, quant_chumb,
-                                                                fix_perfil, datas_mats, vista_planta)
+                                                               fix_perfil, datas_mats, vista_planta)
         #task = register_files_templates_gerenciar_tipicos(list_dwgs_valid, medidas, id_chumb, quant_chumb,
-        #                                                        fix_perfil, datas_mats, debug=True)
+        #                                                        fix_perfil, datas_mats, vista_planta, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 

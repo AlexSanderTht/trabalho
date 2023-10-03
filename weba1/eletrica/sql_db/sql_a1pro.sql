@@ -967,7 +967,7 @@ create table if not exists tb_gt_templates_mats(
     foreign key(tb_gt_tem_mt_id_file) references tb_gt_templates(tb_gt_tem_id) on delete cascade,
     foreign key(tb_gt_tem_mt_id_gp) references tb_gerenciar_tipicos_grupos(tb_gt_gp_id) on delete cascade,
     foreign key(tb_gt_tem_mt_id_mat) references tb_gerenciar_tipicos_materiais(tb_gt_mat_id) on delete cascade,
-    unique key(tb_gt_tem_mt_id_file, tb_gt_tem_mt_mat_num)
+    unique key(tb_gt_tem_mt_id_file, tb_gt_tem_mt_mat_num, tb_gt_tem_mt_id_gp)
 );
 
 create table if not exists tb_gt_manage_tags_templates(
