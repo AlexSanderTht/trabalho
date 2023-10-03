@@ -17,7 +17,7 @@ from .tipicos import *
 from math import ceil
 
 @shared_task(bind=True, name='materiais_elet.create_list_materials')
-def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, list_files_perfil, list_files_dwg,  num_os, check_sapino=False, check_fabricante=False, debug=False):
+def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, list_files_perfil, list_files_dwg,  num_os, id_tipo_tampa, filtro_trecho_reto_6m, check_sapino=False, check_fabricante=False, debug=False):
     """
     Função que recebe varias arquivos para listas de materiais ja separados para calcular materiais de tampa ou não, depois disso
     encontra a partir dos filtros cadastrados as grapas e cria a lista de materiais.
@@ -93,26 +93,32 @@ def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, list
                         progress.set_progress(round((index_files * index), 2), round((total_arquivos * len_file), 2), f'Coletando materiais do arquivo {name_file}, {index} de  {len_file}')
                     dict_material_aux = count_quant_material(row[column_material_qtd], row[column_material_compr], row[column_material_compr_total])
                     dict_material_aux[dict_calc_materiais_len_band_eletro] = len_trecho_reto
+                    material_code = row[column_material_matcode]
+                    if filtro_trecho_reto_6m and int(len_trecho_reto) == 6:
+                        for filt_trecho_6m in str(filtro_trecho_reto_6m).split('|'):
+                            if str(material_code).startswith(filt_trecho_6m):
+                                material_code = material_code[:-1] + '6'
+                                break
                     if file_type == sem_tampa:
-                        if row[column_material_matcode] in dict_materiais: # adicionando materiais da lista
-                            didc_map_aux = dict_materiais[row[column_material_matcode]]
+                        if material_code in dict_materiais: # adicionando materiais da lista
+                            didc_map_aux = dict_materiais[material_code]
                             didc_map_aux[dict_calc_materiais_pc] += dict_material_aux[dict_calc_materiais_pc]
                             didc_map_aux[dict_calc_materiais_quant] += convert_to_float(dict_material_aux[dict_calc_materiais_quant])
                         else:
-                            dict_materiais[row[column_material_matcode]] = dict_material_aux
+                            dict_materiais[material_code] = dict_material_aux
                     else:
-                        material_tampa, material_presilha, quant_presilha = find_de_para_tampa(num_os, row[column_material_matcode])
+                        material_tampa, material_presilha, quant_presilha = find_de_para_tampa(id_tipo_tampa, material_code)
                         if not material_tampa:
-                            file_error_com_sem_tampa.write(f'Arquivo: {name_file}, com o código {row[column_material_matcode]} Não possui uma tampa cadastrada \n')
+                            file_error_com_sem_tampa.write(f'Arquivo: {name_file}, com o código {material_code} Não possui uma tampa cadastrada \n')
                             continue
                         else:
-                            if row[column_material_matcode] in dict_materiais: # adicionando materiais da lista
-                                didc_map_aux = dict_materiais_tampas[row[column_material_matcode]]
+                            if material_code in dict_materiais: # adicionando materiais da lista
+                                didc_map_aux = dict_materiais_tampas[material_code]
                                 didc_map_aux[dict_calc_materiais_pc] += dict_material_aux[dict_calc_materiais_pc]
                                 didc_map_aux[dict_calc_materiais_quant] += dict_material_aux[dict_calc_materiais_quant]
                                 didc_map_aux[dict_calc_materiais_len_band_eletro] = len_trecho_reto
                             else:
-                                dict_materiais_tampas[row[column_material_matcode]] = dict_material_aux
+                                dict_materiais_tampas[material_code] = dict_material_aux
             except:
                 file_name = str(path_file).split('\\')[-1]
                 file_error_com_sem_tampa.write(f'Houve um problema ao abrir o arquivo {file_name}\n')
@@ -159,12 +165,12 @@ def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, list
     #for para calcular os materiais de todas as tampas
     for key, value in dict_materiais_tampas.items():
         if value[dict_calc_materiais_quant] > 0:
-            value[dict_calc_materiais_pc] += round(value[dict_calc_materiais_quant] / 3000, 0)
+            value[dict_calc_materiais_pc] += ceil(value[dict_calc_materiais_quant] / 3000)
         if value[dict_calc_materiais_len_band_eletro] > 3:
             quant_aux = ceil(value[dict_calc_materiais_pc] / 2)
         else:
             quant_aux = value[dict_calc_materiais_pc]
-        material_tampa, material_presilha, quant_presilha = find_de_para_tampa(num_os, key)
+        material_tampa, material_presilha, quant_presilha = find_de_para_tampa(id_tipo_tampa, key)
         add_value_into_dict(dict_total_materiais, material_tampa, quant_aux)
         if material_presilha != '-':
             add_value_into_dict(dict_total_materiais, material_presilha, quant_aux * quant_presilha)
@@ -394,7 +400,7 @@ def return_list_material_talas(obj_talas: TbLstMatTalas, quant=1):
     return dict_material
 
 
-def find_de_para_tampa(num_os, matcode,):
+def find_de_para_tampa(id_tipo_tampa, matcode,):
     """
     Função para encontrar o matcode da tampa que foi cadastrado
     :param num_os: str() número da os
@@ -403,18 +409,16 @@ def find_de_para_tampa(num_os, matcode,):
     :param matcode: str() código do a1mat
     :return: tuple() (código da tampa, código presilha, quantidade presilha)
     """
-    tipos_materiais = [tipo_material.pk for tipo_material in TbLstMatTipoMateriais.objects.all()]
-    for tipo_material in tipos_materiais:
-        for band_elet in (bloco_bandeja, bloco_eletrocalha):
-            obj_depara_tampa = TbLstMatDeParaTampas.objects.filter(
-                tb_lst_mat_dpt_id_tipo_mat__tb_lst_mat_tipo_mater_id=tipo_material,
-                tb_lst_mat_dpt_id_os__tb_os_p_num=num_os,
-                tb_lst_mat_dpt_band_ele=band_elet,
-                tb_lst_mat_dpt_cod=matcode)
 
-            if obj_depara_tampa.exists():
-                obj_depara_tampa = obj_depara_tampa[first_element_queryset]
-                return obj_depara_tampa.tb_lst_mat_dpt_cod_tampa, obj_depara_tampa.tb_lst_mat_dpt_presilha, obj_depara_tampa.tb_lst_mat_dpt_quant
+    for band_elet in (bloco_bandeja, bloco_eletrocalha):
+        obj_depara_tampa = TbLstMatDeParaTampas.objects.filter(
+            tb_lst_mat_dpt_id_tipo_tamp__tb_lst_mat_tipo_tamp_id=id_tipo_tampa,
+            tb_lst_mat_dpt_band_ele=band_elet,
+            tb_lst_mat_dpt_cod=matcode)
+
+        if obj_depara_tampa.exists():
+            obj_depara_tampa = obj_depara_tampa[first_element_queryset]
+            return obj_depara_tampa.tb_lst_mat_dpt_cod_tampa, obj_depara_tampa.tb_lst_mat_dpt_presilha, obj_depara_tampa.tb_lst_mat_dpt_quant
     return None, None, None
 
 

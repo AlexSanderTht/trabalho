@@ -1201,6 +1201,16 @@ class TbLstMatTipoMateriais(models.Model):
         db_table = 'tb_lst_mat_tipo_materiais'
 
 
+class TbLstMatTipoTampas(models.Model):
+    tb_lst_mat_tipo_tamp_id = models.AutoField(primary_key=True)
+    tb_lst_mat_tipo_tamp_nome = models.CharField(unique=True, max_length=50)
+    tb_lst_mat_tipo_tamp_desc = models.CharField(max_length=300, blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_lst_mat_tipo_tampas'
+
+
 class TbLstMatTalas(models.Model):
     tb_lst_mat_t_id = models.AutoField(primary_key=True)
     tb_lst_mat_t_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_lst_mat_t_id_os')
@@ -1261,8 +1271,7 @@ class TbLstMatGMatFiltros(models.Model):
 
 class TbLstMatDeParaTampas(models.Model):
     tb_lst_mat_dpt_id = models.AutoField(primary_key=True)
-    tb_lst_mat_dpt_id_os = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_lst_mat_dpt_id_os')
-    tb_lst_mat_dpt_id_tipo_mat = models.ForeignKey(TbLstMatTipoMateriais, models.DO_NOTHING, db_column='tb_lst_mat_dpt_id_tipo_mat')
+    tb_lst_mat_dpt_id_tipo_tamp = models.ForeignKey(TbLstMatTipoTampas, models.DO_NOTHING, db_column='tb_lst_mat_dpt_id_tipo_tamp')
     tb_lst_mat_dpt_band_ele = models.CharField(max_length=11)
     tb_lst_mat_dpt_cod = models.CharField(max_length=80)
     tb_lst_mat_dpt_cod_tampa = models.CharField(max_length=80)
