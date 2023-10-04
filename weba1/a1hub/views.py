@@ -366,7 +366,12 @@ class TaskHitoric(View):
     def post(self, request):
         try:
             id_person = request.session['user_info']['id_user']
-            historic = [(j.task_name, converter_time_task_user(j.date_created.strftime("%Y-%m-%d %H:%M:%S.%f")), j.status)
+            historic = [(j.task_name,
+                         converter_time_task_user(j.date_created.strftime("%Y-%m-%d %H:%M:%S.%f")),
+                         j.status,
+                         j.result,
+                         True if '.zip' in j.result or '.xlsx' in j.result else False,
+                         j.task_id)
                         for i in TbHistoricTask.objects.filter(tb_hist_task_id_person=id_person).order_by('-tb_hist_task_id')
                         for j in TaskResult.objects.filter(task_id=i.tb_hist_task_id_task)][:15]
 
@@ -396,6 +401,23 @@ class TaskHitoric(View):
             return JsonResponse({'last_result': f"Erro: {str(e)}"})
 
 
+class TaskHitoricDownload(View):
+    def get(self, request, task_id):
+        ObjTaks = TaskResult.objects.get(task_id=task_id)
+        if ObjTaks.status == "SUCCESS":
+            dir_file = str(ObjTaks.result).replace(r'"', '')
+
+            # Verifica se o arquivo existe
+            if os.path.exists(dir_file):
+                # Abre o arquivo de texto e retorna para download
+                file_log = open(dir_file, 'rb')
+                return FileResponse(file_log, content_type='application/zip')
+                # return JsonResponse({'success': caminho_arquivo})
+
+            else:
+                return JsonResponse({'error': f"Arquivo - ({dir_file}) - Não encontrado!"})
+
+
 class A1HubManageLogsFirewall(View):
     def get(self, request):
         # Caminho para logs blocked VPN
@@ -421,4 +443,4 @@ class A1HubManageLogsFirewallDownload(View):
             return FileResponse(file_log, content_type='application/zip')
 
         else:
-            return {'error': f"Arquivo - ({name_file}) - Não encontrado!"}
+            return JsonResponse({'error': f"Arquivo - ({name_file}) - Não encontrado!"})
