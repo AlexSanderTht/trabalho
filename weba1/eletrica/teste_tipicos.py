@@ -487,7 +487,7 @@ def gerar_bandejas_eletrocalhas(num_os, all_maps, logo_dwg_path=None):
     if objs_eletrocalha_bandeja_os.exists():
         if len(objs_eletrocalha_bandeja_os) >= 2:
             for obj_eletrocalha_bandeja in objs_eletrocalha_bandeja_os:
-                if 'BANDEJA' in str(obj_eletrocalha_bandeja.tb_gt_c_os_id_chumb.tb_gt_ftc_dir_dwg).upper():
+                if 'LEITO' in str(obj_eletrocalha_bandeja.tb_gt_c_os_id_chumb.tb_gt_ftc_dir_dwg).upper():
                     obj_bandeja = obj_eletrocalha_bandeja.tb_gt_c_os_id_chumb
                 else:
                     obj_eletrocalha = obj_eletrocalha_bandeja.tb_gt_c_os_id_chumb
@@ -832,6 +832,7 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
         progress.set_progress(4, 7, f'Gerando Tipicos de talas')
     try:
         return_response_talas, list_of_talas = gerar_talas(num_os, area_tipicos, logo_dwg_path=logo_dwg)
+
     except:
         return_response_talas, list_of_talas = False, ["Houve um problema com o cad na geração de talas"]
 
