@@ -308,54 +308,92 @@
         $('div.swal-footer').addClass('d-flex justify-content-center')
     }
 
-
     // --------------------- Função para atualizar a página ---------------------//
     function templateCardsTasks(data) {
         // Cria template HTML
         let template_html = '';
 
         // Percorre cada array do objeto
-        data.forEach(function (array) {
+        data.forEach(function (array, index) {
             let primeiroItem = array[0];
             let segundoItem = array[1];
             let status = array[2];
             let terceiroItem = array[2].charAt(0).toUpperCase() + array[2].substring(1).toLowerCase();
+            let quartoItem = array[3];
+            let quintoItem = array[4];
             let html = '';
+            let htmlQuintoItem = '';
+
+            if (quintoItem === true) {
+                htmlQuintoItem = `<button class="btn btn-sm btn-outline-success py-0 rounded-pill" onclick='downloadFileTaskHistoric("${array[5]}")'><i class="fa-solid fa-download pb-1"></i> Baixar</button>`
+            } else {
+                htmlQuintoItem = ''
+            }
 
             // Verifica se o segundo item é 'FAILURE'
             if (status === 'FAILURE') {
                 // HTML para falha
-                html = `<div class="card-body bg-white rounded p-2 mb-1 d-flex justify-content-between">
-                   <div class="text-truncate w-70">
-                        <dd class="mb-0 text-secondary text-truncate" title="${primeiroItem}">${primeiroItem}</dd>
-                        <small class="text-secondary">${segundoItem}</small>
-                   </div>
-                   <p title="Status task" class="text-danger border border-danger align-middle rounded-pill px-2">
-                        <i class="fa-regular fa-circle-xmark pb-1"></i> ${terceiroItem}
-                   </p>
-                </div>`;
+                html = `<div class="card-body bg-white rounded p-2 mb-1 d-flex flex-column justify-content-between">
+                           <div class="text-truncate w-100 pl-2 ml-1">
+                                <dd class="mb-0 text-secondary text-truncate" title="${primeiroItem}">${primeiroItem}</dd>
+                           </div>
+                           <small class="text-secondary pl-2 ml-1">${segundoItem}</small>
+                           <p title="Status task" style="right: 5px;" class="text-danger border border-danger align-middle rounded-pill px-2 position-absolute">
+                                <i class="fa-regular fa-circle-xmark pb-1 ml-1"></i> ${terceiroItem}
+                           </p>
+                        </div>`;
             } else if (status === 'SUCCESS') {
                 // HTML para sucesso
                 html = `<div class="card-body bg-white rounded p-2 mb-1 d-flex justify-content-between">
-                   <div class="text-truncate w-70">
-                        <dd class="mb-0 text-secondary text-truncate" title="${primeiroItem}">${primeiroItem}</dd>
-                        <small class="text-secondary">${segundoItem}</small>
-                   </div>
-                   <p title="Status task" class="text-success border border-success align-middle rounded-pill px-2">
-                        <i class="fa-regular fa-circle-check pb-1"></i> ${terceiroItem}
-                   </p>
-                </div>`;
+                            <div class="accordion w-100" id="accordion_task_${index}">
+                                <div class="card border-0 mb-0">
+                                    <div class="card-header text-truncate border-0 p-0" id="heading_three_${index}">
+                                        <h6 class="mb-0">
+                                            <button class="btn btn-link bg-white collapsed py-0 w-100 text-left" type="button" data-toggle="collapse" data-target="#collapse_task_${index}" aria-expanded="false" aria-controls="collapse_task_${index}">
+                                            <dd class="mb-0 text-secondary text-truncate font_size_0_8" title="${primeiroItem}">${primeiroItem}</dd>
+                                            </button>
+                                        </h6>
+                                    </div>
+                                    <div id="collapse_task_${index}" class="collapse" aria-labelledby="heading_three_${index}" data-parent="#accordion_task_${index}">
+                                        <div class="card-body border mt-2">
+                                            <small class="text-secondary">Último status</small>
+                                            <p class="mb-2">${quartoItem}</p>
+                                            ${htmlQuintoItem}
+                                        </div>
+                                    </div>
+                                    <small class="text-secondary pl-2 ml-1">${segundoItem}</small>
+                                </div>
+                            </div>
+                            <p title="Status task" style="right: 5px;" class="text-success border border-success bg-white align-middle rounded-pill px-2 position-absolute">
+                                <i class="fa-regular fa-circle-check pb-1"></i> ${terceiroItem}
+                            </p>
+                        </div>`;
             } else {
                 // HTML para progresso
                 html = `<div class="card-body bg-white rounded p-2 mb-1 d-flex justify-content-between">
-                   <div class="text-truncate w-70">
-                        <dd class="mb-0 text-secondary text-truncate" title="${primeiroItem}">${primeiroItem}</dd>
-                        <small class="text-secondary">${segundoItem}</small>
-                   </div>
-                   <p title="Status task" class="text-primary border border-primary align-middle rounded-pill px-2">
-                        <i class="fas fa-sync fa-spin"></i> ${terceiroItem}
-                   </p>
-                </div>`;
+                            <div class="accordion w-100" id="accordion_task_${index}">
+                                <div class="card border-0 mb-0">
+                                    <div class="card-header text-truncate border-0 p-0" id="heading_three_${index}">
+                                        <h6 class="mb-0">
+                                            <button class="btn btn-link bg-white collapsed py-0 w-100 text-left" type="button" data-toggle="collapse" data-target="#collapse_task_${index}" aria-expanded="false" aria-controls="collapse_task_${index}">
+                                            <dd class="mb-0 text-secondary text-truncate font_size_0_8" title="${primeiroItem}">${primeiroItem}</dd>
+                                            </button>
+                                        </h6>
+                                    </div>
+                                    <div id="collapse_task_${index}" class="collapse" aria-labelledby="heading_three_${index}" data-parent="#accordion_task_${index}">
+                                        <div class="card-body border mt-2">
+                                            <small class="text-secondary">Último status</small>
+                                            <p class="mb-2">${quartoItem}</p>
+                                            ${htmlQuintoItem}
+                                        </div>
+                                    </div>
+                                    <small class="text-secondary pl-2 ml-1">${segundoItem}</small>
+                                </div>
+                            </div>
+                            <p title="Status task" style="right: 5px;" class="text-primary border border-primary align-middle rounded-pill px-2 position-absolute">
+                                <i class="fas fa-sync fa-spin"></i> ${terceiroItem}
+                            </p>
+                        </div>`;
 
             }
 
@@ -365,6 +403,11 @@
         });
 
         return template_html;
+    }
+
+    // --------------------- Função para buscar arquivo de retorno ---------------------//
+    function downloadFileTaskHistoric(data) {
+        window.location.href = "http://"+ window.location.host +"/app/a1hub/TaskHitoric/download/" + data +'/'
     }
 
 

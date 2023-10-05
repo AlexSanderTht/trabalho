@@ -25,6 +25,7 @@ urlpatterns = [
     path('gerarqr/', A1QrCode.as_view(), name='gerarqr'),
     path('manage_tasks/', GerenciamentoTasks.as_view(), name='manage_tasks'),
     path('TaskHitoric/', TaskHitoric.as_view(), name='task_historic'),
+    path('TaskHitoric/download/<slug:task_id>/', TaskHitoricDownload.as_view(), name='task_historic'),
     path('manage_log_firewall/', A1HubManageLogsFirewall.as_view(), name='manage_los_firewall'),
     path('manage_log_firewall/download/<str:name_file>/', A1HubManageLogsFirewallDownload.as_view(), name='manage_los_firewall_download'),
     # path('postDataQrcode', PostQrcode.as_view(), name='postDataQrcode')
