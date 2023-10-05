@@ -281,7 +281,7 @@ def gerar_tipico(num_os, tipico_dict, logo_dwg_path=None):
                 coordenada_suport_x += rest_center_obj + len_band_elet_prev
                 # Abre o documento contendo o bloco
                 doc2 = acad.Documents.Open(copy_block(obj_eletr_band.tb_block_tip_be_path_dwg, bloco_bandeja + '.dwg'))
-                sleep(0.5)
+                sleep(1)
                 insert_block_in_cad(doc1, doc2, coordenada_suport_x, coordenada_suport_y)
                 len_band_elet_prev = obj_eletr_band.tb_block_tip_be_width
                 #close_doc(doc2)
@@ -348,7 +348,7 @@ def gerar_tipico(num_os, tipico_dict, logo_dwg_path=None):
 
     table_tipico_y -= heigth_cabecalho
     cabecalho_doc = acad.Documents.Open(copy_block(obj_block_cabecalho.tb_blocks_in_file, block_cabecalho + '.dwg'))
-    sleep(0.5)
+    sleep(1)
     insert_block_in_cad(doc1, cabecalho_doc, table_tipico_x, table_tipico_y)
 
     for topic in tipico_dict[key_table_tipicos]:
@@ -356,7 +356,7 @@ def gerar_tipico(num_os, tipico_dict, logo_dwg_path=None):
         table_tipico_y -= heigth_celula
         # preenche as informações referentes ao cabeçalho colocado
         celula_doc = acad.Documents.Open(copy_block(obj_block_celula.tb_blocks_in_file, block_celula + '.dwg'))
-        sleep(0.7)
+        sleep(1)
         edit_info_block(celula_doc, topic)
         insert_block_in_cad(doc1, celula_doc, table_tipico_x, table_tipico_y)
 
