@@ -168,6 +168,7 @@ def gerar_tipico(num_os, tipico_dict, logo_dwg_path=None):
     quant_total_tipicos = len(tipico_dict[key_table_tipicos])
 
     edit_info_block(doc1, {key_tipico_quant: quant_total_tipicos})
+    edit_info_block(doc1, {name_block_tipico_tipi: tipico})
     # dicionário para armazenar a qunatidade de bandejas por suporte
     dict_band_eletr = tipico_dict[key_tipico_mapa]
     dict_band_eletr_aux = {}
@@ -315,7 +316,7 @@ def gerar_tipico(num_os, tipico_dict, logo_dwg_path=None):
                                                                  tb_gt_mt_gp_id_gp=template_mat.tb_gt_tem_mt_id_gp)
             if obj_mat_gp.exists():
                 obj_mat_gp = obj_mat_gp[first_element_queryset]
-                qtd_group = obj_mat_gp.tb_gt_mt_gp_quant if obj_mat_gp.tb_gt_mt_gp_quant else 1
+                qtd_group = obj_mat_gp.tb_gt_mt_gp_quant if obj_mat_gp.tb_gt_mt_gp_quant else 0
             obj_material = obj_material[first_element_queryset]
             dict_materiais_itens[obj_material.tb_gt_mt_cd_cod_mat] = template_mat.tb_gt_tem_mt_mat_num
             add_value_into_dict(dict_materiais_tipicos, obj_material.tb_gt_mt_cd_cod_mat, quant_materiais * qtd_group)
@@ -372,7 +373,9 @@ def gerar_tipico(num_os, tipico_dict, logo_dwg_path=None):
     for key_material, material_item in dict_circles_materials.items():
         desc_material = return_data_field_in_tb_material('material_short_desc', key_material)
         material_unit = return_data_field_in_tb_material('material_unit', key_material)
+        material_dimension = return_data_field_in_tb_material('material_dimension', key_material)
         desc = (desc_material[:120] + '..') if len(desc_material) > 120 else desc_material
+        desc_material += " - " + material_dimension
         dict_material = {name_block_tipico_quant: dict_materiais_tipicos[key_material],
                          name_bloco_tipico_item: material_item, name_block_tipico_coda1: key_material,
                          name_block_tipico_desc: desc, name_block_tipico_unid: material_unit
@@ -432,7 +435,9 @@ def gerar_talas(num_os, area_tipico, logo_dwg_path=None):
                     sleep(1)
                     desc_material = return_data_field_in_tb_material('material_short_desc', material.tb_gt_mt_cd_cod_mat)
                     material_unit = return_data_field_in_tb_material('material_unit', material.tb_gt_mt_cd_cod_mat)
+                    material_dimension = return_data_field_in_tb_material('material_dimension', material.tb_gt_mt_cd_cod_mat)
                     desc = (desc_material[:120] + '..') if len(desc_material) > 120 else desc_material
+                    desc_material += " - " + material_dimension
                     dict_material = {name_block_tipico_quant: material_gp.tb_gt_mt_gp_quant,
                                      name_bloco_tipico_item: index_material + 1, name_block_tipico_coda1: material.tb_gt_mt_cd_cod_mat,
                                      name_block_tipico_desc: desc, name_block_tipico_unid: material_unit
@@ -591,7 +596,9 @@ def gerar_bandejas_eletrocalhas(num_os, all_maps, logo_dwg_path=None):
                 sleep(1)
                 desc_material = return_data_field_in_tb_material('material_short_desc', obj_cod_material.tb_gt_mt_cd_cod_mat)
                 material_unit = return_data_field_in_tb_material('material_unit', obj_cod_material.tb_gt_mt_cd_cod_mat)
+                material_dimension = return_data_field_in_tb_material('material_dimension', obj_cod_material.tb_gt_mt_cd_cod_mat)
                 desc = (desc_material[:120] + '..') if len(desc_material) > 120 else desc_material
+                desc_material += " - " + material_dimension
                 dict_material = {name_block_tipico_quant: obj_mat.tb_gt_mt_gp_quant,
                                  name_bloco_tipico_item: index + 1,
                                  name_block_tipico_coda1: obj_cod_material.tb_gt_mt_cd_cod_mat,
@@ -601,7 +608,7 @@ def gerar_bandejas_eletrocalhas(num_os, all_maps, logo_dwg_path=None):
                 insert_block_in_cad(main_file, doc_linha, ref_rodape_x, ref_rodape_y)
                 ref_rodape_y += heigth_linha
 
-        index_tipicos +=1
+        index_tipicos += 1
         main_file.SaveAs(file_name)
         close_doc(main_file)
         list_tipicos_band_elet.append(file_name)
