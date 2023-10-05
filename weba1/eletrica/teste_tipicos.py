@@ -378,7 +378,7 @@ def gerar_tipico(num_os, tipico_dict, logo_dwg_path=None):
         desc_material += " - " + material_dimension
         dict_material = {name_block_tipico_quant: dict_materiais_tipicos[key_material],
                          name_bloco_tipico_item: material_item, name_block_tipico_coda1: key_material,
-                         name_block_tipico_desc: desc, name_block_tipico_unid: material_unit
+                         name_block_tipico_desc: desc_material, name_block_tipico_unid: material_unit
                          }
         doc_linha = acad.Documents.Open(copy_block(ObjBlockInsertLinha.tb_blocks_in_file, block_linha + '.dwg'))
         sleep(0.7)
