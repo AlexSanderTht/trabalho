@@ -27,7 +27,7 @@ from win32com.client import Dispatch
 from time import time
 from django.db.models import Q
 from copy import deepcopy
-
+import traceback
 base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 poppler_path = os.path.join(base_dir, 'poppler-0.68.0', 'bin')
 
@@ -972,10 +972,11 @@ def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, error
                 file_name = only_name_file
             dir_save = os.path.join(tmp, file_name)
             acad_obj.save(dir_save)
+            sleep(0.5)
             acad_obj.close()
 
         except Exception as e:
-            msg_error = only_name_file + ': ' + str(e)
+            msg_error = only_name_file + ': ' + str(e) + '\n' + traceback.format_exc() + '\n\n\n'
             list_files_error.append(msg_error)
     acad_obj.quit()
     if not debug:
@@ -1058,6 +1059,8 @@ def insert_datas_bloco_baixo(attribs, ObjDoc, folha_num):
             attrib.TextString = ObjDoc.tb_doc_dt_id_os.tb_os_p_projeto
         elif attrib.TagString == cliente_dwg:
             attrib.TextString = ObjDoc.tb_doc_dt_id_os.tb_os_p_cliente
+        elif attrib.TagString == tipico_dwg:
+            attrib.TextString = ObjDoc.tb_doc_dt_desc_doc
 
 
 def insert_datas_bloco_cima(attribs, ObjDoc, quant=0):
@@ -1077,8 +1080,8 @@ def insert_datas_bloco_cima(attribs, ObjDoc, quant=0):
             attrib.TextString = ObjDoc.tb_doc_dt_num_doc
         elif attrib.TagString == rev_dwg:
             attrib.TextString = ObjDoc.tb_doc_dt_rev_a1
-        elif attrib.TagString == desc_dwg:
-            attrib.TextString = ObjDoc.tb_doc_dt_desc_doc if ObjDoc.tb_doc_dt_desc_doc else ''
+        #elif attrib.TagString == desc_dwg:
+        #    attrib.TextString = ObjDoc.tb_doc_dt_desc_doc if ObjDoc.tb_doc_dt_desc_doc else ''
         elif attrib.TagString == projeto_dwg:
             attrib.TextString = ObjDoc.tb_doc_dt_id_os.tb_os_p_projeto
         elif attrib.TagString == cliente_dwg:
