@@ -3196,8 +3196,18 @@ def get_caractere_the_time(ObjLig, selected_option, datas_caractere, seq_num, fa
     if selected_option == 'TENSAO':
         SearchTensoes = TbFormacaoTagTensao.objects.filter(tb_t_ft_id_c_ft=ObjFTagC, tb_t_ft_id_c_ft_sin=ObjFTagCSinal,
                                                            tb_t_ft_id_c_ft_acess=ObjFTagCAcess)
+
         if SearchTensoes:
+            tipo_alim = ObjLig.tb_lig_id_tali.tb_tali_nome
             tensao_eqp = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao
+            if not tipo_alim == type_ligacao_prin:
+
+                alim_aux = TbAlimentacaoAux.objects.filter(tb_ali_aux_id_tali=ObjLig.tb_lig_id_tali,
+                                                           tb_ali_aux_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele)
+                if alim_aux.exists():
+                    alim_aux = alim_aux[first_element_queryset]
+                    tensao_eqp = alim_aux.tb_ali_aux_tensao
+
             if tensao_eqp:
                 for ObjFTagTensao in SearchTensoes:
                     if ObjFTagTensao.tb_t_ft_tensao >= tensao_eqp - 0.0001 and ObjFTagTensao.tb_t_ft_tensao <= tensao_eqp + 0.0001:
@@ -4233,6 +4243,7 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
     desc_status, status_gtag = '', ''
     error_in_update_pot = update_or_create_pot_in_wats_carga(ObjLig)
     ObjTali = ObjLig.tb_lig_id_tali
+    #TbAlimentacaoAux.objects.filter(tb_ali_aux_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele, tb_ali_aux_id_tali=)
     tensao_carga = float(ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao or 0) if ObjTali.tb_tali_nome == 'PRIN' else float(TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele, tb_ali_aux_id_tali=ObjTali).tb_ali_aux_tensao or 0)
     tensao_funcao = float(ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tensao or 0)
     if ((tensao_carga + delta_float) < tensao_funcao) or ((tensao_carga - delta_float) > tensao_funcao):
