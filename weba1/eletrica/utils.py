@@ -3255,7 +3255,7 @@ def transform_str_formacao_in_list(str_formacao):
     return list_return
 
 
-def create_tags_cabos_lig(ObjLig: TbLigacao, quant, formacao, sistema=None):
+def create_tags_cabos_lig(ObjLig: TbLigacao, quant, formacao, sistema=None, dict_sequencial_equips={}):
     """
     Cria todas as tags relacionadas a ligação.
     param ObjLig -> Objeto de TbLigacao
@@ -3294,20 +3294,34 @@ def create_tags_cabos_lig(ObjLig: TbLigacao, quant, formacao, sistema=None):
                                                            ObjFTagCSinal=ObjFTagCSinal, ObjFTagCAcess=ObjFTagCAcess))
             AllCabos[quant_cabos] = {key_tag_cabo: tag_selected_name + first_caractere + tag_cabo, key_nivel_cabo: None}
     else:
+
         if not sistema:
             ObjFCabo = TbFormacaoCabo.objects.get(tb_formacao_id_fos=ObjFunc0s)
             str_sistema = ObjFCabo.tb_formacao_n_or_t
         else:
             str_sistema = sistema
+        tag_carga = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag
+        ali_aux = TbAlimentacaoAux.objects.filter(tb_ali_aux_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele, tb_ali_aux_id_tali=ObjLig.tb_lig_id_tali)
+        if ali_aux.exists():
+            ali_aux = ali_aux[first_element_queryset]
+            tensao_carga = ali_aux.tb_ali_aux_tensao
+        else:
+            tensao_carga = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao
+        tag_carga_tensao = f"{tag_carga}_{tensao_carga}"
         if formacao == unipolar_ftag:
             system_list = transform_str_formacao_in_list(str_sistema)
             for quant_cabos in range(1, int(quant) + 1):
+                if tag_carga_tensao in dict_sequencial_equips:
+                    dict_sequencial_equips[tag_carga_tensao] += quant_cabos
+                else:
+                    dict_sequencial_equips[tag_carga_tensao] = quant_cabos
                 for fase in system_list:
                     if type(fase) == int:
                         ObjFTag = return_formacao_tag(ObjOs, tipo_cabo_ali_ftag)
                         tag_selected_name = verify_and_return_tag_selected(ObjLig, ObjFTag.tb_ft_tag_selected)
                         first_caractere = ObjFTag.tb_ft_first_caractere if ObjFTag.tb_ft_first_caractere else ''
                         nivel_cabo = get_nivel_tensao_carga(ObjLig)
+
                         for quant_fase in range(1, fase + 1):
                             tag_cabo = ''
                             for carac_num in range(2, 9 + 1):
@@ -3316,7 +3330,7 @@ def create_tags_cabos_lig(ObjLig: TbLigacao, quant, formacao, sistema=None):
                                                                          ObjFTagC.tb_c_ft_l_or_n)
                                 if bool(ObjFTagC.tb_c_ft_apply):
                                     tag_cabo += str(get_caractere_the_time(ObjLig, ObjFTagC.tb_c_ft_selected_option,
-                                                                           datas_carac, quant_cabos,
+                                                                           datas_carac, dict_sequencial_equips[tag_carga_tensao],
                                                                            transform_fase_in_int_for_letter[quant_fase],
                                                                            ObjFTagC=ObjFTagC))
                             AllCabos[f'{quant_cabos}-{transform_fase_in_int_for_letter[quant_fase]}'] = \
@@ -3332,11 +3346,15 @@ def create_tags_cabos_lig(ObjLig: TbLigacao, quant, formacao, sistema=None):
                             datas_carac = create_dict_for_ftag_carac(ObjFTagC.tb_c_ft_apply, ObjFTagC.tb_c_ft_l_or_n)
                             if bool(ObjFTagC.tb_c_ft_apply):
                                 tag_cabo += str(get_caractere_the_time(ObjLig, ObjFTagC.tb_c_ft_selected_option,
-                                                                       datas_carac, quant_cabos, ObjFTagC=ObjFTagC))
+                                                                       datas_carac, dict_sequencial_equips[tag_carga_tensao], ObjFTagC=ObjFTagC))
                         AllCabos[f'{quant_cabos}-{fase}'] = {key_tag_cabo: tag_selected_name + first_caractere +
                                                                            tag_cabo, key_nivel_cabo: fase}
         else:
             for quant_cabos in range(1, int(quant) + 1):
+                if tag_carga_tensao in dict_sequencial_equips:
+                    dict_sequencial_equips[tag_carga_tensao] += quant_cabos
+                else:
+                    dict_sequencial_equips[tag_carga_tensao] = quant_cabos
                 tag_cabo = ''
                 nivel_cabo = get_nivel_tensao_carga(ObjLig)
                 for carac_num in range(2, 9 + 1):
@@ -3344,7 +3362,7 @@ def create_tags_cabos_lig(ObjLig: TbLigacao, quant, formacao, sistema=None):
                     selected_option = ObjFTagC.tb_c_ft_selected_option
                     datas_carac = create_dict_for_ftag_carac(ObjFTagC.tb_c_ft_apply, ObjFTagC.tb_c_ft_l_or_n)
                     if bool(ObjFTagC.tb_c_ft_apply):
-                        tag_cabo += str(get_caractere_the_time(ObjLig, selected_option, datas_carac, quant_cabos,
+                        tag_cabo += str(get_caractere_the_time(ObjLig, selected_option, datas_carac, dict_sequencial_equips[tag_carga_tensao],
                                                                ObjFTagC=ObjFTagC))
                 AllCabos[quant_cabos] = {key_tag_cabo: tag_selected_name + first_caractere + tag_cabo,
                                          key_nivel_cabo: nivel_cabo}
@@ -3436,14 +3454,15 @@ def create_cabos_in_os(self, osnum, area, debug=False):
         progress.set_progress(3, 3, 'Vamos iniciar a varredura em todas as ligações')
     cont_progress = 1
     method_calc = 'CALCCABOS'
+    dict_aux_lig = {}
     for ObjLig in AllLigs:
         if not debug:
             progress.set_progress(cont_progress, len(AllLigs),
                                   f'Criando Tags na ligação {cont_progress}/{len(AllLigs)}')
         if method_calc == 'TBR':
-            desc_status, status_gtag = create_tags_with_method_calc_tbr(ObjLig)
+            desc_status, status_gtag = create_tags_with_method_calc_tbr(ObjLig, dict_aux_lig)
         else:
-            desc_status, status_gtag = create_tags_with_method_calc_cc(ObjLig)
+            desc_status, status_gtag = create_tags_with_method_calc_cc(ObjLig, dict_aux_lig)
         cont_progress += 1
 
         return_status_geracao_cabo(ObjLig,
@@ -3481,7 +3500,7 @@ def convert_upper_to_lower_formacao(formacao):
     return form_return
 
 
-def create_tags_with_method_calc_tbr(ObjLig: TbLigacao):
+def create_tags_with_method_calc_tbr(ObjLig: TbLigacao, dict_aux_lig={}):
     """
     Função utilizada para fazer os calculos pelo metodo de calculo da TBR
     @param ObjLig: Ligação que vai ser feita o calculo
@@ -3496,7 +3515,7 @@ def create_tags_with_method_calc_tbr(ObjLig: TbLigacao):
             ObjSec = TbSecaoNominalCabos.objects.get(tb_sec_nc_mm2__range=(sec - 0.0001, sec + 0.0001))
             polaridade_cabo = find_polaridade_funcao(ObjLig, sec)
             if polaridade_cabo:
-                tags_lig = create_tags_cabos_lig(ObjLig, int(quant), polaridade_cabo)
+                tags_lig = create_tags_cabos_lig(ObjLig, int(quant), polaridade_cabo, None, dict_aux_lig)
                 nivel_tensao_not_exists = False
                 not_isol_class_isol = False
                 for cabo in tags_lig:
@@ -4232,7 +4251,7 @@ def return_tb_secao_nominal_cabos(value):
     return ObjSec[first_element_queryset]
 
 
-def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
+def create_tags_with_method_calc_cc(ObjLig: TbLigacao, dict_aux_lig={}):
     """
     Faz os calculos com base na configuração de calculo de cabos
     @param ObjLig: Ligação que vai ser feito o calculo
@@ -4367,7 +4386,7 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
             if isol:
                 if formacao == 'UNIPOLAR':
                     formacao_in_ftag = '1 x 1'
-                tags_in_lig = create_tags_cabos_lig(ObjLig, quant_sec, formacao, sistema)
+                tags_in_lig = create_tags_cabos_lig(ObjLig, quant_sec, formacao, sistema, dict_aux_lig)
                 if formacao == 'UNIPOLAR':
                     tags_in_lig = insert_sec_in_tags_unipolar(tags_in_lig, sec_calc, sec_neutro, sec_terra)
                 else:
