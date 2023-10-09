@@ -5088,8 +5088,8 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
         tipo_cabo_func = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_id_tc.tb_tc_f_nome
         all_alis_in_area[tipo_cabo_func][ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag] = []
     for ObjLig in queryset_ligs:
-        potencia = ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_potencia_kw if ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_potencia_kw else '-'
-        tensao = ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tensao if ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tensao else '-'
+        potencia = str(ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_potencia_kw).replace(".", ",") if ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_potencia_kw else '-'
+        tensao =  str(ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tensao).replace(".", ",") if ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tensao else '-'
         origem = ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag
         cub_gav_orig = return_cub_gav_in_lig(ObjLig)
         dest = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag
@@ -5109,9 +5109,9 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
                 dict_append[key_tensao_export_lc] = tensao
                 dict_append[key_bobina_export_lc] = return_bobiba_in_cabo(ObjArea, ObjLcTags.tb_lc_tags_tag_cabo)
                 dict_append[key_tipo_export_lc] = ObjLcTags.tb_lc_tags_isol
-                dict_append[key_class_isol_export_lc] = f'{str(ObjLcTags.tb_lc_tags_class_isol).replace("KV", "").replace("kV", "")} kV' #if 'kV' not in ObjLcTags.tb_lc_tags_class_isol or 'KV' not in ObjLcTags.tb_lc_tags_class_isol else ObjLcTags.tb_lc_tags_class_isol
+                dict_append[key_class_isol_export_lc] = f'{str(ObjLcTags.tb_lc_tags_class_isol).replace("/1 ", "/1,0 ").replace(" KV", "").replace(" kV", "").replace(".", ",")} kV' #if 'kV' not in ObjLcTags.tb_lc_tags_class_isol or 'KV' not in ObjLcTags.tb_lc_tags_class_isol else ObjLcTags.tb_lc_tags_class_isol
                 dict_append[key_formacao_export_lc] = ObjLcTags.tb_lc_tags_form_cabo #discover_formacao_cabo_exists(ObjLc.tb_lista_cabos_method_calc, ObjLig, pdms=True)
-                dict_append[key_sec_export_lc] = ObjLcTags.tb_lc_tags_sec_calc
+                dict_append[key_sec_export_lc] = str(ObjLcTags.tb_lc_tags_sec_calc).replace(".", ",")
                 dict_append[key_veia_export_lc] = return_veia_in_cabo(ObjArea, ObjLcTags.tb_lc_tags_tag_cabo)
                 dict_append[key_origem_export_lc] = origem
                 dict_append[key_gav_origem_export_lc] = cub_gav_orig

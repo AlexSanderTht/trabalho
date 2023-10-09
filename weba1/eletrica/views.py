@@ -1759,8 +1759,8 @@ class ExportLc(View):
         os = request.COOKIES['OS']
         area = request.COOKIES['Area']
         cols_selected = loads(request.GET.get('cols_selected'))
-        task = export_lista_cabos.delay(os, area, cols_selected)
-        #task = export_lista_cabos(os, area, cols_selected, debug=True)
+        #task = export_lista_cabos.delay(os, area, cols_selected)
+        task = export_lista_cabos(os, area, cols_selected, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
