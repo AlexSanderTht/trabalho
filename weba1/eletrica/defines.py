@@ -641,7 +641,7 @@ column_perfil_quantidade_total = ' Quant. de barras(6 metros)'
 delta_float = 0.000001
 
 ##################################### Importação Plano de Corte #####################################
-dict_secao_cod_a1mat = {"D": 1.5, "E": 2.5, "F": 4, "G": 6, "H": 10, "I": 16, "J": 25, "K": 35,
+dict_secao_cod_a1mat = {"A": 0.5, "B": 0.75, "C": 1.0, "D": 1.5, "E": 2.5, "F": 4, "G": 6, "H": 10, "I": 16, "J": 25, "K": 35,
                        "L": 50, "M": 70, "N": 95, "O": 120, "P": 150, "Q": 185, "R": 240}
 
 dict_color_plan_corte = {'PRETA': 'Pt', 'BRANCA': 'Br', 'VERMELHA': 'Vm', 'AZUL-CLARO': 'Ac', 'AZUL': 'Az',
