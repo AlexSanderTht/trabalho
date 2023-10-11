@@ -3312,9 +3312,9 @@ def create_tags_cabos_lig(ObjLig: TbLigacao, quant, formacao, sistema=None, dict
             system_list = transform_str_formacao_in_list(str_sistema)
             for quant_cabos in range(1, int(quant) + 1):
                 if tag_carga_tensao in dict_sequencial_equips:
-                    dict_sequencial_equips[tag_carga_tensao] += quant_cabos
+                    dict_sequencial_equips[tag_carga_tensao] += 1
                 else:
-                    dict_sequencial_equips[tag_carga_tensao] = quant_cabos
+                    dict_sequencial_equips[tag_carga_tensao] = 1
                 for fase in system_list:
                     if type(fase) == int:
                         ObjFTag = return_formacao_tag(ObjOs, tipo_cabo_ali_ftag)
@@ -3352,9 +3352,9 @@ def create_tags_cabos_lig(ObjLig: TbLigacao, quant, formacao, sistema=None, dict
         else:
             for quant_cabos in range(1, int(quant) + 1):
                 if tag_carga_tensao in dict_sequencial_equips:
-                    dict_sequencial_equips[tag_carga_tensao] += quant_cabos
+                    dict_sequencial_equips[tag_carga_tensao] += 1
                 else:
-                    dict_sequencial_equips[tag_carga_tensao] = quant_cabos
+                    dict_sequencial_equips[tag_carga_tensao] = 1
                 tag_cabo = ''
                 nivel_cabo = get_nivel_tensao_carga(ObjLig)
                 for carac_num in range(2, 9 + 1):
