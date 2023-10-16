@@ -1299,7 +1299,8 @@ CREATE TABLE IF NOT EXISTS tb_revisao_lista_cabos(
     tb_rev_lc_cub_distancia varchar(100),
     tb_rev_lc_cub_rota text,
     tb_rev_lc_notas varchar(100),
-    tb_rev_lc_rev varchar(100) NOT NULL,
+    tb_rev_lc_nome_aba varchar(100),
+    tb_rev_lc_rev int NOT NULL,
     tb_rev_lc_datetime datetime NOT NULL,
     tb_rev_lc_id_area int NOT NULL,
     tb_rev_lc_id_os int NOT NULL
