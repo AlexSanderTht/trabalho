@@ -139,6 +139,7 @@ def export_lista_cabos(self, os_num, area, cols_selected, debug=False):
     return dir_file_export_lc
 
 
-def get_datas_for_export_lc_rev(ObjArea, ObjOs):
-    TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_area=ObjArea, tb_rev_lc_id_os=ObjOs).values_list()
-    ...
+def get_datas_for_export_lc_rev(area, osnum):
+    ObjOs = return_tb_os(osnum)
+    ObjArea = return_tb_area(ObjOs, area)
+    TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_area=ObjArea, tb_rev_lc_id_os=ObjOs).distinct("tb_rev_lc_circuito", "tb_rev_lc_origem", "tb_rev_lc_destino")
