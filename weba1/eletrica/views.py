@@ -49,6 +49,7 @@ from django.forms.models import model_to_dict
 from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte
 
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
+from .rev_lista_cabos import create_ponto_consolidado_lista_cabos
 
 
 def a1pro_list_options(requests):
@@ -3746,3 +3747,11 @@ class ListaMotores(View):
 def dash_app(request):
     return render(request, 'antedeguemon.html')
 
+
+class ConsolidacaoListaCabos(View):
+
+    def post(self, request):
+        # task = create_ponto_consolidado_lista_cabos.delay()
+        task = create_ponto_consolidado_lista_cabos(debug=True)
+        save_task_user_id(task)
+        return JsonResponse({'task_id': task.id})

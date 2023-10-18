@@ -8,7 +8,7 @@ from openpyxl import load_workbook
 
 
 @shared_task(bind=True, name='weba1.eletrica.create_ponto_consolidado_lista_cabos')
-def create_ponto_consolidado_lista_cabos(self, osnum, area, debug=False):
+def create_ponto_consolidado_lista_cabos(osnum, area, debug=False):
     if not debug:
         progress = ProgressRecorder(create_ponto_consolidado_lista_cabos)
         progress.set_progress(1, 2, 'Coletando informações')
