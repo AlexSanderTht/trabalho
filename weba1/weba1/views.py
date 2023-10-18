@@ -76,13 +76,13 @@ class Manual(View):
                             'A1-001-MUT-004 Manual A1 Ferramentas.pdf')
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
 
-from eletrica.rev_lista_cabos import create_ponto_consolidado_lista_cabos, get_datas_for_export_lc_rev
+from eletrica.rev_lista_cabos import create_ponto_consolidado_lista_cabos, export_lista_cabos_rev
 class Test(View):
     #@verify_user()
     def get(self, request):
 
         #create_ponto_consolidado_lista_cabos('2252', '4011', debug=True)
-        get_datas_for_export_lc_rev('4011', '2252')
+        export_lista_cabos_rev('2252', '4011', '', debug=True)
         return render(request, 'test.html')
 
 
