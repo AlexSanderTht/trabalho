@@ -3751,7 +3751,9 @@ def dash_app(request):
 class ConsolidacaoListaCabos(View):
 
     def post(self, request):
+        os_num = request.COOKIES['OS']
+        area = request.COOKIES['Area']
         # task = create_ponto_consolidado_lista_cabos.delay()
-        task = create_ponto_consolidado_lista_cabos(debug=True)
+        task = create_ponto_consolidado_lista_cabos(os_num, area, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})

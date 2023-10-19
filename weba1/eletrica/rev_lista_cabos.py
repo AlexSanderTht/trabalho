@@ -8,7 +8,16 @@ from openpyxl import load_workbook
 
 
 @shared_task(bind=True, name='weba1.eletrica.create_ponto_consolidado_lista_cabos')
-def create_ponto_consolidado_lista_cabos(osnum, area, debug=False):
+def create_ponto_consolidado_lista_cabos(self, osnum, area, debug=False):
+    """
+    Função para criar um ponto de consolidação da lista de cabos
+    :param self: paramentro de shared task
+    :param osnum: str() -> número da OS
+    :param area: str() -> número da area
+    :param debug: bool() -> booleano para debugar a função
+    :return: str() -> resultado da task
+    """
+
     if not debug:
         progress = ProgressRecorder(create_ponto_consolidado_lista_cabos)
         progress.set_progress(1, 2, 'Coletando informações')
@@ -43,7 +52,12 @@ def create_ponto_consolidado_lista_cabos(osnum, area, debug=False):
 
 
 def select_last_rev_lista_cabos(obj_area, obj_os):
-
+    """
+    Função para selecionar a ultima revisão da lisa de cabos de uma determinada area e OS
+    :param obj_area: TbArea -> objeto de area
+    :param obj_os: TbProjetoOs -> objeto informando a OS
+    :return: int() -> inteiro com a informação da ultima revisão
+    """
     actual_rev = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_area=obj_area, tb_rev_lc_id_os=obj_os)
 
     if actual_rev.exists():
@@ -139,21 +153,30 @@ def export_lista_cabos(self, os_num, area, cols_selected, debug=False):
     return dir_file_export_lc
 
 
-def get_datas_for_export_lc_rev(area, osnum):
+@shared_task(bind=True, name='weba1.eletrica.export_lista_cabos_rev')
+def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
+    """
+    Função para exportar a lista de cabos com revisão
+    :param os_num: str() -> numero da os
+    :param area: str() -> numero da area
+    :param cols_selected: dict() -> informação das colunas selecionada
+    :param debug: bool() -> variavel para debugar a função
+    :return: None
+    """
 
     pythoncom.CoInitialize()
     app = xw.App(visible=True, add_book=True)
+    if not debug:
+        progress = ProgressRecorder(export_lista_cabos_rev)
+        progress.set_progress(1, 3, 'Gerando os cabos para iniciar a exportação')
 
-    ObjOs = return_tb_os(osnum)
+    ObjOs = return_tb_os(os_num)
     ObjArea = return_tb_area(ObjOs, area)
     revs_list_cabos = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_area=ObjArea, tb_rev_lc_id_os=ObjOs)
-    set_circuitos = set()
-    set_tipo_de_cabo = set()
+
     dict_itens_exists = dict()
     datas_for_excel_export = get_datas_for_export_lc(ObjArea, ObjOs)
-
     for sheet_names in datas_for_excel_export:
-        set_tipo_de_cabo.add(f"{sheet_names}")
         for origem in datas_for_excel_export[sheet_names]:
             for dict_datas_cabo in datas_for_excel_export[sheet_names][origem]:
                 if sheet_names in dict_itens_exists:
@@ -189,13 +212,14 @@ def get_datas_for_export_lc_rev(area, osnum):
     for sheet_name in datas_for_excel_export:
         wb_base.sheets[0].name = sheet_name
         wb_base.sheets[sheet_name].api.Copy(After=new_wb.sheets[0].api)
-
+    if not debug:
+        progress.set_progress(2, 3, 'Organizando os dados para preencher o arquivo')
     new_wb.save(dir_new_xlsx_abas)
     new_wb.close()
     wb_base.close()
     format_str_origem = openpyxl.styles.Font(name="Arial", sz=12, bold=True)
     format_str_content = openpyxl.styles.Font(name="Arial", sz=10, bold=False)
-    format_str_cancel = openpyxl.styles.Font(name="Arial", sz=10, bold=False, underline='single')
+    format_str_cancel = openpyxl.styles.Font(name="Arial", sz=10, bold=False, strikethrough=True)
     align_cells = openpyxl.styles.Alignment(horizontal="center", vertical="center")
     align_cells_origem = openpyxl.styles.Alignment(horizontal="left", vertical="center")
     format_border = openpyxl.styles.Border(left=openpyxl.styles.Side(style='thin', color='000000'),
@@ -205,8 +229,9 @@ def get_datas_for_export_lc_rev(area, osnum):
     bg_color_origem = openpyxl.styles.PatternFill(start_color="FFFF00", end_color="FFFF00", fill_type='solid')
     bg_color_not_cabo = openpyxl.styles.PatternFill(start_color="FF9900", end_color="FF9900", fill_type='solid')
     file_xlsx = openpyxl.load_workbook(dir_new_xlsx_abas)
-    set_circuitos = sorted(set_circuitos)
 
+    if not debug:
+        progress.set_progress(3, 3, 'Preenchendo o arquivo')
     for sheet_name, internal_dict in dict_itens_exists.items():
         line_insert_values = line_start_fill_excel_export_lc - 2
         sheet_working = file_xlsx[sheet_name]
@@ -239,12 +264,11 @@ def get_datas_for_export_lc_rev(area, osnum):
                     obj_rev_cabo = obj_rev_cabo[first_element_queryset]
                     dict_rev_cabo = transform_obj_rev_lista_cabos_in_dict(obj_rev_cabo)
                 else:
-                    obj_rev_cabo = None
                     dict_rev_cabo = None
 
                 for col in map_index_cols_export_lc:
 
-                    if dict_actual_cabo and not map_index_cols_export_lc:
+                    if dict_actual_cabo and not dict_rev_cabo:
                         cell_content = sheet_working.cell(column=map_index_cols_export_lc[col], row=line_insert_values)
                         cell_content.value = dict_actual_cabo[col]
                         cell_content.border = format_border
@@ -262,7 +286,7 @@ def get_datas_for_export_lc_rev(area, osnum):
 
                     if dict_actual_cabo and dict_rev_cabo:
                         cell_content = sheet_working.cell(column=map_index_cols_export_lc[col], row=line_insert_values)
-                        if dict_rev_cabo[col] != dict_rev_cabo[col]:
+                        if dict_actual_cabo[col] != dict_rev_cabo[col]:
                             cell_content.fill = bg_color_origem
                         cell_content.value = dict_actual_cabo[col]
                         cell_content.border = format_border
@@ -272,11 +296,20 @@ def get_datas_for_export_lc_rev(area, osnum):
                             cell_content.fill = bg_color_not_cabo
             sheet_working.print_area = "A1:R" + str(sheet_working.max_row)
 
-    dir_file_export_lc = os.path.join(create_path(), f'lc_{osnum}_{area}.xlsx')
+    dir_file_export_lc = os.path.join(create_path(), f'lc_{os_num}_{area}.xlsx')
     file_xlsx.save(dir_file_export_lc)
     app.quit()
 
+    return dir_file_export_lc
+
+
 def transform_obj_rev_lista_cabos_in_dict(obj_rev_list_cabos: TbRevisaoListaCabos):
+    """
+    Função para transformar um objeto de revisão da lista de cabos em um dicionários que é igual ao dicionário
+    map_index_cols_export_lc
+    :param obj_rev_list_cabos: TbRevisaoLista() -> objeto de revisão
+    :return: dict() -> retorna dicionário semelhante a map_index_cols_export_lc
+    """
     new_dict = dict()
     new_dict[key_circuito_export_lc] = obj_rev_list_cabos.tb_rev_lc_circuito
     new_dict[key_tipo_export_lc] = obj_rev_list_cabos.tb_rev_lc_nome_aba
