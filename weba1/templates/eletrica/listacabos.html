@@ -59,6 +59,7 @@
             </div>
         </div><!--------------- Fim Campo de pesquisa --------------->
 
+
         <!--------------- Início campo text Destino --------------->
         <div class="col-lg-3">
             <!--------------- Campo text cargas --------------->
@@ -89,6 +90,7 @@
                 </div>
             </div>
 
+
             <!--------------- Fim Botões inferiores Campo de pesquisa  --------------->
 
         </div><!--------------- Fim campo text Destino --------------->
@@ -99,11 +101,20 @@
             {% include "eletrica/info_cabo_list_cabos.html"%}
             <br>
         </div><!--------------- Fim formulários dropdown expansível --------------->
+
         {% include "eletrica/modal_warning.html"%}
 
         {% with id_modal='modal_load_a1pro'%}
             {% include "catracas/modal_load.html"%}
         {% endwith %}
+    </div>
+
+
+    <div id="progress-box-consolida" class="text-center mt-3" hidden>
+        <div class='progress-wrapper'>
+            <div id='progress-bar-consolida-lc' class='bordas progress-bar progress-bar-striped progress-bar-animated' style="background-color: #68a9ef; width: 0%;">&nbsp;</div>
+            </div><br>
+        <div id="progress-bar-message-consolida-lc" class="text-center">Aguardando a Inicialização da tarefa ...</div>
     </div>
 
     <!------------------ Início Modal Import rotas ------------------>
@@ -130,6 +141,7 @@
                         </div>
                     </div><!------------------ Fim Dropzone XLSX ------------------>
 
+
                     <div id="progress-box-lista" hidden>
                         <div class="progress-wrapper mt-3">
                             <div id="progress-bar-lista" class="bordas progress-bar progress-bar-striped progress-bar-animated" style="background-color: #68a9ef; width: 0%;">&nbsp;</div>
@@ -148,6 +160,7 @@
             </div>
         </div>
     </div><!------------------ Fim Modal Import rotas ------------------>
+
 </div>
 
 <script src="{% static 'js/eletrica/a1pro_ctrl.js' %}"></script>
@@ -171,20 +184,128 @@
             },
             }).then((willConfirm) => {
             if (willConfirm) {
-                // Função a ser chamada ao clicar em "Consolidar"
-                consolidar(); // Substitua 'suaFuncaoDeConsolidacao' pela sua função real
+                const csrf = document.getElementsByName("csrfmiddlewaretoken")
+                $.ajax({
+                    url: "/app/eletrica/a1pro/ConsolidaListaCabos/", // Caminho do Ajax
+                    type: "POST", // http method
+                    headers: {'X-CSRFToken': csrf[0].value},
+                    beforeSend: function () {
+                        document.getElementById("progress-box-consolida").hidden = false;
+                    },
+                    success: function (data) {
+                        var progressUrl = `/celery-progress/${data["task_id"]}/`
+                        CeleryProgressBarEletricaXD.initProgressBar(progressUrl, {
+                            progressBarId: 'progress-bar-consolida-lc',
+                            progressBarMessageId: 'progress-bar-message-consolida-lc',
+                            onSuccess: customSucess,
+                            onError: customError,
+                            onProgress: onProgressCustom
+                        })
+
+                        function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
+                            // console.log(progress)
+                            progressBarElement.style.backgroundColor = '#68a9ef';
+                            progressBarMessageElement.innerHTML = progress.description || "";
+                            progressBarElement.style.width = progress.percent + "%";
+                        }
+
+                        function customSucess(progressBarElement, progressBarMessageElement, result) {
+                            progressBarMessageElement.innerHTML = "Sucesso";
+                            progressBarElement.style.backgroundColor = '#76ce60';
+                            // Pausa o cronômetro
+                            setTimeout(() => {
+                                swal({
+                                    text: "Revisão criada conforme solicitação!",
+                                    icon: "success",
+                                    button: false,
+                                    timer: 3000
+                                })
+                                progressBarElement.style.backgroundColor = '#68a9ef';
+                                progressBarMessageElement.innerHTML = "Aguardando Inicialização da tarefa..."
+                                progressBarElement.style.width = '0%'
+                                document.getElementById("progress-box-consolida").hidden = true
+                            }, 2000)
+
+                        }
+
+                        function customError(progressBarElement, progressBarMessageElement, excMessage) {
+                            progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + excMessage;
+                            progressBarElement.style.backgroundColor = '#dc4f63';
+                            setTimeout(() => {
+                                document.getElementById("progress-box-consolida").hidden = true
+                            }, 2000)
+                        }
+                    }
+                })
             }
         })
     }
 
-    function consolidar() {
-        const csrf = document.getElementsByName("csrfmiddlewaretoken")
-        $.ajax({
-            url: "/app/eletrica/a1pro/ConsolidaListaCabos/", // Caminho do Ajax
-            type: "POST", // http method
-            headers:{'X-CSRFToken':csrf[0].value},
-        })
+    let CeleryProgressBarEletricaXD = (function () {
+    function onSuccessDefault(progressBarElement, progressBarMessageElement, result) {
+        progressBarElement.style.backgroundColor = '#76ce60';
+        progressBarMessageElement.innerHTML = "Success!";
     }
+
+    function onResultDefault(resultElement, result) {
+        if (resultElement) {
+            resultElement.innerHTML = result;
+        }
+    }
+
+    function onErrorDefault(progressBarElement, progressBarMessageElement, excMessage) {
+        progressBarElement.style.backgroundColor = '#dc4f63';
+        progressBarMessageElement.innerHTML = "Uh-Oh, something went wrong! " + excMessage;
+    }
+
+    function onProgressDefault(progressBarElement, progressBarMessageElement, progress) {
+        progressBarElement.style.backgroundColor = '#68a9ef';
+        progressBarElement.style.width = progress.percent + "%";
+        var description = progress.description || "";
+        progressBarMessageElement.innerHTML = progress.current + ' de ' + progress.total + ' processado. ' + description;
+    }
+
+    function updateProgress (progressUrl, options) {
+        options = options || {};
+        var progressBarElement = options.progressBarElement || document.getElementById(options.progressBarId);
+        var progressBarMessageElement = options.progressBarMessageElement || document.getElementById(options.progressBarMessageId);
+        var onProgress = options.onProgress || onProgressDefault;
+        var onSuccess = options.onSuccess || onSuccessDefault;
+        var onError = options.onError || onErrorDefault;
+        var pollInterval = options.pollInterval || 500;
+        var resultElementId = options.resultElementId || 'celery-result';
+        var resultElement = options.resultElement || document.getElementById(resultElementId);
+        var onResult = options.onResult || onResultDefault;
+
+
+        fetch(progressUrl).then(function(response) {
+            response.json().then(function(data) {
+                if (data.progress) {
+                    onProgress(progressBarElement, progressBarMessageElement, data.progress);
+                }
+                if (!data.complete) {
+                    setTimeout(updateProgress, pollInterval, progressUrl, options);
+                } else {
+                    if (data.success) {
+                        onSuccess(progressBarElement, progressBarMessageElement, data.result);
+                    } else {
+                        onError(progressBarElement, progressBarMessageElement, data.result);
+                    }
+                    if (data.result) {
+                        onResult(resultElement, data.result);
+                    }
+                }
+            });
+        });
+    }
+    return {
+        onSuccessDefault: onSuccessDefault,
+        onResultDefault: onResultDefault,
+        onErrorDefault: onErrorDefault,
+        onProgressDefault: onProgressDefault,
+        initProgressBar: updateProgress,  // just for api cleanliness
+    };
+})();
 
 </script>
 

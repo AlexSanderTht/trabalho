@@ -5,6 +5,8 @@ import openpyxl
 from openpyxl.utils import get_column_letter, column_index_from_string
 from openpyxl.styles import Border, Side, Font, Alignment, PatternFill
 from openpyxl import load_workbook
+from celery import shared_task
+from celery_progress.backend import ProgressRecorder
 
 
 @shared_task(bind=True, name='weba1.eletrica.create_ponto_consolidado_lista_cabos')
@@ -20,7 +22,8 @@ def create_ponto_consolidado_lista_cabos(self, osnum, area, debug=False):
 
     if not debug:
         progress = ProgressRecorder(create_ponto_consolidado_lista_cabos)
-        progress.set_progress(1, 2, 'Coletando informações')
+        progress.set_progress(1, 3, 'Coletando informações')
+        sleep(5)
 
     ObjOs = return_tb_os(osnum)
     ObjArea = return_tb_area(ObjOs, area)

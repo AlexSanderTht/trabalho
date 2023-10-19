@@ -49,7 +49,7 @@ from django.forms.models import model_to_dict
 from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte
 
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
-from .rev_lista_cabos import create_ponto_consolidado_lista_cabos
+from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, export_lista_cabos
 
 
 def a1pro_list_options(requests):
@@ -3753,7 +3753,7 @@ class ConsolidacaoListaCabos(View):
     def post(self, request):
         os_num = request.COOKIES['OS']
         area = request.COOKIES['Area']
-        # task = create_ponto_consolidado_lista_cabos.delay()
-        task = create_ponto_consolidado_lista_cabos(os_num, area, debug=True)
+        task = create_ponto_consolidado_lista_cabos.delay(os_num, area)
+        # task = create_ponto_consolidado_lista_cabos(os_num, area, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
