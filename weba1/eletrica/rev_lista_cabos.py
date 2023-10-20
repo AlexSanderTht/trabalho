@@ -27,7 +27,7 @@ def create_ponto_consolidado_lista_cabos(self, osnum, area, debug=False):
 
     ObjOs = return_tb_os(osnum)
     ObjArea = return_tb_area(ObjOs, area)
-    actual_rev = select_last_rev_lista_cabos(ObjArea, ObjOs)
+    actual_rev = select_last_rev_lista_cabos(ObjOs, ObjArea)
     all_datas = get_datas_for_export_lc(ObjArea, ObjOs)
     for key, info_cabos in all_datas.items():
         for tag_equip, list_info_cabo_equip in info_cabos.items():
@@ -54,11 +54,11 @@ def create_ponto_consolidado_lista_cabos(self, osnum, area, debug=False):
     return "Revisão criada conforme solicitação"
 
 
-def select_last_rev_lista_cabos(obj_area, obj_os):
+def select_last_rev_lista_cabos(obj_os: TbOsProjeto, obj_area: TbArea):
     """
     Função para selecionar a ultima revisão da lisa de cabos de uma determinada area e OS
     :param obj_area: TbArea -> objeto de area
-    :param obj_os: TbProjetoOs -> objeto informando a OS
+    :param obj_os: TbOsProjeto -> objeto informando a OS
     :return: int() -> inteiro com a informação da ultima revisão
     """
     actual_rev = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_area=obj_area, tb_rev_lc_id_os=obj_os)
@@ -69,7 +69,6 @@ def select_last_rev_lista_cabos(obj_area, obj_os):
         actual_rev = 0
 
     return actual_rev
-
 
 
 @shared_task(bind=True, name='weba1.eletrica.export_lista_cabos')
@@ -119,7 +118,7 @@ def export_lista_cabos(self, os_num, area, cols_selected, debug=False):
     bg_color_not_cabo = openpyxl.styles.PatternFill(start_color="FF9900", end_color="FF9900", fill_type='solid')
     cols_remove = [col for col in cols_lc_verify if not col in cols_selected]
     file_xlsx = openpyxl.load_workbook(dir_new_xlsx_abas)
-    actual_rev = select_last_rev_lista_cabos(ObjArea, ObjOs)
+    actual_rev = select_last_rev_lista_cabos(ObjOs, ObjArea)
     if not debug:
         progress.set_progress(3, 3, 'Preenchendo o arquivo')
     for sheet_names in datas_for_excel_export:
