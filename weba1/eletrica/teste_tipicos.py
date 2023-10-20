@@ -855,20 +855,20 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
     try:
         return_response_talas, list_of_talas = gerar_talas(num_os, area_tipicos, logo_dwg_path=logo_dwg)
     except:
-        return_response_talas, list_of_talas = False, ["Houve um problema com o cad na geração de talas"]
+        return_response_talas, list_of_talas = False, "Houve um problema com o cad na geração de talas"
 
     if not debug:
         progress.set_progress(5, 7, f'Gerando Tipicos de eletrocalhas e bandejas')
     try:
         return_response_band, list_of_band_elet = gerar_bandejas_eletrocalhas(num_os, dict_band_elet, logo_dwg_path=logo_dwg)
     except:
-        return_response_band, list_of_band_elet = False, ["Houve um problema com o cad na tipicos de bandeja e eletrocalha"]
+        return_response_band, list_of_band_elet = False, "Houve um problema com o cad na tipicos de bandeja e eletrocalha"
     if not debug:
         progress.set_progress(6, 7, f'Gerando Tipicos de eletrocalhas e bandejas')
     try:
         return_response_chumb, list_of_chumb = gerar_chumbadores(num_os, results, logo_dwg_path=logo_dwg)
     except:
-        return_response_chumb, list_of_chumb = False, ["Houve um problema com o cad na tipicos de chumbadores"]
+        return_response_chumb, list_of_chumb = False, "Houve um problema com o cad na tipicos de chumbadores"
 
     file_error = open(path_to_copy + '\\' + 'falha_de_tipicos.txt', 'w+')
     for error in list_erros:
@@ -880,12 +880,12 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
         copy_all_files_to_one_directory(list_of_talas, path_to_copy)
     if not return_response_band:
         file_error.write(f'\n\nBANDEJAS E ELETROCALHAS:\n\n')
-        file_error.write(f'{return_response_band}\n')
+        file_error.write(f'{list_of_band_elet}\n')
     else:
         copy_all_files_to_one_directory(list_of_band_elet, path_to_copy)
     if not return_response_chumb:
         file_error.write(f'\n\nCHUMBADORES:\n\n')
-        file_error.write(f'{return_response_chumb}\n')
+        file_error.write(f'{list_of_chumb}\n')
     else:
         copy_all_files_to_one_directory(list_of_chumb, path_to_copy)
     file_error.close()
