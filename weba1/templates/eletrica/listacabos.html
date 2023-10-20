@@ -36,7 +36,7 @@
             </div>
             <button type="button" class="tablinks btn btn-warning mr-2" onclick="ModalImportarRotas()">Import Rotas</button>
             <button type="button" class="tablinks btn btn-warning mr-2" onclick="consolidacao()">Consolidação</button>
-            <button type="button" class="button_lc" onload="ShowRev()">Rev: </button>
+            <button type="button" class="btn btn-outline-primary rounded-pill">Rev: <label id="show_rev"></label> </button>
         </div><!--------------- Fim Botões superiores --------------->
 
         <!--------------- Campo de pesquisa --------------->
@@ -172,9 +172,22 @@
 <script type=text/javascript src="{% static 'js/eletrica/DefinesA1Pro.js' %} "></script>
 <script>
 
-    document.addEventListener("DOMContentLoaded", function() {
-        console.log('oiiii')
-    });
+    // function ShowRev() {
+        document.addEventListener("DOMContentLoaded", function() {
+            console.log('desgraça')
+            const csrf = document.getElementsByName("csrfmiddlewaretoken")
+            $.ajax({
+                url: "/app/eletrica/a1pro/LastRev/", // Caminho do Ajax
+                type: "GET", // http method
+                headers: {'X-CSRFToken': csrf[0].value},
+                success: function (data) {
+                    console.log(data)
+                    document.getElementById('show_rev').innerHTML = data["rev"]
+                }
+            });
+        })
+    // }
+
 
     function ModalImportarRotas() {
         $('#modal_import_rotas').modal('show')
