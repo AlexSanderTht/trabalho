@@ -49,6 +49,7 @@ from django.forms.models import model_to_dict
 from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte
 
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
+from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, export_lista_cabos, select_last_rev_lista_cabos
 
 
 def a1pro_list_options(requests):
@@ -1759,8 +1760,8 @@ class ExportLc(View):
         os = request.COOKIES['OS']
         area = request.COOKIES['Area']
         cols_selected = loads(request.GET.get('cols_selected'))
-        task = export_lista_cabos.delay(os, area, cols_selected)
-        #task = export_lista_cabos(os, area, cols_selected, debug=True)
+        #task = export_lista_cabos.delay(os, area, cols_selected)
+        task = export_lista_cabos(os, area, cols_selected, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -3746,3 +3747,24 @@ class ListaMotores(View):
 def dash_app(request):
     return render(request, 'antedeguemon.html')
 
+
+class ConsolidacaoListaCabos(View):
+
+    def post(self, request):
+        os_num = request.COOKIES['OS']
+        area = request.COOKIES['Area']
+        task = create_ponto_consolidado_lista_cabos.delay(os_num, area)
+        # task = create_ponto_consolidado_lista_cabos(os_num, area, debug=True)
+        save_task_user_id(task)
+        return JsonResponse({'task_id': task.id})
+
+
+class LastRev(View):
+
+    def get(self, request):
+        os_num = request.COOKIES['OS']
+        area = request.COOKIES['Area']
+        ob_os = TbOsProjeto.objects.get(tb_os_p_num=os_num)
+        ob_area = TbArea.objects.get(tb_area_id_os_p=ob_os, tb_area_nome=area)
+        rev = select_last_rev_lista_cabos(ob_os, ob_area)
+        return JsonResponse({'rev': rev})

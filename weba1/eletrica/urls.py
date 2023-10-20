@@ -234,7 +234,10 @@ urlpatterns = [
     path('a1pro/ListaMotores/', ListaMotores.as_view(), name='ListaMotores'),
     path('a1pro/DownloadBookExcelMemorial/<str:task_id>/', MemorialCalculoExcel.as_view(), name='MemorialCalculoExcel'),
     path('a1pro/ListaMateriais/', ListaMateriaisPlanoDeCorte.as_view(), name='ListaMateriaisPlanoDeCorte'),
+    path('a1pro/ConsolidaListaCabos/', ConsolidacaoListaCabos.as_view(), name='ConsolidacaoListaCabos'),
+    path('a1pro/LastRev/', LastRev.as_view(), name='LastRev'),
     path('', include(route.urls)),
 ]
+
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_URL)

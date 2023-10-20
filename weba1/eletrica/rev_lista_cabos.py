@@ -1,0 +1,337 @@
+from .utils import *
+from datetime import datetime
+from a1hub.utils import create_path, zip_path
+import openpyxl
+from openpyxl.utils import get_column_letter, column_index_from_string
+from openpyxl.styles import Border, Side, Font, Alignment, PatternFill
+from openpyxl import load_workbook
+from celery import shared_task
+from celery_progress.backend import ProgressRecorder
+
+
+@shared_task(bind=True, name='weba1.eletrica.create_ponto_consolidado_lista_cabos')
+def create_ponto_consolidado_lista_cabos(self, osnum, area, debug=False):
+    """
+    Função para criar um ponto de consolidação da lista de cabos
+    :param self: paramentro de shared task
+    :param osnum: str() -> número da OS
+    :param area: str() -> número da area
+    :param debug: bool() -> booleano para debugar a função
+    :return: str() -> resultado da task
+    """
+
+    if not debug:
+        progress = ProgressRecorder(create_ponto_consolidado_lista_cabos)
+        progress.set_progress(1, 3, 'Coletando informações')
+        sleep(5)
+
+    ObjOs = return_tb_os(osnum)
+    ObjArea = return_tb_area(ObjOs, area)
+    actual_rev = select_last_rev_lista_cabos(ObjOs, ObjArea)
+    all_datas = get_datas_for_export_lc(ObjArea, ObjOs)
+    for key, info_cabos in all_datas.items():
+        for tag_equip, list_info_cabo_equip in info_cabos.items():
+            for info_cabo in list_info_cabo_equip:
+                obj, created = TbRevisaoListaCabos.objects.update_or_create(tb_rev_lc_id_area=ObjArea,
+                                                                         tb_rev_lc_id_os=ObjOs,
+                                                                         tb_rev_lc_circuito=info_cabo[key_circuito_export_lc],
+                                                                         tb_rev_lc_potencia=info_cabo[key_potencia_export_lc],
+                                                                         tb_rev_lc_bobina=info_cabo[key_bobina_export_lc],
+                                                                         tb_rev_lc_tipo_isolcao_cabo=info_cabo[key_class_isol_export_lc],
+                                                                         tb_rev_lc_formacao=info_cabo[key_formacao_export_lc],
+                                                                         tb_rev_lc_secao=info_cabo[key_sec_export_lc],
+                                                                         tb_rev_lc_veia=info_cabo[key_veia_export_lc],
+                                                                         tb_rev_lc_origem=info_cabo[key_origem_export_lc],
+                                                                         tb_rev_lc_destino=info_cabo[key_destino_export_lc],
+                                                                         tb_rev_lc_cub_gav_orig=info_cabo[key_gav_origem_export_lc],
+                                                                         tb_rev_lc_cub_gav_dest=info_cabo[key_gav_dest_export_lc],
+                                                                         tb_rev_lc_cub_distancia=info_cabo[key_dist_export_lc],
+                                                                         tb_rev_lc_cub_rota=info_cabo[key_percurso_export_lc],
+                                                                         tb_rev_lc_notas=info_cabo[key_notas_export_lc],
+                                                                         tb_rev_lc_rev=actual_rev,
+                                                                         tb_rev_lc_nome_aba=key,
+                                                                         tb_rev_lc_datetime=datetime.now())
+    return "Revisão criada conforme solicitação"
+
+
+def select_last_rev_lista_cabos(obj_os: TbOsProjeto, obj_area: TbArea):
+    """
+    Função para selecionar a ultima revisão da lisa de cabos de uma determinada area e OS
+    :param obj_area: TbArea -> objeto de area
+    :param obj_os: TbOsProjeto -> objeto informando a OS
+    :return: int() -> inteiro com a informação da ultima revisão
+    """
+    actual_rev = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_area=obj_area, tb_rev_lc_id_os=obj_os)
+
+    if actual_rev.exists():
+        actual_rev = actual_rev.order_by("-tb_rev_lc_rev")[first_element_queryset].tb_rev_lc_rev + 1
+    else:
+        actual_rev = 0
+
+    return actual_rev
+
+
+@shared_task(bind=True, name='weba1.eletrica.export_lista_cabos')
+def export_lista_cabos(self, os_num, area, cols_selected, debug=False):
+    """
+    Exporta a lista de cabos para um excel
+    Parameters
+    ----------
+    os_num: Numero da os selecionada no front
+    area: Area selecionada no front
+
+    Returns
+    -------
+    Diretório do arquivo que a função gerou
+    """
+    pythoncom.CoInitialize()
+    if not debug:
+        progress = ProgressRecorder(export_lista_cabos)
+        progress.set_progress(1, 3, 'Gerando os cabos para iniciar a exportação')
+    # create_cabos_in_os(os_num, area, debug=True)
+    app = xw.App(visible=True, add_book=True)
+    ObjOs = return_tb_os(os_num)
+    ObjArea = return_tb_area(ObjOs, area)
+    if not debug:
+        progress.set_progress(2, 3, 'Organizando os dados para preencher o arquivo')
+    datas_for_excel_export = get_datas_for_export_lc(ObjArea, ObjOs)
+    wb_base = xw.books.open(dir_template_export_lc)
+
+    dir_new_xlsx_abas = os.path.join(create_path(), 'lc_separeted_abas.xlsx')
+    new_wb = xw.books.open(dir_template_empty_file)
+
+    for sheet_name in datas_for_excel_export:
+        wb_base.sheets[0].name = sheet_name
+        wb_base.sheets[sheet_name].api.Copy(After=new_wb.sheets[0].api)
+    new_wb.save(dir_new_xlsx_abas)
+    new_wb.close()
+    wb_base.close()
+    format_str_origem = openpyxl.styles.Font(name="Arial", sz=12, bold=True)
+    format_str_content = openpyxl.styles.Font(name="Arial", sz=10, bold=False)
+    align_cells = openpyxl.styles.Alignment(horizontal="center", vertical="center")
+    align_cells_origem = openpyxl.styles.Alignment(horizontal="left", vertical="center")
+    format_border = openpyxl.styles.Border(left=openpyxl.styles.Side(style='thin', color='000000'),
+                                           right=openpyxl.styles.Side(style='thin', color='000000'),
+                                           top=openpyxl.styles.Side(style='thin', color='000000'),
+                                           bottom=openpyxl.styles.Side(style='thin', color='000000'))
+    bg_color_origem = openpyxl.styles.PatternFill(start_color="FFFF00", end_color="FFFF00", fill_type='solid')
+    bg_color_not_cabo = openpyxl.styles.PatternFill(start_color="FF9900", end_color="FF9900", fill_type='solid')
+    cols_remove = [col for col in cols_lc_verify if not col in cols_selected]
+    file_xlsx = openpyxl.load_workbook(dir_new_xlsx_abas)
+    actual_rev = select_last_rev_lista_cabos(ObjOs, ObjArea)
+    if not debug:
+        progress.set_progress(3, 3, 'Preenchendo o arquivo')
+    for sheet_names in datas_for_excel_export:
+        sheet_working = file_xlsx[sheet_names]
+        line_insert_values = line_start_fill_excel_export_lc - 2
+        for origem in datas_for_excel_export[sheet_names]:
+            line_insert_values += 2
+            cell_origem = sheet_working.cell(column=map_index_cols_export_lc[key_circuito_export_lc],
+                                             row=line_insert_values)
+            cell_origem.value = f'ORIGEM: {origem}'
+            cell_origem.border = format_border
+            cell_origem.fill = bg_color_origem
+            cell_origem.font = format_str_origem
+            cell_origem.alignment = align_cells_origem
+            sheet_working.merge_cells(f'A{line_insert_values}:Q{line_insert_values}')
+            TbRevisaoListaCabos.objects.filter()
+            for dict_datas_cabo in datas_for_excel_export[sheet_names][origem]:
+                line_insert_values += 1
+                for col in dict_datas_cabo:
+                    cell_content = sheet_working.cell(column=map_index_cols_export_lc[col], row=line_insert_values)
+                    cell_content.value = dict_datas_cabo[col]
+                    cell_content.border = format_border
+                    cell_content.font = format_str_content
+                    cell_content.alignment = align_cells
+                    if dict_datas_cabo[key_circuito_export_lc] == '-':
+                        cell_content.fill = bg_color_not_cabo
+        for col in cols_remove:
+            sheet_working.column_dimensions[get_column_letter(map_index_cols_export_lc[col])].hidden = True
+        sheet_working.print_area = "A1:R" + str(sheet_working.max_row)
+    file_xlsx.remove(file_xlsx['Planilha1'])
+    dir_file_export_lc = os.path.join(create_path(), f'lc_{os_num}_{area}.xlsx')
+    file_xlsx.save(dir_file_export_lc)
+    app.quit()
+    return dir_file_export_lc
+
+
+@shared_task(bind=True, name='weba1.eletrica.export_lista_cabos_rev')
+def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
+    """
+    Função para exportar a lista de cabos com revisão
+    :param os_num: str() -> numero da os
+    :param area: str() -> numero da area
+    :param cols_selected: dict() -> informação das colunas selecionada
+    :param debug: bool() -> variavel para debugar a função
+    :return: None
+    """
+
+    pythoncom.CoInitialize()
+    app = xw.App(visible=True, add_book=True)
+    if not debug:
+        progress = ProgressRecorder(export_lista_cabos_rev)
+        progress.set_progress(1, 3, 'Gerando os cabos para iniciar a exportação')
+
+    ObjOs = return_tb_os(os_num)
+    ObjArea = return_tb_area(ObjOs, area)
+    revs_list_cabos = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_area=ObjArea, tb_rev_lc_id_os=ObjOs)
+
+    dict_itens_exists = dict()
+    datas_for_excel_export = get_datas_for_export_lc(ObjArea, ObjOs)
+    for sheet_names in datas_for_excel_export:
+        for origem in datas_for_excel_export[sheet_names]:
+            for dict_datas_cabo in datas_for_excel_export[sheet_names][origem]:
+                if sheet_names in dict_itens_exists:
+                    internal_dict = dict_itens_exists[sheet_names]
+                    origem_tag = dict_datas_cabo[key_origem_export_lc]
+                    if origem_tag in internal_dict:
+                        internal_dict[origem_tag].append(f"{dict_datas_cabo[key_destino_export_lc]}%%{dict_datas_cabo[key_circuito_export_lc]}")
+                    else:
+                        internal_dict[origem_tag] = [f"{dict_datas_cabo[key_destino_export_lc]}%%{dict_datas_cabo[key_circuito_export_lc]}"]
+                else:
+                    origem_tag = dict_datas_cabo[key_origem_export_lc]
+                    dict_itens_exists[sheet_names] = {origem_tag: [f"{dict_datas_cabo[key_destino_export_lc]}%%{dict_datas_cabo[key_circuito_export_lc]}"]}
+
+    for revi in revs_list_cabos:
+        sheet_names = revi.tb_rev_lc_nome_aba
+        if sheet_names in dict_itens_exists:
+            internal_dict = dict_itens_exists[sheet_names]
+            origem_tag = revi.tb_rev_lc_origem
+            if origem_tag in internal_dict:
+                internal_dict[origem_tag].append(
+                    f"{revi.tb_rev_lc_destino}%%{revi.tb_rev_lc_circuito}")
+            else:
+                internal_dict[origem_tag] = [
+                    f"{revi.tb_rev_lc_destino}%%{revi.tb_rev_lc_circuito}"]
+        else:
+            origem_tag = revi.tb_rev_lc_origem
+            dict_itens_exists[sheet_names] = {origem_tag: [f"{revi.tb_rev_lc_destino}%%{revi.tb_rev_lc_circuito}"]}
+
+    wb_base = xw.books.open(dir_template_export_lc)
+
+    dir_new_xlsx_abas = os.path.join(create_path(), 'lc_separeted_abas.xlsx')
+    new_wb = xw.books.open(dir_template_empty_file)
+    for sheet_name in datas_for_excel_export:
+        wb_base.sheets[0].name = sheet_name
+        wb_base.sheets[sheet_name].api.Copy(After=new_wb.sheets[0].api)
+    if not debug:
+        progress.set_progress(2, 3, 'Organizando os dados para preencher o arquivo')
+    new_wb.save(dir_new_xlsx_abas)
+    new_wb.close()
+    wb_base.close()
+    format_str_origem = openpyxl.styles.Font(name="Arial", sz=12, bold=True)
+    format_str_content = openpyxl.styles.Font(name="Arial", sz=10, bold=False)
+    format_str_cancel = openpyxl.styles.Font(name="Arial", sz=10, bold=False, strikethrough=True)
+    align_cells = openpyxl.styles.Alignment(horizontal="center", vertical="center")
+    align_cells_origem = openpyxl.styles.Alignment(horizontal="left", vertical="center")
+    format_border = openpyxl.styles.Border(left=openpyxl.styles.Side(style='thin', color='000000'),
+                                           right=openpyxl.styles.Side(style='thin', color='000000'),
+                                           top=openpyxl.styles.Side(style='thin', color='000000'),
+                                           bottom=openpyxl.styles.Side(style='thin', color='000000'))
+    bg_color_origem = openpyxl.styles.PatternFill(start_color="FFFF00", end_color="FFFF00", fill_type='solid')
+    bg_color_not_cabo = openpyxl.styles.PatternFill(start_color="FF9900", end_color="FF9900", fill_type='solid')
+    file_xlsx = openpyxl.load_workbook(dir_new_xlsx_abas)
+
+    if not debug:
+        progress.set_progress(3, 3, 'Preenchendo o arquivo')
+    for sheet_name, internal_dict in dict_itens_exists.items():
+        line_insert_values = line_start_fill_excel_export_lc - 2
+        sheet_working = file_xlsx[sheet_name]
+
+        for tag_origem, list_str_destino_circuito in internal_dict.items():
+            line_insert_values += 2
+            cell_origem = sheet_working.cell(column=map_index_cols_export_lc[key_circuito_export_lc],
+                                             row=line_insert_values)
+            cell_origem.value = f'ORIGEM: {tag_origem}'
+            cell_origem.border = format_border
+            cell_origem.fill = bg_color_origem
+            cell_origem.font = format_str_origem
+            cell_origem.alignment = align_cells_origem
+            sheet_working.merge_cells(f'A{line_insert_values}:Q{line_insert_values}')
+            for str_destino_circuito in list_str_destino_circuito:
+                line_insert_values += 1
+                tag_destino, tag_cabo = str(str_destino_circuito).split("%%")
+                dict_actual_cabo = None
+                if sheet_name in datas_for_excel_export:
+                    if tag_origem in datas_for_excel_export[sheet_name]:
+                        for cabos in datas_for_excel_export[sheet_name][tag_origem]:
+                            if tag_cabo == cabos[key_circuito_export_lc]:
+                                dict_actual_cabo = cabos
+                obj_rev_cabo = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_area=ObjArea, tb_rev_lc_id_os=ObjOs,
+                                                                  tb_rev_lc_circuito=tag_cabo,
+                                                                  tb_rev_lc_origem=tag_origem,
+                                                                  tb_rev_lc_destino=tag_destino).order_by("tb_rev_lc_rev")
+                dict_rev_cabo = dict()
+                if obj_rev_cabo.exists():
+                    obj_rev_cabo = obj_rev_cabo[first_element_queryset]
+                    dict_rev_cabo = transform_obj_rev_lista_cabos_in_dict(obj_rev_cabo)
+                else:
+                    dict_rev_cabo = None
+
+                for col in map_index_cols_export_lc:
+
+                    if dict_actual_cabo and not dict_rev_cabo:
+                        cell_content = sheet_working.cell(column=map_index_cols_export_lc[col], row=line_insert_values)
+                        cell_content.value = dict_actual_cabo[col]
+                        cell_content.border = format_border
+                        cell_content.font = format_str_content
+                        cell_content.alignment = align_cells
+
+                    if not dict_actual_cabo and dict_rev_cabo:
+                        cell_content = sheet_working.cell(column=map_index_cols_export_lc[col], row=line_insert_values)
+                        cell_content.value = dict_rev_cabo[col]
+                        cell_content.border = format_border
+                        cell_content.font = format_str_cancel
+                        cell_content.alignment = align_cells
+                        if dict_rev_cabo[key_circuito_export_lc] == '-':
+                            cell_content.fill = bg_color_not_cabo
+
+                    if dict_actual_cabo and dict_rev_cabo:
+                        cell_content = sheet_working.cell(column=map_index_cols_export_lc[col], row=line_insert_values)
+                        if dict_actual_cabo[col] != dict_rev_cabo[col]:
+                            cell_content.fill = bg_color_origem
+                        cell_content.value = dict_actual_cabo[col]
+                        cell_content.border = format_border
+                        cell_content.font = format_str_content
+                        cell_content.alignment = align_cells
+                        if dict_actual_cabo[key_circuito_export_lc] == '-':
+                            cell_content.fill = bg_color_not_cabo
+            sheet_working.print_area = "A1:R" + str(sheet_working.max_row)
+
+    dir_file_export_lc = os.path.join(create_path(), f'lc_{os_num}_{area}.xlsx')
+    file_xlsx.save(dir_file_export_lc)
+    app.quit()
+
+    return dir_file_export_lc
+
+
+def transform_obj_rev_lista_cabos_in_dict(obj_rev_list_cabos: TbRevisaoListaCabos):
+    """
+    Função para transformar um objeto de revisão da lista de cabos em um dicionários que é igual ao dicionário
+    map_index_cols_export_lc
+    :param obj_rev_list_cabos: TbRevisaoLista() -> objeto de revisão
+    :return: dict() -> retorna dicionário semelhante a map_index_cols_export_lc
+    """
+    new_dict = dict()
+    new_dict[key_circuito_export_lc] = obj_rev_list_cabos.tb_rev_lc_circuito
+    new_dict[key_tipo_export_lc] = obj_rev_list_cabos.tb_rev_lc_nome_aba
+    new_dict[key_class_isol_export_lc] = obj_rev_list_cabos.tb_rev_lc_tipo_isolcao_cabo
+    new_dict[key_formacao_export_lc] = obj_rev_list_cabos.tb_rev_lc_formacao
+    new_dict[key_sec_export_lc] = obj_rev_list_cabos.tb_rev_lc_secao
+    new_dict[key_origem_export_lc] = obj_rev_list_cabos.tb_rev_lc_origem
+    new_dict[key_destino_export_lc] = obj_rev_list_cabos.tb_rev_lc_destino
+    new_dict[key_dist_export_lc] = obj_rev_list_cabos.tb_rev_lc_cub_distancia
+    new_dict[key_percurso_export_lc] = obj_rev_list_cabos.tb_rev_lc_cub_rota
+    new_dict[key_notas_export_lc] = obj_rev_list_cabos.tb_rev_lc_notas
+    new_dict[key_rev_export_lc] = obj_rev_list_cabos.tb_rev_lc_rev
+    new_dict[key_funcao_export_lc] = ''
+    new_dict[key_gav_origem_export_lc] = obj_rev_list_cabos.tb_rev_lc_cub_gav_orig
+    new_dict[key_gav_dest_export_lc] = obj_rev_list_cabos.tb_rev_lc_cub_gav_orig
+    new_dict[key_tensao_export_lc] = ''
+    new_dict[key_potencia_export_lc] = obj_rev_list_cabos.tb_rev_lc_potencia
+    new_dict[key_bobina_export_lc] = obj_rev_list_cabos.tb_rev_lc_bobina
+    new_dict[key_veia_export_lc]= obj_rev_list_cabos.tb_rev_lc_veia
+
+    return new_dict
+
+

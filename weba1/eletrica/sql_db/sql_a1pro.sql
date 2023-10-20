@@ -1282,3 +1282,31 @@ CREATE TABLE IF NOT EXISTS tb_gt_chumbs_os(
     foreign key(tb_gt_c_os_id_os) references tb_os_projeto(tb_os_p_id) on delete cascade,
     foreign key(tb_gt_t_os_id_chumb) references tb_gt_files_talas_chumb(tb_gt_ftc_id) on delete cascade
 );
+
+CREATE TABLE IF NOT EXISTS tb_revisao_lista_cabos(
+    tb_rev_lc_id int auto_increment,
+    tb_rev_lc_circuito varchar(100) NOT NULL,
+    tb_rev_lc_potencia varchar(100),
+    tb_rev_lc_bobina varchar(100),
+    tb_rev_lc_tipo_isolcao_cabo varchar(100),
+    tb_rev_lc_formacao varchar(100),
+    tb_rev_lc_secao varchar(100),
+    tb_rev_lc_veia varchar(100),
+    tb_rev_lc_origem varchar(100) NOT NULL,
+    tb_rev_lc_destino varchar(100) NOT NULL,
+    tb_rev_lc_cub_gav_orig varchar(100),
+    tb_rev_lc_cub_gav_dest varchar(100),
+    tb_rev_lc_cub_distancia varchar(100),
+    tb_rev_lc_cub_rota text,
+    tb_rev_lc_notas varchar(100),
+    tb_rev_lc_nome_aba varchar(100),
+    tb_rev_lc_rev int NOT NULL,
+    tb_rev_lc_datetime datetime NOT NULL,
+    tb_rev_lc_id_area int NOT NULL,
+    tb_rev_lc_id_os int NOT NULL
+    primary key(tb_rev_lc_id),
+    foreign key(tb_rev_lc_id_os) references tb_os_projeto(tb_os_p_id) on delete cascade,
+    foreign key(tb_rev_lc_id_area) references tb_area(tb_os_p_id) on delete cascade,
+    unique key(tb_rev_lc_id_area, tb_rev_lc_id_os, tb_rev_lc_circuito, tb_rev_lc_origem, tb_rev_lc_destino, tb_rev_lc_rev)
+
+);

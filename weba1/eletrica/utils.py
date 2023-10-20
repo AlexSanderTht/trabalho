@@ -5005,87 +5005,6 @@ def importa_lista_funcoes(self, file, debug=False):
                 obj_func.save()
 
 
-@shared_task(bind=True, name='weba1.eletrica.export_lista_cabos')
-def export_lista_cabos(self, os_num, area, cols_selected, debug=False):
-    """
-    Exporta a lista de cabos para um excel
-    Parameters
-    ----------
-    os_num: Numero da os selecionada no front
-    area: Area selecionada no front
-
-    Returns
-    -------
-    Diretório do arquivo que a função gerou
-    """
-    pythoncom.CoInitialize()
-    if not debug:
-        progress = ProgressRecorder(export_lista_cabos)
-        progress.set_progress(1, 3, 'Gerando os cabos para iniciar a exportação')
-    #create_cabos_in_os(os_num, area, debug=True)
-    app = xw.App(visible=True, add_book=True)
-    ObjOs = return_tb_os(os_num)
-    ObjArea = return_tb_area(ObjOs, area)
-    if not debug:
-        progress.set_progress(2, 3, 'Organizando os dados para preencher o arquivo')
-    datas_for_excel_export = get_datas_for_export_lc(ObjArea, ObjOs)
-    wb_base = xw.books.open(dir_template_export_lc)
-
-    dir_new_xlsx_abas = os.path.join(create_path(), 'lc_separeted_abas.xlsx')
-    new_wb = xw.books.open(dir_template_empty_file)
-
-    for sheet_name in datas_for_excel_export:
-        wb_base.sheets[0].name = sheet_name
-        wb_base.sheets[sheet_name].api.Copy(After=new_wb.sheets[0].api)
-    new_wb.save(dir_new_xlsx_abas)
-    new_wb.close()
-    wb_base.close()
-    format_str_origem = openpyxl.styles.Font(name="Arial", sz=12, bold=True)
-    format_str_content = openpyxl.styles.Font(name="Arial", sz=10, bold=False)
-    align_cells = openpyxl.styles.Alignment(horizontal="center", vertical="center")
-    align_cells_origem = openpyxl.styles.Alignment(horizontal="left", vertical="center")
-    format_border = openpyxl.styles.Border(left=openpyxl.styles.Side(style='thin', color='000000'),
-                                           right=openpyxl.styles.Side(style='thin', color='000000'),
-                                           top=openpyxl.styles.Side(style='thin', color='000000'),
-                                           bottom=openpyxl.styles.Side(style='thin', color='000000'))
-    bg_color_origem = openpyxl.styles.PatternFill(start_color="FFFF00", end_color="FFFF00", fill_type='solid')
-    bg_color_not_cabo = openpyxl.styles.PatternFill(start_color="FF9900", end_color="FF9900", fill_type='solid')
-    cols_remove = [col for col in cols_lc_verify if not col in cols_selected]
-    file_xlsx = openpyxl.load_workbook(dir_new_xlsx_abas)
-    if not debug:
-        progress.set_progress(3, 3, 'Preenchendo o arquivo')
-    for sheet_names in datas_for_excel_export:
-        sheet_working = file_xlsx[sheet_names]
-        line_insert_values = line_start_fill_excel_export_lc - 2
-        for origem in datas_for_excel_export[sheet_names]:
-            line_insert_values += 2
-            cell_origem = sheet_working.cell(column=map_index_cols_export_lc[key_circuito_export_lc], row=line_insert_values)
-            cell_origem.value = f'ORIGEM: {origem}'
-            cell_origem.border = format_border
-            cell_origem.fill = bg_color_origem
-            cell_origem.font = format_str_origem
-            cell_origem.alignment = align_cells_origem
-            sheet_working.merge_cells(f'A{line_insert_values}:Q{line_insert_values}')
-            for dict_datas_cabo in datas_for_excel_export[sheet_names][origem]:
-                line_insert_values += 1
-                for col in dict_datas_cabo:
-                    cell_content = sheet_working.cell(column=map_index_cols_export_lc[col], row=line_insert_values)
-                    cell_content.value = dict_datas_cabo[col]
-                    cell_content.border = format_border
-                    cell_content.font = format_str_content
-                    cell_content.alignment = align_cells
-                    if dict_datas_cabo[key_circuito_export_lc] == '-':
-                        cell_content.fill = bg_color_not_cabo
-        for col in cols_remove:
-            sheet_working.column_dimensions[get_column_letter(map_index_cols_export_lc[col])].hidden = True
-        sheet_working.print_area = "A1:R"+ str(sheet_working.max_row)
-    file_xlsx.remove(file_xlsx['Planilha1'])
-    dir_file_export_lc = os.path.join(create_path(), f'lc_{os_num}_{area}.xlsx')
-    file_xlsx.save(dir_file_export_lc)
-    app.quit()
-    return dir_file_export_lc
-
-
 def get_datas_for_export_lc(ObjArea, ObjOs):
     """
     Pega os dados e organiza para mandar pro excel de exportação
@@ -5107,8 +5026,8 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
         tipo_cabo_func = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_id_tc.tb_tc_f_nome
         all_alis_in_area[tipo_cabo_func][ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag] = []
     for ObjLig in queryset_ligs:
-        potencia = ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_potencia_kw if ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_potencia_kw else '-'
-        tensao = ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tensao if ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tensao else '-'
+        potencia = str(ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_potencia_kw).replace(".", ",") if ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_potencia_kw else '-'
+        tensao =  str(ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tensao).replace(".", ",") if ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tensao else '-'
         origem = ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag
         cub_gav_orig = return_cub_gav_in_lig(ObjLig)
         dest = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag
@@ -5128,9 +5047,9 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
                 dict_append[key_tensao_export_lc] = tensao
                 dict_append[key_bobina_export_lc] = return_bobiba_in_cabo(ObjArea, ObjLcTags.tb_lc_tags_tag_cabo)
                 dict_append[key_tipo_export_lc] = ObjLcTags.tb_lc_tags_isol
-                dict_append[key_class_isol_export_lc] = f'{str(ObjLcTags.tb_lc_tags_class_isol).replace("KV", "").replace("kV", "")} kV' #if 'kV' not in ObjLcTags.tb_lc_tags_class_isol or 'KV' not in ObjLcTags.tb_lc_tags_class_isol else ObjLcTags.tb_lc_tags_class_isol
+                dict_append[key_class_isol_export_lc] = f'{str(ObjLcTags.tb_lc_tags_class_isol).replace("/1 ", "/1,0 ").replace(" KV", "").replace(" kV", "").replace(".", ",")} kV' #if 'kV' not in ObjLcTags.tb_lc_tags_class_isol or 'KV' not in ObjLcTags.tb_lc_tags_class_isol else ObjLcTags.tb_lc_tags_class_isol
                 dict_append[key_formacao_export_lc] = ObjLcTags.tb_lc_tags_form_cabo #discover_formacao_cabo_exists(ObjLc.tb_lista_cabos_method_calc, ObjLig, pdms=True)
-                dict_append[key_sec_export_lc] = ObjLcTags.tb_lc_tags_sec_calc
+                dict_append[key_sec_export_lc] = str(ObjLcTags.tb_lc_tags_sec_calc).replace(".", ",")
                 dict_append[key_veia_export_lc] = return_veia_in_cabo(ObjArea, ObjLcTags.tb_lc_tags_tag_cabo)
                 dict_append[key_origem_export_lc] = origem
                 dict_append[key_gav_origem_export_lc] = cub_gav_orig
