@@ -172,17 +172,17 @@
 <script type=text/javascript src="{% static 'js/eletrica/DefinesA1Pro.js' %} "></script>
 <script>
 
-        document.addEventListener("DOMContentLoaded", function() {
-            const csrf = document.getElementsByName("csrfmiddlewaretoken")
-            $.ajax({
-                url: "/app/eletrica/a1pro/LastRev/", // Caminho do Ajax
-                type: "GET", // http method
-                headers: {'X-CSRFToken': csrf[0].value},
-                success: function (data) {
-                    document.getElementById('show_rev').innerHTML = data["rev"]
-                }
-            });
-        })
+    document.addEventListener("DOMContentLoaded", function() {
+        const csrf = document.getElementsByName("csrfmiddlewaretoken")
+        $.ajax({
+            url: "/app/eletrica/a1pro/LastRev/", // Caminho do Ajax
+            type: "GET", // http method
+            headers: {'X-CSRFToken': csrf[0].value},
+            success: function (data) {
+                document.getElementById('show_rev').innerHTML = data["rev"]
+            }
+        });
+    })
 
 
     function ModalImportarRotas() {
