@@ -3764,5 +3764,7 @@ class LastRev(View):
     def get(self, request):
         os_num = request.COOKIES['OS']
         area = request.COOKIES['Area']
-        rev = select_last_rev_lista_cabos(os_num, area)
+        ob_os = TbOsProjeto.objects.get(tb_os_p_num=os_num)
+        ob_area = TbArea.objects.get(tb_area_id_os_p=ob_os, tb_area_nome=area)
+        rev = select_last_rev_lista_cabos(ob_os, ob_area)
         return JsonResponse({'rev': rev})
