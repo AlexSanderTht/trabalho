@@ -28,6 +28,7 @@ from time import time
 from django.db.models import Q
 from copy import deepcopy
 import traceback
+from a1hub.utils import copy_arq
 base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 poppler_path = os.path.join(base_dir, 'poppler-0.68.0', 'bin')
 
@@ -928,6 +929,7 @@ def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, error
     acad_obj = CadControl()
     list_files_error = []
     tmp = create_path()
+
     acad_obj = CadControl()
     if not debug:
         progress.set_progress(2, 2, 'Percorrendo os arquivos')
@@ -981,8 +983,11 @@ def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, error
     acad_obj.quit()
     if not debug:
         progress.set_progress(1, 1, 'Finalizando')
-    if error_list:
-        list_files_error.extend(error_list)
+    for file in error_list:
+        try:
+            copy_arq(file, tmp)
+        except:
+            pass
     if len(list_files_error) > 0:
         create_txt_file(tmp, ';\n'.join(list_files_error), 'PROBLEMAS NESSES ARQUIVOS:\n', 'files_error.txt')
     return zip_path(tmp)

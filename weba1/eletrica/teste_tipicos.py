@@ -854,6 +854,7 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
         progress.set_progress(4, 7, f'Gerando Tipicos de talas')
     try:
         return_response_talas, list_of_talas = gerar_talas(num_os, area_tipicos, logo_dwg_path=logo_dwg)
+        #return_response_talas, list_of_talas = False, ''
     except:
         return_response_talas, list_of_talas = False, "Houve um problema com o cad na geração de talas"
 
@@ -861,12 +862,14 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
         progress.set_progress(5, 7, f'Gerando Tipicos de eletrocalhas e bandejas')
     try:
         return_response_band, list_of_band_elet = gerar_bandejas_eletrocalhas(num_os, dict_band_elet, logo_dwg_path=logo_dwg)
+        #return_response_band, list_of_band_elet = False, ''
     except:
         return_response_band, list_of_band_elet = False, "Houve um problema com o cad na tipicos de bandeja e eletrocalha"
     if not debug:
         progress.set_progress(6, 7, f'Gerando Tipicos de eletrocalhas e bandejas')
     try:
         return_response_chumb, list_of_chumb = gerar_chumbadores(num_os, results, logo_dwg_path=logo_dwg)
+        #return_response_chumb, list_of_chumb = False, ''
     except:
         return_response_chumb, list_of_chumb = False, "Houve um problema com o cad na tipicos de chumbadores"
 
