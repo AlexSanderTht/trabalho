@@ -851,7 +851,7 @@ create table if not exists tb_notas_doc_detalhes_tipicos(
 
 create table if not exists tb_blocks_tipicos_insercao(
     tb_blocks_in_id int auto_increment,
-    tb_blocks_in_bloco ENUM('CABEÇALHO', 'CELULA', 'TAG', 'LINHA', 'CORPO', 'INDICADOR') not null,
+    tb_blocks_in_bloco ENUM('CABEÇALHO', 'CELULA', 'TAG', 'LINHA', 'CORPO', 'INDICADOR','CHUMB_CABECALHO','CHUMB_LINHA','INDICE_LINHA') not null,
     tb_blocks_in_file varchar(255),
     tb_blocks_in_img varchar(255),
     tb_blocks_in_altura float,
@@ -899,7 +899,7 @@ create table if not exists tb_gerenciar_tipicos_mats_gp(
     tb_gt_mt_gp_id_mat int not null,
     tb_gt_mt_gp_id_gp int,
     tb_gt_mt_gp_id_gp_band int,
-    tb_gt_mt_gp_quant int,
+    tb_gt_mt_gp_quant float,
     primary key(tb_gt_mt_gp_id),
     foreign key(tb_gt_mt_gp_id_mat) references tb_gerenciar_tipicos_materiais(tb_gt_mat_id) on delete cascade,
     foreign key(tb_gt_mt_gp_id_gp) references tb_gerenciar_tipicos_grupos(tb_gt_gp_id) on delete cascade,

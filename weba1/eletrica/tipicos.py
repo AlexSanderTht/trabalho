@@ -1224,6 +1224,12 @@ def return_block_file(key):
         block = 'CORPO'
     elif key == 'block_indicador':
         block = 'INDICADOR'
+    elif key == 'block_chumbador':
+        block = 'CHUMB_CABECALHO'
+    elif key == 'block_chumb_linha':
+        block = 'CHUMB_LINHA'
+    elif key == 'block_indice_linha':
+        block = 'INDICE_LINHA'
     return block
 
 

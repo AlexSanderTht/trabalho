@@ -1039,12 +1039,14 @@ function FillDatasGpsNormaisEBand(datas_grps, id_element_gp, tipo_gp, tipo_grupo
         }
         let mats_in_gp = datas_grps[gp]
         let str_html_mats_gp = ``
+        let quant_mat_in_gp
         for(let i = 0; i < mats_in_gp.length; i++){
             title_str = mats_in_gp[i]['nome'].toString().replace('"', '').replace('<', '').replace('>', '')
+            quant_mat_in_gp = String(mats_in_gp[i]['quant']).replace(".", ",")
             str_html_mats_gp += `<div class="row mx-1 d-flex justify-content-end mt-1">
                                     <div class="col-1 radius_10 bg-secondary">
                                         Qtd:
-                                        <input value="${mats_in_gp[i]['quant']}" onchange="AddQuantInMat(this, ${mats_in_gp[i]['pk']})">
+                                        <input value="${quant_mat_in_gp}" onchange="AddQuantInMat(this, ${mats_in_gp[i]['pk']})">
                                     </div>
                                     <div class="col-10 radius_10 bg-secondary">
                                       <div class="row">
@@ -1113,7 +1115,12 @@ async function DeleteMatInGp(tipo_gp, id_gp, id_mat){
 }
 
 async function AddQuantInMat(dom_js_input, id_group_material){
-    let quant = dom_js_input.value
+    let quant = parseFloat(dom_js_input.value.replace(",", "."))
+    if(isNaN(quant)){
+        dom_js_input.value = 0
+        return SwitchAlertCT("Texto contido no campo não é Númerico!", true)
+    }
+
     $.ajax({
         type: "POST",
         headers: {'X-CSRFToken': csrftoken},

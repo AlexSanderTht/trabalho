@@ -2544,8 +2544,8 @@ class SaveMedidasBlocksInsert(View):
     def post(self, request):
         datas_front = loads(request.POST.get('datas_front'))
         ObjBlockInsert = TbBlocksTipicosInsercao.objects.get(pk=datas_front['id_block'])
-        ObjBlockInsert.tb_blocks_in_altura = float(datas_front['alt']) if datas_front['alt'] else None
-        ObjBlockInsert.tb_blocks_in_largura = float(datas_front['larg']) if datas_front['larg'] else None
+        ObjBlockInsert.tb_blocks_in_altura = float(str(datas_front['alt']).replace(",", ".")) if datas_front['alt'] else None
+        ObjBlockInsert.tb_blocks_in_largura = float(str(datas_front['larg']).replace(",", ".")) if datas_front['larg'] else None
         ObjBlockInsert.save()
         return JsonResponse({'return': f'Medidas salvas no bloco de {ObjBlockInsert.tb_blocks_in_bloco}!!'})
 
@@ -2599,8 +2599,8 @@ class GeraTipicosDocSupBand(View):
         file_capa = upload(request.FILES.get('FileCapa'))
         file_logo = upload(request.FILES.get('FileLogo'))
         id_doc = request.POST.get('id_num_doc')
-        task = lista_tipicos.delay(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo)
-        #task = lista_tipicos(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo, debug=True)
+        #task = lista_tipicos.delay(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo)
+        task = lista_tipicos(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -3133,7 +3133,7 @@ class AlteraQuantGpsMat(View):
     def post(self, request):
         datas_front = loads(request.POST.get('datas_front'))
         ObjMatGp = TbGerenciarTipicosMatsGp.objects.get(pk=datas_front['id_gp_mat'])
-        ObjMatGp.tb_gt_mt_gp_quant = convert_to_int(datas_front['quant'])
+        ObjMatGp.tb_gt_mt_gp_quant = convert_to_float(datas_front['quant'])
         ObjMatGp.save()
         return JsonResponse({'return': f'Quantidade do grupo alterada!!'})
 
