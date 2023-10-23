@@ -706,7 +706,7 @@ function countItems() {
 
 function BtnTypeEqpChecked(id, name, color_checked, color_default){
     var list_elements = document.querySelectorAll("[name=" + name + "]")
-    var class_list= 'tablinks btn btn-'
+    var class_list= 'mr-2 tablinks btn btn-'
     if (id!='not-id') {
         for (let i = 0; i < list_elements.length; i++) {
             if (list_elements[i].id == id) {
