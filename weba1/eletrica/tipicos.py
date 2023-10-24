@@ -478,7 +478,7 @@ def cods_in_sheets(all_codes_a1):
             names_sheets[name_sheet] = []
 
         names_sheets[name_sheet].append(code_a1)
-    return names_sheets
+    return dict(sorted(names_sheets.items(), reverse=True))
 
 
 def create_sheets_and_insert_header(list_sheets, sheet_base, max_column_sheet_base, dir_wb_abas, dir_wb_base):
@@ -503,7 +503,8 @@ def create_sheets_and_insert_header(list_sheets, sheet_base, max_column_sheet_ba
         wb_abas.sheets.add(sheet_name)
         new_sheet_created = wb_abas.sheets[sheet_name]
         sheet_base.range((1, 1), (9, max_column_sheet_base)).copy(new_sheet_created.range((1, 1), (9, max_column_sheet_base)))
-        new_sheet_created.range('C2').value = sheet_name
+        new_sheet_created.range('C5:D6').value = sheet_name
+        new_sheet_created.range(f'F10:A15000').number_format = '0'
         wb_abas.save()
         wb_abas.close()
         # wb_base_px = load_workbook(dir_wb_base)
@@ -511,6 +512,8 @@ def create_sheets_and_insert_header(list_sheets, sheet_base, max_column_sheet_ba
         # for index_col in range(1, max_column_sheet_base + 1):
         #     wb_abas_px[sheet_name].column_dimensions[get_column_letter(index_col)].width = wb_base_px.worksheets[1].column_dimensions[get_column_letter(index_col)].width
         # wb_abas_px.save(dir_wb_abas)
+
+
     return xw.Book(dir_wb_abas, update_links=False)
 
 

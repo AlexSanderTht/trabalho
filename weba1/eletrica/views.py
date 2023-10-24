@@ -1657,7 +1657,7 @@ class TrataDocumento(View):
                 file_xlsx_next += f'\\{name_rev_next}'
 
             task = rev_tipicos.delay(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']))
-            # task = rev_tipicos(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']), debug=True)
+            #task = rev_tipicos(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']), debug=True)
             save_task_user_id(task)
         else:
             file_xlsx = upload(request.FILES.getlist('filesXLSX'))
@@ -1681,8 +1681,8 @@ class TrataDocumento(View):
                 list_file_dwg.append(dir_dwg)
 
             # percorre arquivo para encontrar lista de materiais
-            task = percorre_dwg.delay(list_file_dwg, file_xlsx, checkbox['num_cliente'], checkbox['cod_fornecedor'], debug=False)
-            # task = percorre_dwg(list_file_dwg, file_xlsx, False, False, debug=True)
+            #task = percorre_dwg.delay(list_file_dwg, file_xlsx, checkbox['num_cliente'], checkbox['cod_fornecedor'], debug=False)
+            task = percorre_dwg(list_file_dwg, file_xlsx, False, False, debug=True)
             save_task_user_id(task)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
