@@ -128,7 +128,7 @@ class A1FerRobodoc(ProgressTask):
         action_verificar_navegador = 'Verificar se o navegador é o Mozilla Firefox'
         action_verificar_aguardar = 'Aguardar alguns instantes e enviar novamente'
         action_contactar_setor_resposavel = 'Contactar o setor responsável pela ferramenta'
-        action_contate_documentacao = 'Aguardar a emissão. Caso seja urgente, sinalizar para a Documentação.'
+        action_contate_documentacao = 'Acessar o menu de Numerações Disponíveis e Reservar a Numeração'
         action_verifica_status = 'Sempre verificar se numeração no GED está em uma das seguintes atividades:' + ', '.join(atividades)
         erro_num = str(erro_num)
         if "'Erro 1'" in erro_num:
