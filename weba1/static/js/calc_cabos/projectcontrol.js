@@ -149,7 +149,6 @@ function OnloadScreenProjectControl(){
 }
 
 function FilterProjProjectControl(nome_pojeto){
-    console.log(nome_pojeto)
     var all_names_proj = document.querySelectorAll(".search_name_proj")
     for(let i = 0; i < all_names_proj.length; i++){
         let name_proj = all_names_proj[i].textContent
@@ -169,7 +168,7 @@ $(document).ready(function () {
                     "<'row mt-2'<'col-sm-12 col-lg-5 text-right'i><'col-sm-12 col-lg-7'p>>",
         "scrollY":    "475px",
         "scrollCollapse": true,
-        "paging": true,
+        "paging": false,
         "bFilter": false,
         "language": {
             "showing": 'Exibir',
@@ -290,7 +289,7 @@ function ColsDefaultBt(){
                                     'Tempo Atuação Disp.proteção', 'Dispositivo de proteção', 'Corrente Nominal Disp. Proteção',
                                     'Corrente Regulada Disp.Proteção', 'Queda de tensão em regime', 'Queda de tensão na partida',
                                     'Fator de correção de temperatura', 'Seção calculada para suportabilidade ao C.C',
-                                    'Tipo cabo'])
+                                    'Tipo cabo', 'Seção Calculada', 'Número de condutores por fase calculada'])
 }
 
 // function ColsColorYellowBt(){
