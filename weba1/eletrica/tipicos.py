@@ -31,8 +31,8 @@ import traceback
 from a1hub.utils import copy_arq
 base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 poppler_path = os.path.join(base_dir, 'poppler-0.68.0', 'bin')
-
-
+import random
+import string
 class CadControl:
     def __init__(self):
         lista_applicatiom = [ver_cad_2016, ver_cad_2008, ver_cad_2024, ver_cad_2023, ver_cad_2021, ver_cad_2012]
@@ -89,6 +89,10 @@ class CadControl:
         self.close()
 
 
+def generate_random_string(len_string):
+    string_radon = ''.join(random.choices(string.ascii_uppercase + string.digits, k=len_string))
+    return string_radon
+
 @shared_task(bind=True, name='eletrica.tipicos.percorre_dwg')
 def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debug=False):
     """
@@ -100,7 +104,7 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
 
     tmp = create_path()  # cria pasta temporaria
     file = open(tmp + r'\report_erros.txt', 'w+')
-    file.close()
+
     if not debug:
         progress = ProgressRecorder(percorre_dwg)
         progress.set_progress(1, 4, 'Abrindo AutoCAD ')
@@ -113,110 +117,135 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
     # Abre o arquivo .dwg, percorre as entidades e, caso tenha bloco, pega os atributos dele e joga para o dicionário
     cad_problem_open_file = False
     list_cod_a1_error = []
+    dict_principal = dict()
+    dict_quant_total = dict()
+    dict_erros = dict()
     for index, arquivo in enumerate(file_dwg):
+        name_file = os.path.split(arquivo)[-1]
+        dict_principal[name_file] = dict()
         list_cod_a1_error.clear()
         if not debug:
             progress.set_progress(2, 4, 'Percorrendo arquivos - ' + str(index) + ' de ' + str(len(file_dwg)))
         try:
             acadModel = acad_obj.modelspace(arquivo)
-            list_items = []
             # Cria chave para buscar o item pelo número dele e pega o TextString
-            try:
-                for entity in acadModel:
-                    name = entity.EntityName
-                    if name == 'AcDbBlockReference':
-                        HasAttributes = entity.HasAttributes
-                        if HasAttributes:
-                            key = None
+            for entity in acadModel:
+                name = entity.EntityName
+                if name == 'AcDbBlockReference':
+                    HasAttributes = entity.HasAttributes
+                    if HasAttributes:
+                        key = None
+                        list_valid_block = [True if attrib.TagString in list_itens_block_tipico else False
+                                            for attrib in entity.GetAttributes()]
+                        block_tipico_is_valid = True
+                        for i in list_valid_block:
+                            if not i:
+                                block_tipico_is_valid = False
 
-                            list_valid_block = [True if attrib.TagString in list_itens_block_tipico else False
+                        list_valid_block_ext = [True if attrib.TagString in list_itens_block_externo_tipico else False
                                                 for attrib in entity.GetAttributes()]
-                            block_tipico_is_valid = True
-                            for i in list_valid_block:
-                                if not i:
-                                    block_tipico_is_valid = False
 
-                            list_valid_block_ext = [True if attrib.TagString in list_itens_block_externo_tipico else False
-                                                    for attrib in entity.GetAttributes()]
+                        block_externo_is_valid = True
+                        for i in list_valid_block_ext:
+                            if not i:
+                                block_externo_is_valid = False
 
-                            block_externo_is_valid = True
-                            for i in list_valid_block_ext:
-                                if not i:
-                                    block_externo_is_valid = False
+                        if block_tipico_is_valid:
+                            key = None
+                            for attrib in entity.GetAttributes():
+                                if attrib.TagString == name_block_tipico_coda1:
+                                    key = attrib.TextString
+                                    break
+                            if key:
+                                if key in dict_principal[name_file]:
+                                    a1code_random = key + '__' + generate_random_string(5)
+                                    dict_principal[name_file][a1code_random] = {}
+                                else:
+                                    a1code_random = key
+                                    dict_principal[name_file][a1code_random] = {}
 
-                            if block_tipico_is_valid:
                                 for attrib in entity.GetAttributes():
-                                    if attrib.TagString == 'ITEM':
-                                        all_datas[attrib.TagString + attrib.TextString] = {}
-                                        list_items.append(attrib.TextString)
-                                        key = attrib.TagString + attrib.TextString
-                                        break
+                                    if attrib.TagString == name_bloco_tipico_item:
+                                        dict_principal[name_file][a1code_random][name_bloco_tipico_item] = attrib.TextString
+                                    if attrib.TagString == name_block_tipico_quant:
+                                        dict_principal[name_file][a1code_random][name_block_tipico_quant] = attrib.TextString
+                            else:
+                                dict_erros[name_file] = "Problema com a chave CODA1 no bloco linha desse típico!"
 
-                                for attrib in entity.GetAttributes():
-                                    if attrib.TagString == name_block_tipico_coda1:
-                                        if return_data_field_in_tb_material('material_id', attrib.TextString) == '-':
-                                            list_cod_a1_error.append(attrib.TextString)
-                                    all_datas[key][attrib.TagString] = attrib.TextString
+                        if block_externo_is_valid:
+                            for attrib in entity.GetAttributes():
+                                if attrib.TagString == name_block_tipico_quant:
+                                    dict_quant_total[name_file] = attrib.TextString  # Joga os valores de QUANT para a lista
+                                    break
 
-                            if block_externo_is_valid:
-                                for attrib in entity.GetAttributes():
-                                    if attrib.TagString == 'QUANT':
-                                        mult = attrib.TextString
-                                        multiplicador_quant.append(mult)  # Joga os valores de QUANT para a lista
-                                        break
-                if not list_items:
-                    raise Exception('Típico não tem nenhuma informação de material!')
-                if len([i for i in set(list_items) if list_items.count(i) > 1]) > 0:
-                    raise Exception('Tem numeros de items duplicados')
-                # Cria o DataFrame
-                if list_cod_a1_error:
-                    raise Exception("Há códigos de materias que não existem no banco!")
-                estrutura_df = deepcopy(df_lista_materiais)
-                # Preenche o DataFrame
-                for key in all_datas:
-                    value_cod_cliente = return_data_field_in_tb_material('material_extra_1', all_datas[key]['CODA1']) if check_sapino else '-'
-                    desc = return_data_field_in_tb_material('material_long_desc', all_datas[key]['CODA1'])
-                    if check_fabricante:
-                        desc += f" {return_data_field_in_tb_material('material_manufacturer', all_datas[key]['CODA1'])} " \
-                                f"- {return_data_field_in_tb_material('material_supplier', all_datas[key]['CODA1'])}"
-                    estrutura_df[key_cod_cliente_estrutura_df].append(value_cod_cliente if value_cod_cliente else '-')
-                    estrutura_df[key_item_estrutura_df].append(all_datas[key][key_item_estrutura_df])
-                    estrutura_df[key_coda1_estrutura_df].append(all_datas[key][key_coda1_estrutura_df])
-                    estrutura_df[key_desc_estrutura_df].append(desc)
-                    estrutura_df[key_unid_estrutura_df].append(all_datas[key][key_unid_estrutura_df])
-                    estrutura_df[key_quant_estrutura_df].append(convert_to_float(all_datas[key][key_quant_estrutura_df]))
-                for index, result in enumerate(estrutura_df[key_quant_estrutura_df]):
-                    if multiplicador_quant:
-                        multiplicador = convert_to_float(multiplicador_quant[0])  # Cria o multiplicador
-                    else:
-                        multiplicador = 1
-                    total = multiplicador * result
-                    estrutura_df[key_total_estrutura_df].append(ceil(total))
-                df = pd.DataFrame(estrutura_df)
-                lista_df.append(df)
-                lista_todos_df = pd.concat(lista_df)
-                soma_quant_coda1 = lista_todos_df.groupby([key_coda1_estrutura_df, key_desc_estrutura_df,
-                                                           key_unid_estrutura_df, key_cod_cliente_estrutura_df])[
-                    [key_total_estrutura_df]].sum().reset_index()
-                multiplicador_quant.clear()  # limpa a lista para pegar os valores do próximo arquivo
-                all_datas = {}
-            except Exception as e:
-                if list_cod_a1_error:
-                    adicional_string = "Materiais não encontrados: " + ','.join(list_cod_a1_error)
-                else:
-                    adicional_string = ''
-                list_erros.append(arquivo.split('\\')[-1] + f' {e} ' + adicional_string)
         except:
             list_erros.append(arquivo.split('\\')[-1] + ' Não foi possivel abrir o arquivo, provávelmente foi salvo em uma versão superior do CAD 2008!' )  # Pega o nome do arquivo
             cad_problem_open_file = True
         if not cad_problem_open_file:
             acad_obj.close()
+    list_erros = list()
 
+    for nome_tipico, dict_mat_tipico in dict_principal.items():
+        list_material = list()
+        list_itens = list()
+        list_quant = list()
+        for nome_material, itens_materiais in dict_principal[nome_tipico].items():
+            list_material.append(str(nome_material).split("__")[0])
+            list_itens.append(itens_materiais[name_bloco_tipico_item])
+            list_quant.append(str(itens_materiais[name_block_tipico_quant]).replace(",", "").replace(".","").isnumeric())
+        set_list_material = set(list_material)
+        set_list_itens = set(list_itens)
+        list_material_verify = [return_data_field_in_tb_material('material_code', i) for i in set_list_material]
+        if len(set_list_itens) != len(list_itens):
+            list_erros.append(f"Tipico {nome_tipico} contem itens repetidos")
+        if len(set_list_material) != len(list_material):
+            dict_aux = {i:list_material.count(i) for i in set_list_material}
+            list_rep_mat = list()
+            for key, value in dict_aux.items():
+                if value > 1:
+                    list_rep_mat.append(key)
+            list_erros.append(f"Tipico {nome_tipico} contem materiais repetidos -> {', '.join(list_rep_mat)}")
+        if '-' in list_material_verify:
+            list_aux = [i for i in set_list_material if i not in list_material_verify]
+            list_erros.append(f"Tipico {nome_tipico} contem materiais que não existem no banco do a1mat -> {', '.join(list_aux)}")
+
+        if False in list_quant:
+            list_erros.append(f"Tipico {nome_tipico} contem itens com quantidades que não são numericos")
+
+    if not list_erros:
+        estrutura_df = deepcopy(df_lista_materiais)
+        for nome_tipico, dict_mat_tipico in dict_principal.items():
+            for nome_material, itens_materiais in dict_principal[nome_tipico].items():
+                value_cod_cliente = return_data_field_in_tb_material('material_extra_1',
+                                                                     nome_material) if check_sapino else '-'
+                desc = return_data_field_in_tb_material('material_long_desc', nome_material)
+                if check_fabricante:
+                    desc += f" {return_data_field_in_tb_material('material_manufacturer', nome_material)} " \
+                            f"- {return_data_field_in_tb_material('material_supplier', nome_material)}"
+                estrutura_df[key_cod_cliente_estrutura_df].append(value_cod_cliente if value_cod_cliente else '-')
+                estrutura_df[key_item_estrutura_df].append(itens_materiais[name_bloco_tipico_item])
+                estrutura_df[key_coda1_estrutura_df].append(nome_material)
+                estrutura_df[key_desc_estrutura_df].append(desc)
+                estrutura_df[key_unid_estrutura_df].append(return_data_field_in_tb_material('material_unit', nome_material))
+                estrutura_df[key_quant_estrutura_df].append(convert_to_float(itens_materiais[name_block_tipico_quant]))
+                total_material = convert_to_float(itens_materiais[name_block_tipico_quant]) * convert_to_float(dict_quant_total[nome_tipico])
+                estrutura_df[key_total_estrutura_df].append(ceil(total_material))
+        df = pd.DataFrame(estrutura_df)
+        lista_df.append(df)
+        lista_todos_df = pd.concat(lista_df)
+        soma_quant_coda1 = lista_todos_df.groupby([key_coda1_estrutura_df, key_desc_estrutura_df,
+                                                   key_unid_estrutura_df, key_cod_cliente_estrutura_df])[
+            [key_total_estrutura_df]].sum().reset_index()
+        if not debug:
+            progress = ProgressRecorder(percorre_dwg)
+            progress.set_progress(3, 4, 'Preenchendo Excel')
+        tmp = create_excel_rev0_lst_mat(soma_quant_coda1, file_xlsx, tmp, lst_files_errors=list_erros)
+    else:
+        for item in list_erros:
+            file.write(item + '\n')
+
+    file.close()
     acad_obj.quit()
-    if not debug:
-        progress = ProgressRecorder(percorre_dwg)
-        progress.set_progress(3, 4, 'Preenchendo Excel')
-    tmp = create_excel_rev0_lst_mat(soma_quant_coda1, file_xlsx, tmp, lst_files_errors=list_erros)
     return zip_path(tmp)
 
 
@@ -296,18 +325,22 @@ def create_excel_rev0_lst_mat(df, dir_template, tmp, lst_files_errors=None):
     df[key_item_estrutura_df] = [index + 1 for index, row in df.iterrows()]
     alignment_geral = Alignment(horizontal='center', vertical='center')
     alignment_desc = Alignment(horizontal='left', vertical='center', wrap_text=True)
+    format_str_cancel = openpyxl.styles.Font(name="Arial", sz=10, bold=False, strikethrough=True)
     for index, row in df.iterrows():
         row_excel = index + line_start_tipicos
         border_format = Border(top=Side(style="thin"),
                                left=Side(style="thin"),
                                right=Side(style="thin"),
                                bottom=Side(style="thin"))
+        dict_row = dict(row)
         for col in row.index:
             for index_col in map_index_cols_tipicos[col]:
                 align = alignment_desc if index_col == index_col_desc_tipicos else alignment_geral
                 sheet.cell(row=row_excel, column=index_col, value=row[col])
                 sheet.cell(row=row_excel, column=index_col).border = border_format
                 sheet.cell(row=row_excel, column=index_col).alignment = align
+                if dict_row['TOTAL'] == 0 or dict_row['TOTAL'] == '0':
+                    sheet.cell(row=row_excel, column=index_col).font = format_str_cancel
 
     max_row_sheet_rev = df.shape[0] + line_start_tipicos
     sheet.print_area = "A1:K" + str(max_row_sheet_rev - 1)
@@ -351,6 +384,7 @@ def fill_datas_in_capa(rev_num, sheet_capa):
     line_insert = line_start_fill_datas_capa + rev_num
     sheet_capa.cell(row=line_insert, column=index_col_num_rev_capa).value = rev_num
     sheet_capa.cell(row=line_insert, column=index_col_data_capa).value = datetime.now().strftime('%d/%m/%Y')
+
 
 def fill_datas_in_capa_xlwings(rev_num, sheet_capa):
     """
@@ -504,7 +538,7 @@ def create_sheets_and_insert_header(list_sheets, sheet_base, max_column_sheet_ba
         new_sheet_created = wb_abas.sheets[sheet_name]
         sheet_base.range((1, 1), (9, max_column_sheet_base)).copy(new_sheet_created.range((1, 1), (9, max_column_sheet_base)))
         new_sheet_created.range('C5:D6').value = sheet_name
-        new_sheet_created.range(f'F10:A15000').number_format = '0'
+        #new_sheet_created.range(f'F10:A15000').number_format = '0'
         wb_abas.save()
         wb_abas.close()
         # wb_base_px = load_workbook(dir_wb_base)
@@ -664,7 +698,7 @@ def create_ref_dates_in_rev_cols(wb):
     sheet_rev_control = wb.worksheets[1]
     capa = wb.worksheets[0]
     for col_num in dict_refs:
-        sheet_rev_control.cell(row=9, column=col_num).value = f'={capa.title}!O{dict_refs[col_num]}'
+        sheet_rev_control.cell(row=9, column=col_num).value = datetime.now().strftime('%d/%m/%Y')
 
 
 def create_ref_dates_in_rev_cols_xlwings(wb):
