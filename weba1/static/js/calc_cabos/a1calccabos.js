@@ -2862,6 +2862,8 @@ function FillCardDatasCalc(id_calc){
             document.getElementById('card_sec_calc').innerHTML = `<b>${data['sec_calc']} mm²</b>`
             document.getElementById('card_qnt_calc').innerHTML = `<b>${data['qnt']}</b>`
             document.getElementById('card_datas_calc').hidden = false
+            document.getElementById('card_sec_criterio_dimen').innerHTML = `<b>${data['criterio']}</b>`
+            document.getElementById('card_datas_criterio_dimen').hidden = false
         },
         failure: function (error) {
         },
