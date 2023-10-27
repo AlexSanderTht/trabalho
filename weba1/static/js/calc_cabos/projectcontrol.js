@@ -226,6 +226,7 @@ function ChangeCheckBoxColors(id_change){
         document.getElementById(id_element_save_last_checkbox_selected).value = element_changed.value
         if(element_changed.value === 'default'){
             cols_for_color = nivel_tensao_selected === 'BT' ? ColsDefaultBt() : ColsDefaultMt()
+            // console.log(cols_for_color)
             block = true
         }
         else if(element_changed.value === 'minimo'){
@@ -290,6 +291,7 @@ function ColsDefaultBt(){
                                     'Corrente Regulada Disp.Proteção', 'Queda de tensão em regime', 'Queda de tensão na partida',
                                     'Fator de correção de temperatura', 'Seção calculada para suportabilidade ao C.C',
                                     'Tipo cabo', 'Seção Calculada', 'Número de condutores por fase calculada'])
+
 }
 
 // function ColsColorYellowBt(){
@@ -325,6 +327,7 @@ function ShowModalConfigProj(id_proj){
         data: {},
         success: function (data){
             FillConfigsExists(data['cols_bt'], data['cols_mt'], data['checkbox_bt'], data['checkbox_mt'])
+            console.log(data)
             $('#config_project_bt_mt').modal('show')
             document.getElementById('proj_selected_config').value = id_proj
         },
