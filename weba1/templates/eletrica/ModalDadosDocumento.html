@@ -81,6 +81,9 @@
                 <h5>Índice de Revisões</h5>
             </div>
             <div class="col-12 border rounded py-2">
+                <div class="row mb-3 ml-2">
+                    <button type="button" class="btn btn-warning" id="consolida-suporte" onclick="">Consolidação</button>
+                </div>
                 <div class="row">
                     <div class="col-2 text-right">
                         <label for="dados_doc_num_rev_a1">Revisão A1:</label>
@@ -160,3 +163,13 @@
     </div>
   </div>
 </div>
+
+<script>
+    function BotaoConsolidacao() {
+        document.getElementById('consolida-suporte').hidden = true
+        let tipo_doc = document.getElementById('tipo_doc').value
+        if (tipo_doc == "SUPORTES E BANDEJAS") {
+            document.getElementById('consolida-suporte').hidden = false
+        }
+    }
+</script>
