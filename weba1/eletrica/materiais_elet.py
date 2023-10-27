@@ -142,7 +142,7 @@ def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, list
                         file_error_perfis.write(f"{str(row)} -> não há um código de material para essa linha\n")
                     else:
                         if material_unit == 'PÇ':
-                            quant_perfil = ceil(convert_to_float(row[column_perfil_comprimento_total]))
+                            quant_perfil = ceil(convert_to_float(row[column_perfil_comprimento_total]) / 6)
                         else:
                             quant_perfil = ceil(convert_to_float(row[column_perfil_comprimento_total]) / 6) * 6
                         add_value_into_dict(dict_materiais_perfis, material, quant_perfil)
