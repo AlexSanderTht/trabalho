@@ -137,10 +137,14 @@ def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, list
 
                 for index, row in df_com_tampa.iterrows():
                     material = return_data_field_in_tb_material('material_code', row[column_perfil_coda1])
+                    material_unit = return_data_field_in_tb_material('material_unit', row[column_perfil_coda1])
                     if material == '-':
                         file_error_perfis.write(f"{str(row)} -> não há um código de material para essa linha\n")
                     else:
-                        quant_perfil = ceil(convert_to_float(row[column_perfil_comprimento_total]) / 6) * 6
+                        if material_unit == 'PÇ':
+                            quant_perfil = ceil(convert_to_float(row[column_perfil_comprimento_total]))
+                        else:
+                            quant_perfil = ceil(convert_to_float(row[column_perfil_comprimento_total]) / 6) * 6
                         add_value_into_dict(dict_materiais_perfis, material, quant_perfil)
             except:
                 file_error_perfis.write(f'Houve um problema ao processar o arquivo {file_name}\n')

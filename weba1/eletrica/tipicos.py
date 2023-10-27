@@ -655,9 +655,14 @@ def dataframe_comp_rev_with_status_in_cells(df_file_ant, df_file_sup, rev_num):
                 if int(row_search[new_rev.columns[-1]]) > 0:
                     balance = row_search[new_rev.columns[-1]] - row[new_rev.columns[-1]]
                     row[new_rev.columns[index_col_new_rev]] = balance
+                    total_sup = row_search['TOTAL']
                     for index_col, name_col in enumerate(new_rev.columns):
                         if (not index_col in all_index_not_verify_update) or (index_col == index_col_new_rev):
                             status = 'updated' if row_search[new_rev.columns[index_col]] != row[new_rev.columns[index_col]] else 'same'
+                            if total_sup == 0 and status == 'updated':
+                                status = 'deleted'
+                            if total_sup == 0 and status == 'same':
+                                status = 'deleted_same'
                             row[new_rev.columns[index_col]] = dumps({key_value_cell_comp_rev: row_search[new_rev.columns[index_col]] if index_col!=index_col_new_rev else row[new_rev.columns[index_col]], key_status_cell_comp_rev: status})
                         else:
                             row[new_rev.columns[index_col]] = dumps({key_value_cell_comp_rev: row[new_rev.columns[index_col]], key_status_cell_comp_rev: 'same'})
@@ -666,6 +671,21 @@ def dataframe_comp_rev_with_status_in_cells(df_file_ant, df_file_sup, rev_num):
                     df_file_ant.drop([index_ant], axis=0, inplace=True)
                 else:
                     df_file_sup.drop([index_sup], axis=0, inplace=True)
+        else:
+            balance = 0
+            if row[new_rev.columns[-1]] != 0:
+                row[new_rev.columns[index_col_new_rev]] = -1 * row[new_rev.columns[-1]]
+                row[new_rev.columns[-1]] = 0
+                for index_col, name_col in enumerate(new_rev.columns):
+                    row[new_rev.columns[index_col]] = dumps({key_value_cell_comp_rev: row[new_rev.columns[index_col]], key_status_cell_comp_rev: 'deleted'})
+                new_rev = new_rev.append(row)
+            else:
+                row[new_rev.columns[index_col_new_rev]] = 0
+                for index_col, name_col in enumerate(new_rev.columns):
+                    row[new_rev.columns[index_col]] = dumps({key_value_cell_comp_rev: row[new_rev.columns[index_col]], key_status_cell_comp_rev: 'deleted'})
+                new_rev = new_rev.append(row)
+            df_file_ant.drop([index_ant], axis=0, inplace=True)
+
     if not df_file_ant.empty:
         for index, row in df_file_ant.iterrows():
             row[df_file_ant.columns[index_col_new_rev]] = row[new_rev.columns[-1]]
@@ -676,9 +696,13 @@ def dataframe_comp_rev_with_status_in_cells(df_file_ant, df_file_sup, rev_num):
     if not df_file_sup.empty:
         for index, row in df_file_sup.iterrows():
             row[df_file_sup.columns[index_col_new_rev]] = row[df_file_sup.columns[-1]]
+            total_sup = row['TOTAL']
             for index_col, name_col in enumerate(df_file_ant.columns):
                 value = row[df_file_sup.columns[index_col]] if (not index_col in all_index_cols_rev) or (index_col == index_col_new_rev) else 0 if index_col < index_col_new_rev else None
-                row[df_file_sup.columns[index_col]] = dumps({key_value_cell_comp_rev: value, key_status_cell_comp_rev: 'new'})
+                status = 'new'
+                if total_sup == 0:
+                    status = 'new_deleted'
+                row[df_file_sup.columns[index_col]] = dumps({key_value_cell_comp_rev: value, key_status_cell_comp_rev: status})
             new_rev = new_rev.append(row)
     return new_rev
 
@@ -751,8 +775,8 @@ def create_excel_comp_revs(df_comp_rev, dir_file_rev_ant, rev_num):
     for index, row in df_comp_rev.iterrows():
         for index_col, col in enumerate(row.index):
             datas_cell = loads(str(row[col]))
-            color_bg = "FFFFFF" if datas_cell[key_status_cell_comp_rev] == 'same' else "FFFF99"
-            font_cells = Font(name='Arial', size=10, strikethrough=True if datas_cell[key_status_cell_comp_rev] == 'deleted' else False)
+            color_bg = "FFFFFF" if 'same' in datas_cell[key_status_cell_comp_rev] else "FFFF99"
+            font_cells = Font(name='Arial', size=10, strikethrough=True if 'deleted' in datas_cell[key_status_cell_comp_rev] else False)
             index_col = index_col + 1
             align_center = -4108
             align_left = -4131
