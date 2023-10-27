@@ -310,7 +310,7 @@ function ColsDefaultMt(){
     'Corrente Partida', 'Fator de potencia de partida', 'Fator de agrupamento', 'Icc nos condutores', 'Tempo de Icc nos condutores',
     'Queda tensão máxima em regime', 'Queda tensão máxima na partida', 'Fator de correção de profundidade', 'Fator Resist. Termica',
     'Número de condutores por fase calculada', 'Exposição do cabo', 'Corrente calculada', 'Material da cobertura',
-    'Icc Fase-Terra', 'Tempo Icc Fase-Terra'])
+    'Icc Fase-Terra', 'Tempo Icc Fase-Terra', 'Seção Calculada', 'Número de condutores por fase calculada'])
 }
 
 // function ColsColorYellowMt(){
