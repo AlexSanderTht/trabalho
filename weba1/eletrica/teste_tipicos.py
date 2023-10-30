@@ -871,7 +871,7 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
         return_response_chumb, list_of_chumb = gerar_chumbadores(num_os, results, logo_dwg_path=logo_dwg)
         #return_response_chumb, list_of_chumb = False, ''
     except Exception:
-        return_response_chumb, list_of_chumb = False, "Houve um problema com o cad na tipicos de chumbadores -> \n{traceback.format_exc()}"
+        return_response_chumb, list_of_chumb = False, f"Houve um problema com o cad na tipicos de chumbadores -> \n{traceback.format_exc()}"
 
     file_error = open(path_to_copy + '\\' + 'falha_de_tipicos.txt', 'w+')
     for error in list_erros:
