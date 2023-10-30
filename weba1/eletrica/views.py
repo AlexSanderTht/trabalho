@@ -1348,6 +1348,8 @@ class DatasCaboListCabos(View):
         dist_rota = TbRotaPdms.objects.get(tb_r_pdms_id_lig=ObjLig).tb_r_pdms_dist_rota if TbRotaPdms.objects.filter(tb_r_pdms_id_lig=ObjLig) else ''
         rota = ''
         search_rota_pdms = TbRotaPdms.objects.filter(tb_r_pdms_id_lig=ObjLig)
+        area = request.COOKIES['Area']
+        bobina = return_bobiba_in_cabo(area, ObjListaCabosTags.tb_lc_tags_tag_cabo)
         if search_rota_pdms:
             ObjRota = search_rota_pdms[first_element_queryset]
             dist_rota = ObjRota.tb_r_pdms_dist_rota if ObjRota.tb_r_pdms_dist_rota else ''
@@ -1365,6 +1367,7 @@ class DatasCaboListCabos(View):
                         'formacao': ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_polaridade,
                         'form_lst_tag': ObjListaCabosTags.tb_lc_tags_form_cabo, 'dist_calc': get_distance_for_use_parameter(ObjLig),
                         'dist_rota': dist_rota, 'rota': rota, 'form_f_tag': ObjListaCabosTags.tb_lc_tags_form_cabo,
+                        'bobina': bobina,
                         }
         return JsonResponse({'DatasCabo': datas_return})
 
