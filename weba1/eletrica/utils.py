@@ -4269,15 +4269,13 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao, dict_aux_lig={}):
     #TbAlimentacaoAux.objects.filter(tb_ali_aux_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele, tb_ali_aux_id_tali=)
     tensao_carga = float(ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao or 0) if ObjTali.tb_tali_nome == 'PRIN' else float(TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele, tb_ali_aux_id_tali=ObjTali).tb_ali_aux_tensao or 0)
     tensao_funcao = float(ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tensao or 0)
-    if ((tensao_carga + delta_float) < tensao_funcao) or ((tensao_carga - delta_float) > tensao_funcao):
+    if (((tensao_carga + delta_float) < tensao_funcao) or ((tensao_carga - delta_float) > tensao_funcao)) and ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo == tipo_funcao_alimentacao:
         status_gtag = status_error_gcabos
         desc_status = 'Há uma diferença entre as tensões da carga e da função da ligação'
         return desc_status, status_gtag
     if bool(ObjLig.tb_lig_gera_cabos):
         if not error_in_update_pot:
             FuncaoOs = ObjLig.tb_lig_id_fos
-
-
             isol = None
             class_isol = None
             quant_sec = None
