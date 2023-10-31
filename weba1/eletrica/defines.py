@@ -109,6 +109,7 @@ header_import_equipamentos_eletrica = [column_id, column_area, column_sub_area, 
                               column_tensao_alimentador, column_cub_gav_saida, column_cub_gav_ent, column_sinal,
                               column_acessorio, column_obs, column_ver]
 
+header_lista_de_motores = []
 list_column_numeric = [column_pot_kw, column_pot_kva, column_pot_cv,
                        column_corrente, column_tensao, column_fator_potencia,
                        column_rendimento, column_rpm, column_n_polos, column_ver, column_fator_potencia_partida]
@@ -182,6 +183,7 @@ status_equip_preliminar = 'PR'
 arq_import_equipamentos = 'import_carga.xlsx'
 arq_readme_importacao = 'readme_importacao.md'
 arq_import_funcao = 'export_funcs.xlsx'
+arq_lista_motores = 'lista_motores.xlsx'
 sheet_name_import_equipamentos = 'equip_ligacao'
 row_plan_carga_os = 1
 column_plan_carga_os = 2
@@ -449,6 +451,7 @@ map_index_cols_export_lc = {key_circuito_export_lc: 1, key_potencia_export_lc: 2
                             key_rev_export_lc: 17}
 
 dir_template_export_lc = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'novo_template_lc.xlsx')
+dir_template_empty_file = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'empty_file.xlsx')
 # FIM LISTA DE CABOS
 
 # LISTA CABOS PDMS
@@ -541,6 +544,10 @@ block_cabecalho = 'CABECALHO'
 block_celula = 'CELULA'
 block_logo = 'LOGO'
 block_linha = 'LINHA'
+block_tag = 'TAG'
+block_chumb_cabecalho = 'CHUMB_CABECALHO'
+block_chumb_linha = 'CHUMB_LINHA'
+block_indice_linha = 'INDICE_LINHA'
 
 block_indicador_value = 'NUM'
 
@@ -562,6 +569,7 @@ name_path_block_gerenciar_tipicos = dir_blocks + '\\' + 'GERAL'
 name_path_block_gerenciar_tipicos_band_elet = dir_blocks + '\\' + 'BAND_ELETRO'
 name_path_templates_gerenciar_tipicos = 'TEMPLATES'
 
+key_qtde = 'QTDE'
 key_tipico_area = 'TIPO'
 key_tipico_nome = 'TIPICO'
 key_tipico_mapa = 'MAPA'
@@ -573,6 +581,10 @@ key_tipico_D = 'D'
 key_tipico_quant = 'QUANT'
 key_tipico_gate = 'GATE'
 key_band_eletro = 'BANDEJA_ELETRO'
+key_table_tipicos = 'TABLE'
+key_tag = 'TAG'
+key_tag_sup = 'TAG_SUP'
+key_qtd = 'QTD'
 
 column_excel_tipico_dist_l = 'DIST. L'
 column_excel_tipico_dist_h = 'DIST. H'
@@ -634,8 +646,32 @@ column_perfil_quantidade_total = ' Quant. de barras(6 metros)'
 delta_float = 0.000001
 
 ##################################### Importação Plano de Corte #####################################
-dict_secao_cod_a1mat = {"D": 1.5, "E": 2.5, "F": 4, "G": 6, "H": 10, "I": 16, "J": 25, "K": 35,
+dict_secao_cod_a1mat = {"A": 0.5, "B": 0.75, "C": 1.0, "D": 1.5, "E": 2.5, "F": 4, "G": 6, "H": 10, "I": 16, "J": 25, "K": 35,
                        "L": 50, "M": 70, "N": 95, "O": 120, "P": 150, "Q": 185, "R": 240}
 
 dict_color_plan_corte = {'PRETA': 'Pt', 'BRANCA': 'Br', 'VERMELHA': 'Vm', 'AZUL-CLARO': 'Ac', 'AZUL': 'Az',
               'VERDE': 'Vd', 'AMARELA': 'Am', 'LARANJA': 'Lr', 'MARROM': 'Mr', 'CINZA': 'Cz'}
+
+row_initial_lista_motores = 20
+
+column_lista_motores_tag_equip = 1
+column_lista_motores_tag_client = 2
+column_lista_motores_descricao = 3
+column_lista_motores_potencia_kw = 4
+column_lista_motores_potencia_cv = 5
+column_lista_motores_rotacao = 6
+column_lista_motores_num_polos = 7
+column_lista_motores_tensao = 8
+column_lista_motores_corrente = 9
+column_lista_motores_tipo_acionamento = 10
+column_lista_motores_tipo_ip_in = 11
+column_lista_motores_carcaca = 12
+column_lista_motores_forma_construtiva = 13
+column_lista_motores_forma_acessorio = 14
+column_lista_motores_fabricante = 15
+column_lista_motores_fornecedor = 16
+column_lista_motores_status = 17
+column_lista_motores_alimentador = 18
+column_lista_motores_gaveta = 19
+column_lista_motores_observacao = 20
+column_lista_motores_rev = 21

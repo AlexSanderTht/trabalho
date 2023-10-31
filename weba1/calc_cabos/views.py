@@ -346,7 +346,7 @@ class DownloadFileReturnImport(View):
 class GeraBookCalculo(View):
 
     def post(self, request):
-        projeto = request.POST['Projeto']
+        projeto = request.POST['loc']
         nivel_tensao = request.POST['NivelTensao']
         ObjProj = TbProjeto.objects.get(pk=projeto)
         capa = upload(request.FILES.get('Capa'))
@@ -530,7 +530,7 @@ class DatasCard(View):
 
     def get(self, request, id_calc):
         ObjCalc = TbCalculos.objects.get(pk=id_calc)
-        return JsonResponse({'sec_calc': ObjCalc.tb_calculos_id_rs.tb_calc_rs_sec_nom_cond_fase, 'qnt': ObjCalc.tb_calculos_id_rs.tb_calc_rs_numero_cond_calc})
+        return JsonResponse({'sec_calc': ObjCalc.tb_calculos_id_rs.tb_calc_rs_sec_nom_cond_fase, 'qnt': ObjCalc.tb_calculos_id_rs.tb_calc_rs_numero_cond_calc, 'criterio': ObjCalc.tb_calculos_id_rs.tb_calc_rs_crit_dimen})
 
 class DatasCardMt(View):
     def get(self, request, id_calc):

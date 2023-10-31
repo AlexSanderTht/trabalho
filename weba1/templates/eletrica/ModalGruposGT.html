@@ -16,6 +16,19 @@
               <label class="col-form-label">Nome:</label>
               <input type="text" class="form-control form-control input-a1style" id="nome_grupo_gt">
             </div>
+
+            <div class="form-group">
+              <label class="col-form-label">Tipo do Grupo:</label>
+              <select class="form-control form-control input-a1style" id="tipo_grupo_gt">
+                <option value="0">---</option>
+                <option value="NORMAL">NORMAL</option>
+                <option value="FIXACAO">FIXAÇÃO</option>
+                <option value="NIVEIS">NÍVEIS</option>
+                <option value="UNITARIO">UNITÁRIO</option>
+                <option value="TALAS">TALAS</option>
+              </select>
+
+            </div>
           </div>
           <div class="col-6">
             <div class="form-group">
@@ -29,12 +42,12 @@
           </div>
         </div>
       </div>
-      <div class="modal-footer ">
+      <div class="modal-footer">
         <div class="grid d-flex align-self-start mr-auto">
-            <button type="button" class="btn btn-secondary shadow efeitbotl "  onclick="ClearGrupos()">Limpar</button>
+          <button type="button" class="btn btn-success" onclick="SendValuesGrupos()" style="">Adicionar/Alterar</button>
         </div>
-        <button type="button" class="btn btn-danger shadow  efeitbotl" onclick="DeleteGrupo()">Remover</button>
-        <button type="button" class="btn  shadow efeitbote" onclick="SendValuesGrupos()">Adicionar/Alterar</button>
+        <button type="button" class="btn btn-warning"  onclick="ClearGrupos()">Limpar</button>
+        <button type="button" class="btn btn-danger"  onclick="DeleteGrupo()">Excluir</button>
       </div>
     </div>
   </div>

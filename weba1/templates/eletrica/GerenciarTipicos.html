@@ -8,7 +8,7 @@
 <div class="container-fluid mt-3 d-flex justify-content-center">
     <h3>Gerenciar Tipicos</h3>
 </div>
-<div class="container-fluid mt-2 " >
+<div class="container-fluid mt-2">
     <nav class="navbar navbar-expand-lg navbar-light bg-secondary border_radius_top w-100">
       <div class="collapse navbar-collapse" id="navbarNav">
         <ul class="navbar-nav">
@@ -23,6 +23,18 @@
             <li class="nav-item">
                 <a class="nav-link" href="#" onclick="NavMenuTipicos('template_tipicos_band_eletro')">Bandeja/Eletrocalha</a>
             </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="#" onclick="NavMenuTipicos('content_talas')">Talas</a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="#" onclick="NavMenuTipicos('content_chumbs')">Chumbador</a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="#" onclick="NavMenuTipicos('content_bandeja_eletrocalhas')">Tipicos Band/Elet</a>
+            </li>
         </ul>
       </div>
     </nav>
@@ -34,6 +46,9 @@
             {% include './GerenciarTipicosInsercao.html' %}
             {% include './GerenciarTipicosTemplates.html' %}
             {% include './GerenciarTipicosBandEletro.html' %}
+            {% include './GerenciarTipicosTalas.html' %}
+            {% include './GerenciarTipicosChumbs.html' %}
+            {% include './GerenciarTipicosBandElet.html' %}
         </div>
     </div>
 </div>
@@ -42,3 +57,6 @@
 {% include './ModalLoadCelery.html' %}
 <script src="{% static 'js/eletrica/GerenciarTipicos.js' %}"></script>
 {% endblock %}
+
+<script>
+</script>

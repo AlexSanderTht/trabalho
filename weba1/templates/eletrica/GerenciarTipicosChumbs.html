@@ -1,0 +1,173 @@
+{% load static %}
+<div class="container-fluid " id="content_chumbs" hidden>
+    <div class="col-xs-12 col-sm-12  col-md-12 col-lg-12 row ">
+        <div class="col-xs-6 col-sm-6 col-md-6 col-lg-6 h-90 border-right">
+            <div class="col-xs-12 col-sm-12  col-md-12 col-lg-12 text-center">
+                <h5>Insira os Tipicos de Chumbadores</h5>
+            </div>
+            <div class="card_dropzone_blue animate__animated animate__fadeIn mt-1 px-3 scroll_templates_gt" id="cardzone_files_chumbs">
+                <div class="text-center dwgs_insert">
+                    <!------------------ Inicio Message ------------------>
+                    <div class="d-flex flex-column">
+                        <span class="font-italic text-primary">Arraste e solte o arquivo dwg de <b>TIPICO</b></span>
+                        <span class="font-italic text-primary">click em import para fazer o upload.</span>
+                    </div>
+                    <!------------------ Fim Message ------------------>
+                    <label class="mt-2 btn btn-primary rounded-pill text-white">
+                        <input multiple="multiple" accept=".dwg" class="hidden" type="file" id="arquivo_dwg_chumbs" onchange="DropArquivosTalasChumbs('CHUMBADORES', '{% static 'DWG.png' %}')"/>
+                        Upload
+                    </label>
+                </div>
+                <div class="container-fluid radius_10 animate__animated animate__zoomInDown" id="content_files_chumbs">
+
+                </div>
+                <div class="container-fluid radius_10 animate__animated animate__zoomInDown mb-2" id="forms_files_chumbs" hidden>
+                    <br>
+                    <div class="row mt-1 d-flex justify-content-around">
+                        <div class="col-3 bg-secondary radius_10 mb-1">
+                            <div class="col-12 text-center">
+                                Medidas Rodapé
+                            </div>
+
+                            <div class="row col-12">
+                                <div class="col-3">
+                                    <label>X:</label>
+                                </div>
+                                <div class="col-9">
+                                    <input class="form-control form-control-sm" type="number" id="chumbs_x_footer" value="25">
+                                </div>
+                            </div>
+
+                            <div class="row col-12 mb-2">
+                                <div class="col-3">
+                                    <label>Y:</label>
+                                </div>
+                                <div class="col-9">
+                                    <input class="form-control form-control-sm" type="number" id="chumbs_y_footer" value="14">
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="col-3 bg-secondary radius_10 mb-1">
+                            <div class="col-12 text-center">
+                                Medidas Tabela
+                            </div>
+                            <div class="row col-12">
+                                <div class="col-3">
+                                    <label>X:</label>
+                                </div>
+                                <div class="col-9">
+                                    <input class="form-control form-control-sm" type="number" id="chumbs_x_table" value="140">
+                                </div>
+                            </div>
+
+                            <div class="row col-12 mb-2">
+                                <div class="col-3">
+                                    <label>Y:</label>
+                                </div>
+                                <div class="col-9">
+                                    <input class="form-control form-control-sm" type="number" id="chumbs_y_table" value="250">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-3 bg-secondary radius_10 mb-1">
+                            <div class="col-12 text-center">
+                                Medidas Logo
+                            </div>
+                            <div class="row col-12">
+                                <div class="col-3">
+                                    <label>X:</label>
+                                </div>
+                                <div class="col-9">
+                                    <input class="form-control form-control-sm" type="number" id="chumbs_x_logo" value="25">
+                                </div>
+                            </div>
+
+                            <div class="row col-12 mb-2">
+                                <div class="col-3">
+                                    <label>Y:</label>
+                                </div>
+                                <div class="col-9">
+                                    <input class="form-control form-control-sm" type="number" id="chumbs_y_logo" value="269.5">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="input-group  mb-4 mt-5">
+                <div class="search-box border border-secondary-subtle d-flex justify-content-end float-end">
+                   <input type="search"  class="search-text" placeholder="Pesquisar..." onkeyup="FilterFilesExistsTalasChumbs('cards_files_chumbs', this.value)" >
+                   <a id="" class="search-btn" >
+                     <img class="loupe-white" src="{% static 'search_FILL0_wght400_GRAD0_opsz48.svg' %}" >
+                   </a>
+                </div>
+            </div>
+            <div class="row px-2 scrolim">
+                <div class="col-xs-12 col-sm-12  col-md-12 col-lg-12">
+                    <div class="row" id="cards_files_chumbs">
+                        {% for id_chumbs, nome_chumbs in CHUMBADORES.items %}
+                            <div class="col-6 name_filter_templ text-truncate" onclick="ClickTalasChumbsExists({{id_chumbs}}, '{% static 'DWG.png' %}')" title="{{nome_chumbs}}">
+                                <div class="list-group-item d-flex  justify-content-between align-content-center">
+                                    <img  src="{% static 'DWG.png' %}" alt="Image TXT"  width="30">
+                                    <span type="text" class="mb-0 text-truncate">{{nome_chumbs}}</span>
+                                    <div class="excluir">
+                                        <button title="Remover arquivo" id="buttomt" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" >
+                                            <i class="fas fa-times-circle fa-xl" onclick="DeleteFileTalasChumbsExists({{id_chumbs}})"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col mt-5 ">
+                <div class="d-grid gap-2 float-right p-1">
+                    <button type="button" class="btn btn-outline-danger me-md-2" onclick="ClearDropzoneTalasChumbs('CHUMBADORES')">Limpar</button>
+                    <button type="button" class="btn btn-outline-success" onclick="SendFilesDwgTalasChumbs('CHUMBADORES')">Salvar</button>
+                    <input class="form-control form-control-sm" type="text" hidden id="chumbs_exists_selected">
+                </div>
+            </div>
+
+        </div>
+        <div class="col-xs-6 col-sm-6 col-md-6 col-lg-6">
+            <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12 text-center mt-2">
+                <h5>Visualização do Tipico</h5>
+            </div>
+            <div class="container-fluid w-100 h-75 p-0">
+                <img src="" id="img_dwg_chumbs" class="shadow">
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<script>
+    jQuery(document).ready(function($) {
+        $('#cardzone_files_chumbs').on('dragover', function(event_2) {
+          event_2.preventDefault();
+          event_2.stopPropagation();
+          $(this).addClass('upload-hover');
+        })
+
+        $('#cardzone_files_chumbs').on('dragleave', function(event) {
+          event.preventDefault();
+          event.stopPropagation();
+          $(this).removeClass('upload-hover');
+        })
+
+        $('#cardzone_files_chumbs').on('drop', function(event) {
+          event.preventDefault();
+          event.stopPropagation();
+          $(this).removeClass('upload-hover');
+          let file_dwg = event.originalEvent.dataTransfer;
+          // A função abaixo altera o conteudo do campo dropdown
+          DropArquivosTalasChumbs('CHUMBADORES', "{% static 'DWG.png' %}", file_dwg)
+        })
+    })
+</script>

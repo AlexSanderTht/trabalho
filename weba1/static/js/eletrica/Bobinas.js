@@ -369,27 +369,27 @@ function GetAndVerifyDatasBobinas(){
     let cod_a1 = document.getElementById('coda1_bobina').value
     let bobina_selected = document.getElementById('bobina_selected').value !== ''? document.getElementById('bobina_selected').value:null
     var invalid_fields = []
-    if (isol === '0'){
+    if (isol === '0' || isol === null){
         invalid_fields.push('Isolação')
     }
 
-    if (class_isol === '0'){
+    if (class_isol === '0' || class_isol === null){
         invalid_fields.push('Classe de Isolação')
     }
 
-    if (formacao.value === '0'){
+    if (formacao.value === '0' || formacao.value === null){
         invalid_fields.push('Formação')
     }
 
-    if (secao === '0'){
+    if (secao === '0' || secao === null){
         invalid_fields.push('Seção')
     }
 
-    if(fabricante === '0'){
+    if(fabricante === '0' || fabricante === null){
         invalid_fields.push('Fabricante')
     }
 
-    if(comprimento.length>0){
+    if(comprimento.length > 0){
         if(isNaN(Number(comprimento))){
             invalid_fields.push('Comprimento')
         }
@@ -398,7 +398,7 @@ function GetAndVerifyDatasBobinas(){
         invalid_fields.push('Comprimento')
     }
 
-    if(cod_a1.length === 0){
+    if(cod_a1.length === 0 || cod_a1.length === null){
         invalid_fields.push('Cod.A1')
     }
 
@@ -414,8 +414,7 @@ function GetAndVerifyDatasBobinas(){
             'comprimento': comprimento,
             'bobina_selected': bobina_selected
         }
-    }
-    else{
+    } else {
         return invalid_fields.join(', ')
     }
 }
@@ -438,13 +437,12 @@ function SendDatasBobinas(){
         dataType: 'json',
         data: {'datas_bobinas': JSON.stringify(datas_bobinas)},
         success: function (data) {
-            let title_swal = !data['return']['error']?'Sucesso':'Opa'
             let icon_swal = !data['return']['error']?'success':'error'
             swal({
-                title: title_swal,
+                title: false,
                 text: data['return']['msg_return'],
                 icon: icon_swal,
-                button: 'Fechar'
+                button: false
             })
             if(!data['return']['error']){
                 document.getElementsByClassName('swal-button--confirm')[0].onclick = ReloadPageBobina
@@ -563,13 +561,33 @@ function sendCoilsToRegister() {
                 function customSucess(progressBarElement, progressBarMessageElement, result){
                     $('#gif_progress_bobinas')[0].hidden = true
                     $('#gif_success_bobinas')[0].hidden = false
-                    progressBarMessageElement.innerHTML = "Sucesso";
-                    progressBarElement.style.backgroundColor = '#76ce60';
+                    let chave = Object.keys(result)[0];
+                    let valor = result[chave];
+                    console.log(result)
+
+                    if (chave === 'success') {
+                        progressBarMessageElement.innerHTML = "Sucesso";
+                        progressBarElement.style.backgroundColor = '#76ce60';
+
+                        // Argumentos possíveis (tipo, mensagem, timeout em milissegundos)
+                        swalAlert(false, valor, chave, false);
+                    } else {
+                        progressBarMessageElement.innerHTML = "Houve um erro inesperado!";
+                        progressBarElement.style.backgroundColor = '#dc4f63';
+                        if (Array.isArray(valor)) {
+                            valor = valor.join(', \n');
+                        }
+
+                        // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                        swalAlert(false, valor, chave, false);
+                        $('div.swal-text').addClass('font_size_0_8 list-tags-cabo-container')
+                    }
+
                     setTimeout(()=>{
                         document.getElementById("progress-box-bobinas").hidden = true;
-                        window.location.reload(true)
                     }, 3000);
                 }
+
                 function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
                       progressBarElement.style.backgroundColor = '#68a9ef';
                       progressBarMessageElement.innerHTML = progress.description || "";

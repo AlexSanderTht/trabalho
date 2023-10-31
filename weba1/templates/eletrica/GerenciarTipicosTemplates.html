@@ -5,7 +5,7 @@
             <div class="col-xs-12 col-sm-12  col-md-12 col-lg-12 text-center">
                 <h5>Insira os Templates</h5>
             </div>
-            <div class="card_dropzone_blue animate__animated animate__fadeIn mt-1 h-50 px-3  scroll_templates_drop_down" id="cardzone_files_template">
+            <div class="card_dropzone_blue animate__animated animate__fadeIn mt-1 h-50 px-3 scroll_templates_gt" id="cardzone_files_template">
                 <div class="text-center dwgs_insert">
                     <!------------------ Inicio Message ------------------>
                     <div class="d-flex flex-column">
@@ -18,46 +18,78 @@
                         Upload
                     </label>
                 </div>
-            </div>
+                <div class="container-fluid" id="cards_file_template">
 
-            <div class="scrolim_template">
-                <div class="container-fluid radius_10 animate__animated animate__zoomInDown" id="filetemplate">
+                </div>
+                <div class="container-fluid radius_10 animate__animated animate__zoomInDown" id="filetemplate" hidden>
                     <br>
                     <div class="row mt-1 d-flex align-items-center">
 
                         <div class="col-xs-2 col-sm-2  col-md-2 col-lg-2">
-                            <label>Items:</label>
+                            <label>Grupos:</label>
                         </div>
 
-                        <div class="col-xs-3 col-sm-3 col-md-3 col-lg-3">
-                            <input class="form-control form-control-sm" type="number" id="templates_number_new_item">
+                        <div class="col-xs-9 col-sm-9 col-md-9 col-lg-9">
+                            <select class="form-control" id="grupos_files_templates">
+                                <option value="0">---</option>
+                                {% for id_gp, nome_gp in GRUPOS_TEMPLATES.items %}
+                                    <option value="{{id_gp}}">{{nome_gp}}</option>
+                                {% endfor %}
+                            </select>
                         </div>
 
                         <div class="col-xs-1 col-sm-1  col-md-1 col-lg-1">
-                            <button type="button" class="btn btn-secondary" onclick="CreateNovoItemTemplate()">+</button>
+                            <button type="button" class="btn btn-secondary" onclick="AddGroupInTemplate()">+</button>
                         </div>
                     </div>
                     <div class="row mt-1 d-flex align-items-center">
                         <div class="col-xs-2 col-sm-2 col-md-2 col-lg-2">
-                            <label>Vista em planta:</label>
+                            <label>Chumbadores:</label>
                         </div>
-                        <div class="col-xs-3 col-sm-3 col-md-3 col-lg-3">
-                          <input class="form-check-input" type="checkbox" value="" id="tamplates_vista_em_planta">
-                          <label class="form-check-label" for="tamplates_vista_em_planta">
-                            É vista em planta
-                          </label>
+                        <div class="col-xs-5 col-sm-5 col-md-5 col-lg-5">
+                          <select class="form-control" id="chumbadores_templates">
+                                <option value="0">---</option>
+                                {% for index, nome_chumbs in CHUMBS_UNIQ.items %}
+                                    <option value="{{nome_chumbs}}">{{nome_chumbs}}</option>
+                                {% endfor %}
+                            </select>
                         </div>
 
-                        <div class="col-xs-2 col-sm-2 col-md-2 col-lg-2">
-                            <label>Fixação da bandeja:</label>
+                        <div class="col-xs-1 col-sm-1 col-md-1 col-lg-1">
+                            <label>Quant:</label>
+                        </div>
+
+                        <div class="col-xs-3 col-sm-3 col-md-3 col-lg-3">
+                            <input class="form-control" type="number" id="quant_chumbs_templates">
+                        </div>
+
+                    </div>
+                    <div class="row mt-1 d-flex align-items-center">
+                        <div class="col-xs-3 col-sm-3 col-md-2 col-lg-3">
+                            <label>Vista em planta:</label>
+                        </div>
+                        <div class="col-xs-1 col-sm-1 col-md-1 col-lg-1">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="flexRadioDefault" id="template_vista_em_planta">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-1 d-flex align-items-center">
+
+                        <div class="col-xs-3 col-sm-3 col-md-2 col-lg-3">
+                            <label>Fixação em bandeja:</label>
                         </div>
                         <div class="col-xs-3 col-sm-3 col-md-3 col-lg-3">
                             <div class="form-check">
-                                <input class="form-check-input" type="radio" name="flexRadioDefault" id="tamplates_radio_perfil" checked>
+                                <input class="form-check-input" type="radio" name="flexRadioDefault" id="tamplates_radio_perfil">
                                 <label class="form-check-label" for="tamplates_radio_perfil">
                                     Em perfil
                                 </label>
                             </div>
+
+                        </div>
+
+                        <div class="col-xs-3 col-sm-3 col-md-3 col-lg-3">
                             <div class="form-check">
                                 <input class="form-check-input" type="radio" name="flexRadioDefault" id="tamplates_radio_perfilado">
                                 <label class="form-check-label" for="tamplates_radio_perfilado">
@@ -65,31 +97,54 @@
                                 </label>
                             </div>
                         </div>
-
-                        <div class="col-xs-1 col-sm-1 col-md-1 col-lg-1">
-                        </div>
                     </div>
                     <div class="row mt-1 d-flex justify-content-around">
                         <div class="col-3 bg-secondary radius_10">
+                            <div class="col-12 text-center p-0">
+                                Medidas Rodapé <i class="fa-solid fa-sort" onclick="HideShowMedidas()"></i>
+                            </div>
+                            <div class="container-fluid p-0" id="templates_medidas_rodape">
+                                <div class="row col-12">
+                                    <div class="col-3">
+                                        <label>X:</label>
+                                    </div>
+                                    <div class="col-9">
+                                        <input class="form-control form-control-sm" type="number" id="templates_x_footer" value="25">
+                                    </div>
+                                </div>
+
+                                <div class="row col-12 mb-2">
+                                    <div class="col-3">
+                                        <label>Y:</label>
+                                    </div>
+                                    <div class="col-9">
+                                        <input class="form-control form-control-sm" type="number" id="templates_y_footer" value="14">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-3 bg-secondary radius_10">
                             <div class="col-12 text-center">
-                                Medidas Rodapé
+                                Medidas Tabela <i class="fa-solid fa-sort" onclick="HideShowMedidas()"></i>
                             </div>
+                            <div class="container-fluid p-0" id="templates_medidas_table">
+                                <div class="row col-12">
+                                    <div class="col-3">
+                                        <label>X:</label>
+                                    </div>
+                                    <div class="col-9">
+                                        <input class="form-control form-control-sm" type="number" id="templates_x_table" value="140">
+                                    </div>
+                                </div>
 
-                            <div class="row col-12">
-                                <div class="col-3">
-                                    <label>X:</label>
-                                </div>
-                                <div class="col-9">
-                                    <input class="form-control form-control-sm" type="number" id="templates_x_footer" value="25">
-                                </div>
-                            </div>
-
-                            <div class="row col-12 mb-2">
-                                <div class="col-3">
-                                    <label>Y:</label>
-                                </div>
-                                <div class="col-9">
-                                    <input class="form-control form-control-sm" type="number" id="templates_y_footer" value="14">
+                                <div class="row col-12 mb-2">
+                                    <div class="col-3">
+                                        <label>Y:</label>
+                                    </div>
+                                    <div class="col-9">
+                                        <input class="form-control form-control-sm" type="number" id="templates_y_table" value="250">
+                                    </div>
                                 </div>
                             </div>
 
@@ -97,64 +152,78 @@
 
                         <div class="col-3 bg-secondary radius_10">
                             <div class="col-12 text-center">
-                                Medidas Tabela
+                                Medidas Logo <i class="fa-solid fa-sort" onclick="HideShowMedidas()"></i>
                             </div>
-                            <div class="row col-12">
-                                <div class="col-3">
-                                    <label>X:</label>
+                            <div class="container-fluid p-0" id="templates_medidas_logo">
+                                <div class="row col-12">
+                                    <div class="col-3">
+                                        <label>X:</label>
+                                    </div>
+                                    <div class="col-9">
+                                        <input class="form-control form-control-sm" type="number" id="templates_x_logo" value="25">
+                                    </div>
                                 </div>
-                                <div class="col-9">
-                                    <input class="form-control form-control-sm" type="number" id="templates_x_table" value="140">
+
+                                <div class="row col-12 mb-2">
+                                    <div class="col-3">
+                                        <label>Y:</label>
+                                    </div>
+                                    <div class="col-9">
+                                        <input class="form-control form-control-sm" type="number" id="templates_y_logo" value="269.5">
+                                    </div>
                                 </div>
                             </div>
 
-                            <div class="row col-12 mb-2">
-                                <div class="col-3">
-                                    <label>Y:</label>
-                                </div>
-                                <div class="col-9">
-                                    <input class="form-control form-control-sm" type="number" id="templates_y_table" value="250">
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-3 bg-secondary radius_10">
-                            <div class="col-12 text-center">
-                                Medidas Logo
-                            </div>
-                            <div class="row col-12">
-                                <div class="col-3">
-                                    <label>X:</label>
-                                </div>
-                                <div class="col-9">
-                                    <input class="form-control form-control-sm" type="number" id="templates_x_logo" value="25">
-                                </div>
-                            </div>
-
-                            <div class="row col-12 mb-2">
-                                <div class="col-3">
-                                    <label>Y:</label>
-                                </div>
-                                <div class="col-9">
-                                    <input class="form-control form-control-sm" type="number" id="templates_y_logo" value="269.5">
-                                </div>
-                            </div>
                         </div>
                     </div>
 
-                    <div class="col-xs-12 col-sm-12  col-md-12 col-lg-12 row mt-1 d-flex justify-content-center" id="templates_content_cards">
+                    <div class="col-xs-12 col-sm-12  col-md-12 col-lg-12 row mt-1 d-flex justify-content-center" id="templates_groups_add">
 
                     </div>
                 </div>
-
             </div>
-            <div class="col mt-5 ">
+
+
+            <div class="col mt-5">
                 <div class="d-grid gap-2 float-right p-1">
-                    <button type="button" class="btn btn-outline-danger me-md-2" onclick="ClearDropZoneTemplate(true)">Limpar</button>
+                    <button type="button" class="btn btn-outline-danger me-md-2" onclick="ClearDropZoneTemplate()">Limpar</button>
                     <button type="button" class="btn btn-outline-success" onclick="SendFileDwgTemplate()">Salvar</button>
                     <input class="form-control form-control-sm" type="text" hidden id="template_exists_selected">
                 </div>
             </div>
+            <div id="div_all_templates">
+                <div class="input-group mb-4 ">
+                    <div class="search-box border border-secondary-subtle d-flex justify-content-end float-end"  >
+                       <input type="search"  class="search-text" id="SerchTemp" placeholder="Pesquisar..." onkeyup="FilterTipicosTempl(this.value)" >
+                       <a id="search-button" class="search-btn">
+                         <img class="loupe-white" src="{% static 'search_FILL0_wght400_GRAD0_opsz48.svg' %}">
+                       </a>
+                    </div>
+                </div>
+                <div class="row px-2  scrolim">
+                    <div class="col-12">
+                        <div class="row">
+                            {% for id_template, nome_template in Templates.items %}
+                                <div class="col-6 name_filter_templ" onclick="ClickTemplatesSaveGt('{{id_template}}'); FillDatasInTemplateExists('{{id_template}}')" title="{{nome_template}}">
+                                    <div class="list-group-item d-flex  justify-content-between align-content-center">
+                                        <img  src="{% static 'DWG.png' %}" alt="Image TXT"  width="30">
+                                        <div class="ml-2">
+                                            <span type="text" class="mb-0">{{nome_template}}</span>
+                                        </div>
+                                        <div class="excluir">
+                                            <button title="Remover arquivo" id="buttomt" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" >
+                                                <i class="fas fa-times-circle fa-xl" onclick="DeleteTemplateSaveGt('{{id_template}}')"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
 
         </div>
         <div class="col-xs-6 col-sm-6 col-md-6 col-lg-6">
@@ -168,46 +237,14 @@
     </div>
 </div>
 
-
-<div id="div_all_templates" hidden>
-    <div class="input-group mb-4 ">
-        <div class="search-box border border-secondary-subtle d-flex justify-content-end float-end"  >
-           <input type="search"  class="search-text" id="SerchTemp" placeholder="Pesquisar..." onkeyup="FilterTipicosTempl(this.value)" >
-           <a id="search-button" class="search-btn">
-             <img class="loupe-white" src="{% static 'search_FILL0_wght400_GRAD0_opsz48.svg' %}">
-           </a>
-        </div>
-    </div>
-    <div class="row px-2  scrolim">
-        <div class="col-12">
-            <div class="row">
-                {% for id_template, nome_template in Templates.items %}
-                    <div class="col-2 name_filter_templ" onclick="ClickTemplatesSaveGt('{{id_template}}')" title="{{nome_template}}">
-                        <div class="list-group-item d-flex  justify-content-between align-content-center">
-                            <img  src="{% static 'DWG.png' %}" alt="Image TXT"  width="30">
-                            <div class="ml-2">
-                                <span type="text" class="mb-0">{{nome_template}}</span>
-                            </div>
-                            <div class="excluir">
-                                <button title="Remover arquivo" id="buttomt" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" >
-                                    <i class="fas fa-times-circle fa-xl" onclick="DeleteTemplateSaveGt('{{id_template}}')"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                {% endfor %}
-            </div>
-        </div>
-    </div>
-</div>
-
 <script>
     var FilesTemplate = new FormData()
 
-    function DropArquivoTemplateGT(){
-        let drop_container = document.getElementById('cardzone_files_template');
+    function DropArquivoTemplateGT(files_drop=null){
+        let container_cards = document.getElementById('cards_file_template');
         let list_file = document.getElementById('arquivo_dwg_templates');
-        let files = list_file.files;
+        let element_datas_in_template = document.getElementById('filetemplate')
+        let files = files_drop === null? list_file.files:files_drop.files;
         let file ;
         let error_file;
         let name_file_splited;
@@ -224,8 +261,8 @@
             }
             if(!error_file) {
                 FilesTemplate.append('FileTemplate', file)
-                drop_container.innerHTML += `
-                                                    <div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown" title="${file.name}">
+                container_cards.innerHTML += `
+                                                    <div class="col-12 my-1 input-group rounded-pill border input-group-sm bg-white shadow animate__animated animate__zoomInDown" title="${file.name}">
                                                         <div class="input-group-prepend my-auto px-1">
                                                             <img src="{% static 'DWG.png' %}" style="height:20px">
                                                         </div>
@@ -236,6 +273,8 @@
                                                             </button>
                                                         </div>
                                                     </div>`
+                element_datas_in_template.hidden = false
+
             }else{
                 return SwitchAlertGt(file.name + ': Extensão de arquivo inválida!!', true)
             }
@@ -327,8 +366,8 @@
             }
         }
     }
-    //-----------Limpar input pesquisa ------------//
-    window.onload = function (){
-       document.getElementById('SerchTemp').value = '';
-    }
+    // //-----------Limpar input pesquisa ------------//
+    // window.onload = function (){
+    //    document.getElementById('SerchTemp').value = '';
+    // }
 </script>

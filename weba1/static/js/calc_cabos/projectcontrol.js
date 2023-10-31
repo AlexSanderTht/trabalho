@@ -149,7 +149,6 @@ function OnloadScreenProjectControl(){
 }
 
 function FilterProjProjectControl(nome_pojeto){
-    console.log(nome_pojeto)
     var all_names_proj = document.querySelectorAll(".search_name_proj")
     for(let i = 0; i < all_names_proj.length; i++){
         let name_proj = all_names_proj[i].textContent
@@ -169,7 +168,7 @@ $(document).ready(function () {
                     "<'row mt-2'<'col-sm-12 col-lg-5 text-right'i><'col-sm-12 col-lg-7'p>>",
         "scrollY":    "475px",
         "scrollCollapse": true,
-        "paging": true,
+        "paging": false,
         "bFilter": false,
         "language": {
             "showing": 'Exibir',
@@ -227,6 +226,7 @@ function ChangeCheckBoxColors(id_change){
         document.getElementById(id_element_save_last_checkbox_selected).value = element_changed.value
         if(element_changed.value === 'default'){
             cols_for_color = nivel_tensao_selected === 'BT' ? ColsDefaultBt() : ColsDefaultMt()
+            // console.log(cols_for_color)
             block = true
         }
         else if(element_changed.value === 'minimo'){
@@ -290,7 +290,8 @@ function ColsDefaultBt(){
                                     'Tempo Atuação Disp.proteção', 'Dispositivo de proteção', 'Corrente Nominal Disp. Proteção',
                                     'Corrente Regulada Disp.Proteção', 'Queda de tensão em regime', 'Queda de tensão na partida',
                                     'Fator de correção de temperatura', 'Seção calculada para suportabilidade ao C.C',
-                                    'Tipo cabo'])
+                                    'Tipo cabo', 'Seção Calculada', 'Número de condutores por fase calculada'])
+
 }
 
 // function ColsColorYellowBt(){
@@ -309,7 +310,7 @@ function ColsDefaultMt(){
     'Corrente Partida', 'Fator de potencia de partida', 'Fator de agrupamento', 'Icc nos condutores', 'Tempo de Icc nos condutores',
     'Queda tensão máxima em regime', 'Queda tensão máxima na partida', 'Fator de correção de profundidade', 'Fator Resist. Termica',
     'Número de condutores por fase calculada', 'Exposição do cabo', 'Corrente calculada', 'Material da cobertura',
-    'Icc Fase-Terra', 'Tempo Icc Fase-Terra'])
+    'Icc Fase-Terra', 'Tempo Icc Fase-Terra', 'Seção Calculada', 'Número de condutores por fase calculada'])
 }
 
 // function ColsColorYellowMt(){
@@ -326,6 +327,7 @@ function ShowModalConfigProj(id_proj){
         data: {},
         success: function (data){
             FillConfigsExists(data['cols_bt'], data['cols_mt'], data['checkbox_bt'], data['checkbox_mt'])
+            console.log(data)
             $('#config_project_bt_mt').modal('show')
             document.getElementById('proj_selected_config').value = id_proj
         },

@@ -76,11 +76,17 @@ class Manual(View):
                             'A1-001-MUT-004 Manual A1 Ferramentas.pdf')
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
 
-from geral.aniv import main
+from eletrica.rev_lista_cabos import create_ponto_consolidado_lista_cabos, export_lista_cabos_rev, select_last_rev_lista_cabos
+from eletrica.models import TbOsProjeto, TbArea
 class Test(View):
     #@verify_user()
     def get(self, request):
-        main('17-01-2023', debug=True)
+
+        #create_ponto_consolidado_lista_cabos('2252', '4011', debug=True)
+        #export_lista_cabos_rev('2252', '4011', '', debug=True)
+        ob_os = TbOsProjeto.objects.get(tb_os_p_num='2252')
+        ob_area = TbArea.objects.get(tb_area_id_os_p=ob_os, tb_area_nome='4011')
+        print(select_last_rev_lista_cabos(ob_os, ob_area))
         return render(request, 'test.html')
 
 

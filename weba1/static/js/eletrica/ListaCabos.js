@@ -65,6 +65,7 @@ function FillFormsDatasCabo(datas_cabo){
     document.getElementById('DistCalcListCabos').value = datas_cabo['dist_calc']
     document.getElementById('DistRotaPdms').value = datas_cabo['dist_rota']
     document.getElementById('RotaListCabos').value = datas_cabo['rota']
+    document.getElementById('bobina').value = datas_cabo['bobina']
 }
 
 async function FillLigsPerTypeEqp(tipo_eqp){
@@ -295,9 +296,12 @@ function DistanciasLig(id_lig){
 }
 
 function FillDistanciasLig(dist_lig){
+
     document.getElementById('CheckBoxDistManualListCabos').checked = dist_lig['dist_manual_checked']
     document.getElementById('DistManualListCabos').value = dist_lig['dist_manual']
     document.getElementById('DistRotaPdms').value = dist_lig['dist_rota']
+    document.getElementById('RotaListCabos').value = dist_lig['rota']
+
 }
 
 function ExportLc(){

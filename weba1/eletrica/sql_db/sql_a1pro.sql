@@ -715,6 +715,16 @@ CREATE TABLE IF NOT EXISTS tb_importacao_cabos(
     PRIMARY KEY (tb_imp_cabos_id)
 );
 
+CREATE TABLE IF NOT EXISTS tb_importacao_terminais(
+    tb_imp_term_id INT NOT NULL AUTO_INCREMENT,
+    tb_imp_term_id_os INT NOT NULL,
+    tb_imp_term_sec VARCHAR(20) NOT NULL,
+    tb_imp_term_tipo_curto FLOAT NOT NULL,
+    tb_imp_term_tipo_longo FLOAT NOT NULL,
+    PRIMARY KEY (tb_imp_term_id),
+    FOREIGN KEY (tb_imp_term_id_os) REFERENCES tb_os_projeto(tb_os_p_id)
+);
+
 CREATE TABLE IF NOT EXISTS tb_config_calc_cabos_mt(
     tb_config_cc_mt_id int auto_increment,
     tb_config_cc_mt_id_func int not null,
@@ -798,7 +808,6 @@ create table if not exists tb_bobinas(
     foreign key(tb_bobinas_id_isol) references tb_isol(tb_isol_id) on delete cascade,
     foreign key(tb_bobinas_id_sec) references tb_secao_nominal_cabos(tb_sec_nc_id) on delete cascade,
     foreign key(tb_bobinas_id_fab_os) references tb_fabricantes_os(tb_fab_os_id) on delete cascade,
-    unique key(tb_bobinas_id_class_isol, tb_bobinas_id_isol, tb_bobinas_id_sec, tb_bobinas_id_fab_os, tb_bobinas_formacao)
 );
 
 
@@ -842,7 +851,7 @@ create table if not exists tb_notas_doc_detalhes_tipicos(
 
 create table if not exists tb_blocks_tipicos_insercao(
     tb_blocks_in_id int auto_increment,
-    tb_blocks_in_bloco ENUM('CABEÇALHO', 'CELULA', 'TAG', 'LINHA', 'CORPO', 'INDICADOR') not null,
+    tb_blocks_in_bloco ENUM('CABEÇALHO', 'CELULA', 'TAG', 'LINHA', 'CORPO', 'INDICADOR','CHUMB_CABECALHO','CHUMB_LINHA','INDICE_LINHA') not null,
     tb_blocks_in_file varchar(255),
     tb_blocks_in_img varchar(255),
     tb_blocks_in_altura float,
@@ -870,6 +879,7 @@ create table if not exists tb_gerenciar_tipicos_materiais(
 create table if not exists tb_gerenciar_tipicos_grupos(
     tb_gt_gp_id int auto_increment,
     tb_gt_gp_nome varchar(240) not null,
+    tb_gt_gp_tipo_grupo ENUM('NORMAL','FIXACAO','NIVEIS','UNITARIO', 'TALAS') not null,
     primary key(tb_gt_gp_id),
     unique key(tb_gt_gp_nome)
 );
@@ -889,7 +899,7 @@ create table if not exists tb_gerenciar_tipicos_mats_gp(
     tb_gt_mt_gp_id_mat int not null,
     tb_gt_mt_gp_id_gp int,
     tb_gt_mt_gp_id_gp_band int,
-    tb_gt_mt_gp_quant int,
+    tb_gt_mt_gp_quant float,
     primary key(tb_gt_mt_gp_id),
     foreign key(tb_gt_mt_gp_id_mat) references tb_gerenciar_tipicos_materiais(tb_gt_mat_id) on delete cascade,
     foreign key(tb_gt_mt_gp_id_gp) references tb_gerenciar_tipicos_grupos(tb_gt_gp_id) on delete cascade,
@@ -938,24 +948,26 @@ create table if not exists tb_gt_templates(
     tb_gt_tem_y_table float not null,
     tb_gt_tem_x_logo float not null,
     tb_gt_tem_y_logo float not null,
-    tb_gt_tem_vista_em_plata int not null,
+    tb_gt_tem_chumbs VARCHAR(100),
+    tb_gt_tem_quant_chumbs int not null,
+    tb_gt_tem_vista_planta int,
     tb_gt_tem_fixacao enum('PERFIL', 'PERFILADO') null,
     primary key(tb_gt_tem_id),
     unique key(tb_gt_tem_tipico)
 );
 
-create table if not exists tb_gt_templates_items(
-    tb_gt_tem_i_id int auto_increment,
-    tb_gt_tem_i_id_file int not null,
-    tb_gt_tem_i_num int not null,
-    tb_gt_tem_i_id_gt_mat int not null,
-    tb_gt_tem_i_id_gt_gp int not null,
-    tb_gt_tem_i_quant int not null,
-    primary key(tb_gt_tem_i_id),
-    foreign key(tb_gt_tem_i_id_file) references tb_gt_templates(tb_gt_tem_id) on delete cascade,
-    foreign key(tb_gt_tem_i_id_gt_mat) references tb_gerenciar_tipicos_materiais(tb_gt_mat_id) on delete cascade,
-    foreign key(tb_gt_tem_i_id_gt_gp) references tb_gerenciar_tipicos_grupos(tb_gt_gp_id) on delete cascade,
-    unique key(tb_gt_tem_i_id_file, tb_gt_tem_i_num)
+create table if not exists tb_gt_templates_mats(
+    tb_gt_tem_mt_id int auto_increment,
+    tb_gt_tem_mt_id_file int not null,
+    tb_gt_tem_mt_id_mat int not null,
+    tb_gt_tem_mt_mat_num int not null,
+    tb_gt_tem_mt_id_gp int not null,
+    tb_gt_tem_mt_qnt_gp int,
+    primary key(tb_gt_tem_mt_id),
+    foreign key(tb_gt_tem_mt_id_file) references tb_gt_templates(tb_gt_tem_id) on delete cascade,
+    foreign key(tb_gt_tem_mt_id_gp) references tb_gerenciar_tipicos_grupos(tb_gt_gp_id) on delete cascade,
+    foreign key(tb_gt_tem_mt_id_mat) references tb_gerenciar_tipicos_materiais(tb_gt_mat_id) on delete cascade,
+    unique key(tb_gt_tem_mt_id_file, tb_gt_tem_mt_mat_num, tb_gt_tem_mt_id_gp)
 );
 
 create table if not exists tb_gt_manage_tags_templates(
@@ -1098,6 +1110,13 @@ CREATE TABLE IF NOT EXISTS tb_lst_mat_tipo_materiais(
     primary key(tb_lst_mat_tipo_mater_id)
 );
 
+CREATE TABLE IF NOT EXISTS tb_lst_mat_tipo_tampas(
+    tb_lst_mat_tipo_tamp_id int auto_increment,
+    tb_lst_mat_tipo_tamp_nome varchar(50) not null unique,
+    tb_lst_mat_tipo_tamp_desc varchar(300),
+    primary key(tb_lst_mat_tipo_tamp_id)
+);
+
 
 CREATE TABLE if NOT EXISTS tb_lst_mat_talas(
     tb_lst_mat_t_id int auto_increment,
@@ -1175,16 +1194,14 @@ CREATE TABLE if NOT EXISTS tb_lst_mat_g_mat_filhos_filtros(
 
 CREATE TABLE if NOT EXISTS tb_lst_mat_de_para_tampas(
     tb_lst_mat_dpt_id int auto_increment,
-    tb_lst_mat_dpt_id_os int not null,
-    tb_lst_mat_dpt_id_tipo_mat int not null,
+    tb_lst_mat_dpt_id_tipo_tamp int not null,
     tb_lst_mat_dpt_band_ele enum('BANDEJA','ELETROCALHA') not null,
     tb_lst_mat_dpt_cod varchar(80) not null,
     tb_lst_mat_dpt_cod_tampa varchar(80) not null,
     tb_lst_mat_dpt_presilha varchar(80) not null,
     tb_lst_mat_dpt_quant float not null,
     primary key(tb_lst_mat_dpt_id),
-    foreign key(tb_lst_mat_dpt_id_os) references tb_os_projeto(tb_os_p_id) on delete cascade,
-    foreign key(tb_lst_mat_dpt_id_tipo_mat) references tb_lst_mat_tipo_materiais(tb_lst_mat_tipo_mater_id) on delete cascade
+    foreign key(tb_lst_mat_dpt_id_tipo_tamp) references tb_lst_mat_tipo_tampas(tb_lst_mat_tipo_tamp_id) on delete cascade
 );
 
 CREATE TABLE if NOT EXISTS tb_plano_de_corte_area(
@@ -1212,7 +1229,7 @@ CREATE TABLE IF NOT EXISTS tb_plano_de_corte_cabos (
   tb_plano_corte_cabos_desc varchar(100) NOT NULL,
   PRIMARY KEY (tb_plano_corte_cabos_id),
   FOREIGN KEY (tb_plano_corte_cabos_id_bobina) REFERENCES tb_plano_de_corte_area(tb_plano_corte_id) ON DELETE CASCADE
-)
+);
 
 CREATE TABLE IF NOT EXISTS tb_plano_de_corte_cabos_lixeira (
   tb_plano_corte_cabos_id int NOT NULL AUTO_INCREMENT,
@@ -1220,4 +1237,76 @@ CREATE TABLE IF NOT EXISTS tb_plano_de_corte_cabos_lixeira (
   tb_plano_corte_cabos_desc varchar(100) NOT NULL,
   PRIMARY KEY (tb_plano_corte_cabos_id),
   FOREIGN KEY (tb_plano_corte_cabos_id_bobina) REFERENCES tb_plano_de_corte_area(tb_plano_corte_id) ON DELETE CASCADE
-)
+);
+
+CREATE TABLE IF NOT EXISTS tb_gt_files_talas_chumb(
+    tb_gt_ftc_id int auto_increment,
+    tb_gt_ftc_tipo enum('TALAS', 'CHUMBADORES', 'BAND_ELET') not null,
+    tb_gt_ftc_dir_dwg varchar(255) not null,
+    tb_gt_ftc_img_dwg varchar(255) not null,
+    tb_gt_ftc_rodape_x float not null,
+    tb_gt_ftc_rodape_y float not null,
+    tb_gt_ftc_tabela_x float not null,
+    tb_gt_ftc_tabela_y float not null,
+    tb_gt_ftc_logo_x float not null,
+    tb_gt_ftc_logo_y float not null,
+    primary key(tb_gt_ftc_id)
+);
+
+create table if not exists tb_gt_talas_group(
+    tb_gt_ta_gr_id int auto_increment,
+    tb_gt_ta_gr_id_gt_ftc int not null,
+    tb_gt_ta_gr_id_gt_gp int not null,
+    primary key(tb_gt_ta_gr_id),
+    foreign key (tb_gt_ta_gr_id_gt_ftc) references tb_gt_files_talas_chumb(tb_gt_ftc_id) on delete cascade,
+    foreign key (tb_gt_ta_gr_id_gt_gp) references tb_gerenciar_tipicos_grupos(tb_gt_gp_id) on delete cascade,
+    unique key(tb_gt_ta_gr_id_gt_ftc)
+);
+
+CREATE TABLE IF NOT EXISTS tb_gt_talas_os(
+    tb_gt_t_os_id int auto_increment,
+    tb_gt_t_os_id_os int not null,
+    tb_gt_t_os_id_tala int not null,
+    primary key(tb_gt_t_os_id),
+    foreign key(tb_gt_t_os_id_os) references tb_os_projeto(tb_os_p_id) on delete cascade,
+    foreign key(tb_gt_t_os_id_tala) references tb_gt_files_talas_chumb(tb_gt_ftc_id) on delete cascade
+);
+
+
+CREATE TABLE IF NOT EXISTS tb_gt_chumbs_os(
+    tb_gt_c_os_id int auto_increment,
+    tb_gt_c_os_id_os int not null,
+    tb_gt_c_os_id_chumb int not null,
+    tb_gt_c_os_type enum('CHUMBADORES', 'BAND_ELET'),
+    primary key(tb_gt_c_os_id),
+    foreign key(tb_gt_c_os_id_os) references tb_os_projeto(tb_os_p_id) on delete cascade,
+    foreign key(tb_gt_t_os_id_chumb) references tb_gt_files_talas_chumb(tb_gt_ftc_id) on delete cascade
+);
+
+CREATE TABLE IF NOT EXISTS tb_revisao_lista_cabos(
+    tb_rev_lc_id int auto_increment,
+    tb_rev_lc_circuito varchar(100) NOT NULL,
+    tb_rev_lc_potencia varchar(100),
+    tb_rev_lc_bobina varchar(100),
+    tb_rev_lc_tipo_isolcao_cabo varchar(100),
+    tb_rev_lc_formacao varchar(100),
+    tb_rev_lc_secao varchar(100),
+    tb_rev_lc_veia varchar(100),
+    tb_rev_lc_origem varchar(100) NOT NULL,
+    tb_rev_lc_destino varchar(100) NOT NULL,
+    tb_rev_lc_cub_gav_orig varchar(100),
+    tb_rev_lc_cub_gav_dest varchar(100),
+    tb_rev_lc_cub_distancia varchar(100),
+    tb_rev_lc_cub_rota text,
+    tb_rev_lc_notas varchar(100),
+    tb_rev_lc_nome_aba varchar(100),
+    tb_rev_lc_rev int NOT NULL,
+    tb_rev_lc_datetime datetime NOT NULL,
+    tb_rev_lc_id_area int NOT NULL,
+    tb_rev_lc_id_os int NOT NULL
+    primary key(tb_rev_lc_id),
+    foreign key(tb_rev_lc_id_os) references tb_os_projeto(tb_os_p_id) on delete cascade,
+    foreign key(tb_rev_lc_id_area) references tb_area(tb_os_p_id) on delete cascade,
+    unique key(tb_rev_lc_id_area, tb_rev_lc_id_os, tb_rev_lc_circuito, tb_rev_lc_origem, tb_rev_lc_destino, tb_rev_lc_rev)
+
+);

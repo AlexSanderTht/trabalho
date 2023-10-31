@@ -46,7 +46,10 @@ from a1hub.utils import save_task_user_id
 from openpyxl.utils.dataframe import dataframe_to_rows
 from openpyxl.worksheet.datavalidation import DataValidation
 from django.forms.models import model_to_dict
-from .plano_de_corte import cadastro_de_bobinas_plano_de_corte
+from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte
+
+from calc_cabos.models import TbCalculos, TbMemorialCalculo
+from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, export_lista_cabos, select_last_rev_lista_cabos
 
 
 def a1pro_list_options(requests):
@@ -995,7 +998,7 @@ class ListaCabos(View):
         else:
             file_rota = f'{file}\\{name_file}'
         try:
-            # function = file_import_rotas(file_rota, dict_dist, request.COOKIES['OS'], request.COOKIES['Area'])
+            #function = file_import_rotas(file_rota, request.COOKIES['OS'], request.COOKIES['Area'], debug=True)
             function = file_import_rotas.delay(file_rota, request.COOKIES['OS'], request.COOKIES['Area'])
             save_task_user_id(function)
             return JsonResponse({'task_id': function.id})
@@ -1345,6 +1348,8 @@ class DatasCaboListCabos(View):
         dist_rota = TbRotaPdms.objects.get(tb_r_pdms_id_lig=ObjLig).tb_r_pdms_dist_rota if TbRotaPdms.objects.filter(tb_r_pdms_id_lig=ObjLig) else ''
         rota = ''
         search_rota_pdms = TbRotaPdms.objects.filter(tb_r_pdms_id_lig=ObjLig)
+        area = request.COOKIES['Area']
+        bobina = return_bobiba_in_cabo(area, ObjListaCabosTags.tb_lc_tags_tag_cabo)
         if search_rota_pdms:
             ObjRota = search_rota_pdms[first_element_queryset]
             dist_rota = ObjRota.tb_r_pdms_dist_rota if ObjRota.tb_r_pdms_dist_rota else ''
@@ -1362,6 +1367,7 @@ class DatasCaboListCabos(View):
                         'formacao': ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_polaridade,
                         'form_lst_tag': ObjListaCabosTags.tb_lc_tags_form_cabo, 'dist_calc': get_distance_for_use_parameter(ObjLig),
                         'dist_rota': dist_rota, 'rota': rota, 'form_f_tag': ObjListaCabosTags.tb_lc_tags_form_cabo,
+                        'bobina': bobina,
                         }
         return JsonResponse({'DatasCabo': datas_return})
 
@@ -1468,7 +1474,7 @@ class ConfigCodigosA1MAT(View):
         func = TbFuncaoOs.objects.filter(tb_fos_id_os=os_num)
         sin = TbSinaisOs.objects.filter(tb_sos_id_os_p=os_num)
         acess = TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p=os_num)
-        context = {'Funcao': func, 'Sinais': sin, 'Acessorios': acess}
+        context = {'Funcao': func, 'Sinais': sin, 'Acessorios': acess, 'Secao': dict_secao_cod_a1mat}
 
         return render(request, 'eletrica/codigos_a1mat.html', context=context)
 
@@ -1489,12 +1495,22 @@ class ConfigCodigosA1MAT(View):
 class CadastraAlimentacao(View):
     def post(self, request):
         id_cadastro = json.loads(request.POST.get('CODcabos'))
-        os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
-        result = salva_codigos_alimentacao_a1mat(0, os_num, id_cadastro['funcao_OS'],
-                                                 id_cadastro['cabo_unipolar'], id_cadastro['cabo_bipolar'],
-                                                 id_cadastro['cabo_tripolar'], id_cadastro['cabo_tetrapolar'],
-                                                 id_cadastro['cabo_pentapolar'])
-        return JsonResponse({'response': result})
+        try:
+            os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
+            list_material_not_exists = [valor
+                    for chave, valor in id_cadastro.items()
+                    if not TbMaterial.objects.filter(material_code__istartswith=valor) and chave != 'funcao_OS']
+            if not list_material_not_exists:
+                result = salva_codigos_alimentacao_a1mat(0, os_num, id_cadastro['funcao_OS'],
+                                                         id_cadastro['cabo_unipolar'], id_cadastro['cabo_bipolar'],
+                                                         id_cadastro['cabo_tripolar'], id_cadastro['cabo_tetrapolar'],
+                                                         id_cadastro['cabo_pentapolar'])
+                return JsonResponse(result)
+            else:
+                return JsonResponse({'error': f'Código(s) não encontrados no banco de materiais: {", ".join(list_material_not_exists)}'})
+
+        except Exception as e:
+            return JsonResponse({'error': f"Falha no cadastro de codigos de alimentação. Erro: {str(e)}"})
 
 
 class CadastraSinais(View):
@@ -1508,9 +1524,20 @@ class CadastraSinais(View):
 
     def get(self, request):
         id_sinal = json.loads(request.GET.get('SalvaSinal'))
-        os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
-        result = salva_codigos_sinais_a1mat(0, os_num, id_sinal['SelectSinal'], id_sinal['sinal'])
-        return JsonResponse({'response': result})
+        try:
+            os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
+            list_material_not_exists = [valor
+                                        for chave, valor in id_sinal.items()
+                                        if not TbMaterial.objects.filter(
+                    material_code__istartswith=valor)]
+            if not list_material_not_exists:
+                result = salva_codigos_sinais_a1mat(0, os_num, id_sinal['SelectSinal'], id_sinal['sinal'])
+                return JsonResponse(result)
+            else:
+                return JsonResponse({'error': f'Código(s) não encontrados no banco de materiais: {", ".join(list_material_not_exists)}'})
+
+        except Exception as e:
+            return JsonResponse({'error': f"Falha no cadastro de códigos de sinais. Erro: {str(e)}"})
 
 
 class CadastraAcessorios(View):
@@ -1519,16 +1546,29 @@ class CadastraAcessorios(View):
         id_acessorio = json.loads(request.POST.get('BuscaAcess'))
         os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
         acessorio_os = TbAcessoriosOs.objects.get(tb_acess_os_id_acess=id_acessorio,
-                                                  tb_acess_os_id_os_p=os_num)
+                                                          tb_acess_os_id_os_p=os_num)
         cod_acess = [a.tb_imp_cod_acess for a in
                      TbImportacaoAcessorios.objects.filter(tb_imp_acess_os=acessorio_os.tb_acess_os_id)]
         return JsonResponse({'cod_acessorio': cod_acess})
 
+
     def get(self, request):
         id_acessorio = json.loads(request.GET.get('SalvaAcessorios'))
-        os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
-        result = salva_codigos_acessorio_a1mat(0, os_num, id_acessorio['SelectAcesso'], id_acessorio['acessorio'])
-        return JsonResponse({'response': result})
+        try:
+            os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
+            list_material_not_exists = [valor
+                                        for chave, valor in id_acessorio.items()
+                                        if not TbMaterial.objects.filter(
+                    material_code__istartswith=valor)]
+            if not list_material_not_exists:
+                result = salva_codigos_acessorio_a1mat(0, os_num, id_acessorio['SelectAcesso'], id_acessorio['acessorio'])
+                return JsonResponse(result)
+            else:
+                return JsonResponse(
+                {'error': f'Código(s) não encontrados no banco de materiais: {", ".join(list_material_not_exists)}'})
+
+        except Exception as e:
+            return JsonResponse({'error': f"Falha no cadastro de códigos de acesssórios. Erro: {str(e)}"})
 
 
 class TemplateCodA1mat(View):
@@ -1542,16 +1582,45 @@ class TemplateCodA1mat(View):
     def post(self, request):
         file = upload(request.FILES.get('CodA1mat'))
         os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
-        result_xlsx = percorre_excel_e_trata_dados(os_num, file)
-        return JsonResponse({'response': result_xlsx})
+        task = percorre_excel_e_trata_dados.delay(os_num, file)
+        # task = percorre_excel_e_trata_dados(os_num, file, True)
+        save_task_user_id(task)
+        return JsonResponse({'task_id': task.task_id})
 
 
 class CadastraTerraNeutro(View):
     def post(self, request):
         dados = json.loads(request.POST.get('SalvaTerraNeutro'))
-        os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
-        result = salva_codigos_terra_neutro_a1mat(0, os_num, dados['terra'], dados['neutro'])
-        return JsonResponse({'response': result})
+        try:
+            os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
+            list_material_not_exists = [valor
+                                        for chave, valor in dados.items()
+                                        if not TbMaterial.objects.filter(
+                    material_code__istartswith=valor)]
+            if not list_material_not_exists:
+                result = salva_codigos_terra_neutro_a1mat(0, os_num, dados['terra'], dados['neutro'])
+                return JsonResponse(result)
+            else:
+                return JsonResponse(
+                {'error': f'Código(s) não encontrados no banco de materiais: {", ".join(list_material_not_exists)}'})
+
+        except Exception as e:
+            return JsonResponse({'error': f"Falha no cadastro de códigos de terra e neutro. Erro: {str(e)}"})
+
+
+class CadastraTerminais(View):
+    def post(self, request):
+        dados = json.loads(request.POST.get('SalvaTerminais'))
+        try:
+            # Busca objeto OS e códigos dos materiais
+            os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+            result = salva_codigos_terminais_tipo_curto_e_longo_a1mat(os_num, dados)
+
+            return JsonResponse(result)
+
+        # Caso alguma exceção inesperada aconteça retorna erro
+        except Exception as e:
+            return JsonResponse({'error': f"Falha no cadastro dos terminais. Erro: {str(e)}"})
 
 
 class DistanciasInLig(View):
@@ -1591,7 +1660,7 @@ class TrataDocumento(View):
                 file_xlsx_next += f'\\{name_rev_next}'
 
             task = rev_tipicos.delay(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']))
-            # task = rev_tipicos(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']), debug=True)
+            #task = rev_tipicos(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']), debug=True)
             save_task_user_id(task)
         else:
             file_xlsx = upload(request.FILES.getlist('filesXLSX'))
@@ -1616,7 +1685,7 @@ class TrataDocumento(View):
 
             # percorre arquivo para encontrar lista de materiais
             task = percorre_dwg.delay(list_file_dwg, file_xlsx, checkbox['num_cliente'], checkbox['cod_fornecedor'], debug=False)
-            # task = percorre_dwg(list_file_dwg, file_xlsx, False, False, debug=True)
+            #task = percorre_dwg(list_file_dwg, file_xlsx, False, False, debug=True)
             save_task_user_id(task)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
@@ -1695,7 +1764,7 @@ class ExportLc(View):
         area = request.COOKIES['Area']
         cols_selected = loads(request.GET.get('cols_selected'))
         task = export_lista_cabos.delay(os, area, cols_selected)
-        # task = export_lista_cabos(os, area, cols_selected, debug=True)
+        #task = export_lista_cabos(os, area, cols_selected, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -1753,10 +1822,11 @@ class Bobinas(View):
 
     def get(self, request):
         isol = {ObjIsol.pk: ObjIsol.tb_isol_material for ObjIsol in TbIsol.objects.all()}
-        class_isol = {ObjClassIsol.pk: ObjClassIsol.tb_list_ci_desc for ObjClassIsol in TbListClasseIsol.objects.all()}
+        class_isol = {ObjClassIsol.pk: ObjClassIsol.tb_list_ci_desc.replace('.', ',') for ObjClassIsol in TbListClasseIsol.objects.all()}
         formacao_sin_acess = [{'nome': ObjFormacao.tb_form_desc, 'tipo': 'SINAL/ACESSORIO'} for ObjFormacao in TbFormacao.objects.all()]
         formacao_ali = [{'nome': form, 'tipo': 'ALIMENTAÇÃO'} for form in ['3F + T', '3F + N', '3F + T + N', '3F', 'F + N + T', 'F + F + T']]
-        secao = {ObjSec.pk: ObjSec.tb_sec_nc_mm2 for ObjSec in TbSecaoNominalCabos.objects.all()}
+        secao = {ObjSec.pk: ObjSec.tb_sec_nc_mm2 for ObjSec in TbSecaoNominalCabos.objects.all()
+                 if ObjSec.tb_sec_nc_mm2 <= 240 }
         tipos_cabo_func = {ObjTpc.pk: ObjTpc.tb_tc_f_nome for ObjTpc in TbTipoCaboFuncao.objects.all()}
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
         fabricantes_os = {ObjFabOs.pk: ObjFabOs.tb_fab_os_id_fabg.tb_fabg_nome for ObjFabOs in TbFabricantesOs.objects.filter(tb_fab_os_id_os=ObjOs)}
@@ -1769,9 +1839,9 @@ class Bobinas(View):
 
     def post(self, request):
         file = upload(request.FILES.get('filePlanoDeCorte'))
-
-        # task = cadastro_de_bobinas_lote(file, debug=True)
-        task = cadastro_de_bobinas_lote.delay(file)
+        num_os = request.COOKIES['OS']
+        # task = cadastro_de_bobinas_lote(file, num_os, debug=True)
+        task = cadastro_de_bobinas_lote.delay(file, num_os)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -1786,9 +1856,10 @@ class BobinasTemplateExcel(View):
         # Listas de dados necessários
         list_isol = [ObjIsol.tb_isol_material for ObjIsol in TbIsol.objects.all()]
         list_cl_isol = [ObjClassIsol.tb_list_ci_desc for ObjClassIsol in TbListClasseIsol.objects.all()]
-        list_formacao = ['1 x 1', '1 x 2', '1 x 3', '1 x 3 + SH', '1 x 4', '1 x 5']
+        list_formacao = [ObjFormacao.tb_form_desc for ObjFormacao in TbFormacao.objects.all()]
         list_tipo_formacao = ['SINAL/ACESSORIO', 'ALIMENTAÇÃO']
-        list_secao = [ObjSec.tb_sec_nc_mm2 for ObjSec in TbSecaoNominalCabos.objects.all()]
+        list_secao = [ObjSec.tb_sec_nc_mm2 for ObjSec in TbSecaoNominalCabos.objects.all()
+                      if ObjSec.tb_sec_nc_mm2 <= 240]
         lists_validation = [list_isol, list_cl_isol, list_formacao, list_tipo_formacao, list_secao]
         cell_names = ['B11', 'C11', 'D11', 'E11', 'F11']
         sheet_names = ['Isolação', 'Cl. isolação', 'Formação', 'Tipo Formação', 'Seção']
@@ -2042,7 +2113,8 @@ class GerenciarTipicos(View):
 
     @verify_user(tool='GerenciarTipicos')
     def get(self, request):
-        context = {'Blocos': {}, 'BandEletr': list(), 'Templates': {}}
+        context = {'Blocos': {}, 'BandEletr': list(), 'Templates': {}, 'TALAS': {}, 'CHUMBADORES': {},
+                   'GRUPOS_TEMPLATES': {}, 'GRUPOS_TEMPLATES_TALAS': {},  'BAND_ELET': {}, 'CHUMBS_UNIQ': {}}
         for ObjBlock in TbBlocksTipicosInsercao.objects.all():
             context['Blocos'][ObjBlock.tb_blocks_in_bloco] = {}
             context['Blocos'][ObjBlock.tb_blocks_in_bloco]['id'] = ObjBlock.pk
@@ -2056,6 +2128,19 @@ class GerenciarTipicos(View):
             context['BandEletr'] = list_aux
         for ObjTemplate in TbGtTemplates.objects.all():
             context['Templates'][ObjTemplate.pk] = ObjTemplate.tb_gt_tem_tipico
+        for ObjTalaChumbs in TbGtFilesTalasChumb.objects.all():
+            context[ObjTalaChumbs.tb_gt_ftc_tipo][ObjTalaChumbs.pk] = ospath.basename(ObjTalaChumbs.tb_gt_ftc_dir_dwg)
+        for ObjGp in TbGerenciarTipicosGrupos.objects.filter(~Q(tb_gt_gp_tipo_grupo='TALAS')):
+            context['GRUPOS_TEMPLATES'][ObjGp.pk] = ObjGp.tb_gt_gp_nome + f' - (Tipo: {ObjGp.tb_gt_gp_tipo_grupo})'
+        for ObjGp in TbGerenciarTipicosGrupos.objects.filter(tb_gt_gp_tipo_grupo='TALAS'):
+            context['GRUPOS_TEMPLATES_TALAS'][ObjGp.pk] = ObjGp.tb_gt_gp_nome + f' - (Tipo: {ObjGp.tb_gt_gp_tipo_grupo})'
+        objs_chumbs = TbGtFilesTalasChumb.objects.filter(tb_gt_ftc_tipo__in=['CHUMBADORES'])
+        if objs_chumbs.exists():
+            name_chumbs = list(set([str(ospath.basename(i.tb_gt_ftc_dir_dwg)).split('_')[0] for i in objs_chumbs]))
+        else:
+            name_chumbs = list()
+        for index, name_chumb in enumerate(name_chumbs):
+            context['CHUMBS_UNIQ'][index] = name_chumb
         return render(request, 'eletrica/GerenciarTipicos.html', context)
 
     def post(self, request):
@@ -2182,9 +2267,10 @@ class AllDatasGrupos(View):
         if datas_front['selected']:
             ObjGrupo = TbGerenciarTipicosGrupos.objects.get(pk=datas_front['selected'])
             ObjGrupo.tb_gt_gp_nome = datas_front['nome']
+            ObjGrupo.tb_gt_gp_tipo_grupo = datas_front['tipo_gp']
             action = 'atualizado'
         else:
-            ObjGrupo = TbGerenciarTipicosGrupos(tb_gt_gp_nome=datas_front['nome'])
+            ObjGrupo = TbGerenciarTipicosGrupos(tb_gt_gp_nome=datas_front['nome'], tb_gt_gp_tipo_grupo=datas_front['tipo_gp'])
             action = 'criado'
         ObjGrupo.save()
         return JsonResponse({'return': f'Grupo {action} com sucesso!!'})
@@ -2194,7 +2280,7 @@ class DatasGrupos(View):
 
     def get(self, request, id_grupo):
         ObjGrupo = TbGerenciarTipicosGrupos.objects.get(pk=id_grupo)
-        return JsonResponse({'return': ObjGrupo.tb_gt_gp_nome})
+        return JsonResponse({'nome_gp': ObjGrupo.tb_gt_gp_nome, 'tipo_gp': ObjGrupo.tb_gt_gp_tipo_grupo})
 
     def delete(self, request, id_grupo):
         ObjGrupo = TbGerenciarTipicosGrupos.objects.get(pk=id_grupo)
@@ -2347,17 +2433,53 @@ class AllSusGerenciarTipicosGrupos(View):
 class MateriaisFromGrupos(View):
     def get(self, request, id_grupo):
         grupo_obj = TbGerenciarTipicosGrupos.objects.get(pk=id_grupo)
-        list_materiais_of_grupo = [i.tb_gt_mt_gp_id_mat for i in TbGerenciarTipicosMatsGp.objects.filter(tb_gt_mt_gp_id_gp=grupo_obj)]
-        tuple_name = [(i.pk, i.tb_gt_mat_nome) for i in list_materiais_of_grupo]
-        return JsonResponse({'all_sus': tuple_name})
+        list_materiais_of_grupo = [(i.tb_gt_mt_gp_id_mat, i.tb_gt_mt_gp_quant) for i in TbGerenciarTipicosMatsGp.objects.filter(tb_gt_mt_gp_id_gp=grupo_obj)]
+        tuple_name = [(i.pk, i.tb_gt_mat_nome, None, None, j) for i, j in list_materiais_of_grupo]
+        return JsonResponse({'all_sus': tuple_name, 'gp_name': grupo_obj.tb_gt_gp_nome, 'tipo_gp': grupo_obj.tb_gt_gp_tipo_grupo})
+
+
+class MatsInTemplate(View):
+
+    def get(self, request, id_grupo, id_template):
+        grupo_obj = TbGerenciarTipicosGrupos.objects.get(pk=id_grupo)
+        ObjTemplate = TbGtTemplates.objects.get(pk=id_template)
+        mats_in_grp = list()
+        for ObjTemMat in TbGtTemplatesMats.objects.filter(tb_gt_tem_mt_id_gp=grupo_obj, tb_gt_tem_mt_id_file=ObjTemplate):
+            ObjGerenTip = TbGerenciarTipicosMatsGp.objects.filter(tb_gt_mt_gp_id_gp=grupo_obj, tb_gt_mt_gp_id_mat=ObjTemMat.tb_gt_tem_mt_id_mat)
+            if ObjGerenTip.exists():
+                ObjGerenTip = ObjGerenTip[first_element_queryset]
+                quant_material_gp = ObjGerenTip.tb_gt_mt_gp_quant or 0
+            else:
+                quant_material_gp = 0
+            mats_in_grp.append((ObjTemMat.tb_gt_tem_mt_id_mat.pk, ObjTemMat.tb_gt_tem_mt_id_mat.tb_gt_mat_nome,
+                            ObjTemMat.tb_gt_tem_mt_mat_num, ObjTemMat.tb_gt_tem_mt_qnt_gp, quant_material_gp))
+
+        return JsonResponse({'mats': mats_in_grp})
+
+
+class GroupsInTemplate(View):
+
+    def get(self, request, id_template):
+        ObjTemplate = TbGtTemplates.objects.get(pk=id_template)
+        all_gps = list({ObjTemMat.tb_gt_tem_mt_id_gp.pk for ObjTemMat in TbGtTemplatesMats.objects.filter(tb_gt_tem_mt_id_file=ObjTemplate)})
+        id_chumbs =ObjTemplate.tb_gt_tem_chumbs if ObjTemplate.tb_gt_tem_chumbs else '0'
+        return JsonResponse({'all_gps': all_gps, 'fix_band': ObjTemplate.tb_gt_tem_fixacao,
+                             'id_chumb': id_chumbs, 'quant_chumb': ObjTemplate.tb_gt_tem_quant_chumbs,
+                             'vista_planta': ObjTemplate.tb_gt_tem_vista_planta})
 
 
 class GerarTipicosTemplates(View):
 
     def post(self, request):
         files_dwg = upload(request.FILES.getlist('FileTemplate'))
-        datas_items = loads(request.POST.get('datas_file'))
-        list_dwg = loads(request.POST.get('list_dwgs'))
+        datas_front = loads(request.POST.get('datas_file'))
+        list_dwg = datas_front['lst_names_files']
+        medidas = datas_front['medidas']
+        id_chumb = datas_front['id_chumb']
+        quant_chumb = datas_front['quant_chumb']
+        fix_perfil = datas_front['fix_perfil']
+        datas_mats = datas_front['datas_mats']
+        vista_planta = datas_front['vista_planta']
         list_dwgs_valid = dict()
         files_dwg = path_or_file_to_list_of_files(files_dwg)
         if files_dwg:
@@ -2367,8 +2489,10 @@ class GerarTipicosTemplates(View):
                         files = str(files).split('.')[first_element_list]
                         list_dwgs_valid[files] = file_dir
 
-        task = register_files_templates_gerenciar_tipicos.delay(list_dwgs_valid, datas_items)
-        #task = register_files_templates_gerenciar_tipicos(list_dwgs_valid, datas_items, debug=True)
+        task = register_files_templates_gerenciar_tipicos.delay(list_dwgs_valid, medidas, id_chumb, quant_chumb,
+                                                               fix_perfil, datas_mats, vista_planta)
+        #task = register_files_templates_gerenciar_tipicos(list_dwgs_valid, medidas, id_chumb, quant_chumb,
+        #                                                        fix_perfil, datas_mats, vista_planta, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -2392,20 +2516,21 @@ class DatasTemplateSelectedGt(View):
 
     def get(self, request, id_template):
         ObjTemplate = TbGtTemplates.objects.get(pk=id_template)
-        tipo_fixacao = True if ObjTemplate.tb_gt_tem_fixacao == fixacao_perfil else False
-        dict_return = {'id_tempate': ObjTemplate.tb_gt_tem_id, 'nome': ObjTemplate.tb_gt_tem_tipico,
+        dict_return = {'nome': ObjTemplate.tb_gt_tem_tipico,
                        'x_footer': ObjTemplate.tb_gt_tem_x_footer,
                        'y_footer': ObjTemplate.tb_gt_tem_y_footer, 'x_table': ObjTemplate.tb_gt_tem_x_table,
                        'y_table': ObjTemplate.tb_gt_tem_y_table, 'x_logo': ObjTemplate.tb_gt_tem_x_logo,
-                       'y_logo': ObjTemplate.tb_gt_tem_y_logo, 'vista_em_planta': ObjTemplate.tb_gt_tem_vista_em_plata,
-                       'fixacao_em_perfil': tipo_fixacao,
-                        'items': []}
-        for ObjItemsTemplates in TbGtTemplatesItems.objects.filter(tb_gt_tem_i_id_file=ObjTemplate):
-            dict_return['items'].append({'num_item': ObjItemsTemplates.tb_gt_tem_i_num,
-                                         'id_material': ObjItemsTemplates.tb_gt_tem_i_id_gt_mat.pk,
-                                         'id_grupo': ObjItemsTemplates.tb_gt_tem_i_id_gt_gp.pk,
-                                         'quantidade': ObjItemsTemplates.tb_gt_tem_i_quant}
-                                        )
+                       'y_logo': ObjTemplate.tb_gt_tem_y_logo, 'id_chumb': ObjTemplate.tb_gt_tem_chumbs,
+                       'quant_chumb': ObjTemplate.tb_gt_tem_quant_chumbs,
+                       'mats': {}}
+        queryset_mats_in_template = TbGtTemplatesMats.objects.filter(tb_gt_tem_mt_id_file=ObjTemplate)
+        for ObjMatsTemplates in queryset_mats_in_template:
+            dict_return['mats'][ObjMatsTemplates.tb_gt_tem_mt_id_gp.pk] = []
+        for ObjMatsTemplates in queryset_mats_in_template:
+            ObjGp = ObjMatsTemplates.tb_gt_tem_mt_id_gp
+            dict_return['mats'][ObjGp.pk].append({'num_item': ObjMatsTemplates.tb_gt_tem_mt_mat_num,
+                                                  'id_material': ObjMatsTemplates.tb_gt_tem_mt_id_mat.pk,
+                                                  'quant_gp': ObjMatsTemplates.tb_gt_tem_mt_qnt_gp})
         return JsonResponse({'items': dict_return})
 
 
@@ -2423,8 +2548,8 @@ class SaveMedidasBlocksInsert(View):
     def post(self, request):
         datas_front = loads(request.POST.get('datas_front'))
         ObjBlockInsert = TbBlocksTipicosInsercao.objects.get(pk=datas_front['id_block'])
-        ObjBlockInsert.tb_blocks_in_altura = float(datas_front['alt']) if datas_front['alt'] else None
-        ObjBlockInsert.tb_blocks_in_largura = float(datas_front['larg']) if datas_front['larg'] else None
+        ObjBlockInsert.tb_blocks_in_altura = float(str(datas_front['alt']).replace(",", ".")) if datas_front['alt'] else None
+        ObjBlockInsert.tb_blocks_in_largura = float(str(datas_front['larg']).replace(",", ".")) if datas_front['larg'] else None
         ObjBlockInsert.save()
         return JsonResponse({'return': f'Medidas salvas no bloco de {ObjBlockInsert.tb_blocks_in_bloco}!!'})
 
@@ -2736,7 +2861,8 @@ class ImportXlsxLstMat(View):
 
         files_dwg = upload(request.FILES.getlist('FilesDWG'))
         lst_dwg = loads(request.POST.get('let_dwgs'))
-
+        id_tipo_tampa = request.POST.get('id_tipo_tampa')
+        filtro_trecho_reto_6m = request.POST.get('filtro_trecho_6m')
         if not isinstance(lst_dwg, list):
             lst_dwg = [lst_dwg]
 
@@ -2752,9 +2878,9 @@ class ImportXlsxLstMat(View):
         ###########################################################################################################
         check_sapino = loads(request.POST.get('num_cliente'))
         check_fabricante = loads(request.POST.get('cod_forn'))
-        task = create_list_materials.delay(lst_files_tampas, lst_files_sem_tampas, lst_perfis, lst_files_dwg, num_os, check_sapino, check_fabricante)
+        task = create_list_materials.delay(lst_files_tampas, lst_files_sem_tampas, lst_perfis, lst_files_dwg, num_os, id_tipo_tampa, filtro_trecho_reto_6m, check_sapino, check_fabricante)
         save_task_user_id(task)
-        #task = create_list_materials(lst_files_tampas, lst_files_sem_tampas, lst_perfis, lst_files_dwg, num_os, check_sapino, check_fabricante, debug=True)
+        #task = create_list_materials(lst_files_tampas, lst_files_sem_tampas, lst_perfis, lst_files_dwg, num_os, id_tipo_tampa, filtro_trecho_reto_6m, check_sapino, check_fabricante, debug=True)
         return JsonResponse({'task_id': task.id})
 
 
@@ -2810,12 +2936,37 @@ class LstMatTiposMat(View):
         return JsonResponse({'return': f'{name_del} removido com sucesso!!'})
 
 
+class LstMatTiposTamp(View):
+
+    def get(self, request):
+        return JsonResponse({'return': [{'id': ObjTipoTamp.pk, 'nome': ObjTipoTamp.tb_lst_mat_tipo_tamp_nome} for ObjTipoTamp in TbLstMatTipoTampas.objects.all()]})
+
+    def post(self, request):
+        datas_front = loads(request.POST.get('datas_front'))
+        msg_return = register_tipo_mat_lst_tamp(datas_front['nome'], datas_front['desc'], datas_front['tipo_selected'])
+        return JsonResponse({'return': msg_return})
+
+    def delete(self, request, id_tipo_mat):
+        ObjTipoTamp = TbLstMatTipoTampas.objects.get(pk=id_tipo_mat)
+        name_del = ObjTipoTamp.tb_lst_mat_tipo_tamp_nome
+        ObjTipoTamp.delete()
+        return JsonResponse({'return': f'{name_del} removido com sucesso!!'})
+
+
 class LstMatDatasTipoMat(View):
 
     def get(self, request, id_tipo_mat):
         ObjTipoMat = TbLstMatTipoMateriais.objects.get(pk=id_tipo_mat)
         return JsonResponse({'return': {'nome': ObjTipoMat.tb_lst_mat_tipo_mater_nome,
                                         'desc': ObjTipoMat.tb_lst_mat_tipo_mater_desc}})
+
+
+class LstMatDatasTipoTamp(View):
+
+    def get(self, request, id_tipo_tamp):
+        ObjTipoTamp = TbLstMatTipoTampas.objects.get(pk=id_tipo_tamp)
+        return JsonResponse({'return': {'nome': ObjTipoTamp.tb_lst_mat_tipo_tamp_nome,
+                                        'desc': ObjTipoTamp.tb_lst_mat_tipo_tamp_desc}})
 
 
 class FindCodsDeOaraTampas(View):
@@ -2844,16 +2995,16 @@ class LstMataDeParaTampas(View):
 
     def post(self, request, id_tipo_mat):
         datas_front = loads(request.POST.get('datas_front'))
-        ObjTipoMat = TbLstMatTipoMateriais.objects.get(pk=id_tipo_mat)
-        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        ObjTipoMat = TbLstMatTipoTampas.objects.get(pk=id_tipo_mat)
         band_ele = datas_front['band_ele']
         de_para_codes = datas_front['de_para']
-        search_de_para_exists = TbLstMatDeParaTampas.objects.filter(tb_lst_mat_dpt_id_os=ObjOs, tb_lst_mat_dpt_id_tipo_mat=ObjTipoMat, tb_lst_mat_dpt_band_ele=band_ele)
+        search_de_para_exists = TbLstMatDeParaTampas.objects.filter(tb_lst_mat_dpt_id_tipo_tamp=ObjTipoMat,
+                                                                    tb_lst_mat_dpt_band_ele=band_ele)
         if search_de_para_exists:
             for ObjDePara in search_de_para_exists:
                 ObjDePara.delete()
         for code in de_para_codes:
-            NewObjDePara = TbLstMatDeParaTampas(tb_lst_mat_dpt_id_os=ObjOs, tb_lst_mat_dpt_id_tipo_mat=ObjTipoMat,
+            NewObjDePara = TbLstMatDeParaTampas(tb_lst_mat_dpt_id_tipo_tamp=ObjTipoMat,
                                                 tb_lst_mat_dpt_band_ele=band_ele, tb_lst_mat_dpt_cod=code['codigo'],
                                                 tb_lst_mat_dpt_cod_tampa=code['codigo_tampa'],
                                                 tb_lst_mat_dpt_presilha=code['presilhas'],
@@ -2862,12 +3013,10 @@ class LstMataDeParaTampas(View):
         return JsonResponse({'return': 'DePara salvo!!'})
 
     def get(self, request, id_tipo_mat):
-        ObjTipoMat = TbLstMatTipoMateriais.objects.get(pk=id_tipo_mat)
-        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        ObjTipoTamp = TbLstMatTipoTampas.objects.get(pk=id_tipo_mat)
         band_ele = request.GET.get('band_ele')
         lst_return = []
-        search_de_paras = TbLstMatDeParaTampas.objects.filter(tb_lst_mat_dpt_id_os=ObjOs,
-                                                              tb_lst_mat_dpt_id_tipo_mat=ObjTipoMat,
+        search_de_paras = TbLstMatDeParaTampas.objects.filter(tb_lst_mat_dpt_id_tipo_tamp=ObjTipoTamp,
                                                               tb_lst_mat_dpt_band_ele=band_ele)
         for ObjDePara in search_de_paras:
             lst_return.append({
@@ -2947,6 +3096,7 @@ class AllDatasMatsGps(View):
         mats = [{'id': ObjMat.pk, 'nome': ObjMat.tb_gt_mat_nome} for ObjMat in TbGerenciarTipicosMateriais.objects.all()]
         queryset_mats_gps_normal = TbGerenciarTipicosGrupos.objects.all()
         dict_mats_gps_normal = {ObjGp.tb_gt_gp_nome: [] for ObjGp in queryset_mats_gps_normal}
+        dict_mats_gps_normal_tipo = {ObjGp.tb_gt_gp_nome: ObjGp.tb_gt_gp_tipo_grupo for ObjGp in queryset_mats_gps_normal}
         for ObjMatGp in TbGerenciarTipicosMatsGp.objects.filter(tb_gt_mt_gp_id_gp_band=None):
             dict_mats_gps_normal[ObjMatGp.tb_gt_mt_gp_id_gp.tb_gt_gp_nome].append({'pk': ObjMatGp.pk,
                                                                                     'id': ObjMatGp.tb_gt_mt_gp_id_mat.pk,
@@ -2963,6 +3113,7 @@ class AllDatasMatsGps(View):
                                                                                  'quant':ObjMatGp.tb_gt_mt_gp_quant})
         return JsonResponse({'datas_return': {'mats': mats,
                                               'mats_gp_normal': dict_mats_gps_normal,
+                                              'mats_gp_tipo': dict_mats_gps_normal_tipo,
                                               'mats_gp_band': dict_mats_gps_band}})
 
     def post(self, request):
@@ -2986,7 +3137,7 @@ class AlteraQuantGpsMat(View):
     def post(self, request):
         datas_front = loads(request.POST.get('datas_front'))
         ObjMatGp = TbGerenciarTipicosMatsGp.objects.get(pk=datas_front['id_gp_mat'])
-        ObjMatGp.tb_gt_mt_gp_quant = convert_to_int(datas_front['quant'])
+        ObjMatGp.tb_gt_mt_gp_quant = convert_to_float(datas_front['quant'])
         ObjMatGp.save()
         return JsonResponse({'return': f'Quantidade do grupo alterada!!'})
 
@@ -3093,6 +3244,7 @@ class GerenciarTagsTipicos(View):
             dict_message = {chave: ', '.join(valor) if isinstance(valor, list) else valor for chave, valor in dict_message.items()}
 
             return JsonResponse(dict_message)
+
 
 class PlanoDeCorte(View):
     def get(self, request):
@@ -3249,8 +3401,8 @@ class PlanoDeCorteRender(View):
                      j.tb_plano_corte_bobina_name,
                      [
                          model_to_dict(
-                             TbListaCabosTags.objects.get(
-                                 tb_lc_tags_tag_cabo=k.tb_plano_corte_cabos_desc))
+                             TbListaCabosTags.objects.filter(
+                                 tb_lc_tags_tag_cabo=k.tb_plano_corte_cabos_desc).first())
                          for k in TbPlanoDeCorteCabosLixeira.objects.filter(tb_plano_corte_cabos_id_bobina=j.pk)
                          if TbListaCabosTags.objects.filter(
                          tb_lc_tags_tag_cabo=k.tb_plano_corte_cabos_desc).exists()
@@ -3280,18 +3432,50 @@ class PlanoDeCorteRender(View):
 
 
     def post(self, request):
-        action = request.POST.get('action')
         dict_request = json.loads(request.POST.get('dict'))
         Os = request.COOKIES['OS']
         area = request.COOKIES['Area']
-        task = cadastro_de_bobinas_plano_de_corte.delay(Os, area, action, dict_request)
-        # task = cadastro_de_bobinas_plano_de_corte(Os, area, action, dict_request, debug=True)
+        # tb_area = TbArea.objects.filter(tb_area_nome=area, tb_area_id_os_p__tb_os_p_num=Os)
+        # obj_area_plan = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area[0].pk)
+        # obj_area_plan.delete()
+        task = cadastro_de_bobinas_plano_de_corte.delay(Os, area, dict_request)
+        # task = cadastro_de_bobinas_plano_de_corte(Os, area, dict_request, debug=True)
+        # save_task_user_id(task)
+        return JsonResponse({'task_id': task.id})
+
+
+class MemorialCalculoPDF(View):
+
+    def post(self, request):
+        os_num = request.COOKIES['OS']
+        capa = upload(request.FILES.get('Capa'))
+        list_files = []
+        ObjOS = TbOsProjeto.objects.get(tb_os_p_num=os_num)
+        equip = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=ObjOS.tb_os_p_id)
+        for i in equip:
+            id_equip = TbEquipEletric.objects.get(tb_eq_ele_id=i.pk)
+            lig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=id_equip.pk)
+            for sl in lig:
+                id_lig = sl.tb_lig_id
+                id_rs = TbLigRegistrosSaida.objects.filter(tb_lig_rs_id_lig=id_lig)
+                if id_rs:
+                    id_lig_rs_id = id_rs[0].tb_lig_rs_id_rs
+                    id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_lig_rs_id)
+                    path_memorial = id_memorial[0].tb_mem_calc_path_file
+                    list_files.append(path_memorial)
+        task = convert_excel_file_to_pdf_memorial.delay(list_files, os_num, capa)
+        # task = convert_excel_file_to_pdf_memorial(list_files, os_num, capa, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
 
 class DownloadPlanoDeCorte(View):
     def get(self, request, dir_file):
+        if dir_file == 'download':
+            Os = request.COOKIES['OS']
+            area = TbArea.objects.filter(tb_area_nome=request.COOKIES['Area'], tb_area_id_os_p__tb_os_p_num=Os)
+            dir_file = download_plano_de_corte(Os, area)
+
         path = f'C:\\A1fer\\htdocs\\Temp\\{dir_file}'
         with open(path, 'rb') as excel:
             response = HttpResponse(excel.read(), content_type="application/zip")
@@ -3299,7 +3483,7 @@ class DownloadPlanoDeCorte(View):
             return response
 
 
-class DeletePlanoDeCorte(View):
+class UpdatePlanoDeCorte(View):
     def post(self, request):
         element_request = json.loads(request.POST.get('dict'))
 
@@ -3310,27 +3494,40 @@ class DeletePlanoDeCorte(View):
                     tb_plano_corte_cabos_desc=element_request['tag_cabo'])
 
                 if obj_cabo.exists():
+                    # Busca o elemento bobina
+                    obj_bobina = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id=element_request['id_bobina'])[0]
+
+                    # Registra o histórico de exclusão do cabo
+                    obj_lixeira = TbPlanoDeCorteCabosLixeira(
+                        tb_plano_corte_cabos_id_bobina=obj_bobina,
+                        tb_plano_corte_cabos_desc=element_request['tag_cabo'],
+                        tb_plano_corte_cabos_comp=obj_cabo[0].tb_plano_corte_cabos_comp,
+                        tb_plano_corte_cabos_status=obj_cabo[0].tb_plano_corte_cabos_status,
+                        tb_plano_corte_cabos_rev=obj_cabo[0].tb_plano_corte_cabos_rev)
+                    obj_lixeira.save()
+
                     # Deleta o cabo do plano de corte
                     obj_cabo.delete()
 
-                    # Busca distancia do cabo
-                    distance_cabo = get_distance_for_use_parameter(TbListaCabosTags.objects.get(
-                            tb_lc_tags_id=element_request['id_cabo']
-                        ).tb_lc_tags_id_lc.tb_lista_cabos_id_lig)
+                    # Verifica status do plano
+                    if element_request['status'] == 'Consolidado':
+                        # Busca a area na OS
+                        tb_area = TbArea.objects.filter(tb_area_nome=request.COOKIES['Area'],
+                                                        tb_area_id_os_p__tb_os_p_num=request.COOKIES['OS'])
 
-                    # Atualiza a distancia da bobina
-                    obj_bobina = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id=element_request['id_bobina'])[0]
-                    obj_bobina.tb_plano_corte_comprimento = obj_bobina.tb_plano_corte_comprimento - distance_cabo
-                    obj_bobina.save()
+                        # Busca cabos naquela area
+                        lista_de_cabos = TbPlanoDeCorteCabos.objects.filter(
+                            tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_area=tb_area[0])
 
-                    # Registra o histórico de exclusão do cabo
+                        # Verifica se existem cabos na area
+                        if lista_de_cabos.exists():
+                            # Percorre a lista de cabos atualizando a revisão após a exclusão
+                            for cabo in lista_de_cabos:
+                                obj_cabo = TbPlanoDeCorteCabos.objects.get(pk=cabo.pk)
+                                obj_cabo.tb_plano_corte_cabos_rev = obj_cabo.tb_plano_corte_cabos_rev + 1
+                                obj_cabo.save()
 
-                    obj_lixeira = TbPlanoDeCorteCabosLixeira(
-                        tb_plano_corte_cabos_id_bobina=obj_bobina,
-                        tb_plano_corte_cabos_desc=element_request['tag_cabo'])
-                    obj_lixeira.save()
-
-                    return JsonResponse({'success': f"({element_request['tag_cabo']}) - removido com sucesso!"})
+                    return JsonResponse({'success': f"({element_request['tag_cabo']}) - removido e revisão do plano atualizada com sucesso!"})
                 else:
                     return JsonResponse({'error': f"({element_request['tag_cabo']}) - não encontrado no banco!"})
 
@@ -3341,8 +3538,236 @@ class DeletePlanoDeCorte(View):
                 # Deleta a bobina e todos os cabos relacionados
                 obj_bobina.delete()
 
-                return JsonResponse({'success': f"({element_request['tag_cabo']}) - removido com sucesso!"})
+                # Verifica status do plano
+                if element_request['status'] == 'Consolidado':
+                    # Busca a area na OS
+                    tb_area = TbArea.objects.filter(tb_area_nome=request.COOKIES['Area'],
+                                                    tb_area_id_os_p__tb_os_p_num=request.COOKIES['OS'])
+
+                    # Busca cabos naquela area
+                    lista_de_cabos = TbPlanoDeCorteCabos.objects.filter(
+                        tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_area=tb_area[0])
+
+                    # Verifica se existem cabos na area
+                    if lista_de_cabos.exists():
+                        # Percorre a lista de cabos atualizando a revisão após a exclusão
+                        for cabo in lista_de_cabos:
+                            obj_cabo = TbPlanoDeCorteCabos.objects.get(pk=cabo.pk)
+                            obj_cabo.tb_plano_corte_cabos_rev = obj_cabo.tb_plano_corte_cabos_rev + 1
+                            obj_cabo.save()
+
+                return JsonResponse({'success': f"({element_request['tag_cabo']}) - removida e revisão do plano atualizada com sucesso!"})
 
         except Exception as e:
             return JsonResponse({'error': f"Falha na exclusão do item. Erro: {str(e)}"})
 
+
+class GTFilesDwgsTalasChumbs(View):
+
+    def post(self, request):
+        datas_forms = loads(request.POST.get('datas_forms'))
+        dwgs = upload(request.FILES.getlist(datas_forms['key_form_data']))
+        list_names_files_front = datas_forms['names_files']
+        list_names_files_use = []
+        if ospath.isfile(dwgs):
+            if ospath.basename(dwgs) in list_names_files_front:
+                list_names_files_use.append(str(dwgs))
+        else:
+            path_win = pathlib.Path(dwgs)
+            for file in path_win.iterdir():
+                if os.path.basename(file) in list_names_files_front:
+                    if file.is_file():
+                        list_names_files_use.append(str(file))
+        task = convert_dwgs_in_images_and_register.delay(datas_forms, list_names_files_use)
+        #task = convert_dwgs_in_images_and_register(datas_forms, list_names_files_use, debug=True)
+        return JsonResponse({'task_id': task.id})
+
+    def get(self, request, id_tala_chumbs):
+        ObjTalaChumbs = TbGtFilesTalasChumb.objects.get(pk=id_tala_chumbs)
+        group_talas  = '0'
+        if ObjTalaChumbs.tb_gt_ftc_tipo == 'TALAS':
+            ObjGroupTalas = TbGtTalasGroup.objects.filter(tb_gt_ta_gr_id_gt_ftc=ObjTalaChumbs)
+            if ObjGroupTalas.exists():
+                ObjGroupTalas = ObjGroupTalas[first_element_queryset]
+                group_talas = ObjGroupTalas.tb_gt_ta_gr_id_gt_gp.pk
+        try:
+            file = open(ObjTalaChumbs.tb_gt_ftc_img_dwg, 'rb')
+            base_64_img = base64.b64encode(file.read()).decode()
+        except:
+            base_64_img = empty_img
+        medidas = {'x_footer': ObjTalaChumbs.tb_gt_ftc_rodape_x, 'y_footer': ObjTalaChumbs.tb_gt_ftc_rodape_y,
+                   'x_table': ObjTalaChumbs.tb_gt_ftc_tabela_x, 'y_table': ObjTalaChumbs.tb_gt_ftc_tabela_y,
+                   'x_logo': ObjTalaChumbs.tb_gt_ftc_logo_x, 'y_logo': ObjTalaChumbs.tb_gt_ftc_logo_y,
+                   'group_talas': group_talas}
+        return JsonResponse({'img': base_64_img, 'name_file': ospath.basename(ObjTalaChumbs.tb_gt_ftc_dir_dwg),
+                             'tipo': ObjTalaChumbs.tb_gt_ftc_tipo, 'medidas': medidas})
+
+    def delete(self, request, id_tala_chumbs):
+        ObjTalasChumbs = TbGtFilesTalasChumb.objects.get(pk=id_tala_chumbs)
+        tipo = ObjTalasChumbs.tb_gt_ftc_tipo
+        name_file = ospath.basename(ObjTalasChumbs.tb_gt_ftc_dir_dwg)
+        ObjTalasChumbs.delete()
+        return JsonResponse({'return': f'Arquivo {name_file} de {tipo} removido!!', 'tipo': tipo})
+
+
+class ListaMateriaisPlanoDeCorte(View):
+
+    def get(self, request):
+        os_num = request.COOKIES['OS']
+        area = request.COOKIES['Area']
+        task = export_list_material_plano_de_corte.delay(os_num, area)
+        # task = export_list_material_plano_de_corte(os_num, area, debug=True)
+        # save_task_user_id(task)
+        return JsonResponse({'task_id': task.id})
+
+
+class GerenciarTalasChumbsOs(View):
+
+    def get(self, request):
+        len_talas = len(TbGtFilesTalasChumb.objects.filter(tb_gt_ftc_tipo='TALAS'))
+        len_chumbs = len(TbGtFilesTalasChumb.objects.filter(tb_gt_ftc_tipo='CHUMBADORES'))
+        len_band_elet = len(TbGtFilesTalasChumb.objects.filter(tb_gt_ftc_tipo='BAND_ELET'))
+        return render(request, 'eletrica/GerenciarTalasChumbsOs.html', context={'len_talas': len_talas, 'len_chumbs': len_chumbs, 'len_band_elet': len_band_elet})
+
+    def post(self, request):
+        list_talas_in_os = loads(request.POST.get('talas_in_os'))
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        search_talas_in_os = TbGtTalasOs.objects.filter(tb_gt_t_os_id_os=ObjOs)
+        if search_talas_in_os:
+            for ObjTalaOs in search_talas_in_os:
+                ObjTalaOs.delete()
+        for id_tala in list_talas_in_os:
+            ObjTala = TbGtFilesTalasChumb.objects.get(pk=id_tala)
+            NewObjTalaOs = TbGtTalasOs(tb_gt_t_os_id_os=ObjOs, tb_gt_t_os_id_tala=ObjTala)
+            NewObjTalaOs.save()
+        return JsonResponse({'return': f'Talas Marcadas na OS: {ObjOs.tb_os_p_num}!!!'})
+
+
+class GTalasAllTalas(View):
+
+    def get(self, request):
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        AllTalas = TbGtFilesTalasChumb.objects.filter(tb_gt_ftc_tipo='TALAS')
+        dict_return = {}
+        for ObjTala in AllTalas:
+            exists_in_os = False
+            search_obj_tala_os = TbGtTalasOs.objects.filter(tb_gt_t_os_id_os=ObjOs, tb_gt_t_os_id_tala=ObjTala)
+            if search_obj_tala_os:
+                exists_in_os = True
+            dict_return[ObjTala.pk] = {'name_file': ospath.basename(ObjTala.tb_gt_ftc_dir_dwg), 'check': exists_in_os}
+        return JsonResponse({'return': dict_return})
+
+
+class RenderDwgImageTalas(View):
+
+    def get(self, request, id_tala):
+        ObjTalaChumbs = TbGtFilesTalasChumb.objects.get(pk=id_tala)
+        try:
+            file = open(ObjTalaChumbs.tb_gt_ftc_img_dwg, 'rb')
+            base_64_img = base64.b64encode(file.read()).decode()
+        except:
+            base_64_img = empty_img
+        return JsonResponse({'img': base_64_img})
+
+
+class GChumbsAllChumbs(View):
+
+    def get(self, request):
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        chumbs_groups = order_chumbs_per_groups(ObjOs)
+        band_elet_groups = order_chumbs_per_groups(ObjOs, type_chumb='BAND_ELET')
+        return JsonResponse({'chumbs_groups': chumbs_groups, 'bnad_elet_groups': band_elet_groups})
+
+    def post(self, request):
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        list_id_chumbs = loads(request.POST.get('chumbs_checked'))
+        type_chumbs = loads(request.POST.get('type_chumb'))
+        if type_chumbs == 'chumbs':
+            search_chumbs_in_os = TbGtChumbsOs.objects.filter(tb_gt_c_os_id_os=ObjOs, tb_gt_c_os_type='CHUMBADORES')
+        else:
+            search_chumbs_in_os = TbGtChumbsOs.objects.filter(tb_gt_c_os_id_os=ObjOs, tb_gt_c_os_type='BAND_ELET')
+        for ObjChumbOs in search_chumbs_in_os:
+            ObjChumbOs.delete()
+        for id_chumbs in list_id_chumbs:
+            ObjFileChumb = TbGtFilesTalasChumb.objects.get(pk=id_chumbs)
+            if type_chumbs == 'chumbs':
+                NewObjChumbOs = TbGtChumbsOs(tb_gt_c_os_id_os=ObjOs, tb_gt_c_os_id_chumb=ObjFileChumb, tb_gt_c_os_type='CHUMBADORES')
+            else:
+                NewObjChumbOs = TbGtChumbsOs(tb_gt_c_os_id_os=ObjOs, tb_gt_c_os_id_chumb=ObjFileChumb, tb_gt_c_os_type='BAND_ELET')
+            NewObjChumbOs.save()
+        return JsonResponse({'return': F'Chumbadores marcados na OS: {ObjOs.tb_os_p_num}'})
+
+
+class DownloadBookPDF(View):
+
+    def get(self, request, task_id):
+        path = TaskResult.objects.get(task_id=task_id).result.replace('"', '')
+        file = open(os.path.normpath(path), 'rb')
+        return FileResponse(file, content_type='application/zip')
+
+
+class MemorialCalculoExcel(View):
+
+    def post(self, request):
+        os_num = request.COOKIES['OS']
+        list_files = []
+        ObjOS = TbOsProjeto.objects.get(tb_os_p_num=os_num)
+        equip = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=ObjOS.tb_os_p_id)
+        for i in equip:
+            id_equip = TbEquipEletric.objects.get(tb_eq_ele_id=i.pk)
+            lig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=id_equip.pk)
+            for sl in lig:
+                id_lig = sl.tb_lig_id
+                id_rs = TbLigRegistrosSaida.objects.filter(tb_lig_rs_id_lig=id_lig)
+                if id_rs:
+                    id_lig_rs_id = id_rs[0].tb_lig_rs_id_rs
+                    id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_lig_rs_id)
+                    path_memorial = id_memorial[0].tb_mem_calc_path_file
+                    list_files.append(path_memorial)
+        task = gera_book_excel_memorial.delay(list_files)
+        # task = gera_book_excel_memorial(list_files, debug=True)
+        save_task_user_id(task)
+        return JsonResponse({'task_id': task.id})
+
+
+    def get(self, request, task_id):
+        path = TaskResult.objects.get(task_id=task_id).result.replace('"', '')
+        file = open(os.path.normpath(path), 'rb')
+        return FileResponse(file, content_type='application/zip')
+
+
+class ListaMotores(View):
+
+    def post(self, request):
+        os_num = request.COOKIES['OS']
+        list_files = []
+        task = export_lista_motores.delay(os_num)
+        # task = export_lista_motores(os_num, debug=True)
+        save_task_user_id(task)
+        return JsonResponse({'task_id': task.id})
+
+
+def dash_app(request):
+    return render(request, 'antedeguemon.html')
+
+
+class ConsolidacaoListaCabos(View):
+
+    def post(self, request):
+        os_num = request.COOKIES['OS']
+        area = request.COOKIES['Area']
+        task = create_ponto_consolidado_lista_cabos.delay(os_num, area)
+        # task = create_ponto_consolidado_lista_cabos(os_num, area, debug=True)
+        save_task_user_id(task)
+        return JsonResponse({'task_id': task.id})
+
+
+class LastRev(View):
+
+    def get(self, request):
+        os_num = request.COOKIES['OS']
+        area = request.COOKIES['Area']
+        ob_os = TbOsProjeto.objects.get(tb_os_p_num=os_num)
+        ob_area = TbArea.objects.get(tb_area_id_os_p=ob_os, tb_area_nome=area)
+        rev = select_last_rev_lista_cabos(ob_os, ob_area)
+        return JsonResponse({'rev': rev})

@@ -1196,7 +1196,7 @@ input:checked + .slider_switch:before {
     overflow-x: hidden;
     scrollbar-color: #03add1 white;
     scrollbar-width: thin;
-    max-height: 650px;
+    height: 400px;
 }
 
 .scroll_templates_drop_down{
@@ -1392,6 +1392,12 @@ background: linear-gradient(to right, rgb(252, 74, 26), rgb(247, 183, 51));
 #element_file{
  background: linear-gradient(to right, rgb(252, 74, 26), rgb(247, 183, 51));}
 #filetemplate{
+ background: linear-gradient(to right, rgb(252, 74, 26), rgb(247, 183, 51));
+}#forms_files_talas{
+ background: linear-gradient(to right, rgb(252, 74, 26), rgb(247, 183, 51));
+}#forms_files_chumbs{
+ background: linear-gradient(to right, rgb(252, 74, 26), rgb(247, 183, 51));
+}#forms_files_band_elet{
  background: linear-gradient(to right, rgb(252, 74, 26), rgb(247, 183, 51));
 }
 
@@ -1645,8 +1651,13 @@ border: transparent;
 .list-tags-tipico-container {
     max-height: 400px;
     overflow-y: scroll;
+    overflow-x: hidden;
     padding-right: 10px;
     scrollbar-color: #6c757d #d9dadb;
     scrollbar-width: thin;
 }
 
+.hover_dwgs_talas_chumbs_os:hover{
+    opacity: 0.6;
+    cursor: pointer;
+}

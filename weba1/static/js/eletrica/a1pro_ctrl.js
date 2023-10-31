@@ -1309,6 +1309,7 @@ function ScreenControleTipicos(){
     }
 }
 
+
 function ScreenCadastroPlanoDeCorte(){
     let os_selected = $('#pro-os').val()
     let area_selected = $('#pro-area').val()
@@ -1344,6 +1345,124 @@ function ScreenCadastroPlanoDeCorte(){
 }
 
 
+function ExportacaoListaMateriaisPlanoDeCorte(){
+    let os_selected = $('#pro-os').val()
+    let area_selected = $('#pro-area').val()
+    if(os_selected !== 'none' && area_selected !== 'none'){
+        $('#modal_loading_list_material').modal('show')
+        $.ajax({
+            type: "GET",
+            url: "ListaMateriais/",
+            dataType: 'json',
+            data: {},
+            beforeSend: function(){
+                document.getElementById("progress-box-list-material-plan-corte").hidden = false;
+                $('#gif-progress-list-material-plan-corte')[0].hidden = false
+                $('#gif-success-list-material-plan-corte')[0].hidden = true
+            },
+            success: function (data){
+                var progressUrl = `/celery-progress/${data["task_id"]}/`
+                CeleryProgressBarCalcCabos.initProgressBar(progressUrl, {
+                    progressBarId: 'progress-bar-list-material-plan-corte',
+                    progressBarMessageId: 'progress-bar-message-list-material-plan-corte',
+                    onSuccess: customSucess,
+                    onError: customError,
+                    onProgress: onProgressCustom
+                })
+
+                function customSucess(progressBarElement, progressBarMessageElement, result){
+                    $('#gif-progress-list-material-plan-corte')[0].hidden = true
+                    $('#gif-success-list-material-plan-corte')[0].hidden = false
+                    let chave = Object.keys(result)[0];
+                    let valor = result[chave];
+                    $('#modal_loading_list_material').modal('hide')
+
+                    if (chave === 'success') {
+                        progressBarMessageElement.innerHTML = "Sucesso";
+                        progressBarElement.style.backgroundColor = '#76ce60';
+
+                    } if (chave === 'info') {
+                        progressBarMessageElement.innerHTML = "Sucesso";
+                        progressBarElement.style.backgroundColor = '#76ce60';
+                        if (valor[2].length === 0) {
+                            // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                            swalAlert(false, valor[1], 'success', false);
+                        } else {
+                            // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                            swalAlert(false, valor[2].join('\n'), 'info', false);
+                        }
+                        $('div.swal-text').addClass('font_size_0_8 list-tags-cabo-container')
+
+                        // Faz download do arquivo
+                        let diretorioURL = valor[0].split('\\');
+                        window.open("/app/eletrica/a1pro/PlanoDeCorte/Render/DownloadPlanoDeCorte/" + diretorioURL[diretorioURL.length-1], '_self');
+
+                    } else {
+                        progressBarMessageElement.innerHTML = "Houve um erro inesperado!";
+                        progressBarElement.style.backgroundColor = '#dc4f63';
+                        if (Array.isArray(valor)) {
+                            valor = valor.join(', \n');
+                        }
+
+                        // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                        swalAlert(false, valor, chave, false);
+                        $('div.swal-text').addClass('font_size_0_8 list-tags-cabo-container')
+                    }
+
+                    setTimeout(() => {
+                        document.getElementById("progress-box-list-material").hidden = true;
+
+                        if (chave === 'success' || chave === 'info') {
+                            window.location.reload(true);
+                        }
+                    }, 3000);
+                }
+
+                function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
+                      progressBarElement.style.backgroundColor = '#68a9ef';
+                      progressBarMessageElement.innerHTML = progress.description || "";
+                      progressBarElement.style.width = progress.percent + "%";
+                      $('#load-gif-list-material-plan-corte')[0].style.width = progress.percent + "%";
+                }
+
+                function customError(progressBarElement, progressBarMessageElement, excMessage) {
+                      progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + excMessage;
+                      progressBarElement.style.backgroundColor = '#dc4f63';
+
+                      setTimeout(() => {
+                            document.getElementById("progress-box-list-material-plan-corte").hidden = true
+                            $('#gif-progress-list-material-plan-corte')[0].hidden = true
+                            $('#gif-progress-list-material-plan-corte')[0].hidden = true
+                      }, 2000)
+                }
+            }
+        });
+    }
+    else{
+        swal({
+            text: 'Favor selecione uma OS e Area!!',
+            icon: "error",
+            button: 'Fechar'
+        })
+    }
+}
+
+// --------------------- Alert para notificar usuario ---------------------//
+function swalAlert(titulo, texto, icone_img, btn){
+    swal({
+        title: titulo,
+        text: texto,
+        icon: icone_img,
+        button: btn,
+    })
+    $('div.swal-modal').addClass('bordas')
+    $('div.swal-title').addClass('h4')
+    $('button.swal-button').addClass('btn btn-primary px-5 rounded-pill')
+    $('div.swal-text').addClass('text-center')
+    $('div.swal-footer').addClass('d-flex justify-content-center')
+}
+
+
 function ScreenControleTipicosForcaControle(){
     let os_selected = $('#pro-os').val()
     if(os_selected !== 'none'){
@@ -1363,6 +1482,16 @@ function ShowScreenListaMateriais(){
     let os_selected = $('#pro-os').val()
     if(os_selected !== 'none'){
         window.open('ListaMateriaisDocTipicos/', '_self')
+    }
+    else{
+        SwitchAlertA1Pro('Favor selecione uma OS!!', true)
+    }
+}
+
+function ShowScreenGerenciarTalasChumbs(){
+    let os_selected = $('#pro-os').val()
+    if(os_selected !== 'none'){
+        window.open('GerenciarTalasChumbsOs/', '_self')
     }
     else{
         SwitchAlertA1Pro('Favor selecione uma OS!!', true)

@@ -113,51 +113,62 @@
                         <span class="nav__name">Elétrica</span>
                         <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_eletrica1"></ion-icon>
                         <ul class="collapse__menu" id="eletrica1">
-                            {% if user_info.A1Pro %}
-                                <a class="collapse__sublink" href="/app/eletrica/a1pro/">A1 Pro</a>
-                            {% endif %}
+                            {% if user_info.A1Pro or user_info.GerarTipicos or user_info.PriceCalcCabos or user_info.A1ProUserCtrl or user_info.A1InfoCabos %}
+                                <div class="nav__link1 collapse_nav">
+                                    <img src="/static/js/ionicons_5_1_2/src/svg/file-tray-stacked-outline.svg" class="nav__icon">
+                                    <span class="nav__name">A1Pro</span>
+                                    <ion-icon name="chevron-down-outline" class="collapse__link"></ion-icon>
+                                    <ul class="collapse__menu_t">
+                                        {% if user_info.A1Pro %}
+                                            <a class="collapse__sublink" href="/app/eletrica/a1pro/">A1 Pro</a>
+                                        {% endif %}
+                                        {% if user_info.GerarTipicos %}
+                                            <a class="collapse__sublink" href="/app/eletrica/gerar_tipicos/">Gerar Lista de Materiais</a>
+                                        {% endif %}
 
-                            {% if user_info.A1ProControl %}
-                                <a class="collapse__sublink" href="/app/eletrica/a1procontrol/">A1 Pro Control</a>
-                            {% endif %}
+                                        {% if user_info.PriceCalcCabos %}
+                                            <a class="collapse__sublink" href="/app/calc_cabos/price_cable/">Preço de Cabos</a>
+                                        {% endif %}
 
-                            {% if user_info.A1CalcCabos %}
-                                <a class="collapse__sublink" href="/app/calc_cabos/a1calccabos/">Calculadora BT</a>
-                            {% endif %}
+                                        {% if user_info.GerenciarTipicos %}
+                                            <a class="collapse__sublink" href="/app/eletrica/GerenciarTipicos/">Gerenciamento Típicos</a>
+                                        {% endif %}
 
-                            {% if user_info.A1CalcCabosMT %}
-                                <a class="collapse__sublink" href="/app/calc_cabos/a1calccabosmt/">Calculadora MT</a>
-                            {% endif %}
+                                        {% if user_info.A1ProUserCtrl %}
+                                            <a class="collapse__sublink" href="/app/eletrica/ControleUser/redirect">Controle Usuário</a>
+                                        {% endif %}
 
-                            {% if user_info.ProjectControlCalcCabos %}
-                                <a class="collapse__sublink" href="/app/calc_cabos/projectcontrolcc/">Controle de Projetos</a>
+                                        {% if user_info.A1InfoCabos %}
+                                            <a class="collapse__sublink" href="/app/eletrica/InfoCabos/">InfoCabos</a>
+                                        {% endif %}
+                                    </ul>
+                                </div>
                             {% endif %}
+                            {% if user_info.A1CalcCabos or user_info.A1CalcCabosMT or user_info.ProjectControlCalcCabos %}
+                                <div class="nav__link1 collapse_nav">
+                                    <img src="/static/js/ionicons_5_1_2/src/svg/calculator-outline.svg" class="nav__icon">
+                                    <span class="nav__name">Calculadoras</span>
+                                    <ion-icon name="chevron-down-outline" class="collapse__link"></ion-icon>
+                                    <ul class="collapse__menu_t">
+                                        {% if user_info.A1CalcCabos %}
+                                            <a class="collapse__sublink" href="/app/calc_cabos/a1calccabos/">Calculadora BT</a>
+                                        {% endif %}
 
-                            {% if user_info.GerarTipicos %}
-                                <a class="collapse__sublink" href="/app/eletrica/gerar_tipicos/">Gerar Lista de Materiais</a>
+                                        {% if user_info.A1CalcCabosMT %}
+                                            <a class="collapse__sublink" href="/app/calc_cabos/a1calccabosmt/">Calculadora MT</a>
+                                        {% endif %}
+
+                                        {% if user_info.ProjectControlCalcCabos %}
+                                            <a class="collapse__sublink" href="/app/calc_cabos/projectcontrolcc/">Controle de Projetos</a>
+                                        {% endif %}
+                                    </ul>
+                                </div>
                             {% endif %}
-
-                            {% if user_info.PriceCalcCabos %}
-                                <a class="collapse__sublink" href="/app/calc_cabos/price_cable/">Preço de Cabos</a>
-                            {% endif %}
-
-                            {% if user_info.GerenciarTipicos %}
-                                <a class="collapse__sublink" href="/app/eletrica/GerenciarTipicos/">Gerenciamento Típicos</a>
-                            {% endif %}
-
-                            {% if user_info.A1ProUserCtrl %}
-                                <a class="collapse__sublink" href="/app/eletrica/ControleUser/redirect">Controle Usuário</a>
-                            {% endif %}
-
-                            {% if user_info.A1InfoCabos %}
-                                <a class="collapse__sublink" href="/app/eletrica/InfoCabos/">InfoCabos</a>
-                            {% endif %}
-
                         </ul>
                     </div>
                 {% endif %}
 
-                {% if user_info.A1Energia %}
+                {% if user_info.A1Energia_ %}
                     <div class="nav__link collapse_nav" id="energia">
                         <img src="/static/js/ionicons_5_1_2/src/svg/flash-outline.svg" class="nav__icon">
                         <span class="nav__name">Energia</span>

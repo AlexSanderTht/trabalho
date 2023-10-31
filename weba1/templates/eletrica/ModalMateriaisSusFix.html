@@ -38,14 +38,13 @@
 
         </div>
       </div>
-      <div class="modal-footer ">
-        <div class="grid d-flex align-self-start mr-auto p-1">
-            <button type="button" class="btn btn-dark shadow mr-2 efeitbotl" onclick="$('#modal_materiais_codigos_gt').modal('hide');window.location.reload()">Fechar</button>
-            <button type="button" class="btn btn-secondary shadow efeitbotl" onclick="ClearMateriaisCodGt()">Limpar</button>
+        <div class="modal-footer">
+            <div class="grid d-flex align-self-start mr-auto">
+                <button type="button" class="btn btn-success" onclick="SendDatasMaterialCod()" style="">Adicionar/Alterar</button>
+            </div>
+                <button type="button" class="btn btn-warning"  onclick="ClearMateriaisCodGt()">Limpar</button>
+                <button type="button" class="btn btn-danger"  onclick="DeleteMaterialCod()">Excluir</button>
         </div>
-        <button type="button" class="btn btn-danger shadow  efeitbotl" onclick="DeleteMaterialCod()">Remover</button>
-        <button type="button" class="btn  shadow efeitbote" onclick="SendDatasMaterialCod()">Adicionar/Alterar</button>
-      </div>
     </div>
   </div>
 </div>

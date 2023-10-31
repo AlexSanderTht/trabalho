@@ -41,6 +41,7 @@ class A1Rev(View):
         tipo_lista = request.POST.get('options')
         seq = request.POST.get('sequence')
         task = rev_xlsx.delay(arq1, arq2, key1, key2, tipo_lista=tipo_lista, seq=seq)
+        #task = rev_xlsx(arq1, arq2, key1, key2, tipo_lista=tipo_lista, seq=seq, debug=True)
         save_task_user_id(task)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})

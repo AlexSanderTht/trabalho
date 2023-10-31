@@ -5,7 +5,6 @@
 <title>A1pro</title>
 {% endblock %}
 {% block help %}
-
     <br><br>
     <h6><small>Opção "Controladoria" Nesta opção você irá revisar somente listas da controladoria.</small></h6>
     <br><br>
@@ -194,11 +193,12 @@
                                     <a class="dropdown-item" id="criterio-formacao-tag-dropdown" onclick="verify_selects_show_modal('criterios_tag'); working_with_nav_menu('crit-tag-alimentacao',['crit-tag-alimentacao', 'crit-tag-sinal', 'crit-tag-acessorio', 'crit-tag-neutro', 'crit-tag-terra']);FillFTagExistsInOs();">Critério Formação TAG</a>
                                     <a class="dropdown-item" id="codigos-a1mat-dropdown"  onclick="get_page_a1_mat()" >Códigos - A1MAT</a>
                                     <a class="dropdown-item" id="method-calc-dropdown" onclick="ShowDistMedia()">Distância Média</a>
+                                    <a class="dropdown-item" id="config-calc-cabos-dropdown" onclick="FillFuncsAndShowModalConfigCC()">Configuração Calc Cabos</a>
                                     <a class="dropdown-item" id="lista-de-cabos-dropdown" onclick="OpenScreenListaCabos()">Lista de Cabos</a>
 <!--                                    <a class="dropdown-item" id="contagem-cabos-dropdown" data-toggle="modal" data-target="#contagemcabos">Contagem de Cabos</a>-->
                                     <a class="dropdown-item" id="bobinas-dropdown" onclick="window.open('/app/eletrica/a1pro/Bobinas/', '_self')">Bobinas</a>
 <!--                                    <a class="dropdown-item" id="setup-cabos-dropdown" href="#">Setup Cabos</a>-->
-                                    <a class="dropdown-item" id="config-calc-cabos-dropdown" onclick="FillFuncsAndShowModalConfigCC()">Configuração Calc Cabos</a>
+
                                 </div>
                             </div>
 
@@ -210,6 +210,7 @@
                                     <a class="dropdown-item" id="gerenciar-tags-tipicos-dropdown" onclick="screenGerenciarTagsTipicos()">Gerenciar TAG's Típicos Sup. e Band.</a>
                                     <a class="dropdown-item" id="controle-tipicos-doc-dropdown" onclick="ScreenControleTipicos()">Controle de Tipicos Sup. e Band.</a>
                                     <a class="dropdown-item" id="controle-tipicos-forca-control-dropdown" onclick="ScreenControleTipicosForcaControle()">Controle de Típicos Força e Controle</a>
+                                    <a class="dropdown-item" id="gerenciar-talas-chumbs-os-dropdown" onclick="ShowScreenGerenciarTalasChumbs()">Gerenciar Talas e Chumbadores OS</a>
                                 </div>
                             </div>
 
@@ -230,6 +231,10 @@
                                     <a class="dropdown-item" id="gerar-tipicos-doc-dropdown" onclick="ScreenGerarTipicosDoc()">Gerar Tipicos</a>
                                     <a class="dropdown-item" id="list-mat-doc-dropdown" onclick="ShowScreenListaMateriais()">Lista de Materiais Sup. e Band.</a>
                                     <a class="dropdown-item" id="cad-plano-corte-dropdown" onclick="ScreenCadastroPlanoDeCorte()">Cadastro de Plano de Corte</a>
+                                    <a class="dropdown-item" id="list-mat-plano-corte-dropdown" onclick="ExportacaoListaMateriaisPlanoDeCorte()">Lista de Materiais Cabos e Terminais</a>
+                                    <a class="dropdown-item" id="gera-book-excel" onclick="MemorialBookExcel(document.getElementById('pro-os').value)">Memorial Cálculo Excel</a>
+                                    <a class="dropdown-item" id="gera-book-pdf" onclick="$('#bookpdf').modal('show')">Memorial Cálculo PDF</a>
+                                    <a class="dropdown-item" id="gera-lista-motores" onclick="ListaDeMotores(document.getElementById('pro-os').value)">Lista de Motores</a>
                                 </div>
                             </div>
 
@@ -242,14 +247,56 @@
 <!--                                </div>-->
 <!--                            </div>-->
 
+                            {% load poll_extras %}
+                            {% verify_tool as user_info %}
+                            {% if user_info.A1ProControl %}
+                                <a class="btn btn-secondary" href="/app/eletrica/a1procontrol/">A1 Pro Control</a>
+                            {% endif %}
+
                             <!-- Botão de debug do a1pro-->
                             <button type="button" class="btn btn-warning" onclick="DebugA1Pro()">Debug A1Pro</button>
-
                             <!-- Fim Botão de debug do a1pro-->
                         </div>
                     </div>
 
                     {% include './ModalTipoCaboFuncao.html' %}
+
+                    <div class="modal" id="bookpdf" tabindex="-1" role="dialog" aria-labelledby="motoracessoriosLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content" style="width: 700px; margin-top: 115px; ">
+                                <div class="w3-container modal-value">
+                                    {% include './gera_book_pdf.html' %}
+                                    {% block bookpdf %}
+                                    {% endblock %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal" id="bookexcel" tabindex="-1" role="dialog" aria-labelledby="motoracessoriosLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content" style="width: 700px; margin-top: 115px; ">
+                                <div class="w3-container modal-value">
+                                    {% include './gera_book_excel_memorial.html' %}
+                                    {% block book_excel_memorial %}
+                                    {% endblock %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal" id="booklistamotores" tabindex="-1" role="dialog" aria-labelledby="motoracessoriosLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content" style="width: 700px; margin-top: 115px; ">
+                                <div class="w3-container modal-value">
+                                    {% include './GeraBookListaMotores.html' %}
+                                    {% block book_lista_motores_memorial %}
+                                    {% endblock %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
 
                     <!--Inicio cadastro_os-->
                     <div class="modal fade" id="cadastro" tabindex="-1" role="dialog" aria-labelledby="cadastroLabel"
@@ -743,8 +790,8 @@
                           <div class="modal-body" id="content-modal-del">
                           </div>
                           <div class="modal-footer">
-                            <button type="button" class="btn btn-danger" onclick="$('#modal-del').modal('hide')">Cancelar</button>
-                            <button type="button" class="btn btn-success" onclick="del_cub()">Excluir</button>
+                            <button type="button" class="btn btn-warning" onclick="$('#modal-del').modal('hide')">Cancelar</button>
+                            <button type="button" class="btn btn-danger" onclick="del_cub()">Excluir</button>
                           </div>
                         </div>
                       </div>
@@ -764,13 +811,39 @@
                           <div class="modal-body" id="content-modal-del-gav">
                           </div>
                           <div class="modal-footer">
-                            <button type="button" class="btn btn-danger" onclick="$('#modal-del-gav').modal('hide')">Cancelar</button>
-                            <button type="button" class="btn btn-success" onclick="del_gav()">Excluir</button>
+                            <button type="button" class="btn btn-warning" onclick="$('#modal-del-gav').modal('hide')">Cancelar</button>
+                            <button type="button" class="btn btn-danger" onclick="del_gav()">Excluir</button>
                           </div>
                         </div>
                       </div>
                     </div>
                     <!-- Fim modal verificação de exclusão gav -->
+
+                    <!------------------ inicio Campo modal duplicata Colaborador ------------------>
+                    <div class="modal fade" id="modal_loading_list_material">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content bordas">
+                                <div class="modal-header position-relative">
+                                    <h4 class="modal-title text-center w-100 text-danger">Atenção</h4>
+                                    <button type="button" class="close position-absolute" style="right: 5%" data-dismiss="modal"><span>×</span></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div id="progress-box-list-material-plan-corte" class="col-lg-12 mt-3 font_size_0_8 mb-3" hidden>
+                                        <div id="load-gif-list-material-plan-corte" style="width: 0%;height: 30px;">
+                                            <img id="gif-progress-list-material-plan-corte" class="float-right" style="height: 40px;" src="{% static 'run-sonic.gif' %}" alt="GIF progress-bar">
+                                            <img hidden id="gif-success-list-material-plan-corte" class="float-right" style="height: 40px;" src="{% static 'sonic-success.gif' %}" alt="GIF complete-progress-bar">
+                                        </div>
+                                        <div class='progress-wrapper text-center'>
+                                            <div id='progress-bar-list-material-plan-corte' class='bordas progress-bar progress-bar-striped progress-bar-animated' style="background-color: #68a9ef; width: 0%;">&nbsp;</div>
+                                        </div><br>
+                                        <div id="progress-bar-message-list-material-plan-corte" class="text-center">Aguardando a Inicialização da tarefa ...</div>
+                                    </div>
+                                    <hr>
+                                    <img src="{% static 'digitando.gif' %}">
+                                </div>
+                            </div>
+                        </div>
+                     </div><!------------------ Fim Campo modal duplicata Colaborador ------------------>
 
                     <!-- Modal de Warning feito para usar no a1pro, facilmente manipulado com js-->
                     {% include './modal_warning.html' %}
