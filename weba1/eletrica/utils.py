@@ -4645,7 +4645,7 @@ def percorre_excel_e_trata_dados(self, os_num, file, debug=False):
         if document_xlsx.empty:
             return {'error': 'Arquivo vazio, favor preencher antes de importar para ferramenta!'}
         document_xlsx.drop(index=document_xlsx.index[0], axis=0, inplace=True)
-        #df_codigos = document_xlsx.dropna(axis=1, how='all')
+        df_codigos = document_xlsx
         define_dict_cod = {'FUNCAO': 100, 'UNIPOLAR': 10, 'BIPOLAR': 10, 'TRIPOLAR': 10,
                            'TETRAPOLAR': 10, 'PENTAPOLAR': 10, 'SHIELD': 10,
                            'NOME SINAIS': 11, 'CODIGO SINAIS': 11, 'NOME ACESSORIOS': 11,
