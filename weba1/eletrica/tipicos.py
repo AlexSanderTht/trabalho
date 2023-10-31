@@ -229,13 +229,14 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
                 estrutura_df[key_unid_estrutura_df].append(return_data_field_in_tb_material('material_unit', nome_material))
                 estrutura_df[key_quant_estrutura_df].append(convert_to_float(itens_materiais[name_block_tipico_quant]))
                 total_material = convert_to_float(itens_materiais[name_block_tipico_quant]) * convert_to_float(dict_quant_total[nome_tipico])
-                estrutura_df[key_total_estrutura_df].append(ceil(total_material))
+                estrutura_df[key_total_estrutura_df].append(total_material)
         df = pd.DataFrame(estrutura_df)
         lista_df.append(df)
         lista_todos_df = pd.concat(lista_df)
         soma_quant_coda1 = lista_todos_df.groupby([key_coda1_estrutura_df, key_desc_estrutura_df,
                                                    key_unid_estrutura_df, key_cod_cliente_estrutura_df])[
             [key_total_estrutura_df]].sum().reset_index()
+        soma_quant_coda1[key_total_estrutura_df] = [ceil(i)for i in soma_quant_coda1[key_total_estrutura_df]]
         if not debug:
             progress = ProgressRecorder(percorre_dwg)
             progress.set_progress(3, 4, 'Preenchendo Excel')
