@@ -1475,7 +1475,15 @@ class ConfigCodigosA1MAT(View):
         func = TbFuncaoOs.objects.filter(tb_fos_id_os=os_num)
         sin = TbSinaisOs.objects.filter(tb_sos_id_os_p=os_num)
         acess = TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p=os_num)
-        context = {'Funcao': func, 'Sinais': sin, 'Acessorios': acess, 'Secao': dict_secao_cod_a1mat}
+        obj_terra_neutro = TbImportacaoCabos.objects.filter(tb_imp_cabos_id_os=os_num)
+        if obj_terra_neutro.exists():
+            obj_terra_neutro = obj_terra_neutro[first_element_queryset]
+            cod_terra = obj_terra_neutro.tb_imp_cabos_cod_terra
+            cod_neutro = obj_terra_neutro.tb_imp_cabos_cod_neutro
+        else:
+            cod_terra = ''
+            cod_neutro = ''
+        context = {'Funcao': func, 'Sinais': sin, 'Acessorios': acess, 'Secao': dict_secao_cod_a1mat, 'cod_terra': cod_terra, 'cod_neutro': cod_neutro}
 
         return render(request, 'eletrica/codigos_a1mat.html', context=context)
 
