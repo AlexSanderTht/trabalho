@@ -99,8 +99,12 @@ def return_tb_os(num_os, register=True, **kwargs):
     :return: Retorna TbServiceOrder
     """
 
-    tb_os = TbServiceOrder.objects.get(tb_so_num=num_os)  # pesquisa os no A1hub
-    tb_os_pro = TbOsProjeto.objects.filter(tb_os_p_id_os=tb_os.pk)  # pesquisa os no A1pro
+    tb_os = TbServiceOrder.objects.filter(tb_so_num=num_os)  # pesquisa os no A1hub
+    if tb_os.exists():
+        tb_os = tb_os[first_element_queryset]
+    else:
+        tb_os = None
+    tb_os_pro = TbOsProjeto.objects.filter(tb_os_p_num=num_os)  # pesquisa os no A1pro
     # caso não haja algum registro cria-se um registro com valores default
     if register:
         if tb_os_pro:
