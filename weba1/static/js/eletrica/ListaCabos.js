@@ -65,6 +65,7 @@ function FillFormsDatasCabo(datas_cabo){
     document.getElementById('DistCalcListCabos').value = datas_cabo['dist_calc']
     document.getElementById('DistRotaPdms').value = datas_cabo['dist_rota']
     document.getElementById('RotaListCabos').value = datas_cabo['rota']
+    document.getElementById('bobina').value = datas_cabo['bobina']
 }
 
 async function FillLigsPerTypeEqp(tipo_eqp){
