@@ -207,7 +207,7 @@
 
             <div class="row mt-1 ml-1">
                 <div class="col-lg-6 text-left pr-0">
-                    <label for="fator_de_potencia_nominal">Fator de potencia em regime:</label>
+                    <label for="fator_de_potencia_nominal">Fator de potência em regime:</label>
                 </div>
                 <div class="col-lg-4 ml-1 pr-0">
                     <input type="number" step="0.1" class="form-control" id="fator_de_potencia_nominal" onkeyup="VerifyFormsCalcBt(this.id, 0, 1)" onchange="CalcPotenciaAparente()">
@@ -287,13 +287,25 @@
             </div>
             <div class="container-fluid rounded bg-secondary my-2" hidden id="card_datas_calc_mt">
                 <div class="row col-12 d-flex justify-content-center">
-                    <i class="text-white">Seção Calculada: </i> <span id="sec_calc_mt"></span>
+                    <i class="text-white">Seção Calculada:</i>
+                    <span class="ml-2" id="sec_calc_mt"></span>
                 </div>
 
                 <div class="row col-12 d-flex justify-content-center">
-                    <i class="text-white">Quantidade de cabos: </i> <span id="qnt_calc_mt"></span>
+                    <i class="text-white">Quantidade de cabos:</i>
+                    <span class="ml-2" id="qnt_calc_mt"></span>
                 </div>
             </div>
+            <div class="container-fluid bg-secondary rounded ml-2 mt-2" hidden id="card_datas_criterio_dimen_mt">
+                    <div class="col-12" style="padding: 0">
+                        <div class="col font-italic text-white">
+                            Critério de Dimensionamento:
+                        </div>
+                    </div>
+                    <div class="col-12 mt-1">
+                        <div class="col font-italic" id="card_sec_criterio_dimen_mt"></div>
+                    </div>
+                </div>
 
             <div class="row mt-1" id="row_tipo_partida" hidden>
                 <div class="col-lg-4 text-left pr-0">
