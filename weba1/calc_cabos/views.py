@@ -535,7 +535,7 @@ class DatasCard(View):
 class DatasCardMt(View):
     def get(self, request, id_calc):
         ObjCalc = TbCalculosMt.objects.get(pk=id_calc)
-        return JsonResponse({'sec_calc': ObjCalc.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_sec_nom.tb_sec_nc_mm2, 'qnt': ObjCalc.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_num_condutores})
+        return JsonResponse({'sec_calc': ObjCalc.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_sec_nom.tb_sec_nc_mm2, 'qnt': ObjCalc.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_num_condutores, 'criterio': ObjCalc.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_criterio})
 
 
 class DownloadMemorialBt(View):
