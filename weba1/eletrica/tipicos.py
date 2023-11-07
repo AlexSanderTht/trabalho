@@ -458,9 +458,11 @@ def create_excel_sheets_separated(dir_workbook_base, max_row, temp_path):
     dir_wb_abas = os.path.join(temp_path, f'abas_tipicos_geracao_{time_now}.xlsx')
     shutil.copy(pasta_atual, dir_wb_abas)
     wb_abas = create_sheets_and_insert_header(map_sheet_cols.keys(), sheet_rev, max_col_base, dir_wb_abas, dir_workbook_base)
+    name_abas_using = set()
     for row in range(10, max_row):
         cod_a1 = sheet_rev.range((row, index_col_cod_a1_tipicos)).value
         for sheet_name in map_sheet_cols:
+            name_abas_using.add(sheet_name)
             if cod_a1 in map_sheet_cols[sheet_name]:
                 count_sheets[sheet_name] += 1
                 index_row = get_row_number_insert_in_sheet(dir_wb_abas, sheet_name)
@@ -470,6 +472,10 @@ def create_excel_sheets_separated(dir_workbook_base, max_row, temp_path):
 
     # criar uma lista com o nome das planilhas que não são a CAPA
     list_name_sheets_not_capa = [sheet.name for sheet in wb_abas.sheets if sheet.name != 'CAPA']
+    list_sheets_delete = list()
+    for name_sheet in list_name_sheets_not_capa:
+        if name_sheet not in name_abas_using:
+            list_sheets_delete.append(name_sheet)
 
     # mover a planilha CAPA para a posição correta
     try:
@@ -487,7 +493,10 @@ def create_excel_sheets_separated(dir_workbook_base, max_row, temp_path):
             for index_col in range(1, sheet_base.api.UsedRange.Columns.Count + 1):
                 sheet.api.Columns(index_col).ColumnWidth = sheet_base.api.Columns(index_col).ColumnWidth
 
-    # salvar o workbook modificado
+    for name_sheet in list_sheets_delete:
+        for sheet in wb_abas.sheets:
+            if name_sheet in sheet.name:
+                sheet.delete()
 
     wb_abas.save(dir_wb_abas)
     wb_abas.close()
@@ -496,7 +505,6 @@ def create_excel_sheets_separated(dir_workbook_base, max_row, temp_path):
         fill_datas_in_capa_abas(i, workbook.worksheets[0], capa_base[f"O{line_start_fill_datas_capa + i}"].value)
     workbook.save(dir_wb_abas)
     workbook.close()
-
     wb_base.app.quit()
     # wb_abas_xl = load_workbook(dir_wb_abas)
     # sheet_remove = wb_abas_xl.worksheets[-1]
