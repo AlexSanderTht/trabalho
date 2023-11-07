@@ -236,7 +236,7 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
         soma_quant_coda1 = lista_todos_df.groupby([key_coda1_estrutura_df, key_desc_estrutura_df,
                                                    key_unid_estrutura_df, key_cod_cliente_estrutura_df])[
             [key_total_estrutura_df]].sum().reset_index()
-        soma_quant_coda1[key_total_estrutura_df] = [ceil(i)for i in soma_quant_coda1[key_total_estrutura_df]]
+        soma_quant_coda1[key_total_estrutura_df] = [ceil(i) for i in soma_quant_coda1[key_total_estrutura_df]]
         if not debug:
             progress = ProgressRecorder(percorre_dwg)
             progress.set_progress(3, 4, 'Preenchendo Excel')
@@ -337,7 +337,10 @@ def create_excel_rev0_lst_mat(df, dir_template, tmp, lst_files_errors=None):
         for col in row.index:
             for index_col in map_index_cols_tipicos[col]:
                 align = alignment_desc if index_col == index_col_desc_tipicos else alignment_geral
-                sheet.cell(row=row_excel, column=index_col, value=row[col])
+                if 'TOTAL' in col:
+                    sheet.cell(row=row_excel, column=index_col, value=row[col]).number_format = '0'
+                else:
+                    sheet.cell(row=row_excel, column=index_col, value=row[col])
                 sheet.cell(row=row_excel, column=index_col).border = border_format
                 sheet.cell(row=row_excel, column=index_col).alignment = align
                 if dict_row['TOTAL'] == 0 or dict_row['TOTAL'] == '0':
@@ -346,7 +349,7 @@ def create_excel_rev0_lst_mat(df, dir_template, tmp, lst_files_errors=None):
     max_row_sheet_rev = df.shape[0] + line_start_tipicos
     sheet.print_area = "A1:K" + str(max_row_sheet_rev - 1)
     fill_datas_in_capa(0, workbook.worksheets[0])
-    create_ref_dates_in_rev_cols(workbook)
+    #create_ref_dates_in_rev_cols(workbook)
     time_now = datetime.now().strftime('%H-%M-%S')
     dir_wb_base = os.path.join(tmp, f'lista de tipicos_{time_now}.xlsx')
     workbook.save(dir_wb_base)
@@ -385,6 +388,24 @@ def fill_datas_in_capa(rev_num, sheet_capa):
     line_insert = line_start_fill_datas_capa + rev_num
     sheet_capa.cell(row=line_insert, column=index_col_num_rev_capa).value = rev_num
     sheet_capa.cell(row=line_insert, column=index_col_data_capa).value = datetime.now().strftime('%d/%m/%Y')
+
+
+def fill_datas_in_capa_abas(rev_num, sheet_capa, data):
+    """
+    Insere a data da nova revisao na capa
+    Parameters
+    ----------
+    rev_num: Numero da revisao
+    sheet_capa: Capa
+
+    Returns
+    -------
+
+    """
+    line_insert = line_start_fill_datas_capa + rev_num
+    sheet_capa.cell(row=line_insert, column=index_col_num_rev_capa).value = rev_num
+    sheet_capa.cell(row=line_insert, column=index_col_data_capa).value = data
+
 
 
 def fill_datas_in_capa_xlwings(rev_num, sheet_capa):
@@ -431,6 +452,11 @@ def create_excel_sheets_separated(dir_workbook_base, max_row, temp_path):
     count_sheets = {sheet_name: 0 for sheet_name in map_sheet_cols}
     max_col_base = load_workbook(dir_workbook_base).worksheets[1].max_column
     wb_abas.close()
+    # Caminho do template excel
+    pasta_atual = r'C:\A1fer\htdocs\a1ferramentas\templates\eletrica\template_lista_materiais_abas.xlsx'
+    # Copia o arquivo template para a nova pasta
+    dir_wb_abas = os.path.join(temp_path, f'abas_tipicos_geracao_{time_now}.xlsx')
+    shutil.copy(pasta_atual, dir_wb_abas)
     wb_abas = create_sheets_and_insert_header(map_sheet_cols.keys(), sheet_rev, max_col_base, dir_wb_abas, dir_workbook_base)
     for row in range(10, max_row):
         cod_a1 = sheet_rev.range((row, index_col_cod_a1_tipicos)).value
@@ -441,9 +467,6 @@ def create_excel_sheets_separated(dir_workbook_base, max_row, temp_path):
                 sheet_rev.range((row, 1), (row, max_col_base)).copy(wb_abas.sheets[sheet_name].range((index_row, 1), (index_row, max_col_base)))
                 wb_abas.sheets[sheet_name].range(f'A{index_row}').value = count_sheets[sheet_name]
                 wb_abas.save()
-
-    # remover a última planilha
-    wb_abas.sheets[-1].delete()
 
     # criar uma lista com o nome das planilhas que não são a CAPA
     list_name_sheets_not_capa = [sheet.name for sheet in wb_abas.sheets if sheet.name != 'CAPA']
@@ -465,8 +488,16 @@ def create_excel_sheets_separated(dir_workbook_base, max_row, temp_path):
                 sheet.api.Columns(index_col).ColumnWidth = sheet_base.api.Columns(index_col).ColumnWidth
 
     # salvar o workbook modificado
+
     wb_abas.save(dir_wb_abas)
-    wb_abas.app.quit()
+    wb_abas.close()
+    workbook = load_workbook(dir_wb_abas)
+    for i in range(0, 5):
+        fill_datas_in_capa_abas(i, workbook.worksheets[0], capa_base[f"O{line_start_fill_datas_capa + i}"].value)
+    workbook.save(dir_wb_abas)
+    workbook.close()
+
+    wb_base.app.quit()
     # wb_abas_xl = load_workbook(dir_wb_abas)
     # sheet_remove = wb_abas_xl.worksheets[-1]
     # sheet_capa = wb_abas_xl['CAPA']
@@ -499,14 +530,52 @@ def cods_in_sheets(all_codes_a1):
     con, cursor = get_connection_db_materials()
     cursor.execute(query_id_j)
     id_j = cursor.fetchone()[first_element_queryset]
+    query_id_k = "select rule_id from tb_rule where rule_code = 'K' AND rule_name = 'INSTRUMENTAÇÃO';"
+    con, cursor = get_connection_db_materials()
+    cursor.execute(query_id_k)
+    id_k = cursor.fetchone()[first_element_queryset]
     for code_a1 in all_codes_a1:
         if 'J' in code_a1[first_element_list]:
             second_carac_cod = code_a1[1]
             query_name_sheet = f"select rule_name from tb_rule where rule_code = '{second_carac_cod}' and rule_owner = {id_j};"
             cursor.execute(query_name_sheet)
-            name_sheet = cursor.fetchone()[first_element_queryset].replace('/', ' E ')
-        else:
+
+            name_sheet = cursor.fetchone()[first_element_queryset].replace('/', ' E')
+            if name_sheet == 'DUTOS (ELETROCALHAS) E ACESSÓRIOS':
+                name_sheet = 'ELETROCALHAS E ACESSÓRIOS'
+            elif name_sheet == 'AUTOMACAO':
+                name_sheet = 'AUTOMAÇÃO'
+            elif name_sheet == 'ILUMINAÇÃO E TOMADAS E ACESSÓRIOS':
+                name_sheet = 'ELETRODUTOS E ACESSÓRIOS'
+            elif name_sheet == 'PAINEL E CAIXA E ACESSÓRIOS':
+                name_sheet = 'PAINEL CAIXA E ACESSÓRIOS'
+            elif name_sheet == 'PERFILADOS':
+                name_sheet = 'PERFILADOS E ACESSÓRIOS'
+            elif name_sheet == 'SECCIONADORAS, BOTOEIRAS E ACESSÓRIOS':
+                name_sheet = 'SECCION. BOTOEIRAS E ACESSÓRIOS'
+            elif name_sheet == 'SUPORTE MODULAR':
+                name_sheet = 'SUPORTE MODULAR E ACESSÓRIOS'
+            elif name_sheet == 'VOZ E DADOS,':
+                name_sheet = 'VOZ E DADOS'
+        elif 'K' in code_a1[first_element_list]:
+            second_carac_cod = code_a1[1]
+            query_name_sheet = f"select rule_name from tb_rule where rule_code = '{second_carac_cod}' and rule_owner = {id_k};"
+            cursor.execute(query_name_sheet)
+            name_sheet = cursor.fetchone()[first_element_queryset].replace('/', ' E')
+            if name_sheet == 'CHAVE DE POSIÇÃO (VÁLVULA ESFERA)':
+                name_sheet = 'CHAVE POSIÇÃO - VÁLVULA ESFERA'
+            elif name_sheet == 'VÁLVULAS ON EOFF':
+                name_sheet = 'VÁLVULAS ON-OFF'
+            elif name_sheet == 'MANGUEIRAS':
+                name_sheet = 'MANGUEIRA'
+            elif name_sheet == 'PREPARAÇAO DE AR':
+                name_sheet = 'PREPARAÇÃO DE AR'
+            elif name_sheet == 'VÁLVUVLAS DE CONTROLE':
+                name_sheet = 'VÁLVULAS DE CONTROLE'
+        elif 'M' in code_a1[first_element_list]:
             name_sheet = 'PERFIS E ELEMENTOS DE FIXAÇÃO'
+        else:
+            name_sheet = 'OUTROS'
         if len(name_sheet) > 31:
             name_sheet = name_sheet[:30]
         if not name_sheet in names_sheets:
@@ -532,22 +601,21 @@ def create_sheets_and_insert_header(list_sheets, sheet_base, max_column_sheet_ba
     xlwings.Book com as abas criadas e cabeçalhos colados
 
     """
-    for sheet_name in list_sheets:
-        wb_abas = xw.Book(dir_wb_abas, update_links=False)
-
-        wb_abas.sheets.add(sheet_name)
-        new_sheet_created = wb_abas.sheets[sheet_name]
-        sheet_base.range((1, 1), (9, max_column_sheet_base)).copy(new_sheet_created.range((1, 1), (9, max_column_sheet_base)))
-        new_sheet_created.range('C5:D6').value = sheet_name
-        #new_sheet_created.range(f'F10:A15000').number_format = '0'
-        wb_abas.save()
-        wb_abas.close()
-        # wb_base_px = load_workbook(dir_wb_base)
-        # wb_abas_px = load_workbook(dir_wb_abas)
-        # for index_col in range(1, max_column_sheet_base + 1):
-        #     wb_abas_px[sheet_name].column_dimensions[get_column_letter(index_col)].width = wb_base_px.worksheets[1].column_dimensions[get_column_letter(index_col)].width
-        # wb_abas_px.save(dir_wb_abas)
-
+    # for sheet_name in list_sheets:
+    #     wb_abas = xw.Book(dir_wb_abas, update_links=False)
+    #
+    #     wb_abas.sheets.add(sheet_name)
+    #     new_sheet_created = wb_abas.sheets[sheet_name]
+    #     sheet_base.range((1, 1), (9, max_column_sheet_base)).copy(new_sheet_created.range((1, 1), (9, max_column_sheet_base)))
+    #     new_sheet_created.range('C5:D6').value = sheet_name
+    #     #new_sheet_created.range(f'F10:A15000').number_format = '0'
+    #     wb_abas.save()
+    #     wb_abas.close()
+    #     # wb_base_px = load_workbook(dir_wb_base)
+    #     # wb_abas_px = load_workbook(dir_wb_abas)
+    #     # for index_col in range(1, max_column_sheet_base + 1):
+    #     #     wb_abas_px[sheet_name].column_dimensions[get_column_letter(index_col)].width = wb_base_px.worksheets[1].column_dimensions[get_column_letter(index_col)].width
+    #     # wb_abas_px.save(dir_wb_abas)
 
     return xw.Book(dir_wb_abas, update_links=False)
 
@@ -654,6 +722,7 @@ def dataframe_comp_rev_with_status_in_cells(df_file_ant, df_file_sup, rev_num):
         if not search_code_df_sup.empty:
             for index_sup, row_search in search_code_df_sup.iterrows():
                 if int(row_search[new_rev.columns[-1]]) > 0:
+                    value_actual_quant = row[new_rev.columns[-1]]
                     balance = row_search[new_rev.columns[-1]] - row[new_rev.columns[-1]]
                     row[new_rev.columns[index_col_new_rev]] = balance
                     total_sup = row_search['TOTAL']
@@ -664,6 +733,8 @@ def dataframe_comp_rev_with_status_in_cells(df_file_ant, df_file_sup, rev_num):
                                 status = 'deleted'
                             if total_sup == 0 and status == 'same':
                                 status = 'deleted_same'
+                            if index_col == index_col_new_rev and (balance == 0 or balance == '0'):
+                                status = 'same'
                             row[new_rev.columns[index_col]] = dumps({key_value_cell_comp_rev: row_search[new_rev.columns[index_col]] if index_col!=index_col_new_rev else row[new_rev.columns[index_col]], key_status_cell_comp_rev: status})
                         else:
                             row[new_rev.columns[index_col]] = dumps({key_value_cell_comp_rev: row[new_rev.columns[index_col]], key_status_cell_comp_rev: 'same'})
@@ -798,7 +869,7 @@ def create_excel_comp_revs(df_comp_rev, dir_file_rev_ant, rev_num):
     sheet_new_rev_px.name = 'Lista Materiais'
     format_header_refs_cover_strange(wb_new_rev_px)
     fill_datas_in_capa_xlwings(rev_num, wb_new_rev_px.sheets[0])
-    create_ref_dates_in_rev_cols_xlwings(wb_new_rev_px)
+    #create_ref_dates_in_rev_cols_xlwings(wb_new_rev_px)
     wb_new_rev_px.app.read_only = False
     wb_new_rev_px.save(dir_file_new_rev)
     return tmp, dir_file_new_rev
