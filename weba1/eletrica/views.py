@@ -1618,6 +1618,15 @@ class CadastraTerraNeutro(View):
 
 
 class CadastraTerminais(View):
+    def get(self, request):
+        sec_terminal = request.GET.get('sec_terminal').replace(',', '.')
+        try:
+            code_term = model_to_dict(TbImportacaoTerminais.objects.get(tb_imp_term_id_os__tb_os_p_num=request.COOKIES['OS'],
+                                                             tb_imp_term_sec=float(sec_terminal)))
+            return JsonResponse({'return':code_term})
+        except:
+            return JsonResponse({'return': ''})
+
     def post(self, request):
         dados = json.loads(request.POST.get('SalvaTerminais'))
         try:
@@ -3298,10 +3307,7 @@ class PlanoDeCorte(View):
                             if not tb_lista_tag.exists():
                                 return JsonResponse({'error': "Cabos não encontrados."})
                             else:
-                                list_tags = [
-                                    {key: value if value is not None else 'null' for key, value in dict(item).items()}
-                                    for item in
-                                    TbListaCabosTags.objects.filter(tb_lc_tags_id_lc__in=tb_lista_tag).values()]
+                                list_tags = TbListaCabosTags.objects.filter(tb_lc_tags_id_lc__in=tb_lista_tag)
 
                                 # Verifica se não existe a TAG
                                 if not list_tags:
@@ -3362,14 +3368,16 @@ class PlanoDeCorteRender(View):
                             if not tb_lista_tag.exists():
                                 return JsonResponse({'error': "Cabos não encontrados."})
                             else:
-                                list_tags = [{key: value if value is not None else 'null' for key, value in dict(item).items()}
-                                             for item in TbListaCabosTags.objects.filter(tb_lc_tags_id_lc__in=tb_lista_tag).values()
-                                             if item['tb_lc_tags_tag_cabo'] not in tb_cabos_utilizados]
+                                list_tags = TbListaCabosTags.objects.filter(tb_lc_tags_id_lc__in=tb_lista_tag)
 
                                 # Verifica se não existe a TAG
                                 if not list_tags:
                                     return JsonResponse({'error': "TAG's não encontradas."})
                                 else:
+                                    list_tags = [{key: value if value is not None else 'null' for key, value in
+                                                  dict(item).items()}
+                                                 for item in list_tags.values()
+                                                 if item['tb_lc_tags_tag_cabo'] not in tb_cabos_utilizados]
                                     for item in list_tags:
                                         item['distance'] = get_distance_for_use_parameter(
                                             TbListaCabos.objects.get(
@@ -3386,6 +3394,7 @@ class PlanoDeCorteRender(View):
                                         item['config_bobina'] = f'|{data_id_class_isol}|{data_id_isol}|{data_id_sec}|{data_form_text}|'
 
                 # Cria Lista de Bobinas e cabos do plano de corte
+                rev_plan_corte = list(set([i.tb_plano_corte_cabos_rev for i in TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_area=tb_area[0].pk)]))
                 plan_corte = [
                     [i.pk,
                      i.tb_plano_corte_bobina_name,
@@ -3431,8 +3440,8 @@ class PlanoDeCorteRender(View):
                                 tb_lista_cabos_id=dict_list['tb_lc_tags_id_lc']
                             ).tb_lista_cabos_id_lig)
 
-
         return render(request, 'eletrica/PlanoDeCorte.html', context={'PlanoDeCorte': plan_corte,
+                                                                      'RevPlanoDeCorte': rev_plan_corte,
                                                                       'ItensLixeira': plan_corte_exclude,
                                                                       'ListaDeTags': list_tags,
                                                                       'LenghtItens': len(list_tags),
@@ -3444,12 +3453,13 @@ class PlanoDeCorteRender(View):
         dict_request = json.loads(request.POST.get('dict'))
         Os = request.COOKIES['OS']
         area = request.COOKIES['Area']
-        # tb_area = TbArea.objects.filter(tb_area_nome=area, tb_area_id_os_p__tb_os_p_num=Os)
-        # obj_area_plan = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area[0].pk)
-        # obj_area_plan.delete()
+        if dict_request == 'generate':
+            tb_area = TbArea.objects.filter(tb_area_nome=area, tb_area_id_os_p__tb_os_p_num=Os)
+            obj_area_plan = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area[0].pk)
+            obj_area_plan.delete()
         task = cadastro_de_bobinas_plano_de_corte.delay(Os, area, dict_request)
         # task = cadastro_de_bobinas_plano_de_corte(Os, area, dict_request, debug=True)
-        # save_task_user_id(task)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
 
@@ -3480,10 +3490,13 @@ class MemorialCalculoPDF(View):
 
 class DownloadPlanoDeCorte(View):
     def get(self, request, dir_file):
-        if dir_file == 'download':
-            Os = request.COOKIES['OS']
-            area = TbArea.objects.filter(tb_area_nome=request.COOKIES['Area'], tb_area_id_os_p__tb_os_p_num=Os)
-            dir_file = download_plano_de_corte(Os, area)
+        try:
+            if not isinstance(int(dir_file), str):
+                Os = request.COOKIES['OS']
+                area = TbArea.objects.filter(tb_area_nome=request.COOKIES['Area'], tb_area_id_os_p__tb_os_p_num=Os)
+                dir_file = download_plano_de_corte(Os, area, dir_file)
+        except:
+            ...
 
         path = f'C:\\A1fer\\htdocs\\Temp\\{dir_file}'
         with open(path, 'rb') as excel:
