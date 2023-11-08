@@ -468,6 +468,7 @@ def create_excel_sheets_separated(dir_workbook_base, max_row, temp_path):
                 index_row = get_row_number_insert_in_sheet(dir_wb_abas, sheet_name)
                 sheet_rev.range((row, 1), (row, max_col_base)).copy(wb_abas.sheets[sheet_name].range((index_row, 1), (index_row, max_col_base)))
                 wb_abas.sheets[sheet_name].range(f'A{index_row}').value = count_sheets[sheet_name]
+                wb_abas.sheets[sheet_name].print_area = f"A1:K{line_start_tipicos + count_sheets[sheet_name]}"
                 wb_abas.save()
 
     # criar uma lista com o nome das planilhas que não são a CAPA
