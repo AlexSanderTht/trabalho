@@ -6338,9 +6338,9 @@ def get_colors_cables_a1mat(code):
         cleaned_text = re.sub(pattern, '', textos_entre_parenteses)
         cleaned_text = cleaned_text[1:] if cleaned_text[0] == ' ' else cleaned_text
         cleaned_text = cleaned_text.replace('AZUL CLARO', 'AZUL-CLARO')
+        cleaned_text = cleaned_text.replace('AZUL-CLARA', 'AZUL-CLARO')
         cleaned_text = cleaned_text.replace('MARRON', 'MARROM')
         cleaned_text = cleaned_text.replace('VERMELHO', 'VERMELHA')
-
         cores = cleaned_text.split(',')
 
         # Substituir cada cor pela sua sigla no dicionário

@@ -151,11 +151,6 @@
                                         <!---------------- Início Conteiner para salvar ---------------->
                                         <div class="position-absolute d-flex justify-content-between w-100" style="bottom: 0.6rem; padding-right: 2.25rem;">
                                             <small class="form-text text-muted mr-auto">Árvore de visualização de Cabos.</small>
-                                            {% if not PlanoDeCorte %}
-                                                <button type="button" class="btn btn-primary btn-sm rounded-pill py-0 mt-1" onclick="SendValuesToRegistration('generate')">
-                                                    <i class="fa-solid fa-circle-check"></i> Gerar Plano
-                                                </button>
-                                            {% endif %}
                                         </div><!---------------- Fim Conteiner para salvar ---------------->
 
                                         <!------------------ Início Celery Progress ------------------>
@@ -278,12 +273,19 @@
                                 <div class="bd-callout bd-callout-default my-0 bg-light w-100 h-100 d-flex flex-column position-relative">
                                     <h6>Visualizar Cadastros</h6>
                                     {% if PlanoDeCorte %}
-                                    <div class="position-absolute" style="right: 1rem;">
-                                        <a href="/app/eletrica/a1pro/PlanoDeCorte/Render/DownloadPlanoDeCorte/download"
-                                           onclick="downloadPlanCorte()"
-                                           class="btn btn-secondary rounded-pill py-0">
-                                            <i class="fa-solid fa-file-arrow-down pr-2"></i>Baixar Plano
-                                        </a>
+                                    <div class="position-absolute" style="z-index: 2000; right: 1rem;">
+                                        <button onclick="restaurarAtualizacoes()" class="btn btn-sm btn-outline-dark" type="button">
+                                            <i class="fa-solid fa-right-left pr-2"></i>Restaurar
+                                        </button>
+                                        <!------------------ Início Revisao ------------------>
+                                        <button id="download_rev" class="btn btn-sm btn-outline-primary dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                            <i class="fa-solid fa-file-arrow-down pr-2"></i>Revisao
+                                        </button>
+                                        <div class="dropdown-menu dropdown-menu-right" aria-labelledby="download_rev" style="min-width: 0">
+                                            {% for rev in RevPlanoDeCorte %}
+                                            <a class="dropdown-item" onclick="downloadPlanCorte()" href="/app/eletrica/a1pro/PlanoDeCorte/Render/DownloadPlanoDeCorte/{{rev}}">Rev. {{rev}}</a>
+                                            {% endfor %}
+                                        </div><!------------------ Fim Revisao ------------------>
                                     </div>
                                     <div class="flex-grow-1 d-flex justify-content-center align-items-start mb-4 mt-2">
                                         <div class="d-flex align-items-start flex-column w-100 px-2 list-tags-bobina-container" id="bobinas_plan_corte">
@@ -406,14 +408,20 @@
                                                 <p id="text_block_plan" class="pl-2 text-white">Livre</p>
                                             </div>
 
-                                            <button id="btn_exclude_plan" type="button" class="btn btn-danger btn-sm rounded-pill py-0 mx-1"
+                                            <button id="btn_exclude_plan" type="button" class="btn btn-danger btn-sm rounded-pill py-0 ml-1"
                                                     onclick="toggleCardCableExclude()">
                                                 <i class="fa-solid fa-circle-xmark pr-2"></i>Cabos excluídos
                                             </button>
-                                            <button type="button" class="btn btn-success btn-sm rounded-pill py-0"
+                                            {% if not PlanoDeCorte %}
+                                                <button type="button" class="btn btn-primary btn-sm rounded-pill py-0 ml-1" onclick="SendValuesToRegistration('generate')">
+                                                    <i class="fa-solid fa-circle-check"></i> Gerar Plano
+                                                </button>
+                                            {% else %}
+                                            <button type="button" class="btn btn-success btn-sm rounded-pill py-0 ml-1"
                                                     onclick="SendValuesToRegistration('update')">
                                                 <i class="fa-solid fa-diagram-next pr-2"></i>Atualizar Plano
                                             </button>
+                                            {% endif %}
                                         </div>
                                     </div>
                                     {% else %}
@@ -967,31 +975,33 @@
     // --------------------- Aplica paginação as TAG's ---------------------//
     function paginationTagsListCabos() {
         let lista_tags = {{ ListaDeTags | safe }}
-        $('#pagination-tags-cabos-container').pagination({
-            dataSource: lista_tags, // Substitua por sua fonte de dados real
-            pageSize: 10, // Quantidade de cards exibidos por página
-            autoHidePrevious: true,
-            autoHideNext: true,
-            showSizeChanger: true,
-            callback: function (data, pagination) {
-                var container = $('#accordion');
+        if (lista_tags.length !== 0) {
+            $('#pagination-tags-cabos-container').pagination({
+                dataSource: lista_tags, // Substitua por sua fonte de dados real
+                pageSize: 10, // Quantidade de cards exibidos por página
+                autoHidePrevious: true,
+                autoHideNext: true,
+                showSizeChanger: true,
+                callback: function (data, pagination) {
+                    var container = $('#accordion');
 
-                // Limpa o campo dos cartões primeiramente
-                container.empty();
+                    // Limpa o campo dos cartões primeiramente
+                    container.empty();
 
-                // Preenche todos os cartões
-                let html = templateCardsTagCabo(data);
-                container.html(html);
-            },
-            afterRender: function () {
-                $('#container-list-tag-blocos li.paginationjs-prev').find('a').addClass('px-2  font_size_0_8 bg-transparent');
-                $('#container-list-tag-blocos li.paginationjs-page').find('a').addClass(' font_size_0_8 bg-transparent');
-                $('#container-list-tag-blocos li.paginationjs-next').find('a').addClass('px-2  font_size_0_8 bg-transparent');
-                $('#container-list-tag-blocos div.paginationjs').addClass('d-flex justify-content-between my-2');
-                $('#container-list-tag-blocos div.paginationjs-size-changer').addClass('ml-auto');
-                $('#container-list-tag-blocos div.paginationjs').find('ul').addClass('pagination pagination-sm justify-content-start');
-            }
-        });
+                    // Preenche todos os cartões
+                    let html = templateCardsTagCabo(data);
+                    container.html(html);
+                },
+                afterRender: function () {
+                    $('#container-list-tag-blocos li.paginationjs-prev').find('a').addClass('px-2  font_size_0_8 bg-transparent');
+                    $('#container-list-tag-blocos li.paginationjs-page').find('a').addClass(' font_size_0_8 bg-transparent');
+                    $('#container-list-tag-blocos li.paginationjs-next').find('a').addClass('px-2  font_size_0_8 bg-transparent');
+                    $('#container-list-tag-blocos div.paginationjs').addClass('d-flex justify-content-between my-2');
+                    $('#container-list-tag-blocos div.paginationjs-size-changer').addClass('ml-auto');
+                    $('#container-list-tag-blocos div.paginationjs').find('ul').addClass('pagination pagination-sm justify-content-start');
+                }
+            });
+        }
     }
 
     // --------------------- Função para atualizar a página ---------------------//
@@ -1063,6 +1073,31 @@
         });
 
         return template_html;
+    }
+
+    function restaurarAtualizacoes() {
+        swal({
+            icon: 'info',
+            buttons: {
+                confirm: {
+                    text: "Sim",
+                    value: "Sim",
+                    className: "swal-button swal-button--confirm bg-danger"
+                },
+                cancel: "Não",
+            },
+            content: {
+                element: "span",
+                attributes: {
+                    innerHTML: '<b>Deseja realmente retornar para última revisão consolidada?</b>',
+                },
+            },
+        }).then((value) => {
+            if (value === 'Sim') {
+                // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                swalAlert(false, 'Pronto! ta feito a cagada!', 'success', false);
+            }
+        });
     }
 
     // --------------------- Função envia os dados para função de cadastro no backend ---------------------//
@@ -1183,6 +1218,7 @@
             })
         }
         if (action !== 'update') {
+            dict_update = action
             swal({
                 icon: 'info',
                 buttons: {
