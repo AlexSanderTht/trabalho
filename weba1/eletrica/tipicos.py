@@ -490,22 +490,23 @@ def create_excel_sheets_separated(dir_workbook_base, max_row, temp_path):
     # iterar sobre todas as planilhas e ajustar as dimensões das colunas
     for sheet in wb_abas.sheets:
         if sheet.name != 'CAPA':
-            # fix_refs_shit_in_new_sheet(sheet_capa, sheet)
-            for index_col in range(1, sheet_base.api.UsedRange.Columns.Count + 1):
-                sheet.api.Columns(index_col).ColumnWidth = sheet_base.api.Columns(index_col).ColumnWidth
-
-    for name_sheet in list_sheets_delete:
-        for sheet in wb_abas.sheets:
-            if name_sheet in sheet.name:
+            if sheet not in list_sheets_delete:
+                # fix_refs_shit_in_new_sheet(sheet_capa, sheet)
+                for index_col in range(1, sheet_base.api.UsedRange.Columns.Count + 1):
+                    sheet.api.Columns(index_col).ColumnWidth = sheet_base.api.Columns(index_col).ColumnWidth
+            else:
                 sheet.delete()
+        else:
+            for i in range(0, 5):
+                sheet.range(f'O{line_start_fill_datas_capa + i}').value = capa_base[f"O{line_start_fill_datas_capa + i}"].value
 
-    wb_abas.save(dir_wb_abas)
+    wb_abas.save()
     wb_abas.close()
-    workbook = load_workbook(dir_wb_abas)
-    for i in range(0, 5):
-        fill_datas_in_capa_abas(i, workbook.worksheets[0], capa_base[f"O{line_start_fill_datas_capa + i}"].value)
-    workbook.save(dir_wb_abas)
-    workbook.close()
+    # workbook = load_workbook(dir_wb_abas)
+    # for i in range(0, 5):
+    #     fill_datas_in_capa_abas(i, workbook.worksheets[0], capa_base[f"O{line_start_fill_datas_capa + i}"].value)
+    # workbook.save(dir_wb_abas)
+    # workbook.close()
     wb_base.app.quit()
     # wb_abas_xl = load_workbook(dir_wb_abas)
     # sheet_remove = wb_abas_xl.worksheets[-1]
