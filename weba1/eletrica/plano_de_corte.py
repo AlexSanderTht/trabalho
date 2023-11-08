@@ -705,7 +705,7 @@ def adiciona_bobina_compativel(df_plano_corte, list_error):
     return df_plano_corte
 
 
-def download_plano_de_corte(Os, tb_area):
+def download_plano_de_corte(Os, tb_area, revision):
     """
     Função para buscar o plano de corte, tratar e fazer o download.
     - Parâmetros: OS e Area.
@@ -716,7 +716,7 @@ def download_plano_de_corte(Os, tb_area):
     dict_errors = {}
     list_error = []
     obj_area_plan = TbPlanoDeCorteCabos.objects.filter(
-        tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_area=tb_area[0].pk)
+        tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_area=tb_area[0].pk, tb_plano_corte_cabos_rev=revision)
 
     # Cria dataframe auxiliar com base na tag do cabo
     df_plano_corte = pd.DataFrame([(
