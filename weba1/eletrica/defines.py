@@ -434,6 +434,7 @@ key_tensao_export_lc = 'tensao'
 key_potencia_export_lc = 'potencia'
 key_bobina_export_lc = 'bobina'
 key_veia_export_lc = 'veia'
+key_nome_aba = 'aba'
 
 keys_not_use_in_cabo_not_generate = [key_circuito_export_lc, key_tipo_export_lc, key_class_isol_export_lc,
                                      key_formacao_export_lc, key_sec_export_lc, key_dist_export_lc, key_percurso_export_lc,

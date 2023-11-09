@@ -36,8 +36,10 @@ def create_ponto_consolidado_lista_cabos(self, osnum, area, debug=False):
                                                                          tb_rev_lc_id_os=ObjOs,
                                                                          tb_rev_lc_circuito=info_cabo[key_circuito_export_lc],
                                                                          tb_rev_lc_potencia=info_cabo[key_potencia_export_lc],
+                                                                         tb_rev_lc_tensao=info_cabo[key_tensao_export_lc],
                                                                          tb_rev_lc_bobina=info_cabo[key_bobina_export_lc],
-                                                                         tb_rev_lc_tipo_isolcao_cabo=info_cabo[key_class_isol_export_lc],
+                                                                         tb_rev_lc_classe_isolacao= info_cabo[key_tipo_export_lc],
+                                                                         tb_rev_lc_tipo_isolacao_cabo=info_cabo[key_class_isol_export_lc],
                                                                          tb_rev_lc_formacao=info_cabo[key_formacao_export_lc],
                                                                          tb_rev_lc_secao=info_cabo[key_sec_export_lc],
                                                                          tb_rev_lc_veia=info_cabo[key_veia_export_lc],
@@ -260,7 +262,7 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
                 obj_rev_cabo = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_area=ObjArea, tb_rev_lc_id_os=ObjOs,
                                                                   tb_rev_lc_circuito=tag_cabo,
                                                                   tb_rev_lc_origem=tag_origem,
-                                                                  tb_rev_lc_destino=tag_destino).order_by("tb_rev_lc_rev")
+                                                                  tb_rev_lc_destino=tag_destino).order_by("-tb_rev_lc_rev")
                 dict_rev_cabo = dict()
                 if obj_rev_cabo.exists():
                     obj_rev_cabo = obj_rev_cabo[first_element_queryset]
@@ -291,7 +293,7 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
                         cell_content = sheet_working.cell(column=map_index_cols_export_lc[col], row=line_insert_values)
                         if dict_actual_cabo[col] != dict_rev_cabo[col]:
                             cell_content.fill = bg_color_origem
-                        cell_content.value = dict_actual_cabo[col]
+                        cell_content.value = dict_rev_cabo[col]
                         cell_content.border = format_border
                         cell_content.font = format_str_content
                         cell_content.alignment = align_cells
@@ -315,23 +317,24 @@ def transform_obj_rev_lista_cabos_in_dict(obj_rev_list_cabos: TbRevisaoListaCabo
     """
     new_dict = dict()
     new_dict[key_circuito_export_lc] = obj_rev_list_cabos.tb_rev_lc_circuito
-    new_dict[key_tipo_export_lc] = obj_rev_list_cabos.tb_rev_lc_nome_aba
-    new_dict[key_class_isol_export_lc] = obj_rev_list_cabos.tb_rev_lc_tipo_isolcao_cabo
+    new_dict[key_nome_aba] = obj_rev_list_cabos.tb_rev_lc_nome_aba
+    new_dict[key_tipo_export_lc] = obj_rev_list_cabos.tb_rev_lc_classe_isolacao
+    new_dict[key_class_isol_export_lc] = obj_rev_list_cabos.tb_rev_lc_tipo_isolacao_cabo
     new_dict[key_formacao_export_lc] = obj_rev_list_cabos.tb_rev_lc_formacao
-    new_dict[key_sec_export_lc] = obj_rev_list_cabos.tb_rev_lc_secao
+    new_dict[key_sec_export_lc] = str(obj_rev_list_cabos.tb_rev_lc_secao).replace('.', ",")
     new_dict[key_origem_export_lc] = obj_rev_list_cabos.tb_rev_lc_origem
     new_dict[key_destino_export_lc] = obj_rev_list_cabos.tb_rev_lc_destino
-    new_dict[key_dist_export_lc] = obj_rev_list_cabos.tb_rev_lc_cub_distancia
+    new_dict[key_dist_export_lc] = convert_to_float(obj_rev_list_cabos.tb_rev_lc_cub_distancia)
     new_dict[key_percurso_export_lc] = obj_rev_list_cabos.tb_rev_lc_cub_rota
     new_dict[key_notas_export_lc] = obj_rev_list_cabos.tb_rev_lc_notas
     new_dict[key_rev_export_lc] = obj_rev_list_cabos.tb_rev_lc_rev
     new_dict[key_funcao_export_lc] = ''
     new_dict[key_gav_origem_export_lc] = obj_rev_list_cabos.tb_rev_lc_cub_gav_orig
-    new_dict[key_gav_dest_export_lc] = obj_rev_list_cabos.tb_rev_lc_cub_gav_orig
-    new_dict[key_tensao_export_lc] = ''
+    new_dict[key_gav_dest_export_lc] = obj_rev_list_cabos.tb_rev_lc_cub_gav_dest
+    new_dict[key_tensao_export_lc] = obj_rev_list_cabos.tb_rev_lc_tensao
     new_dict[key_potencia_export_lc] = obj_rev_list_cabos.tb_rev_lc_potencia
     new_dict[key_bobina_export_lc] = obj_rev_list_cabos.tb_rev_lc_bobina
-    new_dict[key_veia_export_lc]= obj_rev_list_cabos.tb_rev_lc_veia
+    new_dict[key_veia_export_lc] = obj_rev_list_cabos.tb_rev_lc_veia
 
     return new_dict
 
