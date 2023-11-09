@@ -1339,6 +1339,8 @@ class CabosInLigListCabos(View):
 class DatasCaboListCabos(View):
 
     def get(self, request, id_cabo):
+        area = request.COOKIES['Area']
+        os_num = request.COOKIES['OS']
         ObjListaCabosTags = TbListaCabosTags.objects.get(pk=id_cabo)
         ObjLig = ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_id_lig
         ObjCarga = ObjLig.tb_lig_id_orig_eq_ele
@@ -1348,8 +1350,8 @@ class DatasCaboListCabos(View):
         dist_rota = TbRotaPdms.objects.get(tb_r_pdms_id_lig=ObjLig).tb_r_pdms_dist_rota if TbRotaPdms.objects.filter(tb_r_pdms_id_lig=ObjLig) else ''
         rota = ''
         search_rota_pdms = TbRotaPdms.objects.filter(tb_r_pdms_id_lig=ObjLig)
-        area = request.COOKIES['Area']
-        bobina = return_bobiba_in_cabo(area, ObjListaCabosTags.tb_lc_tags_tag_cabo)
+        ObArea = TbArea.objects.get(tb_area_nome=area, tb_area_id_os_p__tb_os_p_num=os_num)
+        bobina = return_bobiba_in_cabo(ObArea, ObjListaCabosTags.tb_lc_tags_tag_cabo)
         if search_rota_pdms:
             ObjRota = search_rota_pdms[first_element_queryset]
             dist_rota = ObjRota.tb_r_pdms_dist_rota if ObjRota.tb_r_pdms_dist_rota else ''
