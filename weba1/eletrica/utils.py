@@ -1619,8 +1619,8 @@ def insert_or_update_equip(Equip, Motor, NumOs, tipo):
 
     if tipo == 'Alterar':
         VerifyTagExistsOs = TbEquipEletric.objects.filter(tb_eq_ele_tag=EquipAdjusted['TagEqp'], tb_eq_ele_id_os_p=TbOs)
-        if not VerifyTagExistsOs:
-            msg_return = f"{EquipAdjusted['TagEqp']} não existente, não é possível alterar!"
+        if VerifyTagExistsOs:
+            msg_return = f"{EquipAdjusted['TagEqp']} já existente, não é possível alterar!"
         else:
             ObjEqp = TbEquipEletric.objects.get(pk=EquipAdjusted['IdEqp'][0])
             try:
