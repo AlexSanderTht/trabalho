@@ -138,11 +138,16 @@ def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, list
                 for index, row in df_com_tampa.iterrows():
                     material = return_data_field_in_tb_material('material_code', row[column_perfil_coda1])
                     material_unit = return_data_field_in_tb_material('material_unit', row[column_perfil_coda1])
+                    material_descricao = return_data_field_in_tb_material('material_long_desc', row[column_perfil_coda1])
                     if material == '-':
                         file_error_perfis.write(f"{str(row)} -> não há um código de material para essa linha\n")
                     else:
                         if material_unit == 'PÇ':
-                            quant_perfil = ceil(convert_to_float(row[column_perfil_comprimento_total]) / 6)
+                            if ('3000MM' in str(material_descricao).upper()) or ('3000 MM' in str(material_descricao).upper()):
+                                mult_factor = 2
+                            else:
+                                mult_factor = 1
+                            quant_perfil = ceil(convert_to_float(row[column_perfil_comprimento_total]) / 6) * mult_factor
                         else:
                             quant_perfil = ceil(convert_to_float(row[column_perfil_comprimento_total]) / 6) * 6
                         add_value_into_dict(dict_materiais_perfis, material, quant_perfil)
