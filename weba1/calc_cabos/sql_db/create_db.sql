@@ -483,6 +483,7 @@ create table if not exists tb_calc_cabos_mt_registro_saida(
     tb_calc_rs_mt_id_calc_re_mt int not null,
     tb_calc_rs_mt_sec_nom INT NOT NULL,
     tb_calc_rs_mt_num_condutores INT NOT NULL,
+    tb_calc_rs_mt_bool_secao_blind INT NOT NULL,
     tb_calc_rs_mt_queda_ten_nominal float NOT NULL,
     tb_calc_rs_mt_queda_ten_partida float,
     tb_calc_rs_mt_corrente_calculada float NOT NULL,

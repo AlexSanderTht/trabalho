@@ -63,7 +63,7 @@ def calc_cabos_mt(rev_control=False, **kwargs):
     icc_fase_terra = float(kwargs['icc_fase']) * 1000 if kwargs['icc_fase'] else None
     tempo_icc_fase_terra = float(kwargs['tempo_icc']) if kwargs['tempo_icc'] else None
     motor = False
-
+    passou_secao_blindagem = False
     blindagem = TbBlindagem.objects.get(pk=id_blindagem)
 
     if tipo_carga == 'MOTOR':
@@ -194,7 +194,8 @@ def calc_cabos_mt(rev_control=False, **kwargs):
                         continue
                     else:
                         if S_blind > secao_blindagem_padronizada:
-                            criterio = criterio_curto_circuito_blindagem
+                            passou_secao_blindagem = True
+                            # criterio = criterio_curto_circuito_blindagem
                             # return {'data': f'Calculo não foi feito, critério: ´{criterio}´\n' \
                             #                 f'verifique as condições de curto-circuito fase terra: seção calculada para a blindagem da isolação superior ao valor padronizado de 6 mm2.\n' \
                             #                 'Avaliar se a blindagem não pode ser aterrada somente no lado da carga\n'\
@@ -219,7 +220,8 @@ def calc_cabos_mt(rev_control=False, **kwargs):
                                        'tensao_partida': round(percent_delta_tensao_com_partida, 2),
                                        'criterio': criterio,
                                        'resistencia': i.tb_reca_mt_resistencia,
-                                       'reatancia': i.tb_reca_mt_reatancia}
+                                       'reatancia': i.tb_reca_mt_reatancia,
+                                       'bool_secao_blind': passou_secao_blindagem}
                         break
             if calculo_feito:
                 break
@@ -1629,7 +1631,8 @@ def registra_dados_saida_mt(ObjDadosEntrada: TbCalcCabosMtRegistroEntrada, datas
                                                tb_calc_rs_mt_reatancia=datas_calc['reatancia'],
                                                tb_calc_rs_mt_criterio_curto=datas_calc['secao_crit_curto'],
                                                tb_calc_rs_mt_criterio_curto_blind=round(
-                                                   float(datas_calc['secao_crit_curto_blind']), 2))
+                                                   float(datas_calc['secao_crit_curto_blind']), 2),
+                                               tb_calc_rs_mt_bool_secao_blind=datas_calc['bool_secao_blind'])
     ObjDadosSaida.save()
     return ObjDadosSaida
 
