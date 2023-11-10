@@ -490,7 +490,7 @@ def create_excel_sheets_separated(dir_workbook_base, max_row, temp_path):
     # iterar sobre todas as planilhas e ajustar as dimensões das colunas
     for sheet in wb_abas.sheets:
         if sheet.name != 'CAPA':
-            if sheet not in list_sheets_delete:
+            if sheet.name not in list_sheets_delete:
                 # fix_refs_shit_in_new_sheet(sheet_capa, sheet)
                 for index_col in range(1, sheet_base.api.UsedRange.Columns.Count + 1):
                     sheet.api.Columns(index_col).ColumnWidth = sheet_base.api.Columns(index_col).ColumnWidth
