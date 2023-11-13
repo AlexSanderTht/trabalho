@@ -95,7 +95,7 @@ def try_copy_block(doc):
         sleep(0.5)
 
 
-def gerar_tipico(num_os, tipico_dict, logo_dwg_path=None):
+def gerar_tipico(num_os, tipico_dict, id_doc, logo_dwg_path=None):
     ObjOs = TbOsProjeto.objects.filter(tb_os_p_num=num_os)
     if ObjOs.exists():
         ObjOs = ObjOs[first_element_queryset]
@@ -839,7 +839,7 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
         if not debug:
             progress.set_progress(index + 1, len(results), f'Tipico {index + 1}/{len(results)}')
         try:
-            bool_result, path_or_result = gerar_tipico(num_os, dict_mapa, logo_dwg_path=logo_dwg)
+            bool_result, path_or_result = gerar_tipico(num_os, dict_mapa, id_doc, logo_dwg_path=logo_dwg)
             #bool_result, path_or_result = False, ''
         except Exception:
             list_erros.append(f"{dict_mapa[key_tipico_nome]} houve um erro no CAD gerando o tipico -> \n{traceback.format_exc()}")

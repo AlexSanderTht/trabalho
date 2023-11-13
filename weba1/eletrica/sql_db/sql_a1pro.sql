@@ -839,6 +839,46 @@ create table if not exists tb_documentos_detalhes_tipicos(
     unique key(tb_doc_dt_id_os, tb_doc_dt_num_doc)
 );
 
+create table if not exists tb_documentos_detalhes_tipicos_rev(
+    tb_doc_dt_rev_id int auto_increment not null,
+    tb_doc_dt_rev_id_doc_dt int not null,
+    tb_doc_dt_rev_nome_tipico varchar(200) not null,
+    tb_doc_dt_rev_revisao int not null,
+    tb_doc_dt_rev_status enum('LIVRE', 'CONSOLIDADO') not null,
+    primary key(tb_doc_dt_rev_id),
+    foreign key(tb_doc_dt_rev_id_doc_dt) references tb_documentos_detalhes_tipicos(tb_doc_dt_id),
+    unique key(tb_doc_dt_rev_id_doc_dt, tb_doc_dt_rev_nome_tipico, tb_doc_dt_rev_revisao)
+);
+
+create table if not exists tb_documentos_detalhes_tipicos_map_table(
+    tb_doc_dt_mt_id int auto_increment not null,
+    tb_doc_dt_mt_id_doc_dt_rev int not null,
+    tb_doc_dt_mt_gate varchar(100),
+    tb_doc_dt_mt_l1 varchar(100),
+    tb_doc_dt_mt_l2 varchar(100),
+    tb_doc_dt_mt_h1 varchar(100),
+    tb_doc_dt_mt_h2 varchar(100),
+    tb_doc_dt_mt_d varchar(100),
+    tb_doc_dt_mt_quant varchar(100),
+    primary key(tb_doc_dt_mt_id),
+    foreign key(tb_doc_dt_mt_id_doc_dt_rev) references tb_documentos_detalhes_tipicos_rev(tb_doc_dt_rev_id),
+    unique key(tb_doc_dt_mt_id_doc_dt_rev, tb_doc_dt_mt_gate)
+);
+
+create table if not exists tb_documentos_detalhes_tipicos_indices_sub_band(
+    tb_doc_dt_isb_id int auto_increment not null,
+    tb_doc_dt_isb_id_doc_dt int not null,
+    tb_doc_dt_isb_nome_tipico varchar(100) not null,
+    tb_doc_dt_isb_rev varchar(100) not null,
+    tb_doc_dt_isb_status enum('LIVRE', 'CONSOLIDADO') not null,
+    tb_doc_dt_isb_descricao text,
+    primary key (tb_doc_dt_isb_id),
+    foreign key(tb_doc_dt_isb_id_doc_dt) references tb_documentos_detalhes_tipicos(tb_doc_dt_id),
+    unique key(tb_doc_dt_isb_id_doc_dt, tb_doc_dt_isb_nome_tipico)
+
+);
+
+
 create table if not exists tb_notas_doc_detalhes_tipicos(
     tb_notas_doc_dt_id int auto_increment,
     tb_notas_doc_dt_id_doc int not null,

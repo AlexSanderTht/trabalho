@@ -937,6 +937,50 @@ class TbDocumentosDetalhesTipicos(models.Model):
         unique_together = (('tb_doc_dt_id_os', 'tb_doc_dt_num_doc'),)
 
 
+class TbDocumentosDetalhesTipicosIndicesSubBand(models.Model):
+    tb_doc_dt_isb_id = models.AutoField(primary_key=True)
+    tb_doc_dt_isb_id_doc_dt = models.ForeignKey(TbDocumentosDetalhesTipicos, models.DO_NOTHING, db_column='tb_doc_dt_isb_id_doc_dt')
+    tb_doc_dt_isb_nome_tipico = models.CharField(max_length=100)
+    tb_doc_dt_isb_rev = models.CharField(max_length=100)
+    tb_doc_dt_isb_status = models.CharField(max_length=11)
+    tb_doc_dt_isb_descricao = models.TextField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_documentos_detalhes_tipicos_indices_sub_band'
+        unique_together = (('tb_doc_dt_isb_id_doc_dt', 'tb_doc_dt_isb_nome_tipico'),)
+
+
+class TbDocumentosDetalhesTipicosMapTable(models.Model):
+    tb_doc_dt_mt_id = models.AutoField(primary_key=True)
+    tb_doc_dt_mt_id_doc_dt_rev = models.ForeignKey('TbDocumentosDetalhesTipicosRev', models.DO_NOTHING, db_column='tb_doc_dt_mt_id_doc_dt_rev')
+    tb_doc_dt_mt_gate = models.CharField(max_length=100, blank=True, null=True)
+    tb_doc_dt_mt_l1 = models.CharField(max_length=100, blank=True, null=True)
+    tb_doc_dt_mt_l2 = models.CharField(max_length=100, blank=True, null=True)
+    tb_doc_dt_mt_h1 = models.CharField(max_length=100, blank=True, null=True)
+    tb_doc_dt_mt_h2 = models.CharField(max_length=100, blank=True, null=True)
+    tb_doc_dt_mt_d = models.CharField(max_length=100, blank=True, null=True)
+    tb_doc_dt_mt_quant = models.CharField(max_length=100, blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_documentos_detalhes_tipicos_map_table'
+        unique_together = (('tb_doc_dt_mt_id_doc_dt_rev', 'tb_doc_dt_mt_gate'),)
+
+
+class TbDocumentosDetalhesTipicosRev(models.Model):
+    tb_doc_dt_rev_id = models.AutoField(primary_key=True)
+    tb_doc_dt_rev_id_doc_dt = models.ForeignKey(TbDocumentosDetalhesTipicos, models.DO_NOTHING, db_column='tb_doc_dt_rev_id_doc_dt')
+    tb_doc_dt_rev_nome_tipico = models.CharField(max_length=200)
+    tb_doc_dt_rev_revisao = models.IntegerField()
+    tb_doc_dt_rev_status = models.CharField(max_length=11)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_documentos_detalhes_tipicos_rev'
+        unique_together = (('tb_doc_dt_rev_id_doc_dt', 'tb_doc_dt_rev_nome_tipico', 'tb_doc_dt_rev_revisao'),)
+
+
 class TbNotasDocDetalhesTipicos(models.Model):
     tb_notas_doc_dt_id = models.AutoField(primary_key=True)
     tb_notas_doc_dt_id_doc = models.ForeignKey(TbDocumentosDetalhesTipicos, models.DO_NOTHING, db_column='tb_notas_doc_dt_id_doc')
