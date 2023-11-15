@@ -237,8 +237,8 @@ def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, list
         estrutura_df[key_desc_estrutura_df].append(desc)
         estrutura_df[key_unid_estrutura_df].append(unidade)
         estrutura_df[key_cod_cliente_estrutura_df].append(value_cod_cliente)
-        estrutura_df[key_quant_estrutura_df].append(f'{quantidade}')
-        estrutura_df[key_total_estrutura_df].append(f'{quantidade}')
+        estrutura_df[key_quant_estrutura_df].append(f'{ceil(quantidade)}')
+        estrutura_df[key_total_estrutura_df].append(f'{ceil(quantidade)}')
 
     df = pd.DataFrame(estrutura_df)
     df.drop([key_item_estrutura_df, key_quant_estrutura_df], axis=1, inplace=True)

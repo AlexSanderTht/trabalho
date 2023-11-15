@@ -403,7 +403,7 @@ num_cols_until_rev0 = 6
 
 index_cols_with_width = {1: 8, 2: 19, 3: 18, 4: 121, 5: 11}  # tamanho da coluna no excel por indexação
 
-dir_template_tipicos = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'template_tipicos.xlsx')
+dir_template_tipicos = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'template_lista_materiais.xlsx')
 
 key_cod_a1_in_sheet_status = key_coda1_estrutura_df
 ket_status_in_sheet_status = 'STATUS'
