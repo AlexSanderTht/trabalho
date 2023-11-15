@@ -95,6 +95,18 @@ def try_copy_block(doc):
         sleep(0.5)
 
 
+def create_revisao_tipico(id_doc, nome_tipico, mapa_table):
+    ObjDetTip = TbDocumentosDetalhesTipicos.objects.get(pk=id_doc)
+    list_revs = TbDocumentosDetalhesTipicosRev.objects.filter(tb_doc_dt_rev_id_doc_dt=ObjDetTip, tb_doc_dt_rev_status='CONSOLIDADO').order_by('tb_doc_dt_rev_revisao')
+    rev_num = 0
+    if list_revs.exists():
+        rev_num = list_revs[first_element_queryset].tb_doc_dt_rev_revisao + 1
+
+
+
+
+
+
 def gerar_tipico(num_os, tipico_dict, id_doc, logo_dwg_path=None):
     ObjOs = TbOsProjeto.objects.filter(tb_os_p_num=num_os)
     if ObjOs.exists():
