@@ -556,7 +556,7 @@ def cods_in_sheets(all_codes_a1):
             elif name_sheet == 'AUTOMACAO':
                 name_sheet = 'AUTOMAÇÃO'
             elif name_sheet == 'ILUMINAÇÃO E TOMADAS E ACESSÓRIOS':
-                name_sheet = 'ELETRODUTOS E ACESSÓRIOS'
+                name_sheet = 'ILUMINAÇÃO TOMADAS E ACESSÓRIOS'
             elif name_sheet == 'PAINEL E CAIXA E ACESSÓRIOS':
                 name_sheet = 'PAINEL CAIXA E ACESSÓRIOS'
             elif name_sheet == 'PERFILADOS':
