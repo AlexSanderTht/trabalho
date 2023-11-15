@@ -473,6 +473,7 @@ def create_excel_sheets_separated(dir_workbook_base, max_row, temp_path):
 
     # criar uma lista com o nome das planilhas que não são a CAPA
     list_name_sheets_not_capa = [sheet.name for sheet in wb_abas.sheets if sheet.name != 'CAPA']
+    list_name_sheets_not_capa.sort()
     list_sheets_delete = list()
     for name_sheet in list_name_sheets_not_capa:
         if name_sheet not in name_abas_using:
