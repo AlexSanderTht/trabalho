@@ -1679,8 +1679,8 @@ class TrataDocumento(View):
             if ".xlsx" not in file_xlsx_next:
                 file_xlsx_next += f'\\{name_rev_next}'
 
-            #task = rev_tipicos.delay(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']))
-            task = rev_tipicos(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']), debug=True)
+            task = rev_tipicos.delay(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']))
+            #task = rev_tipicos(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']), debug=True)
             save_task_user_id(task)
         else:
             file_xlsx = upload(request.FILES.getlist('filesXLSX'))
@@ -2898,9 +2898,9 @@ class ImportXlsxLstMat(View):
         ###########################################################################################################
         check_sapino = loads(request.POST.get('num_cliente'))
         check_fabricante = loads(request.POST.get('cod_forn'))
-        #task = create_list_materials.delay(lst_files_tampas, lst_files_sem_tampas, lst_perfis, lst_files_dwg, num_os, id_tipo_tampa, filtro_trecho_reto_6m, check_sapino, check_fabricante)
-        #save_task_user_id(task)
-        task = create_list_materials(lst_files_tampas, lst_files_sem_tampas, lst_perfis, lst_files_dwg, num_os, id_tipo_tampa, filtro_trecho_reto_6m, check_sapino, check_fabricante, debug=True)
+        task = create_list_materials.delay(lst_files_tampas, lst_files_sem_tampas, lst_perfis, lst_files_dwg, num_os, id_tipo_tampa, filtro_trecho_reto_6m, check_sapino, check_fabricante)
+        save_task_user_id(task)
+        #task = create_list_materials(lst_files_tampas, lst_files_sem_tampas, lst_perfis, lst_files_dwg, num_os, id_tipo_tampa, filtro_trecho_reto_6m, check_sapino, check_fabricante, debug=True)
         return JsonResponse({'task_id': task.id})
 
 
