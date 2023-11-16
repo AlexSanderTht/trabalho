@@ -95,18 +95,6 @@ def try_copy_block(doc):
         sleep(0.5)
 
 
-def create_revisao_tipico(id_doc, nome_tipico, mapa_table):
-    ObjDetTip = TbDocumentosDetalhesTipicos.objects.get(pk=id_doc)
-    list_revs = TbDocumentosDetalhesTipicosRev.objects.filter(tb_doc_dt_rev_id_doc_dt=ObjDetTip, tb_doc_dt_rev_status='CONSOLIDADO').order_by('tb_doc_dt_rev_revisao')
-    rev_num = 0
-    if list_revs.exists():
-        rev_num = list_revs[first_element_queryset].tb_doc_dt_rev_revisao + 1
-
-
-
-
-
-
 def gerar_tipico(num_os, tipico_dict, id_doc, logo_dwg_path=None):
     ObjOs = TbOsProjeto.objects.filter(tb_os_p_num=num_os)
     if ObjOs.exists():
@@ -150,6 +138,25 @@ def gerar_tipico(num_os, tipico_dict, id_doc, logo_dwg_path=None):
     else:
         return False, f"{tipico}: Não há um bloco de celula cadastrado"
 
+    # abre bloco de celula para montagem da tabela
+    obj_block_celula_cancel = TbBlocksTipicosInsercao.objects.filter(tb_blocks_in_bloco=block_linha_cancelado)
+    if obj_block_celula_cancel.exists():
+        obj_block_celula_cancel = obj_block_celula_cancel[first_element_queryset]
+    else:
+        return False, f"{tipico}: Não há um bloco de celula cancelado cadastrado"
+
+    obj_block_ameba = TbBlocksTipicosInsercao.objects.filter(tb_blocks_in_bloco=block_ameba)
+    if obj_block_ameba.exists():
+        obj_block_ameba = obj_block_ameba[first_element_queryset]
+    else:
+        return False, f"{tipico}: Não há um bloco de ameba cadastrado"
+
+    obj_block_ameba_linha = TbBlocksTipicosInsercao.objects.filter(tb_blocks_in_bloco=block_ameba_linha)
+    if obj_block_ameba_linha.exists():
+        obj_block_ameba_linha = obj_block_ameba_linha[first_element_queryset]
+    else:
+        return False, f"{tipico}: Não há um bloco de ameba cadastrado"
+
     # abre bloco de linha para montagem da tabela
     obj_block_linha = TbBlocksTipicosInsercao.objects.filter(tb_blocks_in_bloco=block_linha)
     if obj_block_linha.exists():
@@ -165,10 +172,18 @@ def gerar_tipico(num_os, tipico_dict, id_doc, logo_dwg_path=None):
     # Inicializando o AutoCAD
     # acad = win32com.client.Dispatch("AutoCAD.Application.24.2", pythoncom.CoInitialize())
     # acad = win32com.client.Dispatch("AutoCAD.Application.20.1", pythoncom.CoInitialize())
+    old_tipico = return_tipico_if_exists(ObjOs, area_tipico, id_doc, tipico, tipico_dict[key_tipico_mapa], ObjTemplate,
+                                         1)
+    if old_tipico: # falta consertar essa parte e colocar o caminho completo com exteção no tipico.
+        tmp = create_path()
+        shutil.copy(old_tipico, tmp)
+        return True, tmp
+
     acad = CadControl().win32
     acad.Visible = True
     excluded_list_of_numbers = list()
     # Abrindo o arquivo "file1.dwg"
+
     doc1 = acad.Documents.Open(copy_block(ObjTemplate.tb_gt_tem_file, f'{ObjTemplate.tb_gt_tem_tipico}.dwg'))
     sleep(1.5)
     logo_pos_x = ObjTemplate.tb_gt_tem_x_logo
@@ -358,20 +373,85 @@ def gerar_tipico(num_os, tipico_dict, id_doc, logo_dwg_path=None):
     heigth_cabecalho = obj_block_cabecalho.tb_blocks_in_altura
     length_cabecalho = obj_block_cabecalho.tb_blocks_in_largura
     heigth_celula = obj_block_celula.tb_blocks_in_altura
-
+    list_tables_exists = list()
+    ObjSupBandConsolidado = TbDocumentosDetalhesTipicosSubBand.objects.filter(tb_doc_dt_sb_id_doc_dt__pk=id_doc,
+                                                                              tb_doc_dt_sb_status='CONSOLIDADO',
+                                                                              tb_doc_dt_sb_nome_tipico=tipico_name)
+    if ObjSupBandConsolidado.exists():
+        ObjSupBandConsolidado = ObjSupBandConsolidado[first_element_queryset]
+        ObjMapTable = TbDocumentosDetalhesTipicosSubBand.objects.filter(tb_doc_dt_mt_id_doc_dt_sb=ObjSupBandConsolidado).order_by('tb_doc_dt_me_num_order')
+        if ObjMapTable.exists():
+            for ObjTable in ObjMapTable:
+                list_tables_exists.append({key_tipico_gate: ObjTable.tb_doc_dt_mt_gate,
+                                           key_tipico_L1: ObjTable.tb_doc_dt_mt_l1,
+                                           key_tipico_L2: ObjTable.tb_doc_dt_mt_l2,
+                                           key_tipico_H1: ObjTable.tb_doc_dt_mt_h1,
+                                           key_tipico_H2: ObjTable.tb_doc_dt_mt_h2,
+                                           key_tipico_D: ObjTable.tb_doc_dt_mt_d,
+                                           key_tipico_quant: ObjTable.tb_doc_dt_mt_quant,
+                                           })
     table_tipico_y -= heigth_cabecalho
     cabecalho_doc = acad.Documents.Open(copy_block(obj_block_cabecalho.tb_blocks_in_file, block_cabecalho + '.dwg'))
     sleep(1)
     insert_block_in_cad(doc1, cabecalho_doc, table_tipico_x, table_tipico_y)
 
-    for topic in tipico_dict[key_table_tipicos]:
-        # atualiza a informação do Y
-        table_tipico_y -= heigth_celula
-        # preenche as informações referentes ao cabeçalho colocado
-        celula_doc = acad.Documents.Open(copy_block(obj_block_celula.tb_blocks_in_file, block_celula + '.dwg'))
-        sleep(1)
-        edit_info_block(celula_doc, topic)
-        insert_block_in_cad(doc1, celula_doc, table_tipico_x, table_tipico_y)
+    if not list_tables_exists:
+        for topic in tipico_dict[key_table_tipicos]:
+            # atualiza a informação do Y
+            table_tipico_y -= heigth_celula
+            # preenche as informações referentes ao cabeçalho colocado
+            celula_doc = acad.Documents.Open(copy_block(obj_block_celula.tb_blocks_in_file, block_celula + '.dwg'))
+            sleep(1)
+            edit_info_block(celula_doc, topic)
+            insert_block_in_cad(doc1, celula_doc, table_tipico_x, table_tipico_y)
+    else:
+        map_rev_table = return_table_to_insert_tipico(list_tables_exists, tipico_dict[key_table_tipicos])
+        for topic in map_rev_table:
+            status_linha, topic = topic
+            table_tipico_y -= heigth_celula
+            if status_linha == 'OLD':
+                celula_doc = acad.Documents.Open(copy_block(obj_block_celula.tb_blocks_in_file, block_celula + '.dwg'))
+                celula_length = obj_block_celula.tb_blocks_in_largura or 70
+                um_setimo_length = celula_length/7
+                sleep(1)
+                edit_info_block(celula_doc, topic)
+                insert_block_in_cad(doc1, celula_doc, table_tipico_x, table_tipico_y)
+                if topic[key_tipico_status_L1]:
+                    ameba_doc = acad.Documents.Open(copy_block(obj_block_ameba.tb_blocks_in_file, block_ameba + '.dwg'))
+                    sleep(1)
+                    insert_block_in_cad(doc1, ameba_doc, table_tipico_x + 1*um_setimo_length, table_tipico_y)
+                if topic[key_tipico_status_L2]:
+                    ameba_doc = acad.Documents.Open(copy_block(obj_block_ameba.tb_blocks_in_file, block_ameba + '.dwg'))
+                    sleep(1)
+                    insert_block_in_cad(doc1, ameba_doc, table_tipico_x + 2*um_setimo_length, table_tipico_y)
+                if topic[key_tipico_status_D]:
+                    ameba_doc = acad.Documents.Open(copy_block(obj_block_ameba.tb_blocks_in_file, block_ameba + '.dwg'))
+                    sleep(1)
+                    insert_block_in_cad(doc1, ameba_doc, table_tipico_x + 3*um_setimo_length, table_tipico_y)
+                if topic[key_tipico_status_H1]:
+                    ameba_doc = acad.Documents.Open(copy_block(obj_block_ameba.tb_blocks_in_file, block_ameba + '.dwg'))
+                    sleep(1)
+                    insert_block_in_cad(doc1, ameba_doc, table_tipico_x + 4*um_setimo_length, table_tipico_y)
+                if topic[key_tipico_status_H2]:
+                    ameba_doc = acad.Documents.Open(copy_block(obj_block_ameba.tb_blocks_in_file, block_ameba + '.dwg'))
+                    sleep(1)
+                    insert_block_in_cad(doc1, ameba_doc, table_tipico_x + 5*um_setimo_length, table_tipico_y)
+                if topic[key_tipico_status_quant]:
+                    ameba_doc = acad.Documents.Open(copy_block(obj_block_ameba.tb_blocks_in_file, block_ameba + '.dwg'))
+                    sleep(1)
+                    insert_block_in_cad(doc1, ameba_doc, table_tipico_x + 6*um_setimo_length, table_tipico_y)
+            if status_linha == 'NEW':
+                celula_doc = acad.Documents.Open(copy_block(obj_block_celula.tb_blocks_in_file, block_celula + '.dwg'))
+                sleep(1)
+                edit_info_block(celula_doc, topic)
+                insert_block_in_cad(doc1, celula_doc, table_tipico_x, table_tipico_y)
+                ameba_linha_doc = acad.Documents.Open(copy_block(obj_block_ameba_linha.tb_blocks_in_file, block_ameba_linha + '.dwg'))
+                sleep(1)
+                insert_block_in_cad(doc1, ameba_linha_doc, table_tipico_x, table_tipico_y)
+            if status_linha == 'CANCEL':
+                celula_doc = acad.Documents.Open(copy_block(obj_block_celula_cancel.tb_blocks_in_file, block_linha_cancelado + '.dwg'))
+                sleep(1)
+                edit_info_block(celula_doc, topic)
 
     ############################################################################################################################################
     dict_aux = sorted({v: k for k, v in dict_materiais_itens.items()}.items())
@@ -404,6 +484,148 @@ def gerar_tipico(num_os, tipico_dict, id_doc, logo_dwg_path=None):
     close_doc(doc1)
 
     return True, merged_file
+
+
+def return_table_to_insert_tipico(list_dict_old, list_dict_new):
+
+    list_gates_acount = list()
+    list_results = list()
+
+    for old_topic in list_dict_old:
+        inset_linha = False
+        dict_insert_table = dict()
+
+        for new_topic in list_dict_new:
+            if new_topic[key_tipico_gate] == old_topic[key_tipico_gate]:
+                list_gates_acount.append(new_topic[key_tipico_gate])
+                inset_linha = True
+                dict_insert_table.update(new_topic)
+                if new_topic[key_tipico_L1] != old_topic[key_tipico_L1]:
+                    dict_insert_table[key_tipico_status_L1] = True
+                else:
+                    dict_insert_table[key_tipico_status_L1] = False
+
+                if new_topic[key_tipico_L2] != old_topic[key_tipico_L2]:
+                    dict_insert_table[key_tipico_status_L2] = True
+                else:
+                    dict_insert_table[key_tipico_status_L2] = False
+
+                if new_topic[key_tipico_D] != old_topic[key_tipico_D]:
+                    dict_insert_table[key_tipico_status_D] = True
+                else:
+                    dict_insert_table[key_tipico_status_D] = False
+
+                if new_topic[key_tipico_H1] != old_topic[key_tipico_H1]:
+                    dict_insert_table[key_tipico_status_H1] = True
+                else:
+                    dict_insert_table[key_tipico_status_H1] = False
+
+                if new_topic[key_tipico_H2] != old_topic[key_tipico_H2]:
+                    dict_insert_table[key_tipico_status_H2] = True
+                else:
+                    dict_insert_table[key_tipico_status_H2] = False
+
+                if new_topic[key_tipico_quant] != old_topic[key_tipico_quant]:
+                    dict_insert_table[key_tipico_status_quant] = True
+                else:
+                    dict_insert_table[key_tipico_status_quant] = False
+            list_results.append(('OLD', dict_insert_table))
+
+        if not inset_linha:
+            dict_insert_table.update(old_topic)
+            dict_insert_table[key_tipico_status_quant] = False
+            dict_insert_table[key_tipico_status_H2] = False
+            dict_insert_table[key_tipico_status_H1] = False
+            dict_insert_table[key_tipico_status_D] = False
+            dict_insert_table[key_tipico_status_L2] = False
+            dict_insert_table[key_tipico_status_L1] = False
+            list_results.append(('CANCEL', dict_insert_table))
+
+    for new_topic in list_dict_new:
+        dict_insert_table = dict()
+        if new_topic[key_tipico_gate] not in list_gates_acount:
+            dict_insert_table.update(new_topic)
+            dict_insert_table[key_tipico_status_quant] = False
+            dict_insert_table[key_tipico_status_H2] = False
+            dict_insert_table[key_tipico_status_H1] = False
+            dict_insert_table[key_tipico_status_D] = False
+            dict_insert_table[key_tipico_status_L2] = False
+            dict_insert_table[key_tipico_status_L1] = False
+            list_results.append(('NEW', dict_insert_table))
+
+    return list_results
+
+def save_info_tipicos(id_doc, nome_tipico, table, materials, path_file):
+    ObjDetTip = TbDocumentosDetalhesTipicos.objects.get(pk=id_doc)
+    list_tipicos_exists = TbDocumentosDetalhesTipicosSubBand.objects.filter(tb_doc_dt_sb_tipo_suporte='SUP_BAND', tb_doc_dt_sb_id_doc_dt=ObjDetTip).order_by('-tb_doc_dt_sb_num_order')
+
+    if list_tipicos_exists.exists():
+        pass
+    else:
+        pass
+
+    pass
+
+
+def return_tipico_if_exists(ObjOs, area_tipico, id_doc, nome_tipico, table, ObjTemplate, quant_niveis):
+
+    search_items_in_template = TbGtTemplatesMats.objects.filter(tb_gt_tem_mt_id_file=ObjTemplate)
+    dict_materiais_tipicos = dict()
+    list_sem_materiais_tipicos = list()
+    dict_materiais_itens = dict()
+    for template_mat in search_items_in_template:
+        quant_materiais = 0
+        nome_tipo_grupo = template_mat.tb_gt_tem_mt_id_gp.tb_gt_gp_tipo_grupo
+        quant_materiais_grupos = template_mat.tb_gt_tem_mt_qnt_gp if template_mat.tb_gt_tem_mt_qnt_gp else 1
+        if nome_tipo_grupo == 'NIVEIS':
+            quant_materiais = quant_niveis * quant_materiais_grupos
+        else:
+            quant_materiais = quant_materiais_grupos
+        obj_material = TbGerenciarTipicosMatsCodes.objects.filter(tb_gt_mt_cd_id_mat=template_mat.tb_gt_tem_mt_id_mat,
+                                                                   tb_gt_mt_cd_id_os=ObjOs,
+                                                                   tb_gt_mt_cd_id_area__tb_gt_areas_desc=area_tipico)
+        if obj_material.exists():
+            qtd_group = 1
+            obj_mat_gp = TbGerenciarTipicosMatsGp.objects.filter(tb_gt_mt_gp_id_mat=template_mat.tb_gt_tem_mt_id_mat,
+                                                                 tb_gt_mt_gp_id_gp=template_mat.tb_gt_tem_mt_id_gp)
+            if obj_mat_gp.exists():
+                obj_mat_gp = obj_mat_gp[first_element_queryset]
+                qtd_group = obj_mat_gp.tb_gt_mt_gp_quant if obj_mat_gp.tb_gt_mt_gp_quant else 0
+            obj_material = obj_material[first_element_queryset]
+            dict_materiais_itens[obj_material.tb_gt_mt_cd_cod_mat] = template_mat.tb_gt_tem_mt_mat_num
+            add_value_into_dict(dict_materiais_tipicos, obj_material.tb_gt_mt_cd_cod_mat, quant_materiais * qtd_group)
+        else:
+            list_sem_materiais_tipicos.append(f"Material: '{template_mat.tb_gt_tem_mt_id_mat.tb_gt_mat_nome}' não tem Material cadastrado na area {area_tipico}")
+
+    ObjDetTip = TbDocumentosDetalhesTipicos.objects.get(pk=id_doc)
+    qs_sup_band = TbDocumentosDetalhesTipicosSubBand.objects.filter(tb_doc_dt_sb_tipo_suporte='SUP_BAND',
+                                                                    tb_doc_dt_sb_id_doc_dt=ObjDetTip,
+                                                                    tb_doc_dt_sb_nome_tipico=nome_tipico).order_by(
+                                                                    '-tb_doc_dt_sb_num_order')
+    if qs_sup_band.exists():
+        qs_sup_band = qs_sup_band[first_element_queryset]
+        for dict_line_table in table:
+            line_table_in_db = TbDocumentosDetalhesTipicosMapTable.objects.filter(tb_doc_dt_mt_id_doc_dt_sb=qs_sup_band,
+                                                                                  tb_doc_dt_mt_status='CONSOLIDADO',
+                                                                                  tb_doc_dt_mt_gate=dict_line_table[key_tipico_gate],
+                                                                                  tb_doc_dt_mt_l1=dict_line_table[key_tipico_L1],
+                                                                                  tb_doc_dt_mt_l2=dict_line_table[key_tipico_L2],
+                                                                                  tb_doc_dt_mt_h1=dict_line_table[key_tipico_H1],
+                                                                                  tb_doc_dt_mt_h2=dict_line_table[key_tipico_H2],
+                                                                                  tb_doc_dt_mt_d=dict_line_table[key_tipico_D],
+                                                                                  tb_doc_dt_mt_quant=dict_line_table[key_tipico_D],
+                                                                                  )
+            if not line_table_in_db.exists():
+                return None
+        for material, quant in dict_materiais_tipicos.items():
+            line_materials = TbDocumentosDetalhesTipicosMateriais.objects.filter(tb_doc_dt_mt_id_doc_sb=qs_sup_band,
+                                                                                 tb_doc_dt_mt_matcode=material,
+                                                                                 tb_doc_dt_mt_quant=quant)
+            if not line_materials:
+                return None
+    else:
+        return None
+    return qs_sup_band.tb_doc_dt_sb_path_file
 
 
 def gerar_talas(num_os, area_tipico, logo_dwg_path=None):

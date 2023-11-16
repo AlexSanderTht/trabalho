@@ -839,17 +839,6 @@ create table if not exists tb_documentos_detalhes_tipicos(
     unique key(tb_doc_dt_id_os, tb_doc_dt_num_doc)
 );
 
-create table if not exists tb_documentos_detalhes_tipicos_rev(
-    tb_doc_dt_rev_id int auto_increment not null,
-    tb_doc_dt_rev_id_doc_dt int not null,
-    tb_doc_dt_rev_nome_tipico varchar(200) not null,
-    tb_doc_dt_rev_revisao int not null,
-    tb_doc_dt_rev_status enum('LIVRE', 'CONSOLIDADO') not null,
-    primary key(tb_doc_dt_rev_id),
-    foreign key(tb_doc_dt_rev_id_doc_dt) references tb_documentos_detalhes_tipicos(tb_doc_dt_id),
-    unique key(tb_doc_dt_rev_id_doc_dt, tb_doc_dt_rev_nome_tipico, tb_doc_dt_rev_revisao)
-);
-
 create table if not exists tb_documentos_detalhes_tipicos_sub_band(
     tb_doc_dt_sb_id int auto_increment not null,
     tb_doc_dt_sb_id_doc_dt int not null,
@@ -857,12 +846,33 @@ create table if not exists tb_documentos_detalhes_tipicos_sub_band(
     tb_doc_dt_sb_num_order int not null,
     tb_doc_dt_sb_rev varchar(100) not null,
     tb_doc_dt_sb_status enum('LIVRE', 'CONSOLIDADO') not null,
-    tb_doc_dt_sb_tipo_suporte enum('SUP_BAND', 'BAND_ELET', 'TALAS', 'CHUMBADORES', ''),
+    tb_doc_dt_sb_tipo_suporte enum('SUP_BAND', 'BAND_ELET', 'TALAS', 'CHUMBADORES'),
     tb_doc_dt_sb_path_file text not null,
     tb_doc_dt_sb_descricao text,
-    primary key (tb_doc_dt_isb_id),
-    foreign key(tb_doc_dt_sb_id_doc_dt) references tb_documentos_detalhes_tipicos(tb_doc_dt_id),
-    unique key(tb_doc_dt_sb_id_doc_dt, tb_doc_dt_isb_nome_tipico)
+    tb_doc_dt_sb_quant_total int not null,
+    primary key (tb_doc_dt_sb_id),
+    foreign key(tb_doc_dt_sb_id_doc_dt) references tb_documentos_detalhes_tipicos(tb_doc_dt_id) on delete cascade,
+    unique key(tb_doc_dt_sb_id_doc_dt, tb_doc_dt_sb_nome_tipico)
+);
+
+create table if not exists tb_documentos_detalhes_tipicos_materiais(
+    tb_doc_dt_mt_id int auto_increment not null,
+    tb_doc_dt_mt_id_doc_sb int not null,
+    tb_doc_dt_mt_matcode varchar(100) not null,
+    tb_doc_dt_mt_quant float not null,
+    primary key(tb_doc_dt_mt_id),
+    foreign key (tb_doc_dt_mt_id_doc_sb) references tb_documentos_detalhes_tipicos_sub_band(tb_doc_dt_sb_id) on delete cascade,
+    unique key (tb_doc_dt_mt_id_doc_sb, tb_doc_dt_mt_quant)
+);
+
+create table if not exists tb_documentos_detalhes_tipicos_tabela_chumbs(
+    tb_doc_dt_tc_id int auto_increment not null,
+    tb_doc_dt_tc_id_doc_sb int not null,
+    tb_doc_dt_tc_nome_tipicos varchar(100) not null,
+    tb_doc_dt_tc_quant int not null,
+    primary key(tb_doc_dt_tc_id),
+    foreign key(tb_doc_dt_tc_id_doc_sb) references tb_documentos_detalhes_tipicos_sub_band(tb_doc_dt_sb_id) on delete cascade,
+    unique key (tb_doc_dt_tc_id_doc_sb, tb_doc_dt_tc_nome_tipicos)
 );
 
 create table if not exists tb_documentos_detalhes_tipicos_map_table(
@@ -878,7 +888,7 @@ create table if not exists tb_documentos_detalhes_tipicos_map_table(
     tb_doc_dt_mt_quant varchar(100),
     tb_doc_dt_mt_status enum('CONSOLIDADO', 'NOVO'),
     primary key(tb_doc_dt_mt_id),
-    foreign key(tb_doc_dt_mt_id_doc_dt_sb) references tb_documentos_detalhes_tipicos_sub_band(tb_doc_dt_sb_id),
+    foreign key(tb_doc_dt_mt_id_doc_dt_sb) references tb_documentos_detalhes_tipicos_sub_band(tb_doc_dt_sb_id) on delete cascade,
     unique key(tb_doc_dt_mt_id_doc_dt_sb, tb_doc_dt_mt_gate)
 );
 
@@ -895,7 +905,7 @@ create table if not exists tb_notas_doc_detalhes_tipicos(
 
 create table if not exists tb_blocks_tipicos_insercao(
     tb_blocks_in_id int auto_increment,
-    tb_blocks_in_bloco ENUM('CABEÇALHO', 'CELULA', 'TAG', 'LINHA', 'CORPO', 'INDICADOR','CHUMB_CABECALHO','CHUMB_LINHA','INDICE_LINHA') not null,
+    tb_blocks_in_bloco ENUM('CABEÇALHO', 'CELULA', 'TAG', 'LINHA', 'CORPO', 'INDICADOR','CHUMB_CABECALHO','CHUMB_LINHA','INDICE_LINHA','AMEBA', 'AMEBA_LINHA', 'LINHA_CANCELADO') not null,
     tb_blocks_in_file varchar(255),
     tb_blocks_in_img varchar(255),
     tb_blocks_in_altura float,
