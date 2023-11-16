@@ -112,10 +112,10 @@ def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, list
                             file_error_com_sem_tampa.write(f'Arquivo: {name_file}, com o código {material_code} Não possui uma tampa cadastrada \n')
                             continue
                         else:
-                            if material_code in dict_materiais: # adicionando materiais da lista
+                            if material_code in dict_materiais_tampas: # adicionando materiais da lista
                                 didc_map_aux = dict_materiais_tampas[material_code]
                                 didc_map_aux[dict_calc_materiais_pc] += dict_material_aux[dict_calc_materiais_pc]
-                                didc_map_aux[dict_calc_materiais_quant] += dict_material_aux[dict_calc_materiais_quant]
+                                didc_map_aux[dict_calc_materiais_quant] += convert_to_float(dict_material_aux[dict_calc_materiais_quant])
                                 didc_map_aux[dict_calc_materiais_len_band_eletro] = len_trecho_reto
                             else:
                                 dict_materiais_tampas[material_code] = dict_material_aux
