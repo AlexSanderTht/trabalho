@@ -473,7 +473,6 @@ def create_excel_sheets_separated(dir_workbook_base, max_row, temp_path):
 
     # criar uma lista com o nome das planilhas que não são a CAPA
     list_name_sheets_not_capa = [sheet.name for sheet in wb_abas.sheets if sheet.name != 'CAPA']
-    list_name_sheets_not_capa.sort()
     list_sheets_delete = list()
     for name_sheet in list_name_sheets_not_capa:
         if name_sheet not in name_abas_using:
@@ -771,7 +770,8 @@ def dataframe_comp_rev_with_status_in_cells(df_file_ant, df_file_sup, rev_num):
 
     if not df_file_ant.empty:
         for index, row in df_file_ant.iterrows():
-            row[df_file_ant.columns[index_col_new_rev]] = row[new_rev.columns[-1]]
+            row[df_file_ant.columns[index_col_new_rev]] = -1 * row[new_rev.columns[-1]]
+            row[new_rev.columns[-1]] = 0
             for index_col, name_col in enumerate(df_file_ant.columns):
                 row[df_file_ant.columns[index_col]] = dumps({key_value_cell_comp_rev: row[df_file_ant.columns[index_col]],
                                                              key_status_cell_comp_rev: 'deleted'})
