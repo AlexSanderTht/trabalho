@@ -412,7 +412,7 @@ class A1FerListDoc(ProgressTask):
 
         if req_certa and not("Com Comentários" in req.text) and not(em_revi): 
             #Se o documento estiver cadastrado e a resputa for 200 (online)
-            if ("Finalizadoext" in req.text or "Disponível para informação" in req.text):
+            if ("Finalizadoext" in req.text or "Disponível para Informação" in req.text):
                 #Se for nulo, o documento deve ser liberado pelo setor de documentação
                 try:
                     os_gd = req.text.split('Numero_da_OS:')[1].split(',')[0]
@@ -827,13 +827,13 @@ class A1FerListDoc(ProgressTask):
                                 autor = "Andritz AOY"
                             # Inserir nos campos os INÚMEROS DADOS da LD escolhida e editada pela documentação
                             
-                            campos_text = '{"Nome_Documento":"'+str(cod)+'","NomeAtividade":"Disponível para informação","Finalidade_do_documento":"'+str(finalidade_final)+'",'
+                            campos_text = '{"Nome_Documento":"'+str(cod)+'","NomeAtividade":"Disponível para Informação","Finalidade_do_documento":"'+str(finalidade_final)+'",'
                             campos_text += '"Numero_do_cliente":"'+str(n_cliente_1)+'","Revisao_do_cliente":"'+str(revs.replace("+","*"))+'","Numero_do_Cliente_2":"'+str(n_cliente_2)+'",'
                             campos_text += '"Revisao_do_cliente_2":"'+str(rev_doc2.replace("+","*"))+'","Cadastrado_Por":"'+str(self.user_final)+'","GR_Cliente":"'+str(cod_gr)
                             campos_text += '","Data_GRC":"'+str(data_gr)+'","Cliente_Doc_Externo":"ANDRITZ","Prazo_de_Retorno":"'+str(pz)+'","Data_Revisao":"'+str(hj)+'","StatusEXT":"",'
                             campos_text += '"Disciplina":"'+str(disciplina)+'","Titulo_do_Documento_Externo":"'+str(titulo)+'","Aprovacao_do_Cliente_":"Não","Entrega_realizada":"'
                             campos_text += str(hj)+'","Status":"","Proprietario_do_documento":"'+str(autor)+'","Codigo_do_Documento":"'+str(cod)+'","Numero_da_OS":"'
-                            campos_text += str(self.num_os)+'","Usuario_aprovador":"'+str(aprov)+'","AtividadeDestino":"Disponível para informação","PalavraChave":"'+str(keyword)+'"}'
+                            campos_text += str(self.num_os)+'","Usuario_aprovador":"'+str(aprov)+'","AtividadeDestino":"Disponível para Informação","PalavraChave":"'+str(keyword)+'"}'
 
                             rev_ant = self.rev_anterior(cod,rev_doc) #Determina a revisão anterior do documento
 
@@ -1204,13 +1204,13 @@ class A1FerListDoc(ProgressTask):
                                             novo_gerado = True #Controle se o documento da linha em questão é novo ou não
                                             comentado = False #Se for novo não é comentado
                                             
-                                            campos_text = '{"Nome_Documento":"'+str(cod)+'","NomeAtividade":"Disponível para informação","Finalidade_do_documento":"'+str(finalidade_final)+'",'
+                                            campos_text = '{"Nome_Documento":"'+str(cod)+'","NomeAtividade":"Disponível para Informação","Finalidade_do_documento":"'+str(finalidade_final)+'",'
                                             campos_text += '"Numero_do_cliente":"'+str(n_cliente_1)+'","Revisao_do_cliente":"'+str(rev_doc1)+'","Numero_do_Cliente_2":"'+str(n_cliente_2)+'",'
                                             campos_text += '"Revisao_do_cliente_2":"'+str(rev_doc2)+'","Cadastrado_Por":"'+str(self.user_final)+'","GR_Cliente":"'+str(cod_gr)
                                             campos_text += '","Data_GRC":"'+str(data_gr)+'","Cliente_Doc_Externo":"ANDRITZ","Prazo_de_Retorno":"'+str(pz)+'","Data_Revisao":"'+str(hj)
                                             campos_text += '","StatusEXT":"","Disciplina":"'+str(disciplina)+'","Titulo_do_Documento_Externo":"'+str(titulo)+'","Entrega_realizada":"'
                                             campos_text += str(hj)+'","Status":"","Proprietario_do_documento":"'+str(autor)+'","Codigo_do_Documento":"'+str(cod)+'","Numero_da_OS":"'
-                                            campos_text += str(self.num_os)+'","Aprovacao_do_Cliente_":"Não","Usuario_aprovador":"'+str(aprov)+'","AtividadeDestino":"Disponível para informação",'
+                                            campos_text += str(self.num_os)+'","Aprovacao_do_Cliente_":"Não","Usuario_aprovador":"'+str(aprov)+'","AtividadeDestino":"Disponível para Informação",'
                                             campos_text += '"PalavraChave":"'+str(keyword)+'"}'
                                             
                                             update_url = f'https://{self.main_url}/api/v2/items?NomeDocumento={cod}&TipoItem={self.tipo_item}&Usuario={self.user_final}&RevisaoDocumento={rev_doc}'
@@ -1343,7 +1343,7 @@ class A1FerListDoc(ProgressTask):
                                     gera_cad = True
                                     prazo = str(date.today() + timedelta(days=7)).replace("-","/")+" 00:00:00"
                                     pz = prazo[8:10]+prazo[4:8]+prazo[0:4]+prazo[10:]
-                                    campos_text = '{"Nome_Documento":"'+str(cod)+'","NomeAtividade":"Disponível para informação","Finalidade_do_documento":"'+str(finalidade_final)
+                                    campos_text = '{"Nome_Documento":"'+str(cod)+'","NomeAtividade":"Disponível para Informação","Finalidade_do_documento":"'+str(finalidade_final)
                                     campos_text += '","Numero_do_cliente":"'+str(n_cliente_1)+'","Revisao_do_cliente":"'+str(rev_doc1)+'","Numero_do_Cliente_2":"'+str(n_cliente_2)
                                     campos_text += '","Revisao_do_cliente_2":"'+str(rev_doc2)+'","Cadastrado_Por":"'+str(self.user_final)+'","GR_Cliente":"'+str(cod_gr)
                                     campos_text += '","Data_GRC":"'+str(data_gr)+'","Cliente_Doc_Externo":"ANDRITZ","Prazo_de_Retorno":"'+str(pz)+'","Data_Revisao":"'+str(hj)

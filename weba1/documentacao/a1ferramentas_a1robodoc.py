@@ -1439,7 +1439,7 @@ class A1FerRobodoc(ProgressTask):
                 if basename not in dict_dir.keys():
                     dict_dir.update({basename: [ospath.join(self.path, file) for file in listdir(self.path) if basename == ospath.splitext(file)[0]]})
         c = 0
-        atividades = ('Upload Responsável', 'Upload Responsável EXT', 'Disponível para informação',
+        atividades = ('Upload Responsável', 'Upload Responsável EXT', 'Disponível para Informação',
                       'Finalizado', 'Finalizado EXT')
         tam = len(dict_dir)
         if self.__task:
@@ -1523,7 +1523,7 @@ class A1FerRobodoc(ProgressTask):
                     #Verifica se o documento foi encontrado.
                     if nome_atividade in atividades:
                         #Altera o fluxo
-                        if 'EXT' in nome_atividade or nome_atividade == 'Disponível para informação':
+                        if 'EXT' in nome_atividade or nome_atividade == 'Disponível para Informação':
                             flx = 'Verificacao_Documentacao_ext'
                         else:
                             flx = 'Verificacao_Documentacao'
