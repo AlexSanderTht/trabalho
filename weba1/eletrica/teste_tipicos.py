@@ -172,7 +172,7 @@ def gerar_tipico(num_os, tipico_dict, id_doc, logo_dwg_path=None):
     # Inicializando o AutoCAD
     # acad = win32com.client.Dispatch("AutoCAD.Application.24.2", pythoncom.CoInitialize())
     # acad = win32com.client.Dispatch("AutoCAD.Application.20.1", pythoncom.CoInitialize())
-    old_tipico = return_tipico_if_exists(ObjOs, area_tipico, id_doc, tipico, tipico_dict[key_tipico_mapa], ObjTemplate,
+    old_tipico = return_tipico_if_exists(ObjOs, area_tipico, id_doc, tipico, tipico_dict[key_table_tipicos], ObjTemplate,
                                          1)
     if old_tipico: # falta consertar essa parte e colocar o caminho completo com exteção no tipico.
         tmp = create_path()
@@ -463,7 +463,10 @@ def gerar_tipico(num_os, tipico_dict, id_doc, logo_dwg_path=None):
     linha_tipico_y = ObjTemplate.tb_gt_tem_y_footer
     index_material_tuple_material_quant = 0
     index_quant_tuple_material_quant = 1
+    dict_material = dict()
+    dict_material_aux = dict()
     for key_material, material_item in dict_circles_materials.items():
+        dict_material_aux[key_material] = dict_materiais_tipicos[key_material]
         desc_material = return_data_field_in_tb_material('material_short_desc', key_material)
         material_unit = return_data_field_in_tb_material('material_unit', key_material)
         material_dimension = return_data_field_in_tb_material('material_dimension', key_material)
@@ -482,7 +485,7 @@ def gerar_tipico(num_os, tipico_dict, id_doc, logo_dwg_path=None):
     # Fecha e salva o típico
     doc1.SaveAs(merged_file)
     close_doc(doc1)
-
+    save_info_tipicos_sup_band(id_doc, tipico, quant_total_tipicos, tipico_dict[key_table_tipicos], dict_material_aux, 'SUP_BAND', merged_file)
     return True, merged_file
 
 
@@ -555,16 +558,90 @@ def return_table_to_insert_tipico(list_dict_old, list_dict_new):
 
     return list_results
 
-def save_info_tipicos(id_doc, nome_tipico, table, materials, path_file):
+
+def save_info_tipicos_sup_band(id_doc, nome_tipico, quant_total, table, materials, tipo_tipico, path_file):
     ObjDetTip = TbDocumentosDetalhesTipicos.objects.get(pk=id_doc)
-    list_tipicos_exists = TbDocumentosDetalhesTipicosSubBand.objects.filter(tb_doc_dt_sb_tipo_suporte='SUP_BAND', tb_doc_dt_sb_id_doc_dt=ObjDetTip).order_by('-tb_doc_dt_sb_num_order')
+    #nesse carinha aqui espera-se que a atual revisão esteja tudo como livre
+    list_tipicos_exists = TbDocumentosDetalhesTipicosSubBand.objects.filter(tb_doc_dt_sb_tipo_suporte=tipo_tipico,
+                                                                            tb_doc_dt_sb_id_doc_dt=ObjDetTip,
+                                                                            tb_doc_dt_sb_status='LIVRE'
+                                                                            ).order_by('tb_doc_dt_sb_num_order')
 
     if list_tipicos_exists.exists():
-        pass
-    else:
-        pass
+        tipico_is_in_rev = False
+        last_page = 0
+        for tipico in list_tipicos_exists:
 
-    pass
+            if tipico.tb_doc_dt_sb_nome_tipico == nome_tipico:
+                tipico_is_in_rev = True
+
+                save_table_in_tipico(tipico, table)
+                save_materials_in_tipico(tipico, materials)
+
+            last_page = tipico.tb_doc_dt_sb_num_order + 1
+
+        if not tipico_is_in_rev:
+            objsupband = TbDocumentosDetalhesTipicosSubBand(tb_doc_dt_sb_id_doc_dt=ObjDetTip,
+                                                            tb_doc_dt_sb_nome_tipico=nome_tipico,
+                                                            tb_doc_dt_sb_num_order=last_page,
+                                                            tb_doc_dt_sb_rev=ObjDetTip.tb_doc_dt_rev_a1,
+                                                            tb_doc_dt_sb_status='LIVRE',
+                                                            tb_doc_dt_sb_tipo_suporte=tipo_tipico,
+                                                            tb_doc_dt_sb_path_file=path_file,
+                                                            tb_doc_dt_sb_descricao='',
+                                                            tb_doc_dt_sb_quant_total=quant_total
+                                                            )
+            objsupband.save()
+            save_table_in_tipico(objsupband, table)
+            save_materials_in_tipico(objsupband, materials)
+
+    else:
+        objsupband = TbDocumentosDetalhesTipicosSubBand(tb_doc_dt_sb_id_doc_dt=ObjDetTip,
+                                                        tb_doc_dt_sb_nome_tipico=nome_tipico,
+                                                        tb_doc_dt_sb_num_order=0,
+                                                        tb_doc_dt_sb_rev=ObjDetTip.tb_doc_dt_rev_a1,
+                                                        tb_doc_dt_sb_status='LIVRE',
+                                                        tb_doc_dt_sb_tipo_suporte=tipo_tipico,
+                                                        tb_doc_dt_sb_path_file=path_file,
+                                                        tb_doc_dt_sb_descricao='',
+                                                        tb_doc_dt_sb_quant_total=quant_total
+                                                        )
+        objsupband.save()
+        save_table_in_tipico(objsupband, table)
+        save_materials_in_tipico(objsupband, materials)
+
+
+def save_table_in_tipico(tipico, table):
+    list_tables = TbDocumentosDetalhesTipicosMapTable.objects.filter(tb_doc_dt_mt_id_doc_dt_sb=tipico
+                                                                     ).order_by('tb_doc_dt_me_num_order')
+    for table_in_list in list_tables:
+        table_in_list.delete()  # deleta para inserir a proxima lista
+
+    for index, item_table in enumerate(table):
+        ObjMapTable = TbDocumentosDetalhesTipicosMapTable(tb_doc_dt_mt_id_doc_dt_sb=tipico,
+                                                          tb_doc_dt_me_num_order=index + 1,
+                                                          tb_doc_dt_mt_gate=item_table[key_tipico_gate],
+                                                          tb_doc_dt_mt_l1=item_table[key_tipico_L1],
+                                                          tb_doc_dt_mt_l2=item_table[key_tipico_L2],
+                                                          tb_doc_dt_mt_h1=item_table[key_tipico_H1],
+                                                          tb_doc_dt_mt_h2=item_table[key_tipico_H2],
+                                                          tb_doc_dt_mt_d=item_table[key_tipico_D],
+                                                          tb_doc_dt_mt_quant=item_table[key_qtde],
+                                                          )
+        ObjMapTable.save()
+
+
+def save_materials_in_tipico(tipico, materials):
+    list_materials = TbDocumentosDetalhesTipicosMateriais.objects.filter(tb_doc_dt_mt_id_doc_sb=tipico)
+
+    for objmat in list_materials:
+        objmat.delete()
+
+    for mat, quant in materials.items():
+        objmat = TbDocumentosDetalhesTipicosMateriais(tb_doc_dt_mt_id_doc_sb=tipico,
+                                                      tb_doc_dt_mt_matcode=mat,
+                                                      tb_doc_dt_mt_quant=quant)
+        objmat.save()
 
 
 def return_tipico_if_exists(ObjOs, area_tipico, id_doc, nome_tipico, table, ObjTemplate, quant_niveis):
@@ -606,14 +683,13 @@ def return_tipico_if_exists(ObjOs, area_tipico, id_doc, nome_tipico, table, ObjT
         qs_sup_band = qs_sup_band[first_element_queryset]
         for dict_line_table in table:
             line_table_in_db = TbDocumentosDetalhesTipicosMapTable.objects.filter(tb_doc_dt_mt_id_doc_dt_sb=qs_sup_band,
-                                                                                  tb_doc_dt_mt_status='CONSOLIDADO',
                                                                                   tb_doc_dt_mt_gate=dict_line_table[key_tipico_gate],
                                                                                   tb_doc_dt_mt_l1=dict_line_table[key_tipico_L1],
                                                                                   tb_doc_dt_mt_l2=dict_line_table[key_tipico_L2],
                                                                                   tb_doc_dt_mt_h1=dict_line_table[key_tipico_H1],
                                                                                   tb_doc_dt_mt_h2=dict_line_table[key_tipico_H2],
                                                                                   tb_doc_dt_mt_d=dict_line_table[key_tipico_D],
-                                                                                  tb_doc_dt_mt_quant=dict_line_table[key_tipico_D],
+                                                                                  tb_doc_dt_mt_quant=dict_line_table[key_qtde],
                                                                                   )
             if not line_table_in_db.exists():
                 return None

@@ -965,7 +965,7 @@ class TbDocumentosDetalhesTipicosMateriais(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_documentos_detalhes_tipicos_materiais'
-        unique_together = (('tb_doc_dt_mt_id_doc_sb', 'tb_doc_dt_mt_quant'),)
+        unique_together = (('tb_doc_dt_mt_id_doc_sb', 'tb_doc_dt_mt_matcode'),)
 
 
 class TbDocumentosDetalhesTipicosSubBand(models.Model):

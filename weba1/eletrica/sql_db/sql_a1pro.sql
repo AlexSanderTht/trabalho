@@ -862,7 +862,7 @@ create table if not exists tb_documentos_detalhes_tipicos_materiais(
     tb_doc_dt_mt_quant float not null,
     primary key(tb_doc_dt_mt_id),
     foreign key (tb_doc_dt_mt_id_doc_sb) references tb_documentos_detalhes_tipicos_sub_band(tb_doc_dt_sb_id) on delete cascade,
-    unique key (tb_doc_dt_mt_id_doc_sb, tb_doc_dt_mt_quant)
+    unique key (tb_doc_dt_mt_id_doc_sb, tb_doc_dt_mt_matcode)
 );
 
 create table if not exists tb_documentos_detalhes_tipicos_tabela_chumbs(
