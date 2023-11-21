@@ -1,13 +1,13 @@
 import json
-
+from .defines import *
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 from .models import *
-from .utils import get_distance_for_use_parameter, get_colors_cables_a1mat
 from a1hub.utils import create_path, zip_path
 import pandas as pd
 from time import sleep
 import re
+import numpy as np
 import shutil
 import openpyxl
 from .defines import *
@@ -27,7 +27,6 @@ def cadastro_de_bobinas_plano_de_corte(self, Os, area, dict_request, debug=False
     # Cria lista de erros vazia
     dict_errors = {}
     list_error = []
-    ctrl = 0
 
     # Cria o celery recorder
     if not debug:
@@ -98,8 +97,11 @@ def cadastro_de_bobinas_plano_de_corte(self, Os, area, dict_request, debug=False
 
         ################################ Fim de requisitos básicos ################################
 
-        # Busca se existe plano de corte
-        obj_area_plan = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area[0].pk)
+        # Busca ultimas revisões e plano de corte
+        rev_plan_corte = list(set([i.tb_plano_corte_rev for i in TbPlanoDeCorteArea.objects.filter(
+            tb_plano_corte_id_area=tb_area[0].pk)]))
+        obj_area_plan = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area[0].pk,
+                                                          tb_plano_corte_rev=max(rev_plan_corte, default=None))
 
         # Atualiza o status do celery
         if not debug:
@@ -109,8 +111,6 @@ def cadastro_de_bobinas_plano_de_corte(self, Os, area, dict_request, debug=False
         ################################ Início preenchimento do plano de corte ################################
         # Caso o plano de corte não exista, cria um novo
         if not obj_area_plan.exists():
-            ctrl = 1
-
             tb_lista_tag = busca_tags_lista_cabos(tb_ligacao, list_tags)
 
             # Verifica se não existe a TAG
@@ -146,8 +146,6 @@ def cadastro_de_bobinas_plano_de_corte(self, Os, area, dict_request, debug=False
                                             TbSecaoNominalCabos.objects.filter(
                                                 tb_sec_nc_mm2=obj_tag.tb_lc_tags_sec_calc)[
                                                 0].pk,
-                                            '-',
-                                            '-',
                                             obj_list_cabos.tb_lista_cabos_id_lig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag,
                                             get_distance_for_use_parameter(obj_list_cabos.tb_lista_cabos_id_lig),
                                             TbTipoCaboFolga.objects.filter(tb_tc_f_id_tc=
@@ -164,14 +162,10 @@ def cadastro_de_bobinas_plano_de_corte(self, Os, area, dict_request, debug=False
 
             # Adiciona nome as colunas do Dataframe
             df_plano_corte.columns = ['CIRCUITO', 'TIPO', 'TIPO_DESC', 'CL. ISOLAÇÃO', 'CL_ISOL_DESC', 'FORMAÇÃO',
-                                      'SEÇÃO (mm²)', 'ID_SECAO', 'VEIAS', 'CÓDIGO', 'ORIGEM', 'COMP', 'FOLGA',
+                                      'SEÇÃO (mm²)', 'ID_SECAO', 'ORIGEM', 'COMP', 'FOLGA',
                                       'TACHADO', 'NOTAS', 'REV']
 
         else:
-            # Adiciona o status a variavel e após remove da lista pra não causar erros
-            status_rev = 'CONSOLIDADO' if dict_request[0]['status'] else 'LIVRE'
-            dict_request.pop(0)
-
             # Verifica se não há tags repetidas
             is_unique = len(tb_lista_tag) == len(set(tb_lista_tag))
 
@@ -234,19 +228,6 @@ def cadastro_de_bobinas_plano_de_corte(self, Os, area, dict_request, debug=False
 
                     seach_items_delete.delete()
 
-                    if status_rev == 'CONSOLIDADO':
-                        # Busca cabos naquela area
-                        lista_de_cabos = TbPlanoDeCorteCabos.objects.filter(
-                            tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_area=tb_area[0])
-
-                        # Verifica se existem cabos na area
-                        if lista_de_cabos.exists():
-                            # Percorre a lista de cabos atualizando a revisão após a exclusão
-                            for cabo in lista_de_cabos:
-                                obj_cabo = TbPlanoDeCorteCabos.objects.get(pk=cabo.pk)
-                                obj_cabo.tb_plano_corte_cabos_rev = obj_cabo.tb_plano_corte_cabos_rev + 1
-                                obj_cabo.save()
-
                 # Cadastra os cabos que mudaram ou são novos na bobina
                 for tag in circuito['CIRCUITO'].tolist():
                     find_new_tag = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=id_bobina,
@@ -259,41 +240,39 @@ def cadastro_de_bobinas_plano_de_corte(self, Os, area, dict_request, debug=False
                             tb_plano_corte_cabos_id_bobina=TbPlanoDeCorteArea.objects.filter(pk=id_bobina)[0],
                             tb_plano_corte_cabos_desc=tag,
                             tb_plano_corte_cabos_comp=df_plano_corte.loc[df_plano_corte['CIRCUITO'] == tag]['COMP'].iloc[0],
-                            tb_plano_corte_cabos_status=status_rev,
+                            tb_plano_corte_cabos_status='LIVRE',
                             tb_plano_corte_cabos_rev=TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=obj_area_plan[0].pk).order_by('-tb_plano_corte_cabos_rev').first().tb_plano_corte_cabos_rev)
                         obj_new_tag.save()
 
             # Cria dataframe auxiliar com base na tag da lixeira
-            df_aux_bobina_exclude = pd.DataFrame([(
-                           f'BOBINA: {tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_bobina_name}',
-                           tag.tb_plano_corte_cabos_id_bobina.pk,
-                           str(tag.tb_plano_corte_cabos_id_bobina.pk),
-                           tag.tb_plano_corte_cabos_comp,
-                           tag.tb_plano_corte_cabos_desc,
-                           tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_isol.tb_isol_id,
-                           tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_isol.tb_isol_material,
-                           tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_class_isol.pk,
-                           tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_class_isol.tb_list_ci_desc,
-                           tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_formacao,
-                           tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_sec.tb_sec_nc_mm2,
-                           tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_sec.pk,
-                           '-',
-                           '-',
-                           obj_list_cabos.tb_lista_cabos_id_lig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag,
-                           TbTipoCaboFolga.objects.filter(tb_tc_f_id_tc=
-                                                          obj_list_cabos.tb_lista_cabos_id_lig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_id_tc,
-                                                          tb_tc_f_id_os__tb_os_p_num=Os)[
-                               0].tb_tc_f_folga / 100 if TbTipoCaboFolga.objects.filter(tb_tc_f_id_tc=
-                                                                                        obj_list_cabos.tb_lista_cabos_id_lig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_id_tc,
-                                                                                        tb_tc_f_id_os__tb_os_p_num=Os) else 0,
-
-                           True, '-', tag.tb_plano_corte_cabos_rev)
-                          for tag in TbPlanoDeCorteCabosLixeira.objects.filter(tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_area=tb_area[0].pk)
-                          for obj_list_cabos_tag in TbListaCabosTags.objects.filter(tb_lc_tags_tag_cabo=tag.tb_plano_corte_cabos_desc)
-                          for obj_list_cabos in TbListaCabos.objects.filter(tb_lista_cabos_id=obj_list_cabos_tag.tb_lc_tags_id_lc.tb_lista_cabos_id)
-            ], columns=['NAME_FRONT_BOBINA', 'ID_BOBINA_PLAN', 'DICT_BOBINA', 'COMP',
-                                      'CIRCUITO', 'TIPO', 'TIPO_DESC', 'CL. ISOLAÇÃO', 'CL_ISOL_DESC',
-                                      'FORMAÇÃO', 'SEÇÃO (mm²)', 'ID_SECAO', 'VEIAS', 'CÓDIGO', 'ORIGEM', 'FOLGA', 'TACHADO', 'NOTAS', 'REV'])
+            # df_aux_bobina_exclude = pd.DataFrame([(
+            #                f'BOBINA: {tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_bobina_name}',
+            #                tag.tb_plano_corte_cabos_id_bobina.pk,
+            #                str(tag.tb_plano_corte_cabos_id_bobina.pk),
+            #                tag.tb_plano_corte_cabos_comp,
+            #                tag.tb_plano_corte_cabos_desc,
+            #                tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_isol.tb_isol_id,
+            #                tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_isol.tb_isol_material,
+            #                tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_class_isol.pk,
+            #                tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_class_isol.tb_list_ci_desc,
+            #                tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_formacao,
+            #                tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_sec.tb_sec_nc_mm2,
+            #                tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_sec.pk,
+            #                obj_list_cabos.tb_lista_cabos_id_lig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag,
+            #                TbTipoCaboFolga.objects.filter(tb_tc_f_id_tc=
+            #                                               obj_list_cabos.tb_lista_cabos_id_lig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_id_tc,
+            #                                               tb_tc_f_id_os__tb_os_p_num=Os)[
+            #                    0].tb_tc_f_folga / 100 if TbTipoCaboFolga.objects.filter(tb_tc_f_id_tc=
+            #                                                                             obj_list_cabos.tb_lista_cabos_id_lig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_id_tc,
+            #                                                                             tb_tc_f_id_os__tb_os_p_num=Os) else 0,
+            #
+            #                True, '-', tag.tb_plano_corte_cabos_rev)
+            #               for tag in TbPlanoDeCorteCabosLixeira.objects.filter(tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_area=tb_area[0].pk)
+            #               for obj_list_cabos_tag in TbListaCabosTags.objects.filter(tb_lc_tags_tag_cabo=tag.tb_plano_corte_cabos_desc)
+            #               for obj_list_cabos in TbListaCabos.objects.filter(tb_lista_cabos_id=obj_list_cabos_tag.tb_lc_tags_id_lc.tb_lista_cabos_id)
+            # ], columns=['NAME_FRONT_BOBINA', 'ID_BOBINA_PLAN', 'DICT_BOBINA', 'COMP',
+            #                           'CIRCUITO', 'TIPO', 'TIPO_DESC', 'CL. ISOLAÇÃO', 'CL_ISOL_DESC',
+            #                           'FORMAÇÃO', 'SEÇÃO (mm²)', 'ID_SECAO', 'ORIGEM', 'FOLGA', 'TACHADO', 'NOTAS', 'REV'])
 
             # Cria dataframe auxiliar com base na tag do cabo
             df_aux_bobina = pd.DataFrame([(obj_tag.tb_plano_corte_cabos_id_bobina.pk,
@@ -305,8 +284,6 @@ def cadastro_de_bobinas_plano_de_corte(self, Os, area, dict_request, debug=False
                                            obj_tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_formacao,
                                            obj_tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_sec.tb_sec_nc_mm2,
                                            obj_tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_sec.pk,
-                                           '-',
-                                           '-',
                                            obj_list_cabos.tb_lista_cabos_id_lig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag,
                                            TbTipoCaboFolga.objects.filter(tb_tc_f_id_tc=
                                                                           obj_list_cabos.tb_lista_cabos_id_lig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_id_tc,
@@ -321,7 +298,7 @@ def cadastro_de_bobinas_plano_de_corte(self, Os, area, dict_request, debug=False
                                           for obj_list_cabos_tag in TbListaCabosTags.objects.filter(tb_lc_tags_tag_cabo=obj_tag.tb_plano_corte_cabos_desc)
                                           for obj_list_cabos in TbListaCabos.objects.filter(tb_lista_cabos_id=obj_list_cabos_tag.tb_lc_tags_id_lc.tb_lista_cabos_id)
                                           ], columns=['ID_BOBINA_PLAN', 'CIRCUITO', 'TIPO', 'TIPO_DESC', 'CL. ISOLAÇÃO', 'CL_ISOL_DESC',
-                                                      'FORMAÇÃO', 'SEÇÃO (mm²)', 'ID_SECAO', 'VEIAS', 'CÓDIGO', 'ORIGEM', 'FOLGA', 'TACHADO', 'NOTAS', 'REV'])
+                                                      'FORMAÇÃO', 'SEÇÃO (mm²)', 'ID_SECAO', 'ORIGEM', 'FOLGA', 'TACHADO', 'NOTAS', 'REV'])
 
             # Converte as colunas 'CIRCUITO' e 'ID_BOBINA_PLAN' para strings
             df_plano_corte['CIRCUITO'] = df_plano_corte['CIRCUITO'].astype(str)
@@ -335,29 +312,33 @@ def cadastro_de_bobinas_plano_de_corte(self, Os, area, dict_request, debug=False
             df_plano_corte = pd.merge(df_plano_corte, df_aux_bobina, on=['CIRCUITO', 'ID_BOBINA_PLAN'], how='left')
 
             # Concatena os dataframes exibindo o histórico de exclusão
-            df_plano_corte = pd.concat([df_plano_corte, df_aux_bobina_exclude], ignore_index=True)
-            # Preencher os valores NaN em "CIRCUITO" com o valor correspondente
-            for idx, row in df_plano_corte.iterrows():
-                if row.isna().any():
-                    obj_bobina = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id=row['ID_BOBINA_PLAN'])[0]
-                    df_plano_corte.at[idx, "TIPO"] = obj_bobina.tb_plano_corte_id_isol.tb_isol_id
-                    df_plano_corte.at[idx, "TIPO_DESC"] = obj_bobina.tb_plano_corte_id_isol.tb_isol_material
-                    df_plano_corte.at[idx, "CL. ISOLAÇÃO"] = obj_bobina.tb_plano_corte_id_class_isol.pk
-                    df_plano_corte.at[idx, "CL_ISOL_DESC"] = obj_bobina.tb_plano_corte_id_class_isol.tb_list_ci_desc
-                    df_plano_corte.at[idx, "FORMAÇÃO"] = obj_bobina.tb_plano_corte_formacao
-                    df_plano_corte.at[idx, "SEÇÃO (mm²)"] = obj_bobina.tb_plano_corte_id_sec.tb_sec_nc_mm2
-                    df_plano_corte.at[idx, "ID_SECAO"] = obj_bobina.tb_plano_corte_id_sec.pk
-                    df_plano_corte.at[idx, "VEIAS"] = '-'
-                    df_plano_corte.at[idx, "CÓDIGO"] = '-'
-                    df_plano_corte.at[idx, "TACHADO"] = False
-                    df_plano_corte.at[idx, "CONTROLE"] = True
+            # df_plano_corte = pd.concat([df_plano_corte, df_aux_bobina_exclude], ignore_index=True)
 
-            if 'CONTROLE' in df_plano_corte.columns:
-                # Remove as linhas onde 'CONTROLE' é True
-                df_plano_corte = df_plano_corte.drop(df_plano_corte[df_plano_corte['CONTROLE'] == True].index)
+            # Identifica as linhas com valores NaN em "CIRCUITO"
+            nan_rows = df_plano_corte[df_plano_corte.isna().any(axis=1)]
 
-                # Remove a coluna 'CONTROLE'
-                df_plano_corte = df_plano_corte.drop('CONTROLE', axis=1)
+            # Preenche os valores NaN em "CIRCUITO" com o valor correspondente
+            for idx in nan_rows.index:
+                obj_bobina = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id=df_plano_corte.loc[idx, 'ID_BOBINA_PLAN'])[0]
+                df_plano_corte.loc[
+                    idx, ["TIPO", "TIPO_DESC", "CL. ISOLAÇÃO", "CL_ISOL_DESC", "FORMAÇÃO", "SEÇÃO (mm²)", "ID_SECAO",
+                          # "TACHADO", "CONTROLE"]] = [obj_bobina.tb_plano_corte_id_isol.tb_isol_id,
+                          "TACHADO"]] = [obj_bobina.tb_plano_corte_id_isol.tb_isol_id,
+                                                                        obj_bobina.tb_plano_corte_id_isol.tb_isol_material,
+                                                                        obj_bobina.tb_plano_corte_id_class_isol.pk,
+                                                                        obj_bobina.tb_plano_corte_id_class_isol.tb_list_ci_desc,
+                                                                        obj_bobina.tb_plano_corte_formacao,
+                                                                        obj_bobina.tb_plano_corte_id_sec.tb_sec_nc_mm2,
+                                                                        obj_bobina.tb_plano_corte_id_sec.pk,
+                                                                        False]
+                                                                        # False, True]
+
+            # if 'CONTROLE' in df_plano_corte.columns:
+            #     # Remove as linhas onde 'CONTROLE' é True
+            #     df_plano_corte = df_plano_corte.drop(df_plano_corte[df_plano_corte['CONTROLE'] == True].index)
+            #
+            #     # Remove a coluna 'CONTROLE'
+            #     df_plano_corte = df_plano_corte.drop('CONTROLE', axis=1)
 
         ################################ Fim preenchimento do plano de corte ################################
 
@@ -370,11 +351,12 @@ def cadastro_de_bobinas_plano_de_corte(self, Os, area, dict_request, debug=False
         else:
             # Busca e cadastra cabos da lista de cabos primeiramente e após
             # ordena para continuar o cadastro caso haja alterações manuais no front
-            busca_novos_cabos_nao_configurados(tb_area, df_plano_corte, list_tags, status_rev, list_error)
+            busca_novos_cabos_nao_configurados(tb_area, df_plano_corte, list_tags, list_error)
             df_plano_corte = df_plano_corte.sort_values(by=['NAME_FRONT_BOBINA', 'TIPO', 'CL. ISOLAÇÃO', 'FORMAÇÃO', 'SEÇÃO (mm²)'])
 
         # Remove linhas com valores NaN
         df_plano_corte = df_plano_corte.dropna()
+
         # Redefine os índices do DataFrame após a remoção
         df_plano_corte.reset_index(drop=True, inplace=True)
 
@@ -399,10 +381,7 @@ def cadastro_de_bobinas_plano_de_corte(self, Os, area, dict_request, debug=False
             max_value = group_df['TOTAL'].max()
 
             # Registra os dados no banco
-            if ctrl == 0:
-                register_datas_plano_de_corte_in_db(row, max_value, name_bobina, tb_area, status_rev)
-            else:
-                register_datas_plano_de_corte_in_db(row, max_value, name_bobina, tb_area, 'CONSOLIDADO')
+            register_datas_plano_de_corte_in_db(row, max_value, name_bobina, tb_area)
 
         # Por precaução e verificação de erros
         # a tabela de cabos e lixeira do plano de corte são comparadas
@@ -419,11 +398,8 @@ def cadastro_de_bobinas_plano_de_corte(self, Os, area, dict_request, debug=False
             # Remova os registros encontrados
             registros_a_remover.delete()
 
-        # Formata dataframe e valores de acordo com o template
-        df_format = formatar_dataframe_plano_de_corte(df_aux)
-
         # Cria pasta temporária e adiciona aqruivo excel de acordo com os estilos do template
-        temp = cria_e_formata_arquivo_excel(df_format, debug, progress)
+        temp = create_path()
 
         # Cria arquivo txt de erros
         name_file = os.path.join(temp, 'Lista de errros encontrados.txt')
@@ -435,10 +411,570 @@ def cadastro_de_bobinas_plano_de_corte(self, Os, area, dict_request, debug=False
         # Zipa a pasta de arquivos resultantes
         zip_file = zip_path(temp)
 
-        return {'info': [zip_file, 'Êxito na geração de cabos. Fazendo download do arquivo...', list_error]}
+        return {'info': [zip_file, 'Êxito na geração de cabos. Verificando erros...', list_error]}
 
     except Exception as e:
         return {'error': f"Falha na geração do plano de corte. Erro: {str(e)}"}
+
+
+def get_distance_for_use_parameter(ObjLig: TbLigacao):
+    """
+    Retorna a distancia que vai ser usada para puxar a seção e a quantidade da tbr
+    param ObjLig: Objeto de TbLigacao
+    return distancia_return -> Distancia que foi descoberta dentro da função
+    """
+    ObjOs = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p
+    distancia_media = 100 if not TbDistMedia.objects.filter(tb_dm_id_os=ObjOs) else TbDistMedia.objects.get(tb_dm_id_os=ObjOs).tb_mc_dist
+    search_rota_pdms = TbRotaPdms.objects.filter(tb_r_pdms_id_lig=ObjLig)
+    if search_rota_pdms:
+        ObjRotaPdms = search_rota_pdms[first_element_queryset]
+        if ObjRotaPdms.tb_r_pdms_dist_manual_checked == 1:
+            if ObjRotaPdms.tb_r_pdms_dist_manual:
+                distancia_return = ObjRotaPdms.tb_r_pdms_dist_manual
+            else:
+                distancia_return = distancia_media
+        else:
+            if ObjRotaPdms.tb_r_pdms_dist_rota:
+                distancia_return = ObjRotaPdms.tb_r_pdms_dist_rota
+            else:
+                distancia_return = distancia_media
+    else:
+        distancia_return = distancia_media
+    return distancia_return
+
+
+def busca_ultima_revisão_do_plano(tb_area):
+    plano_current = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area[0].pk)
+    obj_rev_plan = plano_current.values('tb_plano_corte_rev').distinct().order_by('-tb_plano_corte_rev')[:2]
+    status_current = 'Rev 0 - LIVRE'
+
+    # Verifica se há pelo menos duas rev
+    if len(obj_rev_plan) >= 2:
+        ultima_rev = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina__in=plano_current,
+                                                        tb_plano_corte_cabos_id_bobina__tb_plano_corte_rev=obj_rev_plan[0]['tb_plano_corte_rev'])
+        penultima_rev = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina__in=plano_current,
+                                                           tb_plano_corte_cabos_id_bobina__tb_plano_corte_rev=obj_rev_plan[1]['tb_plano_corte_rev'])
+        revisao = ultima_rev.first().tb_plano_corte_cabos_id_bobina.tb_plano_corte_rev
+
+        # Removendo a coluna da chave primária
+        # Converte queryset1 e queryset2 em listas de dicionários
+        ultima_rev = [{key: value if key != 'tb_plano_corte_cabos_id_bobina_id' else TbPlanoDeCorteArea.objects.filter(pk=value).first().tb_plano_corte_bobina_name
+                          for key, value in item.items()
+                          if key not in ['tb_plano_corte_cabos_id', 'tb_plano_corte_cabos_status', 'tb_plano_corte_cabos_rev']} for item in
+                         ultima_rev.values()]
+        penultima_rev = [{key: value if key != 'tb_plano_corte_cabos_id_bobina_id' else TbPlanoDeCorteArea.objects.filter(pk=value).first().tb_plano_corte_bobina_name
+                          for key, value in item.items()
+                          if key not in ['tb_plano_corte_cabos_id', 'tb_plano_corte_cabos_status', 'tb_plano_corte_cabos_rev']} for item in
+                         penultima_rev.values()]
+
+        # Caso as versões estem iguais significa que nada foi alterado
+        status_current = f'Rev {revisao-1} - CONSOLIDADO' if ultima_rev == penultima_rev else f'Rev {revisao} - LIVRE'
+
+    return status_current
+
+
+@shared_task(bind=True, name='eletrica.utils.consolida_revisao_plano_de_corte')
+def consolida_ou_restaura_revisao_plano_de_corte(self, action, tb_area, rev_plan_corte, debug=False):
+    # Cria o celery recorder
+    if not debug:
+        progress = ProgressRecorder(consolida_revisao_plano_de_corte)
+        if action == 'consolidar':
+            progress.set_progress(1, 5, 'Iniciando consolidação da revisão...')
+        elif action == 'restaurar':
+            progress.set_progress(1, 5, 'Iniciando restauração das alterações...')
+        sleep(1)
+
+    # Verifica se o plano de corte e cabos existem
+    lista_plano_corte = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area,
+                                                          tb_plano_corte_rev=max(rev_plan_corte, default=None))
+    lista_cabos = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina__in=lista_plano_corte)
+    lista_cabos_lixeira = TbPlanoDeCorteCabosLixeira.objects.filter(tb_plano_corte_cabos_id_bobina__in=lista_plano_corte)
+
+    # Atualiza a última revisão de LIVRE para CONSOLIDADO
+    if lista_cabos.exists():
+        if action == 'consolidar':
+            lista_cabos.filter(tb_plano_corte_cabos_status='LIVRE').update(tb_plano_corte_cabos_status='CONSOLIDADO')
+        elif action == 'restaurar':
+            # Primeiramente deleta os objetos livres alterados
+            lista_cabos.filter(tb_plano_corte_cabos_status='LIVRE').delete()
+
+    # Atualiza a última revisão de LIVRE para CONSOLIDADO
+    if lista_plano_corte.exists():
+        if action == 'consolidar':
+            lista_plano_corte.filter(tb_plano_corte_status='LIVRE').update(tb_plano_corte_status='CONSOLIDADO')
+        elif action == 'restaurar':
+            lista_plano_corte.filter(tb_plano_corte_status='LIVRE').delete()
+
+    # Se for restaurar busca os cabos novamente
+    if action == 'restaurar':
+        # Após atualiza a lista de cabos com base na última revisão consolidada
+        lista_plano_corte = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area,
+                                                              tb_plano_corte_rev=max(rev_plan_corte,
+                                                                                     default=None) - 1,
+                                                              tb_plano_corte_status='CONSOLIDADO')
+        lista_cabos = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina__in=lista_plano_corte)
+        lista_cabos_lixeira = TbPlanoDeCorteCabosLixeira.objects.filter(
+            tb_plano_corte_cabos_id_bobina__in=lista_plano_corte)
+
+    # Atualiza o status do celery
+    if not debug:
+
+        if action == 'consolidar':
+            progress.set_progress(2, 5, 'Revisão encontrado, consolidação em andamento...')
+        elif action == 'restaurar':
+            progress.set_progress(2, 5, 'Revisão encontrado, restauração em andamento...')
+        sleep(1)
+
+    # Itera sobre os objetos originais e cria e salve novos objetos
+    for index, objeto_original in enumerate(lista_cabos):
+        # Atualiza o status do celery
+        if not debug:
+            if action == 'consolidar':
+                progress.set_progress(3 + (index / len(lista_cabos)), 5,
+                                      'Consolidando cabos - ' + str(index) + ' de ' + str(
+                                          len(lista_cabos)))
+            elif action == 'restaurar':
+                progress.set_progress(3 + (index / len(lista_cabos)), 5,
+                                      'Restaurando cabos - ' + str(index) + ' de ' + str(
+                                          len(lista_cabos)))
+
+        # Verifica se o plano de corte existe
+        novo_obj_bobina, created = TbPlanoDeCorteArea.objects.get_or_create(
+            tb_plano_corte_id_area=objeto_original.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_area,
+            tb_plano_corte_id_class_isol=objeto_original.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_class_isol,
+            tb_plano_corte_id_isol=objeto_original.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_isol,
+            tb_plano_corte_id_sec=objeto_original.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_sec,
+            tb_plano_corte_bobina_name=objeto_original.tb_plano_corte_cabos_id_bobina.tb_plano_corte_bobina_name,
+            tb_plano_corte_comprimento=objeto_original.tb_plano_corte_cabos_id_bobina.tb_plano_corte_comprimento,
+            tb_plano_corte_formacao=objeto_original.tb_plano_corte_cabos_id_bobina.tb_plano_corte_formacao,
+            tb_plano_corte_id_bobina=objeto_original.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_bobina,
+            tb_plano_corte_rev=objeto_original.tb_plano_corte_cabos_id_bobina.tb_plano_corte_rev + 1,
+            tb_plano_corte_status='LIVRE'
+        )
+
+        # Verifica se o cabo existe na bobina
+        novo_obj_cabo, created = TbPlanoDeCorteCabos.objects.get_or_create(
+            tb_plano_corte_cabos_id_bobina=novo_obj_bobina,
+            tb_plano_corte_cabos_desc=objeto_original.tb_plano_corte_cabos_desc,
+            tb_plano_corte_cabos_comp=objeto_original.tb_plano_corte_cabos_comp,
+            tb_plano_corte_cabos_status='LIVRE',
+            tb_plano_corte_cabos_rev=objeto_original.tb_plano_corte_cabos_rev
+        )
+
+    # Itera sobre os objetos originais e cria e salve novos objetos
+    for index, objeto_original in enumerate(lista_cabos_lixeira):
+        # Verifica se o plano de corte existe
+        novo_obj_bobina = TbPlanoDeCorteArea.objects.get(
+            tb_plano_corte_id_area=objeto_original.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_area,
+            tb_plano_corte_id_class_isol=objeto_original.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_class_isol,
+            tb_plano_corte_id_isol=objeto_original.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_isol,
+            tb_plano_corte_id_sec=objeto_original.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_sec,
+            tb_plano_corte_bobina_name=objeto_original.tb_plano_corte_cabos_id_bobina.tb_plano_corte_bobina_name,
+            tb_plano_corte_comprimento=objeto_original.tb_plano_corte_cabos_id_bobina.tb_plano_corte_comprimento,
+            tb_plano_corte_formacao=objeto_original.tb_plano_corte_cabos_id_bobina.tb_plano_corte_formacao,
+            tb_plano_corte_id_bobina=objeto_original.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_bobina,
+            tb_plano_corte_rev=objeto_original.tb_plano_corte_cabos_id_bobina.tb_plano_corte_rev + 1,
+            tb_plano_corte_status='LIVRE'
+        )
+
+        # Verifica se o cabo existe na lixeira
+        novo_obj_lixeira, created = TbPlanoDeCorteCabosLixeira.objects.get_or_create(
+            tb_plano_corte_cabos_id_bobina=novo_obj_bobina,
+            tb_plano_corte_cabos_desc=objeto_original.tb_plano_corte_cabos_desc,
+            tb_plano_corte_cabos_comp=objeto_original.tb_plano_corte_cabos_comp,
+            tb_plano_corte_cabos_status='LIVRE',
+            tb_plano_corte_cabos_rev=objeto_original.tb_plano_corte_cabos_rev
+        )
+
+    # Atualiza o status do celery
+    if not debug:
+        if action == 'consolidar':
+            progress.set_progress(4, 5, 'Revisão consolidada!')
+        elif action == 'restaurar':
+            progress.set_progress(4, 5, 'Revisão restaurada!')
+
+
+@shared_task(bind=True, name='eletrica.utils.consolida_revisao_plano_de_corte')
+def consolida_revisao_plano_de_corte(self, tb_area, rev_plan_corte, debug=False):
+    # Cria o celery recorder
+    if not debug:
+        progress = ProgressRecorder(consolida_revisao_plano_de_corte)
+        progress.set_progress(1, 5, 'Iniciando consolidação da revisão...')
+        sleep(1)
+
+    # Verifica se o plano de corte e cabos existem
+    lista_plano_corte = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area,
+                                                          tb_plano_corte_rev=max(rev_plan_corte, default=None))
+    lista_cabos = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina__in=lista_plano_corte)
+
+    # Atualiza a última revisão de LIVRE para CONSOLIDADO
+    if lista_plano_corte.exists():
+        lista_plano_corte.filter(tb_plano_corte_status='LIVRE').update(tb_plano_corte_status='CONSOLIDADO')
+
+    # Atualiza a última revisão de LIVRE para CONSOLIDADO
+    if lista_cabos.exists():
+        lista_cabos.filter(tb_plano_corte_cabos_status='LIVRE').update(tb_plano_corte_cabos_status='CONSOLIDADO')
+
+    # Atualiza o status do celery
+    if not debug:
+        progress.set_progress(2, 5, 'Revisão encontrado, consolidação em andamento...')
+        sleep(1)
+
+    # Itera sobre os objetos originais e cria e salve novos objetos
+    for index, objeto_original in enumerate(lista_cabos):
+        # Atualiza o status do celery
+        if not debug:
+            progress.set_progress(3 + (index / len(lista_cabos)), 5,
+                                  'Consolidando cabos - ' + str(index) + ' de ' + str(
+                                      len(lista_cabos)))
+
+        # Verifica se o plano de corte existe
+        novo_obj_bobina, created = TbPlanoDeCorteArea.objects.get_or_create(
+            tb_plano_corte_id_area=objeto_original.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_area,
+            tb_plano_corte_id_class_isol=objeto_original.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_class_isol,
+            tb_plano_corte_id_isol=objeto_original.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_isol,
+            tb_plano_corte_id_sec=objeto_original.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_sec,
+            tb_plano_corte_bobina_name=objeto_original.tb_plano_corte_cabos_id_bobina.tb_plano_corte_bobina_name,
+            tb_plano_corte_comprimento=objeto_original.tb_plano_corte_cabos_id_bobina.tb_plano_corte_comprimento,
+            tb_plano_corte_formacao=objeto_original.tb_plano_corte_cabos_id_bobina.tb_plano_corte_formacao,
+            tb_plano_corte_id_bobina=objeto_original.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_bobina,
+            tb_plano_corte_rev=objeto_original.tb_plano_corte_cabos_id_bobina.tb_plano_corte_rev + 1,
+            tb_plano_corte_status='LIVRE'
+        )
+
+        # Verifica se o cabo existe na bobina
+        novo_obj_cabo, created = TbPlanoDeCorteCabos.objects.get_or_create(
+            tb_plano_corte_cabos_id_bobina=novo_obj_bobina,
+            tb_plano_corte_cabos_desc=objeto_original.tb_plano_corte_cabos_desc,
+            tb_plano_corte_cabos_comp=objeto_original.tb_plano_corte_cabos_comp,
+            tb_plano_corte_cabos_status='LIVRE',
+            tb_plano_corte_cabos_rev=objeto_original.tb_plano_corte_cabos_rev
+        )
+
+    # Atualiza o status do celery
+    if not debug:
+        progress.set_progress(4, 5, 'Revisão consolidada!')
+
+
+def obter_chave_por_valor(dicionario, valor_procurado):
+    for chave, valor in dicionario.items():
+        if valor == valor_procurado:
+            return chave
+    return None
+
+
+def format_code_terminal_a1mat(os_numero, secao):
+    try:
+        # Faz a consulta no modelo para definir o tipo do terminal
+        obj_tipo_term = TbImportacaoTerminais.objects.filter(tb_imp_term_id_os__tb_os_p_num=os_numero,
+                                                             tb_imp_term_sec__gte=secao).first()
+
+        # Busca o último caracter
+        section_filtered = obter_chave_por_valor(dict_secao_cod_a1mat, secao)
+
+        # Pega tipo de terminal
+        if obj_tipo_term:
+            terminal = obj_tipo_term.tb_imp_term_tipo_curto[0:9] + section_filtered
+        else:
+            obj_tipo_term = TbImportacaoTerminais.objects.filter(tb_imp_term_id_os__tb_os_p_num=os_numero,
+                                                                 tb_imp_term_sec__lt=secao).first()
+            terminal = obj_tipo_term.tb_imp_term_tipo_longo[0:9] + section_filtered if obj_tipo_term else '-'
+
+        if not len(terminal) == 10:
+            return '-'
+
+        # Busca materiais com base no código
+        list_material = TbMaterial.objects.filter(material_code__icontains=terminal)
+
+        # Cria dicionário de materiais vazio
+        dict_furos = {}
+
+        for material in list_material:
+            match = re.search(r'FURO (\d+,\d+)MM', material.material_dimension)
+            if match:
+                valor_furo = float(match.group(1).replace(',', '.'))
+                dict_furos[material.material_code] = valor_furo
+
+        if dict_furos:
+            code = max(dict_furos, key=dict_furos.get)
+            return code
+
+    except Exception as e:
+        print(f"Erro ao buscar terminal: {str(e)}")
+        return '-'
+
+
+def find_code_a1mat_registered(Os, obj_list_cabos , obj_tag):
+    # Busca objeto OS, Objeto Função e a string Tipo do cabo
+    tb_os = TbOsProjeto.objects.get(tb_os_p_num=Os)
+    funcao_os = obj_list_cabos.tb_lc_tags_id_lc.tb_lista_cabos_id_lig.tb_lig_id_fos
+    tipo_cabo = obj_list_cabos.tb_lc_tags_nivel_tensao
+    list_form = ['1 x 1', '1 x 2', '1 x 3', '1 x 3 + sh', '1 x 4', '1 x 5']
+    name_col_tb_import = ['tb_imp_cod_unipolar', 'tb_imp_cod_bipolar', 'tb_imp_cod_tripolar',
+                          'tb_imp_cod_shield', 'tb_imp_cod_tetrapolar', 'tb_imp_cod_pentapolar']
+    form_cabo = obj_list_cabos.tb_lc_tags_form_cabo
+    sec_nc_mm2 = obj_tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_sec.tb_sec_nc_mm2
+    dict_filtered = obter_chave_por_valor(dict_secao_cod_a1mat, sec_nc_mm2)
+
+    try:
+        # Verifica se o tipo do cabo é terra e se o código possui 10 caracteres.
+        if tipo_cabo == 'TERRA':
+            cabos_terra = TbImportacaoCabos.objects.filter(tb_imp_cabos_id_os=tb_os.pk).first().tb_imp_cabos_cod_terra
+            if len(cabos_terra) == 10:
+                code = cabos_terra + dict_filtered
+                return code
+            else:
+                return '-'
+
+        # Verifica se o tipo do cabo é neutro e se o código possui 10 caracteres.
+        elif tipo_cabo == 'NEUTRO':
+            cabos_neutro = TbImportacaoCabos.objects.filter(tb_imp_cabos_id_os=tb_os.pk).first().tb_imp_cabos_cod_neutro
+            if len(cabos_neutro) == 10:
+                code = cabos_neutro + dict_filtered
+                return code
+            else:
+                return '-'
+
+        # Se diferente de terra e neutro resta apenas cabos de alimentação.
+        else:
+            # Verifica se a formação do cabo esta no padrão correto
+            if form_cabo in list_form:
+                # Obtém o índice da formação que atende ao filtro
+                index_filtered = next((i for i, item in enumerate(list_form) if item == form_cabo), None)
+
+                # Se encontrar o índice filtrado
+                if index_filtered is not None:
+                    col_formacao = name_col_tb_import[index_filtered]
+                else:
+                    return '-'
+            else:
+                return '-'
+
+            cabos_alim = TbImportacaoCaboCodigo.objects.filter(tb_imp_cod_id_fos=funcao_os).first()
+
+            # Caso a alimentação exista filtra a coluna para obter o valor
+            if cabos_alim:
+                code = getattr(cabos_alim, col_formacao, None)
+                if len(code) == 10:
+                    code = code + dict_filtered
+                    return code
+                else:
+                    return '-'
+            else:
+                return '-'
+
+    except Exception as e:
+        print(f"Erro ao buscar código: {str(e)}")
+        return '-'
+
+
+# Função para aplicar as condições de multiplicação
+def multiplicar_contagem_por_formacao(formacao):
+    if '1 x 1' in formacao:
+        return 2 * 1
+    elif '1 x 2' in formacao:
+        return 2 * 2
+    elif '1 x 3' in formacao:
+        return 2 * 3
+    elif '1 x 3 + sh' in formacao:
+        return 2 * 4
+    elif '1 x 4' in formacao:
+        return 2 * 4
+    elif '1 x 5' in formacao:
+        return 2 * 5
+    else:
+        return 1  # Valor padrão se a formação não corresponder a nenhuma condição
+
+
+@shared_task(bind=True, name='eletrica.plano_de_corte.export_list_material_plano_de_corte')
+def export_list_material_plano_de_corte(self, num_os, area, debug=False):
+    """
+    Esta função percorre o modelo Excel de Plano de corte
+    e cadastra os valores conforme a validação do preenchimento
+    """
+    # Cria dicionário e lista de erros vazio
+    dict_errors = {}
+    list_error = []
+
+    # Cria o celery recorder
+    if not debug:
+        progress = ProgressRecorder(export_list_material_plano_de_corte)
+        progress.set_progress(1, 5, 'Buscando dados...')
+        sleep(1)
+
+    try:
+        # Busca a area e a última revisão consolidada do plano de corte
+        tb_area = TbArea.objects.filter(tb_area_nome=area, tb_area_id_os_p__tb_os_p_num=num_os)
+        plano_current = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area[0].pk, tb_plano_corte_status='CONSOLIDADO')
+
+        if not plano_current.exists():
+            return {'error': f"Plano de corte não encontrado, não é possivel gerar a lista!"}
+        else:
+            obj_rev_plan = plano_current.values('tb_plano_corte_rev').distinct().order_by('-tb_plano_corte_rev')[:1]
+            plano_de_corte = TbPlanoDeCorteArea.objects.filter(
+                tb_plano_corte_id_area=tb_area[0].pk,
+                tb_plano_corte_rev=obj_rev_plan[0]['tb_plano_corte_rev'])
+
+            # Atualiza o status do celery
+            if not debug:
+                progress.set_progress(2, 5, 'Verificando plano de corte...')
+                sleep(1)
+
+            # Cria dataframe dos cabos CONSOLIDADOS no plano
+            df_plano_corte = pd.DataFrame([(
+                find_code_a1mat_registered(num_os, obj_list_cabos_tag, obj_tag),
+                obj_tag.tb_plano_corte_cabos_comp,
+                obj_tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id)
+                for obj_tag in TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina__tb_plano_corte_id__in=[i.pk for i in plano_de_corte])
+                for obj_list_cabos_tag in TbListaCabosTags.objects.filter(tb_lc_tags_tag_cabo=obj_tag.tb_plano_corte_cabos_desc)
+                ], columns=['CODE', 'COMP', 'ID_PLANO'])
+
+            # Itera sobre as linhas do DataFrame verificando códigos não encontrados
+            list_code_not_found = list({row['ID_PLANO'] for index, row in df_plano_corte.iterrows() if '-' in row['CODE']})
+
+            # Verifica se houve cabos não encontrados
+            if list_code_not_found:
+                # Remove as linhas onde a coluna 'CODE' contém '-'
+                df_plano_corte = df_plano_corte.loc[df_plano_corte['CODE'] != '-']
+
+                # Itera sobre cabos não encontrados
+                for i in list_code_not_found:
+                    # Busca a configuração não encontrada e adiciona a lista de erros
+                    code_not_found = TbPlanoDeCorteArea.objects.filter(pk=i).first()
+                    isol = code_not_found.tb_plano_corte_id_isol.tb_isol_material
+                    class_isol = code_not_found.tb_plano_corte_id_class_isol.tb_list_ci_desc
+                    form = code_not_found.tb_plano_corte_formacao
+                    secao = code_not_found.tb_plano_corte_id_sec.tb_sec_nc_mm2
+                    code = code_not_found.tb_plano_corte_bobina_name
+                    list_error.append(f"Configuração de cabo (Isol.: '{isol}' | Cl. Isol.:'{class_isol}' | Form.:'{form}' | Seção:'{secao}') para a bobina ('{code}') não encontrada.")
+
+            # Verifica se o plano não esta vazio
+            if df_plano_corte.empty:
+                return dict_errors
+            else:
+                # Atualiza o status do celery
+                if not debug:
+                    progress.set_progress(3, 5, 'Tratando dados antes de preencher o arquivo...')
+                    sleep(1)
+
+                # Cria dataframe dos terminais filtrado pelos cabos encontrados
+                df_terminais = pd.DataFrame([(
+                    obj_tag.tb_plano_corte_id_sec.tb_sec_nc_mm2,
+                    obj_tag.tb_plano_corte_formacao)
+                    for obj_tag in plano_de_corte
+                    if obj_tag.tb_plano_corte_id in list(set(df_plano_corte['ID_PLANO'].tolist()))
+                ], columns=['SECAO', 'FORMACAO'])
+
+                # Agrupa pelo valor da soma da coluna 'COMP'
+                df_terminais = df_terminais.groupby(['SECAO', 'FORMACAO']).size().reset_index(name='CONTAGEM')
+
+                # Adiciona a coluna código do terminal
+                df_terminais['CODE'] = [format_code_terminal_a1mat(num_os, secao) for secao in df_terminais['SECAO']]
+
+                # Aplica a função à coluna 'FORMACAO' e cria uma nova coluna 'QTD_TERMINAIS'
+                df_terminais['QTD_TERMINAIS'] = df_terminais['FORMACAO'].apply(multiplicar_contagem_por_formacao)
+
+                # Remove as colunas 'SECAO' e 'FORMACAO' do dataframe de terminais
+                df_terminais = df_terminais.drop(['SECAO', 'FORMACAO', 'CONTAGEM'], axis=1)
+
+                # Remove a coluna 'ID_PLANO' do plano de corte
+                df_plano_corte = df_plano_corte.drop(['ID_PLANO'], axis=1)
+
+                # Renomear dataframe de cabos e terminais
+                df_plano_corte = df_plano_corte.rename(columns={'COMP': 'UNIDADE'})
+                df_terminais = df_terminais.rename(columns={'QTD_TERMINAIS': 'UNIDADE'})
+
+                # Unir dataframes de ambos e terminais
+                df_plano_corte = pd.concat([df_plano_corte, df_terminais], ignore_index=True)
+
+                # Agrupar por la columna 'code' y sumar las unidades para cada código
+                df_plano_corte = df_plano_corte.groupby('CODE')['UNIDADE'].sum().reset_index()
+
+                # Cria dataframe de materiais
+                df_plano_corte = pd.DataFrame([(
+                    i.material_code,
+                    '-',
+                    i.material_long_desc,
+                    i.material_unit,
+                    row['UNIDADE'],
+                    '-',
+                    '-',
+                    '-',
+                    '-',
+                    row['UNIDADE'])
+                    for index, row in df_plano_corte.iterrows()
+                    for i in TbMaterial.objects.filter(material_code=row['CODE'])])
+
+                # Adiciona coluna index
+                df_plano_corte.insert(0, 'INDEX', df_plano_corte.index + 1)
+
+
+                # Cria pasta temporária
+                temp = create_path()
+
+                # Caminho do template excel
+                pasta_atual = r'C:\A1fer\htdocs\a1ferramentas\templates\eletrica\template_lista_materiais.xlsx'
+
+                # Copia o arquivo template para a nova pasta
+                excel_new_file = os.path.join(temp, 'template_lista_materiais.xlsx')
+                shutil.copy(pasta_atual, excel_new_file)
+
+                # Carrega o arquivo Excel com o openpyxl
+                wb = openpyxl.load_workbook(excel_new_file)
+
+                # Define o nome da folha
+                sheet_name = 'Lista Materiais'
+
+                # Seleciona a planilha para escrever os dados
+                sheet = wb[sheet_name]
+
+                # Escreve o DataFrame no Excel a partir da célula B12
+                start_row = 10
+                start_col = 1
+                for r_idx, row in enumerate(df_plano_corte.values):
+                    # Atualiza o status do celery
+                    if not debug:
+                        progress.set_progress(4 + (r_idx / len(df_plano_corte.index)), 5,
+                                              'Preenchendo linhas - ' + str(r_idx) + ' de ' + str(len(df_plano_corte.index)))
+                        sleep(100 / 1000)
+                    for c_idx, value in enumerate(row):
+                        cell = sheet.cell(row=r_idx + start_row, column=c_idx + start_col, value=value)
+
+                        # Identifica se é a primeira célula na linha
+                        if c_idx == 3:
+                            # Centraliza o texto nas células
+                            cell.alignment = Alignment(horizontal='left', vertical='center', wrapText=True)
+                        else:
+                            # Centraliza o texto nas células
+                            cell.alignment = Alignment(horizontal='center', vertical='center', wrapText=True)
+
+                        # Adiciona bordas às células
+                        cell.border = Border(left=Side(style='thin'),
+                                             right=Side(style='thin'),
+                                             top=Side(style='thin'),
+                                             bottom=Side(style='thin'))
+
+                        # Define a fonte para Arial tamanho 8
+                        cell.font = Font(name='Arial', size=8, bold=False)
+
+                        # Quebra de linha automática para conteúdo longo
+                        # cell.alignment.wrap_text = True
+
+                # Salva as alterações no arquivo
+                wb.save(excel_new_file)
+
+                name_file = os.path.join(temp, 'Lista de errros encontrados.txt')
+
+                for erro in list_error:
+                    with open(name_file, "a") as arquivo:
+                        arquivo.write(erro + '\n')
+
+                zip_file = zip_path(temp)
+
+                return {'info': [zip_file, 'Êxito na exportação de materiais. Fazendo download do arquivo...', list_error]}
+
+    except Exception as e:
+        return {'error': f"Falha na geração da lista de materiais. Erro: {str(e)}"}
 
 
 def busca_tags_lista_cabos(tb_ligacao, list_tags):
@@ -463,7 +999,7 @@ def busca_tags_lista_cabos(tb_ligacao, list_tags):
     return tb_lista_tag
 
 
-def busca_novos_cabos_nao_configurados(tb_area, df_plano_corte, list_tags, status, list_error):
+def busca_novos_cabos_nao_configurados(tb_area, df_plano_corte, list_tags, list_error):
     """
     Função para buscar e adicionar novos cabos ao plano de corte
     exceto os cabos ja existentes no plano.
@@ -489,8 +1025,6 @@ def busca_novos_cabos_nao_configurados(tb_area, df_plano_corte, list_tags, statu
                                     TbSecaoNominalCabos.objects.filter(
                                         tb_sec_nc_mm2=obj_tag.tb_lc_tags_sec_calc)[
                                         0].pk,
-                                    '-',
-                                    '-',
                                     obj_list_cabos.tb_lista_cabos_id_lig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag,
                                     get_distance_for_use_parameter(obj_list_cabos.tb_lista_cabos_id_lig),
                                     TbTipoCaboFolga.objects.filter(tb_tc_f_id_tc=
@@ -505,7 +1039,7 @@ def busca_novos_cabos_nao_configurados(tb_area, df_plano_corte, list_tags, statu
                                    TbListaCabosTags.objects.filter(tb_lc_tags_tag_cabo__in=filtered_tags)
                                    for obj_list_cabos in TbListaCabos.objects.filter(
             tb_lista_cabos_id=obj_tag.tb_lc_tags_id_lc.tb_lista_cabos_id)], columns = ['CIRCUITO', 'TIPO', 'TIPO_DESC', 'CL. ISOLAÇÃO', 'CL_ISOL_DESC', 'FORMAÇÃO',
-                                      'SEÇÃO (mm²)', 'ID_SECAO', 'VEIAS', 'CÓDIGO', 'ORIGEM', 'COMP', 'FOLGA',
+                                      'SEÇÃO (mm²)', 'ID_SECAO', 'ORIGEM', 'COMP', 'FOLGA',
                                       'TACHADO', 'NOTAS', 'REV'])
 
     # Percorre o Dataframe buscando as Bobinas compativeis
@@ -531,7 +1065,7 @@ def busca_novos_cabos_nao_configurados(tb_area, df_plano_corte, list_tags, statu
             max_value = group_df['TOTAL'].max()
 
             # Registra os dados no banco
-            register_datas_plano_de_corte_in_db(row, max_value, name_bobina, tb_area, status)
+            register_datas_plano_de_corte_in_db(row, max_value, name_bobina, tb_area)
 
         return True
 
@@ -667,7 +1201,7 @@ def compare_info_plan_corte_with_list_cable(tb_area, status, list_error):
                 max_value = group_df['TOTAL'].max()
 
                 # Registra os dados no banco
-                register_datas_plano_de_corte_in_db(row, max_value, name_bobina, tb_area, status)
+                register_datas_plano_de_corte_in_db(row, max_value, name_bobina, tb_area)
 
             return True, list_error
         return False, list_error
@@ -699,10 +1233,83 @@ def adiciona_bobina_compativel(df_plano_corte, list_error):
                 # Adiciona bobinas compativeis com base na OS
                 df_plano_corte.at[index, 'ID_BOBINA'] = td_bobina[0].tb_bobinas_id
                 df_plano_corte.at[index, 'COMP_BOBINA'] = td_bobina[0].tb_bobinas_comprimento
-                df_plano_corte.at[index, 'CÓDIGO'] = td_bobina[0].tb_bobinas_coda1
                 df_plano_corte.at[index, 'VEIAS'] = get_colors_cables_a1mat(td_bobina[0].tb_bobinas_coda1)
 
     return df_plano_corte
+
+
+def return_veia_in_cabo(ObjArea, tag_cabo_gerado):
+    plan_cortes_cabo = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_desc=tag_cabo_gerado, tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_area=ObjArea)
+    if plan_cortes_cabo.exists():
+        plan_cortes_cabo = plan_cortes_cabo[first_element_queryset]
+        veias_plan_cortes = get_colors_cables_a1mat(plan_cortes_cabo.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_bobina.tb_bobinas_coda1)
+        return veias_plan_cortes
+    return '-'
+
+
+def get_colors_cables_a1mat(code):
+    """
+    Busca a cor conforme o código do cabo
+    """
+    textos_entre_parenteses = ''
+    try:
+        df = pd.DataFrame([(i.material_long_desc)
+                       for i in TbMaterial.objects.filter(material_code=code)])[0]
+    except:
+        return ''
+
+    # Percorre as linhas do DataFrame
+    for _, texto in df.iteritems():
+        # Verifica se o texto contém 'VEIA COLORIDA' ou 'VEIAS COLORIDAS'
+        if 'VEIA COLORIDA' in texto:
+            # Busca o texto entre parênteses usando a expressão regular
+            matches = re.findall(r'VEIA COLORIDA \((.*?)\)', texto)
+            if not matches:
+                matches = re.findall(r'VEIA COLORIDA  \((.*?)\)', texto)
+
+            # Adiciona o texto encontrado ao conjunto
+            textos_entre_parenteses = matches[0]
+
+        elif 'VEIAS COLORIDAS' in texto:
+            # Busca o texto entre parênteses usando a expressão regular
+            matches = re.findall(r'VEIAS COLORIDAS \((.*?)\)', texto)
+            if matches:
+                # Adiciona o texto encontrado ao conjunto
+                textos_entre_parenteses = matches[0]
+        break
+
+    if textos_entre_parenteses == '':
+        return ''
+    else:
+        # Verificar se o texto contém "CONDUTOR EM"
+        if re.search(r'\b\d+(?:\.\º)?\s*(?:CONDUTOR(?:\s+EM)?)\s*', textos_entre_parenteses):
+            # Usa o primeiro padrão para remover "CONDUTOR EM"
+            pattern = r'\b\d+(?:\.\º)?\s*(?:CONDUTOR(?:\s+EM)?)\s*'
+
+        else:
+            # Usa o segundo padrão para remover apenas "CONDUTOR"
+            pattern = r'\b\d+(?:\º)?\s*(?:CONDUTOR(?:\s+EM)?)\s*'
+
+        # Substituir os condutores por uma string vazia
+        cleaned_text = re.sub(pattern, '', textos_entre_parenteses)
+        cleaned_text = cleaned_text[1:] if cleaned_text[0] == ' ' else cleaned_text
+        cleaned_text = cleaned_text.replace('AZUL CLARO', 'AZUL-CLARO')
+        cleaned_text = cleaned_text.replace('AZUL-CLARA', 'AZUL-CLARO')
+        cleaned_text = cleaned_text.replace('MARRON', 'MARROM')
+        cleaned_text = cleaned_text.replace('VERMELHO', 'VERMELHA')
+        cores = cleaned_text.split(',')
+
+        # Substituir cada cor pela sua sigla no dicionário
+        for i, cor in enumerate(cores):
+            for c, sigla in dict_color_plan_corte.items():
+                cor = cor.replace(c, sigla)
+            cores[i] = cor.strip()
+
+        # Une as cores novamente em uma única string usando ', ' como separador
+        texto_formatado = ', '.join(cores)
+        texto_formatado = texto_formatado.replace('E', 'e')
+
+        return texto_formatado
 
 
 def download_plano_de_corte(Os, tb_area, revision):
@@ -713,10 +1320,11 @@ def download_plano_de_corte(Os, tb_area, revision):
     """
 
     # Cria lista de erros vazia
-    dict_errors = {}
     list_error = []
     obj_area_plan = TbPlanoDeCorteCabos.objects.filter(
-        tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_area=tb_area[0].pk, tb_plano_corte_cabos_rev=revision)
+        tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_area=tb_area[0].pk,
+        tb_plano_corte_cabos_id_bobina__tb_plano_corte_rev=int(revision),
+    )
 
     # Cria dataframe auxiliar com base na tag do cabo
     df_plano_corte = pd.DataFrame([(
@@ -729,8 +1337,8 @@ def download_plano_de_corte(Os, tb_area, revision):
         obj_tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_formacao,
         obj_tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_sec.tb_sec_nc_mm2,
         obj_tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_sec.pk,
-        '-',
-        '-',
+        get_colors_cables_a1mat(find_code_a1mat_registered(Os, obj_list_cabos_tag, obj_tag)),
+        find_code_a1mat_registered(Os, obj_list_cabos_tag, obj_tag),
         obj_list_cabos.tb_lista_cabos_id_lig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag,
         TbTipoCaboFolga.objects.filter(tb_tc_f_id_tc=
                                       obj_list_cabos.tb_lista_cabos_id_lig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_id_tc,
@@ -761,8 +1369,8 @@ def download_plano_de_corte(Os, tb_area, revision):
             tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_formacao,
             tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_sec.tb_sec_nc_mm2,
             tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_sec.pk,
-            '-',
-            '-',
+            get_colors_cables_a1mat(find_code_a1mat_registered(Os, obj_list_cabos_tag, tag)),
+            find_code_a1mat_registered(Os, obj_list_cabos_tag, tag),
             obj_list_cabos.tb_lista_cabos_id_lig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag,
             TbTipoCaboFolga.objects.filter(tb_tc_f_id_tc=
                                            obj_list_cabos.tb_lista_cabos_id_lig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_id_tc,
@@ -789,6 +1397,9 @@ def download_plano_de_corte(Os, tb_area, revision):
     soma_total = 0
     folga_total = 0
     df_aux = pd.DataFrame()
+
+    # Substitua os valores iguais a '' por '-'
+    df_plano_corte['VEIAS'] = df_plano_corte['VEIAS'].replace('', '-')
 
     # Iterar pelas linhas do dataframe dimensionando os cabos conforme a bobina
     for index, row in df_plano_corte.iterrows():
@@ -913,10 +1524,11 @@ def dimensiona_bobinas_lista_cabos(df_plano_corte, tb_area):
                 max_bobina_geral = bobina.tb_plano_corte_id_bobina.tb_bobinas_comprimento
 
                 if (comp_bobina_plano + comp_new_cable) < max_bobina_geral:
-                    ctrl_bobina = 1
-                    comprimento_atual_bobina += comp_new_cable
-                    df_plano_corte.at[index, 'TOTAL'] = comprimento_atual_bobina
-                    df_plano_corte.at[index, 'NAME_BOBINA'] = bobina.tb_plano_corte_bobina_name
+                    if not np.isnan(comprimento_atual_bobina):
+                        ctrl_bobina = 1
+                        comprimento_atual_bobina += comp_new_cable
+                        df_plano_corte.at[index, 'TOTAL'] = comprimento_atual_bobina
+                        df_plano_corte.at[index, 'NAME_BOBINA'] = bobina.tb_plano_corte_bobina_name
                     break
 
         # Caso nenhuma bobinas possua folga, cria-se uma nova
@@ -931,9 +1543,10 @@ def dimensiona_bobinas_lista_cabos(df_plano_corte, tb_area):
                 comprimento_atual_bobina = row['COMP'] + (row['COMP'] * row['FOLGA'])
 
             # Define o novo 'NAME_BOBINA'
-            df_plano_corte.at[index, 'FOLGA'] = folga_total
-            df_plano_corte.at[index, 'TOTAL'] = comprimento_atual_bobina
-            df_plano_corte.at[index, 'NAME_BOBINA'] = f'{tb_area[0].tb_area_nome}-{str(number_bobina).zfill(3)}'
+            if not np.isnan(comprimento_atual_bobina):
+                df_plano_corte.at[index, 'FOLGA'] = folga_total
+                df_plano_corte.at[index, 'TOTAL'] = comprimento_atual_bobina
+                df_plano_corte.at[index, 'NAME_BOBINA'] = f'{tb_area[0].tb_area_nome}-{str(number_bobina).zfill(3)}'
     return df_plano_corte
 
 
@@ -1012,7 +1625,7 @@ def cria_e_formata_arquivo_excel(df_format, debug, progress):
                         cell.border = Border(right=right_border, top=top_border, bottom=bottom_border)
 
                     # Célula intermediária na linha
-                    else:
+                    elif 1 <= c_idx <= 9:
                         cell.border = Border(top=top_border, bottom=bottom_border)
 
                 elif "TOTAL" in str(row) or "FOLGA" in str(row):
@@ -1020,7 +1633,7 @@ def cria_e_formata_arquivo_excel(df_format, debug, progress):
                     cell.font = Font(name='Arial', size=8, bold=True)
 
                     # Identifica se é a penúltima ou última célula da linha
-                    if c_idx in [7, 8, 9, 10]:
+                    if c_idx in [7, 8, 9, 10, 11]:
                         # Adicionar bordas às células
                         cell.border = Border(left=Side(style='thin'),
                                              right=Side(style='thin'),
@@ -1074,8 +1687,8 @@ def formatar_dataframe_plano_de_corte(df):
                     'FORMAÇÃO': '',
                     'SEÇÃO (mm²)': '',
                     'VEIAS': '',
-                    'ORIGEM': '',
-                    'CÓDIGO': 'FOLGA',
+                    'CÓDIGO': '',
+                    'ORIGEM': 'FOLGA',
                     'COMP': comp_folga,
                     'NOTAS': row['NOTAS'],
                     'REV.': row['REV'],
@@ -1089,8 +1702,8 @@ def formatar_dataframe_plano_de_corte(df):
                     'FORMAÇÃO': '',
                     'SEÇÃO (mm²)': '',
                     'VEIAS': '',
-                    'ORIGEM': '',
-                    'CÓDIGO': 'TOTAL',
+                    'CÓDIGO': '',
+                    'ORIGEM': 'TOTAL',
                     'COMP': soma_total + comp_folga,
                     'NOTAS': row['NOTAS'],
                     'REV.': row['REV'],
@@ -1104,8 +1717,8 @@ def formatar_dataframe_plano_de_corte(df):
                     'FORMAÇÃO': '',
                     'SEÇÃO (mm²)': '',
                     'VEIAS': '',
-                    'ORIGEM': '',
                     'CÓDIGO': '',
+                    'ORIGEM': '',
                     'COMP': '',
                     'NOTAS': '',
                     'REV.': '',
@@ -1123,8 +1736,8 @@ def formatar_dataframe_plano_de_corte(df):
                 'FORMAÇÃO': '',
                 'SEÇÃO (mm²)': '',
                 'VEIAS': '',
-                'ORIGEM': '',
                 'CÓDIGO': '',
+                'ORIGEM': '',
                 'COMP': '',
                 'NOTAS': '',
                 'REV.': '',
@@ -1150,8 +1763,8 @@ def formatar_dataframe_plano_de_corte(df):
             'FORMAÇÃO': row['FORMAÇÃO'],
             'SEÇÃO (mm²)': row['SEÇÃO (mm²)'],
             'VEIAS': row['VEIAS'],
-            'ORIGEM': row['ORIGEM'],
             'CÓDIGO': row['CÓDIGO'],
+            'ORIGEM': row['ORIGEM'],
             'COMP': row['COMP'],
             'NOTAS': row['NOTAS'],
             'REV.': row['REV'],
@@ -1166,8 +1779,8 @@ def formatar_dataframe_plano_de_corte(df):
         'FORMAÇÃO': '',
         'SEÇÃO (mm²)': '',
         'VEIAS': '',
-        'ORIGEM': '',
-        'CÓDIGO': 'FOLGA',
+        'CÓDIGO': '',
+        'ORIGEM': 'FOLGA',
         'COMP': comp_folga,
         'NOTAS': row['NOTAS'],
         'REV.': row['REV'],
@@ -1182,8 +1795,8 @@ def formatar_dataframe_plano_de_corte(df):
         'FORMAÇÃO': '',
         'SEÇÃO (mm²)': '',
         'VEIAS': '',
-        'ORIGEM': '',
-        'CÓDIGO': 'TOTAL',
+        'CÓDIGO': '',
+        'ORIGEM': 'TOTAL',
         'COMP': soma_total + comp_folga,
         'NOTAS': row['NOTAS'],
         'REV.': row['REV'],
@@ -1201,76 +1814,99 @@ def formatar_dataframe_plano_de_corte(df):
     return df_resultado
 
 
-def register_datas_plano_de_corte_in_db(row, soma_total, name, tb_area, status):
-    ObjClassIsol = TbListClasseIsol.objects.get(pk=row['CL. ISOLAÇÃO'])
-    ObjIsol = TbIsol.objects.get(pk=row['TIPO'])
-    ObjSecao = TbSecaoNominalCabos.objects.get(pk=row['ID_SECAO'])
-    ObjTbBobina = TbBobinas.objects.get(pk=row['ID_BOBINA'])
+def register_datas_plano_de_corte_in_db(row, soma_total, name, tb_area):
+    try:
+        ObjClassIsol = TbListClasseIsol.objects.get(pk=row['CL. ISOLAÇÃO'])
+        ObjIsol = TbIsol.objects.get(pk=row['TIPO'])
+        ObjSecao = TbSecaoNominalCabos.objects.get(pk=row['ID_SECAO'])
+        ObjTbBobina = TbBobinas.objects.get(pk=row['ID_BOBINA'])
 
-    # Verifica se o plano de corte existe
-    search_if_plan_corte_exists = TbPlanoDeCorteArea.objects.filter(
-        tb_plano_corte_id_area=tb_area[0].pk,
-        tb_plano_corte_id_class_isol=ObjClassIsol,
-        tb_plano_corte_id_isol=ObjIsol,
-        tb_plano_corte_id_sec=ObjSecao,
-        tb_plano_corte_bobina_name=name,
-        tb_plano_corte_formacao=row['FORMAÇÃO'],
-        tb_plano_corte_id_bobina=ObjTbBobina)
+        # Verifica se o plano de corte existe
+        search_if_plan_corte_exists = TbPlanoDeCorteArea.objects.filter(
+            tb_plano_corte_id_area=tb_area[0].pk,
+            tb_plano_corte_id_class_isol=ObjClassIsol,
+            tb_plano_corte_id_isol=ObjIsol,
+            tb_plano_corte_id_sec=ObjSecao,
+            tb_plano_corte_bobina_name=name,
+            tb_plano_corte_formacao=row['FORMAÇÃO'],
+            tb_plano_corte_id_bobina=ObjTbBobina)
 
-    if search_if_plan_corte_exists.exists():
-        ObjPlanoDeCorte = search_if_plan_corte_exists[0]
-        ObjPlanoDeCorte.tb_plano_corte_id_area = tb_area[0]
-        ObjPlanoDeCorte.tb_plano_corte_id_class_isol = ObjClassIsol
-        ObjPlanoDeCorte.tb_plano_corte_id_isol = ObjIsol
-        ObjPlanoDeCorte.tb_plano_corte_id_sec = ObjSecao
-        ObjPlanoDeCorte.tb_plano_corte_bobina_name = name
-        ObjPlanoDeCorte.tb_plano_corte_formacao = row['FORMAÇÃO']
-        ObjPlanoDeCorte.tb_plano_corte_comprimento = soma_total
-        ObjPlanoDeCorte.tb_plano_corte_id_bobina = ObjTbBobina
-        ObjPlanoDeCorte.save()
+        if search_if_plan_corte_exists.exists():
+            ObjPlanoDeCorte = search_if_plan_corte_exists.order_by('-tb_plano_corte_rev').first()
 
-    else:
-        ObjPlanoDeCorte = TbPlanoDeCorteArea(tb_plano_corte_id_area=tb_area[0],
-                                             tb_plano_corte_id_class_isol=ObjClassIsol,
-                                             tb_plano_corte_id_isol=ObjIsol,
-                                             tb_plano_corte_id_sec=ObjSecao,
-                                             tb_plano_corte_bobina_name=name,
-                                             tb_plano_corte_formacao=row['FORMAÇÃO'],
-                                             tb_plano_corte_comprimento=soma_total,
-                                             tb_plano_corte_id_bobina=ObjTbBobina)
+            # Verifica o último status
+            if ObjPlanoDeCorte.tb_plano_corte_status == 'LIVRE':
+                ObjPlanoDeCorte.tb_plano_corte_id_area = tb_area[0]
+                ObjPlanoDeCorte.tb_plano_corte_id_class_isol = ObjClassIsol
+                ObjPlanoDeCorte.tb_plano_corte_id_isol = ObjIsol
+                ObjPlanoDeCorte.tb_plano_corte_id_sec = ObjSecao
+                ObjPlanoDeCorte.tb_plano_corte_bobina_name = name
+                ObjPlanoDeCorte.tb_plano_corte_formacao = row['FORMAÇÃO']
+                ObjPlanoDeCorte.tb_plano_corte_comprimento = soma_total
+                ObjPlanoDeCorte.tb_plano_corte_id_bobina = ObjTbBobina
+                ObjPlanoDeCorte.tb_plano_corte_rev = ObjPlanoDeCorte.tb_plano_corte_rev
+                ObjPlanoDeCorte.tb_plano_corte_status = 'LIVRE'
 
-        ObjPlanoDeCorte.save()
+            else:
+                ObjPlanoDeCorte = TbPlanoDeCorteArea(tb_plano_corte_id_area=tb_area[0],
+                                                     tb_plano_corte_id_class_isol=ObjClassIsol,
+                                                     tb_plano_corte_id_isol=ObjIsol,
+                                                     tb_plano_corte_id_sec=ObjSecao,
+                                                     tb_plano_corte_bobina_name=name,
+                                                     tb_plano_corte_formacao=row['FORMAÇÃO'],
+                                                     tb_plano_corte_comprimento=soma_total,
+                                                     tb_plano_corte_id_bobina=ObjTbBobina,
+                                                     tb_plano_corte_rev=ObjPlanoDeCorte.tb_plano_corte_rev + 1,
+                                                     tb_plano_corte_status='LIVRE')
 
-    # Verifica se o cabo existe na bobina
-    search_if_cabo_exists = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=ObjPlanoDeCorte.pk,
-                                                               tb_plano_corte_cabos_desc=row['CIRCUITO'])
 
-    # Caso o cabo exista atualiza o plano de corte, se não cadastra
-    if search_if_cabo_exists.exists():
-        obj_cabo = search_if_cabo_exists[0]
-
-        # Verifica tipo de status: se LIVRE atualiza, se não sobe a revisão
-        if status == 'LIVRE':
-            obj_cabo.tb_plano_corte_cabos_id_bobina = ObjPlanoDeCorte
-            obj_cabo.tb_plano_corte_cabos_desc = obj_cabo.tb_plano_corte_cabos_desc
-            obj_cabo.tb_plano_corte_cabos_comp = row['COMP']
-            obj_cabo.tb_plano_corte_cabos_status = obj_cabo.tb_plano_corte_cabos_status
-            obj_cabo.tb_plano_corte_cabos_rev = obj_cabo.tb_plano_corte_cabos_rev
+            ObjPlanoDeCorte.save()
 
         else:
-            obj_cabo.tb_plano_corte_cabos_id_bobina = ObjPlanoDeCorte
-            obj_cabo.tb_plano_corte_cabos_desc = obj_cabo.tb_plano_corte_cabos_desc
-            obj_cabo.tb_plano_corte_cabos_comp = row['COMP']
-            obj_cabo.tb_plano_corte_cabos_status = obj_cabo.tb_plano_corte_cabos_status
-            obj_cabo.tb_plano_corte_cabos_rev = obj_cabo.tb_plano_corte_cabos_rev + 1
+            ObjPlanoDeCorte = TbPlanoDeCorteArea(tb_plano_corte_id_area=tb_area[0],
+                                                 tb_plano_corte_id_class_isol=ObjClassIsol,
+                                                 tb_plano_corte_id_isol=ObjIsol,
+                                                 tb_plano_corte_id_sec=ObjSecao,
+                                                 tb_plano_corte_bobina_name=name,
+                                                 tb_plano_corte_formacao=row['FORMAÇÃO'],
+                                                 tb_plano_corte_comprimento=soma_total,
+                                                 tb_plano_corte_id_bobina=ObjTbBobina,
+                                                 tb_plano_corte_rev=0,
+                                                 tb_plano_corte_status='LIVRE')
 
-        obj_cabo.save()
+            ObjPlanoDeCorte.save()
 
-    else:
-        obj_cabo = TbPlanoDeCorteCabos(tb_plano_corte_cabos_id_bobina=ObjPlanoDeCorte,
-                                       tb_plano_corte_cabos_desc=row['CIRCUITO'],
-                                       tb_plano_corte_cabos_comp=row['COMP'],
-                                       tb_plano_corte_cabos_status='CONSOLIDADO',
-                                       tb_plano_corte_cabos_rev=0)
-        obj_cabo.save()
+        # Verifica se o cabo existe na bobina
+        search_if_cabo_exists = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=ObjPlanoDeCorte.pk,
+                                                                   tb_plano_corte_cabos_desc=row['CIRCUITO'])
 
+        # Caso o cabo exista atualiza o plano de corte, se não cadastra
+        if search_if_cabo_exists.exists():
+            obj_cabo = search_if_cabo_exists.order_by('-tb_plano_corte_cabos_rev').first()
+
+            # Verifica o último status
+            if obj_cabo.tb_plano_corte_cabos_status == 'LIVRE':
+                obj_cabo.tb_plano_corte_cabos_id_bobina = ObjPlanoDeCorte
+                obj_cabo.tb_plano_corte_cabos_desc = row['CIRCUITO']
+                obj_cabo.tb_plano_corte_cabos_comp = row['COMP']
+                obj_cabo.tb_plano_corte_cabos_status = 'LIVRE'
+                obj_cabo.tb_plano_corte_cabos_rev = obj_cabo.tb_plano_corte_cabos_rev
+
+            else:
+                obj_cabo = TbPlanoDeCorteCabos(tb_plano_corte_cabos_id_bobina=ObjPlanoDeCorte,
+                                               tb_plano_corte_cabos_desc=row['CIRCUITO'],
+                                               tb_plano_corte_cabos_comp=row['COMP'],
+                                               tb_plano_corte_cabos_status='LIVRE',
+                                               tb_plano_corte_cabos_rev=obj_cabo.tb_plano_corte_cabos_rev + 1)
+            obj_cabo.save()
+
+        else:
+            obj_cabo = TbPlanoDeCorteCabos(tb_plano_corte_cabos_id_bobina=ObjPlanoDeCorte,
+                                           tb_plano_corte_cabos_desc=row['CIRCUITO'],
+                                           tb_plano_corte_cabos_comp=row['COMP'],
+                                           tb_plano_corte_cabos_status='LIVRE',
+                                           tb_plano_corte_cabos_rev=0)
+            obj_cabo.save()
+
+    except Exception as e:
+        print(e)
