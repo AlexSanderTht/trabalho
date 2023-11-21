@@ -151,6 +151,11 @@
                                         <!---------------- Início Conteiner para salvar ---------------->
                                         <div class="position-absolute d-flex justify-content-between w-100" style="bottom: 0.6rem; padding-right: 2.25rem;">
                                             <small class="form-text text-muted mr-auto">Árvore de visualização de Cabos.</small>
+                                            {% if not PlanoDeCorte %}
+                                                <button type="button" class="btn btn-primary btn-sm rounded-pill py-0 ml-1" onclick="SendValuesToRegistration('generate')">
+                                                    <i class="fa-solid fa-circle-check"></i> Gerar Plano
+                                                </button>
+                                            {% endif %}
                                         </div><!---------------- Fim Conteiner para salvar ---------------->
 
                                         <!------------------ Início Celery Progress ------------------>
@@ -164,108 +169,107 @@
                                 </div>
                                 <div class="card animate__animated mb-0 flex-grow-1 bg-light position-relative" id="card_list_lixeira" hidden>
                                     <div class="card-body position-relative" id="container-list-tag-lixeira" >
-                                            <div class="d-flex justify-content-between">
-                                               <h5>Lista de Cabos excluídos</h5>
-                                               <span type="button" class="btn btn-outline-danger rounded-pill py-0 mb-2 btn-sm">
-                                                   Total: <span class="badge badge-danger ml-2">{{ LenghtItensLixeira }}</span>
-                                               </span>
-                                            </div>
-                                            <p>Clique e segure sobre o nome do cabo que deseja adicionar á bobina, ou selecione e confirme para restaurar para lista original.</p>
-                                            <div class="form mb-3 rounded">
-                                                <i class="fa fa-search position-absolute"></i>
-                                                <input id="search_tag_exclude" type="text" class="form-control form-input" onkeyup="showItensTagCabo(this.value, 'lixeira')" placeholder="Pesquisar...">
-                                                <button type="button" data-toggle="tooltip" data-placement="top" title="Clique para expadir todos os itens." class="position-absolute" onclick="toggleClassExpandCollapse('container-list-tag-blocos')">
-                                                    <i class="fa-solid fa-arrows-up-down text-secondary"></i>
-                                                </button>
-                                                <button type="button" data-toggle="tooltip" data-placement="top" title="Clique para limpar o filtro." class="left-pan position-absolute" onclick="$('#search_tag')[0].value = '';">
-                                                    <i class="fa-regular fa-circle-xmark fa-lg text-secondary"></i>
-                                                </button>
-                                            </div>
+                                        <div class="d-flex justify-content-between">
+                                           <h5>Lista de Cabos excluídos</h5>
+                                           <span type="button" class="btn btn-outline-danger rounded-pill py-0 mb-2 btn-sm">
+                                               Total: <span class="badge badge-danger ml-2">{{ LenghtItensLixeira }}</span>
+                                           </span>
+                                        </div>
+                                        <p>Clique e segure sobre o nome do cabo que deseja adicionar á bobina, ou selecione e confirme para restaurar para lista original.</p>
+                                        <div class="form mb-3 rounded">
+                                            <i class="fa fa-search position-absolute"></i>
+                                            <input id="search_tag_exclude" type="text" class="form-control form-input" onkeyup="showItensTagCabo(this.value, 'lixeira')" placeholder="Pesquisar...">
+                                            <button type="button" data-toggle="tooltip" data-placement="top" title="Clique para expadir todos os itens." class="position-absolute" onclick="toggleClassExpandCollapse('container-list-tag-blocos')">
+                                                <i class="fa-solid fa-arrows-up-down text-secondary"></i>
+                                            </button>
+                                            <button type="button" data-toggle="tooltip" data-placement="top" title="Clique para limpar o filtro." class="left-pan position-absolute" onclick="$('#search_tag')[0].value = '';">
+                                                <i class="fa-regular fa-circle-xmark fa-lg text-secondary"></i>
+                                            </button>
+                                        </div>
 
-                                            <!---------------- Início Lista de Tags ---------------->
-                                            <div id="lixeira" class="list-tags-cabo-container column mb-3">
-                                                {% if ItensLixeira %}
-                                                    {% for lix in ItensLixeira %}
-                                                        <div class="card mb-1 w-100 animate__animated" id="card_bobina_exclude_register_id_{{ lix.0 }}">
-                                                        <div class="card-header alert alert-secondary border rounded mb-0 p-1">
-                                                            <h5 class="mb-0">
-                                                                <a class="btn btn-link w-100 d-flex justify-content-start align-items-center" data-toggle="collapse" data-target="#collapse_bobina_exclude_{{ lix.0 }}" aria-expanded="true" aria-controls="collapse_bobina_exclude_{{ lix.0 }}">
-                                                                    <i class="fa-solid fa-ring text-secondary pr-2"></i>
-                                                                    <span>BOBINA: {{ lix.1 }}</span>
-                                                                </a>
-                                                            </h5>
-                                                        </div>
-                                                        <div id="collapse_bobina_exclude_{{ lix.0 }}" title="{{ lix.1 }}" class="collapse bg-light" aria-labelledby="collapse_bobina_exclude_{{ lix.0 }}" data-parent="#lixeira">
-                                                            <div class="card-body pt-1 pr-1" id="tree_bobinas_exclude_{{ lix.0 }}">
-                                                                {% for tag_exclude in lix.2 %}
-                                                                    <div class="card mb-1 task" id="card_cable_register_exclude_{{ tag_exclude.tb_lc_tags_id }}">
-                                                                        <div class="card-header bg-white p-1">
-                                                                            <h5 class="mb-0" >
-                                                                                <a class="btn btn-link w-100 text-left font_size_0_8 d-flex justify-content-start align-items-center" data-toggle="collapse" data-target="#collapse_bobina_tag_exclude_{{ tag_exclude.tb_lc_tags_id }}" aria-expanded="true" aria-controls="collapse_bobina_tag_exclude_{{ tag_exclude.tb_lc_tags_id }}">
-                                                                                    <i class="fa-solid fa-code-branch text-primary pr-2"></i>
-                                                                                    <span>{{ tag_exclude.tb_lc_tags_tag_cabo }}</span>
-                                                                                </a>
-                                                                            </h5>
-                                                                        </div>
-                                                                        <div id="collapse_bobina_tag_exclude_{{ tag_exclude.tb_lc_tags_id }}" title="{{ tag_exclude.tb_lc_tags_tag_cabo }}" class="collapse font_size_0_7" aria-labelledby="collapse_bobina_tag_exclude_{{ tag_exclude.tb_lc_tags_id }}" data-parent="#tree_bobinas_exclude_{{ plan.0 }}">
-                                                                            <div class="card-body font_size_0_8 d-flex justify-content-start text-center py-2">
-                                                                                <div class="py-2 border-right pr-3">
-                                                                                    <div class="d-flex flex-column">
-                                                                                        <i class="fa-solid fa-circle-half-stroke text-secondary"></i>
-                                                                                        <span>Class. Isol.</span>
-                                                                                        <span class="text-secondary">{% if tag_exclude.tb_lc_tags_class_isol != None %}{{tag.tb_lc_tags_class_isol}}{% endif %}</span>
-                                                                                    </div>
+                                        <!---------------- Início Lista de Tags ---------------->
+                                        <div id="lixeira" class="list-tags-cabo-container column mb-3">
+                                            {% if ItensLixeira %}
+                                                {% for lix in ItensLixeira %}
+                                                    <div class="card mb-1 w-100 animate__animated" id="card_bobina_exclude_register_id_{{ lix.0 }}">
+                                                    <div class="card-header alert alert-secondary border rounded mb-0 p-1">
+                                                        <h5 class="mb-0">
+                                                            <a class="btn btn-link w-100 d-flex justify-content-start align-items-center" data-toggle="collapse" data-target="#collapse_bobina_exclude_{{ lix.0 }}" aria-expanded="true" aria-controls="collapse_bobina_exclude_{{ lix.0 }}">
+                                                                <i class="fa-solid fa-ring text-secondary pr-2"></i>
+                                                                <span>BOBINA: {{ lix.1 }}</span>
+                                                            </a>
+                                                        </h5>
+                                                    </div>
+                                                    <div id="collapse_bobina_exclude_{{ lix.0 }}" title="{{ lix.1 }}" class="collapse bg-light" aria-labelledby="collapse_bobina_exclude_{{ lix.0 }}" data-parent="#lixeira">
+                                                        <div class="card-body pt-1 pr-1" id="tree_bobinas_exclude_{{ lix.0 }}">
+                                                            {% for tag_exclude in lix.2 %}
+                                                                <div class="card mb-1 task" id="card_cable_register_exclude_{{ tag_exclude.tb_lc_tags_id }}">
+                                                                    <div class="card-header bg-white p-1">
+                                                                        <h5 class="mb-0" >
+                                                                            <a class="btn btn-link w-100 text-left font_size_0_8 d-flex justify-content-start align-items-center" data-toggle="collapse" data-target="#collapse_bobina_tag_exclude_{{ tag_exclude.tb_lc_tags_id }}" aria-expanded="true" aria-controls="collapse_bobina_tag_exclude_{{ tag_exclude.tb_lc_tags_id }}">
+                                                                                <i class="fa-solid fa-code-branch text-primary pr-2"></i>
+                                                                                <span>{{ tag_exclude.tb_lc_tags_tag_cabo }}</span>
+                                                                            </a>
+                                                                        </h5>
+                                                                    </div>
+                                                                    <div id="collapse_bobina_tag_exclude_{{ tag_exclude.tb_lc_tags_id }}" title="{{ tag_exclude.tb_lc_tags_tag_cabo }}" class="collapse font_size_0_7" aria-labelledby="collapse_bobina_tag_exclude_{{ tag_exclude.tb_lc_tags_id }}" data-parent="#tree_bobinas_exclude_{{ plan.0 }}">
+                                                                        <div class="card-body font_size_0_8 d-flex justify-content-start text-center py-2">
+                                                                            <div class="py-2 border-right pr-3">
+                                                                                <div class="d-flex flex-column">
+                                                                                    <i class="fa-solid fa-circle-half-stroke text-secondary"></i>
+                                                                                    <span>Class. Isol.</span>
+                                                                                    <span class="text-secondary">{% if tag_exclude.tb_lc_tags_class_isol != None %}{{tag.tb_lc_tags_class_isol}}{% endif %}</span>
                                                                                 </div>
+                                                                            </div>
 
-                                                                                <div class="py-2 border-right px-3">
-                                                                                    <div class="d-flex flex-column">
-                                                                                        <i class="fa-solid fa-cubes text-danger"></i>
-                                                                                        <span>Isolação</span><br>
-                                                                                        <span class="text-secondary">{% if tag_exclude.tb_lc_tags_isol != None %}{{tag_exclude.tb_lc_tags_isol}}{% endif %}</span>
-                                                                                    </div>
+                                                                            <div class="py-2 border-right px-3">
+                                                                                <div class="d-flex flex-column">
+                                                                                    <i class="fa-solid fa-cubes text-danger"></i>
+                                                                                    <span>Isolação</span><br>
+                                                                                    <span class="text-secondary">{% if tag_exclude.tb_lc_tags_isol != None %}{{tag_exclude.tb_lc_tags_isol}}{% endif %}</span>
                                                                                 </div>
+                                                                            </div>
 
-                                                                                <div class="py-2 border-right px-3">
-                                                                                    <div class="d-flex flex-column">
-                                                                                        <i class="fa-solid fa-arrow-up-right-dots text-info"></i>
-                                                                                        <span>Formação</span><br>
-                                                                                        <span class="text-secondary">{% if tag_exclude.tb_lc_tags_form_cabo != None %}{{tag_exclude.tb_lc_tags_form_cabo}}{% endif %}</span>
-                                                                                    </div>
+                                                                            <div class="py-2 border-right px-3">
+                                                                                <div class="d-flex flex-column">
+                                                                                    <i class="fa-solid fa-arrow-up-right-dots text-info"></i>
+                                                                                    <span>Formação</span><br>
+                                                                                    <span class="text-secondary">{% if tag_exclude.tb_lc_tags_form_cabo != None %}{{tag_exclude.tb_lc_tags_form_cabo}}{% endif %}</span>
                                                                                 </div>
+                                                                            </div>
 
-                                                                                <div class="py-2 pl-3">
-                                                                                    <div class="d-flex flex-column">
-                                                                                        <i class="fa-solid fa-arrows-up-down text-primary"></i>
-                                                                                        <span>Seção</span><br>
-                                                                                        <span class="text-secondary">{% if tag_exclude.tb_lc_tags_sec_calc != None %}{{tag_exclude.tb_lc_tags_sec_calc}}{% endif %}</span>
-                                                                                    </div>
+                                                                            <div class="py-2 pl-3">
+                                                                                <div class="d-flex flex-column">
+                                                                                    <i class="fa-solid fa-arrows-up-down text-primary"></i>
+                                                                                    <span>Seção</span><br>
+                                                                                    <span class="text-secondary">{% if tag_exclude.tb_lc_tags_sec_calc != None %}{{tag_exclude.tb_lc_tags_sec_calc}}{% endif %}</span>
                                                                                 </div>
                                                                             </div>
                                                                         </div>
                                                                     </div>
-                                                                {% endfor %}
-                                                            </div>
+                                                                </div>
+                                                            {% endfor %}
                                                         </div>
                                                     </div>
-                                                    {% endfor %}
-                                                {% else %}
-                                                    <div class="bd-callout bd-callout-default my-0 bg-light w-100 h-100 d-flex flex-column position-relative">
-                                                        <div class="flex-grow-1 d-flex justify-content-center align-items-center">
-                                                            <div class="align-items-center text-center animate__animated animate__flipInX" id="text_notify_image_1">
-                                                                <i class="fa-solid fa-eye-slash text-secondary fa-2xl mb-4"></i>
-                                                                <p>Nenhuma visualização disponível.</p>
-                                                            </div>
+                                                </div>
+                                                {% endfor %}
+                                            {% else %}
+                                                <div class="bd-callout bd-callout-default my-0 bg-light w-100 h-100 d-flex flex-column position-relative">
+                                                    <div class="flex-grow-1 d-flex justify-content-center align-items-center">
+                                                        <div class="align-items-center text-center animate__animated animate__flipInX" id="text_notify_image_1">
+                                                            <i class="fa-solid fa-eye-slash text-secondary fa-2xl mb-4"></i>
+                                                            <p>Nenhuma visualização disponível.</p>
                                                         </div>
                                                     </div>
-                                                {% endif %}
-                                            </div>
-
-                                            <!---------------- Início Conteiner para salvar ---------------->
-                                            <div class="position-absolute d-flex justify-content-between w-100" style="bottom: 0.6rem; padding-right: 2.25rem;">
-                                                <small class="form-text text-muted mr-auto">Árvore de visualização de Cabos.</small>
-                                            </div><!---------------- Fim Conteiner para salvar ---------------->
-
+                                                </div>
+                                            {% endif %}
                                         </div>
+
+                                        <!---------------- Início Conteiner para salvar ---------------->
+                                        <div class="position-absolute d-flex justify-content-between w-100" style="bottom: 0.6rem; padding-right: 2.25rem;">
+                                            <small class="form-text text-muted mr-auto">Árvore de visualização de Cabos.</small>
+                                        </div><!---------------- Fim Conteiner para salvar ---------------->
+                                    </div>
                                 </div>
                             </div>
                             <!------------------ Início exibição de arvore de bobinas ------------------>
@@ -273,10 +277,29 @@
                                 <div class="bd-callout bd-callout-default my-0 bg-light w-100 h-100 d-flex flex-column position-relative">
                                     <h6>Visualizar Cadastros</h6>
                                     {% if PlanoDeCorte %}
+                                        {% if last_status %}
+                                            <div id="last_status_plan" class="position-absolute" style="z-index: 1; left: 11rem;">
+                                                {% if 'CONSOLIDADO' in last_status %}
+                                                     <span type="button" class="text-secondary border border-secondary rounded-pill font_size_0_8 py-0 px-2">
+                                                         {{ last_status }}
+                                                     </span>
+                                                {% else %}
+                                                    <span type="button" class="text-success border border-success rounded-pill font_size_0_8 py-0 px-2">
+                                                        {{ last_status }}
+                                                    </span>
+                                                {% endif %}
+                                            </div>
+                                        {% endif %}
                                     <div class="position-absolute" style="z-index: 2000; right: 1rem;">
-                                        <button onclick="restaurarAtualizacoes()" class="btn btn-sm btn-outline-dark" type="button">
+
+                                        <button id="restaurar_status_livre"
+                                                onclick="restaurarAtualizacoes()"
+                                                {% if 'CONSOLIDADO' in last_status %}hidden{% endif %}
+                                                class="btn btn-sm btn-outline-dark"
+                                                type="button">
                                             <i class="fa-solid fa-right-left pr-2"></i>Restaurar
                                         </button>
+
                                         <!------------------ Início Revisao ------------------>
                                         <button id="download_rev" class="btn btn-sm btn-outline-primary dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                             <i class="fa-solid fa-file-arrow-down pr-2"></i>Revisao
@@ -312,7 +335,6 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            {{ graph|escapejs }}
 
                                             {% for plan in PlanoDeCorte %}
                                                 <div class="card mb-1 w-100 animate__animated"
@@ -400,28 +422,18 @@
                                     </div>
                                     <div class="position-absolute mt-1" style="right: 1rem; bottom:0.6rem;">
                                         <div class="d-flex">
-                                            <div class="d-flex align-items-center btn-sm bg-secondary rounded-pill py-0" style="width: 130px" id="btn_block_plan">
-                                                <label class="switch_toggle my-1">
-                                                    <input type="checkbox" id="check_block_plan" onchange="toggleCheckboxConsolidated()">
-                                                    <span class="slider_switch round"></span>
-                                                </label>
-                                                <p id="text_block_plan" class="pl-2 text-white">Livre</p>
-                                            </div>
-
+                                            <button id="block_plan" type="button" class="btn btn-secondary btn-sm rounded-pill py-0 ml-1"
+                                                    onclick="consolidarAtualizacoes()">
+                                                <i class="fa-solid fa-circle-check pr-2"></i>Consolidar Plano
+                                            </button>
                                             <button id="btn_exclude_plan" type="button" class="btn btn-danger btn-sm rounded-pill py-0 ml-1"
                                                     onclick="toggleCardCableExclude()">
                                                 <i class="fa-solid fa-circle-xmark pr-2"></i>Cabos excluídos
                                             </button>
-                                            {% if not PlanoDeCorte %}
-                                                <button type="button" class="btn btn-primary btn-sm rounded-pill py-0 ml-1" onclick="SendValuesToRegistration('generate')">
-                                                    <i class="fa-solid fa-circle-check"></i> Gerar Plano
-                                                </button>
-                                            {% else %}
                                             <button type="button" class="btn btn-success btn-sm rounded-pill py-0 ml-1"
                                                     onclick="SendValuesToRegistration('update')">
                                                 <i class="fa-solid fa-diagram-next pr-2"></i>Atualizar Plano
                                             </button>
-                                            {% endif %}
                                         </div>
                                     </div>
                                     {% else %}
@@ -561,14 +573,6 @@
         setTimeout(()=>{
             $('#modalDownloadPlan').modal('hide')
         }, 5000)
-    }
-
-    function toggleCheckboxConsolidated() {
-        var checkbox = document.getElementById("check_block_plan"); // Pega o elemento checkbox
-        var textBlock = document.getElementById("text_block_plan"); // Pega o elemento label
-
-        // Atualiza o label conforme a checkbox
-        textBlock.textContent = checkbox.checked ? "Consolidado" : "Livre";
     }
 
 
@@ -815,10 +819,9 @@
     }
 
     function deleteElementOfPlan(item, tag, pk_bobina, pk_cabo) {
-        var inputStatus = document.getElementById("text_block_plan");
         var text_swal = item === 'unique' ?
-            `<p>Deseja realmente <b>excluir</b> este <b>cabo (${tag})</b>? o status da area esta <b>(${inputStatus.innerText})</b></p>` :
-            `<p>Deseja realmente <b>excluir</b> esta <b>bobina (${tag})</b> e todos os cabos dimensionados?  o status da area esta <b>(${inputStatus.innerText})</b></p>`;
+            `<p>Deseja realmente <b>excluir</b> este <b>cabo (${tag})</b>?</p>` :
+            `<p>Deseja realmente <b>excluir</b> esta <b>bobina (${tag})</b> e todos os cabos dimensionados?</p>`;
 
         swal({
             icon: 'warning',
@@ -838,15 +841,76 @@
             },
         }).then((value) => {
             if (value === 'Sim') {
-                ajaxDeleteElementOfPlan(item, tag, pk_bobina, pk_cabo, inputStatus.innerText)
+                ajaxDeleteElementOfPlan(item, tag, pk_bobina, pk_cabo)
             }
         });
     }
 
-    function ajaxDeleteElementOfPlan(item, tag, pk_bobina, pk_cabo, status) {
+    function ajaxUpdatePlanConsolidado(action) {
+        $.ajax({
+            url: "/app/eletrica/a1pro/PlanoDeCorte/Render/UpdatePlanoDeCorte/", // Caminho do Ajax
+            type: "GET", // http method
+            dataType: "json",
+            data: {'action': action},
+            beforeSend: function(){
+                document.getElementById("progress-box-plan-corte").hidden = false;
+            },
+            success: function (data) {
+                var progressUrl = `/celery-progress/${data["task_id"]}/`
+                CeleryProgressBarPlanCorte.initProgressBar(progressUrl, {
+                    progressBarId: 'progress-bar-plan-corte',
+                    progressBarMessageId: 'progress-bar-message-plan-corte',
+                    onSuccess: customSucess,
+                    onError: customError,
+                    onProgress: onProgressCustom
+                })
+
+                function customSucess(progressBarElement, progressBarMessageElement, result) {
+                    progressBarMessageElement.innerHTML = "Sucesso";
+                    progressBarElement.style.backgroundColor = '#76ce60';
+
+                    if (action === 'consolidar') {
+                        // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                        swalAlert(false, 'Plano consolidado com sucesso', 'success', false);
+                    } else {
+                        // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                        swalAlert(false, 'Plano restaurado com sucesso', 'success', false);
+                    }
+
+                    // Recarrega a página após 3 segundos
+                    setTimeout(() => {
+                        window.location.reload(true);
+                    }, 3000);
+                }
+
+                function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
+                    progressBarElement.style.backgroundColor = '#68a9ef';
+                    progressBarMessageElement.innerHTML = progress.description || "";
+                    progressBarElement.style.width = progress.percent + "%";
+                }
+
+                function customError(progressBarElement, progressBarMessageElement, excMessage) {
+                    let chave = Object.keys(excMessage)[0];
+                    let valor = excMessage[chave];
+                    progressBarMessageElement.innerHTML = "Houve um erro inesperado!";
+                    progressBarElement.style.backgroundColor = '#dc4f63';
+
+                    // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                    swalAlert(false, valor, chave, false);
+                }
+            },
+            failure: function () {
+                swalAlert(false, 'Algo deu errado ao atualizar o plano' +
+                    '! verifique e tente novamente.', 'error', false);
+            }
+        })
+    }
+
+
+    function ajaxDeleteElementOfPlan(item, tag, pk_bobina, pk_cabo) {
         const csrf = document.getElementsByName("csrfmiddlewaretoken")
         var dict_update = {'item': item, 'tag_cabo': tag,
-            'id_bobina': pk_bobina, 'id_cabo': pk_cabo, 'status': status}
+            'id_bobina': pk_bobina, 'id_cabo': pk_cabo}
         $.ajax({
             url: "/app/eletrica/a1pro/PlanoDeCorte/Render/UpdatePlanoDeCorte/", // Caminho do Ajax
             type: "POST", // http method
@@ -854,19 +918,20 @@
             dataType: "json",
             data: {'dict': JSON.stringify(dict_update)}, // Envia form pela solicitação do POST
             success: function (data) {
-                let chave = Object.keys(data)[0];
-                let valor = data[chave];
+                let chave = Object.keys(data);
 
-                if (chave === 'success') {
+                if (chave.includes('success')) {
                     // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
-                    swalAlert(false, valor, 'success', false);
+                    swalAlert(false, data['success'], 'success', false);
                     $('div.swal-text').addClass('list-tags-cabo-container')
 
                     // Verifica o tipo de exclusão e Remove o elemento do front
                     if(dict_update['item'] === 'all') {
                         removerElementoSelected('bobinas_plan_corte', 'card_bobina_register_id_'+ pk_bobina)
+                        createHTMLStatusConsolidado(data['status'])
                     } else {
                         removerElementoSelected('card_bobina_register_id_'+ pk_bobina, 'card_cable_register_' + pk_cabo)
+                        createHTMLStatusConsolidado(data['status'])
                     }
 
                     setTimeout(() => {
@@ -893,7 +958,7 @@
                     }, 3000);
                 } else {
                     // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
-                    swalAlert(false, valor, 'error', false);
+                    swalAlert(false, data['error'], 'error', false);
                     $('div.swal-text').addClass('list-tags-cabo-container')
                 }
             },
@@ -904,13 +969,33 @@
         })
     }
 
+    function createHTMLStatusConsolidado(status) {
+        let container = document.getElementById('last_status_plan');
+        let button_restore = document.getElementById('restaurar_status_livre');
+        let html_status = ''
+        container.innerHTML = '';
+
+        if (status.includes('CONSOLIDADO')) {
+            html_status = `<span type="button" class="text-secondary border border-secondary rounded-pill font_size_0_8 py-0 px-2">
+                              ${status}
+                           </span>`
+            button_restore.hidden = true;
+        } else {
+            html_status = `<span type="button" class="text-success border border-success rounded-pill font_size_0_8 py-0 px-2">
+                                ${status}
+                           </span>`
+            button_restore.hidden = false;
+
+        }
+        container.innerHTML = html_status
+    }
+
+
     function readCoilsAndCables() {
         var node_list_bobina = document.querySelectorAll('[data-sortable-field="cabos"]')
         var list_id_bobina = Array.from(node_list_bobina).map(element => element.id);
-        var inputStatus = document.getElementById("check_block_plan");
         var list_coils_update = []
         var dict_coils_update = {}
-        list_coils_update.push({'status': inputStatus.checked})
 
         for (let i = 0; i < list_id_bobina.length; i++) {
             if (list_id_bobina[i] !== 'accordion') {
@@ -1094,8 +1179,31 @@
             },
         }).then((value) => {
             if (value === 'Sim') {
-                // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
-                swalAlert(false, 'Pronto! ta feito a cagada!', 'success', false);
+                ajaxUpdatePlanConsolidado('restaurar')
+            }
+        });
+    }
+
+    function consolidarAtualizacoes() {
+        swal({
+            icon: 'info',
+            buttons: {
+                confirm: {
+                    text: "Sim",
+                    value: "Sim",
+                    className: "swal-button swal-button--confirm bg-danger"
+                },
+                cancel: "Não",
+            },
+            content: {
+                element: "span",
+                attributes: {
+                    innerHTML: '<b>Deseja realmente consolidar a revisão?</b>',
+                },
+            },
+        }).then((value) => {
+            if (value === 'Sim') {
+                ajaxUpdatePlanConsolidado('consolidar')
             }
         });
     }
@@ -1103,9 +1211,8 @@
     // --------------------- Função envia os dados para função de cadastro no backend ---------------------//
     function SendValuesToRegistration(action) {
         const csrf = document.getElementsByName("csrfmiddlewaretoken")
-        var inputStatus = document.getElementById("text_block_plan");
         var text_swal = action !== 'update' ? `Deseja gerar o plano de corte?` +
-            '<br> ao confirmar a <b>revisão 0</b> será <b>emitida</b>!' : `Deseja <b>atualizar</b> o plano de corte? o status da area esta <b>${inputStatus.innerText}</b>!`;
+            '<br> ao confirmar a <b>revisão 0</b> será <b>emitida</b>!' : `Deseja realmente <b>atualizar</b> o plano de corte?!`;
         var dict_update = '';
         if (action === 'update') {
             dict_update = readCoilsAndCables()

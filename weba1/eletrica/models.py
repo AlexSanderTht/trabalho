@@ -1319,6 +1319,8 @@ class TbPlanoDeCorteArea(models.Model):
     tb_plano_corte_comprimento = models.FloatField()
     tb_plano_corte_formacao = models.CharField(max_length=30)
     tb_plano_corte_id_bobina = models.ForeignKey(TbBobinas, models.DO_NOTHING, db_column='tb_plano_corte_id_bobina')
+    tb_plano_corte_rev = models.IntegerField(blank=True, null=True)
+    tb_plano_corte_status = models.CharField(max_length=11, blank=True, null=True)
 
     class Meta:
         managed = False

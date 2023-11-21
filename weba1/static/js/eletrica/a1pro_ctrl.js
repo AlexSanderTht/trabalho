@@ -1375,6 +1375,7 @@ function ExportacaoListaMateriaisPlanoDeCorte(){
                     $('#gif-success-list-material-plan-corte')[0].hidden = false
                     let chave = Object.keys(result)[0];
                     let valor = result[chave];
+
                     $('#modal_loading_list_material').modal('hide')
 
                     if (chave === 'success') {

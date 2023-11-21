@@ -46,7 +46,7 @@ from a1hub.utils import save_task_user_id
 from openpyxl.utils.dataframe import dataframe_to_rows
 from openpyxl.worksheet.datavalidation import DataValidation
 from django.forms.models import model_to_dict
-from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte
+from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisão_do_plano, consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte
 
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, export_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev
@@ -1621,12 +1621,33 @@ class CadastraTerraNeutro(View):
 
 class CadastraTerminais(View):
     def get(self, request):
-        sec_terminal = request.GET.get('sec_terminal').replace(',', '.')
         try:
-            code_term = model_to_dict(TbImportacaoTerminais.objects.get(tb_imp_term_id_os__tb_os_p_num=request.COOKIES['OS'],
-                                                             tb_imp_term_sec=float(sec_terminal)))
-            return JsonResponse({'return':code_term})
-        except:
+            os_numero = request.COOKIES.get('OS')
+
+            if os_numero is not None:
+                sec_terminal = float(request.GET.get('sec_terminal').replace(',', '.'))
+
+                # Filtra para encontrar o tipo_curto
+                tipo_curto_obj = TbImportacaoTerminais.objects.filter(
+                    tb_imp_term_id_os__tb_os_p_num=os_numero,
+                    tb_imp_term_sec__gte=sec_terminal
+                ).first()
+
+                tipo_curto = model_to_dict(tipo_curto_obj) if tipo_curto_obj else ''
+
+                # Filtra para encontrar o tipo_longo
+                tipo_longo_obj = TbImportacaoTerminais.objects.filter(
+                    tb_imp_term_id_os__tb_os_p_num=os_numero,
+                    tb_imp_term_sec__lt=sec_terminal
+                ).first()
+
+                tipo_longo = model_to_dict(tipo_longo_obj) if tipo_longo_obj else ''
+
+                return JsonResponse({'return': {'tipo_curto': tipo_curto, 'tipo_longo': tipo_longo}})
+            else:
+                return JsonResponse({'return': ''})
+
+        except Exception as e:
             return JsonResponse({'return': ''})
 
     def post(self, request):
@@ -3331,13 +3352,20 @@ class PlanoDeCorteRender(View):
         if not tb_area.exists():
             return JsonResponse({'error': "Area não encontrada."})
         else:
+            # Busca revisões
+            rev_plan_corte = list(set([i.tb_plano_corte_rev for i in TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area[0].pk)]))
+
+            # Busca cabos na lixeira
             tb_lixeira = [j.tb_plano_corte_cabos_desc
                           for j in TbPlanoDeCorteCabosLixeira.objects.filter(
-                    tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_area=tb_area[0].pk)]
+                    tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_area=tb_area[0].pk,
+                    tb_plano_corte_cabos_id_bobina__tb_plano_corte_rev=max(rev_plan_corte, default=None))]
 
+            # Busca cabos utilizados
             tb_cabos_utilizados = [j.tb_plano_corte_cabos_desc
                           for j in TbPlanoDeCorteCabos.objects.filter(
-                    tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_area=tb_area[0].pk)]
+                    tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_area=tb_area[0].pk,
+                    tb_plano_corte_cabos_id_bobina__tb_plano_corte_rev=max(rev_plan_corte, default=None))]
 
             tb_sub_area = TbSubArea.objects.filter(tb_sub_area_id_area__in=tb_area)
 
@@ -3395,8 +3423,9 @@ class PlanoDeCorteRender(View):
                                         data_form_text = item['tb_lc_tags_form_cabo'] if item['tb_lc_tags_form_cabo'] != 'null' else '1 x 1'
                                         item['config_bobina'] = f'|{data_id_class_isol}|{data_id_isol}|{data_id_sec}|{data_form_text}|'
 
-                # Cria Lista de Bobinas e cabos do plano de corte
-                rev_plan_corte = list(set([i.tb_plano_corte_cabos_rev for i in TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_area=tb_area[0].pk)]))
+                # Busca e compara a ultima revsão para verificar se houve mudanças
+                status_current = busca_ultima_revisão_do_plano(tb_area)
+
                 plan_corte = [
                     [i.pk,
                      i.tb_plano_corte_bobina_name,
@@ -3412,7 +3441,7 @@ class PlanoDeCorteRender(View):
                      i.tb_plano_corte_id_bobina.tb_bobinas_comprimento,
                      i.tb_plano_corte_id_bobina.tb_bobinas_id,
                      f'|{i.tb_plano_corte_id_class_isol.pk}|{i.tb_plano_corte_id_isol.pk}|{i.tb_plano_corte_id_sec.pk}|{i.tb_plano_corte_formacao}|'
-                    ] for i in TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area[0].pk)
+                    ] for i in TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area[0].pk, tb_plano_corte_rev=max(rev_plan_corte, default=None))
                 ]
 
                 # Cria Lista de Bobinas e cabos excluídos do plano de corte
@@ -3442,8 +3471,13 @@ class PlanoDeCorteRender(View):
                                 tb_lista_cabos_id=dict_list['tb_lc_tags_id_lc']
                             ).tb_lista_cabos_id_lig)
 
+                # Verifica se revisão esta consolidada paraa não exibir ultima rev livre
+                if 'CONSOLIDADO' in status_current and len(rev_plan_corte) > 2:
+                    rev_plan_corte.pop()
+
         return render(request, 'eletrica/PlanoDeCorte.html', context={'PlanoDeCorte': plan_corte,
                                                                       'RevPlanoDeCorte': rev_plan_corte,
+                                                                      'last_status': status_current,
                                                                       'ItensLixeira': plan_corte_exclude,
                                                                       'ListaDeTags': list_tags,
                                                                       'LenghtItens': len(list_tags),
@@ -3512,6 +3546,10 @@ class UpdatePlanoDeCorte(View):
         element_request = json.loads(request.POST.get('dict'))
 
         try:
+            Os = request.COOKIES['OS']
+            area = request.COOKIES['Area']
+            tb_area = TbArea.objects.filter(tb_area_nome=area, tb_area_id_os_p__tb_os_p_num=Os)
+
             if element_request['item'] == 'unique':
                 obj_cabo = TbPlanoDeCorteCabos.objects.filter(
                     tb_plano_corte_cabos_id_bobina=element_request['id_bobina'],
@@ -3533,27 +3571,14 @@ class UpdatePlanoDeCorte(View):
                     # Deleta o cabo do plano de corte
                     obj_cabo.delete()
 
-                    # Verifica status do plano
-                    if element_request['status'] == 'Consolidado':
-                        # Busca a area na OS
-                        tb_area = TbArea.objects.filter(tb_area_nome=request.COOKIES['Area'],
-                                                        tb_area_id_os_p__tb_os_p_num=request.COOKIES['OS'])
+                    # Compara revisões
+                    last_status = busca_ultima_revisão_do_plano(tb_area)
 
-                        # Busca cabos naquela area
-                        lista_de_cabos = TbPlanoDeCorteCabos.objects.filter(
-                            tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_area=tb_area[0])
-
-                        # Verifica se existem cabos na area
-                        if lista_de_cabos.exists():
-                            # Percorre a lista de cabos atualizando a revisão após a exclusão
-                            for cabo in lista_de_cabos:
-                                obj_cabo = TbPlanoDeCorteCabos.objects.get(pk=cabo.pk)
-                                obj_cabo.tb_plano_corte_cabos_rev = obj_cabo.tb_plano_corte_cabos_rev + 1
-                                obj_cabo.save()
-
-                    return JsonResponse({'success': f"({element_request['tag_cabo']}) - removido e revisão do plano atualizada com sucesso!"})
+                    return JsonResponse({'status': last_status, 'success': f"({element_request['tag_cabo']}) - removido e revisão do plano atualizada com sucesso!"})
                 else:
-                    return JsonResponse({'error': f"({element_request['tag_cabo']}) - não encontrado no banco!"})
+                    # Compara revisões
+                    last_status = busca_ultima_revisão_do_plano(tb_area)
+                    return JsonResponse({'status': last_status, 'error': f"({element_request['tag_cabo']}) - não encontrado no banco!"})
 
             elif element_request['item'] == 'all':
                 # Busca a bobina existente
@@ -3562,28 +3587,28 @@ class UpdatePlanoDeCorte(View):
                 # Deleta a bobina e todos os cabos relacionados
                 obj_bobina.delete()
 
-                # Verifica status do plano
-                if element_request['status'] == 'Consolidado':
-                    # Busca a area na OS
-                    tb_area = TbArea.objects.filter(tb_area_nome=request.COOKIES['Area'],
-                                                    tb_area_id_os_p__tb_os_p_num=request.COOKIES['OS'])
+                # Compara revisões
+                last_status = busca_ultima_revisão_do_plano(tb_area)
 
-                    # Busca cabos naquela area
-                    lista_de_cabos = TbPlanoDeCorteCabos.objects.filter(
-                        tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_area=tb_area[0])
-
-                    # Verifica se existem cabos na area
-                    if lista_de_cabos.exists():
-                        # Percorre a lista de cabos atualizando a revisão após a exclusão
-                        for cabo in lista_de_cabos:
-                            obj_cabo = TbPlanoDeCorteCabos.objects.get(pk=cabo.pk)
-                            obj_cabo.tb_plano_corte_cabos_rev = obj_cabo.tb_plano_corte_cabos_rev + 1
-                            obj_cabo.save()
-
-                return JsonResponse({'success': f"({element_request['tag_cabo']}) - removida e revisão do plano atualizada com sucesso!"})
+                return JsonResponse({'status': last_status, 'success': f"({element_request['tag_cabo']}) - removida e revisão do plano atualizada com sucesso!"})
 
         except Exception as e:
             return JsonResponse({'error': f"Falha na exclusão do item. Erro: {str(e)}"})
+
+    def get(self, request):
+        # Pega ação, OS e Area
+        action = request.GET.get('action')
+        Os = request.COOKIES['OS']
+        area = request.COOKIES['Area']
+        tb_area = TbArea.objects.filter(tb_area_nome=area, tb_area_id_os_p__tb_os_p_num=Os)
+        rev_plan_corte = list(set([i.tb_plano_corte_rev for i in TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area[0].pk)]))
+
+        # Verifica o tipo de atualização e executa
+        task = consolida_ou_restaura_revisao_plano_de_corte.delay(action, tb_area[0].pk, rev_plan_corte)
+        # task = consolida_ou_restaura_revisao_plano_de_corte(action, tb_area[0].pk, rev_plan_corte, debug=True)
+        save_task_user_id(task)
+        return JsonResponse({'task_id': task.id})
+
 
 
 class GTFilesDwgsTalasChumbs(View):
