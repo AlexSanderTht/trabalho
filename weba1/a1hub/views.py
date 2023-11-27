@@ -365,14 +365,23 @@ class GerenciamentoTasks(View):
 class TaskHitoric(View):
     def post(self, request):
         try:
-            id_person = request.session['user_info']['id_user']
+            # Verifica o controle de filtro de tasks no front
+            filter_tasks = request.POST.get('filter_tasks')
+            user_info_id = request.session['user_info']['id_user']
+            id_person = [user_info_id]
+
+            # Caso o controle seja alterado para todos, busca todas as persons
+            if not 'Minhas tasks' in filter_tasks:
+                id_person = list(set(i.tb_hist_task_id_person for i in TbHistoricTask.objects.all().order_by('-tb_hist_task_id')))
+
             historic = [(j.task_name,
                          converter_time_task_user(j.date_created.strftime("%Y-%m-%d %H:%M:%S.%f")),
                          j.status,
                          j.result,
                          True if '.zip' in j.result or '.xlsx' in j.result else False,
-                         j.task_id)
-                        for i in TbHistoricTask.objects.filter(tb_hist_task_id_person=id_person).order_by('-tb_hist_task_id')
+                         j.task_id,
+                         TbPerson.objects.filter(tb_per_id=i.tb_hist_task_id_person).first().tb_per_id_ldap.replace('.',' ') if user_info_id != i.tb_hist_task_id_person else 'Você')
+                        for i in TbHistoricTask.objects.filter(tb_hist_task_id_person__in=id_person).order_by('-tb_hist_task_id')
                         for j in TaskResult.objects.filter(task_id=i.tb_hist_task_id_task)][:15]
 
             return JsonResponse({'data': historic})
@@ -382,7 +391,15 @@ class TaskHitoric(View):
 
     def get(self, request):
         try:
+            # Verifica o controle de filtro de tasks no front
+            filter_tasks = request.POST.get('filter_tasks')
+            filter_tasks = filter_tasks if filter_tasks else 'Minhas tasks'
             id_person = request.session['user_info']['id_user']
+
+            # Caso o controle seja alterado para todos, busca todas as persons
+            if not 'Minhas tasks' in filter_tasks:
+                id_person = TbHistoricTask.objects.all().order_by('-tb_hist_task_id').first().tb_hist_task_id_person
+
             # Verifica se existe histórico de tasks
             if len(TbHistoricTask.objects.filter(tb_hist_task_id_person=id_person)) > 0:
                 try:
@@ -405,7 +422,13 @@ class TaskHitoricDownload(View):
     def get(self, request, task_id):
         ObjTaks = TaskResult.objects.get(task_id=task_id)
         if ObjTaks.status == "SUCCESS":
-            dir_file = str(ObjTaks.result).replace(r'"', '')
+            try:
+                dir_file = json.loads(ObjTaks.result)['info']
+                dir_file = dir_file[0] if isinstance(dir_file, list) else dir_file
+                dir_file = str(dir_file).replace(r'"', '')
+            except ValueError as e:
+                print(e)
+                dir_file = ObjTaks.result
 
             # Verifica se o arquivo existe
             if os.path.exists(dir_file):
