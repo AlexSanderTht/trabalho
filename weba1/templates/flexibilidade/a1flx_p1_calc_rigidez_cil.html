@@ -301,7 +301,7 @@
             let dist_refor_opos = parseFloat(document.getElementById('dist_refor_opos').value);
             let modul_elast = parseFloat(document.getElementById('modul_elast').value);
             let list_ids = ['diam_equip', 'espessura_equip', 'diam_bocal', 'espessura_bocal', 'dist_refor', 'dist_refor_opos', 'modul_elast' ];
-            let list_range = [[100,3000], [1,20], [21.3,1321], [1, 59.54], [0, 10000], [0, 10000], [100000, 300000]];
+            let list_range = [[100,30000], [1,20], [21.3,1321], [1, 59.54], [0, 10000], [0, 10000], [100000, 300000]]
             var list_err = [];
 
             for (idd in list_ids) { if (!(verify_value_num(list_ids[idd], list_range[idd]))) { list_err.push(list_ids[idd]) } }
