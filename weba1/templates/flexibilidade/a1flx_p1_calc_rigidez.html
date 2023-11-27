@@ -21,6 +21,11 @@
     <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
 {% endblock %}
 {% block main %}
+<style>
+  .destaque:hover{
+    box-shadow: 0 .125rem .25rem rgba(0,0,0,.075) !important;
+  }
+</style>
 <!-- For demo purpose -->
 <div class="container py-5">
 
@@ -56,10 +61,10 @@
               {% csrf_token %}
               <div class="row">
                 <div class="col-6">
-                    <a href="/app/flexibilidade/rigidez_cil"><img style="border-color: black; float: left; height: 230px;" src="{% static 'a1_flex_images\a1_rig_cil_img.png' %}"></a>
+                    <a href="/app/flexibilidade/rigidez_cil"><img class="destaque" style="border-color: black; height: 230px;" src="{% static 'a1_flex_images\a1_rig_cil_img.png' %}"></a>
                 </div>
                 <div class="col-6">
-                      <a style="border-color: black;" href="/app/flexibilidade/rigidez_esf"><img style="border-color: black; float: right ;" src="{% static 'a1_flex_images\a1_rig_esf_img.png' %}"></a>
+                      <a style="border-color: black;" href="/app/flexibilidade/rigidez_esf"><img class="destaque" style="border-color: black; height: 230px;" src="{% static 'a1_flex_images\a1_rig_esf_img.png' %}"></a>
                 </div>
               </div>
               
