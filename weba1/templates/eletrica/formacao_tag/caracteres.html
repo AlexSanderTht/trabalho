@@ -18,6 +18,11 @@
                     <label class="form-check-label" for="crit-carac-tensao">
                         <button type="button" class="btn btn-warning btn-sm mb-2" onclick="FillTensionsAndShowModal(true)">Tensão</button>
                     </label>
+                </div><div class="col-lg-12">
+                    <input class="form-check-input" type="checkbox" name="checkbox-caractere" id="crit-carac-tipo-alim" onclick="check_only_1_element('crit-carac-tipo-alim', 'checkbox-caractere')" value="ALIMENTACAO">
+                    <label class="form-check-label" for="crit-carac-tipo-alim">
+                        <button type="button" class="btn btn-warning btn-sm mb-2" onclick="FillTipoAlimShowModal(true)">Tipo Alimentação</button>
+                    </label>
                 </div>
                 <div class="col-lg-12">
                     <input class="form-check-input" type="checkbox" name="checkbox-caractere" id="crit-carac-fases" onclick="check_only_1_element('crit-carac-fases', 'checkbox-caractere')" value="FASE">
@@ -55,6 +60,7 @@
             </div>
          </div>
          {% include './tensao.html' %}
+         {% include './alimentacao.html' %}
          {% include './fases.html' %}
       </div>
       <div class="modal-footer">
