@@ -22,6 +22,11 @@
 <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
 {% endblock %}
 {% block main %}
+<style>
+  div > h3, div > h1, div > p{
+  cursor: default;
+}
+</style>
 <div class="container py-5">
   <!-- Titulo -->
   <div class="row mb-4">
@@ -45,7 +50,7 @@
               <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form"></form>
                 {% csrf_token %}
                 <div class="row">
-                  <div class="col-lg-4">
+                  <div class="col-lg-4 border border-dark" style="padding-top: 15px;border-bottom-width: 0px;border-bottom-style: solid;margin-bottom: 0px;padding-bottom: 15px;">
                     <!-- Campo 1-->
                     <div class="row">
                       <!-- linha 1-->
@@ -246,9 +251,10 @@
             let diam_bocal = parseInt(document.getElementById('diam_bocal').value);
             let esp_pad = parseFloat(document.getElementById('esp_pad').value);
             let diam_pad = parseFloat(document.getElementById('diam_pad').value);
-            let mod_young = parseFloat(document.getElementById('mod_young').value);
+            let mod_young = parseFloat(document.getElementById('mod_young').value); // [GPa]
+            mod_young = mod_young * 1e3 // [MPa]
             let list_ids = ['r_esf', 'esp_tesf', 'diam_bocal', 'esp_pad', 'diam_pad', 'mod_young'];
-            let list_range = [[10,20000], [1,30], [21.3,1321], [0.3, 100], [21.3, 1981.5], [100000, 300000]];
+            let list_range = [[10,20000], [1,30], [21.3,1321], [0.3, 100], [21.3, 1981.5], [0, 300000]];
             var list_err = [];
 
             for (idd in list_ids) { if (!(verify_value_num(list_ids[idd], list_range[idd]))) { list_err.push(list_ids[idd]) } }
