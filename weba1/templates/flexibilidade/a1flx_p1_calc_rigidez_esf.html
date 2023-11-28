@@ -29,15 +29,15 @@
 </style>
 <div class="container py-5">
   <!-- Titulo -->
-  <div class="row mb-4">
-    <div class="col-lg-8 mx-auto text-center">
-      <h1 class="display-4">A1 Rigidez - Cálculos de Rigidez Esférica</h1>
+  <div class="row mb-2">
+    <div class="col-lg-12 mx-auto text-center">
+      <h1 class="display-4"><b>A1 Rigidez - Cálculos de Rigidez Esférica</b></h1>
     </div>
   </div>
   <!-- fim -->
   <div class="row">
-    <div class="col-lg-10 mx-auto">
-      <div class="bg-white rounded-lg shadow-sm p-5">
+    <div class="col mx-auto p-0">
+      <div class="bg-white rounded-lg shadow-sm px-5 py-3">
         <!-- card -->
         <div class="tab-content row">
           <!-- informações do card-->
@@ -51,76 +51,78 @@
                 {% csrf_token %}
                 <div class="row">
                   <div class="col-lg-4 border border-dark" style="padding-top: 15px;border-bottom-width: 0px;border-bottom-style: solid;margin-bottom: 0px;padding-bottom: 15px;">
+                    <div>
+                      <label><h5><b>Dados de Entrada</b></h5></label>
+                    </div>
                     <!-- Campo 1-->
                     <div class="row">
                       <!-- linha 1-->
                       <div class="form-group col-12">
-                        <label for="r_esf">Raio do Tampo Esférico (R T):</label>
-                        <input class="form-control" type="number" id="r_esf" placeholder="10mm - 20.000mm">
+                        <label for="r_esf">Raio do Tampo Esférico RT (mm):</label>
+                        <input class="form-control" type="number" id="r_esf" placeholder="Raio em mm">
                         <div class ="invalid-feedback">Caracteres inválidos</div>
                       </div>
                       <!-- Fim-->
                       <!-- linha 2-->
                       <div class="form-group col-12">
-                        <label for="esp_tesf">Espessura do Tampo Esférico (t):</label>
-                        <input class="form-control" type="number" id="esp_tesf" placeholder="1mm - 30mm">
+                        <label for="esp_tesf">Espessura do Tampo Esférico t (mm):</label>
+                        <input class="form-control" type="number" id="esp_tesf" placeholder="Espessura em mm">
                         <div class ="invalid-feedback">Caracteres inválidos</div>
                       </div>
                       <!-- Fim-->
                       <!-- linha 3-->
                       <div class="form-group col-12">
-                        <label for="diam_bocal">Diâmetro do Bocal (∅ N):</label>
-                        <input class="form-control" type="number" id="diam_bocal" placeholder="21,3mm - 1321mm">
+                        <label for="diam_bocal">Diâmetro do Bocal ∅ N (mm):</label>
+                        <input class="form-control" type="number" id="diam_bocal" placeholder="Diâmetro em mm">
                         <div class ="invalid-feedback">Caracteres inválidos</div>
                       </div>
                       <!-- Fim-->
                       <!-- linha 4-->
                       <div class="form-group col-12 ">
-                        <label for="esp_pad">Espessura do Pad (w):</label>
-                        <input class="form-control" type="number" id="esp_pad" placeholder="0,3mm - 100mm">
+                        <label for="esp_pad">Espessura do Pad w (mm):</label>
+                        <input class="form-control" type="number" id="esp_pad" placeholder="Espessura em mm">
                         <div class ="invalid-feedback">Caracteres inválidos</div>
                       </div>
                       <!-- Fim-->
                       <!-- linha 5-->
                       <div class="form-group col-12 ">
-                        <label for="diam_pad">Diâmetro do Pad (∅ P):</label>
-                        <input class="form-control" type="number" id="diam_pad" placeholder="21,3mm - 1981,5mm">
+                        <label for="diam_pad">Diâmetro do Pad ∅ P (mm):</label>
+                        <input class="form-control" type="number" id="diam_pad" placeholder="Diâmetro em mm">
                         <div class ="invalid-feedback">Caracteres inválidos</div>
                       </div>
                       <!-- Fim -->
                         <!-- linha 6-->
                       <div class="form-group col-12 ">
-                        <label for="mod_young">Módulo de Elasticidade:</label>
-                        <input class="form-control" type="number" id="mod_young" placeholder="100.000MPa - 300.000MPa">
+                        <label for="mod_young">Módulo de Elasticidade do Material (GPa):</label>
+                        <input class="form-control" type="number" id="mod_young" placeholder="Módulo de Elasticidade em GPa" value="210">
                         <div class ="invalid-feedback">Caracteres inválidos</div>
                       </div>
                       <!-- Fim-->
                     </div>
+                    <div class="form-group col-12 p-0 mb-0 text-center">
+                      <button type="button" onclick="env_rig_esf_ajax()" class="btn" style="background-color: #F58C32; color:#ffff;"><b>Calcular Rigidez</b> </button>
+                    </div>
                   </div>
                   <!-- Campo 2-->
-                    <div class="col-8">
-                      <div class="row">
-                        <div class="form-group marcador col-12">
-                            <div class="form-group col-12 p-0 w-100 h-100 ml-auto row justify-content-md-center" >
-                              <!-- Carregar os estaticos com load static puxa a referência da pasta -->
-                              <img src="{% static 'a1_flex_images\a1_rig_tam_img.png' %}">
-                            </div> 
-                            <div class="row justify-content-md-center mt-5">
-                              <button onclick="env_rig_esf_ajax()" type="button" class="btn" style="background-color:#12192C; color: #ffff">Calcular </button>  
-                            </div> 
-                        <div>
+                  <div class="col-8 border border-dark" style="padding-top: 15px;padding-bottom: 15px; left: 5px;">
+                    <div class="row">
+                      <div class="form-group marcador col-12">
+                        <label style="margin-left: 0px;margin-top: 0px;"><h5><b>Desenho Esquemático</b></h5></label>
                       </div>
                     </div>
-                    <br>
-                   
-                    
-                    
+                    <div class="row align-items-center text-center">
+                      <div class="form-group col-12 justify-content-md-center" >
+                        <!-- Carregar os estaticos com load static puxa a referência da pasta -->
+                        <img src="{% static 'a1_flex_images\a1_rig_tam_img.png' %}">
+                      </div> 
+                    </div>
+                  </div>                
                               <!-- Modal -->
                     <div class="modal fade" id="modal" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
                       <div class="modal-dialog" role="document">
                         <div class="modal-content" style="width: 150%;">
                           <div class="modal-header">
-                            <h5 class="modal-title" id="exampleModalLabel">Análise Tampo Esférica  </h5>
+                            <h5 class="modal-title" id="exampleModalLabel"><b>Análise Tampo Esférico</b></h5>
                             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                               <span aria-hidden="true">&times;</span>
                             </button>
@@ -134,7 +136,7 @@
                                   <div class="col-lg-4">
                                     <!-- Campo 1-->
                                     <!-- linha 1-->
-                                    <div class="row">
+                                    <div class="row text-center">
                                       <div class="form-group col-12">
                                         <label for="kx_ky">Rigidez Rotacional (Kx e Ky): </label>
                                         <input class="form-control" type="text" id="kx_ky" placeholder="N.m/deg" readonly>
@@ -144,9 +146,9 @@
                                         <label for="kz">Rigidez Axial (Kz):</label>
                                         <input class="form-control" type="text" id="kz" placeholder=" N/mm" readonly>
                                       </div>
-
-                                      <div class="btncalc">
-                                        <button type="button" class="efeito efeito-1" data-dismiss="modal" aria-label="Close" style="margin-left: 70%;">Retornar </button>
+                                      <div class="form-group col-12">
+                                        <button type="button" class="btn" style="background-color: #F58C32; color:#ffff;" data-dismiss="modal" aria-label="Close"><b>Retornar</b>
+                                        </button>
                                       </div> 
                                     </div>
                                   </div>
@@ -157,18 +159,22 @@
                                         <div class="form-group marcador col-12">
                                             <div class="form-group col-12 p-0 row justify-content-md-center" >
                                               <!-- Carregar os estaticos com load static puxa a referência da pasta -->
-                                              <img src="{% static 'a1_flex_images\a1_rig_rot_img.png' %}" style="width: 18vw ; margin-left: 40px;">
+                                              <img class="w-70 rounded" src="{% static 'a1_flex_images\a1_rig_rot_img.png' %}" style="width: 18vw ; margin-left: 40px;">
                                             </div> 
                                         </div>
                                       </div>
                                     </div>
 
                                 </div>
+                                <div class="row">
+                                  <div class="col-12 text-center">
+                                    <button class="btn" type="button" data-toggle="collapse" 
+                                    style="background-color: #F58C32; color:#ffff" data-target="#collapseExample" aria-expanded="false" aria-controls="collapseExample"><b>Análise Tampo Esférico Propriedades</b>
+                                    </button>
+                                  </div>
+                                </div>
                               </div>
                             </div>
-                            <button class="btn btn-warning" type="button" data-toggle="collapse" style="margin-left:427px ;"data-target="#collapseExample" aria-expanded="false" aria-controls="collapseExample">
-                              Análise Tampo Esférico Propriedades
-                            </button>
                             <div class="collapse" id="collapseExample">
                               <div class="card card-body">
                                 <div class="row">
