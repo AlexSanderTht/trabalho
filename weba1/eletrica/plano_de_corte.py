@@ -411,7 +411,7 @@ def cadastro_de_bobinas_plano_de_corte(self, Os, area, dict_request, debug=False
         # Zipa a pasta de arquivos resultantes
         zip_file = zip_path(temp)
 
-        return {'info': [zip_file, 'Êxito na geração de cabos. Verificando erros...', list_error]}
+        return {'info': [zip_file, 'Êxito na geração de cabos. Verificando erros...']}
 
     except Exception as e:
         return {'error': f"Falha na geração do plano de corte. Erro: {str(e)}"}
@@ -963,7 +963,7 @@ def export_list_material_plano_de_corte(self, num_os, area, debug=False):
                 # Salva as alterações no arquivo
                 wb.save(excel_new_file)
 
-                name_file = os.path.join(temp, 'Lista de errros encontrados.txt')
+                name_file = os.path.join(temp, 'Lista de erros encontrados.txt')
 
                 for erro in list_error:
                     with open(name_file, "a") as arquivo:
@@ -971,7 +971,7 @@ def export_list_material_plano_de_corte(self, num_os, area, debug=False):
 
                 zip_file = zip_path(temp)
 
-                return {'info': [zip_file, 'Êxito na exportação de materiais. Fazendo download do arquivo...', list_error]}
+                return {'info': [zip_file, 'Êxito na exportação de materiais. Fazendo download do arquivo...']}
 
     except Exception as e:
         return {'error': f"Falha na geração da lista de materiais. Erro: {str(e)}"}

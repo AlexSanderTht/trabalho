@@ -630,3 +630,20 @@ CREATE TABLE IF NOT EXISTS tb_logs_blocked (
   PRIMARY KEY (tb_logs_blocked_id) USING BTREE,
   UNIQUE KEY (tb_logs_blocked_policyname,tb_logs_blocked_country,tb_logs_blocked_ip,tb_logs_blocked_time) USING BTREE
 )
+
+CREATE TABLE IF NOT EXISTS tb_task_name (
+  tb_task_name_id INT(11) NOT NULL AUTO_INCREMENT,
+  tb_task_name_desc VARCHAR(100) NOT NULL,
+  tb_task_name_desc_fantasy VARCHAR(100) NOT NULL,
+  PRIMARY KEY (tb_task_name_id),
+  UNIQUE KEY (tb_task_name_desc)
+)
+
+CREATE TABLE IF NOT EXISTS tb_task_tool_related (
+  tb_task_tool_r_id INT(11) NOT NULL AUTO_INCREMENT,
+  tb_task_tool_r_id_task_name INT(100) NOT NULL,
+  tb_task_tool_r_id_tool INT(100) NOT NULL,
+  PRIMARY KEY (tb_task_tool_r_id),
+  FOREIGN KEY (tb_task_tool_r_id_task_name) REFERENCES tb_task_name(tb_task_name_id),
+  FOREIGN KEY (tb_task_tool_r_id_tool) REFERENCES tb_tool(tb_tool_id)
+)
