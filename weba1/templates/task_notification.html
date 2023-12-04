@@ -133,7 +133,6 @@
     </nav>
 
 </div>
-<!--<script src="https://cdn.jsdelivr.net/npm/paginationjs/dist/pagination.min.js"></script>-->
 <script src="{% static 'js/pagination.js' %}"></script>
 <script>
     //--------------------- Função atualiza quantidade de cards ---------------------//
@@ -557,7 +556,7 @@
 
     // --------------------- Função para buscar arquivo de retorno ---------------------//
     function downloadFileTaskHistoric(data) {
-        let url_download = "http://"+ window.location.host +"/app/a1hub/TaskHitoric/download/" + data +'/'
+        let url_download = "https://"+ window.location.host +"/app/a1hub/TaskHitoric/download/" + data +'/'
         fetch(url_download).then(response => {
             if (response.headers.get('Content-Type').includes('application/json')) {
                 // Caso o retorno seja um JsonResponse
@@ -571,7 +570,5 @@
             // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
             swalAlert(false, 'Algo deu errado ao baixar o arquivo!'+ error, 'error', false)
         });
-        }
-
-
+    }
 </script>
