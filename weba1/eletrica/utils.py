@@ -2979,6 +2979,26 @@ def return_formacao_tag_caractere_acessorio(ObjFTag, carac, Acessorio, **kwargs)
         return ObjFTagCaractereAcess
 
 
+def return_formacao_tag_tipo_alim(ObjFTC, ObjFTCAcess, ObjFTCSinal, alimentacao, ObjFTagTipoALim=None, **kwargs):
+    if not ObjFTagTipoALim:
+        SearchFTagTipoALim = TbFormacaoTagTipoAlim.objects.filter(tb_t_ft_id_c_ft=ObjFTC, tb_t_ft_id_c_ft_sin=ObjFTCSinal,
+                                                              tb_t_ft_id_c_ft_acess=ObjFTCAcess,
+                                                              tb_t_ft_tipo_alim=alimentacao)
+        if SearchFTagTipoALim:
+            ObjFTagTipoALim = SearchFTagTipoALim[first_element_queryset]
+        else:
+            ObjFTagTipoALim = TbFormacaoTagTipoAlim(tb_t_ft_id_c_ft=ObjFTC, tb_t_ft_id_c_ft_sin=ObjFTCSinal,
+                                                tb_t_ft_id_c_ft_acess=ObjFTCAcess, tb_t_ft_tipo_alim=alimentacao)
+    ObjFTagTipoALim.save()
+    if not kwargs:
+        return ObjFTagTipoALim
+    else:
+        ObjFTagTipoALim.tb_t_ft_caractere = kwargs.get(key_carac_ftag_alim)
+        ObjFTagTipoALim.tb_t_ft_tipo_alim = kwargs.get(key_alim_ftag_alim)
+        ObjFTagTipoALim.save()
+        return ObjFTagTipoALim
+
+
 def return_formacao_tag_tensao(ObjFTC, ObjFTCAcess, ObjFTCSinal, tensao, ObjFTagTensao=None, **kwargs):
     if not ObjFTagTensao:
         SearchFTagTensao = TbFormacaoTagTensao.objects.filter(tb_t_ft_id_c_ft=ObjFTC, tb_t_ft_id_c_ft_sin=ObjFTCSinal,
@@ -4483,7 +4503,7 @@ def del_cabos_neutros_terras_not_use_in_cabos_lig(new_quant_neutro, neutro_or_te
 
 
 
-def salva_codigos_alimentacao_a1mat(ctrl, num_os, funcao_OS, UNIPOLAR, BIPOLAR, TRIPOLAR, TETRAPOLAR, PENTAPOLAR):
+def salva_codigos_alimentacao_a1mat(ctrl, num_os, funcao_OS, UNIPOLAR, BIPOLAR, TRIPOLAR, TETRAPOLAR, PENTAPOLAR, SHIELD):
     objfunc_a1 = TbFuncaoOs.objects.get(tb_fos_id_fg=funcao_OS,
                                         tb_fos_id_os=num_os)
     obj = TbImportacaoCaboCodigo.objects.filter(tb_imp_cod_id_fos=objfunc_a1.tb_fos_id)
@@ -4495,6 +4515,7 @@ def salva_codigos_alimentacao_a1mat(ctrl, num_os, funcao_OS, UNIPOLAR, BIPOLAR, 
         obj.tb_imp_cod_tripolar = TRIPOLAR
         obj.tb_imp_cod_tetrapolar = TETRAPOLAR
         obj.tb_imp_cod_pentapolar = PENTAPOLAR
+        obj.tb_imp_cod_shield = SHIELD
         obj.save()
         if ctrl == 0:
             return {'success': 'Códigos atualizados'}
@@ -4505,7 +4526,8 @@ def salva_codigos_alimentacao_a1mat(ctrl, num_os, funcao_OS, UNIPOLAR, BIPOLAR, 
             tb_imp_cod_bipolar=BIPOLAR,
             tb_imp_cod_tripolar=TRIPOLAR,
             tb_imp_cod_tetrapolar=TETRAPOLAR,
-            tb_imp_cod_pentapolar=PENTAPOLAR)
+            tb_imp_cod_pentapolar=PENTAPOLAR,
+            tb_imp_cod_shield=SHIELD)
         obj.save()
         if ctrl == 0:
             return {'success': 'Códigos cadastrados'}

@@ -1266,13 +1266,7 @@
                                 } if (chave === 'info') {
                                     progressBarMessageElement.innerHTML = "Sucesso";
                                     progressBarElement.style.backgroundColor = '#76ce60';
-                                    if (valor[2].length === 0) {
-                                        // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
-                                        swalAlert(false, valor[1], 'success', false);
-                                    } else {
-                                        // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
-                                        swalAlert(false, valor[2].join('\n'), 'info', false);
-                                    }
+                                    swalAlert(false, valor[1], 'success', false);
                                     $('div.swal-text').addClass('font_size_0_8 list-tags-cabo-container')
 
                                     // Faz download do arquivo

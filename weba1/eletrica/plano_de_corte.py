@@ -343,7 +343,7 @@ def cadastro_de_bobinas_plano_de_corte(self, Os, area, dict_request, debug=False
         ################################ Fim preenchimento do plano de corte ################################
 
         # Percorre o Dataframe buscando as Bobinas compativeis
-        df_plano_corte = adiciona_bobina_compativel(df_plano_corte, list_error)
+        df_plano_corte = adiciona_bobina_compativel(df_plano_corte, list_error, Os)
 
         # Ordena o dataframe com base nas colunas ['TIPO', 'CL. ISOLAÇÃO', 'FORMAÇÃO', 'SEÇÃO (mm²)']
         if not obj_area_plan.exists():
@@ -411,7 +411,7 @@ def cadastro_de_bobinas_plano_de_corte(self, Os, area, dict_request, debug=False
         # Zipa a pasta de arquivos resultantes
         zip_file = zip_path(temp)
 
-        return {'info': [zip_file, 'Êxito na geração de cabos. Verificando erros...', list_error]}
+        return {'info': [zip_file, 'Êxito na geração de cabos. Verificando erros...']}
 
     except Exception as e:
         return {'error': f"Falha na geração do plano de corte. Erro: {str(e)}"}
@@ -444,7 +444,7 @@ def get_distance_for_use_parameter(ObjLig: TbLigacao):
 
 
 def busca_ultima_revisão_do_plano(tb_area):
-    plano_current = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area[0].pk)
+    plano_current = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area.first().pk)
     obj_rev_plan = plano_current.values('tb_plano_corte_rev').distinct().order_by('-tb_plano_corte_rev')[:2]
     status_current = 'Rev 0 - LIVRE'
 
@@ -704,7 +704,7 @@ def format_code_terminal_a1mat(os_numero, secao):
         return '-'
 
 
-def find_code_a1mat_registered(Os, obj_list_cabos , obj_tag):
+def find_code_a1mat_registered(Os, obj_list_cabos, obj_tag, type_sec):
     # Busca objeto OS, Objeto Função e a string Tipo do cabo
     tb_os = TbOsProjeto.objects.get(tb_os_p_num=Os)
     funcao_os = obj_list_cabos.tb_lc_tags_id_lc.tb_lista_cabos_id_lig.tb_lig_id_fos
@@ -713,7 +713,7 @@ def find_code_a1mat_registered(Os, obj_list_cabos , obj_tag):
     name_col_tb_import = ['tb_imp_cod_unipolar', 'tb_imp_cod_bipolar', 'tb_imp_cod_tripolar',
                           'tb_imp_cod_shield', 'tb_imp_cod_tetrapolar', 'tb_imp_cod_pentapolar']
     form_cabo = obj_list_cabos.tb_lc_tags_form_cabo
-    sec_nc_mm2 = obj_tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_sec.tb_sec_nc_mm2
+    sec_nc_mm2 = obj_tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_sec.tb_sec_nc_mm2 if type_sec == 'PLANO CORTE' else obj_tag
     dict_filtered = obter_chave_por_valor(dict_secao_cod_a1mat, sec_nc_mm2)
 
     try:
@@ -822,7 +822,7 @@ def export_list_material_plano_de_corte(self, num_os, area, debug=False):
 
             # Cria dataframe dos cabos CONSOLIDADOS no plano
             df_plano_corte = pd.DataFrame([(
-                find_code_a1mat_registered(num_os, obj_list_cabos_tag, obj_tag),
+                find_code_a1mat_registered(num_os, obj_list_cabos_tag, obj_tag, 'PLANO CORTE'),
                 obj_tag.tb_plano_corte_cabos_comp,
                 obj_tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id)
                 for obj_tag in TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina__tb_plano_corte_id__in=[i.pk for i in plano_de_corte])
@@ -963,7 +963,7 @@ def export_list_material_plano_de_corte(self, num_os, area, debug=False):
                 # Salva as alterações no arquivo
                 wb.save(excel_new_file)
 
-                name_file = os.path.join(temp, 'Lista de errros encontrados.txt')
+                name_file = os.path.join(temp, 'Lista de erros encontrados.txt')
 
                 for erro in list_error:
                     with open(name_file, "a") as arquivo:
@@ -971,7 +971,7 @@ def export_list_material_plano_de_corte(self, num_os, area, debug=False):
 
                 zip_file = zip_path(temp)
 
-                return {'info': [zip_file, 'Êxito na exportação de materiais. Fazendo download do arquivo...', list_error]}
+                return {'info': [zip_file, 'Êxito na exportação de materiais. Fazendo download do arquivo...']}
 
     except Exception as e:
         return {'error': f"Falha na geração da lista de materiais. Erro: {str(e)}"}
@@ -1043,7 +1043,7 @@ def busca_novos_cabos_nao_configurados(tb_area, df_plano_corte, list_tags, list_
                                       'TACHADO', 'NOTAS', 'REV'])
 
     # Percorre o Dataframe buscando as Bobinas compativeis
-    df_plano_corte = adiciona_bobina_compativel(df_plano_corte, list_error)
+    df_plano_corte = adiciona_bobina_compativel(df_plano_corte, list_error, tb_area[0].tb_area_id_os_p.tb_os_p_num)
 
     if not df_plano_corte['ID_BOBINA'].isna().all():
         # Remove as linhas com nan
@@ -1158,7 +1158,7 @@ def compare_info_plan_corte_with_list_cable(tb_area, status, list_error):
             ]
 
             # Percorre o dataframe e adiciona as bobinas compativeis
-            df_plano_corte = adiciona_bobina_compativel(diference_df, list_error)
+            df_plano_corte = adiciona_bobina_compativel(diference_df, list_error, tb_area[0].tb_area_id_os_p.tb_os_p_num)
 
             if len(list_error) != 0:
                 return False, list_error
@@ -1210,12 +1210,14 @@ def compare_info_plan_corte_with_list_cable(tb_area, status, list_error):
         return False, list_error
 
 
-def adiciona_bobina_compativel(df_plano_corte, list_error):
+def adiciona_bobina_compativel(df_plano_corte, list_error, Os):
     for index, row in df_plano_corte.iterrows():
+        # Filtra bobina pelas características elétricas e fabricante na OS
         td_bobina = TbBobinas.objects.filter(tb_bobinas_id_class_isol=row['CL. ISOLAÇÃO'],
                                              tb_bobinas_id_isol=row['TIPO'],
                                              tb_bobinas_id_sec=row['ID_SECAO'],
-                                             tb_bobinas_formacao=row['FORMAÇÃO'])
+                                             tb_bobinas_formacao=row['FORMAÇÃO'],
+                                             tb_bobinas_id_fab_os__tb_fab_os_id_os__tb_os_p_num=Os)
 
         # Verifica se a bobina não existe
         if not td_bobina.exists():
@@ -1230,10 +1232,30 @@ def adiciona_bobina_compativel(df_plano_corte, list_error):
                 list_error.append(erro)
 
             else:
-                # Adiciona bobinas compativeis com base na OS
-                df_plano_corte.at[index, 'ID_BOBINA'] = td_bobina[0].tb_bobinas_id
-                df_plano_corte.at[index, 'COMP_BOBINA'] = td_bobina[0].tb_bobinas_comprimento
-                df_plano_corte.at[index, 'VEIAS'] = get_colors_cables_a1mat(td_bobina[0].tb_bobinas_coda1)
+                # Pega o primeira bobina
+                td_bobina = td_bobina.first()
+
+                # Busca objeto cabo com base na tag
+                obj_list_cabos_tag = TbListaCabosTags.objects.filter(tb_lc_tags_tag_cabo=row['CIRCUITO']).first()
+
+                # Busca código do material com base na OS, objeto_cabo, seção e tipo da pesquisa
+                code_material = find_code_a1mat_registered(Os, obj_list_cabos_tag, td_bobina.tb_bobinas_id_sec.tb_sec_nc_mm2, 'BOBINA')
+
+                if code_material == '-':
+                    erro = f"Código da bobina cadastrada ({td_bobina.tb_bobinas_coda1}) não encontrado. \n"
+                    list_error.append(erro)
+
+                else:
+                    # Compara código da bobina com o cadastro de códigos A1mat
+                    if td_bobina.tb_bobinas_coda1 != code_material:
+                        erro = f"Código da bobina cadastrada ({td_bobina.tb_bobinas_coda1}), diferente do cadastro de importação ({code_material}). \n"
+                        list_error.append(erro)
+
+                    else:
+                        # Adiciona bobinas compativeis com base na OS
+                        df_plano_corte.at[index, 'ID_BOBINA'] = td_bobina.tb_bobinas_id
+                        df_plano_corte.at[index, 'COMP_BOBINA'] = td_bobina.tb_bobinas_comprimento
+                        df_plano_corte.at[index, 'VEIAS'] = get_colors_cables_a1mat(td_bobina.tb_bobinas_coda1)
 
     return df_plano_corte
 
@@ -1337,8 +1359,8 @@ def download_plano_de_corte(Os, tb_area, revision):
         obj_tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_formacao,
         obj_tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_sec.tb_sec_nc_mm2,
         obj_tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_sec.pk,
-        get_colors_cables_a1mat(find_code_a1mat_registered(Os, obj_list_cabos_tag, obj_tag)),
-        find_code_a1mat_registered(Os, obj_list_cabos_tag, obj_tag),
+        get_colors_cables_a1mat(find_code_a1mat_registered(Os, obj_list_cabos_tag, obj_tag, 'PLANO CORTE')),
+        find_code_a1mat_registered(Os, obj_list_cabos_tag, obj_tag, 'PLANO CORTE'),
         obj_list_cabos.tb_lista_cabos_id_lig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag,
         TbTipoCaboFolga.objects.filter(tb_tc_f_id_tc=
                                       obj_list_cabos.tb_lista_cabos_id_lig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_id_tc,
@@ -1369,8 +1391,8 @@ def download_plano_de_corte(Os, tb_area, revision):
             tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_formacao,
             tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_sec.tb_sec_nc_mm2,
             tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_sec.pk,
-            get_colors_cables_a1mat(find_code_a1mat_registered(Os, obj_list_cabos_tag, tag)),
-            find_code_a1mat_registered(Os, obj_list_cabos_tag, tag),
+            get_colors_cables_a1mat(find_code_a1mat_registered(Os, obj_list_cabos_tag, tag, 'PLANO CORTE')),
+            find_code_a1mat_registered(Os, obj_list_cabos_tag, tag, 'PLANO CORTE'),
             obj_list_cabos.tb_lista_cabos_id_lig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag,
             TbTipoCaboFolga.objects.filter(tb_tc_f_id_tc=
                                            obj_list_cabos.tb_lista_cabos_id_lig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_id_tc,

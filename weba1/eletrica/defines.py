@@ -254,6 +254,8 @@ key_acess_ftag_carac = 'acess_ftag'
 key_carac_ftag_tensao = 'carac_tensao'
 key_tensao_ftag_tensao = 'tensao_ftag'
 key_carac_ftag_fase = 'fase_ftag'
+key_carac_ftag_alim = 'carac_alim'
+key_alim_ftag_alim = 'tipo_alim_ftag'
 
 key_pattern_send_request = 'DatasFront'
 

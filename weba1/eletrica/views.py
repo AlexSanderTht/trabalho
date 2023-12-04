@@ -1138,7 +1138,7 @@ class DelTensaoFTag(View):
     def delete(self, request, id_tensao_del):
         ObjFTagTensao = TbFormacaoTagTensao.objects.get(pk=id_tensao_del)
         ObjFTagTensao.delete()
-        return JsonResponse({'return': 'Tchau pra tensão'})
+        return JsonResponse({'return': 'Tensão removida!'})
 
 
 class FasesInFTag(View):
@@ -1192,6 +1192,81 @@ class FasesInFTag(View):
                 kwargs_for_func = {key_carac_ftag_fase: fases_values[fase]}
                 return_formacao_tag_fases(ObjFTagC, ObjFTagCAcess, ObjFTagCSinal, fase, **kwargs_for_func)
         return JsonResponse({'return': 'Fases atualizadas com sucesso!!'})
+
+
+class TipoAlimInFTag(View):
+
+    def put(self, request):
+        AllTipAlim = list(TbTipoAlimentacao.objects.all().values())
+        return JsonResponse({'AllTipAlim': AllTipAlim})
+
+    def delete(self, request):
+        id_tipo_alim = json.loads(request.body.decode('utf-8'))[key_pattern_send_request]
+        ObjFTagTipoAlim = TbFormacaoTagTipoAlim.objects.get(pk=id_tipo_alim)
+        ObjFTagTipoAlim.delete()
+        return JsonResponse({'return': 'Tipo de alimentação removida!'})
+
+    def get(self, request):
+        DatasFront = json.loads(request.GET.get(key_pattern_send_request))
+        carac_num = int(DatasFront['carac_num'])
+        tipo_cabo = DatasFront['tipo_cabo']
+        sinal_acess = DatasFront['sinal_acess']
+        ObjOs = return_tb_os(request.COOKIES['OS'])
+        ObjFTag = return_formacao_tag(ObjOs, tipo_cabo)
+        ObjFTagC = None
+        ObjFTagCSinal = None
+        ObjFTagCAcess = None
+        if tipo_cabo == tipo_cabo_sinal_ftag:
+            ObjSinalOs = TbSinaisOs.objects.get(pk=sinal_acess)
+            ObjFTagCSinal = return_formacao_tag_caractere_sinal(ObjFTag, carac_num, ObjSinalOs)
+        elif tipo_cabo == tipo_cabo_acess_ftag:
+            ObjAcessOs = TbAcessoriosOs.objects.get(pk=sinal_acess)
+            ObjFTagCAcess = return_formacao_tag_caractere_acessorio(ObjFTag, carac_num, ObjAcessOs)
+        else:
+            uni_or_multi = DatasFront['uni_or_mult']
+            ObjFTagC = return_formacao_tag_caractere(ObjFTag, carac_num, uni_or_multi)
+        AllTipAlim = {
+            ObjFTagTipoAlim.pk: {'alimentacao': ObjFTagTipoAlim.tb_t_ft_tipo_alim, 'caractere': ObjFTagTipoAlim.tb_t_ft_caractere}
+            for ObjFTagTipoAlim in TbFormacaoTagTipoAlim.objects.all()}
+        return JsonResponse({'AllTipAlim': AllTipAlim})
+
+    def post(self, request):
+        DatasFront = json.loads(request.POST.get(key_pattern_send_request))
+        DatasTipoAlim = DatasFront['DatasTipoAlim']
+        TipoCabo = DatasFront['TipoCabo']
+        carac_num = int(DatasFront['carac_num'])
+        ObjOs = return_tb_os(request.COOKIES['OS'])
+        ObjFTag = return_formacao_tag(ObjOs, TipoCabo)
+        SinalAcess = DatasFront['sinal_acess']
+        ObjFTagC = None
+        ObjFTagCSinal = None
+        ObjFTagCAcess = None
+
+        # Verifica e atualiza sinal e acessório e tipo Unifilar/Multifilar
+        if TipoCabo == tipo_cabo_acess_ftag:
+            ObjAcessOs = TbAcessoriosOs.objects.get(pk=SinalAcess)
+            ObjFTagCAcess = return_formacao_tag_caractere_acessorio(ObjFTag, carac_num, ObjAcessOs)
+        elif TipoCabo == tipo_cabo_sinal_ftag:
+            ObjSinalOs = TbSinaisOs.objects.get(pk=SinalAcess)
+            ObjFTagCSinal = return_formacao_tag_caractere_sinal(ObjFTag, carac_num, ObjSinalOs)
+        else:
+            uni_or_mult = DatasFront['uni_or_multi']
+            ObjFTagC = return_formacao_tag_caractere(ObjFTag, carac_num, uni_or_mult)
+
+        # Itera sobre todas as alimentações setadas no front
+        for new_alimentacao in DatasTipoAlim:
+            # Cria dicionário de alimentação
+            kwargs_ftag_alimentacao = {key_carac_ftag_alim: DatasTipoAlim[new_alimentacao]['caractere'],
+                                  key_alim_ftag_alim: DatasTipoAlim[new_alimentacao]['alimentacao']}
+            ObjFTagTipoAlim = None
+            if DatasTipoAlim[new_alimentacao]['id_exists'] != "":
+                # Busca objeto alimentação
+                ObjFTagTipoAlim = TbFormacaoTagTipoAlim.objects.get(pk=DatasTipoAlim[new_alimentacao]['id_exists'])
+
+            # Registra ou atualiza alimentação
+            return_formacao_tag_tipo_alim(ObjFTagC, ObjFTagCAcess, ObjFTagCSinal,
+                                       DatasTipoAlim[new_alimentacao]['alimentacao'], ObjFTagTipoAlim, **kwargs_ftag_alimentacao)
+        return JsonResponse({'return': 'Alimentações atualizadas com sucesso!!'})
 
 
 class FTagCaractere(View):
@@ -1496,7 +1571,7 @@ class ConfigCodigosA1MAT(View):
             funcao_os = TbFuncaoOs.objects.get(tb_fos_id_fg=id_funcao,tb_fos_id_os=os_num)
             lista_codigos = [
                 (i.tb_imp_cod_unipolar, i.tb_imp_cod_bipolar, i.tb_imp_cod_tripolar, i.tb_imp_cod_tetrapolar,
-                 i.tb_imp_cod_pentapolar)
+                 i.tb_imp_cod_pentapolar, i.tb_imp_cod_shield)
                 for i in TbImportacaoCaboCodigo.objects.filter(tb_imp_cod_id_fos=funcao_os.tb_fos_id)]
         except:
             lista_codigos = []
@@ -1515,7 +1590,7 @@ class CadastraAlimentacao(View):
                 result = salva_codigos_alimentacao_a1mat(0, os_num, id_cadastro['funcao_OS'],
                                                          id_cadastro['cabo_unipolar'], id_cadastro['cabo_bipolar'],
                                                          id_cadastro['cabo_tripolar'], id_cadastro['cabo_tetrapolar'],
-                                                         id_cadastro['cabo_pentapolar'])
+                                                         id_cadastro['cabo_pentapolar'], id_cadastro['cabo_shield'])
                 return JsonResponse(result)
             else:
                 return JsonResponse({'error': f'Código(s) não encontrados no banco de materiais: {", ".join(list_material_not_exists)}'})
@@ -2921,7 +2996,7 @@ class ImportXlsxLstMat(View):
         check_fabricante = loads(request.POST.get('cod_forn'))
         task = create_list_materials.delay(lst_files_tampas, lst_files_sem_tampas, lst_perfis, lst_files_dwg, num_os, id_tipo_tampa, filtro_trecho_reto_6m, check_sapino, check_fabricante)
         save_task_user_id(task)
-        #task = create_list_materials(lst_files_tampas, lst_files_sem_tampas, lst_perfis, lst_files_dwg, num_os, id_tipo_tampa, filtro_trecho_reto_6m, check_sapino, check_fabricante, debug=True)
+        # task = create_list_materials(lst_files_tampas, lst_files_sem_tampas, lst_perfis, lst_files_dwg, num_os, id_tipo_tampa, filtro_trecho_reto_6m, check_sapino, check_fabricante, debug=True)
         return JsonResponse({'task_id': task.id})
 
 

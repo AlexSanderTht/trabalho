@@ -16,7 +16,7 @@ from .task_test import *
 from geral.aniv import main, update_table_aniv_schedule
 from weba1.settings import EMAIL_DEBUG
 import mimetypes
-
+from urllib.parse import unquote
 # Importações de classes e objetos prórpios
 from .a1_hub import task_wl_dash_p, task_consulta_dados
 from .class_a1hub.class_work import Workload
@@ -28,6 +28,7 @@ import qrcode
 from django.http import FileResponse
 import random
 import subprocess
+from django.db.models import Q
 
 
 DIR_TEMP_QR = r'C:\A1Fer\htdocs\Temp\Qrcode'
@@ -365,15 +366,50 @@ class GerenciamentoTasks(View):
 class TaskHitoric(View):
     def post(self, request):
         try:
-            id_person = request.session['user_info']['id_user']
-            historic = [(j.task_name,
-                         converter_time_task_user(j.date_created.strftime("%Y-%m-%d %H:%M:%S.%f")),
-                         j.status,
-                         j.result,
-                         True if '.zip' in j.result or '.xlsx' in j.result else False,
-                         j.task_id)
-                        for i in TbHistoricTask.objects.filter(tb_hist_task_id_person=id_person).order_by('-tb_hist_task_id')
-                        for j in TaskResult.objects.filter(task_id=i.tb_hist_task_id_task)][:15]
+            # Verifica o controle de filtro de tasks no front
+            filter_tasks = request.POST.get('filter_tasks')
+            user_info_id = request.session['user_info']['id_user']
+            id_person = [user_info_id]
+            tool_access = [j.tb_task_tool_r_id_task_name for j in TbTaskToolRelated.objects.filter(tb_task_tool_r_id_tool__in=[i.tb_to_ac_id_tool
+                           for i in TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id=request.session['user_info']['id_user'])])]
+
+            # Caso o controle seja alterado para todos, busca todas as persons
+            if not 'Minhas tasks' in filter_tasks:
+                id_person = list(set(i.tb_hist_task_id_person for i in TbHistoricTask.objects.all().order_by('-tb_hist_task_id')))
+
+            # Cria lista de histórico vazia e buscas as primeiras 15 tasks
+            historic = []
+            list_tasks = (
+                TbHistoricTask.objects.filter(tb_hist_task_id_person__in=id_person)
+                .order_by('-tb_hist_task_id')[:15]
+            )
+
+            # Itera sobre as tasks e armazena na lista historic
+            for i in list_tasks:
+                # Busca as informações auxiliares da task
+                task_result = TaskResult.objects.filter(task_id=i.tb_hist_task_id_task, task_name__in=[i.tb_task_name_desc for i in tool_access]).first()
+
+                if task_result is not None:
+
+                    # Busca o nome da pessoa que solicitou a task
+                    person_name = (TbPerson.objects.filter(tb_per_id=i.tb_hist_task_id_person).first().tb_per_id_ldap.replace('.', ' ')
+                                   if user_info_id != i.tb_hist_task_id_person else 'Você')
+
+                    # Busca tipos de arquivo compativel para downloada
+                    type_file = True if '.zip' in task_result.result or '.xlsx' in task_result.result else False
+
+                    # Adiciona as informações úteis a lista
+                    historic.append(
+                        (
+                            TbTaskName.objects.filter(tb_task_name_desc=task_result.task_name).first().tb_task_name_desc_fantasy,
+                            converter_time_task_user(task_result.date_created.strftime("%Y-%m-%d %H:%M:%S.%f")),
+                            task_result.status,
+                            task_result.result,
+                            type_file,
+                            task_result.task_id,
+                            person_name,
+                        )
+                    )
 
             return JsonResponse({'data': historic})
 
@@ -382,7 +418,15 @@ class TaskHitoric(View):
 
     def get(self, request):
         try:
+            # Verifica o controle de filtro de tasks no front
+            filter_tasks = request.POST.get('filter_tasks')
+            filter_tasks = filter_tasks if filter_tasks else 'Minhas tasks'
             id_person = request.session['user_info']['id_user']
+
+            # Caso o controle seja alterado para todos, busca todas as persons
+            if not 'Minhas tasks' in filter_tasks:
+                id_person = TbHistoricTask.objects.all().order_by('-tb_hist_task_id').first().tb_hist_task_id_person
+
             # Verifica se existe histórico de tasks
             if len(TbHistoricTask.objects.filter(tb_hist_task_id_person=id_person)) > 0:
                 try:
@@ -405,7 +449,16 @@ class TaskHitoricDownload(View):
     def get(self, request, task_id):
         ObjTaks = TaskResult.objects.get(task_id=task_id)
         if ObjTaks.status == "SUCCESS":
-            dir_file = str(ObjTaks.result).replace(r'"', '')
+            try:
+                dir_file = json.loads(ObjTaks.result)
+                if isinstance(dir_file, list) or isinstance(dir_file, dict):
+                    dir_file = dir_file['info'][0]
+                    dir_file = str(dir_file).replace(r'"', '')
+                else:
+                    dir_file = ObjTaks.result.replace(r'"', '')
+            except ValueError as e:
+                print(e)
+                dir_file = ObjTaks.result.replace(r'"', '')
 
             # Verifica se o arquivo existe
             if os.path.exists(dir_file):
@@ -444,3 +497,139 @@ class A1HubManageLogsFirewallDownload(View):
 
         else:
             return JsonResponse({'error': f"Arquivo - ({name_file}) - Não encontrado!"})
+
+
+class A1HubNameTasks(View):
+    def get(self, requests):
+        tasks = TbTaskName.objects.all().order_by('tb_task_name_desc')
+        tasks_result = sorted(list(set(i.task_name for i in TaskResult.objects.all() if i.task_name is not None)))
+        tools = TbTool.objects.all().order_by('tb_tool_name')
+        context = {'TaskResult': tasks_result, 'Tasks': tasks, 'Tools': tools}
+        # O Código comentado abaixo apenas cadastra novas tasks
+        # for i in tasks_result:
+        #     name_task = TbTaskName.objects.filter(tb_task_name_desc=i)
+        #     if not name_task.exists():
+        #         name_task = TbTaskName(tb_task_name_desc=i,tb_task_name_desc_fantasy='Atualizar')
+        #         name_task.save()
+        return render(requests, 'a1hub/a1name_tasks.html', context=context)
+
+    def post(self, request):
+        dict_request = json.loads(request.POST.get('dict_select'))
+        if dict_request['select'] == 'tool':
+            filter_tool_task = TbTaskToolRelated.objects.filter(tb_task_tool_r_id_tool=dict_request['id_element'])
+        elif dict_request['select'] == 'exclude':
+            filter_tool_task = [i for i in TbTaskName.objects.all()
+                                if not TbTaskToolRelated.objects.filter(tb_task_tool_r_id_task_name=i).exists()]
+        else:
+            filter_tool_task = TbTaskToolRelated.objects.filter(tb_task_tool_r_id_task_name=dict_request['id_element'])
+
+        dict_response = []
+
+        for i in filter_tool_task:
+            if dict_request['select'] == 'exclude':
+                dict_response.append({
+                    'tool_id': 0,
+                    'tool_name': i.tb_task_name_desc,
+                    'task_id': i.pk,
+                    'task_name': i.tb_task_name_desc_fantasy})
+            else:
+                dict_response.append({
+                    'tool_id': i.tb_task_tool_r_id_tool.pk,
+                    'tool_name': i.tb_task_tool_r_id_tool.tb_tool_name,
+                    'task_id': i.tb_task_tool_r_id_task_name.pk,
+                    'task_name': i.tb_task_tool_r_id_task_name.tb_task_name_desc_fantasy})
+
+        return JsonResponse({'response': dict_response})
+
+
+class A1HubInsertOrUpdateNameTasks(View):
+    def get(self, request):
+        dict_request = json.loads(request.GET.get('dict_task'))
+        dict_message = {}
+        try:
+            tb_task = TbTaskName.objects.filter(tb_task_name_desc=dict_request['name_task'])
+
+            # Verifica se o bloco existe
+            if tb_task.exists():
+                tb_task = tb_task[0]
+                tb_task.tb_task_name_desc = dict_request['name_task']
+                tb_task.tb_task_name_desc_fantasy = dict_request['name_task_fantasy']
+                tb_task.save()
+
+                dict_message['success'] = f"Ferramenta ({dict_request['name_task']}) atualizada com sucesso!"
+
+            else:
+                tb_task = TbTaskName(tb_task_name_desc=dict_request['name_task'],
+                                     tb_task_name_desc_fantasy=dict_request['name_task_fantasy'])
+                tb_task.save()
+
+                dict_message['success'] = f"Nova ferramenta adicionada ({dict_request['name_task_fantasy']}')!"
+
+        except Exception as e:
+            dict_message['error'] = f"Falha ao criar task. Erro: {str(e)}"
+
+        return JsonResponse({'message': dict_message})
+
+    def post(self, request):
+        dict_request = json.loads(request.POST.get('dict_save_task'))
+        dict_request = [json.loads(i) for i in dict_request]
+        list_message = []
+        dict_message = {}
+        try:
+            for task_name in dict_request:
+                tb_task = TbTaskName.objects.get(tb_task_name_id=task_name['id_task'])
+                tb_tool = TbTool.objects.get(tb_tool_id=task_name['id_tool'])
+                tb_task_related = TbTaskToolRelated.objects.filter(tb_task_tool_r_id_task_name=tb_task,
+                                                                   tb_task_tool_r_id_tool=tb_tool)
+
+                # Verifica se o bloco existe
+                if tb_task_related.exists():
+                    tb_task_related = tb_task_related[0]
+                    tb_task_related.tb_task_tool_r_id_task_name = tb_task
+                    tb_task_related.tb_task_tool_r_id_tool = tb_tool
+                    tb_task_related.save()
+
+                    list_message.append(f"Acesso a aplicação ({tb_tool.tb_tool_name}) atualizado para ({tb_task.tb_task_name_desc})!")
+
+                else:
+                    tb_task_related = TbTaskToolRelated(tb_task_tool_r_id_task_name=tb_task,
+                                                        tb_task_tool_r_id_tool=tb_tool)
+                    tb_task_related.save()
+
+                    list_message.append(f"Acesso a aplicação ({tb_tool.tb_tool_name}) criado para ({tb_task.tb_task_name_desc})!")
+
+            dict_message['success'] = list_message
+
+        except Exception as e:
+            dict_message['error'] = f"Falha ao criar ferramenta. Erro: {str(e)}"
+
+        return JsonResponse({'message': dict_message})
+
+    def delete(self, request):
+        # A string fornecida
+        string_encoded = request.body.decode('utf-8')
+
+        # Converter a string JSON para um objeto Python
+        dict_request = json.loads(string_encoded.replace("\\", "").strip('"'))
+        list_message = []
+        dict_message = {}
+        try:
+            tb_task = TbTaskName.objects.get(tb_task_name_id=dict_request['id_task'])
+            tb_tool = TbTool.objects.get(tb_tool_id=dict_request['id_tool'])
+            tb_task_related = TbTaskToolRelated.objects.filter(tb_task_tool_r_id_task_name=tb_task,
+                                                               tb_task_tool_r_id_tool=tb_tool)
+
+            # Verifica se o bloco existe
+            if tb_task_related.exists():
+                list_message.append(
+                    f"Acesso a aplicação ({tb_tool.tb_tool_name}) removido para ({tb_task.tb_task_name_desc})!")
+                tb_task_related[0].delete()
+
+            else:
+                list_message.append(f"Acesso a aplicação ({tb_tool.tb_tool_name}) não encontrado para ({tb_task.tb_task_name_desc})!")
+            dict_message['success'] = list_message
+
+        except Exception as e:
+            dict_message['error'] = f"Falha ao criar ferramenta. Erro: {str(e)}"
+
+        return JsonResponse({'message': dict_message})

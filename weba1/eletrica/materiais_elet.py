@@ -218,6 +218,11 @@ def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, list
     len_codigos = len(dict_total_materiais)
     df = pd.DataFrame({})
 
+    # Remove os valores caso a chave seja 'null' ou ''
+    keys_to_remove = [k for k in dict_total_materiais if k in ['', 'null']]
+    for key in keys_to_remove:
+        dict_total_materiais.pop(key)
+
     #transforma a lista de materiais de uma forma a colocar no arquivo
     for index, dict_mat in enumerate(dict_total_materiais.items()):
         material_code, quantidade = dict_mat

@@ -162,6 +162,26 @@ class TbPeriod(models.Model):
         unique_together = (('tb_per_week', 'tb_per_year'),)
 
 
+class TbTaskName(models.Model):
+    tb_task_name_id = models.AutoField(primary_key=True)
+    tb_task_name_desc = models.CharField(unique=True, max_length=100)
+    tb_task_name_desc_fantasy = models.CharField(max_length=100)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_task_name'
+
+
+class TbTaskToolRelated(models.Model):
+    tb_task_tool_r_id = models.AutoField(primary_key=True)
+    tb_task_tool_r_id_task_name = models.ForeignKey(TbTaskName, models.DO_NOTHING, db_column='tb_task_tool_r_id_task_name')
+    tb_task_tool_r_id_tool = models.ForeignKey('TbTool', models.DO_NOTHING, db_column='tb_task_tool_r_id_tool')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_task_tool_related'
+
+
 class TbTool(models.Model):
     tb_tool_id = models.AutoField(primary_key=True)
     tb_tool_name = models.CharField(unique=True, max_length=100)
