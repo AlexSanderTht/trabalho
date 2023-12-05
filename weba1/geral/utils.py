@@ -1124,9 +1124,8 @@ def return_dict_manage_birthday():
         aniver.tb_an_sc_send_consider_aniv_work,
         aniver.tb_an_sc_send_consider_time_work if aniver.tb_an_sc_send_consider_time_work else 0,
         aniver.tb_an_sc_id_person.tb_per_id_cg)
-        for aniver in TbAniverSchedule.objects.all()
-        if aniver.tb_an_sc_id_person.tb_per_status == 1
-        and aniver.tb_an_sc_id_person.tb_per_initials is not None])
+        for aniver in TbAniverSchedule.objects.filter(tb_an_sc_id_person__tb_per_status=1,
+                                                      tb_an_sc_id_person__tb_per_initials__isnull=False)])
 
     # Converte a coluna de id do colaborador para string
     users[0] = users[0].astype(int).astype(str)

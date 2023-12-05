@@ -704,7 +704,7 @@ def intranet_to_hub_cg(self):
 
         tb_per = TbPerson.objects.filter(tb_per_id_cg=person.tb_cg_id)
 
-        contrato = TbCgContrato.objects.filter(tb_cg_c_id_cg=person.tb_cg_id, tb_cg_c_status__in=['1', '2', '3', '4'])
+        contrato = TbCgContrato.objects.filter(tb_cg_c_id_cg=person.tb_cg_id, tb_cg_c_status__in=['1', '3', '4'])
 
         if contrato:
             status = 1
