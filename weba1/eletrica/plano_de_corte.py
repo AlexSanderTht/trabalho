@@ -1232,26 +1232,30 @@ def adiciona_bobina_compativel(df_plano_corte, list_error, Os):
                 list_error.append(erro)
 
             else:
-                # Pega o primeira bobina
-                td_bobina = td_bobina.first()
+                # Cria lista de códigos caso encontre mais de uma bobina e string de erros
+                list_codea1 = [i.tb_bobinas_coda1 for i in td_bobina]
+                list_codea1_error = ", ".join(list_codea1)
 
                 # Busca objeto cabo com base na tag
                 obj_list_cabos_tag = TbListaCabosTags.objects.filter(tb_lc_tags_tag_cabo=row['CIRCUITO']).first()
 
                 # Busca código do material com base na OS, objeto_cabo, seção e tipo da pesquisa
-                code_material = find_code_a1mat_registered(Os, obj_list_cabos_tag, td_bobina.tb_bobinas_id_sec.tb_sec_nc_mm2, 'BOBINA')
+                code_material = find_code_a1mat_registered(Os, obj_list_cabos_tag, td_bobina.first().tb_bobinas_id_sec.tb_sec_nc_mm2, 'BOBINA')
 
                 if code_material == '-':
-                    erro = f"Código da bobina cadastrada ({td_bobina.tb_bobinas_coda1}) não encontrado. \n"
+                    erro = f"Código da bobina cadastrada ({list_codea1_error}) não encontrado. \n"
                     list_error.append(erro)
 
                 else:
                     # Compara código da bobina com o cadastro de códigos A1mat
-                    if td_bobina.tb_bobinas_coda1 != code_material:
-                        erro = f"Código da bobina cadastrada ({td_bobina.tb_bobinas_coda1}), diferente do cadastro de importação ({code_material}). \n"
+                    if not code_material in list_codea1:
+                        erro = f"Código da bobina cadastrada ({list_codea1_error}), diferente do cadastro de importação ({code_material}). \n"
                         list_error.append(erro)
 
                     else:
+                        # Filtra a bobina compatível
+                        td_bobina = [i for i in td_bobina if i.tb_bobinas_coda1 in list_codea1][0]
+
                         # Adiciona bobinas compativeis com base na OS
                         df_plano_corte.at[index, 'ID_BOBINA'] = td_bobina.tb_bobinas_id
                         df_plano_corte.at[index, 'COMP_BOBINA'] = td_bobina.tb_bobinas_comprimento
