@@ -49,11 +49,33 @@ class A1Vao:
         self.criterio_flecha = dict_arg['crite_flecha']
         self.valor_flecha_usuario = dict_arg['valor_flecha_usuario']
         self.nps = dict_arg['nps']
+        self.nps_float = 0
         self.sch = dict_arg['sch']
         self.vao_usuario = dict_arg['vao_usuario']
         self.nps_usuario = dict_arg['nps_usuario']
         self.sch_usuario = dict_arg['sch_usuario']
 
+
+    def converte_nps(self):
+    # Método para converter o valor de entrada do nps de string em float para fazer a busca no bd sem erros.
+    # No banco de dados, os diâmetros que não são números inteiros estão na forma de número real.
+    # Ex: diâmetro de meia polegada (1/2") no banco dados é 0.5.
+        nps = {
+            '1/8': 0.125,
+            '1/4': 0.25,
+            '3/8': 0.375,
+            '1/2': 0.5,
+            '3/4': 0.75,
+            '1 1/4': 1.25,
+            '1 1/2': 1.5,
+            '2 1/2': 2.5,
+            '3 1/2': 3.5,
+        }
+
+        if nps.get(self.nps):
+            self.nps_float = nps[self.nps]
+        elif (self.nps != 'Usuário'):
+            self.nps_float = float(self.nps)
 
     def converte_temperatura(self):
         # Converte temperatura de Celsius para Fahrenheit
@@ -79,7 +101,7 @@ class A1Vao:
                 # Se o material é FRP:
                 with conn.cursor() as cursor:
                     sql = '''Select tb_dngc_od, tb_dngc_wall FROM tb_dados_normas_guias_catalogos WHERE tb_dngc_nps = ? and tb_dngc_sch = ?'''
-                    cursor.execute(sql, self.nps, self.sch)
+                    cursor.execute(sql, self.nps_float, self.sch)
                     dados = cursor.fetchall()
                     return dados[0]
                 
@@ -88,9 +110,9 @@ class A1Vao:
                with conn.cursor() as cursor:
                     sql = '''Select tb_b36_10_od, tb_b36_10_wall FROM tb_calcv_b36_10 WHERE tb_b36_10_nps = ? and tb_b36_10_sch = ?'''
                     sql2 = '''Select tb_b36_19_od, tb_b36_19_wall FROM tb_calcv_b36_19 WHERE tb_b36_19_nps = ? and tb_b36_19_sch = ?'''
-                    cursor.execute(sql, self.nps, self.sch)
+                    cursor.execute(sql, self.nps_float, self.sch)
                     dados = cursor.fetchall()
-                    cursor.execute(sql2, self.nps, self.sch)
+                    cursor.execute(sql2, self.nps_float, self.sch)
                     dados2 = cursor.fetchall()
                     if dados:
                         return dados[0]
@@ -106,7 +128,7 @@ class A1Vao:
                 # Se o material é FRP:
                 with conn.cursor() as cursor:
                     sql = '''Select tb_dngc_od FROM tb_dados_normas_guias_catalogos WHERE tb_dngc_nps = ?'''
-                    cursor.execute(sql, self.nps)
+                    cursor.execute(sql, self.nps_float)
                     dados = cursor.fetchall()
                     return dados[0]
                 
@@ -114,7 +136,7 @@ class A1Vao:
                # Se o material é metálico.
                with conn.cursor() as cursor:
                     sql = '''Select tb_b36_10_od FROM tb_calcv_b36_10 WHERE tb_b36_10_nps = ?'''
-                    cursor.execute(sql, self.nps)
+                    cursor.execute(sql, self.nps_float)
                     dados = cursor.fetchall()
                     if dados:
                         return dados[0]
@@ -319,6 +341,7 @@ class A1Vao:
         densidade_fluido = self.carrega_densidade_fluido()
         densidade_isolamento = self.carrega_densidade_isolamento()
         valor_criterio_flecha = self.carrega_criterio_flecha()
+        self.converte_nps()
 
         # Checagens. Não pode ter tubo metalico com sch de FRP (#50, #150 etc)
         if (self.material != 'FRP' and '#' in self.sch):
@@ -331,11 +354,11 @@ class A1Vao:
             try:
                 result = self.carrega_dados(conexao)
             except:
-                return "Valor do diâmetro é imcompativel com o Schedule ou não cadastrado no banco de dados!"
+                return "Valor do diâmetro é incompatível com o Schedule ou não cadastrado no banco de dados!"
             if result:
                 od, wall = result
             else:
-                return "Valor do diâmetro é imcompativel com o Schedule ou não cadastrado no banco de dados!"
+                return "Valor do diâmetro é incompatível com o Schedule ou não cadastrado no banco de dados!"
         elif (self.nps == 'Usuário' and self.sch == 'Usuário'):
             od = self.nps_usuario
             wall = self.sch_usuario
@@ -345,12 +368,12 @@ class A1Vao:
             try:
                 result = self.carrega_dados_od(conexao)
             except:
-                return "Valor do diâmetro é imcompativel com o Schedule ou não cadastrado no banco de dados!"
+                return "Valor do diâmetro é incompatível com o Schedule ou não cadastrado no banco de dados!"
             if result:
                 od = result[0]
                 wall = self.sch_usuario
             else:
-                return "Valor do diâmetro é imcompativel com o Schedule ou não cadastrado no banco de dados!"
+                return "Valor do diâmetro é incompatível com o Schedule ou não cadastrado no banco de dados!"
         
         else:
             # Essa condição não é para acontecer (sch padrão -5s, 10s etc - e nps manual) evitou-se essa configuração no js, mas se acontecer retorna o erro.
