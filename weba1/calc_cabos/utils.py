@@ -1073,15 +1073,12 @@ def fill_excel_calc_MT(ObjRegistroSaida: TbCalcCabosMtRegistroSaida, tem_motor=F
                                    'kA')
     insert_values_in_cell_and_unit(ws, 'G', 22, 'PRENSADA')
     insert_values_in_cell_and_unit(ws, 'G', 23,
-                                   ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_fator_agrupamento)
-    insert_values_in_cell_and_unit(ws, 'G', 24,
                                    ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_num_cond_fase) if ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_num_cond_fase else insert_values_in_cell_and_unit(
-        ws, 'G', 24, valor_automatico)
-    insert_values_in_cell_and_unit(ws, 'G', 25,
+        ws, 'G', 23, valor_automatico)
+    insert_values_in_cell_and_unit(ws, 'G', 24,
                                    ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_id_sec_nc_min.tb_sec_nc_mm2 if ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_id_sec_nc_min else valor_automatico)
-    insert_values_in_cell_and_unit(ws, 'G', 26, formacao_cabo)
-    insert_values_in_cell_and_unit(ws, 'G', 27, dist_cabos)
-    insert_values_in_cell_and_unit(ws, 'G', 28,
+    insert_values_in_cell_and_unit(ws, 'G', 25, formacao_cabo)
+    insert_values_in_cell_and_unit(ws, 'G', 26,
                                    ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_fator_terra_dist)
     if tem_motor:
         insert_values_in_cell_and_unit(ws, 'G', 30,
@@ -1125,6 +1122,11 @@ def fill_excel_calc_MT(ObjRegistroSaida: TbCalcCabosMtRegistroSaida, tem_motor=F
                                        f'{ObjRegistroSaida.tb_calc_rs_mt_num_condutores} x {ObjRegistroSaida.tb_calc_rs_mt_sec_nom.tb_sec_nc_mm2}',
                                        'mm²')
         insert_values_in_cell_and_unit(ws, 'G', 35, ObjRegistroSaida.tb_calc_rs_mt_criterio)
+
+        insert_values_in_cell_and_unit(ws, 'G', 23,
+                                       ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_fator_agrupamento)
+
+
         insert_values_in_cell_and_unit(ws, 'G', 36, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_ref)
         insert_values_in_cell_and_unit(ws, 'G', 37,
                                        f"{ObjRegistroSaida.tb_calc_rs_mt_num_condutores} x {str(round(ObjRegistroSaida.tb_calc_rs_mt_corrente_calculada, 2)).replace('.', ',')}",

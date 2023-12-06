@@ -74,22 +74,7 @@
     <!--------------------- Início Campo 2 -------------------->
     <div class="row">
         <div class="col-lg-6">
-            <div class="row mt-1 ml-1">
-                <div class="col-lg-6 text-left">
-                    <label for="procalc-mt-class-voltage">Classe de tensão:</label>
-                </div>
-                <div class="col ml-1 pr-0">
-                    <select class="form-control" id="procalc-mt-class-voltage">
-                        <option value="0">---</option>
-                        {%for id, value in Tensao.items%}
-                        <option value="{{id}}">{{value}}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-
-            </div>
-
-            <div class="row mt-1 ml-1">
+                        <div class="row mt-1 ml-1">
                 <div class="col-lg-6 text-left">
                     <label for="procalc-mt-voltage-service">Tensão de serviço:</label>
                 </div>
@@ -99,6 +84,20 @@
                 </div>
                 <div class="col-lg-1 my-auto">
                     <label for="procalc-mt-voltage-service">kV</label>
+                </div>
+            </div>
+
+            <div class="row mt-1 ml-1">
+                <div class="col-lg-6 text-left">
+                    <label for="procalc-mt-class-voltage">Classe de Isolamento:</label>
+                </div>
+                <div class="col ml-1 pr-0">
+                    <select class="form-control" id="procalc-mt-class-voltage">
+                        <option value="0">---</option>
+                        {%for id, value in Tensao.items%}
+                        <option value="{{id}}">{{value}}</option>
+                        {% endfor %}
+                    </select>
                 </div>
             </div>
 
@@ -485,7 +484,7 @@
     <input type="text" class="form-control" id="calc_mt_selected" hidden>
     <!--------------------- Início botões -------------------->
     <div class="row my-3 mx-3 justify-content-end">
-        <button type="button" class="btn btn-success" onclick="DownloadMemorialCalcMt()" disabled id="btn_download_template_mt">Template</button>
+        <button type="button" class="btn btn-success" onclick="DownloadMemorialCalcMt()" disabled id="btn_download_template_mt">Memorial</button>
         <button type="button" class="btn btn-secondary ml-2" onclick="SendValuesToCalc('create')">Adicionar</button>
         <button type="button" class="btn btn-secondary ml-2" onclick="SendValuesToCalc('update')">Alterar</button>
         <button type="button" class="btn btn-secondary ml-2" onclick="ClearCalcMtSelected();document.location.reload(true)">Limpar</button>
