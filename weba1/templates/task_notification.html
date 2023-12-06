@@ -556,7 +556,7 @@
 
     // --------------------- Função para buscar arquivo de retorno ---------------------//
     function downloadFileTaskHistoric(data) {
-        let url_download = "https://"+ window.location.host +"/app/a1hub/TaskHitoric/download/" + data +'/'
+        let url_download = window.location.protocol + "//" + window.location.host + "/app/a1hub/TaskHitoric/download/" + data +'/'
         fetch(url_download).then(response => {
             if (response.headers.get('Content-Type').includes('application/json')) {
                 // Caso o retorno seja um JsonResponse
