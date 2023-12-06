@@ -1808,6 +1808,16 @@ def return_dir_save_memorial_calc_rev_control(os_num, area):
     return dir_path_rev_in_area
 
 
+def excel_ocupado(excel):
+    return excel.Application.CalculationState != 0
+
+
+def esperando_excel(excel):
+    while excel_ocupado(excel):
+        pythoncom.PumpWaitingMessages()
+        sleep(0.1)
+
+
 @shared_task(bind=True, name='calc_cabos.utils.convert_excel_file_to_pdf')
 def convert_excel_file_to_pdf(self, list_files, projeto, capa, nivel_tensao, debug=False):
     """
@@ -1827,32 +1837,56 @@ def convert_excel_file_to_pdf(self, list_files, projeto, capa, nivel_tensao, deb
     # Abre a aplicação Microsoft Excel
     excel = client.Dispatch("Excel.Application", pythoncom.CoInitialize())
     excel.Visible = True
+    sheets = None
+
     for index, file in enumerate(list_files):
         if os.path.isfile(file):
             if not debug:
                 progress.set_progress(2, 5, 'Convertendo para PDF - ' + str(index) + ' de ' + str(len(list_files)))
 
-            # Abre o arquivo Excel
-            name_file = file.split('\\')[-1].split('.xlsx')[0]  # pega somente o nome do arquivo, sem a extensão
-            sheets = excel.Workbooks.Open(file)
-            work_sheets = sheets.Worksheets[1]
-            work_sheets.PageSetup.PaperSize = DMPAPER_A4  # seta tamanho A3 para folha, com base em: https://learn.microsoft.com/pt-br/windows/win32/intl/paper-sizes?redirectedfrom=MSDN
+            try:
+                # Abre o arquivo Excel
+                name_file = os.path.splitext(os.path.basename(file))[0]  # pega somente o nome do arquivo, sem a extensão
+                sheets = excel.Workbooks.Open(file)
 
-            # Exporta arquivo para PDF e salva na pasta temporária
-            work_sheets.ExportAsFixedFormat(0, ('\\').join(capa.split('\\')[:-1]) + '\\' + name_file + r'.pdf')
-            sheets.Close(True)
+                # Verifica se há pelo menos uma planilha
+                if sheets.Sheets.Count >= 1:
+                    work_sheets = sheets.Worksheets(1)
+                    work_sheets.PageSetup.PaperSize = DMPAPER_A4  # seta tamanho A4 para folha
 
-    # Função brabíssima que mescla os PDFs, gerando o book
-    if not debug:
-        progress.set_progress(3, 5, 'Agrupando arquivos')
-    book = PdfFileWriter()  # Cria variável do book
-    list_dir, path = path_format(('\\').join(capa.split('\\')[:-1]))
-    list_dir.sort()
-    pasta_pdfs = [f.lower() for f in list_dir]
-    for pdf in pasta_pdfs:  # Varre pdf por pdf e insere no book
+                    # Espera até que o Excel não esteja ocupado
+                    esperando_excel(excel)
+
+                    # Exporta arquivo para PDF e salva na pasta temporária
+                    pdf_path = os.path.join(tmp, f'{name_file}.pdf')
+                    work_sheets.ExportAsFixedFormat(0, pdf_path)
+
+            except Exception as e:
+                print(f"Erro na exportação do arquivo {file} para PDF: {str(e)}")
+
+            finally:
+                if 'sheets' in locals() and sheets is not None:
+                    # Aguarda 0,2 segundo antes de prosseguir
+                    sleep(2/10)
+
+                    # Fecha a folha
+                    sheets.Close(True)
+
+    # Cria variável do book
+    book = PdfFileWriter()
+
+    # Cria lista de arquivos pdf ordenada
+    list_files_pdf = sorted([f.lower() for f in os.listdir(tmp)])
+
+    # Percorre lista todos os diretórios
+    for index, pdf in enumerate(list_files_pdf):  # Varre pdf por pdf e insere no book
         if '.pdf' in pdf:
             try:
-                pdf_reader = PdfFileReader(os.path.join(path, pdf), strict=False)
+                # Atualiza status celery sobre a geração de book
+                if not debug:
+                    progress.set_progress(3, 5, 'Agrupando arquivos - ' + str(index) + ' de ' + str(len(list_files_pdf)))
+
+                pdf_reader = PdfFileReader(os.path.join(tmp, pdf), strict=False)
                 if pdf_reader.isEncrypted:
                     pdf_reader.decrypt('')
                 for page in range(pdf_reader.getNumPages()):  # Varre as páginas do pdf em questão
