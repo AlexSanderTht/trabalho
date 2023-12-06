@@ -1081,43 +1081,45 @@ def fill_excel_calc_MT(ObjRegistroSaida: TbCalcCabosMtRegistroSaida, tem_motor=F
     insert_values_in_cell_and_unit(ws, 'G', 26,
                                    ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_fator_terra_dist)
     if tem_motor:
-        insert_values_in_cell_and_unit(ws, 'G', 30,
+        insert_values_in_cell_and_unit(ws, 'G', 27,
                                        ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_corrente_partida, 'A')
-        insert_values_in_cell_and_unit(ws, 'G', 31,
+        insert_values_in_cell_and_unit(ws, 'G', 28,
                                        ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_fp_partida)
-        insert_values_in_cell_and_unit(ws, 'G', 32,
+        insert_values_in_cell_and_unit(ws, 'G', 29,
                                        ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_queda_tensao_partida,
                                        '%')
-        insert_values_in_cell_and_unit(ws, 'G', 33,
+        insert_values_in_cell_and_unit(ws, 'G', 30,
                                        ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tipo_partida)
-        insert_values_in_cell_and_unit(ws, 'G', 34, nao_se_aplica) if not bool(
+        insert_values_in_cell_and_unit(ws, 'G', 31, nao_se_aplica) if not bool(
             ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind) else insert_values_in_cell_and_unit(
-            ws, 'G', 34, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_icc_terra, 'A')
-        insert_values_in_cell_and_unit(ws, 'G', 35, nao_se_aplica) if not bool(
+            ws, 'G', 31, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_icc_terra, 'A')
+        insert_values_in_cell_and_unit(ws, 'G', 32, nao_se_aplica) if not bool(
             ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind) else insert_values_in_cell_and_unit(
-            ws, 'G', 34, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tempo_icc_terra, 's')
-        insert_values_in_cell_and_unit(ws, 'G', 37,
+            ws, 'G', 32, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tempo_icc_terra, 's')
+        insert_values_in_cell_and_unit(ws, 'G', 34,
                                        f'{ObjRegistroSaida.tb_calc_rs_mt_num_condutores} x {ObjRegistroSaida.tb_calc_rs_mt_sec_nom.tb_sec_nc_mm2}',
                                        'mm²')
-        insert_values_in_cell_and_unit(ws, 'G', 38, ObjRegistroSaida.tb_calc_rs_mt_criterio)
-        insert_values_in_cell_and_unit(ws, 'G', 39, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_ref)
-        insert_values_in_cell_and_unit(ws, 'G', 40,
+        insert_values_in_cell_and_unit(ws, 'G', 35, ObjRegistroSaida.tb_calc_rs_mt_criterio)
+        insert_values_in_cell_and_unit(ws, 'G', 36, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_ref)
+        insert_values_in_cell_and_unit(ws, 'G', 37,
                                        f"{ObjRegistroSaida.tb_calc_rs_mt_num_condutores} x {str(round(ObjRegistroSaida.tb_calc_rs_mt_corrente_calculada, 2)).replace('.', ',')}",
                                        'A')
-        insert_values_in_cell_and_unit(ws, 'G', 41,
+        insert_values_in_cell_and_unit(ws, 'G', 38,
+                                       ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_fator_agrupamento)
+        insert_values_in_cell_and_unit(ws, 'G', 39,
                                        ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_id_fat_cort_mt.tb_fat_cort_mt_fator)
-        insert_values_in_cell_and_unit(ws, 'G', 42, ObjRegistroSaida.tb_calc_rs_mt_resistencia, 'Ω/km')
-        insert_values_in_cell_and_unit(ws, 'G', 43, ObjRegistroSaida.tb_calc_rs_mt_reatancia, 'Ω/km')
-        insert_values_in_cell_and_unit(ws, 'G', 44, round(ObjRegistroSaida.tb_calc_rs_mt_queda_ten_nominal, 2), '%')
-        insert_values_in_cell_and_unit(ws, 'G', 45, round(ObjRegistroSaida.tb_calc_rs_mt_queda_ten_partida, 2), '%')
-        insert_values_in_cell_and_unit(ws, 'G', 46, secao_blindagem, 'mm²')
+        insert_values_in_cell_and_unit(ws, 'G', 40, ObjRegistroSaida.tb_calc_rs_mt_resistencia, 'Ω/km')
+        insert_values_in_cell_and_unit(ws, 'G', 41, ObjRegistroSaida.tb_calc_rs_mt_reatancia, 'Ω/km')
+        insert_values_in_cell_and_unit(ws, 'G', 42, round(ObjRegistroSaida.tb_calc_rs_mt_queda_ten_nominal, 2), '%')
+        insert_values_in_cell_and_unit(ws, 'G', 43, round(ObjRegistroSaida.tb_calc_rs_mt_queda_ten_partida, 2), '%')
+        insert_values_in_cell_and_unit(ws, 'G', 44, secao_blindagem, 'mm²')
     else:
         insert_values_in_cell_and_unit(ws, 'G', 29, nao_se_aplica) if not bool(
             ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind) else insert_values_in_cell_and_unit(
             ws, 'G', 29, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_icc_terra, 'A')
-        insert_values_in_cell_and_unit(ws, 'G', 29, nao_se_aplica) if not bool(
+        insert_values_in_cell_and_unit(ws, 'G', 30, nao_se_aplica) if not bool(
             ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind) else insert_values_in_cell_and_unit(
-            ws, 'G', 32, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tempo_icc_terra, 's')
+            ws, 'G', 30, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tempo_icc_terra, 's')
         insert_values_in_cell_and_unit(ws, 'G', 32,
                                        f'{ObjRegistroSaida.tb_calc_rs_mt_num_condutores} x {ObjRegistroSaida.tb_calc_rs_mt_sec_nom.tb_sec_nc_mm2}',
                                        'mm²')
