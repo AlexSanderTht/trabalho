@@ -16,6 +16,7 @@ from django.utils import timezone
 from weba1.settings import host_intra, password_intra, user_intra
 from weba1.password import password_email_rh
 from a1hub.models import TbAniverSchedule, TbPerson
+from threadlocals.threadlocals import get_current_request
 
 # time_now = datetime.now()#datetime.strptime("2021/02/02", "%Y/%m/%d")
 
@@ -625,7 +626,7 @@ def is_date_valid(date_str, day=None):
     return False
 
 
-def fluxo_principal(gerado_mes, time_now: datetime, debug=False, email_geral=None):
+def fluxo_principal(gerado_mes, time_now: datetime, debug=False, email_geral=None, email=EMAIL_DEBUG):
     """
     Função de funcionamento geral
     :param email_geral:
@@ -636,6 +637,7 @@ def fluxo_principal(gerado_mes, time_now: datetime, debug=False, email_geral=Non
     """
     actual_month = time_now.month
     actual_day = time_now.day
+    debug_email = email if debug else EMAIL_DEBUG
 
     query_to_month = f"""SELECT tb_cg_id, tb_cg_nascimento, tb_cg_nome FROM tb_cadastro_geral AS CG 
                     INNER JOIN tb_cg_contrato AS contrato 
@@ -868,7 +870,7 @@ def generate_person(id_cg, birthday, time_now: datetime):
 
 
 @shared_task(bind=True, name='geral.aniver')
-def main(self, time_use=None, debug=False):
+def main(self, time_use=None, debug=False, email=EMAIL_DEBUG):
     """
     Função que tem o corpo principal de funcionamento
     :param self: padrão da task
@@ -879,6 +881,7 @@ def main(self, time_use=None, debug=False):
     position_day = 0
     position_month = 1
     position_year = 2
+
     if time_use is not None:
         time_use = str(time_use).split('-')
         if not len(time_use) == 3: # esse 3 representa o número de posições para data dia-mes-ano
@@ -889,8 +892,8 @@ def main(self, time_use=None, debug=False):
         time_now = datetime.now()
     email_geral.extend(generate_email_list())
     if not is_date_valid(time_now.strftime("%Y/%m/%d"), True):
-        fluxo_principal(is_date_valid(time_now.strftime("%Y/%m/%d")), time_now, debug, email_geral)
-        aniversariantes_casa(time_now, debug)
+        fluxo_principal(is_date_valid(time_now.strftime("%Y/%m/%d")), time_now, debug, email_geral, email)
+        aniversariantes_casa(time_now, debug, email)
         insert_date(str(time_now.year) + "/" + str(time_now.month) + "/" + str(time_now.day))
         return f"fez  time_now = {time_now.strftime('%Y/%m/%d')} time_banco = `{select_last_date()}"
     else:
@@ -924,7 +927,7 @@ def get_date_person_aniv_schedule(id_cg):
     return obj_aniv_sche.tb_an_sc_send_consider_time_work
 
 
-def aniversariantes_casa(time_now: datetime, debug=False):
+def aniversariantes_casa(time_now: datetime, debug=False, email=EMAIL_DEBUG):
     """
     Função para enviar emails para os aniversáriantes de casa e também para envio de email para avisar o gestor
     :param time_now: datetime() data em que se comparará para veririficar se o aniversário ocorreu
@@ -933,6 +936,7 @@ def aniversariantes_casa(time_now: datetime, debug=False):
     """
     list_aniv_casa = list()
     mysql_conn = Query(DB_MYSQL)
+    debug_email = email if debug else EMAIL_DEBUG
 
     all_exc_aniv_work = [str(i) for i in get_all_exceptions_aniver_work()]
     if not all_exc_aniv_work:
