@@ -288,7 +288,7 @@ class GerenciamentoTasks(View):
     def get(self, request):
         celery = CELERY_BEAT_SCHEDULE
         context = dict_gerenciamento_task_celery(celery)
-        context['email_user'] = EMAIL_DEBUG
+        context['email_user'] = request.session['user_info']['username'] + '@a1.com.br'
         context['date_now'] = datetime.now().strftime('%Y-%m-%d')
         return render(request, 'a1hub/a1gerenciamento_tasks.html', context=context)
 
@@ -314,8 +314,9 @@ class GerenciamentoTasks(View):
             # Chama a função de aniversariantes
             debug = False if name_task[1]['checkbox'] else True
             data_set = name_task[1]['date_aniv']
-            task = main.delay(data_set, debug)
-            # task = main(data_set, debug)
+            email = request.session['user_info']['username'] + '@a1.com.br'
+            task = main.delay(data_set, debug, email)
+            # task = main(data_set, debug, email)
             save_task_user_id(task)
 
         elif name_task[0] == 'logs_vpn':
