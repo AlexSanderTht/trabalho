@@ -1168,7 +1168,7 @@ def return_dict_manage_birthday():
                                    joined_df['DATE_ANIV_WORK']]
 
     # Caminho para imagens aniversariantes
-    path_aniv = 'C:\\A1fer\\htdocs\\rhdevel'
+    path_aniv = 'C:\\A1fer\\htdocs\\a1ferramentas\\weba1\\static\\aniversariantes\\'
 
     # Lista caminho das imagens de aniversariantes
     images_aniv = [f for f in os.listdir(path_aniv)
@@ -1217,7 +1217,6 @@ def return_message_update_image(file, nome_arquivo, user):
             f.write(open(file, 'rb').read())
         with open(os.path.join(path_template_aniv_static, nome_arquivo), 'wb') as f:
             f.write(open(file, 'rb').read())
-
 
         return {'success': f'Arquivo {nome_arquivo} alterado com sucesso!'}
 
