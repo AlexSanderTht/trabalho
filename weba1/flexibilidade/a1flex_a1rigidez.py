@@ -5,7 +5,7 @@ import math
 class A1FlexRigCil:
 
     def __init__(self, *args, **kwargs):
-        # shell_diameter, shell_thickness, nozzle_diameter, nozzle_thickness, dist_head, dist_opp, elasticity_modulus):
+        # shell_diameter, shell_thickness, nozzle_diameter, nozzle_thickness, dist_head, dist_opp, elasticity_modulus [MPa]):
         self.shell_diameter = args[0]
         self.shell_thickness = args[1]
         self.nozzle_diameter = args[2]
@@ -159,7 +159,7 @@ class A1FlexRigEsf:
         self.crown_radius = crown_radius
         self.head_thickness = head_thickness
         self.nozzle_diameter = nozzle_diameter
-        self.elasticity_modulus = elasticity_modulus
+        self.elasticity_modulus = elasticity_modulus  #[MPa]
         self.pad_thickness = pad_thickness
         self.pad_diameter = pad_diameter
 
