@@ -983,13 +983,10 @@ function CreateTableMT(datas_table) {
         $('#table_grouping_mt').html(table_MT);
     }
     if (datas_table['ref_espc'] === 1) {
-        options_tipo_cabos += `<option value="2D">UNIPOLAR 2D</option>`
-        options_tipo_cabos += `<option value="13cm">UNIPOLAR 13cm</option>`
-        options_tipo_cabos += `<option value="20cm">UNIPOLAR 20cm</option>`
+        options_tipo_cabos += `<option value="2D">UNIPOLAR D</option>`
 
     }
     if (datas_table['ref_just'] === 1) {
-        options_tipo_cabos += `<option value="Just">UNIPOLAR JUST</option>`
         options_tipo_cabos += `<option value="Trif">UNIPOLAR TRIF</option>`
     }
 
