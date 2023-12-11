@@ -916,28 +916,28 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
             insert_values_in_cell_and_unit(ws, 'G', 33, corrente_regulada, 'A')
         insert_values_in_cell_and_unit(ws, 'G', 38, secao_nominal_calc, 'mm²')
         insert_values_in_cell_and_unit(ws, 'G', 39, ObjRegistroSaida.tb_calc_rs_crit_dimen)
-        insert_values_in_cell_and_unit(ws, 'G', 40,
+        insert_values_in_cell_and_unit(ws, 'G', 40, metodo_ref)
+        insert_values_in_cell_and_unit(ws, 'G', 41,
                                        f"{int(ObjRegistroSaida.tb_calc_rs_numero_cond_calc)} x {str(ObjRegistroSaida.tb_calc_rs_capacidade_corrente).replace('.', ',')}",
                                        'A')
-        insert_values_in_cell_and_unit(ws, 'G', 41, float(ObjRegistroSaida.tb_calc_rs_fator_correcao_agrup))
-        insert_values_in_cell_and_unit(ws, 'G', 42, ObjRegistroSaida.tb_calc_rs_fator_correcao_temp)
-        insert_values_in_cell_and_unit(ws, 'G', 43, ObjRegistroSaida.tb_calc_rs_resistencia_ca_cond, 'Ω/km')
-        insert_values_in_cell_and_unit(ws, 'G', 44, ObjRegistroSaida.tb_calc_rs_reatancia, 'Ω/km')
-        insert_values_in_cell_and_unit(ws, 'G', 45, ObjRegistroSaida.tb_calc_rs_queda_tensao_efetiva, '%')
-        insert_values_in_cell_and_unit(ws, 'G', 46, ObjRegistroSaida.tb_calc_rs_queda_ten_partida, '%')
-        insert_values_in_cell_and_unit(ws, 'G', 48, ObjRegistroSaida.tb_calc_rs_diam_min, 'mm²') if not bool(
-            ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_check_cc) else insert_values_in_cell_and_unit(ws, 'G', 48,
+        insert_values_in_cell_and_unit(ws, 'G', 42, float(ObjRegistroSaida.tb_calc_rs_fator_correcao_agrup))
+        insert_values_in_cell_and_unit(ws, 'G', 43, ObjRegistroSaida.tb_calc_rs_fator_correcao_temp)
+        insert_values_in_cell_and_unit(ws, 'G', 44, ObjRegistroSaida.tb_calc_rs_resistencia_ca_cond, 'Ω/km')
+        insert_values_in_cell_and_unit(ws, 'G', 45, ObjRegistroSaida.tb_calc_rs_reatancia, 'Ω/km')
+        insert_values_in_cell_and_unit(ws, 'G', 46, ObjRegistroSaida.tb_calc_rs_queda_tensao_efetiva, '%')
+        insert_values_in_cell_and_unit(ws, 'G', 47, ObjRegistroSaida.tb_calc_rs_queda_ten_partida, '%')
+        insert_values_in_cell_and_unit(ws, 'G', 49, ObjRegistroSaida.tb_calc_rs_diam_min, 'mm²') if not bool(
+            ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_check_cc) else insert_values_in_cell_and_unit(ws, 'G', 49,
                                                                                                        nao_se_aplica)
-        insert_values_in_cell_and_unit(ws, 'G', 49,
-                                       sec_neutro) if sec_neutro == nao_se_aplica else insert_values_in_cell_and_unit(
-            ws, 'G', 49, sec_neutro, 'mm²')
         insert_values_in_cell_and_unit(ws, 'G', 50,
+                                       sec_neutro) if sec_neutro == nao_se_aplica else insert_values_in_cell_and_unit(
+            ws, 'G', 50, sec_neutro, 'mm²')
+        insert_values_in_cell_and_unit(ws, 'G', 51,
                                        sec_terra) if sec_terra == nao_se_aplica else insert_values_in_cell_and_unit(ws,
                                                                                                                     'G',
-                                                                                                                    50,
+                                                                                                                    51,
                                                                                                                     sec_terra,
                                                                                                                     'mm²')
-        insert_values_in_cell_and_unit(ws, 'G', 51, metodo_ref)
     else:
         insert_values_in_cell_and_unit(ws, 'G', 24, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_harmonico,
                                        '%') if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_harmonico else insert_values_in_cell_and_unit(
@@ -947,14 +947,15 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
             insert_values_in_cell_and_unit(ws, 'G', 30, corrente_regulada, 'A')
         insert_values_in_cell_and_unit(ws, 'G', 35, secao_nominal_calc, 'mm²')
         insert_values_in_cell_and_unit(ws, 'G', 36, ObjRegistroSaida.tb_calc_rs_crit_dimen)
-        insert_values_in_cell_and_unit(ws, 'G', 37,
+        insert_values_in_cell_and_unit(ws, 'G', 37, metodo_ref)
+        insert_values_in_cell_and_unit(ws, 'G', 38,
                                        f"{int(ObjRegistroSaida.tb_calc_rs_numero_cond_calc)} x {str(ObjRegistroSaida.tb_calc_rs_capacidade_corrente).replace('.', ',')}",
                                        'A')
-        insert_values_in_cell_and_unit(ws, 'G', 38, ObjRegistroSaida.tb_calc_rs_fator_correcao_agrup)
-        insert_values_in_cell_and_unit(ws, 'G', 39, ObjRegistroSaida.tb_calc_rs_fator_correcao_temp)
-        insert_values_in_cell_and_unit(ws, 'G', 40, ObjRegistroSaida.tb_calc_rs_resistencia_ca_cond, 'Ω/km')
-        insert_values_in_cell_and_unit(ws, 'G', 41, ObjRegistroSaida.tb_calc_rs_reatancia, 'Ω/km')
-        insert_values_in_cell_and_unit(ws, 'G', 42, ObjRegistroSaida.tb_calc_rs_queda_tensao_efetiva, '%')
+        insert_values_in_cell_and_unit(ws, 'G', 39, ObjRegistroSaida.tb_calc_rs_fator_correcao_agrup)
+        insert_values_in_cell_and_unit(ws, 'G', 40, ObjRegistroSaida.tb_calc_rs_fator_correcao_temp)
+        insert_values_in_cell_and_unit(ws, 'G', 41, ObjRegistroSaida.tb_calc_rs_resistencia_ca_cond, 'Ω/km')
+        insert_values_in_cell_and_unit(ws, 'G', 42, ObjRegistroSaida.tb_calc_rs_reatancia, 'Ω/km')
+        insert_values_in_cell_and_unit(ws, 'G', 43, ObjRegistroSaida.tb_calc_rs_queda_tensao_efetiva, '%')
         insert_values_in_cell_and_unit(ws, 'G', 44, ObjRegistroSaida.tb_calc_rs_diam_min, 'mm²') if not bool(
             ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_check_cc) else insert_values_in_cell_and_unit(ws, 'G', 44,
                                                                                                        nao_se_aplica)
@@ -967,7 +968,6 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
                                                                                                                     46,
                                                                                                                     sec_terra,
                                                                                                                     'mm²')
-        insert_values_in_cell_and_unit(ws, 'G', 47, metodo_ref)
     if bool(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_sobrecarga):
         list_warnings_baseboard.append('Não considerado criterio de sobrecarga')
     if bool(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_check_cc):
