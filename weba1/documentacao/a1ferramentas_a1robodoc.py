@@ -1440,7 +1440,7 @@ class A1FerRobodoc(ProgressTask):
                     dict_dir.update({basename: [ospath.join(self.path, file) for file in listdir(self.path) if basename == ospath.splitext(file)[0]]})
         c = 0
         atividades = ('Upload Responsável', 'Upload Responsável EXT', 'Cliente Aprovado COM Comentário', 'Cliente Reprovado', 'Disponível para informação',
-                      'Finalizado EXT', 'Emitido Interno', 'Emitido Cliente', 'Cliente Aprovado SEM Comentário')
+                      'Finalizado', 'Finalizado EXT', 'Emitido Interno', 'Emitido Cliente', 'Cliente Aprovado SEM Comentário')
         tam = len(dict_dir)
         if self.__task:
             self.new_progress(tam)
