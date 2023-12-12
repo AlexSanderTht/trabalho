@@ -210,6 +210,7 @@ class CreateTableCalcMT(View):
         table_tipo_linha = {'ref_espc': metodo_ref.tb_met_ref_mt_unip_espacado,
                             'ref_just': metodo_ref.tb_met_ref_mt_unip_justaposto,
                             'ref_trip': metodo_ref.tb_met_ref_mt_tripolar,
+                            'ref_elet': metodo_ref.tb_met_ref_mt_eletroduto,
                             'mt_ref': modo_inst_mt.tb_mod_inst_mt_ref,
                             'imagem': im_b64,
                             'desc': modo_inst_mt.tb_mod_inst_mt_desc,

@@ -994,6 +994,11 @@ function CreateTableMT(datas_table) {
          options_tipo_cabos += `<option value="Trip">TRIPOLAR</option>`
     }
 
+    if (datas_table['ref_elet'] === 1) {
+        options_tipo_cabos += `<option value="2D">UNIPOLAR</option>`
+    }
+
+
     if (datas_table['enterrado'] === 1){
         document.getElementById('fatores_enterrados').hidden=false
         document.getElementById('fatores_resist_termica').hidden = false

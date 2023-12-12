@@ -382,6 +382,7 @@ class TbMetodoRefMt(models.Model):
     tb_met_ref_mt_sol = models.IntegerField(blank=True, null=True)
     tb_met_ref_mt_banco_dutos = models.IntegerField(blank=True, null=True)
     tb_met_ref_mt_enterrado = models.IntegerField(blank=True, null=True)
+    tb_met_ref_mt_eletroduto = models.IntegerField(blank=True, null=True)
 
     class Meta:
         managed = False
