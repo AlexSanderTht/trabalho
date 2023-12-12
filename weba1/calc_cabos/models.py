@@ -382,6 +382,7 @@ class TbMetodoRefMt(models.Model):
     tb_met_ref_mt_sol = models.IntegerField(blank=True, null=True)
     tb_met_ref_mt_banco_dutos = models.IntegerField(blank=True, null=True)
     tb_met_ref_mt_enterrado = models.IntegerField(blank=True, null=True)
+    tb_met_ref_mt_eletroduto = models.IntegerField(blank=True, null=True)
 
     class Meta:
         managed = False
@@ -489,6 +490,7 @@ class TbCalcCabosMtRegistroSaida(models.Model):
     tb_calc_rs_mt_id_calc_re_mt = models.OneToOneField(TbCalcCabosMtRegistroEntrada, models.DO_NOTHING, db_column='tb_calc_rs_mt_id_calc_re_mt')
     tb_calc_rs_mt_sec_nom = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_calc_rs_mt_sec_nom')
     tb_calc_rs_mt_num_condutores = models.IntegerField()
+    tb_calc_rs_mt_bool_secao_blind = models.IntegerField()
     tb_calc_rs_mt_queda_ten_nominal = models.FloatField()
     tb_calc_rs_mt_queda_ten_partida = models.FloatField(blank=True, null=True)
     tb_calc_rs_mt_corrente_calculada = models.FloatField()

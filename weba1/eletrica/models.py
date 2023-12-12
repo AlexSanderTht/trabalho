@@ -659,6 +659,20 @@ class TbFormacaoTagTensao(models.Model):
         unique_together = (('tb_t_ft_id_c_ft', 'tb_t_ft_id_c_ft_sin', 'tb_t_ft_id_c_ft_acess', 'tb_t_ft_tensao'),)
 
 
+class TbFormacaoTagTipoAlim(models.Model):
+    tb_t_ft_id = models.AutoField(primary_key=True)
+    tb_t_ft_tipo_alim = models.CharField(max_length=10)
+    tb_t_ft_caractere = models.CharField(max_length=1)
+    tb_t_ft_id_c_ft = models.ForeignKey(TbFormacaoTagCaractere, models.DO_NOTHING, db_column='tb_t_ft_id_c_ft', blank=True, null=True)
+    tb_t_ft_id_c_ft_sin = models.ForeignKey(TbFormacaoTagCaractereSinal, models.DO_NOTHING, db_column='tb_t_ft_id_c_ft_sin', blank=True, null=True)
+    tb_t_ft_id_c_ft_acess = models.ForeignKey(TbFormacaoTagCaractereAcess, models.DO_NOTHING, db_column='tb_t_ft_id_c_ft_acess', blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_formacao_tag_tipo_alim'
+        unique_together = (('tb_t_ft_id_c_ft', 'tb_t_ft_id_c_ft_sin', 'tb_t_ft_id_c_ft_acess', 'tb_t_ft_tipo_alim'),)
+
+
 class TbListaCabos(models.Model):
     tb_lista_cabos_id = models.AutoField(primary_key=True)
     tb_lista_cabos_id_lig = models.OneToOneField(TbLigacao, models.DO_NOTHING, db_column='tb_lista_cabos_id_lig')
@@ -789,6 +803,7 @@ class TbImportacaoCaboCodigo(models.Model):
     tb_imp_cod_tripolar = models.CharField(max_length=11, blank=True, null=True)
     tb_imp_cod_tetrapolar = models.CharField(max_length=11, blank=True, null=True)
     tb_imp_cod_pentapolar = models.CharField(max_length=11, blank=True, null=True)
+    tb_imp_cod_shield = models.CharField(max_length=11, blank=True, null=True)
 
     class Meta:
         managed = False
@@ -1319,6 +1334,8 @@ class TbPlanoDeCorteArea(models.Model):
     tb_plano_corte_comprimento = models.FloatField()
     tb_plano_corte_formacao = models.CharField(max_length=30)
     tb_plano_corte_id_bobina = models.ForeignKey(TbBobinas, models.DO_NOTHING, db_column='tb_plano_corte_id_bobina')
+    tb_plano_corte_rev = models.IntegerField(blank=True, null=True)
+    tb_plano_corte_status = models.CharField(max_length=11, blank=True, null=True)
 
     class Meta:
         managed = False
@@ -1451,8 +1468,10 @@ class TbRevisaoListaCabos(models.Model):
     tb_rev_lc_id = models.AutoField(primary_key=True)
     tb_rev_lc_circuito = models.CharField(max_length=100)
     tb_rev_lc_potencia = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_tensao = models.CharField(max_length=100, blank=True, null=True)
     tb_rev_lc_bobina = models.CharField(max_length=100, blank=True, null=True)
-    tb_rev_lc_tipo_isolcao_cabo = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_classe_isolacao = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_tipo_isolacao_cabo = models.CharField(max_length=100, blank=True, null=True)
     tb_rev_lc_formacao = models.CharField(max_length=100, blank=True, null=True)
     tb_rev_lc_secao = models.CharField(max_length=100, blank=True, null=True)
     tb_rev_lc_veia = models.CharField(max_length=100, blank=True, null=True)

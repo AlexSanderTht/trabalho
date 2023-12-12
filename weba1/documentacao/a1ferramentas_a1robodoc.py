@@ -1439,8 +1439,8 @@ class A1FerRobodoc(ProgressTask):
                 if basename not in dict_dir.keys():
                     dict_dir.update({basename: [ospath.join(self.path, file) for file in listdir(self.path) if basename == ospath.splitext(file)[0]]})
         c = 0
-        atividades = ('Upload Responsável', 'Upload Responsável EXT', 'Disponível para Informação',
-                      'Finalizado', 'Finalizado EXT')
+        atividades = ('Upload Responsável', 'Upload Responsável EXT', 'Cliente Aprovado COM Comentário', 'Cliente Reprovado', 'Disponível para informação',
+                      'Finalizado EXT', 'Emitido Interno', 'Emitido Cliente', 'Cliente Aprovado SEM Comentário')
         tam = len(dict_dir)
         if self.__task:
             self.new_progress(tam)
@@ -1538,7 +1538,7 @@ class A1FerRobodoc(ProgressTask):
                             raise Exception('Erro 15')
                         # Verifica se o documento já foi finalizado para subir revisão
                         campos = f'"Usuario_elaborador":"{user["name"]}", "Entrega_realizada":"{strftime("%d/%m/%Y %H:%M:%S")}", "Observacao":"{observation}"'
-                        if nome_atividade in atividades[2:]:
+                        if nome_atividade in atividades[4:]:
                             #Cria nova revisão.
                             url = (f'https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}'
                                    f'&TipoItem={self.tipo_item}&RevisaoDocumento={num_rev+1}&GerarRevisao=SIM'

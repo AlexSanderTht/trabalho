@@ -254,6 +254,8 @@ key_acess_ftag_carac = 'acess_ftag'
 key_carac_ftag_tensao = 'carac_tensao'
 key_tensao_ftag_tensao = 'tensao_ftag'
 key_carac_ftag_fase = 'fase_ftag'
+key_carac_ftag_alim = 'carac_alim'
+key_alim_ftag_alim = 'tipo_alim_ftag'
 
 key_pattern_send_request = 'DatasFront'
 
@@ -403,7 +405,7 @@ num_cols_until_rev0 = 6
 
 index_cols_with_width = {1: 8, 2: 19, 3: 18, 4: 121, 5: 11}  # tamanho da coluna no excel por indexação
 
-dir_template_tipicos = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'template_tipicos.xlsx')
+dir_template_tipicos = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'template_lista_materiais.xlsx')
 
 key_cod_a1_in_sheet_status = key_coda1_estrutura_df
 ket_status_in_sheet_status = 'STATUS'
@@ -434,6 +436,7 @@ key_tensao_export_lc = 'tensao'
 key_potencia_export_lc = 'potencia'
 key_bobina_export_lc = 'bobina'
 key_veia_export_lc = 'veia'
+key_nome_aba = 'aba'
 
 keys_not_use_in_cabo_not_generate = [key_circuito_export_lc, key_tipo_export_lc, key_class_isol_export_lc,
                                      key_formacao_export_lc, key_sec_export_lc, key_dist_export_lc, key_percurso_export_lc,
@@ -646,8 +649,8 @@ column_perfil_quantidade_total = ' Quant. de barras(6 metros)'
 delta_float = 0.000001
 
 ##################################### Importação Plano de Corte #####################################
-dict_secao_cod_a1mat = {"A": 0.5, "B": 0.75, "C": 1.0, "D": 1.5, "E": 2.5, "F": 4, "G": 6, "H": 10, "I": 16, "J": 25, "K": 35,
-                       "L": 50, "M": 70, "N": 95, "O": 120, "P": 150, "Q": 185, "R": 240}
+dict_secao_cod_a1mat = {"A": 0.5, "B": 0.75, "C": 1.0, "D": 1.5, "E": 2.5, "F": 4.0, "G": 6.0, "H": 10.0, "I": 16.0, "J": 25.0, "K": 35.0,
+                       "L": 50.0, "M": 70.0, "N": 95.0, "O": 120.0, "P": 150.0, "Q": 185.0, "R": 240.0}
 
 dict_color_plan_corte = {'PRETA': 'Pt', 'BRANCA': 'Br', 'VERMELHA': 'Vm', 'AZUL-CLARO': 'Ac', 'AZUL': 'Az',
               'VERDE': 'Vd', 'AMARELA': 'Am', 'LARANJA': 'Lr', 'MARROM': 'Mr', 'CINZA': 'Cz'}

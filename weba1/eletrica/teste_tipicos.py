@@ -13,7 +13,7 @@ from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 from .tipicos import CadControl, copy_block, return_data_field_in_tb_material
 from .materiais_elet import add_value_into_dict
-
+import traceback
 pos_x_position = 0
 pos_y_position = 1
 x_length = 2
@@ -841,8 +841,8 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
         try:
             bool_result, path_or_result = gerar_tipico(num_os, dict_mapa, logo_dwg_path=logo_dwg)
             #bool_result, path_or_result = False, ''
-        except:
-            list_erros.append(f"{dict_mapa[key_tipico_nome]} houve um erro no CAD gerando o tipico")
+        except Exception:
+            list_erros.append(f"{dict_mapa[key_tipico_nome]} houve um erro no CAD gerando o tipico -> \n{traceback.format_exc()}")
             continue
 
         if bool_result:
@@ -855,23 +855,23 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
     try:
         return_response_talas, list_of_talas = gerar_talas(num_os, area_tipicos, logo_dwg_path=logo_dwg)
         #return_response_talas, list_of_talas = False, ''
-    except:
-        return_response_talas, list_of_talas = False, "Houve um problema com o cad na geração de talas"
+    except Exception :
+        return_response_talas, list_of_talas = False, f"Houve um problema com o cad na geração de talas -> \n{traceback.format_exc()}"
 
     if not debug:
         progress.set_progress(5, 7, f'Gerando Tipicos de eletrocalhas e bandejas')
     try:
         return_response_band, list_of_band_elet = gerar_bandejas_eletrocalhas(num_os, dict_band_elet, logo_dwg_path=logo_dwg)
         #return_response_band, list_of_band_elet = False, ''
-    except:
-        return_response_band, list_of_band_elet = False, "Houve um problema com o cad na tipicos de bandeja e eletrocalha"
+    except Exception:
+        return_response_band, list_of_band_elet = False, "Houve um problema com o cad na tipicos de bandeja e eletrocalha -> \n{traceback.format_exc()}"
     if not debug:
         progress.set_progress(6, 7, f'Gerando Tipicos de eletrocalhas e bandejas')
     try:
         return_response_chumb, list_of_chumb = gerar_chumbadores(num_os, results, logo_dwg_path=logo_dwg)
         #return_response_chumb, list_of_chumb = False, ''
-    except:
-        return_response_chumb, list_of_chumb = False, "Houve um problema com o cad na tipicos de chumbadores"
+    except Exception:
+        return_response_chumb, list_of_chumb = False, f"Houve um problema com o cad na tipicos de chumbadores -> \n{traceback.format_exc()}"
 
     file_error = open(path_to_copy + '\\' + 'falha_de_tipicos.txt', 'w+')
     for error in list_erros:

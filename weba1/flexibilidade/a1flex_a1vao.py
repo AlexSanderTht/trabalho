@@ -17,19 +17,23 @@ class A1Vao:
     tolerancia_fabricacao = 12.5
 
     # Listas que devem aparecer no site para o usuário
-    lista_materiais = ['A53 B', 'A106 B', 'API 5L B', 'A312 TP 304L', 'A358 304L', 'A312 TP 316L', 'A358 316L', 'FRP']
+    lista_materiais = ['A106 B', 'A53 B', 'API 5L B', 'A312 TP 304L', 'A358 304L', 'A312 TP 316L', 'A358 316L', 'FRP']
     fluidos = ['Líquido', 'Gás', 'Usuário']
-    isolamentos = ['Lã de rocha - 60', 'Lã de rocha - 120', 'Sem isolamento', 'Usuário']
+    isolamentos = [ 'Sem isolamento', 'Lã de rocha - 60', 'Lã de rocha - 120', 'Usuário']
     """
     A lista abaixo pode ser retirada do banco de dados com o comando SELECT distinct NPS FROM db_vao.dados_normas_guias_catalogos;
     """
-    lista_nps = ['1/2', '3/4', '1', '1.1/2', '1.1/4', '2', '3', '2.1/2', '4', '6', '5', '8', '10', '12', '14', '16',
-                 '18', '20', '24', '22', '26', '28', '30', '32', '34', '36', '38', '40', '42', '44', '46', '48']
+    # Removida lista abaixo, pegando a mesma lista de nps da ferramentas de pressão interna
+    lista_nps = ['1/22', '3/4', '1', '1.1/2', '1.1/4', '2', '3', '2.1/2', '4', '6', '5', '8', '10', '12', '14', '16',
+                 '18', '20', '24', '22', '26', '28', '30', '32', '34', '36', '38', '40', '42', '44', '46', '48', 'Usuário']
     """
     A lista abaixo pode ser retirada do banco de dados com o comando SELECT distinct SCH FROM db_vao.dados_normas_guias_catalogos;
     """
-    lista_sch = ['XXS', '160', '80', 'XS', '40S', '40', 'STD', '10S', '5S', '50#', '100#', '150#', '300#', '120', '140',
-                 '60', '30', '20', '100', '10', '-']
+    # Removida lista abaixo, pegando a mesma lista de sch da ferramentas de pressão interna
+    lista_sch = ['5S','10S','40S','10','20','30','40','60','80','100','120','140','160','STD','XS','XXS','50#','100#','150#','300#','Usuário',]
+
+
+    lista_sch_fpr = ['50#','100#','150#','300#','Usuário']
     lista_criterio_flecha = ['DN  1/2"', 'DN  3/4"', 'DN  1"', 'DN  1.1/2"', 'DN ≥ 2"', 'Usuário']
 
     def __init__(self, dict_arg):
@@ -40,15 +44,38 @@ class A1Vao:
         self.material = dict_arg['mat']
         self.espessura_corrosao = float(dict_arg['espess_corro'])
         self.isolamento = dict_arg['isolam']
-        self.densidade_isolamento_usuario = dict_arg['densidade_fluido_usuario']
+        self.densidade_isolamento_usuario = dict_arg['densidade_isolamento_usuario']
         self.espessura_isolamento = dict_arg['espessura_isolam']
         self.criterio_flecha = dict_arg['crite_flecha']
         self.valor_flecha_usuario = dict_arg['valor_flecha_usuario']
         self.nps = dict_arg['nps']
+        self.nps_float = 0
         self.sch = dict_arg['sch']
-        self.sobrecarga_distribuida = float(dict_arg['sobrecarga_distribuida'])
         self.vao_usuario = dict_arg['vao_usuario']
+        self.nps_usuario = dict_arg['nps_usuario']
+        self.sch_usuario = dict_arg['sch_usuario']
 
+
+    def converte_nps(self):
+    # Método para converter o valor de entrada do nps de string em float para fazer a busca no bd sem erros.
+    # No banco de dados, os diâmetros que não são números inteiros estão na forma de número real.
+    # Ex: diâmetro de meia polegada (1/2") no banco dados é 0.5.
+        nps = {
+            '1/8': 0.125,
+            '1/4': 0.25,
+            '3/8': 0.375,
+            '1/2': 0.5,
+            '3/4': 0.75,
+            '1 1/4': 1.25,
+            '1 1/2': 1.5,
+            '2 1/2': 2.5,
+            '3 1/2': 3.5,
+        }
+
+        if nps.get(self.nps):
+            self.nps_float = nps[self.nps]
+        elif (self.nps != 'Usuário'):
+            self.nps_float = float(self.nps)
 
     def converte_temperatura(self):
         # Converte temperatura de Celsius para Fahrenheit
@@ -62,13 +89,57 @@ class A1Vao:
     def carrega_dados(self, conn):
         # Método para pegar os dados à tubulação recebida via dados de entrada do usuário
         try:
-            with conn.cursor() as cursor:
-                sql = '''Select tb_dngc_norma_dimensional, tb_dngc_nps, tb_dngc_dn, tb_dngc_od, tb_dngc_sch,
-                         tb_dngc_wall, tb_dngc_wpe FROM tb_dados_normas_guias_catalogos WHERE tb_dngc_nps = ? 
-                         and tb_dngc_sch = ?'''
-                cursor.execute(sql, self.nps, self.sch)
-                dados = cursor.fetchall()
-                return dados[0]
+            # ALTERADO: O código abaixo fazia a busca em uma tabela específica retirada da planilha de vãos. Agora há as tabelas da ASME B36.10 e B36.19 (ferramenta pressão interna). Vamos usar esses valores agora para tubos metálicos. Para FRP ainda buscar na tabela tb_dados_normas_guias_catalogos.
+            # with conn.cursor() as cursor:
+            #     sql = '''Select tb_dngc_norma_dimensional, tb_dngc_nps, tb_dngc_dn, tb_dngc_od, tb_dngc_sch,
+            #              tb_dngc_wall, tb_dngc_wpe FROM tb_dados_normas_guias_catalogos WHERE tb_dngc_nps = ? 
+            #              and tb_dngc_sch = ?'''
+            #     cursor.execute(sql, self.nps, self.sch)
+            #     dados = cursor.fetchall()
+            #     return dados[0]
+           if (self.material == 'FRP' ):
+                # Se o material é FRP:
+                with conn.cursor() as cursor:
+                    sql = '''Select tb_dngc_od, tb_dngc_wall FROM tb_dados_normas_guias_catalogos WHERE tb_dngc_nps = ? and tb_dngc_sch = ?'''
+                    cursor.execute(sql, self.nps_float, self.sch)
+                    dados = cursor.fetchall()
+                    return dados[0]
+                
+           else:
+               # Se o material é metálico.
+               with conn.cursor() as cursor:
+                    sql = '''Select tb_b36_10_od, tb_b36_10_wall FROM tb_calcv_b36_10 WHERE tb_b36_10_nps = ? and tb_b36_10_sch = ?'''
+                    sql2 = '''Select tb_b36_19_od, tb_b36_19_wall FROM tb_calcv_b36_19 WHERE tb_b36_19_nps = ? and tb_b36_19_sch = ?'''
+                    cursor.execute(sql, self.nps_float, self.sch)
+                    dados = cursor.fetchall()
+                    cursor.execute(sql2, self.nps_float, self.sch)
+                    dados2 = cursor.fetchall()
+                    if dados:
+                        return dados[0]
+                    else:
+                        return dados2[0]
+        except ValueError as erro:
+            return erro
+        
+    def carrega_dados_od(self, conn):
+        # Método para pegar os dados de od à tubulação recebida via dados de entrada do usuário
+        try:
+           if (self.material == 'FRP' ):
+                # Se o material é FRP:
+                with conn.cursor() as cursor:
+                    sql = '''Select tb_dngc_od FROM tb_dados_normas_guias_catalogos WHERE tb_dngc_nps = ?'''
+                    cursor.execute(sql, self.nps_float)
+                    dados = cursor.fetchall()
+                    return dados[0]
+                
+           else:
+               # Se o material é metálico.
+               with conn.cursor() as cursor:
+                    sql = '''Select tb_b36_10_od FROM tb_calcv_b36_10 WHERE tb_b36_10_nps = ?'''
+                    cursor.execute(sql, self.nps_float)
+                    dados = cursor.fetchall()
+                    if dados:
+                        return dados[0]
         except ValueError as erro:
             return erro
 
@@ -232,7 +303,7 @@ class A1Vao:
         return resultado
 
     def calcula_peso_com_isolamento(self, peso_fluido, peso_tubo, peso_isol):
-        resultado = peso_fluido + peso_tubo + peso_isol + self.sobrecarga_distribuida
+        resultado = peso_fluido + peso_tubo + peso_isol
         return resultado
 
     def calcula_relacao_od_wall(self, od, wall):
@@ -270,22 +341,46 @@ class A1Vao:
         densidade_fluido = self.carrega_densidade_fluido()
         densidade_isolamento = self.carrega_densidade_isolamento()
         valor_criterio_flecha = self.carrega_criterio_flecha()
+        self.converte_nps()
 
-        # Checagens.
-        if (self.material == 'FRP' and '#' not in self.sch) or (self.material != 'FRP' and '#' in self.sch):
+        # Checagens. Não pode ter tubo metalico com sch de FRP (#50, #150 etc)
+        if (self.material != 'FRP' and '#' in self.sch):
             return 'Combinação inexistente no banco de dados, revise o SCH'
 
         conexao = self.conexao_banco()
 
-        # Carrega dados da tubulação do banco de dados.
-        try:
-            result = self.carrega_dados(conexao)
-        except:
-            return "Valor do diâmetro é imcompativel com a Schedule!"
-        if result:
-            norma_dimensional, nps, dn, od, sch, wall, wpe = result
+        if (self.nps != 'Usuário' and self.sch != 'Usuário'):
+            # Carrega dados da tubulação do banco de dados.
+            try:
+                result = self.carrega_dados(conexao)
+            except:
+                return "Valor do diâmetro é incompatível com o Schedule ou não cadastrado no banco de dados!"
+            if result:
+                od, wall = result
+            else:
+                return "Valor do diâmetro é incompatível com o Schedule ou não cadastrado no banco de dados!"
+        elif (self.nps == 'Usuário' and self.sch == 'Usuário'):
+            od = self.nps_usuario
+            wall = self.sch_usuario
+
+        elif (self.sch == 'Usuário'):
+            # Carrega dados de OD da tubulação do banco de dados.
+            try:
+                result = self.carrega_dados_od(conexao)
+            except:
+                return "Valor do diâmetro é incompatível com o Schedule ou não cadastrado no banco de dados!"
+            if result:
+                od = result[0]
+                wall = self.sch_usuario
+            else:
+                return "Valor do diâmetro é incompatível com o Schedule ou não cadastrado no banco de dados!"
+        
         else:
-            return "Valor do diâmetro é imcompativel com a Schedule!"
+            # Essa condição não é para acontecer (sch padrão -5s, 10s etc - e nps manual) evitou-se essa configuração no js, mas se acontecer retorna o erro.
+            return "Por favor revise os dados, quando entrar com um OD manual deve-se entrar com espessura de parede manual também!."
+            
+
+
 
         # Carrega as propriedades do banco de dados
         if self.material == 'FRP':
@@ -397,9 +492,9 @@ class A1Vao:
 
 """
 A1Vao(temperatura, fluido, material, espessura_corrosao, isolamento, espessura_isolamento, criterio_flecha, nps, sch,
-      densidade_fluido_usuario, densidade_isolamento_usuario, sobrecarga_distribuida, valor_flecha_usuario).rodar_programa()
+      densidade_fluido_usuario, densidade_isolamento_usuario, valor_flecha_usuario).rodar_programa()
 
 # Chama o método "calcula_vao_flecha_carga_usuario()" para calcular a flecha e a carga em cada apoio a partir do valor de vão fornecido pelo usuário
 A1Vao(temperatura, fluido, material, espessura_corrosao, isolamento, espessura_isolamento, criterio_flecha, nps, sch,
-      sobrecarga_distribuida, vao_usuario, peso_total_com_isolamento, modulo_elasticidade, momento_inercia)
+      vao_usuario, peso_total_com_isolamento, modulo_elasticidade, momento_inercia)
 """

@@ -983,19 +983,21 @@ function CreateTableMT(datas_table) {
         $('#table_grouping_mt').html(table_MT);
     }
     if (datas_table['ref_espc'] === 1) {
-        options_tipo_cabos += `<option value="2D">UNIPOLAR 2D</option>`
-        options_tipo_cabos += `<option value="13cm">UNIPOLAR 13cm</option>`
-        options_tipo_cabos += `<option value="20cm">UNIPOLAR 20cm</option>`
+        options_tipo_cabos += `<option value="2D">UNIPOLAR D</option>`
 
     }
     if (datas_table['ref_just'] === 1) {
-        options_tipo_cabos += `<option value="Just">UNIPOLAR JUST</option>`
-        options_tipo_cabos += `<option value="Trif">UNIPOLAR TRIP</option>`
+        options_tipo_cabos += `<option value="Trif">UNIPOLAR TRIF</option>`
     }
 
     if (datas_table['ref_trip'] === 1) {
          options_tipo_cabos += `<option value="Trip">TRIPOLAR</option>`
     }
+
+    if (datas_table['ref_elet'] === 1) {
+        options_tipo_cabos += `<option value="2D">UNIPOLAR</option>`
+    }
+
 
     if (datas_table['enterrado'] === 1){
         document.getElementById('fatores_enterrados').hidden=false
@@ -2892,6 +2894,8 @@ function FillCardDatasCalcMt(id_calc){
             document.getElementById('sec_calc_mt').innerHTML = ` <b> ${data['sec_calc']} mm²</b>`
             document.getElementById('qnt_calc_mt').innerHTML = ` <b> ${data['qnt']}</b>`
             document.getElementById('card_datas_calc_mt').hidden = false
+            document.getElementById('card_sec_criterio_dimen_mt').innerHTML = `<b>${data['criterio']}</b>`
+            document.getElementById('card_datas_criterio_dimen_mt').hidden = false
         },
         failure: function (error) {
         },

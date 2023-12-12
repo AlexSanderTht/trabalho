@@ -544,6 +544,20 @@ CREATE TABLE IF NOT EXISTS tb_formacao_tag_caractere_acess (
 	UNIQUE KEY(tb_c_ft_acess_id_ft, tb_c_ft_acess_caractere_num, tb_c_ft_acess_id_acess_os)
 );
 
+CREATE TABLE if NOT EXISTS tb_formacao_tag_tipo_alim(
+	tb_t_ft_id INT AUTO_INCREMENT,
+	tb_t_ft_tipo_alim VARCHAR(10) NOT NULL,
+	tb_t_ft_caractere VARCHAR(1) NOT NULL,
+	tb_t_ft_id_c_ft INT,
+	tb_t_ft_id_c_ft_sin INT,
+	tb_t_ft_id_c_ft_acess INT,
+	PRIMARY KEY(tb_t_ft_id),
+	FOREIGN KEY(tb_t_ft_id_c_ft) REFERENCES tb_formacao_tag_caractere(tb_c_ft_id) ON DELETE CASCADE,
+	FOREIGN KEY(tb_t_ft_id_c_ft_sin) REFERENCES tb_formacao_tag_caractere_sinal(tb_c_ft_sin_id) ON DELETE CASCADE,
+	FOREIGN KEY(tb_t_ft_id_c_ft_acess) REFERENCES tb_formacao_tag_caractere_acess(tb_c_ft_acess_id) ON DELETE CASCADE,
+	UNIQUE KEY(tb_t_ft_id_c_ft, tb_t_ft_id_c_ft_sin, tb_t_ft_id_c_ft_acess, tb_t_ft_tipo_alim)
+);
+
 CREATE TABLE if NOT EXISTS tb_formacao_tag_tensao(
 	tb_t_ft_id INT AUTO_INCREMENT,
 	tb_t_ft_tensao FLOAT NOT NULL,
@@ -1287,8 +1301,10 @@ CREATE TABLE IF NOT EXISTS tb_revisao_lista_cabos(
     tb_rev_lc_id int auto_increment,
     tb_rev_lc_circuito varchar(100) NOT NULL,
     tb_rev_lc_potencia varchar(100),
+    tb_rev_lc_tensao varchar(100),
     tb_rev_lc_bobina varchar(100),
-    tb_rev_lc_tipo_isolcao_cabo varchar(100),
+    tb_rev_lc_classe_isolacao = varchar(100),
+    tb_rev_lc_tipo_isolacao_cabo varchar(100),
     tb_rev_lc_formacao varchar(100),
     tb_rev_lc_secao varchar(100),
     tb_rev_lc_veia varchar(100),

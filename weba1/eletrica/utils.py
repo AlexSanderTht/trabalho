@@ -43,6 +43,7 @@ from calc_cabos.defines import DMPAPER_A4
 from engenharia.convertdocs import path_format, settings_pdf
 import re
 from calc_cabos.models import TbProjeto
+from .plano_de_corte import find_code_a1mat_registered, return_veia_in_cabo
 
 
 def return_list(tb, info=None):
@@ -99,8 +100,12 @@ def return_tb_os(num_os, register=True, **kwargs):
     :return: Retorna TbServiceOrder
     """
 
-    tb_os = TbServiceOrder.objects.get(tb_so_num=num_os)  # pesquisa os no A1hub
-    tb_os_pro = TbOsProjeto.objects.filter(tb_os_p_id_os=tb_os.pk)  # pesquisa os no A1pro
+    tb_os = TbServiceOrder.objects.filter(tb_so_num=num_os)  # pesquisa os no A1hub
+    if tb_os.exists():
+        tb_os = tb_os[first_element_queryset]
+    else:
+        tb_os = None
+    tb_os_pro = TbOsProjeto.objects.filter(tb_os_p_num=num_os)  # pesquisa os no A1pro
     # caso não haja algum registro cria-se um registro com valores default
     if register:
         if tb_os_pro:
@@ -1615,8 +1620,8 @@ def insert_or_update_equip(Equip, Motor, NumOs, tipo):
 
     if tipo == 'Alterar':
         VerifyTagExistsOs = TbEquipEletric.objects.filter(tb_eq_ele_tag=EquipAdjusted['TagEqp'], tb_eq_ele_id_os_p=TbOs)
-        if not VerifyTagExistsOs:
-            msg_return = f"{EquipAdjusted['TagEqp']} não existente, não é possível alterar!"
+        if VerifyTagExistsOs:
+            msg_return = f"{EquipAdjusted['TagEqp']} já existente, não é possível alterar!"
         else:
             ObjEqp = TbEquipEletric.objects.get(pk=EquipAdjusted['IdEqp'][0])
             try:
@@ -2974,6 +2979,26 @@ def return_formacao_tag_caractere_acessorio(ObjFTag, carac, Acessorio, **kwargs)
         return ObjFTagCaractereAcess
 
 
+def return_formacao_tag_tipo_alim(ObjFTC, ObjFTCAcess, ObjFTCSinal, alimentacao, ObjFTagTipoALim=None, **kwargs):
+    if not ObjFTagTipoALim:
+        SearchFTagTipoALim = TbFormacaoTagTipoAlim.objects.filter(tb_t_ft_id_c_ft=ObjFTC, tb_t_ft_id_c_ft_sin=ObjFTCSinal,
+                                                              tb_t_ft_id_c_ft_acess=ObjFTCAcess,
+                                                              tb_t_ft_tipo_alim=alimentacao)
+        if SearchFTagTipoALim:
+            ObjFTagTipoALim = SearchFTagTipoALim[first_element_queryset]
+        else:
+            ObjFTagTipoALim = TbFormacaoTagTipoAlim(tb_t_ft_id_c_ft=ObjFTC, tb_t_ft_id_c_ft_sin=ObjFTCSinal,
+                                                tb_t_ft_id_c_ft_acess=ObjFTCAcess, tb_t_ft_tipo_alim=alimentacao)
+    ObjFTagTipoALim.save()
+    if not kwargs:
+        return ObjFTagTipoALim
+    else:
+        ObjFTagTipoALim.tb_t_ft_caractere = kwargs.get(key_carac_ftag_alim)
+        ObjFTagTipoALim.tb_t_ft_tipo_alim = kwargs.get(key_alim_ftag_alim)
+        ObjFTagTipoALim.save()
+        return ObjFTagTipoALim
+
+
 def return_formacao_tag_tensao(ObjFTC, ObjFTCAcess, ObjFTCSinal, tensao, ObjFTagTensao=None, **kwargs):
     if not ObjFTagTensao:
         SearchFTagTensao = TbFormacaoTagTensao.objects.filter(tb_t_ft_id_c_ft=ObjFTC, tb_t_ft_id_c_ft_sin=ObjFTCSinal,
@@ -4265,15 +4290,13 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao, dict_aux_lig={}):
     #TbAlimentacaoAux.objects.filter(tb_ali_aux_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele, tb_ali_aux_id_tali=)
     tensao_carga = float(ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao or 0) if ObjTali.tb_tali_nome == 'PRIN' else float(TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele, tb_ali_aux_id_tali=ObjTali).tb_ali_aux_tensao or 0)
     tensao_funcao = float(ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tensao or 0)
-    if ((tensao_carga + delta_float) < tensao_funcao) or ((tensao_carga - delta_float) > tensao_funcao):
+    if (((tensao_carga + delta_float) < tensao_funcao) or ((tensao_carga - delta_float) > tensao_funcao)) and ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo == tipo_funcao_alimentacao:
         status_gtag = status_error_gcabos
         desc_status = 'Há uma diferença entre as tensões da carga e da função da ligação'
         return desc_status, status_gtag
     if bool(ObjLig.tb_lig_gera_cabos):
         if not error_in_update_pot:
             FuncaoOs = ObjLig.tb_lig_id_fos
-
-
             isol = None
             class_isol = None
             quant_sec = None
@@ -4480,7 +4503,7 @@ def del_cabos_neutros_terras_not_use_in_cabos_lig(new_quant_neutro, neutro_or_te
 
 
 
-def salva_codigos_alimentacao_a1mat(ctrl, num_os, funcao_OS, UNIPOLAR, BIPOLAR, TRIPOLAR, TETRAPOLAR, PENTAPOLAR):
+def salva_codigos_alimentacao_a1mat(ctrl, num_os, funcao_OS, UNIPOLAR, BIPOLAR, TRIPOLAR, TETRAPOLAR, PENTAPOLAR, SHIELD):
     objfunc_a1 = TbFuncaoOs.objects.get(tb_fos_id_fg=funcao_OS,
                                         tb_fos_id_os=num_os)
     obj = TbImportacaoCaboCodigo.objects.filter(tb_imp_cod_id_fos=objfunc_a1.tb_fos_id)
@@ -4492,6 +4515,7 @@ def salva_codigos_alimentacao_a1mat(ctrl, num_os, funcao_OS, UNIPOLAR, BIPOLAR, 
         obj.tb_imp_cod_tripolar = TRIPOLAR
         obj.tb_imp_cod_tetrapolar = TETRAPOLAR
         obj.tb_imp_cod_pentapolar = PENTAPOLAR
+        obj.tb_imp_cod_shield = SHIELD
         obj.save()
         if ctrl == 0:
             return {'success': 'Códigos atualizados'}
@@ -4502,7 +4526,8 @@ def salva_codigos_alimentacao_a1mat(ctrl, num_os, funcao_OS, UNIPOLAR, BIPOLAR, 
             tb_imp_cod_bipolar=BIPOLAR,
             tb_imp_cod_tripolar=TRIPOLAR,
             tb_imp_cod_tetrapolar=TETRAPOLAR,
-            tb_imp_cod_pentapolar=PENTAPOLAR)
+            tb_imp_cod_pentapolar=PENTAPOLAR,
+            tb_imp_cod_shield=SHIELD)
         obj.save()
         if ctrl == 0:
             return {'success': 'Códigos cadastrados'}
@@ -4643,7 +4668,7 @@ def percorre_excel_e_trata_dados(self, os_num, file, debug=False):
         if document_xlsx.empty:
             return {'error': 'Arquivo vazio, favor preencher antes de importar para ferramenta!'}
         document_xlsx.drop(index=document_xlsx.index[0], axis=0, inplace=True)
-        df_codigos = document_xlsx.dropna(axis=1, how='all')
+        df_codigos = document_xlsx
         define_dict_cod = {'FUNCAO': 100, 'UNIPOLAR': 10, 'BIPOLAR': 10, 'TRIPOLAR': 10,
                            'TETRAPOLAR': 10, 'PENTAPOLAR': 10, 'SHIELD': 10,
                            'NOME SINAIS': 11, 'CODIGO SINAIS': 11, 'NOME ACESSORIOS': 11,
@@ -5083,14 +5108,6 @@ def return_bobiba_in_cabo(ObjArea, tag_cabo_gerado):
         return bobina_plan_cortes
     return '-'
 
-
-def return_veia_in_cabo(ObjArea, tag_cabo_gerado):
-    plan_cortes_cabo = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_desc=tag_cabo_gerado, tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_area=ObjArea)
-    if plan_cortes_cabo.exists():
-        plan_cortes_cabo = plan_cortes_cabo[first_element_queryset]
-        veias_plan_cortes = get_colors_cables_a1mat(plan_cortes_cabo.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_bobina.tb_bobinas_coda1)
-        return veias_plan_cortes
-    return '-'
 
 def return_cub_gav_in_lig(ObjLig, orig=False):
     """
@@ -6005,116 +6022,14 @@ def cadastro_de_bobinas_lote(self, file, num_os, debug=False):
         return {'error': f"Falha ao cadastrar bobinas. Erro: {str(e)}"}
 
 
-@shared_task(bind=True, name='eletrica.utils.export_list_material_plano_de_corte')
-def export_list_material_plano_de_corte(self, num_os, area, debug=False):
-    """
-    Esta função percorre o modelo Excel de Plano de corte
-    e cadastra os valores conforme a validação do preenchimento
-    """
-    # Cria lista de erros vazia
-    dict_errors = {}
-    list_error = []
-
-    # Cria o celery recorder
-    if not debug:
-        progress = ProgressRecorder(export_list_material_plano_de_corte)
-        progress.set_progress(1, 4, 'Buscando dados...')
-        sleep(1)
-
-    try:
-        # Busca a area e verifica se a TAG existe
-        tb_area = TbArea.objects.filter(tb_area_nome=area, tb_area_id_os_p__tb_os_p_num=num_os)
-
-        # Cria dataframe auxiliar com base na tag da lixeira
-        df_plano_corte = pd.DataFrame([(
-                    value.tb_plano_corte_id_bobina.tb_bobinas_coda1,
-                    '-',
-                    i.material_long_desc,
-                    i.material_unit,
-                    value.tb_plano_corte_comprimento,
-                    '-',
-                    '-',
-                    '-',
-                    '-',
-                    value.tb_plano_corte_comprimento)
-                 for value in TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area[0].pk)
-                 for i in TbMaterial.objects.filter(material_code=value.tb_plano_corte_id_bobina.tb_bobinas_coda1)])
-
-        # Adiciona coluna index
-        df_plano_corte.insert(0, 'INDEX', df_plano_corte.index + 1)
-
-        # Atualiza o status do celery
-        if not debug:
-            progress.set_progress(2, 4, 'Criando arquivo excel...')
-            sleep(500/1000)
-
-        # Cria pasta temporária
-        temp = create_path()
-
-        # Caminho do template excel
-        pasta_atual = r'C:\A1fer\htdocs\a1ferramentas\templates\eletrica\novo_template_tipicos.xlsx'
-
-        # Copia o arquivo template para a nova pasta
-        excel_new_file = os.path.join(temp, 'novo_template_tipicos.xlsx')
-        shutil.copy(pasta_atual, excel_new_file)
-
-        # Carrega o arquivo Excel com o openpyxl
-        wb = openpyxl.load_workbook(excel_new_file)
-
-        # Escolhe a planilha 'BOBINA' ou criar uma nova se não existir
-        sheet_name = 'Lista Materiais'
-
-        # Seleciona a planilha para escrever os dados
-        sheet = wb[sheet_name]
-
-        # Escreve o DataFrame no Excel a partir da célula B12
-        start_row = 10
-        start_col = 1
-        for r_idx, row in enumerate(df_plano_corte.values):
-            # Atualiza o status do celery
-            if not debug:
-                progress.set_progress(3 + (r_idx / len(df_plano_corte.index)), 4,
-                                      'Preenchendo linhas - ' + str(r_idx) + ' de ' + str(len(df_plano_corte.index)))
-                sleep(100 / 1000)
-            for c_idx, value in enumerate(row):
-                cell = sheet.cell(row=r_idx + start_row, column=c_idx + start_col, value=value)
-
-                # Identifica se é a primeira célula na linha
-                if c_idx == 3:
-                    # Centraliza o texto nas células
-                    cell.alignment = Alignment(horizontal='left', vertical='center', wrapText=True)
-                else:
-                    # Centraliza o texto nas células
-                    cell.alignment = Alignment(horizontal='center', vertical='center', wrapText=True)
-
-                # Adiciona bordas às células
-                cell.border = Border(left=Side(style='thin'),
-                                     right=Side(style='thin'),
-                                     top=Side(style='thin'),
-                                     bottom=Side(style='thin'))
-
-                # Define a fonte para Arial tamanho 8
-                cell.font = Font(name='Arial', size=8, bold=False)
-
-                # Quebra de linha automática para conteúdo longo
-                # cell.alignment.wrap_text = True
+def excel_ocupado(excel):
+    return excel.Application.CalculationState != 0
 
 
-        # Salva as alterações no arquivo
-        wb.save(excel_new_file)
-
-        name_file = os.path.join(temp, 'Lista de errros encontrados.txt')
-
-        for erro in list_error:
-            with open(name_file, "a") as arquivo:
-                arquivo.write(erro + '\n')
-
-        zip_file = zip_path(temp)
-
-        return {'info': [zip_file, 'Êxito na exportação de materiais. Fazendo download do arquivo...', list_error]}
-
-    except Exception as e:
-        return {'error': f"Falha na geração da lista de materiais. Erro: {str(e)}"}
+def esperando_excel(excel):
+    while excel_ocupado(excel):
+        pythoncom.PumpWaitingMessages()
+        sleep(0.1)
 
 
 @shared_task(bind=True, name='eletrica.utils.convert_excel_file_to_pdf_memorial')
@@ -6136,35 +6051,64 @@ def convert_excel_file_to_pdf_memorial(self, list_files, os_proj, capa, debug=Fa
     # Abre a aplicação Microsoft Excel
     excel = client.Dispatch("Excel.Application", pythoncom.CoInitialize())
     excel.Visible = False
+    sheets = None
+
     for index, file in enumerate(list_files):
         if os.path.isfile(file):
             if not debug:
                 progress.set_progress(2, 5, 'Convertendo para PDF - ' + str(index) + ' de ' + str(len(list_files)))
 
-            # Abre o arquivo Excel
-            name_file = file.split('\\')[-1].split('.xlsx')[0]  # pega somente o nome do arquivo, sem a extensão
-            sheets = excel.Workbooks.Open(file)
-            work_sheets = sheets.Worksheets[1]
-            work_sheets.PageSetup.PaperSize = DMPAPER_A4  # seta tamanho A3 para folha, com base em: https://learn.microsoft.com/pt-br/windows/win32/intl/paper-sizes?redirectedfrom=MSDN
+            try:
+                # Abre o arquivo Excel
+                name_file = os.path.splitext(os.path.basename(file))[
+                    0]  # pega somente o nome do arquivo, sem a extensão
+                sheets = excel.Workbooks.Open(file)
 
-            # Exporta arquivo para PDF e salva na pasta temporária
-            work_sheets.ExportAsFixedFormat(0, tmp + '\\' + name_file + r'.pdf')
-            sheets.Close(True)
+                # Verifica se há pelo menos uma planilha
+                if sheets.Sheets.Count >= 1:
+                    work_sheets = sheets.Worksheets(1)
+                    work_sheets.PageSetup.PaperSize = DMPAPER_A4  # seta tamanho A4 para folha
 
-    # Função brabíssima que mescla os PDFs, gerando o book
-    if not debug:
-        progress.set_progress(3, 5, 'Agrupando arquivos')
-    book = PdfFileWriter()  # Cria variável do book
-    # Obtém uma lista de todos os arquivos PDF na pasta.
-    path_files = os.listdir(tmp)
-    input_files = [os.path.join(tmp, f) for f in path_files if f.endswith(".pdf")]
+                    # Espera até que o Excel não esteja ocupado
+                    esperando_excel(excel)
 
-    # Itera sobre os arquivos PDF de entrada e os adiciona ao objeto PDFWriter.
-    for input_file in input_files:
-        with open(input_file, "rb") as f:
-            reader = PdfFileReader(f)
-            for page in reader.pages:
-                book.addPage(page)
+                    # Exporta arquivo para PDF e salva na pasta temporária
+                    pdf_path = os.path.join(tmp, f'{name_file}.pdf')
+                    work_sheets.ExportAsFixedFormat(0, pdf_path)
+
+            except Exception as e:
+                print(f"Erro na exportação do arquivo {file} para PDF: {str(e)}")
+
+            finally:
+                if 'sheets' in locals() and sheets is not None:
+                    # Aguarda 0,2 segundo antes de prosseguir
+                    sleep(2 / 10)
+
+                    # Fecha a folha
+                    sheets.Close(True)
+
+    # Cria variável do book
+    book = PdfFileWriter()
+
+    # Cria lista de arquivos pdf ordenada
+    list_files_pdf = sorted([f.lower() for f in os.listdir(tmp)])
+
+    # Percorre lista todos os diretórios
+    for index, pdf in enumerate(list_files_pdf):  # Varre pdf por pdf e insere no book
+        if '.pdf' in pdf:
+            try:
+                # Atualiza status celery sobre a geração de book
+                if not debug:
+                    progress.set_progress(3, 5,
+                                          'Agrupando arquivos - ' + str(index) + ' de ' + str(len(list_files_pdf)))
+
+                pdf_reader = PdfFileReader(os.path.join(tmp, pdf), strict=False)
+                if pdf_reader.isEncrypted:
+                    pdf_reader.decrypt('')
+                for page in range(pdf_reader.getNumPages()):  # Varre as páginas do pdf em questão
+                    book.addPage(pdf_reader.getPage(page))
+            except Exception as ex:  # Não mescla caso tenha ocorrido erro, contudo não trava o usuário por conta de um único arquivo
+                print(ex)
     if not debug:
         progress.set_progress(4, 5, 'Salvando arquivo')
     file_out = os.path.join(tmp, 'Book_projeto_' + os_proj + '.pdf')
@@ -6287,71 +6231,6 @@ def verify_rule_in_code_a1mat(objetos_filtrados):
     material_code_do_maior_furo = next(item[1] for item in furos_e_material_code if item[0] == maior_furo)
 
     return material_code_do_maior_furo
-
-
-def get_colors_cables_a1mat(code):
-    """
-    Busca a cor conforme o código do cabo
-    """
-    textos_entre_parenteses = ''
-    try:
-        df = pd.DataFrame([(i.material_long_desc)
-                       for i in TbMaterial.objects.filter(material_code=code)])[0]
-    except:
-        return ''
-
-    # Percorre as linhas do DataFrame
-    for _, texto in df.iteritems():
-        # Verifica se o texto contém 'VEIA COLORIDA' ou 'VEIAS COLORIDAS'
-        if 'VEIA COLORIDA' in texto:
-            # Busca o texto entre parênteses usando a expressão regular
-            matches = re.findall(r'VEIA COLORIDA \((.*?)\)', texto)
-            if not matches:
-                matches = re.findall(r'VEIA COLORIDA  \((.*?)\)', texto)
-
-            # Adiciona o texto encontrado ao conjunto
-            textos_entre_parenteses = matches[0]
-
-        elif 'VEIAS COLORIDAS' in texto:
-            # Busca o texto entre parênteses usando a expressão regular
-            matches = re.findall(r'VEIAS COLORIDAS \((.*?)\)', texto)
-            if matches:
-                # Adiciona o texto encontrado ao conjunto
-                textos_entre_parenteses = matches[0]
-        break
-
-    if textos_entre_parenteses == '':
-        return ''
-    else:
-        # Verificar se o texto contém "CONDUTOR EM"
-        if re.search(r'\b\d+(?:\.\º)?\s*(?:CONDUTOR(?:\s+EM)?)\s*', textos_entre_parenteses):
-            # Usa o primeiro padrão para remover "CONDUTOR EM"
-            pattern = r'\b\d+(?:\.\º)?\s*(?:CONDUTOR(?:\s+EM)?)\s*'
-
-        else:
-            # Usa o segundo padrão para remover apenas "CONDUTOR"
-            pattern = r'\b\d+(?:\º)?\s*(?:CONDUTOR(?:\s+EM)?)\s*'
-
-        # Substituir os condutores por uma string vazia
-        cleaned_text = re.sub(pattern, '', textos_entre_parenteses)
-        cleaned_text = cleaned_text[1:] if cleaned_text[0] == ' ' else cleaned_text
-        cleaned_text = cleaned_text.replace('AZUL CLARO', 'AZUL-CLARO')
-        cleaned_text = cleaned_text.replace('MARRON', 'MARROM')
-        cleaned_text = cleaned_text.replace('VERMELHO', 'VERMELHA')
-
-        cores = cleaned_text.split(',')
-
-        # Substituir cada cor pela sua sigla no dicionário
-        for i, cor in enumerate(cores):
-            for c, sigla in dict_color_plan_corte.items():
-                cor = cor.replace(c, sigla)
-            cores[i] = cor.strip()
-
-        # Une as cores novamente em uma única string usando ', ' como separador
-        texto_formatado = ', '.join(cores)
-        texto_formatado = texto_formatado.replace('E', 'e')
-
-        return texto_formatado
 
 
 def get_connection_db_materials():

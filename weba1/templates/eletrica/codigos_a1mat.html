@@ -119,6 +119,14 @@
                                                             Insira 10 caracteres!
                                                         </div>
                                                     </div>
+
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="cabo_shield"><b>Shield</b></label>
+                                                        <input onkeyup="ValidLenght(this.id, 10)" maxlength="10" type="text" class="form-control" id="cabo_shield" placeholder="10 caracteres">
+                                                        <div class="invalid-feedback">
+                                                            Insira 10 caracteres!
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             </div>
 
@@ -165,7 +173,7 @@
                                                 <div class="border rounded p-3 h-100 bg-white">
                                                     <div class="form-group">
                                                         <label class="form-label" for="terra">Terra</label>
-                                                        <input onkeyup="ValidLenght(this.id, 10)" maxlength="10" type="text" class="form-control" id="terra" placeholder="10 caracteres">
+                                                        <input onkeyup="ValidLenght(this.id, 10)" maxlength="10" type="text" class="form-control" id="terra" placeholder="10 caracteres" value="{{cod_terra}}">
                                                         <div class="invalid-feedback">
                                                             Insira 10 caracteres!
                                                         </div>
@@ -173,7 +181,7 @@
 
                                                     <div class="form-group">
                                                         <label class="form-label" for="neutro">Neutro</label>
-                                                        <input onkeyup="ValidLenght(this.id, 10)" maxlength="10" type="text" class="form-control" id="neutro" placeholder="10 caracteres">
+                                                        <input onkeyup="ValidLenght(this.id, 10)" maxlength="10" type="text" class="form-control" id="neutro" placeholder="10 caracteres" value="{{cod_neutro}}">
                                                         <div class="invalid-feedback">
                                                             Insira 10 caracteres!
                                                         </div>
@@ -215,7 +223,7 @@
                                                     <div class="form-inline">
                                                         <div class="form-group mb-2 w-100">
                                                             <label><b>TIPO CURTO</b>-- Para seção <=</label>
-                                                            <select onclick="adjustCodeTerminal(this, 'tipo_curto')" class="form-control text-center flex-grow-1 ml-2" id="tipo_curto_secao">
+                                                            <select onclick="fillCodeTerminal(this)" class="form-control text-center flex-grow-1 ml-2" id="tipo_curto_secao">
                                                                 <option id="0">--</option>
                                                                 {% for key, value in Secao.items %}
                                                                     <option id="{{ key }}">{{ value }}</option>
@@ -225,7 +233,7 @@
                                                                 Selecione a seção!
                                                             </div>
                                                         </div>
-                                                        <input placeholder="9 caracteres" type="text" maxlength="10" onkeyup="ValidLenght(this.id, 10)" class="form-control flex-grow-1" id="tipo_curto">
+                                                        <input placeholder="9 caracteres" type="text" maxlength="9" onkeyup="ValidLenght(this.id, 9)" class="form-control flex-grow-1" id="tipo_curto">
                                                         <div class="invalid-feedback">
                                                             Insira 9 caracteres!
                                                         </div>
@@ -233,7 +241,7 @@
 
                                                     <div class="form-group">
                                                         <label class="font-weight-bold">TIPO LONGO</label>
-                                                        <input placeholder="9 caracteres" type="text" maxlength="10" onkeyup="ValidLenght(this.id, 10)" class="form-control" id="tipo_longo">
+                                                        <input placeholder="9 caracteres" type="text" maxlength="9" onkeyup="ValidLenght(this.id, 9)" class="form-control" id="tipo_longo">
                                                         <div class="invalid-feedback">
                                                             Insira 9 caracteres!
                                                         </div>
@@ -245,7 +253,7 @@
                                             <div class="form-group col-sm-12 col-lg-4">
                                                 <div class="d-flex flex-column border rounded p-3 bg-white h-100">
                                                     <h6 class="font-weight-bold text-center">Ações</h6>
-                                                    <a type="button" class="form-control btn btn-warning px-4" onclick="SalvaTerminais()">
+                                                    <a type="button" class="form-control btn btn-warning px-4" onclick="adjustCodeTerminal()">
                                                         <i class="fa-solid fa-floppy-disk text-white pr-2"></i>Salvar código</a>
                                                 </div>
                                             </div>
@@ -373,38 +381,66 @@
     }
 
     // --------------------- Função valida código com base na seção ---------------------//
-    function adjustCodeTerminal(element) {
-        let item = element.selectedOptions[0].id
+    function adjustCodeTerminal() {
+        let item = document.getElementById('tipo_curto_secao');
+        let tipo_curto = document.getElementById('tipo_curto');
+        let tipo_longo = document.getElementById('tipo_longo');
+
+        if (item.selectedOptions[0].id === "0") {
+            item.classList.add('is-invalid');
+        } else {
+            tipo_curto = validaInput(tipo_curto);
+            tipo_longo = validaInput(tipo_longo);
+            item.classList.remove('is-invalid');
+
+            if (tipo_curto && tipo_longo) {
+                SalvaTerminais()
+            } else {
+                // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                swalAlert(false, 'Preencha todos campos para continuar!', 'error', false);
+            }
+        }
+    }
+
+    function validaInput(inputElement) {
+        if (inputElement.value.length < 9) {
+            inputElement.classList.add('is-invalid');
+            return false
+        } else {
+            if (inputElement.classList.contains('is-invalid')) {
+                inputElement.classList.remove('is-invalid');
+            }
+            inputElement.value = inputElement.value.substring(0, 9);
+
+            return true
+        }
+    }
+
+    function fillCodeTerminal(element){
+        let item = element.selectedOptions[0].innerText
         let tipo_curto = document.getElementById('tipo_curto')
         let tipo_longo = document.getElementById('tipo_longo')
 
-        if (item === "0") {
-            element.classList.add('is-invalid')
-        }else{
-            if (tipo_curto.value.length < 9 && tipo_curto.value.length !== 0) {
-                tipo_curto.classList.add('is-invalid')
-
-            } else {
-                if (tipo_curto.value.length !== 0) {
-                    tipo_curto.value = tipo_curto.value.substring(0,9) + item
+        if (item !== "--") {
+            $.ajax({
+                url: "/app/eletrica/a1pro/CadastraTerminais/",
+                type: "GET",
+                dataType:"json",
+                data:{'sec_terminal':item},
+                success: function(data){
+                    if (data['return'] !== '') {
+                        tipo_curto.value = data['return']['tipo_curto'] !== '' ? data['return']['tipo_curto'].tb_imp_term_tipo_curto : '';
+                        tipo_longo.value = data['return']['tipo_longo'] !== '' ? data['return']['tipo_longo'].tb_imp_term_tipo_longo : '';
+                    }
+                },
+                failure: function () {
+                      alert('Algo deu errado ao buscar os códigos referente a função!')
                 }
-
-                tipo_curto.classList.remove('is-invalid')
-            }
-            if (tipo_longo.value.length < 9 && tipo_longo.value.length !== 0) {
-                tipo_longo.classList.add('is-invalid')
-
-            } else {
-                if (tipo_longo.value.length !== 0) {
-                   tipo_longo.value = tipo_longo.value.substring(0,9) + item
-                }
-
-                tipo_longo.classList.remove('is-invalid')
-            }
-            element.classList.remove('is-invalid')
-
+            });
+        } else {
+            tipo_curto.value = ''
+            tipo_longo.value = ''
         }
-
     }
 
     // --------------------- Função Ajax percorre o arquivo e retorna os dados da planilha ---------------------//
@@ -515,6 +551,7 @@
                     document.getElementById('cabo_tripolar').value = '';
                     document.getElementById('cabo_tetrapolar').value = '';
                     document.getElementById('cabo_pentapolar').value = '';
+                    document.getElementById('cabo_shield').value = '';
                 }
             },
             failure: function () {
@@ -530,11 +567,13 @@
         let tripolar = 2
         let tetrapolar = 3
         let pentapolar = 4
+        let shield = 5
         document.getElementById('cabo_unipolar').value = codigos[unipolar]
         document.getElementById('cabo_bipolar').value = codigos[bipolar]
         document.getElementById('cabo_tripolar').value = codigos[tripolar]
         document.getElementById('cabo_tetrapolar').value = codigos[tetrapolar]
         document.getElementById('cabo_pentapolar').value = codigos[pentapolar]
+        document.getElementById('cabo_shield').value = codigos[shield]
 
     }
 
@@ -546,9 +585,10 @@
         let tripolar = document.getElementById('cabo_tripolar').value;
         let tetrapolar = document.getElementById('cabo_tetrapolar').value;
         let pentapolar = document.getElementById('cabo_pentapolar').value;
+        let shield = document.getElementById('cabo_shield').value;
 
-        let list_ids = ['cabo_unipolar', 'cabo_bipolar', 'cabo_tripolar', 'cabo_tetrapolar', 'cabo_pentapolar' ];
-        let list_campos_tamanho = [unipolar.length, bipolar.length, tripolar.length, tetrapolar.length, pentapolar.length ]
+        let list_ids = ['cabo_unipolar', 'cabo_bipolar', 'cabo_tripolar', 'cabo_tetrapolar', 'cabo_pentapolar', 'cabo_shield' ];
+        let list_campos_tamanho = [unipolar.length, bipolar.length, tripolar.length, tetrapolar.length, pentapolar.length, shield.length ]
         let list = []
         list_campos_tamanho.map((x) => {x ===10 ? list.push(1): list.push(0)})
 
@@ -568,6 +608,7 @@
                 'cabo_tripolar': tripolar,
                 'cabo_tetrapolar': tetrapolar,
                 'cabo_pentapolar': pentapolar,
+                'cabo_shield': shield,
             }
              POSTCodAlimentacao(data_dict)
         }else {

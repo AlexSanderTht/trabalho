@@ -52,7 +52,17 @@ class A1FlexVao(View):  # Item 02 - Proposta 01 de flexibilidade
         acesso = requests.session['user_info']['A1FlexVao']
 
         if acesso:
-            intern_context = {'list_diameter': A1Vao.lista_nps, 'list_sch': A1Vao.lista_sch,
+            # Criação da lista de nps
+            list_nps = lista_nps()
+            list_nps.append("Usuário")
+
+            # Criação da lista de SCH
+            dados_sch = lista_norma_tubo_schs()
+            list_sch = dados_sch['ASME B36.19']
+            list_sch.extend(dados_sch['ASME B36.10'])
+            list_sch_updated = [value for value in list_sch if value != "Sugestão da ferramenta" if "mm" not in value]
+            list_sch_updated.append("Usuário")
+            intern_context = {'list_diameter': list_nps, 'list_sch': list_sch_updated,
                               'material': A1Vao.lista_materiais,
                               'isulation': A1Vao.isolamentos, 'criterion': A1Vao.lista_criterio_flecha,
                               'fluid': A1Vao.fluidos}
@@ -60,6 +70,28 @@ class A1FlexVao(View):  # Item 02 - Proposta 01 de flexibilidade
             return render(requests, 'flexibilidade/a1flx_p1_calc_vao.html', intern_context)
         else:
             return render(requests, 'error.html')
+    
+    @verify_user(tool='A1FlexVao')
+    def post(self, requests):
+
+        # Criação da lista de nps
+        list_nps = lista_nps()
+        list_nps.append("Usuário")
+
+        # Criação da lista de SCH
+        dados_sch = lista_norma_tubo_schs()
+        list_sch = dados_sch['ASME B36.19']
+        list_sch.extend(dados_sch['ASME B36.10'])
+        list_sch_updated = [value for value in list_sch if value != "Sugestão da ferramenta" if "mm" not in value]
+        list_sch_updated.append("Usuário")
+
+        lista_norma_sch = list_sch_updated
+        lista_sch_frp = A1Vao.lista_sch_fpr
+        response_data = {}
+        response_data['result'] = 'Post com Sucesso!'
+        response_data['lista_norma_sch'] = lista_norma_sch
+        response_data['lista_sch_frp'] = lista_sch_frp
+        return HttpResponse(json.dumps(response_data), content_type="application/json")
 
 
 def a1_flex_vao_rep(requests):

@@ -1124,9 +1124,8 @@ def return_dict_manage_birthday():
         aniver.tb_an_sc_send_consider_aniv_work,
         aniver.tb_an_sc_send_consider_time_work if aniver.tb_an_sc_send_consider_time_work else 0,
         aniver.tb_an_sc_id_person.tb_per_id_cg)
-        for aniver in TbAniverSchedule.objects.all()
-        if aniver.tb_an_sc_id_person.tb_per_status == 1
-        and aniver.tb_an_sc_id_person.tb_per_initials is not None])
+        for aniver in TbAniverSchedule.objects.filter(tb_an_sc_id_person__tb_per_status=1,
+                                                      tb_an_sc_id_person__tb_per_initials__isnull=False)])
 
     # Converte a coluna de id do colaborador para string
     users[0] = users[0].astype(int).astype(str)
@@ -1169,7 +1168,7 @@ def return_dict_manage_birthday():
                                    joined_df['DATE_ANIV_WORK']]
 
     # Caminho para imagens aniversariantes
-    path_aniv = 'C:\\A1fer\\htdocs\\rhdevel'
+    path_aniv = 'C:\\A1fer\\htdocs\\a1ferramentas\\weba1\\static\\aniversariantes\\'
 
     # Lista caminho das imagens de aniversariantes
     images_aniv = [f for f in os.listdir(path_aniv)
@@ -1218,7 +1217,6 @@ def return_message_update_image(file, nome_arquivo, user):
             f.write(open(file, 'rb').read())
         with open(os.path.join(path_template_aniv_static, nome_arquivo), 'wb') as f:
             f.write(open(file, 'rb').read())
-
 
         return {'success': f'Arquivo {nome_arquivo} alterado com sucesso!'}
 

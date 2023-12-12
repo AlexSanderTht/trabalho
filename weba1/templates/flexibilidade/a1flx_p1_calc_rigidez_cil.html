@@ -22,17 +22,22 @@
 <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
 {% endblock %}
 {% block main %}
+<style>
+    div > h3, div > h1, div > p{
+    cursor: default;
+  }
+</style>
 <div class="container py-5">
   <!-- Titulo -->
-  <div class="row mb-4">
-    <div class="col-lg-8 mx-auto text-center">
-      <h1 class="display-4">A1 Rigidez - Cálculos de Rigidez Cilíndrica</h1>
+  <div class="row mb-2">
+    <div class="col-lg-12 mx-auto text-center">
+      <h1 class="display-4"><b>A1 Rigidez - Cálculo de Rigidez Cilíndrica</b></h1>
     </div>
   </div>
   <!-- fim -->
   <div class="row">
-    <div class="col-lg-10 mx-auto">
-      <div class="bg-white rounded-lg shadow-sm p-5">
+    <div class="col mx-auto p-0">
+      <div class="bg-white rounded-lg shadow-sm px-5 py-3">
         <!-- card -->
         <div class="tab-content row">
           <!-- informações do card-->
@@ -45,13 +50,16 @@
               <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form"></form>
                 {% csrf_token %}
                 <div class="row">
-                  <div class="col-lg-4">
+                  <div class="col-lg-4 border border-dark" style="padding-top: 15px;border-bottom-width: 0px;border-bottom-style: solid;margin-bottom: 0px;padding-bottom: 15px;">
+                    <div>
+                      <label><h5><b>Dados de Entrada</b></h5></label>
+                    </div>
                     <!-- Campo 1-->
                     <div class="row">
                       <!-- linha 1-->
                       <div class="form-group col-12">
-                        <label for="diam_equip">Diâmetro Equipamento (∅ S):</label>
-                        <input class="form-control" type="number" id="diam_equip" placeholder="100mm - 30.000mm">
+                        <label for="diam_equip">Diâmetro Equipamento ∅ S (mm):</label>
+                        <input class="form-control" type="number" id="diam_equip" placeholder="Diâmetro em mm">
                         <div class ="invalid-feedback">Caracteres inválidos
                         </div>
                       </div>
@@ -60,8 +68,8 @@
 
                       <!-- linha 2-->
                       <div class="form-group col-12">
-                        <label for="espessura_equip">Espessura do Equipamento (T):</label>
-                        <input class="form-control" type="number" id="espessura_equip" placeholder="1mm - 20mm">
+                        <label for="espessura_equip">Espessura do Equipamento T (mm):</label>
+                        <input class="form-control" type="number" id="espessura_equip" placeholder="Espessura em mm">
                         <div class ="invalid-feedback">Caracteres inválidos
                         </div>
                         </div>
@@ -69,8 +77,8 @@
 
                       <!-- linha 3-->
                       <div class="form-group col-12">
-                        <label for="diam_bocal">Diâmetro do Bocal (∅ N):</label>
-                        <input class="form-control" type="number" id="diam_bocal" placeholder="21,3mm - 1321mm">
+                        <label for="diam_bocal">Diâmetro do Bocal ∅ N (mm):</label>
+                        <input class="form-control" type="number" id="diam_bocal" placeholder="Diâmetro em mm">
                         <div class ="invalid-feedback">Caracteres inválidos
                         </div>
                       </div>
@@ -78,24 +86,24 @@
 
                       <!-- linha 4-->
                       <div class="form-group col-12 ">
-                        <label for="espessura_bocal">Espessura do Bocal (t):</label>
-                        <input class="form-control" type="number" id="espessura_bocal" placeholder="1mm - 59,54mm">
+                        <label for="espessura_bocal">Espessura do Bocal t (mm):</label>
+                        <input class="form-control" type="number" id="espessura_bocal" placeholder="Espessura em mm">
                         <div class ="invalid-feedback">Caracteres inválidos</div>
                       </div>
                       <!-- Fim-->
 
                       <!-- linha 5-->
                       <div class="form-group col-12 ">
-                        <label for="dist_refor">Distância até o reforço (M):</label>
-                        <input class="form-control" type="number" id="dist_refor" placeholder="0mm - 10.000mm">
+                        <label for="dist_refor">Distância até o reforço M (mm):</label>
+                        <input class="form-control" type="number" id="dist_refor" placeholder="Distância em mm">
                         <div class ="invalid-feedback">Caracteres inválidos</div>
                       </div>
                       <!-- Fim -->
 
                         <!-- linha 6-->
                       <div class="form-group col-12 ">
-                        <label for="dist_refor_opos">Distância até o reforço oposto (N):</label>
-                        <input class="form-control" type="number" id="dist_refor_opos" placeholder="0mm - 10.000mm">
+                        <label for="dist_refor_opos">Distância até o reforço oposto N (mm):</label>
+                        <input class="form-control" type="number" id="dist_refor_opos" placeholder="Distância em mm">
                         <div class ="invalid-feedback">Caracteres inválidos
                         </div>
                       </div>
@@ -103,29 +111,31 @@
 
                         <!-- linha 6-->
                       <div class="form-group col-12 ">
-                        <label for="modul_elast">Módulo de Elasticidade do Material:</label>
-                        <input class="form-control" type="number" id="modul_elast" placeholder="100.000MPa - 300.000MPa">
+                        <label for="modul_elast">Módulo de Elasticidade do Material (GPa):</label>
+                        <input class="form-control" type="number" id="modul_elast" placeholder="Módulo de Elasticidade em GPa" value="210">
                         <div class ="invalid-feedback">Caracteres inválidos
                         </div>
-                      </div>   
+                      </div>
+                      <div class="form-group col-12 p-0 mb-0 text-center">
+                        <button type="button" onclick="env_rig_cil_ajax()" class="btn " style="background-color: #F58C32; color:#ffff;"><b>Calcular Rigidez</b> </button>
+                      </div>
+                      
                       <!-- Fim-->
 
                     </div>
                   </div>
                   <!-- Campo 2-->
-                    <div class="col-8">
+                    <div class="col-8 border border-dark" style="padding-top: 15px;padding-bottom: 15px; left: 5px;">
                       <div class="row">
                         <div class="form-group marcador col-12">
-                          <div class="form-group col-12 p-0 w-100 h-100 ml-auto row justify-content-md-center" >
-                            <!-- Carregar os estaticos com load static puxa a referência da pasta -->
-                            <img src="{% static 'a1_flex_images\a1_rig_dia_img.png' %}">
-                          </div> 
-                          
-                        <div> 
+                          <label style="margin-left: 0px;margin-top: 0px;"><h5><b>Desenho Esquemático</b></h5></label>
+                        </div>
                       </div>
-                      <div class="row justify-content-md-center">
-                        <button onclick="env_rig_cil_ajax()" type="button" class="btn" style="background-color: #12192C ; color: #ffff">Calcular </button>
-                        <br>
+                      <div class="row align-items-center text-center">
+                        <div class="form-group col-12 justify-content-md-center" >
+                          <!-- Carregar os estaticos com load static puxa a referência da pasta -->
+                          <img src="{% static 'a1_flex_images\a1_rig_dia_img.png' %}">
+                        </div> 
                       </div>
                     </div>
 
@@ -134,21 +144,20 @@
                       <div class="modal-dialog" role="document">
                         <div class="modal-content" style="width: 150%;">
                           <div class="modal-header">
-                            <h5 class="modal-title" id="exampleModalLabel">Análise Cilíndrica</h5>
+                            <h5 class="modal-title" id="exampleModalLabel"> <b>Análise Cilíndrica</b></h5>
                             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                               <span aria-hidden="true">&times;</span>
                             </button>
                           </div>
                           <div class="modal-body">
                             <div class="tab-content row">
-
                               <!-- credit card info-->
                               <div id="nav-tab-card" class="tab-pane fade show active col-12">
                                 <div class="row">
                                   <div class="col-lg-4">
                                     <!-- Campo 1-->
                                     <!-- linha 1-->
-                                    <div class="row">
+                                    <div class="row text-center">
                                       <div class="form-group col-12">
                                         <label for="rig_kz">A rigidez longitudinal é (Kz):</label>
                                         <input class="form-control" type="text" id="rig_kz" placeholder="" readonly>
@@ -164,8 +173,9 @@
                                         <input class="form-control" type="text" id="rig_ky" placeholder="" readonly>
                                       </div>
 
-                                      <div class="btncalc">
-                                        <button type="button" class="efeito efeito-1" data-dismiss="modal" aria-label="Close" style="margin-left: 70%;">Retornar </button>
+                                      <div class="form-group col-12">
+                                        <button type="button" class="btn" style="background-color: #F58C32; color:#ffff;" data-dismiss="modal" aria-label="Close"><b>Retornar</b>
+                                        </button>
                                       </div> 
                                     </div>
                                   </div>
@@ -174,20 +184,23 @@
                                    <div class="col-8">
                                      <div class="row">
                                         <div class="form-group marcador col-12">
-                                            <div class="form-group col-12 p-0 w-auto h-auto" >
+                                            <div class="form-group col-12 text-center" >
                                               <!-- Carregar os estaticos com load static puxa a referência da pasta -->
-                                              <img src="{% static 'a1_flex_images\a1_rig_cil_img1.png' %}">
+                                              <img class="w-70 rounded" src="{% static 'a1_flex_images\a1_rig_cil_img1.png' %}">
                                             </div> 
                                         </div>
                                       </div>
                                     </div>
-
+                                </div>
+                                <div class="row">
+                                  <div class="col-12 text-center">
+                                    <button class="btn" type="button" data-toggle="collapse" 
+                                    style="background-color: #F58C32; color:#ffff" data-target="#collapseExample" aria-expanded="false" aria-controls="collapseExample"><b>Análise Cilíndrica Propriedades</b>
+                                    </button>
+                                  </div>
                                 </div>
                               </div>
                             </div>
-                            <button class="btn btn-warning" type="button" data-toggle="collapse" style="margin-left:427px ;"data-target="#collapseExample" aria-expanded="false" aria-controls="collapseExample">
-                              Análise Cilíndrica Propriedades
-                            </button>
                             <div class="collapse" id="collapseExample">
                               <div class="card card-body">
                                 <div class="row">
@@ -299,9 +312,10 @@
             let espessura_bocal = parseFloat(document.getElementById('espessura_bocal').value);
             let dist_refor = parseFloat(document.getElementById('dist_refor').value);
             let dist_refor_opos = parseFloat(document.getElementById('dist_refor_opos').value);
-            let modul_elast = parseFloat(document.getElementById('modul_elast').value);
+            let modul_elast = parseFloat(document.getElementById('modul_elast').value); // [GPa]
+            modul_elast = modul_elast * 1e3 // [MPa]
             let list_ids = ['diam_equip', 'espessura_equip', 'diam_bocal', 'espessura_bocal', 'dist_refor', 'dist_refor_opos', 'modul_elast' ];
-            let list_range = [[100,3000], [1,20], [21.3,1321], [1, 59.54], [0, 10000], [0, 10000], [100000, 300000]];
+            let list_range = [[100,30000], [1,20], [21.3,1321], [1, 59.54], [0, 10000], [0, 10000], [0, 300000]]
             var list_err = [];
 
             for (idd in list_ids) { if (!(verify_value_num(list_ids[idd], list_range[idd]))) { list_err.push(list_ids[idd]) } }

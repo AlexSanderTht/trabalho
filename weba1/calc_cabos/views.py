@@ -210,6 +210,7 @@ class CreateTableCalcMT(View):
         table_tipo_linha = {'ref_espc': metodo_ref.tb_met_ref_mt_unip_espacado,
                             'ref_just': metodo_ref.tb_met_ref_mt_unip_justaposto,
                             'ref_trip': metodo_ref.tb_met_ref_mt_tripolar,
+                            'ref_elet': metodo_ref.tb_met_ref_mt_eletroduto,
                             'mt_ref': modo_inst_mt.tb_mod_inst_mt_ref,
                             'imagem': im_b64,
                             'desc': modo_inst_mt.tb_mod_inst_mt_desc,
@@ -346,7 +347,7 @@ class DownloadFileReturnImport(View):
 class GeraBookCalculo(View):
 
     def post(self, request):
-        projeto = request.POST['loc']
+        projeto = request.POST['Projeto']
         nivel_tensao = request.POST['NivelTensao']
         ObjProj = TbProjeto.objects.get(pk=projeto)
         capa = upload(request.FILES.get('Capa'))
@@ -535,7 +536,7 @@ class DatasCard(View):
 class DatasCardMt(View):
     def get(self, request, id_calc):
         ObjCalc = TbCalculosMt.objects.get(pk=id_calc)
-        return JsonResponse({'sec_calc': ObjCalc.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_sec_nom.tb_sec_nc_mm2, 'qnt': ObjCalc.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_num_condutores})
+        return JsonResponse({'sec_calc': ObjCalc.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_sec_nom.tb_sec_nc_mm2, 'qnt': ObjCalc.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_num_condutores, 'criterio': ObjCalc.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_criterio})
 
 
 class DownloadMemorialBt(View):

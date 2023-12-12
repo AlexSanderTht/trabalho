@@ -112,10 +112,10 @@ def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, list
                             file_error_com_sem_tampa.write(f'Arquivo: {name_file}, com o código {material_code} Não possui uma tampa cadastrada \n')
                             continue
                         else:
-                            if material_code in dict_materiais: # adicionando materiais da lista
+                            if material_code in dict_materiais_tampas: # adicionando materiais da lista
                                 didc_map_aux = dict_materiais_tampas[material_code]
                                 didc_map_aux[dict_calc_materiais_pc] += dict_material_aux[dict_calc_materiais_pc]
-                                didc_map_aux[dict_calc_materiais_quant] += dict_material_aux[dict_calc_materiais_quant]
+                                didc_map_aux[dict_calc_materiais_quant] += convert_to_float(dict_material_aux[dict_calc_materiais_quant])
                                 didc_map_aux[dict_calc_materiais_len_band_eletro] = len_trecho_reto
                             else:
                                 dict_materiais_tampas[material_code] = dict_material_aux
@@ -138,11 +138,16 @@ def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, list
                 for index, row in df_com_tampa.iterrows():
                     material = return_data_field_in_tb_material('material_code', row[column_perfil_coda1])
                     material_unit = return_data_field_in_tb_material('material_unit', row[column_perfil_coda1])
+                    material_descricao = return_data_field_in_tb_material('material_long_desc', row[column_perfil_coda1])
                     if material == '-':
                         file_error_perfis.write(f"{str(row)} -> não há um código de material para essa linha\n")
                     else:
                         if material_unit == 'PÇ':
-                            quant_perfil = ceil(convert_to_float(row[column_perfil_comprimento_total]))
+                            if ('3000MM' in str(material_descricao).upper()) or ('3000 MM' in str(material_descricao).upper()):
+                                mult_factor = 2
+                            else:
+                                mult_factor = 1
+                            quant_perfil = ceil(convert_to_float(row[column_perfil_comprimento_total]) / 6) * mult_factor
                         else:
                             quant_perfil = ceil(convert_to_float(row[column_perfil_comprimento_total]) / 6) * 6
                         add_value_into_dict(dict_materiais_perfis, material, quant_perfil)
@@ -213,6 +218,11 @@ def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, list
     len_codigos = len(dict_total_materiais)
     df = pd.DataFrame({})
 
+    # Remove os valores caso a chave seja 'null' ou ''
+    keys_to_remove = [k for k in dict_total_materiais if k in ['', 'null']]
+    for key in keys_to_remove:
+        dict_total_materiais.pop(key)
+
     #transforma a lista de materiais de uma forma a colocar no arquivo
     for index, dict_mat in enumerate(dict_total_materiais.items()):
         material_code, quantidade = dict_mat
@@ -232,8 +242,8 @@ def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, list
         estrutura_df[key_desc_estrutura_df].append(desc)
         estrutura_df[key_unid_estrutura_df].append(unidade)
         estrutura_df[key_cod_cliente_estrutura_df].append(value_cod_cliente)
-        estrutura_df[key_quant_estrutura_df].append(f'{quantidade}')
-        estrutura_df[key_total_estrutura_df].append(f'{quantidade}')
+        estrutura_df[key_quant_estrutura_df].append(f'{ceil(quantidade)}')
+        estrutura_df[key_total_estrutura_df].append(f'{ceil(quantidade)}')
 
     df = pd.DataFrame(estrutura_df)
     df.drop([key_item_estrutura_df, key_quant_estrutura_df], axis=1, inplace=True)

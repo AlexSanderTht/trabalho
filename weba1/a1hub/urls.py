@@ -28,6 +28,8 @@ urlpatterns = [
     path('TaskHitoric/download/<slug:task_id>/', TaskHitoricDownload.as_view(), name='task_historic'),
     path('manage_log_firewall/', A1HubManageLogsFirewall.as_view(), name='manage_los_firewall'),
     path('manage_log_firewall/download/<str:name_file>/', A1HubManageLogsFirewallDownload.as_view(), name='manage_los_firewall_download'),
+    path('manage_name_tasks/', A1HubNameTasks.as_view(), name='manage_name_tasks'),
+    path('manage_name_tasks/insert_or_update/', A1HubInsertOrUpdateNameTasks.as_view(), name='manage_name_tasks'),
     # path('postDataQrcode', PostQrcode.as_view(), name='postDataQrcode')
 
     # path('controle_usuarios/', include(route.urls)),

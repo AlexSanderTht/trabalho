@@ -77,9 +77,17 @@
       width: 70% !important;
   }
 
+  .overflow-container-tasks {
+      max-height: 400px;
+      overflow-y: scroll;
+      padding-right: 10px;
+      scrollbar-color: #6c757d #d9dadb;
+      scrollbar-width: thin;
+  }
+
 </style>
 
-<div class="pos-f-t position-absolute bordas"  style="width: 24rem; right: 5%; z-index: 1;">
+<div class="pos-f-t position-absolute bordas"  style="width: 28rem; right: 5%; z-index: 1;">
     {% csrf_token %}
     <div class="collapse" id="navbarToggleExternalContent">
         <div class="color_card_notification px-4 border-bottom border-secondary">
@@ -88,6 +96,9 @@
                 <!---------------- Início Cabeçalho ---------------->
                 <div class="card-body pb-2 d-flex justify-content-between">
                     <small class="text-white font-weight-bold">TASK</small>
+                    <button id="filter_tasks" type="button" class="btn btn-sm btn-outline-light border border-white rounded-pill py-0 px-2 animate__animated animate__flipInY">
+                        <i class="fa-solid fa-person-walking-luggage"></i> Minhas tasks
+                    </button>
                     <small class="text-white font-weight-bold">TASK STATE</small>
                 </div><!---------------- Fim Cabeçalho ---------------->
 
@@ -112,8 +123,7 @@
         <!---------------- Animação de Loading ---------------->
         <div id="loader_task_ctrl_user" class="loader_task_notify position-absolute my-auto" style="right: 5%; top: 35%;"></div>
 
-
-        <small id="last_time_update" class="position-absolute my-auto text-white" style="right: 10%; top: 25%; opacity: 0.8"></small>
+        <small id="last_time_update" onclick="forceFindTasks()" title="Clique para buscar as tasks!" class="position-absolute my-auto text-white" style="right: 10%; top: 25%; opacity: 0.8"></small>
 
         <!---------------- Animação de notificação ---------------->
         <div id="notification_task_ctrl_user" class="lds-ripple position-absolute" style="left: -1%; top: -50%;">
@@ -123,7 +133,6 @@
     </nav>
 
 </div>
-<!--<script src="https://cdn.jsdelivr.net/npm/paginationjs/dist/pagination.min.js"></script>-->
 <script src="{% static 'js/pagination.js' %}"></script>
 <script>
     //--------------------- Função atualiza quantidade de cards ---------------------//
@@ -180,8 +189,11 @@
                 let seconds = parseInt(timeParts[2]);
                 let dataAtual = now.toLocaleDateString('pt-br')
 
+                // Pega o texto do botão de filtro
+                let buttonFilter = document.getElementById('filter_tasks').innerText
+
                 // Verificar se a string representa a data atual
-                if (timeString.split(' ')[0] === dataAtual) {
+                if (timeString.split(' ')[0] === dataAtual || buttonFilter.includes('Todas')) {
                     // Criar um novo objeto de data com o tempo atual e a data de hoje
                     let dateTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes, seconds);
 
@@ -189,7 +201,7 @@
                     let diffInMinutes = Math.floor((now - dateTime) / (1000 * 60));
 
                     // Verificar se a diferença é menor que 60 minutos
-                    if (diffInMinutes >= 0 && diffInMinutes <= 60 && ctrl === 0) {
+                    if ((diffInMinutes >= 0 && diffInMinutes <= 60 && ctrl === 0) || (buttonFilter.includes('Todas') && ctrl === 0)) {
                         // Exibe as animações de pesquisa e load
                         document.getElementById('loader_task_ctrl_user').hidden = false
                         document.getElementById('notification_task_ctrl_user').hidden = false
@@ -200,6 +212,35 @@
                 }
             }
         }, 3000);
+    });
+
+    //--------------------- Atualiza botão de filtro ---------------------//
+    var button = document.getElementById('filter_tasks');
+    button.addEventListener('click', function() {
+        var button = document.getElementById('filter_tasks');
+
+        // Remove a classe de animação anterior
+        button.classList.remove('animate__flipInY');
+
+        // Toggle entre as classes e o conteúdo
+        if (button.classList.contains('btn-outline-light')) {
+            button.classList.remove('btn-outline-light');
+            button.classList.add('btn-primary');
+            button.innerHTML = '<i class="fa-solid fa-users-line"></i> Todas tasks';
+        } else {
+            button.classList.remove('btn-primary');
+            button.classList.add('btn-outline-light');
+            button.innerHTML = '<i class="fa-solid fa-person-walking-luggage"></i> Minhas tasks';
+        }
+        // Adiciona a classe de animação após um pequeno intervalo para garantir a remoção da classe anterior
+        setTimeout(function() {
+            button.classList.add('animate__flipInY');
+        }, 10);
+    });
+
+    // Remove a classe de animação após a conclusão da animação
+    button.addEventListener('animationend', function() {
+        button.classList.remove('animate__flipInY');
     });
 
     //--------------------- Função Exibe/Oculta botão ---------------------//
@@ -217,12 +258,13 @@
 
     //--------------------- Função ajax para cadastrar novo item ---------------------//
     function findLastTimeTasks() {
+        let text_button = document.getElementById('filter_tasks').innerText
         $.ajax({
             url: "/app/a1hub/TaskHitoric/", // Caminho do Ajax
             method: "GET", // http method
             // headers:{'X-CSRFToken':document.getElementsByName('csrfmiddlewaretoken')[0].value},
             dataType: "json",
-            // data: , // Envia form pela solicitação do POST
+            data: {'filter_tasks': text_button}, // Envia form pela solicitação do GET
             success: function (result) {
                 // Atualiza Datetime last update
                 $('#last_time_update')[0].innerHTML = result['last_result'];
@@ -236,12 +278,14 @@
 
     //--------------------- Função ajax para cadastrar novo item ---------------------//
     function findTasks() {
+        let text_button = document.getElementById('filter_tasks').innerText
+
         $.ajax({
             url: "/app/a1hub/TaskHitoric/", // Caminho do Ajax
             method: "POST", // http method
             headers:{'X-CSRFToken':document.getElementsByName('csrfmiddlewaretoken')[0].value},
             dataType: "json",
-            // data: , // Envia form pela solicitação do POST
+            data: {'filter_tasks': text_button}, // Envia form pela solicitação do POST
             success: function (result) {
                 if (typeof result['data'] === 'object') {
                     // Aplica paginação na lista de tasks
@@ -256,6 +300,13 @@
                 swalAlert(false, 'Algo deu errado ao buscar códigos! verifique e tente novamente.', 'error', false)
             }
         })
+    }
+
+    function forceFindTasks() {
+        // Exibe as animações de pesquisa e load
+        document.getElementById('loader_task_ctrl_user').hidden = false
+        document.getElementById('notification_task_ctrl_user').hidden = false
+        findTasks()
     }
 
     // --------------------- Aplica paginação as tasks ---------------------//
@@ -321,8 +372,13 @@
             let terceiroItem = array[2].charAt(0).toUpperCase() + array[2].substring(1).toLowerCase();
             let quartoItem = array[3];
             let quintoItem = array[4];
+            let setimoItem = array[6];
             let html = '';
             let htmlQuintoItem = '';
+
+            // Converter a string para um objeto JSON e primeira letra pra maiúsculo
+            quartoItem = JSON.parse(quartoItem);
+            setimoItem = setimoItem.replace(/\b\w/g, function (match) {return match.toUpperCase();});
 
             if (quintoItem === true) {
                 htmlQuintoItem = `<button class="btn btn-sm btn-outline-success py-0 rounded-pill" onclick='downloadFileTaskHistoric("${array[5]}")'><i class="fa-solid fa-download pb-1"></i> Baixar</button>`
@@ -333,15 +389,54 @@
             // Verifica se o segundo item é 'FAILURE'
             if (status === 'FAILURE') {
                 // HTML para falha
-                html = `<div class="card-body bg-white rounded p-2 mb-1 d-flex flex-column justify-content-between">
-                           <div class="text-truncate w-100 pl-2 ml-1">
-                                <dd class="mb-0 text-secondary text-truncate" title="${primeiroItem}">${primeiroItem}</dd>
-                           </div>
-                           <small class="text-secondary pl-2 ml-1">${segundoItem}</small>
+                html = `<div class="card-body bg-white rounded p-2 mb-1 d-flex justify-content-between">
+                            <div class="accordion w-100" id="accordion_task_${index}">
+                                <div class="card border-0 mb-0">
+                                    <div class="card-header text-truncate border-0 p-0" id="heading_three_${index}">
+                                        <h6 class="mb-0">
+                                            <button class="btn btn-link bg-white collapsed py-0 w-100 text-left" type="button" data-toggle="collapse" data-target="#collapse_task_${index}" aria-expanded="false" aria-controls="collapse_task_${index}">
+                                            <dd class="mb-0 text-secondary text-truncate font_size_0_8" title="${primeiroItem}">${primeiroItem}</dd>
+                                            </button>
+                                        </h6>
+                                    </div>
+                           `;
+
+                if (quartoItem) {
+                    // Verifica quais parametros foram passado no quartoItem;
+                    // se o quartoItem for uma string ele recebe ele mesmo,
+                    // se não, acessa o primeiro item da array.
+                    if (typeof(quartoItem) !== 'string') {
+                        let key_response = 'exc_message' in quartoItem ? 'exc_message' : Object.keys(quartoItem)[0]
+                        let value_response = quartoItem[key_response]
+                        quartoItem = typeof(value_response) !== 'string' ? value_response[0] : value_response;
+                    }
+
+                    html += `<div id="collapse_task_${index}" class="collapse" aria-labelledby="heading_three_${index}"
+                         data-parent="#accordion_task_${index}">
+                        <div class="card-body border mt-2">
+                            <small class="text-secondary">Último status</small>
+                            <p class="mb-2 overflow-container-tasks">${quartoItem}</p>
+                            ${htmlQuintoItem}
+                        </div>
+                    </div>`
+                } else {
+                    html += `<div id="collapse_task_${index}" class="collapse" aria-labelledby="heading_three_${index}"
+                         data-parent="#accordion_task_${index}">
+                        <div class="card-body border mt-2">
+                            <small class="text-secondary">Último status</small>
+                            <p class="mb-2">Nenhum retorno encontrado 😡😡😡!</p>
+                        </div>
+                    </div>`
+                }
+
+                html += `<small class="text-secondary pl-2 ml-1">${segundoItem} <b>(${setimoItem})</b></small>
+                                </div>
+                            </div>
                            <p title="Status task" style="right: 5px;" class="text-danger border border-danger align-middle rounded-pill px-2 position-absolute">
                                 <i class="fa-regular fa-circle-xmark pb-1 ml-1"></i> ${terceiroItem}
                            </p>
-                        </div>`;
+                        </div>`
+
             } else if (status === 'SUCCESS') {
                 // HTML para sucesso
                 html = `<div class="card-body bg-white rounded p-2 mb-1 d-flex justify-content-between">
@@ -353,22 +448,44 @@
                                             <dd class="mb-0 text-secondary text-truncate font_size_0_8" title="${primeiroItem}">${primeiroItem}</dd>
                                             </button>
                                         </h6>
-                                    </div>
-                                    <div id="collapse_task_${index}" class="collapse" aria-labelledby="heading_three_${index}" data-parent="#accordion_task_${index}">
-                                        <div class="card-body border mt-2">
-                                            <small class="text-secondary">Último status</small>
-                                            <p class="mb-2">${quartoItem}</p>
-                                            ${htmlQuintoItem}
-                                        </div>
-                                    </div>
-                                    <small class="text-secondary pl-2 ml-1">${segundoItem}</small>
+                                    </div>`;
+                if (quartoItem) {
+                    // Verifica quais parametros foram passado no quartoItem;
+                    // se o quartoItem for uma string ele recebe ele mesmo,
+                    // se não, acessa o primeiro item da array.
+                    if (typeof(quartoItem) !== 'string') {
+                        let key_response = Object.keys(quartoItem)[0]
+                        let value_response = quartoItem[key_response]
+                        quartoItem = typeof(value_response) !== 'string' ? value_response[0] : value_response;
+                    }
+
+                    html += `<div id="collapse_task_${index}" class="collapse" aria-labelledby="heading_three_${index}"
+                         data-parent="#accordion_task_${index}">
+                        <div class="card-body border mt-2">
+                            <small class="text-secondary">Último status</small>
+                            <p class="mb-2 overflow-container-tasks">${quartoItem}</p>
+                            ${htmlQuintoItem}
+                        </div>
+                    </div>`
+                } else {
+                    html += `<div id="collapse_task_${index}" class="collapse" aria-labelledby="heading_three_${index}"
+                         data-parent="#accordion_task_${index}">
+                        <div class="card-body border mt-2">
+                            <small class="text-secondary">Último status</small>
+                            <p class="mb-2">Nenhum retorno encontrado 😡😡😡!</p>
+                        </div>
+                    </div>`
+                }
+
+                html += `<small class="text-secondary pl-2 ml-1">${segundoItem} <b>(${setimoItem})</b></small>
                                 </div>
                             </div>
                             <p title="Status task" style="right: 5px;" class="text-success border border-success bg-white align-middle rounded-pill px-2 position-absolute">
                                 <i class="fa-regular fa-circle-check pb-1"></i> ${terceiroItem}
                             </p>
-                        </div>`;
+                        </div>`
             } else {
+
                 // HTML para progresso
                 html = `<div class="card-body bg-white rounded p-2 mb-1 d-flex justify-content-between">
                             <div class="accordion w-100" id="accordion_task_${index}">
@@ -379,24 +496,56 @@
                                             <dd class="mb-0 text-secondary text-truncate font_size_0_8" title="${primeiroItem}">${primeiroItem}</dd>
                                             </button>
                                         </h6>
-                                    </div>
-                                    <div id="collapse_task_${index}" class="collapse" aria-labelledby="heading_three_${index}" data-parent="#accordion_task_${index}">
-                                        <div class="card-body border mt-2">
-                                            <small class="text-secondary">Último status</small>
-                                            <p class="mb-2">${quartoItem}</p>
-                                            ${htmlQuintoItem}
-                                        </div>
-                                    </div>
-                                    <small class="text-secondary pl-2 ml-1">${segundoItem}</small>
+                                    </div>`
+
+                if (quartoItem) {
+                    // Verifica se contém a propriedade percent e adiciona o conteudo html da progressbar
+                    let is_progress_bar = quartoItem.hasOwnProperty('percent');
+
+                    // Verifica se é uma barra de progresso
+                    if (is_progress_bar) {
+                        html += `<div id="collapse_task_${index}" class="collapse" aria-labelledby="heading_three_${index}"
+                             data-parent="#accordion_task_${index}">
+                            <div class="card-body border mt-2">
+                                <b title="Status percentual task" style="right: 5px;" class="align-middle rounded-pill px-2 position-absolute">${quartoItem.percent.toString().replace('.',',')}%</b>
+                                <small class="text-secondary">Último status</small>
+                                <p class="mb-2 overflow-container-tasks">${quartoItem.description}</p>
+                                <!------------------ Início Celery Progress ------------------>
+                                <div class="progress-wrapper d-flex flex-wrap">
+                                    <div class="bordas progress-bar progress-bar-striped progress-bar-animated" style="background-color: #68a9ef; width: ${quartoItem.percent}%;">&nbsp;</div>
+                                </div>
+                            </div>
+                        </div>`
+                    } else {
+                        html += `<div id="collapse_task_${index}" class="collapse" aria-labelledby="heading_three_${index}"
+                             data-parent="#accordion_task_${index}">
+                            <div class="card-body border mt-2">
+                                <small class="text-secondary">Último status</small>
+                                <p class="mb-2 overflow-container-tasks">${quartoItem}</p>
+                                ${htmlQuintoItem}
+                            </div>
+                        </div>`
+                    }
+
+                } else {
+                    html += `<div id="collapse_task_${index}" class="collapse" aria-labelledby="heading_three_${index}"
+                         data-parent="#accordion_task_${index}">
+                        <div class="card-body border mt-2">
+                            <small class="text-secondary">Último status</small>
+                            <p class="mb-2">Nenhum retorno encontrado 😡😡😡!</p>
+                        </div>
+                    </div>`
+                }
+
+                html += `<small class="text-secondary pl-2 ml-1">${segundoItem} <b>(${setimoItem})</b></small>
                                 </div>
                             </div>
                             <p title="Status task" style="right: 5px;" class="text-primary border border-primary align-middle rounded-pill px-2 position-absolute">
                                 <i class="fas fa-sync fa-spin"></i> ${terceiroItem}
                             </p>
-                        </div>`;
+                        </div>`
 
             }
-
             // Adiciona o HTML ao elemento com ID "list_tasks_user"
             // $('#list_tasks_user').append(html);
             template_html += html;
@@ -407,8 +556,19 @@
 
     // --------------------- Função para buscar arquivo de retorno ---------------------//
     function downloadFileTaskHistoric(data) {
-        window.location.href = "http://"+ window.location.host +"/app/a1hub/TaskHitoric/download/" + data +'/'
+        let url_download = window.location.protocol + "//" + window.location.host + "/app/a1hub/TaskHitoric/download/" + data +'/'
+        fetch(url_download).then(response => {
+            if (response.headers.get('Content-Type').includes('application/json')) {
+                // Caso o retorno seja um JsonResponse
+                // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                swalAlert(false, response.json(), 'error', false)
+            }
+        }).then(data => {
+            window.location.href = url_download
+        })
+        .catch(error => {
+            // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+            swalAlert(false, 'Algo deu errado ao baixar o arquivo!'+ error, 'error', false)
+        });
     }
-
-
 </script>
