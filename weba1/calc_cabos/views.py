@@ -207,10 +207,11 @@ class CreateTableCalcMT(View):
         table_fator_dist =TbFatorCorrecaoTerraDistanciaMt.objects.filter(tb_fat_cor_te_dist_mt_ref=modo_inst_mt.tb_mod_inst_mt_ref)
         table_fator_dist = [(i.tb_fat_cor_te_dist_mt_distancia, i.tb_fat_cor_te_dist_mt_fator) for i in table_fator_dist]
         table_fator_resitencia = [(i.tb_fat_cor_te_mt_resistividade_termica, i.tb_fat_cor_te_mt_fator) for i in table_fator_resitencia]
-        table_tipo_linha = {'ref_espc': metodo_ref.tb_met_ref_mt_unip_espacado,
-                            'ref_just': metodo_ref.tb_met_ref_mt_unip_justaposto,
-                            'ref_trip': metodo_ref.tb_met_ref_mt_tripolar,
-                            'ref_elet': metodo_ref.tb_met_ref_mt_eletroduto,
+        tipo_cabo = TbModoTipoCaboMt.objects.get(tb_mod_tc_id_mod_inst_mt=modo_inst_mt)
+        table_tipo_linha = {'ref_just': 1 if tipo_cabo.tb_mod_tc_hex & 1 != 0 else 0,
+                            'ref_trip': 1 if tipo_cabo.tb_mod_tc_hex & 2 != 0 else 0,
+                            'ref_espc': 1 if tipo_cabo.tb_mod_tc_hex & 4 != 0 else 0,
+                            'ref_unip': 1 if tipo_cabo.tb_mod_tc_hex & 8 != 0 else 0,
                             'mt_ref': modo_inst_mt.tb_mod_inst_mt_ref,
                             'imagem': im_b64,
                             'desc': modo_inst_mt.tb_mod_inst_mt_desc,

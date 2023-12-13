@@ -987,15 +987,15 @@ function CreateTableMT(datas_table) {
 
     }
     if (datas_table['ref_just'] === 1) {
-        options_tipo_cabos += `<option value="Trif">UNIPOLAR TRIF</option>`
+        options_tipo_cabos += `<option value="Just">UNIPOLAR JUST</option>`
     }
 
     if (datas_table['ref_trip'] === 1) {
          options_tipo_cabos += `<option value="Trip">TRIPOLAR</option>`
     }
 
-    if (datas_table['ref_elet'] === 1) {
-        options_tipo_cabos += `<option value="2D">UNIPOLAR</option>`
+    if (datas_table['ref_unip'] === 1) {
+        options_tipo_cabos += `<option value="Just">UNIPOLAR</option>`
     }
 
 

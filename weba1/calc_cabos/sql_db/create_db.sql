@@ -402,6 +402,16 @@ CREATE table IF NOT exists tb_modo_instalacao_mt(
     unique KEY(tb_mod_inst_mt_nome)
 );
 
+
+CREATE TABLE IF NOT EXISTS tb_modo_tipo_cabo_mt(
+    tb_mod_tc_id int auto_increment not null,
+    tb_mod_tc_id_mod_inst_mt int not null,
+    tb_mod_tc_hex int not null,
+    primary key (tb_mod_tc_id),
+    foreign key (tb_mod_tc_id_mod_inst_mt) references tb_modo_instalacao_mt(tb_mod_inst_mt_id),
+    unique key (tb_mod_tc_id_mod_inst_mt)
+);
+
 create table if not exists tb_fator_correcao_terra_mt(
     tb_fat_cor_te_mt_id int auto_increment not null,
     tb_fat_cor_te_mt_resistividade_termica float not null,
