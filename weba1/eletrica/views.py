@@ -2977,7 +2977,8 @@ class ImportXlsxLstMat(View):
 
         files_dwg = upload(request.FILES.getlist('FilesDWG'))
         lst_dwg = loads(request.POST.get('let_dwgs'))
-        id_tipo_tampa = request.POST.get('id_tipo_tampa')
+        id_tipo_tampa_eletrocalha = request.POST.get('id_tipo_tampa')
+        id_tipo_tampa_bandeja = request.POST.get('id_tipo_tampa')
         filtro_trecho_reto_6m = request.POST.get('filtro_trecho_6m')
         if not isinstance(lst_dwg, list):
             lst_dwg = [lst_dwg]

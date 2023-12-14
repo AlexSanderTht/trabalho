@@ -507,7 +507,10 @@ function SendFileXlsxLstMat(){
     let check_box_checked = false
     let len_bandeja_eletro = 0
     let index = 0
-    let id_tipo_tampa = document.getElementById("lst_mat_tipos_tampa").selectedOptions[0].value
+
+    let id_tipo_tampa_eletrocalha = document.getElementById("tipo_material_tampa_eletrocalha").selectedOptions[0].value
+    let id_tipo_tampa_bandeja = document.getElementById("tipo_material_tampa_bandeja").selectedOptions[0].value
+
     let filtro_trecho_6m = document.getElementById("filtro_trecho_6m").value
     for (let i = 0; i <items_dropzone_sem_tampa.length;i++){
         if(items_dropzone_sem_tampa[i].id === ''){
@@ -534,7 +537,7 @@ function SendFileXlsxLstMat(){
             lst_files_tampa[index] = {'name_file': items_dropzone_com_tampa[i].title, 'len': len_bandeja_eletro}
         }
     }
-    if(lst_files_tampa.length > 0  && id_tipo_tampa === '0'){
+    if(lst_files_tampa.length > 0  && (id_tipo_tampa_eletrocalha === '0' || id_tipo_tampa_bandeja === '0')){
         return SwitchAlertLstMat('É Necessário selecionar um tipo de tampa antes de enviar!!', true)
     }
     for (let i = 0; i <items_dropzone_perfis.length;i++){
@@ -559,7 +562,8 @@ function SendFileXlsxLstMat(){
         formFileLstMat.append('let_dwgs', JSON.stringify(let_dwgs))
         formFileLstMat.append('num_cliente', checkbox_num_client)
         formFileLstMat.append('cod_forn', checkbox_cod)
-        formFileLstMat.append('id_tipo_tampa', id_tipo_tampa)
+        formFileLstMat.append('id_tipo_tampa_eletrocalha', id_tipo_tampa_eletrocalha)
+        formFileLstMat.append('id_tipo_tampa_bandeja', id_tipo_tampa_bandeja)
         formFileLstMat.append('filtro_trecho_6m', filtro_trecho_6m)
         $.ajax({
             url: "ImportXlsxLstMat/", // Caminho do Ajax
@@ -877,6 +881,8 @@ async function FillSelectTiposMatTelaPrincialLstTamp(){
         str_options += `<option value="${tipos_mat[i]['id']}">${tipos_mat[i]['nome']}</option>`
     }
     document.getElementById('lst_mat_tipos_tampa').innerHTML = str_options
+    document.getElementById('tipo_material_tampa_eletrocalha').innerHTML = str_options
+    document.getElementById('tipo_material_tampa_bandeja').innerHTML = str_options
 }
 
 function ReturnTipoMatSelectedLstMat(){
