@@ -1774,6 +1774,7 @@ async function FillDatasCalcMt(datas_calc){
     document.getElementById('procalc-mt-voltage-service').value = datas_calc['tensao_proj']
     VeirifyTensaoServico(datas_calc['tensao_proj'])
     $('#blindagem').val(datas_calc['blindagem'])
+    console.log(datas_calc['tipo_cabo'])
     $('#procalc-mt-type-cable').val(datas_calc['tipo_cabo'])
     $('#procalc-campo-material-cabo-sl').val(datas_calc['material'])
     document.getElementById('procalc-mt-length').value = datas_calc['comprimento']
