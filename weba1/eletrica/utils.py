@@ -3238,6 +3238,17 @@ def get_caractere_the_time(ObjLig, selected_option, datas_caractere, seq_num, fa
                     if ObjFTagTensao.tb_t_ft_tensao >= tensao_eqp - 0.0001 and ObjFTagTensao.tb_t_ft_tensao <= tensao_eqp + 0.0001:
                         caractere_return = ObjFTagTensao.tb_t_ft_caractere
                         break
+
+    elif selected_option == 'ALIMENTACAO':
+        SearchTensoes = TbFormacaoTagTipoAlim.objects.filter(tb_t_ft_id_c_ft=ObjFTagC, tb_t_ft_id_c_ft_sin=ObjFTagCSinal,
+                                                           tb_t_ft_id_c_ft_acess=ObjFTagCAcess)
+
+        tipo_alim = ObjLig.tb_lig_id_tali.tb_tali_nome
+        for ObjFTagTensao in SearchTensoes:
+            if tipo_alim == ObjFTagTensao.tb_t_ft_tipo_alim:
+                caractere_return = ObjFTagTensao.tb_t_ft_caractere
+                break
+
     elif selected_option == 'FASE':
         if fase:
             SearchFases = TbFormacaoTagFases.objects.filter(tb_f_ft_id_c_ft=ObjFTagC, tb_f_ft_id_c_ft_sin=ObjFTagCSinal,
