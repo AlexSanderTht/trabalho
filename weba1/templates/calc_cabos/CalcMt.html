@@ -135,7 +135,7 @@
                     <label for="procalc-mt-type-cable">Tipo Cabo:</label>
                 </div>
                 <div class="col-lg-5 ml-1 pr-0">
-                    <select class="form-control" id="procalc-mt-type-cable">
+                    <select class="form-control" id="procalc-mt-type-cable" onchange="ClearFatorAgrupamento()">
                         <option value="0">---</option>
                     </select>
                 </div>
@@ -146,7 +146,7 @@
                     <label for="procalc-mt-ambient-temperature">Temperatura ambiente:</label>
                 </div>
                 <div class="col-lg-3 ml-1 pr-0">
-                    <select class="form-control" id="procalc-mt-ambient-temperature">
+                    <select class="form-control" id="procalc-mt-ambient-temperature" onchange="ClearFatorAgrupamento()">
                         <option value="0">---</option>
                     </select>
                 </div>
@@ -432,7 +432,7 @@
             <label for="procalc-mt-num-cond">Número de condutores por fase:</label>
         </div>
         <div class="col-lg-2 d-flex align-items-center">
-           <input type="number" class="form-control h-100" id="procalc-mt-num-cond" onkeyup="VerifyFormsCalcBt(this.id, 1, false)">
+           <input placeholder="Automático" type="number" class="form-control h-100" id="procalc-mt-num-cond" >
         </div>
 
         <div class="col-lg-3 text-left d-flex-without-important align-items-center">

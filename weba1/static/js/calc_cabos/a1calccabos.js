@@ -60,6 +60,10 @@ function ShowEspacamentoUnipolar(conformacao) {
     }
 }
 
+function ClearFatorAgrupamento(){
+    document.getElementById('procalc-mt-clust-fac').value = ''
+}
+
 function VerifyFormsCalcBt(id_element, range_min, range_max) {
     var val_element = document.getElementById(id_element).value
     console.log(val_element)
