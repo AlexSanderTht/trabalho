@@ -222,6 +222,15 @@ def create_dict_row_for_calc_mt(row, id_proj):
         tb_fat_cort_mt_ambiente=discover_exp_maneira_install_mt(ObjManeiraInstall,
                                                                 convert_sim_nao_for_true_false(row[import_mt_col_exp]))
         )
+    if row[import_mt_col_tipo_cabo] == 'UNIPOLAR':
+        tipo_cabo = 'Just'
+    elif row[import_mt_col_tipo_cabo] == 'UNIPOLAR D':
+        tipo_cabo = '2D'
+    elif row[import_mt_col_tipo_cabo] == 'UNIPOLAR JUST':
+        tipo_cabo = 'Just'
+    else:
+        tipo_cabo = 'Trip'
+
     return {
         'Circuito': row[import_mt_col_circuito],
         'ManeiraInstalar': ObjManeiraInstall.pk,
@@ -230,7 +239,7 @@ def create_dict_row_for_calc_mt(row, id_proj):
         'ClassVoltage': ObjClassTensao.pk,
         'Cabo': ObjCabo.pk,
         'TemperaturaAmbiente': ObjTemperatura.pk,
-        'TipoCabo': row[import_mt_col_tipo_cabo],
+        'TipoCabo': tipo_cabo,
         'Comprimento': row[import_mt_col_comprimento],
         'QuedaTensao': row[import_mt_col_queda_tensao_regime],
         'CorrenteProjeto': row[import_mt_col_corrente_proj],
