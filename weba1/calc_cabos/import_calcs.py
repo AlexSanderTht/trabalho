@@ -172,18 +172,13 @@ def verify_if_datas_template_correct_mt(df_datas_import: pd.DataFrame):
                         mref = ObjModoInstall.tb_mod_inst_mt_ref if row[import_mt_col_exp] == 'NÃO' else ObjModoInstall.tb_mod_inst_mt_ref_sol
                         ObjMRef = TbMetodoRefMt.objects.get(tb_met_ref_mt_nome=mref)
                         tipos_cabo = []
-                        if bool(ObjMRef.tb_met_ref_mt_unip_espacado):
-                            tipos_cabo.append('2D')
-                            tipos_cabo.append('13cm')
-                            tipos_cabo.append('20cm')
-                        if bool(ObjMRef.tb_met_ref_mt_unip_justaposto):
-                            tipos_cabo.append('Just')
-                            tipos_cabo.append('Trif')
-                        if bool(ObjMRef.tb_met_ref_mt_tripolar):
-                            tipos_cabo.append('Trip')
+                        tipos_cabo.append('UNIPOLAR D')
+                        tipos_cabo.append('UNIPOLAR')
+                        tipos_cabo.append('TRIPOLAR')
+                        tipos_cabo.append('UNIPOLAR JUST')
                         if not row[import_mt_col_tipo_cabo] in tipos_cabo:
                             error = True
-                            msg_return = f"{row[import_mt_col_circuito]}: Tipo de cabo não compativel com a maneira de instalar"
+                            msg_return = f"{row[import_mt_col_circuito]}: Tipo de cabo não não existe, por favor corrija e tente novamente!"
                             break
             else:
                 msg_return = 'Preencha pelo menos uma linha da planilha de importação'
