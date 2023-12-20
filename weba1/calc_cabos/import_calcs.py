@@ -155,13 +155,13 @@ def verify_if_datas_template_correct_mt(df_datas_import: pd.DataFrame):
         if not False in tipo_carga_correct.values() and not False in blind_ent_correct.values() and not False in classe_tensao_correct.values():
             if not df_datas_import.empty:
                 for index, row in df_datas_import.iterrows():
-                    list_not_nulls = columns_mt_not_null_alimentador
+                    list_not_nulls = columns_mt_not_null_alimentador.copy()
                     if row[import_mt_col_tipo_carga] == 'MOTOR':
                         list_not_nulls = columns_mt_not_null_motor
                     if row[import_mt_col_blind_enterrada] == 'SIM':
                         list_not_nulls.append(import_mt_col_icc_terra)
                         list_not_nulls.append(import_mt_col_tempo_icc_terra)
-                    error_in_row = {col: False if row[col] else True for col in list_not_nulls}
+                    error_in_row = {col: False if (row[col] != 0 and row[col] != None and row[col] != '') else True for col in list_not_nulls}
                     if True in list(error_in_row.values()):
                         error = True
                         msg_return = f"Verifique sua planilha pois está faltando preencher os seguintes campos em {row[import_mt_col_circuito]}: " \
