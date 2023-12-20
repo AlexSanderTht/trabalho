@@ -626,7 +626,17 @@ def create_df_with_datas_export_cargas_mt(ObjProj):
         structure_df[import_mt_col_tensao_servico].append(ObjDadosEntradaMt.tb_calc_re_mt_tensao_nominal)
         structure_df[import_mt_col_cabo].append(ObjDadosEntradaMt.tb_calc_re_mt_id_tpc_mt.tb_tpc_mt_nome_cabo)
         structure_df[import_mt_col_material_cobertura].append(ObjDadosEntradaMt.tb_calc_re_mt_id_blin.tb_blin_material)
-        structure_df[import_mt_col_tipo_cabo].append(ObjDadosEntradaMt.tb_calc_re_mt_tipo_cabo_uni_multi)
+        tipo_cabo = ObjDadosEntradaMt.tb_calc_re_mt_tipo_cabo_uni_multi
+        ref = ObjDadosEntradaMt.tb_calc_re_mt_ref
+        if tipo_cabo == '2D':
+            tipo_cabo = 'UNIPOLAR D'
+        elif tipo_cabo == 'Trip':
+            tipo_cabo = 'TRIPOLAR'
+        elif tipo_cabo == 'Just' and (ref in list_mt_enterrados or ref == 'E'):
+            tipo_cabo = 'UNIPOLAR'
+        else:
+            tipo_cabo = 'UNIPOLAR JUST'
+        structure_df[import_mt_col_tipo_cabo].append(tipo_cabo)
         structure_df[import_mt_col_temperatura].append(ObjDadosEntradaMt.tb_calc_re_mt_id_fat_cort_mt.tb_fat_cort_mt_temperatura)
         structure_df[import_mt_col_material].append(ObjDadosEntradaMt.tb_calc_re_mt_material)
         structure_df[import_mt_col_comprimento].append(ObjDadosEntradaMt.tb_calc_re_mt_comprimento)
