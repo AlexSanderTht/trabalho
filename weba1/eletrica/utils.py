@@ -1619,7 +1619,13 @@ def insert_or_update_equip(Equip, Motor, NumOs, tipo):
                      column_ver: EquipAdjusted['Rev'], column_gerar_cabo: EquipAdjusted['gerar_cabo']}
 
     if tipo == 'Alterar':
-        VerifyTagExistsOs = TbEquipEletric.objects.filter(tb_eq_ele_tag=EquipAdjusted['TagEqp'], tb_eq_ele_id_os_p=TbOs)
+
+        id_equip = Equip['IdEqp']
+        if not id_equip:
+            id_equip = 0
+        else:
+            id_equip = id_equip[first_element_list]
+        VerifyTagExistsOs = TbEquipEletric.objects.filter(~Q(tb_eq_ele_id=id_equip), tb_eq_ele_tag=EquipAdjusted['TagEqp'], tb_eq_ele_id_os_p=TbOs)
         if VerifyTagExistsOs:
             msg_return = f"{EquipAdjusted['TagEqp']} já existente, não é possível alterar!"
         else:
