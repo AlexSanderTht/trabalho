@@ -1,3 +1,4 @@
+import copy
 import time
 
 import openpyxl.styles
@@ -127,7 +128,6 @@ def calc_cabos_mt(rev_control=False, **kwargs):
     if ref in list_mt_enterrados:
         fatores_de_correcao = fatores_de_correcao * fator_resist_termica * fator_dist_terra
 
-    calculo_feito = False
     cabo_fase = 0
     secao_calculada = 0
     corrente_calculada = 0
@@ -135,7 +135,20 @@ def calc_cabos_mt(rev_control=False, **kwargs):
     reatancia_calculada = 0
     string_calc = ''
     ref_calc = ''
-    dados_saida = {}
+    dados_saida = {'num_cond': '', 'corrente_calculada': '', 'secao_calculada': '', 'referencia': '',
+                    'secao_crit_curto': '', 'secao_crit_curto_blind': '', 'tensao_nominal': '',
+                    'tensao_partida': '', 'criterio': '', 'resistencia': '', 'reatancia': '',
+                    'check_blind': ''}
+
+    dados_saida_corrente = copy.deepcopy(dados_saida)
+    dados_saida_tensao = copy.deepcopy(dados_saida)
+    dados_saida_cc = copy.deepcopy(dados_saida)
+
+    calculo_corrente_feito = False
+    calculo_tensao_feito = False
+    calculo_cc_feito = False
+    secao_minima_criterio_corrente = 0
+    condutores_queda_tensao = copy.deepcopy(condutores)
     for num_condutores in condutores:
         corrente_corrigida = corrente / (fatores_de_correcao * num_condutores)
 
@@ -144,6 +157,47 @@ def calc_cabos_mt(rev_control=False, **kwargs):
                                                                        tb_cap_con_c_mt_id_tpc_mt=cabo_mt,
                                                                        tb_cap_con_c_mt_corrente__gte=corrente_corrigida,
                                                                        tb_cap_con_c_mt_id_sec_nc__tb_sec_nc_mm2__gte=secao_minima,
+                                                                       tb_cap_con_c_mt_id_sec_nc__tb_sec_nc_mm2__lte=secao_maxima)
+
+        list_secao_condu_corrente = [i.tb_cap_con_c_mt_id_sec_nc for i in conducao_corrente]
+
+        if list_secao_condu_corrente:
+            resistencia = TbResistenciasCabosMt.objects.filter(tb_reca_mt_id_sec_nc__in=list_secao_condu_corrente,
+                                                               tb_reca_mt_id_tpc_mt=cabo_mt,
+                                                               tb_reca_mt_id_espa_ca=id_espacamento,
+                                                               tb_reca_mt_conformacao_cabos=conformacao,
+                                                               tb_reca_mt_tipo_condu=material_condutor,
+                                                               tb_reca_mt_id_ten_imt=clase_tensao)
+            for i in resistencia:
+                corrente_calculada = conducao_corrente.filter(
+                    tb_cap_con_c_mt_id_sec_nc__tb_sec_nc_mm2=i.tb_reca_mt_id_sec_nc.tb_sec_nc_mm2)
+                if corrente_calculada.exists():
+                    corrente_calculada = corrente_calculada[0]
+                    secao_minima_criterio_corrente = i.tb_reca_mt_id_sec_nc.tb_sec_nc_mm2
+
+                secao_calculada = corrente_calculada.tb_cap_con_c_mt_id_sec_nc
+                corrente_calculada = corrente_calculada.tb_cap_con_c_mt_corrente * fatores_de_correcao
+                ref_calc = ref
+                calculo_corrente_feito = True
+                kwargs['ref'] = ref
+                dados_saida_corrente['num_cond'] = num_condutores
+                dados_saida_corrente['corrente_calculada'] = corrente_calculada
+                dados_saida_corrente['secao_calculada'] = secao_calculada
+                dados_saida_corrente['referencia'] = ref_calc
+                break
+            break
+        else:
+            condutores_queda_tensao.remove(num_condutores)
+            continue
+
+    for num_condutores in condutores_queda_tensao:
+        corrente_corrigida = corrente / (fatores_de_correcao * num_condutores)
+
+        conducao_corrente = TbCapacidadeConduCorrenteMt.objects.filter(tb_cap_con_c_mt_ref=ref,
+                                                                       tb_cap_con_c_mt_tipo_condu=material_condutor,
+                                                                       tb_cap_con_c_mt_id_tpc_mt=cabo_mt,
+                                                                       tb_cap_con_c_mt_corrente__gte=corrente_corrigida,
+                                                                       tb_cap_con_c_mt_id_sec_nc__tb_sec_nc_mm2__gte=secao_minima_criterio_corrente,
                                                                        tb_cap_con_c_mt_id_sec_nc__tb_sec_nc_mm2__lte=secao_maxima)
 
         list_secao_condu_corrente = [i.tb_cap_con_c_mt_id_sec_nc for i in conducao_corrente]
@@ -156,13 +210,8 @@ def calc_cabos_mt(rev_control=False, **kwargs):
                                                                tb_reca_mt_id_ten_imt=clase_tensao)
             radianos_fp = acos(fp_nominal)
             radianos_fp_partida = acos(fp_partida)
-            calculo_feito = False
-            percent_delta_tensao_sem_partida = 0
-            percent_delta_tensao_com_partida = 0
 
             for i in resistencia:
-                delta_tensao_sem_partida = 0
-                delta_tensao_com_partida = 0
                 delta_tensao_sem_partida = (sqrt(3) * (
                         i.tb_reca_mt_resistencia * cos(radianos_fp) + i.tb_reca_mt_reatancia * sin(
                     radianos_fp)) * corrente * comprimento_cabo / 1000) / num_condutores
@@ -183,53 +232,102 @@ def calc_cabos_mt(rev_control=False, **kwargs):
                     criterio = criterio_queda_tensao_partida
                     continue
                 else:
-                    S = corrente_cc / (k * sqrt((1 / tempo_cc) * log((temp_final + beta) / (temp_inicial + beta))))
-                    if check_blidagem:
-                        S_blind = icc_fase_terra / (
-                                k * sqrt(
-                            (1 / tempo_icc_fase_terra) * log((temp_fim_blin + beta) / (temp_ini_blin + beta))))
-
-                    if S > i.tb_reca_mt_id_sec_nc.tb_sec_nc_mm2:
-                        criterio = criterio_curto_circuito
-                        continue
-                    else:
-                        #if S_blind > secao_blindagem_padronizada:
-                            #criterio = criterio_curto_circuito_blindagem
-                            # return {'data': f'Calculo não foi feito, critério: ´{criterio}´\n' \
-                            #                 f'verifique as condições de curto-circuito fase terra: seção calculada para a blindagem da isolação superior ao valor padronizado de 6 mm2.\n' \
-                            #                 'Avaliar se a blindagem não pode ser aterrada somente no lado da carga\n'\
-                            #                 f'valor calculado: {round(S_blind,2)} mm²',
-                            #         'status': False}
-                        corrente_calculada = conducao_corrente.filter(
-                            tb_cap_con_c_mt_id_sec_nc__tb_sec_nc_mm2=i.tb_reca_mt_id_sec_nc.tb_sec_nc_mm2)
-                        if corrente_calculada.exists():
-                            corrente_calculada = corrente_calculada[0]
-                        secao_calculada = corrente_calculada.tb_cap_con_c_mt_id_sec_nc
-                        corrente_calculada = corrente_calculada.tb_cap_con_c_mt_corrente * fatores_de_correcao
-                        ref_calc = ref
-                        calculo_feito = True
-                        kwargs['ref'] = ref
-                        dados_saida = {'num_cond': num_condutores,
-                                       'corrente_calculada': corrente_calculada,
-                                       'secao_calculada': secao_calculada,
-                                       'referencia': ref_calc,
-                                       'secao_crit_curto': S,
-                                       'secao_crit_curto_blind': S_blind,
-                                       'tensao_nominal': round(percent_delta_tensao_sem_partida, 2),
-                                       'tensao_partida': round(percent_delta_tensao_com_partida, 2),
-                                       'criterio': criterio,
-                                       'resistencia': i.tb_reca_mt_resistencia,
-                                       'reatancia': i.tb_reca_mt_reatancia,
-                                       'check_blind': check_blidagem}
-                        break
-            if calculo_feito:
+                    corrente_calculada = conducao_corrente.filter(
+                        tb_cap_con_c_mt_id_sec_nc__tb_sec_nc_mm2=i.tb_reca_mt_id_sec_nc.tb_sec_nc_mm2)
+                    if corrente_calculada.exists():
+                        corrente_calculada = corrente_calculada[0]
+                    secao_calculada = corrente_calculada.tb_cap_con_c_mt_id_sec_nc
+                    corrente_calculada = corrente_calculada.tb_cap_con_c_mt_corrente * fatores_de_correcao
+                    ref_calc = ref
+                    calculo_tensao_feito = True
+                    kwargs['ref'] = ref
+                    dados_saida_tensao['num_cond'] = num_condutores
+                    dados_saida_tensao['corrente_calculada'] = corrente_calculada
+                    dados_saida_tensao['secao_calculada'] = secao_calculada
+                    break
+            if calculo_tensao_feito:
                 break
         else:
             continue
 
-    if calculo_feito:
+    for num_condutores_para_curto in range(1, 2):
+
+        S = corrente_cc / (k * sqrt((1 / tempo_cc) * log((temp_final + beta) / (temp_inicial + beta))))
+        if check_blidagem:
+            S_blind = icc_fase_terra / (
+                    k * sqrt(
+                (1 / tempo_icc_fase_terra) * log((temp_fim_blin + beta) / (temp_ini_blin + beta))))
+        cabos_secao_atende_cc = TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gte=S, tb_sec_nc_mm2__lte=secao_maxima)
+        if not cabos_secao_atende_cc.exists():
+            break
+        else:
+            cabos_secao_atende_cc = cabos_secao_atende_cc[first_element_queryset]
+            ref_calc = ref
+            calculo_cc_feito = True
+            kwargs['ref'] = ref
+            dados_saida_cc['num_cond'] = num_condutores_para_curto
+            dados_saida_cc['corrente_calculada'] = corrente_calculada
+            dados_saida_cc['secao_calculada'] = cabos_secao_atende_cc
+            dados_saida_cc['referencia'] = ref_calc
+            dados_saida_cc['secao_crit_curto'] = S
+            dados_saida_cc['secao_crit_curto_blind'] = S_blind
+            dados_saida_cc['check_blind'] = check_blidagem
+            break
+
+    if calculo_cc_feito and calculo_tensao_feito and calculo_corrente_feito:
+        dados_de_saida = return_dados_saida_calculo_mt(dados_saida_corrente, dados_saida_tensao, dados_saida_cc)
+
+        ############################ recalculo dos valores de saida ##################################################
+        corrente_corrigida = corrente / (fatores_de_correcao * dados_de_saida['num_cond'])
+
+        conducao_corrente = TbCapacidadeConduCorrenteMt.objects.filter(tb_cap_con_c_mt_ref=ref,
+                                                                       tb_cap_con_c_mt_tipo_condu=material_condutor,
+                                                                       tb_cap_con_c_mt_id_tpc_mt=cabo_mt,
+                                                                       tb_cap_con_c_mt_id_sec_nc=dados_de_saida['secao_calculada'])
+        if conducao_corrente.exists():
+            conducao_corrente = conducao_corrente[first_element_queryset]
+            resistencia = TbResistenciasCabosMt.objects.filter(tb_reca_mt_id_sec_nc=dados_de_saida['secao_calculada'],
+                                                               tb_reca_mt_id_tpc_mt=cabo_mt,
+                                                               tb_reca_mt_id_espa_ca=id_espacamento,
+                                                               tb_reca_mt_conformacao_cabos=conformacao,
+                                                               tb_reca_mt_tipo_condu=material_condutor,
+                                                               tb_reca_mt_id_ten_imt=clase_tensao)
+            if resistencia.exists():
+                resistencia = resistencia[first_element_queryset]
+                corrente_calculada = conducao_corrente.tb_cap_con_c_mt_corrente * fatores_de_correcao
+                radianos_fp = acos(fp_nominal)
+                radianos_fp_partida = acos(fp_partida)
+
+                delta_tensao_sem_partida = (sqrt(3) * (
+                        resistencia.tb_reca_mt_resistencia * cos(radianos_fp) + resistencia.tb_reca_mt_reatancia * sin(
+                    radianos_fp)) * corrente * comprimento_cabo / 1000) / dados_de_saida['num_cond']
+                if motor:
+                    delta_tensao_com_partida = (sqrt(3) * (
+                            resistencia.tb_reca_mt_resistencia * cos(radianos_fp_partida) + resistencia.tb_reca_mt_reatancia * sin(
+                        radianos_fp_partida)) * corrente_partida * comprimento_cabo / 1000) / dados_de_saida['num_cond']
+                else:
+                    delta_tensao_com_partida = 0
+
+                percent_delta_tensao_sem_partida = (delta_tensao_sem_partida * 100.0) / tensao_servico
+                percent_delta_tensao_com_partida = (delta_tensao_com_partida * 100.0) / tensao_servico
+
+
+                dados_de_saida['corrente_calculada'] = corrente_calculada
+                dados_de_saida['resistencia'] = resistencia.tb_reca_mt_resistencia
+                dados_de_saida['reatancia'] = resistencia.tb_reca_mt_reatancia
+                dados_de_saida['tensao_nominal'] = round(percent_delta_tensao_sem_partida, 2)
+                dados_de_saida['tensao_partida'] = round(percent_delta_tensao_com_partida, 2)
+                #dados_de_saida['secao_calculada'] = dados_saida_tensao['secao_calculada'].tb_sec_nc_mm2
+
+            else:
+                return {'data': f'ERRO INTERNO', 'status': False}
+        else:
+            return {'data': f'ERRO INTERNO', 'status': False}
+
+        ##############################################################################################################
+
         ObjDadosEntradaMt = registra_dados_entrada_mt(kwargs)
-        ObjDadadosSaidaMt = registra_dados_saida_mt(ObjDadosEntradaMt, dados_saida)
+        ObjDadadosSaidaMt = registra_dados_saida_mt(ObjDadosEntradaMt, dados_de_saida)
         ObjCalc = None
         if not rev_control:
             ObjProj = TbProjeto.objects.get(pk=kwargs['projeto'])
@@ -248,9 +346,50 @@ def calc_cabos_mt(rev_control=False, **kwargs):
         return {'data': id_return, 'status': True}
     else:
         mensagem_adicional = ''
-        if criterio == criterio_conducao_corrente:
-            mensagem_adicional = 'Aumente a seção máxima e/ou aumente o número de condutores por fase'
+        if not calculo_cc_feito:
+            criterio = criterio_conducao_corrente
+            mensagem_adicional = 'Aumente a seção máxima e/ou aumente o número de condutores por fase.'
+        if not calculo_tensao_feito:
+            criterio = criterio_queda_tensao
+            mensagem_adicional = 'Verifique se a queda de tensão setada é a correta ou se a seção máxima está configurada corretamente.'
+        if not calculo_cc_feito:
+            criterio = criterio_queda_tensao
+            mensagem_adicional = 'Verifique o valor setado para a Corrente de curto e/ou o tempo de curto.'
         return {'data': f'Calculo não foi feito, critério: ´{criterio}´\n {mensagem_adicional}', 'status': False}
+
+
+def return_dados_saida_calculo_mt(dados_saida_corrente: dict, dados_saida_tensao: dict, dados_saida_cc: dict):
+    dados_final = copy.deepcopy(dados_saida_cc)
+    if (dados_saida_tensao['secao_calculada'].tb_sec_nc_mm2 == dados_saida_corrente['secao_calculada'].tb_sec_nc_mm2 == dados_saida_cc['secao_calculada'].tb_sec_nc_mm2) and (dados_saida_tensao['num_cond'] == dados_saida_corrente['num_cond'] == 1): # I
+        dados_final['criterio'] = criterio_conducao_corrente
+    elif (dados_saida_corrente['secao_calculada'].tb_sec_nc_mm2 == dados_saida_tensao['secao_calculada'].tb_sec_nc_mm2) and (dados_saida_cc['secao_calculada'].tb_sec_nc_mm2 < dados_saida_tensao['secao_calculada'].tb_sec_nc_mm2) and (dados_saida_tensao['num_cond'] == dados_saida_corrente['num_cond'] == 1): # II
+        dados_final['criterio'] = criterio_conducao_corrente
+        dados_final['secao_calculada'] = dados_saida_corrente['secao_calculada']
+    elif (dados_saida_corrente['secao_calculada'].tb_sec_nc_mm2 == dados_saida_cc['secao_calculada'].tb_sec_nc_mm2) and (dados_saida_tensao['secao_calculada'].tb_sec_nc_mm2 < dados_saida_cc['secao_calculada'].tb_sec_nc_mm2) and (dados_saida_tensao['num_cond'] == dados_saida_corrente['num_cond'] == 1): # III
+        dados_final['criterio'] = criterio_conducao_corrente
+        dados_final['secao_calculada'] = dados_saida_corrente['secao_calculada']
+    elif (dados_saida_tensao['secao_calculada'].tb_sec_nc_mm2 == dados_saida_cc['secao_calculada'].tb_sec_nc_mm2) and (dados_saida_corrente['secao_calculada'].tb_sec_nc_mm2 < dados_saida_tensao['secao_calculada'].tb_sec_nc_mm2) and (dados_saida_tensao['num_cond'] == dados_saida_corrente['num_cond'] == 1): #IV
+        dados_final['criterio'] = criterio_queda_tensao
+        dados_final['secao_calculada'] = dados_saida_tensao['secao_calculada']
+    elif(dados_saida_tensao['secao_calculada'].tb_sec_nc_mm2 > dados_saida_cc['secao_calculada'].tb_sec_nc_mm2) and (dados_saida_tensao['secao_calculada'].tb_sec_nc_mm2 > dados_saida_corrente['secao_calculada'].tb_sec_nc_mm2) and (dados_saida_corrente['num_cond'] > dados_saida_tensao['num_cond'] ):#V
+        dados_final['criterio'] = criterio_queda_tensao
+        dados_final['num_cond'] = dados_saida_corrente['num_cond']
+        dados_final['secao_calculada'] = dados_saida_tensao['secao_calculada']
+    elif (dados_saida_cc['secao_calculada'].tb_sec_nc_mm2 > dados_saida_tensao['secao_calculada'].tb_sec_nc_mm2) and (dados_saida_cc['secao_calculada'].tb_sec_nc_mm2 > dados_saida_corrente['secao_calculada'].tb_sec_nc_mm2) and (dados_saida_corrente['num_cond'] > dados_saida_tensao['num_cond'] ):  # VI
+        dados_final['criterio'] = criterio_curto_circuito
+        dados_final['num_cond'] = dados_saida_corrente['num_cond']
+        dados_final['secao_calculada'] = dados_saida_cc['secao_calculada']
+    elif (dados_saida_cc['secao_calculada'].tb_sec_nc_mm2 > dados_saida_tensao['secao_calculada'].tb_sec_nc_mm2) and (dados_saida_cc['secao_calculada'].tb_sec_nc_mm2 > dados_saida_corrente['secao_calculada'].tb_sec_nc_mm2) and (dados_saida_corrente['num_cond'] < dados_saida_tensao['num_cond'] ):  # VII
+        dados_final['criterio'] = criterio_curto_circuito
+        dados_final['num_cond'] = dados_saida_tensao['num_cond']
+        dados_final['secao_calculada'] = dados_saida_cc['secao_calculada']
+    else: # VIII
+        dados_final['criterio'] = criterio_conducao_corrente
+        dados_final['num_cond'] = dados_saida_tensao['num_cond']
+        dados_final['secao_calculada'] = dados_saida_cc['secao_calculada']
+
+    return dados_final
+
 
 
 def calc_cabos_bt(rev_control=False, *args, **kwargs):
