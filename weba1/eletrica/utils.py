@@ -6172,6 +6172,7 @@ def convert_excel_file_to_pdf_memorial(self, list_files, os_proj, capa, debug=Fa
     file_out = os.path.join(tmp, 'Book_projeto_' + os_proj + '.pdf')
     with open(file_out, 'wb') as fh:  # Cria o book na pasta
         book.write(fh)
+        sleep(0.2)
     # settings_pdf(file_out)
     return file_out
 

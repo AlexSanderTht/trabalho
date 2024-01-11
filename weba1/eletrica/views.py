@@ -3485,7 +3485,7 @@ class MemorialCalculoPDF(View):
                     path_memorial = id_memorial[0].tb_mem_calc_path_file
                     list_files.append(path_memorial)
         task = convert_excel_file_to_pdf_memorial.delay(list_files, os_num, capa)
-        # task = convert_excel_file_to_pdf_memorial(list_files, os_num, capa, debug=True)
+        #task = convert_excel_file_to_pdf_memorial(list_files, os_num, capa, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
