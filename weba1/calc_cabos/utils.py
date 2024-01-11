@@ -1013,7 +1013,7 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
     insert_values_in_cell_and_unit(ws, 'G', 21, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tensao, 'V')
     insert_values_in_cell_and_unit(ws, 'G', 22, float(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_fator_agrup))
     insert_values_in_cell_and_unit(ws, 'G', 23, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente, 'A')
-    insert_values_in_cell_and_unit(ws, 'G', 25, float(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_fp))
+    insert_values_in_cell_and_unit(ws, 'G', 25, float(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_fp or 1))
     insert_values_in_cell_and_unit(ws, 'G', 27, corrente_cc,
                                    'kA') if corrente_cc != nao_se_aplica else insert_values_in_cell_and_unit(ws, 'G',
                                                                                                              27,
