@@ -1651,16 +1651,20 @@ def register_update_tipo_mat_fc(datas_front):
     return f"{datas_front['nome']} salvo!!"
 
 
-def copy_block(path_block_to_copy, name_file):
+def copy_block(path_block_to_copy, name_file, file_tmp_path=None):
     """
     Funcao para copiar um bloco para uma pasta temporaria
     :param path_block_to_copy: caminho do bloco que se deseja copiar
     :param name_file: nome do bloco que se deseja colar
     :return: caminho do bloco copiado.
     """
-    temp_path = create_path()
+    if not file_tmp_path:
+        temp_path = create_path()
+    else:
+        temp_path = file_tmp_path
     path_copy = temp_path + '\\' + name_file
-    shutil.copy(path_block_to_copy, path_copy)
+    if path_block_to_copy != path_copy and not os.path.exists(path_copy):
+        shutil.copy(path_block_to_copy, path_copy)
 
     return path_copy
 

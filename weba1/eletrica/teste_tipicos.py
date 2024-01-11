@@ -167,7 +167,8 @@ def gerar_tipico(num_os, tipico_dict, id_doc, logo_dwg_path=None):
     search_block_linha_insert = TbBlocksTipicosInsercao.objects.filter(tb_blocks_in_bloco='LINHA')
     if not search_block_linha_insert:
         return False, f'{tipico}: Não há nenhum bloco de linhas cadastrado'
-    merged_file = copy_block(ObjTemplate.tb_gt_tem_file, tipico + '.dwg')
+    path_file_server = create_path_estructure(num_os)
+    merged_file = copy_block(ObjTemplate.tb_gt_tem_file, tipico + '.dwg', file_tmp_path=path_file_server)
 
     # Inicializando o AutoCAD
     # acad = win32com.client.Dispatch("AutoCAD.Application.24.2", pythoncom.CoInitialize())
@@ -175,8 +176,8 @@ def gerar_tipico(num_os, tipico_dict, id_doc, logo_dwg_path=None):
     old_tipico = return_tipico_if_exists(ObjOs, area_tipico, id_doc, tipico, tipico_dict[key_table_tipicos], ObjTemplate,
                                          1)
     if old_tipico: # falta consertar essa parte e colocar o caminho completo com exteção no tipico.
-        tmp = create_path()
-        shutil.copy(old_tipico, tmp)
+        tmp = path_file_server
+        shutil.copy(old_tipico, tmp + os.path.basename(old_tipico))
         return True, tmp
 
     acad = CadControl().win32
@@ -489,6 +490,35 @@ def gerar_tipico(num_os, tipico_dict, id_doc, logo_dwg_path=None):
     return True, merged_file
 
 
+def create_path_estructure(os_num, rev=None):
+    """
+    Função para criar caminho para salvar internamente no servidor os tipicos gerados para não precisar gerar novamente
+    :param os_num: str() numero da string
+    :param rev: str() numero da revisao
+    :return: str() path para o caminho criado ou existente
+    """
+    path_htdocs = 'C:\A1Fer\htdocs'
+    path_tipicos_sup_band_global = os.path.join(path_htdocs, 'TIPICOS_SUPORTE_BANDEJA')
+    if not os.path.exists(path_tipicos_sup_band_global):
+        os.makedirs(path_tipicos_sup_band_global)
+
+    path_os_tipicos_sup_band = os.path.join(path_tipicos_sup_band_global, f'{os_num}')
+
+    if not os.path.exists(path_os_tipicos_sup_band):
+        os.makedirs(path_os_tipicos_sup_band)
+
+    if not rev:
+        path_os_tipicos_livre = os.path.join(path_os_tipicos_sup_band, 'LIVRE')
+        if not os.path.exists(path_os_tipicos_livre):
+            os.makedirs(path_os_tipicos_livre)
+        return path_os_tipicos_livre
+    else:
+        path_os_tipicos_rev = os.path.join(path_os_tipicos_sup_band, f'REV{rev}')
+        if not os.path.exists(path_os_tipicos_rev):
+            os.makedirs(path_os_tipicos_rev)
+        return path_os_tipicos_rev
+
+
 def return_table_to_insert_tipico(list_dict_old, list_dict_new):
 
     list_gates_acount = list()
@@ -696,7 +726,9 @@ def return_tipico_if_exists(ObjOs, area_tipico, id_doc, nome_tipico, table, ObjT
         for material, quant in dict_materiais_tipicos.items():
             line_materials = TbDocumentosDetalhesTipicosMateriais.objects.filter(tb_doc_dt_mt_id_doc_sb=qs_sup_band,
                                                                                  tb_doc_dt_mt_matcode=material,
-                                                                                 tb_doc_dt_mt_quant=quant)
+                                                                                 tb_doc_dt_mt_quant__lt=quant + delta_float,
+                                                                                 tb_doc_dt_mt_quant__gt=quant - delta_float,
+                                                                                 )
             if not line_materials:
                 return None
     else:
