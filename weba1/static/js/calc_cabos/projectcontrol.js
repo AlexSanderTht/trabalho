@@ -280,7 +280,7 @@ function ColsMinimoBt(){
             'Seção mínima', 'Seção máxima', 'Critério', 'Capacidade de condução de corrente',
             'Queda de tensão em regime calculada', 'Queda de tensão na partida calculada', 'Seção nominal do condutor neutro',
             'Seção nominal do condutor de proteção', 'Circuito Desequilibrado', 'Desconsiderar Sobrecarga',
-            'Desconsiderar Curto-Circuito', 'Circuito', 'OS', 'Área', 'Cabo']
+            'Desconsiderar Curto-Circuito', 'Circuito', 'OS', 'Área', 'Cabo', 'Conformação dos cabos', 'Tipo cabo']
 }
 
 function ColsDefaultBt(){
@@ -290,7 +290,9 @@ function ColsDefaultBt(){
                                     'Tempo Atuação Disp.proteção', 'Dispositivo de proteção', 'Corrente Nominal Disp. Proteção',
                                     'Corrente Regulada Disp.Proteção', 'Queda de tensão em regime', 'Queda de tensão na partida',
                                     'Fator de correção de temperatura', 'Seção calculada para suportabilidade ao C.C',
-                                    'Tipo cabo', 'Seção Calculada', 'Número de condutores por fase calculada'])
+                                    'Tipo cabo', 'Seção Calculada', 'Número de condutores por fase calculada',
+                                    'Conformação dos cabos', 'Fator Potência nominal calculada', 'Fator Potência partida calculada',
+                                    'Fator de correção de agrupamento'])
 
 }
 
@@ -302,7 +304,9 @@ function ColsMinimoMt(){
     return ['Material Cabo', 'Número de condutores por fase', 'Tensão de serviço', 'Classe de tensão', 'Corrente de projeto',
     'Comprimento', 'Seção mínima do condutor', 'Seção máxima do condutor', 'Critério', 'Queda tensão máxima em regime calculada',
     'Queda tensão máxima na partida calculada', 'Seção da blindagem do cabo', 'Blindagem aterrada nas duas extremidades',
-    'Circuito', 'OS', 'Área', 'Tipo cabo', 'Seção Calculada']
+    'Circuito', 'OS', 'Área', 'Tipo cabo', 'Seção Calculada', 'Tipo da carga', 'Modo de instalação', 'Cabo',
+    'Icc nos condutores', 'Tempo de Icc nos condutores', 'Icc Fase-Terra', 'Exposição do cabo', 'Tempo Icc Fase-Terra',
+    'Número de condutores por fase calculada']
 }
 
 function ColsDefaultMt(){
@@ -310,7 +314,7 @@ function ColsDefaultMt(){
     'Corrente Partida', 'Fator de potencia de partida', 'Fator de agrupamento', 'Icc nos condutores', 'Tempo de Icc nos condutores',
     'Queda tensão máxima em regime', 'Queda tensão máxima na partida', 'Fator de correção de profundidade', 'Fator Resist. Termica',
     'Número de condutores por fase calculada', 'Exposição do cabo', 'Corrente calculada', 'Material da cobertura',
-    'Icc Fase-Terra', 'Tempo Icc Fase-Terra', 'Seção Calculada', 'Número de condutores por fase calculada'])
+    'Icc Fase-Terra', 'Tempo Icc Fase-Terra', 'Seção Calculada', 'Número de condutores por fase calculada', 'Cabo'])
 }
 
 // function ColsColorYellowMt(){

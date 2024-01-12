@@ -895,8 +895,23 @@ function ReturnTipoMatSelectedLstTamp(){
 
 
 function DeleteRowTableDeParaLstMat(btn_del){
-    btn_del.parentElement.parentElement.remove()
+    swal({
+      title: "Você tem certeza que deseja excluir os itens selecionados?",
+      text: "Uma vez deletado, não será possível recuperar os dados excluídos.",
+      icon: "warning",
+      buttons: ['Não', 'Sim, quero excluir!'],
+      dangerMode: true,
+    })
+    .then((willDelete) => {
+      if (willDelete) {
+        btn_del.parentElement.parentElement.remove()
+        swal("Excluído!", {
+          icon: "success",
+        });
+      }
+    });
 }
+
 function AdcDeParaTampasLstMat(cod=null, cod_tampa=null, presillhas=null, quant_presilhas=null){
     if(cod.length > 0 && cod_tampa.length > 0){
         if(cod.includes(' ') || cod_tampa.includes(' ')){
@@ -905,6 +920,7 @@ function AdcDeParaTampasLstMat(cod=null, cod_tampa=null, presillhas=null, quant_
         else{
             document.getElementById('lst_mat_body_table_de_para').innerHTML +=
                                     `<tr class="hover_table_depara_tampa" onclick="FindInfoMateriais('${cod}', '${cod_tampa}', '${presillhas}')">
+                                        <td class="text-center form-check"><input class="form-check-input" type="checkbox" value=""></td>
                                         <td class="text-center">${cod}</td>
                                         <td class="text-center">${cod_tampa}</td>
                                         <td class="text-center">${presillhas}</td>
@@ -964,8 +980,8 @@ function TransformPasteInTable(pasted_data){
 
 function GetAllMatsDeParaTampa(){
     let content = document.getElementById('lst_mat_body_table_de_para')
-    return Array.from($.map(content.children, function(element) {return {'codigo': element.children[0].innerText,
-        'codigo_tampa': element.children[1].innerText, 'presilhas': element.children[2].innerText, 'quant_presilhas': element.children[3].innerText}}))
+    return Array.from($.map(content.children, function(element) {return {'codigo': element.children[1].innerText,
+        'codigo_tampa': element.children[2].innerText, 'presilhas': element.children[3].innerText, 'quant_presilhas': element.children[4].innerText}}))
 }
 
 function SaveDeParaTampasLstMat(){
@@ -1029,6 +1045,38 @@ async function ShowModalDeParaLstMat(band_eletro){
 
 function ClearDeParaModal(){
     document.getElementById('lst_mat_body_table_de_para').innerHTML = ''
+}
+
+function hide_or_show() {
+    let filtroRecho = document.getElementById("filtro-recho")
+    if (filtroRecho.hidden === true) {
+        return filtroRecho.hidden = false
+    }
+    if (filtroRecho.hidden === false) {
+        return filtroRecho.hidden = true
+    }
+}
+
+function excluirSelecionados() {
+
+    swal({
+      title: "Você tem certeza que deseja excluir os itens selecionados?",
+      text: "Uma vez deletado, não será possível recuperar os dados excluídos.",
+      icon: "warning",
+      buttons: ['Não', 'Sim, quero excluir!'],
+      dangerMode: true,
+    })
+    .then((willDelete) => {
+      if (willDelete) {
+        let ckList = document.querySelectorAll("input[type=checkbox]:checked");
+        ckList.forEach(function(el) {
+            el.parentElement.parentElement.remove();
+        });
+        swal("Excluído!", {
+          icon: "success",
+        });
+      }
+    });
 }
 
 
