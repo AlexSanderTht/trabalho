@@ -276,18 +276,41 @@
     });
 
     // --------------------- Altert para notificar usuario do erro ---------------------//
-    function ActionCanceled(){
-        swal({
-            title: "Edição de configuração cancelada!",
-            icon: "error",
-            button: 'Fechar'
-        })
-        $('div.swal-modal').addClass('bordas')
-        $('div.swal-title').addClass('h4')
-        $('button.swal-button').addClass('btn btn-primary px-5 rounded-pill')
-        $('div.swal-text').addClass('text-center')
-        $('div.swal-footer').addClass('d-flex justify-content-center')
-        setTimeout(()=>{window.location.reload(true)}, 1500)
+    function DeleteRegisterPriceCabos(id_price_cabos){
+
+        $.ajax({
+                url: "/app/calc_cabos/price_cable/", // Caminho do Ajax
+                type: "DELETE", // http method
+                headers:{'X-CSRFToken':csrf[0].value},
+                dataType: "json",
+                data: {'id_price_cabos': JSON.stringify(id_price_cabos)}, // Envia form pela solicitação do POST
+                success: function (data) {
+                    document.getElementById('table_key_row_'+ `${id_price_cabos}`).innerHTML = ''
+                    swal({
+                        title: data['response'],
+                        icon: "success",
+                        button: 'Fechar'
+                    })
+                    $('div.swal-modal').addClass('bordas')
+                    $('div.swal-title').addClass('h4')
+                    $('button.swal-button').addClass('btn btn-primary px-5 rounded-pill')
+                    $('div.swal-text').addClass('text-center')
+                    $('div.swal-footer').addClass('d-flex justify-content-center')
+
+                },
+                failure: function () {
+                    swal({
+                        title: "Atenção!",
+                        text: "Algo deu errado ao Deletar o registro do banco de dados.",
+                        icon: "error",
+                        button: 'Fechar'
+                    })
+                    $('div.swal-modal').addClass('bordas')
+                    $('button.swal-button').addClass('btn btn-primary px-5 rounded-pill')
+                    $('div.swal-text').addClass('text-center')
+                    $('div.swal-footer').addClass('d-flex justify-content-center')
+                }
+            })
     }
 
     // --------------------- Altera Texto da tabela para select ---------------------//
@@ -400,7 +423,7 @@
             cell_responsavel.classList.add('text-primary')
             cell_revisao.classList.add('text-primary')
             cell_icone.innerHTML = `<i class="fa-solid fa-file-pen muda_cursor_hover text-center text-primary" onclick="SendValuesUpdateTable(`+ key +`)"></i>
-                                    <i class="fa-solid fa-circle-xmark muda_cursor_hover text-center text-danger pl-2" onclick="ActionCanceled()"></i>`
+                                    <i class="fa-solid fa-circle-xmark muda_cursor_hover text-center text-danger pl-2" onclick="DeleteRegisterPriceCabos(`+ key +`)"></i>`
         }
 
     }

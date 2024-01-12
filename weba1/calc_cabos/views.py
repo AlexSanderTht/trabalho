@@ -444,6 +444,11 @@ class PrecificarCabos(View):
         response = register_cables_pricing(dict_price, person.pk)
         return JsonResponse({'response': response})
 
+    def delete(self, request):
+        id_price_cabos = str(request.body).split('=')[-1].replace("\'", '')
+        TbCalcCabosPrice.objects.get(pk=id_price_cabos).delete()
+        return JsonResponse({'response': 'Dado Excluido!'})
+
 
 class CadastrarPlanilha(View):
 
@@ -451,12 +456,12 @@ class CadastrarPlanilha(View):
         person = return_person_by_login(request.session['user_info']['id_user'])
         file = upload(request.FILES.get('filesPriceXlSX'))
         task = plan_register_cables_pricing.delay(file, person.pk)
-        # task = plan_register_cables_pricing(file, person.pk)
+        #task = plan_register_cables_pricing(file, person.pk, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
     def get(self, request):
-        path = 'C:\\A1fer\\htdocs\\a1ferramentas\\weba1\\templates\\eletrica\\Template Precificação.xlsx'
+        path = 'C:\\A1fer\\htdocs\\a1ferramentas\\templates\\eletrica\\Template Precificação.xlsx'
         temp_file_xlsx = open(path, 'rb')
         return FileResponse(temp_file_xlsx, content_type='application/xlsx')
 
@@ -464,7 +469,7 @@ class CadastrarPlanilha(View):
 class DownloadTabelaDePrecos(View):
     def post(self, request):
         task = download_planilha_excel.delay()
-        # task = download_planilha_excel()
+        #task = download_planilha_excel(debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 

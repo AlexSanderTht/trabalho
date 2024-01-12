@@ -2058,13 +2058,15 @@ def plan_register_cables_pricing(self, file, person, debug=False):
     Esta função percorre o modelo Excel de precificações
     e cadastra os valores conforme a validação do preenchimento
     """
+    txt_tmp_path = os.path.join(create_path(), 'errors_precificacao_cabos.txt')
+    txt_of_errors = open(txt_tmp_path, 'w+')
     try:
         document = pandas.read_excel(file, header=4).dropna(axis=1, how='all')
     except:
         return {'status': 'erro', 'message': 'Não foi possível abrir o arquivo, pois esta diferente do padrão!'}
     default_columns = ['Seção nominal - mm²', 'Tipo do Cabo',
                        'Classe de isolamento', 'Material do Condutor',
-                       'Tipo de isolação_temperatura', 'Custo por metro (R$)']
+                       'Tipo de isolação temperatura', 'Custo por metro (R$)']
 
     if list(document.columns)[:len(default_columns)] != default_columns:
         return {'status': 'erro', 'message': 'O Cabeçalho do arquivo que você enviou não está conforme o padrão!'}
@@ -2100,8 +2102,10 @@ def plan_register_cables_pricing(self, file, person, debug=False):
                                             else np.nan for i in document['min_classe_isolamento_mt']]
         document['classe_isolamento'] = document['classe_isolamento_bt'].fillna(document['classe_isolamento_mt'])
     except:
-        return {'status': 'erro', 'message': 'A classe de isolação contém erros '
-                                             'verifique o preenchimento ortográfico da planilha e tente novamente!'}
+        txt_of_errors.write('A classe de isolação contém erros verifique o preenchimento ortográfico da planilha e tente novamente!')
+        txt_of_errors.write("\n\n ******************************************************* \n\n")
+        txt_of_errors.close()
+        return txt_tmp_path
     document['material_condutor'] = [str(i).upper() if str(i).upper() in mat_condutor else np.nan for i in
                                      document['Material do Condutor']]
     document['tipo_isol_temperatura'] = [i if i in list_tipo_isol_temp else np.nan
@@ -2111,41 +2115,49 @@ def plan_register_cables_pricing(self, file, person, debug=False):
     document_selected = document[['secao_cabo', 'tipo_cabo', 'classe_isolamento',
                                   'material_condutor', 'tipo_isol_temperatura', 'inputPrice']]
 
+    str_list = ''
     if document['secao_cabo'].isnull().any():
         nan_rows = document[document['secao_cabo'].isnull()]
         name_unique = [i.replace(',', '.') for i in nan_rows['secao_cabo_string'].unique()]
         str_list = 'Seção do cabo ' + ', '.join(name_unique)
         str_list += ' não encontrado, verifique a ortografia!'
-        return {'status': 'erro', 'message': str_list}
+        txt_of_errors.write(str_list)
+        txt_of_errors.write("\n\n ******************************************************* \n\n")
 
     if document_selected['tipo_cabo'].isnull().any():
         nan_rows = document_selected[document_selected['tipo_cabo'].isnull()]
         name_unique = [i.replace(',', '.') for i in nan_rows['secao_cabo'].unique()]
         str_list = 'Tipo do cabo para seção ' + ', '.join(name_unique)
         str_list += ' não encontrado, verifique a ortografia!'
-        return {'status': 'erro', 'message': str_list}
+        txt_of_errors.write(str_list)
+        txt_of_errors.write("\n\n ******************************************************* \n\n")
 
     if document_selected['material_condutor'].isnull().any():
         nan_rows = document_selected[document_selected['material_condutor'].isnull()]
         name_unique = [i.replace(',', '.') for i in nan_rows['secao_cabo'].unique()]
         str_list = 'Material do condutor para seção ' + ', '.join(name_unique)
         str_list += ' não encontrado, verifique a ortografia!'
-        return {'status': 'erro', 'message': str_list}
+        txt_of_errors.write(str_list)
+        txt_of_errors.write("\n\n ******************************************************* \n\n")
 
     if document_selected['tipo_isol_temperatura'].isnull().any():
         nan_rows = document_selected[document_selected['tipo_isol_temperatura'].isnull()]
         name_unique = [i.replace(',', '.') for i in nan_rows['secao_cabo'].unique()]
         str_list = 'Tipo de isolação/temperatura para seção ' + ', '.join(name_unique)
         str_list += ' não encontrado, verifique a ortografia!'
-        return {'status': 'erro', 'message': str_list}
+        txt_of_errors.write(str_list)
+        txt_of_errors.write("\n\n ******************************************************* \n\n")
 
     for index, row in document_selected.iterrows():
         register_cables_pricing(row.to_dict(), person)
 
         if not debug:
             progress.set_progress(2, 3, 'Salvando cadastros - ' + str(index) + ' de ' + str(len(document_selected.index)))
-
-    return {'status': 'success', 'message': 'Planilha cadastrada com sucesso!'}
+    txt_of_errors.close()
+    if not str_list:
+        return {'status': 'success', 'message': 'Planilha cadastrada com sucesso!'}
+    else:
+        return txt_tmp_path
 
 
 @shared_task(bind=True, name='calc_cabos.utils.download_planilha_excel')
@@ -2162,7 +2174,7 @@ def download_planilha_excel(self, debug=False):
                  for i in TbTipoCabosBt.objects.all()},
               **{i.pk: str(i.tb_ten_imt_tensao_min / 1000) + '/' + str(i.tb_ten_imt_tensao_max / 1000) + ' kV'
                  for i in TbTensaoIsolMt.objects.all()}}
-    df_prices_mt = pandas.DataFrame([(float(k.tb_sec_nc_mm2.replace(',', '.')),
+    df_prices_mt = pandas.DataFrame([(float(str(k.tb_sec_nc_mm2).replace(',', '.')),
                                       i.tb_calc_cabos_price_tipo_cabo,
                                       tensao_isol,
                                       i.tb_calc_cabos_price_mat_cond,
@@ -2170,12 +2182,11 @@ def download_planilha_excel(self, debug=False):
                                       i.tb_calc_cabos_price_custo_metro)
                                      for i in TbCalcCabosPrice.objects.all().order_by('tb_calc_cabos_price_secao',
                                                                                       '-tb_calc_cabos_price_rev')
-                                     for k in TbSecaoNominalCabos.objects.filter(tb_sec_id=i.tb_calc_cabos_price_secao)
+                                     for k in TbSecaoNominalCabos.objects.filter(tb_sec_nc_id=int(i.tb_calc_cabos_price_secao))
                                      for key, tensao_isol in tensao.items() if key == i.tb_calc_cabos_price_cl_isol])
-
     all_prices = df_prices_mt.drop_duplicates(subset=[0, 1, 2, 3, 4], keep='first')
     df_sorted = all_prices.sort_values(by=[0], ascending=True).reset_index(drop=True)
-    path_template = 'C:\\A1fer\\htdocs\\a1ferramentas\\weba1\\templates\\eletrica\\Template Precificação.xlsx'
+    path_template = 'C:\\A1Fer\\htdocs\\a1ferramentas\\templates\\eletrica\\Template Precificação.xlsx'
     tmp = create_path()  # cria pasta temporaria
 
     if not debug:
