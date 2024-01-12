@@ -1,6 +1,6 @@
 {% load static %}
-<div class="modal fade bd-example-modal-xl" id="modal_de_para_tampas" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-lg" role="document">
+<div class="modal fade bd-example-modal-xl" id="modal_de_para_tampas" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl" role="document">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">DePara</h5>
@@ -20,6 +20,7 @@
           </div>
 
           <div class="row ml-1 mt-1" hidden>
+
               <div class="col-4 border-left border-bottom border-top">
                   <label>Código:</label>
                   <input class="form-control mb-2" type="text" id="lst_mat_de_para_tampas_cod">
@@ -50,6 +51,7 @@
                   <table class="mb-1 w-100" title="CTRL + V Para colar sua seleção!!" id="lst_mat_table_de_para">
                       <thead>
                           <tr>
+                              <th class="text-center">#</th>
                               <th class="text-center">Código</th>
                               <th class="text-center">Código Tampa</th>
                               <th class="text-center">Código Presilha</th>
@@ -82,8 +84,15 @@
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-warning" onclick="SaveDeParaTampasLstMat()">Salvar</button>
-        <button type="button" class="btn btn-warning" data-dismiss="modal">Fechar</button>
+          <div class="col-3">
+              <button type="button" class="btn btn-danger ml-2" onclick="excluirSelecionados()">Excluir Selecionados</button>
+          </div>
+
+        <div class="col-9 justify-content-end" style="display: flex">
+            <button type="button" class="btn btn-warning mr-2" onclick="SaveDeParaTampasLstMat()">Salvar</button>
+            <button type="button" class="btn btn-warning" data-dismiss="modal">Fechar</button>
+        </div>
+
       </div>
     </div>
   </div>

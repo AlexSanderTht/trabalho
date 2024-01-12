@@ -1611,9 +1611,7 @@ border: transparent;
 .hover_table_depara_tampa:hover{
     cursor: pointer;
     opacity: 0.5;
-    border-left: 2px dashed black;
-    border-right: 2px dashed black;
-    border-bottom: 2px dashed black;
+    border: 1px dashed gray;
 }
 
 
