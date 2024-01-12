@@ -3591,7 +3591,8 @@ class MemorialCalculoPDF(View):
                 id_rs = TbLigRegistrosSaida.objects.filter(tb_lig_rs_id_lig=id_lig)
                 if id_rs:
                     id_lig_rs_id = id_rs[0].tb_lig_rs_id_rs
-                    id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_lig_rs_id)
+                    id_memor = md_calccabos.TbCalcCabosRegistroSaida.objects.get(tb_calc_rs_id=id_lig_rs_id)
+                    id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_memor.tb_calc_rs_id_memorial_calc.pk)
                     path_memorial = id_memorial[0].tb_mem_calc_path_file
                     list_files.append(path_memorial)
         task = convert_excel_file_to_pdf_memorial.delay(list_files, os_num, capa)
@@ -3837,7 +3838,7 @@ class MemorialCalculoExcel(View):
         os_num = request.COOKIES['OS']
         list_files = []
         ObjOS = TbOsProjeto.objects.get(tb_os_p_num=os_num)
-        equip = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=ObjOS.tb_os_p_id)
+        equip = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=ObjOS)
         for i in equip:
             id_equip = TbEquipEletric.objects.get(tb_eq_ele_id=i.pk)
             lig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=id_equip.pk)
@@ -3846,7 +3847,8 @@ class MemorialCalculoExcel(View):
                 id_rs = TbLigRegistrosSaida.objects.filter(tb_lig_rs_id_lig=id_lig)
                 if id_rs:
                     id_lig_rs_id = id_rs[0].tb_lig_rs_id_rs
-                    id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_lig_rs_id)
+                    id_memor = md_calccabos.TbCalcCabosRegistroSaida.objects.get(tb_calc_rs_id=id_lig_rs_id)
+                    id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_memor.tb_calc_rs_id_memorial_calc.pk)
                     path_memorial = id_memorial[0].tb_mem_calc_path_file
                     list_files.append(path_memorial)
         task = gera_book_excel_memorial.delay(list_files)
