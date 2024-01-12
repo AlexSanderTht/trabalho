@@ -2109,7 +2109,7 @@ def plan_register_cables_pricing(self, file, person, debug=False):
     document['material_condutor'] = [str(i).upper() if str(i).upper() in mat_condutor else np.nan for i in
                                      document['Material do Condutor']]
     document['tipo_isol_temperatura'] = [i if i in list_tipo_isol_temp else np.nan
-                                         for i in document['Tipo de isolação_temperatura']]
+                                         for i in document['Tipo de isolação temperatura']]
     document.rename(columns={'Custo por metro (R$)': 'inputPrice'}, inplace=True)
 
     document_selected = document[['secao_cabo', 'tipo_cabo', 'classe_isolamento',
