@@ -826,7 +826,7 @@ class A1FlexAvancarR0R1(View):
 
         StatusPendency = TbStatusPendencyFlex.objects.get(tb_spf_name="ACEITO")
         PendencylogAntigo = TbPendencyFlexLogs.objects.get(tb_pdf_log_id_pdf=PendencyAntigo)
-        PendencyLog = TbPendencyFlexLogs(tb_pdf_log_id_spf=StatusPendency, tb_pdf_log_id_pdf=Pendency, tb_pdf_log_id_per_request=PendencylogAntigo.tb_pdf_log_id_per_request, tb_pdf_log_time_request=datetime.now(TUTC), tb_pdf_log_obs_request=PendencylogAntigo.tb_pdf_log_obs_request)
+        PendencyLog = TbPendencyFlexLogs(tb_pdf_log_id_spf=StatusPendency, tb_pdf_log_id_pdf=Pendency, tb_pdf_log_id_per_request=PendencylogAntigo.tb_pdf_log_id_per_request, tb_pdf_log_id_per_solver=PendencylogAntigo.tb_pdf_log_id_per_solver, tb_pdf_log_time_request=datetime.now(TUTC), tb_pdf_log_obs_request=PendencylogAntigo.tb_pdf_log_obs_request)
         PendencyLog.save()
 
         return JsonResponse({'dt': 'Dados Atualizados!'})
