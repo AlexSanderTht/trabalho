@@ -109,15 +109,10 @@
         width: 100%;
         background-color: white
     }
-
     .btnAcoes {
         max-height: 18px;
         padding: 0 !important;
         font-size: 85% !important;
-    }
-
-    .LarguraHead {
-        width: calc(100% - 17px) !important;
     }
 
     hr {
@@ -347,6 +342,32 @@
             </div>
         </div>
     </div>
+</div>
+
+<div class="modal fade" id="ModalHistoricoRequisicao" tabindex="-1" role="dialog" aria-labelledby="ModalLabel" aria-hidden="true">
+   <div class="modal-dialog modal-dialog-centered modal-lg" role="document" style="width: 100%; max-width: 1250px">
+       <div class="modal-content">
+           <div class="modal-header">
+               <h5 class="modal-title" id="TituloHistoricoRequisicao"></h5>
+               <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                   <span aria-hidden="true">&times;</span>
+               </button>
+           </div>
+           <div class="modal-body">
+               {% csrf_token %}
+               <div class="input-group mb-3">
+                   <div id="ModalHistoricoTabela" style="margin-bottom: 50px"></div>
+                   <div class="modal-footer" style="width: 100%">
+                       <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;"
+                               data-dismiss="modal">
+                           Fechar
+                       </button>
+                   </div>
+
+               </div>
+           </div>
+       </div>
+   </div>
 </div>
 <div class="modal fade" id="ModalAcaoRequisicao" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
      aria-hidden="true">
