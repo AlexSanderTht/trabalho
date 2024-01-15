@@ -241,6 +241,7 @@ def calc_cabos_mt(rev_control=False, **kwargs):
                     ref_calc = ref
                     calculo_tensao_feito = True
                     kwargs['ref'] = ref
+                    dados_saida_tensao['criterio'] = criterio
                     dados_saida_tensao['num_cond'] = num_condutores
                     dados_saida_tensao['corrente_calculada'] = corrente_calculada
                     dados_saida_tensao['secao_calculada'] = secao_calculada
@@ -361,7 +362,7 @@ def calc_cabos_mt(rev_control=False, **kwargs):
 def return_dados_saida_calculo_mt(dados_saida_corrente: dict, dados_saida_tensao: dict, dados_saida_cc: dict):
     dados_final = copy.deepcopy(dados_saida_cc)
     if (dados_saida_tensao['secao_calculada'].tb_sec_nc_mm2 > dados_saida_corrente['secao_calculada'].tb_sec_nc_mm2 and dados_saida_tensao['secao_calculada'].tb_sec_nc_mm2 > dados_saida_cc['secao_calculada'].tb_sec_nc_mm2) and (dados_saida_tensao['num_cond'] == dados_saida_corrente['num_cond'] == 1): # I
-        dados_final['criterio'] = criterio_queda_tensao
+        dados_final['criterio'] = dados_saida_tensao['criterio']
         dados_final['secao_calculada'] = dados_saida_tensao['secao_calculada']
     elif (dados_saida_corrente['secao_calculada'].tb_sec_nc_mm2 > dados_saida_tensao['secao_calculada'].tb_sec_nc_mm2) and (dados_saida_cc['secao_calculada'].tb_sec_nc_mm2 < dados_saida_corrente['secao_calculada'].tb_sec_nc_mm2) and (dados_saida_tensao['num_cond'] == dados_saida_corrente['num_cond'] == 1): # II
         dados_final['criterio'] = criterio_conducao_corrente
@@ -376,7 +377,7 @@ def return_dados_saida_calculo_mt(dados_saida_corrente: dict, dados_saida_tensao
         dados_final['criterio'] = criterio_queda_tensao
         dados_final['secao_calculada'] = dados_saida_tensao['secao_calculada']
     elif(dados_saida_tensao['secao_calculada'].tb_sec_nc_mm2 > dados_saida_cc['secao_calculada'].tb_sec_nc_mm2) and (dados_saida_tensao['secao_calculada'].tb_sec_nc_mm2 > dados_saida_corrente['secao_calculada'].tb_sec_nc_mm2) and (dados_saida_corrente['num_cond'] > dados_saida_tensao['num_cond'] ):#V
-        dados_final['criterio'] = criterio_queda_tensao
+        dados_final['criterio'] = dados_saida_tensao['criterio']
         dados_final['num_cond'] = dados_saida_corrente['num_cond']
         dados_final['secao_calculada'] = dados_saida_tensao['secao_calculada']
     elif (dados_saida_cc['secao_calculada'].tb_sec_nc_mm2 > dados_saida_tensao['secao_calculada'].tb_sec_nc_mm2) and (dados_saida_cc['secao_calculada'].tb_sec_nc_mm2 > dados_saida_corrente['secao_calculada'].tb_sec_nc_mm2) and (dados_saida_corrente['num_cond'] > dados_saida_tensao['num_cond'] ):  # VI
