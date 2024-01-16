@@ -389,6 +389,7 @@ def return_dados_saida_calculo_mt(dados_saida_corrente: dict, dados_saida_tensao
         dados_final['num_cond'] = dados_saida_tensao['num_cond']
         dados_final['secao_calculada'] = dados_saida_cc['secao_calculada']
     else: # VIII
+        dados_final['secao_calculada'] = dados_saida_corrente['secao_calculada']
         dados_final['criterio'] = criterio_conducao_corrente
         dados_final['num_cond'] = dados_saida_tensao['num_cond']
         dados_final['secao_calculada'] = dados_saida_cc['secao_calculada']
