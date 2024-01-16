@@ -318,7 +318,6 @@ def calc_cabos_mt(rev_control=False, **kwargs):
                 dados_de_saida['reatancia'] = resistencia.tb_reca_mt_reatancia
                 dados_de_saida['tensao_nominal'] = round(percent_delta_tensao_sem_partida, 2)
                 dados_de_saida['tensao_partida'] = round(percent_delta_tensao_com_partida, 2)
-                #dados_de_saida['secao_calculada'] = dados_saida_tensao['secao_calculada'].tb_sec_nc_mm2
 
             else:
                 return {'data': f'ERRO INTERNO', 'status': False}
@@ -347,19 +346,28 @@ def calc_cabos_mt(rev_control=False, **kwargs):
         return {'data': id_return, 'status': True}
     else:
         mensagem_adicional = ''
+        criterio = ''
         if not calculo_cc_feito:
-            criterio = criterio_conducao_corrente
-            mensagem_adicional = 'Aumente a seção máxima e/ou aumente o número de condutores por fase.'
+            criterio += criterio_conducao_corrente
+            mensagem_adicional += 'Aumente a seção máxima e/ou aumente o número de condutores por fase.\n'
         if not calculo_tensao_feito:
-            criterio = criterio_queda_tensao
-            mensagem_adicional = 'Verifique se a queda de tensão setada é a correta ou se a seção máxima está configurada corretamente.'
+            criterio += criterio_queda_tensao
+            mensagem_adicional += 'Verifique se a queda de tensão setada é a correta ou se a seção máxima está configurada corretamente.\n'
         if not calculo_cc_feito:
-            criterio = criterio_queda_tensao
-            mensagem_adicional = 'Verifique o valor setado para a Corrente de curto e/ou o tempo de curto.'
-        return {'data': f'Calculo não foi feito, critério: ´{criterio}´\n {mensagem_adicional}', 'status': False}
+            criterio += criterio_queda_tensao
+            mensagem_adicional += 'Verifique o valor setado para a Corrente de curto e/ou o tempo de curto.\n'
+
+        return {'data': f'Calculo não foi feito, critério (s): ´{criterio}´\n {mensagem_adicional}', 'status': False}
 
 
 def return_dados_saida_calculo_mt(dados_saida_corrente: dict, dados_saida_tensao: dict, dados_saida_cc: dict):
+    """
+    Função para definir critério de saída da calculadora de MT
+    :param dados_saida_corrente: dict() dados calculados para atender o critério de ampacidade
+    :param dados_saida_tensao: dict() dados calculados para atender o critério de tensão
+    :param dados_saida_cc: dict() dados calculados para atender o critério de curto
+    :return: dict() dados com critérios já corrigidos.
+    """
     dados_final = copy.deepcopy(dados_saida_cc)
     if (dados_saida_tensao['secao_calculada'].tb_sec_nc_mm2 > dados_saida_corrente['secao_calculada'].tb_sec_nc_mm2 and dados_saida_tensao['secao_calculada'].tb_sec_nc_mm2 > dados_saida_cc['secao_calculada'].tb_sec_nc_mm2): # I
         #caso para o número de condutores = 1 e seção da tensão maior que todas as outras seções
@@ -388,7 +396,6 @@ def return_dados_saida_calculo_mt(dados_saida_corrente: dict, dados_saida_tensao
         dados_final['num_cond'] = dados_saida_tensao['num_cond']
 
     return dados_final
-
 
 
 def calc_cabos_bt(rev_control=False, *args, **kwargs):
