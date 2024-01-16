@@ -747,8 +747,8 @@ def calc_cabos_bt(rev_control=False, *args, **kwargs):
             if not rev_control:
                 ObjProj = TbProjeto.objects.get(pk=datas_entrada['project'])
                 ObjCalc = register_calc_in_proj(ObjProj, ObjDadosSaida)
-            path_arq = fill_excel_calc_br(ObjDadosSaida, tem_motor, ObjCalc) if not rev_control else fill_excel_calc_br(
-                ObjDadosSaida, tem_motor, ObjCalc, rev_control, id_lig=datas_entrada['id_lig'])
+            path_arq = fill_excel_calc_br(ObjDadosSaida, tem_motor, ObjCalc, projeto=datas_entrada['project']) if not rev_control else fill_excel_calc_br(
+                ObjDadosSaida, tem_motor, ObjCalc, rev_control, id_lig=datas_entrada['id_lig'], projeto=datas_entrada['project'])
             ObjMemorialCalc = TbMemorialCalculo(tb_mem_calc_path_file=path_arq)
             ObjMemorialCalc.save()
             ObjDadosSaida.tb_calc_rs_id_memorial_calc = ObjMemorialCalc
@@ -927,6 +927,9 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
     projeto = '-'
     if ObjCalculo:
         projeto = ObjCalculo.tb_calculos_id_proj.tb_proj_nome
+    else:
+        if 'projeto' in kwargs.keys():
+            projeto = kwargs['projeto']
     if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_os:
         os_num = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_os
         os_num = str(os_num).split(',')[0].split('.')[0]

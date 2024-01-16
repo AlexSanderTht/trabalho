@@ -4210,6 +4210,7 @@ def create_dict_calc_cabos_bt(ObjLig: TbLigacao, ObjConfigCC: TbConfigCalcCabosB
             'os': ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p.tb_os_p_num,
             'area': find_area_sub_area_by_os_tag(ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p,
                                                  ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag)[first_element_list],
+            'project': ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p.tb_os_p_projeto,
             'id_maneira_instalacao': ObjConfigCC.tb_c_cc_bt_id_modo_instal,
             'id_sistema': ObjConfigCC.tb_c_cc_bt_id_sistema,
             'material_condutor': ObjConfigCC.tb_c_cc_bt_material_cond,
