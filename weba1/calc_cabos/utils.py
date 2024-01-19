@@ -346,18 +346,18 @@ def calc_cabos_mt(rev_control=False, **kwargs):
         return {'data': id_return, 'status': True}
     else:
         mensagem_adicional = ''
-        criterio = ''
-        if not calculo_cc_feito:
-            criterio += criterio_conducao_corrente
+        criterio = list()
+        if not calculo_corrente_feito:
+            criterio.append(criterio_conducao_corrente)
             mensagem_adicional += 'Aumente a seção máxima e/ou aumente o número de condutores por fase.\n'
         if not calculo_tensao_feito:
-            criterio += criterio_queda_tensao
+            criterio.append(criterio_queda_tensao)
             mensagem_adicional += 'Verifique se a queda de tensão setada é a correta ou se a seção máxima está configurada corretamente.\n'
         if not calculo_cc_feito:
-            criterio += criterio_queda_tensao
+            criterio.append(criterio_curto_circuito)
             mensagem_adicional += 'Verifique o valor setado para a Corrente de curto e/ou o tempo de curto.\n'
 
-        return {'data': f'Calculo não foi feito, critério (s): ´{criterio}´\n {mensagem_adicional}', 'status': False}
+        return {'data': f'Calculo não foi feito, critério (s): ´{" e ".join(criterio)}´\n{mensagem_adicional}', 'status': False}
 
 
 def return_dados_saida_calculo_mt(dados_saida_corrente: dict, dados_saida_tensao: dict, dados_saida_cc: dict):
