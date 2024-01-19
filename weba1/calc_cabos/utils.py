@@ -380,7 +380,8 @@ def return_dados_saida_calculo_mt(dados_saida_corrente: dict, dados_saida_tensao
             dados_final['secao_calculada'] = dados_saida_cc['secao_calculada']
         else: # caso onde a seção do curto é maior mas o número de condutores é diferente de 1, nesse ponto pega o número de condutores maior.
             dados_final['criterio'] = criterio_curto_circuito
-            dados_final['secao_calculada'] = dados_saida_tensao['secao_calculada'] if dados_saida_tensao['secao_calculada'].tb_sec_nc_mm2>  dados_saida_corrente['secao_calculada'].tb_sec_nc_mm2 else dados_saida_corrente['secao_calculada']
+            dados_final['secao_calculada'] = dados_saida_cc['secao_calculada']
+            dados_final['num_cond'] = dados_saida_tensao['num_cond'] if dados_saida_tensao['num_cond'] > dados_saida_corrente['num_cond'] else dados_saida_corrente['num_cond']
     elif (dados_saida_corrente['secao_calculada'].tb_sec_nc_mm2 == dados_saida_tensao['secao_calculada'].tb_sec_nc_mm2) and (dados_saida_corrente['secao_calculada'].tb_sec_nc_mm2 > dados_saida_cc['secao_calculada'].tb_sec_nc_mm2) : # III
         # caso onde a seção de corrente é igual a da tensão mas a seção de corrente é maior que a de CC
         if (dados_saida_tensao['num_cond'] == dados_saida_corrente['num_cond']):
