@@ -200,8 +200,13 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
             internal_dict = dict_itens_exists[sheet_names]
             origem_tag = revi.tb_rev_lc_origem
             if origem_tag in internal_dict:
-                internal_dict[origem_tag].append(
-                    f"{revi.tb_rev_lc_destino}%%{revi.tb_rev_lc_circuito}")
+                cabo_exists_in_actual_rev = False
+                for tag_cabo_destino in internal_dict[origem_tag]:
+                    if f"{revi.tb_rev_lc_destino}%%{revi.tb_rev_lc_circuito}" in tag_cabo_destino:
+                        cabo_exists_in_actual_rev = True
+                if not cabo_exists_in_actual_rev:
+                    internal_dict[origem_tag].append(
+                        f"{revi.tb_rev_lc_destino}%%{revi.tb_rev_lc_circuito}")
             else:
                 internal_dict[origem_tag] = [
                     f"{revi.tb_rev_lc_destino}%%{revi.tb_rev_lc_circuito}"]
@@ -293,7 +298,7 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
                         cell_content = sheet_working.cell(column=map_index_cols_export_lc[col], row=line_insert_values)
                         if dict_actual_cabo[col] != dict_rev_cabo[col]:
                             cell_content.fill = bg_color_origem
-                        cell_content.value = dict_rev_cabo[col]
+                        cell_content.value = dict_actual_cabo[col]
                         cell_content.border = format_border
                         cell_content.font = format_str_content
                         cell_content.alignment = align_cells
