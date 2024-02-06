@@ -265,11 +265,11 @@ function RetornaNotaPorData(Data, SistemasFiltro)
             NotaEXP = 1;
         }
 
-        if (WorkSystems[i].tb_wsf_freq_1 >= ActiveOS.tb_faso_meta_frequencia + 1)
+        if (WorkSystems[i].tb_wsf_freq_1 >= ActiveOS.tb_faso_meta_frequencia)
         {
             NotaF1 = 2;
         }
-        else if (WorkSystems[i].tb_wsf_freq_1 < ActiveOS.tb_faso_meta_frequencia + 1 && WorkSystems[i].tb_wsf_freq_1 >= ActiveOS.tb_faso_meta_frequencia)
+        else if (WorkSystems[i].tb_wsf_freq_1 < ActiveOS.tb_faso_meta_frequencia && WorkSystems[i].tb_wsf_freq_1 >= ActiveOS.tb_faso_meta_frequencia - 1)
         {
             NotaF1 = 1;
         }
@@ -504,11 +504,11 @@ function CriarIndicadorQualidade(LinhasFiltradas, StatusF3, StatusF4)
 
 
 
-        if (WorkSystems[i].tb_wsf_freq_1 >= ActiveOS.tb_faso_meta_frequencia + 1)
+        if (WorkSystems[i].tb_wsf_freq_1 >= ActiveOS.tb_faso_meta_frequencia)
         {
             NotaF1 = 2;
         }
-        else if (WorkSystems[i].tb_wsf_freq_1 < ActiveOS.tb_faso_meta_frequencia + 1 && WorkSystems[i].tb_wsf_freq_1 >= ActiveOS.tb_faso_meta_frequencia)
+        else if (WorkSystems[i].tb_wsf_freq_1 < ActiveOS.tb_faso_meta_frequencia && WorkSystems[i].tb_wsf_freq_1 >= ActiveOS.tb_faso_meta_frequencia - 1)
         {
             NotaF1 = 1;
         }
@@ -1178,11 +1178,11 @@ function CriarTabelaDetalhesSistemas(SistemasFiltro, StatusF0, StatusF1, StatusF
                     NotaEXP = 1
                 }
     
-                if (WorkSysFlex.tb_wsf_freq_1 >= ActiveOS.tb_faso_meta_frequencia + 1)
+                if (WorkSysFlex.tb_wsf_freq_1 >= ActiveOS.tb_faso_meta_frequencia)
                 {
                     NotaF1 = 2
                 }
-                else if (WorkSysFlex.tb_wsf_freq_1 < ActiveOS.tb_faso_meta_frequencia + 1 && WorkSysFlex.tb_wsf_freq_1 >= ActiveOS.tb_faso_meta_frequencia)
+                else if (WorkSysFlex.tb_wsf_freq_1 < ActiveOS.tb_faso_meta_frequencia && WorkSysFlex.tb_wsf_freq_1 >= ActiveOS.tb_faso_meta_frequencia - 1)
                 {
                     NotaF1 = 1
                 }
