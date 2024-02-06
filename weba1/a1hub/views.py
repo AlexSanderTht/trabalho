@@ -397,7 +397,7 @@ class TaskHitoric(View):
                                    if user_info_id != i.tb_hist_task_id_person else 'Você')
 
                     # Busca tipos de arquivo compativel para downloada
-                    type_file = any(ext in task_result.result for ext in ['.zip', '.xlsx', '.pdf'])
+                    type_file = any(ext in task_result.result for ext in ['.zip', '.xlsx', '.pdf', '.txt'])
 
                     # Adiciona as informações úteis a lista
                     historic.append(

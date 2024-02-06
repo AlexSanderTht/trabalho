@@ -126,10 +126,11 @@
       }
     .table-hover thead tr:hover th, .table-hover tbody tr:hover td {
         background-color: #ffc107;
-    }}
+    }
 
-
-      .TabelaFlex tr:nth-child(odd){background-color: #f2f2f2;}
+    .TabelaFlex tr:nth-child(odd) {
+        /* background-color: #f2f2f2; */
+    }
 
       .TabelaFlex td:hover {
         background-color: #ddd;
@@ -150,9 +151,6 @@
 .table-container {
     height: 10em;
 }
-    .LarguraHead {
-        width: calc(100% - 17px) !important;
-    }
 table {
     display: flex;
     flex-flow: column;
@@ -393,9 +391,9 @@ table tbody tr {
                     </div>
                     <!--Fim tabela 2-->
                     <div style="margin-top: 5px;">
-                        <a href="/app/flexibilidade/flxdashExcel/{{ os }}/" style="margin-left: auto; margin-right: auto; display: flex; ">
-                            <button type="button" class="btn btn-info" style="margin-left: auto; margin-right: auto;">Exportar Relatório</button>
-                        </a>
+                        <button type="button" class="btn btn-info" style="margin-left: auto; margin-right: auto; display: flex;" onclick="location.href='/app/flexibilidade/flxdashExcel/{{ os }}/'">Exportar Relatório</button>
+                        <!-- <a href="/app/flexibilidade/flxdashExcel/{{ os }}/" style="margin-left: auto; margin-right: auto; display: flex; ">
+                        </a> -->
                     </div>
                     
                     <br><br>

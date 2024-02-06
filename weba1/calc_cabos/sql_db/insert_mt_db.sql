@@ -54,8 +54,8 @@ values
 ('Autossustentado', 'Cabo multiplexado, autossustentado ao ar livre', '7', 'A1', 'A2', 'MI7'),
 ('Canaleta Fechada(Just)', 'Cabos unipolares justapostos (na horizontal ou em trifólio) e cabos tripolares em canaletas fechadas no solo', '8', 'C', NULL, 'MI8'),
 ('Canaleta Fechada(Espa)', 'Cabos unipolares espaçados em canaletas fechadas no solo', '9', 'D', NULL, 'MI9'),
-('Eletroduto ar livre(Just)', 'Cabos unipolares justapostos (na horizontal ou em trifolio) em eletroduto ao ar livre', '10', 'E', NULL, 'MI10'),
-('Eletroduto ar livre(Espa)', 'Cabos tripolares em eletroduto ao ar Iivre', '11', 'E', NULL, 'MI11'),
+('Eletroduto ar livre(UNIP)', 'Cabos unipolares justapostos (na horizontal ou em trifolio) em eletroduto ao ar livre', '10', 'E', NULL, 'MI10'),
+('Eletroduto ar livre(TRIP)', 'Cabos tripolares em eletroduto ao ar Iivre', '11', 'E', NULL, 'MI11'),
 ('Eletroduto enterrado(Cabos Unip.)', 'Cabos unipolares em eletroduto diretamente enterrado', '12', 'F1', NULL, 'MI12'),
 ('Eletroduto enterrado(Cabos Trip.)', 'Cabos tripolares em eletroduto diretamente enterrado', '13', 'F1', NULL, 'MI13'),
 ('Eletroduto em concreto e enterrado(Cabos Unip.)', 'Cabos unipolares em eletroduto embutido em concreto e eterrado no solo', '14', 'F2', NULL, 'MI14'),
@@ -67,6 +67,37 @@ values
 ('Diretamente enterrado (Tripolar)', 'Cabo tripolar diretamente enterrado', '20', 'H', NULL, 'MI20'),
 ('Diretamente enterrado (Espaçado)', 'Cabos unipolares espaçados, diretamente enterrados', '21', 'I', NULL, 'MI21')
 ;
+
+-- 0x0001 -> unipolar just
+-- 0x0010 -> tripolar
+-- 0x0100 -> unipolar D
+-- 0x1000 -> unipolar
+
+insert into tb_modo_tipo_cabo_mt(tb_mod_tc_id_mod_inst_mt, tb_mod_tc_hex)
+values
+((select tb_mod_inst_mt_id from tb_modo_instalacao_mt where tb_modo_instalacao_mt.tb_mod_inst_mt_nome ='Bandeja Perfurada(Just)'), 3),
+((select tb_mod_inst_mt_id from tb_modo_instalacao_mt where tb_modo_instalacao_mt.tb_mod_inst_mt_nome ='Bandeja Perfurada(Espa)'), 4),
+((select tb_mod_inst_mt_id from tb_modo_instalacao_mt where tb_modo_instalacao_mt.tb_mod_inst_mt_nome ='Sobre suportes(Just)'), 3),
+((select tb_mod_inst_mt_id from tb_modo_instalacao_mt where tb_modo_instalacao_mt.tb_mod_inst_mt_nome ='Sobre suportes(Espa)'), 4),
+((select tb_mod_inst_mt_id from tb_modo_instalacao_mt where tb_modo_instalacao_mt.tb_mod_inst_mt_nome ='Leito(Just)'), 3),
+((select tb_mod_inst_mt_id from tb_modo_instalacao_mt where tb_modo_instalacao_mt.tb_mod_inst_mt_nome ='Leito(Espa)'), 4),
+((select tb_mod_inst_mt_id from tb_modo_instalacao_mt where tb_modo_instalacao_mt.tb_mod_inst_mt_nome ='Autossustentado'),  2),
+((select tb_mod_inst_mt_id from tb_modo_instalacao_mt where tb_modo_instalacao_mt.tb_mod_inst_mt_nome ='Canaleta Fechada(Just)'), 3),
+((select tb_mod_inst_mt_id from tb_modo_instalacao_mt where tb_modo_instalacao_mt.tb_mod_inst_mt_nome ='Canaleta Fechada(Espa)'), 4),
+((select tb_mod_inst_mt_id from tb_modo_instalacao_mt where tb_modo_instalacao_mt.tb_mod_inst_mt_nome ='Eletroduto ar livre(UNIP)'), 1),
+((select tb_mod_inst_mt_id from tb_modo_instalacao_mt where tb_modo_instalacao_mt.tb_mod_inst_mt_nome ='Eletroduto ar livre(TRIP)'), 2),
+((select tb_mod_inst_mt_id from tb_modo_instalacao_mt where tb_modo_instalacao_mt.tb_mod_inst_mt_nome ='Eletroduto enterrado(Cabos Unip.)'), 1),
+((select tb_mod_inst_mt_id from tb_modo_instalacao_mt where tb_modo_instalacao_mt.tb_mod_inst_mt_nome ='Eletroduto enterrado(Cabos Trip.)'), 2),
+((select tb_mod_inst_mt_id from tb_modo_instalacao_mt where tb_modo_instalacao_mt.tb_mod_inst_mt_nome ='Eletroduto em concreto e enterrado(Cabos Unip.)'), 8),
+((select tb_mod_inst_mt_id from tb_modo_instalacao_mt where tb_modo_instalacao_mt.tb_mod_inst_mt_nome ='Eletroduto em concreto e enterrado(Cabos Trip.)'), 2),
+((select tb_mod_inst_mt_id from tb_modo_instalacao_mt where tb_modo_instalacao_mt.tb_mod_inst_mt_nome ='Eletrodutos enterrados e espaçados'), 8),
+((select tb_mod_inst_mt_id from tb_modo_instalacao_mt where tb_modo_instalacao_mt.tb_mod_inst_mt_nome ='Banco de dutos(1 cabo unipolar p/ duto)'), 8),
+((select tb_mod_inst_mt_id from tb_modo_instalacao_mt where tb_modo_instalacao_mt.tb_mod_inst_mt_nome ='Diretamente enterrado (Plan Just)'), 1),
+((select tb_mod_inst_mt_id from tb_modo_instalacao_mt where tb_modo_instalacao_mt.tb_mod_inst_mt_nome ='Diretamente enterrado (Trifolio)'), 1),
+((select tb_mod_inst_mt_id from tb_modo_instalacao_mt where tb_modo_instalacao_mt.tb_mod_inst_mt_nome ='Diretamente enterrado (Tripolar)'), 2),
+((select tb_mod_inst_mt_id from tb_modo_instalacao_mt where tb_modo_instalacao_mt.tb_mod_inst_mt_nome ='Diretamente enterrado (Espaçado)'), 4)
+;
+
 
 insert into tb_fator_correcao_temperatura_mt(tb_fat_cort_mt_material_isol, tb_fat_cort_mt_temperatura, tb_fat_cort_mt_fator, tb_fat_cort_mt_ambiente)
 values

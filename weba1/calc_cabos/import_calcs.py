@@ -155,13 +155,13 @@ def verify_if_datas_template_correct_mt(df_datas_import: pd.DataFrame):
         if not False in tipo_carga_correct.values() and not False in blind_ent_correct.values() and not False in classe_tensao_correct.values():
             if not df_datas_import.empty:
                 for index, row in df_datas_import.iterrows():
-                    list_not_nulls = columns_mt_not_null_alimentador
+                    list_not_nulls = columns_mt_not_null_alimentador.copy()
                     if row[import_mt_col_tipo_carga] == 'MOTOR':
                         list_not_nulls = columns_mt_not_null_motor
                     if row[import_mt_col_blind_enterrada] == 'SIM':
                         list_not_nulls.append(import_mt_col_icc_terra)
                         list_not_nulls.append(import_mt_col_tempo_icc_terra)
-                    error_in_row = {col: False if row[col] else True for col in list_not_nulls}
+                    error_in_row = {col: False if (row[col] != 0 and row[col] != None and row[col] != '') else True for col in list_not_nulls}
                     if True in list(error_in_row.values()):
                         error = True
                         msg_return = f"Verifique sua planilha pois está faltando preencher os seguintes campos em {row[import_mt_col_circuito]}: " \
@@ -172,18 +172,13 @@ def verify_if_datas_template_correct_mt(df_datas_import: pd.DataFrame):
                         mref = ObjModoInstall.tb_mod_inst_mt_ref if row[import_mt_col_exp] == 'NÃO' else ObjModoInstall.tb_mod_inst_mt_ref_sol
                         ObjMRef = TbMetodoRefMt.objects.get(tb_met_ref_mt_nome=mref)
                         tipos_cabo = []
-                        if bool(ObjMRef.tb_met_ref_mt_unip_espacado):
-                            tipos_cabo.append('2D')
-                            tipos_cabo.append('13cm')
-                            tipos_cabo.append('20cm')
-                        if bool(ObjMRef.tb_met_ref_mt_unip_justaposto):
-                            tipos_cabo.append('Just')
-                            tipos_cabo.append('Trif')
-                        if bool(ObjMRef.tb_met_ref_mt_tripolar):
-                            tipos_cabo.append('Trip')
+                        tipos_cabo.append('UNIPOLAR D')
+                        tipos_cabo.append('UNIPOLAR')
+                        tipos_cabo.append('TRIPOLAR')
+                        tipos_cabo.append('UNIPOLAR JUST')
                         if not row[import_mt_col_tipo_cabo] in tipos_cabo:
                             error = True
-                            msg_return = f"{row[import_mt_col_circuito]}: Tipo de cabo não compativel com a maneira de instalar"
+                            msg_return = f"{row[import_mt_col_circuito]}: Tipo de cabo não não existe, por favor corrija e tente novamente!"
                             break
             else:
                 msg_return = 'Preencha pelo menos uma linha da planilha de importação'
@@ -222,6 +217,15 @@ def create_dict_row_for_calc_mt(row, id_proj):
         tb_fat_cort_mt_ambiente=discover_exp_maneira_install_mt(ObjManeiraInstall,
                                                                 convert_sim_nao_for_true_false(row[import_mt_col_exp]))
         )
+    if row[import_mt_col_tipo_cabo] == 'UNIPOLAR':
+        tipo_cabo = 'Just'
+    elif row[import_mt_col_tipo_cabo] == 'UNIPOLAR D':
+        tipo_cabo = '2D'
+    elif row[import_mt_col_tipo_cabo] == 'UNIPOLAR JUST':
+        tipo_cabo = 'Just'
+    else:
+        tipo_cabo = 'Trip'
+
     return {
         'Circuito': row[import_mt_col_circuito],
         'ManeiraInstalar': ObjManeiraInstall.pk,
@@ -230,7 +234,7 @@ def create_dict_row_for_calc_mt(row, id_proj):
         'ClassVoltage': ObjClassTensao.pk,
         'Cabo': ObjCabo.pk,
         'TemperaturaAmbiente': ObjTemperatura.pk,
-        'TipoCabo': row[import_mt_col_tipo_cabo],
+        'TipoCabo': tipo_cabo,
         'Comprimento': row[import_mt_col_comprimento],
         'QuedaTensao': row[import_mt_col_queda_tensao_regime],
         'CorrenteProjeto': row[import_mt_col_corrente_proj],
@@ -617,7 +621,17 @@ def create_df_with_datas_export_cargas_mt(ObjProj):
         structure_df[import_mt_col_tensao_servico].append(ObjDadosEntradaMt.tb_calc_re_mt_tensao_nominal)
         structure_df[import_mt_col_cabo].append(ObjDadosEntradaMt.tb_calc_re_mt_id_tpc_mt.tb_tpc_mt_nome_cabo)
         structure_df[import_mt_col_material_cobertura].append(ObjDadosEntradaMt.tb_calc_re_mt_id_blin.tb_blin_material)
-        structure_df[import_mt_col_tipo_cabo].append(ObjDadosEntradaMt.tb_calc_re_mt_tipo_cabo_uni_multi)
+        tipo_cabo = ObjDadosEntradaMt.tb_calc_re_mt_tipo_cabo_uni_multi
+        ref = ObjDadosEntradaMt.tb_calc_re_mt_ref
+        if tipo_cabo == '2D':
+            tipo_cabo = 'UNIPOLAR D'
+        elif tipo_cabo == 'Trip':
+            tipo_cabo = 'TRIPOLAR'
+        elif tipo_cabo == 'Just' and (ref in list_mt_enterrados or ref == 'E'):
+            tipo_cabo = 'UNIPOLAR'
+        else:
+            tipo_cabo = 'UNIPOLAR JUST'
+        structure_df[import_mt_col_tipo_cabo].append(tipo_cabo)
         structure_df[import_mt_col_temperatura].append(ObjDadosEntradaMt.tb_calc_re_mt_id_fat_cort_mt.tb_fat_cort_mt_temperatura)
         structure_df[import_mt_col_material].append(ObjDadosEntradaMt.tb_calc_re_mt_material)
         structure_df[import_mt_col_comprimento].append(ObjDadosEntradaMt.tb_calc_re_mt_comprimento)
@@ -634,8 +648,8 @@ def create_df_with_datas_export_cargas_mt(ObjProj):
         structure_df[import_mt_col_sec_min].append(ObjDadosEntradaMt.tb_calc_re_mt_id_sec_nc_min.tb_sec_nc_mm2 if ObjDadosEntradaMt.tb_calc_re_mt_id_sec_nc_min else None)
         structure_df[import_mt_col_sec_max].append(ObjDadosEntradaMt.tb_calc_re_mt_id_sec_nc_max.tb_sec_nc_mm2 if ObjDadosEntradaMt.tb_calc_re_mt_id_sec_nc_max else None)
         structure_df[import_mt_col_blind_enterrada].append('SIM' if bool(ObjDadosEntradaMt.tb_calc_re_mt_check_blind) else 'NÃO')
-        structure_df[import_mt_col_icc_terra].append(ObjDadosEntradaMt.tb_calc_re_mt_icc_terra)
-        structure_df[import_mt_col_tempo_icc_terra].append(ObjDadosEntradaMt.tb_calc_re_mt_tempo_icc_terra)
+        structure_df[import_mt_col_icc_terra].append(ObjDadosEntradaMt.tb_calc_re_mt_icc_terra if ObjDadosEntradaMt.tb_calc_re_mt_icc_terra else '0')
+        structure_df[import_mt_col_tempo_icc_terra].append(ObjDadosEntradaMt.tb_calc_re_mt_tempo_icc_terra if ObjDadosEntradaMt.tb_calc_re_mt_tempo_icc_terra else '0')
         structure_df[import_mt_col_fator_correcao_prof].append(ObjDadosEntradaMt.tb_calc_re_mt_fator_terra_dist)
         structure_df[import_mt_col_fator_resis_termica].append(ObjDadosEntradaMt.tb_calc_re_mt_fator_terra_resis)
         structure_df[import_mt_col_num_cond_fase].append(ObjDadosEntradaMt.tb_calc_re_mt_num_cond_fase)

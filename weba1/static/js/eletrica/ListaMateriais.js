@@ -507,7 +507,10 @@ function SendFileXlsxLstMat(){
     let check_box_checked = false
     let len_bandeja_eletro = 0
     let index = 0
-    let id_tipo_tampa = document.getElementById("lst_mat_tipos_tampa").selectedOptions[0].value
+
+    let id_tipo_tampa_eletrocalha = document.getElementById("tipo_material_tampa_eletrocalha").selectedOptions[0].value
+    let id_tipo_tampa_bandeja = document.getElementById("tipo_material_tampa_bandeja").selectedOptions[0].value
+
     let filtro_trecho_6m = document.getElementById("filtro_trecho_6m").value
     for (let i = 0; i <items_dropzone_sem_tampa.length;i++){
         if(items_dropzone_sem_tampa[i].id === ''){
@@ -534,7 +537,7 @@ function SendFileXlsxLstMat(){
             lst_files_tampa[index] = {'name_file': items_dropzone_com_tampa[i].title, 'len': len_bandeja_eletro}
         }
     }
-    if(lst_files_tampa.length > 0  && id_tipo_tampa === '0'){
+    if(lst_files_tampa.length > 0  && (id_tipo_tampa_eletrocalha === '0' || id_tipo_tampa_bandeja === '0')){
         return SwitchAlertLstMat('É Necessário selecionar um tipo de tampa antes de enviar!!', true)
     }
     for (let i = 0; i <items_dropzone_perfis.length;i++){
@@ -559,7 +562,8 @@ function SendFileXlsxLstMat(){
         formFileLstMat.append('let_dwgs', JSON.stringify(let_dwgs))
         formFileLstMat.append('num_cliente', checkbox_num_client)
         formFileLstMat.append('cod_forn', checkbox_cod)
-        formFileLstMat.append('id_tipo_tampa', id_tipo_tampa)
+        formFileLstMat.append('id_tipo_tampa_eletrocalha', id_tipo_tampa_eletrocalha)
+        formFileLstMat.append('id_tipo_tampa_bandeja', id_tipo_tampa_bandeja)
         formFileLstMat.append('filtro_trecho_6m', filtro_trecho_6m)
         $.ajax({
             url: "ImportXlsxLstMat/", // Caminho do Ajax
@@ -877,6 +881,8 @@ async function FillSelectTiposMatTelaPrincialLstTamp(){
         str_options += `<option value="${tipos_mat[i]['id']}">${tipos_mat[i]['nome']}</option>`
     }
     document.getElementById('lst_mat_tipos_tampa').innerHTML = str_options
+    document.getElementById('tipo_material_tampa_eletrocalha').innerHTML = str_options
+    document.getElementById('tipo_material_tampa_bandeja').innerHTML = str_options
 }
 
 function ReturnTipoMatSelectedLstMat(){
@@ -889,8 +895,23 @@ function ReturnTipoMatSelectedLstTamp(){
 
 
 function DeleteRowTableDeParaLstMat(btn_del){
-    btn_del.parentElement.parentElement.remove()
+    swal({
+      title: "Você tem certeza que deseja excluir os itens selecionados?",
+      text: "Uma vez deletado, não será possível recuperar os dados excluídos.",
+      icon: "warning",
+      buttons: ['Não', 'Sim, quero excluir!'],
+      dangerMode: true,
+    })
+    .then((willDelete) => {
+      if (willDelete) {
+        btn_del.parentElement.parentElement.remove()
+        swal("Excluído!", {
+          icon: "success",
+        });
+      }
+    });
 }
+
 function AdcDeParaTampasLstMat(cod=null, cod_tampa=null, presillhas=null, quant_presilhas=null){
     if(cod.length > 0 && cod_tampa.length > 0){
         if(cod.includes(' ') || cod_tampa.includes(' ')){
@@ -899,6 +920,7 @@ function AdcDeParaTampasLstMat(cod=null, cod_tampa=null, presillhas=null, quant_
         else{
             document.getElementById('lst_mat_body_table_de_para').innerHTML +=
                                     `<tr class="hover_table_depara_tampa" onclick="FindInfoMateriais('${cod}', '${cod_tampa}', '${presillhas}')">
+                                        <td class="text-center form-check"><input class="form-check-input" type="checkbox" value=""></td>
                                         <td class="text-center">${cod}</td>
                                         <td class="text-center">${cod_tampa}</td>
                                         <td class="text-center">${presillhas}</td>
@@ -958,8 +980,8 @@ function TransformPasteInTable(pasted_data){
 
 function GetAllMatsDeParaTampa(){
     let content = document.getElementById('lst_mat_body_table_de_para')
-    return Array.from($.map(content.children, function(element) {return {'codigo': element.children[0].innerText,
-        'codigo_tampa': element.children[1].innerText, 'presilhas': element.children[2].innerText, 'quant_presilhas': element.children[3].innerText}}))
+    return Array.from($.map(content.children, function(element) {return {'codigo': element.children[1].innerText,
+        'codigo_tampa': element.children[2].innerText, 'presilhas': element.children[3].innerText, 'quant_presilhas': element.children[4].innerText}}))
 }
 
 function SaveDeParaTampasLstMat(){
@@ -1023,6 +1045,38 @@ async function ShowModalDeParaLstMat(band_eletro){
 
 function ClearDeParaModal(){
     document.getElementById('lst_mat_body_table_de_para').innerHTML = ''
+}
+
+function hide_or_show() {
+    let filtroRecho = document.getElementById("filtro-recho")
+    if (filtroRecho.hidden === true) {
+        return filtroRecho.hidden = false
+    }
+    if (filtroRecho.hidden === false) {
+        return filtroRecho.hidden = true
+    }
+}
+
+function excluirSelecionados() {
+
+    swal({
+      title: "Você tem certeza que deseja excluir os itens selecionados?",
+      text: "Uma vez deletado, não será possível recuperar os dados excluídos.",
+      icon: "warning",
+      buttons: ['Não', 'Sim, quero excluir!'],
+      dangerMode: true,
+    })
+    .then((willDelete) => {
+      if (willDelete) {
+        let ckList = document.querySelectorAll("input[type=checkbox]:checked");
+        ckList.forEach(function(el) {
+            el.parentElement.parentElement.remove();
+        });
+        swal("Excluído!", {
+          icon: "success",
+        });
+      }
+    });
 }
 
 

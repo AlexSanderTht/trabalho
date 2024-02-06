@@ -199,7 +199,7 @@ $.ajax({
         $("#espessura1").val(espessura)
         $("#diametro1").val(diametro)
         $("#mensagem").val(`Diâmetro externo entrado pelo usuário: ${diametro} mm
-        \nPressão admissível na espessura corroída: ${resultado.pa} KPa
+        \nPressão admissível na espessura entrada: ${resultado.pa} KPa
         \nPressão requerida entrada pelo usuário: ${pressao} KPa
         \nEspessura ótima para os dados entrados: ${MensagemEspessura}
         \nEspessura entrada pelo usuário: ${espessura} mm

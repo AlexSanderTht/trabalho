@@ -389,6 +389,16 @@ class TbMetodoRefMt(models.Model):
         db_table = 'tb_metodo_ref_mt'
 
 
+class TbModoTipoCaboMt(models.Model):
+    tb_mod_tc_id = models.AutoField(primary_key=True)
+    tb_mod_tc_id_mod_inst_mt = models.ForeignKey('TbModoInstalacaoMt', models.DO_NOTHING, db_column='tb_mod_tc_id_mod_inst_mt')
+    tb_mod_tc_hex = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_modo_tipo_cabo_mt'
+
+
 class TbFatorCorrecaoTemperaturaMt(models.Model):
     tb_fat_cort_mt_id = models.AutoField(primary_key=True)
     tb_fat_cort_mt_material_isol = models.CharField(max_length=50)

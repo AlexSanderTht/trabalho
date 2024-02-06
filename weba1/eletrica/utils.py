@@ -1619,7 +1619,13 @@ def insert_or_update_equip(Equip, Motor, NumOs, tipo):
                      column_ver: EquipAdjusted['Rev'], column_gerar_cabo: EquipAdjusted['gerar_cabo']}
 
     if tipo == 'Alterar':
-        VerifyTagExistsOs = TbEquipEletric.objects.filter(tb_eq_ele_tag=EquipAdjusted['TagEqp'], tb_eq_ele_id_os_p=TbOs)
+
+        id_equip = Equip['IdEqp']
+        if not id_equip:
+            id_equip = 0
+        else:
+            id_equip = id_equip[first_element_list]
+        VerifyTagExistsOs = TbEquipEletric.objects.filter(~Q(tb_eq_ele_id=id_equip), tb_eq_ele_tag=EquipAdjusted['TagEqp'], tb_eq_ele_id_os_p=TbOs)
         if VerifyTagExistsOs:
             msg_return = f"{EquipAdjusted['TagEqp']} já existente, não é possível alterar!"
         else:
@@ -3238,6 +3244,17 @@ def get_caractere_the_time(ObjLig, selected_option, datas_caractere, seq_num, fa
                     if ObjFTagTensao.tb_t_ft_tensao >= tensao_eqp - 0.0001 and ObjFTagTensao.tb_t_ft_tensao <= tensao_eqp + 0.0001:
                         caractere_return = ObjFTagTensao.tb_t_ft_caractere
                         break
+
+    elif selected_option == 'ALIMENTACAO':
+        SearchTensoes = TbFormacaoTagTipoAlim.objects.filter(tb_t_ft_id_c_ft=ObjFTagC, tb_t_ft_id_c_ft_sin=ObjFTagCSinal,
+                                                           tb_t_ft_id_c_ft_acess=ObjFTagCAcess)
+
+        tipo_alim = ObjLig.tb_lig_id_tali.tb_tali_nome
+        for ObjFTagTensao in SearchTensoes:
+            if tipo_alim == ObjFTagTensao.tb_t_ft_tipo_alim:
+                caractere_return = ObjFTagTensao.tb_t_ft_caractere
+                break
+
     elif selected_option == 'FASE':
         if fase:
             SearchFases = TbFormacaoTagFases.objects.filter(tb_f_ft_id_c_ft=ObjFTagC, tb_f_ft_id_c_ft_sin=ObjFTagCSinal,
@@ -4193,6 +4210,7 @@ def create_dict_calc_cabos_bt(ObjLig: TbLigacao, ObjConfigCC: TbConfigCalcCabosB
             'os': ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p.tb_os_p_num,
             'area': find_area_sub_area_by_os_tag(ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p,
                                                  ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag)[first_element_list],
+            'project': ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p.tb_os_p_projeto,
             'id_maneira_instalacao': ObjConfigCC.tb_c_cc_bt_id_modo_instal,
             'id_sistema': ObjConfigCC.tb_c_cc_bt_id_sistema,
             'material_condutor': ObjConfigCC.tb_c_cc_bt_material_cond,
@@ -6051,69 +6069,41 @@ def convert_excel_file_to_pdf_memorial(self, list_files, os_proj, capa, debug=Fa
     # Abre a aplicação Microsoft Excel
     excel = client.Dispatch("Excel.Application", pythoncom.CoInitialize())
     excel.Visible = False
-    sheets = None
-
     for index, file in enumerate(list_files):
         if os.path.isfile(file):
             if not debug:
                 progress.set_progress(2, 5, 'Convertendo para PDF - ' + str(index) + ' de ' + str(len(list_files)))
 
-            try:
-                # Abre o arquivo Excel
-                name_file = os.path.splitext(os.path.basename(file))[
-                    0]  # pega somente o nome do arquivo, sem a extensão
-                sheets = excel.Workbooks.Open(file)
+            # Abre o arquivo Excel
+            name_file = file.split('\\')[-1].split('.xlsx')[0]  # pega somente o nome do arquivo, sem a extensão
+            sheets = excel.Workbooks.Open(file)
+            work_sheets = sheets.Worksheets[1]
+            work_sheets.PageSetup.PaperSize = DMPAPER_A4  # seta tamanho A3 para folha, com base em: https://learn.microsoft.com/pt-br/windows/win32/intl/paper-sizes?redirectedfrom=MSDN
 
-                # Verifica se há pelo menos uma planilha
-                if sheets.Sheets.Count >= 1:
-                    work_sheets = sheets.Worksheets(1)
-                    work_sheets.PageSetup.PaperSize = DMPAPER_A4  # seta tamanho A4 para folha
+            # Exporta arquivo para PDF e salva na pasta temporária
+            work_sheets.ExportAsFixedFormat(0, tmp + '\\' + name_file + r'.pdf')
+            sheets.Close(True)
 
-                    # Espera até que o Excel não esteja ocupado
-                    esperando_excel(excel)
+    # Função brabíssima que mescla os PDFs, gerando o book
+    if not debug:
+        progress.set_progress(3, 5, 'Agrupando arquivos')
+    book = PdfFileWriter()  # Cria variável do book
+    # Obtém uma lista de todos os arquivos PDF na pasta.
+    path_files = os.listdir(tmp)
+    input_files = [os.path.join(tmp, f) for f in path_files if f.endswith(".pdf")]
 
-                    # Exporta arquivo para PDF e salva na pasta temporária
-                    pdf_path = os.path.join(tmp, f'{name_file}.pdf')
-                    work_sheets.ExportAsFixedFormat(0, pdf_path)
-
-            except Exception as e:
-                print(f"Erro na exportação do arquivo {file} para PDF: {str(e)}")
-
-            finally:
-                if 'sheets' in locals() and sheets is not None:
-                    # Aguarda 0,2 segundo antes de prosseguir
-                    sleep(2 / 10)
-
-                    # Fecha a folha
-                    sheets.Close(True)
-
-    # Cria variável do book
-    book = PdfFileWriter()
-
-    # Cria lista de arquivos pdf ordenada
-    list_files_pdf = sorted([f.lower() for f in os.listdir(tmp)])
-
-    # Percorre lista todos os diretórios
-    for index, pdf in enumerate(list_files_pdf):  # Varre pdf por pdf e insere no book
-        if '.pdf' in pdf:
-            try:
-                # Atualiza status celery sobre a geração de book
-                if not debug:
-                    progress.set_progress(3, 5,
-                                          'Agrupando arquivos - ' + str(index) + ' de ' + str(len(list_files_pdf)))
-
-                pdf_reader = PdfFileReader(os.path.join(tmp, pdf), strict=False)
-                if pdf_reader.isEncrypted:
-                    pdf_reader.decrypt('')
-                for page in range(pdf_reader.getNumPages()):  # Varre as páginas do pdf em questão
-                    book.addPage(pdf_reader.getPage(page))
-            except Exception as ex:  # Não mescla caso tenha ocorrido erro, contudo não trava o usuário por conta de um único arquivo
-                print(ex)
+    # Itera sobre os arquivos PDF de entrada e os adiciona ao objeto PDFWriter.
+    for input_file in input_files:
+        with open(input_file, "rb") as f:
+            reader = PdfFileReader(f)
+            for page in reader.pages:
+                book.addPage(page)
     if not debug:
         progress.set_progress(4, 5, 'Salvando arquivo')
     file_out = os.path.join(tmp, 'Book_projeto_' + os_proj + '.pdf')
     with open(file_out, 'wb') as fh:  # Cria o book na pasta
         book.write(fh)
+        sleep(0.2)
     # settings_pdf(file_out)
     return file_out
 

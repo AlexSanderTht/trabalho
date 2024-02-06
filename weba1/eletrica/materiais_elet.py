@@ -17,7 +17,7 @@ from .tipicos import *
 from math import ceil
 
 @shared_task(bind=True, name='materiais_elet.create_list_materials')
-def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, list_files_perfil, list_files_dwg,  num_os, id_tipo_tampa, filtro_trecho_reto_6m, check_sapino=False, check_fabricante=False, debug=False):
+def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, list_files_perfil, list_files_dwg,  num_os, id_tipo_tampa_elet, id_tipo_tampa_band, filtro_trecho_reto_6m, check_sapino=False, check_fabricante=False, debug=False):
     """
     Função que recebe varias arquivos para listas de materiais ja separados para calcular materiais de tampa ou não, depois disso
     encontra a partir dos filtros cadastrados as grapas e cria a lista de materiais.
@@ -107,7 +107,8 @@ def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, list
                         else:
                             dict_materiais[material_code] = dict_material_aux
                     else:
-                        material_tampa, material_presilha, quant_presilha = find_de_para_tampa(id_tipo_tampa, material_code)
+
+                        material_tampa, material_presilha, quant_presilha = find_de_para_tampa(id_tipo_tampa_elet, id_tipo_tampa_band, material_code)
                         if not material_tampa:
                             file_error_com_sem_tampa.write(f'Arquivo: {name_file}, com o código {material_code} Não possui uma tampa cadastrada \n')
                             continue
@@ -179,7 +180,7 @@ def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, list
             quant_aux = ceil(value[dict_calc_materiais_pc] / 2)
         else:
             quant_aux = value[dict_calc_materiais_pc]
-        material_tampa, material_presilha, quant_presilha = find_de_para_tampa(id_tipo_tampa, key)
+        material_tampa, material_presilha, quant_presilha = find_de_para_tampa(id_tipo_tampa_elet, id_tipo_tampa_band, key)
         add_value_into_dict(dict_total_materiais, material_tampa, quant_aux)
         if material_presilha != '-':
             add_value_into_dict(dict_total_materiais, material_presilha, quant_aux * quant_presilha)
@@ -414,16 +415,18 @@ def return_list_material_talas(obj_talas: TbLstMatTalas, quant=1):
     return dict_material
 
 
-def find_de_para_tampa(id_tipo_tampa, matcode,):
+def find_de_para_tampa(id_tipo_tampa_elet, id_tipo_tampa_band, matcode):
     """
     Função para encontrar o matcode da tampa que foi cadastrado
-    :param num_os: str() número da os
-    :param tipo_material: str() tipo de material cadastrado no front para diferenciar os vários cadastramentos das talas
-    :param band_elet: str() 'ELETROCALHA' OU 'BANDEJA'
+    :param id_tipo_tampa_elet: int() tipo de material cadastrado no front para diferenciar os vários cadastramentos das tampas
+    :param id_tipo_tampa_band: int() tipo de material cadastrado no front para diferenciar os vários cadastramentos das tampas
     :param matcode: str() código do a1mat
     :return: tuple() (código da tampa, código presilha, quantidade presilha)
     """
-
+    if str(matcode).startswith('JD'):
+        id_tipo_tampa = id_tipo_tampa_elet
+    else:
+        id_tipo_tampa = id_tipo_tampa_band
     for band_elet in (bloco_bandeja, bloco_eletrocalha):
         obj_depara_tampa = TbLstMatDeParaTampas.objects.filter(
             tb_lst_mat_dpt_id_tipo_tamp__tb_lst_mat_tipo_tamp_id=id_tipo_tampa,

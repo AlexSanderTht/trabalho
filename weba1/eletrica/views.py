@@ -2977,7 +2977,8 @@ class ImportXlsxLstMat(View):
 
         files_dwg = upload(request.FILES.getlist('FilesDWG'))
         lst_dwg = loads(request.POST.get('let_dwgs'))
-        id_tipo_tampa = request.POST.get('id_tipo_tampa')
+        id_tipo_tampa_eletrocalha = request.POST.get('id_tipo_tampa_eletrocalha')
+        id_tipo_tampa_bandeja = request.POST.get('id_tipo_tampa_bandeja')
         filtro_trecho_reto_6m = request.POST.get('filtro_trecho_6m')
         if not isinstance(lst_dwg, list):
             lst_dwg = [lst_dwg]
@@ -2994,7 +2995,7 @@ class ImportXlsxLstMat(View):
         ###########################################################################################################
         check_sapino = loads(request.POST.get('num_cliente'))
         check_fabricante = loads(request.POST.get('cod_forn'))
-        task = create_list_materials.delay(lst_files_tampas, lst_files_sem_tampas, lst_perfis, lst_files_dwg, num_os, id_tipo_tampa, filtro_trecho_reto_6m, check_sapino, check_fabricante)
+        task = create_list_materials.delay(lst_files_tampas, lst_files_sem_tampas, lst_perfis, lst_files_dwg, num_os, id_tipo_tampa_eletrocalha, id_tipo_tampa_bandeja, filtro_trecho_reto_6m, check_sapino, check_fabricante)
         save_task_user_id(task)
         # task = create_list_materials(lst_files_tampas, lst_files_sem_tampas, lst_perfis, lst_files_dwg, num_os, id_tipo_tampa, filtro_trecho_reto_6m, check_sapino, check_fabricante, debug=True)
         return JsonResponse({'task_id': task.id})
@@ -3590,7 +3591,8 @@ class MemorialCalculoPDF(View):
                 id_rs = TbLigRegistrosSaida.objects.filter(tb_lig_rs_id_lig=id_lig)
                 if id_rs:
                     id_lig_rs_id = id_rs[0].tb_lig_rs_id_rs
-                    id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_lig_rs_id)
+                    id_memor = md_calccabos.TbCalcCabosRegistroSaida.objects.get(tb_calc_rs_id=id_lig_rs_id)
+                    id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_memor.tb_calc_rs_id_memorial_calc.pk)
                     path_memorial = id_memorial[0].tb_mem_calc_path_file
                     list_files.append(path_memorial)
         task = convert_excel_file_to_pdf_memorial.delay(list_files, os_num, capa)
@@ -3836,7 +3838,7 @@ class MemorialCalculoExcel(View):
         os_num = request.COOKIES['OS']
         list_files = []
         ObjOS = TbOsProjeto.objects.get(tb_os_p_num=os_num)
-        equip = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=ObjOS.tb_os_p_id)
+        equip = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=ObjOS)
         for i in equip:
             id_equip = TbEquipEletric.objects.get(tb_eq_ele_id=i.pk)
             lig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=id_equip.pk)
@@ -3845,7 +3847,8 @@ class MemorialCalculoExcel(View):
                 id_rs = TbLigRegistrosSaida.objects.filter(tb_lig_rs_id_lig=id_lig)
                 if id_rs:
                     id_lig_rs_id = id_rs[0].tb_lig_rs_id_rs
-                    id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_lig_rs_id)
+                    id_memor = md_calccabos.TbCalcCabosRegistroSaida.objects.get(tb_calc_rs_id=id_lig_rs_id)
+                    id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_memor.tb_calc_rs_id_memorial_calc.pk)
                     path_memorial = id_memorial[0].tb_mem_calc_path_file
                     list_files.append(path_memorial)
         task = gera_book_excel_memorial.delay(list_files)

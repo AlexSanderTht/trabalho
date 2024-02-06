@@ -207,10 +207,11 @@ class CreateTableCalcMT(View):
         table_fator_dist =TbFatorCorrecaoTerraDistanciaMt.objects.filter(tb_fat_cor_te_dist_mt_ref=modo_inst_mt.tb_mod_inst_mt_ref)
         table_fator_dist = [(i.tb_fat_cor_te_dist_mt_distancia, i.tb_fat_cor_te_dist_mt_fator) for i in table_fator_dist]
         table_fator_resitencia = [(i.tb_fat_cor_te_mt_resistividade_termica, i.tb_fat_cor_te_mt_fator) for i in table_fator_resitencia]
-        table_tipo_linha = {'ref_espc': metodo_ref.tb_met_ref_mt_unip_espacado,
-                            'ref_just': metodo_ref.tb_met_ref_mt_unip_justaposto,
-                            'ref_trip': metodo_ref.tb_met_ref_mt_tripolar,
-                            'ref_elet': metodo_ref.tb_met_ref_mt_eletroduto,
+        tipo_cabo = TbModoTipoCaboMt.objects.get(tb_mod_tc_id_mod_inst_mt=modo_inst_mt)
+        table_tipo_linha = {'ref_just': 1 if tipo_cabo.tb_mod_tc_hex & 1 != 0 else 0,
+                            'ref_trip': 1 if tipo_cabo.tb_mod_tc_hex & 2 != 0 else 0,
+                            'ref_espc': 1 if tipo_cabo.tb_mod_tc_hex & 4 != 0 else 0,
+                            'ref_unip': 1 if tipo_cabo.tb_mod_tc_hex & 8 != 0 else 0,
                             'mt_ref': modo_inst_mt.tb_mod_inst_mt_ref,
                             'imagem': im_b64,
                             'desc': modo_inst_mt.tb_mod_inst_mt_desc,
@@ -443,6 +444,11 @@ class PrecificarCabos(View):
         response = register_cables_pricing(dict_price, person.pk)
         return JsonResponse({'response': response})
 
+    def delete(self, request):
+        id_price_cabos = str(request.body).split('=')[-1].replace("\'", '')
+        TbCalcCabosPrice.objects.get(pk=id_price_cabos).delete()
+        return JsonResponse({'response': 'Dado Excluido!'})
+
 
 class CadastrarPlanilha(View):
 
@@ -450,12 +456,12 @@ class CadastrarPlanilha(View):
         person = return_person_by_login(request.session['user_info']['id_user'])
         file = upload(request.FILES.get('filesPriceXlSX'))
         task = plan_register_cables_pricing.delay(file, person.pk)
-        # task = plan_register_cables_pricing(file, person.pk)
+        #task = plan_register_cables_pricing(file, person.pk, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
     def get(self, request):
-        path = 'C:\\A1fer\\htdocs\\a1ferramentas\\weba1\\templates\\eletrica\\Template Precificação.xlsx'
+        path = 'C:\\A1fer\\htdocs\\a1ferramentas\\templates\\eletrica\\Template Precificação.xlsx'
         temp_file_xlsx = open(path, 'rb')
         return FileResponse(temp_file_xlsx, content_type='application/xlsx')
 
@@ -463,7 +469,7 @@ class CadastrarPlanilha(View):
 class DownloadTabelaDePrecos(View):
     def post(self, request):
         task = download_planilha_excel.delay()
-        # task = download_planilha_excel()
+        #task = download_planilha_excel(debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 

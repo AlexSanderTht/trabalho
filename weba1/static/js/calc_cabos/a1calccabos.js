@@ -60,6 +60,10 @@ function ShowEspacamentoUnipolar(conformacao) {
     }
 }
 
+function ClearFatorAgrupamento(){
+    document.getElementById('procalc-mt-clust-fac').value = ''
+}
+
 function VerifyFormsCalcBt(id_element, range_min, range_max) {
     var val_element = document.getElementById(id_element).value
     console.log(val_element)
@@ -987,15 +991,15 @@ function CreateTableMT(datas_table) {
 
     }
     if (datas_table['ref_just'] === 1) {
-        options_tipo_cabos += `<option value="Trif">UNIPOLAR TRIF</option>`
+        options_tipo_cabos += `<option value="Just">UNIPOLAR JUST</option>`
     }
 
     if (datas_table['ref_trip'] === 1) {
          options_tipo_cabos += `<option value="Trip">TRIPOLAR</option>`
     }
 
-    if (datas_table['ref_elet'] === 1) {
-        options_tipo_cabos += `<option value="2D">UNIPOLAR</option>`
+    if (datas_table['ref_unip'] === 1) {
+        options_tipo_cabos += `<option value="Just">UNIPOLAR</option>`
     }
 
 
@@ -1774,6 +1778,7 @@ async function FillDatasCalcMt(datas_calc){
     document.getElementById('procalc-mt-voltage-service').value = datas_calc['tensao_proj']
     VeirifyTensaoServico(datas_calc['tensao_proj'])
     $('#blindagem').val(datas_calc['blindagem'])
+    console.log(datas_calc['tipo_cabo'])
     $('#procalc-mt-type-cable').val(datas_calc['tipo_cabo'])
     $('#procalc-campo-material-cabo-sl').val(datas_calc['material'])
     document.getElementById('procalc-mt-length').value = datas_calc['comprimento']
