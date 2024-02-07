@@ -5960,8 +5960,7 @@ def cadastro_de_bobinas_lote(self, file, num_os, debug=False):
     list_formacao = ['1 x 1', '1 x 2', '1 x 3', '1 x 3 + sh', '1 x 4', '1 x 5']
     list_tipo_formacao = ['SINAL/ACESSORIO', 'ALIMENTAÇÃO']
     list_secao = [ObjSec.tb_sec_nc_mm2 for ObjSec in TbSecaoNominalCabos.objects.all()]
-    list_fabricante = [j.tb_fabg_nome for i in TbFabricantesOs.objects.filter(tb_fab_os_id_os__tb_os_p_num=num_os)
-                       for j in TbFabricantesGeral.objects.filter(pk=i.tb_fab_os_id_fabg.pk)]
+    list_fabricante = [i.tb_fabg_nome for i in TbFabricantesGeral.objects.all()]
 
     list_verification = [list_isol, list_cl_isol, list_formacao, list_tipo_formacao, list_secao, list_fabricante]
 
@@ -6003,21 +6002,16 @@ def cadastro_de_bobinas_lote(self, file, num_os, debug=False):
             ObjClassIsol = TbListClasseIsol.objects.get(tb_list_ci_desc=row['CL. ISOLAÇÃO'])
             ObjIsol = TbIsol.objects.get(tb_isol_material=row['ISOLAÇÃO'])
             ObjSecao = TbSecaoNominalCabos.objects.get(tb_sec_nc_mm2=row['SEÇÃO (mm²)'])
-            ObjFabricante = TbFabricantesOs.objects.get(tb_fab_os_id_fabg__tb_fabg_nome=row['FABRICANTE'],
-                                                        tb_fab_os_id_os__tb_os_p_num=num_os)
+            ObjFabricante = TbFabricantesGeral.objects.get(tb_fabg_nome=row['FABRICANTE'])
 
-            search_if_bobina_exists = TbBobinas.objects.filter(tb_bobinas_id_class_isol=ObjClassIsol,
-                                                               tb_bobinas_id_isol=ObjIsol,
-                                                               tb_bobinas_id_sec=ObjSecao,
-                                                               tb_bobinas_id_fab_os=ObjFabricante,
-                                                               tb_bobinas_coda1=row['CÓDIGO A1'],
-                                                               tb_bobinas_formacao=row['FORMAÇÃO'])
+            search_if_bobina_exists = TbBobinas.objects.filter(tb_bobinas_id_fabg=ObjFabricante,
+                                                               tb_bobinas_coda1=row['CÓDIGO A1'])
             if search_if_bobina_exists.exists():
                 ObjBobina = search_if_bobina_exists[0]
                 ObjBobina.tb_bobinas_id_class_isol = ObjClassIsol
                 ObjBobina.tb_bobinas_id_isol = ObjIsol
                 ObjBobina.tb_bobinas_id_sec = ObjSecao
-                ObjBobina.tb_bobinas_id_fab_os = ObjFabricante
+                ObjBobina.tb_bobinas_id_fabg = ObjFabricante
                 ObjBobina.tb_bobinas_coda1 = row['CÓDIGO A1']
                 ObjBobina.tb_bobinas_comprimento = row['COMPRIMENTO']
                 ObjBobina.tb_bobinas_tipo_formacao = row['TIPO FORMAÇÃO']
@@ -6027,7 +6021,7 @@ def cadastro_de_bobinas_lote(self, file, num_os, debug=False):
                 ObjBobina = TbBobinas(tb_bobinas_id_class_isol=ObjClassIsol,
                                       tb_bobinas_id_isol=ObjIsol,
                                       tb_bobinas_id_sec=ObjSecao,
-                                      tb_bobinas_id_fab_os=ObjFabricante,
+                                      tb_bobinas_id_fabg=ObjFabricante,
                                       tb_bobinas_coda1=row['CÓDIGO A1'],
                                       tb_bobinas_comprimento=row['COMPRIMENTO'],
                                       tb_bobinas_tipo_formacao=row['TIPO FORMAÇÃO'],

@@ -813,15 +813,16 @@ create table if not exists tb_bobinas(
     tb_bobinas_id_isol int not null,
     tb_bobinas_id_sec int not null,
     tb_bobinas_coda1 varchar(80) not null,
-    tb_bobinas_id_fab_os int not null,
+    tb_bobinas_id_fabg int not null,
     tb_bobinas_comprimento float not null,
     tb_bobinas_formacao varchar(30) not null,
     tb_bobinas_tipo_formacao enum('SINAL/ACESSORIO', 'ALIMENTAÇÃO') not null,
     primary key(tb_bobinas_id),
+    unique key (tb_bobinas_id_fabg, tb_bobinas_coda1),
     foreign key(tb_bobinas_id_class_isol) references tb_list_classe_isol(tb_list_ci_id) on delete cascade,
     foreign key(tb_bobinas_id_isol) references tb_isol(tb_isol_id) on delete cascade,
     foreign key(tb_bobinas_id_sec) references tb_secao_nominal_cabos(tb_sec_nc_id) on delete cascade,
-    foreign key(tb_bobinas_id_fab_os) references tb_fabricantes_os(tb_fab_os_id) on delete cascade,
+    foreign key(tb_bobinas_id_fabg) references tb_fabricantes_geral(tb_fabg_id) on delete cascade
 );
 
 

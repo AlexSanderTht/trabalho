@@ -484,12 +484,14 @@ function OnClickBobinaCadastrada(id_bobina, element_tr){
 
 
 function FillFormsBobinaExists(datas_bobina){
+    console.log(datas_bobina)
     $('#isolacao_bobina').val(datas_bobina['isol'])
     $('#class_isol_bobina').val(datas_bobina['class_isol'])
     $('#formacao_bobina').val(datas_bobina['formacao'])
     $('#secao_bobina').val(datas_bobina['secao'])
-    document.getElementById('coda1_bobina').value = datas_bobina['cod_a1']
-    $('#fabricante_bobina').val(datas_bobina['fabricante'])
+    document.getElementById('tipo_formacao_bobina').value = datas_bobina['tipo_formacao']
+    document.getElementById('coda1_bobina').value = String(datas_bobina['cod_a1']).slice('0','-1')
+    document.getElementById('fabricante_bobina').value = datas_bobina['fabricante']
     document.getElementById('comprimento_bobina').value = datas_bobina['comprimento']
 }
 

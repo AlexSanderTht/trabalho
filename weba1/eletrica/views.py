@@ -1879,8 +1879,8 @@ class ExportLc(View):
         os = request.COOKIES['OS']
         area = request.COOKIES['Area']
         cols_selected = loads(request.GET.get('cols_selected'))
-        task = export_lista_cabos_rev.delay(os, area, cols_selected)
-        #task = export_lista_cabos_rev(os, area, cols_selected, debug=True)
+        #task = export_lista_cabos_rev.delay(os, area, cols_selected)
+        task = export_lista_cabos_rev(os, area, cols_selected, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -1940,26 +1940,26 @@ class Bobinas(View):
         isol = {ObjIsol.pk: ObjIsol.tb_isol_material for ObjIsol in TbIsol.objects.all()}
         class_isol = {ObjClassIsol.pk: ObjClassIsol.tb_list_ci_desc.replace('.', ',') for ObjClassIsol in TbListClasseIsol.objects.all()}
         formacao_sin_acess = [{'nome': ObjFormacao.tb_form_desc, 'tipo': 'SINAL/ACESSORIO'} for ObjFormacao in TbFormacao.objects.all()]
-        formacao_ali = [{'nome': form, 'tipo': 'ALIMENTAÇÃO'} for form in ['3F + T', '3F + N', '3F + T + N', '3F', 'F + N + T', 'F + F + T']]
         secao = {ObjSec.pk: ObjSec.tb_sec_nc_mm2 for ObjSec in TbSecaoNominalCabos.objects.all()
                  if ObjSec.tb_sec_nc_mm2 <= 240 }
         tipos_cabo_func = {ObjTpc.pk: ObjTpc.tb_tc_f_nome for ObjTpc in TbTipoCaboFuncao.objects.all()}
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
-        fabricantes_os = {ObjFabOs.pk: ObjFabOs.tb_fab_os_id_fabg.tb_fabg_nome for ObjFabOs in TbFabricantesOs.objects.filter(tb_fab_os_id_os=ObjOs)}
+        fabricantes_geral = {ObjFab.pk: ObjFab.tb_fabg_nome for ObjFab in TbFabricantesGeral.objects.all()}
         bobinas = TbBobinas.objects.all()
-        context = {'isol': isol, 'class_isol': class_isol, 'formacao_sin_acess': formacao_sin_acess, 'formacao_ali': formacao_ali,
+        context = {'isol': isol, 'class_isol': class_isol, 'formacao_sin_acess': formacao_sin_acess,
                    'secao': secao,
-                   'tipos_cabo': tipos_cabo_func, 'fabricantes': fabricantes_os, 'os_num': ObjOs.tb_os_p_num,
+                   'tipos_cabo': tipos_cabo_func, 'fabricantes': fabricantes_geral, 'os_num': ObjOs.tb_os_p_num,
                    'bobinas': bobinas}
         return render(request, 'eletrica/bobinas.html', context=context)
 
     def post(self, request):
         file = upload(request.FILES.get('filePlanoDeCorte'))
         num_os = request.COOKIES['OS']
-        # task = cadastro_de_bobinas_lote(file, num_os, debug=True)
-        task = cadastro_de_bobinas_lote.delay(file, num_os)
+        task = cadastro_de_bobinas_lote(file, num_os, debug=True)
+        #task = cadastro_de_bobinas_lote.delay(file, num_os)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
+
 
 class BobinasTemplateExcel(View):
     def get(self, request):
@@ -2112,7 +2112,8 @@ class DatasBobinaSelected(View):
                            'formacao': ObjBobina.tb_bobinas_formacao,
                            'secao': ObjBobina.tb_bobinas_id_sec.pk,
                            'cod_a1': ObjBobina.tb_bobinas_coda1,
-                           'fabricante': ObjBobina.tb_bobinas_id_fab_os.pk,
+                           'tipo_formacao': ObjBobina.tb_bobinas_tipo_formacao,
+                           'fabricante': ObjBobina.tb_bobinas_id_fabg.pk,
                            'comprimento': ObjBobina.tb_bobinas_comprimento}
         except:
             dict_return = {'isol': '0',
@@ -2120,6 +2121,7 @@ class DatasBobinaSelected(View):
                            'formacao': '0',
                            'secao': '0',
                            'cod_a1': '',
+                           'tipo_formacao': '0',
                            'fabricante': '0',
                            'comprimento': ''}
         return JsonResponse(dict_return)
