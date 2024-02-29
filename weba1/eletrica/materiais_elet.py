@@ -341,7 +341,7 @@ def count_quant_material(quant, cmpr, cmpr_total):
     if cmpr_total > 0:
         return {dict_calc_materiais_pc: 0.0, dict_calc_materiais_quant: float(cmpr_total)}
     else:
-        return {dict_calc_materiais_pc: float(quant), dict_calc_materiais_quant: 0.0}
+        return {dict_calc_materiais_pc: float(str(quant).upper().replace('MM', '')), dict_calc_materiais_quant: 0.0}
 
 
 def find_tala_from_matcode(matcode, num_os):
