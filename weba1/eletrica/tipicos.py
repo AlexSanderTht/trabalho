@@ -337,10 +337,14 @@ def create_excel_rev0_lst_mat(df, dir_template, tmp, lst_files_errors=None):
         for col in row.index:
             for index_col in map_index_cols_tipicos[col]:
                 align = alignment_desc if index_col == index_col_desc_tipicos else alignment_geral
+                try:
+                    value_or_string = float(row[col])
+                except:
+                    value_or_string = row[col]
                 if 'TOTAL' in col:
-                    sheet.cell(row=row_excel, column=index_col, value=row[col]).number_format = '0'
+                    sheet.cell(row=row_excel, column=index_col, value=value_or_string).number_format = '0'
                 else:
-                    sheet.cell(row=row_excel, column=index_col, value=row[col])
+                    sheet.cell(row=row_excel, column=index_col, value=value_or_string)
                 sheet.cell(row=row_excel, column=index_col).border = border_format
                 sheet.cell(row=row_excel, column=index_col).alignment = align
                 if dict_row['TOTAL'] == 0 or dict_row['TOTAL'] == '0':
