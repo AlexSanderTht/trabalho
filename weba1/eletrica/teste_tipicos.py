@@ -7,6 +7,7 @@ from .defines import *
 import pythoncom
 from a1hub.utils import create_path, zip_path
 import shutil
+import eletrica.add_a1_pro
 import pandas as pd
 from .tipicos import insert_datas_doc_in_dwgs
 from celery import shared_task
@@ -1106,11 +1107,14 @@ def count_sequential_numbers_not_in_list(excluded_list):
 
 
 @shared_task(bind=True, name='eletrica.lista_tipicos')
-def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=False):
+def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=True):
     if not debug:
         progress = ProgressRecorder(lista_tipicos)
         progress.set_progress(1, 3, 'Lendo Excel')
     excel = pd.read_excel(xlsx_pdms, sheet_name=[0], usecols=columns_excel_tipicos_usable)
+    eletrica.add_a1_pro.atualiza_endereco_relatorioPDMS(xlsx_pdms)
+    #eletrica.add_a1_pro.teste()
+
     df = pd.DataFrame(excel[0])
     df.rename(columns={column_excel_tipico_dist_l: key_tipico_L1,
                        column_excel_tipico_dist_h: key_tipico_H1,
@@ -1210,8 +1214,8 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
     if not debug:
         progress.set_progress(6, 7, f'Gerando Tipicos de eletrocalhas e bandejas')
     try:
-        return_response_chumb, list_of_chumb = gerar_chumbadores(num_os, results, logo_dwg_path=logo_dwg)
-        #return_response_chumb, list_of_chumb = False, ''
+        #return_response_chumb, list_of_chumb = gerar_chumbadores(num_os, results, logo_dwg_path=logo_dwg)
+        return_response_chumb, list_of_chumb = False, ''
     except Exception:
         return_response_chumb, list_of_chumb = False, f"Houve um problema com o cad na tipicos de chumbadores -> \n{traceback.format_exc()}"
 
