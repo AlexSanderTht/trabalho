@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import A1MatList, A1List, A1Tip, ConvertDocs, Test, Review, ReviewRequest, A1NewCodes, DownloadTemplates
+from .views import *
 from weba1.views import DownLoad
 
 urlpatterns = [
@@ -13,4 +13,9 @@ urlpatterns = [
     path('review/', Review.as_view(), name='review'),
     path('review/request/<login>/<path>/', ReviewRequest.as_view(), name='review_request'),
     path('a1newcodes/', A1NewCodes.as_view(), name='a1newcodes'),
+    path('a1recognize/', A1Recognize.as_view(), name='a1recognize'),
+    path('a1recognize/find_images/', A1RecognizeFindImages.as_view(), name='a1recognize_find_images'),
+    path('a1recognize/save_locals/', A1RecognizeSaveLocal.as_view(), name='a1recognize_find_images'),
+    path('a1recognize/delete_or_find/', A1RecognizeDeleteOrFind.as_view(), name='a1recognize_delete_or_find'),
+    path('a1recognize/save_locals_manual/', A1RecognizeSaveNewCardManual.as_view(), name='a1recognize_delete_or_find'),
 ]

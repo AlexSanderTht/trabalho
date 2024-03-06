@@ -396,3 +396,32 @@ class TbHistoricTask(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_historic_task'
+
+
+class TbLocalMap(models.Model):
+    tb_local_map_id = models.AutoField(primary_key=True)
+    tb_local_map_level = models.CharField(max_length=2, blank=True, null=True)
+    tb_local_map_count = models.IntegerField(blank=True, null=True)
+    tb_local_map_pos_x = models.IntegerField(blank=True, null=True)
+    tb_local_map_pos_y = models.IntegerField(blank=True, null=True)
+    tb_local_map_width = models.IntegerField(blank=True, null=True)
+    tb_local_map_height = models.IntegerField(blank=True, null=True)
+    tb_local_map_main_width = models.IntegerField(blank=True, null=True)
+    tb_local_map_main_height = models.IntegerField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_local_map'
+
+
+class TbLocalUser(models.Model):
+    tb_local_user_id = models.AutoField(primary_key=True)
+    tb_local_user_id_per = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_local_user_id_per', blank=True, null=True)
+    tb_local_user_computer = models.CharField(max_length=100, blank=True, null=True)
+    tb_local_user_status = models.CharField(max_length=11, blank=True, null=True)
+    tb_local_user_id_map = models.ForeignKey(TbLocalMap, models.DO_NOTHING, db_column='tb_local_user_id_map', blank=True, null=True)
+    tb_local_user_image = models.CharField(max_length=50, blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_local_user'

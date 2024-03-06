@@ -631,6 +631,32 @@ CREATE TABLE IF NOT EXISTS tb_logs_blocked (
   UNIQUE KEY (tb_logs_blocked_policyname,tb_logs_blocked_country,tb_logs_blocked_ip,tb_logs_blocked_time) USING BTREE
 )
 
+
+CREATE TABLE IF NOT EXISTS tb_local_map (
+  tb_local_map_id int(11) NOT NULL AUTO_INCREMENT,
+  tb_local_map_level ENUM('N1', 'N2') DEFAULT NULL,
+  tb_local_map_count int(100) DEFAULT NULL,
+  tb_local_map_pos_x int(100) DEFAULT NULL,
+  tb_local_map_pos_y int(100) DEFAULT NULL,
+  tb_local_map_width int(100) DEFAULT NULL,
+  tb_local_map_height int(100) DEFAULT NULL,
+  tb_local_map_main_width int(100) DEFAULT NULL,
+  tb_local_map_main_height int(100) DEFAULT NULL,
+  PRIMARY KEY (tb_local_map_id)
+);
+
+CREATE TABLE IF NOT EXISTS tb_local_user (
+  tb_local_user_id INT(11) NOT NULL AUTO_INCREMENT,
+  tb_local_user_id_per INT(11) DEFAULT NULL,
+  tb_local_user_computer VARCHAR(100) DEFAULT NULL,
+  tb_local_user_status ENUM('PRESENTE', 'HOME-OFFICE') DEFAULT NULL,
+  tb_local_user_id_map INT(11) DEFAULT NULL,
+  tb_local_user_image VARCHAR(50) DEFAULT NULL,
+  PRIMARY KEY (tb_local_user_id),
+  FOREIGN KEY (tb_local_user_id_per) REFERENCES tb_person(tb_per_id),
+  FOREIGN KEY (tb_local_user_id_map) REFERENCES tb_local_map(tb_local_map_id)
+);
+
 CREATE TABLE IF NOT EXISTS tb_task_name (
   tb_task_name_id INT(11) NOT NULL AUTO_INCREMENT,
   tb_task_name_desc VARCHAR(100) NOT NULL,
@@ -647,3 +673,4 @@ CREATE TABLE IF NOT EXISTS tb_task_tool_related (
   FOREIGN KEY (tb_task_tool_r_id_task_name) REFERENCES tb_task_name(tb_task_name_id),
   FOREIGN KEY (tb_task_tool_r_id_tool) REFERENCES tb_tool(tb_tool_id)
 )
+
