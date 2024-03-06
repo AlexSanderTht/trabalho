@@ -53,17 +53,20 @@
                         <label for="formacao_bobina">Formação:</label>
                         <select class="form-control" id="formacao_bobina">
                           <option value="0">Selecione uma Formação</option>
-                          <option disabled>SINAL/ACESSORIO</option>
                           {% for form in formacao_sin_acess %}
-                            <option value="{{form.nome}}" title="{{form.tipo}}">{{form.nome}}</option>
-                          {% endfor %}
-                          <option disabled>ALIMENTAÇÃO</option>
-                          {% for form in formacao_ali %}
                             <option value="{{form.nome}}" title="{{form.tipo}}">{{form.nome}}</option>
                           {% endfor %}
                         </select>
                     </div>
 
+                    <div class="col-12 mt-2">
+                        <label for="formacao_bobina">Tipo Formação:</label>
+                        <select class="form-control" id="tipo_formacao_bobina">
+                          <option value="0">Selecione uma Formação</option>
+                          <option >SINAL/ACESSORIO</option>
+                          <option >ALIMENTAÇÃO</option>
+                        </select>
+                    </div>
                     <div class="col-12 mt-2">
                         <label for="secao_bobina">Seção:</label>
                         <select class="form-control" id="secao_bobina">
@@ -138,7 +141,7 @@
                                     <td class="text-center py-1">{{obj_bobina.tb_bobinas_formacao}}</td>
                                     <td class="text-center py-1">{{obj_bobina.tb_bobinas_tipo_formacao}}</td>
                                     <td class="text-center py-1">{{obj_bobina.tb_bobinas_id_sec.tb_sec_nc_mm2}}</td>
-                                    <td class="text-center py-1">{{obj_bobina.tb_bobinas_id_fab_os.tb_fab_os_id_fabg.tb_fabg_nome}}</td>
+                                    <td class="text-center py-1">{{obj_bobina.tb_bobinas_id_fabg.tb_fabg_nome}}</td>
                                     <td class="text-center py-1">{{obj_bobina.tb_bobinas_comprimento}}</td>
                                     <td class="text-center py-1">{{obj_bobina.tb_bobinas_coda1}}</td>
                                     <td class="text-center py-1"><i class="fa-solid fa-xmark" onclick="DeleteBobina({{obj_bobina.pk}})"></i></td>

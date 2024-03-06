@@ -1223,8 +1223,9 @@ def adiciona_bobina_compativel(df_plano_corte, list_error, Os):
 
         else:
             # Filtra bobina pelas características elétricas e fabricante na OS
-            td_bobina = TbBobinas.objects.filter(tb_bobinas_coda1=code_material,
-                                                 tb_bobinas_id_fab_os__tb_fab_os_id_os__tb_os_p_num=Os)
+            list_fabricantes_os = TbFabricantesOs.objects.filter(tb_fab_os_id_os__tb_os_p_num=Os)
+            list_fab_in_os = [fab.tb_fab_os_id_fabg for fab in list_fabricantes_os]
+            td_bobina = TbBobinas.objects.filter(tb_bobinas_coda1=code_material, tb_bobinas_id_fabg__in=list_fab_in_os)
 
             # Verifica se a bobina não existe
             if not td_bobina.exists():

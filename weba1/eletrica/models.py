@@ -911,7 +911,7 @@ class TbBobinas(models.Model):
     tb_bobinas_id_isol = models.ForeignKey('TbIsol', models.DO_NOTHING, db_column='tb_bobinas_id_isol')
     tb_bobinas_id_sec = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_bobinas_id_sec')
     tb_bobinas_coda1 = models.CharField(max_length=80)
-    tb_bobinas_id_fab_os = models.ForeignKey('TbFabricantesOs', models.DO_NOTHING, db_column='tb_bobinas_id_fab_os')
+    tb_bobinas_id_fabg = models.ForeignKey('TbFabricantesGeral', models.DO_NOTHING, db_column='tb_bobinas_id_fabg')
     tb_bobinas_comprimento = models.FloatField()
     tb_bobinas_formacao = models.CharField(max_length=30)
     tb_bobinas_tipo_formacao = models.CharField(max_length=15)
@@ -919,6 +919,7 @@ class TbBobinas(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_bobinas'
+        unique_together = (('tb_bobinas_id_fabg', 'tb_bobinas_coda1'),)
 
 
 class TbTipoDocDetalhesTipicos(models.Model):

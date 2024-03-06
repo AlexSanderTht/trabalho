@@ -10,18 +10,21 @@ from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 from .a1ferramentas_a1tip import tip
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
 from flexibilidade.a1flex_a1sup_flex import A1SupFlex
-from a1hub.models import TbPdmsProject, TbServiceOrder
+from a1hub.models import *
 from a1hub.utils import save_task_user_id
 from weba1.password import host_review
+from django.forms.models import model_to_dict
 import requests
 from rest_framework.response import Response
 from rest_framework import status
 from django.db.models import Q
-from .utils import DatasPdms
+from .utils import DatasPdms, detect_image, image_to_base64, obj_glpi_machine, register_locals_map
 from .pdms_pnc import RegisterTbPdmsRev
 #from a1hub.models import RR
 from .defines import dir_templates_eng
 from engenharia.a1ferramentas_a1mat_listas import cad_new_code
+import json
+import shutil
 
 
 class A1MatList(View):
@@ -171,3 +174,270 @@ class A1NewCodes(View):
         file = upload(request.FILES.get('fileTXT'))
         cad_new_code(file)
         return JsonResponse({'response': file.split('\\')[-1]})
+
+
+class A1Recognize(View):
+    def get(self, request):
+        # Busca imagens salvas
+        local_image = r'C:\A1fer\htdocs\a1ferramentas\weba1\static\models\chairsN1'
+        image_extensions = [".jpg", ".jpeg", ".png"]
+        img_save = [image_to_base64(os.path.join(local_image, filename))
+                    for filename in os.listdir(local_image)
+                    if any(filename.lower().endswith(ext) for ext in image_extensions) ]
+
+        # Busca os colaboradores ativos
+        users = TbPerson.objects.filter(tb_per_status=True).order_by('tb_per_name')
+
+        # Busca locais necessários
+        locais = [model_to_dict(i) for i in TbLocalMap.objects.filter(tb_local_map_level='N1')]
+
+        # Adiciona nova chave com o tipo do usuário
+        for i in locais:
+            obj_user = TbLocalUser.objects.filter(tb_local_user_id_map=i['tb_local_map_id'])
+            if obj_user.exists():
+                i['tb_local_map_type'] = 'exists'
+                i['tb_local_map_user_ldap'] = obj_user.first().tb_local_user_id_per.tb_per_id_ldap
+            else:
+                i['tb_local_map_type'] = 'new'
+
+        # Dados para preencher cartão de visualização
+        total_cards = len(locais)
+        total_preenchido = len(TbLocalUser.objects.filter(tb_local_user_id_map__tb_local_map_level='N1'))
+        total_sem_preencher = total_cards - total_preenchido
+        percent_preenchido = int((total_preenchido / total_cards)*100)
+        percent_sem_preencher = int((total_sem_preencher / total_cards)*100)
+
+        # Dicionário de objetos necessários
+        context = {'locais': locais, 'img_save': img_save, 'users': users,
+                   'total_preenchido': total_preenchido, 'total_sem_preencher': total_sem_preencher,
+                   'percent_preenchido': percent_preenchido, 'percent_sem_preencher': percent_sem_preencher}
+
+        return render(request, 'engenharia/a1recognize.html', context=context)
+
+    def post(self, request):
+        # Caminho da imagem dropado e limiar
+        file = request.FILES
+        limiar = float(request.POST.get('Limiar'))
+        file['level_select'] = request.POST.get('level_select')
+
+        # Busca imagem principal
+        main_image = r'C:\A1fer\htdocs\a1ferramentas\weba1\static\models\1.png'
+
+        # Faz a previsão com base no limiar e retorna a imagem base64
+        response = detect_image(file, main_image, limiar)
+
+        return JsonResponse({'response': response['base64']})
+
+
+class A1RecognizeFindImages(View):
+    def get(self, request):
+        # Pega o projeto selecionado
+        request_image = request.GET.get('project')
+
+        # Busca imagens salvas
+        local_image = r'C:\A1fer\htdocs\a1ferramentas\weba1\static\models\chairsN' + request_image
+        image_extensions = [".jpg", ".jpeg", ".png"]
+        img_save = [image_to_base64(os.path.join(local_image, filename))
+                    for filename in os.listdir(local_image)
+                    if any(filename.lower().endswith(ext) for ext in image_extensions)]
+        return JsonResponse({'response': img_save})
+
+    def post(self, request):
+        # Pega o nível selecionado
+        level_select = 'N' + request.POST.get('level')
+
+        # Busca locais necessários
+        locais = [model_to_dict(i) for i in TbLocalMap.objects.filter(tb_local_map_level=level_select)]
+
+        # Adiciona nova chave com o tipo do usuário
+        for i in locais:
+            obj_user = TbLocalUser.objects.filter(tb_local_user_id_map=i['tb_local_map_id'])
+            if obj_user.exists():
+                i['tb_local_map_type'] = 'exists'
+                i['tb_local_map_user_ldap'] = obj_user.first().tb_local_user_id_per.tb_per_id_ldap
+            else:
+                i['tb_local_map_type'] = 'new'
+
+        # Dados para preencher cartão de visualização
+        total_cards = len(locais)
+        total_preenchido = len(TbLocalUser.objects.filter(tb_local_user_id_map__tb_local_map_level=level_select))
+        total_sem_preencher = total_cards - total_preenchido
+        percent_preenchido = int((total_preenchido / total_cards) * 100)
+        percent_sem_preencher = int((total_sem_preencher / total_cards) * 100)
+
+        # Armazena em dicionário as informações auxiliares
+        info_aux = {'total_preenchido': total_preenchido, 'total_sem_preencher': total_sem_preencher,
+                    'percent_preenchido': percent_preenchido, 'percent_sem_preencher': percent_sem_preencher}
+
+        # Dicionário de objetos necessários
+
+        return JsonResponse({'response': locais, 'info_aux':info_aux})
+
+
+class A1RecognizeSaveNewCardManual(View):
+    def get(self, request):
+        try:
+            # Pega o user selecionado
+            dict_request = json.loads(request.GET.get('dict_request'))
+
+            # Busca último registro de localização e contador
+            obj_map = TbLocalMap.objects.filter(
+                tb_local_map_level=dict_request['level_select']).order_by('-tb_local_map_count').last()
+            dict_request['contador'] = obj_map.tb_local_map_count + 1
+
+            # Cria estrutura necessária para registro
+            new_card = [dict_request]
+
+            # Busca e registra nova localização
+            register_locals_map(new_card, 'register')
+
+            # Declara variavel contador
+            contador = 1
+
+            # Itera sobre os elementos salvos e atualiza o contador
+            for i, local in enumerate(TbLocalMap.objects.all().order_by('tb_local_map_count', 'tb_local_map_pos_y', 'tb_local_map_pos_x')):
+                contador += 1
+                local.tb_local_map_count = contador
+                local.save()
+
+            return JsonResponse({'success': 'Nova localização registrada com sucesso!'})
+        except Exception as e:
+            return JsonResponse({'error': f"Falha ao cadastrar localização. Erro: {str(e)}"})
+
+
+class A1RecognizeSaveLocal(View):
+    def get(self, request):
+        # Pega o user selecionado
+        request_user = request.GET.get('user')
+
+        # Busca maquinas associadas
+        machine_glpi = obj_glpi_machine(request_user)
+        machine_glpi = ', '.join(machine_glpi.iloc[:, 1].astype(str))
+
+        return JsonResponse({'response': machine_glpi})
+
+    def post(self, request):
+        # Pega a imagem e o dicionário de elementos
+        request_image = upload(request.FILES.get('image_user'))
+        request = json.loads(request.POST.get('dict_values'))
+        image_upload = f"{request['select_new_user']}.jpg" if request_image != 0 else None
+
+        # Busca o mapa de localização
+        tb_local_map = TbLocalMap.objects.filter(tb_local_map_count=request['card_new_user'],
+                                                 tb_local_map_level='N' + request['painel_level_tab'])[0]
+
+        # Busca person selecionada
+        tb_person = TbPerson.objects.get(tb_per_id_cg=request['select_new_user'])
+
+        # Busca o usuário com base na localização
+        status = 'registrado'
+        obj_user = TbLocalUser.objects.filter(tb_local_user_id_map=tb_local_map)
+
+        # Busca se o usuário ja esta cadastrado e remove do local anterior
+        obj_user_exists = TbLocalUser.objects.filter(tb_local_user_id_per=tb_person)
+        if obj_user_exists.exists():
+            # Busca todas as imagens
+            files = [rf"\\carvalho.a1.ind.br\ti\imagesUsers\{i.tb_local_user_image}" for i in obj_user_exists]
+            for file_path in files:
+                if os.path.exists(file_path):
+                    os.remove(file_path)
+            obj_user_exists.delete()
+
+        # Certifica se há uma imagem para salvar
+        if request_image:
+            # Caminho completo do arquivo no sistema de arquivos
+            caminho_destino = os.path.join(r'\\carvalho.a1.ind.br\ti\imagesUsers', f"{request['select_new_user']}.jpg")
+            shutil.copyfile(request_image, caminho_destino)
+
+        # Verifica se o objeto existe
+        if obj_user.exists():
+            obj_user = obj_user[0]
+            obj_user.tb_local_user_id_per = tb_person,
+            obj_user.tb_local_user_computer = request['input_machine_new_user']
+            obj_user.tb_local_user_status = request['select_status_new_user']
+            obj_user.tb_local_user_id_map.tb_local_map_count = request['card_new_user']
+            obj_user.tb_local_user_image = image_upload
+            status = 'atualizado'
+
+        else:
+            obj_user = TbLocalUser(tb_local_user_id_per=tb_person,
+                                   tb_local_user_computer=request['input_machine_new_user'],
+                                   tb_local_user_status=request['select_status_new_user'],
+                                   tb_local_user_image=image_upload,
+                                   tb_local_user_id_map=tb_local_map)
+        obj_user.save()
+
+        return JsonResponse({'result': f'Usuário ({tb_person.tb_per_id_ldap}) {status} com sucesso!'})
+
+
+class A1RecognizeDeleteOrFind(View):
+
+    def get(self, request):
+        # Pega o dicionário de elementos
+        request = json.loads(request.GET.get('dict_values'))
+
+        # Busca o mapa de localização
+        tb_local_map = TbLocalMap.objects.filter(tb_local_map_count=request['card_new_user'],
+                                                 tb_local_map_level='N' + request['painel_level_tab'])[0]
+
+        # Busca o usuário com base na localização
+        obj_user = TbLocalUser.objects.filter(tb_local_user_id_map=tb_local_map)
+
+        # Verifica de o objeto existe
+        if obj_user.exists():
+            obj_user = obj_user[0]
+            tb_per = obj_user.tb_local_user_id_per
+            obj_user = model_to_dict(obj_user)
+            obj_user['tb_per_id_ldap'] = tb_per.tb_per_id_ldap
+            obj_user['tb_local_user_id_per'] = tb_per.tb_per_id_cg
+            try:
+                if obj_user['tb_local_user_image']:
+                    obj_user['tb_local_user_image'] = image_to_base64(rf"\\carvalho.a1.ind.br\ti\imagesUsers\{obj_user['tb_local_user_image']}")
+                else:
+                    obj_user['tb_local_user_image'] = image_to_base64(r'\\carvalho.a1.ind.br\ti\imagesUsers\user.png')
+            except:
+                obj_user['tb_local_user_image'] = image_to_base64(r'\\carvalho.a1.ind.br\ti\imagesUsers\user.png')
+        else:
+            obj_user = {}
+
+        return JsonResponse({'response': obj_user})
+
+    def post(self, request):
+        # Pega o id do elemento e ação
+        element = request.POST.get('element')
+        action = request.POST.get('action')
+
+        # Busca o objeto no banco e deleta
+        obj_position = TbLocalMap.objects.filter(tb_local_map_count=element)
+
+        # Verifica se a posição existe e tipo de ação
+        if obj_position.exists():
+            if action != 'delete':
+                obj_position = TbLocalUser.objects.filter(tb_local_user_id_map=obj_position.first())
+                if obj_position.exists():
+                    # Busca todas as imagens
+                    files = [rf"\\carvalho.a1.ind.br\ti\imagesUsers\{i.tb_local_user_image}" for i in obj_position]
+                    for file_path in files:
+                        if os.path.exists(file_path):
+                            os.remove(file_path)
+                    obj_position.delete()
+            else:
+                obj_position = obj_position[0]
+                obj_position.delete()
+
+            # Declara variavel contador
+            contador = 1
+
+            # Itera sobre os elementos salvos e atualiza o contador
+            for i, local in enumerate(TbLocalMap.objects.all().order_by('tb_local_map_count', 'tb_local_map_pos_y', 'tb_local_map_pos_x')):
+                contador += 1
+                local.tb_local_map_count = contador
+                local.save()
+
+            # Ajusta a string ação
+            action = 'deletado' if action == 'delete' else 'desassociado'
+
+            return JsonResponse({'success': f'Objeto {action} com sucesso!'})
+        else:
+            return JsonResponse({'error': 'Objeto não encontrado!'})
+
