@@ -128,7 +128,7 @@ class A1FerRobodoc(ProgressTask):
         action_verificar_navegador = 'Verificar se o navegador é o Mozilla Firefox'
         action_verificar_aguardar = 'Aguardar alguns instantes e enviar novamente'
         action_contactar_setor_resposavel = 'Contactar o setor responsável pela ferramenta'
-        action_contate_documentacao = 'Aguardar a verificação. Caso seja urgente, sinalizar para a Documentação.'
+        action_contate_documentacao = 'Acessar o menu de Numerações Disponíveis e Reservar a Numeração'
         action_verifica_status = 'Sempre verificar se numeração no GED está em uma das seguintes atividades:' + ', '.join(atividades)
         erro_num = str(erro_num)
         if "'Erro 1'" in erro_num:
@@ -173,7 +173,7 @@ class A1FerRobodoc(ProgressTask):
             text_actions.append(action_contactar_setor_resposavel)
 
         final_text = "<strong style='color:red'>" + text_error + '</strong><br><br>'
-        final_text += "<strong style='color:yellow'> Ações Possíveis:</strong><br>"
+        final_text += "<strong style='color:#4b280a'> Ações Possíveis:</strong><br>"
         final_text += '<ul>' + "".join([f"<li>{i}</li>"for i in text_actions]) + '</ul>'
 
         return final_text
@@ -1523,7 +1523,7 @@ class A1FerRobodoc(ProgressTask):
                     #Verifica se o documento foi encontrado.
                     if nome_atividade in atividades:
                         #Altera o fluxo
-                        if 'EXT' in nome_atividade or nome_atividade == 'Disponível para informação':
+                        if 'EXT' in nome_atividade or nome_atividade == 'Disponível para Informação':
                             flx = 'Verificacao_Documentacao_ext'
                         else:
                             flx = 'Verificacao_Documentacao'
