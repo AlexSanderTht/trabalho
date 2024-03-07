@@ -300,7 +300,7 @@ name_path_memoriais_config_cc = 'Memoriais Config CC'
 
 # PARTE DE TIPICOS
 ver_cad_2024 = 'AutoCAD.Application.24.3'
-ver_cad_2023 = 'AutoCAD.Application.24.2'
+ver_cad_2023 = 'AutoCAD.Application.24'
 ver_cad_2022 = 'AutoCAD.Application.24.1'
 ver_cad_2021 = 'AutoCAD.Application.24.0'
 ver_cad_2020 = 'AutoCAD.Application.23.1'
@@ -551,6 +551,9 @@ block_tag = 'TAG'
 block_chumb_cabecalho = 'CHUMB_CABECALHO'
 block_chumb_linha = 'CHUMB_LINHA'
 block_indice_linha = 'INDICE_LINHA'
+block_ameba = 'AMEBA'
+block_ameba_linha = 'AMEBA_LINHA'
+block_linha_cancelado = 'LINHA_CANCELADO'
 
 block_indicador_value = 'NUM'
 
@@ -582,6 +585,14 @@ key_tipico_H1 = 'H1'
 key_tipico_H2 = 'H2'
 key_tipico_D = 'D'
 key_tipico_quant = 'QUANT'
+
+key_tipico_status_L1 = 'S_L1'
+key_tipico_status_L2 = 'S_L2'
+key_tipico_status_H1 = 'S_H1'
+key_tipico_status_H2 = 'S_H2'
+key_tipico_status_D = 'S_D'
+key_tipico_status_quant = 'S_QUANT'
+
 key_tipico_gate = 'GATE'
 key_band_eletro = 'BANDEJA_ELETRO'
 key_table_tipicos = 'TABLE'
@@ -657,6 +668,8 @@ dict_color_plan_corte = {'PRETA': 'Pt', 'BRANCA': 'Br', 'VERMELHA': 'Vm', 'AZUL-
 
 row_initial_lista_motores = 20
 
+
+
 column_lista_motores_tag_equip = 1
 column_lista_motores_tag_client = 2
 column_lista_motores_descricao = 3
@@ -678,3 +691,5 @@ column_lista_motores_alimentador = 18
 column_lista_motores_gaveta = 19
 column_lista_motores_observacao = 20
 column_lista_motores_rev = 21
+
+

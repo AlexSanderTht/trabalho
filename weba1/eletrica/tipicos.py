@@ -29,19 +29,21 @@ from django.db.models import Q
 from copy import deepcopy
 import traceback
 from a1hub.utils import copy_arq
+import eletrica.add_a1_pro
 base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 poppler_path = os.path.join(base_dir, 'poppler-0.68.0', 'bin')
 import random
 import string
+
 class CadControl:
     def __init__(self):
-        lista_applicatiom = [ver_cad_2016, ver_cad_2008, ver_cad_2024, ver_cad_2023, ver_cad_2021, ver_cad_2012]
+        lista_applicatiom = [ver_cad_2008, ver_cad_2012, ver_cad_2016, ver_cad_2024, ver_cad_2021, ver_cad_2023]
         error = True
         break_loop = False
         for i in lista_applicatiom:
             for j in range(0, 3):
                 try:
-                    os.system(f"C:\\a1fer\\kill_cad.bat")
+                    #os.system(f"C:\\a1fer\\kill_cad.bat")
                     sleep(2)
                     win = win32com.client.Dispatch(i, pythoncom.CoInitialize())
                     sleep(1)
@@ -246,7 +248,7 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
             file.write(item + '\n')
 
     file.close()
-    acad_obj.quit()
+    #acad_obj.quit()
     return zip_path(tmp)
 
 
@@ -1079,6 +1081,7 @@ def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, error
     tmp = create_path()
 
     acad_obj = CadControl()
+    eletrica.add_a1_pro.atualiza_endereco_caderno(tmp)
     if not debug:
         progress.set_progress(2, 2, 'Percorrendo os arquivos')
     for index, dir_file in enumerate(list_dir):
@@ -1114,21 +1117,33 @@ def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, error
                             atributos = entity.GetAttributes()
                             sleep(0.5)
                             insert_datas_bloco_capa_a1(atributos, ObjDoc, sheet_num)
+            ##########################
+            if sheet_num != 1:
+                sheet_num=sheet_num+1
+            ##########################
             if save_method == 'num_doc':
                 file_name = f'{ObjDoc.tb_doc_dt_num_doc}-F{sheet_num}.dwg'
             elif save_method == 'num_cliente':
                 file_name = f'{ObjDoc.tb_doc_dt_num_cliente}-F{sheet_num}.dwg' if ObjDoc.tb_doc_dt_num_cliente else only_name_file
             else:
                 file_name = only_name_file
+
+            sleep(0.5)
             dir_save = os.path.join(tmp, file_name)
+            #eletrica.add_a1_pro.save_as_2008(dir_save)
             acad_obj.save(dir_save)
+
             sleep(0.5)
             acad_obj.close()
 
         except Exception as e:
             msg_error = only_name_file + ': ' + str(e) + '\n' + traceback.format_exc() + '\n\n\n'
             list_files_error.append(msg_error)
-    acad_obj.quit()
+    #acad_obj.quit()
+    ##################################
+    sleep(0.5)
+    eletrica.add_a1_pro.add_tipicos()
+    ##################################
     if not debug:
         progress.set_progress(1, 1, 'Finalizando')
     for file in error_list:
@@ -1139,6 +1154,12 @@ def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, error
     if len(list_files_error) > 0:
         create_txt_file(tmp, ';\n'.join(list_files_error), 'PROBLEMAS NESSES ARQUIVOS:\n', 'files_error.txt')
     return zip_path(tmp)
+
+
+
+
+
+
 
 
 def lista_contem_outros_itens(lista_maior, lista_menor):
@@ -1656,16 +1677,20 @@ def register_update_tipo_mat_fc(datas_front):
     return f"{datas_front['nome']} salvo!!"
 
 
-def copy_block(path_block_to_copy, name_file):
+def copy_block(path_block_to_copy, name_file, file_tmp_path=None):
     """
     Funcao para copiar um bloco para uma pasta temporaria
     :param path_block_to_copy: caminho do bloco que se deseja copiar
     :param name_file: nome do bloco que se deseja colar
     :return: caminho do bloco copiado.
     """
-    temp_path = create_path()
+    if not file_tmp_path:
+        temp_path = create_path()
+    else:
+        temp_path = file_tmp_path
     path_copy = temp_path + '\\' + name_file
-    shutil.copy(path_block_to_copy, path_copy)
+    if path_block_to_copy != path_copy and not os.path.exists(path_copy):
+        shutil.copy(path_block_to_copy, path_copy)
 
     return path_copy
 
@@ -1730,3 +1755,6 @@ def order_chumbs_per_groups(ObjOs, type_chumb='CHUMBADORES'):
                     exists_in_os = True
                 dict_return[gp].append({'name_file': name_file, 'id_file': ObjChumbs.pk, 'check': exists_in_os})
     return dict_return
+
+
+

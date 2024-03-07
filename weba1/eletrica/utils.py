@@ -44,6 +44,7 @@ from engenharia.convertdocs import path_format, settings_pdf
 import re
 from calc_cabos.models import TbProjeto
 from .plano_de_corte import find_code_a1mat_registered, return_veia_in_cabo
+from materials.models import TbMaterial
 
 
 def return_list(tb, info=None):
@@ -6258,13 +6259,12 @@ def return_data_field_in_tb_material(field, coda1):
     -------
     O dado do campo solicitado
     """
-    con, cursor = get_connection_db_materials()
-    query_for_verify_exists = f"select {field} from tb_material where material_code = '{coda1}';"
-    cursor.execute(query_for_verify_exists)
-    return_query = cursor.fetchone()
-    if not return_query:
+    ObjMaterial = TbMaterial.objects.filter(material_code=coda1)
+
+    if ObjMaterial.exists():
+        ObjMaterial= ObjMaterial[first_element_queryset]
+        field_object= ObjMaterial._meta.get_field(field)
+        return field_object.value_from_object(ObjMaterial)
+    else:
         return '-'
-    data_field = return_query[0]
-    con.close()
-    return data_field
 
