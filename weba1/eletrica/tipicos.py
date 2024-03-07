@@ -1750,3 +1750,6 @@ def order_chumbs_per_groups(ObjOs, type_chumb='CHUMBADORES'):
                     exists_in_os = True
                 dict_return[gp].append({'name_file': name_file, 'id_file': ObjChumbs.pk, 'check': exists_in_os})
     return dict_return
+
+
+

@@ -5,7 +5,7 @@ Created on Mon Mar  9 16:59:22 2020
 @author: luiz.rocha
 """
 import json
-import eletrica.add_a1_pro
+import eletrica.add_a1_pro2
 import numpy as np
 from django.http import FileResponse, JsonResponse, HttpResponse
 from django.shortcuts import render
@@ -2621,7 +2621,7 @@ class DatasInSusControleTipicosOs(View):
 class GeraTipicosDocSupBand(View):
 
     def post(self, request):
-        #eletrica.add_a1_pro.add_tipicos()
+        #eletrica.add_a1_pro2.add_tipicos()
         file_xlsx = upload(request.FILES.get('FileRelatPDMS'))
         file_capa = upload(request.FILES.get('FileCapa'))
         file_logo = upload(request.FILES.get('FileLogo'))

@@ -48,7 +48,6 @@ def get_coordinates_lines_suport(doc1, layer_name, quant_suports):
     list_of_y = list(set_of_y)
     list_of_y.sort(reverse=True)
     dict_info_linhas_aux = {}
-
     if quant_suports == len(list_info_linhas): # caso onde número de suportes recebidos no paramentro da função é igual ao número de linhas
         for index, list_sup in enumerate(list_info_linhas):
             dict_info_linhas_aux[index] = list_sup
@@ -1185,8 +1184,8 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Tru
         if not debug:
             progress.set_progress(index + 1, len(results), f'Tipico {index + 1}/{len(results)}')
         try:
-            bool_result, path_or_result = gerar_tipico(num_os, dict_mapa, id_doc, logo_dwg_path=logo_dwg)
-            #bool_result, path_or_result = False, ''
+            #bool_result, path_or_result = gerar_tipico(num_os, dict_mapa, id_doc, logo_dwg_path=logo_dwg)
+            bool_result, path_or_result = False, ''
         except Exception:
             list_erros.append(f"{dict_mapa[key_tipico_nome]} houve um erro no CAD gerando o tipico -> \n{traceback.format_exc()}")
             continue
