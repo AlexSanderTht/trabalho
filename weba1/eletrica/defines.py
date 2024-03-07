@@ -650,7 +650,7 @@ delta_float = 0.000001
 
 ##################################### Importação Plano de Corte #####################################
 dict_secao_cod_a1mat = {"A": 0.5, "B": 0.75, "C": 1.0, "D": 1.5, "E": 2.5, "F": 4.0, "G": 6.0, "H": 10.0, "I": 16.0, "J": 25.0, "K": 35.0,
-                       "L": 50.0, "M": 70.0, "N": 95.0, "O": 120.0, "P": 150.0, "Q": 185.0, "R": 240.0}
+                       "L": 50.0, "M": 70.0, "N": 95.0, "O": 120.0, "P": 150.0, "Q": 185.0, "R": 240.0, 'S': 300.0}
 
 dict_color_plan_corte = {'PRETA': 'Pt', 'BRANCA': 'Br', 'VERMELHA': 'Vm', 'AZUL-CLARO': 'Ac', 'AZUL': 'Az',
               'VERDE': 'Vd', 'AMARELA': 'Am', 'LARANJA': 'Lr', 'MARROM': 'Mr', 'CINZA': 'Cz'}
