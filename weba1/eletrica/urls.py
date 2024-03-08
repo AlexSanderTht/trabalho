@@ -237,6 +237,7 @@ urlpatterns = [
     path('a1pro/ListaMateriais/', ListaMateriaisPlanoDeCorte.as_view(), name='ListaMateriaisPlanoDeCorte'),
     path('a1pro/ConsolidaListaCabos/', ConsolidacaoListaCabos.as_view(), name='ConsolidacaoListaCabos'),
     path('a1pro/LastRev/', LastRev.as_view(), name='LastRev'),
+    path('a1pro/testefelipe/', materiais_tipicos.as_view(), name='testefelipe'),
     path('', include(route.urls)),
 ]
 

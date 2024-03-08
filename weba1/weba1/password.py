@@ -36,7 +36,7 @@ class PassMasterGLPI:
 
 
 password_email_bia = 'DA1B296AE2@'
-password_email_rh = '218458109351E04A6F704638D871CE97a!'
+password_email_rh = 'RhA1Eng@!'
 email_documentacao = 'documentos@a1.com.br'
 password_email_documentacao = 'BC69186242@'
 universal_password = '::O`sf1^.&CS.xG1'

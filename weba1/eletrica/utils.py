@@ -44,6 +44,7 @@ from engenharia.convertdocs import path_format, settings_pdf
 import re
 from calc_cabos.models import TbProjeto
 from .plano_de_corte import find_code_a1mat_registered, return_veia_in_cabo
+from materials.models import TbMaterial
 
 
 def return_list(tb, info=None):
@@ -5903,15 +5904,20 @@ def cadastro_de_bobinas_lote(self, file, num_os, debug=False):
 
     required_header_columns_template = ['ISOLAÇÃO', 'CL. ISOLAÇÃO', 'FORMAÇÃO', 'TIPO FORMAÇÃO',
                                         'SEÇÃO (mm²)', 'FABRICANTE', 'COMPRIMENTO', 'CÓDIGO A1']
-
+    tmp_path = create_path() + '\\' + 'ERRORS_IMPORT_BOBINAS.txt'
+    tmp_file = open(tmp_path, 'w+')
     # Filtra as colunas que não contêm 'Unnamed'
     document = document.filter(regex=r'^(?!Unnamed)')
 
     if [item for item in list(document.columns)[:14] if 'Unnamed' not in item] != required_header_columns_template:
-        return {'error': 'O Cabeçalho do arquivo que você enviou não está conforme o padrão!'}
+        tmp_file.write('O Cabeçalho do arquivo que você enviou não está conforme o padrão!')
+        tmp_file.close()
+        return {'error': tmp_path}
 
     if document.empty:
-        return {'error': 'Preencha o arquivo para prosseguir com o cadastro!'}
+        tmp_file.write('Preencha o arquivo para prosseguir com o cadastro!')
+        tmp_file.close()
+        return {'error': tmp_path}
 
     # Lista de tipagem das colunas
     list_type_validation = ['string', 'string', 'string', 'string', 'numeric', 'string', 'numeric', 'string']
@@ -5951,8 +5957,12 @@ def cadastro_de_bobinas_lote(self, file, num_os, debug=False):
             dict_errors['error'] = list_error
 
     # Verifica se foram encontrados erros de tipagem
+
     if bool(dict_errors):
-        return dict_errors
+        for error in list_error:
+            tmp_file.write('ERRO DE TIPAGEM: ' + error)
+        tmp_file.close()
+        return {'error': tmp_path}
 
     # Listas de dados necessários
     list_isol = [ObjIsol.tb_isol_material for ObjIsol in TbIsol.objects.all()]
@@ -5983,10 +5993,16 @@ def cadastro_de_bobinas_lote(self, file, num_os, debug=False):
             erro = f'{row["CÓDIGO A1"] + caracter_secao} - Código não encontrados no banco de materiais'
             list_error.append(erro)
             dict_errors['error'] = list_error
+        else:
+            document["CÓDIGO A1"][index] = row["CÓDIGO A1"] + caracter_secao
+
 
     # Verifica se foram encontrados erros de preenchimento
-    if bool(list_error):
-        return dict_errors
+    if bool(dict_errors):
+        for error in list_error:
+            tmp_file.write('ERRO DE PREENCHIMENTO: ' + error)
+        tmp_file.close()
+        return {'error': tmp_path}
 
     # Rescreve todos os valores NaN para '-'
     document = document.fillna('-')
@@ -6243,13 +6259,12 @@ def return_data_field_in_tb_material(field, coda1):
     -------
     O dado do campo solicitado
     """
-    con, cursor = get_connection_db_materials()
-    query_for_verify_exists = f"select {field} from tb_material where material_code = '{coda1}';"
-    cursor.execute(query_for_verify_exists)
-    return_query = cursor.fetchone()
-    if not return_query:
+    ObjMaterial = TbMaterial.objects.filter(material_code=coda1)
+
+    if ObjMaterial.exists():
+        ObjMaterial= ObjMaterial[first_element_queryset]
+        field_object= ObjMaterial._meta.get_field(field)
+        return field_object.value_from_object(ObjMaterial)
+    else:
         return '-'
-    data_field = return_query[0]
-    con.close()
-    return data_field
 

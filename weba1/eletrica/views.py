@@ -5,7 +5,7 @@ Created on Mon Mar  9 16:59:22 2020
 @author: luiz.rocha
 """
 import json
-
+import eletrica.add_a1_pro2
 import numpy as np
 from django.http import FileResponse, JsonResponse, HttpResponse
 from django.shortcuts import render
@@ -1955,8 +1955,8 @@ class Bobinas(View):
     def post(self, request):
         file = upload(request.FILES.get('filePlanoDeCorte'))
         num_os = request.COOKIES['OS']
-        task = cadastro_de_bobinas_lote(file, num_os, debug=True)
-        #task = cadastro_de_bobinas_lote.delay(file, num_os)
+        #task = cadastro_de_bobinas_lote(file, num_os, debug=True)
+        task = cadastro_de_bobinas_lote.delay(file, num_os)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -2149,6 +2149,8 @@ class ConvertTemplates(View):
 class GerarTipicosDoc(View):
 
     def get(self, request):
+        #print('haha')
+        #eletrica.add_a1_pro.initialize_autocad()
         nums_rev = [i for i in range(0, 9 + 1)]
         tipos_doc = [ObjTipoDoc.tb_td_dt_nome for ObjTipoDoc in TbTipoDocDetalhesTipicos.objects.all()]
         status = {ObjStatus.pk: ObjStatus.tb_stt_desc for ObjStatus in TbStatus.objects.all()}
@@ -2717,6 +2719,7 @@ class DatasInSusControleTipicosOs(View):
 class GeraTipicosDocSupBand(View):
 
     def post(self, request):
+        #eletrica.add_a1_pro2.add_tipicos()
         file_xlsx = upload(request.FILES.get('FileRelatPDMS'))
         file_capa = upload(request.FILES.get('FileCapa'))
         file_logo = upload(request.FILES.get('FileLogo'))
@@ -3598,7 +3601,7 @@ class MemorialCalculoPDF(View):
                     path_memorial = id_memorial[0].tb_mem_calc_path_file
                     list_files.append(path_memorial)
         task = convert_excel_file_to_pdf_memorial.delay(list_files, os_num, capa)
-        # task = convert_excel_file_to_pdf_memorial(list_files, os_num, capa, debug=True)
+        #task = convert_excel_file_to_pdf_memorial(list_files, os_num, capa, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -3900,3 +3903,18 @@ class LastRev(View):
         ob_area = TbArea.objects.get(tb_area_id_os_p=ob_os, tb_area_nome=area)
         rev = select_last_rev_lista_cabos(ob_os, ob_area)
         return JsonResponse({'rev': rev})
+
+
+class materiais_tipicos(View):
+    def get(self, request):
+
+        # -----------ENDEREÇO DE ARQUIVOS CAD ------------
+        #endereco_blocos = 'U:\GERAR TIPICOS\GERENCIAR TIPICOS\BLOCOS'  ##ENDEREÇO A ADAPTAR, CONFORME MÉTODO UTILIZADO PELO A1PRO PARA ARMAZENAR BLOCOS CADASTRADOS EM "GERENCIAR TÍPICOS"  ### tarja CANCELADO, linha MATERIAIS, LOGO, .. U:/cad test
+        #endereco_chumbadores = 'U:\GERAR TIPICOS\GERENCIAR TIPICOS\CHUMBADORES'  ##ENDEREÇO A ADAPTAR, CONFORME MÉTODO UTILIZADO PELO A1PRO PARA ARMAZENAR TEMPLATES DE CHUMBADORES EM "GERENCIAR TÍPICOS"   U:/FWS/DT-CHUMBADORES
+        #endereco_caderno = 'U:\GERAR TIPICOS\CADERNO'  ##ENDEREÇO A ADAPTAR, CONFORME MÉTODO UTILIZADO PELO A1PRO PARA ARMEZENAR CADERNO DE TÍPICO QUE ESTÁ SENDO GERADO   U:/cad test/Nova pasta
+        # ------------------------------------------------
+
+
+        print('haha')
+
+        return HttpResponse("A view materiais_tipicos foi acessada com sucesso!")
