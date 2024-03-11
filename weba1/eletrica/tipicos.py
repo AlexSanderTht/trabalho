@@ -29,7 +29,8 @@ from django.db.models import Q
 from copy import deepcopy
 import traceback
 from a1hub.utils import copy_arq
-import eletrica.add_a1_pro
+
+
 base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 poppler_path = os.path.join(base_dir, 'poppler-0.68.0', 'bin')
 import random
@@ -43,7 +44,7 @@ class CadControl:
         for i in lista_applicatiom:
             for j in range(0, 3):
                 try:
-                    #os.system(f"C:\\a1fer\\kill_cad.bat")
+                    os.system(f"C:\\a1fer\\kill_cad.bat")
                     sleep(2)
                     win = win32com.client.Dispatch(i, pythoncom.CoInitialize())
                     sleep(1)
@@ -1060,6 +1061,7 @@ def create_dict_dados_doc_front(ObjDadosDoc):
 
 @shared_task(bind=True, name='eletrica.insert_datas_doc_in_dwgs')
 def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, error_list=None, debug=False):
+    from eletrica.add_a1_pro2 import add_tipicos, atualiza_endereco_caderno
     """
     Insere os dados referentes ao documento dentro dos blocos nos arquivos DWG
     Parameters
@@ -1081,7 +1083,7 @@ def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, error
     tmp = create_path()
 
     acad_obj = CadControl()
-    eletrica.add_a1_pro.atualiza_endereco_caderno(tmp)
+    atualiza_endereco_caderno(tmp)
     if not debug:
         progress.set_progress(2, 2, 'Percorrendo os arquivos')
     for index, dir_file in enumerate(list_dir):
@@ -1130,7 +1132,6 @@ def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, error
 
             sleep(0.5)
             dir_save = os.path.join(tmp, file_name)
-            #eletrica.add_a1_pro.save_as_2008(dir_save)
             acad_obj.save(dir_save)
 
             sleep(0.5)
@@ -1142,7 +1143,7 @@ def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, error
     #acad_obj.quit()
     ##################################
     sleep(0.5)
-    eletrica.add_a1_pro.add_tipicos()
+    add_tipicos()
     ##################################
     if not debug:
         progress.set_progress(1, 1, 'Finalizando')

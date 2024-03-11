@@ -4,8 +4,8 @@ from time import sleep
 import win32com.client
 import pythoncom
 import os
-#import .tipicos
-from .tipicos import CadControl, copy_block
+import shutil
+from eletrica.tipicos import CadControl, copy_block
 
 #############CONFIGURAÇÕES#########################
 
@@ -18,13 +18,21 @@ ver_cad_2023 = 'AutoCAD.Application.24'
 
 
 # -----------VARIAVEIS GLOBAIS ------------
-endereco_blocos = 'U:\\GERAR TIPICOS\\GERENCIAR TIPICOS\\BLOCOS'  ##ENDEREÇO DE COMPONENTES DE DETALHES TÍPICOS  ###EXEMPLOS: tarja CANCELADO, linha MATERIAIS, LOGO, ...
-endereco_chumbadores = 'U:\\GERAR TIPICOS\\GERENCIAR TIPICOS\\CHUMBADORES'  ##ENDEREÇO PARA ARMAZENAR TEMPLATES DE CHUMBADORES EM "GERENCIAR TÍPICOS"
+endereco_blocos = 'C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\BLOCKS\\GERAL\\PRE-SETADOS'  ##ENDEREÇO DE COMPONENTES DE DETALHES TÍPICOS  ###EXEMPLOS: tarja CANCELADO, linha MATERIAIS, LOGO, ...
+endereco_chumbadores = 'C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\CHUMBADORES'  ##ENDEREÇO PARA ARMAZENAR TEMPLATES DE CHUMBADORES EM "GERENCIAR TÍPICOS"
 endereco_caderno = 'U:\\GERAR TIPICOS\\CADERNO'  ##ENDEREÇO PARA ARMEZENAR CADERNO DE TÍPICO QUE ESTÁ SENDO GERADO
 endereco_relatorioPDMS = 'U:\\FWS\\teste\\teste.xlsx' ####ENDEREÇO PARA ARMEZENAR RELATORIO PDMS
 # ------------------------------------------------
 
-
+# PARTE DE TIPICOS
+ver_cad_2024 = 'AutoCAD.Application.24.3'
+ver_cad_2023 = 'AutoCAD.Application.24'
+ver_cad_2022 = 'AutoCAD.Application.24.1'
+ver_cad_2021 = 'AutoCAD.Application.24.0'
+ver_cad_2020 = 'AutoCAD.Application.23.1'
+ver_cad_2016 = 'AutoCAD.Application.20.1'
+ver_cad_2012 = 'AutoCAD.Application.18.2'
+ver_cad_2008 = 'AutoCAD.Application.17.1'
 
 ####################################################
 
@@ -50,59 +58,10 @@ def buscar_nome_base(diretorio):
 
 
 
-def inicializa_cadcontrol():
-    acad = CadControl().win32
-    acad.Visible = True
-    #excluded_list_of_numbers = list()
-    # Abrindo o arquivo "file1.dwg"
-    endereco='U:/cad test/detalhes a1pro/4011-0001-0001-F2.dwg'
-    arquivo='4011-0001-0001-F2'
-    doc1 = acad.Documents.Open(copy_block(endereco, f'{arquivo}.dwg'))
-
-def initialize_autocad():
+def selecionar_e_deletar(acad_obj, pt1, pt2):
     try:
-        win = win32com.client.Dispatch(ver_cad_2008, pythoncom.CoInitialize())
-        sleep(1)
-        win.Visible = True
-        sleep(1)
-        endereco = endereco_blocos + '/' + 'TEMPLATE TÍPICO.dwg'
-        modelspace = open_modelspace(win, endereco)
-        sleep(3)
-        return win, modelspace
-    except Exception as e:
-        print(f"Erro ao inicializar o AutoCAD: {e}")
-        return None, None
-
-
-def open_modelspace(win, file_path):
-    try:
-        doc = win.Documents.Open(file_path)
-        return doc.ModelSpace
-    except Exception as e:
-        print(f"Erro ao abrir o arquivo DWG: {e}")
-        return None
-
-
-def close_autocad(win):
-    win.ActiveDocument.Close()
-    sleep(2)
-    win.Quit()
-
-
-def close_autocad_document(win):
-    win.ActiveDocument.Close()
-    sleep(2)
-
-
-def save_current_document(win):
-    win.ActiveDocument.Save()
-
-
-def selecionar_e_deletar(win, pt1, pt2):
-    try:
-        doc = win.ActiveDocument
         comando_selecao = f"_ERASE\nSELECT\nCROSSING\n{pt1[0]},{pt1[1]}\n{pt2[0]},{pt2[1]}\n\n"
-        doc.SendCommand(comando_selecao)
+        acad_obj.win32.ActiveDocument.SendCommand(comando_selecao)
         return True
     except Exception as e:
         print(f"Erro ao selecionar e deletar objetos: {e}")
@@ -121,8 +80,8 @@ def selecionar_e_copiar(acad_obj, pt1, pt2):
         return False
 
 
-def passar_titulo_indice(win):
-    model_space = win.ActiveDocument.ModelSpace
+def passar_titulo_indice(acad_obj):
+    model_space = acad_obj.win32.ActiveDocument.ModelSpace
     for obj in model_space:
         if obj.ObjectName == "AcDbBlockReference" and obj.Name == 'Formato':
             for attrib in obj.GetAttributes():
@@ -136,25 +95,28 @@ def passar_titulo_indice(win):
                     attrib.TextString='-'
 
 
-def passar_dados_indice(win,tipico):
-    sleep(0.2)
-    model_space = win.ActiveDocument.ModelSpace
+def passar_dados_indice(acad_obj,tipico):
+    model_space = acad_obj.win32.ActiveDocument.ModelSpace
     for obj in model_space:
         if obj.ObjectName == "AcDbBlockReference" and obj.Name == 'Componente_Indice':
             for attrib in obj.GetAttributes():
                 if attrib.TagString == 'NUM_FOLHA' and attrib.TextString=='FOLHA':
                     attrib.TextString=tipico['FOLHA']
+                    sleep(0.5)
                 if attrib.TagString == 'TIPICO' and attrib.TextString=='TIPICO':
                     attrib.TextString=tipico['TIPICO']
+                    sleep(0.5)
                 if attrib.TagString == 'REVISAO' and attrib.TextString=='REVISAO':
                     attrib.TextString=tipico['REVISAO']
+                    sleep(0.5)
                 if attrib.TagString == 'DESCRICAO' and attrib.TextString=='DESCRICAO':
                     attrib.TextString=tipico['DESCRICAO']
+                    sleep(0.5)
 
 
-def extrair_dados(model_space):
+def extrair_dados(acad_obj):
     indice_tipico = {}
-    #model_space = win.ActiveDocument.ModelSpace
+    model_space = acad_obj.win32.ActiveDocument.ModelSpace
     for obj in model_space:
         if obj.ObjectName == "AcDbBlockReference" and (obj.Name == 'Titulo_tipico' or obj.Name == 'Formato'):
             for attrib in obj.GetAttributes():
@@ -269,6 +231,7 @@ def copy_block2(acad_obj, file_bloco, x, y):
     acad_obj.close()
 
 
+
 def paste_block(acad_obj, x, y):
     #doc = modelspace
     command = f'_pasteclip\n{x},{y}\n'
@@ -331,12 +294,12 @@ def trata_materiais_tipicos(acad_obj, modelspace):
     for material in materiais:
         paste_block(acad_obj, 205, y)
         sleep(0.3)
-        passar_dados_materiais(modelspace, material)
+        passar_dados_materiais(acad_obj, material)
         y = y+3.5
 
 
-def passar_dados_materiais(model_space, material):
-    #model_space = win.ActiveDocument.ModelSpace
+def passar_dados_materiais(acad_obj, material):
+    model_space = acad_obj.win32.ActiveDocument.ModelSpace
     for obj in model_space:
         if obj.ObjectName == "AcDbBlockReference" and obj.Name == 'MAT_A1':
             for attrib in obj.GetAttributes():
@@ -355,6 +318,7 @@ def passar_dados_materiais(model_space, material):
                 if attrib.TagString == 'UNID' and attrib.TextString=='UNID':
                     attrib.TextString=material['UNID']
                     sleep(0.5)
+    pass
 
 
 
@@ -372,8 +336,8 @@ def passar_dados_chumbador(model_space, quantidade):
 
 
 
-def extrair_dados_titulo(model_space):
-    #model_space = win.ActiveDocument.ModelSpace
+def extrair_dados_titulo(acad_obj):
+    model_space = acad_obj.win32.ActiveDocument.ModelSpace
     conj = {}
     for obj in model_space:
         if obj.ObjectName == "AcDbBlockReference" and (obj.Name == 'Titulo_tipico' or obj.Name == 'Formato'):
@@ -403,8 +367,8 @@ def extrair_dados_titulo(model_space):
     return conj
 
 
-def passar_dados_titulo(model_space, conj, folha):
-    #model_space = win.ActiveDocument.ModelSpace
+def passar_dados_titulo(acad_obj, conj, folha):
+    model_space = acad_obj.win32.ActiveDocument.ModelSpace
     for obj in model_space:
         if obj.ObjectName == "AcDbBlockReference" and (obj.Name == 'Titulo_tipico' or obj.Name == 'Formato'):
             for attrib in obj.GetAttributes():
@@ -426,8 +390,8 @@ def passar_dados_titulo(model_space, conj, folha):
                     attrib.TextString = conj['NUMDOC']
 
 
-def passar_dados_pagina2(win):
-    model_space = win.ActiveDocument.ModelSpace
+def passar_dados_pagina2(acad_obj):
+    model_space = acad_obj.win32.ActiveDocument.ModelSpace
     for obj in model_space:
         if obj.ObjectName == "AcDbBlockReference" and (obj.Name == 'Titulo_tipico' or obj.Name == 'Formato'):
             for attrib in obj.GetAttributes():
@@ -437,14 +401,19 @@ def passar_dados_pagina2(win):
 
 
 def consultar_tabela(tipico_suporte):
-    queryset = TbGtTemplates.objects.filter(tb_gt_tem_tipico__contains=tipico_suporte[:4]).first()
-    tipico_chumbador = queryset.tb_gt_tem_chumbs
-    quantidade_chumbador = queryset.tb_gt_tem_quant_chumbs
-    endereco_chumbadores = queryset.tb_gt_tem_file
-    return {
-        'tipico_chumbador': tipico_chumbador,
-        'quantidade_chumbador': quantidade_chumbador
-    }
+    try:
+        #queryset = TbGtTemplates.objects.filter(tb_gt_tem_tipico__contains=tipico_suporte[:4]).first()
+        queryset = TbGtTemplates.objects.filter(tb_gt_tem_tipico__contains=tipico_suporte[:4], tb_gt_tem_tipico__endswith=tipico_suporte[-2:]).first()
+        tipico_chumbador = queryset.tb_gt_tem_chumbs
+        quantidade_chumbador = queryset.tb_gt_tem_quant_chumbs
+        endereco_chumbadores = queryset.tb_gt_tem_file
+        return {
+            'tipico_chumbador': tipico_chumbador,
+            'quantidade_chumbador': quantidade_chumbador
+        }
+    except (AttributeError, Exception) as e:
+        print("Erro ao consultar a tabela:", e)
+        return None
 
 
 #########################################################################################################################
@@ -463,56 +432,44 @@ def add_tipicos():
         df_filtrado.loc[indice, 'Multiplicação'] = int(linha['QTD TOTAL']) * int(quantidade_chumbador)
     soma_por_grupo = df_filtrado.groupby('Tipico chumbadores')['Multiplicação'].sum()
 
-
 ###########################################################################################################################
 
-
     indice_lista = []
-
     acad_obj = CadControl()
     diretorio = endereco_caderno
     arquivos = os.listdir(diretorio)
     for arquivo in arquivos:
         if arquivo.endswith('.dwg' or '.DWG') and arquivo[-6] != "F1.dwg":
             caminho_arquivo = os.path.join(diretorio, arquivo)
-            #open_modelspace(win, caminho_arquivo)
-
             modelspace = acad_obj.modelspace(caminho_arquivo)
             trata_materiais_tipicos(acad_obj, modelspace)
-            dados = extrair_dados(modelspace)
+            modelspace=acad_obj.win32.ActiveDocument.ModelSpace
+            dados = extrair_dados(acad_obj)
             indice_lista.append(dados)
-            dados_titulo = extrair_dados_titulo(modelspace)
+            dados_titulo = extrair_dados_titulo(acad_obj)
             pt1 = (48.0748, 288.2386)
             pt2 = (28.8006, 273.3604)
-            #selecionar_e_copiar(acad_obj, pt1, pt2)
+            selecionar_e_copiar(acad_obj, pt1, pt2)
             acad_obj.save(caminho_arquivo)
             acad_obj.close()
-            #doc1 = win.ActiveDocument
-            #doc1.Save()
-            #doc1.Close()
-
 
     ###########################################################################################################################
+
     for grupo, valor in soma_por_grupo.items():
         ultimo_dicionario = indice_lista[-1]
         folha = ultimo_dicionario['FOLHA']
         folha = int(folha)
         caminho_arquivo = endereco_chumbadores + '\\' + grupo
-        doc1=acad_obj.modelspace(caminho_arquivo)
-        #win=acad_obj.win32
-        passar_dados_chumbador(doc1, valor)
-
-        passar_dados_titulo(doc1, dados_titulo, folha)
-        paste_block(win, 25, 269.5)
-        dados2 = extrair_dados(win)
+        modelspace=acad_obj.modelspace(caminho_arquivo)
+        passar_dados_chumbador(modelspace, valor)
+        passar_dados_titulo(acad_obj, dados_titulo, folha)
+        paste_block(acad_obj, 25, 269.5)
+        dados2 = extrair_dados(acad_obj)
         indice_lista.append(dados2)
         nome_folha=folha+1
         endereco_chumbador = endereco_caderno + '\\' + nome_base + '-F' + str(nome_folha) + '.dwg'
-        doc1 = win.ActiveDocument
-        doc1.SaveAs(endereco_chumbador)
-        doc1.Close()
-
-
+        acad_obj.save(endereco_chumbador)
+        acad_obj.close()
 
     #####################################################################################################################
 
@@ -524,39 +481,35 @@ def add_tipicos():
     for arquivo in arquivos:
         if arquivo.endswith('-F3.dwg'):
             file_path = os.path.join(diretorio, arquivo)
-
-    open_modelspace(win, file_path)
-
-    pt1 = (196.2439, 255.8258)
-    pt2 = (29.9612, 11.904)
-
-    selecionar_e_deletar(win, pt1, pt2)
-
-    copy_block2(win, 'LINHA ÍNDICE_BLOCO - CABEÇALHO', 0, 0)
-    paste_block(win, 25, 262)
-
-    copy_block2(win, 'LINHA ÍNDICE_BLOCO', 0, 3.5)
-    y = 255
-    for tipico in indice_lista:
-        paste_block(win, 25, y)
-        passar_dados_indice(win, tipico)
-        y = y - 3.5
-    passar_titulo_indice(win)
-    endereco_indice = endereco_caderno + '\\' + nome_base + '-F2.dwg'
-
-    dados_titulo = extrair_dados_titulo(win)
-    pt1 = (48.0748, 288.2386)
-    pt2 = (28.8006, 273.3604)
-    selecionar_e_copiar(win, pt1, pt2)
-    ultimo_dicionario = indice_lista[-1]
-    folha = ultimo_dicionario['FOLHA']
-    folha = int(folha) + 1
-    passar_dados_pagina2(win)
-    doc1 = win.ActiveDocument
-    doc1.SaveAs(endereco_indice)
-
-    doc1.Close()
-
+    try:
+        modelspace = acad_obj.modelspace(file_path)
+        pt1 = (196.2439, 255.8258)
+        pt2 = (29.9612, 11.904)
+        selecionar_e_deletar(acad_obj, pt1, pt2)
+        copy_block2(acad_obj, 'LINHA ÍNDICE_BLOCO - CABEÇALHO', 0, 0)
+        paste_block(acad_obj, 25, 262)
+        copy_block2(acad_obj, 'LINHA ÍNDICE_BLOCO', 0, 3.5)
+        y = 255
+        for tipico in indice_lista:
+            paste_block(acad_obj, 25, y)
+            passar_dados_indice(acad_obj, tipico)
+            y = y - 3.5
+        passar_titulo_indice(acad_obj)
+        endereco_indice = endereco_caderno + '\\' + nome_base + '-F2.dwg'
+        dados_titulo = extrair_dados_titulo(acad_obj)
+        pt1 = (48.0748, 288.2386)
+        pt2 = (28.8006, 273.3604)
+        selecionar_e_copiar(acad_obj, pt1, pt2)
+        ultimo_dicionario = indice_lista[-1]
+        folha = ultimo_dicionario['FOLHA']
+        folha = int(folha) + 1
+        passar_dados_pagina2(acad_obj)
+        acad_obj.save(endereco_indice)
+        acad_obj.close()
+    except (AttributeError, Exception) as e:
+        print("Erro ao consultar a tabela:", e)
+        return None
+    acad_obj.quit()
     deletar_arquivos_bak(endereco_caderno)
 
 
@@ -567,3 +520,5 @@ def deletar_arquivos_bak(pasta):
         if arquivo.endswith('.bak'):
             caminho_arquivo = os.path.join(pasta, arquivo)
             os.remove(caminho_arquivo)
+
+
