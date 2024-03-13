@@ -442,7 +442,7 @@ def add_tipicos():
         if arquivo.endswith('.dwg' or '.DWG') and arquivo[-6] != "F1.dwg":
             caminho_arquivo = os.path.join(diretorio, arquivo)
             modelspace = acad_obj.modelspace(caminho_arquivo)
-            trata_materiais_tipicos(acad_obj, modelspace)
+            #trata_materiais_tipicos(acad_obj, modelspace)
             modelspace=acad_obj.win32.ActiveDocument.ModelSpace
             dados = extrair_dados(acad_obj)
             indice_lista.append(dados)
@@ -486,6 +486,9 @@ def add_tipicos():
         pt1 = (196.2439, 255.8258)
         pt2 = (29.9612, 11.904)
         selecionar_e_deletar(acad_obj, pt1, pt2)
+        sleep(0.5)
+        selecionar_e_deletar(acad_obj, pt1, pt2)
+        sleep(0.5)
         copy_block2(acad_obj, 'LINHA ÍNDICE_BLOCO - CABEÇALHO', 0, 0)
         paste_block(acad_obj, 25, 262)
         copy_block2(acad_obj, 'LINHA ÍNDICE_BLOCO', 0, 3.5)
@@ -520,5 +523,91 @@ def deletar_arquivos_bak(pasta):
         if arquivo.endswith('.bak'):
             caminho_arquivo = os.path.join(pasta, arquivo)
             os.remove(caminho_arquivo)
+
+
+def inserir_materiais(acad_obj ,y ,dict_material):
+    #acad_obj=CadControl
+    acad_obj.Documents.Open(copy_block('C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\BLOCKS\\GERAL\\PRE-SETADOS\\LINHA TÍPICO.dwg', 'LINHA TÍPICO' + '.dwg'))
+    #acad_obj.Documents.Open('C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\BLOCKS\\GERAL\\PRE-SETADOS\\LINHA TÍPICO.dwg')
+    passar_dados_materiais2(acad_obj, dict_material)
+    acad_obj.ActiveDocument.SendCommand('_ai_selall\n')
+    sleep(0.5)
+    command = f'_copybase\n{180},{-0.0004}\n'
+    acad_obj.ActiveDocument.SendCommand(command)
+    sleep(0.5)
+    acad_obj.ActiveDocument.Close()
+
+    command = f'_pasteclip\n{205},{y}\n'
+    acad_obj.ActiveDocument.SendCommand(command)
+    sleep(0.5)
+    y = y + 3.5
+    return y
+
+def passar_dados_materiais2(acad_obj, material):
+    model_space = acad_obj.ActiveDocument.ModelSpace
+    for obj in model_space:
+        if obj.ObjectName == "AcDbBlockReference" and obj.Name == 'MAT_A1':
+            for attrib in obj.GetAttributes():
+                if attrib.TagString == 'ITEM':
+                    attrib.TextString=material['ITEM']
+                    sleep(0.5)
+                if attrib.TagString == 'CODA1':
+                    attrib.TextString=material['CODA1']
+                    sleep(0.5)
+                if attrib.TagString == 'DESCRICAO':
+                    attrib.TextString=material['DESCRICAO']
+                    sleep(0.5)
+                if attrib.TagString == 'QUANT':
+                    attrib.TextString=material['QUANT']
+                    sleep(0.5)
+                if attrib.TagString == 'UNID':
+                    attrib.TextString=material['UNID']
+                    sleep(0.5)
+
+
+def armazenar_dados_indice(indice_lista, acad_obj):
+    dados = extrair_dados(acad_obj)
+    indice_lista.append(dados)
+    dados_titulo = extrair_dados_titulo(acad_obj)
+    return indice_lista, dados_titulo
+
+
+
+def quantidade_chumbadores(acad_obj):
+    nome_base = buscar_nome_base(endereco_caderno)
+    df = carrega_tabela()
+    df_filtrado = df[df.iloc[:, 5] != '-']
+    for indice, linha in df_filtrado.iterrows():
+        resultado_consulta = consultar_tabela(linha['TÍPICO'])
+        tipico_chumbador = resultado_consulta['tipico_chumbador']
+        quantidade_chumbador = resultado_consulta['quantidade_chumbador']
+        df_filtrado.loc[indice, 'Tipico chumbadores'] = tipico_chumbador
+        df_filtrado.loc[indice, 'Multiplicação'] = int(linha['QTD TOTAL']) * int(quantidade_chumbador)
+    soma_por_grupo = df_filtrado.groupby('Tipico chumbadores')['Multiplicação'].sum()
+
+
+    modelspace = acad_obj.modelspace(caminho_arquivo)
+    passar_dados_chumbador(modelspace, valor)
+
+
+    ###########################################################################################################################
+
+    for grupo, valor in soma_por_grupo.items():
+        ultimo_dicionario = indice_lista[-1]
+        folha = ultimo_dicionario['FOLHA']
+        folha = int(folha)
+        caminho_arquivo = endereco_chumbadores + '\\' + grupo
+
+
+        passar_dados_titulo(acad_obj, dados_titulo, folha)
+        paste_block(acad_obj, 25, 269.5)
+        dados2 = extrair_dados(acad_obj)
+        indice_lista.append(dados2)
+        nome_folha=folha+1
+        endereco_chumbador = endereco_caderno + '\\' + nome_base + '-F' + str(nome_folha) + '.dwg'
+        acad_obj.save(endereco_chumbador)
+        acad_obj.close()
+
+    #####################################################################################################################
 
 

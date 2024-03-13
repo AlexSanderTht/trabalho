@@ -465,6 +465,7 @@ def gerar_tipico(num_os, tipico_dict, id_doc, logo_dwg_path=None):
     index_material_tuple_material_quant = 0
     index_quant_tuple_material_quant = 1
     dict_material = dict()
+    y_add=14
     dict_material_aux = dict()
     for key_material, material_item in dict_circles_materials.items():
         dict_material_aux[key_material] = dict_materiais_tipicos[key_material]
@@ -477,10 +478,11 @@ def gerar_tipico(num_os, tipico_dict, id_doc, logo_dwg_path=None):
                          name_bloco_tipico_item: material_item, name_block_tipico_coda1: key_material,
                          name_block_tipico_desc: desc, name_block_tipico_unid: material_unit
                          }
-        doc_linha = acad.Documents.Open(copy_block(ObjBlockInsertLinha.tb_blocks_in_file, block_linha + '.dwg'))
+        #doc_linha = acad.Documents.Open(copy_block(ObjBlockInsertLinha.tb_blocks_in_file, block_linha + '.dwg'))
         sleep(0.7)
-        edit_info_block(doc_linha, dict_material)
-        insert_block_in_cad(doc1, doc_linha, linha_tipico_x, linha_tipico_y)
+        #edit_info_block(doc_linha, dict_material)
+        #insert_block_in_cad(doc1, doc_linha, linha_tipico_x, linha_tipico_y)
+        y_add = eletrica.add_a1_pro2.inserir_materiais(acad, y_add, dict_material)
         linha_tipico_y += heigth_linha
 
     # Fecha e salva o típico
@@ -767,14 +769,14 @@ def gerar_talas(num_os, area_tipico, logo_dwg_path=None):
         if group_tala.exists():
             group_tala = group_tala[first_element_queryset]
             materials_group_talas = TbGerenciarTipicosMatsGp.objects.filter(tb_gt_mt_gp_id_gp=group_tala.tb_gt_ta_gr_id_gt_gp)
-
+            y_add=14
             for index_material, material_gp in enumerate(materials_group_talas):
                 material = TbGerenciarTipicosMatsCodes.objects.filter(tb_gt_mt_cd_id_os=ObjOs,
                                                            tb_gt_mt_cd_id_area__tb_gt_areas_desc=area_tipico,
                                                            tb_gt_mt_cd_id_mat=material_gp.tb_gt_mt_gp_id_mat)
                 if material.exists():
                     material = material[first_element_queryset]
-                    doc_linha = acad.Documents.Open(copy_block(obj_block_linha.tb_blocks_in_file, block_linha + '.dwg'))
+                    #doc_linha = acad.Documents.Open(copy_block(obj_block_linha.tb_blocks_in_file, block_linha + '.dwg'))
                     sleep(1)
                     desc_material = return_data_field_in_tb_material('material_short_desc', material.tb_gt_mt_cd_cod_mat)
                     material_unit = return_data_field_in_tb_material('material_unit', material.tb_gt_mt_cd_cod_mat)
@@ -785,8 +787,9 @@ def gerar_talas(num_os, area_tipico, logo_dwg_path=None):
                                      name_bloco_tipico_item: index_material + 1, name_block_tipico_coda1: material.tb_gt_mt_cd_cod_mat,
                                      name_block_tipico_desc: desc, name_block_tipico_unid: material_unit
                                      }
-                    edit_info_block(doc_linha, dict_material)
-                    insert_block_in_cad(doc1, doc_linha, material_pos_x, material_pos_y)
+                    y_add = eletrica.add_a1_pro2.inserir_materiais(acad, y_add, dict_material)
+                    #edit_info_block(doc_linha, dict_material)
+                    #insert_block_in_cad(doc1, doc_linha, material_pos_x, material_pos_y)
                     material_pos_y += heigth_linha
                 else:
                     list_of_circles_to_delete.append(index_material + 1)
@@ -923,7 +926,7 @@ def gerar_bandejas_eletrocalhas(num_os, all_maps, logo_dwg_path=None):
         doc_logo = acad.Documents.Open(copy_block(logo_dwg_path, block_logo + '.dwg'))
         sleep(1)
         insert_block_in_cad(main_file, doc_logo, ref_logo_x, ref_logo_y)
-
+        y_add=14
         for index, obj_mat in enumerate(materias_obj):
             #doc3 = acad.Documents.Open(copy_block(obj_block_inser.tb_blocks_in_file, block_indicador + '.dwg'))
             #sleep(1)
@@ -935,7 +938,7 @@ def gerar_bandejas_eletrocalhas(num_os, all_maps, logo_dwg_path=None):
                                                                           tb_gt_mt_cd_id_area__tb_gt_areas_desc=area_tipico)
             if obj_cod_material.exists():
                 obj_cod_material = obj_cod_material[first_element_queryset]
-                doc_linha = acad.Documents.Open(copy_block(obj_block_linha.tb_blocks_in_file, block_linha + '.dwg'))
+                #doc_linha = acad.Documents.Open(copy_block(obj_block_linha.tb_blocks_in_file, block_linha + '.dwg'))
                 sleep(1)
                 desc_material = return_data_field_in_tb_material('material_short_desc', obj_cod_material.tb_gt_mt_cd_cod_mat)
                 material_unit = return_data_field_in_tb_material('material_unit', obj_cod_material.tb_gt_mt_cd_cod_mat)
@@ -947,8 +950,9 @@ def gerar_bandejas_eletrocalhas(num_os, all_maps, logo_dwg_path=None):
                                  name_block_tipico_coda1: obj_cod_material.tb_gt_mt_cd_cod_mat,
                                  name_block_tipico_desc: desc, name_block_tipico_unid: material_unit
                                  }
-                edit_info_block(doc_linha, dict_material)
-                insert_block_in_cad(main_file, doc_linha, ref_rodape_x, ref_rodape_y)
+                #edit_info_block(doc_linha, dict_material)
+                #insert_block_in_cad(main_file, doc_linha, ref_rodape_x, ref_rodape_y)
+                y_add = eletrica.add_a1_pro2.inserir_materiais(acad, y_add, dict_material)
                 ref_rodape_y += heigth_linha
             else:
                 return False, f"Não há um código de material associaldo a esse material: {obj_mat.tb_gt_mt_gp_id_mat.tb_gt_mat_nome}"
@@ -1212,8 +1216,8 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
     if not debug:
         progress.set_progress(6, 7, f'Gerando Tipicos de eletrocalhas e bandejas')
     try:
-        #return_response_chumb, list_of_chumb = gerar_chumbadores(num_os, results, logo_dwg_path=logo_dwg)
-        return_response_chumb, list_of_chumb = False, ''
+        return_response_chumb, list_of_chumb = gerar_chumbadores(num_os, results, logo_dwg_path=logo_dwg)
+        #return_response_chumb, list_of_chumb = False, ''
     except Exception:
         return_response_chumb, list_of_chumb = False, f"Houve um problema com o cad na tipicos de chumbadores -> \n{traceback.format_exc()}"
 

@@ -38,7 +38,7 @@ import string
 
 class CadControl:
     def __init__(self):
-        lista_applicatiom = [ver_cad_2008, ver_cad_2012, ver_cad_2016, ver_cad_2024, ver_cad_2021, ver_cad_2023]
+        lista_applicatiom = [ver_cad_2012, ver_cad_2023, ver_cad_2016, ver_cad_2024, ver_cad_2021, ver_cad_2008]
         error = True
         break_loop = False
         for i in lista_applicatiom:
@@ -1081,7 +1081,7 @@ def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, error
     acad_obj = CadControl()
     list_files_error = []
     tmp = create_path()
-
+    #indice_lista = []
     acad_obj = CadControl()
     atualiza_endereco_caderno(tmp)
     if not debug:
@@ -1097,6 +1097,7 @@ def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, error
         only_name_file = dir_file.split('\\')[-1]
         try:
             acadModel = acad_obj.modelspace(dir_file)
+            #indice_lista, dados_titulo = armazenar_dados_indice(indice_lista, acad_obj)
             for entity in acadModel:
                 name = entity.EntityName
                 if name == 'AcDbBlockReference':
