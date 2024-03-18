@@ -482,7 +482,7 @@ def gerar_tipico(num_os, tipico_dict, id_doc, logo_dwg_path=None):
         sleep(0.7)
         #edit_info_block(doc_linha, dict_material)
         #insert_block_in_cad(doc1, doc_linha, linha_tipico_x, linha_tipico_y)
-        y_add = eletrica.add_a1_pro2.inserir_materiais(acad, y_add, dict_material)
+        y_add = eletrica.add_a1_pro2.funcao_add_a1_inserir_materiais(acad, y_add, dict_material)
         linha_tipico_y += heigth_linha
 
     # Fecha e salva o típico
@@ -787,7 +787,7 @@ def gerar_talas(num_os, area_tipico, logo_dwg_path=None):
                                      name_bloco_tipico_item: index_material + 1, name_block_tipico_coda1: material.tb_gt_mt_cd_cod_mat,
                                      name_block_tipico_desc: desc, name_block_tipico_unid: material_unit
                                      }
-                    y_add = eletrica.add_a1_pro2.inserir_materiais(acad, y_add, dict_material)
+                    y_add = eletrica.add_a1_pro2.funcao_add_a1_inserir_materiais(acad, y_add, dict_material)
                     #edit_info_block(doc_linha, dict_material)
                     #insert_block_in_cad(doc1, doc_linha, material_pos_x, material_pos_y)
                     material_pos_y += heigth_linha
@@ -952,7 +952,7 @@ def gerar_bandejas_eletrocalhas(num_os, all_maps, logo_dwg_path=None):
                                  }
                 #edit_info_block(doc_linha, dict_material)
                 #insert_block_in_cad(main_file, doc_linha, ref_rodape_x, ref_rodape_y)
-                y_add = eletrica.add_a1_pro2.inserir_materiais(acad, y_add, dict_material)
+                y_add = eletrica.add_a1_pro2.funcao_add_a1_inserir_materiais(acad, y_add, dict_material)
                 ref_rodape_y += heigth_linha
             else:
                 return False, f"Não há um código de material associaldo a esse material: {obj_mat.tb_gt_mt_gp_id_mat.tb_gt_mat_nome}"
@@ -966,7 +966,7 @@ def gerar_bandejas_eletrocalhas(num_os, all_maps, logo_dwg_path=None):
 
 
 def gerar_chumbadores(num_os, all_maps, logo_dwg_path=None):
-
+    from eletrica.add_a1_pro2 import funcao_add_a1_consulta_relatorioPDMS, funcao_add_a1_passar_dados_chumbador
     ObjOs = TbOsProjeto.objects.filter(tb_os_p_num=num_os)
     list_of_errors = list()
     list_tipicos_band_elet = list()
@@ -1017,7 +1017,7 @@ def gerar_chumbadores(num_os, all_maps, logo_dwg_path=None):
 
     acad = CadControl().win32
     acad.Visible = True
-
+    dict_chumbadores = funcao_add_a1_consulta_relatorioPDMS()
     for key, value in dict_chumbadores.items():
         objs_chumbs_os = TbGtChumbsOs.objects.filter(tb_gt_c_os_id_os=ObjOs, tb_gt_c_os_type='CHUMBADORES', tb_gt_c_os_id_chumb__tb_gt_ftc_dir_dwg__icontains=key)
         if not objs_chumbs_os.exists():
@@ -1031,24 +1031,26 @@ def gerar_chumbadores(num_os, all_maps, logo_dwg_path=None):
             file_name = copy_block(objs_chumbs_os.tb_gt_c_os_id_chumb.tb_gt_ftc_dir_dwg, f'0005__{key}' + '.dwg')
             main_file = acad.Documents.Open(file_name)
             sleep(1)
-            edit_info_block(main_file, {key_tipico_quant: value})
+            #edit_info_block(main_file, {key_tipico_quant: value})
+            modelspace = acad.ActiveDocument.ModelSpace
+            funcao_add_a1_passar_dados_chumbador(modelspace, value)
             doc_logo = acad.Documents.Open(copy_block(logo_dwg_path, block_logo + '.dwg'))
             sleep(1)
             insert_block_in_cad(main_file, doc_logo, ref_logo_x, ref_logo_y)
             list_of_tipicos = dict_chumbs_tipicos[key]
             heigth_cabecalho = obj_block_cabecalho_tabela.tb_blocks_in_altura or 0
-            doc_cabecalho = acad.Documents.Open(copy_block(obj_block_cabecalho_tabela.tb_blocks_in_file, block_tag + '.dwg'))
-            ref_table_y -= heigth_cabecalho
-            sleep(1)
-            insert_block_in_cad(main_file, doc_cabecalho, ref_table_x, ref_table_y)
-            heigth_linha = obj_block_linha_tabela.tb_blocks_in_altura or 0
-            for tuple_name_qtd in list_of_tipicos:
-                ref_table_y -= heigth_linha
-                nome_tipico, qtd_tipicos = tuple_name_qtd
-                doc_tag = acad.Documents.Open(copy_block(obj_block_linha_tabela.tb_blocks_in_file, block_tag + '.dwg'))
-                sleep(1)
-                edit_info_block(doc_tag, {key_tag_sup: nome_tipico, key_qtd: qtd_tipicos})
-                insert_block_in_cad(main_file, doc_tag, ref_table_x, ref_table_y)
+            #doc_cabecalho = acad.Documents.Open(copy_block(obj_block_cabecalho_tabela.tb_blocks_in_file, block_tag + '.dwg'))
+            #ref_table_y -= heigth_cabecalho
+            #sleep(1)
+            #insert_block_in_cad(main_file, doc_cabecalho, ref_table_x, ref_table_y)
+            #heigth_linha = obj_block_linha_tabela.tb_blocks_in_altura or 0
+            #for tuple_name_qtd in list_of_tipicos:
+            #    ref_table_y -= heigth_linha
+            #    nome_tipico, qtd_tipicos = tuple_name_qtd
+            #    doc_tag = acad.Documents.Open(copy_block(obj_block_linha_tabela.tb_blocks_in_file, block_tag + '.dwg'))
+            #    sleep(1)
+            #    edit_info_block(doc_tag, {key_tag_sup: nome_tipico, key_qtd: qtd_tipicos})
+            #    insert_block_in_cad(main_file, doc_tag, ref_table_x, ref_table_y)
 
         main_file.SaveAs(file_name)
         close_doc(main_file)

@@ -1061,7 +1061,7 @@ def create_dict_dados_doc_front(ObjDadosDoc):
 
 @shared_task(bind=True, name='eletrica.insert_datas_doc_in_dwgs')
 def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, error_list=None, debug=False):
-    from eletrica.add_a1_pro2 import add_tipicos, atualiza_endereco_caderno
+    from eletrica.add_a1_pro2 import atualiza_endereco_caderno, funcao_add_a1_armazenar_dados_indice, funcao_add_a1_gerar_indice
     """
     Insere os dados referentes ao documento dentro dos blocos nos arquivos DWG
     Parameters
@@ -1081,7 +1081,7 @@ def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, error
     acad_obj = CadControl()
     list_files_error = []
     tmp = create_path()
-    #indice_lista = []
+    indice_lista = []
     acad_obj = CadControl()
     atualiza_endereco_caderno(tmp)
     if not debug:
@@ -1097,7 +1097,6 @@ def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, error
         only_name_file = dir_file.split('\\')[-1]
         try:
             acadModel = acad_obj.modelspace(dir_file)
-            #indice_lista, dados_titulo = armazenar_dados_indice(indice_lista, acad_obj)
             for entity in acadModel:
                 name = entity.EntityName
                 if name == 'AcDbBlockReference':
@@ -1124,6 +1123,7 @@ def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, error
             if sheet_num != 1:
                 sheet_num=sheet_num+1
             ##########################
+            indice_lista = funcao_add_a1_armazenar_dados_indice(indice_lista, acad_obj)
             if save_method == 'num_doc':
                 file_name = f'{ObjDoc.tb_doc_dt_num_doc}-F{sheet_num}.dwg'
             elif save_method == 'num_cliente':
@@ -1144,7 +1144,7 @@ def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, error
     #acad_obj.quit()
     ##################################
     sleep(0.5)
-    add_tipicos()
+    funcao_add_a1_gerar_indice(indice_lista, acad_obj)
     ##################################
     if not debug:
         progress.set_progress(1, 1, 'Finalizando')
