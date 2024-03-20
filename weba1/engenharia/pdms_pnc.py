@@ -17,6 +17,8 @@ class RegisterTbPdmsRev:
         Método que cria um dataframe com todos os dados que precisamos para fazer o controlador de licenças
         return: O dataframe prontinho
         """
+        data_fim = datetime.now()
+        data_inicio = data_fim - timedelta(days=100)
         datas = []  # lista que guarda todas as datas para fazer o dataframe
         person = []  # lista que guarda todas as pessoas para fazer o dataframe
         proj = []  # lista que guarda todos os projetos para fazer o dataframe
@@ -28,7 +30,8 @@ class RegisterTbPdmsRev:
                 continue
             else:  # se encontrar o projeto no banco
                 obj_tb_proj = search_id_proj[0]
-                all_obj_person = TbPdmsPerson.objects.filter(tb_pdms_person_id_project=obj_tb_proj)  # pesquisa todos
+                all_obj_person = TbPdmsPerson.objects.filter(tb_pdms_person_id_project=obj_tb_proj,
+                                                             tb_pdms_person_data__range=(data_inicio, data_fim))  # pesquisa todos
                 # os registros com o nome do projeto
                 if not all_obj_person:  # se não encontrar nada
                     continue
@@ -303,6 +306,7 @@ class RegisterTbPdmsRev:
                 else:  # quando tem troca de projetos
                     print("Trocou os projetos")
                     if guard_hour_start:  # se tiver tido uma hora de inicio cadastra com ela
+                        print('tinha hora de entrada')
                         print(f"Hora de entrada: {guard_hour_start[0]}, Hora de saida: {date_old}\n")
                         try:
                             self.register_database(proj_old, name_old, guard_hour_start[0], date_old, 1)
@@ -310,6 +314,7 @@ class RegisterTbPdmsRev:
                             print("Ja temos no banco\n")
                         guard_hour_start.clear()  # limpa as horas de inicio
                     else:  # se não tiver, verifica se tem alguma subtração que ja foi feita
+                        print('não tinha hora de entrada')
                         if timedelta(hours=int(hour_old), minutes=int(minute_old),
                                      seconds=int(seconds_old)) < timedelta(hours=23, minutes=40):
                             print(F"Hora de entrada: {date_old}, Hora de saida: {date_old + timedelta(minutes=20)}")
@@ -324,6 +329,7 @@ class RegisterTbPdmsRev:
                                 self.register_database(proj_old, name_old, date_old, mid_night, 1)
                             except IntegrityError:
                                 print("Ja temos no banco\n")
+                        guard_hour_start.append(data_now)
                 obj.delete()  # dps de pegar os dados e manipular eles temos que excluir o objeto
             search_id_path = TbPdmsProject.objects.filter(tb_pdms_project_initials=proj_now)  # pega o id do projeto
             fk_proj = search_id_path[0]

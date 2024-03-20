@@ -32,7 +32,11 @@ class DatasPdms:
                 arquivo = open(self.dir + '\\' + paths + '\\' + arq)  # abre cada arquivo
                 for lines in arquivo.readlines():  # percorre cada linha de cada arquivo
                     lines = lines.replace("ï»¿", "").replace('Ã£', 'a').replace('Ã­-', 'i').replace('ÃƒÂ£','a')
-                    name, data_enter, save_work = lines.split(';')  # separação dos dados no arquivo
+                    print(lines + ": Linha")
+                    try:
+                        name, data_enter, save_work = lines.split(';')  # separação dos dados no arquivo
+                    except:
+                        continue
                     if name == 'a1' or name == 'A1' or 'curso' in name:
                         continue
                     data_session_enter = data_enter[15:]  # pega so da data da sesão entrada
