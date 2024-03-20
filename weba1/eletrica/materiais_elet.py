@@ -262,15 +262,6 @@ def copy_talas_from_os(os_atual, copy_os):
     :param copy_os: TbOsProjeto() os que se deseja copiar os dados
     :return: None
     """
-    search_de_para_exists = TbLstMatDeParaTampas.objects.filter(tb_lst_mat_dpt_id_os=os_atual)
-    if search_de_para_exists:
-        for ObjDePara in search_de_para_exists:
-            ObjDePara.delete()
-
-    list_tampas = TbLstMatDeParaTampas.objects.filter(tb_lst_mat_dpt_id_os=copy_os)
-    for ObjTampa in list_tampas:
-        ObjTampa.pk = None
-        ObjTampa.save()
 
     list_talas_atual = TbLstMatTalas.objects.filter(tb_lst_mat_t_id_os=os_atual) # essa deleção é para deletar todos os filhos por causa do cascade
     for tala in list_talas_atual:
