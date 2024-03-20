@@ -20,6 +20,7 @@ from .utils import login, verify_user
 from django.template import RequestContext
 from eletrica.tipicos import percorre_dwg, create_excel_sheets_separated
 from a1hub.utils import save_task_user_id
+from engenharia.utils import exec_pdms_pnc
 from os import path as ospath
 
 
@@ -78,15 +79,11 @@ class Manual(View):
 
 from eletrica.rev_lista_cabos import create_ponto_consolidado_lista_cabos, export_lista_cabos_rev, select_last_rev_lista_cabos
 from eletrica.models import TbOsProjeto, TbArea
+from a1hub.defines import path_to_Y
 class Test(View):
     #@verify_user()
     def get(self, request):
-
-        #create_ponto_consolidado_lista_cabos('2252', '4011', debug=True)
-        #export_lista_cabos_rev('2252', '4011', '', debug=True)
-        ob_os = TbOsProjeto.objects.get(tb_os_p_num='2252')
-        ob_area = TbArea.objects.get(tb_area_id_os_p=ob_os, tb_area_nome='4011')
-        print(select_last_rev_lista_cabos(ob_os, ob_area))
+        # task = exec_pdms_pnc.delay()
         return render(request, 'test.html')
 
 
