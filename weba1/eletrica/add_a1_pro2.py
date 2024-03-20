@@ -88,16 +88,19 @@ def funcao_aux_passar_titulo_indice(acad_obj):
 
     model_space = acad_obj.win32.ActiveDocument.ModelSpace
     for obj in model_space:
-        if obj.ObjectName == "AcDbBlockReference" and obj.Name == 'Formato':
-            for attrib in obj.GetAttributes():
-                if attrib.TagString == 'DESCRICAO':
-                    attrib.TextString='ÍNDICE'
-                if attrib.TagString == 'REVISAO':
-                    attrib.TextString='0'
-                if attrib.TagString == 'TIPICO':
-                    attrib.TextString='-'
-                if attrib.TagString == 'QUANT':
-                    attrib.TextString='-'
+        if obj.ObjectName == "AcDbBlockReference":
+            HasAttributes=obj.HasAttributes
+            if HasAttributes:
+                if obj.Name == 'Formato':
+                    for attrib in obj.GetAttributes():
+                        if attrib.TagString == 'DESCRICAO':
+                            attrib.TextString='ÍNDICE'
+                        if attrib.TagString == 'REVISAO':
+                            attrib.TextString='0'
+                        if attrib.TagString == 'TIPICO':
+                            attrib.TextString='-'
+                        if attrib.TagString == 'QUANT':
+                            attrib.TextString='-'
 
 
 def funcao_aux_passar_dados_indice(acad_obj,tipico):
@@ -105,20 +108,23 @@ def funcao_aux_passar_dados_indice(acad_obj,tipico):
 
     model_space = acad_obj.win32.ActiveDocument.ModelSpace
     for obj in model_space:
-        if obj.ObjectName == "AcDbBlockReference" and obj.Name == 'Componente_Indice':
-            for attrib in obj.GetAttributes():
-                if attrib.TagString == 'NUM_FOLHA' and attrib.TextString=='FOLHA':
-                    attrib.TextString=tipico['FOLHA']
-                    sleep(0.5)
-                if attrib.TagString == 'TIPICO' and attrib.TextString=='TIPICO':
-                    attrib.TextString=tipico['TIPICO']
-                    sleep(0.5)
-                if attrib.TagString == 'REVISAO' and attrib.TextString=='REVISAO':
-                    attrib.TextString=tipico['REVISAO']
-                    sleep(0.5)
-                if attrib.TagString == 'DESCRICAO' and attrib.TextString=='DESCRICAO':
-                    attrib.TextString=tipico['DESCRICAO']
-                    sleep(0.5)
+        if obj.ObjectName == "AcDbBlockReference":
+            HasAttributes = obj.HasAttributes
+            if HasAttributes:
+                if obj.Name == 'Componente_Indice':
+                    for attrib in obj.GetAttributes():
+                        if attrib.TagString == 'NUM_FOLHA' and attrib.TextString=='FOLHA':
+                            attrib.TextString=tipico['FOLHA']
+                            sleep(0.5)
+                        if attrib.TagString == 'TIPICO' and attrib.TextString=='TIPICO':
+                            attrib.TextString=tipico['TIPICO']
+                            sleep(0.5)
+                        if attrib.TagString == 'REVISAO' and attrib.TextString=='REVISAO':
+                            attrib.TextString=tipico['REVISAO']
+                            sleep(0.5)
+                        if attrib.TagString == 'DESCRICAO' and attrib.TextString=='DESCRICAO':
+                            attrib.TextString=tipico['DESCRICAO']
+                            sleep(0.5)
 
 
 def funcao_aux_extrair_dados_cabecalho(acad_obj):
@@ -127,23 +133,26 @@ def funcao_aux_extrair_dados_cabecalho(acad_obj):
     indice_tipico = {}
     model_space = acad_obj.win32.ActiveDocument.ModelSpace
     for obj in model_space:
-        if obj.ObjectName == "AcDbBlockReference" and (obj.Name == 'Titulo_tipico' or obj.Name == 'Formato'):
-            for attrib in obj.GetAttributes():
-                aoba = attrib.TagString
-                if attrib.TagString == 'FOLHA':
-                    folha_corrigida = int(attrib.TextString) + 1
-                    attrib.TextString = folha_corrigida
-                    indice_tipico['FOLHA'] = folha_corrigida
-                    sleep(0.5)
-                if attrib.TagString == 'TIPICO':
-                    indice_tipico['TIPICO'] = attrib.TextString
-                    sleep(0.5)
-                if attrib.TagString == 'DESCRICAO':
-                    indice_tipico['DESCRICAO'] = attrib.TextString
-                    sleep(0.5)
-                if attrib.TagString == 'REVISAO':
-                    indice_tipico['REVISAO'] = attrib.TextString
-                    sleep(0.5)
+        if obj.ObjectName == "AcDbBlockReference":
+            HasAttributes = obj.HasAttributes
+            if HasAttributes:
+                if obj.Name == 'Titulo_tipico' or obj.Name == 'Formato':
+                    for attrib in obj.GetAttributes():
+                        aoba = attrib.TagString
+                        if attrib.TagString == 'FOLHA':
+                            folha_corrigida = int(attrib.TextString) + 1
+                            attrib.TextString = folha_corrigida
+                            indice_tipico['FOLHA'] = folha_corrigida
+                            sleep(0.5)
+                        if attrib.TagString == 'TIPICO':
+                            indice_tipico['TIPICO'] = attrib.TextString
+                            sleep(0.5)
+                        if attrib.TagString == 'DESCRICAO':
+                            indice_tipico['DESCRICAO'] = attrib.TextString
+                            sleep(0.5)
+                        if attrib.TagString == 'REVISAO':
+                            indice_tipico['REVISAO'] = attrib.TextString
+                            sleep(0.5)
     return indice_tipico
 
 
@@ -163,7 +172,7 @@ def funcao_aux_copy_block2(acad_obj, file_bloco, x, y):
     acad_obj.win32.ActiveDocument.SendCommand(command)
     sleep(0.5)
     acad_obj.win32.ActiveDocument.SendCommand(f'{x},{y}\n')
-    acad_obj.close()
+    acad_obj.win32.ActiveDocument.Close()
 
 
 def funcao_aux_paste_block(acad_obj, x, y):
@@ -184,25 +193,29 @@ def funcao_aux_carrega_tabela():
 def funcao_aux_passar_dados_materiais(acad_obj, material):
     # -------- ferramenta para inserir dados em bloco de material -------#
 
+
     model_space = acad_obj.win32.ActiveDocument.ModelSpace
     for obj in model_space:
-        if obj.ObjectName == "AcDbBlockReference" and obj.Name == 'MAT_A1':
-            for attrib in obj.GetAttributes():
-                if attrib.TagString == 'ITEM' and attrib.TextString=='ITEM':
-                    attrib.TextString=material['ITEM']
-                    sleep(0.5)
-                if attrib.TagString == 'CODA1' and attrib.TextString=='CODA1':
-                    attrib.TextString=material['CODA1']
-                    sleep(0.5)
-                if attrib.TagString == 'DESCRICAO' and attrib.TextString=='DESCRICAO':
-                    attrib.TextString=material['DESCRICAO']
-                    sleep(0.5)
-                if attrib.TagString == 'QUANT' and attrib.TextString=='QUANT':
-                    attrib.TextString=material['QUANT']
-                    sleep(0.5)
-                if attrib.TagString == 'UNID' and attrib.TextString=='UNID':
-                    attrib.TextString=material['UNID']
-                    sleep(0.5)
+        if obj.ObjectName == "AcDbBlockReference":
+            HasAttributes = obj.HasAttributes
+            if HasAttributes:
+                if obj.Name == 'MAT_A1':
+                    for attrib in obj.GetAttributes():
+                        if attrib.TagString == 'ITEM' and attrib.TextString=='ITEM':
+                            attrib.TextString=material['ITEM']
+                            sleep(0.5)
+                        if attrib.TagString == 'CODA1' and attrib.TextString=='CODA1':
+                            attrib.TextString=material['CODA1']
+                            sleep(0.5)
+                        if attrib.TagString == 'DESCRICAO' and attrib.TextString=='DESCRICAO':
+                            attrib.TextString=material['DESCRICAO']
+                            sleep(0.5)
+                        if attrib.TagString == 'QUANT' and attrib.TextString=='QUANT':
+                            attrib.TextString=material['QUANT']
+                            sleep(0.5)
+                        if attrib.TagString == 'UNID' and attrib.TextString=='UNID':
+                            attrib.TextString=material['UNID']
+                            sleep(0.5)
     pass
 
 
@@ -211,10 +224,13 @@ def funcao_aux_passar_dados_pagina2(acad_obj):
 
     model_space = acad_obj.win32.ActiveDocument.ModelSpace
     for obj in model_space:
-        if obj.ObjectName == "AcDbBlockReference" and (obj.Name == 'Titulo_tipico' or obj.Name == 'Formato'):
-            for attrib in obj.GetAttributes():
-                if attrib.TagString == 'FOLHA':
-                    attrib.TextString = 2
+        if obj.ObjectName == "AcDbBlockReference":
+            HasAttributes = obj.HasAttributes
+            if HasAttributes:
+                if obj.Name == 'Titulo_tipico' or obj.Name == 'Formato':
+                    for attrib in obj.GetAttributes():
+                        if attrib.TagString == 'FOLHA':
+                            attrib.TextString = 2
 
 
 def funcao_aux_consultar_tabela(tipico_suporte):
@@ -238,23 +254,26 @@ def funcao_aux_passar_dados_materiais2(acad_obj, material):
 
     model_space = acad_obj.ActiveDocument.ModelSpace
     for obj in model_space:
-        if obj.ObjectName == "AcDbBlockReference" and obj.Name == 'MAT_A1':
-            for attrib in obj.GetAttributes():
-                if attrib.TagString == 'ITEM':
-                    attrib.TextString = material['ITEM']
-                    sleep(0.5)
-                if attrib.TagString == 'CODA1':
-                    attrib.TextString = material['CODA1']
-                    sleep(0.5)
-                if attrib.TagString == 'DESCRICAO':
-                    attrib.TextString = material['DESCRICAO']
-                    sleep(0.5)
-                if attrib.TagString == 'QUANT':
-                    attrib.TextString = material['QUANT']
-                    sleep(0.5)
-                if attrib.TagString == 'UNID':
-                    attrib.TextString = material['UNID']
-                    sleep(0.5)
+        if obj.ObjectName == "AcDbBlockReference":
+            HasAttributes = obj.HasAttributes
+            if HasAttributes:
+                if obj.Name == 'MAT_A1':
+                    for attrib in obj.GetAttributes():
+                        if attrib.TagString == 'ITEM':
+                            attrib.TextString = material['ITEM']
+                            sleep(0.5)
+                        if attrib.TagString == 'CODA1':
+                            attrib.TextString = material['CODA1']
+                            sleep(0.5)
+                        if attrib.TagString == 'DESCRICAO':
+                            attrib.TextString = material['DESCRICAO']
+                            sleep(0.5)
+                        if attrib.TagString == 'QUANT':
+                            attrib.TextString = material['QUANT']
+                            sleep(0.5)
+                        if attrib.TagString == 'UNID':
+                            attrib.TextString = material['UNID']
+                            sleep(0.5)
 
 
 def funcao_aux_deletar_arquivos_bak(pasta):
@@ -354,7 +373,7 @@ def funcao_add_a1_gerar_indice(indice_lista, acad_obj):
         folha = int(folha) + 1
         funcao_aux_passar_dados_pagina2(acad_obj)
         acad_obj.save(endereco_indice)
-        acad_obj.close()
+        acad_obj.win32.ActiveDocument.Close()
     except (AttributeError, Exception) as e:
         print("Erro ao consultar a tabela:", e)
         return None
@@ -378,25 +397,28 @@ def funcao_add_a1_consulta_relatorioPDMS():
     return soma_por_grupo
 
 
-def funcao_aux_passar_dados_chumbador(model_space, quantidade):
+def funcao_add_a1_passar_dados_chumbador(model_space, quantidade):
     # INSERIR QUANTITATIVO TOTAL NO TIPICO DO CHUMBADOR
 
     for obj in model_space:
-        if obj.ObjectName == "AcDbBlockReference" and obj.Name == 'Formato':
-            for attrib in obj.GetAttributes():
-                if attrib.TagString == 'QUANT':
-                    attrib.TextString = quantidade
+        if obj.ObjectName == "AcDbBlockReference":
+            HasAttributes = obj.HasAttributes
+            if HasAttributes:
+                if obj.Name == 'Formato':
+                    for attrib in obj.GetAttributes():
+                        if attrib.TagString == 'QUANT':
+                            attrib.TextString = quantidade
 
 
-def funcao_add_a1_gerar_segundo_indice():
-    dicionario_suportes = {chave: valor for chave, valor in dicionario_relatorioPDMS.items() if chave != 'AREA'}
-    for tipico_suporte in dicionario_suportes:
-        queryset = TbGtTemplates.objects.filter(tb_gt_tem_tipico__contains=tipico_suporte[:4], tb_gt_tem_tipico__endswith=tipico_suporte[-2:]).first()
-        tipico_chumbador = queryset.tb_gt_tem_chumbs
-        vista=queryset.tb_gt_tem_vista_planta
-        fixacao=queryset.tb_gt_tem_fixacao
-        if dicionario_suportes[tipico_suporte]['B'] != 0:
-            pegar_endereco = TbGerenciarTipicosGpsBandejas.objects.filter(tb_gt_gp_fixacao=fixacao, tb_gt_gp_band_vista_planta=vista, tb_gt_gp_band_tipo='BANDEJA').first()
+#def funcao_add_a1_gerar_segundo_indice():
+#    dicionario_suportes = {chave: valor for chave, valor in dicionario_relatorioPDMS.items() if chave != 'AREA'}
+#    for tipico_suporte in dicionario_suportes:
+#        queryset = TbGtTemplates.objects.filter(tb_gt_tem_tipico__contains=tipico_suporte[:4], tb_gt_tem_tipico__endswith=tipico_suporte[-2:]).first()
+#        tipico_chumbador = queryset.tb_gt_tem_chumbs
+#        vista=queryset.tb_gt_tem_vista_planta
+#        fixacao=queryset.tb_gt_tem_fixacao
+#        if dicionario_suportes[tipico_suporte]['B'] != 0:
+#            pegar_endereco = TbGerenciarTipicosGpsBandejas.objects.filter(tb_gt_gp_fixacao=fixacao, tb_gt_gp_band_vista_planta=vista, tb_gt_gp_band_tipo='BANDEJA').first()
 
 
 

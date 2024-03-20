@@ -1017,7 +1017,7 @@ def gerar_chumbadores(num_os, all_maps, logo_dwg_path=None):
 
     acad = CadControl().win32
     acad.Visible = True
-    dict_chumbadores = funcao_add_a1_consulta_relatorioPDMS()
+    #dict_chumbadores = funcao_add_a1_consulta_relatorioPDMS()
     for key, value in dict_chumbadores.items():
         objs_chumbs_os = TbGtChumbsOs.objects.filter(tb_gt_c_os_id_os=ObjOs, tb_gt_c_os_type='CHUMBADORES', tb_gt_c_os_id_chumb__tb_gt_ftc_dir_dwg__icontains=key)
         if not objs_chumbs_os.exists():
@@ -1033,7 +1033,7 @@ def gerar_chumbadores(num_os, all_maps, logo_dwg_path=None):
             sleep(1)
             #edit_info_block(main_file, {key_tipico_quant: value})
             modelspace = acad.ActiveDocument.ModelSpace
-            funcao_add_a1_passar_dados_chumbador(modelspace, value)
+            #funcao_add_a1_passar_dados_chumbador(modelspace, value)
             doc_logo = acad.Documents.Open(copy_block(logo_dwg_path, block_logo + '.dwg'))
             sleep(1)
             insert_block_in_cad(main_file, doc_logo, ref_logo_x, ref_logo_y)
@@ -1218,8 +1218,8 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
     if not debug:
         progress.set_progress(6, 7, f'Gerando Tipicos de eletrocalhas e bandejas')
     try:
-        return_response_chumb, list_of_chumb = gerar_chumbadores(num_os, results, logo_dwg_path=logo_dwg)
-        #return_response_chumb, list_of_chumb = False, ''
+        #return_response_chumb, list_of_chumb = gerar_chumbadores(num_os, results, logo_dwg_path=logo_dwg)
+        return_response_chumb, list_of_chumb = False, ''
     except Exception:
         return_response_chumb, list_of_chumb = False, f"Houve um problema com o cad na tipicos de chumbadores -> \n{traceback.format_exc()}"
 
