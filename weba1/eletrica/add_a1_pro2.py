@@ -4,8 +4,11 @@ from time import sleep
 import win32com.client
 import pythoncom
 import os
+import pythoncom
 import shutil
 from eletrica.tipicos import CadControl, copy_block
+#from pyautocad import Autocad, APoint
+
 
 #############CONFIGURAÇÕES#########################
 
@@ -16,6 +19,7 @@ endereco_chumbadores = 'C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\CHUMBADORES'  ##EN
 endereco_caderno = 'U:\\GERAR TIPICOS\\CADERNO'  ##ENDEREÇO PARA ARMEZENAR CADERNO DE TÍPICO QUE ESTÁ SENDO GERADO
 endereco_relatorioPDMS = 'U:\\FWS\\teste\\teste.xlsx' ####ENDEREÇO PARA ARMEZENAR RELATORIO PDMS
 dicionario_relatorioPDMS = None ####DICIONARIO QUE VEM DO TRATAMENTO DE DADOS DO RELATORIO PDMS
+folha_cabecalho = 1 ## NUMERO DA FOLHA QUE SERA INSERIDO NA PAGINA DO TIPICO
 # ------------------------------------------------
 
 # VERÇÕES DO AUTOCAD
@@ -95,12 +99,16 @@ def funcao_aux_passar_titulo_indice(acad_obj):
                     for attrib in obj.GetAttributes():
                         if attrib.TagString == 'DESCRICAO':
                             attrib.TextString='ÍNDICE'
+                            sleep(0.5)
                         if attrib.TagString == 'REVISAO':
                             attrib.TextString='0'
+                            sleep(0.5)
                         if attrib.TagString == 'TIPICO':
                             attrib.TextString='-'
+                            sleep(0.5)
                         if attrib.TagString == 'QUANT':
                             attrib.TextString='-'
+                            sleep(0.5)
 
 
 def funcao_aux_passar_dados_indice(acad_obj,tipico):
@@ -194,28 +202,29 @@ def funcao_aux_passar_dados_materiais(acad_obj, material):
     # -------- ferramenta para inserir dados em bloco de material -------#
 
 
-    model_space = acad_obj.win32.ActiveDocument.ModelSpace
+    #model_space = acad_obj.win32.ActiveDocument.ModelSpace
+    model_space = acad_obj.ActiveDocument.ModelSpace
     for obj in model_space:
         if obj.ObjectName == "AcDbBlockReference":
             HasAttributes = obj.HasAttributes
             if HasAttributes:
-                if obj.Name == 'MAT_A1':
+                if obj.Name == 'MAT_A1' or obj.Name =='Componente':
                     for attrib in obj.GetAttributes():
                         if attrib.TagString == 'ITEM' and attrib.TextString=='ITEM':
                             attrib.TextString=material['ITEM']
-                            sleep(0.5)
+                            #sleep(0.3)
                         if attrib.TagString == 'CODA1' and attrib.TextString=='CODA1':
                             attrib.TextString=material['CODA1']
-                            sleep(0.5)
+                            #sleep(0.3)
                         if attrib.TagString == 'DESCRICAO' and attrib.TextString=='DESCRICAO':
                             attrib.TextString=material['DESCRICAO']
-                            sleep(0.5)
+                            #sleep(0.3)
                         if attrib.TagString == 'QUANT' and attrib.TextString=='QUANT':
                             attrib.TextString=material['QUANT']
-                            sleep(0.5)
+                            #sleep(0.3)
                         if attrib.TagString == 'UNID' and attrib.TextString=='UNID':
                             attrib.TextString=material['UNID']
-                            sleep(0.5)
+                            #sleep(0.3)
     pass
 
 
@@ -231,6 +240,20 @@ def funcao_aux_passar_dados_pagina2(acad_obj):
                     for attrib in obj.GetAttributes():
                         if attrib.TagString == 'FOLHA':
                             attrib.TextString = 2
+
+
+def funcao_aux_passar_dados_cabecalho_tipico(acad_obj, cabecalho):
+    # -------- ferramenta para inserir página 2 no cabeçalho -------#
+
+    model_space = acad_obj.ActiveDocument.ModelSpace
+    for obj in model_space:
+        if obj.ObjectName == "AcDbBlockReference":
+            HasAttributes = obj.HasAttributes
+            if HasAttributes:
+                if obj.Name == 'Titulo_tipico' or obj.Name == 'Formato':
+                    for attrib in obj.GetAttributes():
+                        if attrib.TagString in ['FOLHA', 'REVISAO', 'DATA', 'NUMDOC', 'NUMERO_CLIENTE', 'TÍPICO', 'CLIENTE', 'PROJETO']:
+                            attrib.TextString = cabecalho[attrib.TagString]
 
 
 def funcao_aux_consultar_tabela(tipico_suporte):
@@ -253,12 +276,12 @@ def funcao_aux_passar_dados_materiais2(acad_obj, material):
     # -------- ferramenta para inserir dados em bloco de material -------#
 
     model_space = acad_obj.ActiveDocument.ModelSpace
-    for obj in model_space:
-        if obj.ObjectName == "AcDbBlockReference":
-            HasAttributes = obj.HasAttributes
-            if HasAttributes:
-                if obj.Name == 'MAT_A1':
-                    for attrib in obj.GetAttributes():
+    try:
+        for entity in model_space:
+            if entity.EntityName == "AcDbBlockReference":
+                HasAttributes = entity.HasAttributes
+                if HasAttributes:
+                    for attrib in entity.GetAttributes():
                         if attrib.TagString == 'ITEM':
                             attrib.TextString = material['ITEM']
                             sleep(0.5)
@@ -274,6 +297,40 @@ def funcao_aux_passar_dados_materiais2(acad_obj, material):
                         if attrib.TagString == 'UNID':
                             attrib.TextString = material['UNID']
                             sleep(0.5)
+    except Exception as e:
+        print(f"Erro: {e}")
+
+
+def funcao_aux_passar_dados_gates(model_space, topic):
+    # INSERE DADOS DA TABELA DE GATES NOS TÍPICOS DE SUPORTE
+
+    for obj in model_space:
+        if obj.EntityName == "AcDbBlockReference":
+            HasAttributes = obj.HasAttributes
+            if HasAttributes:
+                if obj.Name == 'CELULA':
+                    for attrib in obj.GetAttributes():
+                        if attrib.TagString == 'GATE':
+                            attrib.TextString = topic['GATE']
+                            #sleep(0.2)
+                        if attrib.TagString == 'L1':
+                            attrib.TextString = topic['L1']
+                            #sleep(0.2)
+                        if attrib.TagString == 'H1':
+                            attrib.TextString = topic['GATE']
+                            #sleep(0.2)
+                        if attrib.TagString == 'D':
+                            attrib.TextString = topic['D']
+                            #sleep(0.2)
+                        if attrib.TagString == 'L2':
+                            attrib.TextString = topic['L2']
+                            #sleep(0.2)
+                        if attrib.TagString == 'H2':
+                            attrib.TextString = topic['H2']
+                            #sleep(0.2)
+                        if attrib.TagString == 'QTDE':
+                            attrib.TextString = topic['QTDE']
+                            #sleep(0.2)
 
 
 def funcao_aux_deletar_arquivos_bak(pasta):
@@ -311,18 +368,38 @@ def funcao_aux_print():
 def funcao_add_a1_inserir_materiais(acad_obj ,y ,dict_material):
     # COLA OS BLOCOS DE MATERIAL NOS TÍPICOS, NO MOMENTO DE GERAÇÃO (TALAS, SUPORTES, CHUMBADORES, BAND/ELETR)
 
+    modelspace = acad_obj.ActiveDocument.ModelSpace
+    #files = "C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\BLOCKS\\GERAL\\PRE-SETADOS\\LINHA TÍPICO.dwg"
+    #modelspace.InsertBlock((0,0,0), files, 1.0,1.0,1.0, 0)
+    try:
+        block_path='C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\BLOCKS\\GERAL\\PRE-SETADOS\\Componente.dwg'
+        insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (25, y, 0.0))
+        block_ref = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
+        sleep(0.5)
+        if block_ref.HasAttributes:
+            for attrib in block_ref.GetAttributes():
+                # Verificar o nome do atributo e atualizar seu valor
+                #if attrib.TagString in ['ITEM', 'CODA1', 'DESCRICAO', 'UNID', 'QUANT']:
+                attrib.TextString = dict_material[attrib.TagString]
 
-    acad_obj.Documents.Open(copy_block('C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\BLOCKS\\GERAL\\PRE-SETADOS\\LINHA TÍPICO.dwg', 'LINHA TÍPICO' + '.dwg'))
-    funcao_aux_passar_dados_materiais2(acad_obj, dict_material)
-    acad_obj.ActiveDocument.SendCommand('_ai_selall\n')
-    sleep(0.5)
-    command = f'_copybase\n{180},{-0.0004}\n'
-    acad_obj.ActiveDocument.SendCommand(command)
-    sleep(0.5)
-    acad_obj.ActiveDocument.Close()
-    command = f'_pasteclip\n{205},{y}\n'
-    acad_obj.ActiveDocument.SendCommand(command)
-    sleep(0.5)
+        #funcao_aux_passar_dados_materiais(acad_obj, dict_material)
+        #sleep(0.5)
+    except Exception as e:
+        print(e)
+        acad_obj.Documents.Open(copy_block('C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\BLOCKS\\GERAL\\PRE-SETADOS\\LINHA TÍPICO.dwg', 'LINHA TÍPICO' + '.dwg'))
+        sleep(1)
+        funcao_aux_passar_dados_materiais2(acad_obj, dict_material)
+        sleep(1)
+        acad_obj.ActiveDocument.SendCommand('_ai_selall\n')
+        sleep(0.5)
+        command = f'_copybase\n{180},{-0.0004}\n'
+        acad_obj.ActiveDocument.SendCommand(command)
+        sleep(0.5)
+        acad_obj.ActiveDocument.Close()
+        sleep(1)
+        command = f'_pasteclip\n{205},{y}\n'
+        acad_obj.ActiveDocument.SendCommand(command)
+        sleep(0.5)
     y = y + 3.5
     return y
 
@@ -359,19 +436,26 @@ def funcao_add_a1_gerar_indice(indice_lista, acad_obj):
         funcao_aux_selecionar_e_deletar(acad_obj, pt1, pt2)
         sleep(0.5)
         funcao_aux_copy_block2(acad_obj, 'LINHA ÍNDICE_BLOCO - CABEÇALHO', 0, 0)
+        sleep(1)
         funcao_aux_paste_block(acad_obj, 25, 262)
+        sleep(1)
         funcao_aux_copy_block2(acad_obj, 'LINHA ÍNDICE_BLOCO', 0, 3.5)
+        sleep(1)
         y = 255
         for tipico in indice_lista:
             funcao_aux_paste_block(acad_obj, 25, y)
+            sleep(1)
             funcao_aux_passar_dados_indice(acad_obj, tipico)
+            sleep(1)
             y = y - 3.5
         funcao_aux_passar_titulo_indice(acad_obj)
+        sleep(0.5)
         endereco_indice = endereco_caderno + '\\' + nome_base + '-F2.dwg'
         ultimo_dicionario = indice_lista[-1]
         folha = ultimo_dicionario['FOLHA']
         folha = int(folha) + 1
         funcao_aux_passar_dados_pagina2(acad_obj)
+        sleep(0.5)
         acad_obj.save(endereco_indice)
         acad_obj.win32.ActiveDocument.Close()
     except (AttributeError, Exception) as e:
@@ -379,7 +463,6 @@ def funcao_add_a1_gerar_indice(indice_lista, acad_obj):
         return None
     acad_obj.quit()
     funcao_aux_deletar_arquivos_bak(endereco_caderno)
-
 
 
 def funcao_add_a1_consulta_relatorioPDMS():
@@ -401,13 +484,64 @@ def funcao_add_a1_passar_dados_chumbador(model_space, quantidade):
     # INSERIR QUANTITATIVO TOTAL NO TIPICO DO CHUMBADOR
 
     for obj in model_space:
-        if obj.ObjectName == "AcDbBlockReference":
+        if obj.EntityName == "AcDbBlockReference":
             HasAttributes = obj.HasAttributes
             if HasAttributes:
                 if obj.Name == 'Formato':
                     for attrib in obj.GetAttributes():
                         if attrib.TagString == 'QUANT':
                             attrib.TextString = quantidade
+                            sleep(0.5)
+
+
+
+def funcao_add_a1_inserir_tabela_gates(topic, acad_obj, x, y, file):
+    modelspace = acad_obj.ActiveDocument.ModelSpace
+    block_path = 'C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\BLOCKS\\GERAL\\PRE-SETADOS\\CELULA.dwg'
+    insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (x, y, 0.0))
+    try:
+        block_ref = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
+    except Exception as e:
+        print(e)
+    #if hasattr(block_ref, "Explode"):
+        #block_ref.Explode()
+        #sleep(0.5)
+        #block_ref.Delete()
+        #sleep(0.5)
+    if block_ref.HasAttributes:
+        for attrib in block_ref.GetAttributes():
+            # Verificar o nome do atributo e atualizar seu valor
+            #if attrib.TagString in ['GATE', 'L1', 'H1', 'D', 'L2', 'H2', 'QTDE']:
+            attrib.TextString = topic[attrib.TagString]
+
+
+def funcao_add_a1_inserir_titulo(acad_obj, os_projeto):
+    #['FOLHA', 'REVISAO', 'DATA', 'NUMDOC', 'NUMERO_CLIENTE', 'TÍPICO', 'CLIENTE', 'PROJETO']
+    try:
+        tipo_tipico = TbTipoDocDetalhesTipicos.objects.get(tb_td_dt_nome='SUPORTES E BANDEJAS').pk
+        os_tipico = TbOsProjeto.objects.filter(tb_os_p_num=os_projeto).first()
+        dados_cabecalho = TbDocumentosDetalhesTipicos.objects.filter(tb_doc_dt_id_os=os_tipico.pk, tb_doc_dt_id_tipo_doc=tipo_tipico).first()
+        cabecalho = {}
+        if dados_cabecalho:
+            cabecalho['CLIENTE'] = os_tipico.tb_os_p_cliente
+            cabecalho['PROJETO'] = os_tipico.tb_os_p_projeto
+            cabecalho['TÍPICO'] = dados_cabecalho.tb_doc_dt_desc_doc
+            cabecalho['NUMDOC'] = dados_cabecalho.tb_doc_dt_num_doc
+            cabecalho['NÚMERO_CLIENTE'] = dados_cabecalho.tb_doc_dt_num_cliente
+            cabecalho['REVISAO'] = dados_cabecalho.tb_doc_dt_rev_a1
+            data_extraida = dados_cabecalho.tb_doc_dt_data
+            data_tratada = str(data_extraida)[:10]
+            cabecalho['DATA'] = data_tratada[::-1]
+            global folha_cabecalho
+            folha_cabecalho = folha_cabecalho+1
+            folha=folha_cabecalho
+            cabecalho['FOLHA'] = folha
+            funcao_aux_passar_dados_cabecalho_tipico(acad_obj, cabecalho)
+        nome_arquivo = cabecalho['NÚMERO_CLIENTE'] + '-F' + cabecalho['FOLHA']
+        return nome_arquivo
+    except Exception as e:
+        print(e)
+        return None
 
 
 #def funcao_add_a1_gerar_segundo_indice():
