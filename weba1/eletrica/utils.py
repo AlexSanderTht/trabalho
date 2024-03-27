@@ -779,7 +779,7 @@ def return_tb_tag_sub_area(SubArea: TbSubArea, Tag, register=True, replace_if_ex
             for index, obj in enumerate(tb_tag_sub_area):
                 obj.delete()
         else:
-            if not replace_if_exists:
+            if not replace_if_exists and tb_tag_sub_area.exists():
                 tb_tag_sub_area = tb_tag_sub_area[first_element_queryset]
                 return tb_tag_sub_area
         tb_tag_sub_area = TbEquipSubArea(tb_eq_sub_area_id_sub_area=SubArea, tb_eq_sub_area_tag=Tag)
