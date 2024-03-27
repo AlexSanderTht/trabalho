@@ -7,7 +7,7 @@ from .defines import *
 import pythoncom
 from a1hub.utils import create_path, zip_path
 import shutil
-import eletrica.add_a1_pro
+import eletrica.add_a1_pro2
 import pandas as pd
 from .tipicos import insert_datas_doc_in_dwgs
 from celery import shared_task
@@ -1106,13 +1106,12 @@ def count_sequential_numbers_not_in_list(excluded_list):
 
 
 @shared_task(bind=True, name='eletrica.lista_tipicos')
-def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=True):
+def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=False):
     if not debug:
         progress = ProgressRecorder(lista_tipicos)
         progress.set_progress(1, 3, 'Lendo Excel')
     excel = pd.read_excel(xlsx_pdms, sheet_name=[0], usecols=columns_excel_tipicos_usable)
-    eletrica.add_a1_pro.atualiza_endereco_relatorioPDMS(xlsx_pdms)
-    #eletrica.add_a1_pro.teste()
+    eletrica.add_a1_pro2.atualiza_endereco_relatorioPDMS(xlsx_pdms)
 
     df = pd.DataFrame(excel[0])
     df.rename(columns={column_excel_tipico_dist_l: key_tipico_L1,
@@ -1184,8 +1183,8 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Tru
         if not debug:
             progress.set_progress(index + 1, len(results), f'Tipico {index + 1}/{len(results)}')
         try:
-            #bool_result, path_or_result = gerar_tipico(num_os, dict_mapa, id_doc, logo_dwg_path=logo_dwg)
-            bool_result, path_or_result = False, ''
+            bool_result, path_or_result = gerar_tipico(num_os, dict_mapa, id_doc, logo_dwg_path=logo_dwg)
+            #bool_result, path_or_result = False, ''
         except Exception:
             list_erros.append(f"{dict_mapa[key_tipico_nome]} houve um erro no CAD gerando o tipico -> \n{traceback.format_exc()}")
             continue

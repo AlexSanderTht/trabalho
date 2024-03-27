@@ -763,7 +763,7 @@ def return_tb_gav(Cub: TbCub, nome_gaveta, register=True, tb_gav_reserve=None):
     return False
 
 
-def return_tb_tag_sub_area(SubArea: TbSubArea, Tag, register=True):
+def return_tb_tag_sub_area(SubArea: TbSubArea, Tag, register=True, replace_if_exists=True):
     """
     Função para registrar a sub area de uma determinada tag
     :param SubArea: obj() instancia de TbSubArea
@@ -775,9 +775,13 @@ def return_tb_tag_sub_area(SubArea: TbSubArea, Tag, register=True):
         tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=SubArea.tb_sub_area_id_area.tb_area_id_os_p,
         tb_eq_sub_area_tag=Tag)
     if register:
-        if tb_tag_sub_area.exists():
+        if tb_tag_sub_area.exists() and replace_if_exists:
             for index, obj in enumerate(tb_tag_sub_area):
                 obj.delete()
+        else:
+            if not replace_if_exists and tb_tag_sub_area.exists():
+                tb_tag_sub_area = tb_tag_sub_area[first_element_queryset]
+                return tb_tag_sub_area
         tb_tag_sub_area = TbEquipSubArea(tb_eq_sub_area_id_sub_area=SubArea, tb_eq_sub_area_tag=Tag)
         tb_tag_sub_area.save()
         return tb_tag_sub_area
@@ -1266,7 +1270,7 @@ def put_dados(dataframe: DataFrame):
             TbEquip = TbEquipEletric.objects.get(tb_eq_ele_id=row[column_id])
 
         return_tb_tag_sub_area(row[column_sub_area], row[column_tag_projeto])
-        return_tb_tag_sub_area(row[column_sub_area], row[column_tag_alimentador])
+        return_tb_tag_sub_area(row[column_sub_area], row[column_tag_alimentador], replace_if_exists=False)
 
         EquipOrig = return_tb_equip_eletric(row[column_aux_import_os], row[column_tag_projeto], row[column_tipo_carga],
                                             TipoLigacao=row[column_aux_import_tipo_alimentacao], register=True,
