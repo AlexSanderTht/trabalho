@@ -304,6 +304,14 @@ class DropArea(View):
         SearchArea = TbArea.objects.filter(tb_area_nome=cdg_area, tb_area_id_os_p=ObjOs)  # pega o objeto do banco
         if SearchArea:
             obj_area = SearchArea[first_element_queryset]
+            list_sub_areas = TbSubArea.objects.filter(tb_sub_area_id_area=obj_area)
+            for sub_area in list_sub_areas:
+                equip_tag_sub_area = TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area=sub_area)
+                for equips_sub_area in equip_tag_sub_area:
+                    equip_obj = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=ObjOs, tb_eq_ele_tag=equips_sub_area.tb_eq_sub_area_tag)
+                    if equip_obj.exists():
+                        equip_obj = equip_obj[first_element_queryset]
+                        equip_obj.delete()
             obj_area.delete()
             msg_return = 'Area removida com sucesso!!'
         else:
