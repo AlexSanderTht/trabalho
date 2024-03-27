@@ -218,9 +218,11 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
 
     dir_new_xlsx_abas = os.path.join(create_path(), 'lc_separeted_abas.xlsx')
     new_wb = xw.books.open(dir_template_empty_file)
+    sleep(2)
     for sheet_name in datas_for_excel_export:
         wb_base.sheets[0].name = sheet_name
         wb_base.sheets[sheet_name].api.Copy(After=new_wb.sheets[0].api)
+        sleep(1)
     if not debug:
         progress.set_progress(2, 3, 'Organizando os dados para preencher o arquivo')
     new_wb.save(dir_new_xlsx_abas)
