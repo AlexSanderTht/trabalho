@@ -219,7 +219,9 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
     dir_new_xlsx_abas = os.path.join(create_path(), 'lc_separeted_abas.xlsx')
     new_wb = xw.books.open(dir_template_empty_file)
     sleep(2)
+    print(datas_for_excel_export)
     for sheet_name in datas_for_excel_export:
+        print(sheet_names)
         wb_base.sheets[0].name = sheet_name
         wb_base.sheets[sheet_name].api.Copy(After=new_wb.sheets[0].api)
         sleep(1)
