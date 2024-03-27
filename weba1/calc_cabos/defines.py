@@ -20,7 +20,7 @@ bit_tetrapolar = 16
 # fator para quando há 4 condutores carregados na norma 5410 em 6.2.5.6.1
 fator_4_condutores_carregados = 0.86
 
-max_quantidade_cabos_calculo = 10
+max_quantidade_cabos_calculo = 11
 maxima_secao_cabos = 1000.0
 maxima_secao_cabos_sh = 240.0
 minima_secao_cabos = 2.5
