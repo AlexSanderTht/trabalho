@@ -213,26 +213,27 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
         else:
             origem_tag = revi.tb_rev_lc_origem
             dict_itens_exists[sheet_names] = {origem_tag: [f"{revi.tb_rev_lc_destino}%%{revi.tb_rev_lc_circuito}"]}
-
-    wb_base = xw.books.open(dir_template_export_lc)
-
-    dir_new_xlsx_abas = os.path.join(create_path(), 'lc_separeted_abas.xlsx')
-    new_wb = xw.books.open(dir_template_empty_file)
+    time_now = datetime.now().strftime('%H-%M-%S')
+    temp_path = create_path()
+    dir_template_empty_abas = os.path.join(temp_path, f'dir_template_export_lc_abas{time_now}.xlsx')
+    shutil.copy(dir_template_export_lc_abas, dir_template_empty_abas)
+    wb_base = xw.books.open(dir_template_empty_abas)
     sleep(2)
-    print("\n\n\n\n")
-    print(datas_for_excel_export)
-    print("\n\n\n\n")
-    for sheet_name in datas_for_excel_export:
-        print("\n\n\n\n")
-        print(sheet_names)
-        print("\n\n\n\n")
-        wb_base.sheets[0].name = sheet_name
-        wb_base.sheets[sheet_name].api.Copy(After=new_wb.sheets[0].api)
-        sleep(1)
+    # criar uma lista com o nome das planilhas que não são a CAPA
+    list_name_sheets_not_capa = [sheet.name for sheet in wb_base.sheets if sheet.name != 'CAPA']
+    list_sheets_delete = list()
+
+    for sheet in wb_base.sheets:
+        if sheet.name not in list(datas_for_excel_export.keys()):
+            sheet.delete()
+
+    for name_sheet in list_name_sheets_not_capa:
+        if name_sheet not in datas_for_excel_export:
+            list_sheets_delete.append(name_sheet)
+
     if not debug:
         progress.set_progress(2, 3, 'Organizando os dados para preencher o arquivo')
-    new_wb.save(dir_new_xlsx_abas)
-    new_wb.close()
+    wb_base.save(dir_template_empty_abas)
     wb_base.close()
     format_str_origem = openpyxl.styles.Font(name="Arial", sz=12, bold=True)
     format_str_content = openpyxl.styles.Font(name="Arial", sz=10, bold=False)
@@ -245,7 +246,7 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
                                            bottom=openpyxl.styles.Side(style='thin', color='000000'))
     bg_color_origem = openpyxl.styles.PatternFill(start_color="FFFF00", end_color="FFFF00", fill_type='solid')
     bg_color_not_cabo = openpyxl.styles.PatternFill(start_color="FF9900", end_color="FF9900", fill_type='solid')
-    file_xlsx = openpyxl.load_workbook(dir_new_xlsx_abas)
+    file_xlsx = openpyxl.load_workbook(dir_template_empty_abas)
 
     if not debug:
         progress.set_progress(3, 3, 'Preenchendo o arquivo')
@@ -262,7 +263,7 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
             cell_origem.fill = bg_color_origem
             cell_origem.font = format_str_origem
             cell_origem.alignment = align_cells_origem
-            sheet_working.merge_cells(f'A{line_insert_values}:Q{line_insert_values}')
+            sheet_working.merge_cells(f'A{line_insert_values}:U{line_insert_values}')
             for str_destino_circuito in list_str_destino_circuito:
                 line_insert_values += 1
                 tag_destino, tag_cabo = str(str_destino_circuito).split("%%")
@@ -284,10 +285,11 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
                     dict_rev_cabo = None
 
                 for col in map_index_cols_export_lc:
-
+                    if col in [key_regua_1, key_regua_2, key_borne_1, key_borne_2]:
+                        continue
                     if dict_actual_cabo and not dict_rev_cabo:
                         cell_content = sheet_working.cell(column=map_index_cols_export_lc[col], row=line_insert_values)
-                        cell_content.value = dict_actual_cabo[col]
+                        cell_content.value = dict_actual_cabo[col] if col in map_index_cols_export_lc.keys() else '-'
                         cell_content.border = format_border
                         cell_content.font = format_str_content
                         cell_content.alignment = align_cells
@@ -295,7 +297,7 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
 
                     if not dict_actual_cabo and dict_rev_cabo:
                         cell_content = sheet_working.cell(column=map_index_cols_export_lc[col], row=line_insert_values)
-                        cell_content.value = dict_rev_cabo[col]
+                        cell_content.value = dict_rev_cabo[col] if col in map_index_cols_export_lc.keys() else '-'
                         cell_content.border = format_border
                         cell_content.font = format_str_cancel
                         cell_content.alignment = align_cells
@@ -306,13 +308,13 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
                         cell_content = sheet_working.cell(column=map_index_cols_export_lc[col], row=line_insert_values)
                         if dict_actual_cabo[col] != dict_rev_cabo[col]:
                             cell_content.fill = bg_color_origem
-                        cell_content.value = dict_actual_cabo[col]
+                        cell_content.value = dict_actual_cabo[col] if col in map_index_cols_export_lc.keys() else '-'
                         cell_content.border = format_border
                         cell_content.font = format_str_content
                         cell_content.alignment = align_cells
                         if dict_actual_cabo[key_circuito_export_lc] == '-':
                             cell_content.fill = bg_color_not_cabo
-            sheet_working.print_area = "A1:R" + str(sheet_working.max_row)
+            sheet_working.print_area = "A1:U" + str(sheet_working.max_row)
 
     dir_file_export_lc = os.path.join(create_path(), f'lc_{os_num}_{area}.xlsx')
     file_xlsx.save(dir_file_export_lc)

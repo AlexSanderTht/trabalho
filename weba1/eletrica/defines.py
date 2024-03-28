@@ -438,6 +438,13 @@ key_bobina_export_lc = 'bobina'
 key_veia_export_lc = 'veia'
 key_nome_aba = 'aba'
 
+########### variavei que estão desocupadas e foram pensadas para quando tiver ativo a questão dos tipicos de força e controle
+key_regua_1 = 'regua_1'
+key_regua_2 = 'regua_2'
+key_borne_1 = 'borne_1'
+key_borne_2 = 'borne_2'
+##############################################################################################################################
+
 keys_not_use_in_cabo_not_generate = [key_circuito_export_lc, key_tipo_export_lc, key_class_isol_export_lc,
                                      key_formacao_export_lc, key_sec_export_lc, key_dist_export_lc, key_percurso_export_lc,
                                      key_rev_export_lc, key_bobina_export_lc, key_veia_export_lc]
@@ -449,11 +456,13 @@ line_start_fill_excel_export_lc = 13
 
 map_index_cols_export_lc = {key_circuito_export_lc: 1, key_potencia_export_lc: 2, key_tensao_export_lc: 3, key_bobina_export_lc: 4,
                             key_tipo_export_lc: 5, key_class_isol_export_lc: 6, key_formacao_export_lc: 7, key_sec_export_lc: 8,
-                            key_veia_export_lc: 9, key_origem_export_lc: 10, key_gav_origem_export_lc: 11, key_destino_export_lc: 12,
-                            key_gav_dest_export_lc: 13, key_dist_export_lc: 14, key_percurso_export_lc: 15, key_notas_export_lc: 16,
-                            key_rev_export_lc: 17}
+                            key_veia_export_lc: 9, key_origem_export_lc: 10, key_gav_origem_export_lc: 11, key_regua_1: 12, key_borne_1: 13,
+                            key_destino_export_lc: 14, key_gav_dest_export_lc: 15, key_regua_2: 16, key_borne_2: 17,
+                            key_dist_export_lc: 18, key_percurso_export_lc: 19, key_notas_export_lc: 20,
+                            key_rev_export_lc: 21}
 
 dir_template_export_lc = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'novo_template_lc.xlsx')
+dir_template_export_lc_abas = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'novo_template_lc_abas.xlsx')
 dir_template_empty_file = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'empty_file.xlsx')
 # FIM LISTA DE CABOS
 
@@ -469,6 +478,7 @@ key_dist_export_lc_pdms = key_dist_export_lc
 key_percurso_export_lc_pdms = key_percurso_export_lc
 key_notas_export_lc_pdms = key_notas_export_lc
 key_rev_export_lc_pdms = key_rev_export_lc
+
 key_id_sinal_export_lc_pdms = 'id_sinal'
 key_id_motor_export_lc_pdms = 'id_motor'
 key_id_acess_export_lc_pdms = 'id_acess'
