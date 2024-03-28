@@ -38,7 +38,7 @@ import string
 
 class CadControl:
     def __init__(self):
-        lista_applicatiom = [ver_cad_2008, ver_cad_2012, ver_cad_2023, ver_cad_2024, ver_cad_2021, ver_cad_2016]
+        lista_applicatiom = [ver_cad_2023, ver_cad_2012, ver_cad_2008, ver_cad_2024, ver_cad_2021, ver_cad_2016]
         error = True
         break_loop = False
         for i in lista_applicatiom:
@@ -1061,7 +1061,7 @@ def create_dict_dados_doc_front(ObjDadosDoc):
 
 @shared_task(bind=True, name='eletrica.insert_datas_doc_in_dwgs')
 def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, error_list=None, debug=False):
-    from eletrica.add_a1_pro2 import atualiza_endereco_caderno, funcao_add_a1_armazenar_dados_indice, funcao_add_a1_gerar_indice
+    from eletrica.add_a1_pro2 import atualiza_endereco_caderno, funcao_add_a1_armazenar_dados_indice, funcao_add_a1_gerar_indice, funcao_add_a1_copiar_arquivos_para_endereco, funcao_add_a1_dicionario_indice_complementar, funcao_add_a1_gerar_folha_indice_complementar, funcao_add_a1_saida_transferencia_cadcontrol
     """
     Insere os dados referentes ao documento dentro dos blocos nos arquivos DWG
     Parameters
@@ -1078,73 +1078,80 @@ def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, error
         progress = ProgressRecorder(insert_datas_doc_in_dwgs)
         progress.set_progress(1, 2, 'Abrindo o Autocad')
     ObjDoc = TbDocumentosDetalhesTipicos.objects.get(pk=id_doc)
-    acad_obj = CadControl()
+    acad_obj = funcao_add_a1_saida_transferencia_cadcontrol()
+    #acad_obj = CadControl()
     list_files_error = []
     tmp = create_path()
     indice_lista = []
-    acad_obj = CadControl()
+    funcao_add_a1_copiar_arquivos_para_endereco(list_dir, tmp, ObjDoc)
+    #acad_obj = CadControl().win32
     atualiza_endereco_caderno(tmp)
     if not debug:
         progress.set_progress(2, 2, 'Percorrendo os arquivos')
-    for index, dir_file in enumerate(list_dir):
-        try:
-            acad_obj.try_open_file()
-        except:
-            acad_obj = CadControl()
-        sheet_num = index + 1
-        if not debug:
-            progress.set_progress(sheet_num, len(list_dir), f'Percorrendo: {sheet_num} de {len(list_dir)}.\nAguarde...')
-        only_name_file = dir_file.split('\\')[-1]
-        try:
-            acadModel = acad_obj.modelspace(dir_file)
-            for entity in acadModel:
-                name = entity.EntityName
-                if name == 'AcDbBlockReference':
-                    HasAttributes = entity.HasAttributes
-                    if HasAttributes:
-                        attribs = [attrib.TagString for attrib in entity.GetAttributes()]
-                        if all_attribs_capa == attribs or lista_contem_outros_itens(attribs, all_attribs_capa):
-                            atributos = entity.GetAttributes()
-                            sleep(0.5)
-                            insert_datas_bloco_capa(atributos, ObjDoc, sheet_num)
-                        elif (all_attribs_bloco_baixo == attribs or lista_contem_outros_itens(attribs, all_attribs_bloco_baixo)) or (all_attribs_bloco_cima == attribs or lista_contem_outros_itens(attribs, all_attribs_bloco_cima)):
-                            atributos = entity.GetAttributes()
-                            sleep(0.5)
-                            insert_datas_bloco_baixo(atributos, ObjDoc, sheet_num)
-                        elif all_attribs_bloco_cima_2 == attribs or lista_contem_outros_itens(attribs, all_attribs_bloco_cima_2):
-                            atributos = entity.GetAttributes()
-                            sleep(0.5)
-                            insert_datas_bloco_cima(atributos, ObjDoc, quant=quant)
-                        elif all_attribs_capa_a1 == attribs or lista_contem_outros_itens(attribs, all_attribs_capa_a1):
-                            atributos = entity.GetAttributes()
-                            sleep(0.5)
-                            insert_datas_bloco_capa_a1(atributos, ObjDoc, sheet_num)
-            ##########################
-            if sheet_num != 1:
-                sheet_num=sheet_num+1
-            ##########################
-            indice_lista = funcao_add_a1_armazenar_dados_indice(indice_lista, acad_obj)
-            if save_method == 'num_doc':
-                file_name = f'{ObjDoc.tb_doc_dt_num_doc}-F{sheet_num}.dwg'
-            elif save_method == 'num_cliente':
-                file_name = f'{ObjDoc.tb_doc_dt_num_cliente}-F{sheet_num}.dwg' if ObjDoc.tb_doc_dt_num_cliente else only_name_file
-            else:
-                file_name = only_name_file
+#    for index, dir_file in enumerate(list_dir):
+#        try:
+#            acad_obj.try_open_file()
+#        except:
+#            acad_obj = CadControl()
+#        sheet_num = index + 1
+#        if not debug:
+#            progress.set_progress(sheet_num, len(list_dir), f'Percorrendo: {sheet_num} de {len(list_dir)}.\nAguarde...')
+#        only_name_file = dir_file.split('\\')[-1]
+#        try:
+#            acadModel = acad_obj.modelspace(dir_file)
+#            for entity in acadModel:
+#                name = entity.EntityName
+#                if name == 'AcDbBlockReference':
+#                    HasAttributes = entity.HasAttributes
+#                    if HasAttributes:
+#                        attribs = [attrib.TagString for attrib in entity.GetAttributes()]
+#                        if all_attribs_capa == attribs or lista_contem_outros_itens(attribs, all_attribs_capa):
+#                            atributos = entity.GetAttributes()
+#                            sleep(0.5)
+#                            insert_datas_bloco_capa(atributos, ObjDoc, sheet_num)
+#                        elif (all_attribs_bloco_baixo == attribs or lista_contem_outros_itens(attribs, all_attribs_bloco_baixo)) or (all_attribs_bloco_cima == attribs or lista_contem_outros_itens(attribs, all_attribs_bloco_cima)):
+#                            atributos = entity.GetAttributes()
+#                            sleep(0.5)
+#                            insert_datas_bloco_baixo(atributos, ObjDoc, sheet_num)
+#                        elif all_attribs_bloco_cima_2 == attribs or lista_contem_outros_itens(attribs, all_attribs_bloco_cima_2):
+#                            atributos = entity.GetAttributes()
+#                            sleep(0.5)
+#                            insert_datas_bloco_cima(atributos, ObjDoc, quant=quant)
+#                        elif all_attribs_capa_a1 == attribs or lista_contem_outros_itens(attribs, all_attribs_capa_a1):
+#                            atributos = entity.GetAttributes()
+#                            sleep(0.5)
+#                            insert_datas_bloco_capa_a1(atributos, ObjDoc, sheet_num)
+#            ##########################
+#            if sheet_num != 1:
+#                sheet_num=sheet_num+1
+#            ##########################
+#            indice_lista = funcao_add_a1_armazenar_dados_indice(indice_lista, acad_obj)
+#            if save_method == 'num_doc':
+#                file_name = f'{ObjDoc.tb_doc_dt_num_doc}-F{sheet_num}.dwg'
+#            elif save_method == 'num_cliente':
+#                file_name = f'{ObjDoc.tb_doc_dt_num_cliente}-F{sheet_num}.dwg' if ObjDoc.tb_doc_dt_num_cliente else only_name_file
+#            else:
+#                file_name = only_name_file
 
-            sleep(0.5)
-            dir_save = os.path.join(tmp, file_name)
-            acad_obj.save(dir_save)
+#            sleep(0.5)
+#            dir_save = os.path.join(tmp, file_name)
+#            acad_obj.save(dir_save)
 
-            sleep(0.5)
-            acad_obj.close()
+#            sleep(0.5)
+#            acad_obj.close()
 
-        except Exception as e:
-            msg_error = only_name_file + ': ' + str(e) + '\n' + traceback.format_exc() + '\n\n\n'
-            list_files_error.append(msg_error)
+#        except Exception as e:
+#            msg_error = only_name_file + ': ' + str(e) + '\n' + traceback.format_exc() + '\n\n\n'
+#            list_files_error.append(msg_error)
     #acad_obj.quit()
     ##################################
     sleep(0.5)
-    funcao_add_a1_gerar_indice(indice_lista, acad_obj)
+    dicionario_indice_complementar=funcao_add_a1_dicionario_indice_complementar()
+    funcao_add_a1_gerar_folha_indice_complementar(acad_obj, dicionario_indice_complementar)
+    sleep(0.5)
+    funcao_add_a1_gerar_indice(acad_obj)
+    sleep(0.5)
+
     ##################################
     if not debug:
         progress.set_progress(1, 1, 'Finalizando')

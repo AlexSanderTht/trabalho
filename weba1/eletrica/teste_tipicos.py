@@ -15,6 +15,7 @@ from celery_progress.backend import ProgressRecorder
 from .tipicos import CadControl, copy_block, return_data_field_in_tb_material
 from .materiais_elet import add_value_into_dict
 import traceback
+
 pos_x_position = 0
 pos_y_position = 1
 x_length = 2
@@ -206,7 +207,8 @@ def gerar_tipico(acad, num_os, tipico_dict, id_doc, logo_dwg_path=None):
 
     edit_info_block(doc1, {key_tipico_quant: quant_total_tipicos})
     edit_info_block(doc1, {name_block_tipico_tipi: tipico})
-    #variavel_de_teste = eletrica.add_a1_pro2.funcao_add_a1_inserir_titulo(acad, num_os)
+    merged_file = eletrica.add_a1_pro2.funcao_add_a1_inserir_titulo(acad, num_os, merged_file)
+    #merged_file = path_file_server + '\\' + nome_arquivo + '.dwg'
     # dicionário para armazenar a qunatidade de bandejas por suporte
     dict_band_eletr = tipico_dict[key_tipico_mapa]
     dict_band_eletr_aux = {}
@@ -789,6 +791,7 @@ def gerar_talas(acad, num_os, area_tipico, logo_dwg_path=None):
     for index, tala_os in enumerate(list_tala_os):
         tala = tala_os.tb_gt_t_os_id_tala
         main_file = copy_block(tala.tb_gt_ftc_dir_dwg, f'0003__TALA__{index}' + '.dwg')
+        #main_file = copy_block(tala.tb_gt_ftc_dir_dwg, 'TALA' + '.dwg')
         doc1 = acad.Documents.Open(main_file)
         sleep(1.5)
 
@@ -837,6 +840,8 @@ def gerar_talas(acad, num_os, area_tipico, logo_dwg_path=None):
             doc_logo = acad.Documents.Open(copy_block(logo_dwg_path, block_logo + '.dwg'))
             sleep(1)
             insert_block_in_cad(doc1, doc_logo, logo_pos_x, logo_pos_y)
+
+        main_file = eletrica.add_a1_pro2.funcao_add_a1_inserir_titulo(acad, num_os, main_file)
 
         doc1.SaveAs(main_file)
         close_doc(doc1)
@@ -908,7 +913,7 @@ def gerar_bandejas_eletrocalhas(acad, num_os, all_maps, logo_dwg_path=None):
             continue
         if dict_band_elet['B'] != 0:
             obj_band_elet = TbGerenciarTipicosGpsBandejas.objects.filter(tb_gt_gp_band_tipo='BANDEJA',
-                                                                        tb_gt_gp_band_vista_planta=ObjTemplate.tb_gt_tem_vista_planta,
+                                                                        tb_gt_gp_band_vista_planta=0,
                                                                         tb_gt_gp_fixacao=ObjTemplate.tb_gt_tem_fixacao)
             if obj_band_elet.exists():
                 obj_band_elet = obj_band_elet[first_element_queryset]
@@ -920,7 +925,7 @@ def gerar_bandejas_eletrocalhas(acad, num_os, all_maps, logo_dwg_path=None):
         if dict_band_elet['E'] != 0:
 
             obj_band_elet = TbGerenciarTipicosGpsBandejas.objects.filter(tb_gt_gp_band_tipo='ELETROCALHA',
-                                                                        tb_gt_gp_band_vista_planta=ObjTemplate.tb_gt_tem_vista_planta,
+                                                                        tb_gt_gp_band_vista_planta=0,
                                                                         tb_gt_gp_fixacao=ObjTemplate.tb_gt_tem_fixacao)
             if obj_band_elet.exists():
                 obj_band_elet = obj_band_elet[first_element_queryset]
@@ -999,7 +1004,7 @@ def gerar_bandejas_eletrocalhas(acad, num_os, all_maps, logo_dwg_path=None):
                 ref_rodape_y += heigth_linha
             else:
                 return False, f"Não há um código de material associaldo a esse material: {obj_mat.tb_gt_mt_gp_id_mat.tb_gt_mat_nome}"
-
+        file_name = eletrica.add_a1_pro2.funcao_add_a1_inserir_titulo(acad, num_os, file_name)
         index_tipicos += 1
         main_file.SaveAs(file_name)
         close_doc(main_file)
@@ -1103,7 +1108,7 @@ def gerar_chumbadores(acad, num_os, all_maps, logo_dwg_path=None):
             #    sleep(1)
             #    edit_info_block(doc_tag, {key_tag_sup: nome_tipico, key_qtd: qtd_tipicos})
             #    insert_block_in_cad(main_file, doc_tag, ref_table_x, ref_table_y)
-
+        file_name = eletrica.add_a1_pro2.funcao_add_a1_inserir_titulo(acad, num_os, file_name)
         main_file.SaveAs(file_name)
         close_doc(main_file)
         list_tipicos_band_elet.append(file_name)
@@ -1255,12 +1260,12 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
             list_erros.append(path_or_result)
     path_to_copy = create_path()
     if not debug:
-        progress.set_progress(4, 7, f'Gerando Tipicos de talas')
+        progress.set_progress(4, 7, f'Gerando Tipicos de chumbadores')
     try:
-        return_response_talas, list_of_talas = gerar_talas(acad, num_os, area_tipicos, logo_dwg_path=logo_dwg)
-        #return_response_talas, list_of_talas = False, ''
-    except Exception :
-        return_response_talas, list_of_talas = False, f"Houve um problema com o cad na geração de talas -> \n{traceback.format_exc()}"
+        return_response_chumb, list_of_chumb = gerar_chumbadores(acad, num_os, results, logo_dwg_path=logo_dwg)
+        #return_response_chumb, list_of_chumb = False, ''
+    except Exception:
+        return_response_chumb, list_of_chumb = False, f"Houve um problema com o cad na tipicos de chumbadores -> \n{traceback.format_exc()}"
 
     if not debug:
         progress.set_progress(5, 7, f'Gerando Tipicos de eletrocalhas e bandejas')
@@ -1270,12 +1275,12 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
     except Exception:
         return_response_band, list_of_band_elet = False, "Houve um problema com o cad na tipicos de bandeja e eletrocalha -> \n{traceback.format_exc()}"
     if not debug:
-        progress.set_progress(6, 7, f'Gerando Tipicos de eletrocalhas e bandejas')
+        progress.set_progress(6, 7, f'Gerando Tipicos de talas')
     try:
-        return_response_chumb, list_of_chumb = gerar_chumbadores(acad, num_os, results, logo_dwg_path=logo_dwg)
-        #return_response_chumb, list_of_chumb = False, ''
-    except Exception:
-        return_response_chumb, list_of_chumb = False, f"Houve um problema com o cad na tipicos de chumbadores -> \n{traceback.format_exc()}"
+        return_response_talas, list_of_talas = gerar_talas(acad, num_os, area_tipicos, logo_dwg_path=logo_dwg)
+        #return_response_talas, list_of_talas = False, ''
+    except Exception :
+        return_response_talas, list_of_talas = False, f"Houve um problema com o cad na geração de talas -> \n{traceback.format_exc()}"
 
     file_error = open(path_to_copy + '\\' + 'falha_de_tipicos.txt', 'w+')
     for error in list_erros:
@@ -1303,7 +1308,12 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
     list_files_errors = [os.path.join(path_to_copy, file_name) for file_name in os.listdir(path_to_copy) if ('txt' in file_name or 'TXT' in file_name)]
     if not debug:
         progress.set_progress(1, 1, 'Preenchendo cabeçalhos dos tipicos')
-    path_files_attribs_insert = insert_datas_doc_in_dwgs(list_files_path_pasted, id_doc, 'num_doc', error_list=list_files_errors,debug=True)
+    eletrica.add_a1_pro2.atualiza_dicionarios_relatorioPDMS(results)
+    eletrica.add_a1_pro2.funcao_add_a1_entrada_transferencia_cadcontrol(acad)
+    path_files_attribs_insert = insert_datas_doc_in_dwgs(list_files_path_pasted,id_doc, 'num_doc', error_list=list_files_errors,debug=True)
+    sleep(1)
+    os.system(f"C:\\a1fer\\kill_cad.bat")
+    sleep(1)
     return path_files_attribs_insert
 
 
