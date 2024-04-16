@@ -1061,7 +1061,6 @@ def create_dict_dados_doc_front(ObjDadosDoc):
 
 @shared_task(bind=True, name='eletrica.insert_datas_doc_in_dwgs')
 def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, error_list=None, debug=False):
-    from eletrica.add_a1_pro2 import add_tipicos, atualiza_endereco_caderno
     """
     Insere os dados referentes ao documento dentro dos blocos nos arquivos DWG
     Parameters
@@ -1083,7 +1082,6 @@ def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, error
     tmp = create_path()
 
     acad_obj = CadControl()
-    atualiza_endereco_caderno(tmp)
     if not debug:
         progress.set_progress(2, 2, 'Percorrendo os arquivos')
     for index, dir_file in enumerate(list_dir):
@@ -1137,14 +1135,12 @@ def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, error
             sleep(0.5)
             acad_obj.close()
 
+
+
         except Exception as e:
             msg_error = only_name_file + ': ' + str(e) + '\n' + traceback.format_exc() + '\n\n\n'
             list_files_error.append(msg_error)
-    #acad_obj.quit()
-    ##################################
-    sleep(0.5)
-    add_tipicos()
-    ##################################
+    acad_obj.quit()
     if not debug:
         progress.set_progress(1, 1, 'Finalizando')
     for file in error_list:
@@ -1155,12 +1151,6 @@ def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, error
     if len(list_files_error) > 0:
         create_txt_file(tmp, ';\n'.join(list_files_error), 'PROBLEMAS NESSES ARQUIVOS:\n', 'files_error.txt')
     return zip_path(tmp)
-
-
-
-
-
-
 
 
 def lista_contem_outros_itens(lista_maior, lista_menor):
