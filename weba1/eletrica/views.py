@@ -1887,8 +1887,8 @@ class ExportLc(View):
         os = request.COOKIES['OS']
         area = request.COOKIES['Area']
         cols_selected = loads(request.GET.get('cols_selected'))
-        task = export_lista_cabos_rev.delay(os, area, cols_selected)
-        #task = export_lista_cabos_rev(os, area, cols_selected, debug=True)
+        #task = export_lista_cabos_rev.delay(os, area, cols_selected)
+        task = export_lista_cabos_rev(os, area, cols_selected, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -3756,7 +3756,7 @@ class ListaMateriaisPlanoDeCorte(View):
         area = request.COOKIES['Area']
         task = export_list_material_plano_de_corte.delay(os_num, area)
         # task = export_list_material_plano_de_corte(os_num, area, debug=True)
-        # save_task_user_id(task)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
 
