@@ -347,7 +347,7 @@ def cadastro_de_bobinas_plano_de_corte(self, Os, area, dict_request, debug=False
 
         # Ordena o dataframe com base nas colunas ['TIPO', 'CL. ISOLAÇÃO', 'FORMAÇÃO', 'SEÇÃO (mm²)']
         if not obj_area_plan.exists():
-            df_plano_corte = df_plano_corte.sort_values(by=['TIPO', 'CL. ISOLAÇÃO', 'FORMAÇÃO', 'SEÇÃO (mm²)'])
+            df_plano_corte = df_plano_corte.sort_values(by=['TIPO', 'CL. ISOLAÇÃO', 'FORMAÇÃO', 'SEÇÃO (mm²)', 'ID_BOBINA'])
         else:
             # Busca e cadastra cabos da lista de cabos primeiramente e após
             # ordena para continuar o cadastro caso haja alterações manuais no front
@@ -411,7 +411,7 @@ def cadastro_de_bobinas_plano_de_corte(self, Os, area, dict_request, debug=False
         # Zipa a pasta de arquivos resultantes
         zip_file = zip_path(temp)
 
-        return {'info': [zip_file, 'Êxito na geração de cabos. Verificando erros...']}
+        return {'success': [zip_file, 'Êxito na geração de cabos. Verificando erros...']}
 
     except Exception as e:
         return {'error': f"Falha na geração do plano de corte. Erro: {str(e)}"}
@@ -1005,6 +1005,8 @@ def busca_novos_cabos_nao_configurados(tb_area, df_plano_corte, list_tags, list_
     exceto os cabos ja existentes no plano.
     """
     filtered_tags = [value for value in list_tags if value not in df_plano_corte['CIRCUITO'].tolist()]
+    if len(filtered_tags) == 0:
+        return False
 
     # Cria dataframe do plano de corte com cabos da lista de cabos
     df_plano_corte = pd.DataFrame([(obj_tag.tb_lc_tags_tag_cabo,
@@ -1218,7 +1220,7 @@ def adiciona_bobina_compativel(df_plano_corte, list_error, Os):
         # Busca código do material com base na OS, objeto_cabo, seção e tipo da pesquisa
         code_material = find_code_a1mat_registered(Os, obj_list_cabos_tag, row['SEÇÃO (mm²)'], 'BOBINA')
         if code_material == '-':
-            erro = f"Código da bobina para configuração (Isol.: '{row['TIPO_DESC']}' | Cl. Isol.:'{row['CL_ISOL_DESC']}' | Form.:'{row['FORMAÇÃO']}' | Seção:'{row['SEÇÃO (mm²)']}') no cabo ('{row['CIRCUITO']}') não encontrada. \n"
+            erro = f"Código da bobina para configuração (Isol.: '{row['TIPO_DESC']}' | Cl. Isol.:'{row['CL_ISOL_DESC']}' | Form.:'{row['FORMAÇÃO']}' | Seção:'{row['SEÇÃO (mm²)']}') no cabo ('{row['CIRCUITO']}') não encontrado. \n"
             list_error.append(erro)
 
         else:
