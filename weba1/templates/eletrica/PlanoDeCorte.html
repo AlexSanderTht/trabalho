@@ -125,10 +125,12 @@
                                 <div class="card animate__animated mb-0 flex-grow-1 bg-light position-relative" id="card_list_usage">
                                     <div class="card-body position-relative" id="container-list-tag-blocos">
                                         <div class="d-flex justify-content-between">
-                                           <h5>Lista de Cabos na Area</h5>
-                                           <span type="button" class="btn btn-outline-primary rounded-pill py-0 mb-2 btn-sm">
-                                               Total: <span class="badge badge-primary ml-2">{{ LenghtItens }}</span>
-                                           </span>
+                                            <h5>Lista de Cabos na Area</h5>
+                                            <div class="w-auto">
+                                                <span type="button" class="btn btn-outline-primary rounded-pill py-0 mb-2 btn-sm">
+                                                    Total: <span class="badge badge-primary ml-2">{{ LenghtItens }}</span>
+                                                </span>
+                                            </div>
                                         </div>
                                         <p>Clique e segure sobre o nome do cabo que deseja adicionar á bobina, ou selecione e confirme para gerar o plano de corte.</p>
                                         <div class="form mb-3 rounded">
@@ -146,15 +148,17 @@
                                         <div id="accordion" data-sortable-field="cabos" class="list-tags-cabo-container column"></div>
 
                                         <!---------------- Início Barra de Navegação ---------------->
-                                        <div id="pagination-tags-cabos-container" class="mb-5"></div>
+                                        <div id="pagination-tags-cabos-container" class="mb-3"></div>
 
                                         <!---------------- Início Conteiner para salvar ---------------->
-                                        <div class="position-absolute d-flex justify-content-between w-100" style="bottom: 0.6rem; padding-right: 2.25rem;">
-                                            <small class="form-text text-muted mr-auto">Árvore de visualização de Cabos.</small>
+                                        <div class="d-flex justify-content-between w-100" style="bottom: 0.6rem;">
+                                            <small class="form-text text-muted">Árvore de visualização de Cabos.</small>
                                             {% if not PlanoDeCorte %}
+                                            <div class="w-auto">
                                                 <button type="button" class="btn btn-primary btn-sm rounded-pill py-0 ml-1" onclick="SendValuesToRegistration('generate')">
                                                     <i class="fa-solid fa-circle-check"></i> Gerar Plano
                                                 </button>
+                                            </div>
                                             {% endif %}
                                         </div><!---------------- Fim Conteiner para salvar ---------------->
 
@@ -1365,18 +1369,8 @@
                                     progressBarMessageElement.innerHTML = "Sucesso";
                                     progressBarElement.style.backgroundColor = '#76ce60';
 
-                                    // Argumentos possíveis (tipo, mensagem, timeout em milissegundos)
-                                    messageNotification(chave, valor);
-                                } if (chave === 'info') {
-                                    progressBarMessageElement.innerHTML = "Sucesso";
-                                    progressBarElement.style.backgroundColor = '#76ce60';
-                                    if (valor[2].length === 0) {
-                                        // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
-                                        swalAlert(false, valor[1], 'success', false);
-                                    } else {
-                                        // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
-                                        swalAlert(false, valor[2].join('\n'), 'info', false);
-                                    }
+                                    // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                                    swalAlert(false, valor[1], 'success', false);
                                     $('div.swal-text').addClass('font_size_0_8 list-tags-cabo-container')
 
                                     // Faz download do arquivo
