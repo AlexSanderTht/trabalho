@@ -106,7 +106,7 @@ def funcao_aux_inserir_dados_autocad(acad_obj, dados_blocos):
             for attrib in obj.GetAttributes():
                 if attrib.TagString in dados_blocos[obj.Name].keys():
                     attrib.TextString = dados_blocos[obj.Name][attrib.TagString]
-                    #sleep(0.5)
+                    sleep(0.3)
     pass
 
 
@@ -134,7 +134,7 @@ def funcao_aux_extrair_dados_autocad(acad_obj, dados_blocos):
                     for attrib in obj.GetAttributes():
                         if attrib.TagString in atributos:
                             dados_extrair[attrib.TagString] = attrib.TextString
-                            #sleep(0.5)
+                            sleep(0.3)
 
     return dados_extrair
 
@@ -200,7 +200,7 @@ def funcao_aux_limpar_folha(acad_obj):
     funcao_aux_selecionar_e_deletar(acad_obj, pt1, pt2)
     sleep(2.5)
     funcao_aux_selecionar_e_deletar(acad_obj, pt1, pt2)
-    sleep(0.5)
+    sleep(2.5)
 
 
 def funcao_aux_deletar_arquivos_bak(pasta):
