@@ -1096,7 +1096,7 @@ def gerar_bandejas_eletrocalhas(acad, num_os, all_maps, path_to_copy, logo_dwg_p
             except Exception as e:
                 acad.ActiveDocument.Close()
                 os.remove(file_name)
-                tipico = letras_fixacao[-4:] + letras_band
+                tipico = letras_fixacao[-5:] + letras_band
                 return False, f"{tipico} : Houve um problema ao gerar o tipico de fixação de bandeja: {tipico}, contate o setor de desenvolvimento, ERROR:{e}"
 
     return True, list_tipicos_band_elet
@@ -1373,11 +1373,14 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
             list_results.append(path_or_result)
         else:
             list_erros.append(path_or_result)
+    os.system(f"C:\\a1fer\\kill_cad.bat")
     #path_to_copy = create_path()
     if not debug:
         progress.set_progress(4, 7, f'Gerando Tipicos de chumbadores')
     try:
+        acad = CadControl().win32
         return_response_chumb, list_of_chumb = gerar_chumbadores(acad, num_os, results, path_to_copy, logo_dwg_path=logo_dwg)
+        os.system(f"C:\\a1fer\\kill_cad.bat")
         #return_response_chumb, list_of_chumb = False, ''
     except Exception:
         return_response_chumb, list_of_chumb = False, f"Houve um problema com o cad na tipicos de chumbadores -> \n{traceback.format_exc()}"
@@ -1385,14 +1388,18 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
     if not debug:
         progress.set_progress(5, 7, f'Gerando Tipicos de eletrocalhas e bandejas')
     try:
+        acad = CadControl().win32
         return_response_band, list_of_band_elet = gerar_bandejas_eletrocalhas(acad, num_os, dict_band_elet, path_to_copy, logo_dwg_path=logo_dwg)
+        os.system(f"C:\\a1fer\\kill_cad.bat")
         #return_response_band, list_of_band_elet = False, ''
     except Exception:
         return_response_band, list_of_band_elet = False, "Houve um problema com o cad na tipicos de bandeja e eletrocalha -> \n{traceback.format_exc()}"
     if not debug:
         progress.set_progress(6, 7, f'Gerando Tipicos de talas')
     try:
+        acad = CadControl().win32
         return_response_talas, list_of_talas = gerar_talas(acad, num_os, area_tipicos, path_to_copy, logo_dwg_path=logo_dwg)
+        os.system(f"C:\\a1fer\\kill_cad.bat")
         #return_response_talas, list_of_talas = False, ''
     except Exception :
         return_response_talas, list_of_talas = False, f"Houve um problema com o cad na geração de talas -> \n{traceback.format_exc()}"
@@ -1425,6 +1432,7 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
         progress.set_progress(1, 1, 'Preenchendo cabeçalhos dos tipicos')
     eletrica.add_a1_pro2.atualiza_dicionarios_relatorioPDMS(results)
     #path_files_attribs_insert = insert_datas_doc_in_dwgs(list_files_path_pasted,id_doc, 'num_doc', error_list=list_files_errors,debug=True)
+    acad = CadControl().win32
     path_files_attribs_insert = eletrica.add_a1_pro2.funcao_add_a1_gerar_indices(acad, path_to_copy, id_doc, 'num_doc', error_list=list_files_errors, debug=True)
     #list_of_inputs = [xlsx_pdms, capa_dwg, logo_dwg]
     #lista_temporarios_completa = list_results + list_of_inputs + list_of_band_elet + list_of_chumb + list_of_talas

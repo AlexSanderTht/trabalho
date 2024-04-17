@@ -106,7 +106,7 @@ def funcao_aux_inserir_dados_autocad(acad_obj, dados_blocos):
             for attrib in obj.GetAttributes():
                 if attrib.TagString in dados_blocos[obj.Name].keys():
                     attrib.TextString = dados_blocos[obj.Name][attrib.TagString]
-                    sleep(0.3)
+                    sleep(0.5)
     pass
 
 
@@ -134,7 +134,7 @@ def funcao_aux_extrair_dados_autocad(acad_obj, dados_blocos):
                     for attrib in obj.GetAttributes():
                         if attrib.TagString in atributos:
                             dados_extrair[attrib.TagString] = attrib.TextString
-                            sleep(0.3)
+                            sleep(0.5)
 
     return dados_extrair
 
