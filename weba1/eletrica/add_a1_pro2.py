@@ -510,15 +510,17 @@ def funcao_add_a1_inserir_tabela_gates(topic, acad_obj, x, y, estrutura_tabela_g
     insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (x, y, 0.0))
     try:
         block_ref = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
+        #sleep(0.3)
     except Exception as e:
         print(e)
     if block_ref.HasAttributes:
         for attrib in block_ref.GetAttributes():
             #if attrib.TagString in ['GATE', 'L1', 'H1', 'D', 'L2', 'H2', 'QTDE']:
             attrib.TextString = topic[attrib.TagString]
+            #sleep(0.3)
 
 
-def funcao_add_a1_inserir_titulo(acad_obj, os_projeto, endereco_tipico):
+def funcao_add_a1_inserir_titulo(acad_obj, os_projeto, endereco_tipico, repeticao_marca):
     """
     Função que insere cabeçalho nas folhas dos detalhes típicos
 
@@ -547,12 +549,15 @@ def funcao_add_a1_inserir_titulo(acad_obj, os_projeto, endereco_tipico):
                 data_extraida = dados_cabecalho.tb_doc_dt_data
                 cabecalho['Titulo_tipico']['DATA'] = data_extraida.strftime('%d/%m/%y')
             global folha_cabecalho
-            folha_cabecalho = folha_cabecalho+1
-            folha=folha_cabecalho
+            if repeticao_marca == False:
+                folha_cabecalho = folha_cabecalho+1
+            folha = folha_cabecalho
             cabecalho['Titulo_tipico']['FOLHA'] = folha
+
             funcao_aux_inserir_dados_autocad(acad_obj, cabecalho)
         global indice_lista
-        indice_lista = funcao_add_a1_armazenar_dados_indice(indice_lista, acad_obj)
+        if repeticao_marca == False:
+            indice_lista = funcao_add_a1_armazenar_dados_indice(indice_lista, acad_obj)
         nome_arquivo = str(cabecalho['Formato']['NUMDOC']) + '-F' + str(cabecalho['Titulo_tipico']['FOLHA'])
         endereco_tipico = os.path.dirname(endereco_tipico)
         endereco_tipico = endereco_tipico + '\\' + nome_arquivo + '.dwg'
