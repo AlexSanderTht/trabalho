@@ -98,7 +98,7 @@ def try_copy_block(doc):
         sleep(0.5)
 
 
-def gerar_tipico(acad, num_os, tipico_dict, id_doc, path_to_copy, logo_dwg_path=None):
+def gerar_tipico(acad, num_os, tipico_dict, id_doc, path_to_copy, repeticao_marca, logo_dwg_path=None):
     ObjOs = TbOsProjeto.objects.filter(tb_os_p_num=num_os)
     if ObjOs.exists():
         ObjOs = ObjOs[first_element_queryset]
@@ -210,7 +210,7 @@ def gerar_tipico(acad, num_os, tipico_dict, id_doc, path_to_copy, logo_dwg_path=
 
     edit_info_block(doc1, {key_tipico_quant: quant_total_tipicos})
     edit_info_block(doc1, {name_block_tipico_tipi: tipico})
-    merged_file = eletrica.add_a1_pro2.funcao_add_a1_inserir_titulo(acad, num_os, merged_file)
+    merged_file = eletrica.add_a1_pro2.funcao_add_a1_inserir_titulo(acad, num_os, merged_file, repeticao_marca)
     #merged_file = path_file_server + '\\' + nome_arquivo + '.dwg'
     # dicionário para armazenar a qunatidade de bandejas por suporte
     dict_band_eletr = tipico_dict[key_tipico_mapa]
@@ -807,67 +807,72 @@ def gerar_talas(acad, num_os, area_tipico, path_to_copy, logo_dwg_path=None):
         tala = tala_os.tb_gt_t_os_id_tala
         main_file = copy_block(tala.tb_gt_ftc_dir_dwg, f'0003__TALA__{index}' + '.dwg', path_to_copy)
         #main_file = copy_block(tala.tb_gt_ftc_dir_dwg, 'TALA' + '.dwg')
-        try:
-            sleep(1)
-            doc1 = acad.Documents.Open(main_file)
-            sleep(1.5)
-            arquivo_antigo = main_file
-            main_file = eletrica.add_a1_pro2.funcao_add_a1_inserir_titulo(acad, num_os, main_file)
-            group_tala = TbGtTalasGroup.objects.filter(tb_gt_ta_gr_id_gt_ftc=tala)
-            material_pos_x = tala.tb_gt_ftc_rodape_x
-            material_pos_y = tala.tb_gt_ftc_rodape_y
-            list_of_circles_to_delete = list()
-            if group_tala.exists():
-                group_tala = group_tala[first_element_queryset]
-                materials_group_talas = TbGerenciarTipicosMatsGp.objects.filter(tb_gt_mt_gp_id_gp=group_tala.tb_gt_ta_gr_id_gt_gp)
-                y_add=14
-                for index_material, material_gp in enumerate(materials_group_talas):
-                    material = TbGerenciarTipicosMatsCodes.objects.filter(tb_gt_mt_cd_id_os=ObjOs,
-                                                            tb_gt_mt_cd_id_area__tb_gt_areas_desc=area_tipico,
-                                                            tb_gt_mt_cd_id_mat=material_gp.tb_gt_mt_gp_id_mat)
-                    if material.exists():
-                        material = material[first_element_queryset]
+        repeticao_marca = False
+        for _ in range(3):
+            try:
+                sleep(1)
+                doc1 = acad.Documents.Open(main_file)
+                sleep(1.5)
+                arquivo_antigo = main_file
+                main_file = eletrica.add_a1_pro2.funcao_add_a1_inserir_titulo(acad, num_os, main_file, repeticao_marca)
+                group_tala = TbGtTalasGroup.objects.filter(tb_gt_ta_gr_id_gt_ftc=tala)
+                material_pos_x = tala.tb_gt_ftc_rodape_x
+                material_pos_y = tala.tb_gt_ftc_rodape_y
+                list_of_circles_to_delete = list()
+                if group_tala.exists():
+                    group_tala = group_tala[first_element_queryset]
+                    materials_group_talas = TbGerenciarTipicosMatsGp.objects.filter(tb_gt_mt_gp_id_gp=group_tala.tb_gt_ta_gr_id_gt_gp)
+                    y_add=14
+                    for index_material, material_gp in enumerate(materials_group_talas):
+                        material = TbGerenciarTipicosMatsCodes.objects.filter(tb_gt_mt_cd_id_os=ObjOs,
+                                                                tb_gt_mt_cd_id_area__tb_gt_areas_desc=area_tipico,
+                                                                tb_gt_mt_cd_id_mat=material_gp.tb_gt_mt_gp_id_mat)
+                        if material.exists():
+                            material = material[first_element_queryset]
                         #doc_linha = acad.Documents.Open(copy_block(obj_block_linha.tb_blocks_in_file, block_linha + '.dwg'))
-                        sleep(1)
-                        desc_material = return_data_field_in_tb_material('material_short_desc', material.tb_gt_mt_cd_cod_mat)
-                        material_unit = return_data_field_in_tb_material('material_unit', material.tb_gt_mt_cd_cod_mat)
-                        material_dimension = return_data_field_in_tb_material('material_dimension', material.tb_gt_mt_cd_cod_mat)
-                        desc = (desc_material[:120] + '..') if len(desc_material) > 120 else desc_material
-                        desc += " - " + material_dimension
-                        dict_material = {name_block_tipico_quant: material_gp.tb_gt_mt_gp_quant,
-                                        name_bloco_tipico_item: index_material + 1, name_block_tipico_coda1: material.tb_gt_mt_cd_cod_mat,
-                                        name_block_tipico_desc: desc, name_block_tipico_unid: material_unit
-                                        }
-                        material_pos_y = eletrica.add_a1_pro2.funcao_add_a1_inserir_materiais(acad, material_pos_x, material_pos_y, dict_material)
+                            sleep(1)
+                            desc_material = return_data_field_in_tb_material('material_short_desc', material.tb_gt_mt_cd_cod_mat)
+                            material_unit = return_data_field_in_tb_material('material_unit', material.tb_gt_mt_cd_cod_mat)
+                            material_dimension = return_data_field_in_tb_material('material_dimension', material.tb_gt_mt_cd_cod_mat)
+                            desc = (desc_material[:120] + '..') if len(desc_material) > 120 else desc_material
+                            desc += " - " + material_dimension
+                            dict_material = {name_block_tipico_quant: material_gp.tb_gt_mt_gp_quant,
+                                            name_bloco_tipico_item: index_material + 1, name_block_tipico_coda1: material.tb_gt_mt_cd_cod_mat,
+                                            name_block_tipico_desc: desc, name_block_tipico_unid: material_unit
+                                            }
+                            material_pos_y = eletrica.add_a1_pro2.funcao_add_a1_inserir_materiais(acad, material_pos_x, material_pos_y, dict_material)
                         #edit_info_block(doc_linha, dict_material)
                         #insert_block_in_cad(doc1, doc_linha, material_pos_x, material_pos_y)
                         #material_pos_y += heigth_linha
-                    else:
-                        list_of_circles_to_delete.append(index_material + 1)
-            delete_existing_circles(doc1, list_of_circles_to_delete)
-            sleep(0.5)
-            logo_pos_x = tala.tb_gt_ftc_logo_x
-            logo_pos_y = tala.tb_gt_ftc_logo_y
-            modelspace = acad.ActiveDocument.ModelSpace
-            block_path = logo_dwg_path
-            insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8,(logo_pos_x, logo_pos_y, 0.0))
-            block_ref = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
-            sleep(0.5)
+                        else:
+                            list_of_circles_to_delete.append(index_material + 1)
+                delete_existing_circles(doc1, list_of_circles_to_delete)
+                sleep(0.5)
+                logo_pos_x = tala.tb_gt_ftc_logo_x
+                logo_pos_y = tala.tb_gt_ftc_logo_y
+                modelspace = acad.ActiveDocument.ModelSpace
+                block_path = logo_dwg_path
+                insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8,(logo_pos_x, logo_pos_y, 0.0))
+                block_ref = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
+                sleep(0.5)
             #doc_logo = acad.Documents.Open(copy_block(logo_dwg_path, block_logo + '.dwg'))
             #sleep(1)
             #insert_block_in_cad(doc1, doc_logo, logo_pos_x, logo_pos_y)
 
         #main_file = eletrica.add_a1_pro2.funcao_add_a1_inserir_titulo(acad, num_os, main_file)
-            sleep(1)
-            doc1.SaveAs(main_file)
-            sleep(1)
-            close_doc(doc1)
-            os.remove(arquivo_antigo)
-            list_of_tipicos_talas.append(main_file)
-        except Exception as e:
-            acad.ActiveDocument.Close()
-            os.remove(main_file)
-            return False, f"{tala} : Houve um problema ao gerar o tipico de tala: {tala}, contate o setor de desenvolvimento, ERROR:{e}"
+                sleep(1)
+                doc1.SaveAs(main_file)
+                sleep(1)
+                close_doc(doc1)
+                os.remove(arquivo_antigo)
+                list_of_tipicos_talas.append(main_file)
+                break
+            except Exception as e:
+                repeticao_marca = True
+                acad.ActiveDocument.Close(False)
+                if _ == 2:
+                    os.remove(main_file)
+                    return False, f"{tala} : Houve um problema ao gerar o tipico de tala: {tala}, contate o setor de desenvolvimento, ERROR:{e}"
 
     return True, list_of_tipicos_talas
 
@@ -1033,71 +1038,76 @@ def gerar_bandejas_eletrocalhas(acad, num_os, all_maps, path_to_copy, logo_dwg_p
             ref_logo_y = template_file.tb_gt_ftc_logo_y
 
             file_name = copy_block(template_file.tb_gt_ftc_dir_dwg, f'0004__ELETROCALHA__{index_tipicos}' + '.dwg', path_to_copy)
-            try:
-                sleep(1)
-                main_file = acad.Documents.Open(file_name)
-                sleep(1.5)
-                arquivo_antigo = file_name
+            repeticao_marca = False
+            for _ in range(3):
+                try:
+                    sleep(1)
+                    main_file = acad.Documents.Open(file_name)
+                    sleep(1.5)
+                    arquivo_antigo = file_name
                 #file_name = eletrica.add_a1_pro2.funcao_add_a1_inserir_titulo(acad, num_os, file_name)
 
-                eletrica.add_a1_pro2.funcao_add_a1_adapta_pela_area(value2, key2, acad)
+                    eletrica.add_a1_pro2.funcao_add_a1_adapta_pela_area(value2, key2, acad)
 
-                new_file = eletrica.add_a1_pro2.funcao_add_a1_inserir_titulo(acad, num_os, file_name)
+                    new_file = eletrica.add_a1_pro2.funcao_add_a1_inserir_titulo(acad, num_os, file_name, repeticao_marca)
 
-                eletrica.add_a1_pro2.funcao_aux_inserir_dados_autocad(acad, {'Formato': {'QUANT': value2}})
-                sleep(1)
+                    eletrica.add_a1_pro2.funcao_aux_inserir_dados_autocad(acad, {'Formato': {'QUANT': value2}})
+                    sleep(1)
                 #edit_info_block(main_file, {key_tipico_quant: value2})
-                modelspace = acad.ActiveDocument.ModelSpace
-                block_path = logo_dwg_path
-                insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8,(ref_logo_x, ref_logo_y, 0.0))
-                block_ref = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
-                sleep(0.5)
+                    modelspace = acad.ActiveDocument.ModelSpace
+                    block_path = logo_dwg_path
+                    insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8,(ref_logo_x, ref_logo_y, 0.0))
+                    block_ref = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
+                    sleep(0.5)
                 #doc_logo = acad.Documents.Open(copy_block(logo_dwg_path, block_logo + '.dwg'))
                 #sleep(1)
                 #insert_block_in_cad(main_file, doc_logo, ref_logo_x, ref_logo_y)
             #y_add=14
-                for index, obj_mat in enumerate(materias_obj):
+                    for index, obj_mat in enumerate(materias_obj):
             #doc3 = acad.Documents.Open(copy_block(obj_block_inser.tb_blocks_in_file, block_indicador + '.dwg'))
             #sleep(1)
             #edit_info_block(doc3, {block_indicador_value: index + 1})
             #insert_block_in_cad(main_file, doc3, ref_circle_x, ref_circle_y)
             #ref_circle_x += obj_block_inser.tb_blocks_in_largura
-                    obj_cod_material = TbGerenciarTipicosMatsCodes.objects.filter(tb_gt_mt_cd_id_mat=obj_mat.tb_gt_mt_gp_id_mat,
+                        obj_cod_material = TbGerenciarTipicosMatsCodes.objects.filter(tb_gt_mt_cd_id_mat=obj_mat.tb_gt_mt_gp_id_mat,
                                                                           tb_gt_mt_cd_id_os=ObjOs,
                                                                           tb_gt_mt_cd_id_area__tb_gt_areas_desc=key2)
-                    if obj_cod_material.exists():
-                        obj_cod_material = obj_cod_material[first_element_queryset]
+                        if obj_cod_material.exists():
+                            obj_cod_material = obj_cod_material[first_element_queryset]
                 #doc_linha = acad.Documents.Open(copy_block(obj_block_linha.tb_blocks_in_file, block_linha + '.dwg'))
-                        sleep(1)
-                        desc_material = return_data_field_in_tb_material('material_short_desc', obj_cod_material.tb_gt_mt_cd_cod_mat)
-                        material_unit = return_data_field_in_tb_material('material_unit', obj_cod_material.tb_gt_mt_cd_cod_mat)
-                        material_dimension = return_data_field_in_tb_material('material_dimension', obj_cod_material.tb_gt_mt_cd_cod_mat)
-                        desc = (desc_material[:120] + '..') if len(desc_material) > 120 else desc_material
-                        desc += " - " + material_dimension
-                        dict_material = {name_block_tipico_quant: obj_mat.tb_gt_mt_gp_quant,
-                                        name_bloco_tipico_item: index + 1,
-                                        name_block_tipico_coda1: obj_cod_material.tb_gt_mt_cd_cod_mat,
-                                        name_block_tipico_desc: desc, name_block_tipico_unid: material_unit
-                                        }
+                            sleep(1)
+                            desc_material = return_data_field_in_tb_material('material_short_desc', obj_cod_material.tb_gt_mt_cd_cod_mat)
+                            material_unit = return_data_field_in_tb_material('material_unit', obj_cod_material.tb_gt_mt_cd_cod_mat)
+                            material_dimension = return_data_field_in_tb_material('material_dimension', obj_cod_material.tb_gt_mt_cd_cod_mat)
+                            desc = (desc_material[:120] + '..') if len(desc_material) > 120 else desc_material
+                            desc += " - " + material_dimension
+                            dict_material = {name_block_tipico_quant: obj_mat.tb_gt_mt_gp_quant,
+                                            name_bloco_tipico_item: index + 1,
+                                            name_block_tipico_coda1: obj_cod_material.tb_gt_mt_cd_cod_mat,
+                                            name_block_tipico_desc: desc, name_block_tipico_unid: material_unit
+                                            }
                 #edit_info_block(doc_linha, dict_material)
                 #insert_block_in_cad(main_file, doc_linha, ref_rodape_x, ref_rodape_y)
-                        ref_rodape_y = eletrica.add_a1_pro2.funcao_add_a1_inserir_materiais(acad, ref_rodape_x, ref_rodape_y, dict_material)
+                            ref_rodape_y = eletrica.add_a1_pro2.funcao_add_a1_inserir_materiais(acad, ref_rodape_x, ref_rodape_y, dict_material)
                     #ref_rodape_y += heigth_linha
-                    else:
-                        return False, f"Não há um código de material associaldo a esse material: {obj_mat.tb_gt_mt_gp_id_mat.tb_gt_mat_nome}"
+                        else:
+                            return False, f"Não há um código de material associaldo a esse material: {obj_mat.tb_gt_mt_gp_id_mat.tb_gt_mat_nome}"
                 #file_name = eletrica.add_a1_pro2.funcao_add_a1_inserir_titulo(acad, num_os, file_name)
-                index_tipicos += 1
-                sleep(1)
-                main_file.SaveAs(new_file)
-                sleep(1)
-                acad.ActiveDocument.Close()
-                os.remove(arquivo_antigo)
-                list_tipicos_band_elet.append(new_file)
-            except Exception as e:
-                acad.ActiveDocument.Close()
-                os.remove(file_name)
-                tipico = letras_fixacao[-5:] + letras_band
-                return False, f"{tipico} : Houve um problema ao gerar o tipico de fixação de bandeja: {tipico}, contate o setor de desenvolvimento, ERROR:{e}"
+                    index_tipicos += 1
+                    sleep(1)
+                    main_file.SaveAs(new_file)
+                    sleep(1)
+                    acad.ActiveDocument.Close()
+                    os.remove(arquivo_antigo)
+                    list_tipicos_band_elet.append(new_file)
+                    break
+                except Exception as e:
+                    repeticao_marca = True
+                    acad.ActiveDocument.Close(False)
+                    if _ == 2:
+                        os.remove(file_name)
+                        tipico = letras_fixacao[-5:] + letras_band
+                        return False, f"{tipico} : Houve um problema ao gerar o tipico de fixação de bandeja: {tipico}, contate o setor de desenvolvimento, ERROR:{e}"
 
     return True, list_tipicos_band_elet
 
@@ -1165,27 +1175,29 @@ def gerar_chumbadores(acad, num_os, all_maps, path_to_copy, logo_dwg_path=None):
             ref_table_x = objs_chumbs_os.tb_gt_c_os_id_chumb.tb_gt_ftc_tabela_x
             ref_table_y = objs_chumbs_os.tb_gt_c_os_id_chumb.tb_gt_ftc_tabela_y
             file_name = copy_block(objs_chumbs_os.tb_gt_c_os_id_chumb.tb_gt_ftc_dir_dwg, f'0005__{key}' + '.dwg', path_to_copy)
-            try:
-                sleep(1)
-                main_file = acad.Documents.Open(file_name)
-                arquivo_antigo = file_name
-                sleep(1.5)
+            repeticao_marca = False
+            for _ in range(3):
+                try:
+                    sleep(1)
+                    acad.Documents.Open(file_name)
+                    arquivo_antigo = file_name
+                    sleep(1.5)
             #edit_info_block(main_file, {key_tipico_quant: value})
-                modelspace = acad.ActiveDocument.ModelSpace
-                sleep(1)
-                funcao_add_a1_passar_dados_chumbador(modelspace, value)
-                sleep(1)
-                file_name = eletrica.add_a1_pro2.funcao_add_a1_inserir_titulo(acad, num_os, file_name)
-                modelspace = acad.ActiveDocument.ModelSpace
-                block_path = logo_dwg_path
-                insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8,(ref_logo_x, ref_logo_y, 0.0))
-                block_ref = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
-                sleep(0.5)
+                    modelspace = acad.ActiveDocument.ModelSpace
+                    sleep(1)
+                    funcao_add_a1_passar_dados_chumbador(modelspace, value)
+                    sleep(1)
+                    new_file = eletrica.add_a1_pro2.funcao_add_a1_inserir_titulo(acad, num_os, file_name, repeticao_marca)
+                    modelspace = acad.ActiveDocument.ModelSpace
+                    block_path = logo_dwg_path
+                    insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8,(ref_logo_x, ref_logo_y, 0.0))
+                    block_ref = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
+                    sleep(0.5)
                 #doc_logo = acad.Documents.Open(copy_block(logo_dwg_path, block_logo + '.dwg'))
                 #sleep(1)
                 #insert_block_in_cad(main_file, doc_logo, ref_logo_x, ref_logo_y)
-                list_of_tipicos = dict_chumbs_tipicos[key]
-                heigth_cabecalho = obj_block_cabecalho_tabela.tb_blocks_in_altura or 0
+                    list_of_tipicos = dict_chumbs_tipicos[key]
+                    heigth_cabecalho = obj_block_cabecalho_tabela.tb_blocks_in_altura or 0
             #doc_cabecalho = acad.Documents.Open(copy_block(obj_block_cabecalho_tabela.tb_blocks_in_file, block_tag + '.dwg'))
             #ref_table_y -= heigth_cabecalho
             #sleep(1)
@@ -1199,16 +1211,20 @@ def gerar_chumbadores(acad, num_os, all_maps, path_to_copy, logo_dwg_path=None):
             #    edit_info_block(doc_tag, {key_tag_sup: nome_tipico, key_qtd: qtd_tipicos})
             #    insert_block_in_cad(main_file, doc_tag, ref_table_x, ref_table_y)
         #file_name = eletrica.add_a1_pro2.funcao_add_a1_inserir_titulo(acad, num_os, file_name)
-                sleep(1)
-                main_file.SaveAs(file_name)
-                sleep(1)
-                close_doc(main_file)
-                os.remove(arquivo_antigo)
-                list_tipicos_band_elet.append(file_name)
-            except Exception as e:
-                acad.ActiveDocument.Close()
-                os.remove(file_name)
-                return False, f"{file_name} : Houve um problema ao gerar o tipico de fixação de bandeja, contate o setor de desenvolvimento, ERROR:{e}"
+                    sleep(1)
+                    acad.ActiveDocument.SaveAs(new_file)
+                    sleep(1)
+                    acad.ActiveDocument.Close()
+                    sleep(1)
+                    os.remove(arquivo_antigo)
+                    list_tipicos_band_elet.append(new_file)
+                    break
+                except Exception as e:
+                    repeticao_marca = True
+                    acad.ActiveDocument.Close(False)
+                    if _ == 2:
+                        os.remove(file_name)
+                        return False, f"{file_name} : Houve um problema ao gerar o tipico de fixação de bandeja, contate o setor de desenvolvimento, ERROR:{e}"
 
     return True, list_tipicos_band_elet
 
@@ -1362,12 +1378,18 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
     for index, dict_mapa in enumerate(results):
         if not debug:
             progress.set_progress(index + 1, len(results), f'Tipico {index + 1}/{len(results)}')
-        try:
-            bool_result, path_or_result = gerar_tipico(acad, num_os, dict_mapa, id_doc, path_to_copy, logo_dwg_path=logo_dwg)
+        repeticao_marca = False
+        for _ in range(3):
+            try:
+                bool_result, path_or_result = gerar_tipico(acad, num_os, dict_mapa, id_doc, path_to_copy, repeticao_marca, logo_dwg_path=logo_dwg)
             #bool_result, path_or_result = False, ''
-        except Exception:
-            list_erros.append(f"{dict_mapa[key_tipico_nome]} houve um erro no CAD gerando o tipico -> \n{traceback.format_exc()}")
-            continue
+                break
+            except Exception:
+                repeticao_marca = True
+                acad.ActiveDocument.Close(False)
+                if _ == 2:
+                    list_erros.append(f"{dict_mapa[key_tipico_nome]} houve um erro no CAD gerando o tipico -> \n{traceback.format_exc()}")
+                    continue
 
         if bool_result:
             list_results.append(path_or_result)
