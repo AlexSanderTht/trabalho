@@ -150,7 +150,7 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
                                                 attrib.TagString in list_itens_block_externo_tipico]
 
                         block_externo_is_valid = True
-                        if list_valid_block_ext in list_itens_block_externo_tipico:
+                        if not all(x in list_itens_block_externo_tipico for x in list_valid_block_ext):
                             block_externo_is_valid = False
 
                         if block_tipico_is_valid:
@@ -276,7 +276,7 @@ def meterials_from_dwg(acad_obj: CadControl, path_dwg):
                                             for attrib in entity.GetAttributes() if attrib.TagString in list_itens_block_externo_tipico]
 
                     block_externo_is_valid = True
-                    if list_valid_block_ext in list_itens_block_externo_tipico:
+                    if not all(x in list_itens_block_externo_tipico for x in list_valid_block_ext):
                         block_externo_is_valid = False
 
                     if block_tipico_is_valid:
