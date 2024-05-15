@@ -145,13 +145,13 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
                             if not i:
                                 block_tipico_is_valid = False
 
-                        list_valid_block_ext = [True if attrib.TagString in list_itens_block_externo_tipico else False
-                                                for attrib in entity.GetAttributes()]
+                        list_valid_block_ext = [attrib.TagString
+                                                for attrib in entity.GetAttributes() if
+                                                attrib.TagString in list_itens_block_externo_tipico]
 
                         block_externo_is_valid = True
-                        for i in list_valid_block_ext:
-                            if not i:
-                                block_externo_is_valid = False
+                        if list_valid_block_ext in list_itens_block_externo_tipico:
+                            block_externo_is_valid = False
 
                         if block_tipico_is_valid:
                             key = None
@@ -272,13 +272,12 @@ def meterials_from_dwg(acad_obj: CadControl, path_dwg):
                         if not i:
                             block_tipico_is_valid = False
 
-                    list_valid_block_ext = [True if attrib.TagString in list_itens_block_externo_tipico else False
-                                            for attrib in entity.GetAttributes()]
+                    list_valid_block_ext = [attrib.TagString
+                                            for attrib in entity.GetAttributes() if attrib.TagString in list_itens_block_externo_tipico]
 
                     block_externo_is_valid = True
-                    for i in list_valid_block_ext:
-                        if not i:
-                            block_externo_is_valid = False
+                    if list_valid_block_ext in list_itens_block_externo_tipico:
+                        block_externo_is_valid = False
 
                     if block_tipico_is_valid:
                         quant = ''
