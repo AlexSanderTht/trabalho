@@ -47,7 +47,7 @@ from openpyxl.utils.dataframe import dataframe_to_rows
 from openpyxl.worksheet.datavalidation import DataValidation
 from django.forms.models import model_to_dict
 from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisão_do_plano, consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte
-
+from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessorios
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, export_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev
 
@@ -545,15 +545,23 @@ class RetornaEquipOs(View):
         AreaA1Pro = request.GET['AREAA1PRO']
         TipoEquip = request.GET['TIPOEQUIP']
         TbOs = TbOsProjeto.objects.get(tb_os_p_num=OsA1Pro)
-        TagInOs = TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_nome=AreaA1Pro,
+        BuscaTagInOs = TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_nome=AreaA1Pro,
                                                 tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=TbOs)
-        TagInOs = [i.tb_eq_sub_area_tag for i in TagInOs]
+        TagInOs = [i.tb_eq_sub_area_tag for i in BuscaTagInOs]
+        #TagInOsPk = [i.pk for i in BuscaTagInOs]
         QsetEqps = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=TbOs, tb_eq_ele_tipo=TipoEquip,
                                                  tb_eq_ele_tag__in=TagInOs)
+        #TagInOsPk = [i.pk for i in QsetEqps]
+        #BuscaAcessorios = TbAcessorioEqp.objects.filter(tb_ace_eqp_id_eqp__in=TagInOsPk)
+
+        #MotAcessorios = [i.tb_ace_eqp_id_eqp.tb_eq_ele_tag for i in BuscaAcessorios]
+        #Acessorios = list(set(MotAcessorios))
+
         tagsequip = [{'tag': i.tb_eq_ele_tag,
                       'id': i.pk,
                       'color': detect_color_bg_eqp(i)} for i in QsetEqps]
-        return JsonResponse({'Equips': tagsequip})
+        #return JsonResponse({'Equips': tagsequip})
+        return JsonResponse({'Equips': tagsequip, 'Acess': []})
 
 
 class RetornaEquipDestOS(View):
@@ -2543,6 +2551,57 @@ class NextLevelControleTipicosForca(View):
             return JsonResponse({'message': {'error': f"Falha ao buscar itens. Erro: {str(e)}"}})
 
 
+class CadastrarTipicosForca(View):
+
+    def post(self, request):
+        #import eletrica.tipicos_forca
+        dict_request = json.loads(request.POST.get('new_item'))
+        #message = eletrica.tipicos_forca.cadastrar_tipicos(dict_request)
+        if dict_request['tipo_tip'] == 'equipamento':
+            message = cadastrar_tipicos(dict_request)
+        if dict_request['tipo_tip'] == 'acessorios':
+            message = cadastrar_tipicos_acessorios(dict_request)
+        #message = register_new_item_tip_force_control(dict_request)
+        #analise = {message['status']: message['desc_status'], 'tipicos': message['tipicos']}
+        analise = {'message': {message['status']: message['desc_status'], 'tipicos': message['tipicos'], 'tipicos_acessorios': message['tipicos_acessorios'], 'lista_equipamentos_acessorios': message['lista_equipamentos_acessorios']},
+                   'mensagem_erros': message['mensagem_erros'],
+                   'lista_equipamentos': message['lista_equipamentos']
+                   }
+
+        return JsonResponse(analise)
+
+    def get(self, request):
+        #list_request = json.loads(request.GET.get('new_item'))
+        OSA1Pro = request.GET['OSA1PRO']
+        AreaA1Pro = request.GET['AREAA1PRO']
+        TipoDetalheTipicos = request.GET['TIPOTIPICO']
+        DetalheTipico = request.GET['TIPICO']
+        caractere_dia_cabo = DetalheTipico[6]
+        caractere_rosca = DetalheTipico[8]
+        caractere_carcaca = DetalheTipico[9]
+        caractere_qte_cabo = DetalheTipico[11]
+
+
+        id_os = TbOsProjeto.objects.get(tb_os_p_num=OSA1Pro)
+        if TipoDetalheTipicos == 'equipamento':
+            valor_dia_cabo = TbTipicosForcaDiameterEletroduct.objects.get(tb_diameter_tip_identify=caractere_dia_cabo).tb_diameter_tip_desc
+            valor_carcaca = TbTipicosForcaFuroCaixaEquip.objects.get(tb_caixa_equip_tip_identify=caractere_carcaca,
+                                                                     tb_caixa_equip_tip_caract_cond=caractere_rosca).tb_caixa_equip_tip_desc
+            valor_qte_cabo = caractere_qte_cabo
+            id_forca = TbTipicosForcaEquipamentos.objects.filter(tb_equipamento_tip_cod=DetalheTipico).values_list('tb_equipamento_tip_eq', flat=True)
+        if TipoDetalheTipicos == 'acessorios':
+            valor_dia_cabo = ''
+            valor_carcaca = ''
+            valor_qte_cabo = 0
+            id_forca = TbTipicosForcaAcessequips.objects.filter(tb_acessequips_tip_cod=DetalheTipico).values_list('tb_acessequips_tip_acess__tb_ace_eqp_id_eqp', flat=True)
+        tag_motores = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=id_os, tb_eq_ele_id__in=id_forca)
+        lista_tag_motores = [motor.tb_eq_ele_tag for motor in tag_motores]
+
+
+
+        return JsonResponse({'DIACABO': valor_dia_cabo, 'CARCACA': valor_carcaca, 'QTECABO': valor_qte_cabo, 'MOTORES': lista_tag_motores})
+
+
 class AllSusGerenciarTipicosGrupos(View):
     def get(self, request):
         #materiais = TbGerenciarTipicosMateriais.objects.filter(pk__in=)
@@ -2724,8 +2783,8 @@ class GeraTipicosDocSupBand(View):
         file_capa = upload(request.FILES.get('FileCapa'))
         file_logo = upload(request.FILES.get('FileLogo'))
         id_doc = request.POST.get('id_num_doc')
-        task = lista_tipicos.delay(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo)
-        #task = lista_tipicos(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo, debug=True)
+        #task = lista_tipicos.delay(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo)
+        task = lista_tipicos(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 

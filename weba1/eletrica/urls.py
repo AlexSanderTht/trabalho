@@ -208,6 +208,7 @@ urlpatterns = [
     path('ControleUser/redirect', ControleUserRedirect.as_view(), name='ControleUserRedirect'),
     path('a1pro/ControleTipicosForcaControle/', ControleTipicosForcaControle.as_view(), name='ControleTipicosForcaControle'),
     path('a1pro/NextLevelControleTipicosForca/', NextLevelControleTipicosForca.as_view(), name='NextLevelControleTipicosForca'),
+    path('a1pro/CadastrarTipicosForca/', CadastrarTipicosForca.as_view(), name='CadastrarTipicosForca'),
     path('InfoCabos/', InfoCabos.as_view(), name='InfoCabos'),
     path('a1pro/ControleTipicosForcaControle/TiposMaterialForcaControle/', TiposMaterialForcaControle.as_view(), name='TiposMaterialForcaControle'),
     path('a1pro/ControleTipicosForcaControle/TiposMaterialForcaControle/<int:id_tipo_mat>/', TiposMaterialForcaControle.as_view(), name='TiposMaterialForcaControle'),
