@@ -2576,6 +2576,7 @@ class CadastrarTipicosForca(View):
         AreaA1Pro = request.GET['AREAA1PRO']
         TipoDetalheTipicos = request.GET['TIPOTIPICO']
         DetalheTipico = request.GET['TIPICO']
+        caractere_tipo_instalacao = DetalheTipico[3]
         caractere_dia_cabo = DetalheTipico[6]
         caractere_rosca = DetalheTipico[8]
         caractere_carcaca = DetalheTipico[9]
@@ -2584,9 +2585,13 @@ class CadastrarTipicosForca(View):
 
         id_os = TbOsProjeto.objects.get(tb_os_p_num=OSA1Pro)
         if TipoDetalheTipicos == 'equipamento':
-            valor_dia_cabo = TbTipicosForcaDiameterEletroduct.objects.get(tb_diameter_tip_identify=caractere_dia_cabo).tb_diameter_tip_desc
-            valor_carcaca = TbTipicosForcaFuroCaixaEquip.objects.get(tb_caixa_equip_tip_identify=caractere_carcaca,
-                                                                     tb_caixa_equip_tip_caract_cond=caractere_rosca).tb_caixa_equip_tip_desc
+            if caractere_tipo_instalacao in ['S', 'L']:
+                valor_dia_cabo = 'Leito / Eletrocalha'
+                valor_carcaca = 'Leito / Eletrocalha'
+            else:
+                valor_dia_cabo = TbTipicosForcaDiameterEletroduct.objects.get(tb_diameter_tip_identify=caractere_dia_cabo).tb_diameter_tip_desc
+                valor_carcaca = TbTipicosForcaFuroCaixaEquip.objects.get(tb_caixa_equip_tip_identify=caractere_carcaca,
+                                                                        tb_caixa_equip_tip_caract_cond=caractere_rosca).tb_caixa_equip_tip_desc
             valor_qte_cabo = caractere_qte_cabo
             id_forca = TbTipicosForcaEquipamentos.objects.filter(tb_equipamento_tip_cod=DetalheTipico).values_list('tb_equipamento_tip_eq', flat=True)
         if TipoDetalheTipicos == 'acessorios':
