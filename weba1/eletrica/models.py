@@ -1251,6 +1251,17 @@ class TbTipicosForcaEquipamentos(models.Model):
         unique_together = (('tb_equipamento_tip_cod', 'tb_equipamento_tip_eq'),)
 
 
+class TbTipicosForcaAcessdiams(models.Model):
+    tb_acessdiams_tip_id = models.AutoField(primary_key=True)
+    tb_acessdiams_tip_tipoacessorio = models.OneToOneField(TbAcessoriosOs, models.DO_NOTHING, db_column='tb_acessdiams_tip_tipoacessorio')
+    tb_acessdiams_tip_furacao = models.ForeignKey('TbTipicosForcaDiameterEletroduct', models.DO_NOTHING, db_column='tb_acessdiams_tip_furacao')
+    tb_acessdiams_tip_eletr = models.ForeignKey('TbTipicosForcaDiameterEletroduct', models.DO_NOTHING, db_column='tb_acessdiams_tip_eletr')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tipicos_forca_acessdiams'
+
+
 class TbTipicosForcaAcessequips(models.Model):
     tb_acessequips_tip_id = models.AutoField(primary_key=True)
     tb_acessequips_tip_cod = models.CharField(max_length=30)

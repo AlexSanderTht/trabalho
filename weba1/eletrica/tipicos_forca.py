@@ -213,3 +213,7 @@ def cadastrar_tipicos_acessorios(dict_request):
 #    MotAcessorios = [i.tb_ace_eqp_id_eqp.tb_eq_ele_tag for i in BuscaAcessorios]
 #    Acessorios = list(set(MotAcessorios))
 #    return  Acessorios
+
+
+
+#def buscar_diamentro_eletroduto_acessorios():
