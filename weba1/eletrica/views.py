@@ -47,10 +47,10 @@ from openpyxl.utils.dataframe import dataframe_to_rows
 from openpyxl.worksheet.datavalidation import DataValidation
 from django.forms.models import model_to_dict
 from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisão_do_plano, consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte
-
+from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessorios
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, export_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev
-
+from eletrica.add_classificacao_dte import funcao_exibe_diametros_e_acessorios, funcao_pesquisa_infos_acessorios, funcao_exibe_cadastrados, funcao_exibe_acessorios, funcao_retorna_diametros_eletroduto, funcao_exibe_diacabo_carcada_desc
 
 def a1pro_list_options(requests):
     """
@@ -553,15 +553,48 @@ class RetornaEquipOs(View):
         AreaA1Pro = request.GET['AREAA1PRO']
         TipoEquip = request.GET['TIPOEQUIP']
         TbOs = TbOsProjeto.objects.get(tb_os_p_num=OsA1Pro)
-        TagInOs = TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_nome=AreaA1Pro,
+        BuscaTagInOs = TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_nome=AreaA1Pro,
                                                 tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=TbOs)
-        TagInOs = [i.tb_eq_sub_area_tag for i in TagInOs]
+        TagInOs = [i.tb_eq_sub_area_tag for i in BuscaTagInOs]
+        #TagInOsPk = [i.pk for i in BuscaTagInOs]
         QsetEqps = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=TbOs, tb_eq_ele_tipo=TipoEquip,
                                                  tb_eq_ele_tag__in=TagInOs)
+        #TbEquipEletric.
+        TipicosForca = TbTipicosForcaEquipamentos.objects.filter(tb_equipamento_tip_eq__in=QsetEqps)
+        lista_tipicos_forca = [i.tb_equipamento_tip_cod for i in TipicosForca]
+        lista_eq_forca = [i.tb_equipamento_tip_eq.pk for i in TipicosForca]
+        lista_tipicos_forca = list(set(lista_tipicos_forca))
+        QsetEqpsFinal = QsetEqps.exclude(tb_eq_ele_id__in=lista_eq_forca)
+        AcessoriosOs=TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p=TbOs)
+        EqpComAcessorios=TbAcessorioEqp.objects.filter(tb_ace_eqp_id_acess_os__in=AcessoriosOs)
+        AcessoriosEquipamentos=TbTipicosForcaAcessequips.objects.filter(tb_acessequips_tip_acess__in=EqpComAcessorios)
+        lista_tipicos_acessorios = [i.tb_acessequips_tip_cod for i in AcessoriosEquipamentos]
+        lista_tipicos_acessorios = list(set(lista_tipicos_acessorios))
+
+        tipicos_com_leito = []
+        motores_pendentes_acessorios = []
+        for i in lista_tipicos_forca:
+            if i[3] in ['L', 'S']:
+                tipicos_com_leito.append(i)
+
+        try:
+            IdTipicosAcessCadastrados = TbTipicosForcaAcessequips.objects.filter(tb_acessequips_tip_cod__in=lista_tipicos_acessorios)
+            lista_equipamentos_com_acessorios = [i.tb_acessequips_tip_acess.tb_ace_eqp_id_eqp.pk for i in IdTipicosAcessCadastrados]
+            queryset_tipicos_com_leito=TbTipicosForcaEquipamentos.objects.filter(tb_equipamento_tip_cod__in=tipicos_com_leito)
+            lista_equipamentos_com_leito = [i.tb_equipamento_tip_eq.pk for i in queryset_tipicos_com_leito]
+            lista_equipamentos_com_leito = list(set(lista_equipamentos_com_leito))
+            for i in lista_equipamentos_com_leito:
+                if i not in lista_equipamentos_com_acessorios:
+                    motor = TbEquipEletric.objects.get(pk=i).tb_eq_ele_tag
+                    motores_pendentes_acessorios.append(motor)
+            motores_pendentes_acessorios = list(set(motores_pendentes_acessorios))
+        except Exception as e:
+            print(e)
+
         tagsequip = [{'tag': i.tb_eq_ele_tag,
                       'id': i.pk,
-                      'color': detect_color_bg_eqp(i)} for i in QsetEqps]
-        return JsonResponse({'Equips': tagsequip})
+                      'color': detect_color_bg_eqp(i)} for i in QsetEqpsFinal]
+        return JsonResponse({'Equips': tagsequip, 'Acess': motores_pendentes_acessorios, 'TipicosForca':lista_tipicos_forca, 'TipicosAcessorios': lista_tipicos_acessorios})
 
 
 class RetornaEquipDestOS(View):
@@ -2551,6 +2584,282 @@ class NextLevelControleTipicosForca(View):
             return JsonResponse({'message': {'error': f"Falha ao buscar itens. Erro: {str(e)}"}})
 
 
+class OpcoesIniciaisConfigsAcessorios(View):
+    def get(self, request):
+        OSA1Pro = request.GET['OSA1PRO']
+
+
+        dicionario = funcao_exibe_diametros_e_acessorios(OSA1Pro)
+        return JsonResponse(dicionario)
+
+    def post(self, request):
+        dict_request = json.loads(request.POST.get('cadastro_diametros'))
+        IdOs=TbOsProjeto.objects.get(tb_os_p_num=dict_request['OS']).pk
+        IdAcessorios = TbAcessorios.objects.get(tb_acess_nome=dict_request['ACESSORIO']).pk
+        IdAcessoriosOs = TbAcessoriosOs.objects.get(tb_acess_os_id_os_p=IdOs, tb_acess_os_id_acess=IdAcessorios)
+        IdDiamEletroduto = TbTipicosForcaDiameterEletroduct.objects.get(tb_diameter_tip_desc=dict_request['DIAMETRO ELETRODUTO'])
+        IdDiamCaixa = TbTipicosForcaDiameterEletroduct.objects.get(tb_diameter_tip_desc=dict_request['DIAMETRO CAIXA'])
+        condicao=TbTipicosForcaAcessdiams.objects.filter(tb_acessdiams_tip_tipoacessorio=IdAcessoriosOs).first()
+        if condicao:
+            condicao.tb_acessdiams_tip_tipoacessorio=IdAcessoriosOs
+            condicao.tb_acessdiams_tip_eletr=IdDiamEletroduto
+            condicao.tb_acessdiams_tip_furacao=IdDiamCaixa
+            lista_acessorios_cadastrados = funcao_exibe_cadastrados(dict_request['OS'])
+            return JsonResponse({'STATUS': 'success', 'MENSAGEM': 'Diâmetros de acessório alterados com sucesso!', 'ACESSORIOS_CADASTRADOS': lista_acessorios_cadastrados})
+        else:
+            QuerySetDiamsAcess = TbTipicosForcaAcessdiams(tb_acessdiams_tip_tipoacessorio=IdAcessoriosOs, tb_acessdiams_tip_eletr=IdDiamEletroduto, tb_acessdiams_tip_furacao=IdDiamCaixa)
+            QuerySetDiamsAcess.save()
+            lista_acessorios_cadastrados = funcao_exibe_cadastrados(dict_request['OS'])
+            return JsonResponse({'STATUS': 'success', 'MENSAGEM': 'Diâmetros de acessório incluídos com sucesso!', 'ACESSORIOS_CADASTRADOS': lista_acessorios_cadastrados})
+
+class PesquisaAcessorio(View):
+    def get(self, request):
+        OSA1Pro = request.GET['OSA1PRO']
+        tipo_acessorio = request.GET['TIPO ACESSORIO']
+
+        try:
+            respostaPesquisa = funcao_pesquisa_infos_acessorios(OSA1Pro, tipo_acessorio)
+        except:
+            respostaPesquisa = {'DESCRICAO': 'NÃO ENCONTRADO!\nFAVOR CADASTRAR CABOS.', "FORMACAO": '---',
+                                'SECAO': '---', 'ISOLACAO': '---', 'CLASSE ISOLACAO': '---'}
+        return JsonResponse(respostaPesquisa)
+
+
+class CadastrarTipicosForca(View):
+
+    def post(self, request):
+        #import eletrica.tipicos_forca
+        dict_request = json.loads(request.POST.get('new_item'))
+        #message = eletrica.tipicos_forca.cadastrar_tipicos(dict_request)
+        if dict_request['tipo_tip'] == 'equipamento':
+            message = cadastrar_tipicos(dict_request)
+        if dict_request['tipo_tip'] == 'acessorios':
+            message = cadastrar_tipicos_acessorios(dict_request)
+        #message = register_new_item_tip_force_control(dict_request)
+        #analise = {message['status']: message['desc_status'], 'tipicos': message['tipicos']}
+        analise = {'message': {message['status']: message['desc_status'], 'tipicos': message['tipicos'], 'tipicos_acessorios': message['tipicos_acessorios'], 'lista_equipamentos_acessorios': message['lista_equipamentos_acessorios']},
+                   'mensagem_erros': message['mensagem_erros'],
+                   'lista_equipamentos': message['lista_equipamentos']
+                   }
+
+        return JsonResponse(analise)
+
+    def get(self, request):
+        #list_request = json.loads(request.GET.get('new_item'))
+        OSA1Pro = request.GET['OSA1PRO']
+        AreaA1Pro = request.GET['AREAA1PRO']
+        TipoDetalheTipicos = request.GET['TIPOTIPICO']
+        DetalheTipico = request.GET['TIPICO']
+        caractere_area = DetalheTipico[1]
+        caractere_tipo_instalacao = DetalheTipico[3]
+        caractere_posicao_ligacao = DetalheTipico[4]
+        caractere_tipo_rosca = DetalheTipico[5]
+        caractere_dia_cabo = DetalheTipico[6]
+        caractere_componente_eletroduto = DetalheTipico[7]
+        caractere_rosca_caixa = DetalheTipico[8]
+        caractere_carcaca = DetalheTipico[9]
+        caractere_rosca = DetalheTipico[10]
+        caractere_qte_cabo = DetalheTipico[11]
+
+        desc_area = TbTipicosForcaArea.objects.get(tb_area_tip_identify=caractere_area).tb_area_tip_desc
+        desc_tipo_instalacao = (TbTipicosForcaAcessorios.objects.filter(tb_acess_tip_identify=caractere_tipo_instalacao).first()).tb_acess_tip_desc
+        desc_posicao_ligacao = (TbTipicosForcaAlim.objects.filter(tb_alim_tip_identify=caractere_posicao_ligacao).first()).tb_alim_tip_desc
+        desc_tipo_rosca = (TbTipicosForcaRoscaEletroduto.objects.filter(tb_rosca_elet_tip_identify=caractere_tipo_rosca).first()).tb_rosca_elet_tip_desc
+        desc_componente_eletroduto = (TbTipicosForcaMateriatAcessorio.objects.filter(tb_mat_acess_tip_identify=caractere_componente_eletroduto).first()).tb_mat_acess_tip_desc
+        desc_rosca_caixa = (TbTipicosForcaTipoRosca.objects.filter(tb_tipo_rosca_tip_identify=caractere_rosca_caixa).first()).tb_tipo_rosca_tip_desc
+
+
+        id_os = TbOsProjeto.objects.get(tb_os_p_num=OSA1Pro)
+        if TipoDetalheTipicos == 'equipamento':
+            if caractere_tipo_instalacao in ['S', 'L']:
+                valor_dia_cabo = 'Leito / Eletrocalha'
+                valor_carcaca = 'Leito / Eletrocalha'
+            else:
+                valor_dia_cabo = TbTipicosForcaDiameterEletroduct.objects.get(tb_diameter_tip_identify=caractere_dia_cabo).tb_diameter_tip_desc
+                valor_carcaca = TbTipicosForcaFuroCaixaEquip.objects.get(tb_caixa_equip_tip_identify=caractere_carcaca,
+                                                                        tb_caixa_equip_tip_caract_cond=caractere_tipo_instalacao).tb_caixa_equip_tip_desc
+            valor_qte_cabo = caractere_qte_cabo
+            id_forca = TbTipicosForcaEquipamentos.objects.filter(tb_equipamento_tip_cod=DetalheTipico).values_list('tb_equipamento_tip_eq', flat=True)
+
+            #tag_motores = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=id_os, tb_eq_ele_id__in=id_forca)
+            #lista_tag_motores = [motor.tb_eq_ele_tag for motor in tag_motores]
+
+        dicionario_acessorio = funcao_exibe_diacabo_carcada_desc(DetalheTipico)
+        desc_material_equipamento = dicionario_acessorio['MATERIAL EQUIPAMENTO']
+
+        if TipoDetalheTipicos == 'acessorios':
+            valor_qte_cabo = 0
+            id_forca = TbTipicosForcaAcessequips.objects.filter(tb_acessequips_tip_cod=DetalheTipico).values_list('tb_acessequips_tip_acess__tb_ace_eqp_id_eqp', flat=True)
+            valor_dia_cabo = dicionario_acessorio['DIACABO']
+            valor_carcaca = dicionario_acessorio['CARCACA']
+
+
+        tag_motores = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=id_os, tb_eq_ele_id__in=id_forca)
+        lista_tag_motores = [motor.tb_eq_ele_tag for motor in tag_motores]
+
+
+
+        return JsonResponse({'AREA': desc_area, 'TIPO INSTALACAO': desc_tipo_instalacao,
+                             'POSICAO LIGACAO': desc_posicao_ligacao, 'TIPO ROSCA': desc_tipo_rosca,
+                             'COMPONENTE ELETRODUTO': desc_componente_eletroduto, 'ROSCA CAIXA': desc_rosca_caixa,
+                             'DIACABO': valor_dia_cabo, 'CARCACA': valor_carcaca, 'MATERIAL EQUIPAMENTO': desc_material_equipamento, 'QTECABO': valor_qte_cabo,
+                             'MOTORES': lista_tag_motores})
+
+
+    def delete(self, request):
+        lista_tipicos_deletados = []
+        lista_tag_motores = []
+        tipicos_dependentes = {'RESET': False, 'LISTA':[]}
+        motores_dependetes = []
+        body = json.loads(request.body)
+        IdOs = TbOsProjeto.objects.get(tb_os_p_num=body['OSA1PRO']).pk
+        try:
+            if body['TIPO TIPICOS']=='detalhes_tipicos':
+                IdsTipicosEquipamentos=TbTipicosForcaEquipamentos.objects.filter(tb_equipamento_tip_cod__in=body['LISTA TIPICOS'])
+                lista_tag_motores = [motor.tb_equipamento_tip_eq.tb_eq_ele_tag for motor in IdsTipicosEquipamentos]
+
+                dict_acessorios = funcao_exibe_acessorios(lista_tag_motores, body['OSA1PRO'])
+                ids_acessorios_os = [i.pk for i in TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p=IdOs)]
+                ids_acessorioseqp = [i.pk for i in TbAcessorioEqp.objects.filter(tb_ace_eqp_id_acess_os__in=ids_acessorios_os)]
+
+                lista_tipicos_deletados = list(set([i.tb_equipamento_tip_cod for i in IdsTipicosEquipamentos]))
+                for i in dict_acessorios['REGISTROS DOS ACESSORIOS']:
+                    i.delete()
+                tipicos_acessorios = [i.tb_acessequips_tip_cod for i in TbTipicosForcaAcessequips.objects.filter(
+                    tb_acessequips_tip_acess__in=ids_acessorioseqp)]
+                reset_acessorios = list(set(tipicos_acessorios))
+                tipicos_dependentes = {'RESET': True, 'LISTA': list(set(reset_acessorios))}
+            else:
+                IdsTipicosEquipamentos = TbTipicosForcaAcessequips.objects.filter(tb_acessequips_tip_cod__in=body['LISTA TIPICOS'])
+                lista_tag_motores = list(set([motor.tb_acessequips_tip_acess.tb_ace_eqp_id_eqp.tb_eq_ele_tag for motor in IdsTipicosEquipamentos]))
+                lista_tipicos_deletados = list(set([i.tb_acessequips_tip_cod for i in IdsTipicosEquipamentos]))
+
+            for i in IdsTipicosEquipamentos:
+                #lista_tipicos_deletados.append(i.tb_equipamento_tip_cod)
+                i.delete()
+            return JsonResponse({'status': 'success', 'mensagem': 'Motores deletados com sucesso!\n',
+                                 'motores sem carga': lista_tag_motores, 'tipicos deletados': lista_tipicos_deletados,
+                                 'tipicos pendentes': [], 'tipicos depedente': tipicos_dependentes})
+        except Exception as e:
+            tipicos_nao_deletados = [item for item in body['LISTA TIPICOS'] if item not in lista_tipicos_deletados]
+            return JsonResponse({'status': 'error', 'mensagem': 'Motores não deletados:\n',
+                                 'motores sem carga': lista_tag_motores, 'tipicos deletados': lista_tipicos_deletados,
+                                'tipicos pendentes': tipicos_nao_deletados, 'tipicos depedente': tipicos_dependentes})
+
+class ConfiguracaoMateriaisForca(View):
+    def get(self, request):
+        material = request.GET['CODIGO ELETRODUTO']
+        busca_material = TbMaterial.objects.filter(material_code__startswith=material).first()
+        if busca_material:
+            descricao_material = busca_material.material_short_desc
+            return JsonResponse({'STATUS': 'success', 'DESCRICAO': descricao_material})
+        else:
+            return JsonResponse({'STATUS': 'erro', 'DESCRICAO': ''})
+
+class DimensionamentoEletrodutoForca(View):
+    def get(self, request):
+        lista_final_diametros = [['', '1.5', '2.5', '4', '6','10', '16', '25', '35', '50', '70', '95', '120', '150', '185', '240']]
+
+        for i in ['1 x 1', '1 x 2', '1 x 3', '1 x 4', '1 x 3 + sh', '1 x 5']:
+            try:
+                lista_diamentros = []
+                QuerySet=TbTipicosForcaDimencionamentoEletroduto.objects.filter(tb_dim_tip_condutores_cabo=i).order_by('tb_dim_tip_secao_cabo')
+                lista_diamentros = [diametro.tb_dim_tip_id_eletroduto.tb_diameter_tip_desc for diametro in QuerySet]
+                lista_diamentros.insert(0, i)
+                lista_final_diametros.append(lista_diamentros)
+
+            except Exception as e:
+                print(e)
+        lista_opcoes = funcao_retorna_diametros_eletroduto()
+        lista_opcoes.append('')
+        return JsonResponse({'status': 'success', 'lista diametros': lista_final_diametros, 'lista opcoes': lista_opcoes})
+
+
+    def post(self, request):
+        tabela_eletroduto = loads(request.POST.get('data'))
+        primeira_linha = tabela_eletroduto[0]
+        primeira_coluna = [linha[0] for linha in tabela_eletroduto[1:]]
+        data_restante = [linha[1:] for linha in tabela_eletroduto[1:]]
+        df = pd.DataFrame(data_restante, index=primeira_coluna, columns=primeira_linha[1:])
+
+        for index, row in df.iterrows():
+            try:
+                for coluna in df.columns:
+                    linha = index
+                    col = coluna
+                    celula = df.at[index, coluna]
+                    busca_eletroduto = TbTipicosForcaDimencionamentoEletroduto.objects.get(tb_dim_tip_condutores_cabo=index,
+                                                                                   tb_dim_tip_secao_cabo=coluna)
+                    if busca_eletroduto:
+                        if busca_eletroduto.tb_dim_tip_id_eletroduto.tb_diameter_tip_desc != celula:
+                            try:
+                                busca_diametro = TbTipicosForcaDiameterEletroduct.objects.get(tb_diameter_tip_desc=celula)
+                            except TbTipicosForcaDiameterEletroduct.DoesNotExist:
+                                continue
+                            busca_eletroduto.tb_dim_tip_id_eletroduto = busca_diametro
+                            busca_eletroduto.save()
+
+
+            except:
+                return JsonResponse({'STATUS': 'erro', 'DESCRICAO': 'Erro na atualização de tabela'})
+
+        return JsonResponse({'STATUS': 'success', 'DESCRICAO': 'Tabela de dimencionamento salva com sucesso!'})
+
+
+
+
+
+class DimensionamentoCarcacasForca(View):
+    def get(self, request):
+        tipo_rosca = request.GET['TIPO ROSCA']
+        indice = ['CARACTERE', 'DESCRIÇÃO', 'POTÊNCIA MÍNIMA', 'POTÊNCIA MÁXIMA', 'CARCAÇA MÍNIMA', 'CARCAÇA MÁXIMA']
+        QuerySet = TbTipicosForcaFuroCaixaEquip.objects.filter(tb_caixa_equip_tip_tipo=tipo_rosca).order_by('tb_caixa_equip_tip_identify')
+        lista_carcacas = [[i.tb_caixa_equip_tip_identify, i.tb_caixa_equip_tip_desc, i.tb_caixa_equip_tip_pmin, i.tb_caixa_equip_tip_pmax,
+                             i.tb_caixa_equip_tip_carcmin, i.tb_caixa_equip_tip_carcmax] for i in QuerySet]
+        lista_carcacas.insert(0, indice)
+        return JsonResponse({'status': 'success', 'lista carcacas': lista_carcacas})
+
+    def post(self, request):
+        dict_carcaca = loads(request.POST.get('data'))
+        TabelaCarcacas=TbTipicosForcaFuroCaixaEquip.objects.filter(tb_caixa_equip_tip_tipo=dict_carcaca['TIPO ROSCA'])
+        primeira_linha = dict_carcaca['TABELA'][0]
+        primeira_coluna = [linha[0] for linha in dict_carcaca['TABELA'][1:]]
+        data_restante = [linha[1:] for linha in dict_carcaca['TABELA'][1:]]
+        df = pd.DataFrame(data_restante, index=primeira_coluna, columns=primeira_linha[1:])
+        df.fillna('None', inplace=True)
+        df.replace({'None': None, '': None}, inplace=True)
+        for linha, index in df.iterrows():
+            updated=False
+            try:
+                RegistroAlvo = TabelaCarcacas.get(tb_caixa_equip_tip_identify=linha)
+
+                for coluna in df.columns:
+                    celula = df.at[linha, coluna]
+                    if coluna not in ['DESCRIÇÃO'] and (not isinstance(celula, (int, float)) and celula is not None):
+                        return JsonResponse({'STATUS': 'error', 'DESCRICAO': 'Apenas valores numéricos para potência e carcaça!'})
+                    if coluna == 'DESCRIÇÃO' and RegistroAlvo.tb_caixa_equip_tip_desc!=celula:
+                        RegistroAlvo.tb_caixa_equip_tip_desc = celula
+                        updated = True
+                    if coluna == 'POTÊNCIA MÍNIMA' and RegistroAlvo.tb_caixa_equip_tip_pmin!=celula:
+                        RegistroAlvo.tb_caixa_equip_tip_pmin = celula
+                        updated = True
+                    if coluna == 'POTÊNCIA MÁXIMA' and RegistroAlvo.tb_caixa_equip_tip_pmax != celula:
+                        RegistroAlvo.tb_caixa_equip_tip_pmax = celula
+                        updated = True
+                    if coluna == 'CARCAÇA MÍNIMA' and RegistroAlvo.tb_caixa_equip_tip_carcmin != celula:
+                        RegistroAlvo.tb_caixa_equip_tip_carcmin = celula
+                        updated = True
+                    if coluna == 'CARCAÇA MÁXIMA' and RegistroAlvo.tb_caixa_equip_tip_carcmax != celula:
+                        RegistroAlvo.tb_caixa_equip_tip_carcmax = celula
+                        updated = True
+                if updated:
+                    RegistroAlvo.save()
+
+            except Exception as e:
+                return JsonResponse({'STATUS': 'error', 'DESCRICAO': 'Erro ao atualizar tabela de carcaças.'})
+        return JsonResponse({'STATUS': 'success', 'DESCRICAO': 'Tabela de carcaças atualizada com sucesso!'})
+
+
 class AllSusGerenciarTipicosGrupos(View):
     def get(self, request):
         #materiais = TbGerenciarTipicosMateriais.objects.filter(pk__in=)
@@ -2732,8 +3041,8 @@ class GeraTipicosDocSupBand(View):
         file_capa = upload(request.FILES.get('FileCapa'))
         file_logo = upload(request.FILES.get('FileLogo'))
         id_doc = request.POST.get('id_num_doc')
-        task = lista_tipicos.delay(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo)
-        #task = lista_tipicos(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo, debug=True)
+        #task = lista_tipicos.delay(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo)
+        task = lista_tipicos(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
