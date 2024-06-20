@@ -57,7 +57,7 @@
                     <div class="nav nav-tabs" id="nav-tab" role="tablist">
                         <a class="nav-item nav-link active" id="nav-home-tab" data-toggle="tab" href="#nav-home" role="tab" aria-controls="nav-home" aria-selected="true"><i class="fa-solid fa-folder-open pr-3"></i>Configuração Documento</a>
                         <a class="nav-item nav-link" id="nav-profile-tab" data-toggle="tab" href="#nav-profile" role="tab" aria-controls="nav-profile" aria-selected="false"><i class="fa-solid fa-bolt pr-3"></i>Detalhes Típicos</a>
-                        <a class="nav-item nav-link" id="nav-acessorios-tab" data-toggle="tab" href="#nav-acessorios" role="tab" aria-controls="nav-acessorios" aria-selected="false"><i class="fa-solid fa-bolt pr-3"></i>Acessorios</a>
+                        <a class="nav-item nav-link" onclick = "carrega_configuracoes_acessorios(); $('#testModal').modal('show');" id="nav-acessorios-tab" data-toggle="tab" href="#nav-acessorios" role="tab" aria-controls="nav-acessorios" aria-selected="false"><i class="fa-solid fa-bolt pr-3"></i>Acessorios</a>
                     </div>
                 </nav>
                 <div class="tab-content border border-top-0 p-3 bg-white shadow">
@@ -76,8 +76,17 @@
                                 <div class="form-group text-left col-md-6 col-lg-6 px-3 d-flex">
                                     <div class="card mb-0 flex-grow-1 bg-light">
                                         <div class="card-body">
+                                            <div class="row">
+                                            <div class="col-6 text-center">
                                             <span for="numero-doc">Setup Geral de Materiais</span><br>
                                             <button type="button" class="btn btn-secondary mt-2 mx-auto" onclick="$('#modal_config_mat_fc').modal('show')">Configurar informações de materiais</button>
+                                            </div>
+                                            <div class="col-6 text-center">
+                                                <button type="button" class="btn btn-secondary mt-2 mx-auto" onclick="AtivarTabela(); $('#CatalogoEletrodutos').modal('show');">Catálogo de Eletrodutos</button>
+                                                <!--<span for="numero-doc2">Catálogo de Carcaças</span><br>-->
+                                                <button type="button" class="btn btn-secondary mt-2 mx-auto" onclick="CarregaModalTabelaCarcacas()">Catálogo de Carcaças</button>
+                                            </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -254,7 +263,8 @@
                                                 <label for="tipo_carga_area">2 - Tipo de Carga e Área</label>
                                                 <div class="input-group-sm rounded-pill d-flex">
                                                     <select class="form-control rounded-pill border-right-0" id="tipo_carga_area"
-                                                            onchange="fillPopoverSelect('tipo_carga_area');ajaxOptionNextLevel('tipo_componente', this.selectedOptions[0].id, 'MO');removeDisabledAtribute('tipo_componente');
+                                                            onmouseover="ajaxOptionNextLevel('tipo_carga_area', '0', 'MO'); ResetCadastro('equipamentos')"
+                                                            onchange="fillPopoverSelect('tipo_carga_area');ajaxOptionNextLevel('tipo_componente', this.selectedOptions[0].id, 'MO');removeDisabledAtribute('tipo_componente', 'select_detalhes_tipicos');
                                                             fillCodeTipico();">
                                                         <option id="--" selected>---</option>
                                                     </select>
@@ -298,7 +308,7 @@
                                                 <label>3 - Tipo de componente na extremidade do leito ou eletroduto </label>
                                                 <div class="input-group-sm rounded-pill d-flex">
                                                     <select class="form-control rounded-pill border-right-0" id="tipo_componente"
-                                                            onclick="fillPopoverSelect('tipo_componente');fillCodeTipico();ajaxOptionNextLevel('forma_alim', this.selectedOptions[0].id, '');removeDisabledAtribute('forma_alim')" disabled>
+                                                            onclick="fillPopoverSelect('tipo_componente');fillCodeTipico();ajaxOptionNextLevel('forma_alim', this.selectedOptions[0].id, '');removeDisabledAtribute('forma_alim', 'select_detalhes_tipicos')" disabled>
                                                         <option id="--" selected>---</option>
                                                     </select>
                                                     <!--<div class="input-group-append">
@@ -340,7 +350,7 @@
                                                 <label for="forma_alim">4 - Posição física da ligação </label>
                                                 <div class="input-group-sm rounded-pill d-flex">
                                                     <select class="form-control rounded-pill" id="forma_alim"
-                                                            onclick="fillPopoverSelect('forma_alim');fillCodeTipico();ajaxOptionNextLevel('tipo_rosca_ligacao_motor', this.selectedOptions[0].id, 'MO');removeDisabledAtribute('tipo_rosca_ligacao_motor')" disabled>
+                                                            onclick="fillPopoverSelect('forma_alim');fillCodeTipico();ajaxOptionNextLevel('tipo_rosca_ligacao_motor', this.selectedOptions[0].id, 'MO');removeDisabledAtribute('tipo_rosca_ligacao_motor', 'select_detalhes_tipicos')" disabled>
                                                         <option id="--" selected>---</option>
                                                     </select>
                                                     <!--<div class="input-group-append">
@@ -377,7 +387,7 @@
                                                 <label for="tipo_rosca_ligacao_motor">5 - Tipo de Rosca Eletroduto</label>
                                                 <div class="input-group-sm rounded-pill d-flex">
                                                     <select class="form-control rounded-pill" id="tipo_rosca_ligacao_motor"
-                                                            onclick="fillPopoverSelect('tipo_rosca_ligacao_motor');fillCodeTipico();ajaxOptionNextLevel('material_acess', this.selectedOptions[0].id, '');removeDisabledAtribute('material_acess')"disabled>
+                                                            onclick="fillPopoverSelect('tipo_rosca_ligacao_motor');fillCodeTipico();ajaxOptionNextLevel('material_acess', this.selectedOptions[0].id, '');removeDisabledAtribute('material_acess', 'select_detalhes_tipicos')"disabled>
                                                         <option id="--" selected>---</option>
                                                     </select>
                                                     <!--<div class="input-group-append">
@@ -426,7 +436,7 @@
                                                 <label for="material_acess">7 - Material do componente na extremidade do eletroduto </label>
                                                 <div class="input-group-sm rounded-pill d-flex">
                                                     <select class="form-control rounded-pill" id="material_acess"
-                                                        onclick="fillPopoverSelect('material_acess');fillCodeTipico();ajaxOptionNextLevel('tipo_rosca', this.selectedOptions[0].id, '');removeDisabledAtribute('tipo_rosca')"disabled>
+                                                        onclick="fillPopoverSelect('material_acess');fillCodeTipico();ajaxOptionNextLevel('tipo_rosca', this.selectedOptions[0].id, '');removeDisabledAtribute('tipo_rosca', 'select_detalhes_tipicos')"disabled>
                                                         <option id="--" selected>---</option>
                                                     </select>
                                                     <!--<div class="input-group-append">
@@ -465,7 +475,7 @@
                                                 <label for="tipo_rosca">8 - Tipo de rosca caixa de Ligação do Motor </label>
                                                 <div class="input-group-sm rounded-pill d-flex">
                                                     <select class="form-control rounded-pill" id="tipo_rosca"
-                                                        onclick="fillPopoverSelect('tipo_rosca');fillCodeTipico();ajaxOptionNextLevel('componente_ligacao_equip', this.selectedOptions[0].id, '');removeDisabledAtribute('componente_ligacao_equip')"disabled>
+                                                        onclick="fillPopoverSelect('tipo_rosca');fillCodeTipico();ajaxOptionNextLevel('componente_ligacao_equip', this.selectedOptions[0].id, '');removeDisabledAtribute('componente_ligacao_equip', 'select_detalhes_tipicos')"disabled>
                                                         <option id="--" selected>---</option>
                                                     </select>
                                                     <!--<div class="input-group-append">
@@ -602,7 +612,7 @@
                                                     <div class="card-body">
                                                         <h6>Adicionar/Exclui Típico da OS</h6>
                                                         <a href="#" onclick="registerNewTipic('cargas_select_tipicos', '#codigo-tipico', 'equipamento')" class="btn btn-outline-primary"><i class="fa-solid fa-folder-plus pr-3"></i>Adicionar</a>
-                                                        <a href="#" class="btn btn-outline-danger"><i class="fa-solid fa-trash pr-3"></i>Excluir</a>
+                                                        <a href="#" onclick= "DeletarTipicos('detalhes_tipicos', 'cargas_select_tipicos')" class="btn btn-outline-danger"><i class="fa-solid fa-trash pr-3"></i>Excluir</a>
                                                     </div>
                                                 </div>
                                             </div><!------------------ Início Adicionar/Exclui Típico da OS ------------------>
@@ -670,7 +680,7 @@
                                             <div class="form-group input-group-sm">
                                                 <label for="componente_ligacao_equip">2 - Tipo de área </label>
                                                 <div class="input-group-sm rounded-pill d-flex">
-                                                    <input type="text" class="form-control rounded-pill" id="preenchimento_diametro_caixa1" placeholder="Preenchimento automático" style="border: 1px solid #ccc; padding: 5px;" readonly>
+                                                    <input type="text" class="form-control rounded-pill" id="area_acessorio" placeholder="Preenchimento automático" style="border: 1px solid #ccc; padding: 5px;" readonly>
                                                 </div>
                                             </div><!------------------ Fim Tipo de Carga e Área ------------------>
 
@@ -680,7 +690,8 @@
                                                 <label for="tipo_componente">3 - Tipo de componente na extremidade do leito ou eletroduto </label>
                                                 <div class="input-group-sm rounded-pill d-flex">
                                                     <select class="form-control rounded-pill" id="tipo_componente_acessorios"
-                                                        onchange="fillPopoverSelect('tipo_componente_acessorios');fillCodeTipicoAcessorios();ajaxOptionNextLevel('tipo_rosca_ligacao_acessorios', this.selectedOptions[0].id, '');removeDisabledAtribute('tipo_rosca_ligacao_acessorios')">
+                                                        onmouseover="ajaxOptionNextLevel('tipo_componente_acessorios', '1', 'MO'); ResetCadastro('acessorios')"
+                                                        onclick="fillPopoverSelect('tipo_componente_acessorios');fillCodeTipicoAcessorios();ajaxOptionNextLevel('tipo_rosca_ligacao_acessorios', this.selectedOptions[0].id, '');removeDisabledAtribute('tipo_rosca_ligacao_acessorios', 'select_detalhes_tipicos-acessorios')">
                                                         <option id="--" selected>---</option>
                                                     </select>
                                                 </div>
@@ -691,7 +702,7 @@
                                             <div class="form-group input-group-sm">
                                                 <label for="componente_ligacao_equip">4 - Posição física da ligação </label>
                                                 <div class="input-group-sm rounded-pill d-flex">
-                                                    <input type="text" class="form-control rounded-pill" id="preenchimento_diametro_caixa3" placeholder="Preenchimento automático" style="border: 1px solid #ccc; padding: 5px;" readonly>
+                                                    <input type="text" class="form-control rounded-pill" id="posicao_ligacao_acessorio" placeholder="Preenchimento automático" style="border: 1px solid #ccc; padding: 5px;" readonly>
                                                 </div>
                                             </div><!------------------ Fim Posição física da ligação ------------------>
 
@@ -700,7 +711,7 @@
                                                 <label for="tipo_componente">5 - Tipo de Rosca Eletroduto </label>
                                                 <div class="input-group-sm rounded-pill d-flex">
                                                     <select class="form-control rounded-pill" id="tipo_rosca_ligacao_acessorios"
-                                                        onchange="fillPopoverSelect('tipo_rosca_ligacao_acessorios');fillCodeTipicoAcessorios();ajaxOptionNextLevel('material_acess_acessorios', this.selectedOptions[0].id, '');removeDisabledAtribute('material_acess_acessorios')"disabled>
+                                                        onchange="fillPopoverSelect('tipo_rosca_ligacao_acessorios');fillCodeTipicoAcessorios();ajaxOptionNextLevel('material_acess_acessorios', this.selectedOptions[0].id, '');removeDisabledAtribute('material_acess_acessorios',  'select_detalhes_tipicos-acessorios')"disabled>
                                                         <option id="--" selected>---</option>
                                                     </select>
                                                 </div>
@@ -710,7 +721,7 @@
                                             <div class="form-group input-group-sm">
                                                 <label for="componente_ligacao_equip">6 - Diâmetro eletroduto</label>
                                                 <div class="input-group-sm rounded-pill d-flex">
-                                                    <input type="text" class="form-control rounded-pill" id="preenchimento_diametro_eletroduto5" placeholder="Preenchimento automático" style="border: 1px solid #ccc; padding: 5px;" readonly>
+                                                    <input type="text" class="form-control rounded-pill" id="diametro_eletr_acessorios" placeholder="Preenchimento automático" style="border: 1px solid #ccc; padding: 5px;" readonly>
                                                 </div>
                                             </div><!------------------ Fim Diâmetro eletroduto ------------------>
 
@@ -731,7 +742,7 @@
                                             <div class="form-group input-group-sm">
                                                 <label for="componente_ligacao_equip">8 - Tipo de rosca caixa de Ligação do Motor</label>
                                                 <div class="input-group-sm rounded-pill d-flex">
-                                                    <input type="text" class="form-control rounded-pill" id="preenchimento_diametro_caixa7" placeholder="Preenchimento automático" style="border: 1px solid #ccc; padding: 5px;" readonly>
+                                                    <input type="text" class="form-control rounded-pill" id="rosca_caixa_acessorio" placeholder="Preenchimento automático" style="border: 1px solid #ccc; padding: 5px;" readonly>
                                                 </div>
                                             </div><!------------------ Fim Diâmetro Furo Caixa de Ligação ------------------>
 
@@ -740,7 +751,7 @@
                                             <div class="form-group input-group-sm">
                                                 <label for="componente_ligacao_equip">9 - Diâmetro Furo Caixa de Ligação </label>
                                                 <div class="input-group-sm rounded-pill d-flex">
-                                                    <input type="text" class="form-control rounded-pill" id="preenchimento_diametro_caixa8" placeholder="Preenchimento automático" style="border: 1px solid #ccc; padding: 5px;" readonly>
+                                                    <input type="text" class="form-control rounded-pill" id="diametro_furo_caixa_acessorio" placeholder="Preenchimento automático" style="border: 1px solid #ccc; padding: 5px;" readonly>
                                                 </div>
                                             </div><!------------------ Fim Diâmetro Furo Caixa de Ligação ------------------>
 
@@ -749,7 +760,7 @@
                                             <div class="form-group input-group-sm">
                                                 <label for="componente_ligacao_equip">10 - Material do componente roscado na caixa do motor</label>
                                                 <div class="input-group-sm rounded-pill d-flex">
-                                                    <input type="text" class="form-control rounded-pill" id="preenchimento_diametro_caixa9" placeholder="Preenchimento automático" style="border: 1px solid #ccc; padding: 5px;" readonly>
+                                                    <input type="text" class="form-control rounded-pill" id="mat_componente_acessorio" placeholder="Preenchimento automático" style="border: 1px solid #ccc; padding: 5px;" readonly>
                                                 </div>
                                             </div><!------------------ Fim Diâmetro Furo Caixa de Ligação ------------------>
 
@@ -758,7 +769,7 @@
                                             <div class="form-group input-group-sm">
                                                 <label for="componente_ligacao_equip">11 - Sequencial numérico </label>
                                                 <div class="input-group-sm rounded-pill d-flex">
-                                                    <input type="text" class="form-control rounded-pill" id="preenchumento_qte_cabos10" placeholder="Preenchimento automático" style="border: 1px solid #ccc; padding: 5px;" readonly>
+                                                    <input type="text" class="form-control rounded-pill" id="sequencial_numerico_acessorio" placeholder="Preenchimento automático" style="border: 1px solid #ccc; padding: 5px;" readonly>
                                                 </div>
                                             </div><!------------------ Fim Sequencial numérico  ------------------>
 
@@ -777,7 +788,7 @@
                                                     <div class="card-body">
                                                         <h6>Adicionar/Exclui Típico da OS</h6>
                                                         <a href="#" onclick="registerNewTipic('cargas_select_tipicos-acessorios', '#codigo-tipico-acessorios', 'acessorios')" class="btn btn-outline-primary"><i class="fa-solid fa-folder-plus pr-3"></i>Adicionar</a>
-                                                        <a href="#" class="btn btn-outline-danger"><i class="fa-solid fa-trash pr-3"></i>Excluir</a>
+                                                        <a href="#" onclick= "DeletarTipicos('detalhes_tipicos_acessorios', 'cargas_select_tipicos-acessorios')" class="btn btn-outline-danger"><i class="fa-solid fa-trash pr-3"></i>Excluir</a>
                                                     </div>
                                                 </div>
                                             </div><!------------------ Início Adicionar/Exclui Típico da OS ------------------>
@@ -820,6 +831,8 @@
         </div>
     </div>
     {% include "eletrica/ModalConfigMateriaisForcaControle.html"%}
+    {% include "eletrica/ModalAcessoriosForcaControle.html"%}
+    {% include "eletrica/ModaisCatalogosDeDimencionamento.html"%}
 
 </div>
 <!------------------ Início Modal de Remoção ------------------>

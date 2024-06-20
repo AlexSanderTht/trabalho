@@ -1,6 +1,7 @@
 from .models import *
 import pandas as pd
 from time import sleep
+from eletrica.add_classificacao_dte import funcao_exibe_tipico_acessorio
 
 def cadastrar_tipicos(dict_request):
     lista_tipicos = []
@@ -98,20 +99,24 @@ def cadastrar_tipicos(dict_request):
 
             for id_acessorio in BuscaAcessorios:
                 if codigo_completo[3] in ['B', 'F', 'P']:
+
                     tipico_acessorio = 'A' + codigo_tipico[1:11] + '0'
-                    tipico_acess_existente = TbTipicosForcaAcessequips.objects.filter(tb_acessequips_tip_acess=id_acessorio).first()
+                    dict_acessorios = funcao_exibe_tipico_acessorio(motor, dict_request['os'], tipico_acessorio)
+                    for key, element in dict_acessorios.items():
+                        id_element = element.pk
+                        tipico_acess_existente = TbTipicosForcaAcessequips.objects.filter(tb_acessequips_tip_acess=id_element).first()
 
-                    if tipico_acess_existente:
-                        tipico_acess_existente.tb_acessequips_tip_cod = tipico_acessorio
-                        tipico_acess_existente.save()
+                        if tipico_acess_existente:
+                            tipico_acess_existente.tb_acessequips_tip_cod = key
+                            tipico_acess_existente.save()
 
-                    else:
-                        nova_query = TbTipicosForcaAcessequips(tb_acessequips_tip_cod=tipico_acessorio,
-                                            tb_acessequips_tip_acess=id_acessorio)
-                        nova_query.save()
+                        else:
+                            nova_query = TbTipicosForcaAcessequips(tb_acessequips_tip_cod=key,
+                                                                    tb_acessequips_tip_acess=element)
+                            nova_query.save()
 
-                    if tipico_acessorio not in lista_completa_acessorios:
-                        lista_completa_acessorios.append(tipico_acessorio)
+                        if key not in lista_completa_acessorios:
+                            lista_completa_acessorios.append(key)
                     #if motor not in equipamento_com_acessorios:
                     #    equipamento_com_acessorios.append(motor)
                 else:
@@ -165,34 +170,37 @@ def cadastrar_tipicos_acessorios(dict_request):
                                       tb_area_nome=dict_request['area']).pk
     for equipamento in dict_request['motores']:
         try:
-            id_equipamento=TbEquipEletric.objects.get(tb_eq_ele_tag=equipamento, tb_eq_ele_id_os_p=os_projeto)
+            id_equipamento=TbEquipEletric.objects.get(tb_eq_ele_tag=equipamento, tb_eq_ele_id_os_p=os_projeto).pk
             tipico_equipamento = TbTipicosForcaEquipamentos.objects.get(tb_equipamento_tip_eq=id_equipamento).tb_equipamento_tip_cod
 
             codigo_acessorio = (codigo_tipico_acessorio[:1] + tipico_equipamento[1] +
                                        codigo_tipico_acessorio[2:4] + tipico_equipamento[4] +
                                        codigo_tipico_acessorio[5:8] + tipico_equipamento[8] +
                                        codigo_tipico_acessorio[9] + tipico_equipamento[10] + '0')
+            dict_acessorios = funcao_exibe_tipico_acessorio(equipamento, dict_request['os'], codigo_acessorio)
+            #lista_completa_acessorios = lista_completa_acessorios + lista_final
+            #BuscaAcessorios = TbAcessorioEqp.objects.filter(tb_ace_eqp_id_eqp=id_equipamento)
 
-            lista_completa_acessorios.append(codigo_acessorio)
-            lista_completa_acessorios = list(set(lista_completa_acessorios))
-            BuscaAcessorios = TbAcessorioEqp.objects.filter(tb_ace_eqp_id_eqp=id_equipamento)
-            MotAcessorios = [i for i in BuscaAcessorios]
 
-            for para_cadastrar in MotAcessorios:
-                tipico_acess_existente = TbTipicosForcaAcessequips.objects.filter(tb_acessequips_tip_acess=para_cadastrar).first()
-
+            for key, element in dict_acessorios.items():
+                lista_completa_acessorios.append(key)
+                id_eqp = element.pk
+                tipico_acess_existente = TbTipicosForcaAcessequips.objects.filter(tb_acessequips_tip_acess=id_eqp).first()
+                #tipico_acess_existente = TbTipicosForcaAcessequips.objects.filter(tb_acessequips_tip_acess=para_cadastrar).first()
+                #lista_final[]
                 if tipico_acess_existente:
                     tipico_acess_existente.tb_acessequips_tip_cod = codigo_acessorio
                     tipico_acess_existente.save()
 
                 else:
-                    nova_query = TbTipicosForcaAcessequips(tb_acessequips_tip_cod=codigo_tipico_acessorio,
-                                                        tb_acessequips_tip_acess=codigo_tipico_acessorio)
+                    nova_query = TbTipicosForcaAcessequips(tb_acessequips_tip_cod=key,
+                                                            tb_acessequips_tip_acess=element)
                     nova_query.save()
+
 
         except:
             continue
-
+        lista_completa_acessorios = list(set(lista_completa_acessorios))
     return {'status': 'success',
             'desc_status': 'detalhes típicos incluídos com sucesso!',
             'tipicos': lista_completa_acessorios,
