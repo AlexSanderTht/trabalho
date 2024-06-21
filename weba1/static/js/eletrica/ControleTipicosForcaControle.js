@@ -143,7 +143,7 @@
         const area = getCookie('Area');
 
         let request = await $.ajax({
-            url: "/app/eletrica/a1pro/RetornaEquipOs/",
+            url: "/app/eletrica/a1pro/RetornaEquipOsCadastroForcaControle/",
             method: "GET",
             data: {'OSA1PRO': osnum, 'AREAA1PRO': area, 'TIPOEQUIP': tipo}
         })
@@ -576,28 +576,23 @@
     let valorSelecionado = "";
     detalhesTipicos.addEventListener("click", function() {
         const options = detalhesTipicos.selectedOptions;
-        valorSelecionado = options[0].text; // Aqui você pode usar options[0].value se preferir o valor
+        valorSelecionado = options[0].text;
         console.log("Valor selecionado:", valorSelecionado);
         ajax_pesquisa_tipico(valorSelecionado, 'equipamento');
-        // Você pode usar o valor selecionado como desejar aqui
     });
 
     detalhesTipicosAcessorios.addEventListener("click", function() {
         const options = detalhesTipicosAcessorios.selectedOptions;
-        valorSelecionado = options[0].text; // Aqui você pode usar options[0].value se preferir o valor
+        valorSelecionado = options[0].text;
         console.log("Valor selecionado:", valorSelecionado);
         ajax_pesquisa_tipico(valorSelecionado, 'acessorios');
-        // Você pode usar o valor selecionado como desejar aqui
     });
 
     });
-
-
 
      function ajax_pesquisa_tipico(tipico, tipo) {
         const osnum = getCookie('OS');
         const area = getCookie('Area');
-
         $.ajax({
             url: "/app/eletrica/a1pro/CadastrarTipicosForca/",
             method: "GET",
@@ -629,7 +624,6 @@
 
                 document.getElementById('cargas_tipicos').innerHTML = values_motor
                 }
-                debugger;
                 if (tipo==='acessorios') {
                 $('#area_acessorio').val(data['AREA']); //2
                 InfoParaMarkdows('tipo_componente_acessorios', data['TIPO INSTALACAO']) //3 --
@@ -669,8 +663,9 @@
             data: {'OSA1PRO': osnum, 'AREAA1PRO': area},
             success: function(data) {
                 debugger;
-                document.getElementById('diametro_eletroduto_acessorio').innerHTML = '';
-                document.getElementById('diametro_rosca_caixa_acessorio').innerHTML = '';
+                let start_opt = `<option class="px-2 rounded text-truncate">---</option>`;
+                document.getElementById('diametro_eletroduto_acessorio').innerHTML = start_opt;
+                document.getElementById('diametro_rosca_caixa_acessorio').innerHTML = start_opt;
                 document.getElementById('acessorios_os').innerHTML = '';
                 for (let i = 0; i < data['DIAMETROS'].length; i++) {
                     let novoItem = data['DIAMETROS'][i];
@@ -684,25 +679,20 @@
                     let new_option = `<option class="px-2 rounded text-truncate">${novoItem}</option>`;
                     document.getElementById('acessorios_os').innerHTML += new_option;
                 }
+
                 Consulta_DiametrosCadastrados(data['ACESSORIOS_CADASTRADOS'])
                 }
                 //
             },
-            /*error: function (xhr, status, error) {
-                // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
-                swalAlert(false, 'Algo deu errado ao buscar códigos! verifique e tente novamente.', 'error', false);
-            }*/
         );
 
     }
 
     function pesquisa_acessorio() {
-        //Consulta_DiametrosCadastrados()
         const osnum = getCookie('OS');
         const area = getCookie('Area');
         let option = document.getElementById('acessorios_os').selectedOptions
         let tipo_acessorio = option[0].text
-
         let selectElement = document.getElementById('acessorios_os');
 
         $.ajax({
@@ -710,13 +700,13 @@
             method: "GET",
             data: {'OSA1PRO': osnum, 'AREAA1PRO': area, 'TIPO ACESSORIO': tipo_acessorio},
             success: function(data) {
-                debugger;
                 document.getElementById('descricao_acessorio').value = data['DESCRICAO'];
                 document.getElementById('formacao_cabo_acessorio').value = data['FORMACAO'];
                 document.getElementById('secao_cabo_acessorio').value = data['SECAO'];
                 document.getElementById('classe_cabo_acessorio').value = data['ISOLACAO'];
                 document.getElementById('classe_isolacao').value = data['CLASSE ISOLACAO'];
-
+                InfoParaMarkdows('diametro_eletroduto_acessorio', data['DIAMETRO ELETRODUTO'])
+                InfoParaMarkdows('diametro_rosca_caixa_acessorio', data['DIAMETRO CAIXA'])
                 }
             },
         );
@@ -855,6 +845,14 @@
         }
         const DiametroEletroduto = document.getElementById('diametro_eletroduto_acessorio').selectedOptions[0].text;
         const DiametroCaixa = document.getElementById('diametro_rosca_caixa_acessorio').selectedOptions[0].text;
+        if (DiametroEletroduto==='---') {
+            swalAlert(false, 'Necessário selecionar diâmentro para eletroduto!', 'warning', false)
+            return
+        }
+        if (DiametroCaixa==='---') {
+            swalAlert(false, 'Necessário selecionar diâmetro para rosca do motor!', 'warning', false)
+            return
+        }
         const osnum = getCookie('OS');
         dict = {'OS': osnum, 'ACESSORIO': selectElementAcessorio, 'DIAMETRO ELETRODUTO': DiametroEletroduto, 'DIAMETRO CAIXA': DiametroCaixa}
         $.ajax({
@@ -1058,7 +1056,6 @@
     }
 
     function ResetCadastro(aba) {
-
         if (aba === 'equipamentos') {
             removeDisabledAtribute('tipo_carga_area', 'select_detalhes_tipicos')
             $('#preenchimento_diametro_eletroduto').val('Preenchimento automático'); //6
@@ -1128,7 +1125,6 @@
    }
 
    function AcaoUpdateTabelaCarcacas() {
-   debugger;
     const filtro = document.getElementById('tipo_rosca_tabela').selectedOptions[0].text;
     const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
     extract_tab_carcacas = hot.getData();

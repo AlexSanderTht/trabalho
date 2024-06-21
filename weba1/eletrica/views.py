@@ -553,6 +553,25 @@ class RetornaEquipOs(View):
         AreaA1Pro = request.GET['AREAA1PRO']
         TipoEquip = request.GET['TIPOEQUIP']
         TbOs = TbOsProjeto.objects.get(tb_os_p_num=OsA1Pro)
+        TagInOs = TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_nome=AreaA1Pro,
+                                                tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=TbOs)
+        TagInOs = [i.tb_eq_sub_area_tag for i in TagInOs]
+        QsetEqps = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=TbOs, tb_eq_ele_tipo=TipoEquip,
+                                                 tb_eq_ele_tag__in=TagInOs)
+        tagsequip = [{'tag': i.tb_eq_ele_tag,
+                      'id': i.pk,
+                      'color': detect_color_bg_eqp(i)} for i in QsetEqps]
+        return JsonResponse({'Equips': tagsequip})
+
+
+
+class RetornaEquipOsCadastroForcaControle(View):
+
+    def get(self, request):
+        OsA1Pro = request.GET['OSA1PRO']
+        AreaA1Pro = request.GET['AREAA1PRO']
+        TipoEquip = request.GET['TIPOEQUIP']
+        TbOs = TbOsProjeto.objects.get(tb_os_p_num=OsA1Pro)
         BuscaTagInOs = TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_nome=AreaA1Pro,
                                                 tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=TbOs)
         TagInOs = [i.tb_eq_sub_area_tag for i in BuscaTagInOs]
@@ -2616,12 +2635,22 @@ class PesquisaAcessorio(View):
     def get(self, request):
         OSA1Pro = request.GET['OSA1PRO']
         tipo_acessorio = request.GET['TIPO ACESSORIO']
-
+        id_os=TbOsProjeto.objects.get(tb_os_p_num=OSA1Pro).pk
+        id_acessorio=TbAcessorios.objects.get(tb_acess_nome=tipo_acessorio).pk
+        id_acessorio_os=TbAcessoriosOs.objects.get(tb_acess_os_id_os_p=id_os, tb_acess_os_id_acess=id_acessorio)
+        try:
+            diam_eletroduto=TbTipicosForcaAcessdiams.objects.get(tb_acessdiams_tip_tipoacessorio=id_acessorio_os).tb_acessdiams_tip_eletr.tb_diameter_tip_desc
+            diam_caixa=TbTipicosForcaAcessdiams.objects.get(tb_acessdiams_tip_tipoacessorio=id_acessorio_os).tb_acessdiams_tip_furacao.tb_diameter_tip_desc
+        except:
+            diam_eletroduto = '---'
+            diam_caixa = '---'
         try:
             respostaPesquisa = funcao_pesquisa_infos_acessorios(OSA1Pro, tipo_acessorio)
         except:
             respostaPesquisa = {'DESCRICAO': 'NÃO ENCONTRADO!\nFAVOR CADASTRAR CABOS.', "FORMACAO": '---',
-                                'SECAO': '---', 'ISOLACAO': '---', 'CLASSE ISOLACAO': '---'}
+                                'SECAO': '---', 'ISOLACAO': '---', 'CLASSE ISOLACAO': '---',}
+        respostaPesquisa['DIAMETRO ELETRODUTO'] = diam_eletroduto
+        respostaPesquisa['DIAMETRO CAIXA'] = diam_caixa
         return JsonResponse(respostaPesquisa)
 
 
@@ -2677,7 +2706,7 @@ class CadastrarTipicosForca(View):
             else:
                 valor_dia_cabo = TbTipicosForcaDiameterEletroduct.objects.get(tb_diameter_tip_identify=caractere_dia_cabo).tb_diameter_tip_desc
                 valor_carcaca = TbTipicosForcaFuroCaixaEquip.objects.get(tb_caixa_equip_tip_identify=caractere_carcaca,
-                                                                        tb_caixa_equip_tip_caract_cond=caractere_tipo_instalacao).tb_caixa_equip_tip_desc
+                                                                        tb_caixa_equip_tip_caract_cond=caractere_rosca_caixa).tb_caixa_equip_tip_desc
             valor_qte_cabo = caractere_qte_cabo
             id_forca = TbTipicosForcaEquipamentos.objects.filter(tb_equipamento_tip_cod=DetalheTipico).values_list('tb_equipamento_tip_eq', flat=True)
 
@@ -2835,8 +2864,13 @@ class DimensionamentoCarcacasForca(View):
 
                 for coluna in df.columns:
                     celula = df.at[linha, coluna]
-                    if coluna not in ['DESCRIÇÃO'] and (not isinstance(celula, (int, float)) and celula is not None):
+                    try:
+                        if coluna != 'DESCRIÇÃO' and celula is not None:
+                            celula = float(celula)
+                    except:
                         return JsonResponse({'STATUS': 'error', 'DESCRICAO': 'Apenas valores numéricos para potência e carcaça!'})
+                    #if coluna not in ['DESCRIÇÃO'] and (not isinstance(celula, (int, float)) and celula is not None):
+                    #    return JsonResponse({'STATUS': 'error', 'DESCRICAO': 'Apenas valores numéricos para potência e carcaça!'})
                     if coluna == 'DESCRIÇÃO' and RegistroAlvo.tb_caixa_equip_tip_desc!=celula:
                         RegistroAlvo.tb_caixa_equip_tip_desc = celula
                         updated = True
