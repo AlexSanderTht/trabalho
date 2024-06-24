@@ -47,7 +47,7 @@ from openpyxl.utils.dataframe import dataframe_to_rows
 from openpyxl.worksheet.datavalidation import DataValidation
 from django.forms.models import model_to_dict
 from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisão_do_plano, consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte
-from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessorios
+from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessorios, gera_caderno_tipicos
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, export_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev
 from eletrica.add_classificacao_dte import funcao_exibe_diametros_e_acessorios, funcao_pesquisa_infos_acessorios, funcao_exibe_cadastrados, funcao_exibe_acessorios, funcao_retorna_diametros_eletroduto, funcao_exibe_diacabo_carcada_desc
@@ -3071,6 +3071,21 @@ class GeraTipicosDocSupBand(View):
         task = lista_tipicos(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
+
+
+class GeraTipicosDocForcaControle(View):
+
+    def post(self, request):
+        #eletrica.add_a1_pro2.add_tipicos()
+        #file_xlsx = upload(request.FILES.get('FileRelatPDMS'))
+        #file_capa = upload(request.FILES.get('FileCapa'))
+        #file_logo = upload(request.FILES.get('FileLogo'))
+        id_doc = request.POST.get('id_num_doc')
+        task = gera_caderno_tipicos(id_doc)
+        #task = lista_tipicos.delay(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo)
+        #task = lista_tipicos(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo, debug=True)
+        #save_task_user_id(task)
+        #return JsonResponse({'task_id': task.id})
 
 
 class ControleUser(View):

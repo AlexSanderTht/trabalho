@@ -162,6 +162,7 @@ urlpatterns = [
     path('a1pro/GerarTipicosDoc/DadosDocGerarTipicosWithId/<int:id_doc>/', DadosDocGerarTipicosWithId.as_view(), name='DadosDocGerarTipicosWithId'),
     path('a1pro/GerarTipicosDoc/DwgsInDoc/', DwgsInDoc.as_view(), name='DwgsInDoc'),
     path('a1pro/GerarTipicosDoc/GeraTipicosDocSupBand/', GeraTipicosDocSupBand.as_view(), name='GeraTipicosDocSupBand'),
+    path('a1pro/GerarTipicosDoc/GeraTipicosDocForcaControle/', GeraTipicosDocForcaControle.as_view(), name='GeraTipicosDocForcaControle'),
     path('a1pro/GerarTipicosDoc/DownloadFilesDwg/<slug:id_task>/', DownloadFilesDwg.as_view(), name='DownloadFilesDwg'),
     path('a1pro/GerenciarTagsTipicos/', GerenciarTagsTipicos.as_view(), name='GerenciarTagsTipicos'),
     path('a1pro/GerenciarTalasChumbsOs/', GerenciarTalasChumbsOs.as_view(), name='GerenciarTalasChumbsOs'),

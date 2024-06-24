@@ -211,6 +211,18 @@ def cadastrar_tipicos_acessorios(dict_request):
 
 
 
+def gera_caderno_tipicos(id_doc):
+    codigo_tipico = 'MC-B1E21B1210'
+    dicionario_entrada = {'MC-B1E21B1210': ['teste1', 'teste2']}
+    dicionario_entrada2 = {'MC-B1E21B1210': ['TAGmot1', 'TAGmot2'], 'MC - B1E31B5210': ['TAGmot3', 'TAGmot4']}
+    if codigo_tipico[8] == 'F':
+        prensa_cabo_fornecido = True
+    else:
+        prensa_cabo_fornecido = False
+    codigo_tipico[3] == 'B'
+
+
+
 #def equipamentos_com_acessorios(TbOs, TipoEquip, TipoEquip, TagInOs):
 #
 #    QsetEqps = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=TbOs, tb_eq_ele_tipo=TipoEquip,
