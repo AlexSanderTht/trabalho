@@ -16,5 +16,6 @@ urlpatterns = [
     path('tela_controle_tipo_item/', TelaControleTipoItem.as_view(), name='tela_controle_tipo_item'),
     path('tela_controle_projetos/', TelaControleProjetos.as_view(), name='tela_controle_projeto'),
     path('tela_greendocs_id/', IdGreendocs.as_view(), name='tela_controle_greendocs'),
+    path('tela_os_projeto/', OsProjeto.as_view(), name='tela_controle_osprojeto'),
     #path('templates_plan/', CadTemplatesPlan.as_view(), name='a1templates_plan')
 ]

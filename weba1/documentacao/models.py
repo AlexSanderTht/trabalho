@@ -318,3 +318,16 @@ class DocumentacaoLogsRequests(models.Model):
         db_table = 'documentacao_logs_requests'
         unique_together = (('tb_log_req_url_request', 'tb_log_req_time_now', 'tb_log_req_method'),)
 
+
+class DocumentacaoTbosprojects(models.Model):
+    tb_osp_id = models.AutoField(primary_key=True)
+    tb_osp_id_projeto = models.ForeignKey('Tbprojects', models.DO_NOTHING, db_column='tb_osp_id_projeto')
+    tb_osp_id_service_order = models.IntegerField()
+    tb_osp_status = models.CharField(max_length=7)
+    tb_osp_status_validador = models.CharField(max_length=7)
+
+    class Meta:
+        managed = False
+        db_table = 'documentacao_tbosprojects'
+        unique_together = (('tb_osp_id_projeto', 'tb_osp_id_service_order'),)
+

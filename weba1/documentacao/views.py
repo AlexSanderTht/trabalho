@@ -13,7 +13,7 @@ from dateutil.relativedelta import relativedelta
 import datetime as dt
 from datetime import datetime, date
 from json import loads
-from weba1.settings import host_intra, password_intra, user_intra, BLOCK_ROBODOC, ROBODOC_MAX_REQUEST,ti_email, DEBUG, EMAIL_DEBUG
+from weba1.settings import host_intra, password_intra, user_intra, BLOCK_ROBODOC, ROBODOC_MAX_REQUEST, ti_email, DEBUG, EMAIL_DEBUG
 from a1hub.utils import env_mail, save_task_user_id
 
 class RoboDoc(View):
@@ -179,7 +179,7 @@ class UpTemplate(View):
                        'task_id': None}
         if request.session.get('context'):
             del request.session['context']
-        return render(request, 'documentacao/a1templates_up.html', dict_values)
+        return render(request, 'documentacao/GerenciarTemplates.html', dict_values)
 
     @verify_user(tool='A1Templates')
     def post(self, request):  # Realiza upload do template submetido ao dropzone
@@ -295,6 +295,12 @@ class TelaControleDisciplina(View):
         Disc.save()
         return JsonResponse({'data': 'Dados cadastrados com sucesso!'})
 
+    def delete(self, request):
+        id_reg = str(request.body).split('&')[0].split('=')[1]
+        obj = TbDisciplina.objects.get(pk=id_reg)
+        obj.delete()
+        return JsonResponse({'data': 'Dado deletado com sucesso!'})
+
 
 class TelaControleOsListDoc(View):
     def get(self, request):
@@ -324,7 +330,6 @@ class TelaControleOsListDoc(View):
 
 class TelaControleTipoItem(View):
     def get(self, request):
-
         registrostipoitem = [(proj.id, proj.desc, proj.num, proj.id_projeto.projeto_nome) for proj in TbTipoItem.objects.all()]
         projeto = [(proj.id, proj.projeto_nome) for proj in TbProjects.objects.filter(status='ATIVO')]
         return render(request, 'documentacao/tela_controle_tipo_item.html',
@@ -347,6 +352,12 @@ class TelaControleTipoItem(View):
             Proj = TbTipoItem(desc=descricao, num=codigo, id_projeto=proj)
         Proj.save()
         return JsonResponse({'data': 'Dados cadastrados com sucesso!'})
+
+    def delete(self, request):
+        id_reg = str(request.body).split('&')[0].split('=')[1]
+        obj = TbTipoItem.objects.get(pk=id_reg)
+        obj.delete()
+        return JsonResponse({'data': 'Dado deletado com sucesso!'})
 
 
 class TelaControleProjetos(View):
@@ -375,6 +386,11 @@ class TelaControleProjetos(View):
         Proj.save()
         return JsonResponse({'data': 'Dados cadastrados com sucesso!'})
 
+    def delete(self, request):
+        id_reg = str(request.body).split('&')[0].split('=')[1]
+        obj = TbProjects.objects.get(pk=id_reg)
+        obj.delete()
+        return JsonResponse({'data': 'Dado deletado com sucesso!'})
 
 class IdGreendocs(View):
 
@@ -401,4 +417,45 @@ class IdGreendocs(View):
         GreenId.save()
         return JsonResponse({'data': 'Dados cadastrados com sucesso!'})
 
+    def delete(self, request):
+        id_reg = str(request.body).split('&')[0].split('=')[1]
+        obj = TbIdGreendocs.objects.get(pk=id_reg)
+        obj.delete()
+        return JsonResponse({'data': 'Dado deletado com sucesso!'})
+
+
+class OsProjeto(View):
+
+    def get(self, request):
+        list_os_project = [(osp.tb_osp_id, osp.tb_osp_id_projeto.projeto_nome, TbServiceOrder.objects.get(pk=osp.tb_osp_id_service_order).tb_so_num, osp.tb_osp_status, osp.tb_osp_status_validador) for osp in DocumentacaoTbosprojects.objects.all()]
+        list_os_ativa = [(os.pk, os.tb_so_num) for os in TbServiceOrder.objects.filter(tb_so_status='Proposta Ativa', tb_so_type='OS')]
+        projeto = [(proj.id, proj.projeto_nome) for proj in TbProjects.objects.filter(status='ATIVO')]
+        return render(request, 'documentacao/tela_controle_os_projeto.html', context={'OsListaAtiva': list_os_ativa, 'Projeto': projeto, 'OSProject': list_os_project})
+
+    def post(self, request):
+        id_reg = request.POST['id']
+        proj_id = request.POST['proj_id']
+        service_order_id = request.POST['service_order_id']
+        status_os = request.POST['status_os']
+        status_valid = request.POST['status_valid']
+        if (not status_os or not status_valid) or (not str(proj_id).isnumeric()) or (not str(service_order_id).isnumeric()):
+            return JsonResponse({'data': 'Dados inválidos, corrija antes de prosseguir!'})
+        obj_proj = TbProjects.objects.get(pk=proj_id)
+        if id_reg:
+            Proj_select = DocumentacaoTbosprojects.objects.get(pk=id_reg)
+            Proj_select.tb_osp_id_projeto = obj_proj
+            Proj_select.tb_osp_id_service_order = service_order_id
+            Proj_select.tb_osp_status = status_os
+            Proj_select.tb_osp_status_validador = status_valid
+        else:
+            Proj_select = DocumentacaoTbosprojects(tb_osp_id_projeto=obj_proj, tb_osp_id_service_order=service_order_id,
+                                               tb_osp_status=status_os, tb_osp_status_validador=status_valid)
+        Proj_select.save()
+        return JsonResponse({'data': 'Dados cadastrados com sucesso!'})
+
+    def delete(self, request):
+        id_reg = str(request.body).split('&')[0].split('=')[1]
+        obj = DocumentacaoTbosprojects.objects.get(pk=id_reg)
+        obj.delete()
+        return JsonResponse({'data': 'Dado deletado com sucesso!'})
 
