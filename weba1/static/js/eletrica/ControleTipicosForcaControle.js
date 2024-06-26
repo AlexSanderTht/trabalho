@@ -662,7 +662,6 @@
             method: "GET",
             data: {'OSA1PRO': osnum, 'AREAA1PRO': area},
             success: function(data) {
-                debugger;
                 let start_opt = `<option class="px-2 rounded text-truncate">---</option>`;
                 document.getElementById('diametro_eletroduto_acessorio').innerHTML = start_opt;
                 document.getElementById('diametro_rosca_caixa_acessorio').innerHTML = start_opt;
@@ -893,11 +892,11 @@
 
     function ConsultaMateriais(codigo, descricao) {
         const codigo_material = document.getElementById(codigo).value;
-        if (codigo_material.length === 8) {
+        //if (codigo_material.length === 8) {
         $.ajax({
             url: "/app/eletrica/a1pro/ConfiguracaoMateriaisForca/",
             method: "GET",
-            data: {'CODIGO ELETRODUTO': codigo_material},
+            data: {'MATERIAIS': codigo/*'{ codigo : codigo_material}'*/},
             success: function(data) {
                 debugger;
                 if (data['STATUS']==='erro') {
@@ -912,7 +911,7 @@
                 swalAlert(false, 'Algo deu errado ao buscar códigos! verifique e tente novamente.', 'error', false);
             }
         });
-    }
+    //}
     }
 
 
@@ -1139,3 +1138,52 @@
         }
     });
    }
+
+   function SalvarMateriais() {
+   debugger;
+        let resultado_verificacao = checkValidationClass('codigo_eletroduto');
+
+        const osnum = getCookie('OS');
+        const descricao_area = document.getElementById('area_materiais').selectedOptions[0].text;
+        const codigo_eletroduto = document.getElementById('codigo_eletroduto').value;
+        let dicionario = {'OSA1': osnum, 'AREA': descricao_area, 'ELETRODUTO': codigo_eletroduto};
+        const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+        if (resultado_verificacao === false || descricao_area === '---') {
+            swalAlert(false, 'Informe materiais válidos para todos os campos!', 'error', false);
+            return
+        }
+        $.ajax({
+        type: "POST",
+        url: "/app/eletrica/a1pro/ConfiguracaoMateriaisForca/",
+        headers:{'X-CSRFToken':csrf},
+        dataType: "json",
+        data: {'materiais': JSON.stringify(dicionario)},
+        success: function(data) {
+            swalAlert(false, data['DESCRICAO'], data['STATUS'], false);
+        }
+    });
+   }
+
+   function CarregaAreaMateriais() {
+        $.ajax({
+        type: "GET",
+        url: "/app/eletrica/a1pro/CarregaAreaMateriaisForca/",
+        success: function(data) {
+            debugger;
+            for (let i = 0; i < data['DESCRICOES AREAS'].length; i++) {
+                    let novoItem = data['DESCRICOES AREAS'][i];
+                    let new_option = `<option class="px-2 rounded text-truncate">${novoItem}</option>`;
+                    document.getElementById('area_materiais').innerHTML += new_option;
+            }
+        }
+       });
+   }
+
+   function checkValidationClass(item) {
+    let i = document.getElementById(item);
+    if (i.classList.contains('is-valid')) {
+        return true;
+    } else {
+        return false;
+    }
+    }

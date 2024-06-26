@@ -212,6 +212,7 @@ urlpatterns = [
     path('a1pro/NextLevelControleTipicosForca/', NextLevelControleTipicosForca.as_view(), name='NextLevelControleTipicosForca'),
     path('a1pro/OpcoesIniciaisConfigsAcessorios/', OpcoesIniciaisConfigsAcessorios.as_view(), name='OpcoesIniciaisConfigsAcessorios'),
     path('a1pro/PesquisaAcessorio/', PesquisaAcessorio.as_view(), name='PesquisaAcessorio'),
+    path('a1pro/CarregaAreaMateriaisForca/', CarregaAreaMateriaisForca.as_view(), name='CarregaAreaMateriaisForca'),
     path('a1pro/CadastrarTipicosForca/', CadastrarTipicosForca.as_view(), name='CadastrarTipicosForca'),
     path('a1pro/ConfiguracaoMateriaisForca/', ConfiguracaoMateriaisForca.as_view(), name='ConfiguracaoMateriaisForca'),
     path('a1pro/DimensionamentoEletrodutoForca/', DimensionamentoEletrodutoForca.as_view(), name='DimensionamentoEletrodutoForca'),
@@ -245,7 +246,6 @@ urlpatterns = [
     path('a1pro/ListaMateriais/', ListaMateriaisPlanoDeCorte.as_view(), name='ListaMateriaisPlanoDeCorte'),
     path('a1pro/ConsolidaListaCabos/', ConsolidacaoListaCabos.as_view(), name='ConsolidacaoListaCabos'),
     path('a1pro/LastRev/', LastRev.as_view(), name='LastRev'),
-    path('a1pro/testefelipe/', materiais_tipicos.as_view(), name='testefelipe'),
     path('', include(route.urls)),
 ]
 

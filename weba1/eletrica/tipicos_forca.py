@@ -1,7 +1,8 @@
 from .models import *
 import pandas as pd
+import os
 from time import sleep
-from eletrica.add_classificacao_dte import funcao_exibe_tipico_acessorio
+from eletrica.add_classificacao_dte import funcao_exibe_tipico_acessorio, funcao_exibe_motores_docs
 
 def cadastrar_tipicos(dict_request):
     lista_tipicos = []
@@ -212,14 +213,43 @@ def cadastrar_tipicos_acessorios(dict_request):
 
 
 def gera_caderno_tipicos(id_doc):
-    codigo_tipico = 'MC-B1E21B1210'
-    dicionario_entrada = {'MC-B1E21B1210': ['teste1', 'teste2']}
-    dicionario_entrada2 = {'MC-B1E21B1210': ['TAGmot1', 'TAGmot2'], 'MC - B1E31B5210': ['TAGmot3', 'TAGmot4']}
-    if codigo_tipico[8] == 'F':
-        prensa_cabo_fornecido = True
-    else:
-        prensa_cabo_fornecido = False
-    codigo_tipico[3] == 'B'
+    codigo_tipico = 'MO-L1S00F0060'
+    #dicionario_entrada = {'MC-B1E21B1210': ['teste1', 'teste2']}
+    #dicionario_entrada2 = {'MC-B1E21B1210': ['TAGmot1', 'TAGmot2'], 'MC - B1E31B5210': ['TAGmot3', 'TAGmot4']}
+    os = TbDocumentosDetalhesTipicos.objects.get(tb_doc_dt_id=id_doc).tb_doc_dt_id_os.tb_os_p_num
+    lista_cabecalhos=funcao_exibe_motores_docs(id_doc, os)
+    codigo_tipico = 'MO-L1S00F0060'
+    file = funcao_find_best_match('C:\A1FER\htdocs\GERENCIAR_TIPICOS\FORCA E CONTROLE', codigo_tipico)
+    print()
+
+
+
+def compare_names(reference, candidate):
+    """Compare two strings character by character and return the count of matching characters from the start."""
+    match_count = 0
+    for ref_char, cand_char in zip(reference, candidate):
+        if ref_char == cand_char:
+            match_count += 1
+        if cand_char != 'X' and cand_char != ref_char:
+            #match_count = match_count - 1
+            break
+    return match_count
+
+
+def funcao_find_best_match(directory, reference_name):
+    files = [f for f in os.listdir(directory) if os.path.isfile(os.path.join(directory, f))]
+    best_match = None
+    max_match_length = 0
+
+    for file in files:
+        match_length = compare_names(reference_name, file)
+        if match_length > max_match_length:
+            max_match_length = match_length
+            best_match = file
+
+    return best_match
+
+
 
 
 

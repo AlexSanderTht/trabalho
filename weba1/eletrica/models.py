@@ -1318,12 +1318,15 @@ class TbInfoCabosEletrodutoAcoCarbonoGalv(models.Model):
 
 class TbTiposMateriaisForca(models.Model):
     tb_tm_fc_id = models.AutoField(primary_key=True)
-    tb_tm_fc_nome = models.CharField(unique=True, max_length=150)
-    tb_tm_fc_fix = models.CharField(max_length=26)
+    tb_tm_fc_os = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_tm_fc_os')
+    tb_tm_fc_area = models.ForeignKey(TbTipicosForcaArea, models.DO_NOTHING, db_column='tb_tm_fc_area')
+    tb_tm_fc_nome = models.CharField(max_length=50)
+    tb_tm_fc_cod = models.CharField(max_length=15)
 
     class Meta:
         managed = False
         db_table = 'tb_tipos_materiais_forca'
+        unique_together = (('tb_tm_fc_os', 'tb_tm_fc_nome'),)
 
 
 class TbMateriaisForca(models.Model):

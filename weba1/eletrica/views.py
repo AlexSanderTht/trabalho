@@ -2767,15 +2767,48 @@ class CadastrarTipicosForca(View):
                                  'motores sem carga': lista_tag_motores, 'tipicos deletados': lista_tipicos_deletados,
                                 'tipicos pendentes': tipicos_nao_deletados, 'tipicos depedente': tipicos_dependentes})
 
+class CarregaAreaMateriaisForca(View):
+    def get(self, request):
+        query_tipicos_area = TbTipicosForcaArea.objects.filter(tb_area_tip_motora=1)
+        pk_tipicos_area = [celula.tb_area_tip_desc for celula in query_tipicos_area]
+        return JsonResponse({'DESCRICOES AREAS': pk_tipicos_area})
+
+
 class ConfiguracaoMateriaisForca(View):
     def get(self, request):
-        material = request.GET['CODIGO ELETRODUTO']
-        busca_material = TbMaterial.objects.filter(material_code__startswith=material).first()
-        if busca_material:
+        try:
+            material = request.GET['MATERIAIS']
+        except Exception as e:
+            print(e)
+        tipo_material = list(material.keys())[0]
+        codigo_material = material[tipo_material]
+        busca_material = TbMaterial.objects.filter(material_code__startswith=codigo_material).first()
+        if tipo_material == 'codigo_eletroduto' and material[:3] != 'JEE':
+            return JsonResponse({'STATUS': 'erro', 'DESCRICAO': ''})
+        if busca_material and len(codigo_material)==8:
             descricao_material = busca_material.material_short_desc
             return JsonResponse({'STATUS': 'success', 'DESCRICAO': descricao_material})
         else:
             return JsonResponse({'STATUS': 'erro', 'DESCRICAO': ''})
+
+    def post(self, request):
+        try:
+            dict_request = json.loads(request.POST.get('materiais'))
+            os = TbOsProjeto.objects.get(tb_os_p_num = dict_request['OSA1'])
+            area = TbTipicosForcaArea.objects.get(tb_area_tip_desc=dict_request['AREA'])
+            id_area = area.pk
+            id_os = os.pk
+            BuscaMaterial = TbTiposMateriaisForca.objects.filter(tb_tm_fc_area=id_area, tb_tm_fc_os=id_os, tb_tm_fc_nome='ELETRODUTO')
+            if BuscaMaterial:
+                BuscaMaterial.tb_tm_fc_cod=dict_request['ELETRODUTO']
+            else:
+                add_material = TbTiposMateriaisForca(tb_tm_fc_os=os, tb_tm_fc_area=area, tb_tm_fc_nome='ELETRODUTO', tb_tm_fc_cod=dict_request['ELETRODUTO'])
+                add_material.save()
+        except Exception as e:
+            print(e)
+            return JsonResponse({'STATUS': 'error', 'DESCRICAO': 'Algo deu errado no cadastro dos materiais!'})
+        return JsonResponse({'STATUS': 'success', 'DESCRICAO': 'Materiais salvos com sucesso!'})
+
 
 class DimensionamentoEletrodutoForca(View):
     def get(self, request):

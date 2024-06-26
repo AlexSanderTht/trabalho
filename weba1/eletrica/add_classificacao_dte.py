@@ -1,4 +1,9 @@
 from .models import *
+from .tipicos import CadControl
+from time import sleep
+import win32com.client
+import pythoncom
+from eletrica.add_a1_pro2 import funcao_aux_inserir_dados_autocad
 
 ########################################################################################################################
 ########################################################################################################################
@@ -68,14 +73,6 @@ def funcao_retorna_acessorios(ordem_servico):
     nomeAessorios_tb_acessorios = [i.tb_acess_nome for i in TbAcessorios.objects.filter(tb_acess_id__in=pkAcessorios_in_tb_acessorio_os)]
 
     return nomeAessorios_tb_acessorios
-
-########################################################################################################################
-# Funções de teste:
-
-#def puxa_tipo_eqp_tag():
-
-
-
 
 ########################################################################################################################
 ########################################################################################################################
@@ -345,94 +342,163 @@ def funcao_exibe_diacabo_carcada_desc(tipico):
     pk_eletroduct = TbTipicosForcaDiameterEletroduct.objects.get(tb_diameter_tip_identify=tipico[6]).tb_diameter_tip_desc
     pk_carcada = TbTipicosForcaDiameterEletroduct.objects.get(tb_diameter_tip_identify=tipico[9]).tb_diameter_tip_desc
 
-
     if tipico[3] == 'B' or tipico[3] == 'L':
-        query_material_equip = TbTipicosForcaMaterialEquip.objects.get(tb_mat_equip_tip_identify=tipico[10], tb_mat_equip_tip_dependency=1)
+
+        query_material_equip = TbTipicosForcaMaterialEquip.objects.get(tb_mat_equip_tip_identify=tipico[10],
+                                                                       tb_mat_equip_tip_dependency=1)
         pk_material_equip = query_material_equip.tb_mat_equip_tip_desc
     else:
         if tipico[3] == 'F' or tipico[3] == 'S':
-            query_material_equip = TbTipicosForcaMaterialEquip.objects.get(tb_mat_equip_tip_identify=tipico[10], tb_mat_equip_tip_dependency=2)
+            query_material_equip = TbTipicosForcaMaterialEquip.objects.get(tb_mat_equip_tip_identify=tipico[10],
+                                                                           tb_mat_equip_tip_dependency=2)
             pk_material_equip = query_material_equip.tb_mat_equip_tip_desc
         else:
-            query_material_equip = TbTipicosForcaMaterialEquip.objects.get(tb_mat_equip_tip_identify=tipico[10], tb_mat_equip_tip_dependency=4)
+            query_material_equip = TbTipicosForcaMaterialEquip.objects.get(tb_mat_equip_tip_identify=tipico[10],
+                                                                           tb_mat_equip_tip_dependency=4)
             pk_material_equip = query_material_equip.tb_mat_equip_tip_desc
 
+    dict_exibe = {'DIACABO': pk_eletroduct, 'CARCACA': pk_carcada,'MATERIAL EQUIPAMENTO': pk_material_equip}
 
-    dict = {'DIACABO': pk_eletroduct, 'CARCACA': pk_carcada,'MATERIAL EQUIPAMENTO': pk_material_equip}
+    return dict_exibe
 
-    return dict
 
+def funcao_exibe_tipicos_motores(ordem_servico):
 
+    os = funcao_puxa_objeto_os(ordem_servico)
 
+    query_equip_eletric_1 = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os)
+    id_equip_eletric = [celula.pk for celula in query_equip_eletric_1]
 
+    query_tipicos_forca_1 = TbTipicosForcaEquipamentos.objects.filter(tb_equipamento_tip_eq_id__in=id_equip_eletric)
+    tipicos_forca = [celula.tb_equipamento_tip_cod for celula in query_tipicos_forca_1]
+    pk_tipicos_forca = [celula.tb_equipamento_tip_eq_id for celula in query_tipicos_forca_1]
 
+    query_equip_eletric_2 = TbEquipEletric.objects.filter(tb_eq_ele_id__in=pk_tipicos_forca)
+    tipicos_forca_tag = [celula.tb_eq_ele_tag for celula in query_equip_eletric_2]
 
+    tipicos_forca_set = set(tipicos_forca)
+    dict_tipicos_tag = {}
 
+    for item in tipicos_forca_set:
 
+        query_tipicos_forca_2 = TbTipicosForcaEquipamentos.objects.filter(tb_equipamento_tip_cod__in=[item])
+        pk_tipicos_forca_2 = [celula.tb_equipamento_tip_eq_id for celula in query_tipicos_forca_2]
+        query_equip_eletric_3 = TbEquipEletric.objects.filter(tb_eq_ele_id__in=pk_tipicos_forca_2)
+        pk_equip_eletric_3 = [celula.tb_eq_ele_tag for celula in query_equip_eletric_3]
+        dict_tipicos_tag[item] = pk_equip_eletric_3
 
+    return dict_tipicos_tag
 
 
+def funcao_exibe_docs_tipicos(id_docs_tipicos):
+    try:
+        query_doc_tipico = TbDocumentosDetalhesTipicos.objects.get(tb_doc_dt_id=id_docs_tipicos)
+        detalhe_tipico_eletrica = query_doc_tipico.tb_doc_dt_desc_doc
+        tipo_documento = query_doc_tipico.tb_doc_dt_desc_tipo
+        descricao_area = query_doc_tipico.tb_doc_dt_desc_area
+        num_doc = query_doc_tipico.tb_doc_dt_num_doc
+        rev_a1 = query_doc_tipico.tb_doc_dt_rev_a1
+        num_cliente = query_doc_tipico.tb_doc_dt_num_cliente
+        rev_cliente = query_doc_tipico.tb_doc_dt_rev_cliente
+    except Exception as e:
+        print(e)
 
+    dict_docs = {'Titulo_tipico': {'DETALHES_TIPICOS': detalhe_tipico_eletrica,
+                                   'TÍPICO': tipo_documento,
+                                   'DESCRICAO': descricao_area,
+                                   'NUMDOC': num_doc,
+                                   'REVISAO': rev_a1,
+                                   'NÚMERO_CLIENTE': num_cliente,
+                                   'REVISAO_CLIENTE': rev_cliente,
+                                   }
+                 }
+    return dict_docs
 
 
+def funcao_exibe_motores_docs(id_docs_tipicos, ordem_servico):
 
+    dict_docs_motores = {}
+    lista_docs_motores = []
+    dict_motores = funcao_exibe_tipicos_motores(ordem_servico)
+    dict_docs = funcao_exibe_docs_tipicos(id_docs_tipicos)
 
+    chave = list(dict_docs.keys())
+    NUM = 3
 
+    for item in dict_motores:
 
+        dict_docs[chave[0]]['CODIGO'] = item
+        dict_docs[chave[0]]['FOLHA'] = NUM
+        dict_docs_motores[chave[0]] = dict_docs[chave[0]].copy()
+        lista_docs_motores.append(dict_docs_motores.copy())
+        NUM += 1
 
+        return lista_docs_motores
 
 
+def funcao_retorna_tipicos_area():
 
+    query_tipicos_area = TbTipicosForcaArea.objects.filter(tb_area_tip_motora=1)
+    pk_tipicos_area = [celula.tb_area_tip_desc for celula in query_tipicos_area]
 
+    return pk_tipicos_area
 
 
 
 
 
+########################################################################################################################
+########################################################################################################################
 
+def funcao_cad_insere_dados(titulos_tipicos):
 
 
+    try:
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        titulos = titulos_tipicos[0]
+        acad_obj = CadControl().win32
+        acad_open_file = acad_obj.Documents.open(r'C:\Users\matheus.dias\Desktop\ACAD_TESTES\testes_funcoes_cad\Novos DT\MX-P10-ACESSÓRIOS')
+        sleep(3)
+        funcao_aux_inserir_dados_autocad(acad_obj, titulos)
+
+        block_path = 'C:\\Users\\matheus.dias\\Desktop\\ACAD_TESTES\\testes_funcoes_cad\\Novos DT\\TAG.dwg'
+        modelspace = acad_obj.ActiveDocument.ModelSpace
+
+        insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (100, 50, 200))
+        block_ref = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
+        print()
+    except Exception as e:
+        print(e)
+
+
+def funcao_cad_insere_dados_tag(titulos_tipicos):
+
+    try:
+        titulos = titulos_tipicos[0]
+        acad_obj = CadControl().win32
+        sleep(1.5)
+        acad_open_file = acad_obj.Documents.Open(r'C:\Users\matheus.dias\Desktop\ACAD_TESTES\testes_funcoes_cad\Novos DT\MX-P10-ACESSÓRIOS')
+        sleep(1.5)
+        modelspace = acad_obj.ActiveDocument.ModelSpace
+        funcao_aux_inserir_dados_autocad(acad_obj, titulos)
+        sleep(1.5)
+
+        block_path = 'C:\\Users\\matheus.dias\\Desktop\\ACAD_TESTES\\testes_funcoes_cad\\Novos DT\\TAG.dwg'
+        x = 201.0458
+        y = 265.5000
+        delta_y = 4.5003
+        lista = ['motor1', 'motor2', 'motor3', 'motor4', 'motor5']
+        for c in range(5):
+            insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (x, y, 0))
+            block_ref = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
+            for attrib in block_ref.GetAttributes():
+                if attrib.TagString in ['TAG']:
+                    attrib.TextString = lista[c]
+
+                attrib.TextString = lista[c]
+            y -= delta_y
+    except Exception as e:
+        print(e)
 
 ########################################################################################################################
 ########################################################################################################################
@@ -467,6 +533,37 @@ def funcao_retorna_acessorios_v3(ordem_servico):
         i -= 1
 
     return acessorios
+
+
+def testes_cad_1():
+
+    # Abrindo autocad diretamente da lib.
+    # Existe uma classe robusta para inicializar o autocad que testa as chaves das versões disponíveis.
+    try:
+        acad = win32com.client.Dispatch("AutoCAD.Application")
+        acad.Visible = True
+        print("AutoCAD aberto com sucesso.")
+        return acad
+    except Exception as e:
+        print(e)
+
+def funcao_exibe_tipicos_motores_ruim(ordem_servico):
+
+    os = funcao_puxa_objeto_os(ordem_servico)
+    query_acessorios_os = TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p=os)
+    id_acessorios_os = [celula.tb_acess_os_id for celula in query_acessorios_os]
+
+    query_acessorios_eqp = TbAcessorioEqp.objects.filter(tb_ace_eqp_id_acess_os__in=id_acessorios_os)
+    pk_acessorios_eqp = [celula.tb_ace_eqp_id_eqp.pk for celula in query_acessorios_eqp]
+
+    query_equip_eletric_1 = TbEquipEletric.objects.filter(tb_eq_ele_id__in=pk_acessorios_eqp)
+    id_equip_eletric_1 = [celula.pk for celula in query_equip_eletric_1]
+
+    query_tipicos_forca = TbTipicosForcaEquipamentos.objects.filter(tb_equipamento_tip_eq_id__in=id_equip_eletric_1)
+    tipicos_os = [celula.tb_equipamento_tip_cod for celula in query_tipicos_forca]
+    id_tipicos_forca = [celula.tb_equipamento_tip_eq_id for celula in query_tipicos_forca]
+
+    query_equip_eletric_2 = TbEquipEletric.objects.filter(tb_eq_ele_id__in=id_tipicos_forca)
 
 
 # VÍSERAS DE CÓDIGO
@@ -520,8 +617,6 @@ queryset_os = TbOsProjeto.objects.get(tb_os_p_num=ordem_servico)
     print()
 
 """
-
-
 
 
 """
