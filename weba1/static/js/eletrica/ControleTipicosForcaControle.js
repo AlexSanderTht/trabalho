@@ -896,7 +896,7 @@
         $.ajax({
             url: "/app/eletrica/a1pro/ConfiguracaoMateriaisForca/",
             method: "GET",
-            data: {'MATERIAIS': codigo/*'{ codigo : codigo_material}'*/},
+            data: {'ID HTML': codigo, 'CODIGO MATERIAL': codigo_material},
             success: function(data) {
                 debugger;
                 if (data['STATUS']==='erro') {

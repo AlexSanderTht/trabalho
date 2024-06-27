@@ -2776,14 +2776,11 @@ class CarregaAreaMateriaisForca(View):
 
 class ConfiguracaoMateriaisForca(View):
     def get(self, request):
-        try:
-            material = request.GET['MATERIAIS']
-        except Exception as e:
-            print(e)
-        tipo_material = list(material.keys())[0]
-        codigo_material = material[tipo_material]
+
+        id_html = request.GET['ID HTML']
+        codigo_material = request.GET['CODIGO MATERIAL']
         busca_material = TbMaterial.objects.filter(material_code__startswith=codigo_material).first()
-        if tipo_material == 'codigo_eletroduto' and material[:3] != 'JEE':
+        if id_html == 'codigo_eletroduto' and codigo_material[:3] != 'JEE':
             return JsonResponse({'STATUS': 'erro', 'DESCRICAO': ''})
         if busca_material and len(codigo_material)==8:
             descricao_material = busca_material.material_short_desc
