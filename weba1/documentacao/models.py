@@ -328,3 +328,12 @@ class DocumentacaoTbosprojects(models.Model):
         db_table = 'documentacao_tbosprojects'
         unique_together = (('tb_osp_id_projeto', 'tb_osp_id_service_order'),)
 
+
+class TbCamposMapeadosTemplate(models.Model):
+    tb_cmt_id = models.AutoField(primary_key=True)
+    tb_cmt_alias = models.CharField(max_length=100, unique=True)
+    tb_cmt_nome_green = models.CharField(max_length=100)
+
+    class Meta:
+        managed = False
+        db_table = 'documentacao_tb_campos_mapeados_template'

@@ -16,6 +16,7 @@ urlpatterns = [
     path('ShowImgInScreen/<int:id_template>/', RequestImgScreen.as_view(), name='show_image'),
     path('templates_config/<int:id_service_order>/request_templates/', RequestTemplates.as_view(), name='request_templates'),
     path('tela_controle_disciplina/', TelaControleDisciplina.as_view(), name='tela_controle_disciplina'),
+    path('tela_controle_campos_green/', CamposMapeadosTemplate.as_view(), name='tela_campos_greendocs'),
     path('tela_controle_os_listdoc/', TelaControleOsListDoc.as_view(), name='tela_controle_listdoc'),
     path('tela_controle_tipo_item/', TelaControleTipoItem.as_view(), name='tela_controle_tipo_item'),
     path('tela_controle_projetos/', TelaControleProjetos.as_view(), name='tela_controle_projeto'),

@@ -189,7 +189,6 @@ class UpTemplate(View):
                         list_file_dwg.append(str(file))
         else:
             list_file_dwg.append(dir_dwg)
-
         task = cria_template.delay(obj_service_order.pk, list_file_dwg)
         #task = cria_template(obj_service_order.pk, list_file_dwg, debug=True)
         save_task_user_id(task)
@@ -485,4 +484,34 @@ class RequestImgScreen(View):
         str_dwg = base64.b64encode(file.read())
         return JsonResponse({'img': str_dwg.decode()})
 
+
+class CamposMapeadosTemplate(View):
+
+    def get(self, request):
+        list_campos = [(obj.tb_cmt_id, obj.tb_cmt_alias, obj.tb_cmt_nome_green) for obj in TbCamposMapeadosTemplate.objects.all()]
+        return render(request, 'documentacao/tela_controle_campos_template.html', context={'ListCamposTemplate': list_campos})
+
+    def post(self, request):
+        id_reg = request.POST['id']
+        alias = request.POST['alias']
+        green_name = request.POST['nome_green']
+        if not id_reg:
+            obj_cmt = TbCamposMapeadosTemplate(tb_cmt_alias=alias, tb_cmt_nome_green=green_name)
+            obj_cmt.save()
+            return JsonResponse({'data': 'Dados cadastrados com sucesso!'})
+        else:
+            obj_cmt = TbCamposMapeadosTemplate.objects.get(pk=id_reg)
+            obj_cmt.tb_cmt_alias = alias
+            obj_cmt.tb_cmt_nome_green = green_name
+            try:
+                obj_cmt.save()
+                return JsonResponse({'data': 'Dados atualizados com sucesso!'})
+            except:
+                return JsonResponse({'data': 'Houve um problema na na atualização dos dados, provavelmente você está tentando atualizar para um nome que já existe!'})
+
+    def delete(self, request):
+        id_reg = str(request.body).split('&')[0].split('=')[1]
+        obj = TbCamposMapeadosTemplate.objects.get(pk=id_reg)
+        obj.delete()
+        return JsonResponse({'data': 'Dado deletado com sucesso!'})
 
