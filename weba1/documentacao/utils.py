@@ -269,7 +269,7 @@ def get_history(os_doc=None, disciplina=None, tipo_doc=None,  description=None, 
     return data
 
 
-def cad_templates(ambiente,os,path,nome,user,tipo_item,disc):
+def cad_templates(os, path, nome, status):
     """
     Cadastra o template em questão tendo como base os inputs: (Parameters)
     ----------
@@ -296,11 +296,17 @@ def cad_templates(ambiente,os,path,nome,user,tipo_item,disc):
 
 
     """
-    defaults = {'template_ambiente':ambiente, 'template_os':os, 'template_path':path, 'template_user':user,
-                'template_tipo_item':tipo_item, 'template_data':timezone.localtime(timezone.now()),
-                'template_disc':disc}
-    qr = TbTemplates.objects.update_or_create(template_nome=nome, defaults=defaults)
-    return qr[0].id  # Retorna o ID
+    defaults = {
+        'template_os': os,
+        'template_nome': nome
+    }
+    obj_filter = TbTemplates.objects.filter(template_os=os, template_nome= nome)
+    if obj_filter.exists():
+        for obj in obj_filter:
+            obj.delete()
+
+    qr, created = TbTemplates.objects.update_or_create(template_path=path, template_data=datetime.now(),
+                                                       template_status=status, defaults=defaults)
 
 
 def cad_plans(id_temp, dict_plans):

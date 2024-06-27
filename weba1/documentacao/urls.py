@@ -10,11 +10,16 @@ urlpatterns = [
     path('robodoc_dashboard/', RobodocDash.as_view(), name='robodoc_dashboards'),
     path('templates_up/', UpTemplate.as_view(), name='a1templates_up'),
     path('templates/env', UpTemplateEnv.as_view(), name='a1templates_up_env'),
-    path('templates/', CadTemplates.as_view(), name='a1templates'),
+    path('template_edit/<int:id_template>/', CadTemplates.as_view(), name='a1templates'),
+    path('templates_config/', SelectOsProjeto.as_view(), name='a1templates_config'),
+    path('templates_config/<int:id_service_order>/', UpTemplate.as_view(), name='a1templates_config'),
+    path('ShowImgInScreen/<int:id_template>/', RequestImgScreen.as_view(), name='show_image'),
+    path('templates_config/<int:id_service_order>/request_templates/', RequestTemplates.as_view(), name='request_templates'),
     path('tela_controle_disciplina/', TelaControleDisciplina.as_view(), name='tela_controle_disciplina'),
     path('tela_controle_os_listdoc/', TelaControleOsListDoc.as_view(), name='tela_controle_listdoc'),
     path('tela_controle_tipo_item/', TelaControleTipoItem.as_view(), name='tela_controle_tipo_item'),
     path('tela_controle_projetos/', TelaControleProjetos.as_view(), name='tela_controle_projeto'),
     path('tela_greendocs_id/', IdGreendocs.as_view(), name='tela_controle_greendocs'),
+    path('tela_os_projeto/', OsProjeto.as_view(), name='tela_controle_osprojeto'),
     #path('templates_plan/', CadTemplatesPlan.as_view(), name='a1templates_plan')
 ]

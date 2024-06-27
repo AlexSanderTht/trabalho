@@ -567,6 +567,30 @@ CREATE TABLE IF NOT EXISTS `documentacao_logs_requests`(
     PRIMARY KEY(tb_log_req_id)
 );
 
+CREATE TABLE IF NOT EXISTS documentacao_tbosprojects(
+    tb_osp_id INT NOT NULL AUTO_INCREMENT,
+    tb_osp_id_projeto bigint not null,
+    tb_osp_id_service_order INT NOT NULL,
+    tb_osp_status ENUM('ATIVO', 'INATIVO') NOT NULL,
+    tb_osp_status_validador ENUM('ATIVO', 'INATIVO') NOT NULL,
+    primary key(tb_osp_id),
+    FOREIGN KEY(tb_osp_id_projeto) REFERENCES documentacao_tbprojects(id),
+    unique key(tb_osp_id_projeto, tb_osp_id_service_order)
+);
+
+CREATE TABLE if NOT EXISTS documentacao_tb_templates (
+	id INT NOT NULL AUTO_INCREMENT,
+	template_os INT NOT NULL,
+	template_path VARCHAR(1000) NOT null,
+	template_nome VARCHAR(50) NOT null,
+	template_data DATETIME NOT NULL,
+    template_status ENUM('ATIVO', 'INATIVO') NOT NULL,
+	PRIMARY KEY(id),
+	UNIQUE KEY(template_os, template_nome)
+);
+
+
+
 CREATE TABLE IF NOT EXISTS tb_gerente_unidades_glpi(
     tb_und_id INT NOT NULL AUTO_INCREMENT,
     tb_und_is_manager BOOLEAN,

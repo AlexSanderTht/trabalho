@@ -5,7 +5,7 @@ Created on Fri Jan 15 16:28:22 2021
 @author: marcelo.filho
 """
 from shutil import move
-from os import path as ospath, mkdir
+from os import path as ospath, mkdir, listdir
 from celery import shared_task
 from requests import get #Importa a biblioteca para API´s
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o greendocs
@@ -18,36 +18,43 @@ from engenharia.convertdocs import convert_pdf_jpeg, convert_docx_pdf, dwg_to_pd
 from weba1.password import grendocs_user, grendocs_password
 from weba1.settings import DEVEL
 from documentacao.utils import log_documentacao_request
-
-@shared_task(bind=True)
-def cria_template(self, ambiente, os, path, nome, user, tipo_item, disciplina):
+from pathlib import Path
+import os
+#@shared_task(bind=True)
+def cria_template(self, os_templates, path):
     """
     Função que realiza upload do template
     """
-    temp_type = 'img'  # Tipo padrão é imagem
-    img_template = ''  # Nome vazio para o documento
-    if '.dwg' in path:
-        pdf = dwg_to_pdf(path, model_pass=True)  # Converte o dwg enviado para pdf e depois para imagem
-        img_template = convert_pdf_jpeg(pdf[0], True)  # Converte o primeiro arquivo para jpeg
-    elif '.pdf' in path:
-        img_template = convert_pdf_jpeg(path, True)  # Converte para arquivo jpeg
-    elif '.jpeg' in path or '.PNG' in path or '.jpg' in path or '.png' in path:
-        img_template = path
-    elif '.docx' in path:
-        pdf = convert_docx_pdf(path)
-        img_template = convert_pdf_jpeg(pdf, True)
-    elif '.xls' in path:  # Se for uma planilha
-        img_template = path
-        temp_type = 'plan'
 
-    # Cria o caminho para armazenar o template em questão
-    temp_dir = ospath.dirname(img_template).replace('Temp', r'a1ferramentas\weba1\media\templates')
-    mkdir(temp_dir)  # Cria o diretório onde o template será armazenado para consulta
-    temp_loc = ospath.join(temp_dir, ospath.basename(img_template))
-    move(img_template, temp_loc)
+    for file in path:
 
-    id_temp = cad_templates(ambiente, os, temp_loc, nome, user, tipo_item, disciplina)
-    return temp_loc, id_temp, temp_type  # Retorna o caminho do template gerado em imagem, ID para cadasto dos cortes e o tipo
+        file_name = Path(file).stem
+        temp_type = 'img'  # Tipo padrão é imagem
+        img_template = ''  # Nome vazio para o documento
+        if '.dwg' in file:
+            pdf = dwg_to_pdf(file, model_pass=True)  # Converte o dwg enviado para pdf e depois para imagem
+            img_template = convert_pdf_jpeg(pdf[0], True)  # Converte o primeiro arquivo para jpeg
+        elif '.pdf' in file:
+            img_template = convert_pdf_jpeg(file, True)  # Converte para arquivo jpeg
+        elif '.jpeg' in file or '.PNG' in file or '.jpg' in file or '.png' in file:
+            img_template = file
+        elif '.docx' in file:
+            pdf = convert_docx_pdf(file)
+            img_template = convert_pdf_jpeg(pdf, True)
+        elif '.xls' in file:  # Se for uma planilha
+            img_template = file
+            temp_type = 'plan'
+        index_temp = str(img_template).index('Temp')
+        sub_dir_img_template = img_template[:index_temp]
+        # Cria o caminho para armazenar o template em questão
+        final_dir = sub_dir_img_template + f'a1ferramentas\\templates\\documentacao\\{os_templates}\\{file_name}\\'
+        if not os.path.exists(final_dir):
+            os.makedirs(final_dir) # Cria o diretório onde o template será armazenado para consulta
+        for i in os.listdir(final_dir):
+            os.remove(os.path.join(final_dir, i))
+        move(img_template, final_dir)
+        for dir_ in os.listdir(final_dir):
+            cad_templates(os_templates, os.path.join(final_dir, dir_), file_name, 'INATIVO')
 
 
 def get_campos(nome, tipo_item):
