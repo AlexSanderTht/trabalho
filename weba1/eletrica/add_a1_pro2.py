@@ -423,7 +423,10 @@ def funcao_aux_gerar_indice_principal(acad_obj, nome_base):
         sleep(0.5)
         for attrib in block_ref.GetAttributes():
             if attrib.TagString in ['NUM_FOLHA', 'TIPICO', 'DESCRICAO', 'REVISAO']:
-                attrib.TextString = linha[attrib.TagString]
+                try:
+                    attrib.TextString = linha[attrib.TagString]
+                except:
+                    continue
         y = y - 3.5
     funcao_aux_inserir_dados_autocad(acad_obj, {'Formato': {'DESCRICAO': 'INDICE', 'REVISAO': 0, 'TIPICO': '-', 'QUANT': '-'},
                                                             'Titulo_tipico': {'FOLHA': 2}})
