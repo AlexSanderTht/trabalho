@@ -9,7 +9,7 @@ from eletrica.add_a1_pro2 import funcao_aux_inserir_dados_autocad
 ########################################################################################################################
 ########################################################################################################################
 """
-As funções dentro desse corpo são chamadas somente dentro de add_classificacao_dte.py.
+FUNÇÕES AUXILIARES
 """
 def funcao_puxa_pk_os(ordem_serviço):
     os_pk = TbOsProjeto.objects.get(tb_os_p_num=ordem_serviço).pk
@@ -364,6 +364,10 @@ def funcao_exibe_diacabo_carcada_desc(tipico):
 
 def funcao_exibe_tipicos_motores(ordem_servico):
 
+    """
+    PEP8
+    """
+
     os = funcao_puxa_objeto_os(ordem_servico)
 
     query_equip_eletric_1 = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os)
@@ -389,33 +393,34 @@ def funcao_exibe_tipicos_motores(ordem_servico):
 
     return dict_tipicos_tag
 
-
 def funcao_exibe_docs_tipicos(id_docs_tipicos):
+
     try:
         query_doc_tipico = TbDocumentosDetalhesTipicos.objects.get(tb_doc_dt_id=id_docs_tipicos)
-        detalhe_tipico_eletrica = query_doc_tipico.tb_doc_dt_desc_doc
-        tipo_documento = query_doc_tipico.tb_doc_dt_desc_tipo
-        descricao_area = query_doc_tipico.tb_doc_dt_desc_area
-        num_doc = query_doc_tipico.tb_doc_dt_num_doc
-        rev_a1 = query_doc_tipico.tb_doc_dt_rev_a1
-        num_cliente = query_doc_tipico.tb_doc_dt_num_cliente
-        rev_cliente = query_doc_tipico.tb_doc_dt_rev_cliente
-    except Exception as e:
-        print(e)
+    except TbDocumentosDetalhesTipicos.DoesNotExist:
+        return {'error': 'Documento típico não encontrado'}
 
-    dict_docs = {'Titulo_tipico': {'DETALHES_TIPICOS': detalhe_tipico_eletrica,
-                                   'TÍPICO': tipo_documento,
-                                   'DESCRICAO': descricao_area,
-                                   'NUMDOC': num_doc,
-                                   'REVISAO': rev_a1,
-                                   'NÚMERO_CLIENTE': num_cliente,
-                                   'REVISAO_CLIENTE': rev_cliente,
-                                   }
-                 }
+    campos = {
+        'DETALHES_TIPICOS': 'tb_doc_dt_desc_doc',
+        'TÍPICO': 'tb_doc_dt_desc_tipo',
+        'DESCRICAO': 'tb_doc_dt_desc_area',
+        'NUMDOC': 'tb_doc_dt_num_doc',
+        'REVISAO': 'tb_doc_dt_rev_a1',
+        'NÚMERO_CLIENTE': 'tb_doc_dt_num_cliente',
+        'REVISAO_CLIENTE': 'tb_doc_dt_rev_cliente'
+    }
+
+    dict_docs = {'Titulo_tipico': {campo: getattr(query_doc_tipico, atributo, '') if getattr(query_doc_tipico, atributo) is not None else '' for campo, atributo in campos.items()}}
+
     return dict_docs
 
 
+
 def funcao_exibe_motores_docs(id_docs_tipicos, ordem_servico):
+
+    """
+    PEP8
+    """
 
     dict_docs_motores = {}
     lista_docs_motores = []
