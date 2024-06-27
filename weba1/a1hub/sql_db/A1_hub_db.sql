@@ -589,6 +589,13 @@ CREATE TABLE if NOT EXISTS documentacao_tb_templates (
 	UNIQUE KEY(template_os, template_nome)
 );
 
+CREATE TABLE IF NOT EXISTS documentacao_tb_campos_mapeados_template(
+    tb_cmt_id INT NOT NULL AUTO_INCREMENT,
+    tb_cmt_alias VARCHAR(100) not null,
+    tb_cmt_nome_green VARCHAR(100) not null,
+    PRIMARY KEY(tb_cmt_id),
+    unique key(tb_cmt_alias)
+);
 
 
 CREATE TABLE IF NOT EXISTS tb_gerente_unidades_glpi(
