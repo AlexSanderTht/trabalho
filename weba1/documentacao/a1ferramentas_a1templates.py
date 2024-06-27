@@ -20,15 +20,23 @@ from weba1.settings import DEVEL
 from documentacao.utils import log_documentacao_request
 from pathlib import Path
 import os
-#@shared_task(bind=True)
-def cria_template(self, os_templates, path):
+from celery_progress.backend import ProgressRecorder
+from time import sleep
+@shared_task(bind=True, name='a1templates.criacao_template')
+def cria_template(self, os_templates, path, debug=False):
     """
     Função que realiza upload do template
     """
+    if not debug:
+        progress = ProgressRecorder(cria_template)
+        progress.set_progress(0, len(path), 'Criando templates')
+        sleep(2)
 
-    for file in path:
-
+    for index, file in enumerate(path):
         file_name = Path(file).stem
+        if not debug:
+            progress.set_progress(index + 1, len(path), f"Criando template do arquivo: {file_name}")
+            sleep(2)
         temp_type = 'img'  # Tipo padrão é imagem
         img_template = ''  # Nome vazio para o documento
         if '.dwg' in file:
