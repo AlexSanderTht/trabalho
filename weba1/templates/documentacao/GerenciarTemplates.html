@@ -94,12 +94,12 @@
     </div>
 
     <!------------------ Início Modal Mensagem Submit ------------------>
-    <div class="modal fade bd-example-modal-lg" id="modal_submit" aria-hidden="true">
+    <div id="modal_image" class="modal fade bd-example-modal-lg" aria-hidden="true">
         <div class="modal-dialog modal-lg">
             <div class="modal-content mt-5 shadow border">
                 <div class="bordas border bg-white">
                     <div class="modal-header">
-                        <h4 id="titulo" class="modal-title text-center text-success w-100">Atenção</h4>
+                        <h4 class="modal-title text-center text-success w-100">Atenção</h4>
                         <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
                     </div>
                     <div class="d-flex justify-content-center">
@@ -111,6 +111,29 @@
             </div>
         </div>
     </div><!------------------ Fim Modal Mensagem Submit ------------------>
+
+        <!------------------ Início Modal Mensagem Submit ------------------>
+    <div class="modal fade hidden" id="modal_submit">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="bordas border bg-white">
+                <div class="modal-header">
+                    <h4 id="titulo" class="modal-title text-center text-success w-100">Atenção</h4>
+                    <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
+                </div>
+                <div class="modal-body text-center">
+                    <p><b id="mensagem_load"></b></p>
+                    <div id="progress-box">
+                        {% include "eletrica/BaseProgressBar.html"%}
+                    </div>
+                    <hr>
+                    <div class="">
+                        <img id="image_load" class="w-100">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div><!------------------ Fim Modal Mensagem Submit ------------------>
+
 
 </div>
 
@@ -217,13 +240,11 @@
         let list_id_file = []
 
         for (let i = 0; i <dwg.children.length;i++) {
-            console.log(dwg.children[i].outerText)
             if (dwg.children[i].id !== 'dwg'){
 
                 list_id_file.push(dwg.children[i].outerText)
             }
         }
-        console.log(list_id_file)
         // Verifica se oa campos DWG e XLSX foram preenchidos
         if (dwg.childElementCount !== 1) {
             // Apenda os arquivos aos formulários respectivamente
@@ -273,9 +294,6 @@
     // --------------------- Analisador de evento da barra de tarefas em tempo real ---------------------//
     $('#progress-bar-message').on('DOMSubtreeModified', function(){
         if ($('#progress-bar-message')[0].innerText === 'Success!'){
-            console.log($('#progress-bar-message')[0].innerText)
-            let url =  '/app/eletrica/gerar_tipicos/trata_documento{{nome_url_enviar_arquivo}}/' + id_task_pdf + '/'
-            window.open(url, '_self')
             setTimeout(()=>{document.getElementById('div_bar_taks').hidden = true}, 2000)
             setTimeout(()=>{$('#modal_submit').modal('hide')}, 3000)
         }
@@ -308,11 +326,9 @@
         } else {
             form = file.files;
         }
-        console.log(file.files)
         let extension
         for (let i = 0; i <form.length;i++){
             name_file = form[i].name
-            console.log(name_file)
             name_title = name_file
             extension = name_file.split('.').pop();
             if (name_file.includes(' ')){
@@ -344,7 +360,6 @@
                         if (itens.length === 1) {
                             if(compare) {
                                 let tamanho = FormatNumberToBytes(form[i].size) //Recebe o tamanho para o formato em bytes
-                                console.log(name_file.split(' ').length)
                                 if (name_file.split(' ').length <= 1){
                                     name_file = name_file.split('.')[0].match(/.{1,10}/g).join(' ') + '.xlsx' //Caso o nome do arquivo seja maior que 18 caracteres a string é quebrada
                                 }
@@ -632,21 +647,19 @@
 
     async function ShowModalImage(id_template){
         $.ajax({
-        type: "GET",
-        headers: {'X-CSRFToken': csrf[0].value},
-        url: "/app/documentacao/ShowImgInScreen/" + id_template + "/",
-        dataType: 'json',
-        data: {},
-        success: function (data) {
-            document.getElementById('img_template').src = `data:image/png;base64,${data['img']}`
-        },
-        failure: function (error) {
-        },
-    });
+            type: "GET",
+            headers: {'X-CSRFToken': csrf[0].value},
+            url: "/app/documentacao/ShowImgInScreen/" + id_template + "/",
+            dataType: 'json',
+            data: {},
+            success: function (data) {
+                document.getElementById('img_template').src = `data:image/png;base64,${data['img']}`
+            },
+            failure: function (error) {
+            },
+        });
 
-        $('#modal_submit').modal('show');
-
-
+        $('#modal_image').modal('show');
 
     }
 
