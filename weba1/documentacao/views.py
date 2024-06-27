@@ -15,6 +15,11 @@ from datetime import datetime, date
 from json import loads
 from weba1.settings import host_intra, password_intra, user_intra, BLOCK_ROBODOC, ROBODOC_MAX_REQUEST, ti_email, DEBUG, EMAIL_DEBUG
 from a1hub.utils import env_mail, save_task_user_id
+import json
+import os
+import pathlib
+import base64
+
 
 class RoboDoc(View):
     @verify_user(tool='RoboDoc')
@@ -165,55 +170,35 @@ class RobodocDash(View):
 
 class UpTemplate(View):
     @verify_user(tool='A1Templates')
-    def get(self, request):  # Realiza upload do template submetido ao dropzone
-        list_tipo = list(dict.fromkeys([(tipo.desc, tipo.num) for tipo in cons_tipos()]))[::-1]
-        list_proj = list(dict.fromkeys([(proj.projeto_nome, proj.projeto_cod) for proj in cons_proj()]))
-        con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
-        cursor = con.cursor()
-        cursor.execute("""SELECT tb_os_num_os FROM db_intranet.tb_os WHERE tb_os_status LIKE '%Ativo' AND tb_os_id_cliente != 'NULL' 
-                          AND tb_os_trab_concluido = 'n' AND tb_os_num_os NOT LIKE '%-%' AND tb_os_exibir = 'sim' AND tb_os_unid_neg = '2'""")
-        list_os = list(dict.fromkeys([str(os[0]) for os in cursor.fetchall()]))
-        list_disc = list(dict.fromkeys([disc.disciplina_pt for disc in cons_disc()]))
-
-        dict_values = {'projetos': list_proj, 'tipo': sorted(list_tipo), 'os': list_os, 'disc': list_disc, 'err': 0,
-                       'task_id': None}
-        if request.session.get('context'):
-            del request.session['context']
+    def get(self, request, id_service_order):  # Realiza upload do template submetido ao dropzone
+        obj_service_order = TbServiceOrder.objects.get(pk=id_service_order)
+        dict_values = {}
         return render(request, 'documentacao/GerenciarTemplates.html', dict_values)
 
     @verify_user(tool='A1Templates')
-    def post(self, request):  # Realiza upload do template submetido ao dropzone
-        list_tipo = list(dict.fromkeys([(tipo.desc, tipo.num) for tipo in cons_tipos()][0:-1]))
-        list_proj = list(dict.fromkeys([(proj.projeto_nome, proj.projeto_cod) for proj in cons_proj()][0:-1]))
-        con = connect(
-            "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_materials;USER="+user_intra+";PASSWORD="+password_intra+"")
-        cursor = con.cursor()
-        cursor.execute("""SELECT tb_os_num_os FROM db_intranet.tb_os WHERE tb_os_status LIKE '%Ativo' AND tb_os_id_cliente != 'NULL' 
-                          AND tb_os_trab_concluido = 'n' AND tb_os_num_os NOT LIKE '%-%' AND tb_os_exibir = 'sim' AND tb_os_unid_neg = '2'""")
-        list_os = list(dict.fromkeys([str(os[0]) for os in cursor.fetchall()]))
-        list_disc = list(dict.fromkeys([disc.disciplina_pt for disc in cons_disc()]))
-        dict_values = {'projetos': list_proj, 'tipo': sorted(list_tipo)[2:], 'os': list_os, 'disc': list_disc, 'err': 0,
-                       'task_id': None}
-        path = upload([file for key, file in request.FILES.items()])
-        ambiente = request.POST.get('projetos')
-        disciplina = request.POST.get('disc')
-        tipo_item = request.POST.get('tipo')
-        num_os = request.POST.get('os')
-        nome = request.POST.get('nome')
-        # nome = ospath.basename(path).replace('.'+ospath.basename(path).split('.')[-1],'') #Nome do arquivo
-        user = request.session.get('user_info')['name']
-        ## Chama a tarefa que cria o template
-        imagem, id_temp, template_type = cria_template(ambiente, num_os, path, nome, user, tipo_item, disciplina)
-        temp_path = imagem.replace('\\', '/').split('weba1')[1]
-        request.session['context'] = {'image': temp_path, 'ambiente': ambiente, 'disciplina': disciplina,
-                                      'tipo_it': tipo_item, 'proj_os': num_os, 'id': id_temp, 'nome_doc': nome,
-                                      'values': dict_values, 'type': template_type}
+    def post(self, request, id_service_order):  # Realiza upload do template submetido ao dropzone
+        obj_service_order = TbServiceOrder.objects.get(pk=id_service_order)
+        dir_dwg = upload(request.FILES.getlist('filesDWG'))
+        list_id = loads(request.POST.get('listID'))
+        list_file_dwg = list()
+        path_win = pathlib.Path(dir_dwg)
+        if '.dwg' not in dir_dwg:
+            for file in path_win.iterdir():
+                if os.path.basename(file) in list_id:
+                    if file.is_file():
+                        list_file_dwg.append(str(file))
+        else:
+            list_file_dwg.append(dir_dwg)
+
+        task = cria_template('', obj_service_order.pk, list_file_dwg)
         return JsonResponse({'status': 'done'})
 
 
 class CadTemplates(View):
     @verify_user(tool='A1Templates')
-    def get(self, request):
+    def get(self, request, id_template):
+
+        return render(request, 'documentacao/a1templates.html',) #context=request.session.get('context')['values'])
         template = request.session.get('context')['image']
         tipo_item = request.session.get('context')['tipo_it']
         cod_green = request.session.get('context')['nome_doc']
@@ -222,7 +207,7 @@ class CadTemplates(View):
         except Exception as ex:
             msg_err = f'Erro de código não encontrado no greendocs! {ex}'
             request.session.get('context')['values']['err'] = msg_err
-            return render(request, 'documentacao/a1templates_up.html', context=request.session.get('context')['values'])
+            return render(request, 'documentacao/a1templates.html', context=request.session.get('context')['values'])
         atributos.append('Id_Template')
         atributos.append('Numero_Revisao')
         if request.session.get('context')['type'] == 'plan':
@@ -458,4 +443,44 @@ class OsProjeto(View):
         obj = DocumentacaoTbosprojects.objects.get(pk=id_reg)
         obj.delete()
         return JsonResponse({'data': 'Dado deletado com sucesso!'})
+
+
+class SelectOsProjeto(View):
+    def get(self, request):
+        Obj_os_proj = DocumentacaoTbosprojects.objects.filter(tb_osp_status='ATIVO')
+        list_os_ativa = [TbServiceOrder.objects.get(pk=i.tb_osp_id_service_order) for i in Obj_os_proj]
+        return render(request, 'documentacao/selecionar_os_template.html',
+                      context={'OsListaAtiva': list_os_ativa})
+
+
+class RequestTemplates(View):
+    def get(self, request, id_service_order):
+        list_templates = [{'index': index, 'nome': templa.template_nome,
+                           'data': templa.template_data.strftime("%Y-%m-%d"),
+                           'status': templa.template_status, 'id_template': templa.pk} for index, templa in enumerate(TbTemplates.objects.filter(template_os=id_service_order).order_by('template_nome'))]
+
+        return JsonResponse({'data': list_templates})
+
+    def post(self, request, id_service_order):
+        id_template = request.POST['id_template']
+        status = request.POST['status']
+        ob_tmp = TbTemplates.objects.get(pk=id_template)
+        ob_tmp.template_status = status
+        ob_tmp.save()
+        return JsonResponse({'data': f'Status alterado para: {status}'})
+
+    def delete(self, request, id_service_order):
+        id_reg = str(request.body).split('&')[0].split('=')[1].replace("'", '')
+        obj = TbTemplates.objects.get(pk=id_reg)
+        obj.delete()
+        return JsonResponse({'data': 'Dado deletado com sucesso!'})
+
+
+class RequestImgScreen(View):
+    def get(self, request, id_template):
+        obj_template = TbTemplates.objects.get(pk=id_template)
+        file = open(str(obj_template.template_path), 'rb')
+        str_dwg = base64.b64encode(file.read())
+        return JsonResponse({'img': str_dwg.decode()})
+
 

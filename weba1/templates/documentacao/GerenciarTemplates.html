@@ -5,6 +5,7 @@
 {% endblock %}
 {% block main %}
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
+<script src="{% static 'js/documentacao/documentacao.js' %}"></script>
 
 <div class="container mt-5">
     <!------------------ Cabeçalho da ferramenta de Gerenciar Templates ------------------>
@@ -20,16 +21,16 @@
     <div class="d-flex justify-content-center" style="">
             <div class="">
                 <button id="button_drop_file" class="btn butof btn-outline-light rounded-pill rounded-right p-2 font-weight-bold" onclick="ComparaRevTipico(this.id)">
-                <i class="fa-solid fa-folder-open mr-2"></i>Upload Files </button>
-                <button id="button_compare_rev" class="btn btn-outline-secondary p-2 rounded-pill rounded-left font-weight-bold" onclick="ComparaRevTipico(this.id)">
-                <i class="fa-solid fa-code-compare mr-2"></i>Comparar rev.</button>
+                <i class="fa-solid fa-folder-open mr-2"></i>Upload Files</button>
+                <button id="button_compare_rev" class="btn btn-outline-secondary p-2 rounded-pill rounded-left font-weight-bold" onclick="ComparaRevTipico(this.id);RequestTemplates()">
+                <i class="fa-solid fa-code-compare mr-2"></i>Config. Templates</button>
             </div>
     </div>
     <div class="container mt-3 row justify-content-center position-relative animate__animated animate__pulse d-flex align-items-start">
 
 
         <!--------------------- Início campo filtro projeto e tabela -------------------->
-        <div class="col-sm-12 col-md-10 col-xl-8 bordas py-3 bg-white border shadow">
+        <div class="col-sm-12 col-md-10 bordas py-3 bg-white border shadow" id="div_buttons_send">
             <div class="row mx-1">
                 <div class="col-lg-6 animate__animated" id="checkbox_config">
                 </div>
@@ -41,12 +42,6 @@
                 <div class="col-lg-6 my-auto animate__animated" id="button_send_values_tip">
                     <div class="d-flex justify-content-center">
                         <button type="button" class="btn butof" onclick="SendValuesToDownload()"><i class="fa-solid fa-paper-plane pr-2"></i>Enviar</button>
-                        <button type="button" class="btn btn-secondary ml-2" onclick="document.location.reload(true)"><i class="fa-solid fa-rotate-right pr-2"></i>Limpar</button>
-                    </div>
-                </div>
-                <div class="col-lg-6 my-auto animate__animated" id="button_send_values_tip_compare" hidden>
-                    <div class="d-flex justify-content-center">
-                        <button type="button" class="btn butof" onclick="SendValuesCompare()"><i class="fa-solid fa-paper-plane pr-2"></i>Enviar</button>
                         <button type="button" class="btn btn-secondary ml-2" onclick="document.location.reload(true)"><i class="fa-solid fa-rotate-right pr-2"></i>Limpar</button>
                     </div>
                 </div>
@@ -72,33 +67,26 @@
                 </div>
 
                 <div class="form-row mt-4" id="form_dropzone_compare_rev" hidden>
-                    <!------------------ Inicio Dropzone XLSX Rev 0 ------------------>
-                    <div class="col card_dropzone py-5 ml-0 px-0 animate__animated animate__fadeIn" id="drop-area-xlsx-rev-0" style="max-width:50%;">
-                        <div class="text-center w-100" id="xlsx-rev-0">
-                            <!------------------ Inicio Message ------------------>
-                            <span class="font-italic text-success">Arraste e solte a <b>Rev. anterior</b> (*.xlsx) ou</span><br>
-                            <span class="font-italic text-success">click em import para fazer o upload.</span><br>
-                            <!------------------ Fim Message ------------------>
-                            <label class="mt-2 btn btn-success rounded-pill text-white">
-                                <input multiple="multiple" accept=".xlsx" class="hidden" type="file" id="arquivo_xlsx_rev_0" onchange="DropArquivo('arquivo_xlsx_rev_0','drop-area-xlsx-rev-0','xlsx',null, 'compare')"/>
-                                <i class="fa-solid fa-angles-left fa-xl mr-2"></i> Import Previous Rev.
-                            </label>
-                        </div>
-                    </div><!------------------ Fim Dropzone XLSX Rev 0 ------------------>
-                    <div class="col-1"></div>
-                    <!------------------ Inicio Dropzone XLSX Next Rev ------------------>
-                    <div class="col card_dropzone py-5 mr-0 animate__animated animate__fadeIn" id="drop-area-xlsx-rev-next" style="max-width:50%">
-                        <div class="text-center w-100" id="xlsx-rev-next">
-                            <!------------------ Inicio Message ------------------>
-                            <span class="font-italic text-success">Arraste e solte a <b>Rev. posterior</b> (*.xlsx) ou</span><br>
-                            <span class="font-italic text-success">click em import para fazer o upload.</span><br>
-                            <!------------------ Fim Message ------------------>
-                            <label class="mt-2 btn btn-success rounded-pill text-white">
-                                <input multiple="multiple" accept=".xlsx" class="hidden" type="file" id="arquivo_xlsx_rev_next" onchange="DropArquivo('arquivo_xlsx_rev_next','drop-area-xlsx-rev-next','xlsx',null, 'compare')"/>
-                                Import Next Rev.<i class="fa-solid fa-angles-right fa-xl ml-2"></i>
-                            </label>
-                        </div>
-                    </div><!------------------ Fim Dropzone XLSX Next Rev ------------------>
+                    <div class="container">
+                          <div class="row">
+                                <div class="col-12">
+                                    <table class="table table-bordered" id="table_templates">
+                                        <thead>
+                                              <tr>
+                                                    <th scope="col" class="text-center">Index</th>
+                                                    <th scope="col" class="text-center">Nome Arquivo</th>
+                                                    <th scope="col" class="text-center">Data</th>
+                                                    <th scope="col" class="text-center">Status</th>
+                                                    <th scope="col" class="text-center">Ações</th>
+                                              </tr>
+                                        </thead>
+                                        <tbody>
+
+                                        </tbody>
+                                    </table>
+                                </div>
+                          </div>
+                    </div>
                 </div>
 
             </div><!------------------ Fim Dropzone ------------------>
@@ -106,27 +94,27 @@
     </div>
 
     <!------------------ Início Modal Mensagem Submit ------------------>
-    <div class="modal fade hidden" id="modal_submit">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="bordas border bg-white">
-                <div class="modal-header">
-                    <h4 id="titulo" class="modal-title text-center text-success w-100">Atenção</h4>
-                    <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
-                </div>
-                <div class="modal-body text-center">
-                    <p><b id="mensagem_load"></b></p>
-                    <div id="progress-box">
-                        {% include "eletrica/BaseProgressBar.html"%}
+    <div class="modal fade bd-example-modal-lg" id="modal_submit" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content mt-5 shadow border">
+                <div class="bordas border bg-white">
+                    <div class="modal-header">
+                        <h4 id="titulo" class="modal-title text-center text-success w-100">Atenção</h4>
+                        <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
                     </div>
-                    <hr>
-                    <div class="">
-                        <img id="image_load" class="w-100">
+                    <div class="d-flex justify-content-center">
+                        <div class="justify-content-center">
+                            <img src="" id="img_template" class="shadow">
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div><!------------------ Fim Modal Mensagem Submit ------------------>
+
 </div>
+
+
 <script src="{% static 'js/calc_cabos/a1calccabos.js' %}"></script>
 <script>
     let formFile = new FormData();
@@ -147,17 +135,15 @@
             document.getElementById('content_select_rev').classList.remove('animate__fadeOut');
             document.getElementById('button_send_values_tip').classList.remove('animate__fadeIn');
             document.getElementById('drop-area-dwg').classList.add('animate__fadeOut');
-            document.getElementById('drop-area-xlsx').classList.add('animate__fadeOut');
             setTimeout(()=>{
                 document.getElementById('form_dropzone').hidden = true
                 document.getElementById('form_dropzone_compare_rev').hidden = false
                 document.getElementById('button_send_values_tip').hidden = true
-                document.getElementById('button_send_values_tip_compare').hidden = false
                 document.getElementById('checkbox_config').hidden = true
                 document.getElementById('content_select_rev').hidden = false
             },1500);
-
         } else {
+            ClearTable()
             document.getElementById('button_drop_file').classList.remove('btn-outline-secondary')
             document.getElementById('button_compare_rev').classList.remove('butof')
             document.getElementById('button_compare_rev').classList.remove('btn-outline-light')
@@ -170,12 +156,11 @@
             document.getElementById('checkbox_config').classList.add('animate__fadeIn');
             document.getElementById('button_send_values_tip').classList.add('animate__fadeIn');
             document.getElementById('drop-area-dwg').classList.remove('animate__fadeOut');
-            document.getElementById('drop-area-xlsx').classList.remove('animate__fadeOut');
             setTimeout(()=>{
                 document.getElementById('form_dropzone').hidden = false
+
                 document.getElementById('form_dropzone_compare_rev').hidden = true
                 document.getElementById('button_send_values_tip').hidden = false
-                document.getElementById('button_send_values_tip_compare').hidden = true
                 document.getElementById('checkbox_config').hidden = false
                 document.getElementById('content_select_rev').hidden = true
             },1500);
@@ -229,24 +214,19 @@
     // --------------------- Função trata os dados para fazer o Ajax ---------------------//
     function SendValuesToDownload() {
         let dwg = document.getElementById('drop-area-dwg');
-        let xlsx = document.getElementById('drop-area-xlsx');
-        let num_cliente = document.getElementById('num_cliente').checked;
-        let cod_fornece = document.getElementById('cod_fornece').checked;
-        let dict_check = {'num_cliente': num_cliente, 'cod_fornecedor': cod_fornece}
-        const name_file_xlsx = xlsx.children[xlsx.children.length-1].title;
         let list_id_file = []
 
         for (let i = 0; i <dwg.children.length;i++) {
+            console.log(dwg.children[i].outerText)
             if (dwg.children[i].id !== 'dwg'){
+
                 list_id_file.push(dwg.children[i].outerText)
             }
         }
-
+        console.log(list_id_file)
         // Verifica se oa campos DWG e XLSX foram preenchidos
-        if (dwg.childElementCount !== 1 && xlsx.childElementCount !== 1) {
+        if (dwg.childElementCount !== 1) {
             // Apenda os arquivos aos formulários respectivamente
-            formFile.append('Dict_check', JSON.stringify(dict_check));
-            formFile.append('Name_file_xlsx', name_file_xlsx);
             formFile.append('listID', JSON.stringify(list_id_file));
             formFile.append('Campo', 'FilesDWG');
             // Envia dados para função que executa o Ajax
@@ -273,7 +253,7 @@
         document.getElementById('titulo').classList.add('text-success')
         $('#modal_submit').modal('show')
         $.ajax({
-            url: "/app/eletrica/gerar_tipicos/trata_documento/", // Caminho do Ajax
+            url: "", // Caminho do Ajax
             type: "POST", // http method
             headers:{'X-CSRFToken':csrf[0].value},
             dataType: "json",
@@ -328,11 +308,17 @@
         } else {
             form = file.files;
         }
-
+        console.log(file.files)
+        let extension
         for (let i = 0; i <form.length;i++){
             name_file = form[i].name
+            console.log(name_file)
             name_title = name_file
-            let extension = name_file.split('.').pop();
+            extension = name_file.split('.').pop();
+            if (name_file.includes(' ')){
+                alert(`arquivo "${name_file}" não será incluido pois contém espaços!`)
+                continue
+            }
             if (extension === campo){
                 // Cria o id com base no nome do arquivo e no tamanho, após reescreve o ponto para JS não compreender como método.
                 id = (Math.random() + 1).toString(36).substring(7);
@@ -530,5 +516,143 @@
           DropArquivo('arquivo_dwg','drop-area-dwg','dwg',file_dwg, null)
         })
     });
+
+    async function ClearTable(){
+        const tbody = document.querySelector('#table_templates tbody');
+        tbody.innerHTML = ''
+    }
+
+    function RequestTemplates(){
+        $.ajax({
+            url: "request_templates/", // Caminho do Ajax
+            type: "GET", // http method
+            headers:{'X-CSRFToken':csrf[0].value},
+            dataType: "json",
+            processData: false,
+            contentType: false,
+            success: function (data){
+                let var_aux = data['data']
+                for(let i = 0; i <data['data'].length;i++){
+                    AddRowInTable(var_aux[i]['index'], var_aux[i]['nome'], var_aux[i]['data'], var_aux[i]['status'], var_aux[i]['id_template'])
+                }
+
+            },
+            failure: function () {
+                alert('Algo deu errado! verifique e tente novamente.')
+            }
+        })
+
+    }
+
+    async function AddRowInTable(index_numb, file_name, date, status, id_template){
+        await ClearTable()
+        let class_toggle_ativo = ''
+        let class_toggle_inativo = ''
+        let class_input_ativo = ''
+        let class_input_inativo = ''
+        if(status === 'ATIVO'){
+            class_toggle_ativo = 'active'
+            class_input_ativo = 'checked'
+        }
+        if(status === 'INATIVO'){
+            class_toggle_inativo = 'active'
+            class_input_inativo = 'checked'
+        }
+
+        let table_row = `
+            <th scope="row"  class="text-center">${index_numb}</th>
+            <td  class="text-center">${file_name}</td>
+            <td  class="text-center">${date}</td>
+            <td class="text-center">
+                <div class="btn-group btn-group-toggle"  data-toggle="buttons">
+                      <label class="btn btn-secondary  btn-outline-success ${class_toggle_ativo}" onclick="AlterStatusTemplate('on', '${id_template}')">
+                            <input id="opt_inp_act_${id_template}" type="radio" name="opt_${id_template}"  autocomplete="off" ${class_input_ativo}' >ATIVO
+                      </label>
+                      <label class="btn btn-secondary  btn-outline-danger ${class_toggle_inativo}" onclick="AlterStatusTemplate('off', '${id_template}')">
+                            <input id="opt_inp_inact_${id_template}" type="radio" name="opt_${id_template}"  autocomplete="off" ${class_input_inativo}>INATIVO
+                      </label>
+                </div>
+            </td>
+            <td  class="text-center">
+                <button type="button" class="btn btn-primary" onclick="ShowModalImage(${id_template})"><i class="far fa-eye"></i></button>
+                <button type="button" class="btn btn-success" ><a href="/app/documentacao/template_edit/${id_template}/"><i class="far fa-edit"></i></a></button>
+                <button type="button" class="btn btn-danger" onclick="DeleteTemplate(${id_template})"><i class="far fa-trash-alt"></i></button>
+            </td>
+        `
+
+        let row = document.createElement('tr');
+        row.setAttribute("id", `row_table_${id_template}`);
+        row.innerHTML = table_row;
+        const tbody = document.querySelector('#table_templates tbody');
+        tbody.appendChild(row)
+    }
+
+    function AlterStatusTemplate(status, id_template){
+        let status_aux
+        if(status === 'on'){
+            status_aux = 'ATIVO'
+            document.getElementById(`opt_inp_act_${id_template}`).click()
+        }else{
+            status_aux = 'INATIVO'
+            document.getElementById(`opt_inp_inact_${id_template}`).click()
+        }
+
+        $.ajax({
+            url: "request_templates/", // Caminho do Ajax
+            type: "POST", // http method
+            headers:{'X-CSRFToken':csrf[0].value},
+            dataType: "json",
+            data: {'status': status_aux, 'id_template': id_template},
+            success: function (data){
+                swalAlert_DOC_without_reload("Atenção!", data['data'], 'warning',false)
+            },
+            failure: function () {
+                alert('Algo deu errado! verifique e tente novamente.')
+            }
+        })
+
+    }
+
+    function DeleteTemplate(id_template){
+        $.ajax({
+            url: "request_templates/", // Caminho do Ajax
+            type: "DELETE", // http method
+            headers:{'X-CSRFToken':csrf[0].value},
+            dataType: "json",
+            data: {'id_template': id_template},
+            success: function (data){
+                document.getElementById(`row_table_${id_template}`).innerHTML = ''
+                swalAlert_DOC_without_reload("Atenção!", data['data'], 'warning',false)
+            },
+            failure: function () {
+                alert('Algo deu errado! verifique e tente novamente.')
+            }
+        })
+    }
+
+    async function ShowModalImage(id_template){
+        $.ajax({
+        type: "GET",
+        headers: {'X-CSRFToken': csrf[0].value},
+        url: "/app/documentacao/ShowImgInScreen/" + id_template + "/",
+        dataType: 'json',
+        data: {},
+        success: function (data) {
+            document.getElementById('img_template').src = `data:image/png;base64,${data['img']}`
+        },
+        failure: function (error) {
+        },
+    });
+
+        $('#modal_submit').modal('show');
+
+
+
+    }
+
+
+
+
+
 </script>
 {% endblock %}

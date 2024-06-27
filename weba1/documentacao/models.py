@@ -212,19 +212,16 @@ class TbTemplates(models.Model):
     """
     Tabela para armazenamento dos templates de projetos, em função da PS e do Ambiente
     """
-    id = models.BigAutoField(primary_key=True)
-    template_ambiente = models.CharField(max_length=50)  # Ambiente de cadastro, pode ser nome, depois relaciona
-    template_os = models.CharField(max_length=10)  # Os do documento em questão, após migração linkar com ID_OS
+    id = models.IntegerField(primary_key=True)
+    template_os = models.IntegerField()  # Os é foreign key de tb_service_order
     template_path = models.ImageField(upload_to=fs, max_length=1000)  # Caminho do template em formato JPEG no servidor
     template_nome = models.CharField(max_length=50, unique=True)  # Nome do template em questão, ex: 'Template_Veolia_isometricos_A3_Extend'
-    template_user = models.CharField(max_length=50)  # Usuário que cadastrou aquele template
-    template_tipo_item = models.CharField(max_length=50)  # Tipo item daquele cadastro dentro do ambiente
     template_data = models.DateField()  # Data de cadastro
-    template_disc = models.CharField(max_length=50)  # Disciplina do template cadastrado
+    template_status = models.CharField(max_length=8)  # Data de cadastro
 
     class Meta:
         app_label = 'documentacao'
-        db_table = 'documentacao_tbtemplates'
+        db_table = 'documentacao_tb_templates'
         managed = True
 
 
