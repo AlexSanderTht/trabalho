@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="https://unpkg.com/bootstrap@4/dist/css/bootstrap.min.css" crossorigin="anonymous">
     <link rel="stylesheet" href="{% static 'css/cropper.css' %}" type="text/css"/>
     <link rel="stylesheet" href="{% static 'css/main_crop.css' %}" type="text/css"/>
+    <script src="{% static 'js/documentacao/documentacao.js' %}"></script>
 
     <style type="text/css">
         .reset-this {
@@ -122,10 +123,12 @@
     <br>
     <center><h1 class="display-4" style="font-size: 28px"><b>A1 Templates</b></h1></center>
     <br>
-
+    <div style="margin-left: 15em;">
+        <button class="button btn-outline-danger" onclick="history.back()">Go Back</button>
+    </div>
     <div class="container testimonial-group" style="max-width: 87vw; width: max-content; height: 70vh; alignment: center; margin-left: 2px; margin-right: 10px; overflow: hidden">
         <div id="image-gallery" class="img-container">
-            <img id="cropbox1" src="{{ image }}">
+            <img id="cropbox1" src="data:image/png;base64,{{ image }}">
         </div>
     </div>
 
@@ -160,7 +163,7 @@
     <br>
     <center>
         <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning rounded-pill shadow-sm"
-                onclick="document.getElementById('agua-modal').style.display='block'">Finalizar Cadastro</button>
+                onclick="VerifyAtribBeforeSend()">Finalizar Cadastro</button>
     </center>
     <br>
     <div id="agua"><!-- agua -->
@@ -200,7 +203,6 @@
         var prev_crop = 0;  //Variável com o índice da última linha do crop
         var aux_crop = 0;
         var list_atributos = '';
-        var img_path = "{{ image|safe }}";
         var options = '';
         var Cropper = window.Cropper;
         var container = document.querySelector('.img-container');
@@ -227,54 +229,32 @@
                                                   </tr>
                                                 </thead>`);
 
-        {% for x in campos %}
-            campos.push("{{ x }}"); // Popula lista de campos
+        {% for id, nome in campos %}
+            list_atributos += `<option value="{{id}}">{{nome}}</option>`
         {% endfor %}
 
         // Cria opções da combobox
-        for (campo in campos) { list_atributos += `<option value=${campos[campo]}>${campos[campo]}</option>` }
 
-        function make_crop(btn_id) {
-            if (Object.keys(dict_cords).includes($(`#campos_${btn_id.split('_')[1]}`).val())) { // Se o campo já contém algum valor
-                let confirme = confirm("Esse campo já foi associado a uma área, deseja adicionar à lista?");
-                if (confirme) {
-                    dict_cords[$(`#campos_${btn_id.split('_')[1]}`).val()].push(coords); //Acrescenta novas coordenadas à chave
-                    prev_crop += 1;
-                    cria_linha();  // Cria uma linha após acrescentar os dados à lista
-                    aux_coord = [coords[2] - coords[0], coords[3] - coords[1], coords[0], coords[1]];
-                    prev_preview = $(`#cell_prev_${prev_crop - 1}`)[0].innerHTML.trim().replace('prev', 'nw_preview');
-                    nw_crop(`prev_${prev_crop}`);  // Cria crop
-                    $(`#prev_${prev_crop-1}`).remove();
-                    $(`#cell_prev_${prev_crop-1}`).html(prev_preview);
-                    $(`#cell_btn_${prev_crop-1}`).html(`<button id="btn_del_${prev_crop-1}" class="btn btn-outline-danger" onclick="rmv_crop('btn_del_${prev_crop-1}')" style="width: 70px; font-size: 12px">Remover</button>`);
-                }
-            } else { // Incrementa e cria mais uma linha
-                prev_crop += 1;
-                dict_cords[$(`#campos_${prev_crop - 1}`).val()] = [coords];
-                cria_linha();  // Cria uma linha após acrescentar os dados à lista
-                aux_coord = [coords[2] - coords[0], coords[3] - coords[1], coords[0], coords[1]];
-                prev_preview = $(`#cell_prev_${prev_crop - 1}`)[0].innerHTML.trim().replace('prev', 'nw_preview');
-                nw_crop(`prev_${prev_crop}`);  // Cria crop
-                $(`#prev_${prev_crop-1}`).remove();
-                $(`#cell_prev_${prev_crop-1}`).html(prev_preview);
-                $(`#cell_btn_${prev_crop-1}`).html(`<button id="btn_del_${prev_crop-1}" class="btn btn-outline-danger" onclick="rmv_crop('btn_del_${prev_crop-1}')" style="width: 70px; font-size: 12px">Remover</button>`);
+        function make_crop() {
+            // Incrementa e cria mais uma linha
+            prev_crop += 1;
+            dict_cords[prev_crop - 1] = [coords];
+            cria_linha();  // Cria uma linha após acrescentar os dados à lista
+            aux_coord = [coords[2] - coords[0], coords[3] - coords[1], coords[0], coords[1]];
+            prev_preview = $(`#cell_prev_${prev_crop - 1}`)[0].innerHTML.trim().replace('prev', 'nw_preview');
+            nw_crop(`prev_${prev_crop}`);  // Cria crop
+            $(`#prev_${prev_crop-1}`).remove();
+            $(`#cell_prev_${prev_crop-1}`).html(prev_preview);
+            $(`#cell_btn_${prev_crop-1}`).html(`<button id="btn_del_${prev_crop-1}" class="btn btn-outline-danger" onclick="rmv_crop('${prev_crop-1}')" style="width: 70px; font-size: 12px">Remover</button>`);
 
-            }
         }
 
-        function rmv_crop(btn_id) {  // Função que remove o crop
-            let atrb = $(`#campos_${btn_id.split('_')[2]}`).val();
-            if (parseInt(btn_id.split('_')[2]) != prev_crop){
-                if (Object.keys(dict_cords).includes(atrb)) { // Se o campo já contém algum valor
-                    if (confirm("Deseja mesmo excluir essa linha?")) {
-                        delete dict_cords[atrb]; //Remove aquelas coordenadas pela chave
-                        $(`#row_view_${btn_id.split('_')[2]}`).remove() // Remove a linha d botão selecionado
-                    }
-                } else {
-                    alert(`O atributo ${atrb} ainda não tem um corte associado!`);
+        function rmv_crop(row_index) {  // Função que remove o crop
+            if (Object.keys(dict_cords).includes(row_index)) { // Se o campo já contém algum valor
+                if (confirm("Deseja mesmo excluir essa linha?")) {
+                    delete dict_cords[row_index]; //Remove aquelas coordenadas pela chave
+                    $(`#row_view_${row_index}`).remove() // Remove a linha d botão selecionado
                 }
-            } else {
-                alert(`Novas linhas com cortes não associados não podem ser apagadas!`);
             }
         }
 
@@ -290,7 +270,7 @@
                 } else if (i === 1) { // Preview da imagem em questão
                     cell_i.id = `cell_prev_${prev_crop}`;
                     cell_i.innerHTML = `<div id = "prev_${prev_crop}" style="overflow: hidden; width: 60vw; height: 15vh" class="img-preview">
-                                            <img id="preview_${prev_crop}" src="${img_path}">
+                                            <img id="preview_${prev_crop}" src="data:image/png;base64,{{ image }}">
                                         </div>`;
                     cell_i.style.width = '70vw';
                     cell_i.className = "centered";
@@ -306,18 +286,52 @@
         }
 
         function envia_temp(token) {
-            document.getElementById('agua-modal').style.display = 'none';
+            let dict_aux = GetAttAndCrop()
             $.ajax({
                 type: "POST",
-                url: "env",
+                url: "",
                 dataType: 'json',
-                data: {'dict_coord': JSON.stringify({'dict_cords': dict_cords}),
+                data: {'dict_coord': JSON.stringify({'dict_cords': dict_aux}),
                        'csrfmiddlewaretoken': token },
-                onsuccess: alert('Template cadastrado com sucesso!')
+            }).done(function (data) {
+                swalAlert_DOC_without_reload('Inserção de Registro', data['data'],'success', 'Fechar')
+                document.getElementById('agua-modal').style.display='none'
             });
-            window.location.href = '/app/documentacao/templates_up/';
         }
 
+        function GetAttAndCrop(){
+            let attrib
+            let dict_aux = {}
+            for(const [key, value] of Object.entries(dict_cords)){
+                attrib = document.getElementById(`campos_${key}`).selectedOptions[0].value
+                dict_aux[attrib] = value
+            }
+            return dict_aux
+        }
+
+        function VerifyAtribIsDuplicated(){
+            let attrib
+            let dict_aux = {}
+            let list_attrib_duplicated = []
+            for(const [key, value] of Object.entries(dict_cords)){
+
+                attrib =document.getElementById(`campos_${key}`).selectedOptions[0].value
+                if (Object.keys(dict_aux).includes(attrib)) {
+                    list_attrib_duplicated.push(document.getElementById(`campos_${key}`).selectedOptions[0].innerHTML)
+                }else{
+                    dict_aux[attrib] = value
+                }
+            }
+            return list_attrib_duplicated.length === 0;
+        }
+
+        function VerifyAtribBeforeSend(){
+            if(VerifyAtribIsDuplicated() === false){
+                swalAlert_DOC_without_reload('Atenção!', 'Há atributos duplicados, por favor verifique!', 'error', false)
+            }else {
+                document.getElementById('agua-modal').style.display='block'
+            }
+        }
         function nw_crop(preview) {
             'use strict';
 

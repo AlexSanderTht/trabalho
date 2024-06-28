@@ -575,7 +575,7 @@ CREATE TABLE IF NOT EXISTS documentacao_tbosprojects(
     tb_osp_status_validador ENUM('ATIVO', 'INATIVO') NOT NULL,
     primary key(tb_osp_id),
     FOREIGN KEY(tb_osp_id_projeto) REFERENCES documentacao_tbprojects(id),
-    unique key(tb_osp_id_projeto, tb_osp_id_service_order)
+    unique key(tb_osp_id_projeto, tb_osp_id_service_order)''
 );
 
 CREATE TABLE if NOT EXISTS documentacao_tb_templates (
@@ -595,6 +595,20 @@ CREATE TABLE IF NOT EXISTS documentacao_tb_campos_mapeados_template(
     tb_cmt_nome_green VARCHAR(100) not null,
     PRIMARY KEY(tb_cmt_id),
     unique key(tb_cmt_alias)
+);
+
+CREATE TABLE IF NOT EXISTS documentacao_tb_crops(
+    id INT NOT NULL AUTO_INCREMENT,
+    id_template INT NOT NULL,
+    id_campos_gren INT NOT NULL,
+    crop_x1 INT NOT NULL,
+    crop_Y1 INT NOT NULL,
+    crop_x2 INT NOT NULL,
+    crop_Y2 INT NOT NULL,
+    primary key(id),
+    FOREIGN KEY (id_template) REFERENCES documentacao_tb_templates(id) ON CASCADE DELETE,
+    FOREIGN KEY (id_campos_gren) REFERENCES documentacao_tb_campos_mapeados_template(tb_cmt_id) ON CASCADE DELETE,
+    UNIQUE KEY(id_template, id_campos_gren)
 );
 
 

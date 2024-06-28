@@ -327,15 +327,17 @@ def cad_plans(id_temp, dict_plans):
             qr.save()  # Salva a querie executada
 
 
-def cad_crops(id_cr, cortes):  # Cadastra vários crops usando o ID e os cortes
+def cad_crops(obj_template, cortes):  # Cadastra vários crops usando o ID e os cortes
     if cortes:
         for atrib in cortes.keys():  # Para cada atributo relacionado ao corte
-            TbCrops.objects.filter(crop_id=id_cr, crop_atributo=atrib).delete()
+            for obj_crop in TbCrops.objects.filter(id_template=obj_template, id_campos_gren__tb_cmt_id=atrib):
+                obj_crop.delete()
+
             for corte in cortes[atrib]:
-                cad_crop(id_cr, atrib, corte)
+                cad_crop(obj_template, atrib, corte)
 
 
-def cad_crop(tem_id, atributo, pos):
+def cad_crop(tem_id, id_campos_green, pos):
     """
     Cadastra o corte em questão tendo como base os inputs: (Parameters)
     ----------
@@ -349,7 +351,8 @@ def cad_crop(tem_id, atributo, pos):
     -------
     None
     """
-    qr = TbCrops(crop_id=tem_id, crop_atributo=atributo, crop_x1=pos[0], crop_y1=pos[1], crop_x2=pos[2], crop_y2=pos[3])
+    obj_cmt = TbCamposMapeadosTemplate.objects.get(pk=id_campos_green)
+    qr = TbCrops(id_template=tem_id, id_campos_gren=obj_cmt, crop_x1=pos[0], crop_y1=pos[1], crop_x2=pos[2], crop_y2=pos[3])
     qr.save()   # Salva a query executada
 
 

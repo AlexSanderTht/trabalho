@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 <script src="{% static 'js/documentacao/documentacao.js' %}"></script>
 
-<div class="container mt-5">
+<div class="container-fluid mt-5">
     <!------------------ Cabeçalho da ferramenta de Gerenciar Templates ------------------>
     <div class="row justify-content-center animate__animated animate__backInRight">
         <div class="col-lg-12 text-center">
@@ -26,7 +26,7 @@
                 <i class="fa-solid fa-code-compare mr-2"></i>Config. Templates</button>
             </div>
     </div>
-    <div class="container mt-3 row justify-content-center position-relative animate__animated animate__pulse d-flex align-items-start">
+    <div class="container-sm mt-3 row justify-content-center position-relative animate__animated animate__pulse d-flex align-items-center">
 
 
         <!--------------------- Início campo filtro projeto e tabela -------------------->
@@ -76,7 +76,8 @@
                                                     <th scope="col" class="text-center">Index</th>
                                                     <th scope="col" class="text-center">Nome Arquivo</th>
                                                     <th scope="col" class="text-center">Data</th>
-                                                    <th scope="col" class="text-center">Status</th>
+                                                    <th scope="col" class="text-center">Status OS</th>
+                                                    <th scope="col" class="text-center">Status Cadastro</th>
                                                     <th scope="col" class="text-center">Ações</th>
                                               </tr>
                                         </thead>
@@ -548,7 +549,7 @@
             success: function (data){
                 let var_aux = data['data']
                 for(let i = 0; i <data['data'].length;i++){
-                    AddRowInTable(var_aux[i]['index'], var_aux[i]['nome'], var_aux[i]['data'], var_aux[i]['status'], var_aux[i]['id_template'])
+                    AddRowInTable(var_aux[i]['index'], var_aux[i]['nome'], var_aux[i]['data'], var_aux[i]['status_os'], var_aux[i]['status_cadastro'], var_aux[i]['id_template'])
                 }
 
             },
@@ -559,19 +560,26 @@
 
     }
 
-    async function AddRowInTable(index_numb, file_name, date, status, id_template){
+    async function AddRowInTable(index_numb, file_name, date, status_os, status_cadastro, id_template){
         await ClearTable()
         let class_toggle_ativo = ''
         let class_toggle_inativo = ''
         let class_input_ativo = ''
         let class_input_inativo = ''
-        if(status === 'ATIVO'){
+        let text_cadastro = 'Não Cadastrado'
+        let bg_color_status_cadastro = ' bg-danger bg-gradient'
+        if(status_os === 'ATIVO'){
             class_toggle_ativo = 'active'
             class_input_ativo = 'checked'
         }
-        if(status === 'INATIVO'){
+        if(status_os === 'INATIVO'){
             class_toggle_inativo = 'active'
             class_input_inativo = 'checked'
+        }
+        console.log(status_cadastro)
+        if (status_cadastro){
+            text_cadastro = 'Cadastrado'
+            bg_color_status_cadastro = 'bg-success bg-gradient'
         }
 
         let table_row = `
@@ -586,6 +594,11 @@
                       <label class="btn btn-secondary  btn-outline-danger ${class_toggle_inativo}" onclick="AlterStatusTemplate('off', '${id_template}')">
                             <input id="opt_inp_inact_${id_template}" type="radio" name="opt_${id_template}"  autocomplete="off" ${class_input_inativo}>INATIVO
                       </label>
+                </div>
+            </td>
+            <td class="text-center ${bg_color_status_cadastro}">
+                <div class="btn-group btn-group-toggle "  data-toggle="buttons">
+                    ${text_cadastro}
                 </div>
             </td>
             <td  class="text-center">

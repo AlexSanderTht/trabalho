@@ -198,8 +198,12 @@ class UpTemplate(View):
 class CadTemplates(View):
     @verify_user(tool='A1Templates')
     def get(self, request, id_template):
-
-        return render(request, 'documentacao/a1templates.html',) #context=request.session.get('context')['values'])
+        obj_tmp = TbTemplates.objects.get(pk=id_template)
+        list_campos_grendocs = [(i.tb_cmt_id, i.tb_cmt_alias) for i in TbCamposMapeadosTemplate.objects.all()]
+        file = open(str(obj_tmp.template_path), 'rb')
+        img = base64.b64encode(file.read())
+        file.close()
+        return render(request, 'documentacao/a1templates.html', context={'image': img.decode(), 'campos': list_campos_grendocs})
         template = request.session.get('context')['image']
         tipo_item = request.session.get('context')['tipo_it']
         cod_green = request.session.get('context')['nome_doc']
@@ -219,42 +223,23 @@ class CadTemplates(View):
             return render(request, 'documentacao/a1templates.html', dict_values)
 
     @verify_user(tool='A1Templates')
-    def post(self, request):
-        template = request.session.get('context')['image']
-        ambiente = request.session.get('context')['ambiente']
-        tipo_item = request.session.get('context')['tipo_it']
-        id_template = request.session.get('context')['id']
-        cod_green = request.session.get('context')['nome_doc']
-        try:
-            atributos = get_campos(cod_green, tipo_item)
-        except Exception as ex:
-            msg_err = f'Erro de código não encontrado no greendocs! {ex}'
-            request.session.get('context')['values']['err'] = msg_err
-            return render(request, 'documentacao/a1templates_up.html', request.session.get('context')['values'])
-        dict_values = {'image': template, 'campos': atributos, 'err': 0}
-
+    def post(self, request, id_template):
         cortes = loads(request.POST.get('dict_coord'))
         if cortes:  # Cadastra os cortes
-            cad_crops(TbTemplates.objects.filter(id=id_template)[0], cortes['dict_cords'])
-            return JsonResponse('Cortes enviados e cadastrados!')
-        return render(request, 'documentacao/a1templates_up.html', dict_values)
+            cad_crops(TbTemplates.objects.get(pk=id_template), cortes['dict_cords'])
+            return JsonResponse({'data': 'Cortes enviados e cadastrados!'})
+        else:
+            return JsonResponse({'data':'Não havia cortes para cadastrar!'})
 
 
 class UpTemplateEnv(View):
     @verify_user(tool='A1Templates')
-    def post(self, request):
-        if request.POST.get('dict_coord'):
-            cortes = loads(request.POST.get('dict_coord'))
-            if cortes:  # Cadastra os cortes
-                id_template = request.session.get('context')['id']
-                cad_crops(TbTemplates.objects.filter(id=id_template)[0], cortes['dict_cords'])
-                return HttpResponse('Cortes enviados e cadastrados!')
-        elif request.POST.get('dict_plans'):
-            cortes = loads(request.POST.get('dict_plans'))
-            if cortes:  # Cadastra os cortes
-                id_template = request.session.get('context')['id']
-                cad_plans(TbTemplates.objects.filter(id=id_template)[0], cortes['dict_plan'])
-                return HttpResponse('Cortes enviados e cadastrados!')
+    def post(self, request, i):
+        cortes = loads(request.POST.get('dict_coord'))
+        if cortes:  # Cadastra os cortes
+            id_template = request.session.get('context')['id']
+            cad_crops(TbTemplates.objects.filter(id=id_template)[0], cortes['dict_cords'])
+            return HttpResponse('Cortes enviados e cadastrados!')
 
 
 class TelaControleDisciplina(View):
@@ -458,7 +443,8 @@ class RequestTemplates(View):
     def get(self, request, id_service_order):
         list_templates = [{'index': index, 'nome': templa.template_nome,
                            'data': templa.template_data.strftime("%Y-%m-%d"),
-                           'status': templa.template_status, 'id_template': templa.pk} for index, templa in enumerate(TbTemplates.objects.filter(template_os=id_service_order).order_by('template_nome'))]
+                           'status_os': templa.template_status, 'status_cadastro': True if TbCrops.objects.filter(id_template=templa).exists() else False, 'id_template': templa.pk} for index, templa in enumerate(TbTemplates.objects.filter(template_os=id_service_order).order_by('template_nome'))]
+
 
         return JsonResponse({'data': list_templates})
 
@@ -482,6 +468,7 @@ class RequestImgScreen(View):
         obj_template = TbTemplates.objects.get(pk=id_template)
         file = open(str(obj_template.template_path), 'rb')
         str_dwg = base64.b64encode(file.read())
+        file.close()
         return JsonResponse({'img': str_dwg.decode()})
 
 
