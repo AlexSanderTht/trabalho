@@ -986,6 +986,10 @@ def update_or_register_doc_gerar_tipicos(dados_doc, ObjOs):
     ObjTipoDoc = TbTipoDocDetalhesTipicos.objects.get(tb_td_dt_nome=dados_doc['tipo_doc'])
     ObjStatus = TbStatus.objects.get(pk=dados_doc['status'])
     data_in_datetime = datetime.strptime(dados_doc['data'], "%Y-%m-%d")
+    try:
+        ObjFinalidade = TbFinalidade.objects.get(pk=dados_doc['finalidade'])
+    except:
+        ObjFinalidade = None
     error = False
     id_doc = None
     if dados_doc['doc_selected']:
@@ -1003,6 +1007,9 @@ def update_or_register_doc_gerar_tipicos(dados_doc, ObjOs):
         ObjDadosDoc.tb_doc_dt_id_person_elab = dados_doc['elaborado']
         ObjDadosDoc.tb_doc_dt_id_person_verif = dados_doc['verificado']
         ObjDadosDoc.tb_doc_dt_id_person_aprov = dados_doc['aprovado']
+        ObjDadosDoc.tb_doc_dt_desc_tipo = dados_doc['desc_tipo']
+        ObjDadosDoc.tb_doc_dt_desc_area = dados_doc['desc_area']
+        ObjDadosDoc.tb_doc_dt_id_finalidade = ObjFinalidade
         ObjDadosDoc.save()
         id_doc = ObjDadosDoc.pk
         msg_return = f"Documento {dados_doc['num_doc']} atualizado com sucesso!!"
@@ -1012,6 +1019,8 @@ def update_or_register_doc_gerar_tipicos(dados_doc, ObjOs):
             ObjDadosDoc = TbDocumentosDetalhesTipicos(tb_doc_dt_id_os=ObjOs, tb_doc_dt_id_tipo_doc=ObjTipoDoc,
                                                       tb_doc_dt_desc_doc=dados_doc['desc_doc'],
                                                       tb_doc_dt_num_doc=dados_doc['num_doc'],
+                                                      tb_doc_dt_desc_area=dados_doc['desc_area'],
+                                                      tb_doc_dt_desc_tipo=dados_doc['desc_tipo'],
                                                       tb_doc_dt_num_cliente=dados_doc['num_cliente'],
                                                       tb_doc_dt_rev_a1=dados_doc['rev_a1'],
                                                       tb_doc_dt_rev_cliente=dados_doc['rev_cliente'],
@@ -1020,6 +1029,7 @@ def update_or_register_doc_gerar_tipicos(dados_doc, ObjOs):
                                                       tb_doc_dt_id_status=ObjStatus,
                                                       tb_doc_dt_id_person_elab=dados_doc['elaborado'],
                                                       tb_doc_dt_id_person_verif=dados_doc['verificado'],
+                                                      tb_doc_dt_id_finalidade=ObjFinalidade,
                                                       tb_doc_dt_id_person_aprov=dados_doc['aprovado'])
             ObjDadosDoc.save()
             id_doc = ObjDadosDoc.pk

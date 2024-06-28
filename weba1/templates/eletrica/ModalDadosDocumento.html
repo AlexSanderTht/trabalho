@@ -9,24 +9,7 @@
       </div>
       <div class="modal-body">
         <div class="col-12">
-            <div class="row">
-                <div class="col-3 text-right">
-                    <label for="dados_doc_num_doc_a1">N°doc.A1:</label>
-                </div>
-                <div class="col-7 pr-0">
-                    <select class="form-control" id="dados_doc_num_doc_a1" onchange="ChangeNumDoc(this)">
-                        <option value="0">---</option>
-                    </select>
-                    <input type="text" class="form-control" id="dados_doc_adc_new_num" hidden>
-                    <input type="text" class="form-control" id="dados_doc_edit_num" title="" hidden>
-                </div>
-                <div class="col-2 pl-1">
-                    <button type="button" class="btn btn-warning" id="dados_doc_btn_adc_new_num" onclick="ShowFormAdcNewDocNum()">+</button>
-                    <button type="button" class="btn btn-warning" id="dados_doc_btn_save_new_num" onclick="ClickBtnOkAdcNewDocNum()" hidden>OK</button>
-                    <button type="button" class="btn btn-warning" id="dados_doc_btn_outro" hidden onclick="ClearAllFieldsDadosDoc()">Outro</button>
-                    <button type="button" class="btn btn-warning" id="dados_doc_btn_del" hidden onclick="DeleteDoc()"><i class="fa-regular fa-circle-xmark"></i></button>
-                </div>
-            </div>
+
             <div class="row mt-1">
                 <div class="col-3 text-right">
                     <label for="dados_doc_tipo_doc">Tipo de Doc:</label>
@@ -40,12 +23,48 @@
                     </select>
                 </div>
             </div>
-            <div class="row mt-1">
+            <div class="row mt-4">
                 <div class="col-3 text-right p-0">
                     <label for="dados_doc_desc_doc">Descrição do Documento:</label>
                 </div>
                 <div class="col-9">
                     <input type="text" class="form-control" id="dados_doc_desc_doc">
+                </div>
+            </div>
+            <div class="row mt-1">
+                <div class="col-3 text-right p-0">
+                    <label for="dados_doc_desc_tipo">Tipo de Documento:</label>
+                </div>
+                <div class="col-9">
+                    <input type="text" class="form-control" id="dados_doc_desc_tipo">
+                </div>
+            </div>
+            <div class="row mt-1">
+                <div class="col-3 text-right p-0">
+                    <label for="dados_doc_desc_area">Descrição da Área:</label>
+                </div>
+                <div class="col-9">
+                    <input type="text" class="form-control" id="dados_doc_desc_area">
+                </div>
+            </div>
+            <div class="row mt-1">
+                <div class="col-3 text-right">
+                    <label for="dados_doc_num_doc_a1">N°doc.A1:</label>
+                </div>
+                <div class="col-8">
+                    <select class="form-control" id="dados_doc_num_doc_a1" onchange="ChangeNumDoc(this)" style="width: 540px;">
+                        <option value="0">---</option>
+                    </select>
+                    <input type="text" class="form-control" id="dados_doc_adc_new_num" style="width: 540px;" hidden>
+                    <input type="text" class="form-control" id="dados_doc_edit_num" title="" style="width: 540px;" hidden>
+                </div>
+                <div class="col-1">
+                    <button type="button" class="btn btn-warning" id="dados_doc_btn_adc_new_num" onclick="ShowFormAdcNewDocNum()">+</button>
+                    <button type="button" class="btn btn-warning" id="dados_doc_btn_save_new_num" onclick="ClickBtnOkAdcNewDocNum()" style="width: 37px;" hidden>OK</button>
+                <div class="row">
+                    <button type="button" class="btn btn-warning" id="dados_doc_btn_outro" hidden onclick="ClearAllFieldsDadosDoc()">Outro</button>
+                    <button type="button" class="btn btn-warning" id="dados_doc_btn_del" hidden onclick="DeleteDoc()"><i class="fa-regular fa-circle-xmark" style="width: 40px;" ></i></button>
+                </div>
                 </div>
             </div>
             <div class="row mt-1">
@@ -124,10 +143,23 @@
                     <div class="col-2 text-right">
                         <label for="dados_doc_status">Status:</label>
                     </div>
-                    <div class="col-10">
+                    <div class="col-4">
                         <select class="form-control" id="dados_doc_status">
                             <option value="0">---</option>
                             {% for id, value in all_status.items %}
+                                <option value="{{id}}">{{value}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col-2 text-right">
+                        <label for="dados_doc_status">Finalidade:</label>
+                    </div>
+                    <div class="col-4">
+                        <select class="form-control" id="dados_doc_finalidade">
+                            <option value="0">---</option>
+                            {% for id, value in all_finalidades.items %}
                                 <option value="{{id}}">{{value}}</option>
                             {% endfor %}
                         </select>
@@ -172,4 +204,16 @@
             document.getElementById('consolida-suporte').hidden = false
         }
     }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        document.getElementById('dados_doc_tipo_doc').addEventListener('change', function() {
+            var selectedOption = this.options[this.selectedIndex].text;
+            var inputDescricao = document.getElementById('dados_doc_desc_doc');
+            if (selectedOption === 'SUPORTES E BANDEJAS' || selectedOption === 'SUPORTES E BANDEJAS') {
+                inputDescricao.value = 'DETALHES TÍPICOS DE ELÉTRICA'
+            } else {
+                inputDescricao.value = 'DETALHES TÍPICOS DE ' + selectedOption;
+            }
+        });
+    });
 </script>
