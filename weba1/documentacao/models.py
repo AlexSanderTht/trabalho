@@ -225,24 +225,6 @@ class TbTemplates(models.Model):
         managed = True
 
 
-class TbCrops(models.Model):
-    """
-    Armazena o corte do template em questão, com as posições e a propriedade
-    """
-    id = models.BigAutoField(primary_key=True)
-    crop_id = models.ForeignKey(TbTemplates, on_delete=models.CASCADE)
-    crop_atributo = models.CharField(max_length=50)  # Atributo daquele campo em questão
-    crop_x1 = models.IntegerField()  # Posição inicial em X (Horizontal) do corte
-    crop_x2 = models.IntegerField()  # Posição final em X (Horizontal) do corte
-    crop_y1 = models.IntegerField()  # Posição inicial em Y (Vertical) do corte
-    crop_y2 = models.IntegerField()  # Posição final em Y (Vertical) do corte
-
-    class Meta:
-        app_label = 'documentacao'
-        db_table = 'documentacao_tbcrops'
-        managed = True
-
-
 class TbCells(models.Model):
     """
     Tabela para armazenamento de posição das células das planilhas em função dos atributos
@@ -337,3 +319,17 @@ class TbCamposMapeadosTemplate(models.Model):
     class Meta:
         managed = False
         db_table = 'documentacao_tb_campos_mapeados_template'
+
+
+class TbCrops(models.Model):
+    id_template = models.ForeignKey(TbTemplates, models.DO_NOTHING, db_column='id_template')
+    id_campos_gren = models.ForeignKey(TbCamposMapeadosTemplate, models.DO_NOTHING, db_column='id_campos_gren')
+    crop_x1 = models.IntegerField()
+    crop_y1 = models.IntegerField(db_column='crop_Y1')  # Field name made lowercase.
+    crop_x2 = models.IntegerField()
+    crop_y2 = models.IntegerField(db_column='crop_Y2')  # Field name made lowercase.
+
+    class Meta:
+        managed = False
+        db_table = 'documentacao_tb_crops'
+        unique_together = (('id_template', 'id_campos_gren'),)
