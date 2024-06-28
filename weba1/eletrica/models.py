@@ -194,6 +194,16 @@ class TbEquipSubArea(models.Model):
         unique_together = (('tb_eq_sub_area_tag', 'tb_eq_sub_area_id_sub_area'),)
 
 
+class TbFinalidade(models.Model):
+    tb_fdd_id = models.AutoField(primary_key=True)
+    tb_fdd_desc = models.CharField(unique=True, max_length=50)
+    tb_fdd_nome = models.CharField(unique=True, max_length=10)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_finalidade'
+
+
 class TbFormacao(models.Model):
     tb_form_id = models.AutoField(primary_key=True)
     tb_form_tipo = models.CharField(max_length=20)
@@ -946,6 +956,10 @@ class TbDocumentosDetalhesTipicos(models.Model):
     tb_doc_dt_id_person_elab = models.IntegerField()
     tb_doc_dt_id_person_verif = models.IntegerField()
     tb_doc_dt_id_person_aprov = models.IntegerField()
+    tb_doc_dt_desc_tipo = models.CharField(max_length=200, blank=True, null=True)
+    tb_doc_dt_desc_area = models.CharField(max_length=200, blank=True, null=True)
+    tb_doc_dt_id_finalidade = models.ForeignKey('TbFinalidade', models.DO_NOTHING, db_column='tb_doc_dt_id_finalidade',
+                                                blank=True, null=True)
 
     class Meta:
         managed = False

@@ -238,43 +238,46 @@ def funcao_aux_dicionario_indice_complementar():
             tipico_chumbador = queryset.tb_gt_tem_chumbs
         except:
             tipico_chumbador = 'N/A'
-        if (tipico_chumbador == '' or tipico_chumbador == None):
+        if (tipico_chumbador == '' or tipico_chumbador == None or tipico_chumbador == 'N/A'):
             tipico_chumbador = 'N/A'
         else:
             tipico_chumbador = str(tipico_chumbador)[:-4]
         dicionario_indice_complementar['SUPORTE']=tipico_suporte
         dicionario_indice_complementar['CHUMBADOR']=tipico_chumbador
-        if int(tipico_suporte[9]) != 0 and (tipico_suporte[11]=='L' or tipico_suporte[11]=='U' or tipico_suporte[11]=='I'):
-            #dicionario_indice_complementar['FIX_LEITO'] = 'FX-EP35L01'
-            tipico_fixacao_bandeja = 'FX-EP35L01'
-            tipico_fixacao_bandeja = tipico_fixacao_bandeja[0] + tipico_suporte[1] + tipico_fixacao_bandeja[2:]
-            dicionario_indice_complementar['FIX_LEITO'] = tipico_fixacao_bandeja
+        try:
+            if int(tipico_suporte[9]) != 0 and (tipico_suporte[11]=='L' or tipico_suporte[11]=='U' or tipico_suporte[11]=='I'):
+                #dicionario_indice_complementar['FIX_LEITO'] = 'FX-EP35L01'
+                tipico_fixacao_bandeja = 'FX-EP35L01'
+                tipico_fixacao_bandeja = tipico_fixacao_bandeja[0] + tipico_suporte[1] + tipico_fixacao_bandeja[2:]
+                dicionario_indice_complementar['FIX_LEITO'] = tipico_fixacao_bandeja
 
-        if int(tipico_suporte[8]) != 0 and (tipico_suporte[11] == 'L' or tipico_suporte[11] == 'U' or tipico_suporte[11] == 'I'):
-            #dicionario_indice_complementar['FIX_ELETROCALHA'] = 'FX-EP12C01'
-            tipico_fixacao_bandeja = 'FX-EP12C01'
-            tipico_fixacao_bandeja = tipico_fixacao_bandeja[0] + tipico_suporte[1] + tipico_fixacao_bandeja[2:]
-            dicionario_indice_complementar['FIX_ELETROCALHA'] = tipico_fixacao_bandeja
+            if int(tipico_suporte[8]) != 0 and (tipico_suporte[11] == 'L' or tipico_suporte[11] == 'U' or tipico_suporte[11] == 'I'):
+                #dicionario_indice_complementar['FIX_ELETROCALHA'] = 'FX-EP12C01'
+                tipico_fixacao_bandeja = 'FX-EP12C01'
+                tipico_fixacao_bandeja = tipico_fixacao_bandeja[0] + tipico_suporte[1] + tipico_fixacao_bandeja[2:]
+                dicionario_indice_complementar['FIX_ELETROCALHA'] = tipico_fixacao_bandeja
 
-        if int(tipico_suporte[9]) != 0 and (tipico_suporte[11] == 'P' or tipico_suporte[11] == 'D'):
-            #dicionario_indice_complementar['FIX_LEITO'] = 'FX-PP35L01'
-            tipico_fixacao_bandeja = 'FX-PP35L01'
-            tipico_fixacao_bandeja = tipico_fixacao_bandeja[0] + tipico_suporte[1] + tipico_fixacao_bandeja[2:]
-            dicionario_indice_complementar['FIX_LEITO'] = tipico_fixacao_bandeja
+            if int(tipico_suporte[9]) != 0 and (tipico_suporte[11] == 'P' or tipico_suporte[11] == 'D'):
+                #dicionario_indice_complementar['FIX_LEITO'] = 'FX-PP35L01'
+                tipico_fixacao_bandeja = 'FX-PP35L01'
+                tipico_fixacao_bandeja = tipico_fixacao_bandeja[0] + tipico_suporte[1] + tipico_fixacao_bandeja[2:]
+                dicionario_indice_complementar['FIX_LEITO'] = tipico_fixacao_bandeja
 
-        if int(tipico_suporte[8]) != 0 and (tipico_suporte[11] == 'P' or tipico_suporte[11] == 'D'):
-            #dicionario_indice_complementar['FIX_ELETROCALHA'] = 'FX-EP12C01'
-            tipico_fixacao_bandeja = 'FX-PP12C01'
-            tipico_fixacao_bandeja = tipico_fixacao_bandeja[0] + tipico_suporte[1] + tipico_fixacao_bandeja[2:]
-            dicionario_indice_complementar['FIX_ELETROCALHA'] = tipico_fixacao_bandeja
+            if int(tipico_suporte[8]) != 0 and (tipico_suporte[11] == 'P' or tipico_suporte[11] == 'D'):
+                #dicionario_indice_complementar['FIX_ELETROCALHA'] = 'FX-EP12C01'
+                tipico_fixacao_bandeja = 'FX-PP12C01'
+                tipico_fixacao_bandeja = tipico_fixacao_bandeja[0] + tipico_suporte[1] + tipico_fixacao_bandeja[2:]
+                dicionario_indice_complementar['FIX_ELETROCALHA'] = tipico_fixacao_bandeja
 
-        if int(tipico_suporte[9]) == 0:
-            dicionario_indice_complementar['FIX_LEITO'] = 'N/A'
+            if int(tipico_suporte[9]) == 0:
+                dicionario_indice_complementar['FIX_LEITO'] = 'N/A'
 
-        if int(tipico_suporte[8]) == 0:
-            dicionario_indice_complementar['FIX_ELETROCALHA'] = 'N/A'
+            if int(tipico_suporte[8]) == 0:
+                dicionario_indice_complementar['FIX_ELETROCALHA'] = 'N/A'
 
-        indice_complementar.append(dicionario_indice_complementar)
+            indice_complementar.append(dicionario_indice_complementar)
+        except:
+            continue
     return indice_complementar
 
 
@@ -293,10 +296,10 @@ def funcao_aux_gerar_folha_indice_complementar(acad_obj, dicionario_indice_compl
     funcao_aux_limpar_folha(acad_obj)
     modelspace = acad_obj.ActiveDocument.ModelSpace
     block_path = 'C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\BLOCKS\\GERAL\\PRE-SETADOS\\CABECALHO - INDICE_COMPLEMENTAR.dwg'
-    insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (25, 262.0345, 0.0))
+    insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (25, 269.5002, 0.0))
     block_ref = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
     block_path = 'C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\BLOCKS\\GERAL\\PRE-SETADOS\\LINHA - INDICE_COMPLEMENTAR.dwg'
-    y = 250.5
+    y = 258.0001
     for linha in dicionario_indice_complementar:
         insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (25, y, 0.0))
         block_ref = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
@@ -305,8 +308,8 @@ def funcao_aux_gerar_folha_indice_complementar(acad_obj, dicionario_indice_compl
             if attrib.TagString in ['SUPORTE', 'CHUMBADOR', 'FIX_LEITO', 'FIX_ELETROCALHA']:
                 attrib.TextString = linha[attrib.TagString]
         y = y - 3.5
-    funcao_aux_inserir_dados_autocad(acad_obj, {'Formato': {'DESCRICAO': 'INDICE COMPLEMENTAR', 'REVISAO': 0, 'TIPICO': '-', 'QUANT': '-'},
-                                                            'Titulo_tipico': {'FOLHA': 3}})
+    funcao_aux_inserir_dados_autocad(acad_obj, {'Formato': {'QUANT': '-'},
+                                                            'Titulo_tipico': {'REVISAO': 0, 'DESCRICAO_2': 'INDICE COMPLEMENTAR', 'FOLHA': 3, 'CODIGO': '-'}})
     sleep(0.5)
     # Pegar dados para indice da folha 2
     global indice_lista
@@ -380,8 +383,11 @@ def funcao_add_a1_armazenar_dados_indice(indice_lista, acad_obj):
 
     """
 
-    dados = funcao_aux_extrair_dados_autocad(acad_obj, {'Titulo_tipico': ['FOLHA'],
-                                                                    'Formato': ['TIPICO', 'DESCRICAO', 'REVISAO']})
+    dados = funcao_aux_extrair_dados_autocad(acad_obj, {'Titulo_tipico': ['FOLHA', 'CODIGO', 'DESCRICAO_2', 'REVISAO']})
+    if dados.get('CODIGO', None) is not None:
+        dados['TIPICO'] = dados.pop('CODIGO')
+    if dados.get('DESCRICAO_2', None) is not None:
+        dados['DESCRICAO'] = dados.pop('DESCRICAO_2')
     #dados = funcao_aux_extrair_dados_cabecalho(acad_obj)
     indice_lista.append(dados)
     return indice_lista
@@ -411,25 +417,25 @@ def funcao_aux_gerar_indice_principal(acad_obj, nome_base):
     # inserir cabeçalho do indice complementar
     modelspace = acad_obj.ActiveDocument.ModelSpace
     block_path = 'C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\BLOCKS\\GERAL\\PRE-SETADOS\\CABEÇALHO - INDICE.dwg'
-    insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (25, 262, 0.0))
+    insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (25, 269.5002, 0.0))
     block_ref = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
     # inserir linhas do indice complementar
     block_path = 'C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\BLOCKS\\GERAL\\PRE-SETADOS\\LINHA - INDICE.dwg'
-    y = 255
+    y = 262.5001
     for linha in indice_lista:
         # modelspace = acad_obj.ActiveDocument.ModelSpace
         insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (25, y, 0.0))
         block_ref = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
         sleep(0.5)
         for attrib in block_ref.GetAttributes():
-            if attrib.TagString in ['NUM_FOLHA', 'TIPICO', 'DESCRICAO', 'REVISAO']:
-                try:
+            try:
+                if attrib.TagString in ['NUM_FOLHA', 'TIPICO', 'DESCRICAO', 'REVISAO']:
                     attrib.TextString = linha[attrib.TagString]
-                except:
-                    continue
+            except:
+                continue
         y = y - 3.5
-    funcao_aux_inserir_dados_autocad(acad_obj, {'Formato': {'DESCRICAO': 'INDICE', 'REVISAO': 0, 'TIPICO': '-', 'QUANT': '-'},
-                                                            'Titulo_tipico': {'FOLHA': 2}})
+    funcao_aux_inserir_dados_autocad(acad_obj, {'Formato': {'QUANT': '-'},
+                                                            'Titulo_tipico': {'DESCRICAO_2': 'INDICE', 'REVISAO': 0, 'REVISAO_CLIENTE': 0, 'CODIGO': '-', 'FOLHA': 2}})
     #funcao_aux_passar_titulo_indice(acad_obj, 'INDICE')
     sleep(0.5)
     endereco_indice = endereco_caderno + '\\' + nome_base + '-F2.dwg'
@@ -523,7 +529,7 @@ def funcao_add_a1_inserir_tabela_gates(topic, acad_obj, x, y, estrutura_tabela_g
             sleep(0.3)
 
 
-def funcao_add_a1_inserir_titulo(acad_obj, os_projeto, endereco_tipico, repeticao_marca):
+def funcao_add_a1_inserir_titulo(acad_obj, os_projeto, endereco_tipico, repeticao_marca, id_doc):
     """
     Função que insere cabeçalho nas folhas dos detalhes típicos
 
@@ -536,21 +542,24 @@ def funcao_add_a1_inserir_titulo(acad_obj, os_projeto, endereco_tipico, repetica
     try:
         tipo_tipico = TbTipoDocDetalhesTipicos.objects.get(tb_td_dt_nome='SUPORTES E BANDEJAS').pk
         os_tipico = TbOsProjeto.objects.filter(tb_os_p_num=os_projeto).first()
-        dados_cabecalho = TbDocumentosDetalhesTipicos.objects.filter(tb_doc_dt_id_os=os_tipico.pk, tb_doc_dt_id_tipo_doc=tipo_tipico).first()
+        dados_cabecalho = TbDocumentosDetalhesTipicos.objects.filter(tb_doc_dt_id_os=os_tipico.pk, tb_doc_dt_id_tipo_doc=tipo_tipico, pk=id_doc).first()
         cabecalho = {
             'Titulo_tipico': {},
             'Formato': {}
         }
         if dados_cabecalho:
-            cabecalho['Formato']['NUMDOC'] = dados_cabecalho.tb_doc_dt_num_doc
-            cabecalho['Formato']['REVISAO'] = dados_cabecalho.tb_doc_dt_rev_a1
-            cabecalho['Titulo_tipico']['CLIENTE'] = os_tipico.tb_os_p_cliente
-            cabecalho['Titulo_tipico']['PROJETO'] = os_tipico.tb_os_p_projeto
-            cabecalho['Titulo_tipico']['TÍPICO'] = dados_cabecalho.tb_doc_dt_desc_doc
-            cabecalho['Titulo_tipico']['NÚMERO_CLIENTE'] = dados_cabecalho.tb_doc_dt_num_cliente
-            if dados_cabecalho.tb_doc_dt_data:
-                data_extraida = dados_cabecalho.tb_doc_dt_data
-                cabecalho['Titulo_tipico']['DATA'] = data_extraida.strftime('%d/%m/%y')
+            cabecalho['Titulo_tipico']['NUMDOC'] = '' if dados_cabecalho.tb_doc_dt_num_doc is None else dados_cabecalho.tb_doc_dt_num_doc
+            cabecalho['Titulo_tipico']['REVISAO'] = '' if dados_cabecalho.tb_doc_dt_rev_a1 is None else dados_cabecalho.tb_doc_dt_rev_a1
+            cabecalho['Titulo_tipico']['REVISAO_CLIENTE'] = '' if dados_cabecalho.tb_doc_dt_rev_cliente is None else dados_cabecalho.tb_doc_dt_rev_cliente
+            #cabecalho['Titulo_tipico']['CLIENTE'] = os_tipico.tb_os_p_cliente
+            #cabecalho['Titulo_tipico']['PROJETO'] = os_tipico.tb_os_p_projeto
+            cabecalho['Titulo_tipico']['DETALHES_TIPICOS'] = '' if dados_cabecalho.tb_doc_dt_desc_doc is None else dados_cabecalho.tb_doc_dt_desc_doc
+            cabecalho['Titulo_tipico']['TÍPICO'] = '' if dados_cabecalho.tb_doc_dt_desc_tipo is None else dados_cabecalho.tb_doc_dt_desc_tipo
+            cabecalho['Titulo_tipico']['DESCRICAO'] = '' if dados_cabecalho.tb_doc_dt_desc_area is None else dados_cabecalho.tb_doc_dt_desc_area
+            cabecalho['Titulo_tipico']['NÚMERO_CLIENTE'] = '' if dados_cabecalho.tb_doc_dt_num_cliente is None else dados_cabecalho.tb_doc_dt_num_cliente
+            #if dados_cabecalho.tb_doc_dt_data:
+            #    data_extraida = dados_cabecalho.tb_doc_dt_data
+            #    cabecalho['Titulo_tipico']['DATA'] = data_extraida.strftime('%d/%m/%y')
             global folha_cabecalho
             if repeticao_marca == False:
                 folha_cabecalho = folha_cabecalho+1
@@ -561,7 +570,7 @@ def funcao_add_a1_inserir_titulo(acad_obj, os_projeto, endereco_tipico, repetica
         global indice_lista
         if repeticao_marca == False:
             indice_lista = funcao_add_a1_armazenar_dados_indice(indice_lista, acad_obj)
-        nome_arquivo = str(cabecalho['Formato']['NUMDOC']) + '-F' + str(cabecalho['Titulo_tipico']['FOLHA'])
+        nome_arquivo = str(cabecalho['Titulo_tipico']['NUMDOC']) + '-F' + str(cabecalho['Titulo_tipico']['FOLHA'])
         endereco_tipico = os.path.dirname(endereco_tipico)
         endereco_tipico = endereco_tipico + '\\' + nome_arquivo + '.dwg'
         return endereco_tipico
@@ -593,11 +602,11 @@ def funcao_add_a1_adapta_pela_area(quantitativo, area, acad_obj):
             if HasAttributes:
                 if obj.Name == 'Titulo_tipico' or obj.Name == 'Formato':
                     for attrib in obj.GetAttributes():
-                        if attrib.TagString == 'TIPICO':
+                        if attrib.TagString == 'CODIGO':
                             #attrib.TextString = area + str(attrib.TextString)[2:]
                             attrib.TextString = attrib.TextString[0] + str(area)[1] + attrib.TextString[2:]
                             sleep(0.5)
-                        if attrib.TagString == 'DESCRICAO':
+                        if attrib.TagString == 'DESCRICAO_2':
                             attrib.TextString = attrib.TextString + ' PARA ' + nome_area
                             sleep(0.5)
                         if attrib.TagString == 'QUANT':
@@ -917,3 +926,19 @@ def funcao_add_a1_gerar_indices(acad_obj, path_to_copy, id_doc, save_method, err
 #def funcao_add_a1_saida_transferencia_cadcontrol():
 #    global global_cadcontrol
 #    return global_cadcontrol
+
+
+def funcao_nome_codigo():
+    acad = CadControl().win32
+    for filename in os.listdir('U:\operacao CAD'):
+        if filename.lower().endswith('.dwg'):
+            file_path = os.path.join('U:\operacao CAD', filename)
+
+            acad.Documents.Open(file_path)
+            sleep(2)
+            file_without_extension = os.path.splitext(filename)[0]
+            funcao_aux_inserir_dados_autocad(acad, {'Titulo_tipico': {'CODIGO': file_without_extension}})
+            acad.ActiveDocument.Save()
+            sleep(0.3)
+            acad.ActiveDocument.Close()
+            sleep(0.3)
