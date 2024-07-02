@@ -252,7 +252,7 @@ class CadTemplates(View):
     @verify_user(tool='A1Templates')
     def get(self, request, id_template):
         obj_tmp = TbTemplates.objects.get(pk=id_template)
-        list_campos_grendocs = [(i.tb_cmt_id, i.tb_cmt_alias) for i in TbCamposMapeadosTemplate.objects.all()]
+        list_campos_grendocs = [(i.tb_cmt_id, i.tb_cmt_alias, 'bg-warning') if TbCrops.objects.filter(id_template=id_template, id_campos_gren=i.pk).exists() else (i.tb_cmt_id, i.tb_cmt_alias, '') for i in TbCamposMapeadosTemplate.objects.all()]
         file = open(str(obj_tmp.template_path), 'rb')
         img = base64.b64encode(file.read())
         file.close()

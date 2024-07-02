@@ -354,8 +354,9 @@ def cad_crops(obj_template, cortes):  # Cadastra vários crops usando o ID e os 
 
     if cortes:
         for atrib in cortes.keys():  # Para cada atributo relacionado ao corte
-            for obj_crop in TbCrops.objects.filter(id_template=obj_template, id_campos_gren__tb_cmt_id=atrib):
-                obj_crop.delete()
+            if TbCrops.objects.filter(id_template=obj_template, id_campos_gren__tb_cmt_id=atrib).exists():
+                for obj_crop in TbCrops.objects.filter(id_template=obj_template, id_campos_gren__tb_cmt_id=atrib):
+                    obj_crop.delete()
 
             for corte in cortes[atrib]:
                 cad_crop(obj_template, atrib, corte)
