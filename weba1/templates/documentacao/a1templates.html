@@ -229,8 +229,8 @@
                                                   </tr>
                                                 </thead>`);
 
-        {% for id, nome in campos %}
-            list_atributos += `<option value="{{id}}">{{nome}}</option>`
+        {% for id, nome, class_bootstrap in campos %}
+            list_atributos += `<option class="{{class_bootstrap}}" value="{{id}}">{{nome}}</option>`
         {% endfor %}
 
         // Cria opções da combobox
