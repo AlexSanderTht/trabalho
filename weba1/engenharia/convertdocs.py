@@ -89,7 +89,7 @@ def dwg_to_pdf(self, path, model_pass=False):
                     settings = dsapp.GetPrintManager()
                     settings.SetSheets([name])
                     settings.Printer = 'PDF'
-                    settings.Quality = 2  # Normal 300dpi
+                    settings.Quality = 4  # Normal 300dpi
                     settings.PaperSize = 'ISO_expand_A4_(210.00_x_297.00_MM)'
                     settings.StyleTable = r'C:\Program Files\Dassault Systemes\DraftSight\Default Files\Print Styles\monochrome.ctb'
                     settings.SetPrintMargins(0.5, 0.5, 0.5, 0.5)
@@ -178,7 +178,7 @@ def convert_pdf_jpeg(self, pdf, modo=False, last_page=None):
     Recebe um pdf e retorna o caminho do arquivo convertido em imagem (JPEG)
     """
 
-    pages = convert_from_path(pdf, poppler_path=poppler_path, single_file=modo, last_page=last_page)  # Converte pdf para imagem
+    pages = convert_from_path(pdf, poppler_path=poppler_path, single_file=modo, last_page=last_page, dpi=1200)  # Converte pdf para imagem
     pg = 0
     arq_pgs = []  # lista das páginas do arquivo
     for page in pages:

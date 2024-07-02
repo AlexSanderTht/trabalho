@@ -50,9 +50,45 @@ class RoboDoc(View):
             save_task_user_id(task)
         else:
             #rb = A1FerRobodoc(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path)
-            #task = rb.upload_files(user_info, 'False')
+            #ask = rb.upload_files(user_info, 'False')
             task = task_upload_files.delay(user_info, observation, tipo_item=tipo_item, projeto=projeto, path=path)
             save_task_user_id(task)
+        request.session['task_id'] = task.task_id
+        return JsonResponse({'task_id': task.task_id})
+
+
+class VerifiedRoboDoc(View):
+    @verify_user(tool='RoboDoc')
+    def get(self, request):
+
+        if request.session.get('user_info')['RoboDoc'] <= 2:
+            doc = True
+        else:
+            doc = False
+        block_robodoc = block_robodoc_verify()
+        if block_robodoc:
+            env_mail([ti_email if not DEBUG else EMAIL_DEBUG], f"Usuário {request.session.get('user_info')['username']} Não concesegue acessar o ROBODOC", F"ROBODOC ESTÁ NO MODO:{'BLOQUEIO' if BLOCK_ROBODOC else 'LIBERADO'} ")
+        projects = [(i.projeto_cod, i.projeto_nome, {j.num: j.desc for j in TbTipoItem.objects.filter(id_projeto=i)}) for i in TbProjects.objects.filter(status='ATIVO')]
+        return render(request, 'documentacao/robodoc_verified.html', {'doc': doc, 'projects': projects, 'block_robodoc': block_robodoc})
+
+    @verify_user(tool='RoboDoc')
+    def post(self, request):
+        user_info = request.session.get('user_info')
+        path = upload([file for key, file in request.FILES.items()])
+        tipo_item = int(request.POST.get('tipo_item'))
+        projeto = int(request.POST.get('projeto'))
+        if not tipo_item or not tipo_item:
+            return JsonResponse({'task_id': '0'})
+        button = request.POST.get('button')
+        observation = request.POST.get('obs')
+        if button == 'verify':
+            task = task_check_files.delay(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path)
+            save_task_user_id(task)
+        else:
+            rb = A1FerRobodoc(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path, template_validation=True)
+            task = rb.upload_files(user_info, 'False')
+            #task = task_upload_files.delay(user_info, observation, tipo_item=tipo_item, projeto=projeto, path=path, template_validation=True)
+            #save_task_user_id(task)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 
@@ -182,17 +218,34 @@ class UpTemplate(View):
         list_id = loads(request.POST.get('listID'))
         list_file_dwg = list()
         path_win = pathlib.Path(dir_dwg)
-        if '.dwg' not in dir_dwg:
+        if not ('.dwg' in dir_dwg) and not ('.docx' in dir_dwg) and not ('.pdf' in dir_dwg):
             for file in path_win.iterdir():
                 if os.path.basename(file) in list_id:
                     if file.is_file():
                         list_file_dwg.append(str(file))
         else:
             list_file_dwg.append(dir_dwg)
-        task = cria_template.delay(obj_service_order.pk, list_file_dwg)
-        #task = cria_template(obj_service_order.pk, list_file_dwg, debug=True)
+        #task = cria_template.delay(obj_service_order.pk, list_file_dwg)
+        task = cria_template(obj_service_order.pk, list_file_dwg, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.task_id})
+
+
+class TeplateViewer(View):
+    @verify_user(tool='A1Templates')
+    def get(self, request, id_template):
+        obj_tmp = TbTemplates.objects.get(pk=id_template)
+        if os.path.isfile(str(obj_tmp.template_path_highlighted_crops)):
+            file = open(str(obj_tmp.template_path_highlighted_crops), 'rb')
+        else:
+            file = open(str(obj_tmp.template_path), 'rb')
+        list_campos_grendocs = [(i.tb_cmt_id, i.tb_cmt_alias) for i in TbCamposMapeadosTemplate.objects.all()]
+        img = base64.b64encode(file.read())
+        file.close()
+        list_crops = [(index + 1, value.id_campos_gren.tb_cmt_alias) for index, value in enumerate(TbCrops.objects.filter(id_template=id_template))]
+
+        return render(request, 'documentacao/a1templates_viewer.html',
+                      context={'image': img.decode(), 'campos': list_campos_grendocs, 'list_crops': list_crops})
 
 
 class CadTemplates(View):

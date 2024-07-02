@@ -4,7 +4,7 @@ Created on Fri Jan 15 16:28:22 2021
 
 @author: marcelo.filho
 """
-from shutil import move
+from shutil import move, copy
 from os import path as ospath, mkdir, listdir
 from celery import shared_task
 from requests import get #Importa a biblioteca para API´s
@@ -22,6 +22,9 @@ from pathlib import Path
 import os
 from celery_progress.backend import ProgressRecorder
 from time import sleep
+from .models import *
+import cv2
+
 @shared_task(bind=True, name='a1templates.criacao_template')
 def cria_template(self, os_templates, path, debug=False):
     """
@@ -56,13 +59,19 @@ def cria_template(self, os_templates, path, debug=False):
         sub_dir_img_template = img_template[:index_temp]
         # Cria o caminho para armazenar o template em questão
         final_dir = sub_dir_img_template + f'a1ferramentas\\templates\\documentacao\\{os_templates}\\{file_name}\\'
+        final_dir_crop = sub_dir_img_template + f'a1ferramentas\\templates\\documentacao\\{os_templates}\\{file_name}_crop\\'
         if not os.path.exists(final_dir):
             os.makedirs(final_dir) # Cria o diretório onde o template será armazenado para consulta
+        if not os.path.exists(final_dir_crop):
+            os.makedirs(final_dir_crop) # Cria o diretório onde o template será armazenado para consulta
+        for i in os.listdir(final_dir_crop):
+            os.remove(os.path.join(final_dir_crop, i))
         for i in os.listdir(final_dir):
             os.remove(os.path.join(final_dir, i))
-        move(img_template, final_dir)
+        copy(img_template, final_dir)
+        copy(img_template, final_dir_crop)
         for dir_ in os.listdir(final_dir):
-            cad_templates(os_templates, os.path.join(final_dir, dir_), file_name, 'INATIVO')
+            cad_templates(os_templates, os.path.join(final_dir, dir_), file_name, 'INATIVO', os.path.join(final_dir_crop, dir_))
 
 
 def get_campos(nome, tipo_item):

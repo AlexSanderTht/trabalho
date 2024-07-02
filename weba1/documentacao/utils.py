@@ -10,7 +10,7 @@ from requests.auth import HTTPBasicAuth
 from os import path as ospath
 import pandas as pd
 import numpy as np
-
+import cv2
 from .models import *
 from a1hub.models import TbServiceOrder
 from tubulacao.utils import Pipe
@@ -269,7 +269,7 @@ def get_history(os_doc=None, disciplina=None, tipo_doc=None,  description=None, 
     return data
 
 
-def cad_templates(os, path, nome, status):
+def cad_templates(os, path, nome, status, path_img_crop=None):
     """
     Cadastra o template em questão tendo como base os inputs: (Parameters)
     ----------
@@ -306,7 +306,9 @@ def cad_templates(os, path, nome, status):
             obj.delete()
 
     qr, created = TbTemplates.objects.update_or_create(template_path=path, template_data=datetime.now(),
-                                                       template_status=status, defaults=defaults)
+                                                       template_status=status, template_path_highlighted_crops=path_img_crop,
+                                                       defaults=defaults)
+    return qr
 
 
 def cad_plans(id_temp, dict_plans):
@@ -327,7 +329,29 @@ def cad_plans(id_temp, dict_plans):
             qr.save()  # Salva a querie executada
 
 
+def create_crops_in_image(tmp_img_path, img_path, template_obj: TbTemplates):
+    image = cv2.imread(tmp_img_path)
+    list_crops = [(i.crop_x1, i.crop_y1, i.crop_x2, i.crop_y2 ) for i in TbCrops.objects.filter(id_template=template_obj)]
+    # red color in BGR
+    color = (0, 0, 255)
+    # Line thickness of 2 px
+    thickness = 7
+    font = cv2.FONT_HERSHEY_SIMPLEX
+    for index, tuple_axis in enumerate(list_crops):
+        x1, y1, x2, y2 = tuple_axis
+        start_point = (x1, y1)
+        # Ending coordinate, here (220, 220)
+        # represents the bottom right corner of rectangle
+        end_point = (x2, y2)
+        image = cv2.rectangle(image, start_point, end_point, color, thickness)
+        image = cv2.putText(image, f'{index + 1}', (x1 - 30, y1 - 15), font, 5, color, thickness, cv2.LINE_AA)
+
+    cv2.imwrite(img_path, image)
+
+
 def cad_crops(obj_template, cortes):  # Cadastra vários crops usando o ID e os cortes
+
+
     if cortes:
         for atrib in cortes.keys():  # Para cada atributo relacionado ao corte
             for obj_crop in TbCrops.objects.filter(id_template=obj_template, id_campos_gren__tb_cmt_id=atrib):
@@ -335,6 +359,8 @@ def cad_crops(obj_template, cortes):  # Cadastra vários crops usando o ID e os 
 
             for corte in cortes[atrib]:
                 cad_crop(obj_template, atrib, corte)
+    create_crops_in_image(str(obj_template.template_path), obj_template.template_path_highlighted_crops,
+                          obj_template)
 
 
 def cad_crop(tem_id, id_campos_green, pos):

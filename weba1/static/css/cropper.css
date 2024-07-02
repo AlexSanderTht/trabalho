@@ -293,8 +293,15 @@
 }
 
 .cropper-crop {
-  cursor: crosshair;
+  cursor: default;
+  color: #0c0c0c;
 }
+
+.cropper-crop:hover {
+  cursor: default;
+  color: #0c0c0c;
+}
+
 
 .cropper-disabled .cropper-drag-box,
 .cropper-disabled .cropper-face,
