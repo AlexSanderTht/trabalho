@@ -76,6 +76,7 @@ class A1FerRobodoc(ProgressTask):
             self.ambiente = self.ambiente_map.get(greendocs, 1)  # URL
             self.put_info = kwargs.get('put_info', True)  # atualiza informações
             self.send_email = kwargs.get('send_email', True)  # permite ou não envio de emails
+            self.template_validation = kwargs.get('template_validation', False)  # valida os arquivos a partir dos templates
             if not self.tipo_item:
                 raise Exception('Erro 1')
             if not self.projeto:
@@ -98,6 +99,7 @@ class A1FerRobodoc(ProgressTask):
         self.ambiente = self.ambiente_map.get(greendocs, 1)  #URL
         self.put_info = kwargs.get('put_info', True)  # atualiza informações
         self.send_email = kwargs.get('send_email', True)  # permite ou não envio de emails
+        self.template_validation = kwargs.get('template_validation', False)
         if not self.tipo_item:
             raise Exception('Erro 1')
         if not self.projeto:
@@ -1408,6 +1410,45 @@ class A1FerRobodoc(ProgressTask):
         tipo_doc = response_doc.get('Tipo_de_documento', '-')
         return nome_doc, num_rev, nome_atividade, num_os, disciplina, tipo_doc
 
+    def vefify_docs(self):
+        dict_dir = self.return_dict_docs()
+        for key, nome_doc in dict_dir.items():
+            name_file = key.split("\\")[-1]
+            dict_green_doc = self.get_info_docs(name_file)
+
+        raise ('')
+
+    def return_dict_docs(self):
+        dict_dir = dict()
+        if not self.path:
+            raise Exception('Erro 14')
+        elif ospath.isfile(self.path):
+            basename = ospath.splitext(self.path)[0]
+            dict_dir = {basename:[self.path]}
+        else:
+            dict_dir = {}
+            for basename in listdir(self.path):
+                basename = ospath.splitext(basename)[0]
+                if basename not in dict_dir.keys():
+                    dict_dir.update({basename: [ospath.join(self.path, file) for file in listdir(self.path) if basename == ospath.splitext(file)[0]]})
+        return dict_dir
+
+    def get_info_docs(self, name_file):
+        #url = f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}"
+        list_objs_id_gd = TbIdGreendocs.objects.filter(tb_idgreen_id_projeto__projeto_cod=self.projeto)
+        url = f"https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}&camposPesquisa=%7B%27Numero_da_OS%27:%272252%27%7D&colunasRetorno=N_Template,Numero_do_cliente,Finalidade_do_documento{','.join([i.tb_idgreen_nome_campo for i in list_objs_id_gd])}"
+        request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
+        log_documentacao_request(url, 'GET', DEVEL)
+        # Verifica se o nome do documento não está no numero do cliente, na tag ou no Nome original.
+        if not request1.ok:
+            return None
+        else:
+            if not request1.json():
+                return None
+            else:
+                a = request1.json()
+                return a
+
     def upload_files(self, user, observation):
         """
         Aumenta o número da revisão e faz o upload do documento.
@@ -1427,17 +1468,12 @@ class A1FerRobodoc(ProgressTask):
                                    f'upload {self.projeto} {self.tipo_item}')
         else:
             report_id = 0
-        if not self.path:
-            raise Exception('Erro 14')
-        elif ospath.isfile(self.path):
-            basename = ospath.splitext(self.path)[0]
-            dict_dir = {basename:[self.path]}
-        else:
-            dict_dir = {}
-            for basename in listdir(self.path):
-                basename = ospath.splitext(basename)[0]
-                if basename not in dict_dir.keys():
-                    dict_dir.update({basename: [ospath.join(self.path, file) for file in listdir(self.path) if basename == ospath.splitext(file)[0]]})
+        if self.template_validation:
+            self.vefify_docs()
+        dict_dir = self.return_dict_docs()
+        if self.template_validation:
+            return None
+
         c = 0
         atividades = ('Upload Responsável', 'Upload Responsável EXT', 'Pendente Emissão [Aprovado COM Comentário]', 'Pendente Emissão [Reprovado pelo Cliente]', 'Disponível para informação',
                       'Finalizado', 'Finalizado EXT', 'Emitido Interno', 'Emitido Cliente', 'Cliente Aprovado SEM Comentário')

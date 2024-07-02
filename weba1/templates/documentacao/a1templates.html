@@ -31,7 +31,7 @@
         .custom-button {
             padding: 2px;
             color: black;
-            background-color: white;
+            background-color: black;
             border: 1px solid #000;
             border-radius: 5px;
             cursor: pointer;
@@ -48,7 +48,7 @@
         .custom-logo {
             padding: 2px;
             color: black;
-            background-color: white;
+            background-color: black;
             border: 1px solid #000;
             border-radius: 5px;
             height: 45px;
@@ -242,7 +242,7 @@
             cria_linha();  // Cria uma linha após acrescentar os dados à lista
             aux_coord = [coords[2] - coords[0], coords[3] - coords[1], coords[0], coords[1]];
             prev_preview = $(`#cell_prev_${prev_crop - 1}`)[0].innerHTML.trim().replace('prev', 'nw_preview');
-            nw_crop(`prev_${prev_crop}`);  // Cria crop
+            nw_crop(`prev_${prev_crop}`);  // Cria cropcustom-button
             $(`#prev_${prev_crop-1}`).remove();
             $(`#cell_prev_${prev_crop-1}`).html(prev_preview);
             $(`#cell_btn_${prev_crop-1}`).html(`<button id="btn_del_${prev_crop-1}" class="btn btn-outline-danger" onclick="rmv_crop('${prev_crop-1}')" style="width: 70px; font-size: 12px">Remover</button>`);

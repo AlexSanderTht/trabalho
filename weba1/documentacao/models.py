@@ -215,6 +215,7 @@ class TbTemplates(models.Model):
     id = models.IntegerField(primary_key=True)
     template_os = models.IntegerField()  # Os é foreign key de tb_service_order
     template_path = models.ImageField(upload_to=fs, max_length=1000)  # Caminho do template em formato JPEG no servidor
+    template_path_highlighted_crops = models.CharField(max_length=1000, blank=True, null=True)  # Caminho para imagem com os crop
     template_nome = models.CharField(max_length=50, unique=True)  # Nome do template em questão, ex: 'Template_Veolia_isometricos_A3_Extend'
     template_data = models.DateField()  # Data de cadastro
     template_status = models.CharField(max_length=8)  # Data de cadastro
@@ -252,6 +253,7 @@ class Tbostipoitem(models.Model):
         app_label = 'documentacao'
         managed = False
         db_table = 'documentacao_tbostipoitem'
+
 
 class TbIdGreendocs(models.Model):
     tb_idgreen_id = models.AutoField(primary_key=True)
