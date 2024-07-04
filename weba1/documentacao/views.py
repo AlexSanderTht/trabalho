@@ -225,8 +225,8 @@ class UpTemplate(View):
                         list_file_dwg.append(str(file))
         else:
             list_file_dwg.append(dir_dwg)
-        #task = cria_template.delay(obj_service_order.pk, list_file_dwg)
-        task = cria_template(obj_service_order.pk, list_file_dwg, debug=True)
+        task = cria_template.delay(obj_service_order.pk, list_file_dwg)
+        #task = cria_template(obj_service_order.pk, list_file_dwg, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.task_id})
 
