@@ -351,7 +351,6 @@ def create_crops_in_image(tmp_img_path, img_path, template_obj: TbTemplates):
 
 def cad_crops(obj_template, cortes):  # Cadastra vários crops usando o ID e os cortes
 
-
     if cortes:
         for atrib in cortes.keys():  # Para cada atributo relacionado ao corte
             if TbCrops.objects.filter(id_template=obj_template, id_campos_gren__tb_cmt_id=atrib).exists():

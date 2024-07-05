@@ -1412,11 +1412,45 @@ class A1FerRobodoc(ProgressTask):
 
     def vefify_docs(self):
         dict_dir = self.return_dict_docs()
+        dict_green_doc = self.get_info_docs()
+        list_keys_docs = self.return_keys_search_docs_green()
+        list_keys_docs.append('Nome_Documento')
+        list_docs_ok = list()
+        list_docs_green = list()
+        list_docs_not_in_green = list()
+        list_docs_not_valid = list()
         for key, nome_doc in dict_dir.items():
             name_file = key.split("\\")[-1]
-            dict_green_doc = self.get_info_docs(name_file)
+            doc_is_in_green = False
+            for dict_doc in dict_green_doc:
+                for key_doc in list_keys_docs:
+                    if key_doc in dict_doc.keys():
+                        print(dict_doc['Nome_Documento'])
+                        if dict_doc[key_doc] == name_file:
+                            list_docs_green.append((name_file, dict_doc, nome_doc, ))
+                            doc_is_in_green = True
+                            break
+                if doc_is_in_green:
+                    break
+
+        for name_file, list_files, dict_doc in list_docs_green:
+
+            print(dict_doc)
 
         raise ('')
+
+    def verify_if_doc_is_os(self, name_template, dict_info_doc, list_files):
+
+        TbTemplates.objects.filter()
+        TbCamposMapeadosTemplate.objects.filter()
+        pass
+
+    def return_keys_search_docs_green(self):
+        list_objs_id_gd = TbIdGreendocs.objects.filter(tb_idgreen_id_projeto__projeto_cod=self.projeto)
+        return [i.tb_idgreen_nome_campo for i in list_objs_id_gd]
+
+    def return_keys_templates_maps(self):
+        return [i.tb_cmt_nome_green for i in TbCamposMapeadosTemplate.objects.all()]
 
     def return_dict_docs(self):
         dict_dir = dict()
@@ -1433,10 +1467,11 @@ class A1FerRobodoc(ProgressTask):
                     dict_dir.update({basename: [ospath.join(self.path, file) for file in listdir(self.path) if basename == ospath.splitext(file)[0]]})
         return dict_dir
 
-    def get_info_docs(self, name_file):
+    def get_info_docs(self):
         #url = f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}"
-        list_objs_id_gd = TbIdGreendocs.objects.filter(tb_idgreen_id_projeto__projeto_cod=self.projeto)
-        url = f"https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}&camposPesquisa=%7B%27Numero_da_OS%27:%272252%27%7D&colunasRetorno=N_Template,Numero_do_cliente,Finalidade_do_documento{','.join([i.tb_idgreen_nome_campo for i in list_objs_id_gd])}"
+        list_keys_search_docs_green = self.return_keys_search_docs_green()
+        list_campos_mapeados_template = self.return_keys_templates_maps()
+        url = f"https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}&camposPesquisa=" + "{}" + f"&colunasRetorno=N_Template,Numero_do_cliente,Finalidade_do_documento{','.join(list_keys_search_docs_green)}{','.join(list_campos_mapeados_template)}"
         request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
         log_documentacao_request(url, 'GET', DEVEL)
         # Verifica se o nome do documento não está no numero do cliente, na tag ou no Nome original.
@@ -1446,8 +1481,7 @@ class A1FerRobodoc(ProgressTask):
             if not request1.json():
                 return None
             else:
-                a = request1.json()
-                return a
+                return request1.json()
 
     def upload_files(self, user, observation):
         """
