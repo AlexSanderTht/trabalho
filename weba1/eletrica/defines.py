@@ -315,6 +315,7 @@ name_block_tipico_quant = 'QUANT'
 name_block_tipico_unid = 'UNID'
 name_block_tipico_coda1 = 'CODA1'
 name_block_tipico_tipi = 'CODIGO'
+name_block_tipico_tipico = 'TIPICO'
 name_block_tipico_rev = 'REVISAO'
 name_block_tipico_numdoc = 'NUMDOC'
 name_block_numero_template = 'NUMERO_TEMPLATE'
@@ -324,7 +325,7 @@ list_itens_block_tipico = [name_bloco_tipico_item, name_block_tipico_desc, name_
                            name_block_tipico_unid, name_block_tipico_coda1]
 
 list_itens_block_externo_tipico = [name_block_tipico_quant, name_block_tipico_tipa1, name_block_numero_template]
-list_itens_block_externo_tipico_old = [name_block_tipico_quant, name_block_tipico_tipi, name_block_tipico_desc, name_block_tipico_rev]
+list_itens_block_externo_tipico_old = [name_block_tipico_quant, name_block_tipico_tipico, name_block_tipico_desc, name_block_tipico_rev]
 
 num_client_dwg = 'NÚMERO_CLIENTE'
 detalhes_tipicos_dwg = 'DETALHES_TIPICOS'
