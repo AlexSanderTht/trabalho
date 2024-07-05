@@ -149,9 +149,17 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
                                                 for attrib in entity.GetAttributes() if
                                                 attrib.TagString in list_itens_block_externo_tipico]
 
+                        list_valid_block_ext_old = [attrib.TagString
+                                                for attrib in entity.GetAttributes() if
+                                                attrib.TagString in list_itens_block_externo_tipico_old]
+
                         block_externo_is_valid = True
                         if not all(x in list_valid_block_ext for x in list_itens_block_externo_tipico):
                             block_externo_is_valid = False
+
+                        block_externo_old_is_valid = True
+                        if not all(x in list_valid_block_ext_old for x in list_itens_block_externo_tipico_old):
+                            block_externo_old_is_valid = False
 
                         if block_tipico_is_valid:
                             key = None
@@ -175,7 +183,7 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
                             else:
                                 dict_erros[name_file] = "Problema com a chave CODA1 no bloco linha desse típico!"
 
-                        if block_externo_is_valid:
+                        if block_externo_is_valid or block_externo_old_is_valid:
                             for attrib in entity.GetAttributes():
                                 if attrib.TagString == name_block_tipico_quant:
                                     dict_quant_total[name_file] = attrib.TextString  # Joga os valores de QUANT para a lista
@@ -275,9 +283,18 @@ def meterials_from_dwg(acad_obj: CadControl, path_dwg):
                     list_valid_block_ext = [attrib.TagString
                                             for attrib in entity.GetAttributes() if attrib.TagString in list_itens_block_externo_tipico]
 
+                    list_valid_block_ext_old = [attrib.TagString
+                                            for attrib in entity.GetAttributes() if
+                                            attrib.TagString in list_itens_block_externo_tipico_old]
+
+
                     block_externo_is_valid = True
                     if not all(x in list_valid_block_ext for x in list_itens_block_externo_tipico):
                         block_externo_is_valid = False
+
+                    block_externo_old_is_valid = True
+                    if not all(x in list_valid_block_ext_old for x in list_itens_block_externo_tipico):
+                        block_externo_old_is_valid = False
 
                     if block_tipico_is_valid:
                         quant = ''
@@ -297,7 +314,7 @@ def meterials_from_dwg(acad_obj: CadControl, path_dwg):
                             else:
                                 dict_materials[material] = convert_to_float(quant)
 
-                    if block_externo_is_valid:
+                    if block_externo_is_valid or block_externo_old_is_valid:
                         for attrib in entity.GetAttributes():
                             if attrib.TagString == 'QUANT':
                                 mult = attrib.TextString

@@ -324,6 +324,7 @@ list_itens_block_tipico = [name_bloco_tipico_item, name_block_tipico_desc, name_
                            name_block_tipico_unid, name_block_tipico_coda1]
 
 list_itens_block_externo_tipico = [name_block_tipico_quant, name_block_tipico_tipa1, name_block_numero_template]
+list_itens_block_externo_tipico_old = [name_block_tipico_quant, name_block_tipico_tipi, name_block_tipico_desc, name_block_tipico_rev]
 
 num_client_dwg = 'NÚMERO_CLIENTE'
 detalhes_tipicos_dwg = 'DETALHES_TIPICOS'
