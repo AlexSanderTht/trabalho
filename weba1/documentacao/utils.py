@@ -331,7 +331,7 @@ def cad_plans(id_temp, dict_plans):
 
 def create_crops_in_image(tmp_img_path, img_path, template_obj: TbTemplates):
     image = cv2.imread(tmp_img_path)
-    list_crops = [(i.crop_x1, i.crop_y1, i.crop_x2, i.crop_y2 ) for i in TbCrops.objects.filter(id_template=template_obj)]
+    list_crops = [(i.crop_x1, i.crop_y1, i.crop_x2, i.crop_y2) for i in TbCrops.objects.filter(id_template=template_obj)]
     # red color in BGR
     color = (0, 0, 255)
     # Line thickness of 2 px

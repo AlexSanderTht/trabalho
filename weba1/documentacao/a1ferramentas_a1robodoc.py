@@ -32,7 +32,7 @@ from celery import shared_task
 from celery._state import _task_stack
 from celery_progress.backend import ProgressRecorder
 from django.utils import timezone
-
+from .defines import *
 from .a1ferramentas_a1verify import a1_verify
 from engenharia.convertdocs import convert_pdf_jpeg, dwg_to_pdf, convert_docx_pdf
 from .utils import new_report, new_document, update_report, verify_doc_version, block_robodoc_verify
@@ -43,6 +43,7 @@ from weba1.password import grendocs_user, grendocs_password, email_documentacao,
 from weba1.settings import DEVEL
 from .models import *
 from time import sleep
+from a1hub.models import TbServiceOrder
 
 #ambiente = 'a1.hom.greendocs.net'
 #ambiente = 'greendocs.a1.ind.br'
@@ -1419,13 +1420,14 @@ class A1FerRobodoc(ProgressTask):
         list_docs_green = list()
         list_docs_not_in_green = list()
         list_docs_not_valid = list()
+
         for key, nome_doc in dict_dir.items():
             name_file = key.split("\\")[-1]
             doc_is_in_green = False
             for dict_doc in dict_green_doc:
                 for key_doc in list_keys_docs:
                     if key_doc in dict_doc.keys():
-                        print(dict_doc['Nome_Documento'])
+                        print(dict_doc[key_greendocs_nome_documento])
                         if dict_doc[key_doc] == name_file:
                             list_docs_green.append((name_file, dict_doc, nome_doc, ))
                             doc_is_in_green = True
@@ -1433,14 +1435,27 @@ class A1FerRobodoc(ProgressTask):
                 if doc_is_in_green:
                     break
 
-        for name_file, list_files, dict_doc in list_docs_green:
+        for name_file, dict_doc, list_files in list_docs_green:
+            if (key_greendocs_numero_os in dict_doc) and (key_greendocs_num_template in dict_doc):
+                obj_so = TbServiceOrder.objects.filter(tb_so_num=dict_doc[key_greendocs_numero_os])
+                obj_so = obj_so[first_element_queryset]
+                obj_template = TbTemplates.objects.filter(template_os=obj_so.pk, template_nome=dict_doc[key_greendocs_num_template])
+                if obj_template.exists():
+                    obj_template = obj_template[first_element_queryset]
+                    filter_all_crops = TbCrops.objects.filter(id_template=obj_template)
 
-            print(dict_doc)
+
+                else:
+                    print("Enviar  email documentação da ausencia de templetes no ferramentas")
+            else:
+                print("Enviar  email documentação da ausencia de chaves no Greendocs")
 
         raise ('')
 
-    def verify_if_doc_is_os(self, name_template, dict_info_doc, list_files):
+    def get_info_campos_files(self, list_files, list_crops):
+        pass
 
+    def verify_if_doc_is_os(self, name_template, dict_info_doc, list_files):
         TbTemplates.objects.filter()
         TbCamposMapeadosTemplate.objects.filter()
         pass
@@ -1471,7 +1486,7 @@ class A1FerRobodoc(ProgressTask):
         #url = f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}"
         list_keys_search_docs_green = self.return_keys_search_docs_green()
         list_campos_mapeados_template = self.return_keys_templates_maps()
-        url = f"https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}&camposPesquisa=" + "{}" + f"&colunasRetorno=N_Template,Numero_do_cliente,Finalidade_do_documento{','.join(list_keys_search_docs_green)}{','.join(list_campos_mapeados_template)}"
+        url = f"https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}&camposPesquisa=" + "{}" + f"&colunasRetorno=Numero_da_OS,N_Template,Numero_do_cliente,Finalidade_do_documento{','.join(list_keys_search_docs_green)}{','.join(list_campos_mapeados_template)}"
         request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
         log_documentacao_request(url, 'GET', DEVEL)
         # Verifica se o nome do documento não está no numero do cliente, na tag ou no Nome original.
