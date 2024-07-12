@@ -293,7 +293,7 @@ def meterials_from_dwg(acad_obj: CadControl, path_dwg):
                         block_externo_is_valid = False
 
                     block_externo_old_is_valid = True
-                    if not all(x in list_valid_block_ext_old for x in list_itens_block_externo_tipico):
+                    if not all(x in list_valid_block_ext_old for x in list_itens_block_externo_tipico_old):
                         block_externo_old_is_valid = False
 
                     if block_tipico_is_valid:
