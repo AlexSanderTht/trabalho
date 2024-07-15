@@ -579,7 +579,8 @@ async function CriarTabelaSistemasFlex()
 }
 async function CriarOpcoes()
 {
-    // TODO: Lista de pessoas da flex, filtrar só quem está na OS
+    // TODO: 
+    // [] Lista de pessoas da flex, filtrar só quem está na OS
     
     var Usuarios = await GetUsuariosActiveOS2(OS) // recebe os usuários ativos na OS atual
     var User

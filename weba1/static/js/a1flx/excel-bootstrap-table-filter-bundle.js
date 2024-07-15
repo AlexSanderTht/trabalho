@@ -366,6 +366,7 @@ $$1.fn.excelTableFilter.options = {};
                     let td13 = document.createElement('td');
                     let td14 = document.createElement('td');
                     let td15 = document.createElement('td');
+                    let td16 = document.createElement('td');
                     thead.appendChild(tr);
                     tb.appendChild(thead);
                     Rodape.appendChild(tb)
@@ -384,11 +385,12 @@ $$1.fn.excelTableFilter.options = {};
                     tr.appendChild(td13);
                     tr.appendChild(td14);
                     tr.appendChild(td15);
+                    tr.appendChild(td16);
                     tr.style.backgroundColor = "gray";
-                    let DivScr = document.createElement('td');
-                    DivScr.appendChild(document.createTextNode(""));
-                    tr.appendChild(DivScr);
-                    DivScr.style.width = "16.5px"
+                    // let DivScr = document.createElement('td');
+                    // DivScr.appendChild(document.createTextNode(""));
+                    // tr.appendChild(DivScr);
+                    // // DivScr.style.width = "16.5px"
                     var LinhasTotais = 0;
                     var LinhasCalculadas = 0;
                     var TotalHoras = 0.0;
@@ -406,7 +408,7 @@ $$1.fn.excelTableFilter.options = {};
                     td3.style.color = "white";
                     td4.innerHTML = LinhasCalculadas;
                     td4.style.color = "white";
-                    td13.innerHTML = (Math.round(TotalHoras * 10) / 10);;
+                    td13.innerHTML = (Math.round(TotalHoras * 100) / 100);;
                     td13.style.color = "white";
                     td1.onmouseover = function () {
                         this.style.color = "black";
