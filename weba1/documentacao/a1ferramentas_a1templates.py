@@ -14,7 +14,7 @@ from pandas import ExcelFile
 from datetime import datetime
 
 from .utils import cad_templates
-from engenharia.convertdocs import convert_pdf_jpeg, convert_docx_pdf, dwg_to_pdf
+from engenharia.convertdocs import convert_pdf_jpeg, convert_pdf_jpeg_2, convert_pdf_jpeg_3, convert_docx_pdf, dwg_to_pdf
 from weba1.password import grendocs_user, grendocs_password
 from weba1.settings import DEVEL
 from documentacao.utils import log_documentacao_request
@@ -23,7 +23,45 @@ import os
 from celery_progress.backend import ProgressRecorder
 from time import sleep
 from .models import *
-import cv2
+
+
+def file_to_image(file_path):
+    img_template = ''
+    if '.dwg' in file_path:
+        pdf = dwg_to_pdf(file_path, model_pass=True)  # Converte o dwg enviado para pdf e depois para imagem
+        img_template = convert_pdf_jpeg(pdf[0], True)  # Converte o primeiro arquivo para jpeg
+    elif '.pdf' in file_path:
+        img_template = convert_pdf_jpeg(file_path, True)  # Converte para arquivo jpeg
+    elif '.jpeg' in file_path or '.PNG' in file_path or '.jpg' in file_path or '.png' in file_path:
+        img_template = file_path
+    elif '.docx' in file_path:
+        pdf = convert_docx_pdf(file_path)
+        img_template = convert_pdf_jpeg(pdf, True)
+    elif '.xls' in file_path:  # Se for uma planilha
+        img_template = file_path
+        temp_type = 'plan'
+
+    return img_template
+
+
+def file_to_pdf(file_path):
+    img_template = ''
+    pdf = ''
+    if '.dwg' in file_path:
+        pdf = dwg_to_pdf(file_path, model_pass=True)  # Converte o dwg enviado para pdf e depois para imagem
+        pdf = pdf[0]
+        #img_template = convert_pdf_jpeg_3(pdf[0], True)  # Converte o primeiro arquivo para jpeg
+    elif '.pdf' in file_path:
+        pdf = file_path
+    elif '.docx' in file_path:
+        pdf = convert_docx_pdf(file_path)
+        pdf = pdf[0]
+    elif '.xls' in file_path:  # Se for uma planilha
+        img_template = file_path
+        temp_type = 'plan'
+
+    return pdf
+
 
 @shared_task(bind=True, name='a1templates.criacao_template')
 def cria_template(self, os_templates, path, debug=False):
@@ -41,20 +79,8 @@ def cria_template(self, os_templates, path, debug=False):
             progress.set_progress(index + 1, len(path), f"Criando template do arquivo: {file_name}")
             sleep(2)
         temp_type = 'img'  # Tipo padrão é imagem
-        img_template = ''  # Nome vazio para o documento
-        if '.dwg' in file:
-            pdf = dwg_to_pdf(file, model_pass=True)  # Converte o dwg enviado para pdf e depois para imagem
-            img_template = convert_pdf_jpeg(pdf[0], True)  # Converte o primeiro arquivo para jpeg
-        elif '.pdf' in file:
-            img_template = convert_pdf_jpeg(file, True)  # Converte para arquivo jpeg
-        elif '.jpeg' in file or '.PNG' in file or '.jpg' in file or '.png' in file:
-            img_template = file
-        elif '.docx' in file:
-            pdf = convert_docx_pdf(file)
-            img_template = convert_pdf_jpeg(pdf, True)
-        elif '.xls' in file:  # Se for uma planilha
-            img_template = file
-            temp_type = 'plan'
+        img_template = file_to_image(file)  # Nome vazio para o documento
+
         index_temp = str(img_template).index('Temp')
         sub_dir_img_template = img_template[:index_temp]
         # Cria o caminho para armazenar o template em questão
