@@ -5,6 +5,7 @@
 <title>Robodoc</title>
 <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.7.0/css/all.css" integrity="sha384-lZN37f5QGtY3VHgisS14W3ExzMWZxybE1SJSEsQp9S+oqd12jhcu+A56Ebc1zFSJ" crossorigin="anonymous">
 <script src='https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.4.0/dropzone.js' type='text/javascript'></script>
+<script src="{% static 'js/documentacao/documentacao.js' %}"></script>
 <style type="text/css">
     .sortable {
       padding: 0;
@@ -73,24 +74,30 @@
                         <div id="nav-tab-card" class="tab-pane fade show active">
                             <form role="form" id="form-aux">
                                 <div class="form-group">
-                                <label for="ambiente">Selecione o ambiente:</label>
-                                <select id="ambiente" name="projeto" class="form-control">
-                                        <option value="0" title="0" selected onclick="FilterTipoDocumento({})">---</option>
-                                    {% for proj_cod, proj_name, dict_tipo_documento in projects %}
-                                        <option value="{{ proj_cod }}" onclick="FilterTipoDocumento({{dict_tipo_documento}})" >{{ proj_name }}</option>
-                                    {% endfor %}
-                                </select>
-                                <label for="tipo-doc">Selecione o tipo de documento:</label>
-                                <select id="tipo-doc" name="tipo_item" class="form-control">
-                                    <option value="0" title="0" selected>---</option>
-                                </select>
-                                <label for="obs"> Observação: </label>
-                                <input type="text" id="obs" name="obs"  class="form-control" placeholder="Observação para o envio dos documentos.";>
-                                </div>
+                                    <label for="ambiente">Selecione o ambiente:</label>
+                                    <select id="ambiente" name="projeto" class="form-control" >
+                                            <option value="0" title="0" selected onclick="FilterTipoDocumento()">---</option>
+                                        {% for proj_cod, proj_name, dict_tipo_documento in projects %}
+                                            <option value="{{ proj_cod }}"  onclick="FilterTipoDocumento()">{{ proj_name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <label for="tipo-doc">Selecione o tipo de documento:</label>
+                                    <select id="tipo-doc" name="tipo_item" class="form-control">
+                                        <option value="0" title="0" selected>---</option>
+                                    </select>
 
-                                <div id="id_select" class="form-group">
-                                    <input type="radio" name="button" value="upload" checked><span class = "label-style text-uppercase font-weight-bold" >Enviar</span><br>
-                                </div>
+                                    <label for="os_doc">Selecione a Os do(s) documento(s):</label>
+                                    <select id="os_doc" name="os_doc" class="form-control">
+                                        <option value="0" title="0" selected>---</option>
+                                    </select>
+
+                                    <label for="obs"> Observação: </label>
+                                    <input type="text" id="obs" name="obs"  class="form-control" placeholder="Observação para o envio dos documentos.";>
+                                    </div>
+
+                                    <div id="id_select" class="form-group">
+                                        <input type="radio" name="button" value="upload" checked><span class = "label-style text-uppercase font-weight-bold" >Enviar</span><br>
+                                    </div>
                             </form>
                             <div style="margin-left: 0px; margin-right: 0px" ><!-- barra de progresso -->
                                 {% include '../dropzone_bar.html' %}
@@ -194,7 +201,22 @@
 
     function dropzone_trigger(){
         document.getElementById('agua-modal-task').style.display='none';
+        let ambiente = document.getElementById('ambiente').selectedOptions[0].value
+        let tipo_item = document.getElementById('tipo-doc').selectedOptions[0].value
+        let os_doc = document.getElementById('os_doc').selectedOptions[0].value
 
+        if(ambiente === '0'){
+            swalAlert_DOC('Problema no Formulário', 'Falta preenchimento do Ambiente', 'error', false)
+            return
+        }
+        if(tipo_item === '0'){
+            swalAlert_DOC('Problema no Formulário', 'Falta preenchimento do tipo de documento', 'error', false)
+            return
+        }
+        if(os_doc === '0'){
+            swalAlert_DOC('Problema no Formulário', 'Falta preenchimento do tipo de documento', 'error', false)
+            return
+        }
         myDropzone.on("sending", function (file, xhr, formData) {
         let formData2 = new FormData($("#form-aux")[0]);
         for (var pair of formData2.entries()) {
@@ -204,10 +226,42 @@
         myDropzone.processQueue();
     }
 
-    function FilterTipoDocumento(dict_tipo_item){
+    function FilterTipoDocumento(){
+        let csrftoken = document.getElementsByName("csrfmiddlewaretoken")
+        let id_projeto = document.getElementById('ambiente').selectedOptions[0].value
+        $.ajax({
+            url : "/app/documentacao/get_tipo_item/", // the endpoint
+            type : "GET", // http method
+            headers: {'X-CSRFToken': csrftoken[0].value},
+            dataType : "json",
+            data : {'id_projeto': id_projeto}, // data sent with the post request
+
+            // handle a successful response
+            success : function(data) {
+                let list_os = data['list_os']
+                let list_tipo_item = data['list_tipo_item']
+                FillOs(list_os)
+                FillTipoItem(list_tipo_item)
+            },
+            // handle a non-successful response
+            error : function(xhr,errmsg,err) {
+                console.log(errmsg)
+                 // add the error to the dom
+            }
+        });
+    }
+    function FillOs(list_os){
+        let os_list = '<option value="0" title="0" selected>---</option>'
+        for(const key in list_os) {
+            os_list += `<option value="${list_os[key]}">${list_os[key]}</option>`
+        }
+        document.getElementById('os_doc').innerHTML = os_list
+    }
+
+    function FillTipoItem(list_tipo_item){
         let option_tipo_doc = '<option value="0" title="0" selected>---</option>'
-        for(const key in dict_tipo_item) {
-            option_tipo_doc += `<option value="${key}">${dict_tipo_item[key]}</option>`
+        for(const key in list_tipo_item) {
+            option_tipo_doc += `<option value="${key}">${list_tipo_item[key]}</option>`
         }
         document.getElementById('tipo-doc').innerHTML = option_tipo_doc
     }

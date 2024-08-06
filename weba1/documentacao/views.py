@@ -76,21 +76,31 @@ class VerifiedRoboDoc(View):
         user_info = request.session.get('user_info')
         path = upload([file for key, file in request.FILES.items()])
         tipo_item = int(request.POST.get('tipo_item'))
+        os_doc = int(request.POST.get('os_doc'))
         projeto = int(request.POST.get('projeto'))
         if not tipo_item or not tipo_item:
             return JsonResponse({'task_id': '0'})
         button = request.POST.get('button')
         observation = request.POST.get('obs')
         if button == 'verify':
-            task = task_check_files.delay(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path)
+            task = task_check_files.delay(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path, os_doc=os_doc)
             save_task_user_id(task)
         else:
-            rb = A1FerRobodoc(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path, template_validation=True)
+            rb = A1FerRobodoc(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path, template_validation=True, os_doc=os_doc)
             task = rb.upload_files(user_info, 'False')
-            #task = task_upload_files.delay(user_info, observation, tipo_item=tipo_item, projeto=projeto, path=path, template_validation=True)
+            #task = task_upload_files.delay(user_info, observation, tipo_item=tipo_item, projeto=projeto, path=path, template_validation=True, os_doc=os_doc)
             #save_task_user_id(task)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
+
+
+class GetTipoItem(View):
+
+    def get(self, request):
+        id_projeto = int(request.GET.get('id_projeto'))
+        list_tipo_item = {i.num: i.desc for i in TbTipoItem.objects.filter(id_projeto__projeto_cod=id_projeto)}
+        list_os = {TbServiceOrder.objects.get(pk=i.tb_osp_id_service_order).pk: TbServiceOrder.objects.get(pk=i.tb_osp_id_service_order).tb_so_num for i in DocumentacaoTbosprojects.objects.filter(tb_osp_id_projeto__projeto_cod=id_projeto, tb_osp_status='ATIVO')}
+        return JsonResponse({'list_tipo_item': list_tipo_item, 'list_os': list_os})
 
 
 class ListDoc(View):
