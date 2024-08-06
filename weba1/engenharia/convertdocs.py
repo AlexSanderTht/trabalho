@@ -1,13 +1,15 @@
-from win32com.client import Dispatch
-from comtypes import CoInitialize, client
+from datetime import datetime
 from os import listdir, path as ospath
+
 from PyPDF2 import PdfFileWriter, PdfFileReader
-from celery import shared_task
 from a1hub.utils import create_path, zip_path
+from celery import shared_task
 from celery_progress.backend import ProgressRecorder
+from comtypes import CoInitialize, client
 from pdf2image import convert_from_path
 from pdfrw import PdfReader, PdfWriter
-from datetime import datetime
+from win32com.client import Dispatch
+import pypdfium2 as pdfium
 
 
 base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
@@ -174,6 +176,57 @@ def settings_pdf(inpfn):
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
 def convert_pdf_jpeg(self, pdf, modo=False, last_page=None):
+    """
+    Recebe um pdf e retorna o caminho do arquivo convertido em imagem (JPEG)
+    """
+
+    pages = convert_from_path(pdf, poppler_path=poppler_path, single_file=modo, last_page=last_page, dpi=1200)  # Converte pdf para imagem
+    pg = 0
+    arq_pgs = []  # lista das páginas do arquivo
+    for page in pages:
+        pg += 1  # Incrementa a página
+        fileimg = pdf.replace(pdf[-4:], f'_{pg}.jpeg')  # Cria a imagem da página 'c'
+        arq_pgs.append(fileimg)  # Adiciona página às páginas do arquivo
+        page.save(fileimg, "JPEG")
+        if modo: #Se o modo for ativado, retorna só a primeira página do arquivo
+            return fileimg #Faz só a primeira página
+
+    return arq_pgs #Retorna o caminho completo
+
+@shared_task(bind=True, max_retries=2, default_retry_delay=5)
+def convert_pdf_jpeg_2(self, pdf, modo=False):
+    pdf_new = pdfium.PdfDocument(pdf)
+    arq_pgs = []  # lista das páginas do arquivo
+    for n_page in range(0, len(pdf_new)):
+        page = pdf_new.get_page(n_page)
+        pil_image = page.render(
+            scale=3000 / 72
+        ).to_pil()
+        fileimg = pdf.replace(pdf[-4:], f'_{n_page}.jpeg')  # Cria a imagem da página 'c'
+        arq_pgs.append(fileimg)  # Adiciona página às páginas do arquivo
+        pil_image.save(fileimg, "JPEG")
+        if modo: #Se o modo for ativado, retorna só a primeira página do arquivo
+            return fileimg #Faz só a primeira página
+    return arq_pgs #Retorna o caminho completo
+
+
+@shared_task(bind=True, max_retries=2, default_retry_delay=5)
+def convert_pdf_jpeg_3(self, pdf, modo=False, last_page=None):
+    pages = convert_from_path(pdf, poppler_path=poppler_path, single_file=modo, last_page=last_page, dpi=1600)  # Converte pdf para imagem
+    pg = 0
+    arq_pgs = []  # lista das páginas do arquivo
+    for page in pages:
+        pg += 1  # Incrementa a página
+        fileimg = pdf.replace(pdf[-4:], f'_{pg}.eps')  # Cria a imagem da página 'c'
+        arq_pgs.append(fileimg)  # Adiciona página às páginas do arquivo
+        page.save(fileimg, "EPS")
+        if modo: #Se o modo for ativado, retorna só a primeira página do arquivo
+            return fileimg #Faz só a primeira página
+
+    return arq_pgs #Retorna o caminho completo
+
+
+def convert_pdf_png(self, pdf, modo=False, last_page=None):
     """
     Recebe um pdf e retorna o caminho do arquivo convertido em imagem (JPEG)
     """

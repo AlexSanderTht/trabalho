@@ -32,10 +32,10 @@ from celery import shared_task
 from celery._state import _task_stack
 from celery_progress.backend import ProgressRecorder
 from django.utils import timezone
-
+from .defines import *
 from .a1ferramentas_a1verify import a1_verify
 from engenharia.convertdocs import convert_pdf_jpeg, dwg_to_pdf, convert_docx_pdf
-from .utils import new_report, new_document, update_report, verify_doc_version, block_robodoc_verify
+from .utils import new_report, new_document, update_report, verify_doc_version, block_robodoc_verify, copy_temp_path, convert_image_to_base64
 from a1hub.utils import ProgressTask, create_path, save_task_user_id
 from documentacao.utils import log_documentacao_request
 from a1hub.models import TbPerson
@@ -43,6 +43,14 @@ from weba1.password import grendocs_user, grendocs_password, email_documentacao,
 from weba1.settings import DEVEL
 from .models import *
 from time import sleep
+from a1hub.models import TbServiceOrder
+from .a1ferramentas_a1templates import file_to_image, file_to_pdf
+from PIL import Image
+Image.MAX_IMAGE_PIXELS = None
+import PIL, sys
+from PyPDF2 import PdfFileWriter, PdfFileReader
+
+
 
 #ambiente = 'a1.hom.greendocs.net'
 #ambiente = 'greendocs.a1.ind.br'
@@ -70,6 +78,7 @@ class A1FerRobodoc(ProgressTask):
         if kwargs:
             self.__task = False
             self.tipo_item = kwargs.get('tipo_item')  # pega tipo item  para tratar documento no greendocs
+            self.os_doc = kwargs.get('os_doc')  # pega a OS para tratar o documento
             greendocs = kwargs.get('greendocs', 1)  # Ambiente de homologação
             self.projeto = kwargs.get('projeto')  # recebe o projeto (ambiente)
             self.path = kwargs.get('path', None)  # recebe caminho arquivo no servidor
@@ -93,6 +102,7 @@ class A1FerRobodoc(ProgressTask):
         self.progress = ProgressRecorder(self)  # Inicia a barra de tarefas
         self.start_task()  # inicia a tarefa
         self.tipo_item = kwargs.get('tipo_item')  # pega tipo item  para tratar documento no greendocs
+        self.os_doc = kwargs.get('os_doc')
         greendocs = kwargs.get('greendocs', 1)  # Ambiente de homologação
         self.projeto = kwargs.get('projeto')  # recebe o projeto (ambiente)
         self.path = kwargs.get('path', None)  # recebe caminho arquivo no servidor
@@ -1412,11 +1422,113 @@ class A1FerRobodoc(ProgressTask):
 
     def vefify_docs(self):
         dict_dir = self.return_dict_docs()
+        dict_green_doc = self.get_info_docs()
+        list_keys_docs = self.return_keys_search_docs_green()
+        list_keys_docs.append('Nome_Documento')
+        list_docs_ok = list()
+        list_docs_green = list()
+        list_docs_not_in_green = list()
+        list_docs_not_valid = list()
+        img_scale = 3000 / 72
         for key, nome_doc in dict_dir.items():
             name_file = key.split("\\")[-1]
-            dict_green_doc = self.get_info_docs(name_file)
+            doc_is_in_green = False
+            for dict_doc in dict_green_doc:
+                for key_doc in list_keys_docs:
+                    if key_doc in dict_doc.keys():
+                        print(dict_doc[key_greendocs_nome_documento])
+                        if dict_doc[key_doc] == name_file:
+                            list_docs_green.append((name_file, dict_doc, nome_doc, ))
+                            doc_is_in_green = True
+                            break
+                if doc_is_in_green:
+                    break
+        email_body = ''
+        for name_file, dict_doc, list_files in list_docs_green:
+            if (key_greendocs_numero_os in dict_doc) and (key_greendocs_num_template in dict_doc):
+                obj_so = TbServiceOrder.objects.filter(tb_so_num=dict_doc[key_greendocs_numero_os])
+                obj_so = obj_so[first_element_queryset]
+                obj_template = TbTemplates.objects.filter(template_os=obj_so.pk, template_nome=dict_doc[key_greendocs_num_template])
+                if obj_template.exists():
+                    obj_template = obj_template[first_element_queryset]
+                    filter_all_crops = TbCrops.objects.filter(id_template=obj_template)
+                    for index_files, file in enumerate(list_files):
+                        tmp_path = create_path()
+                        temp_file = copy_temp_path(file)
+                        path_pdf_file = file_to_pdf(temp_file)
+                        file_pdf = open(path_pdf_file, 'rb')
+                        input_pdf = PdfFileReader(file_pdf)
+                        input_pdf_x, input_pdf_y = input_pdf.getPage(0).cropBox.getUpperLeft()
+
+                        #img_obj = Image.open(img_file)
+                        for index_crops, obj_crop in enumerate(filter_all_crops):
+                            output_pdf = PdfFileWriter()
+                            p_x1, p_y1, p_x2, p_y2 = obj_crop.crop_x1, obj_crop.crop_y1, obj_crop.crop_x2, obj_crop.crop_y2
+                            new_pdf_upper_left = (input_pdf_x + p_x1 * 0.06, input_pdf_y - p_y1 * 0.06)
+                            new_pdf_lower_right = (input_pdf_x + p_x2 * 0.06, input_pdf_y - p_y2 * 0.06)
+                            page = input_pdf.getPage(0)
+                            page.mediaBox.setUpperLeft(new_pdf_upper_left)
+                            page.mediaBox.setLowerRight(new_pdf_lower_right)
+                            output_pdf.addPage(page)
+
+                            #page.CropBox = RectangleF(float(obj_crop.crop_x1), float(obj_crop.crop_y1), float(max(p_x1, p_x2) - min(p_x1, p_x2)), float(max(p_y1, p_y2) - min(p_y1, p_y2)))
+                            #new_pdf = PdfDocument()
+                            #box_crop = (int(obj_crop.crop_x1), int(obj_crop.crop_y1), int(obj_crop.crop_x2), int(obj_crop.crop_y2))
+                            #cropped = img_obj.crop(box_crop)
+                            cropped_path_for_save = tmp_path + fr'\{index_crops}.pdf'
+                            with open(cropped_path_for_save, "wb") as out_f:
+                                output_pdf.write(out_f)
+                                output_pdf.removeLinks()
+                                output_pdf.removeText()
+                            #cropped.save(cropped_path_for_save, 'PNG')
+
+                            # Insert the cropped page into the new PDF file
+
+                            img_file = file_to_image(cropped_path_for_save)
+                            #cropped_path_for_save = tmp_path + fr'\{index_crops}.jpeg'
+                            text = image_to_string(img_file, lang='por+eng',
+                                                       config='--psm 12 --oem 1')
+                            if text == '':
+                                text = image_to_string(img_file, lang='por+eng',
+                                                       config='--psm 6 --oem 1')
+                            if text == '':
+                                text = image_to_string(img_file,
+                                                           config='--psm 10 --oem 3 -c tessedit_char_whitelist=0123456789')
+                            greendocs_value = ''
+                            if obj_crop.id_campos_gren.tb_cmt_nome_green in dict_doc:
+                                greendocs_value = dict_doc[obj_crop.id_campos_gren.tb_cmt_nome_green]
+                            else:
+                                greendocs_value = f'Não foi achado a chave {obj_crop.id_campos_gren.tb_cmt_nome_green}'
+                            file_name_with_extention = str(file).split('\\')[-1]
+
+                            email_body += f""" 
+                                            <br><br>
+                                            <strong>Arquivo: {file_name_with_extention}</strong><br>
+                                            <strong>Imagem:</strong><br>
+                                            <img src="data:image/png;base64,{convert_image_to_base64(img_file)}" alt="Red dot" /><br>
+                                            <strong>Valor Lido da imagem </strong>: {text}<br>
+                                            <strong>Valor do Greendocs </strong>: {greendocs_value}<br>
+                                            """
+                else:
+                    print("Enviar  email documentação da ausencia de templetes no ferramentas")
+            else:
+                print("Enviar  email documentação da ausencia de chaves no Greendocs")
+
+        self.robodoc_emails(email_body, ['doglas.anjos@a1.com.br, stefany.tortato@a1.com.br'], 'Teste da Ferramenta de verificação')
 
         raise ('')
+
+    def verify_if_doc_is_os(self, name_template, dict_info_doc, list_files):
+        TbTemplates.objects.filter()
+        TbCamposMapeadosTemplate.objects.filter()
+        pass
+
+    def return_keys_search_docs_green(self):
+        list_objs_id_gd = TbIdGreendocs.objects.filter(tb_idgreen_id_projeto__projeto_cod=self.projeto)
+        return [i.tb_idgreen_nome_campo for i in list_objs_id_gd]
+
+    def return_keys_templates_maps(self):
+        return [i.tb_cmt_nome_green for i in TbCamposMapeadosTemplate.objects.all()]
 
     def return_dict_docs(self):
         dict_dir = dict()
@@ -1433,10 +1545,11 @@ class A1FerRobodoc(ProgressTask):
                     dict_dir.update({basename: [ospath.join(self.path, file) for file in listdir(self.path) if basename == ospath.splitext(file)[0]]})
         return dict_dir
 
-    def get_info_docs(self, name_file):
+    def get_info_docs(self):
         #url = f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}"
-        list_objs_id_gd = TbIdGreendocs.objects.filter(tb_idgreen_id_projeto__projeto_cod=self.projeto)
-        url = f"https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}&camposPesquisa=%7B%27Numero_da_OS%27:%272252%27%7D&colunasRetorno=N_Template,Numero_do_cliente,Finalidade_do_documento{','.join([i.tb_idgreen_nome_campo for i in list_objs_id_gd])}"
+        list_keys_search_docs_green = self.return_keys_search_docs_green()
+        list_campos_mapeados_template = self.return_keys_templates_maps()
+        url = f"https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}&camposPesquisa=" + "{"+f'"Numero_da_OS":"{self.os_doc}"'+"}" + f"&colunasRetorno=Numero_da_OS,N_Template,Numero_do_cliente,Finalidade_do_documento,{','.join(list_keys_search_docs_green)},{','.join(list_campos_mapeados_template)}"
         request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
         log_documentacao_request(url, 'GET', DEVEL)
         # Verifica se o nome do documento não está no numero do cliente, na tag ou no Nome original.
@@ -1446,8 +1559,7 @@ class A1FerRobodoc(ProgressTask):
             if not request1.json():
                 return None
             else:
-                a = request1.json()
-                return a
+                return request1.json()
 
     def upload_files(self, user, observation):
         """

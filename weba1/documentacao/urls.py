@@ -21,6 +21,7 @@ urlpatterns = [
     path('tela_controle_campos_green/', CamposMapeadosTemplate.as_view(), name='tela_campos_greendocs'),
     path('tela_controle_os_listdoc/', TelaControleOsListDoc.as_view(), name='tela_controle_listdoc'),
     path('tela_controle_tipo_item/', TelaControleTipoItem.as_view(), name='tela_controle_tipo_item'),
+    path('get_tipo_item/', GetTipoItem.as_view(), name='get_tipo_item'),
     path('tela_controle_projetos/', TelaControleProjetos.as_view(), name='tela_controle_projeto'),
     path('tela_greendocs_id/', IdGreendocs.as_view(), name='tela_controle_greendocs'),
     path('tela_os_projeto/', OsProjeto.as_view(), name='tela_controle_osprojeto'),

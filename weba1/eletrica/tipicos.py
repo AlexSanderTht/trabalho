@@ -1318,6 +1318,7 @@ def register_file_block_insert(self, file, bloco, debug=False):
     Registra os blocos de inserção e transforma eles em imagem para exibição no front
     Parameters
     ----------
+    ----------
     file: Diretorio do arquivo enviado no front
     bloco: Bloco que esse arquivo está sendo inserido
     debug: Controle de debug do celery
