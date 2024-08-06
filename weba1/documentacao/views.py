@@ -86,10 +86,10 @@ class VerifiedRoboDoc(View):
             task = task_check_files.delay(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path, os_doc=os_doc)
             save_task_user_id(task)
         else:
-            rb = A1FerRobodoc(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path, template_validation=True, os_doc=os_doc)
-            task = rb.upload_files(user_info, 'False')
-            #task = task_upload_files.delay(user_info, observation, tipo_item=tipo_item, projeto=projeto, path=path, template_validation=True, os_doc=os_doc)
-            #save_task_user_id(task)
+            #rb = A1FerRobodoc(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path, template_validation=True, os_doc=os_doc)
+            #task = rb.upload_files(user_info, 'False')
+            task = task_upload_files.delay(user_info, observation, tipo_item=tipo_item, projeto=projeto, path=path, template_validation=True, os_doc=os_doc)
+            save_task_user_id(task)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 
