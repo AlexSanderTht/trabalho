@@ -335,3 +335,32 @@ class TbCrops(models.Model):
         managed = False
         db_table = 'documentacao_tb_crops'
         unique_together = (('id_template', 'id_campos_gren'),)
+
+
+class TbRequestDoc(models.Model):
+    tb_req_d_id = models.AutoField(primary_key=True)
+    tb_req_d_id_person = models.IntegerField()
+    tb_req_d_datetime_send = models.DateTimeField()
+    tb_req_d_status = models.CharField(max_length=20, default='NÂO ENVIADO')
+
+    class Meta:
+        managed = False
+        db_table = 'documentacao_tb_request_doc'
+
+
+class TbDocsInRequest(models.Model):
+    tb_docs_in_req_id = models.AutoField(primary_key=True)
+    tb_docs_in_req_id_req_d = models.ForeignKey(TbRequestDoc, models.DO_NOTHING, db_column='tb_docs_in_req_id_req_d')
+    tb_docs_in_req_name_file = models.CharField(max_length=255)
+    tb_docs_in_req_path_to_file = models.TextField()
+    tb_docs_in_req_info_to_verify = models.TextField()
+    tb_docs_in_req_status = models.CharField(max_length=14, default='NÃO VERIFICADO')
+    tb_docs_in_req_datetime_update = models.DateTimeField()
+    tb_docs_in_req_last_modified_id_person = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'documentacao_tb_docs_in_request'
+        unique_together = (('tb_docs_in_req_id_req_d', 'tb_docs_in_req_name_file'),)
+
+

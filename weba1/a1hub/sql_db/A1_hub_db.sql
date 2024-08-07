@@ -611,6 +611,27 @@ CREATE TABLE IF NOT EXISTS documentacao_tb_crops(
     UNIQUE KEY(id_template, id_campos_gren)
 );
 
+CREATE TABLE IF NOT EXISTS documentacao_tb_request_doc(
+    tb_req_d_id INT NOT NULL AUTO_INCREMENT,
+    tb_req_d_id_person INT NOT NULL,
+    tb_req_d_datetime_send TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    tb_req_d_status enum('ENVIADO', 'NÃO ENVIADO') NOT NULL DEFAULT 'NÃO ENVIADO',
+    PRIMARY KEY(tb_req_d_id)
+);
+
+CREATE TABLE IF NOT EXISTS documentacao_tb_docs_in_request(
+    tb_docs_in_req_id INT NOT NULL AUTO_INCREMENT,
+    tb_docs_in_req_id_req_d INT NOT NULL,
+    tb_docs_in_req_name_file varchar(255) NOT NULL,
+    tb_docs_in_req_path_to_file text NOT NULL,
+    tb_docs_in_req_info_to_verify text NOT NULL,
+    tb_docs_in_req_status ENUM('NÃO VERIFICADO', 'APROVADO', 'REPROVADO') not null DEFAULT 'NÃO VERIFICADO',
+    tb_docs_in_req_datetime_update TIMESTAMP NOT NULL ON UPDATE CURRENT_TIMESTAMP,
+    tb_docs_in_req_last_modified_id_person INT NOT NULL,
+    PRIMARY KEY(tb_docs_in_req_id),
+    foreign key (tb_docs_in_req_id_req_d) references documentacao_tb_request_doc(tb_req_d_id),
+    UNIQUE KEY(tb_docs_in_req_id_req_d, tb_docs_in_req_name_file)
+);
 
 CREATE TABLE IF NOT EXISTS tb_gerente_unidades_glpi(
     tb_und_id INT NOT NULL AUTO_INCREMENT,
