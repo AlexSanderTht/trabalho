@@ -8,6 +8,7 @@ Pytesseract:
 https://stackoverflow.com/questions/44619077/pytesseract-ocr-multiple-config-options
 
 """
+import os
 import smtplib  # ssl #Permite envio automágico de emails
 import ssl
 from email.mime.multipart import MIMEMultipart
@@ -1420,38 +1421,49 @@ class A1FerRobodoc(ProgressTask):
         tipo_doc = response_doc.get('Tipo_de_documento', '-')
         return nome_doc, num_rev, nome_atividade, num_os, disciplina, tipo_doc
 
-    def vefify_docs(self):
+    def vefify_docs(self, user):
         dict_dir = self.return_dict_docs()
         dict_green_doc = self.get_info_docs()
         list_keys_docs = self.return_keys_search_docs_green()
         list_keys_docs.append('Nome_Documento')
-        list_docs_ok = list()
         list_docs_green = list()
-        list_docs_not_in_green = list()
-        list_docs_not_valid = list()
-        img_scale = 3000 / 72
+        tam = len(dict_dir)
+        c = 0
+        if self.__task:
+            self.new_progress(tam)
+            self.update_progress(c, 'Carregando arquivos')
+        dict_docs_in_greendocs =dict()
         for key, nome_doc in dict_dir.items():
             name_file = key.split("\\")[-1]
             doc_is_in_green = False
+            dict_docs_in_greendocs[name_file] = nome_doc
             for dict_doc in dict_green_doc:
                 for key_doc in list_keys_docs:
                     if key_doc in dict_doc.keys():
                         print(dict_doc[key_greendocs_nome_documento])
                         if dict_doc[key_doc] == name_file:
                             list_docs_green.append((name_file, dict_doc, nome_doc, ))
+                            dict_docs_in_greendocs.pop(name_file)
                             doc_is_in_green = True
                             break
                 if doc_is_in_green:
                     break
         email_body = ''
-        for name_file, dict_doc, list_files in list_docs_green:
+        for index_f, tuple_fil in enumerate(list_docs_green):
+            name_file, dict_doc, list_files = tuple_fil
             if (key_greendocs_numero_os in dict_doc) and (key_greendocs_num_template in dict_doc):
                 obj_so = TbServiceOrder.objects.filter(tb_so_num=dict_doc[key_greendocs_numero_os])
                 obj_so = obj_so[first_element_queryset]
                 obj_template = TbTemplates.objects.filter(template_os=obj_so.pk, template_nome=dict_doc[key_greendocs_num_template])
+                if self.__task:
+                    self.update_progress(index_f, f'Carregando arquivo {name_file}')
                 if obj_template.exists():
                     obj_template = obj_template[first_element_queryset]
                     filter_all_crops = TbCrops.objects.filter(id_template=obj_template)
+                    verification_body = ''
+                    print(user)
+                    obj_req = create_new_request_doc(user['id_user'])
+
                     for index_files, file in enumerate(list_files):
                         tmp_path = create_path()
                         temp_file = copy_temp_path(file)
@@ -1459,7 +1471,7 @@ class A1FerRobodoc(ProgressTask):
                         file_pdf = open(path_pdf_file, 'rb')
                         input_pdf = PdfFileReader(file_pdf)
                         input_pdf_x, input_pdf_y = input_pdf.getPage(0).cropBox.getUpperLeft()
-
+                        file_name_with_extention = ''
                         #img_obj = Image.open(img_file)
                         for index_crops, obj_crop in enumerate(filter_all_crops):
                             output_pdf = PdfFileWriter()
@@ -1471,18 +1483,11 @@ class A1FerRobodoc(ProgressTask):
                             page.mediaBox.setLowerRight(new_pdf_lower_right)
                             output_pdf.addPage(page)
 
-                            #page.CropBox = RectangleF(float(obj_crop.crop_x1), float(obj_crop.crop_y1), float(max(p_x1, p_x2) - min(p_x1, p_x2)), float(max(p_y1, p_y2) - min(p_y1, p_y2)))
-                            #new_pdf = PdfDocument()
-                            #box_crop = (int(obj_crop.crop_x1), int(obj_crop.crop_y1), int(obj_crop.crop_x2), int(obj_crop.crop_y2))
-                            #cropped = img_obj.crop(box_crop)
                             cropped_path_for_save = tmp_path + fr'\{index_crops}.pdf'
                             with open(cropped_path_for_save, "wb") as out_f:
                                 output_pdf.write(out_f)
                                 output_pdf.removeLinks()
                                 output_pdf.removeText()
-                            #cropped.save(cropped_path_for_save, 'PNG')
-
-                            # Insert the cropped page into the new PDF file
 
                             img_file = file_to_image(cropped_path_for_save)
                             #cropped_path_for_save = tmp_path + fr'\{index_crops}.jpeg'
@@ -1501,7 +1506,7 @@ class A1FerRobodoc(ProgressTask):
                                 greendocs_value = f'Não foi achado a chave {obj_crop.id_campos_gren.tb_cmt_nome_green}'
                             file_name_with_extention = str(file).split('\\')[-1]
 
-                            email_body += f""" 
+                            verification_body += f""" 
                                             <br><br>
                                             <strong>Arquivo: {file_name_with_extention}</strong><br>
                                             <strong>Imagem:</strong><br>
@@ -1509,14 +1514,38 @@ class A1FerRobodoc(ProgressTask):
                                             <strong>Valor Lido da imagem </strong>: {text}<br>
                                             <strong>Valor do Greendocs </strong>: {greendocs_value}<br>
                                             """
+                        create_new_doc_in_request(obj_req, file, file_name_with_extention, verification_body)
+                        email_body += f"""
+                                        <br><br>
+                                        <strong>Arquivo: {name_file}</strong><br>
+                                        <strong>Status:</strong> <strong style="color:green">Documento enviado!</strong> Agora ele passará por valiação da documentação<br>
+                                        """
                 else:
-                    print("Enviar  email documentação da ausencia de templetes no ferramentas")
+                    email_body += f"""
+                                    <br><br>
+                                    <strong>Arquivo: {name_file}</strong><br>
+                                    <strong>Status:</strong> <strong style="color:red">Documento não enviado! </strong> Documentação não cadastrou um template para fazer a verificação<br>
+                                    """
             else:
+                email_body += f"""
+                                <br><br>
+                                <strong>Arquivo: {name_file}</strong><br>
+                                <strong>Status:</strong> <strong style="color:red">Documento não enviado! </strong>Ausência das chaves '{key_greendocs_num_template}' e '{key_greendocs_numero_os}' no Greendocs <br>
+                                """
                 print("Enviar  email documentação da ausencia de chaves no Greendocs")
 
-        self.robodoc_emails(email_body, ['doglas.anjos@a1.com.br, stefany.tortato@a1.com.br'], 'Teste da Ferramenta de verificação')
+        for key, value in dict_dir.items():
+            if key in dict_docs_in_greendocs:
+                email_body += f"""
+                                <br><br>
+                                <strong>Arquivo: {key}</strong><br>
+                                <strong>Status:</strong> <strong style="color:red">Documento não enviado! </strong> Não foi possivel achar esse documento no greendocs com a combinação fornecida<br>
+                                """
 
-        raise ('')
+
+        self.robodoc_emails(email_body, [f'{user["username"]}@a1.com.br', 'documentos@a1.com.br'],
+                           'Ferramenta de Verificação de documentos')
+        #self.robodoc_emails(email_body, ['doglas.anjos@a1.com.br, stefany.tortato@a1.com.br'], 'Teste da Ferramenta de verificação')
 
     def verify_if_doc_is_os(self, name_template, dict_info_doc, list_files):
         TbTemplates.objects.filter()
@@ -1581,7 +1610,7 @@ class A1FerRobodoc(ProgressTask):
         else:
             report_id = 0
         if self.template_validation:
-            self.vefify_docs()
+            self.vefify_docs(user)
         dict_dir = self.return_dict_docs()
         if self.template_validation:
             return None
@@ -1761,9 +1790,37 @@ class A1FerRobodoc(ProgressTask):
             update_report(report_id, tam, ratio_ok, ratio_error, ratio_fail)
         return 'Done'
 
+
+def create_new_request_doc(user_id):
+    obj_req = TbRequestDoc(tb_req_d_id_person=user_id)
+    obj_req.save()
+    path_req = path_for_verified_docs + fr'\{obj_req.pk}'
+    if not os.path.exists(path_req):
+        os.makedirs(path_req)
+    return obj_req
+
+
+def create_new_doc_in_request(obj_req: TbRequestDoc, path_file, file_name, body_content):
+
+    obj_req_doc = TbDocsInRequest(tb_docs_in_req_id_req_d=obj_req, tb_docs_in_req_name_file=file_name,
+                               tb_docs_in_req_path_to_file=file_name, tb_docs_in_req_info_to_verify=body_content,
+                               tb_docs_in_req_last_modified_id_person=obj_req.tb_req_d_id_person)
+
+    obj_req_doc.save()
+    path_req_doc = path_for_verified_docs + fr'\{obj_req.pk}' + fr'\{obj_req_doc.pk}'
+    if not os.path.exists(path_req_doc):
+        os.makedirs(path_req_doc)
+    file_dest = path_req_doc + fr'\{file_name}'
+    copyfile(path_file, file_dest)
+
+    obj_req_doc.tb_docs_in_req_path_to_file = file_dest
+    obj_req.save()
+
+
 @shared_task(bind=True, base=A1FerRobodoc, name='documentacao.a1ferramentas_a1robodoc.check_files', max_retries=2, default_retry_delay=5, time_limit=14400)
 def task_check_files(self, user, auto_check, *args, **kwargs):
-    return self.check_files(user, auto_check)
+    return self.vefify_docs(user, )
+
 
 @shared_task(bind=True, base=A1FerRobodoc, name='documentacao.a1ferramentas_a1robodoc.upload_files', max_retries=2, default_retry_delay=5, time_limit=14400)
 def task_upload_files(self, user, observation, *args, **kwargs):
