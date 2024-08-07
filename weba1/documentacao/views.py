@@ -1,5 +1,7 @@
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render, redirect
+from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
+
 from pyodbc import connect
 from django.views import View
 from .models import *
@@ -88,6 +90,46 @@ class VerifiedRoboDoc(View):
         #task = rb.vefify_docs(user_info)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
+
+
+class RequestedDocs(View):
+
+    def get(self, request):
+        obj_reqs_docs_list = TbRequestDoc.objects.all()
+        page = request.GET.get('page', 1)
+        paginator = Paginator(obj_reqs_docs_list, 10)
+        try:
+            obj_reqs_docs = paginator.page(page)
+        except PageNotAnInteger:
+            obj_reqs_docs = paginator.page(1)
+        except EmptyPage:
+            obj_reqs_docs = paginator.page(paginator.num_pages)
+
+        return render(request, 'documentacao/tela_controle_requested_docs.html', context={'obj_reqs_docs': obj_reqs_docs})
+
+
+class DocsInRequestedDocs(View):
+    def get(self, request, id_req_docs):
+        obj_req_doc = TbRequestDoc.objects.get(pk=id_req_docs)
+        list_docs_req = TbDocsInRequest.objects.filter(tb_docs_in_req_id_req_d=obj_req_doc)
+
+        page = request.GET.get('page', 1)
+        paginator = Paginator(list_docs_req, 10)
+        try:
+            obj_docs = paginator.page(page)
+        except PageNotAnInteger:
+            obj_docs = paginator.page(1)
+        except EmptyPage:
+            obj_docs = paginator.page(paginator.num_pages)
+
+        return render(request, 'documentacao/tela_controle_docs_requested.html', context={'obj_docs_req': obj_docs})
+
+
+class DocVerified(View):
+    def get(self, request, id_req_docs, id_docs_req):
+        obj_req_doc = TbDocsInRequest.objects.get(pk=id_docs_req)
+        html_body = obj_req_doc = obj_req_doc.tb_docs_in_req_info_to_verify
+        return render(request, 'documentacao/tela_view_docs_verified.html', context={'html_body': html_body})
 
 
 class GetTipoItem(View):
