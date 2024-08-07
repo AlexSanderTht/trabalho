@@ -80,6 +80,7 @@ class VerifiedRoboDoc(View):
         projeto = int(request.POST.get('projeto'))
         if not tipo_item or not tipo_item:
             return JsonResponse({'task_id': '0'})
+        observation = request.POST.get('obs')
 
         task = task_check_files.delay(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path, os_doc=os_doc)
         save_task_user_id(task)
