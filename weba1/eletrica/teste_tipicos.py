@@ -210,7 +210,7 @@ def gerar_tipico(acad, num_os, tipico_dict, id_doc, path_to_copy, repeticao_marc
 
     edit_info_block(doc1, {key_tipico_quant: quant_total_tipicos})
     edit_info_block(doc1, {name_block_tipico_tipi: tipico})
-    merged_file = eletrica.add_a1_pro2.funcao_add_a1_inserir_titulo(acad, num_os, merged_file, repeticao_marca)
+    merged_file = eletrica.add_a1_pro2.funcao_add_a1_inserir_titulo(acad, num_os, merged_file, repeticao_marca, id_doc)
     #merged_file = path_file_server + '\\' + nome_arquivo + '.dwg'
     # dicionário para armazenar a qunatidade de bandejas por suporte
     dict_band_eletr = tipico_dict[key_tipico_mapa]
@@ -785,7 +785,7 @@ def return_tipico_if_exists(ObjOs, area_tipico, id_doc, nome_tipico, table, ObjT
     return qs_sup_band.tb_doc_dt_sb_path_file
 
 
-def gerar_talas(acad, num_os, area_tipico, path_to_copy, logo_dwg_path=None):
+def gerar_talas(acad, num_os, id_doc, area_tipico, path_to_copy, logo_dwg_path=None):
     ObjOs = TbOsProjeto.objects.filter(tb_os_p_num=num_os)
     if ObjOs.exists():
         ObjOs = ObjOs[first_element_queryset]
@@ -814,7 +814,7 @@ def gerar_talas(acad, num_os, area_tipico, path_to_copy, logo_dwg_path=None):
                 doc1 = acad.Documents.Open(main_file)
                 sleep(1.5)
                 arquivo_antigo = main_file
-                main_file = eletrica.add_a1_pro2.funcao_add_a1_inserir_titulo(acad, num_os, main_file, repeticao_marca)
+                main_file = eletrica.add_a1_pro2.funcao_add_a1_inserir_titulo(acad, num_os, main_file, repeticao_marca, id_doc)
                 group_tala = TbGtTalasGroup.objects.filter(tb_gt_ta_gr_id_gt_ftc=tala)
                 material_pos_x = tala.tb_gt_ftc_rodape_x
                 material_pos_y = tala.tb_gt_ftc_rodape_y
@@ -877,7 +877,7 @@ def gerar_talas(acad, num_os, area_tipico, path_to_copy, logo_dwg_path=None):
     return True, list_of_tipicos_talas
 
 
-def gerar_bandejas_eletrocalhas(acad, num_os, all_maps, path_to_copy, logo_dwg_path=None):
+def gerar_bandejas_eletrocalhas(acad, num_os, id_doc, all_maps, path_to_copy, logo_dwg_path=None):
 
     # abre bloco de linha para montagem da tabela
     obj_block_linha = TbBlocksTipicosInsercao.objects.filter(tb_blocks_in_bloco=block_linha)
@@ -1049,7 +1049,7 @@ def gerar_bandejas_eletrocalhas(acad, num_os, all_maps, path_to_copy, logo_dwg_p
 
                     eletrica.add_a1_pro2.funcao_add_a1_adapta_pela_area(value2, key2, acad)
 
-                    new_file = eletrica.add_a1_pro2.funcao_add_a1_inserir_titulo(acad, num_os, file_name, repeticao_marca)
+                    new_file = eletrica.add_a1_pro2.funcao_add_a1_inserir_titulo(acad, num_os, file_name, repeticao_marca, id_doc)
 
                     eletrica.add_a1_pro2.funcao_aux_inserir_dados_autocad(acad, {'Formato': {'QUANT': value2}})
                     sleep(1)
@@ -1112,7 +1112,7 @@ def gerar_bandejas_eletrocalhas(acad, num_os, all_maps, path_to_copy, logo_dwg_p
     return True, list_tipicos_band_elet
 
 
-def gerar_chumbadores(acad, num_os, all_maps, path_to_copy, logo_dwg_path=None):
+def gerar_chumbadores(acad, num_os, id_doc, all_maps, path_to_copy, logo_dwg_path=None):
     from eletrica.add_a1_pro2 import funcao_add_a1_consulta_relatorioPDMS, funcao_add_a1_passar_dados_chumbador
     ObjOs = TbOsProjeto.objects.filter(tb_os_p_num=num_os)
     list_of_errors = list()
@@ -1187,7 +1187,7 @@ def gerar_chumbadores(acad, num_os, all_maps, path_to_copy, logo_dwg_path=None):
                     sleep(1)
                     funcao_add_a1_passar_dados_chumbador(modelspace, value)
                     sleep(1)
-                    new_file = eletrica.add_a1_pro2.funcao_add_a1_inserir_titulo(acad, num_os, file_name, repeticao_marca)
+                    new_file = eletrica.add_a1_pro2.funcao_add_a1_inserir_titulo(acad, num_os, file_name, repeticao_marca, id_doc)
                     modelspace = acad.ActiveDocument.ModelSpace
                     block_path = logo_dwg_path
                     insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8,(ref_logo_x, ref_logo_y, 0.0))
@@ -1382,7 +1382,7 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
         for _ in range(3):
             try:
                 bool_result, path_or_result = gerar_tipico(acad, num_os, dict_mapa, id_doc, path_to_copy, repeticao_marca, logo_dwg_path=logo_dwg)
-            #bool_result, path_or_result = False, ''
+                bool_result, path_or_result = False, ''
                 break
             except Exception:
                 repeticao_marca = True
@@ -1401,7 +1401,7 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
         progress.set_progress(4, 7, f'Gerando Tipicos de chumbadores')
     try:
         acad = CadControl().win32
-        return_response_chumb, list_of_chumb = gerar_chumbadores(acad, num_os, results, path_to_copy, logo_dwg_path=logo_dwg)
+        return_response_chumb, list_of_chumb = gerar_chumbadores(acad, num_os, id_doc, results, path_to_copy, logo_dwg_path=logo_dwg)
         os.system(f"C:\\a1fer\\kill_cad.bat")
         #return_response_chumb, list_of_chumb = False, ''
     except Exception:
@@ -1411,18 +1411,18 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
         progress.set_progress(5, 7, f'Gerando Tipicos de eletrocalhas e bandejas')
     try:
         acad = CadControl().win32
-        return_response_band, list_of_band_elet = gerar_bandejas_eletrocalhas(acad, num_os, dict_band_elet, path_to_copy, logo_dwg_path=logo_dwg)
+        return_response_band, list_of_band_elet = gerar_bandejas_eletrocalhas(acad, num_os, id_doc, dict_band_elet, path_to_copy, logo_dwg_path=logo_dwg)
         os.system(f"C:\\a1fer\\kill_cad.bat")
-        #return_response_band, list_of_band_elet = False, ''
+        return_response_band, list_of_band_elet = False, ''
     except Exception:
         return_response_band, list_of_band_elet = False, "Houve um problema com o cad na tipicos de bandeja e eletrocalha -> \n{traceback.format_exc()}"
     if not debug:
         progress.set_progress(6, 7, f'Gerando Tipicos de talas')
     try:
         acad = CadControl().win32
-        return_response_talas, list_of_talas = gerar_talas(acad, num_os, area_tipicos, path_to_copy, logo_dwg_path=logo_dwg)
+        return_response_talas, list_of_talas = gerar_talas(acad, num_os, id_doc, area_tipicos, path_to_copy, logo_dwg_path=logo_dwg)
         os.system(f"C:\\a1fer\\kill_cad.bat")
-        #return_response_talas, list_of_talas = False, ''
+        return_response_talas, list_of_talas = False, ''
     except Exception :
         return_response_talas, list_of_talas = False, f"Houve um problema com o cad na geração de talas -> \n{traceback.format_exc()}"
 

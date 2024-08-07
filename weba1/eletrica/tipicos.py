@@ -149,9 +149,17 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
                                                 for attrib in entity.GetAttributes() if
                                                 attrib.TagString in list_itens_block_externo_tipico]
 
+                        list_valid_block_ext_old = [attrib.TagString
+                                                for attrib in entity.GetAttributes() if
+                                                attrib.TagString in list_itens_block_externo_tipico_old]
+
                         block_externo_is_valid = True
                         if not all(x in list_valid_block_ext for x in list_itens_block_externo_tipico):
                             block_externo_is_valid = False
+
+                        block_externo_old_is_valid = True
+                        if not all(x in list_valid_block_ext_old for x in list_itens_block_externo_tipico_old):
+                            block_externo_old_is_valid = False
 
                         if block_tipico_is_valid:
                             key = None
@@ -175,7 +183,7 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
                             else:
                                 dict_erros[name_file] = "Problema com a chave CODA1 no bloco linha desse típico!"
 
-                        if block_externo_is_valid:
+                        if block_externo_is_valid or block_externo_old_is_valid:
                             for attrib in entity.GetAttributes():
                                 if attrib.TagString == name_block_tipico_quant:
                                     dict_quant_total[name_file] = attrib.TextString  # Joga os valores de QUANT para a lista
@@ -275,9 +283,18 @@ def meterials_from_dwg(acad_obj: CadControl, path_dwg):
                     list_valid_block_ext = [attrib.TagString
                                             for attrib in entity.GetAttributes() if attrib.TagString in list_itens_block_externo_tipico]
 
+                    list_valid_block_ext_old = [attrib.TagString
+                                            for attrib in entity.GetAttributes() if
+                                            attrib.TagString in list_itens_block_externo_tipico_old]
+
+
                     block_externo_is_valid = True
                     if not all(x in list_valid_block_ext for x in list_itens_block_externo_tipico):
                         block_externo_is_valid = False
+
+                    block_externo_old_is_valid = True
+                    if not all(x in list_valid_block_ext_old for x in list_itens_block_externo_tipico_old):
+                        block_externo_old_is_valid = False
 
                     if block_tipico_is_valid:
                         quant = ''
@@ -297,7 +314,7 @@ def meterials_from_dwg(acad_obj: CadControl, path_dwg):
                             else:
                                 dict_materials[material] = convert_to_float(quant)
 
-                    if block_externo_is_valid:
+                    if block_externo_is_valid or block_externo_old_is_valid:
                         for attrib in entity.GetAttributes():
                             if attrib.TagString == 'QUANT':
                                 mult = attrib.TextString
@@ -986,6 +1003,10 @@ def update_or_register_doc_gerar_tipicos(dados_doc, ObjOs):
     ObjTipoDoc = TbTipoDocDetalhesTipicos.objects.get(tb_td_dt_nome=dados_doc['tipo_doc'])
     ObjStatus = TbStatus.objects.get(pk=dados_doc['status'])
     data_in_datetime = datetime.strptime(dados_doc['data'], "%Y-%m-%d")
+    try:
+        ObjFinalidade = TbFinalidade.objects.get(pk=dados_doc['finalidade'])
+    except:
+        ObjFinalidade = None
     error = False
     id_doc = None
     if dados_doc['doc_selected']:
@@ -1003,6 +1024,9 @@ def update_or_register_doc_gerar_tipicos(dados_doc, ObjOs):
         ObjDadosDoc.tb_doc_dt_id_person_elab = dados_doc['elaborado']
         ObjDadosDoc.tb_doc_dt_id_person_verif = dados_doc['verificado']
         ObjDadosDoc.tb_doc_dt_id_person_aprov = dados_doc['aprovado']
+        ObjDadosDoc.tb_doc_dt_desc_tipo = dados_doc['desc_tipo']
+        ObjDadosDoc.tb_doc_dt_desc_area = dados_doc['desc_area']
+        ObjDadosDoc.tb_doc_dt_id_finalidade = ObjFinalidade
         ObjDadosDoc.save()
         id_doc = ObjDadosDoc.pk
         msg_return = f"Documento {dados_doc['num_doc']} atualizado com sucesso!!"
@@ -1012,6 +1036,8 @@ def update_or_register_doc_gerar_tipicos(dados_doc, ObjOs):
             ObjDadosDoc = TbDocumentosDetalhesTipicos(tb_doc_dt_id_os=ObjOs, tb_doc_dt_id_tipo_doc=ObjTipoDoc,
                                                       tb_doc_dt_desc_doc=dados_doc['desc_doc'],
                                                       tb_doc_dt_num_doc=dados_doc['num_doc'],
+                                                      tb_doc_dt_desc_area=dados_doc['desc_area'],
+                                                      tb_doc_dt_desc_tipo=dados_doc['desc_tipo'],
                                                       tb_doc_dt_num_cliente=dados_doc['num_cliente'],
                                                       tb_doc_dt_rev_a1=dados_doc['rev_a1'],
                                                       tb_doc_dt_rev_cliente=dados_doc['rev_cliente'],
@@ -1020,6 +1046,7 @@ def update_or_register_doc_gerar_tipicos(dados_doc, ObjOs):
                                                       tb_doc_dt_id_status=ObjStatus,
                                                       tb_doc_dt_id_person_elab=dados_doc['elaborado'],
                                                       tb_doc_dt_id_person_verif=dados_doc['verificado'],
+                                                      tb_doc_dt_id_finalidade=ObjFinalidade,
                                                       tb_doc_dt_id_person_aprov=dados_doc['aprovado'])
             ObjDadosDoc.save()
             id_doc = ObjDadosDoc.pk
