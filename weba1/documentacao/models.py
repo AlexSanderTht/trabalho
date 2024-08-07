@@ -2,7 +2,7 @@
 from django.core.files.storage import FileSystemStorage
 from django.db import models
 from tubulacao.models import TbPipePart
-from a1hub.models import TbServiceOrder
+from a1hub.models import TbServiceOrder, TbPerson
 from os import path as ospath
 from weba1 import settings
 from django_celery_results.models import TaskResult
@@ -339,7 +339,7 @@ class TbCrops(models.Model):
 
 class TbRequestDoc(models.Model):
     tb_req_d_id = models.AutoField(primary_key=True)
-    tb_req_d_id_person = models.IntegerField()
+    tb_req_d_id_person = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_req_d_id_person')
     tb_req_d_datetime_send = models.DateTimeField()
     tb_req_d_status = models.CharField(max_length=20, default='NÂO ENVIADO')
 
@@ -356,7 +356,7 @@ class TbDocsInRequest(models.Model):
     tb_docs_in_req_info_to_verify = models.TextField()
     tb_docs_in_req_status = models.CharField(max_length=14, default='NÃO VERIFICADO')
     tb_docs_in_req_datetime_update = models.DateTimeField()
-    tb_docs_in_req_last_modified_id_person = models.IntegerField()
+    tb_docs_in_req_last_modified_id_person = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_docs_in_req_last_modified_id_person')
 
     class Meta:
         managed = False

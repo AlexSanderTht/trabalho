@@ -1,0 +1,111 @@
+{% extends '../base.html' %}
+{% load static %}
+{% block head %}
+<html>
+<head>
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'js/documentacao/documentacao.js' %}"></script>
+    <link href="{% static 'js/bootstrap.min.css' %}">
+</head>
+
+<style>
+
+    .tab_cont {
+        width: 50%;
+        display: inline-block;
+        float: left;
+    }
+
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="d-flex justify-content-center row p-5">
+    {% csrf_token %}
+    <div class="card mb-4" style="width: 100rem">
+        <div class="card-body  col-lg-8 mx-auto text-center">
+            <h2 class="display-4"><b>Lista de documentos enviados pelo usuário</b></h2>
+        </div>
+        <div class="card-body container mx-auto">
+            <div class="col-12">
+                <table class="table table-bordered" id="table_templates">
+                    <thead>
+                          <tr>
+                                <th scope="col" class="text-center" hidden>Index</th>
+                                <th scope="col" class="text-center">Name File</th>
+                                <th scope="col" class="text-center">Ultima Atualização Por</th>
+                                <th scope="col" class="text-center">Data Ultima Atualização</th>
+                                <th scope="col" class="text-center">Status</th>
+                                <th scope="col" class="text-center">Ações</th>
+                          </tr>
+                    </thead>
+                    <tbody>
+                    {% for i in obj_docs_req %}
+                        <tr>
+                            <th scope="row"  class="text-center" hidden>{{i.pk}}</th>
+                            <td class="text-center">{{i.tb_docs_in_req_name_file}}</td>
+                            <td class="text-center">{{i.tb_docs_in_req_last_modified_id_person.tb_per_name}}</td>
+                            <td class="text-center">{{i.tb_docs_in_req_datetime_update}}</td>
+                            <td class="text-center">
+                                <div class="btn-group btn-group-toggle"  data-toggle="buttons">
+                                    {% if i.tb_docs_in_req_status == 'NÃO VERIFICADO' %}
+                                    <label class="btn btn-secondary  btn-outline-warning">
+                                        <input type="radio" autocomplete="off" >NÃO VERIFICADO
+                                    </label>
+                                    {% elif i.tb_docs_in_req_status == 'APROVADO' %}
+                                    <label class="btn btn-secondary  btn-outline-success">
+                                        <input type="radio"  autocomplete="off" >APROVADO
+                                    </label>
+                                    {% else %}
+                                    <label class="btn btn-secondary  btn-outline-danger" >
+                                        <input autocomplete="off" readonly>REPROVADO
+                                    </label>
+                                    {% endif %}
+                                </div>
+                            </td>
+
+                            <td  class="text-center">
+                                <button type="button" class="btn btn-success" ><a href="{{i.pk}}/"><i class="far fa-edit"></i></a></button>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if obj_reqs_docs.has_other_pages %}
+                <ul class="pagination">
+                    {% if obj_reqs_docs.has_previous %}
+                        <li><a href="?page={{ obj_reqs_docs.previous_page_number }}">&laquo;</a></li>
+                    {% else %}
+                        <li class="disabled"><span>&laquo;</span></li>
+                    {% endif %}
+                    {% for i in obj_reqs_docs.paginator.page_range %}
+                    {% if obj_reqs_docs.number == i %}
+                        <li class="active"><span>{{ i }} <span class="sr-only">(current)</span></span></li>
+                    {% else %}
+                        <li><a href="?page={{ i }}">{{ i }}</a></li>
+                    {% endif %}
+                    {% endfor %}
+                    {% if obj_reqs_docs.has_next %}
+                        <li><a href="?page={{ obj_reqs_docs.next_page_number }}">&raquo;</a></li>
+                    {% else %}
+                        <li class="disabled"><span>&raquo;</span></li>
+                    {% endif %}
+                </ul>
+            {% endif %}
+        </div>
+    </div>
+</div>
+</html>
+
+<script>
+
+
+    const csrf = document.getElementsByName("csrfmiddlewaretoken")
+
+    function SendDocsToRobodoc(id_doc_req){
+
+    }
+
+</script>
+{% endblock %}

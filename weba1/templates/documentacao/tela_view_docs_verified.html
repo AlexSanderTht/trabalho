@@ -1,0 +1,46 @@
+{% extends '../base.html' %}
+{% load static %}
+{% block head %}
+<html>
+<head>
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'js/documentacao/documentacao.js' %}"></script>
+    <link href="{% static 'js/bootstrap.min.css' %}">
+</head>
+
+<style>
+
+    .tab_cont {
+        width: 50%;
+        display: inline-block;
+        float: left;
+    }
+
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="d-flex justify-content-center row p-5">
+    {% csrf_token %}
+    <div class="card mb-4" style="width: 100rem">
+        <div class="card-body  col-lg-8 mx-auto text-center">
+            <h2 class="display-4"><b>Verificação dos documentos</b></h2>
+        </div>
+        <div>
+            {{html_body| safe}}
+        </div>
+    </div>
+</div>
+</html>
+
+<script>
+
+
+    const csrf = document.getElementsByName("csrfmiddlewaretoken")
+
+    function SendDocsToRobodoc(id_doc_req){
+
+    }
+
+</script>
+{% endblock %}

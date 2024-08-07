@@ -1501,18 +1501,18 @@ class A1FerRobodoc(ProgressTask):
                                                            config='--psm 10 --oem 3 -c tessedit_char_whitelist=0123456789')
                             greendocs_value = ''
                             if obj_crop.id_campos_gren.tb_cmt_nome_green in dict_doc:
-                                greendocs_value = dict_doc[obj_crop.id_campos_gren.tb_cmt_nome_green]
+                                greendocs_value = f'<strong style="color:green">{dict_doc[obj_crop.id_campos_gren.tb_cmt_nome_green]}</strong>'
                             else:
-                                greendocs_value = f'Não foi achado a chave {obj_crop.id_campos_gren.tb_cmt_nome_green}'
+                                greendocs_value = f'<strong style="color:red">Não foi achado a chave {obj_crop.id_campos_gren.tb_cmt_nome_green}</strong>'
                             file_name_with_extention = str(file).split('\\')[-1]
 
                             verification_body += f""" 
                                             <br><br>
-                                            <strong>Arquivo: {file_name_with_extention}</strong><br>
+                                            <strong>Campo Grendocs: '{obj_crop.id_campos_gren.tb_cmt_nome_green}'</strong><br>
                                             <strong>Imagem:</strong><br>
                                             <img src="data:image/png;base64,{convert_image_to_base64(img_file)}" alt="Red dot" /><br>
-                                            <strong>Valor Lido da imagem </strong>: {text}<br>
-                                            <strong>Valor do Greendocs </strong>: {greendocs_value}<br>
+                                            <strong>Valor Lido da imagem </strong>: '{text}'<br>
+                                            <strong>Valor do Greendocs </strong>: '{greendocs_value}'<br>
                                             """
                         create_new_doc_in_request(obj_req, file, file_name_with_extention, verification_body)
                         email_body += f"""
