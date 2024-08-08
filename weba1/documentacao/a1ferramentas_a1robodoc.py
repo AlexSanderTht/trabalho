@@ -1792,7 +1792,8 @@ class A1FerRobodoc(ProgressTask):
 
 
 def create_new_request_doc(user_id):
-    obj_req = TbRequestDoc(tb_req_d_id_person__tb_per_id=user_id)
+    tb_per = TbPerson.objects.get(pk=user_id)
+    obj_req = TbRequestDoc(tb_req_d_id_person=tb_per)
     obj_req.save()
     path_req = path_for_verified_docs + fr'\{obj_req.pk}'
     if not os.path.exists(path_req):
