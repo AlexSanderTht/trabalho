@@ -500,7 +500,7 @@ class OsProjeto(View):
 
     def get(self, request):
         list_os_project = [(osp.tb_osp_id, osp.tb_osp_id_projeto.projeto_nome, TbServiceOrder.objects.get(pk=osp.tb_osp_id_service_order).tb_so_num, osp.tb_osp_status, osp.tb_osp_status_validador) for osp in DocumentacaoTbosprojects.objects.all()]
-        list_os_ativa = [(os.pk, os.tb_so_num) for os in TbServiceOrder.objects.filter(tb_so_status='Proposta Ativa', tb_so_type='OS')]
+        list_os_ativa = [(os.pk, os.tb_so_num) for os in TbServiceOrder.objects.filter(tb_so_type='OS')]
         projeto = [(proj.id, proj.projeto_nome) for proj in TbProjects.objects.filter(status='ATIVO')]
         return render(request, 'documentacao/tela_controle_os_projeto.html', context={'OsListaAtiva': list_os_ativa, 'Projeto': projeto, 'OSProject': list_os_project})
 
