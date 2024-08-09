@@ -47,10 +47,10 @@ from openpyxl.utils.dataframe import dataframe_to_rows
 from openpyxl.worksheet.datavalidation import DataValidation
 from django.forms.models import model_to_dict
 from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisão_do_plano, consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte
-from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessorios, gera_caderno_tipicos
+from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessorios, gera_caderno_tipicos, funcao_salva_materiais
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, export_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev
-from eletrica.add_classificacao_dte import funcao_exibe_diametros_e_acessorios, funcao_pesquisa_infos_acessorios, funcao_exibe_cadastrados, funcao_exibe_acessorios, funcao_retorna_diametros_eletroduto, funcao_exibe_diacabo_carcada_desc
+from eletrica.add_classificacao_dte import funcao_exibe_diametros_e_acessorios, funcao_pesquisa_infos_acessorios, funcao_exibe_cadastrados, funcao_exibe_acessorios, funcao_retorna_diametros_eletroduto, funcao_exibe_diacabo_carcada_desc, funcao_cria_info_area_motores, funcao_exibe_tag_acess, funcao_exibe_tipicos_motores
 
 def a1pro_list_options(requests):
     """
@@ -2682,12 +2682,26 @@ class CadastrarTipicosForca(View):
         caractere_rosca = DetalheTipico[10]
         caractere_qte_cabo = DetalheTipico[11]
 
-        desc_area = TbTipicosForcaArea.objects.get(tb_area_tip_identify=caractere_area).tb_area_tip_desc
-        desc_tipo_instalacao = (TbTipicosForcaAcessorios.objects.filter(tb_acess_tip_identify=caractere_tipo_instalacao).first()).tb_acess_tip_desc
-        desc_posicao_ligacao = (TbTipicosForcaAlim.objects.filter(tb_alim_tip_identify=caractere_posicao_ligacao).first()).tb_alim_tip_desc
-        desc_tipo_rosca = (TbTipicosForcaRoscaEletroduto.objects.filter(tb_rosca_elet_tip_identify=caractere_tipo_rosca).first()).tb_rosca_elet_tip_desc
-        desc_componente_eletroduto = (TbTipicosForcaMateriatAcessorio.objects.filter(tb_mat_acess_tip_identify=caractere_componente_eletroduto).first()).tb_mat_acess_tip_desc
-        desc_rosca_caixa = (TbTipicosForcaTipoRosca.objects.filter(tb_tipo_rosca_tip_identify=caractere_rosca_caixa).first()).tb_tipo_rosca_tip_desc
+        try:
+            desc_area = TbTipicosForcaArea.objects.get(tb_area_tip_identify=caractere_area).tb_area_tip_desc
+            desc_tipo_instalacao = (TbTipicosForcaAcessorios.objects.filter(
+                tb_acess_tip_identify=caractere_tipo_instalacao).first()).tb_acess_tip_desc
+            desc_posicao_ligacao = (TbTipicosForcaAlim.objects.filter(
+                tb_alim_tip_identify=caractere_posicao_ligacao).first()).tb_alim_tip_desc
+            desc_tipo_rosca = (TbTipicosForcaRoscaEletroduto.objects.filter(
+                tb_rosca_elet_tip_identify=caractere_tipo_rosca).first()).tb_rosca_elet_tip_desc
+            rule = TbTipicosForcaAcessorios.objects.get(tb_acess_tip_identify=caractere_tipo_instalacao,
+                                                        tb_acess_tip_desc=desc_tipo_instalacao,
+                                                        tb_acess_tip_motora=1).pk
+
+            desc_componente_eletroduto = (TbTipicosForcaMateriatAcessorio.objects.filter(
+                tb_mat_acess_tip_identify=caractere_componente_eletroduto,
+                tb_mat_acess_tip_dependency=rule,
+                ).first()).tb_mat_acess_tip_desc
+            desc_rosca_caixa = (TbTipicosForcaTipoRosca.objects.filter(
+                tb_tipo_rosca_tip_identify=caractere_rosca_caixa).first()).tb_tipo_rosca_tip_desc
+        except Exception as e:
+            print(e)
 
 
         id_os = TbOsProjeto.objects.get(tb_os_p_num=OSA1Pro)
@@ -2695,6 +2709,12 @@ class CadastrarTipicosForca(View):
             if caractere_tipo_instalacao in ['S', 'L']:
                 valor_dia_cabo = 'Leito / Eletrocalha'
                 valor_carcaca = 'Leito / Eletrocalha'
+            elif caractere_tipo_instalacao in ['F']:
+                valor_dia_cabo = TbTipicosForcaDiameterEletroduct.objects.get(tb_diameter_tip_identify=caractere_dia_cabo).tb_diameter_tip_desc
+                valor_carcaca = 'Prensa cabos fornecido com o motor'
+            elif caractere_rosca_caixa in ['F']:
+                valor_dia_cabo = TbTipicosForcaDiameterEletroduct.objects.get(tb_diameter_tip_identify=caractere_dia_cabo).tb_diameter_tip_desc
+                valor_carcaca = 'Prensa cabos fornecido com o motor'
             else:
                 valor_dia_cabo = TbTipicosForcaDiameterEletroduct.objects.get(tb_diameter_tip_identify=caractere_dia_cabo).tb_diameter_tip_desc
                 valor_carcaca = TbTipicosForcaFuroCaixaEquip.objects.get(tb_caixa_equip_tip_identify=caractere_carcaca,
@@ -2769,9 +2789,69 @@ class CadastrarTipicosForca(View):
 
 class CarregaAreaMateriaisForca(View):
     def get(self, request):
+        OSA1Pro = int(request.GET['OS'])
         query_tipicos_area = TbTipicosForcaArea.objects.filter(tb_area_tip_motora=1)
         pk_tipicos_area = [celula.tb_area_tip_desc for celula in query_tipicos_area]
-        return JsonResponse({'DESCRICOES AREAS': pk_tipicos_area})
+        QuerySetOS = [i.tb_tm_fc_os.pk for i in TbTiposMateriaisForca.objects.all()]
+        QuerySetOS = list(set(QuerySetOS))
+        ListaOS = [i.tb_os_p_num for i in TbOsProjeto.objects.filter(pk__in=QuerySetOS)]
+        ListaOS = [elemento for elemento in ListaOS if elemento != OSA1Pro]
+        return JsonResponse({'DESCRICOES AREAS': pk_tipicos_area, 'TODAS OS': ListaOS})
+
+    def post(self, request):
+        dict_request = json.loads(request.POST.get('new_item'))
+        os = TbOsProjeto.objects.get(tb_os_p_num=dict_request['OS']).pk
+        infos_materiais = funcao_cria_info_area_motores(dict_request['DESCRICAO AREA'], os)
+
+        return JsonResponse(infos_materiais)
+
+class CopiaOsMateriaisForca(View):
+    def post(self, request):
+        try:
+            dict_request = json.loads(request.POST.get('os'))
+            id_os_atual = TbOsProjeto.objects.get(tb_os_p_num=dict_request['OS ATUAL'])
+            id_os_copiar = TbOsProjeto.objects.get(tb_os_p_num=dict_request['OS PARA COPIAR']).pk
+            materiais_para_copiar = TbTiposMateriaisForca.objects.filter(tb_tm_fc_os=id_os_copiar)
+            TbTiposMateriaisForca.objects.filter(tb_tm_fc_os=id_os_atual).delete()
+
+            for material in materiais_para_copiar:
+
+                QsCopia = TbTiposMateriaisForca(tb_tm_fc_cod=material.tb_tm_fc_cod, tb_tm_fc_nome=material.tb_tm_fc_nome, tb_tm_fc_area=material.tb_tm_fc_area, tb_tm_fc_quant=material.tb_tm_fc_quant, tb_tm_fc_os=id_os_atual)
+                QsCopia.save()
+            return JsonResponse({'STATUS': 'success', 'DESCRICAO': 'Materiais copiados com sucesso!'})
+        except Exception as e:
+            return JsonResponse({'STATUS': 'error', 'DESCRICAO': 'Erro ao copiar materiais.'})
+
+class FabricanteCaboForca(View):
+    def post(self, request):
+        dict_request = json.loads(request.POST.get('fabricante'))
+        id_os = TbOsProjeto.objects.get(tb_os_p_num = dict_request['OS'])
+        BuscaCadastradosEquipamento = TbOsCaboForca.objects.filter(tb_os_cabo_fc_os = id_os, tb_os_cabo_fc_tipo = 'EQUIPAMENTO').first()
+        if BuscaCadastradosEquipamento:
+            BuscaCadastradosEquipamento.tb_os_cabo_fc_fabricante = dict_request['FABRICANTE CABO EQUIPAMENTO']
+        else:
+            TbOsCaboForca(tb_os_cabo_fc_fabricante=dict_request['FABRICANTE CABO EQUIPAMENTO'], tb_os_cabo_fc_os = id_os, tb_os_cabo_fc_tipo = 'EQUIPAMENTO').save()
+        BuscaCadastradosAcessorio = TbOsCaboForca.objects.filter(tb_os_cabo_fc_os = id_os, tb_os_cabo_fc_tipo = 'ACESSORIO').first()
+        if BuscaCadastradosAcessorio:
+            BuscaCadastradosAcessorio.tb_os_cabo_fc_fabricante = dict_request['FABRICANTE CABO ACESSORIO']
+        else:
+            TbOsCaboForca(tb_os_cabo_fc_fabricante=dict_request['FABRICANTE CABO ACESSORIO'], tb_os_cabo_fc_os = id_os, tb_os_cabo_fc_tipo = 'ACESSORIO').save()
+
+    def get(self, request):
+        os = request.GET['OS']
+        id_os = TbOsProjeto.objects.get(tb_os_p_num = os)
+        QuerysetFabricanteEquipamento = TbOsCaboForca.objects.filter(tb_os_cabo_fc_tipo = 'EQUIPAMENTO', tb_os_cabo_fc_os=id_os).first()
+        if QuerysetFabricanteEquipamento:
+            fabricante_cabo_equipamento = QuerysetFabricanteEquipamento.tb_os_cabo_fc_fabricante
+        else:
+            fabricante_cabo_equipamento = 'Prysmian'
+        QuerysetFabricanteAcessorio = TbOsCaboForca.objects.filter(tb_os_cabo_fc_tipo='ACESSORIO', tb_os_cabo_fc_os=id_os).first()
+        if QuerysetFabricanteAcessorio:
+            fabricante_cabo_acessorio = QuerysetFabricanteAcessorio.tb_os_cabo_fc_fabricante
+        else:
+            fabricante_cabo_acessorio = 'Belden'
+        return JsonResponse({'FABRICANTE CABO EQUIPAMENTO': fabricante_cabo_equipamento, 'FABRICANTE CABO ACESSORIO': fabricante_cabo_acessorio})
+
 
 
 class ConfiguracaoMateriaisForca(View):
@@ -2780,31 +2860,39 @@ class ConfiguracaoMateriaisForca(View):
         id_html = request.GET['ID HTML']
         codigo_material = request.GET['CODIGO MATERIAL']
         busca_material = TbMaterial.objects.filter(material_code__startswith=codigo_material).first()
-        if id_html == 'codigo_eletroduto' and codigo_material[:3] != 'JEE':
+        if id_html == 'codigo_eletroduto' and (codigo_material[:3] != 'JEE' or len(codigo_material)) < 8:
             return JsonResponse({'STATUS': 'erro', 'DESCRICAO': ''})
-        if busca_material and len(codigo_material)==8:
+        if id_html == 'codigo_fixacao_eletroduto' and (codigo_material[:4] != 'JEAB' or len(codigo_material) < 8):
+            return JsonResponse({'STATUS': 'erro', 'DESCRICAO': ''})
+        if id_html == 'codigo_fixacao_leito' and len(codigo_material) < 11:
+            return JsonResponse({'STATUS': 'erro', 'DESCRICAO': ''})
+        if id_html == 'codigo_bucha_acabamento' and (codigo_material[:4] != 'JEBA' or len(codigo_material) < 6):
+            return JsonResponse({'STATUS': 'erro', 'DESCRICAO': ''})
+        if id_html == 'codigo_bucha_reducao' and (codigo_material[:4] != 'JEBR' or len(codigo_material) < 8):
+            return JsonResponse({'STATUS': 'erro', 'DESCRICAO': ''})
+        if id_html == 'codigo_prensa_cabo' and (codigo_material[:3] != 'JEP' or len(codigo_material) < 6):
+            return JsonResponse({'STATUS': 'erro', 'DESCRICAO': ''})
+        if id_html == 'codigo_prensa_cabo_caixa' and (codigo_material[:3] != 'JEP' or len(codigo_material) < 6):
+            return JsonResponse({'STATUS': 'erro', 'DESCRICAO': ''})
+        if id_html == 'codigo_eletroduto_flexivel' and (codigo_material[:4] != 'JEEF' or len(codigo_material) < 8):
+            return JsonResponse({'STATUS': 'erro', 'DESCRICAO': ''})
+        if id_html == 'codigo_conector_eletrodutos' and len(codigo_material) < 6:
+            return JsonResponse({'STATUS': 'erro', 'DESCRICAO': ''})
+
+        if busca_material:
             descricao_material = busca_material.material_short_desc
-            return JsonResponse({'STATUS': 'success', 'DESCRICAO': descricao_material})
+            unidade_material = busca_material.material_unit
+            return JsonResponse({'STATUS': 'success', 'DESCRICAO': descricao_material, 'UNIDADE': unidade_material})
         else:
-            return JsonResponse({'STATUS': 'erro', 'DESCRICAO': ''})
+            return JsonResponse({'STATUS': 'erro', 'DESCRICAO': '', 'UNIDADE': ''})
 
     def post(self, request):
         try:
             dict_request = json.loads(request.POST.get('materiais'))
-            os = TbOsProjeto.objects.get(tb_os_p_num = dict_request['OSA1'])
-            area = TbTipicosForcaArea.objects.get(tb_area_tip_desc=dict_request['AREA'])
-            id_area = area.pk
-            id_os = os.pk
-            BuscaMaterial = TbTiposMateriaisForca.objects.filter(tb_tm_fc_area=id_area, tb_tm_fc_os=id_os, tb_tm_fc_nome='ELETRODUTO')
-            if BuscaMaterial:
-                BuscaMaterial.tb_tm_fc_cod=dict_request['ELETRODUTO']
-            else:
-                add_material = TbTiposMateriaisForca(tb_tm_fc_os=os, tb_tm_fc_area=area, tb_tm_fc_nome='ELETRODUTO', tb_tm_fc_cod=dict_request['ELETRODUTO'])
-                add_material.save()
+            funcao_salva_materiais(dict_request)
+            return JsonResponse({'STATUS': 'success', 'DESCRICAO': 'Materiais salvos com sucesso!'})
         except Exception as e:
-            print(e)
             return JsonResponse({'STATUS': 'error', 'DESCRICAO': 'Algo deu errado no cadastro dos materiais!'})
-        return JsonResponse({'STATUS': 'success', 'DESCRICAO': 'Materiais salvos com sucesso!'})
 
 
 class DimensionamentoEletrodutoForca(View):
@@ -3097,8 +3185,8 @@ class GeraTipicosDocSupBand(View):
         file_capa = upload(request.FILES.get('FileCapa'))
         file_logo = upload(request.FILES.get('FileLogo'))
         id_doc = request.POST.get('id_num_doc')
-        #task = lista_tipicos.delay(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo)
-        task = lista_tipicos(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo, debug=True)
+        task = lista_tipicos.delay(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo)
+        #task = lista_tipicos(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -3110,12 +3198,12 @@ class GeraTipicosDocForcaControle(View):
         #file_xlsx = upload(request.FILES.get('FileRelatPDMS'))
         #file_capa = upload(request.FILES.get('FileCapa'))
         #file_logo = upload(request.FILES.get('FileLogo'))
+
         id_doc = request.POST.get('id_num_doc')
-        task = gera_caderno_tipicos(id_doc)
-        #task = lista_tipicos.delay(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo)
-        #task = lista_tipicos(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo, debug=True)
-        #save_task_user_id(task)
-        #return JsonResponse({'task_id': task.id})
+        task = gera_caderno_tipicos.delay(id_doc)
+        #task = gera_caderno_tipicos(id_doc, debug=True)
+        save_task_user_id(task)
+        return JsonResponse({'task_id': task.id})
 
 
 class ControleUser(View):

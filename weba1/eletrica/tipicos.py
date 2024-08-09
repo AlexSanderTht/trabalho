@@ -44,7 +44,7 @@ class CadControl:
         for i in lista_applicatiom:
             for j in range(0, 3):
                 try:
-                    os.system(f"C:\\a1fer\\kill_cad.bat")
+                    #os.system(f"C:\\a1fer\\kill_cad.bat")
                     sleep(2)
                     win = win32com.client.Dispatch(i, pythoncom.CoInitialize())
                     sleep(1)
