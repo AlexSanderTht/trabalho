@@ -57,7 +57,7 @@ def dxf_to_dwg(self, path):
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
-def dwg_to_pdf(self, path, model_pass=False):
+def dwg_to_pdf(self, path, model_pass=False, orientation=1):
     if self.request.called_directly:
         task = False
     else:
@@ -92,10 +92,10 @@ def dwg_to_pdf(self, path, model_pass=False):
                     settings.SetSheets([name])
                     settings.Printer = 'PDF'
                     settings.Quality = 4  # Normal 300dpi
-                    settings.PaperSize = 'ISO_expand_A4_(210.00_x_297.00_MM)'
+                    settings.PaperSize = "ISO_full_bleed_A1_(841.00_x_594.00_MM)"
                     settings.StyleTable = r'C:\Program Files\Dassault Systemes\DraftSight\Default Files\Print Styles\monochrome.ctb'
                     settings.SetPrintMargins(0.5, 0.5, 0.5, 0.5)
-                    settings.Orientation = 1  # Portrait
+                    settings.Orientation = orientation  # Portrait
                     settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)
                     # AllGeometry, Named_View, Window, lower x, lower y, upper x, upper y.
                     settings.scaleToFit = True
@@ -260,3 +260,40 @@ def convert_docx_pdf(self, file):
     doc.Close()
     word.Quit()
     return file
+
+
+@shared_task(bind=True, max_retries=2, default_retry_delay=25)
+def convert_xlsx_pdf(self, file):
+    """
+    Função que converte de .docx para .pdf um arquivo por vez
+    @input: file, caminho em forma de string do arquivo de entrada
+    @output: file, caminho final do arquivo após conversão
+    """
+    CoInitialize()
+    exc = client.CreateObject('Excel.Application')
+    exc.Interactive = False
+    exc.Visible = False
+    workbook = exc.Workbooks.open(file)
+    file = file.replace('.xlsx', '.pdf')  # muda a extensão para salvar como pdf
+    workbook.ActiveSheet.ExportAsFixedFormat(0, file)
+    workbook.Close()
+    exc.Quit()
+    return file
+
+
+def convert_files_to_pdf(path_file: str):
+
+    extention_file = path_file.split('.')[-1]
+    if extention_file == 'pdf':
+        return path_file
+    elif extention_file == 'docx':
+        file = convert_docx_pdf(file=path_file)
+        return file
+    elif extention_file == 'xlsx':
+        file = convert_xlsx_pdf(file=path_file)
+        return file
+    elif extention_file == 'dwg':
+        file = dwg_to_pdf(path_file)#convert_dwg_to_pdf(path_file)
+        return file
+    return None
+

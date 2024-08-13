@@ -7,3 +7,4 @@ key_greendocs_numero_os = 'Numero_da_OS'
 key_greendocs_num_template = 'N_Template'
 
 path_for_verified_docs = r'C:\A1Fer\htdocs\docs_robodoc'
+path_for_error_img = r'C:\A1Fer\htdocs\a1ferramentas\error_img\error.jpg'

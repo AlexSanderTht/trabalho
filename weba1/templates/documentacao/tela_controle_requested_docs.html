@@ -31,11 +31,12 @@
                 <table class="table table-bordered" id="table_templates">
                     <thead>
                           <tr>
-                                <th scope="col" class="text-center" >Index</th>
-                                <th scope="col" class="text-center">Requerente</th>
-                                <th scope="col" class="text-center">Data</th>
-                                <th scope="col" class="text-center">Status</th>
-                                <th scope="col" class="text-center">Ações</th>
+                              <th scope="col" class="text-center" >Index</th>
+                              <th scope="col" class="text-center">Requerente</th>
+                              <th scope="col" class="text-center">Data</th>
+                              <th scope="col" class="text-center">Status</th>
+                              <th scope="col" class="text-center">Aprovação</th>
+                              <th scope="col" class="text-center">Ações</th>
                           </tr>
                     </thead>
                     <tbody>
@@ -48,7 +49,7 @@
                                 <div class="btn-group btn-group-toggle"  data-toggle="buttons">
                                     {% if i.tb_req_d_status == 'NÃO ENVIADO' %}
                                     <label class="btn btn-secondary  btn-outline-danger" onclick="SendDocsToRobodoc({{i.pk}})">
-                                            <input type="radio" name="opt_${id_template}"  autocomplete="off" >ENVIAR
+                                            <input type="radio" name="opt_${id_template}"  autocomplete="off" >NÃO ENVIADO
                                     </label>
                                     {% else %}
                                     <label class="btn btn-secondary  btn-outline-success" >
@@ -58,8 +59,13 @@
                                 </div>
                             </td>
 
+                            <td class="text-center">
+                                <button type="button" class="btn btn-success" title="Aprovar"><a href="{{i.pk}}/"><i class="fa fa-thumbs-up"></i></a></button>
+                                <button type="button" class="btn btn-danger" title="Reprovar"><a href="{{i.pk}}/file_view/"><i class="fa fa-thumbs-down"></i></a></button>
+                            </td>
                             <td  class="text-center">
                                 <button type="button" class="btn btn-success" ><a href="/app/documentacao/tela_controle_docs_requested/{{i.pk}}/"><i class="far fa-edit"></i></a></button>
+
                             </td>
                         </tr>
                     {% endfor %}

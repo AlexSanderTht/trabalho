@@ -22,21 +22,23 @@
 {% block main %}
 <div class="d-flex justify-content-center row p-5">
     {% csrf_token %}
+
     <div class="card mb-4" style="width: 100rem">
         <div class="card-body  col-lg-8 mx-auto text-center">
             <h2 class="display-4"><b>Lista de documentos enviados pelo usuário</b></h2>
         </div>
-        <div class="card-body container mx-auto">
+        <div class="card-body container mx-auto col-auto">
             <div class="col-12">
                 <table class="table table-bordered" id="table_templates">
                     <thead>
                           <tr>
-                                <th scope="col" class="text-center" hidden>Index</th>
-                                <th scope="col" class="text-center">Name File</th>
-                                <th scope="col" class="text-center">Ultima Atualização Por</th>
-                                <th scope="col" class="text-center">Data Ultima Atualização</th>
-                                <th scope="col" class="text-center">Status</th>
-                                <th scope="col" class="text-center">Ações</th>
+                              <th scope="col" class="text-center" hidden>Index</th>
+                              <th scope="col" class="text-center">Name File</th>
+                              <th scope="col" class="text-center">Ultima Atualização Por</th>
+                              <th scope="col" class="text-center">Data Ultima Atualização</th>
+                              <th scope="col" class="text-center">Status</th>
+                              <th scope="col" class="text-center">Aprovação</th>
+                              <th scope="col" class="text-center">Ações</th>
                           </tr>
                     </thead>
                     <tbody>
@@ -63,9 +65,15 @@
                                     {% endif %}
                                 </div>
                             </td>
-
                             <td  class="text-center">
-                                <button type="button" class="btn btn-success" ><a href="{{i.pk}}/"><i class="far fa-edit"></i></a></button>
+                                <button type="button" class="btn btn-success" title="Aprovar"><a><i class="fa fa-thumbs-up"></i></a></button>
+                                <button type="button" class="btn btn-danger" title="Reprovar"><a><i class="fa fa-thumbs-down"></i></a></button>
+                            </td>
+                            <td  class="text-center">
+                                <button type="button" class="btn btn-warning" title="Verificação Campo a Campo"><a style="color: white" href="{{i.pk}}/"><i class="fas fa-layer-group"></i></a></button>
+                                <button type="button" class="btn btn-warning" title="Visualizar arquivo"><a style="color: white" href="{{i.pk}}/file_view/"><i class="fas fa-glasses"></i></a></button>
+                                <button type="button" class="btn btn-warning" title="Download"><a style="color: white" href="{{i.pk}}/download/"><i class="fas fa-download"></i></a></button>
+                                <button type="button" class="btn btn-warning" title="Observação" onclick="RequestObsFromDoc('{{i.tb_docs_in_req_name_file}}', '{{i.pk}}')"  data-toggle="modal" data-target="#modal_observacao_documento"><i style="color: white" class="far fa-comment"></i></button>
                             </td>
                         </tr>
                     {% endfor %}
@@ -94,17 +102,71 @@
                 </ul>
             {% endif %}
         </div>
+
     </div>
 </div>
+
+<div class="modal" tabindex="-1" role="dialog" id="modal_observacao_documento">
+    <div class="modal-dialog" role="document">
+        <div hidden id="modal_observacao_id_doc">
+
+        </div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 id="modal_obs_head" class="modal-title">Observação:</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                  <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body container mx-auto col-12">
+                <textarea id="modal_obs_text" rows="4"  class="col-12 border"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="SendObsFromDoc()">Save changes</button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
 </html>
 
 <script>
 
-
     const csrf = document.getElementsByName("csrfmiddlewaretoken")
 
-    function SendDocsToRobodoc(id_doc_req){
+    function RequestObsFromDoc(name_doc, id_doc_req){
+        document.getElementById("modal_observacao_id_doc").value = id_doc_req
+        document.getElementById("modal_obs_head").innerHTML = `Observação p/ ${name_doc}`
+        $.ajax({
+                type: 'GET',
+                url: `/app/documentacao/observacao_file/${id_doc_req}/`,
+                enctype: 'multipart/form-data',
+                data: {'data': '', 'csrfmiddlewaretoken': csrf[0].value},
+        }).done(function (data) {
+            document.getElementById('modal_obs_text').innerHTML = ''
+            document.getElementById('modal_obs_text').innerHTML = data['data']
+        })
+    }
 
+    function SendObsFromDoc(){
+        let id_doc_req = document.getElementById("modal_observacao_id_doc").value
+        let obs_req = document.getElementById("modal_obs_text").value
+        $.ajax({
+            type: 'POST',
+            url: `/app/documentacao/observacao_file/${id_doc_req}/`,
+            enctype: 'multipart/form-data',
+            data: {'data': `${obs_req}`, 'csrfmiddlewaretoken': csrf[0].value},
+        }).done(function (data) {
+
+            swal({
+                text: data['data'],
+                icon: "success",
+                button: 'Fechar'
+            })
+
+        })
     }
 
 </script>

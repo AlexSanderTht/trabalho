@@ -77,12 +77,21 @@ class Manual(View):
                             'A1-001-MUT-004 Manual A1 Ferramentas.pdf')
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
 
-from eletrica.rev_lista_cabos import create_ponto_consolidado_lista_cabos, export_lista_cabos_rev, select_last_rev_lista_cabos
-from eletrica.models import TbOsProjeto, TbArea
-from a1hub.defines import path_to_Y
+from engenharia.convertdocs import convert_files_to_pdf
 class Test(View):
     #@verify_user()
     def get(self, request):
+        pdf_file = r"C:\Users\doglas.anjos\Downloads\MWV-1856-400-G-ITT-001\MWV-1856-400-G-ITT-001.pdf"
+        dwg_file = r"C:\Users\doglas.anjos\Downloads\MWV-1856-400-G-ITT-001\MWV-1856-400-G-ITT-001.dwg"
+        docx_file = r"C:\Users\doglas.anjos\Downloads\MWV-1856-400-G-ITT-001\MWV-1856-400-G-ITT-001.docx"
+        xlsx_file = r"C:\Users\doglas.anjos\Downloads\MWV-1856-400-G-ITT-001\MWV-1856-400-G-ITT-001.xlsx"
+        zip_file = r"C:\Users\doglas.anjos\Downloads\MWV-1856-400-G-ITT-001\MWV-1856-400-G-ITT-001.zip"
+
+        #a = convert_files_to_pdf(dwg_file)
+        b = convert_files_to_pdf(docx_file)
+        a = convert_files_to_pdf(xlsx_file)
+        a = convert_files_to_pdf(zip_file)
+
         # task = exec_pdms_pnc.delay()
         return render(request, 'test.html')
 
