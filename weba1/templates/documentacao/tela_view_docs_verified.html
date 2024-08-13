@@ -26,14 +26,49 @@
         <div class="card-body  col-lg-8 mx-auto text-center">
             <h2 class="display-4"><b>Verificação dos documentos</b></h2>
         </div>
-        <div>
-            {{html_body| safe}}
+        <div id="accordion">
+        {%for pk_id, body_html, field_name_green in html_body%}
+
+                <div class="card">
+                    <div class="card-header" id="heading{{pk_id}}">
+                        <h5 class="mb-0">
+                            <div class="d-flex bd-highlight mb-2">
+                                <button class="mr-auto p-2 bd-highlight btn btn-link" data-toggle="collapse" data-target="#collapse_{{pk_id}}" aria-expanded="false" aria-controls="collapse_{{pk_id}}">
+                                    {{field_name_green}}
+                                </button>
+                                <button class="p-2 bd-highlight btn btn-success" >
+                                Aprovar
+                                </button>
+                                <button class="p-2 bd-highlight btn btn-danger">
+                                Reprovar
+                                </button>
+                            </div>
+                        </h5>
+                    </div>
+
+                    <div id="collapse_{{pk_id}}" class="collapse" aria-labelledby="heading_{{pk_id}}" data-parent="#accordion">
+                        <div class="card-body">
+                            {{body_html|safe}}
+                        </div>
+                        <div class="card-body">
+                            Observação:
+                            <textarea  class="form-control" type="text"  id="input_colapse_{{pk_id}}"  rows="3"></textarea>
+                            <button type="button" class="btn btn-success" >Salvar Obs.</button>
+                            <button type="button" class="btn btn-danger" >Limpar Obs.</button>
+                        </div>
+                    </div>
+                </div>
+
+
+        {% endfor %}
         </div>
     </div>
 </div>
 </html>
 
 <script>
+
+
 
 
     const csrf = document.getElementsByName("csrfmiddlewaretoken")

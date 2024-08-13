@@ -14,7 +14,7 @@ from pandas import ExcelFile
 from datetime import datetime
 
 from .utils import cad_templates
-from engenharia.convertdocs import convert_pdf_jpeg, convert_pdf_jpeg_2, convert_pdf_jpeg_3, convert_docx_pdf, dwg_to_pdf
+from engenharia.convertdocs import convert_pdf_jpeg, convert_pdf_jpeg_2, convert_pdf_jpeg_3, convert_docx_pdf, dwg_to_pdf, convert_xlsx_pdf
 from weba1.password import grendocs_user, grendocs_password
 from weba1.settings import DEVEL
 from documentacao.utils import log_documentacao_request
@@ -48,17 +48,15 @@ def file_to_pdf(file_path):
     img_template = ''
     pdf = ''
     if '.dwg' in file_path:
-        pdf = dwg_to_pdf(file_path, model_pass=True)  # Converte o dwg enviado para pdf e depois para imagem
+        pdf = dwg_to_pdf(file_path, model_pass=True, orientation=0)  # Converte o dwg enviado para pdf e depois para imagem
         pdf = pdf[0]
         #img_template = convert_pdf_jpeg_3(pdf[0], True)  # Converte o primeiro arquivo para jpeg
     elif '.pdf' in file_path:
         pdf = file_path
     elif '.docx' in file_path:
         pdf = convert_docx_pdf(file_path)
-        pdf = pdf[0]
-    elif '.xls' in file_path:  # Se for uma planilha
-        img_template = file_path
-        temp_type = 'plan'
+    elif '.xlsx' in file_path:  # Se for uma planilha
+        pdf = convert_xlsx_pdf(file=file_path)
 
     return pdf
 

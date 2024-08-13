@@ -35,7 +35,7 @@ from celery_progress.backend import ProgressRecorder
 from django.utils import timezone
 from .defines import *
 from .a1ferramentas_a1verify import a1_verify
-from engenharia.convertdocs import convert_pdf_jpeg, dwg_to_pdf, convert_docx_pdf
+from engenharia.convertdocs import convert_pdf_jpeg, dwg_to_pdf, convert_docx_pdf, convert_xlsx_pdf
 from .utils import new_report, new_document, update_report, verify_doc_version, block_robodoc_verify, copy_temp_path, convert_image_to_base64
 from a1hub.utils import ProgressTask, create_path, save_task_user_id
 from documentacao.utils import log_documentacao_request
@@ -1460,64 +1460,74 @@ class A1FerRobodoc(ProgressTask):
                 if obj_template.exists():
                     obj_template = obj_template[first_element_queryset]
                     filter_all_crops = TbCrops.objects.filter(id_template=obj_template)
-                    verification_body = ''
                     print(user)
                     obj_req = create_new_request_doc(user['id_user'])
 
                     for index_files, file in enumerate(list_files):
+                        verification_body = list()
                         tmp_path = create_path()
                         temp_file = copy_temp_path(file)
                         path_pdf_file = file_to_pdf(temp_file)
-                        file_pdf = open(path_pdf_file, 'rb')
-                        input_pdf = PdfFileReader(file_pdf)
-                        input_pdf_x, input_pdf_y = input_pdf.getPage(0).cropBox.getUpperLeft()
-                        file_name_with_extention = ''
-                        #img_obj = Image.open(img_file)
-                        for index_crops, obj_crop in enumerate(filter_all_crops):
-                            output_pdf = PdfFileWriter()
-                            p_x1, p_y1, p_x2, p_y2 = obj_crop.crop_x1, obj_crop.crop_y1, obj_crop.crop_x2, obj_crop.crop_y2
-                            new_pdf_upper_left = (input_pdf_x + p_x1 * 0.06, input_pdf_y - p_y1 * 0.06)
-                            new_pdf_lower_right = (input_pdf_x + p_x2 * 0.06, input_pdf_y - p_y2 * 0.06)
-                            page = input_pdf.getPage(0)
-                            page.mediaBox.setUpperLeft(new_pdf_upper_left)
-                            page.mediaBox.setLowerRight(new_pdf_lower_right)
-                            output_pdf.addPage(page)
+                        file_name_with_extention = str(file).split('\\')[-1]
+                        if path_pdf_file != '':
+                            file_pdf = open(path_pdf_file, 'rb')
+                            input_pdf = PdfFileReader(file_pdf)
+                            input_pdf_x, input_pdf_y = input_pdf.getPage(0).cropBox.getUpperLeft()
+                            verification_body = list()
+                            img_file = path_for_error_img
+                            for index_crops, obj_crop in enumerate(filter_all_crops):
+                                output_pdf = PdfFileWriter()
 
-                            cropped_path_for_save = tmp_path + fr'\{index_crops}.pdf'
-                            with open(cropped_path_for_save, "wb") as out_f:
-                                output_pdf.write(out_f)
-                                output_pdf.removeLinks()
-                                output_pdf.removeText()
+                                try:
+                                    p_x1, p_y1, p_x2, p_y2 = obj_crop.crop_x1, obj_crop.crop_y1, obj_crop.crop_x2, obj_crop.crop_y2
+                                    new_pdf_upper_left = (float(input_pdf_x) + p_x1 * 0.06, float(input_pdf_y) - p_y1 * 0.06)
+                                    new_pdf_lower_right = (float(input_pdf_x) + p_x2 * 0.06, float(input_pdf_y) - p_y2 * 0.06)
+                                    page = input_pdf.getPage(0)
+                                    page.mediaBox.setUpperLeft(new_pdf_upper_left)
+                                    page.mediaBox.setLowerRight(new_pdf_lower_right)
 
-                            img_file = file_to_image(cropped_path_for_save)
-                            #cropped_path_for_save = tmp_path + fr'\{index_crops}.jpeg'
-                            text = image_to_string(img_file, lang='por+eng',
-                                                       config='--psm 12 --oem 1')
-                            if text == '':
-                                text = image_to_string(img_file, lang='por+eng',
-                                                       config='--psm 6 --oem 1')
-                            if text == '':
-                                text = image_to_string(img_file,
-                                                           config='--psm 10 --oem 3 -c tessedit_char_whitelist=0123456789')
-                            greendocs_value = ''
-                            if obj_crop.id_campos_gren.tb_cmt_nome_green in dict_doc:
-                                greendocs_value = f'<strong style="color:green">{dict_doc[obj_crop.id_campos_gren.tb_cmt_nome_green]}</strong>'
-                            else:
-                                greendocs_value = f'<strong style="color:red">Não foi achado a chave {obj_crop.id_campos_gren.tb_cmt_nome_green}</strong>'
-                            file_name_with_extention = str(file).split('\\')[-1]
+                                    output_pdf.addPage(page)
 
-                            verification_body += f""" 
-                                            <br><br>
-                                            <strong>Campo Grendocs: '{obj_crop.id_campos_gren.tb_cmt_nome_green}'</strong><br>
-                                            <strong>Imagem:</strong><br>
-                                            <img src="data:image/png;base64,{convert_image_to_base64(img_file)}" alt="Red dot" /><br>
-                                            <strong>Valor Lido da imagem </strong>: '{text}'<br>
-                                            <strong>Valor do Greendocs </strong>: '{greendocs_value}'<br>
-                                            """
-                        create_new_doc_in_request(obj_req, file, file_name_with_extention, verification_body)
+                                    cropped_path_for_save = tmp_path + fr'\{index_crops}.pdf'
+                                    with open(cropped_path_for_save, "wb") as out_f:
+                                        output_pdf.write(out_f)
+                                        output_pdf.removeLinks()
+                                        output_pdf.removeText()
+
+                                    img_file = file_to_image(cropped_path_for_save)
+                                    #cropped_path_for_save = tmp_path + fr'\{index_crops}.jpeg'
+                                    text = image_to_string(img_file, lang='por+eng',
+                                                               config='--psm 12 --oem 1')
+                                    if text == '':
+                                        text = image_to_string(img_file, lang='por+eng',
+                                                               config='--psm 6 --oem 1')
+                                    if text == '':
+                                        text = image_to_string(img_file,
+                                                                   config='--psm 10 --oem 3 -c tessedit_char_whitelist=0123456789')
+                                    greendocs_value = ''
+                                    if obj_crop.id_campos_gren.tb_cmt_nome_green in dict_doc:
+                                        greendocs_value = f'<strong style="color:green">{dict_doc[obj_crop.id_campos_gren.tb_cmt_nome_green]}</strong>'
+                                    else:
+                                        greendocs_value = f'<strong style="color:red">Não foi achado a chave {obj_crop.id_campos_gren.tb_cmt_nome_green}</strong>'
+
+                                    verification_body.append((f""" 
+                                                    <strong>Imagem:</strong><br>
+                                                    <img src="data:image/png;base64, #&#" alt="Red dot" /><br>
+                                                    <strong>Valor Lido da imagem </strong>: '{text}'<br>
+                                                    <strong>Valor do Greendocs </strong>: '{greendocs_value}'<br>
+                                                    """, img_file, obj_crop.id_campos_gren.tb_cmt_alias))
+                                except:
+                                    verification_body.append((f""" 
+                                                    <strong>Status:</strong> <strong style="color:red">Não foi possivel ler o campo do documento! </strong>
+                                                    <strong>Imagem:</strong><br>
+                                                    <img src="data:image/png;base64, #&#" alt="Red dot" /><br>
+                                                    <strong>Valor Lido da imagem </strong>: ''<br>
+                                                    <strong>Valor do Greendocs </strong>: ''<br>
+                                                    """, img_file, obj_crop.id_campos_gren.tb_cmt_alias))
+                        create_new_doc_in_request(obj_req, file, file_name_with_extention, verification_body, pdf_file=path_pdf_file)
                         email_body += f"""
                                         <br><br>
-                                        <strong>Arquivo: {name_file}</strong><br>
+                                        <strong>Arquivo: {file_name_with_extention}</strong><br>
                                         <strong>Status:</strong> <strong style="color:green">Documento enviado!</strong> Agora ele passará por valiação da documentação<br>
                                         """
                 else:
@@ -1801,21 +1811,47 @@ def create_new_request_doc(user_id):
     return obj_req
 
 
-def create_new_doc_in_request(obj_req: TbRequestDoc, path_file, file_name, body_content):
+def create_new_doc_in_request(obj_req: TbRequestDoc, path_file, file_name, body_content: list, pdf_file=None):
 
     obj_req_doc = TbDocsInRequest(tb_docs_in_req_id_req_d=obj_req, tb_docs_in_req_name_file=file_name,
-                               tb_docs_in_req_path_to_file=file_name, tb_docs_in_req_info_to_verify=body_content,
-                               tb_docs_in_req_last_modified_id_person=obj_req.tb_req_d_id_person)
+                                  tb_docs_in_req_path_to_file=file_name,
+                                  tb_docs_in_req_last_modified_id_person=obj_req.tb_req_d_id_person)
 
     obj_req_doc.save()
     path_req_doc = path_for_verified_docs + fr'\{obj_req.pk}' + fr'\{obj_req_doc.pk}'
+    file_dest = path_req_doc + fr'\{file_name}'
+    path_req_doc_to_img = path_req_doc + fr'\image'
     if not os.path.exists(path_req_doc):
         os.makedirs(path_req_doc)
-    file_dest = path_req_doc + fr'\{file_name}'
+
+    if pdf_file:
+        file_dest_pdf_aux = ''.join(file_dest.split('.')[:-1]) + '.pdf'
+        if not os.path.isfile(file_dest_pdf_aux):
+            copyfile(pdf_file, file_dest_pdf_aux)
+
     copyfile(path_file, file_dest)
 
     obj_req_doc.tb_docs_in_req_path_to_file = file_dest
-    obj_req.save()
+    obj_req_doc.tb_docs_in_req_path_to_file_pdf = pdf_file
+    obj_req_doc.save()
+
+    for content_tuple in body_content:
+        content, img_path, field_green = content_tuple
+        obj_req_field = TbDocsInRequestFields(tb_docs_in_req_fd_id_docs_in_req=obj_req_doc,
+                                              tb_docs_in_req_fd_body=content,
+                                              tb_docs_in_req_fd_path_to_image='###',
+                                              tb_docs_in_req_fd_field_name=field_green)
+        obj_req_field.save()
+        img_path_new = path_req_doc_to_img + fr'\{obj_req_field.pk}'
+        if not os.path.exists(img_path_new):
+            os.makedirs(img_path_new)
+        img_file_name = str(img_path).split("\\")[-1]
+        img_path_new = img_path_new + fr'\{img_file_name}'
+        copyfile(img_path, img_path_new)
+
+        obj_req_field.tb_docs_in_req_fd_path_to_image = img_path_new
+        obj_req_field.save()
+
 
 
 @shared_task(bind=True, base=A1FerRobodoc, name='documentacao.a1ferramentas_a1robodoc.check_files', max_retries=2, default_retry_delay=5, time_limit=14400)

@@ -353,7 +353,8 @@ class TbDocsInRequest(models.Model):
     tb_docs_in_req_id_req_d = models.ForeignKey(TbRequestDoc, models.DO_NOTHING, db_column='tb_docs_in_req_id_req_d')
     tb_docs_in_req_name_file = models.CharField(max_length=255)
     tb_docs_in_req_path_to_file = models.TextField()
-    tb_docs_in_req_info_to_verify = models.TextField()
+    tb_docs_in_req_obs = models.TextField()
+    tb_docs_in_req_path_to_file_pdf = models.TextField(blank=True, null=True)
     tb_docs_in_req_status = models.CharField(max_length=14, default='NÃO VERIFICADO')
     tb_docs_in_req_datetime_update = models.DateTimeField()
     tb_docs_in_req_last_modified_id_person = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_docs_in_req_last_modified_id_person')
@@ -364,3 +365,15 @@ class TbDocsInRequest(models.Model):
         unique_together = (('tb_docs_in_req_id_req_d', 'tb_docs_in_req_name_file'),)
 
 
+class TbDocsInRequestFields(models.Model):
+    tb_docs_in_req_fd_id = models.AutoField(primary_key=True)
+    tb_docs_in_req_fd_id_docs_in_req = models.ForeignKey(TbDocsInRequest, models.DO_NOTHING, db_column='tb_docs_in_req_fd_id_docs_in_req')
+    tb_docs_in_req_fd_body = models.TextField()
+    tb_docs_in_req_fd_field_name = models.CharField(max_length=255, default='###')
+    tb_docs_in_req_fd_path_to_image = models.TextField()
+    tb_docs_in_req_fd_obs = models.TextField(blank=True, null=True)
+    tb_docs_in_req_fd_status = models.CharField(max_length=20, default='NÃO VERIFICADO')
+
+    class Meta:
+        managed = False
+        db_table = 'documentacao_tb_docs_in_request_fields'

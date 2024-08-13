@@ -1,7 +1,7 @@
-from django.http import HttpResponse, JsonResponse
+from django.http import HttpResponse, JsonResponse, FileResponse, Http404
 from django.shortcuts import render, redirect
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
-
+import mimetypes
 from pyodbc import connect
 from django.views import View
 from .models import *
@@ -84,10 +84,10 @@ class VerifiedRoboDoc(View):
             return JsonResponse({'task_id': '0'})
         observation = request.POST.get('obs')
 
-        task = task_check_files.delay(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path, os_doc=os_doc)
-        save_task_user_id(task)
-        #rb = A1FerRobodoc(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path, template_validation=True, os_doc=os_doc)
-        #task = rb.vefify_docs(user_info)
+        #task = task_check_files.delay(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path, os_doc=os_doc)
+        #save_task_user_id(task)
+        rb = A1FerRobodoc(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path, template_validation=True, os_doc=os_doc)
+        task = rb.vefify_docs(user_info)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 
@@ -128,8 +128,61 @@ class DocsInRequestedDocs(View):
 class DocVerified(View):
     def get(self, request, id_req_docs, id_docs_req):
         obj_req_doc = TbDocsInRequest.objects.get(pk=id_docs_req)
-        html_body = obj_req_doc = obj_req_doc.tb_docs_in_req_info_to_verify
-        return render(request, 'documentacao/tela_view_docs_verified.html', context={'html_body': html_body})
+        obj_req_fields = TbDocsInRequestFields.objects.filter(tb_docs_in_req_fd_id_docs_in_req=obj_req_doc)
+        list_fields = list()
+        for field in obj_req_fields:
+            file = open(str(field.tb_docs_in_req_fd_path_to_image), 'rb')
+            img = base64.b64encode(file.read()).decode()
+            file.close()
+            body = str(field.tb_docs_in_req_fd_body).replace('#&#', img)
+            field_name_green = field.tb_docs_in_req_fd_field_name
+            if not field_name_green:
+                field_name_green = ''
+            list_fields.append((field.pk, body, field_name_green))
+
+        return render(request, 'documentacao/tela_view_docs_verified.html', context={'html_body': list_fields})
+
+
+class FileView(View):
+    def get(self, request, id_req_docs, id_docs_req):
+        obj_req_doc = TbDocsInRequest.objects.get(pk=id_docs_req)
+        file_pdf_path = obj_req_doc.tb_docs_in_req_path_to_file_pdf
+        if file_pdf_path:
+            file_path = str(file_pdf_path).split('.')[-1]
+            file = open(file_pdf_path, 'rb')
+            response = FileResponse(file, content_type=f'application/{file_path}')
+            # file.close()
+            #html_body = obj_req_doc = obj_req_doc.tb_docs_in_req_info_to_verify
+            return response
+        else:
+            return HttpResponse()
+
+
+class GetObsFromDocument(View):
+    def get(self, request, id_docs_req):
+        obj_req_doc = TbDocsInRequest.objects.get(pk=id_docs_req)
+        return JsonResponse({'data': obj_req_doc.tb_docs_in_req_obs})
+
+    def post(self, request, id_docs_req):
+        obj_req_doc = TbDocsInRequest.objects.get(pk=id_docs_req)
+        obj_req_doc.tb_docs_in_req_obs = request.POST.get('data')
+        obj_req_doc.save()
+        return JsonResponse({'data': 'Observação Atualizada!'})
+
+class DownloadFiles(View):
+    def get(self, request, id_req_docs, id_docs_req):
+        obj_req_doc = TbDocsInRequest.objects.get(pk=id_docs_req)
+        file_path = obj_req_doc.tb_docs_in_req_path_to_file
+
+        mime_type, _ = mimetypes.guess_type(file_path)
+        if mime_type is None:
+            mime_type = 'image/x-dwg'
+        if os.path.exists(file_path):
+            with open(file_path, 'rb') as fh:
+                response = HttpResponse(fh.read(), content_type=mime_type)
+                response['Content-Disposition'] = 'inline; filename=' + os.path.basename(file_path)
+                return response
+        raise Http404
 
 
 class GetTipoItem(View):
