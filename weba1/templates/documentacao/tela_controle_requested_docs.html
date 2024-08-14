@@ -49,16 +49,15 @@
                                 <div class="btn-group btn-group-toggle"  data-toggle="buttons">
                                     {% if i.tb_req_d_status == 'NÃO ENVIADO' %}
                                     <label class="btn btn-secondary  btn-outline-danger" onclick="SendDocsToRobodoc({{i.pk}})">
-                                            <input type="radio" name="opt_${id_template}"  autocomplete="off" >NÃO ENVIADO
+                                        <input type="radio" name="opt_${id_template}"  autocomplete="off" >NÃO ENVIADO
                                     </label>
                                     {% else %}
                                     <label class="btn btn-secondary  btn-outline-success" >
-                                            <input id="opt_inp_act_${id_template}" type="radio" name="opt_${id_template}"  autocomplete="off" readonly>ENVIADO
+                                        <input id="opt_inp_act_${id_template}" type="radio" name="opt_${id_template}"  autocomplete="off" readonly>ENVIADO
                                     </label>
                                     {% endif %}
                                 </div>
                             </td>
-
                             <td class="text-center">
                                 <button type="button" class="btn btn-success" title="Aprovar"><a href="{{i.pk}}/"><i class="fa fa-thumbs-up"></i></a></button>
                                 <button type="button" class="btn btn-danger" title="Reprovar"><a href="{{i.pk}}/file_view/"><i class="fa fa-thumbs-down"></i></a></button>

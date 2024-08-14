@@ -7,20 +7,23 @@ from django.views import View
 from .models import *
 from weba1.utils import verify_user, upload
 from .a1ferramentas_a1robodoc import task_check_files, task_upload_files, A1FerRobodoc
-from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds, A1FerListDoc # Importa a classe do list_doc
+from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds, A1FerListDoc  # Importa a classe do list_doc
 from .a1ferramentas_a1templates import cria_template, get_campos, excel_to_dict
-from .utils import (cons_tipos, dashboards_data, get_history, cons_proj, cons_disc, cad_crops, cad_plans, TbTemplates, block_robodoc_verify)
+from .utils import (cons_tipos, dashboards_data, get_history, cons_proj, cons_disc, cad_crops, cad_plans, TbTemplates,
+                    block_robodoc_verify)
 from a1hub.models import TbServiceOrder
 from dateutil.relativedelta import relativedelta
 import datetime as dt
 from datetime import datetime, date
 from json import loads
-from weba1.settings import host_intra, password_intra, user_intra, BLOCK_ROBODOC, ROBODOC_MAX_REQUEST, ti_email, DEBUG, EMAIL_DEBUG
+from weba1.settings import host_intra, password_intra, user_intra, BLOCK_ROBODOC, ROBODOC_MAX_REQUEST, ti_email, DEBUG, \
+    EMAIL_DEBUG
 from a1hub.utils import env_mail, save_task_user_id
 import json
 import os
 import pathlib
 import base64
+from .defines import *
 
 
 class RoboDoc(View):
@@ -33,9 +36,13 @@ class RoboDoc(View):
             doc = False
         block_robodoc = block_robodoc_verify()
         if block_robodoc:
-            env_mail([ti_email if not DEBUG else EMAIL_DEBUG], f"Usuário {request.session.get('user_info')['username']} Não concesegue acessar o ROBODOC", F"ROBODOC ESTÁ NO MODO:{'BLOQUEIO' if BLOCK_ROBODOC else 'LIBERADO'} ")
-        projects = [(i.projeto_cod, i.projeto_nome, {j.num: j.desc for j in TbTipoItem.objects.filter(id_projeto=i)}) for i in TbProjects.objects.filter(status='ATIVO')]
-        return render(request, 'documentacao/robodoc.html', {'doc': doc, 'projects': projects, 'block_robodoc': block_robodoc})
+            env_mail([ti_email if not DEBUG else EMAIL_DEBUG],
+                     f"Usuário {request.session.get('user_info')['username']} Não concesegue acessar o ROBODOC",
+                     F"ROBODOC ESTÁ NO MODO:{'BLOQUEIO' if BLOCK_ROBODOC else 'LIBERADO'} ")
+        projects = [(i.projeto_cod, i.projeto_nome, {j.num: j.desc for j in TbTipoItem.objects.filter(id_projeto=i)})
+                    for i in TbProjects.objects.filter(status='ATIVO')]
+        return render(request, 'documentacao/robodoc.html',
+                      {'doc': doc, 'projects': projects, 'block_robodoc': block_robodoc})
 
     @verify_user(tool='RoboDoc')
     def post(self, request):
@@ -51,8 +58,8 @@ class RoboDoc(View):
             task = task_check_files.delay(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path)
             save_task_user_id(task)
         else:
-            #rb = A1FerRobodoc(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path)
-            #ask = rb.upload_files(user_info, 'False')
+            # rb = A1FerRobodoc(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path)
+            # ask = rb.upload_files(user_info, 'False')
             task = task_upload_files.delay(user_info, observation, tipo_item=tipo_item, projeto=projeto, path=path)
             save_task_user_id(task)
         request.session['task_id'] = task.task_id
@@ -69,9 +76,13 @@ class VerifiedRoboDoc(View):
             doc = False
         block_robodoc = block_robodoc_verify()
         if block_robodoc:
-            env_mail([ti_email if not DEBUG else EMAIL_DEBUG], f"Usuário {request.session.get('user_info')['username']} Não concesegue acessar o ROBODOC", F"ROBODOC ESTÁ NO MODO:{'BLOQUEIO' if BLOCK_ROBODOC else 'LIBERADO'} ")
-        projects = [(i.projeto_cod, i.projeto_nome, {j.num: j.desc for j in TbTipoItem.objects.filter(id_projeto=i)}) for i in TbProjects.objects.filter(status='ATIVO')]
-        return render(request, 'documentacao/robodoc_verified.html', {'doc': doc, 'projects': projects, 'block_robodoc': block_robodoc})
+            env_mail([ti_email if not DEBUG else EMAIL_DEBUG],
+                     f"Usuário {request.session.get('user_info')['username']} Não concesegue acessar o ROBODOC",
+                     F"ROBODOC ESTÁ NO MODO:{'BLOQUEIO' if BLOCK_ROBODOC else 'LIBERADO'} ")
+        projects = [(i.projeto_cod, i.projeto_nome, {j.num: j.desc for j in TbTipoItem.objects.filter(id_projeto=i)})
+                    for i in TbProjects.objects.filter(status='ATIVO')]
+        return render(request, 'documentacao/robodoc_verified.html',
+                      {'doc': doc, 'projects': projects, 'block_robodoc': block_robodoc})
 
     @verify_user(tool='RoboDoc')
     def post(self, request):
@@ -84,9 +95,10 @@ class VerifiedRoboDoc(View):
             return JsonResponse({'task_id': '0'})
         observation = request.POST.get('obs')
 
-        #task = task_check_files.delay(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path, os_doc=os_doc)
-        #save_task_user_id(task)
-        rb = A1FerRobodoc(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path, template_validation=True, os_doc=os_doc)
+        # task = task_check_files.delay(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path, os_doc=os_doc)
+        # save_task_user_id(task)
+        rb = A1FerRobodoc(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path, template_validation=True,
+                          os_doc=os_doc)
         task = rb.vefify_docs(user_info)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
@@ -105,7 +117,8 @@ class RequestedDocs(View):
         except EmptyPage:
             obj_reqs_docs = paginator.page(paginator.num_pages)
 
-        return render(request, 'documentacao/tela_controle_requested_docs.html', context={'obj_reqs_docs': obj_reqs_docs})
+        return render(request, 'documentacao/tela_controle_requested_docs.html',
+                      context={'obj_reqs_docs': obj_reqs_docs})
 
 
 class DocsInRequestedDocs(View):
@@ -138,7 +151,9 @@ class DocVerified(View):
             field_name_green = field.tb_docs_in_req_fd_field_name
             if not field_name_green:
                 field_name_green = ''
-            list_fields.append((field.pk, body, field_name_green))
+            status_field = field.tb_docs_in_req_fd_status
+            obs_field = field.tb_docs_in_req_fd_obs if field.tb_docs_in_req_fd_obs else ''
+            list_fields.append((field.pk, body, field_name_green, status_field, obs_field))
 
         return render(request, 'documentacao/tela_view_docs_verified.html', context={'html_body': list_fields})
 
@@ -152,7 +167,7 @@ class FileView(View):
             file = open(file_pdf_path, 'rb')
             response = FileResponse(file, content_type=f'application/{file_path}')
             # file.close()
-            #html_body = obj_req_doc = obj_req_doc.tb_docs_in_req_info_to_verify
+            # html_body = obj_req_doc = obj_req_doc.tb_docs_in_req_info_to_verify
             return response
         else:
             return HttpResponse()
@@ -168,6 +183,62 @@ class GetObsFromDocument(View):
         obj_req_doc.tb_docs_in_req_obs = request.POST.get('data')
         obj_req_doc.save()
         return JsonResponse({'data': 'Observação Atualizada!'})
+
+
+class SetObsFromField(View):
+    def post(self, request, id_docs_req_field):
+        obj_req_field = TbDocsInRequestFields.objects.get(pk=id_docs_req_field)
+        obj_req_field.tb_docs_in_req_fd_obs = request.POST.get('data')
+        obj_req_field.save()
+        return JsonResponse({'data': 'Observação Atualizada!'})
+
+
+class SetAprovacaoReprovacaoField(View):
+    def post(self, request, id_docs_req_field, bool_aprovacao):
+
+        obj_req_field = TbDocsInRequestFields.objects.get(pk=id_docs_req_field)
+        status_aprovacao = status_documento_aprovado if bool_aprovacao else status_documento_reprovado
+        field_greendocs = obj_req_field.tb_docs_in_req_fd_field_name
+        obj_req_field.tb_docs_in_req_fd_status = status_aprovacao
+        obj_req_field.save()
+        father_fields = obj_req_field.tb_docs_in_req_fd_id_docs_in_req
+        list_of_status_all_fields = list()
+        for fields in TbDocsInRequestFields.objects.filter(tb_docs_in_req_fd_id_docs_in_req=father_fields):
+            list_of_status_all_fields.append(fields.tb_docs_in_req_fd_status)
+        return_back = False
+        if (status_documento_reprovado in list_of_status_all_fields) and \
+                not (status_documento_nao_verificado in list_of_status_all_fields):
+            father_fields.tb_docs_in_req_status = status_documento_reprovado
+            father_fields.save()
+            return_back = True
+
+        if (status_documento_aprovado in list_of_status_all_fields) and \
+                not (status_documento_nao_verificado in list_of_status_all_fields) and \
+                not (status_documento_reprovado in list_of_status_all_fields):
+            father_fields.tb_docs_in_req_status = status_documento_aprovado
+            father_fields.save()
+            return_back = True
+
+        return JsonResponse({'data': f'Campo {field_greendocs} {status_aprovacao}!', 'return': return_back})
+
+
+class SetAprovacaoDocumento(View):
+    def post(self, request, id_docs_in_req, bool_aprovacao):
+
+        obj_req_field = TbDocsInRequest.objects.get(pk=id_docs_in_req)
+        status_aprovacao = status_documento_aprovado if bool_aprovacao else status_documento_reprovado
+        list_of_status_all_fields = list()
+        for fields in TbDocsInRequestFields.objects.filter(tb_docs_in_req_fd_id_docs_in_req=obj_req_field):
+            list_of_status_all_fields.append(fields.tb_docs_in_req_fd_status)
+        # O documento só será aprovado se não se alterou o status de nenhum filtro
+        if not (status_documento_reprovado in list_of_status_all_fields) and \
+                not (status_documento_aprovado in list_of_status_all_fields):
+            obj_req_field.tb_docs_in_req_status = status_aprovacao
+            obj_req_field.save()
+            return JsonResponse({'data': f'Status Atualizado!', 'status': True})
+        else:
+            return JsonResponse({'data': f'Não foi possivel atualizar! Já foi iniciado o processo nos campos do Greendocs.', 'status': False})
+
 
 class DownloadFiles(View):
     def get(self, request, id_req_docs, id_docs_req):
@@ -190,7 +261,10 @@ class GetTipoItem(View):
     def get(self, request):
         id_projeto = int(request.GET.get('id_projeto'))
         list_tipo_item = {i.num: i.desc for i in TbTipoItem.objects.filter(id_projeto__projeto_cod=id_projeto)}
-        list_os = {TbServiceOrder.objects.get(pk=i.tb_osp_id_service_order).pk: TbServiceOrder.objects.get(pk=i.tb_osp_id_service_order).tb_so_num for i in DocumentacaoTbosprojects.objects.filter(tb_osp_id_projeto__projeto_cod=id_projeto, tb_osp_status='ATIVO')}
+        list_os = {TbServiceOrder.objects.get(pk=i.tb_osp_id_service_order).pk: TbServiceOrder.objects.get(
+            pk=i.tb_osp_id_service_order).tb_so_num for i in
+                   DocumentacaoTbosprojects.objects.filter(tb_osp_id_projeto__projeto_cod=id_projeto,
+                                                           tb_osp_status='ATIVO')}
         return JsonResponse({'list_tipo_item': list_tipo_item, 'list_os': list_os})
 
 
@@ -212,16 +286,16 @@ class ListDoc(View):
         login = request.session.get('user_info')['username']
         ambiente = 'greendocs.a1.ind.br'
         if button == 'gerar_ld':
-            #task = A1FerListDoc(num_os, tipo, path, ambiente, user, 'gera', login)
-            #task.gera_ld()
+            # task = A1FerListDoc(num_os, tipo, path, ambiente, user, 'gera', login)
+            # task.gera_ld()
             task = task_gera_ld.delay(num_os, tipo, path, ambiente, user, 'gera', login)
             save_task_user_id(task)
         elif button == 'upload_letra':
             task = task_upload_lds.delay(num_os, tipo, path, ambiente, user, 'rev', login)
             save_task_user_id(task)
         elif button == 'upload_new':
-            #task = A1FerListDoc(num_os, tipo, path, ambiente, user, 'gera', login)
-            #task.upload_lds()
+            # task = A1FerListDoc(num_os, tipo, path, ambiente, user, 'gera', login)
+            # task.upload_lds()
             task = task_upload_lds.delay(num_os, tipo, path, ambiente, user, 'comm', login)
             save_task_user_id(task)
         request.session['task_id'] = task.task_id
@@ -327,7 +401,7 @@ class UpTemplate(View):
         else:
             list_file_dwg.append(dir_dwg)
         task = cria_template.delay(obj_service_order.pk, list_file_dwg)
-        #task = cria_template(obj_service_order.pk, list_file_dwg, debug=True)
+        # task = cria_template(obj_service_order.pk, list_file_dwg, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.task_id})
 
@@ -343,7 +417,8 @@ class TeplateViewer(View):
         list_campos_grendocs = [(i.tb_cmt_id, i.tb_cmt_alias) for i in TbCamposMapeadosTemplate.objects.all()]
         img = base64.b64encode(file.read())
         file.close()
-        list_crops = [(index + 1, value.id_campos_gren.tb_cmt_alias) for index, value in enumerate(TbCrops.objects.filter(id_template=id_template))]
+        list_crops = [(index + 1, value.id_campos_gren.tb_cmt_alias) for index, value in
+                      enumerate(TbCrops.objects.filter(id_template=id_template))]
 
         return render(request, 'documentacao/a1templates_viewer.html',
                       context={'image': img.decode(), 'campos': list_campos_grendocs, 'list_crops': list_crops})
@@ -353,16 +428,21 @@ class CadTemplates(View):
     @verify_user(tool='A1Templates')
     def get(self, request, id_template):
         obj_tmp = TbTemplates.objects.get(pk=id_template)
-        list_campos_grendocs = [(i.tb_cmt_id, i.tb_cmt_alias, 'bg-warning') if TbCrops.objects.filter(id_template=id_template, id_campos_gren=i.pk).exists() else (i.tb_cmt_id, i.tb_cmt_alias, '') for i in TbCamposMapeadosTemplate.objects.all()]
+        list_campos_grendocs = [
+            (i.tb_cmt_id, i.tb_cmt_alias, 'bg-warning') if TbCrops.objects.filter(id_template=id_template,
+                                                                                  id_campos_gren=i.pk).exists() else (
+            i.tb_cmt_id, i.tb_cmt_alias, '') for i in TbCamposMapeadosTemplate.objects.all()]
         file = open(str(obj_tmp.template_path), 'rb')
         img = base64.b64encode(file.read())
         file.close()
-        return render(request, 'documentacao/a1templates.html', context={'image': img.decode(), 'campos': list_campos_grendocs})
+        return render(request, 'documentacao/a1templates.html',
+                      context={'image': img.decode(), 'campos': list_campos_grendocs})
         template = request.session.get('context')['image']
         tipo_item = request.session.get('context')['tipo_it']
         cod_green = request.session.get('context')['nome_doc']
         try:
-            atributos = get_campos(cod_green, tipo_item) # FUNÇÃO ESTÁ DANDO BASTANTE ERRO, NECESSÁRIO AJUSTAR ISSO, PARECE QUE NÃO ESTÁ ENCAIXANDO A COBINAÇÃO ENTRE O NOME DO DOCUMENTO NO GRENDOCS E O NUMERO DO TIPO DO ITEM QUE ELE ESTÁ FAZENDO A REQUISIÇÃO.
+            atributos = get_campos(cod_green,
+                                   tipo_item)  # FUNÇÃO ESTÁ DANDO BASTANTE ERRO, NECESSÁRIO AJUSTAR ISSO, PARECE QUE NÃO ESTÁ ENCAIXANDO A COBINAÇÃO ENTRE O NOME DO DOCUMENTO NO GRENDOCS E O NUMERO DO TIPO DO ITEM QUE ELE ESTÁ FAZENDO A REQUISIÇÃO.
         except Exception as ex:
             msg_err = f'Erro de código não encontrado no greendocs! {ex}'
             request.session.get('context')['values']['err'] = msg_err
@@ -383,7 +463,7 @@ class CadTemplates(View):
             cad_crops(TbTemplates.objects.get(pk=id_template), cortes['dict_cords'])
             return JsonResponse({'data': 'Cortes enviados e cadastrados!'})
         else:
-            return JsonResponse({'data':'Não havia cortes para cadastrar!'})
+            return JsonResponse({'data': 'Não havia cortes para cadastrar!'})
 
 
 class UpTemplateEnv(View):
@@ -400,8 +480,8 @@ class TelaControleDisciplina(View):
 
     def get(self, request):
         RegistrosDisc = TbDisciplina.objects.all()
-        RegistrosDisc = [(disc.id,disc.disciplina_pt, disc.disciplina_en, disc.aprovador) for disc in RegistrosDisc]
-        return render(request, 'documentacao/tela_controle_disciplina.html', context={'RegistrosDisc':RegistrosDisc})
+        RegistrosDisc = [(disc.id, disc.disciplina_pt, disc.disciplina_en, disc.aprovador) for disc in RegistrosDisc]
+        return render(request, 'documentacao/tela_controle_disciplina.html', context={'RegistrosDisc': RegistrosDisc})
 
     def post(self, request):
         id_discipline = request.POST['id']
@@ -430,9 +510,11 @@ class TelaControleDisciplina(View):
 class TelaControleOsListDoc(View):
     def get(self, request):
         RegistrosOsTipoItem = Tbostipoitem.objects.all()
-        RegistrosOsTipoItem = [(os.tb_os_listdoc_num_os, os.tb_os_listdoc_activate, os.tb_os_email_envio) for os in RegistrosOsTipoItem]
+        RegistrosOsTipoItem = [(os.tb_os_listdoc_num_os, os.tb_os_listdoc_activate, os.tb_os_email_envio) for os in
+                               RegistrosOsTipoItem]
         ListOs = [os.tb_so_num for os in TbServiceOrder.objects.filter(tb_so_type='OS')]
-        return render(request, 'documentacao/tela_controle_os_list_doc.html', context={'RegistrosOsTipoItem': RegistrosOsTipoItem, 'ListOs': ListOs})
+        return render(request, 'documentacao/tela_controle_os_list_doc.html',
+                      context={'RegistrosOsTipoItem': RegistrosOsTipoItem, 'ListOs': ListOs})
 
     def post(self, request):
         Os = request.POST['os']
@@ -455,7 +537,8 @@ class TelaControleOsListDoc(View):
 
 class TelaControleTipoItem(View):
     def get(self, request):
-        registrostipoitem = [(proj.id, proj.desc, proj.num, proj.id_projeto.projeto_nome) for proj in TbTipoItem.objects.all()]
+        registrostipoitem = [(proj.id, proj.desc, proj.num, proj.id_projeto.projeto_nome) for proj in
+                             TbTipoItem.objects.all()]
         projeto = [(proj.id, proj.projeto_nome) for proj in TbProjects.objects.filter(status='ATIVO')]
         return render(request, 'documentacao/tela_controle_tipo_item.html',
                       context={'RegistrosProjeto': registrostipoitem, 'Projeto': projeto})
@@ -488,8 +571,10 @@ class TelaControleTipoItem(View):
 class TelaControleProjetos(View):
     def get(self, request):
         RegistrosProject = TbProjects.objects.all()
-        RegistrosProject = [(proj.id, proj.projeto_nome, proj.projeto_cod, proj.status, proj.tipo_pesquisa) for proj in RegistrosProject]
-        return render(request, 'documentacao/tela_controle_projetos.html', context={'RegistrosProjeto': RegistrosProject})
+        RegistrosProject = [(proj.id, proj.projeto_nome, proj.projeto_cod, proj.status, proj.tipo_pesquisa) for proj in
+                            RegistrosProject]
+        return render(request, 'documentacao/tela_controle_projetos.html',
+                      context={'RegistrosProjeto': RegistrosProject})
 
     def post(self, request):
         id_proj = request.POST['id']
@@ -507,7 +592,8 @@ class TelaControleProjetos(View):
             Proj.status = status
             Proj.tipo_pesquisa = tipo_pesquisa
         else:
-            Proj = TbProjects(projeto_nome=nome_projeto, projeto_cod=codigo_proj, status=status, tipo_pesquisa=tipo_pesquisa)
+            Proj = TbProjects(projeto_nome=nome_projeto, projeto_cod=codigo_proj, status=status,
+                              tipo_pesquisa=tipo_pesquisa)
         Proj.save()
         return JsonResponse({'data': 'Dados cadastrados com sucesso!'})
 
@@ -517,12 +603,17 @@ class TelaControleProjetos(View):
         obj.delete()
         return JsonResponse({'data': 'Dado deletado com sucesso!'})
 
+
 class IdGreendocs(View):
 
     def get(self, request):
-        registrostipoitem = [(green.tb_idgreen_id, green.tb_idgreen_id_projeto.projeto_nome, green.tb_idgreen_nome_campo, green.tb_idgreen_number_id) for green in TbIdGreendocs.objects.filter(tb_idgreen_id_projeto__status='ATIVO')]
+        registrostipoitem = [(
+                             green.tb_idgreen_id, green.tb_idgreen_id_projeto.projeto_nome, green.tb_idgreen_nome_campo,
+                             green.tb_idgreen_number_id) for green in
+                             TbIdGreendocs.objects.filter(tb_idgreen_id_projeto__status='ATIVO')]
         projeto = [(proj.id, proj.projeto_nome) for proj in TbProjects.objects.filter(status='ATIVO')]
-        return render(request, 'documentacao/tela_controle_idgreendocs.html', context={'RegistrosProjeto': registrostipoitem, 'Projeto': projeto})
+        return render(request, 'documentacao/tela_controle_idgreendocs.html',
+                      context={'RegistrosProjeto': registrostipoitem, 'Projeto': projeto})
 
     def post(self, request):
         id_register = request.POST['id']
@@ -538,7 +629,8 @@ class IdGreendocs(View):
             GreenId.tb_idgreen_nome_campo = nome_campo
             GreenId.tb_idgreen_number_id = id_green
         else:
-            GreenId = TbIdGreendocs(tb_idgreen_id_projeto=Proj_select, tb_idgreen_nome_campo=nome_campo, tb_idgreen_number_id=id_green)
+            GreenId = TbIdGreendocs(tb_idgreen_id_projeto=Proj_select, tb_idgreen_nome_campo=nome_campo,
+                                    tb_idgreen_number_id=id_green)
         GreenId.save()
         return JsonResponse({'data': 'Dados cadastrados com sucesso!'})
 
@@ -552,10 +644,13 @@ class IdGreendocs(View):
 class OsProjeto(View):
 
     def get(self, request):
-        list_os_project = [(osp.tb_osp_id, osp.tb_osp_id_projeto.projeto_nome, TbServiceOrder.objects.get(pk=osp.tb_osp_id_service_order).tb_so_num, osp.tb_osp_status, osp.tb_osp_status_validador) for osp in DocumentacaoTbosprojects.objects.all()]
+        list_os_project = [(osp.tb_osp_id, osp.tb_osp_id_projeto.projeto_nome,
+                            TbServiceOrder.objects.get(pk=osp.tb_osp_id_service_order).tb_so_num, osp.tb_osp_status,
+                            osp.tb_osp_status_validador) for osp in DocumentacaoTbosprojects.objects.all()]
         list_os_ativa = [(os.pk, os.tb_so_num) for os in TbServiceOrder.objects.filter(tb_so_type='OS')]
         projeto = [(proj.id, proj.projeto_nome) for proj in TbProjects.objects.filter(status='ATIVO')]
-        return render(request, 'documentacao/tela_controle_os_projeto.html', context={'OsListaAtiva': list_os_ativa, 'Projeto': projeto, 'OSProject': list_os_project})
+        return render(request, 'documentacao/tela_controle_os_projeto.html',
+                      context={'OsListaAtiva': list_os_ativa, 'Projeto': projeto, 'OSProject': list_os_project})
 
     def post(self, request):
         id_reg = request.POST['id']
@@ -563,7 +658,8 @@ class OsProjeto(View):
         service_order_id = request.POST['service_order_id']
         status_os = request.POST['status_os']
         status_valid = request.POST['status_valid']
-        if (not status_os or not status_valid) or (not str(proj_id).isnumeric()) or (not str(service_order_id).isnumeric()):
+        if (not status_os or not status_valid) or (not str(proj_id).isnumeric()) or (
+        not str(service_order_id).isnumeric()):
             return JsonResponse({'data': 'Dados inválidos, corrija antes de prosseguir!'})
         obj_proj = TbProjects.objects.get(pk=proj_id)
         if id_reg:
@@ -574,7 +670,7 @@ class OsProjeto(View):
             Proj_select.tb_osp_status_validador = status_valid
         else:
             Proj_select = DocumentacaoTbosprojects(tb_osp_id_projeto=obj_proj, tb_osp_id_service_order=service_order_id,
-                                               tb_osp_status=status_os, tb_osp_status_validador=status_valid)
+                                                   tb_osp_status=status_os, tb_osp_status_validador=status_valid)
         Proj_select.save()
         return JsonResponse({'data': 'Dados cadastrados com sucesso!'})
 
@@ -597,8 +693,10 @@ class RequestTemplates(View):
     def get(self, request, id_service_order):
         list_templates = [{'index': index, 'nome': templa.template_nome,
                            'data': templa.template_data.strftime("%Y-%m-%d"),
-                           'status_os': templa.template_status, 'status_cadastro': True if TbCrops.objects.filter(id_template=templa).exists() else False, 'id_template': templa.pk} for index, templa in enumerate(TbTemplates.objects.filter(template_os=id_service_order).order_by('template_nome'))]
-
+                           'status_os': templa.template_status,
+                           'status_cadastro': True if TbCrops.objects.filter(id_template=templa).exists() else False,
+                           'id_template': templa.pk} for index, templa in
+                          enumerate(TbTemplates.objects.filter(template_os=id_service_order).order_by('template_nome'))]
 
         return JsonResponse({'data': list_templates})
 
@@ -629,8 +727,10 @@ class RequestImgScreen(View):
 class CamposMapeadosTemplate(View):
 
     def get(self, request):
-        list_campos = [(obj.tb_cmt_id, obj.tb_cmt_alias, obj.tb_cmt_nome_green) for obj in TbCamposMapeadosTemplate.objects.all()]
-        return render(request, 'documentacao/tela_controle_campos_template.html', context={'ListCamposTemplate': list_campos})
+        list_campos = [(obj.tb_cmt_id, obj.tb_cmt_alias, obj.tb_cmt_nome_green) for obj in
+                       TbCamposMapeadosTemplate.objects.all()]
+        return render(request, 'documentacao/tela_controle_campos_template.html',
+                      context={'ListCamposTemplate': list_campos})
 
     def post(self, request):
         id_reg = request.POST['id']
@@ -648,11 +748,11 @@ class CamposMapeadosTemplate(View):
                 obj_cmt.save()
                 return JsonResponse({'data': 'Dados atualizados com sucesso!'})
             except:
-                return JsonResponse({'data': 'Houve um problema na na atualização dos dados, provavelmente você está tentando atualizar para um nome que já existe!'})
+                return JsonResponse({
+                                        'data': 'Houve um problema na na atualização dos dados, provavelmente você está tentando atualizar para um nome que já existe!'})
 
     def delete(self, request):
         id_reg = str(request.body).split('&')[0].split('=')[1]
         obj = TbCamposMapeadosTemplate.objects.get(pk=id_reg)
         obj.delete()
         return JsonResponse({'data': 'Dado deletado com sucesso!'})
-
