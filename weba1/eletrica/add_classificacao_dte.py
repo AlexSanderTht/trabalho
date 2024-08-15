@@ -1598,7 +1598,7 @@ def funcao_maior_diam_motor(detalhe_tipico, os):
                                                                   tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES',
                                                                   tb_rev_lc_id_os=os,
                                                                   tb_rev_lc_id_area=id_area
-                                                                  ).first().tb_rev_lc_secao)
+                                                                  ).order_by('-tb_rev_lc_rev').first().tb_rev_lc_secao)
 
     lista_formatada = [float(valor.replace(',', '.')) for valor in lista_diametros]
     maior_valor_float = max(lista_formatada)
@@ -1606,12 +1606,18 @@ def funcao_maior_diam_motor(detalhe_tipico, os):
 
     total_formacao = []
     for tag in tag_motores:
+        maior_valor_rev = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino__in=tag_motores,
+                                                                       tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES',
+                                                                       tb_rev_lc_id_os=os,
+                                                                       tb_rev_lc_id_area=id_area,
+                                                                       tb_rev_lc_secao=maior_valor_string).order_by('-tb_rev_lc_rev').values_list('tb_rev_lc_rev', flat=True).first()
 
         query_revisao_lista_cabos = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino__in=tag_motores,
                                                                        tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES',
                                                                        tb_rev_lc_id_os=os,
                                                                        tb_rev_lc_id_area=id_area,
-                                                                       tb_rev_lc_secao=maior_valor_string)
+                                                                       tb_rev_lc_secao=maior_valor_string,
+                                                                       tb_rev_lc_rev=maior_valor_rev)
 
         pk_revisao_lista_cabos = [celula.tb_rev_lc_formacao for celula in query_revisao_lista_cabos]
 
@@ -3223,10 +3229,15 @@ def funcao_maior_diam_acessorios(detalhe_tipico, os):
 
     lista_diametros = []
     for tag in tag_motores:
+        maior_valor_rev = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino=tag,
+                                           tb_rev_lc_id_os=os,
+                                           tb_rev_lc_id_area=id_area
+                                           ).order_by('-tb_rev_lc_rev').values_list('tb_rev_lc_rev', flat=True).first()
 
         lista_diametros.append(TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino=tag,
                                                                   tb_rev_lc_id_os=os,
-                                                                  tb_rev_lc_id_area=id_area
+                                                                  tb_rev_lc_id_area=id_area,
+                                                                  tb_rev_lc_rev=maior_valor_rev
                                                                   ).exclude(tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES'
                                                                             ).first().tb_rev_lc_secao)
 
@@ -3238,10 +3249,17 @@ def funcao_maior_diam_acessorios(detalhe_tipico, os):
     for tag in tag_motores:
 
         # PARTE DIFERENTE DE MOTORES:
-        query_revisao_lista_cabos = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino=tag,
+        maior_valor_rev = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino=tag,
                                                                        tb_rev_lc_id_os=os,
                                                                        tb_rev_lc_id_area=id_area,
                                                                        tb_rev_lc_secao=maior_valor_string
+                                                             ).order_by('-tb_rev_lc_rev').values_list('tb_rev_lc_rev', flat=True).first()
+
+        query_revisao_lista_cabos = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino=tag,
+                                                                       tb_rev_lc_id_os=os,
+                                                                       tb_rev_lc_id_area=id_area,
+                                                                       tb_rev_lc_secao=maior_valor_string,
+                                                                       tb_rev_lc_rev=maior_valor_rev
         ).exclude(tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES')
 
         pk_revisao_lista_cabos = [celula.tb_rev_lc_formacao for celula in query_revisao_lista_cabos]
@@ -3920,14 +3938,14 @@ def funcao_verificacao_equip(lista_tag, ordem_servico, id_area):
                                                    tb_rev_lc_id_os=os,
                                                    tb_rev_lc_id_area=id_area,
                                                    tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES'
-                                                   ).first().tb_rev_lc_secao
+                                                   ).order_by('-tb_rev_lc_rev').first().tb_rev_lc_secao
 
         formacao = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino=tag,
                                                       tb_rev_lc_id_os=os,
                                                       tb_rev_lc_id_area=id_area,
                                                       tb_rev_lc_secao=secao,
                                                       tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES'
-                                                      ).first()
+                                                      ).order_by('-tb_rev_lc_rev').first()
         formacao = formacao.tb_rev_lc_formacao
 
         diametros_externos = TbDiametroExternoForca.objects.get(tb_diam_fc_fabricante=fabricante,
@@ -4013,19 +4031,25 @@ def funcao_maior_diam_motor_cadastrando(tag_motores, os):
                                                                   tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES',
                                                                   tb_rev_lc_id_os=os,
                                                                   tb_rev_lc_id_area=id_area
-                                                                  ).first().tb_rev_lc_secao)
+                                                                  ).order_by('-tb_rev_lc_rev').first().tb_rev_lc_secao)
 
     lista_formatada = [float(valor.replace(',', '.')) for valor in lista_diametros]
     maior_valor_float = max(lista_formatada)
     maior_valor_string = str(maior_valor_float).replace('.', ',')
 
     total_formacao = []
+    maior_valor_rev = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino__in=tag_motores,
+                                                                   tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES',
+                                                                   tb_rev_lc_id_os=os,
+                                                                   tb_rev_lc_id_area=id_area,
+                                                                   tb_rev_lc_secao=maior_valor_string).order_by('-tb_rev_lc_rev').values_list('tb_rev_lc_rev', flat=True).first()
 
     query_revisao_lista_cabos = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino__in=tag_motores,
                                                                    tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES',
                                                                    tb_rev_lc_id_os=os,
                                                                    tb_rev_lc_id_area=id_area,
-                                                                   tb_rev_lc_secao=maior_valor_string)
+                                                                   tb_rev_lc_secao=maior_valor_string,
+                                                                   tb_rev_lc_rev=maior_valor_rev)
 
     pk_revisao_lista_cabos = [celula.tb_rev_lc_formacao for celula in query_revisao_lista_cabos]
 
@@ -4117,7 +4141,7 @@ def funcao_maior_diam_acessorios_cadastrando(tag_acessorios, os):
                                                                   tb_rev_lc_id_os=os,
                                                                   tb_rev_lc_id_area=id_area
                                                                   ).exclude(tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES'
-                                                                            ).first().tb_rev_lc_secao)
+                                                                            ).order_by('-tb_rev_lc_rev').first().tb_rev_lc_secao)
 
     lista_formatada = [float(valor.replace(',', '.')) for valor in lista_diametros]
     maior_valor_float = max(lista_formatada)
@@ -4127,10 +4151,16 @@ def funcao_maior_diam_acessorios_cadastrando(tag_acessorios, os):
     for tag in tag_acessorios:
 
         # PARTE DIFERENTE DE MOTORES:
-        query_revisao_lista_cabos = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino=tag,
+        maior_valor_rev = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino=tag,
                                                                        tb_rev_lc_id_os=os,
                                                                        tb_rev_lc_id_area=id_area,
                                                                        tb_rev_lc_secao=maior_valor_string
+                                                                       ).order_by('-tb_rev_lc_rev').values_list('tb_rev_lc_rev', flat=True).first()
+        query_revisao_lista_cabos = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino=tag,
+                                                                       tb_rev_lc_id_os=os,
+                                                                       tb_rev_lc_id_area=id_area,
+                                                                       tb_rev_lc_secao=maior_valor_string,
+                                                                       tb_rev_lc_rev=maior_valor_rev
                                                                        ).exclude(
             tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES')
 

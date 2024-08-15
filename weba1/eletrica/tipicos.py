@@ -38,13 +38,13 @@ import string
 
 class CadControl:
     def __init__(self):
-        lista_applicatiom = [ver_cad_2023, ver_cad_2012, ver_cad_2023, ver_cad_2024, ver_cad_2021, ver_cad_2008]
+        lista_applicatiom = [ver_cad_2016, ver_cad_2012, ver_cad_2023, ver_cad_2024, ver_cad_2021, ver_cad_2008]
         error = True
         break_loop = False
         for i in lista_applicatiom:
             for j in range(0, 3):
                 try:
-                    #os.system(f"C:\\a1fer\\kill_cad.bat")
+                    os.system(f"C:\\a1fer\\kill_cad.bat")
                     sleep(2)
                     win = win32com.client.Dispatch(i, pythoncom.CoInitialize())
                     sleep(1)

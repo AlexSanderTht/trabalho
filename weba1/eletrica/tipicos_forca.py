@@ -21,7 +21,7 @@ def cadastrar_tipicos(dict_request):
     teste_lista_cabos = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_os=os_projeto,
                                                             tb_rev_lc_id_area=area_projeto,
                                                             tb_rev_lc_destino=dict_request['motores'][0],
-                                                            tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES').first()
+                                                            tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES').order_by('-tb_rev_lc_rev').first()
     if teste_lista_cabos is None:
         return {'status': 'error',
                 'desc_status': 'Favor consolidar lista de cabos antes de continuar!',
@@ -48,7 +48,7 @@ def cadastrar_tipicos(dict_request):
             cabo_equip = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_os=os_projeto,
                                                             tb_rev_lc_id_area=area_projeto,
                                                             tb_rev_lc_destino=motor,
-                                                            tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES').first()
+                                                            tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES').order_by('-tb_rev_lc_rev').first()
             formacao_cabo = cabo_equip.tb_rev_lc_formacao
             str_secao_cabo = cabo_equip.tb_rev_lc_secao
             if "," in str_secao_cabo:
@@ -96,10 +96,19 @@ def cadastrar_tipicos(dict_request):
                 #lista_caracteres.append('X')
 
             # BUSCA PELO CARACTERE DA QUANTIDADE DE CABOS
+
+            maior_valor_rev = TbRevisaoListaCabos.objects.filter(
+                tb_rev_lc_id_os=os_projeto,
+                tb_rev_lc_id_area=area_projeto,
+                tb_rev_lc_destino=motor,
+                tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES'
+            ).order_by('-tb_rev_lc_rev').values_list('tb_rev_lc_rev', flat=True).first()
+
             quant_cabo_equip = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_os=os_projeto,
                                                         tb_rev_lc_id_area=area_projeto,
                                                         tb_rev_lc_destino=motor,
-                                                        tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES').count()
+                                                        tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES',
+                                                        tb_rev_lc_rev=maior_valor_rev).count()
             lista_caracteres.append(str(quant_cabo_equip))
             if ((codigo_tipico[3] == 'B' or codigo_tipico[3] == 'F' or codigo_tipico[3] == 'P') and quant_cabo_equip > 1):
                 mensagem_erros.append(f'{motor}: instalação por eletroduto só aceita um cabo por fase\n\n\n')
