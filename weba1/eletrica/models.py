@@ -979,15 +979,6 @@ class TbDocumentosDetalhesTipicos(models.Model):
         db_table = 'tb_documentos_detalhes_tipicos'
         unique_together = (('tb_doc_dt_id_os', 'tb_doc_dt_num_doc'),)
 
-    class TbFinalidade(models.Model):
-        tb_fdd_id = models.AutoField(primary_key=True)
-        tb_fdd_desc = models.CharField(unique=True, max_length=50)
-        tb_fdd_nome = models.CharField(unique=True, max_length=10)
-
-        class Meta:
-            managed = False
-            db_table = 'tb_finalidade'
-
 
 class TbDocumentosDetalhesTipicosMapTable(models.Model):
     tb_doc_dt_mt_id = models.AutoField(primary_key=True)
