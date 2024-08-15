@@ -1,63 +1,25 @@
 {% load static %}
-<div class="container-fluid h-100" id="content_drop_tipicos_sup_band" hidden>
-    <div class="col-12 mt-1 text-center">
-        Relatorio PDMS:
-    </div>
-    <div class="row card_dropzone_green px-0 mx-1 animate__animated animate__fadeIn mt-2 scroll_tipicos_doc" id="drop_area_relatorio_pdms">
-        <div class="text-center w-100" id="xlsx">
-            <!------------------ Inicio Message ------------------>
-            <span class="font-italic text-success">Arraste e solte o arquivo (*.xlsx) ou</span><br>
-            <span class="font-italic text-success">click em import para fazer o upload.</span><br>
-            <!------------------ Fim Message ------------------>
-            <label class="mt-2 btn btn-success rounded-pill text-white">
-                <input accept=".xlsx" class="hidden" type="file" id="arquivo_xlsx_sup_band" onchange="DropRelatPdms('drop_area_relatorio_pdms', this.id, 'FileRelatPDMS', true, null)"/>
-                <i class="fa-solid fa-upload"></i> Import XLSX
-            </label>
-        </div>
-    </div>
-
-    <div class="col-12 mt-2 text-center">
-        Capa DWG:
-    </div>
-    <div class="row card_dropzone_blue px-0 mx-1 animate__animated animate__fadeIn mt-2 scroll_tipicos_doc" id="drop-area-capa_dwg">
-        <div class="text-center w-100" id="capa_dwg">
-            <!------------------ Inicio Message ------------------>
-            <span class="font-italic text-primary">Arraste e solte o arquivo (*.DWG) ou</span><br>
-            <span class="font-italic text-primary">click em import para fazer o upload.</span><br>
-            <!------------------ Fim Message ------------------>
-            <label class="mt-2 btn btn-primary rounded-pill text-white">
-                <input accept=".dwg" class="hidden" type="file" id="arquivo_capa_sup_band" onchange="DropRelatPdms('drop-area-capa_dwg', this.id, 'FileCapa', false, null)"/>
-                <i class="fa-solid fa-upload"></i> Import DWG
-            </label>
-        </div>
-    </div>
+<div class="container-fluid h-100" id="content_drop_tipicos_forca_controle" hidden>
 
 
-    <div class="col-12 mt-2 text-center">
-        Logo DWG:
-    </div>
-    <div class="row card_dropzone_blue px-0 mx-1 animate__animated animate__fadeIn mt-2 scroll_tipicos_doc" id="drop-area-logo_dwg">
-        <div class="text-center w-100" id="logo_dwg">
-            <!------------------ Inicio Message ------------------>
-            <span class="font-italic text-primary">Arraste e solte o arquivo (*.DWG) ou</span><br>
-            <span class="font-italic text-primary">click em import para fazer o upload.</span><br>
-            <!------------------ Fim Message ------------------>
-            <label class="mt-2 btn btn-primary rounded-pill text-white">
-                <input accept=".dwg" class="hidden" type="file" id="arquivo_logo_sup_band" onchange="DropRelatPdms('drop-area-logo_dwg', this.id, 'FileLogo', false, null)"/>
-                <i class="fa-solid fa-upload"></i> Import DWG
-            </label>
-        </div>
-    </div>
+
+
+
+
+
+
+
+
 
     <div class="col-12 mt-2 d-flex justify-content-end my-2">
-        <button type="button" class="btn btn-primary" onclick="SendFilesBandEleGtDoc()">Enviar</button>
+        <button type="button" class="btn btn-primary" onclick="SendFilesForcaControleGtDoc()">Enviar</button>
     </div>
 </div>
 
 <script>
-    let formFileSupBand = new FormData();
+    let formFileForcaControle = new FormData();
 
-    function DropRelatPdms(id_dropzone, id_input_file, key_form_data, xlsx=false, file_event=null){
+    /*function DropRelatPdms(id_dropzone, id_input_file, key_form_data, xlsx=false, file_event=null){
         let container_drop_file = document.getElementById(id_dropzone)
         let input_file = document.getElementById(id_input_file)
         let file = file_event === null ? input_file.files[0]:file_event.files[0]
@@ -79,7 +41,7 @@
         }
         if(!error_file){
             ClearDropsZonesBandEle(container_drop_file)
-            formFileSupBand.append(key_form_data, file)
+            formFileForcaControle.append(key_form_data, file)
             container_drop_file.innerHTML += `<div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown">
                                                     <div class="input-group-prepend my-auto px-1">
                                                         <img class="" src="${image}" style="height:20px">
@@ -124,5 +86,5 @@
               $(this).removeClass('upload-hover-blue');
             })
         }
-    });
+    });*/
 </script>

@@ -1,19 +1,44 @@
 from .models import *
 import pandas as pd
+import os
 from time import sleep
-from eletrica.add_classificacao_dte import funcao_exibe_tipico_acessorio
+from eletrica.add_classificacao_dte import funcao_cad_processa_dwg_acessorios, funcao_cad_processa_dwg_motor, funcao_exibe_tipico_acessorio, funcao_exibe_tipicos_motores, funcao_aux_cad_insere_dados_materiais_motores, funcao_exibe_tag_acess, funcao_exibe_tipicos_docs, funcao_exibe_tipicos_acessorios_motores, funcao_verificacao_equip, funcao_verificacao_acess, codigo_motor_ajuste_cabos, codigo_acessorios_ajuste_cabos
+import win32com.client
+from eletrica.tipicos import CadControl
+from eletrica.add_a1_pro2 import funcao_aux_deletar_arquivos_bak
+from a1hub.utils import create_path, zip_path
+from collections import defaultdict
+from celery import shared_task
+from celery_progress.backend import ProgressRecorder
 
 def cadastrar_tipicos(dict_request):
     lista_tipicos = []
-
     lista_completa_acessorios = []
     codigo_tipico = dict_request['codigo_tip']
     os_projeto = TbOsProjeto.objects.get(tb_os_p_num=dict_request['os']).pk
     area_projeto = TbArea.objects.get(tb_area_id_os_p=os_projeto,
                                       tb_area_nome=dict_request['area']).pk
+    teste_lista_cabos = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_os=os_projeto,
+                                                            tb_rev_lc_id_area=area_projeto,
+                                                            tb_rev_lc_destino=dict_request['motores'][0],
+                                                            tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES').order_by('-tb_rev_lc_rev').first()
+    if teste_lista_cabos is None:
+        return {'status': 'error',
+                'desc_status': 'Favor consolidar lista de cabos antes de continuar!',
+                'tipicos': [],
+                'tipicos_acessorios': [],
+                'mensagem_erros': [],
+                'lista_equipamentos': [],
+                'lista_equipamentos_acessorios': []}
     mensagem_erros = []
     motores_erros = []
     equipamento_com_acessorios = []
+    erro_cadastro = False
+    if codigo_tipico[3] == 'P':
+        erro, mensagem_erro, lista_para_cadastrar = funcao_verificacao_equip(dict_request['motores'], dict_request['os'], area_projeto)
+        if erro == False:
+            dict_request['motores'] = lista_para_cadastrar
+            mensagem_erros.append(mensagem_erro)
     for motor in dict_request['motores']:
         try:
             lista_caracteres = []
@@ -23,7 +48,7 @@ def cadastrar_tipicos(dict_request):
             cabo_equip = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_os=os_projeto,
                                                             tb_rev_lc_id_area=area_projeto,
                                                             tb_rev_lc_destino=motor,
-                                                            tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES').first()
+                                                            tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES').order_by('-tb_rev_lc_rev').first()
             formacao_cabo = cabo_equip.tb_rev_lc_formacao
             str_secao_cabo = cabo_equip.tb_rev_lc_secao
             if "," in str_secao_cabo:
@@ -32,7 +57,10 @@ def cadastrar_tipicos(dict_request):
             id_eletroduto = TbTipicosForcaDimencionamentoEletroduto.objects.get(tb_dim_tip_condutores_cabo=formacao_cabo,
                                                                                tb_dim_tip_secao_cabo=secao_cabo)
             caractere_eletroduto = id_eletroduto.tb_dim_tip_id_eletroduto.tb_diameter_tip_identify
-            lista_caracteres.append(str(caractere_eletroduto))
+            if codigo_tipico[3] in ['L']:
+                lista_caracteres.append('0')
+            else:
+                lista_caracteres.append(str(caractere_eletroduto))
 
             # BUSCA PELO CARACTERE DA POTÊNCIA E CARCACA
             equipamento_id = TbEquipEletric.objects.get(tb_eq_ele_tag=motor,
@@ -40,6 +68,14 @@ def cadastrar_tipicos(dict_request):
             potencia_equip = equipamento_id.tb_eq_ele_potencia_kw
             acess_equip = equipamento_id.pk
             carcaca = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=acess_equip).tb_info_motor_carcaca
+            if carcaca is None or carcaca == '':
+                return {'status': 'error',
+                        'desc_status': 'Favor cadastrar carcaça para todos os motores antes de continuar!',
+                        'tipicos': [],
+                        'tipicos_acessorios': [],
+                        'mensagem_erros': [],
+                        'lista_equipamentos': [],
+                        'lista_equipamentos_acessorios': []}
             int_carcaca = extrair_numeros(carcaca)
             tipo_conexao = determinar_tipo(codigo_tipico)
             buscar_carcaca = TbTipicosForcaFuroCaixaEquip.objects.filter(tb_caixa_equip_tip_pmin__lte=potencia_equip,
@@ -47,8 +83,11 @@ def cadastrar_tipicos(dict_request):
                                                                          tb_caixa_equip_tip_carcmin__lte=int_carcaca,
                                                                          tb_caixa_equip_tip_carcmax__gte=int_carcaca,
                                                                          tb_caixa_equip_tip_tipo=tipo_conexao).first()
-            if buscar_carcaca:
+            if buscar_carcaca and codigo_tipico[8] != 'F':
                 caractere_carcaca = buscar_carcaca.tb_caixa_equip_tip_identify
+                lista_caracteres.append(caractere_carcaca)
+            elif codigo_tipico[8] == 'F':
+                caractere_carcaca = '0'
                 lista_caracteres.append(caractere_carcaca)
             else:
                 mensagem_erros.append(f'{motor}: carcaça e potência não compatível com tabela de dimencionamento\n\n\n')
@@ -57,10 +96,19 @@ def cadastrar_tipicos(dict_request):
                 #lista_caracteres.append('X')
 
             # BUSCA PELO CARACTERE DA QUANTIDADE DE CABOS
+
+            maior_valor_rev = TbRevisaoListaCabos.objects.filter(
+                tb_rev_lc_id_os=os_projeto,
+                tb_rev_lc_id_area=area_projeto,
+                tb_rev_lc_destino=motor,
+                tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES'
+            ).order_by('-tb_rev_lc_rev').values_list('tb_rev_lc_rev', flat=True).first()
+
             quant_cabo_equip = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_os=os_projeto,
                                                         tb_rev_lc_id_area=area_projeto,
                                                         tb_rev_lc_destino=motor,
-                                                        tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES').count()
+                                                        tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES',
+                                                        tb_rev_lc_rev=maior_valor_rev).count()
             lista_caracteres.append(str(quant_cabo_equip))
             if ((codigo_tipico[3] == 'B' or codigo_tipico[3] == 'F' or codigo_tipico[3] == 'P') and quant_cabo_equip > 1):
                 mensagem_erros.append(f'{motor}: instalação por eletroduto só aceita um cabo por fase\n\n\n')
@@ -78,6 +126,7 @@ def cadastrar_tipicos(dict_request):
                     codigo_completo += caractere  # Manter o caractere original se não for 'X'
             adress_equipamento = equipamento_id
             equipamento_existente = TbTipicosForcaEquipamentos.objects.filter(tb_equipamento_tip_eq=adress_equipamento).first()
+            codigo_completo = codigo_motor_ajuste_cabos(codigo_completo, [motor], os_projeto, area_projeto)
             if equipamento_existente:
                 equipamento_existente.tb_equipamento_tip_cod = codigo_completo
                 equipamento_existente.save()
@@ -99,10 +148,11 @@ def cadastrar_tipicos(dict_request):
 
             for id_acessorio in BuscaAcessorios:
                 if codigo_completo[3] in ['B', 'F', 'P']:
-
                     tipico_acessorio = 'A' + codigo_tipico[1:11] + '0'
+
                     dict_acessorios = funcao_exibe_tipico_acessorio(motor, dict_request['os'], tipico_acessorio)
                     for key, element in dict_acessorios.items():
+                        key = codigo_acessorios_ajuste_cabos(key, [motor], os_projeto, area_projeto)
                         id_element = element.pk
                         tipico_acess_existente = TbTipicosForcaAcessequips.objects.filter(tb_acessequips_tip_acess=id_element).first()
 
@@ -186,15 +236,24 @@ def cadastrar_tipicos_acessorios(dict_request):
                 lista_completa_acessorios.append(key)
                 id_eqp = element.pk
                 tipico_acess_existente = TbTipicosForcaAcessequips.objects.filter(tb_acessequips_tip_acess=id_eqp).first()
+                erro_material = funcao_verificacao_acess(key, dict_request['os'])
+                if erro_material == False:
+                    return {'status': 'error',
+                            'desc_status': 'Instalação não compatível com material',
+                            'tipicos': [],
+                            'tipicos_acessorios': [],
+                            'mensagem_erros': [],
+                            'lista_equipamentos': [],
+                            'lista_equipamentos_acessorios': []}
                 #tipico_acess_existente = TbTipicosForcaAcessequips.objects.filter(tb_acessequips_tip_acess=para_cadastrar).first()
                 #lista_final[]
+                key = codigo_acessorios_ajuste_cabos(key, [equipamento], os_projeto, area_projeto)
                 if tipico_acess_existente:
-                    tipico_acess_existente.tb_acessequips_tip_cod = codigo_acessorio
+                    tipico_acess_existente.tb_acessequips_tip_cod = key
                     tipico_acess_existente.save()
 
                 else:
-                    nova_query = TbTipicosForcaAcessequips(tb_acessequips_tip_cod=key,
-                                                            tb_acessequips_tip_acess=element)
+                    nova_query = TbTipicosForcaAcessequips(tb_acessequips_tip_cod=key, tb_acessequips_tip_acess=element)
                     nova_query.save()
 
 
@@ -208,6 +267,47 @@ def cadastrar_tipicos_acessorios(dict_request):
             'mensagem_erros': [],
             'lista_equipamentos': [],
             'lista_equipamentos_acessorios': []}
+
+@shared_task(bind=True, name='eletrica.gera_caderno_tipicos')
+def gera_caderno_tipicos(self, id_doc, debug=False):
+
+    if not debug:
+        progress = ProgressRecorder(gera_caderno_tipicos)
+        progress.set_progress(1, 3, 'Gerando típicos para alimentação de equipamentos')
+    else:
+        progress = False
+    path_to_copy = create_path()
+    funcao_cad_processa_dwg_motor(id_doc, path_to_copy, progress)
+    if not debug:
+        progress.set_progress(2, 3, 'Gerando típicos para alimentação de acessórios')
+    funcao_cad_processa_dwg_acessorios(id_doc, path_to_copy, progress)
+    funcao_aux_deletar_arquivos_bak(path_to_copy)
+    if not debug:
+        progress.set_progress(3, 3, 'Concluído!')
+    return zip_path(path_to_copy)
+
+
+def funcao_salva_materiais(dict_request):
+    os = TbOsProjeto.objects.get(tb_os_p_num=dict_request['OSA1'])
+    area = TbTipicosForcaArea.objects.get(tb_area_tip_desc=dict_request['AREA'])
+    id_area = area.pk
+    id_os = os.pk
+    TbTiposMateriaisForca.objects.filter(tb_tm_fc_nome__startswith='FIXACAO LEITO', tb_tm_fc_area=id_area, tb_tm_fc_os=id_os).delete()
+
+
+    for material in dict_request['MATERIAIS']:
+        chave = next(chave for chave in material if chave != 'QUANTIDADE')
+
+        BuscaMaterial = TbTiposMateriaisForca.objects.filter(tb_tm_fc_area=id_area, tb_tm_fc_os=id_os,
+                                                            tb_tm_fc_nome=chave)
+        if BuscaMaterial:
+            BuscaMaterial.tb_tm_fc_cod = material[chave]
+            BuscaMaterial.tb_tm_fc_quant = material['QUANTIDADE']
+        else:
+            add_material = TbTiposMateriaisForca(tb_tm_fc_os=os, tb_tm_fc_area=area, tb_tm_fc_nome=chave,
+                                                    tb_tm_fc_cod=material[chave],
+                                                    tb_tm_fc_quant=material['QUANTIDADE'])
+            add_material.save()
 
 
 
@@ -225,3 +325,46 @@ def cadastrar_tipicos_acessorios(dict_request):
 
 
 #def buscar_diamentro_eletroduto_acessorios():
+
+
+def funcao_verifica_materiais_disponíveis(tipo_material, opcoes):
+    tipo_material = tipo_material + tipo_material
+    for opcao in opcoes:
+        palavras_chave=opcao['value'].split
+        palavras_chave = [palavra.upper() for palavra in palavras_chave if len(palavra) >= 4]
+    print()
+
+
+def funcao_remover_repetidos(dados, associacoes):
+    resultado_dados = {}
+    resultado_associacoes = {}
+
+    for chave, itens in dados.items():
+        # Dicionário temporário para armazenar itens combinados
+        itens_combinados = {}
+        numero_modificacoes = 0
+        for item in itens:
+            coda1 = item['DESCRICAO']
+            if coda1 in itens_combinados:
+                # Se o item já existe, soma os quantitativos
+                itens_combinados[coda1]['QUANT'] += item['QUANT']
+                for key, element in associacoes[chave].items():
+                    associacoes[chave][key] = associacoes[chave][key] - numero_modificacoes
+                    if item['ITEM'] == element:
+                        associacoes[chave][key] = itens_combinados[coda1]['ITEM']
+                        numero_modificacoes = numero_modificacoes + 1
+            else:
+                # Caso contrário, adiciona o item ao dicionário temporário
+                itens_combinados[coda1] = item.copy()
+
+        # Transformar o dicionário de itens combinados em uma lista ordenada
+        lista_ordenada = sorted(itens_combinados.values(), key=lambda x: x['ITEM'])
+
+        # Ajustar os itens para que estejam em ordem sequencial
+        for indice, item in enumerate(lista_ordenada):
+            item['ITEM'] = indice + 1
+
+        resultado_dados[chave] = lista_ordenada
+
+    return resultado_dados, associacoes
+

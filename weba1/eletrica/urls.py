@@ -162,6 +162,7 @@ urlpatterns = [
     path('a1pro/GerarTipicosDoc/DadosDocGerarTipicosWithId/<int:id_doc>/', DadosDocGerarTipicosWithId.as_view(), name='DadosDocGerarTipicosWithId'),
     path('a1pro/GerarTipicosDoc/DwgsInDoc/', DwgsInDoc.as_view(), name='DwgsInDoc'),
     path('a1pro/GerarTipicosDoc/GeraTipicosDocSupBand/', GeraTipicosDocSupBand.as_view(), name='GeraTipicosDocSupBand'),
+    path('a1pro/GerarTipicosDoc/GeraTipicosDocForcaControle/', GeraTipicosDocForcaControle.as_view(), name='GeraTipicosDocForcaControle'),
     path('a1pro/GerarTipicosDoc/DownloadFilesDwg/<slug:id_task>/', DownloadFilesDwg.as_view(), name='DownloadFilesDwg'),
     path('a1pro/GerenciarTagsTipicos/', GerenciarTagsTipicos.as_view(), name='GerenciarTagsTipicos'),
     path('a1pro/GerenciarTalasChumbsOs/', GerenciarTalasChumbsOs.as_view(), name='GerenciarTalasChumbsOs'),
@@ -212,6 +213,9 @@ urlpatterns = [
     path('a1pro/OpcoesIniciaisConfigsAcessorios/', OpcoesIniciaisConfigsAcessorios.as_view(), name='OpcoesIniciaisConfigsAcessorios'),
     path('a1pro/PesquisaAcessorio/', PesquisaAcessorio.as_view(), name='PesquisaAcessorio'),
     path('a1pro/CadastrarTipicosForca/', CadastrarTipicosForca.as_view(), name='CadastrarTipicosForca'),
+    path('a1pro/CarregaAreaMateriaisForca/', CarregaAreaMateriaisForca.as_view(), name='CarregaAreaMateriaisForca'),
+    path('a1pro/FabricanteCaboForca/', FabricanteCaboForca.as_view(), name='FabricanteCaboForca'),
+    path('a1pro/CopiaOsMateriaisForca/', CopiaOsMateriaisForca.as_view(), name='CopiaOsMateriaisForca'),
     path('a1pro/ConfiguracaoMateriaisForca/', ConfiguracaoMateriaisForca.as_view(), name='ConfiguracaoMateriaisForca'),
     path('a1pro/DimensionamentoEletrodutoForca/', DimensionamentoEletrodutoForca.as_view(), name='DimensionamentoEletrodutoForca'),
     path('a1pro/DimensionamentoCarcacasForca/', DimensionamentoCarcacasForca.as_view(), name='DimensionamentoCarcacasForca'),
@@ -244,7 +248,6 @@ urlpatterns = [
     path('a1pro/ListaMateriais/', ListaMateriaisPlanoDeCorte.as_view(), name='ListaMateriaisPlanoDeCorte'),
     path('a1pro/ConsolidaListaCabos/', ConsolidacaoListaCabos.as_view(), name='ConsolidacaoListaCabos'),
     path('a1pro/LastRev/', LastRev.as_view(), name='LastRev'),
-    path('a1pro/testefelipe/', materiais_tipicos.as_view(), name='testefelipe'),
     path('', include(route.urls)),
 ]
 

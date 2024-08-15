@@ -140,6 +140,19 @@ class TbCub(models.Model):
         db_table = 'tb_cub'
         unique_together = (('tb_cub_id_eq_ele', 'tb_cub_nome'),)
 
+class TbDiametroExternoForca(models.Model):
+    tb_diam_fc_id = models.AutoField(primary_key=True)
+    tb_diam_fc_formacao = models.CharField(max_length=15)
+    tb_diam_fc_secao = models.CharField(max_length=15)
+    tb_diam_fc_fabricante = models.CharField(max_length=55)
+    tb_diam_fc_tamanho_externo = models.CharField(max_length=15)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_diametro_externo_forca'
+        unique_together = (('tb_diam_fc_formacao', 'tb_diam_fc_secao', 'tb_diam_fc_fabricante'),)
+
+
 
 class TbEquipEletric(models.Model):
     tb_eq_ele_id = models.AutoField(primary_key=True)
@@ -966,6 +979,15 @@ class TbDocumentosDetalhesTipicos(models.Model):
         db_table = 'tb_documentos_detalhes_tipicos'
         unique_together = (('tb_doc_dt_id_os', 'tb_doc_dt_num_doc'),)
 
+    class TbFinalidade(models.Model):
+        tb_fdd_id = models.AutoField(primary_key=True)
+        tb_fdd_desc = models.CharField(unique=True, max_length=50)
+        tb_fdd_nome = models.CharField(unique=True, max_length=10)
+
+        class Meta:
+            managed = False
+            db_table = 'tb_finalidade'
+
 
 class TbDocumentosDetalhesTipicosMapTable(models.Model):
     tb_doc_dt_mt_id = models.AutoField(primary_key=True)
@@ -1037,6 +1059,18 @@ class TbNotasDocDetalhesTipicos(models.Model):
         managed = False
         db_table = 'tb_notas_doc_detalhes_tipicos'
         unique_together = (('tb_notas_doc_dt_id_doc', 'tb_notas_doc_dt_nota'),)
+
+
+class TbOsCaboForca(models.Model):
+    tb_os_cabo_fc_id = models.AutoField(primary_key=True)
+    tb_os_cabo_fc_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_os_cabo_fc_os')
+    tb_os_cabo_fc_tipo = models.CharField(max_length=55)
+    tb_os_cabo_fc_fabricante = models.CharField(max_length=55)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_os_cabo_forca'
+        unique_together = (('tb_os_cabo_fc_os', 'tb_os_cabo_fc_tipo'),)
 
 
 class TbBlocksTipicosInsercao(models.Model):
@@ -1247,6 +1281,7 @@ class TbTipicosForcaFuroCaixaEquip(models.Model):
     tb_caixa_equip_tip_carcmin = models.FloatField(blank=True, null=True)
     tb_caixa_equip_tip_carcmax = models.FloatField(blank=True, null=True)
     tb_caixa_equip_tip_tipo = models.CharField(max_length=10)
+    tb_caixa_equip_tip_diam = models.CharField(max_length=50, blank=True, null=True)
 
     class Meta:
         managed = False
@@ -1292,6 +1327,7 @@ class TbTipicosForcaMateriatAcessorio(models.Model):
     tb_mat_acess_tip_identify = models.CharField(max_length=5)
     tb_mat_acess_tip_desc = models.CharField(max_length=255)
     tb_mat_acess_tip_dependency = models.ForeignKey(TbTipicosForcaAcessorios, models.DO_NOTHING, db_column='tb_mat_acess_tip_dependency')
+    tb_mat_acess_tip_cod = models.CharField(max_length=10, blank=True, null=True)
 
     class Meta:
         managed = False
@@ -1332,12 +1368,16 @@ class TbInfoCabosEletrodutoAcoCarbonoGalv(models.Model):
 
 class TbTiposMateriaisForca(models.Model):
     tb_tm_fc_id = models.AutoField(primary_key=True)
-    tb_tm_fc_nome = models.CharField(unique=True, max_length=150)
-    tb_tm_fc_fix = models.CharField(max_length=26)
+    tb_tm_fc_os = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_tm_fc_os')
+    tb_tm_fc_area = models.ForeignKey(TbTipicosForcaArea, models.DO_NOTHING, db_column='tb_tm_fc_area')
+    tb_tm_fc_nome = models.CharField(max_length=50)
+    tb_tm_fc_cod = models.CharField(max_length=15)
+    tb_tm_fc_quant = models.IntegerField(blank=True, null=True)
 
     class Meta:
         managed = False
         db_table = 'tb_tipos_materiais_forca'
+        unique_together = (('tb_tm_fc_os', 'tb_tm_fc_nome', 'tb_tm_fc_area'),)
 
 
 class TbMateriaisForca(models.Model):

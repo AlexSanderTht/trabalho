@@ -435,7 +435,7 @@ function DeleteDoc(){
 
 function ShowContentNumDoc(){
     let select_num_doc = document.getElementById('num_doc').selectedOptions[0]
-    let relation_containers = {'content_drop_tipicos': ['ATERRAMENTO', 'ALIM. CARGAS ELET', 'ILUMINAÇÃO'], 'content_drop_tipicos_sup_band': ['SUPORTES E BANDEJAS']}
+    let relation_containers = {'content_drop_tipicos': ['ATERRAMENTO', 'ALIM. CARGAS ELET', 'ILUMINAÇÃO'], 'content_drop_tipicos_sup_band': ['SUPORTES E BANDEJAS'], 'content_drop_tipicos_forca_controle': ['FORÇA E CONTROLE']}
     for(let id_container in relation_containers){
         let element_container = document.getElementById(id_container)
         if(relation_containers[id_container].includes(select_num_doc.title)){
@@ -546,6 +546,30 @@ function SendFilesBandEleGtDoc(){
     else{
         SwitchAlertGtDoc('Falta inserir os arquivos de: '+ list_files_error.join(', '), true)
     }
+}
+
+function SendFilesForcaControleGtDoc(){
+    //teste = document.getElementById('#num_doc').value;
+    //console.log(teste)
+    formFileForcaControle.append('id_num_doc', $('#num_doc').val())
+    console.log(formFileForcaControle)
+
+    $.ajax({
+            url: "/app/eletrica/a1pro/GerarTipicosDoc/GeraTipicosDocForcaControle/", // Caminho do Ajax
+            type: "POST", // http method
+            headers:{'X-CSRFToken':csrftoken},
+            dataType: "json",
+            data: formFileForcaControle, // Envia form pela solicitação do POST
+            processData: false,
+            contentType: false,
+            success: function (data) {
+                $('#modal_load_celery').modal('show')
+                InitProgressGerarTipicos(data['task_id'])
+            },
+            failure: function () {
+                alert('Algo deu errado! verifique e tente novamente.')
+            }
+        })
 }
 
 

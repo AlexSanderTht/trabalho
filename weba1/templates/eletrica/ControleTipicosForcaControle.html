@@ -76,16 +76,24 @@
                                 <div class="form-group text-left col-md-6 col-lg-6 px-3 d-flex">
                                     <div class="card mb-0 flex-grow-1 bg-light">
                                         <div class="card-body">
-                                            <div class="row">
-                                            <div class="col-6 text-center">
-                                            <span for="numero-doc">Setup Geral de Materiais</span><br>
-                                            <button type="button" class="btn btn-secondary mt-2 mx-auto" onclick="$('#modal_config_mat_fc').modal('show')">Configurar informações de materiais</button>
+                                            <div class="text-center mb-3">
+                                                <label>Configurações</label>
                                             </div>
-                                            <div class="col-6 text-center">
-                                                <button type="button" class="btn btn-secondary mt-2 mx-auto" onclick="AtivarTabela(); $('#CatalogoEletrodutos').modal('show');">Catálogo de Eletrodutos</button>
-                                                <!--<span for="numero-doc2">Catálogo de Carcaças</span><br>-->
-                                                <button type="button" class="btn btn-secondary mt-2 mx-auto" onclick="CarregaModalTabelaCarcacas()">Catálogo de Carcaças</button>
-                                            </div>
+                                            <div class="row mb-1">
+
+                                                <div class="col-6 d-flex align-items-center justify-content-center">
+                                                    <button type="button" class="btn btn-secondary" onclick="CarregaAreaMateriais(); $('#modal_config_mat_fc').modal('show');">Configurar informações de materiais</button>
+                                                </div>
+                                                <div class="col-6 d-flex align-items-center justify-content-center">
+                                                    <div class="dropdown d-flex align-items-center">
+                                                        <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Catálogos</button>
+                                                        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                                            <a class="dropdown-item" href="#" onclick="AtivarTabela(); $('#CatalogoEletrodutos').modal('show');">Eletrodutos</a>
+                                                            <a class="dropdown-item" href="#" onclick="CarregaModalTabelaCarcacas()">Carcaças</a>
+                                                            <a class="dropdown-item" href="#" onclick="CarregaFabricantesCabo(); $('#CatalogoCabos').modal('show');">Cabos</a>
+                                                        </div>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>

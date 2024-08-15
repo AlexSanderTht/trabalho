@@ -47,6 +47,7 @@ from .plano_de_corte import find_code_a1mat_registered, return_veia_in_cabo
 from materials.models import TbMaterial
 
 
+
 def return_list(tb, info=None):
     """
     Função que retorna as listas para completar os comboboxes com inputs no front-end.
@@ -5741,6 +5742,18 @@ def return_list_options_fill_front(dict_request):
              'data-carga-motora': i.tb_rosca_elet_tip_dependency,
              'value': i.tb_rosca_elet_tip_desc}
             for i in TbTipicosForcaRoscaEletroduto.objects.filter(tb_rosca_elet_tip_dependency=rule)]
+        if dict_request['current_id'] == 'tipo_rosca_ligacao_motor' and dict_request['code'][1] == 'P':
+            funcao_verifica_roscas_eletroduto_disponiveis('PRENSA CABO', response, dict_request['code'][0], dict_request['os'])
+        if dict_request['current_id'] == 'tipo_rosca_ligacao_motor' and dict_request['code'][1] == 'B':
+            funcao_verifica_roscas_eletroduto_disponiveis('BUCHA ACABAMENTO', response, dict_request['code'][0], dict_request['os'])
+        if dict_request['current_id'] == 'tipo_rosca_ligacao_motor' and dict_request['code'][1] == 'F':
+            funcao_verifica_roscas_eletroduto_disponiveis('CONECTER ELETRODUTOS', response, dict_request['code'][0], dict_request['os'])
+        if dict_request['current_id'] == 'tipo_rosca_ligacao_motor' and dict_request['code'][1] == 'S':
+            funcao_verifica_roscas_eletroduto_disponiveis('CONECTER ELETRODUTOS', response, dict_request['code'][0], dict_request['os'])
+        #if dict_request['current_id'] == 'tipo_rosca_ligacao_acessorios' and dict_request['code'][0] == 'P':
+        #    funcao_verifica_roscas_eletroduto_disponiveis('PRENSA CABO', response, dict_request['code'][0], dict_request['os'])
+        #if dict_request['current_id'] == 'tipo_rosca_ligacao_acessorios' and dict_request['code'][0] == 'B':
+        #    funcao_verifica_roscas_eletroduto_disponiveis('BUCHA ACABAMENTO', response, dict_request['code'][0], dict_request['os'])
 
     elif (dict_request['current_id'] == 'material_acess' or dict_request['current_id'] == 'material_acess_acessorios'):
         # Com o caractere 3 que indica a posição física da alimentação pega o id
@@ -5754,6 +5767,13 @@ def return_list_options_fill_front(dict_request):
              'data-carga-motora': i.tb_mat_acess_tip_dependency.tb_acess_tip_identify,
              'value': i.tb_mat_acess_tip_desc}
             for i in TbTipicosForcaMateriatAcessorio.objects.filter(tb_mat_acess_tip_dependency=rule)]
+        if rule in [4, 11] and dict_request['current_id'] == 'material_acess':
+            funcao_verifica_materiais_disponiveis('PRENSA CABO', response, dict_request['code'][0], dict_request['os'])
+        if rule in [1, 9] and dict_request['current_id'] == 'material_acess':
+            funcao_verifica_materiais_disponiveis('BUCHA ACABAMENTO', response, dict_request['code'][0], dict_request['os'])
+        if dict_request['code'][1] in ['F', 'S'] and dict_request['current_id'] == 'material_acess':
+            funcao_verifica_conectores_disponiveis(response, dict_request['code'][3])
+
 
     elif dict_request['current_id'] == 'diam_furo_caixa':
         rule = 'BSP'
@@ -5773,6 +5793,7 @@ def return_list_options_fill_front(dict_request):
              'value': i.tb_rosca_elet_tip_desc}
             for i in TbTipicosForcaRoscaEletroduto.objects.filter(tb_rosca_elet_tip_dependency=rule)]
 
+
     elif dict_request['current_id'] == 'componente_ligacao_equip':
         if dict_request['code'][5] == 'F':
             rule = 0
@@ -5785,6 +5806,15 @@ def return_list_options_fill_front(dict_request):
              'data-carga-motora': i.tb_mat_equip_tip_dependency,
              'value': i.tb_mat_equip_tip_desc}
             for i in TbTipicosForcaMaterialEquip.objects.filter(tb_mat_equip_tip_dependency=rule)]
+        if dict_request['code'][1] in ['S', 'F']:
+            funcao_verifica_conectores_disponiveis(response, dict_request['code'][3])
+        if dict_request['code'][5] == 'M':
+            funcao_verifica_materiais_disponiveis('PRENSA CABO CAIXA', response, dict_request['code'][0], dict_request['os'])
+        elif dict_request['code'][5] =='F':
+            pass
+        else:
+            funcao_verifica_materiais_disponiveis('PRENSA CABO', response, dict_request['code'][0], dict_request['os'])
+
 
     else:
         if dict_request['current_id'] == 'tipo_rosca_acessorios':
@@ -5798,7 +5828,10 @@ def return_list_options_fill_front(dict_request):
              'data-carga-motora': i.tb_tipo_rosca_tip_motora,
              'value': i.tb_tipo_rosca_tip_desc}
             for i in TbTipicosForcaTipoRosca.objects.filter(tb_tipo_rosca_tip_motora=rule)]
-
+        if dict_request['code'][1] not in ['F', 'S']:
+            funcao_verifica_roscas_caixa_disponiveis(response, dict_request['code'][0], dict_request['os'])
+        if dict_request['code'][1] in ['F', 'S'] and dict_request['current_id'] == 'tipo_rosca':
+            funcao_verifica_conectores_disponiveis_ph2(response, dict_request['code'][3])
     return response
 
 
@@ -6328,3 +6361,111 @@ def return_data_field_in_tb_material(field, coda1):
     else:
         return '-'
 
+def funcao_verifica_materiais_disponiveis(tipo_material, opcoes, area, os):
+    id_os = TbOsProjeto.objects.get(tb_os_p_num=os).pk
+    id_area = TbTipicosForcaArea.objects.get(tb_area_tip_identify=area).pk
+    #lista = [i.tb_tm_fc_cod for i in codigo_material_salvo]
+    for opcao in opcoes:
+        codigo_material_salvo = TbTiposMateriaisForca.objects.filter(tb_tm_fc_os=id_os, tb_tm_fc_area=id_area,
+                                                                      tb_tm_fc_nome=tipo_material).first()
+        if not codigo_material_salvo:
+            opcao['invalido'] = True
+            continue
+        else:
+            descricao_codigo = codigo_material_salvo.tb_tm_fc_cod
+        codigomat=TbTipicosForcaMateriatAcessorio.objects.filter(tb_mat_acess_tip_desc=opcao['value']).first().tb_mat_acess_tip_cod
+        busca1=TbMaterial.objects.filter(material_code__startswith=descricao_codigo)
+        busca2=busca1.filter(material_code__icontains=codigomat).first()
+        if not busca2:
+            opcao['invalido'] = True
+
+    return opcoes
+
+
+def funcao_verifica_roscas_eletroduto_disponiveis(tipo_material, opcoes, area, os):
+    id_os = TbOsProjeto.objects.get(tb_os_p_num=os).pk
+    id_area = TbTipicosForcaArea.objects.get(tb_area_tip_identify=area).pk
+    #lista = [i.tb_tm_fc_cod for i in codigo_material_salvo]
+    for opcao in opcoes:
+        codigo_material_salvo = TbTiposMateriaisForca.objects.filter(tb_tm_fc_os=id_os, tb_tm_fc_area=id_area,
+                                                                      tb_tm_fc_nome=tipo_material).first()
+        if not codigo_material_salvo:
+            opcao['invalido'] = True
+            continue
+        else:
+
+            descricao_codigo = codigo_material_salvo.tb_tm_fc_cod
+        codigomat=TbTipicosForcaRoscaEletroduto.objects.filter(tb_rosca_elet_tip_desc=opcao['value']).first().tb_rosca_elet_tip_identify
+        if codigomat == 'E':
+            codigomat = 'S'
+        busca1=TbMaterial.objects.filter(material_code__startswith=descricao_codigo)
+        busca2=busca1.filter(material_code__endswith=codigomat).first()
+        if not busca2:
+            opcao['invalido'] = True
+
+    return opcoes
+
+
+def funcao_verifica_roscas_caixa_disponiveis(opcoes, area, os):
+    id_os = TbOsProjeto.objects.get(tb_os_p_num=os).pk
+    id_area = TbTipicosForcaArea.objects.get(tb_area_tip_identify=area).pk
+    #lista = [i.tb_tm_fc_cod for i in codigo_material_salvo]
+    for opcao in opcoes:
+        codigo_prensa_cabo_caixa = TbTiposMateriaisForca.objects.filter(tb_tm_fc_os=id_os, tb_tm_fc_area=id_area,
+                                                                      tb_tm_fc_nome='PRENSA CABO CAIXA').first().tb_tm_fc_cod
+        codigo_prensa_cabo = TbTiposMateriaisForca.objects.filter(tb_tm_fc_os=id_os, tb_tm_fc_area=id_area,
+                                                                 tb_tm_fc_nome='PRENSA CABO').first().tb_tm_fc_cod
+        if codigo_prensa_cabo_caixa is None or codigo_prensa_cabo is None:
+            opcao['invalido'] = True
+            continue
+        codigomat=TbTipicosForcaTipoRosca.objects.filter(tb_tipo_rosca_tip_desc=opcao['value']).first().tb_tipo_rosca_tip_identify
+        if codigomat == 'M':
+            busca1=TbMaterial.objects.filter(material_code__startswith=codigo_prensa_cabo_caixa)
+        else:
+            busca1 = TbMaterial.objects.filter(material_code__startswith=codigo_prensa_cabo)
+        busca2=busca1.filter(material_code__endswith=codigomat).first()
+        if not busca2 and codigomat != 'F':
+            opcao['invalido'] = True
+
+    return opcoes
+
+
+def funcao_verifica_prensas_caixa_disponiveis(opcoes, area, os):
+    id_os = TbOsProjeto.objects.get(tb_os_p_num=os).pk
+    id_area = TbTipicosForcaArea.objects.get(tb_area_tip_identify=area).pk
+    #lista = [i.tb_tm_fc_cod for i in codigo_material_salvo]
+    for opcao in opcoes:
+        codigo_prensa_cabo_caixa = TbTiposMateriaisForca.objects.filter(tb_tm_fc_os=id_os, tb_tm_fc_area=id_area,
+                                                                      tb_tm_fc_nome='PRENSA CABO CAIXA').first().tb_tm_fc_cod
+        codigo_prensa_cabo = TbTiposMateriaisForca.objects.filter(tb_tm_fc_os=id_os, tb_tm_fc_area=id_area,
+                                                                 tb_tm_fc_nome='PRENSA CABO').first().tb_tm_fc_cod
+        if codigo_prensa_cabo_caixa is None or codigo_prensa_cabo is None:
+            opcao['invalido'] = True
+            continue
+        codigomat=TbTipicosForcaTipoRosca.objects.filter(tb_tipo_rosca_tip_desc=opcao['value']).first().tb_tipo_rosca_tip_identify
+        if codigomat == 'M':
+            busca1=TbMaterial.objects.filter(material_code__startswith=codigo_prensa_cabo_caixa)
+        else:
+            busca1 = TbMaterial.objects.filter(material_code__startswith=codigo_prensa_cabo)
+        busca2=busca1.filter(material_code__endswith=codigomat).first()
+        if not busca2 and codigomat != 'S' and codigomat != 'F':
+            opcao['invalido'] = True
+
+    return opcoes
+
+def funcao_verifica_conectores_disponiveis(opcoes, rosca):
+    if rosca == 'E':
+        opcoes[1]['invalido'] = True
+        opcoes[2]['invalido'] = True
+    else:
+        opcoes[0]['invalido'] = True
+    return opcoes
+
+def funcao_verifica_conectores_disponiveis_ph2(opcoes, rosca):
+    if rosca == 'E':
+        opcoes[0]['invalido'] = True
+        opcoes[1]['invalido'] = True
+        opcoes[2]['invalido'] = True
+    else:
+        opcoes[3]['invalido'] = True
+    return opcoes
