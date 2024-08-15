@@ -140,9 +140,10 @@ def cadastrar_tipicos(dict_request):
             for id_acessorio in BuscaAcessorios:
                 if codigo_completo[3] in ['B', 'F', 'P']:
                     tipico_acessorio = 'A' + codigo_tipico[1:11] + '0'
-                    tipico_acessorio = codigo_acessorios_ajuste_cabos(tipico_acessorio, [motor], os_projeto, area_projeto)
+
                     dict_acessorios = funcao_exibe_tipico_acessorio(motor, dict_request['os'], tipico_acessorio)
                     for key, element in dict_acessorios.items():
+                        key = codigo_acessorios_ajuste_cabos(key, [motor], os_projeto, area_projeto)
                         id_element = element.pk
                         tipico_acess_existente = TbTipicosForcaAcessequips.objects.filter(tb_acessequips_tip_acess=id_element).first()
 
@@ -237,9 +238,9 @@ def cadastrar_tipicos_acessorios(dict_request):
                             'lista_equipamentos_acessorios': []}
                 #tipico_acess_existente = TbTipicosForcaAcessequips.objects.filter(tb_acessequips_tip_acess=para_cadastrar).first()
                 #lista_final[]
-                tipico_acessorio = codigo_acessorios_ajuste_cabos(tipico_acessorio, [equipamento], os_projeto, area_projeto)
+                key = codigo_acessorios_ajuste_cabos(key, [equipamento], os_projeto, area_projeto)
                 if tipico_acess_existente:
-                    tipico_acess_existente.tb_acessequips_tip_cod = codigo_acessorio
+                    tipico_acess_existente.tb_acessequips_tip_cod = key
                     tipico_acess_existente.save()
 
                 else:

@@ -594,6 +594,8 @@ class RetornaEquipOsCadastroForcaControle(View):
             queryset_tipicos_com_leito=TbTipicosForcaEquipamentos.objects.filter(tb_equipamento_tip_cod__in=tipicos_com_leito)
             lista_equipamentos_com_leito = [i.tb_equipamento_tip_eq.pk for i in queryset_tipicos_com_leito]
             lista_equipamentos_com_leito = list(set(lista_equipamentos_com_leito))
+            QsEqpsComAcessorios=TbAcessorioEqp.objects.filter(tb_ace_eqp_id_eqp__in=lista_equipamentos_com_leito)
+            lista_equipamentos_com_leito = set([i.tb_ace_eqp_id_eqp.pk for i in QsEqpsComAcessorios])
             for i in lista_equipamentos_com_leito:
                 if i not in lista_equipamentos_com_acessorios:
                     motor = TbEquipEletric.objects.get(pk=i).tb_eq_ele_tag
@@ -2666,6 +2668,7 @@ class CadastrarTipicosForca(View):
         return JsonResponse(analise)
 
     def get(self, request):
+
         #list_request = json.loads(request.GET.get('new_item'))
         OSA1Pro = request.GET['OSA1PRO']
         AreaA1Pro = request.GET['AREAA1PRO']
@@ -2698,6 +2701,7 @@ class CadastrarTipicosForca(View):
                 tb_mat_acess_tip_identify=caractere_componente_eletroduto,
                 tb_mat_acess_tip_dependency=rule,
                 ).first()).tb_mat_acess_tip_desc
+
             desc_rosca_caixa = (TbTipicosForcaTipoRosca.objects.filter(
                 tb_tipo_rosca_tip_identify=caractere_rosca_caixa).first()).tb_tipo_rosca_tip_desc
         except Exception as e:
@@ -2727,6 +2731,8 @@ class CadastrarTipicosForca(View):
 
         dicionario_acessorio = funcao_exibe_diacabo_carcada_desc(DetalheTipico)
         desc_material_equipamento = dicionario_acessorio['MATERIAL EQUIPAMENTO']
+        valor_carcaca = dicionario_acessorio['CARCACA']
+        valor_dia_cabo = dicionario_acessorio['DIACABO']
 
         if TipoDetalheTipicos == 'acessorios':
             valor_qte_cabo = 0
@@ -2734,16 +2740,19 @@ class CadastrarTipicosForca(View):
             valor_dia_cabo = dicionario_acessorio['DIACABO']
             valor_carcaca = dicionario_acessorio['CARCACA']
 
-
         tag_motores = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=id_os, tb_eq_ele_id__in=id_forca)
         lista_tag_motores = [motor.tb_eq_ele_tag for motor in tag_motores]
 
-
-
-        return JsonResponse({'AREA': desc_area, 'TIPO INSTALACAO': desc_tipo_instalacao,
-                             'POSICAO LIGACAO': desc_posicao_ligacao, 'TIPO ROSCA': desc_tipo_rosca,
-                             'COMPONENTE ELETRODUTO': desc_componente_eletroduto, 'ROSCA CAIXA': desc_rosca_caixa,
-                             'DIACABO': valor_dia_cabo, 'CARCACA': valor_carcaca, 'MATERIAL EQUIPAMENTO': desc_material_equipamento, 'QTECABO': valor_qte_cabo,
+        return JsonResponse({'AREA': desc_area,
+                             'TIPO INSTALACAO': desc_tipo_instalacao,
+                             'POSICAO LIGACAO': desc_posicao_ligacao,
+                             'TIPO ROSCA': desc_tipo_rosca,
+                             'COMPONENTE ELETRODUTO': desc_componente_eletroduto,
+                             'ROSCA CAIXA': desc_rosca_caixa,
+                             'DIACABO': valor_dia_cabo,
+                             'CARCACA': valor_carcaca,
+                             'MATERIAL EQUIPAMENTO': desc_material_equipamento,
+                             'QTECABO': valor_qte_cabo,
                              'MOTORES': lista_tag_motores})
 
 

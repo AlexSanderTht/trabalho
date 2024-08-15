@@ -727,7 +727,11 @@
             data: JSON.stringify({'OSA1PRO': osnum, 'AREAA1PRO': area, 'TIPO TIPICOS': id_codigo_tipico, 'LISTA TIPICOS': lista_opcoes}),
             success: function(data) {
 
-                for (let i = 0; i < data['motores sem carga'].length; i++) {
+                filterOptionTipicos('tipo_carga_area', '1', 'MO', 'tipo_componente')
+                document.getElementById('cargas_tipicos-acessorios').innerHTML = '';
+                document.getElementById('cargas_tipicos').innerHTML = '';
+
+                /*for (let i = 0; i < data['motores sem carga'].length; i++) {
                     let novoItem = data['motores sem carga'][i];
                     let new_option = `<option class="px-2 rounded text-truncate">${novoItem}</option>`;
                     document.getElementById(id_cargas).innerHTML += new_option;
@@ -762,7 +766,7 @@
                         final_mensagem = data['tipicos pendentes'].join(', <br>');
                     }
                     var mensagem_final = `${data['mensagem']}`
-                swalAlert(false, mensagem_final, data['status'], false)
+                swalAlert(false, mensagem_final, data['status'], false)*/
             }
         },
         );
@@ -1128,7 +1132,6 @@
                 },
             }).then((value) => {
                 if (value === 'Sim') {
-                    debugger;
                     acao();
                 }
             });
@@ -1351,7 +1354,6 @@ function CarregaMateriaisArea() {
         data: {'new_item': JSON.stringify(dicionario)},
         success: function(data) {
             //document.getElementById('area_materiais').innerHTML = '---';
-            debugger;
             for (let key in data[area_materiais]) {
                 if (key === 'materiais_fixacao_leito') {
                     for (let i = 0; i < data[area_materiais][key].length; i++) {
@@ -1438,7 +1440,6 @@ function CarregaFabricantesCabo() {
         url: "/app/eletrica/a1pro/FabricanteCaboForca/",
         data: {'OS': osnum},
         success: function(data) {
-        debugger;
 
             document.getElementById('fabricante_cabo_equipamento').value=data['FABRICANTE CABO EQUIPAMENTO'];
             document.getElementById('fabricante_cabo_acessorio').value=data['FABRICANTE CABO ACESSORIO'];

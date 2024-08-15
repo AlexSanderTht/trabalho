@@ -1957,7 +1957,7 @@ def funcao_exibe_diacabo_carcada_desc(tipico):
     """
 
     letra_terminal_instalacao, letra_diam_caixa, letra_tipo_rosca = tipico[3], tipico[9], tipico[8]
-    letra_diam_instalacao, letra_mat_motor = tipico[4], tipico[10]
+    letra_diam_instalacao, letra_mat_motor = tipico[6], tipico[10]
     try:
         # TIPO COMPOSTO DO MATERIAL (LADO MOTOR):
         if letra_tipo_rosca == 'F':
@@ -1982,11 +1982,16 @@ def funcao_exibe_diacabo_carcada_desc(tipico):
             diam_caixa = 'Prensa cabos fornecido com o motor'
 
         # DIÂMETRO ROSCA ELETRODUTO:
-        if letra_terminal_instalacao not in ['L', 'S']:
+        if letra_terminal_instalacao not in ['L']:
             diam_eletroduto = TbTipicosForcaDiameterEletroduct.objects.get(tb_diameter_tip_identify=letra_diam_instalacao
                                                                            ).tb_diameter_tip_desc
         else:
             diam_eletroduto = 'Instalação por leito / eletrocalha'
+
+        if letra_terminal_instalacao == 'F':
+            diam_eletroduto = f'Diâmetro do eletroduto rígido e do eletroduto flexível: {diam_eletroduto}'
+        elif letra_terminal_instalacao == 'S':
+            diam_eletroduto = f'Diâmetro do eletroduto flexível: {diam_eletroduto}'
 
         dict_exibe = {'DIACABO': diam_eletroduto,
                       'CARCACA': diam_caixa,
@@ -4181,7 +4186,7 @@ def funcao_filtrar_mot_acess_area(codigo_tipico, os, id_area):
         tag_area_os = [celula.tb_eq_sub_area_tag for celula in qs_equip_sub_area]
 
         # MOTORES CADASTRADOS NO DATABASE:
-        if codigo_tipico[3] == 'M':
+        if codigo_tipico[0] == 'M':
             qs_tipicos_forca_equipamentos = TbTipicosForcaEquipamentos.objects.all()
             todos_motores_cadastrados = [celula.tb_equipamento_tip_eq_id for celula in qs_tipicos_forca_equipamentos]
             qs_equip_eletric = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os,
@@ -4189,7 +4194,7 @@ def funcao_filtrar_mot_acess_area(codigo_tipico, os, id_area):
             tag_cadastrados_os = [celula.tb_eq_ele_tag for celula in qs_equip_eletric]
         else:
             qs_tipicos_forca_acessequips = TbTipicosForcaAcessequips.objects.all()
-            todos_acessorios_cadastrados = [celula.tb_equipamento_tip_eq_id for celula in qs_tipicos_forca_acessequips]
+            todos_acessorios_cadastrados = [celula.pk for celula in qs_tipicos_forca_acessequips]
             qs_equip_eletric = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os,
                                                              tb_eq_ele_id__in=todos_acessorios_cadastrados)
             tag_cadastrados_os = [celula.tb_eq_ele_tag for celula in qs_equip_eletric]
