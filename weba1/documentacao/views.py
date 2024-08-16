@@ -8,7 +8,6 @@ from .models import *
 from weba1.utils import verify_user, upload
 from .a1ferramentas_a1robodoc import task_check_files, task_upload_files, A1FerRobodoc, aprovacao_requested_docs
 from .a1ferramentas_a1robodoc import task_check_files, task_upload_files, A1FerRobodoc
->>>>>>> weba1/documentacao/views.py
 from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds, A1FerListDoc  # Importa a classe do list_doc
 from .a1ferramentas_a1templates import cria_template, get_campos, excel_to_dict
 from .utils import (cons_tipos, dashboards_data, get_history, cons_proj, cons_disc, cad_crops, cad_plans, TbTemplates,
@@ -26,7 +25,7 @@ import os
 import pathlib
 import base64
 from .defines import *
-<<<<<<< weba1/documentacao/views.py
+
 from a1hub.models import TbServiceOrder, TbPerson
 
 
@@ -99,15 +98,12 @@ class VerifiedRoboDoc(View):
             return JsonResponse({'task_id': '0'})
         observation = request.POST.get('obs')
 
-        # task = task_check_files.delay(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path, os_doc=os_doc)
-        # save_task_user_id(task)
-        rb = A1FerRobodoc(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path, template_validation=True,
-                          os_doc=os_doc)
-<<<<<<< weba1/documentacao/views.py
-        task = rb.vefify_docs(user_info, observation)
-=======
-        task = rb.vefify_docs(user_info)
->>>>>>> weba1/documentacao/views.py
+        task = task_check_files.delay(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path, os_doc=os_doc)
+        save_task_user_id(task)
+        # rb = A1FerRobodoc(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path, template_validation=True,
+        #                   os_doc=os_doc)
+        # task = rb.vefify_docs(user_info, observation)
+        # task = rb.vefify_docs(user_info)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 
@@ -199,11 +195,8 @@ class GetObsFromDocument(View):
 
 
 class SetObsFromField(View):
-<<<<<<< weba1/documentacao/views.py
 
     @verify_user(tool='RoboDoc')
-=======
->>>>>>> weba1/documentacao/views.py
     def post(self, request, id_docs_req_field):
         obj_req_field = TbDocsInRequestFields.objects.get(pk=id_docs_req_field)
         obj_req_field.tb_docs_in_req_fd_obs = request.POST.get('data')
@@ -212,11 +205,8 @@ class SetObsFromField(View):
 
 
 class SetAprovacaoReprovacaoField(View):
-<<<<<<< weba1/documentacao/views.py
 
     @verify_user(tool='RoboDoc')
-=======
->>>>>>> weba1/documentacao/views.py
     def post(self, request, id_docs_req_field, bool_aprovacao):
 
         obj_req_field = TbDocsInRequestFields.objects.get(pk=id_docs_req_field)
@@ -232,10 +222,7 @@ class SetAprovacaoReprovacaoField(View):
         if (status_documento_reprovado in list_of_status_all_fields) and \
                 not (status_documento_nao_verificado in list_of_status_all_fields):
             father_fields.tb_docs_in_req_status = status_documento_reprovado
-<<<<<<< weba1/documentacao/views.py
             father_fields.tb_docs_in_req_last_modified_id_person = TbPerson.objects.get(pk=request.session.get('user_info')['id_user'])
-=======
->>>>>>> weba1/documentacao/views.py
             father_fields.save()
             return_back = True
 
@@ -250,11 +237,7 @@ class SetAprovacaoReprovacaoField(View):
 
 
 class SetAprovacaoDocumento(View):
-<<<<<<< weba1/documentacao/views.py
-
     @verify_user(tool='RoboDoc')
-=======
->>>>>>> weba1/documentacao/views.py
     def post(self, request, id_docs_in_req, bool_aprovacao):
 
         obj_req_field = TbDocsInRequest.objects.get(pk=id_docs_in_req)
@@ -266,17 +249,13 @@ class SetAprovacaoDocumento(View):
         if not (status_documento_reprovado in list_of_status_all_fields) and \
                 not (status_documento_aprovado in list_of_status_all_fields):
             obj_req_field.tb_docs_in_req_status = status_aprovacao
-<<<<<<< weba1/documentacao/views.py
             obj_req_field.tb_docs_in_req_last_modified_id_person = TbPerson.objects.get(pk=request.session.get('user_info')['id_user'])
-=======
->>>>>>> weba1/documentacao/views.py
             obj_req_field.save()
             return JsonResponse({'data': f'Status Atualizado!', 'status': True})
         else:
             return JsonResponse({'data': f'Não foi possivel atualizar! Já foi iniciado o processo nos campos do Greendocs.', 'status': False})
 
 
-<<<<<<< weba1/documentacao/views.py
 class SetAprovacaoRequisicao(View):
 
     @verify_user(tool='RoboDoc')
@@ -288,8 +267,6 @@ class SetAprovacaoRequisicao(View):
         return JsonResponse({'task_id': task.task_id})
 
 
-=======
->>>>>>> weba1/documentacao/views.py
 class DownloadFiles(View):
 
     @verify_user(tool='RoboDoc')
