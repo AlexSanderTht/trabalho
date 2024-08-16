@@ -59,7 +59,6 @@
                     </div>
                 </div>
 
-
         {% endfor %}
         </div>
     </div>
@@ -71,7 +70,7 @@
     const csrf = document.getElementsByName("csrfmiddlewaretoken")
 
     function SaveObservacaoField(id_req_fields){
-        let input_text = document.getElementById(`input_colapse_${id_req_fields}`).innerHTML
+        let input_text = $(`#input_colapse_${id_req_fields}`).val()
         SendObservacaoField(input_text, id_req_fields)
     }
 

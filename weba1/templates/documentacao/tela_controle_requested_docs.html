@@ -39,6 +39,7 @@
                               <th scope="col" class="text-center">Ações</th>
                           </tr>
                     </thead>
+
                     <tbody>
                     {% for i in obj_reqs_docs %}
                         <tr>
@@ -47,24 +48,27 @@
                             <td class="text-center">{{i.tb_req_d_datetime_send}}</td>
                             <td class="text-center">
                                 <div class="btn-group btn-group-toggle"  data-toggle="buttons">
-                                    {% if i.tb_req_d_status == 'NÃO ENVIADO' %}
-                                    <label class="btn btn-secondary  btn-outline-danger" onclick="SendDocsToRobodoc({{i.pk}})">
-                                        <input type="radio" name="opt_${id_template}"  autocomplete="off" >NÃO ENVIADO
+                                    {% if i.tb_req_d_status == 'NÃO VERIFICADO' %}
+                                    <label class="btn btn-secondary  btn-outline-warning" >
+                                        <input type="radio" name="opt_${id_template}"  autocomplete="off" >NÃO VERIFICADO
+                                    </label>
+                                    {% elif i.tb_req_d_status == 'APROVADO' %}
+                                    <label class="btn btn-secondary  btn-outline-light bg-success">
+                                        <input type="radio" name="opt_${id_template}"  autocomplete="off" >APROVADO
                                     </label>
                                     {% else %}
-                                    <label class="btn btn-secondary  btn-outline-success" >
-                                        <input id="opt_inp_act_${id_template}" type="radio" name="opt_${id_template}"  autocomplete="off" readonly>ENVIADO
+                                    <label class="btn btn-secondary  btn-outline-light bg-danger" >
+                                        <input id="opt_inp_act_${id_template}" type="radio" name="opt_${id_template}"  autocomplete="off" readonly>REPROVADO
                                     </label>
                                     {% endif %}
                                 </div>
                             </td>
                             <td class="text-center">
-                                <button type="button" class="btn btn-success" title="Aprovar"><a href="{{i.pk}}/"><i class="fa fa-thumbs-up"></i></a></button>
-                                <button type="button" class="btn btn-danger" title="Reprovar"><a href="{{i.pk}}/file_view/"><i class="fa fa-thumbs-down"></i></a></button>
+                                <button type="button" class="btn btn-success" title="Aprovar" style="color: white" onclick="SendAprToRobodoc('{{i.pk}}', true)" {% if  i.tb_req_d_status == 'APROVADO' or i.tb_req_d_status == 'REPROVADO' %} disabled {% endif %}><i class="fa fa-thumbs-up" ></i></button>
+                                <button type="button" class="btn btn-danger" title="Reprovar" style="color: white" onclick="SendAprToRobodoc('{{i.pk}}', true)" {% if  i.tb_req_d_status == 'APROVADO' or i.tb_req_d_status == 'REPROVADO' %} disabled {% endif %}><i class="fa fa-thumbs-down"></i></button>
                             </td>
                             <td  class="text-center">
                                 <button type="button" class="btn btn-success" ><a href="/app/documentacao/tela_controle_docs_requested/{{i.pk}}/"><i class="far fa-edit"></i></a></button>
-
                             </td>
                         </tr>
                     {% endfor %}
@@ -95,6 +99,28 @@
         </div>
     </div>
 </div>
+            <!------------------ Início Modal Mensagem Submit ------------------>
+    <div class="modal fade hidden" id="modal_submit">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="bordas border bg-white">
+                <div class="modal-header">
+                    <h4 id="titulo" class="modal-title text-center text-success w-100">Atenção</h4>
+                    <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
+                </div>
+                <div class="modal-body text-center">
+                    <p><b id="mensagem_load"></b></p>
+                    <div id="progress-box">
+                        {% include "eletrica/BaseProgressBar.html"%}
+                    </div>
+                    <hr>
+                    <div class="">
+                        <img id="image_load" class="w-100">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div><!------------------ Fim Modal Mensagem Submit ------------------>
+
 </html>
 
 <script>
@@ -102,7 +128,30 @@
 
     const csrf = document.getElementsByName("csrfmiddlewaretoken")
 
-    function SendDocsToRobodoc(id_doc_req){
+    function SendAprToRobodoc(id_doc_req, aprovacao){
+        let aprov = aprovacao === true ? '1': 0
+        $.ajax({
+            type: 'POST',
+            url: `/app/documentacao/aprovar_request/${id_doc_req}/${aprov}/`,
+            enctype: 'multipart/form-data',
+            data: {'data': ``, 'csrfmiddlewaretoken': csrf[0].value},
+        }).done(function (data) {
+            if(data['status']){
+                swal({
+                    text: data['data'],
+                    icon: "success",
+                    button: 'Fechar'
+                })
+                location.reload()
+            }else{
+                swal({
+                    text: data['data'],
+                    icon: "error",
+                    button: 'Fechar'
+                })
+            }
+        })
+
 
     }
 

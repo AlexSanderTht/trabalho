@@ -6,7 +6,9 @@ from pyodbc import connect
 from django.views import View
 from .models import *
 from weba1.utils import verify_user, upload
+from .a1ferramentas_a1robodoc import task_check_files, task_upload_files, A1FerRobodoc, aprovacao_requested_docs
 from .a1ferramentas_a1robodoc import task_check_files, task_upload_files, A1FerRobodoc
+>>>>>>> weba1/documentacao/views.py
 from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds, A1FerListDoc  # Importa a classe do list_doc
 from .a1ferramentas_a1templates import cria_template, get_campos, excel_to_dict
 from .utils import (cons_tipos, dashboards_data, get_history, cons_proj, cons_disc, cad_crops, cad_plans, TbTemplates,
@@ -24,6 +26,8 @@ import os
 import pathlib
 import base64
 from .defines import *
+<<<<<<< weba1/documentacao/views.py
+from a1hub.models import TbServiceOrder, TbPerson
 
 
 class RoboDoc(View):
@@ -99,13 +103,17 @@ class VerifiedRoboDoc(View):
         # save_task_user_id(task)
         rb = A1FerRobodoc(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path, template_validation=True,
                           os_doc=os_doc)
+<<<<<<< weba1/documentacao/views.py
+        task = rb.vefify_docs(user_info, observation)
+=======
         task = rb.vefify_docs(user_info)
+>>>>>>> weba1/documentacao/views.py
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 
 
 class RequestedDocs(View):
-
+    @verify_user(tool='RoboDoc')
     def get(self, request):
         obj_reqs_docs_list = TbRequestDoc.objects.all()
         page = request.GET.get('page', 1)
@@ -122,6 +130,7 @@ class RequestedDocs(View):
 
 
 class DocsInRequestedDocs(View):
+    @verify_user(tool='RoboDoc')
     def get(self, request, id_req_docs):
         obj_req_doc = TbRequestDoc.objects.get(pk=id_req_docs)
         list_docs_req = TbDocsInRequest.objects.filter(tb_docs_in_req_id_req_d=obj_req_doc)
@@ -139,6 +148,7 @@ class DocsInRequestedDocs(View):
 
 
 class DocVerified(View):
+    @verify_user(tool='RoboDoc')
     def get(self, request, id_req_docs, id_docs_req):
         obj_req_doc = TbDocsInRequest.objects.get(pk=id_docs_req)
         obj_req_fields = TbDocsInRequestFields.objects.filter(tb_docs_in_req_fd_id_docs_in_req=obj_req_doc)
@@ -159,6 +169,7 @@ class DocVerified(View):
 
 
 class FileView(View):
+    @verify_user(tool='RoboDoc')
     def get(self, request, id_req_docs, id_docs_req):
         obj_req_doc = TbDocsInRequest.objects.get(pk=id_docs_req)
         file_pdf_path = obj_req_doc.tb_docs_in_req_path_to_file_pdf
@@ -174,10 +185,12 @@ class FileView(View):
 
 
 class GetObsFromDocument(View):
+    @verify_user(tool='RoboDoc')
     def get(self, request, id_docs_req):
         obj_req_doc = TbDocsInRequest.objects.get(pk=id_docs_req)
         return JsonResponse({'data': obj_req_doc.tb_docs_in_req_obs})
 
+    @verify_user(tool='RoboDoc')
     def post(self, request, id_docs_req):
         obj_req_doc = TbDocsInRequest.objects.get(pk=id_docs_req)
         obj_req_doc.tb_docs_in_req_obs = request.POST.get('data')
@@ -186,6 +199,11 @@ class GetObsFromDocument(View):
 
 
 class SetObsFromField(View):
+<<<<<<< weba1/documentacao/views.py
+
+    @verify_user(tool='RoboDoc')
+=======
+>>>>>>> weba1/documentacao/views.py
     def post(self, request, id_docs_req_field):
         obj_req_field = TbDocsInRequestFields.objects.get(pk=id_docs_req_field)
         obj_req_field.tb_docs_in_req_fd_obs = request.POST.get('data')
@@ -194,6 +212,11 @@ class SetObsFromField(View):
 
 
 class SetAprovacaoReprovacaoField(View):
+<<<<<<< weba1/documentacao/views.py
+
+    @verify_user(tool='RoboDoc')
+=======
+>>>>>>> weba1/documentacao/views.py
     def post(self, request, id_docs_req_field, bool_aprovacao):
 
         obj_req_field = TbDocsInRequestFields.objects.get(pk=id_docs_req_field)
@@ -209,6 +232,10 @@ class SetAprovacaoReprovacaoField(View):
         if (status_documento_reprovado in list_of_status_all_fields) and \
                 not (status_documento_nao_verificado in list_of_status_all_fields):
             father_fields.tb_docs_in_req_status = status_documento_reprovado
+<<<<<<< weba1/documentacao/views.py
+            father_fields.tb_docs_in_req_last_modified_id_person = TbPerson.objects.get(pk=request.session.get('user_info')['id_user'])
+=======
+>>>>>>> weba1/documentacao/views.py
             father_fields.save()
             return_back = True
 
@@ -223,6 +250,11 @@ class SetAprovacaoReprovacaoField(View):
 
 
 class SetAprovacaoDocumento(View):
+<<<<<<< weba1/documentacao/views.py
+
+    @verify_user(tool='RoboDoc')
+=======
+>>>>>>> weba1/documentacao/views.py
     def post(self, request, id_docs_in_req, bool_aprovacao):
 
         obj_req_field = TbDocsInRequest.objects.get(pk=id_docs_in_req)
@@ -234,13 +266,33 @@ class SetAprovacaoDocumento(View):
         if not (status_documento_reprovado in list_of_status_all_fields) and \
                 not (status_documento_aprovado in list_of_status_all_fields):
             obj_req_field.tb_docs_in_req_status = status_aprovacao
+<<<<<<< weba1/documentacao/views.py
+            obj_req_field.tb_docs_in_req_last_modified_id_person = TbPerson.objects.get(pk=request.session.get('user_info')['id_user'])
+=======
+>>>>>>> weba1/documentacao/views.py
             obj_req_field.save()
             return JsonResponse({'data': f'Status Atualizado!', 'status': True})
         else:
             return JsonResponse({'data': f'Não foi possivel atualizar! Já foi iniciado o processo nos campos do Greendocs.', 'status': False})
 
 
+<<<<<<< weba1/documentacao/views.py
+class SetAprovacaoRequisicao(View):
+
+    @verify_user(tool='RoboDoc')
+    def post(self, request, id_req_docs, bool_aprovacao):
+        status_aprovacao = True if bool_aprovacao == 1 else False
+        #task = aprovacao_requested_docs.delay(status_aprovacao, id_req_docs)
+        #save_task_user_id(task)
+        task = aprovacao_requested_docs(status_aprovacao, id_req_docs, debug=True)
+        return JsonResponse({'task_id': task.task_id})
+
+
+=======
+>>>>>>> weba1/documentacao/views.py
 class DownloadFiles(View):
+
+    @verify_user(tool='RoboDoc')
     def get(self, request, id_req_docs, id_docs_req):
         obj_req_doc = TbDocsInRequest.objects.get(pk=id_docs_req)
         file_path = obj_req_doc.tb_docs_in_req_path_to_file
@@ -257,7 +309,7 @@ class DownloadFiles(View):
 
 
 class GetTipoItem(View):
-
+    @verify_user(tool='RoboDoc')
     def get(self, request):
         id_projeto = int(request.GET.get('id_projeto'))
         list_tipo_item = {i.num: i.desc for i in TbTipoItem.objects.filter(id_projeto__projeto_cod=id_projeto)}
