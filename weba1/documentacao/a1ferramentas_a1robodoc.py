@@ -50,7 +50,7 @@ from PIL import Image
 Image.MAX_IMAGE_PIXELS = None
 import PIL, sys
 from PyPDF2 import PdfFileWriter, PdfFileReader
-
+import base64
 
 
 #ambiente = 'a1.hom.greendocs.net'
@@ -1421,7 +1421,7 @@ class A1FerRobodoc(ProgressTask):
         tipo_doc = response_doc.get('Tipo_de_documento', '-')
         return nome_doc, num_rev, nome_atividade, num_os, disciplina, tipo_doc
 
-    def vefify_docs(self, user):
+    def vefify_docs(self, user, obs):
         dict_dir = self.return_dict_docs()
         dict_green_doc = self.get_info_docs()
         list_keys_docs = self.return_keys_search_docs_green()
@@ -1448,7 +1448,9 @@ class A1FerRobodoc(ProgressTask):
                             break
                 if doc_is_in_green:
                     break
-        email_body = ''
+
+        obj_req = create_new_request_doc(user['id_user'], self.projeto, self.tipo_item, obs)
+        email_body = f'<strong>Requisição n° :{obj_req.pk}</strong><br>'
         for index_f, tuple_fil in enumerate(list_docs_green):
             name_file, dict_doc, list_files = tuple_fil
             if (key_greendocs_numero_os in dict_doc) and (key_greendocs_num_template in dict_doc):
@@ -1460,9 +1462,6 @@ class A1FerRobodoc(ProgressTask):
                 if obj_template.exists():
                     obj_template = obj_template[first_element_queryset]
                     filter_all_crops = TbCrops.objects.filter(id_template=obj_template)
-                    print(user)
-                    obj_req = create_new_request_doc(user['id_user'])
-
                     for index_files, file in enumerate(list_files):
                         verification_body = list()
                         tmp_path = create_path()
@@ -1526,7 +1525,6 @@ class A1FerRobodoc(ProgressTask):
                                                     """, img_file, obj_crop.id_campos_gren.tb_cmt_alias))
                         create_new_doc_in_request(obj_req, file, file_name_with_extention, verification_body, pdf_file=path_pdf_file)
                         email_body += f"""
-                                        <br><br>
                                         <strong>Arquivo: {file_name_with_extention}</strong><br>
                                         <strong>Status:</strong> <strong style="color:green">Documento enviado!</strong> Agora ele passará por valiação da documentação<br>
                                         """
@@ -1801,9 +1799,10 @@ class A1FerRobodoc(ProgressTask):
         return 'Done'
 
 
-def create_new_request_doc(user_id):
+def create_new_request_doc(user_id, projeto, tipo_item, obs):
     tb_per = TbPerson.objects.get(pk=user_id)
-    obj_req = TbRequestDoc(tb_req_d_id_person=tb_per)
+    obj_req = TbRequestDoc(tb_req_d_id_person=tb_per, tb_req_d_projeto=projeto, tb_req_d_tipo_item=tipo_item,
+                           tb_req_d_tipo_obs=obs)
     obj_req.save()
     path_req = path_for_verified_docs + fr'\{obj_req.pk}'
     if not os.path.exists(path_req):
@@ -1853,6 +1852,148 @@ def create_new_doc_in_request(obj_req: TbRequestDoc, path_file, file_name, body_
         obj_req_field.save()
 
 
+def find_all_tags_documents(id_request):
+    set_tags = set()
+    for docs in TbDocsInRequest.objects.filter(tb_docs_in_req_id_req_d__tb_req_d_id=id_request):
+        set_tags.add(str(docs.tb_docs_in_req_name_file).split('.')[0])
+    list_unique_tags = list(set_tags)
+    list_tags_ok = list()
+    list_tags_nok = list()
+    for tag in list_unique_tags:
+
+        if TbDocsInRequest.objects.filter(tb_docs_in_req_id_req_d__tb_req_d_id=id_request,
+                                          tb_docs_in_req_name_file__icontains=tag,
+                                          tb_docs_in_req_status=status_documento_reprovado).exists():
+            list_tags_nok.append(tag)
+            continue
+        list_n_ver = TbDocsInRequest.objects.filter(tb_docs_in_req_id_req_d__tb_req_d_id=id_request,
+                                                    tb_docs_in_req_name_file__icontains=tag,
+                                                    tb_docs_in_req_status=status_documento_nao_verificado)
+        bool_doc_field_reprovado = False
+        for doc in list_n_ver:
+            if TbDocsInRequestFields.objects.filter(tb_docs_in_req_fd_id_docs_in_req=doc,
+                                                    tb_docs_in_req_fd_status=status_documento_reprovado).exists():
+                list_tags_nok.append(tag)
+                bool_doc_field_reprovado = True
+                break
+        if bool_doc_field_reprovado:
+            continue
+
+        list_tags_ok.append(tag)
+
+    return list_tags_ok, list_tags_nok
+
+
+def alter_obs_and_status(status_aprovacao, id_request, id_person):
+    list_n_ver = TbDocsInRequest.objects.filter(tb_docs_in_req_id_req_d__tb_req_d_id=id_request,
+                                                tb_docs_in_req_status=status_documento_nao_verificado)
+
+    for doc in list_n_ver:
+        doc.tb_docs_in_req_status = status_documento_aprovado if status_aprovacao else status_documento_reprovado
+        doc.tb_docs_in_req_last_modified_id_person = TbPerson.objects.get(pk=id_person)
+        doc.tb_docs_in_req_obs += '<br> APROVAÇÃO AUTOMÁTICA ROBODOC!' if status_aprovacao else '<br> REPROVAÇÃO AUTOMÁTICA ROBODOC!'
+        doc.save()
+    if not status_aprovacao: # se caso a requisição for reprovada, até o que está aprovado é reprovado.
+        list_docs_ok = TbDocsInRequest.objects.filter(tb_docs_in_req_id_req_d__tb_req_d_id=id_request,
+                                                      tb_docs_in_req_status=status_documento_aprovado)
+        for doc in list_docs_ok:
+            doc.tb_docs_in_req_status = status_documento_reprovado
+            doc.tb_docs_in_req_last_modified_id_person = TbPerson.objects.get(pk=id_person)
+            doc.tb_docs_in_req_obs += '<br> REPROVAÇÃO AUTOMÁTICA ROBODOC!'
+            doc.save()
+
+
+@shared_task(bind=True, name='documentacao.a1ferramentas_a1robodoc.aprovacao_requested_docs', time_limit=14400)
+def aprovacao_requested_docs(self, status_aprovacao, id_request, debug=False):
+
+    obj_req = TbRequestDoc.objects.get(pk=id_request)
+    if not debug:
+        progress = ProgressRecorder(aprovacao_requested_docs)
+        progress.set_progress(0, 3, 'APROVANDO/REPROVANDO documentos enviados')
+    if obj_req.tb_req_d_status == status_documento_nao_verificado:
+        list_tags_ok, list_tags_nok = find_all_tags_documents(id_request)
+
+        tmp_path = create_path()
+        list_all_file_path = list()
+        id_person = 0
+        req_aprovada = "<strong style='color:green'> APROVADO</strong><br><br>"
+        req_reprovada = "<strong style='color:red'> REPROVADA</strong><br><br>"
+        obj_person = obj_req.tb_req_d_id_person
+        user_info = {'id_user': obj_person.tb_per_id, 'name': obj_person.tb_per_name,
+                     'username': obj_person.tb_per_id_ldap}
+        path = tmp_path
+        tipo_item = obj_req.tb_req_d_tipo_item
+        projeto = obj_req.tb_req_d_projeto
+        observation = obj_req.tb_req_d_tipo_obs
+        header_body_email = ''
+        if not debug:
+            progress = ProgressRecorder(aprovacao_requested_docs)
+            progress.set_progress(1, 3, 'Enviando documentos!')
+        rb = A1FerRobodoc(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path)
+        if status_aprovacao:
+            if list_tags_ok:
+                for tag in list_tags_ok:
+                    for doc in TbDocsInRequest.objects.filter(tb_docs_in_req_id_req_d__tb_req_d_id=id_request,
+                                                              tb_docs_in_req_name_file__icontains=tag):
+                        list_all_file_path.append(doc.tb_docs_in_req_path_to_file)
+
+                for path_file in list_all_file_path:
+                    file_name = str(path_file).split('\\')[-1]
+                    copyfile(path_file, tmp_path + '\\' + file_name)
+
+                ask = rb.upload_files(user_info, observation)
+                alter_obs_and_status(status_aprovacao, id_request, id_person)
+                header_body_email = f"Requisição n°: {id_request}" + req_aprovada + '<br'
+                obj_req.tb_req_d_status = status_documento_aprovado
+                obj_req.save()
+            else:
+                header_body_email = f"Requisição n°: {id_request} <br> NÃO há documentos a serem aprovados! <Br>"
+        else:
+            alter_obs_and_status(status_aprovacao, id_request, id_person)
+            header_body_email = f"Requisição n°: {id_request}" + req_reprovada + '<br'
+            obj_req.tb_req_d_status = status_documento_reprovado
+            obj_req.save()
+
+        if not debug:
+            progress.set_progress(2, 3, 'Enviando e-mail de retorno para usuário!')
+
+        body_email = header_body_email
+        for doc in TbDocsInRequest.objects.filter(tb_docs_in_req_id_req_d__tb_req_d_id=id_request):
+            aprovacao_doc = req_aprovada if status_aprovacao else req_reprovada
+            body_email += f"""<strong>Documento </strong>: {doc.tb_docs_in_req_name_file}  {aprovacao_doc}<br>
+                              <strong>Observação do documento </strong>: '{doc.tb_docs_in_req_obs if doc.tb_docs_in_req_obs else '' }'<br>
+                            """
+            for field in TbDocsInRequestFields.objects.filter(tb_docs_in_req_fd_id_docs_in_req=doc,
+                                                              tb_docs_in_req_fd_status=status_documento_reprovado):
+                file = open(str(field.tb_docs_in_req_fd_path_to_image), 'rb')
+                img = base64.b64encode(file.read()).decode()
+                file.close()
+                body = str(field.tb_docs_in_req_fd_body).replace('#&#', img)
+                field_name_green = field.tb_docs_in_req_fd_field_name
+                body_email += f'<strong>Campo do Greendocs </strong>: {field_name_green}<br>'
+                body_email += f'<strong>Observação do Campo </strong>: {field.tb_docs_in_req_fd_obs if field.tb_docs_in_req_fd_obs else ""}<br>'
+                body_email += body + '<br><br>'
+        rb.robodoc_emails(body_email, [f'{user_info["username"]}@a1.com.br', 'documentos@a1.com.br'],
+                           'Ferramenta de Verificação de documentos')
+
+        if not debug:
+            progress.set_progress(3, 3, 'Verificando os documentos enviados em outras requisições!')
+        obj_req.tb_req_d_status = status_documento_aprovado if status_aprovacao else status_documento_reprovado
+        obj_req.save()
+        find_tags_others_request([*list_tags_ok, *list_tags_nok])
+
+
+def find_tags_others_request(list_tags):
+
+    for tag in list_tags:
+
+        list_docs = TbDocsInRequest.objects.filter(tb_docs_in_req_id_req_d__tb_req_d_status=status_documento_nao_verificado,
+                                                   tb_docs_in_req_name_file__icontains=tag)
+
+        for obj_doc_req in list_docs:
+            obj_doc_req.tb_docs_in_req_obs = '<br> REPROVAÇÃO AUTOMÁTICA ROBODOC!'
+            obj_doc_req.tb_docs_in_req_status = status_documento_reprovado
+            obj_doc_req.save()
 
 @shared_task(bind=True, base=A1FerRobodoc, name='documentacao.a1ferramentas_a1robodoc.check_files', max_retries=2, default_retry_delay=5, time_limit=14400)
 def task_check_files(self, user, auto_check, *args, **kwargs):
@@ -1862,3 +2003,8 @@ def task_check_files(self, user, auto_check, *args, **kwargs):
 @shared_task(bind=True, base=A1FerRobodoc, name='documentacao.a1ferramentas_a1robodoc.upload_files', max_retries=2, default_retry_delay=5, time_limit=14400)
 def task_upload_files(self, user, observation, *args, **kwargs):
     return self.upload_files(user, observation)
+
+
+@shared_task(bind=True, base=A1FerRobodoc, name='documentacao.a1ferramentas_a1robodoc.aprovacao_requested_docs', max_retries=2, default_retry_delay=5, time_limit=14400)
+def task_check_files(self, user, auto_check, *args, **kwargs):
+    return self.aprovacao_requested_docs(user, )

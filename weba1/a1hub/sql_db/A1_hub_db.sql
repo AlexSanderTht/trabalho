@@ -615,35 +615,38 @@ CREATE TABLE IF NOT EXISTS documentacao_tb_request_doc(
     tb_req_d_id INT NOT NULL AUTO_INCREMENT,
     tb_req_d_id_person INT NOT NULL,
     tb_req_d_datetime_send TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    tb_req_d_status enum('ENVIADO', 'NÃO ENVIADO') NOT NULL DEFAULT 'NÃO ENVIADO',
+    tb_req_d_status enum('NÃO VERIFICADO', 'APROVADO', 'REPROVADO') NOT NULL DEFAULT 'NÃO VERIFICADO',
+    tb_req_d_projeto INT NOT NULL,
+    tb_req_d_tipo_item INT NOT NULL,
+    tb_req_d_tipo_obs TEXT,
     PRIMARY KEY(tb_req_d_id)
 );
 
 CREATE TABLE IF NOT EXISTS documentacao_tb_docs_in_request(
     tb_docs_in_req_id INT NOT NULL AUTO_INCREMENT,
     tb_docs_in_req_id_req_d INT NOT NULL,
-    tb_docs_in_req_name_file varchar(255) NOT NULL,
+    tb_docs_in_req_name_file varchar(255) NOT NULL ,
     tb_docs_in_req_path_to_file text NOT NULL,
+    tb_docs_in_req_obs text,
     tb_docs_in_req_path_to_file_pdf text,
     tb_docs_in_req_status ENUM('NÃO VERIFICADO', 'APROVADO', 'REPROVADO') not null DEFAULT 'NÃO VERIFICADO',
     tb_docs_in_req_datetime_update TIMESTAMP NOT NULL ON UPDATE CURRENT_TIMESTAMP,
     tb_docs_in_req_last_modified_id_person INT NOT NULL,
     PRIMARY KEY(tb_docs_in_req_id),
-    foreign key (tb_docs_in_req_id_req_d) references documentacao_tb_request_doc(tb_req_d_id),
+    foreign key (tb_docs_in_req_id_req_d) references documentacao_tb_request_doc(tb_req_d_id)  ON DELETE CASCADE,
     UNIQUE KEY(tb_docs_in_req_id_req_d, tb_docs_in_req_name_file)
 );
 
 CREATE TABLE if not exists documentacao_tb_docs_in_request_fields(
     tb_docs_in_req_fd_id INT NOT NULL AUTO_INCREMENT,
-    tb_docs_in_req_fd_id_docs_in_req INT NOT NULL,
+    tb_docs_in_req_fd_id_docs_in_req INT NOT NULL ,
     tb_docs_in_req_fd_body TEXT NOT NULL,
     tb_docs_in_req_fd_path_to_image TEXT NOT NULL,
     tb_docs_in_req_fd_obs TEXT,
     tb_docs_in_req_fd_field_name varchar(255) NOT NULL,
-    tb_docs_in_req_fd_obs TEXT,
     tb_docs_in_req_fd_status ENUM('APROVADO', 'REPROVADO', 'NÃO VERIFICADO') not null DEFAULT 'NÃO VERIFICADO',
     PRIMARY KEY(tb_docs_in_req_fd_id),
-    FOREIGN KEY(tb_docs_in_req_fd_id_docs_in_req) references documentacao_tb_docs_in_request(tb_docs_in_req_id)
+    FOREIGN KEY(tb_docs_in_req_fd_id_docs_in_req) references documentacao_tb_docs_in_request(tb_docs_in_req_id) ON DELETE CASCADE
 
 );
 
