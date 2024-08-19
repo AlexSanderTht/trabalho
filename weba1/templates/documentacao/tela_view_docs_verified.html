@@ -20,9 +20,16 @@
 {% endblock %}
 
 {% block main %}
+
 <div class="d-flex justify-content-center row p-5">
     {% csrf_token %}
+
     <div class="card mb-4" style="width: 100rem">
+        <div class="d-flex bd-highlight mb-2" >
+            <button class="mr-auto p-2 bd-highlight btn btn-warning" onclick=" relocate_docs_req('{{id_req_docs}}')">
+                Voltar
+            </button>
+        </div>
         <div class="card-body  col-lg-8 mx-auto text-center">
             <h2 class="display-4"><b>Verificação dos documentos</b></h2>
         </div>
@@ -68,7 +75,9 @@
 <script>
 
     const csrf = document.getElementsByName("csrfmiddlewaretoken")
-
+    function relocate_docs_req(id_docs_req){
+         location.href = `/app/documentacao/tela_controle_docs_requested/${id_docs_req}/`
+    }
     function SaveObservacaoField(id_req_fields){
         let input_text = $(`#input_colapse_${id_req_fields}`).val()
         SendObservacaoField(input_text, id_req_fields)

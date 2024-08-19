@@ -204,7 +204,7 @@ class DocVerified(View):
             obs_field = field.tb_docs_in_req_fd_obs if field.tb_docs_in_req_fd_obs else ''
             list_fields.append((field.pk, body, field_name_green, status_field, obs_field))
 
-        return render(request, 'documentacao/tela_view_docs_verified.html', context={'html_body': list_fields})
+        return render(request, 'documentacao/tela_view_docs_verified.html', context={'html_body': list_fields, 'id_req_docs': id_req_docs, 'id_docs_req': id_docs_req})
 
 
 class FileView(View):

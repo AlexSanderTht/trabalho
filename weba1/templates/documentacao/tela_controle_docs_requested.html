@@ -21,9 +21,15 @@
 
 {% block main %}
 <div class="d-flex justify-content-center row p-5">
+
     {% csrf_token %}
 
     <div class="card mb-4" style="width: 100rem">
+        <div class="d-flex bd-highlight mb-2" >
+            <button class="mr-auto p-2 bd-highlight btn btn-warning" onclick=" relocate_requests()">
+                Voltar
+            </button>
+        </div>
         <div class="card-body  col-lg-8 mx-auto text-center">
             <h2 class="display-4"><b>Lista de documentos enviados pelo usuário</b></h2>
         </div>
@@ -148,7 +154,10 @@
 <script>
 
     const csrf = document.getElementsByName("csrfmiddlewaretoken")
-
+    function relocate_requests()
+    {
+         location.href = "/app/documentacao/tela_controle_requested_docs/"
+    }
     function RequestObsFromDoc(name_doc, id_doc_req){
         document.getElementById("modal_observacao_id_doc").value = id_doc_req
         document.getElementById("modal_obs_head").innerHTML = `Observação p/ ${name_doc}`
