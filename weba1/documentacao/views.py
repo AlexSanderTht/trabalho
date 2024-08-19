@@ -112,18 +112,39 @@ class VerifiedRoboDoc(View):
 class RequestedDocs(View):
     @verify_user(tool='RoboDoc')
     def get(self, request):
-        obj_reqs_docs_list = TbRequestDoc.objects.all()
+
+        obj_reqs_docs_list = TbRequestDoc.objects.all().order_by('-tb_req_d_id')
         page = request.GET.get('page', 1)
-        paginator = Paginator(obj_reqs_docs_list, 10)
+        paginator = Paginator(obj_reqs_docs_list, items_per_page)
+
         try:
-            obj_reqs_docs = paginator.page(page)
+            items_on_page = paginator.page(page)
         except PageNotAnInteger:
-            obj_reqs_docs = paginator.page(1)
+            items_on_page = paginator.page(1)
         except EmptyPage:
-            obj_reqs_docs = paginator.page(paginator.num_pages)
+            items_on_page = paginator.page(paginator.num_pages)
+
+        current_page = items_on_page.number
+        total_pages = paginator.num_pages
+
+        start_page = max(1, current_page - (max_pages_displayed // 2))
+        end_page = min(total_pages, start_page + max_pages_displayed - 1)
+
+        if end_page - start_page + 1 < max_pages_displayed:
+            start_page = max(1, end_page - max_pages_displayed + 1)
+
+        page_range = range(start_page, end_page + 1)
+
+        context = {
+            'items': items_on_page,
+            'paginator': paginator,
+            'page_range': page_range,
+            'current_page': current_page,
+            'total_pages': total_pages,
+        }
 
         return render(request, 'documentacao/tela_controle_requested_docs.html',
-                      context={'obj_reqs_docs': obj_reqs_docs})
+                      context=context)
 
 
 class DocsInRequestedDocs(View):
@@ -133,15 +154,36 @@ class DocsInRequestedDocs(View):
         list_docs_req = TbDocsInRequest.objects.filter(tb_docs_in_req_id_req_d=obj_req_doc)
 
         page = request.GET.get('page', 1)
-        paginator = Paginator(list_docs_req, 10)
-        try:
-            obj_docs = paginator.page(page)
-        except PageNotAnInteger:
-            obj_docs = paginator.page(1)
-        except EmptyPage:
-            obj_docs = paginator.page(paginator.num_pages)
 
-        return render(request, 'documentacao/tela_controle_docs_requested.html', context={'obj_docs_req': obj_docs})
+        paginator = Paginator(list_docs_req, items_per_page)
+
+        try:
+            items_on_page = paginator.page(page)
+        except PageNotAnInteger:
+            items_on_page = paginator.page(1)
+        except EmptyPage:
+            items_on_page = paginator.page(paginator.num_pages)
+
+        current_page = items_on_page.number
+        total_pages = paginator.num_pages
+
+        start_page = max(1, current_page - (max_pages_displayed // 2))
+        end_page = min(total_pages, start_page + max_pages_displayed - 1)
+
+        if end_page - start_page + 1 < max_pages_displayed:
+            start_page = max(1, end_page - max_pages_displayed + 1)
+
+        page_range = range(start_page, end_page + 1)
+
+        context = {
+            'items': items_on_page,
+            'paginator': paginator,
+            'page_range': page_range,
+            'current_page': current_page,
+            'total_pages': total_pages,
+        }
+
+        return render(request, 'documentacao/tela_controle_docs_requested.html', context=context)
 
 
 class DocVerified(View):

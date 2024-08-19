@@ -41,7 +41,7 @@
                     </thead>
 
                     <tbody>
-                    {% for i in obj_reqs_docs %}
+                    {% for i in items %}
                         <tr>
                             <th scope="row"  class="text-center" >{{i.pk}}</th>
                             <td class="text-center">{{i.tb_req_d_id_person.tb_per_name}}</td>
@@ -75,26 +75,38 @@
                     </tbody>
                 </table>
             </div>
-            {% if obj_reqs_docs.has_other_pages %}
-                <ul class="pagination">
-                    {% if obj_reqs_docs.has_previous %}
-                        <li><a href="?page={{ obj_reqs_docs.previous_page_number }}">&laquo;</a></li>
-                    {% else %}
-                        <li class="disabled"><span>&laquo;</span></li>
-                    {% endif %}
-                    {% for i in obj_reqs_docs.paginator.page_range %}
-                    {% if obj_reqs_docs.number == i %}
-                        <li class="active"><span>{{ i }} <span class="sr-only">(current)</span></span></li>
-                    {% else %}
-                        <li><a href="?page={{ i }}">{{ i }}</a></li>
-                    {% endif %}
-                    {% endfor %}
-                    {% if obj_reqs_docs.has_next %}
-                        <li><a href="?page={{ obj_reqs_docs.next_page_number }}">&raquo;</a></li>
-                    {% else %}
-                        <li class="disabled"><span>&raquo;</span></li>
-                    {% endif %}
-                </ul>
+            {% if items.has_other_pages %}
+                <nav>
+                    <ul class="pagination">
+                        {% if items.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ items.previous_page_number }}" aria-label="Previous">
+                                    <span aria-hidden="true">&laquo;</span>
+                                </a>
+                            </li>
+                        {% endif %}
+
+                        {% for page_num in page_range %}
+                            {% if page_num == current_page %}
+                                <li class="page-item active">
+                                    <a class="page-link" href="#">{{ page_num }} <span class="sr-only">(current)</span></a>
+                                </li>
+                            {% else %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_num }}">{{ page_num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if items.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ items.next_page_number }}" aria-label="Next">
+                                    <span aria-hidden="true">&raquo;</span>
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
             {% endif %}
         </div>
     </div>
