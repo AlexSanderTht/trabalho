@@ -87,6 +87,7 @@ class A1FerRobodoc(ProgressTask):
             self.put_info = kwargs.get('put_info', True)  # atualiza informações
             self.send_email = kwargs.get('send_email', True)  # permite ou não envio de emails
             self.template_validation = kwargs.get('template_validation', False)  # valida os arquivos a partir dos templates
+            self.observacao = kwargs.get('observacao')
             if not self.tipo_item:
                 raise Exception('Erro 1')
             if not self.projeto:
@@ -110,7 +111,7 @@ class A1FerRobodoc(ProgressTask):
         self.ambiente = self.ambiente_map.get(greendocs, 1)  #URL
         self.put_info = kwargs.get('put_info', True)  # atualiza informações
         self.send_email = kwargs.get('send_email', True)  # permite ou não envio de emails
-        self.template_validation = kwargs.get('template_validation', False)
+        self.observacao = kwargs.get('observacao')
         if not self.tipo_item:
             raise Exception('Erro 1')
         if not self.projeto:
@@ -1421,7 +1422,8 @@ class A1FerRobodoc(ProgressTask):
         tipo_doc = response_doc.get('Tipo_de_documento', '-')
         return nome_doc, num_rev, nome_atividade, num_os, disciplina, tipo_doc
 
-    def vefify_docs(self, user, obs):
+    def vefify_docs(self, user):
+        obs = self.observacao
         dict_dir = self.return_dict_docs()
         dict_green_doc = self.get_info_docs()
         list_keys_docs = self.return_keys_search_docs_green()
@@ -1598,7 +1600,7 @@ class A1FerRobodoc(ProgressTask):
             else:
                 return request1.json()
 
-    def upload_files(self, user, observation):
+    def upload_files(self, user):
         """
         Aumenta o número da revisão e faz o upload do documento.
 
@@ -1610,6 +1612,7 @@ class A1FerRobodoc(ProgressTask):
             Observação que será inserida no greendocs.
 
         """
+        observation = self.observacao
         if block_robodoc_verify():
             raise Exception("Não é possivel subir o documento, limite de requisições atingidoi")
         if self.__task:
@@ -1617,12 +1620,17 @@ class A1FerRobodoc(ProgressTask):
                                    f'upload {self.projeto} {self.tipo_item}')
         else:
             report_id = 0
-        if self.template_validation:
-            self.vefify_docs(user)
-        dict_dir = self.return_dict_docs()
-        if self.template_validation:
-            return None
-
+        if not self.path:
+            raise Exception('Erro 14')
+        elif ospath.isfile(self.path):
+            basename = ospath.splitext(self.path)[0]
+            dict_dir = {basename:[self.path]}
+        else:
+            dict_dir = {}
+            for basename in listdir(self.path):
+                basename = ospath.splitext(basename)[0]
+                if basename not in dict_dir.keys():
+                    dict_dir.update({basename: [ospath.join(self.path, file) for file in listdir(self.path) if basename == ospath.splitext(file)[0]]})
         c = 0
         atividades = ('Upload Responsável', 'Upload Responsável EXT', 'Pendente Emissão [Aprovado COM Comentário]', 'Pendente Emissão [Reprovado pelo Cliente]', 'Disponível para informação',
                       'Finalizado', 'Finalizado EXT', 'Emitido Interno', 'Emitido Cliente', 'Cliente Aprovado SEM Comentário')
@@ -1708,7 +1716,7 @@ class A1FerRobodoc(ProgressTask):
                     #Verifica se o documento foi encontrado.
                     if nome_atividade in atividades:
                         #Altera o fluxo
-                        if 'EXT' in nome_atividade or nome_atividade == 'Disponível para informação':
+                        if 'EXT' in nome_atividade or nome_atividade == 'Disponível para Informação':
                             flx = 'Verificacao_Documentacao_ext'
                         else:
                             flx = 'Verificacao_Documentacao'
@@ -1997,14 +2005,14 @@ def find_tags_others_request(list_tags):
 
 @shared_task(bind=True, base=A1FerRobodoc, name='documentacao.a1ferramentas_a1robodoc.check_files', max_retries=2, default_retry_delay=5, time_limit=14400)
 def task_check_files(self, user, auto_check, *args, **kwargs):
-    return self.vefify_docs(user, )
+    return self.vefify_docs(user)
 
 
 @shared_task(bind=True, base=A1FerRobodoc, name='documentacao.a1ferramentas_a1robodoc.upload_files', max_retries=2, default_retry_delay=5, time_limit=14400)
-def task_upload_files(self, user, observation, *args, **kwargs):
-    return self.upload_files(user, observation)
+def task_upload_files(self, user, *args, **kwargs):
+    return self.upload_files(user)
 
-
-@shared_task(bind=True, base=A1FerRobodoc, name='documentacao.a1ferramentas_a1robodoc.aprovacao_requested_docs', max_retries=2, default_retry_delay=5, time_limit=14400)
-def task_check_files(self, user, auto_check, *args, **kwargs):
-    return self.aprovacao_requested_docs(user, )
+#
+# @shared_task(bind=True, base=A1FerRobodoc, name='documentacao.a1ferramentas_a1robodoc.aprovacao_requested_docs', max_retries=2, default_retry_delay=5, time_limit=14400)
+# def task_check_files(self, user, auto_check, *args, **kwargs):
+#     return self.aprovacao_requested_docs(user, )

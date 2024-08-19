@@ -28,7 +28,7 @@ from .models import *
 def file_to_image(file_path):
     img_template = ''
     if '.dwg' in file_path:
-        pdf = dwg_to_pdf(file_path, model_pass=True)  # Converte o dwg enviado para pdf e depois para imagem
+        pdf = dwg_to_pdf(file_path, model_pass=True, orientation=0)  # Converte o dwg enviado para pdf e depois para imagem
         img_template = convert_pdf_jpeg(pdf[0], True)  # Converte o primeiro arquivo para jpeg
     elif '.pdf' in file_path:
         img_template = convert_pdf_jpeg(file_path, True)  # Converte para arquivo jpeg
