@@ -1674,15 +1674,12 @@ class CadastraSinais(View):
         id_sinal = json.loads(request.GET.get('SalvaSinal'))
         try:
             os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
-            list_material_not_exists = [valor
-                                        for chave, valor in id_sinal.items()
-                                        if not TbMaterial.objects.filter(
-                    material_code__istartswith=valor)]
-            if not list_material_not_exists:
+            list_material_exists =TbMaterial.objects.filter(material_code=id_sinal['sinal'])
+            if list_material_exists.exists():
                 result = salva_codigos_sinais_a1mat(0, os_num, id_sinal['SelectSinal'], id_sinal['sinal'])
                 return JsonResponse(result)
             else:
-                return JsonResponse({'error': f'Código(s) não encontrados no banco de materiais: {", ".join(list_material_not_exists)}'})
+                return JsonResponse({'error': f'Código não encontrados no banco de materiais: '})
 
         except Exception as e:
             return JsonResponse({'error': f"Falha no cadastro de códigos de sinais. Erro: {str(e)}"})
@@ -1696,7 +1693,7 @@ class CadastraAcessorios(View):
         acessorio_os = TbAcessoriosOs.objects.get(tb_acess_os_id_acess=id_acessorio,
                                                           tb_acess_os_id_os_p=os_num)
         cod_acess = [a.tb_imp_cod_acess for a in
-                     TbImportacaoAcessorios.objects.filter(tb_imp_acess_os=acessorio_os.tb_acess_os_id)]
+                     TbImportacaoAcessorios.objects.filter(tb_imp_acess_id_os__pk=acessorio_os.tb_acess_os_id)]
         return JsonResponse({'cod_acessorio': cod_acess})
 
 
@@ -1704,16 +1701,12 @@ class CadastraAcessorios(View):
         id_acessorio = json.loads(request.GET.get('SalvaAcessorios'))
         try:
             os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
-            list_material_not_exists = [valor
-                                        for chave, valor in id_acessorio.items()
-                                        if not TbMaterial.objects.filter(
-                    material_code__istartswith=valor)]
-            if not list_material_not_exists:
+            list_material_exists = TbMaterial.objects.filter(material_code=id_acessorio['acessorio'])
+            if list_material_exists.exists():
                 result = salva_codigos_acessorio_a1mat(0, os_num, id_acessorio['SelectAcesso'], id_acessorio['acessorio'])
                 return JsonResponse(result)
             else:
-                return JsonResponse(
-                {'error': f'Código(s) não encontrados no banco de materiais: {", ".join(list_material_not_exists)}'})
+                return JsonResponse({'error': f'Código(s) não encontrados no banco de materiais'})
 
         except Exception as e:
             return JsonResponse({'error': f"Falha no cadastro de códigos de acesssórios. Erro: {str(e)}"})
