@@ -29,6 +29,9 @@
                             {% if user_info.A1Aniversariantes %}
                                 <a class="collapse__sublink" href="/app/geral/a1aniversariantes/">Aniversariantes A1</a>
                             {% endif %}
+                            {% if user_info.A1Layout %}
+                                <a class="collapse__sublink" href="/app/engenharia/a1recognize/">Layout A1</a>
+                            {% endif %}
                         </ul>
                     </div>
                 {% endif %}
@@ -73,7 +76,6 @@
                             {% if user_info.A1NewCodes %}
                                 <a class="collapse__sublink" href="/app/engenharia/a1newcodes/">A1NewCodes</a>
                             {% endif %}
-                            <a class="collapse__sublink" href="/app/engenharia/a1recognize/">A1Recognize</a>
                         </ul>
                     </div>
                 {% endif %}
@@ -328,28 +330,26 @@
                         <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_documentacao1"></ion-icon>
                         <ul class="collapse__menu" id="documentacao1">
                             {% if user_info.A1ListDoc %}
-                            <a class="collapse__sublink" href="/app/documentacao/listdoc/">ListDoc</a><br>
+                            <a class="collapse__sublink" href="/app/documentacao/listdoc/">>ListDoc</a><br>
                             {% endif %}
                             {% if user_info.A1ListDocDash %}
-                                <a class="collapse__sublink" href="/app/documentacao/listdoc_dashboard/">ListDoc (DashBoards)</a><br>
+                                <a class="collapse__sublink" href="/app/documentacao/listdoc_dashboard/">>ListDoc (DashBoards)</a><br>
                             {% endif %}
                             {% if user_info.RoboDoc %}
-                                <a class="collapse__sublink" href="/app/documentacao/robodoc/">RoboDoc</a><br>
-                                <a class="collapse__sublink" href="/app/documentacao/robodoc_verified/">RoboDoc Verif. (Teste)</a><br>
+                                <a class="collapse__sublink" href="/app/documentacao/robodoc/">>RoboDoc</a><br>
                             {% endif %}
                             {% if user_info.RobodocDash %}
-                                <a class="collapse__sublink" href="/app/documentacao/robodoc_dashboard/">RoboDoc (DashBoards)</a><br>
+                                <a class="collapse__sublink" href="/app/documentacao/robodoc_dashboard/">>RoboDoc (DashBoards)</a><br>
                             {% endif %}
                             {% if user_info.A1Templates %}
-                                <a class="collapse__sublink" href="/app/documentacao/templates_config/">Templates</a>
+                                <a class="collapse__sublink" href="/app/documentacao/templates_up/">>Templates</a>
                             {% endif %}
                             {% if user_info.A1DocumentacaoCtrl %}
-                                <a class="collapse__sublink" href="/app/documentacao/tela_controle_campos_green/" title="Tela de Controle de Campos Green">Campos Greendocs Verif.</a>
-                                <a class="collapse__sublink" href="/app/documentacao/tela_controle_requested_docs/" title="Requisicoes">Requisições</a>
-                                <a class="collapse__sublink" href="/app/documentacao/tela_controle_tipo_item/" title="Tipo Item">Tipo Item</a>
-                                <a class="collapse__sublink" href="/app/documentacao/tela_controle_projetos/" title="Projetos">Projetos</a>
-                                <a class="collapse__sublink" href="/app/documentacao/tela_greendocs_id/" title="Id Greendocs">ID Greendocs</a>
-                                <a class="collapse__sublink" href="/app/documentacao/tela_os_projeto/" title="Id Greendocs">OS Projeto</a>
+                                <a class="collapse__sublink" href="/app/documentacao/tela_controle_disciplina/" title="Tela de Controle de Disciplinas">>Tela de Controle de Disciplinas</a>
+<!--                                <a class="collapse__sublink" href="/app/documentacao/tela_controle_os_listdoc/" title="Os ListDoc">>Os ListDoc</a>-->
+                                <a class="collapse__sublink" href="/app/documentacao/tela_controle_tipo_item/" title="Tipo Item">>Tipo Item</a>
+                                <a class="collapse__sublink" href="/app/documentacao/tela_controle_projetos/" title="Projetos">>Projetos</a>
+                                <a class="collapse__sublink" href="/app/documentacao/tela_greendocs_id/" title="Id Greendocs">>ID Greendocs</a>
                             {% endif %}
                         </ul>
                     </div>
