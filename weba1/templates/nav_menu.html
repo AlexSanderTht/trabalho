@@ -29,6 +29,9 @@
                             {% if user_info.A1Aniversariantes %}
                                 <a class="collapse__sublink" href="/app/geral/a1aniversariantes/">Aniversariantes A1</a>
                             {% endif %}
+                            {% if user_info.A1Layout %}
+                                <a class="collapse__sublink" href="/app/engenharia/a1recognize/">Layout A1</a>
+                            {% endif %}
                         </ul>
                     </div>
                 {% endif %}
@@ -73,7 +76,6 @@
                             {% if user_info.A1NewCodes %}
                                 <a class="collapse__sublink" href="/app/engenharia/a1newcodes/">A1NewCodes</a>
                             {% endif %}
-                            <a class="collapse__sublink" href="/app/engenharia/a1recognize/">A1Recognize</a>
                         </ul>
                     </div>
                 {% endif %}
