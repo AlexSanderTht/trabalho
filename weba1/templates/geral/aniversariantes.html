@@ -135,11 +135,11 @@
                                 <th class="text-secondary col-1 align-middle">User</th>
                                 <th class="text-secondary col-1 align-middle">Iniciais</th>
                                 <th class="text-secondary col-2 align-middle">Colaborador</th>
-                                <th class="text-secondary col-1 align-middle">Aniversário</th>
-                                <th class="text-secondary col-1 align-middle">Aniversário de trabalho</th>
-                                <th class="text-secondary col-1 align-middle">Considerar Data</th>
-                                <th class="text-secondary col-1 align-middle">Data</th>
-                                <th class="text-secondary col-1 align-middle">Editar</th>
+                                <th class="text-secondary col-1 align-middle">Considerar Aniversário Nascimento</th>
+                                <th class="text-secondary col-1 align-middle">Considerar Aniversário de Trabalho</th>
+                                <th class="text-secondary col-1 align-middle">Considerar Data Alternativa Aniv. de Trabalho</th>
+                                <th class="text-secondary col-1 align-middle">Data Alternativa Aniv. de Trabalho</th>
+                                <th class="text-secondary col-1 align-middle">Salvar</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -194,7 +194,7 @@
                                 {% endif %}
                                 {% if forloop.counter == 8 %}
                                     <td class="col-1 text-center">
-                                        <i class="fa-solid fa-pen-to-square muda_cursor_hover text-center text-secondary" onclick="UpdateBirthdayColab('{{key}}', '{{cell}}')"></i>
+                                        <i class="fa-solid fa-floppy-disk muda_cursor_hover text-center text-secondary" onclick="UpdateBirthdayColab('{{key}}', '{{cell}}')"></i>
                                     </td>
                                 {% endif %}
                             {% endfor %}
