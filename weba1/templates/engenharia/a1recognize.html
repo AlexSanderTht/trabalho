@@ -220,10 +220,13 @@
     <!------------------ Cabeçalho da ferramenta de gerar tipicos ------------------>
     <div class="row justify-content-center animate__animated animate__backInRight">
         <div class="col-lg-12 text-center">
-            <h1>A1Recognize</h1>
+            <h1>A1 Layout</h1>
         </div>
         <div class="col-lg-12 text-center">
-            <h5>Ferramenta útil para reconhecer imagens dropadas.</h5>
+            <h5>Ferramenta útil para configurar o layout da A1.</h5>
+        </div>
+        <div class="col-lg-12 text-center">
+            <h3>Piso: {{piso}}</h3>
         </div>
     </div>
     <!------------------ Fim do cabeçalho ------------------>
@@ -232,11 +235,15 @@
     <div class="d-inline-block position-relative mt-3 p-4 bg-white bordas border shadow animate__animated animate__pulse">
         {% csrf_token %}
         <div class="card mb-0">
+            <div>
+                <button type="button" class="btn {% if piso == 2 %} btn-secondary {% else %} btn-warning {% endif %} btn-primary col-2" onclick="ChangeNivel('1')">Piso 1</button>
+                <button type="button" class="btn  {% if piso == 1 %} btn-secondary {% else %} btn-warning {% endif %} col-2" onclick="ChangeNivel('2')">Piso 2</button>
+            </div>
             <div class="card-header border-bottom-0">
                 <nav>
                     <div class="nav nav-tabs" id="nav-tab" role="tablist">
                         <a class="nav-item nav-link active" id="nav-position-tab" data-toggle="tab" href="#nav-position" role="tab" aria-controls="nav-position" aria-selected="true"><i class="fa-solid fa-folder-open pr-3"></i>Posicionamento de cards</a>
-                        <a class="nav-item nav-link" id="nav-profile-tab" onclick="this.click();" data-toggle="tab" href="#nav-profile" role="tab" aria-controls="nav-profile" aria-selected="false"><i class="fa-solid fa-gear pr-3"></i>Configurações</a>
+                        <a {% if type_acess != 'ADMIN' %} hidden {% endif %} class="nav-item nav-link" id="nav-profile-tab" onclick="this.click();" data-toggle="tab" href="#nav-profile" role="tab" aria-controls="nav-profile" aria-selected="false"><i class="fa-solid fa-gear pr-3"></i>Configurações</a>
                     </div>
                 </nav>
                 <div class="tab-content border border-top-0 p-3 bg-white shadow">
@@ -247,18 +254,18 @@
                                     <div id="card_new_user"  data-id-number-loc="" hidden class="card bordas profile-card shadow animate__animated">
                                         <button onclick="this.parentNode.hidden=true" title="Ocultar"
                                                 class="btn btn-outline-info text-light rounded-pill px-2 border-0 position-absolute" type="button"
-                                                style="right: 80px; top: 5px; z-index: 1;">
-                                            <i class="fa-regular fa-eye fa-xl"></i>
+                                                style="right: 0px; top: 5px; z-index: 1;">
+                                            <i class="fa-regular fa-circle-xmark fa-xl"></i>
                                         </button>
                                         <button onclick="deleteElementOfPlant(this.parentNode.dataset.idNumberLoc, 'remove')" title="Desassociar"
                                                 class="btn btn-outline-info text-light rounded-pill px-2 border-0 position-absolute" type="button"
                                                 style="right: 40px; top: 5px; z-index: 1;">
                                             <i class="fa-solid fa-ban fa-xl"></i>
                                         </button>
-                                        <button onclick="deleteElementOfPlant(this.parentNode.dataset.idNumberLoc, 'delete')" title="Deletar"
+                                        <button {% if type_acess != 'ADMIN' %} hidden {% endif %} onclick="deleteElementOfPlant(this.parentNode.dataset.idNumberLoc, 'delete')" title="Deletar"
                                                 class="btn btn-outline-danger text-light rounded-pill px-2 border-0 position-absolute" type="button"
-                                                style="right: 0px; top: 5px; z-index: 1;">
-                                            <i class="fa-regular fa-circle-xmark fa-xl"></i>
+                                                style="right: 80px; top: 5px; z-index: 1;">
+                                            <i class="fa-regular  fa fa-snowflake-o  fa-xl"></i>
                                         </button>
                                         <div class="background-block">
                                             <img src="{% static 'Espaço Inovação.jpg' %}" alt="profile-sample1" class="background"/>
@@ -306,11 +313,11 @@
 
                                 <div id="card_form" hidden class="nav-menu text-left d-flex flex-column p-2">
                                     <ul class="nav nav-pills flex-nowrap mb-3" id="painel-level-tab" role="tablist">
-                                        <li class="nav-item">
+                                        <li hidden class="nav-item">
                                             <a class="nav-link border active" data-level-plant-a1="1" onclick="updateImageAndCardPositions('1')" data-toggle="pill" href="#" role="tab" aria-selected="true">
                                                 <i class="fa-solid fa-layer-group fa-md pr-2"></i>Nível 01</a>
                                         </li>
-                                        <li class="nav-item ml-1">
+                                        <li hidden class="nav-item ml-1">
                                             <a class="nav-link border" data-level-plant-a1="2" onclick="updateImageAndCardPositions('2')" data-toggle="pill" href="#" role="tab" aria-selected="false">
                                                 <i class="fa-solid fa-layer-group fa-md pr-2"></i>Nível 02</a>
                                         </li>
@@ -364,27 +371,32 @@
                                     </div>
                                 </div>
                             </nav>
-
-                            <div id="info_new_card" class="d-flex bg-light bordas border shadow-lg p-2">
-                                <button type="button" style="height: 40px" class="btn btn-primary rounded-pill mt-2 mr-2" onclick="createDraggableElement()">
-                                    <i class="fa-solid fa-plus"></i>
-                                </button>
-                                <div id="input_new_card_px">
-                                    <div class="input-group input-group-sm pb-1">
-                                        <span class="input-group-prepend">
-                                            <label class="input-group-text" for="labelNewCardX">X</label>
-                                        </span>
-                                        <input readonly type="text" class="form-control bg-white" id="labelNewCardX" placeholder="x">
-                                    </div>
-                                    <div class="input-group input-group-sm">
-                                        <span class="input-group-prepend">
-                                            <label class="input-group-text" for="labelNewCardY">Y</label>
-                                        </span>
-                                        <input readonly type="text" class="form-control bg-white" id="labelNewCardY" placeholder="y">
+                            {% if type_acess == 'ADMIN' %}
+                                <div  id="info_new_card" class="d-flex bg-light bordas border shadow-lg p-2">
+                                    <button type="button" style="height: 40px" class="btn btn-primary rounded-pill mt-2 mr-2" onclick="createDraggableElement()">
+                                        <i class="fa-solid fa-plus"></i>
+                                    </button>
+                                    <div id="input_new_card_px">
+                                        <div class="input-group input-group-sm pb-1">
+                                            <span class="input-group-prepend">
+                                                <label class="input-group-text" for="labelNewCardX">X</label>
+                                            </span>
+                                            <input readonly type="text" class="form-control bg-white" id="labelNewCardX" placeholder="x">
+                                        </div>
+                                        <div class="input-group input-group-sm">
+                                            <span class="input-group-prepend">
+                                                <label class="input-group-text" for="labelNewCardY">Y</label>
+                                            </span>
+                                            <input readonly type="text" class="form-control bg-white" id="labelNewCardY" placeholder="y">
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
+                            {% endif %}
+                            {% if piso == 1 %}
                             <img id="view_plant_a1" class="filter-gray" src="{% static 'models/1.png' %}" style="width: 100%;height: auto;" alt="Card image cap">
+                            {% else %}
+                            <img id="view_plant_a1" class="filter-gray" src="{% static 'models/2.png' %}" style="width: 100%;height: auto;" alt="Card image cap">
+                            {% endif %}
                             {% for loc in locais %}
                                 {% if loc.tb_local_map_type == 'new' %}
                                 <div data-size-card-user="{{ loc.tb_local_map_pos_x}};{{ loc.tb_local_map_pos_y }};{{loc.tb_local_map_main_width}};{{loc.tb_local_map_main_height}}"
@@ -891,7 +903,7 @@
         }
 
         $.ajax({
-            url: "/app/engenharia/a1recognize/save_locals_manual/", // Caminho do Ajax
+            url: "/app/engenharia/a1recognize/save_locals_manual/{{piso}}", // Caminho do Ajax
             type: "GET", // http method
             dataType: 'json',
             data: {'dict_request': JSON.stringify(dict_request)},
@@ -937,7 +949,7 @@
             'select_status_new_user': select_status_new_user,
             'input_machine_new_user': input_machine_new_user}
         let list = []
-        list_campos_tamanho.map((x) => {x.length > 3 ? list.push(1): list.push(0)})
+        list_campos_tamanho.map((x) => {x.length >= 2 ? list.push(1): list.push(0)})
 
         // Verifica se todos os elementos estão preenchidos corretamente
         if (!list.includes(0)){
@@ -951,7 +963,7 @@
             const csrf = document.getElementsByName("csrfmiddlewaretoken")[0].value
 
             $.ajax({
-                url: "/app/engenharia/a1recognize/save_locals/", // Caminho do Ajax
+                url: "/app/engenharia/a1recognize/save_locals/{{piso}}/", // Caminho do Ajax
                 type: "POST", // http method
                 headers:{'X-CSRFToken':csrf},
                 dataType: 'json',
@@ -963,7 +975,7 @@
                     swalAlert(false, data['result'], 'success', false);
 
                     setTimeout(()=>{
-                        window.location.reload(true);
+
                     }, 1500)
                 },
                 failure: function () {
@@ -1019,7 +1031,7 @@
         var dict_values = {'painel_level_tab': painel_level_tab, 'card_new_user': id_count}
 
         $.ajax({
-            url: "/app/engenharia/a1recognize/delete_or_find/", // Caminho do Ajax
+            url: "/app/engenharia/a1recognize/delete_or_find/{{piso}}/", // Caminho do Ajax
             type: "GET", // http method
             dataType: 'json',
             data: {'dict_values': JSON.stringify(dict_values)},
@@ -1051,7 +1063,7 @@
     }
 
     function deleteElementOfPlant(element, type) {
-        var text_swal = type === 'delete' ? `<p>Deseja realmente <b>excluir</b> este <b>objeto</b>?</p>`: `<p>Deseja realmente <b>desassociar</b> este <b>objeto</b>?</p>`
+        var text_swal = type === 'delete' ? `<p>Deseja realmente <b>excluir</b> este <b>objeto</b>?</p>`: `<p>Deseja realmente <b>desassociar</b> esta <b>pessoa</b>?</p>`
 
         swal({
             icon: 'warning',
@@ -1079,7 +1091,7 @@
     function ajaxDeleteElementOfPlant(element, type) {
         const csrf = document.getElementsByName("csrfmiddlewaretoken")[0].value
         $.ajax({
-            url: "/app/engenharia/a1recognize/delete_or_find/", // Caminho do Ajax
+            url: "/app/engenharia/a1recognize/delete_or_find/{{piso}}/", // Caminho do Ajax
             headers:{'X-CSRFToken':csrf},
             type: "POST", // http method
             dataType: "json",
@@ -1115,7 +1127,7 @@
 
     function findMachineLdap(element) {
         $.ajax({
-            url: "/app/engenharia/a1recognize/save_locals/", // Caminho do Ajax
+            url: "/app/engenharia/a1recognize/save_locals/{{piso}}", // Caminho do Ajax
             type: "GET", // http method
             dataType: 'json',
             data: {'user': element},
@@ -1271,7 +1283,10 @@
             }
         })
     }
+    function ChangeNivel(num_nivel){
+        window.location.href = `/app/engenharia/a1recognize/${num_nivel}`
 
+    }
     async function createFormData() {
         var text_swal = `<p>Deseja realmente buscar <b>Todos</b> os objetos? os elementos anteriores serão removidos e o posicionamento de usuários desfeito.</p>`
 
@@ -1338,13 +1353,15 @@
         return new Blob([ab], { type: mimeString });
     }
 
+
     // --------------------- Função envia os dados para função de cadastro no backend ---------------------//
     function SendValuesToRegistration(formData) {
         const csrf = document.getElementsByName("csrfmiddlewaretoken")[0].value
         const limiar = document.getElementById('Limiar').value
         formData.append('Limiar', limiar)
+
         $.ajax({
-            url: "/app/engenharia/a1recognize/", // Caminho do Ajax
+            url: `/app/engenharia/a1recognize/${formData.getAll('level_select')[0]}/`, // Caminho do Ajax
             type: "POST", // http method
             headers:{'X-CSRFToken':csrf},
             dataType: "json",
