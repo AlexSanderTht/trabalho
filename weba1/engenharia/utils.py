@@ -213,7 +213,7 @@ def is_rect_unique(rect, retangulos_unicos, tolerance=5):
     return True  # O retângulo é considerado único
 
 
-def detect_image(img_path, img_main, limiar=0.8):
+def detect_image(img_path, img_main, limiar=0.8, nivel_piso=1):
     """Detects image in the file."""
     # img_main = r'C:\A1fer\htdocs\a1ferramentas\weba1\static\models\1.png'
     # img_path = r'C:\A1fer\htdocs\a1ferramentas\weba1\static\models\chairs'
@@ -357,7 +357,7 @@ def detect_image(img_path, img_main, limiar=0.8):
     for i, retangulo in enumerate(retangulos_ordenados):
         retangulo['contador'] = i + 1  # Ajuste o índice inicial conforme necessário
 
-    register_locals_map(retangulos_ordenados, 'recognize')
+    register_locals_map(retangulos_ordenados, 'recognize', nivel_piso=nivel_piso)
 
     # Converte a imagem para base64
     _, buffer = cv2.imencode('.png', planta_baixa)
@@ -366,7 +366,7 @@ def detect_image(img_path, img_main, limiar=0.8):
     return {'base64': base64_image, 'retangulos': retangulos}
 
 
-def register_locals_map(retangulos, action):
+def register_locals_map(retangulos, action, nivel_piso):
     """
     Função registra a localização dos retângulos reconhecidos
     """
@@ -381,7 +381,7 @@ def register_locals_map(retangulos, action):
     # Percorre os retângulos encontrados
     for location in retangulos:
         # Busca Objeto com localizações
-        obj_map = TbLocalMap.objects.filter(tb_local_map_level=location['level_select'],
+        obj_map = TbLocalMap.objects.filter(tb_local_map_level='N' + str(nivel_piso),
                                             tb_local_map_count=location['contador'],
                                             tb_local_map_pos_x=location['x'],
                                             tb_local_map_pos_y=location['y'],
@@ -393,7 +393,7 @@ def register_locals_map(retangulos, action):
         # Verifica se o objeto existe
         if obj_map.exists():
             obj_map = obj_map[0]
-            obj_map.tb_local_map_level = location['level_select']
+            obj_map.tb_local_map_level = 'N' + str(nivel_piso)
             obj_map.tb_local_map_count = location['contador']
             obj_map.tb_local_map_pos_x = location['x']
             obj_map.tb_local_map_pos_y = location['y']
@@ -403,7 +403,7 @@ def register_locals_map(retangulos, action):
             obj_map.tb_local_map_main_height = location['main_height']
 
         else:
-            obj_map = TbLocalMap(tb_local_map_level=location['level_select'],
+            obj_map = TbLocalMap(tb_local_map_level='N' + str(nivel_piso),
                                  tb_local_map_count=location['contador'],
                                  tb_local_map_pos_x=location['x'],
                                  tb_local_map_pos_y=location['y'],
