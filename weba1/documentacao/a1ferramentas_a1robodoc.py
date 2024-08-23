@@ -1716,7 +1716,7 @@ class A1FerRobodoc(ProgressTask):
                     #Verifica se o documento foi encontrado.
                     if nome_atividade in atividades:
                         #Altera o fluxo
-                        if 'EXT' in nome_atividade or nome_atividade == 'Disponível para Informação':
+                        if 'EXT' in nome_atividade or nome_atividade == 'Disponível para informação':
                             flx = 'Verificacao_Documentacao_ext'
                         else:
                             flx = 'Verificacao_Documentacao'
