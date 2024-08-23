@@ -10,7 +10,7 @@ from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 from .a1ferramentas_a1tip import tip
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
 from flexibilidade.a1flex_a1sup_flex import A1SupFlex
-from a1hub.models import *
+from a1hub.models import TbPdmsProject, TbTool, TbPerson, TbLocalUser, TbLocalMap, TbToolAccess
 from a1hub.utils import save_task_user_id
 from weba1.password import host_review
 from django.forms.models import model_to_dict
@@ -177,9 +177,10 @@ class A1NewCodes(View):
 
 
 class A1Recognize(View):
-    def get(self, request):
+    @verify_user(tool='A1Layout')
+    def get(self, request, nivel_piso):
         # Busca imagens salvas
-        local_image = r'C:\A1fer\htdocs\a1ferramentas\weba1\static\models\chairsN1'
+        local_image = rf'C:\A1fer\htdocs\a1ferramentas\weba1\static\models\chairsN{nivel_piso}'
         image_extensions = [".jpg", ".jpeg", ".png"]
         img_save = [image_to_base64(os.path.join(local_image, filename))
                     for filename in os.listdir(local_image)
@@ -187,9 +188,14 @@ class A1Recognize(View):
 
         # Busca os colaboradores ativos
         users = TbPerson.objects.filter(tb_per_status=True).order_by('tb_per_name')
-
+        obj_tool_access = TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_ldap=request.session.get('user_info')['username'],
+                                                      tb_to_ac_id_tool__tb_tool_name='A1Layout')
+        type_acess = ''
+        if obj_tool_access.exists():
+            obj_tool_access = obj_tool_access.first()
+            type_acess = obj_tool_access.tb_to_ac_id_acc.tb_acc_name
         # Busca locais necessários
-        locais = [model_to_dict(i) for i in TbLocalMap.objects.filter(tb_local_map_level='N1')]
+        locais = [model_to_dict(i) for i in TbLocalMap.objects.filter(tb_local_map_level=f'N{nivel_piso}')]
 
         # Adiciona nova chave com o tipo do usuário
         for i in locais:
@@ -202,29 +208,29 @@ class A1Recognize(View):
 
         # Dados para preencher cartão de visualização
         total_cards = len(locais)
-        total_preenchido = len(TbLocalUser.objects.filter(tb_local_user_id_map__tb_local_map_level='N1'))
+        total_preenchido = len(TbLocalUser.objects.filter(tb_local_user_id_map__tb_local_map_level=f'N{nivel_piso}'))
         total_sem_preencher = total_cards - total_preenchido
         percent_preenchido = int((total_preenchido / total_cards)*100)
         percent_sem_preencher = int((total_sem_preencher / total_cards)*100)
 
         # Dicionário de objetos necessários
-        context = {'locais': locais, 'img_save': img_save, 'users': users,
+        context = {'type_acess': type_acess, 'locais': locais, 'img_save': img_save, 'users': users,
                    'total_preenchido': total_preenchido, 'total_sem_preencher': total_sem_preencher,
-                   'percent_preenchido': percent_preenchido, 'percent_sem_preencher': percent_sem_preencher}
+                   'percent_preenchido': percent_preenchido, 'percent_sem_preencher': percent_sem_preencher, 'piso': nivel_piso}
 
         return render(request, 'engenharia/a1recognize.html', context=context)
 
-    def post(self, request):
+    def post(self, request, nivel_piso):
         # Caminho da imagem dropado e limiar
         file = request.FILES
         limiar = float(request.POST.get('Limiar'))
         file['level_select'] = request.POST.get('level_select')
 
         # Busca imagem principal
-        main_image = r'C:\A1fer\htdocs\a1ferramentas\weba1\static\models\1.png'
+        main_image = rf'C:\A1fer\htdocs\a1ferramentas\weba1\static\models\{nivel_piso}.png'
 
         # Faz a previsão com base no limiar e retorna a imagem base64
-        response = detect_image(file, main_image, limiar)
+        response = detect_image(file, main_image, limiar, nivel_piso)
 
         return JsonResponse({'response': response['base64']})
 
@@ -275,21 +281,21 @@ class A1RecognizeFindImages(View):
 
 
 class A1RecognizeSaveNewCardManual(View):
-    def get(self, request):
+    def get(self, request, nivel_piso):
         try:
             # Pega o user selecionado
             dict_request = json.loads(request.GET.get('dict_request'))
 
             # Busca último registro de localização e contador
             obj_map = TbLocalMap.objects.filter(
-                tb_local_map_level=dict_request['level_select']).order_by('-tb_local_map_count').last()
+                tb_local_map_level='N' + str(nivel_piso)).order_by('-tb_local_map_count').last()
             dict_request['contador'] = obj_map.tb_local_map_count + 1
 
             # Cria estrutura necessária para registro
             new_card = [dict_request]
 
             # Busca e registra nova localização
-            register_locals_map(new_card, 'register')
+            register_locals_map(new_card, 'register', nivel_piso)
 
             # Declara variavel contador
             contador = 1
@@ -306,7 +312,7 @@ class A1RecognizeSaveNewCardManual(View):
 
 
 class A1RecognizeSaveLocal(View):
-    def get(self, request):
+    def get(self, request, nivel_piso):
         # Pega o user selecionado
         request_user = request.GET.get('user')
 
@@ -316,7 +322,7 @@ class A1RecognizeSaveLocal(View):
 
         return JsonResponse({'response': machine_glpi})
 
-    def post(self, request):
+    def post(self, request, nivel_piso):
         # Pega a imagem e o dicionário de elementos
         request_image = upload(request.FILES.get('image_user'))
         request = json.loads(request.POST.get('dict_values'))
@@ -324,13 +330,13 @@ class A1RecognizeSaveLocal(View):
 
         # Busca o mapa de localização
         tb_local_map = TbLocalMap.objects.filter(tb_local_map_count=request['card_new_user'],
-                                                 tb_local_map_level='N' + request['painel_level_tab'])[0]
+                                                 tb_local_map_level='N' + str(nivel_piso))[0]
 
         # Busca person selecionada
         tb_person = TbPerson.objects.get(tb_per_id_cg=request['select_new_user'])
 
         # Busca o usuário com base na localização
-        status = 'registrado'
+        status_ = 'registrado'
         obj_user = TbLocalUser.objects.filter(tb_local_user_id_map=tb_local_map)
 
         # Busca se o usuário ja esta cadastrado e remove do local anterior
@@ -352,12 +358,12 @@ class A1RecognizeSaveLocal(View):
         # Verifica se o objeto existe
         if obj_user.exists():
             obj_user = obj_user[0]
-            obj_user.tb_local_user_id_per = tb_person,
+            obj_user.tb_local_user_id_per = tb_person
             obj_user.tb_local_user_computer = request['input_machine_new_user']
             obj_user.tb_local_user_status = request['select_status_new_user']
             obj_user.tb_local_user_id_map.tb_local_map_count = request['card_new_user']
             obj_user.tb_local_user_image = image_upload
-            status = 'atualizado'
+            status_ = 'atualizado'
 
         else:
             obj_user = TbLocalUser(tb_local_user_id_per=tb_person,
@@ -367,18 +373,18 @@ class A1RecognizeSaveLocal(View):
                                    tb_local_user_id_map=tb_local_map)
         obj_user.save()
 
-        return JsonResponse({'result': f'Usuário ({tb_person.tb_per_id_ldap}) {status} com sucesso!'})
+        return JsonResponse({'result': f'Usuário ({tb_person.tb_per_id_ldap}) {status_} com sucesso!'})
 
 
 class A1RecognizeDeleteOrFind(View):
 
-    def get(self, request):
+    def get(self, request, nivel_piso):
         # Pega o dicionário de elementos
         request = json.loads(request.GET.get('dict_values'))
 
         # Busca o mapa de localização
         tb_local_map = TbLocalMap.objects.filter(tb_local_map_count=request['card_new_user'],
-                                                 tb_local_map_level='N' + request['painel_level_tab'])[0]
+                                                 tb_local_map_level='N' + str(nivel_piso))[0]
 
         # Busca o usuário com base na localização
         obj_user = TbLocalUser.objects.filter(tb_local_user_id_map=tb_local_map)
@@ -402,7 +408,7 @@ class A1RecognizeDeleteOrFind(View):
 
         return JsonResponse({'response': obj_user})
 
-    def post(self, request):
+    def post(self, request, nivel_piso):
         # Pega o id do elemento e ação
         element = request.POST.get('element')
         action = request.POST.get('action')
