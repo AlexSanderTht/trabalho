@@ -7,8 +7,6 @@ class CheckerRouter:
             return 'calc_cabos_db'
         elif model._meta.app_label == 'eletrica':
             return 'a1pro_db'
-        elif model._meta.app_label == 'comos_a1pro':
-            return 'comos_a1pro_db'
         elif model._meta.app_label == 'pmo':
             return 'a1pmo_db'
         elif model._meta.app_label == 'energia':
@@ -42,8 +40,6 @@ class CheckerRouter:
             return 'a1energia_db'
         elif model._meta.app_label == 'a1hist':
             return 'a1hist_db'
-        elif model._meta.app_label == 'comos_a1pro':
-            return 'comos_a1pro_db'
         elif model._meta.app_label == 'msys':
             return 'msys_db'
         elif model._meta.app_label == 'a1hub':
@@ -71,8 +67,6 @@ class CheckerRouter:
             return True
         elif obj1._meta.app_label == 'eletrica' or obj2._meta.app_label == 'eletrica':
             return True
-        elif obj1._meta.app_label == 'comos_a1pro' or obj2._meta.app_label == 'comos_a1pro':
-            return True
         elif 'a1pro' not in [obj1._meta.app_label, obj2._meta.app_label]:
             return True
         elif obj1._meta.app_label == 'pmo' or obj2._meta.app_label == 'pmo':
@@ -94,8 +88,6 @@ class CheckerRouter:
     def allow_migrate(self, db, app_label, model_name=None, **hints):
         if app_label == 'eletrica':
             return db == 'a1pro_db'
-        if app_label == 'comos_a1pro':
-            return db == 'comos_a1pro_db'
         if app_label == 'calc_cabos':
             return db == 'calc_cabos_db'
         if app_label == 'pmo':
