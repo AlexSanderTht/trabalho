@@ -7,6 +7,7 @@ from django.views import View
 from .models import *
 from weba1.utils import verify_user, upload
 from .a1ferramentas_a1robodoc import task_check_files, task_upload_files, A1FerRobodoc, aprovacao_requested_docs
+from .a1ferramentas_a1robodoc import task_check_files, task_upload_files, A1FerRobodoc
 from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds, A1FerListDoc  # Importa a classe do list_doc
 from .a1ferramentas_a1templates import cria_template, get_campos, excel_to_dict
 from .utils import (cons_tipos, dashboards_data, get_history, cons_proj, cons_disc, cad_crops, cad_plans, TbTemplates,
@@ -97,10 +98,12 @@ class VerifiedRoboDoc(View):
             return JsonResponse({'task_id': '0'})
         observation = request.POST.get('obs')
 
-        task = task_check_files.delay(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path, os_doc=os_doc, observacao=observation)
+        task = task_check_files.delay(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path, os_doc=os_doc,
+                                      observacao=observation)
         save_task_user_id(task)
         # rb = A1FerRobodoc(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path, template_validation=True,
         #                   os_doc=os_doc)
+        # task = rb.vefify_docs(user_info, observation)
         # task = rb.vefify_docs(user_info)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
