@@ -87,6 +87,7 @@ INSTALLED_APPS = [
     'django_celery_beat',
     'django_windows_tools',
     'media',
+    'comos_a1pro',
     'a1hist',
     'a1hub',
     'eletrica',
@@ -185,6 +186,14 @@ DATABASES = {
     'a1pro_db': {
         'ENGINE': 'mysql_server_has_gone_away',
         'NAME': 'db_a1pro_2',
+        'USER': user_hub,
+        'PASSWORD': password_hub,
+        'HOST': host_hub,
+        'PORT': '3306'
+    },
+    'comos_a1pro_db': {
+        'ENGINE': 'mysql_server_has_gone_away',
+        'NAME': 'db_comos_a1pro',
         'USER': user_hub,
         'PASSWORD': password_hub,
         'HOST': host_hub,

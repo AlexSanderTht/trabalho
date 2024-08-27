@@ -8,6 +8,7 @@ from .models import *
 from weba1.utils import verify_user, upload
 from .a1ferramentas_a1robodoc import task_check_files, task_upload_files, A1FerRobodoc, aprovacao_requested_docs
 from .a1ferramentas_a1robodoc import task_check_files, task_upload_files, A1FerRobodoc
+>>>>>>> weba1/documentacao/views.py
 from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds, A1FerListDoc  # Importa a classe do list_doc
 from .a1ferramentas_a1templates import cria_template, get_campos, excel_to_dict
 from .utils import (cons_tipos, dashboards_data, get_history, cons_proj, cons_disc, cad_crops, cad_plans, TbTemplates,
