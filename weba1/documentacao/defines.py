@@ -13,3 +13,6 @@ path_for_error_img = r'C:\A1Fer\htdocs\a1ferramentas\error_img\error.jpg'
 status_documento_nao_verificado = 'NÃO VERIFICADO'
 status_documento_aprovado = 'APROVADO'
 status_documento_reprovado = 'REPROVADO'
+
+max_pages_displayed = 5
+items_per_page = 10
