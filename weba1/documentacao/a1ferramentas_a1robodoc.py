@@ -1481,8 +1481,8 @@ class A1FerRobodoc(ProgressTask):
 
                                 try:
                                     p_x1, p_y1, p_x2, p_y2 = obj_crop.crop_x1, obj_crop.crop_y1, obj_crop.crop_x2, obj_crop.crop_y2
-                                    new_pdf_upper_left = (float(input_pdf_x) + (p_x1 * 0.112367), float(input_pdf_y) - (p_y1 * 0.11647))
-                                    new_pdf_lower_right = (float(input_pdf_x) + (p_x2 * 0.112367), float(input_pdf_y) - (p_y2 * 0.11647))
+                                    new_pdf_upper_left = (float(input_pdf_x) + p_x1 * 0.06, float(input_pdf_y) - p_y1 * 0.06)
+                                    new_pdf_lower_right = (float(input_pdf_x) + p_x2 * 0.06, float(input_pdf_y) - p_y2 * 0.06)
                                     page = input_pdf.getPage(0)
                                     page.mediaBox.setUpperLeft(new_pdf_upper_left)
                                     page.mediaBox.setLowerRight(new_pdf_lower_right)
