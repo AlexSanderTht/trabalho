@@ -35,7 +35,7 @@ class PassMasterGLPI:
     user = 'root'
 
 
-password_email_bia = 'a1@Engenharia2022!'
+password_email_bia = 'DA1B296AE2@'
 password_email_rh = 'RhA1Eng@!'
 email_documentacao = 'documentos@a1.com.br'
 password_email_documentacao = 'BC69186242@'
