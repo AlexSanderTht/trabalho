@@ -219,6 +219,10 @@ class TbTemplates(models.Model):
     template_nome = models.CharField(max_length=50, unique=True)  # Nome do template em questão, ex: 'Template_Veolia_isometricos_A3_Extend'
     template_data = models.DateField()  # Data de cadastro
     template_status = models.CharField(max_length=8)  # Data de cadastro
+    template_x_pdf_len = models.FloatField(blank=True, null=True)
+    template_y_pdf_len = models.FloatField(blank=True, null=True)
+    template_x_img_len = models.FloatField(blank=True, null=True)
+    template_y_img_len = models.FloatField(blank=True, null=True)
 
     class Meta:
         app_label = 'documentacao'

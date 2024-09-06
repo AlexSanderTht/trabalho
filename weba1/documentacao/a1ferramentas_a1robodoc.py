@@ -39,6 +39,7 @@ from engenharia.convertdocs import convert_pdf_jpeg, dwg_to_pdf, convert_docx_pd
 from .utils import new_report, new_document, update_report, verify_doc_version, block_robodoc_verify, copy_temp_path, convert_image_to_base64
 from a1hub.utils import ProgressTask, create_path, save_task_user_id
 from documentacao.utils import log_documentacao_request
+from documentacao.a1ferramentas_a1templates import find_file_dimensions
 from a1hub.models import TbPerson
 from weba1.password import grendocs_user, grendocs_password, email_documentacao, password_email_documentacao
 from weba1.settings import DEVEL
@@ -1463,8 +1464,11 @@ class A1FerRobodoc(ProgressTask):
                     self.update_progress(index_f, f'Carregando arquivo {name_file}')
                 if obj_template.exists():
                     obj_template = obj_template[first_element_queryset]
+                    tx_conv_x = float(obj_template.template_x_pdf_len)/ float(obj_template.template_x_img_len)
+                    tx_conv_y = float(obj_template.template_y_pdf_len)/ float(obj_template.template_y_img_len)
                     filter_all_crops = TbCrops.objects.filter(id_template=obj_template)
                     for index_files, file in enumerate(list_files):
+                        # x_pdf_len, y_pdf_len, x_img_len, y_img_len = find_file_dimensions(file)
                         verification_body = list()
                         tmp_path = create_path()
                         temp_file = copy_temp_path(file)
@@ -1481,8 +1485,8 @@ class A1FerRobodoc(ProgressTask):
 
                                 try:
                                     p_x1, p_y1, p_x2, p_y2 = obj_crop.crop_x1, obj_crop.crop_y1, obj_crop.crop_x2, obj_crop.crop_y2
-                                    new_pdf_upper_left = (float(input_pdf_x) + (p_x1 * 0.112367), float(input_pdf_y) - (p_y1 * 0.11647))
-                                    new_pdf_lower_right = (float(input_pdf_x) + (p_x2 * 0.112367), float(input_pdf_y) - (p_y2 * 0.11647))
+                                    new_pdf_upper_left = (float(input_pdf_x) + (p_x1 * tx_conv_x), float(input_pdf_y) - (p_y1 * tx_conv_y))
+                                    new_pdf_lower_right = (float(input_pdf_x) + (p_x2 * tx_conv_x), float(input_pdf_y) - (p_y2 * tx_conv_y))
                                     page = input_pdf.getPage(0)
                                     page.mediaBox.setUpperLeft(new_pdf_upper_left)
                                     page.mediaBox.setLowerRight(new_pdf_lower_right)

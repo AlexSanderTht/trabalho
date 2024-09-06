@@ -23,12 +23,18 @@ import os
 from celery_progress.backend import ProgressRecorder
 from time import sleep
 from .models import *
+from engenharia.convertdocs import convert_pdf_jpeg, dwg_to_pdf, convert_docx_pdf, convert_xlsx_pdf, dwg_to_pdf_without_scale
+from .utils import new_report, new_document, update_report, verify_doc_version, block_robodoc_verify, copy_temp_path, convert_image_to_base64
+from a1hub.utils import create_path
+from PyPDF2 import PdfFileWriter, PdfFileReader
+from PIL import Image
+import base64
 
 
 def file_to_image(file_path):
     img_template = ''
     if '.dwg' in file_path:
-        pdf = dwg_to_pdf(file_path, model_pass=True, orientation=0)  # Converte o dwg enviado para pdf e depois para imagem
+        pdf = dwg_to_pdf_without_scale(file_path, model_pass=True, orientation=0)  # Converte o dwg enviado para pdf e depois para imagem
         img_template = convert_pdf_jpeg(pdf[0], True)  # Converte o primeiro arquivo para jpeg
     elif '.pdf' in file_path:
         img_template = convert_pdf_jpeg(file_path, True)  # Converte para arquivo jpeg
@@ -48,7 +54,7 @@ def file_to_pdf(file_path):
     img_template = ''
     pdf = ''
     if '.dwg' in file_path:
-        pdf = dwg_to_pdf(file_path, model_pass=True, orientation=0)  # Converte o dwg enviado para pdf e depois para imagem
+        pdf = dwg_to_pdf_without_scale(file_path, model_pass=True, orientation=0)  # Converte o dwg enviado para pdf e depois para imagem
         pdf = pdf[0]
         #img_template = convert_pdf_jpeg_3(pdf[0], True)  # Converte o primeiro arquivo para jpeg
     elif '.pdf' in file_path:
@@ -77,8 +83,10 @@ def cria_template(self, os_templates, path, debug=False):
             progress.set_progress(index + 1, len(path), f"Criando template do arquivo: {file_name}")
             sleep(2)
         temp_type = 'img'  # Tipo padrão é imagem
-        img_template = file_to_image(file)  # Nome vazio para o documento
 
+        x_pdf_len, y_pdf_len, x_img_len, y_img_len = find_file_dimensions(file)
+
+        img_template = file_to_image(file)
         index_temp = str(img_template).index('Temp')
         sub_dir_img_template = img_template[:index_temp]
         # Cria o caminho para armazenar o template em questão
@@ -95,8 +103,28 @@ def cria_template(self, os_templates, path, debug=False):
         copy(img_template, final_dir)
         copy(img_template, final_dir_crop)
         for dir_ in os.listdir(final_dir):
-            cad_templates(os_templates, os.path.join(final_dir, dir_), file_name, 'INATIVO', os.path.join(final_dir_crop, dir_))
 
+            dict_dim = {'template_x_pdf_len': x_pdf_len, 'template_y_pdf_len': y_pdf_len,
+                        'template_x_img_len': x_img_len, 'template_y_img_len': y_img_len}
+            cad_templates(os_templates, os.path.join(final_dir, dir_), file_name, 'INATIVO', os.path.join(final_dir_crop, dir_), dimen=dict_dim)
+
+
+def find_file_dimensions(file_path):
+
+    temp_file = copy_temp_path(file_path)
+    path_pdf_file = file_to_pdf(temp_file)
+    file_pdf = open(path_pdf_file, 'rb')
+    input_pdf = PdfFileReader(file_pdf)
+    input_pdf_x_l, input_pdf_y_l = input_pdf.getPage(0).cropBox.getUpperLeft()
+    input_pdf_x_r, input_pdf_y_r = input_pdf.getPage(0).cropBox.getLowerRight()
+    x_pdf_len = max(input_pdf_x_l, input_pdf_x_r)
+    y_pdf_len = max(input_pdf_y_l, input_pdf_y_r)
+    img_template = file_to_image(path_pdf_file)  # Nome vazio para o documento
+    img = Image.open(img_template)
+    # get width and height
+    x_img_len = img.width
+    y_img_len = img.height
+    return x_pdf_len, y_pdf_len, x_img_len, y_img_len
 
 def get_campos(nome, tipo_item):
     gr_auth = f'login: {grendocs_user}\nsenha: {grendocs_password}'

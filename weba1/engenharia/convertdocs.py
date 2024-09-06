@@ -121,6 +121,70 @@ def dwg_to_pdf(self, path, model_pass=False, orientation=1):
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
+def dwg_to_pdf_without_scale(self, path, model_pass=False, orientation=1):
+    if self.request.called_directly:
+        task = False
+    else:
+        task = True
+    if task:
+        progress_recorder = ProgressRecorder(self)
+        progress_recorder.set_progress(0, 1, 'Abrindo o draftisght')
+    CoInitialize()
+    dsapp = Dispatch('DraftSight.Application')
+    #dsapp.DisplayAlerts = False
+    dsapp.Visible = True
+    c = 0
+    tmp = create_path()
+    list_dir, path = path_format(path)
+    pdf_list = []
+    if task:
+        progress_recorder.set_progress(c, len(list_dir), 'Convertendo arquivos')
+    for file in list_dir:
+        book = PdfFileWriter()
+        pdf_file = ospath.join(tmp, file).replace(file[-4:], ".pdf")
+        pdf_list.append(pdf_file)
+        file = ospath.join(path, file)
+        if 'dwg' in file:
+            dsdoc = dsapp.OpenDocument2(file, 0, 0)  # Default, Default.
+            name_list = [x.Name for x in dsdoc.GetSheets()[:1]]
+            for name in name_list:
+                if name == 'Model':
+                    this_pdf = pdf_file.replace('.pdf', f'{name}.pdf')
+                    dsdoc.GetSheet(name).Activate()
+                    # alterar todos os textos para o text_type
+                    settings = dsapp.GetPrintManager()
+                    settings.SetSheets([name])
+                    settings.Printer = 'PDF'
+                    settings.Quality = 4  # Normal 300dpi
+                    settings.PaperSize = "ISO_full_bleed_A1_(841.00_x_594.00_MM)"
+                    settings.StyleTable = r'C:\Program Files\Dassault Systemes\DraftSight\Default Files\Print Styles\monochrome.ctb'
+                    settings.SetPrintMargins(0.5, 0.5, 0.5, 0.5)
+                    settings.Orientation = orientation  # Portrait
+                    settings.SetPrintRange(1, '', False, 0.0, 0.0, 2384, 1684)
+                    # AllGeometry, Named_View, Window, lower x, lower y, upper x, upper y.
+                    settings.scaleToFit = False
+                    settings.PrintOnCenter = False
+                    settings.PrintSheetLast = True
+                    settings.HideGeometryOnSheet = False
+                    settings.PrintOut(1, this_pdf)  # N copies.
+                    pdf_reader = PdfFileReader(this_pdf)
+                    page = pdf_reader.getPage(0)
+                    book.addPage(page)
+                    dsapp.CloseDocument(dsdoc.GetPathName(), True)
+            with open(pdf_file, 'wb') as fh:  # Cria o book na pasta
+                book.write(fh)
+        c += 1
+        settings_pdf(pdf_file)  # Configura o pdf para ter os dados de origem na a1engenharia
+        if task:
+            progress_recorder.set_progress(c, len(list_dir), 'Convertendo arquivos')
+    zip_file = zip_path(tmp)
+    if task:
+        return zip_file
+    else:
+        return pdf_list
+
+
+@shared_task(bind=True, max_retries=2, default_retry_delay=5)
 def pdf_merge(self, path):
     progress_recorder = ProgressRecorder(self)
     progress_recorder.set_progress(0, 1, 'Agrupando arquivos')

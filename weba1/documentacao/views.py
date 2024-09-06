@@ -102,8 +102,7 @@ class VerifiedRoboDoc(View):
                                       observacao=observation)
         save_task_user_id(task)
         # rb = A1FerRobodoc(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path, template_validation=True,
-        #                   os_doc=os_doc)
-        # task = rb.vefify_docs(user_info, observation)
+        #                   os_doc=os_doc, observacao=observation)
         # task = rb.vefify_docs(user_info)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
@@ -304,9 +303,9 @@ class SetAprovacaoRequisicao(View):
     @verify_user(tool='RoboDoc')
     def post(self, request, id_req_docs, bool_aprovacao):
         status_aprovacao = True if bool_aprovacao == 1 else False
-        #task = aprovacao_requested_docs.delay(status_aprovacao, id_req_docs)
-        #save_task_user_id(task)
-        task = aprovacao_requested_docs(status_aprovacao, id_req_docs, debug=True)
+        task = aprovacao_requested_docs.delay(status_aprovacao, id_req_docs)
+        save_task_user_id(task)
+        #task = aprovacao_requested_docs(status_aprovacao, id_req_docs, debug=True)
         return JsonResponse({'task_id': task.task_id})
 
 
@@ -454,7 +453,6 @@ class RobodocDash(View):
 class UpTemplate(View):
     @verify_user(tool='A1Templates')
     def get(self, request, id_service_order):  # Realiza upload do template submetido ao dropzone
-        obj_service_order = TbServiceOrder.objects.get(pk=id_service_order)
         dict_values = {}
         return render(request, 'documentacao/GerenciarTemplates.html', dict_values)
 

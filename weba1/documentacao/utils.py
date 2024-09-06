@@ -275,7 +275,7 @@ def get_history(os_doc=None, disciplina=None, tipo_doc=None, description=None, d
     return data
 
 
-def cad_templates(os, path, nome, status, path_img_crop=None):
+def cad_templates(os, path, nome, status, path_img_crop=None, dimen={}):
     """
     Cadastra o template em questão tendo como base os inputs: (Parameters)
     ----------
@@ -314,7 +314,12 @@ def cad_templates(os, path, nome, status, path_img_crop=None):
     qr, created = TbTemplates.objects.update_or_create(template_path=path, template_data=datetime.now(),
                                                        template_status=status,
                                                        template_path_highlighted_crops=path_img_crop,
-                                                       defaults=defaults)
+                                                       defaults=defaults,
+                                                       template_x_pdf_len=dimen['template_x_pdf_len'] if 'template_x_pdf_len' in dimen else None,
+                                                       template_y_pdf_len=dimen['template_y_pdf_len'] if 'template_y_pdf_len' in dimen else None,
+                                                       template_x_img_len=dimen['template_x_img_len'] if 'template_x_img_len' in dimen else None,
+                                                       template_y_img_len=dimen['template_y_img_len'] if 'template_y_img_len' in dimen else None,
+                                                       )
     return qr
 
 
