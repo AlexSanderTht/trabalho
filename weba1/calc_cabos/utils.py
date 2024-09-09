@@ -1164,8 +1164,6 @@ def fill_excel_calc_MT(ObjRegistroSaida: TbCalcCabosMtRegistroSaida, tem_motor=F
         os_num = try_convert_to_num(os_num)
     if ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_area:
         area_num = ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_area
-        os_num = str(area_num).split(',')[0].split('.')[0]
-        os_num = try_convert_to_num(os_num)
 
     secao_blindagem = ObjRegistroSaida.tb_calc_rs_mt_criterio_curto_blind
 

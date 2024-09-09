@@ -4150,7 +4150,8 @@ def create_dict_calc_cabos_mt(ObjLig: TbLigacao, ObjConfigCCMt: TbConfigCalcCabo
                 'check_blind': bool(ObjConfigCCMt.tb_config_cc_mt_check_blind),
                 'icc_fase': ObjConfigCCMt.tb_config_cc_mt_icc_terra,
                 'tempo_icc': ObjConfigCCMt.tb_config_cc_mt_tempo_icc_terra,
-                'numero_condutores': ObjConfigCCMt.tb_config_cc_mt_numero_condutores
+                'numero_condutores': ObjConfigCCMt.tb_config_cc_mt_numero_condutores,
+                'id_lig': ObjLig.pk
             }
             return kwargs_func
         else:
@@ -4394,11 +4395,12 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao, dict_aux_lig={}):
                         ObjConfigCCMt = search_config_cc_mt[first_element_queryset]
                         kwargs_for_calc_cabos_mt = create_dict_calc_cabos_mt(ObjLig, ObjConfigCCMt)
                         if type(kwargs_for_calc_cabos_mt) == dict:
+
                             result_calc = calc_cabos_mt(rev_control=True, **kwargs_for_calc_cabos_mt)
                             if result_calc['status']:
                                 register_tb_lig_registros_saida(ObjLig, result_calc['data'], 'MT')
                                 ObjRegistroSaidaMt = cc_md.TbCalcCabosMtRegistroSaida.objects.get(pk=result_calc['data'])
-                                sec_calc = ObjRegistroSaidaMt.tb_calc_rs_mt_sec_nom
+                                sec_calc = ObjRegistroSaidaMt.tb_calc_rs_mt_sec_nom.tb_sec_nc_mm2
                                 sec_neutro = None
                                 sec_terra = None
                                 quant_sec = ObjRegistroSaidaMt.tb_calc_rs_mt_num_condutores
