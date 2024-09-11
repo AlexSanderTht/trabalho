@@ -208,21 +208,37 @@ class TbHistory(models.Model):
         managed = True
 
 
+class TbTemplatesSheet(models.Model):
+    """
+    Tabela para armazenamento dos templates de projetos, em função da PS e do Ambiente
+    """
+    id = models.IntegerField(primary_key=True)
+    tmp_sheet_name = models.CharField(max_length=100, unique=True)
+    tmp_sheet_land_prot = models.IntegerField()
+    tmp_sheet_name_printer = models.CharField(max_length=200)
+    tmp_sheet_x_pdf_len = models.FloatField()
+    tmp_sheet_y_pdf_len = models.FloatField()
+    tmp_sheet_x_img_len = models.FloatField()
+    tmp_sheet_y_img_len = models.FloatField()
+
+    class Meta:
+        app_label = 'documentacao'
+        db_table = 'documentacao_tb_templates_sheet'
+        managed = True
+
+
 class TbTemplates(models.Model):
     """
     Tabela para armazenamento dos templates de projetos, em função da PS e do Ambiente
     """
     id = models.IntegerField(primary_key=True)
+    template_id_sheet = models.ForeignKey(TbTemplatesSheet, models.CASCADE, db_column='template_id_sheet')
     template_os = models.IntegerField()  # Os é foreign key de tb_service_order
     template_path = models.ImageField(upload_to=fs, max_length=1000)  # Caminho do template em formato JPEG no servidor
     template_path_highlighted_crops = models.CharField(max_length=1000, blank=True, null=True)  # Caminho para imagem com os crop
     template_nome = models.CharField(max_length=50, unique=True)  # Nome do template em questão, ex: 'Template_Veolia_isometricos_A3_Extend'
     template_data = models.DateField()  # Data de cadastro
     template_status = models.CharField(max_length=8)  # Data de cadastro
-    template_x_pdf_len = models.FloatField(blank=True, null=True)
-    template_y_pdf_len = models.FloatField(blank=True, null=True)
-    template_x_img_len = models.FloatField(blank=True, null=True)
-    template_y_img_len = models.FloatField(blank=True, null=True)
 
     class Meta:
         app_label = 'documentacao'

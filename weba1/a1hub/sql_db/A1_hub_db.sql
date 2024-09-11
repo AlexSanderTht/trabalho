@@ -578,15 +578,31 @@ CREATE TABLE IF NOT EXISTS documentacao_tbosprojects(
     unique key(tb_osp_id_projeto, tb_osp_id_service_order)''
 );
 
-CREATE TABLE if NOT EXISTS documentacao_tb_templates (
+CREATE TABLE IF NOT EXISTS documentacao_tb_templates_sheet(
+    id int not null AUTO_INCREMENT,
+    tmp_sheet_name VARCHAR(100) NOT NULL,
+    tmp_sheet_land_prot INT NOT NULL, -- 1 para retrato, 0 para paisagem
+    tmp_sheet_name_printer VARCHAR(200) INT NOT NULL,
+    tmp_sheet_x_pdf_len float not null,
+    tmp_sheet_y_pdf_len float not null,
+    tmp_sheet_x_img_len float not null,
+    tmp_sheet_y_img_len float not null,
+    primary key (id),
+    unique key (tmp_sheet_name)
+);
+
+CREATE TABLE if NOT EXISTS documentacao_tb_templates(
 	id INT NOT NULL AUTO_INCREMENT,
 	template_os INT NOT NULL,
+	template_id_sheet INT NOT NULL,
 	template_path VARCHAR(1000) NOT null,
+	template_path_highlighted_crops VARCHAR(1000) NOT null,
 	template_nome VARCHAR(50) NOT null,
 	template_data DATETIME NOT NULL,
     template_status ENUM('ATIVO', 'INATIVO') NOT NULL,
 	PRIMARY KEY(id),
-	UNIQUE KEY(template_os, template_nome)
+	UNIQUE KEY(template_os, template_nome),
+    foreign key (template_id_sheet) REFERENCES documentacao_tb_templates_sheet(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS documentacao_tb_campos_mapeados_template(

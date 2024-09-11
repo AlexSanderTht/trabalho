@@ -98,12 +98,12 @@ class VerifiedRoboDoc(View):
             return JsonResponse({'task_id': '0'})
         observation = request.POST.get('obs')
 
-        task = task_check_files.delay(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path, os_doc=os_doc,
-                                      observacao=observation)
-        save_task_user_id(task)
-        # rb = A1FerRobodoc(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path, template_validation=True,
-        #                   os_doc=os_doc, observacao=observation)
-        # task = rb.vefify_docs(user_info)
+        # task = task_check_files.delay(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path, os_doc=os_doc,
+        #                               observacao=observation)
+        # save_task_user_id(task)
+        rb = A1FerRobodoc(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path, template_validation=True,
+                          os_doc=os_doc, observacao=observation)
+        task = rb.vefify_docs(user_info)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 
@@ -453,6 +453,7 @@ class RobodocDash(View):
 class UpTemplate(View):
     @verify_user(tool='A1Templates')
     def get(self, request, id_service_order):  # Realiza upload do template submetido ao dropzone
+
         dict_values = {}
         return render(request, 'documentacao/GerenciarTemplates.html', dict_values)
 
@@ -461,6 +462,7 @@ class UpTemplate(View):
         obj_service_order = TbServiceOrder.objects.get(pk=id_service_order)
         dir_dwg = upload(request.FILES.getlist('filesDWG'))
         list_id = loads(request.POST.get('listID'))
+        sheet_num = request.POST.get('Sheet')
         list_file_dwg = list()
         path_win = pathlib.Path(dir_dwg)
         if not ('.dwg' in dir_dwg) and not ('.docx' in dir_dwg) and not ('.pdf' in dir_dwg):
@@ -470,8 +472,8 @@ class UpTemplate(View):
                         list_file_dwg.append(str(file))
         else:
             list_file_dwg.append(dir_dwg)
-        task = cria_template.delay(obj_service_order.pk, list_file_dwg)
-        # task = cria_template(obj_service_order.pk, list_file_dwg, debug=True)
+        task = cria_template.delay(obj_service_order.pk, list_file_dwg, sheet_num)
+        # task = cria_template(obj_service_order.pk, list_file_dwg, sheet_num, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.task_id})
 
