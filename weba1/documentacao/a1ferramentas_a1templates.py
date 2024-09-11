@@ -31,10 +31,10 @@ from PIL import Image
 import base64
 
 
-def file_to_image(file_path):
+def file_to_image(file_path, config_printer=None):
     img_template = ''
     if '.dwg' in file_path:
-        pdf = dwg_to_pdf_without_scale(file_path, model_pass=True, orientation=0)  # Converte o dwg enviado para pdf e depois para imagem
+        pdf = dwg_to_pdf_without_scale(file_path, config_printer)  # Converte o dwg enviado para pdf e depois para imagem
         img_template = convert_pdf_jpeg(pdf[0], True)  # Converte o primeiro arquivo para jpeg
     elif '.pdf' in file_path:
         img_template = convert_pdf_jpeg(file_path, True)  # Converte para arquivo jpeg
@@ -50,11 +50,11 @@ def file_to_image(file_path):
     return img_template
 
 
-def file_to_pdf(file_path):
+def file_to_pdf(file_path, config_printer=None):
     img_template = ''
     pdf = ''
     if '.dwg' in file_path:
-        pdf = dwg_to_pdf_without_scale(file_path, model_pass=True, orientation=0)  # Converte o dwg enviado para pdf e depois para imagem
+        pdf = dwg_to_pdf_without_scale(file_path, config_printer)  # Converte o dwg enviado para pdf e depois para imagem
         pdf = pdf[0]
         #img_template = convert_pdf_jpeg_3(pdf[0], True)  # Converte o primeiro arquivo para jpeg
     elif '.pdf' in file_path:
@@ -68,7 +68,7 @@ def file_to_pdf(file_path):
 
 
 @shared_task(bind=True, name='a1templates.criacao_template')
-def cria_template(self, os_templates, path, debug=False):
+def cria_template(self, os_templates, path, sheet_length, debug=False):
     """
     Função que realiza upload do template
     """
@@ -76,17 +76,20 @@ def cria_template(self, os_templates, path, debug=False):
         progress = ProgressRecorder(cria_template)
         progress.set_progress(0, len(path), 'Criando templates')
         sleep(2)
-
+    template_sheet = TbTemplatesSheet.objects.get(tmp_sheet_name=sheet_length)
     for index, file in enumerate(path):
         file_name = Path(file).stem
         if not debug:
             progress.set_progress(index + 1, len(path), f"Criando template do arquivo: {file_name}")
             sleep(2)
         temp_type = 'img'  # Tipo padrão é imagem
-
-        x_pdf_len, y_pdf_len, x_img_len, y_img_len = find_file_dimensions(file)
-
-        img_template = file_to_image(file)
+        config_printer = {'orientation': template_sheet.tmp_sheet_land_prot,
+                          'x_len': template_sheet.tmp_sheet_x_pdf_len,
+                          'y_len': template_sheet.tmp_sheet_y_pdf_len,
+                          'paper_siz': template_sheet.tmp_sheet_name_printer,
+                          'paper_name': template_sheet.tmp_sheet_name
+                          }
+        img_template = file_to_image(file, config_printer)
         index_temp = str(img_template).index('Temp')
         sub_dir_img_template = img_template[:index_temp]
         # Cria o caminho para armazenar o template em questão
@@ -103,10 +106,7 @@ def cria_template(self, os_templates, path, debug=False):
         copy(img_template, final_dir)
         copy(img_template, final_dir_crop)
         for dir_ in os.listdir(final_dir):
-
-            dict_dim = {'template_x_pdf_len': x_pdf_len, 'template_y_pdf_len': y_pdf_len,
-                        'template_x_img_len': x_img_len, 'template_y_img_len': y_img_len}
-            cad_templates(os_templates, os.path.join(final_dir, dir_), file_name, 'INATIVO', os.path.join(final_dir_crop, dir_), dimen=dict_dim)
+            cad_templates(os_templates, os.path.join(final_dir, dir_), file_name, 'INATIVO', template_sheet, os.path.join(final_dir_crop, dir_))
 
 
 def find_file_dimensions(file_path):
@@ -125,6 +125,7 @@ def find_file_dimensions(file_path):
     x_img_len = img.width
     y_img_len = img.height
     return x_pdf_len, y_pdf_len, x_img_len, y_img_len
+
 
 def get_campos(nome, tipo_item):
     gr_auth = f'login: {grendocs_user}\nsenha: {grendocs_password}'

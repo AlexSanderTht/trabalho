@@ -1464,11 +1464,11 @@ class A1FerRobodoc(ProgressTask):
                     self.update_progress(index_f, f'Carregando arquivo {name_file}')
                 if obj_template.exists():
                     obj_template = obj_template[first_element_queryset]
-                    tx_conv_x = float(obj_template.template_x_pdf_len)/ float(obj_template.template_x_img_len)
-                    tx_conv_y = float(obj_template.template_y_pdf_len)/ float(obj_template.template_y_img_len)
+                    tx_conv_x = float(obj_template.template_id_sheet.tmp_sheet_x_pdf_len)/ float(obj_template.template_id_sheet.tmp_sheet_x_img_len)
+                    tx_conv_y = float(obj_template.template_id_sheet.tmp_sheet_y_pdf_len)/ float(obj_template.template_id_sheet.tmp_sheet_y_img_len)
                     filter_all_crops = TbCrops.objects.filter(id_template=obj_template)
                     for index_files, file in enumerate(list_files):
-                        # x_pdf_len, y_pdf_len, x_img_len, y_img_len = find_file_dimensions(file)
+                        #x_pdf_len, y_pdf_len, x_img_len, y_img_len = find_file_dimensions(file)
                         verification_body = list()
                         tmp_path = create_path()
                         temp_file = copy_temp_path(file)
