@@ -164,7 +164,9 @@ def cadastro_de_bobinas_plano_de_corte(self, Os, area, dict_request, debug=False
             df_plano_corte.columns = ['CIRCUITO', 'TIPO', 'TIPO_DESC', 'CL. ISOLAÇÃO', 'CL_ISOL_DESC', 'FORMAÇÃO',
                                       'SEÇÃO (mm²)', 'ID_SECAO', 'ORIGEM', 'COMP', 'FOLGA',
                                       'TACHADO', 'NOTAS', 'REV']
-
+            df_plano_corte, list_error_ = adiciona_bobina_compativel(df_plano_corte, list_error, tb_area[0].tb_area_id_os_p.tb_os_p_num)
+            if list_error_:
+                return list_error_
         else:
             # Verifica se não há tags repetidas
             is_unique = len(tb_lista_tag) == len(set(tb_lista_tag))
@@ -343,8 +345,9 @@ def cadastro_de_bobinas_plano_de_corte(self, Os, area, dict_request, debug=False
         ################################ Fim preenchimento do plano de corte ################################
 
         # Percorre o Dataframe buscando as Bobinas compativeis
-        df_plano_corte = adiciona_bobina_compativel(df_plano_corte, list_error, Os)
-
+        df_plano_corte, list_error_ = adiciona_bobina_compativel(df_plano_corte, list_error, Os)
+        if list_error_:
+            return list_error_
         # Ordena o dataframe com base nas colunas ['TIPO', 'CL. ISOLAÇÃO', 'FORMAÇÃO', 'SEÇÃO (mm²)']
         if not obj_area_plan.exists():
             df_plano_corte = df_plano_corte.sort_values(by=['TIPO', 'CL. ISOLAÇÃO', 'FORMAÇÃO', 'SEÇÃO (mm²)', 'ID_BOBINA'])
@@ -1045,7 +1048,7 @@ def busca_novos_cabos_nao_configurados(tb_area, df_plano_corte, list_tags, list_
                                       'TACHADO', 'NOTAS', 'REV'])
 
     # Percorre o Dataframe buscando as Bobinas compativeis
-    df_plano_corte = adiciona_bobina_compativel(df_plano_corte, list_error, tb_area[0].tb_area_id_os_p.tb_os_p_num)
+    df_plano_corte, list_error_ = adiciona_bobina_compativel(df_plano_corte, list_error, tb_area[0].tb_area_id_os_p.tb_os_p_num)
 
     if not df_plano_corte['ID_BOBINA'].isna().all():
         # Remove as linhas com nan
@@ -1160,8 +1163,8 @@ def compare_info_plan_corte_with_list_cable(tb_area, status, list_error):
             ]
 
             # Percorre o dataframe e adiciona as bobinas compativeis
-            df_plano_corte = adiciona_bobina_compativel(diference_df, list_error, tb_area[0].tb_area_id_os_p.tb_os_p_num)
-
+            df_plano_corte, list_error_ = adiciona_bobina_compativel(diference_df, list_error, tb_area[0].tb_area_id_os_p.tb_os_p_num)
+            list_error.extend(list_error_)
             if len(list_error) != 0:
                 return False, list_error
 
@@ -1260,7 +1263,7 @@ def adiciona_bobina_compativel(df_plano_corte, list_error, Os):
                         df_plano_corte.at[index, 'COMP_BOBINA'] = td_bobina.tb_bobinas_comprimento
                         df_plano_corte.at[index, 'VEIAS'] = get_colors_cables_a1mat(td_bobina.tb_bobinas_coda1)
 
-    return df_plano_corte
+    return df_plano_corte, list_error
 
 
 def return_veia_in_cabo(ObjArea, tag_cabo_gerado):
