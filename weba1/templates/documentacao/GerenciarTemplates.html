@@ -39,14 +39,29 @@
                     <div class="input-group bordas">
                     </div><!------------------ Fim Revisao ------------------>
                 </div>
-                <div class="col-lg-6 my-auto animate__animated" id="button_send_values_tip">
+
+
+                <div class="col-lg-6" id="button_send_values_tip">
                     <div class="d-flex justify-content-center">
                         <button type="button" class="btn butof" onclick="SendValuesToDownload()"><i class="fa-solid fa-paper-plane pr-2"></i>Enviar</button>
                         <button type="button" class="btn btn-secondary ml-2" onclick="document.location.reload(true)"><i class="fa-solid fa-rotate-right pr-2"></i>Limpar</button>
                     </div>
                 </div>
+
             </div>
-            <!------------------ Inicio Dropzone ------------------>
+            <div>
+            Selecione o tamanho da folha:
+                <select id="sheet_length" class="form-control col-1" >
+                    <option value="0" selected>---</option>
+                    <option value="A4">A4</option>
+                    <option value="A3">A3</option>
+                    <option value="A2">A2</option>
+                    <option value="A1">A1</option>
+                    <option value="A0">A0</option>
+                </select>
+            </div>
+
+        <!------------------ Inicio Dropzone ------------------>
             <div class="col-lg-12 my-3" id="form">
                 {% csrf_token %}
                 <div class="form-row mt-4" id="form_dropzone">
@@ -237,8 +252,15 @@
 
     // --------------------- Função trata os dados para fazer o Ajax ---------------------//
     function SendValuesToDownload() {
+
         let dwg = document.getElementById('drop-area-dwg');
         let list_id_file = []
+        let sheet_selected =  document.getElementById('sheet_length').selectedOptions[0].value
+
+        if (sheet_selected === '0'){
+            swalAlert_DOC_without_reload("Atenção!", 'Necessário selecionar o tamanho da folha do template', 'error', false)
+            return
+        }
 
         for (let i = 0; i <dwg.children.length;i++) {
             if (dwg.children[i].id !== 'dwg'){
@@ -251,18 +273,15 @@
             // Apenda os arquivos aos formulários respectivamente
             formFile.append('listID', JSON.stringify(list_id_file));
             formFile.append('Campo', 'FilesDWG');
+            formFile.append('Sheet', sheet_selected);
             // Envia dados para função que executa o Ajax
+
             AjaxDocs(formFile)
         } else {// Caso não seja preenchido, será exibido modal de alerta
-            document.getElementById('mensagem_load').innerText=''
-            document.getElementById('mensagem_load').innerText = 'Selecione os arquivos DWG e XLSX para enviar.'
-            document.getElementById('image_load').src = "{% static 'alert.gif' %}"
-            document.getElementById('image_load').classList.remove('w-100')
-            document.getElementById('image_load').classList.add('w-50')
-            document.getElementById('titulo').classList.remove('text-success')
-            document.getElementById('titulo').classList.add('text-danger')
-            $('#modal_submit').modal('show')
+            swalAlert_DOC_without_reload("Atenção!", 'Necessário enviar arquivos', 'error', false)
         }
+
+
     }
 
     // --------------------- Função envia os dados para backend e baixa o arquivo ---------------------//

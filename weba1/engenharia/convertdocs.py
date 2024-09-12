@@ -92,10 +92,10 @@ def dwg_to_pdf(self, path, model_pass=False, orientation=1):
                     settings.SetSheets([name])
                     settings.Printer = 'PDF'
                     settings.Quality = 4  # Normal 300dpi
-                    settings.PaperSize = "ISO_full_bleed_A1_(841.00_x_594.00_MM)"
+                    settings.PaperSize = "ISO_expand_A1_(841.00_x_594.00_MM)"
                     settings.StyleTable = r'C:\Program Files\Dassault Systemes\DraftSight\Default Files\Print Styles\monochrome.ctb'
                     settings.SetPrintMargins(0.5, 0.5, 0.5, 0.5)
-                    settings.Orientation = orientation  # Portrait
+                    settings.Orientation = 0  # Portrait
                     settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)
                     # AllGeometry, Named_View, Window, lower x, lower y, upper x, upper y.
                     settings.scaleToFit = True
@@ -121,7 +121,24 @@ def dwg_to_pdf(self, path, model_pass=False, orientation=1):
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
-def dwg_to_pdf_without_scale(self, path, model_pass=False, orientation=1):
+def dwg_to_pdf_without_scale(self, path, config_printer=None):
+    scaleToFit = False
+    PrintOnCenter = False
+    if config_printer:
+        orientation = config_printer['orientation']
+        upper_x = config_printer['x_len']
+        upper_y = config_printer['y_len']
+        paper_size = config_printer['paper_siz']
+        paper_name = config_printer['paper_name']
+        if paper_name == 'A0':
+            scaleToFit = True
+            PrintOnCenter = True
+    else:
+        orientation = 0
+        upper_x = 2384
+        upper_y = 1684
+        paper_size = 'ISO_full_bleed_A1_(841.00_x_594.00_MM)'
+
     if self.request.called_directly:
         task = False
     else:
@@ -129,6 +146,7 @@ def dwg_to_pdf_without_scale(self, path, model_pass=False, orientation=1):
     if task:
         progress_recorder = ProgressRecorder(self)
         progress_recorder.set_progress(0, 1, 'Abrindo o draftisght')
+
     CoInitialize()
     dsapp = Dispatch('DraftSight.Application')
     #dsapp.DisplayAlerts = False
@@ -156,14 +174,14 @@ def dwg_to_pdf_without_scale(self, path, model_pass=False, orientation=1):
                     settings.SetSheets([name])
                     settings.Printer = 'PDF'
                     settings.Quality = 4  # Normal 300dpi
-                    settings.PaperSize = "ISO_full_bleed_A1_(841.00_x_594.00_MM)"
+                    settings.PaperSize = f"{paper_size}"
                     settings.StyleTable = r'C:\Program Files\Dassault Systemes\DraftSight\Default Files\Print Styles\monochrome.ctb'
                     settings.SetPrintMargins(0.5, 0.5, 0.5, 0.5)
                     settings.Orientation = orientation  # Portrait
-                    settings.SetPrintRange(1, '', False, 0.0, 0.0, 2384, 1684)
+                    settings.SetPrintRange(1, '', False, 0.0, 0.0, upper_x, upper_y)
                     # AllGeometry, Named_View, Window, lower x, lower y, upper x, upper y.
-                    settings.scaleToFit = False
-                    settings.PrintOnCenter = False
+                    settings.scaleToFit = scaleToFit
+                    settings.PrintOnCenter = PrintOnCenter
                     settings.PrintSheetLast = True
                     settings.HideGeometryOnSheet = False
                     settings.PrintOut(1, this_pdf)  # N copies.
