@@ -27,6 +27,7 @@ urlpatterns = [
     path('observacao_field/<int:id_docs_req_field>/', SetObsFromField.as_view(), name='observacao_field'),
     path('aprovacao_field/<int:id_docs_req_field>/<int:bool_aprovacao>/', SetAprovacaoReprovacaoField.as_view(), name='set_aprovacao_reprovacao'),
     path('aprovar_documento/<int:id_docs_in_req>/<int:bool_aprovacao>/', SetAprovacaoDocumento.as_view(), name='set_aprovacao_reprovacao_documento'),
+    path('aprovar_request/<int:id_req_docs>/<int:bool_aprovacao>/', SetAprovacaoRequisicao.as_view(), name='set_aprovacao_request'),
     path('tela_controle_docs_requested/<int:id_req_docs>/<int:id_docs_req>/', DocVerified.as_view(), name='view_docs_verified'),
     path('tela_controle_docs_requested/<int:id_req_docs>/<int:id_docs_req>/file_view/', FileView.as_view(), name='view_docs_verified'),
     path('tela_controle_docs_requested/<int:id_req_docs>/<int:id_docs_req>/download/', DownloadFiles.as_view(), name='download_docs_verified'),
