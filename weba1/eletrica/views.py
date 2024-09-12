@@ -4052,19 +4052,24 @@ class PlanoDeCorteRender(View):
                                                                       'LenghtItensLixeira': len(plan_corte_exclude),
                                                                       'BobinasGerais': bobinas})
 
-
     def post(self, request):
         dict_request = json.loads(request.POST.get('dict'))
         Os = request.COOKIES['OS']
         area = request.COOKIES['Area']
-        if dict_request == 'generate':
-            tb_area = TbArea.objects.filter(tb_area_nome=area, tb_area_id_os_p__tb_os_p_num=Os)
-            obj_area_plan = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area[0].pk)
-            obj_area_plan.delete()
-        task = cadastro_de_bobinas_plano_de_corte.delay(Os, area, dict_request)
-        # task = cadastro_de_bobinas_plano_de_corte(Os, area, dict_request, debug=True)
-        save_task_user_id(task)
-        return JsonResponse({'task_id': task.id})
+        status = True
+
+        list_fabricantes_os = TbFabricantesOs.objects.filter(tb_fab_os_id_os__tb_os_p_num=Os)
+        if not list_fabricantes_os.exists():
+            return JsonResponse({'task_id': '', 'status': False, 'mensage': 'Não há fabricantes de bobinas cadastrados na OS'})
+        else:
+            if dict_request == 'generate':
+                tb_area = TbArea.objects.filter(tb_area_nome=area, tb_area_id_os_p__tb_os_p_num=Os)
+                obj_area_plan = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area[0].pk)
+                obj_area_plan.delete()
+            task = cadastro_de_bobinas_plano_de_corte.delay(Os, area, dict_request)
+            #task = cadastro_de_bobinas_plano_de_corte(Os, area, dict_request, debug=True)
+            save_task_user_id(task)
+            return JsonResponse({'task_id': task.id, 'status': True, 'mensage': 'OK'})
 
 
 class MemorialCalculoPDF(View):

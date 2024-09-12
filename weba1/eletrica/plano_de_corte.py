@@ -166,7 +166,7 @@ def cadastro_de_bobinas_plano_de_corte(self, Os, area, dict_request, debug=False
                                       'TACHADO', 'NOTAS', 'REV']
             df_plano_corte, list_error_ = adiciona_bobina_compativel(df_plano_corte, list_error, tb_area[0].tb_area_id_os_p.tb_os_p_num)
             if list_error_:
-                return list_error_
+                return {'error': list_error_}
         else:
             # Verifica se não há tags repetidas
             is_unique = len(tb_lista_tag) == len(set(tb_lista_tag))
@@ -1223,7 +1223,9 @@ def adiciona_bobina_compativel(df_plano_corte, list_error, Os):
         # Busca código do material com base na OS, objeto_cabo, seção e tipo da pesquisa
         code_material = find_code_a1mat_registered(Os, obj_list_cabos_tag, row['SEÇÃO (mm²)'], 'BOBINA')
         if code_material == '-':
-            erro = f"Código da bobina para configuração (Isol.: '{row['TIPO_DESC']}' | Cl. Isol.:'{row['CL_ISOL_DESC']}' | Form.:'{row['FORMAÇÃO']}' | Seção:'{row['SEÇÃO (mm²)']}') no cabo ('{row['CIRCUITO']}') não encontrado. \n"
+            func_os = obj_list_cabos_tag.tb_lc_tags_id_lc.tb_lista_cabos_id_lig.tb_lig_id_fos
+            tipo_alim = func_os.tb_fos_id_fg.tb_fg_tipo
+            erro = f"Código da bobina para configuração (Isol.: '{row['TIPO_DESC']}' | Cl. Isol.:'{row['CL_ISOL_DESC']}' | Form.:'{row['FORMAÇÃO']}' | Tipo ALIM/SINAL -> {tipo_alim} | Seção:'{row['SEÇÃO (mm²)']}') no cabo ('{row['CIRCUITO']}') não encontrado. \n"
             list_error.append(erro)
 
         else:
