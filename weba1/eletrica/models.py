@@ -1672,3 +1672,15 @@ class TbRevisaoListaCabos(models.Model):
         db_table = 'tb_revisao_lista_cabos'
         unique_together = (('tb_rev_lc_id_area', 'tb_rev_lc_id_os', 'tb_rev_lc_circuito', 'tb_rev_lc_origem', 'tb_rev_lc_destino', 'tb_rev_lc_rev'),)
 
+class TbDiagramaInterligacaoBorne(models.Model):
+    tb_dim_borne_id = models.AutoField(primary_key=True)
+    tb_dim_borne_funcao = models.ForeignKey('TbFuncaoOs', models.DO_NOTHING, db_column='tb_dim_borne_funcao')
+    tb_dim_borne_tipo = models.CharField(max_length=10)
+    tb_dim_borne_regua = models.CharField(max_length=10, blank=True, null=True)
+    tb_dim_borne_cor = models.CharField(max_length=10)
+    tb_dim_borne_nome = models.CharField(max_length=10)
+    tb_dim_borne_formacao = models.CharField(max_length=20)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_diagrama_interligacao_borne'

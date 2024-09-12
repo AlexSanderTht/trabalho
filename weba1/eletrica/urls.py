@@ -248,6 +248,12 @@ urlpatterns = [
     path('a1pro/ListaMateriais/', ListaMateriaisPlanoDeCorte.as_view(), name='ListaMateriaisPlanoDeCorte'),
     path('a1pro/ConsolidaListaCabos/', ConsolidacaoListaCabos.as_view(), name='ConsolidacaoListaCabos'),
     path('a1pro/LastRev/', LastRev.as_view(), name='LastRev'),
+    path('a1pro/GerarDiagramaInterligacao/', GerarDiagramaInterligacao.as_view(), name='GerarDiagramaInterligacao'),
+    path('a1pro/ExibeFuncoesDiagramaInterligacao/', ExibeFuncoesDiagramaInterligacao.as_view(), name='ExibeFuncoesDiagramaInterligacao'),
+    path('a1pro/PaineisOrigemDiagramaInterligacao/', PaineisOrigemDiagramaInterligacao.as_view(), name='PaineisOrigemDiagramaInterligacao'),
+    path('a1pro/InfosBorneDiagramaInterligacao/', InfosBorneDiagramaInterligacao.as_view(), name='InfosBorneDiagramaInterligacao'),
+    path('a1pro/IntegracaoComos/', IntegracaoComos.as_view(), name='IntegracaoComos/'),
+    path('a1pro/ComparaClassesIntegracaoComos/', ComparaClassesIntegracaoComos.as_view(), name='ComparaClassesIntegracaoComos/'),
     path('', include(route.urls)),
 ]
 

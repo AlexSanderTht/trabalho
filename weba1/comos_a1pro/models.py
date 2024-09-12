@@ -4,6 +4,7 @@ from django.db import models
 
 class TbAtributosComos(models.Model):
     tb_atr_id = models.AutoField(primary_key=True)
+    tb_atr_projeto = models.CharField(max_length=100, blank=True, null=True)
     tb_atr_area = models.CharField(max_length=100, blank=True, null=True)
     tb_atr_owner_device = models.CharField(max_length=100)
     tb_atr_id_owner = models.CharField(max_length=100, blank=True, null=True)
@@ -22,6 +23,7 @@ class TbAtributosComos(models.Model):
 
 class TbDevicesComos(models.Model):
     tb_dvc_id = models.AutoField(primary_key=True)
+    tb_dvc_projeto = models.CharField(max_length=100, blank=True, null=True)
     tb_dvc_area = models.CharField(max_length=100, blank=True, null=True)
     tb_dvc_id_owner = models.CharField(max_length=100, blank=True, null=True)
     tb_dvc_id_comos = models.CharField(unique=True, max_length=100)
