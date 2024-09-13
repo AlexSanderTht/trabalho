@@ -219,7 +219,11 @@ def funcao_gera_dicionario_paineis(os_p_num, sub_area_nome, rev_lc_origem, dict_
                     pass
 
             # ****************************** DICIONÁRIO BORNES:
-            dict_info[tag_painel].update(aux_gera_dicionario_bornes(os_id, rev_lc_origem, tag_painel))
+            try:
+                bornes = aux_gera_dicionario_bornes(os_id, rev_lc_origem, tag_painel)
+                dict_info[tag_painel].update(bornes)
+            except Exception as e:
+                print(e)
 
             # ****************************** DICIONÁRIO DE CORRENTE, TENSÃO E CARGA DO PAINEL DE CARGA E ALIMENTADOR:
             dict_info[tag_painel].update(aux_gera_dicionario_painel_carga_e_alimentador(os_id, maior_rev, tag_painel, 'ALIMENTAÇÃO DE PAINÉIS'))
@@ -310,9 +314,28 @@ def funcao_gera_dicionario_feeder_orig(os_p_num, sub_area_nome, rev_lc_origem, d
         maior_rev=encontra_revisao(rev_lc_origem, os_id, area_id)
         if tipo_eqp_origem == 'TR':
             dict_info[tipo_setup_orig].update(aux_gera_dicionario_orig_feeder(tipo_setup_orig, origem, rev_lc_origem, maior_rev, os_id))
-            dict_info[tipo_setup_orig].update(aux_gera_dicionario_orig_pns_feeder(lista_aux, rev_lc_origem, maior_rev, os_id))
+            atualizacao_dicionario, lista_pns = aux_gera_dicionario_orig_pns_feeder(lista_aux, rev_lc_origem, maior_rev, os_id)
+            dict_info[tipo_setup_orig].update(atualizacao_dicionario)
+            try:
+                bornes={}
+                for tag_pn in lista_pns:
+                    if tag_pn == lista_pns[0]:
+                        bornes = aux_gera_dicionario_bornes(os_id, tag_pn, rev_lc_origem)
+                    else:
+                        bornes_add = aux_gera_dicionario_bornes(os_id, tag_pn, rev_lc_origem)
+                        for cabo in bornes_add['BORNES']:
+                            key = list(cabo.keys())[0]
+                            chaves_atuais = []
+                            for cabos_atuais in bornes['BORNES']:
+                                chaves_atuais.append(list(cabos_atuais.keys())[0])
+                            if key not in chaves_atuais:
+                                # Se a chave já existe, adicionar 'BORNES_DESTINO' no mesmo nível que 'BORNES_ORIGEM'
+                                bornes['BORNES'].append(bornes_add['BORNES'])
+                dict_info[tipo_setup_orig].update(bornes)
+            except Exception as e:
+                pass
         dict_info[tipo_setup_orig].update(aux_gera_dicionario_painel_carga_e_alimentador(os_id, maior_rev, rev_lc_origem, 'ALIMENTAÇÃO DE PAINÉIS'))
-        #if '_NUPS' in tipo_setup_orig:
+
 
         num_folha = 4
 
@@ -470,33 +493,33 @@ def aux_gera_dicionario_bornes(os_id, tag_origem, tag_destino):
             qs_diagrama_borne = TbDiagramaInterligacaoBorne.objects.filter(tb_dim_borne_funcao__in=fos_id, tb_dim_borne_formacao=formacao)
             dim_borne_id = [celula.pk for celula in qs_diagrama_borne]
             bornes = []
-            bornes_origem = {circuito: {'BORNES_ORIGEM': []}}
-            bornes_destino = {circuito: {'BORNES_DESTINO': []}}
+            bornes_origem = {circuito: {'ORIGEM': []}}
+            bornes_destino = {circuito: {'DESTINO': []}}
             for pk in dim_borne_id:
                 qs_diagrama_borne = TbDiagramaInterligacaoBorne.objects.get(tb_dim_borne_id=pk)
                 if qs_diagrama_borne.tb_dim_borne_tipo == 'ORIGEM':
-                    if any('REGUA' in _ for _ in bornes_origem[circuito]['BORNES_ORIGEM']):
+                    if any('REGUA' in _ for _ in bornes_origem[circuito]['ORIGEM']):
                         continue
 
-                    bornes_origem[circuito]['BORNES_ORIGEM'].append({'REGUA': {'REGUA': qs_diagrama_borne.tb_dim_borne_regua}})
+                    bornes_origem[circuito]['ORIGEM'].append({'REGUA': {'REGUA': qs_diagrama_borne.tb_dim_borne_regua}})
                     qs_diagrama_borne_num = TbDiagramaInterligacaoBorne.objects.filter(tb_dim_borne_tipo='ORIGEM',
                                                                                        tb_dim_borne_funcao__in=fos_id,
                                                                                        tb_dim_borne_formacao=formacao)  # !!!!
                     lista_num_borne = [celula.tb_dim_borne_nome for celula in qs_diagrama_borne_num]
                     for num_borne in lista_num_borne:
-                        bornes_origem[circuito]['BORNES_ORIGEM'].append({'NUM_BORNE': {'NUM_BORNE': num_borne}})
+                        bornes_origem[circuito]['ORIGEM'].append({'NUM_BORNE': {'NUM_BORNE': num_borne}})
 
                 elif qs_diagrama_borne.tb_dim_borne_tipo == 'DESTINO':
-                    if any('REGUA' in _ for _ in bornes_destino[circuito]['BORNES_DESTINO']):
+                    if any('REGUA' in _ for _ in bornes_destino[circuito]['DESTINO']):
                         continue
 
-                    bornes_destino[circuito]['BORNES_DESTINO'].append({'REGUA': {'REGUA': qs_diagrama_borne.tb_dim_borne_regua}})
+                    bornes_destino[circuito]['DESTINO'].append({'REGUA': {'REGUA': qs_diagrama_borne.tb_dim_borne_regua}})
                     qs_diagrama_borne_num = TbDiagramaInterligacaoBorne.objects.filter(tb_dim_borne_tipo='DESTINO',
                                                                                        tb_dim_borne_funcao__in=fos_id,
                                                                                        tb_dim_borne_formacao=formacao)
                     lista_num_borne = [celula.tb_dim_borne_nome for celula in qs_diagrama_borne_num]
                     for num_borne in lista_num_borne:
-                        bornes_destino[circuito]['BORNES_DESTINO'].append({'NUM_BORNE': {'NUM_BORNE': num_borne}})
+                        bornes_destino[circuito]['DESTINO'].append({'NUM_BORNE': {'NUM_BORNE': num_borne}})
 
                 resultado = bornes_origem.copy()
 
@@ -504,12 +527,12 @@ def aux_gera_dicionario_bornes(os_id, tag_origem, tag_destino):
             for key, value in bornes_destino.items():
                 if key in resultado:
                     # Se a chave já existe, adicionar 'BORNES_DESTINO' no mesmo nível que 'BORNES_ORIGEM'
-                    resultado[key]['BORNES_DESTINO'] = value['BORNES_DESTINO']
+                    resultado[key]['DESTINO'] = value['DESTINO']
                 else:
                     # Se a chave não existe, apenas adicionar bornes_destino
                     resultado[key] = value
             bornes.append(resultado)
-        return bornes
+        return {'BORNES': bornes}
     except Exception as e:
         print(e)
 
@@ -710,8 +733,10 @@ def aux_gera_dicionario_orig_pns_feeder(lista_aux, ccm, maior_rev, os_id):
                 print()
             if 'UPS' in descricao:
                 lista_ids_ups.append(cabo.pk)
+                tag_ups = aux
             if 'AUX' in descricao:
                 lista_ids_aux.append(cabo.pk)
+                tag_aux = aux
         QsetCabosUps=QsetCabos.filter(pk__in=lista_ids_ups)
         QsetCabosAux = QsetCabos.filter(pk__in=lista_ids_aux)
         #lista_fases_ups = [celula.tb_rev_lc_circuito[celula.tb_rev_lc_circuito.find('/') + 1:] for celula in
@@ -768,7 +793,7 @@ def aux_gera_dicionario_orig_pns_feeder(lista_aux, ccm, maior_rev, os_id):
 
 
 
-    return dict_feeder_orig
+    return dict_feeder_orig, lista_aux
 
 
 def aux_gera_dicionario_painel(os_id, maior_rev, tag_painel_origem, tag_painel, tipo_destino):

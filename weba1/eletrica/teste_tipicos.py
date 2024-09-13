@@ -1327,6 +1327,7 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
             if 'GATE_' in gate:
                 first_tipico += 1
                 quantidade_gates = quantidade_gates + 1
+                quantidade = row['QUANT']
                 list_niveis_tables.append({key_tipico_gate: gate.replace('GATE_', ""),
                               key_tipico_L1: row[key_tipico_L1] if (row[key_tipico_L1] != 0 and row[key_tipico_L1] != '0') else "-",
                               key_tipico_L2: row[key_tipico_L2] if (row[key_tipico_L2] != 0 and row[key_tipico_L2] != '0') else "-",
