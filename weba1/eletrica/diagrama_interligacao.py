@@ -131,8 +131,11 @@ def funcao_gera_dicionario_motores(os_p_num, sub_area_nome, rev_lc_origem, dict_
             dict_info[tag_motor] = {}
 
             # ****************************** DICIONÁRIO TIPO PARTIDA:
-            dict_info[tag_motor].update(aux_gera_dicionario_tipo_partida(os_id, tag_motor, maior_rev))
-
+            resposta = aux_gera_dicionario_tipo_partida(os_id, tag_motor, maior_rev)
+            if resposta is not None:
+                dict_info[tag_motor].update(aux_gera_dicionario_tipo_partida(os_id, tag_motor, maior_rev))
+            else:
+                continue
             # ****************************** DICIONÁRIO BORNES:
             dict_info[tag_motor].update(aux_gera_dicionario_bornes(os_id, rev_lc_origem, tag_motor))
 
@@ -567,11 +570,13 @@ def aux_gera_dicionario_tipo_partida(os_id, tag_motor, maior_rev):
         dict_tipo_partida = {equip_partida: dict_var_eletr}
 
         # TAG DO CABO E VEIA DA CARGA:
-        dict_tipo_partida[equip_partida].update(aux_formacao_motor(os_id, tag_motor, maior_rev, 'ALIMENTAÇÃO MOTORES'))
+        tipos_destino = aux_tipo_destino_verificacao(os_id, tag_motor, '')
+        for tipo_dest in tipos_destino:
+            dict_tipo_partida[equip_partida].update(aux_formacao_motor(os_id, tag_motor, maior_rev, tipo_dest))
 
         return dict_tipo_partida
     except Exception as e:
-        print(e)
+        pass
 
 # Função que gera o dicionário com legendas do diagrama.
 def aux_gera_dicionario_legenda_diagrama(os_id, tag_destino, rev_lc_origem, maior_rev):
@@ -966,11 +971,11 @@ def aux_tipo_destino_verificacao(os_id, rev_lc_origem, mais_um_parametro):
     """
     try:
         qs_equip_eletric = TbEquipEletric.objects.get(tb_eq_ele_id_os_p=os_id, tb_eq_ele_tag=rev_lc_origem).tb_eq_ele_id
-        qs_ligacao = TbLigacao.objects.filter(tb_lig_id_dest_eq_ele=qs_equip_eletric)
+        qs_ligacao = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=qs_equip_eletric)
         qs_ligacao = [celula.tb_lig_id_fos.pk for celula in qs_ligacao]
         qs_funcao_os = TbFuncaoOs.objects.filter(tb_fos_id__in=qs_ligacao)
         qs_funcao_os = [celula.tb_fos_id_fg.pk for celula in qs_funcao_os]
-        qs_funcao_geral = TbFuncaoGeral.objects.filter(tb_fg_id__in=qs_funcao_os, tb_fg_tipo='ALIMENTACAO')
+        qs_funcao_geral = TbFuncaoGeral.objects.filter(tb_fg_id__in=qs_funcao_os)
         qs_funcao_geral = [celula.tb_fg_id_tc.pk for celula in qs_funcao_geral]
         qs_tipo_cabo_funcao = TbTipoCaboFuncao.objects.filter(tb_tc_f_id__in=qs_funcao_geral)
         tipo_destino = [celula.tb_tc_f_nome for celula in qs_tipo_cabo_funcao]
