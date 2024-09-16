@@ -16,6 +16,7 @@ from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 from .tipicos import CadControl, copy_block, return_data_field_in_tb_material
 from .materiais_elet import add_value_into_dict
+from .add_a1_pro2 import funcao_add_a1_consulta_relatorioPDMS, funcao_add_a1_passar_dados_chumbador
 import traceback
 
 pos_x_position = 0
@@ -1113,7 +1114,7 @@ def gerar_bandejas_eletrocalhas(acad, num_os, id_doc, all_maps, path_to_copy, lo
 
 
 def gerar_chumbadores(acad, num_os, id_doc, all_maps, path_to_copy, logo_dwg_path=None):
-    from eletrica.add_a1_pro2 import funcao_add_a1_consulta_relatorioPDMS, funcao_add_a1_passar_dados_chumbador
+
     ObjOs = TbOsProjeto.objects.filter(tb_os_p_num=num_os)
     list_of_errors = list()
     list_tipicos_band_elet = list()
@@ -1327,6 +1328,7 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
             if 'GATE_' in gate:
                 first_tipico += 1
                 quantidade_gates = quantidade_gates + 1
+                quantidade = row['QUANT']
                 list_niveis_tables.append({key_tipico_gate: gate.replace('GATE_', ""),
                               key_tipico_L1: row[key_tipico_L1] if (row[key_tipico_L1] != 0 and row[key_tipico_L1] != '0') else "-",
                               key_tipico_L2: row[key_tipico_L2] if (row[key_tipico_L2] != 0 and row[key_tipico_L2] != '0') else "-",
