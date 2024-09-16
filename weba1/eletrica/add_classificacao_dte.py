@@ -1149,7 +1149,7 @@ def motor_aux_bucha_terminal_infra(codigo, os, item):
                 inicio_codigo_material = inicio_codigo_material + codigo_tipo_material
             codigo_material = inicio_codigo_material + '0' + codigo[6] + codigo[5]
 
-            if codigo[5] == 'E':
+            if codigo[5] == 'E' or codigo_material[:10] == 'JEBARDBO' + '0' + codigo[6]:
                 codigo_material = codigo_material[:10] + 'S'
 
             int_chamada_diametro = int(codigo[6])
@@ -2778,7 +2778,7 @@ def acessorios_aux_bucha_terminal_infra(codigo, os, item):
 
             codigo_material = inicio_codigo_material + codigo_tipo_material + '0' + codigo[6] + codigo[5]
 
-            if codigo[5] == 'E':
+            if codigo[5] == 'E' or codigo_material[:10] == 'JEBARDBO' + '0' + codigo[6]:
                 codigo_material = codigo_material[:10] + 'S'
 
             int_chamada_diametro = int(codigo[6])
