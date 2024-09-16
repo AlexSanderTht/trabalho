@@ -189,7 +189,7 @@ def funcao_gera_dicionario_paineis(os_p_num, sub_area_nome, rev_lc_origem, dict_
             dict_info[tag_painel] = {}
 
             # ****************************** DICIONÁRIO PAINEL INVERSOR DE DESTINO COM FORMAÇÃO:
-            tipo_pn = encontra_tipo_pn(tag_painel, maior_rev)
+            tipo_pn = encontra_tipo_pn(tag_painel, maior_rev, os_id)
             if tipo_pn == 'stand-alone':
                 ##########Trabalha com cabos da alimentação do painel#####################
                 lista_funcoes_alim_paineis=funcao_busca_funcoes_equipamento(tag_painel, 'ALIMENTACAO', maior_rev, os_id)
@@ -1076,11 +1076,11 @@ def funcao_busca_funcoes_equipamento(tag_painel, tipo_funcao, maior_rev, id_os):
     return lista_funcoes_alim
 
 
-def encontra_tipo_pn(tag_painel, maior_rev):
+def encontra_tipo_pn(tag_painel, maior_rev, os_id):
     try:
         lista_destinos = [celula.tb_rev_lc_destino for celula in TbRevisaoListaCabos.objects.filter(tb_rev_lc_origem=tag_painel, tb_rev_lc_rev=maior_rev)]
         lista_destinos = list(set(lista_destinos))
-        lista_ids_destino = [celula.pk for celula in TbEquipEletric.objects.filter(tb_eq_ele_tag__in=lista_destinos)]
+        lista_ids_destino = [celula.pk for celula in TbEquipEletric.objects.filter(tb_eq_ele_tag__in=lista_destinos, tb_eq_ele_id_os_p=os_id)]
 
         lista_ids_tp = [celula.tb_info_motor_id_tp.pk for celula in TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele__in=lista_ids_destino)]
         lista_ids_tp_vfd = [celula.tb_tp_tipo for celula in TbTipoPartida.objects.filter(tb_tp_tipo='INVERSOR', tb_tp_id__in=lista_ids_tp)]
