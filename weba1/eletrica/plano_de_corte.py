@@ -707,18 +707,21 @@ def format_code_terminal_a1mat(os_numero, secao):
         return '-'
 
 
-def find_code_a1mat_registered(Os, obj_list_cabos, obj_tag, type_sec):
+def find_code_a1mat_registered(Os, obj_list_cabos: TbListaCabosTags, obj_tag, type_sec):
     # Busca objeto OS, Objeto Função e a string Tipo do cabo
     tb_os = TbOsProjeto.objects.get(tb_os_p_num=Os)
     funcao_os = obj_list_cabos.tb_lc_tags_id_lc.tb_lista_cabos_id_lig.tb_lig_id_fos
+    func_geral = funcao_os.tb_fos_id_fg
     tipo_cabo = obj_list_cabos.tb_lc_tags_nivel_tensao
+    sig_os = obj_list_cabos.tb_lc_tags_id_lc.tb_lista_cabos_id_lig.tb_lig_id_sos
+    acess_os = obj_list_cabos.tb_lc_tags_id_lc.tb_lista_cabos_id_lig.tb_lig_id_acess_os
     list_form = ['1 x 1', '1 x 2', '1 x 3', '1 x 3 + sh', '1 x 4', '1 x 5']
     name_col_tb_import = ['tb_imp_cod_unipolar', 'tb_imp_cod_bipolar', 'tb_imp_cod_tripolar',
                           'tb_imp_cod_shield', 'tb_imp_cod_tetrapolar', 'tb_imp_cod_pentapolar']
     form_cabo = obj_list_cabos.tb_lc_tags_form_cabo
     sec_nc_mm2 = obj_tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_sec.tb_sec_nc_mm2 if type_sec == 'PLANO CORTE' else obj_tag
     dict_filtered = obter_chave_por_valor(dict_secao_cod_a1mat, sec_nc_mm2)
-
+    code = '-'
     try:
         # Verifica se o tipo do cabo é terra e se o código possui 10 caracteres.
         if tipo_cabo == 'TERRA':
@@ -753,22 +756,52 @@ def find_code_a1mat_registered(Os, obj_list_cabos, obj_tag, type_sec):
             else:
                 return '-'
 
-            cabos_alim = TbImportacaoCaboCodigo.objects.filter(tb_imp_cod_id_fos=funcao_os).first()
+            code = '-'
+            if func_geral.tb_fg_tipo == 'ALIMENTACAO':
+                for cabos_alim in TbImportacaoCaboCodigo.objects.filter(tb_imp_cod_id_fos=funcao_os):
 
-            # Caso a alimentação exista filtra a coluna para obter o valor
-            if cabos_alim:
-                code = getattr(cabos_alim, col_formacao, None)
-                if len(code) == 10:
-                    code = code + dict_filtered
-                    return code
-                else:
-                    return '-'
+                    # Caso a alimentação exista filtra a coluna para obter o valor
+                    if cabos_alim:
+                        code = getattr(cabos_alim, col_formacao, None)
+                        if len(code) == 10:
+                            code = code + dict_filtered
+                            return code
+                        else:
+                            continue
+                    else:
+                        continue
+
+            elif func_geral.tb_fg_tipo == 'SINAL':
+                for cabos_alim in TbImportacaoSinais.objects.filter(tb_imp_sin_id_os=sig_os):
+
+                    # Caso a alimentação exista filtra a coluna para obter o valor
+                    if cabos_alim:
+                        code = cabos_alim.tb_imp_cod_sinais
+                        if len(code) == 11:
+                            return code
+                        else:
+                            continue
+                    else:
+                        continue
+                return code
             else:
-                return '-'
+                for cabos_alim in TbImportacaoAcessorios.objects.filter(tb_imp_acess_id_os=sig_os):
+
+                    # Caso a alimentação exista filtra a coluna para obter o valor
+                    if cabos_alim:
+                        code = cabos_alim.tb_imp_cod_acess
+                        if len(code) == 11:
+                            return code
+                        else:
+                            continue
+                    else:
+                        continue
+                return code
 
     except Exception as e:
         print(f"Erro ao buscar código: {str(e)}")
         return '-'
+    return code
 
 
 # Função para aplicar as condições de multiplicação
@@ -1219,15 +1252,23 @@ def adiciona_bobina_compativel(df_plano_corte, list_error, Os):
     for index, row in df_plano_corte.iterrows():
         # Busca objeto cabo com base na tag
         obj_list_cabos_tag = TbListaCabosTags.objects.filter(tb_lc_tags_tag_cabo=row['CIRCUITO']).first()
+        func_os = obj_list_cabos_tag.tb_lc_tags_id_lc.tb_lista_cabos_id_lig.tb_lig_id_fos
+        tipo_alim = func_os.tb_fos_id_fg.tb_fg_tipo
+        signal_obj = obj_list_cabos_tag.tb_lc_tags_id_lc.tb_lista_cabos_id_lig.tb_lig_id_sos
+        acces_obj = obj_list_cabos_tag.tb_lc_tags_id_lc.tb_lista_cabos_id_lig.tb_lig_id_acess_os
+        sig_name = ''
+        acces_name = ''
+        if signal_obj:
+            sig_name = f' Nome Sinal: {signal_obj.tb_sos_id_sinais.tb_sinais_nome} | '
+        if acces_obj:
+            acces_name = f' Nome Acessório: {acces_obj.tb_acess_os_id_acess.tb_acess_nome} | '
 
         # Busca código do material com base na OS, objeto_cabo, seção e tipo da pesquisa
         code_material = find_code_a1mat_registered(Os, obj_list_cabos_tag, row['SEÇÃO (mm²)'], 'BOBINA')
         if code_material == '-':
-            func_os = obj_list_cabos_tag.tb_lc_tags_id_lc.tb_lista_cabos_id_lig.tb_lig_id_fos
-            tipo_alim = func_os.tb_fos_id_fg.tb_fg_tipo
-            erro = f"Código da bobina para configuração (Isol.: '{row['TIPO_DESC']}' | Cl. Isol.:'{row['CL_ISOL_DESC']}' | Form.:'{row['FORMAÇÃO']}' | Tipo ALIM/SINAL -> {tipo_alim} | Seção:'{row['SEÇÃO (mm²)']}') no cabo ('{row['CIRCUITO']}') não encontrado. \n"
-            list_error.append(erro)
 
+            erro = f"Código da bobina para configuração (Nome Func: {func_os.tb_fos_id_fg.tb_fg_nome} | {sig_name}{acces_name}Isol.: '{row['TIPO_DESC']}' | Cl. Isol.:'{row['CL_ISOL_DESC']}' | Form.:'{row['FORMAÇÃO']}' | Tipo ALIM/SINAL -> {tipo_alim} | Seção:'{row['SEÇÃO (mm²)']}') no cabo ('{row['CIRCUITO']}') não encontrado. \n"
+            list_error.append(erro)
         else:
             # Filtra bobina pelas características elétricas e fabricante na OS
             list_fabricantes_os = TbFabricantesOs.objects.filter(tb_fab_os_id_os__tb_os_p_num=Os)
