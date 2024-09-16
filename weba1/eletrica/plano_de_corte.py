@@ -744,7 +744,7 @@ def find_code_a1mat_registered(Os, obj_list_cabos: TbListaCabosTags, obj_tag, ty
         # Se diferente de terra e neutro resta apenas cabos de alimentação.
         else:
             # Verifica se a formação do cabo esta no padrão correto
-            if form_cabo in list_form:
+            if form_cabo in list_form and (func_geral.tb_fg_tipo == 'ALIMENTACAO'):
                 # Obtém o índice da formação que atende ao filtro
                 index_filtered = next((i for i, item in enumerate(list_form) if item == form_cabo), None)
 
@@ -753,8 +753,6 @@ def find_code_a1mat_registered(Os, obj_list_cabos: TbListaCabosTags, obj_tag, ty
                     col_formacao = name_col_tb_import[index_filtered]
                 else:
                     return '-'
-            else:
-                return '-'
 
             code = '-'
             if func_geral.tb_fg_tipo == 'ALIMENTACAO':
