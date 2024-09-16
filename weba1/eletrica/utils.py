@@ -6402,7 +6402,7 @@ def funcao_verifica_roscas_eletroduto_disponiveis(tipo_material, opcoes, area, o
             codigomat = 'S'
         busca1=TbMaterial.objects.filter(material_code__startswith=descricao_codigo)
         busca2=busca1.filter(material_code__endswith=codigomat).first()
-        if not busca2:
+        if not busca2 and (descricao_codigo != 'JEBARDBO' and tipo_material != 'BUCHA ACABAMENTO'):
             opcao['invalido'] = True
 
     return opcoes
