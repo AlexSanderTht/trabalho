@@ -184,6 +184,7 @@ urlpatterns = [
     path('GerenciarTipicos/ShowDwgInScreen/<int:id_block>/', ShowDwgInScreen.as_view(), name='ShowDwgInScreen'),
     path('GerenciarTipicosBandEletro/ShowDwgInScreen/<int:id_block>/', ShowDwgInScreenBandElet.as_view(), name='ShowDwgInScreenBandElet'),
     path('a1pro/ControleTipicos/', ControleTipicos.as_view(), name='ControleTipicos'),
+    path('a1pro/TableResult/<slug:task_id>/', TableResult.as_view(), name='TableResult'),
     path('a1pro/ControleTipicosOs/', DatasFormsControleTipicosOs.as_view(), name='DatasFormsControleTipicosOs'),
     path('a1pro/ControleTipicosOs/DatasInSusControleTipicosOs/', DatasInSusControleTipicosOs.as_view(), name='DatasInSusControleTipicosOs'),
     path('a1pro/ControleTipicosOs/DatasInSusControleTipicosOs/<str:sus>/', DatasInSusControleTipicosOs.as_view(), name='DatasInSusControleTipicosOs'),

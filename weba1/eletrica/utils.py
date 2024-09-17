@@ -1015,8 +1015,7 @@ def check_equip(row):
             else:
                 return TbProblemStatusPro.objects.get(
                     tb_psttp_cod=code_status_tag_change)  # Tag mudou nessa versão da planilha
-        return TbProblemStatusPro.objects.get(
-            tb_psttp_cod=code_status_no_equip_register)  # Não há equipametos com essa tag cadastrados no banco
+        return None   #TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_no_equip_register)  # Não há equipametos com essa tag cadastrados no banco
 
 
 def check_conection(row):
@@ -1040,8 +1039,7 @@ def check_conection(row):
     if EquipOrig:
         EquipOrig = EquipOrig[first_element_queryset]
     else:
-        return TbProblemStatusPro.objects.get(
-            tb_psttp_cod=code_status_no_link_register)  # Não há uma ligação cadastrada pois um dos equipamentos não está cadastrada
+        return None #TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_no_link_register)  # Não há uma ligação cadastrada pois um dos equipamentos não está cadastrada
 
     if EquipDest:
         EquipDest = EquipDest[first_element_queryset]

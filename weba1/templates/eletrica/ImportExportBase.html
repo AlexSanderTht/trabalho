@@ -121,28 +121,30 @@
 
     function AjaxTaskID(url) {
         const csrf = document.getElementsByName("csrfmiddlewaretoken")
-        $.ajax({
-            url: url, // Caminho do Ajax
-            type: "GET", // http method
-            headers:{'X-CSRFToken':csrf[0].value},
-            dataType: "json",
-            data: {}, // Envia dados pela solicitação do POST
-            success: function (data) {
-                setTimeout(() =>{
-                    $('#tabela_verificacao_carga').html(data['ImportData'])
-                    $('#Modal_Import_Carga').modal('show')
-                    document.getElementById('ArquivoUploadInput').value=''
-                    document.getElementById('id_NomeDoArquivolbl').innerHTML = 'Selecione um arquivo'
-                },100);
-                setTimeout(()=>{
-                    $('#Modal_Load_Import_Carga').modal('hide')
-                },300)
-
-            },
-            failure: function () {
-                alert('Algo deu errado! verifique e tente novamente.')
-            }
-        });
+        console.log(url)
+        window.location.href = `/app/eletrica/a1pro/TableResult/${url}/`;
+        // $.ajax({
+        //     url: url, // Caminho do Ajax
+        //     type: "GET", // http method
+        //     headers:{'X-CSRFToken':csrf[0].value},
+        //     dataType: "json",
+        //     data: {}, // Envia dados pela solicitação do POST
+        //     success: function (data) {
+        //         setTimeout(() =>{
+        //             $('#tabela_verificacao_carga').html(data['ImportData'])
+        //             $('#Modal_Import_Carga').modal('show')
+        //             document.getElementById('ArquivoUploadInput').value=''
+        //             document.getElementById('id_NomeDoArquivolbl').innerHTML = 'Selecione um arquivo'
+        //         },100);
+        //         setTimeout(()=>{
+        //             $('#Modal_Load_Import_Carga').modal('hide')
+        //         },300)
+        //
+        //     },
+        //     failure: function () {
+        //         alert('Algo deu errado! verifique e tente novamente.')
+        //     }
+        // });
     }
 
     //----------------- Evento observador de mutação de texto na bar-progress -----------------//
@@ -154,7 +156,7 @@
                 if (e.success) {
                     //----------------- Caso contenha erros no arquivo entra aqui -----------------//
                     if (e.result.status === 'Failure') {
-                        let url = link_relatorio + task_id_observed + '/'
+                        let url =`${task_id_observed}`
                         document.getElementById('div_bar_taks').hidden = false
                         document.getElementById('progress-bar').style.width = '100%';
                         document.getElementById('progress-bar').style.backgroundColor = '#dc4f63';

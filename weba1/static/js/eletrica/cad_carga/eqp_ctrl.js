@@ -1099,7 +1099,7 @@ function InitProgressConvertTemplate(task_id){
             else{
                 $('#modal_template_convert').modal('hide')
                 $('#Modal_Load_Import_Carga').modal('show')
-                AjaxTaskID('/app/eletrica/a1pro/TelaCarga/UploadExcelCargas/' + task_id + '/')
+                AjaxTaskID(  `${task_id}` )
             }
             ClearProgressBar('progress-bar-ct', 'progress-bar-message-ct')
         }

@@ -1,0 +1,59 @@
+{% extends '../base.html' %}
+{% load static %}
+{% block head %}
+<html>
+<head>
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+    <link href="{% static 'js/bootstrap.min.css' %}">
+</head>
+
+<style>
+
+    .tab_cont {
+        width: 50%;
+        display: inline-block;
+        float: left;
+    }
+
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="d-flex justify-content-center row p-5">
+
+    {% csrf_token %}
+
+    <div class="card mb-4" style="width: 100rem">
+        <div class="d-flex bd-highlight mb-2" >
+            <button class="mr-auto p-2 bd-highlight btn btn-warning" onclick=" relocate_requests()">
+                Voltar
+            </button>
+        </div>
+        <div class="card-body  col-lg-8 mx-auto text-center">
+            <h2 class="display-4"><b>Lista de documentos enviados pelo usuário</b></h2>
+        </div>
+
+        <div class="card-body container mx-auto col-12">
+            <div class="table-responsive" style="overflow-y: scroll; overflow-x: scroll">
+                <table id="TabelaDados" class="table">
+                    {{ table | safe }}
+                </table>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+</html>
+
+<script>
+
+    const csrf = document.getElementsByName("csrfmiddlewaretoken")
+    function relocate_requests()
+    {
+         history.back()
+    }
+
+</script>
+{% endblock %}
