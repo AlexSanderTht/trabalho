@@ -3962,7 +3962,7 @@ class PlanoDeCorteRender(View):
                 if not tb_equip_sub_area.exists():
                     return JsonResponse({'error': "Equipamento da SubArea não encontrado."})
                 else:
-                    tb_equipamento = TbEquipEletric.objects.filter(
+                    tb_equipamento = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p__tb_os_p_num=os_num,
                         tb_eq_ele_tag__in=[i.tb_eq_sub_area_tag for i in tb_equip_sub_area])
 
                     # Verifica se não existe a TAG
