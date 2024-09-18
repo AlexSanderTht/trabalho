@@ -53,6 +53,7 @@ from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, export_lista_
 from eletrica.add_classificacao_dte import funcao_exibe_diametros_e_acessorios, funcao_pesquisa_infos_acessorios, funcao_exibe_cadastrados, funcao_exibe_acessorios, funcao_retorna_diametros_eletroduto, funcao_exibe_diacabo_carcada_desc, funcao_cria_info_area_motores, funcao_exibe_tag_acess, funcao_exibe_tipicos_motores
 from eletrica.diagrama_interligacao import funcao_gera_diagram_interligacao
 from eletrica.integracao_comos import importa_devices_motor
+from .dwg_din import funcao_dwg_diagram_inter
 
 def a1pro_list_options(requests):
     """
@@ -4415,14 +4416,16 @@ class GerarDiagramaInterligacao(View):
         return render(request, 'eletrica/GerarDiagramaInterligacao.html')
     def post(self, request):
         dict_request = json.loads(request.POST.get('data'))
-        funcao_gera_diagram_interligacao(dict_request['OSA1PRO'], dict_request['AREA'], dict_request['PAINEL ORIGEM'], dict_request)
-
+        dicionario_diagrama_interligacao=funcao_gera_diagram_interligacao(dict_request['OSA1PRO'], dict_request['AREA'], dict_request['PAINEL ORIGEM'], dict_request)
+        path_to_save = create_path()
+        funcao_dwg_diagram_inter(dicionario_diagrama_interligacao, path_to_save)
+        print()
 class PaineisOrigemDiagramaInterligacao(View):
     def get(self, request):
         OSA1Pro = request.GET['OSA1PRO']
         id_os = TbOsProjeto.objects.get(tb_os_p_num=OSA1Pro).tb_os_p_id
 
-        lista_motores_ids = [celula.tb_eq_ele_tag for celula in TbEquipEletric.objects.filter(tb_eq_ele_tipo='MO', tb_eq_ele_id_os_p=id_os)]
+        lista_motores_ids = [celula.tb_eq_ele_tag for celula in TbEquipEletric.objects.filter(tb_eq_ele_tipo__in=['MO'], tb_eq_ele_id_os_p=id_os)]
         qs_revisao_lc = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_os=id_os, tb_rev_lc_destino__in=lista_motores_ids)
         lista_origens = [celula.tb_rev_lc_origem for celula in qs_revisao_lc]
         lista_origens = list(set(lista_origens))
