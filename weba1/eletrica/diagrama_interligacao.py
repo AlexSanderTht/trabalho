@@ -85,13 +85,15 @@ def funcao_gera_diagram_interligacao(os_p_num, sub_area_nome, rev_lc_origem, dic
     """
 
     try:
+        atualiza_folha_cabecalho(3)
         dict_diagrama = {}
         #FEEDER QUE ALIMENTA A ORIGEM
         #dict_diagrama.update(funcao_gera_dicionario_feeder_orig(os_p_num, sub_area_nome, rev_lc_origem, dict_cabecalho))
     except Exception as e:
         print(e)
     #INTERLIGAÇÕES PARA PAINEIS DE DESTINO
-    #dict_diagrama.update(funcao_gera_dicionario_paineis(os_p_num, sub_area_nome, rev_lc_origem, dict_cabecalho))
+    atualiza_folha_cabecalho(4)
+    dict_diagrama.update(funcao_gera_dicionario_paineis(os_p_num, sub_area_nome, rev_lc_origem, dict_cabecalho))
 
     #INTERLIGAÇÕES PARA MOTORES
     dict_diagrama.update(funcao_gera_dicionario_motores(os_p_num, sub_area_nome, rev_lc_origem, dict_cabecalho))
@@ -597,12 +599,18 @@ def aux_gera_dicionario_tipo_partida(os_id, tag_motor, maior_rev):
                                                                              ).first()
         # ROTACÃO:
         qs_info_motor_rotacao = TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=eq_ele_id.tb_eq_ele_id).first()
-
+        potencia = eq_ele_id.tb_eq_ele_potencia_kw
+        tensao = eq_ele_id.tb_eq_ele_tensao
+        corrente = eq_ele_id.tb_eq_ele_corrente
+        rotacao = qs_info_motor_rotacao.tb_info_motor_rotacao
+        rotacao = '' if rotacao is None else rotacao
+        tensao = '' if tensao is None else tensao
+        corrente = '' if corrente is None else corrente
         dict_var_eletr = {'TAG_MOTOR': tag_motor,
-                          'POTENCIA_MOTOR': qs_revisao_lista_cabos_pot_tens.tb_rev_lc_potencia,
-                          'TENSAO_MOTOR': qs_revisao_lista_cabos_pot_tens.tb_rev_lc_tensao,
-                          'CORRENTE_MOTOR': eq_ele_id.tb_eq_ele_corrente,
-                          'ROTAÇÃO_MOTOR': qs_info_motor_rotacao.tb_info_motor_rotacao}
+                          'POTENCIA_MOTOR': potencia,
+                          'TENSAO_MOTOR': tensao,
+                          'CORRENTE_MOTOR': corrente,
+                          'ROTAÇÃO_MOTOR': rotacao}
         dict_tipo_partida = {equip_partida: dict_var_eletr}
 
         # TAG DO CABO E VEIA DA CARGA:
@@ -889,9 +897,14 @@ def aux_gera_dicionario_painel_carga_e_alimentador(os_id, maior_rev, tag_painel_
                                                    ).first()
     qs_equip_eletric_origem = TbEquipEletric.objects.filter(tb_eq_ele_tag=tag_painel_origem).first()
     qs_equip_eletric_destino = TbEquipEletric.objects.filter(tb_eq_ele_tag=tag_painel_destino).first()
-
-    dict_carga = {'PAINEL_CARGA': {'CORRENTE_PAINEL_CARGA': qs_equip_eletric_destino.tb_eq_ele_corrente,
-                                   'TENSÃO_PAINEL_CARGA': qs_equip_eletric_destino.tb_eq_ele_tensao,
+    corrente = qs_equip_eletric_destino.tb_eq_ele_corrente
+    tensao = qs_equip_eletric_destino.tb_eq_ele_tensao
+    if tensao is None:
+        tensao = ''
+    if corrente is None:
+        corrente = ''
+    dict_carga = {'PAINEL_CARGA': {'CORRENTE_PAINEL_CARGA': corrente,
+                                   'TENSÃO_PAINEL_CARGA': tensao,
                                    'TAG_PAINEL_CARGA': tag_painel_destino}}
 
     dict_alim = {'PAINEL_ALIMENTADOR': {'TAG_PAINEL': tag_painel_origem,
@@ -916,10 +929,12 @@ def aux_formacao_motor(os_id, tag_motor, maior_rev, tipo_destino):
 
         # FORMAÇÃO, TAG CABO E SEÇÃO:
         formacao = TbRevisaoListaCabos.objects.get(tb_rev_lc_destino=tag_motor,
-                                                   tb_rev_lc_circuito=tag_cabo).tb_rev_lc_formacao
+                                                   tb_rev_lc_circuito=tag_cabo,
+                                                   tb_rev_lc_rev=maior_rev).tb_rev_lc_formacao
 
         secao = TbRevisaoListaCabos.objects.get(tb_rev_lc_destino=tag_motor,
-                                                tb_rev_lc_circuito=tag_cabo).tb_rev_lc_secao
+                                                tb_rev_lc_circuito=tag_cabo,
+                                                tb_rev_lc_rev=maior_rev).tb_rev_lc_secao
 
         if secao[-2:] == ',0':
             secao = secao[:-2]

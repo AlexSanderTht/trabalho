@@ -1,3 +1,6 @@
+let formFileSupBand = new FormData();
+
+
 $(document).ready(function() {
     const osnum = getCookie('OS');
     const area = getCookie('Area');
@@ -39,13 +42,23 @@ function GerarDiagramaInterligacao() {
                             'REVISAO A1': revisao_a1,
                             'REVISAO CLIENTE': revisao_cliente,
                             'PAINEL ORIGEM': painel_origem}
+    //let list_files_error = VerifyFilesDiagramaInterligacao()
+    //if (list_files_error != 0){
+    //    return
+    //}
+    formFileSupBand.append('dicionario_cabecalho', JSON.stringify(dicionario_cabecalho));
+
     $.ajax({
         type: "POST",
         url: "/app/eletrica/a1pro/GerarDiagramaInterligacao/",
         headers:{'X-CSRFToken':csrf},
         dataType: "json",
-        data: {'data': JSON.stringify(dicionario_cabecalho)},
+        data: formFileSupBand,
+        processData: false,
+        contentType: false,
         success: function(data) {
+            $('#modal_load_celery').modal('show')
+            InitProgressGerarTipicos(data['task_id'])
         }
     });
 }
@@ -63,3 +76,99 @@ function GerarDiagramaInterligacao() {
     }
 
 
+
+    function DropRelatPdms(id_dropzone, id_input_file, key_form_data, xlsx=false, file_event=null){
+        debugger;
+        let container_drop_file = document.getElementById(id_dropzone)
+        let input_file = document.getElementById(id_input_file)
+        let file = file_event === null ? input_file.files[0]:file_event.files[0]
+        let error_file = false
+        let name_file_splited = file.name.split('.')
+        let extension = name_file_splited[name_file_splited.length - 1]
+        let image
+        if(xlsx){
+            if(extension !== 'xlsx'){
+                error_file = true
+            }
+            image = "{% static 'XLS.png' %}"
+        }
+        else{
+            if(extension !== 'dwg'){
+                error_file = true
+            }
+            image = "{% static 'DWG.png' %}"
+        }
+        if(!error_file){
+            ClearDropsZonesBandEle(container_drop_file)
+            formFileSupBand.append(key_form_data, file)
+            container_drop_file.innerHTML += `<div class="col mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown">
+                                                <span type="text" title="${file.name}" class="col border-0 input-group-text bg-white text-truncate">${file.name}</span>
+                                                <div class="input-group-append">
+                                                     <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button" onclick="DeleteFileSupBandGtDocs(this, '${key_form_data}')">
+                                                        <i class="fas fa-times-circle fa-lg"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>`
+        }
+        else{
+            SwitchAlertGtDoc('Extensão de arquivo inválida!!', true)
+        }
+
+
+
+    }
+
+    jQuery(document).ready(function($) {
+        let params = ReturnParamsDropFilesInDropzone()
+        for(let id_dropzone in params){
+            $('#'+id_dropzone).on('dragover', function(event_2) {
+              event_2.preventDefault();
+              event_2.stopPropagation();
+              $(this).addClass('upload-hover-blue');
+            })
+
+            $('#'+id_dropzone).on('drop', function(event_2) {
+              event_2.preventDefault();
+              event_2.stopPropagation();
+              $(this).removeClass('upload-hover-blue');
+              let file = event_2.originalEvent.dataTransfer;
+              // A função abaixo altera o conteudo do campo dropdown
+              DropRelatPdms(id_dropzone, params[id_dropzone]['id_input'], params[id_dropzone]['key_form_data'], params[id_dropzone]['xlsx'], file)
+            })
+
+            $('#'+id_dropzone).on('dragleave', function(event_2) {
+              event_2.preventDefault();
+              event_2.stopPropagation();
+              $(this).removeClass('upload-hover-blue');
+            })
+        }
+    });
+
+
+function ClearDropsZonesBandEle(container){
+    let dropzone_childrens = container.children
+    for(let i = 0; i <dropzone_childrens.length;i++){
+        if(dropzone_childrens[i].id === ""){
+            dropzone_childrens[i].remove()
+        }
+    }
+}
+
+
+function DeleteFileSupBandGtDocs(btn_del, key_form_data){
+    btn_del.parentElement.parentElement.remove()
+    formFileSupBand.delete(key_form_data)
+}
+
+
+function VerifyFilesDiagramaInterligacao(){
+    let keys_exists_in_form_data = {'FileCapa': 'FileCapa', 'FileIndice': 'FileIndice', 'FileLogoA1': 'FileLogoA1', 'FileLogoCliente': 'FileLogoCliente'}
+    let list_files_error = []
+    for(let key_form_data in keys_exists_in_form_data){
+        if(!Array.from(formFileSupBand.keys()).includes(key_form_data)){
+            list_files_error.push(keys_exists_in_form_data[key_form_data])
+        }
+    }
+    return list_files_error
+
+}

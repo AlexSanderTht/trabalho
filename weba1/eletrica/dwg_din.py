@@ -7,25 +7,45 @@ import pythoncom
 
 # ****** IMPORTS GERAIS
 from time import sleep
+from celery import shared_task
+from celery_progress.backend import ProgressRecorder
 from difflib import get_close_matches
 from eletrica.utils import create_path
+from a1hub.utils import zip_path
+from .tipicos import copy_block
+from .add_a1_pro2 import funcao_aux_deletar_arquivos_bak
 # **********************************************************************************************************************
 #                                               PROCESSAMENTO DWG
 # **********************************************************************************************************************
-def funcao_dwg_diagram_inter(dict_diagrama, path_to_save):
+#@shared_task(bind=True, name='eletrica.funcao_dwg_diagram_inter')
+def funcao_dwg_diagram_inter(dict_diagrama, path_to_save, file_capa, file_indice, file_logo_a1, file_logo_cliente):
     """
     Função que insere os dados do diagrama de interligação.
     Args:
         dict_diagrama -> Dicionário com dados dos blocos. (Dicionário)
         path_to_save -> String com o caminho onde deve ser salvo o DWG. (String)
     """
+    debug = True
+    quantidade_paginas = len(dict_diagrama) + 2
+
+    if not debug:
+        progress = ProgressRecorder(funcao_dwg_diagram_inter)
+
+    pagina_atual = 2
     acad_obj = CadControl().win32
     sleep(3)
     try:
         for destino in dict_diagrama:
+            if destino == 'HOLD-1':
+                print()
+            pagina_atual = pagina_atual + 1
+            if not debug:
+                progress.set_progress(pagina_atual, quantidade_paginas, f'Gerando folha {pagina_atual} de {quantidade_paginas}')
+
             # CONDIÇÃO TEMPORARIA:
             for info_dict_dest in dict_diagrama[destino]:
                 try:
+
                     way_template = fr'C:\A1fer\htdocs\GERENCIAR_TIPICOS\DIAGRAMA DE INTERLIGACAO\{info_dict_dest}'
 
                     acad_obj.Documents.Open(way_template)
@@ -35,20 +55,31 @@ def funcao_dwg_diagram_inter(dict_diagrama, path_to_save):
                     continue
 
             ModelSpace = acad_obj.ActiveDocument.ModelSpace
+            ###### INSERIR DADOS DO CAD ######
             funcao_aux_inserir_dados_autocad(ModelSpace, dict_diagrama[destino])
-
+            ###### INSERIR BLOCOS E PREENCHER COM DEMAIS DADOS ######
             aux_cad_insere_blocos_acessorios_motores(ModelSpace, dict_diagrama[destino])
 
             nome_final = dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE']
             num_folha = dict_diagrama[destino]['Titulo_tipico']['FOLHA']
-            caminho_final = fr'{path_to_save}\{nome_final} - {num_folha}'
+            caminho_final = fr'{path_to_save}\{nome_final} - F{num_folha}'
+            ### INSERIR LOGO A1 #########
+            inserir_logo(-184.9999, 10.0000, file_logo_a1, ModelSpace)
+            ### INSERIR LOGO CLIENTE #######
+            inserir_logo(-162.7500, 10.0000, file_logo_cliente, ModelSpace)
+
+            ###### SALVAR ARQUIVO #####
             acad_obj.ActiveDocument.SaveAs(caminho_final)
             sleep(2)
             acad_obj.ActiveDocument.Close()
             sleep(2)
 
+        inserir_nova_pagina(file_capa, path_to_save, dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE'], 1)
+        inserir_nova_pagina(file_indice, path_to_save, dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE'], 2)
+        funcao_aux_deletar_arquivos_bak(path_to_save)
     except Exception as e:
         print(e)
+    return zip_path(path_to_save)
 
 def funcao_aux_cad_insere_bloco(acad_obj, acess, dict_acessorio, cord_y):
     """
@@ -194,3 +225,19 @@ def aux_cad_insere_bornes_bloco():
 
     #aux_cad_insere_campos_bloco
     pass
+
+
+def inserir_nova_pagina(arquivo, path_to_copy, nome_arquivo, numero_pagina):
+    copy_block(arquivo, f'{nome_arquivo} - F{numero_pagina}' + '.dwg', path_to_copy)
+    pass
+
+
+
+def inserir_logo(coordenada_x, coordenada_y, arquivo, modelspace):
+    insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (coordenada_x, coordenada_y, 0.0))
+    block_ref = modelspace.InsertBlock(insertion_point, arquivo, 1.0, 1.0, 1.0, 0.0)
+    sleep(0.5)
+    pass
+
+
+
