@@ -1590,10 +1590,15 @@ def verify_pecas_quant_int(df, tmp):
     @return: True se conseguiu converter, False se deu erro na conversão
     """
     list_pecas_error = []
+    list_error_unid = list()
     for index, row in df.iterrows():
-        if 'P' in row['UNID']:
-            if not float(row['QUANT']).is_integer():
-                list_pecas_error.append(row['TAG'])
+        if row['UNID']:
+            if 'P' in row['UNID'][0]:
+                if not float(row['QUANT']).is_integer():
+                    list_pecas_error.append(row['TAG'])
+        else:
+            list_error_unid.append(row['TAG'])
+    list_pecas_error.extend(list_error_unid)
     if len(list_pecas_error) > 0:
         dir_file_txt = create_txt_file(tmp, ', \n'.join(list_pecas_error), 'PEÇAS COM QUANTIDADES NÃO INTEIRAS\n', 'pecas_com_erro.txt')
         return dir_file_txt
