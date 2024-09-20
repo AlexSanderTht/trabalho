@@ -20,7 +20,7 @@ $(document).ready(function() {
 });
 
 
-function GerarDiagramaInterligacao() {
+function GerarDiagramaInterligacao(){
     const area = getCookie('Area');
     const osnum = getCookie('OS');
     const numero_a1 = document.getElementById('numero_a1').value;
@@ -56,11 +56,14 @@ function GerarDiagramaInterligacao() {
         data: formFileSupBand,
         processData: false,
         contentType: false,
-        success: function(data) {
+        success: function (data) {
             $('#modal_load_celery').modal('show')
             InitProgressGerarTipicos(data['task_id'])
+        },
+        failure: function () {
+                alert('Algo deu errado! verifique e tente novamente.')
         }
-    });
+    })
 }
 
 

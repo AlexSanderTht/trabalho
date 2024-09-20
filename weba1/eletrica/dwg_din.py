@@ -14,33 +14,37 @@ from eletrica.utils import create_path
 from a1hub.utils import zip_path
 from .tipicos import copy_block
 from .add_a1_pro2 import funcao_aux_deletar_arquivos_bak
+import os
 # **********************************************************************************************************************
 #                                               PROCESSAMENTO DWG
 # **********************************************************************************************************************
-#@shared_task(bind=True, name='eletrica.funcao_dwg_diagram_inter')
-def funcao_dwg_diagram_inter(dict_diagrama, path_to_save, file_capa, file_indice, file_logo_a1, file_logo_cliente):
+@shared_task(bind=True, name='eletrica.funcao_dwg_diagram_inter')
+def funcao_dwg_diagram_inter(self, dict_diagrama, path_to_save, file_capa, file_indice, file_logo_a1, file_logo_cliente, debug=False):
     """
     Função que insere os dados do diagrama de interligação.
     Args:
         dict_diagrama -> Dicionário com dados dos blocos. (Dicionário)
         path_to_save -> String com o caminho onde deve ser salvo o DWG. (String)
     """
-    debug = True
     quantidade_paginas = len(dict_diagrama) + 2
 
     if not debug:
         progress = ProgressRecorder(funcao_dwg_diagram_inter)
+        progress.set_progress(1, 3, 'Iniciando geração')
 
     pagina_atual = 2
     acad_obj = CadControl().win32
     sleep(3)
+    if not debug:
+        progress = ProgressRecorder(funcao_dwg_diagram_inter)
+        progress.set_progress(2, 3, 'parte 2')
     try:
         for destino in dict_diagrama:
             if destino == 'HOLD-1':
                 print()
             pagina_atual = pagina_atual + 1
-            if not debug:
-                progress.set_progress(pagina_atual, quantidade_paginas, f'Gerando folha {pagina_atual} de {quantidade_paginas}')
+            #if not debug:
+            #    progress.set_progress(pagina_atual, quantidade_paginas, f'Gerando folha {pagina_atual} de {quantidade_paginas}')
 
             # CONDIÇÃO TEMPORARIA:
             for info_dict_dest in dict_diagrama[destino]:
@@ -79,6 +83,10 @@ def funcao_dwg_diagram_inter(dict_diagrama, path_to_save, file_capa, file_indice
         funcao_aux_deletar_arquivos_bak(path_to_save)
     except Exception as e:
         print(e)
+
+    sleep(1)
+    os.system(f"C:\\a1fer\\kill_cad.bat")
+    sleep(1)
     return zip_path(path_to_save)
 
 def funcao_aux_cad_insere_bloco(acad_obj, acess, dict_acessorio, cord_y):
