@@ -84,20 +84,31 @@ def funcao_gera_diagram_interligacao(os_p_num, sub_area_nome, rev_lc_origem, dic
         ...
     """
 
+    atualiza_folha_cabecalho(3)
+    dict_diagrama = {}
+
+
     try:
-        atualiza_folha_cabecalho(3)
-        dict_diagrama = {}
         #FEEDER QUE ALIMENTA A ORIGEM
-        #dict_diagrama.update(funcao_gera_dicionario_feeder_orig(os_p_num, sub_area_nome, rev_lc_origem, dict_cabecalho))
-    except Exception as e:
-        print(e)
-    #INTERLIGAÇÕES PARA PAINEIS DE DESTINO
-    atualiza_folha_cabecalho(4)
-    dict_diagrama.update(funcao_gera_dicionario_paineis(os_p_num, sub_area_nome, rev_lc_origem, dict_cabecalho))
+        dict_diagrama.update(funcao_gera_dicionario_feeder_orig(os_p_num, sub_area_nome, rev_lc_origem, dict_cabecalho))
+    except:
+        ##### ADICIONAR LOG DE ERRO ###
+        pass
 
-    #INTERLIGAÇÕES PARA MOTORES
-    dict_diagrama.update(funcao_gera_dicionario_motores(os_p_num, sub_area_nome, rev_lc_origem, dict_cabecalho))
+    try:
+        #INTERLIGAÇÕES PARA PAINEIS DE DESTINO
+        atualiza_folha_cabecalho(4)
+        dict_diagrama.update(funcao_gera_dicionario_paineis(os_p_num, sub_area_nome, rev_lc_origem, dict_cabecalho))
+    except:
+        ##### ADICIONAR LOG DE ERRO ###
+        pass
 
+    try:
+        #INTERLIGAÇÕES PARA MOTORES
+        dict_diagrama.update(funcao_gera_dicionario_motores(os_p_num, sub_area_nome, rev_lc_origem, dict_cabecalho))
+    except:
+        ##### ADICIONAR LOG DE ERRO ###
+        pass
 
     return dict_diagrama
 
@@ -165,7 +176,7 @@ def funcao_gera_dicionario_motores(os_p_num, sub_area_nome, rev_lc_origem, dict_
             dict_info[tag_motor].update(dict_cabecalho_resul)
 
             # ****************************** DICIONÁRIO PAINEL ALIMENTADOR:
-            dict_info[tag_motor].update(aux_gera_dicionario_painel_alimentador(os_id, area_id, rev_lc_origem, 'ALIMENTAÇÃO MOTORES'))
+            dict_info[tag_motor].update(aux_gera_dicionario_painel_alimentador(os_id, area_id, rev_lc_origem, ['ALIMENTAÇÃO MOTORES']))
 
         atualiza_folha_cabecalho(num_folha)
         return dict_info
@@ -366,14 +377,15 @@ def funcao_gera_dicionario_feeder_orig(os_p_num, sub_area_nome, rev_lc_origem, d
         #dict_info[tipo_setup_orig].update(aux_gera_dicionario_painel_carga_e_alimentador(os_id, maior_rev, rev_lc_origem, 'ALIMENTAÇÃO DE PAINÉIS'))
 
         if tipo_eqp_origem == 'TR':
-            tipo_cabo = 'ALIMENTAÇÃO DE PAINÉIS'
+            tipo_cabo = ['ALIMENTAÇÃO DE PAINÉIS']
             dict_info[tipo_setup_orig][tipo_setup_orig].update(encontra_infos_trafo(origem, os_id))
+            dict_info[tipo_setup_orig].update(aux_gera_dicionario_painel_alimentador(os_id, area_id, rev_lc_origem, tipo_cabo))
         if tipo_eqp_origem == 'PN':
             #dict_info = {'PAINEL': {'PAINEL': {}}}
             dict_info[tipo_setup_orig].update(encontra_infos_painel(rev_lc_origem, os_id, maior_rev))
             dict_info[tipo_setup_orig].update(encontra_cabo_painel_painel(origem, rev_lc_origem, os_id, maior_rev))
-            tipo_cabo = 'ALIMENTAÇÃO MOTORES'
-        dict_info[tipo_setup_orig].update(aux_gera_dicionario_painel_alimentador(os_id, area_id, rev_lc_origem, tipo_cabo))
+            tipo_cabo = ['ALIMENTAÇÃO MOTORES', 'ALIMENTAÇÃO DE PAINÉIS']
+            dict_info[tipo_setup_orig].update(aux_gera_dicionario_painel_alimentador(os_id, area_id, origem, tipo_cabo))
         atualiza_folha_cabecalho(3)
         global folha_cabecalho
         num_folha = folha_cabecalho
@@ -684,8 +696,9 @@ def aux_gera_dicionario_painel_alimentador(os_id, area_id, rev_lc_origem, tipo_d
         {'PAINEL_ALIMENTADOR': {'TAG_PAINEL': tag do painel,
                                 'COL&GAV': gaveta na origem}}
     """
+
     try:
-        qs_rev_lc = TbRevisaoListaCabos.objects.filter(tb_rev_lc_nome_aba=tipo_destino,
+        qs_rev_lc = TbRevisaoListaCabos.objects.filter(tb_rev_lc_nome_aba__in=tipo_destino,
                                                        tb_rev_lc_origem=rev_lc_origem,
                                                        tb_rev_lc_id_os=os_id,
                                                        tb_rev_lc_id_area=area_id).first()

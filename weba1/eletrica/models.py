@@ -1684,3 +1684,16 @@ class TbDiagramaInterligacaoBorne(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_diagrama_interligacao_borne'
+
+
+class TbCoordenadasInsercaoBornes(models.Model):
+    tb_cib_id = models.AutoField(primary_key=True)
+    tb_cib_eqp = models.CharField(max_length=100)
+    tb_cib_origem_x = models.CharField(max_length=10)
+    tb_cib_origem_y = models.CharField(max_length=10)
+    tb_cib_destino_x = models.CharField(max_length=10)
+    tb_cib_destino_y = models.CharField(max_length=10)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_coordenadas_insercao_bornes'

@@ -26,6 +26,8 @@ def funcao_dwg_diagram_inter(self, dict_diagrama, path_to_save, file_capa, file_
         dict_diagrama -> Dicionário com dados dos blocos. (Dicionário)
         path_to_save -> String com o caminho onde deve ser salvo o DWG. (String)
     """
+
+
     quantidade_paginas = len(dict_diagrama) + 2
 
     if not debug:
@@ -33,18 +35,18 @@ def funcao_dwg_diagram_inter(self, dict_diagrama, path_to_save, file_capa, file_
         progress.set_progress(1, 3, 'Iniciando geração')
 
     pagina_atual = 2
+
+    ######## ABERTURA DO CAD
     acad_obj = CadControl().win32
     sleep(3)
-    if not debug:
-        progress = ProgressRecorder(funcao_dwg_diagram_inter)
-        progress.set_progress(2, 3, 'parte 2')
+
+
+
     try:
         for destino in dict_diagrama:
-            if destino == 'HOLD-1':
-                print()
             pagina_atual = pagina_atual + 1
-            #if not debug:
-            #    progress.set_progress(pagina_atual, quantidade_paginas, f'Gerando folha {pagina_atual} de {quantidade_paginas}')
+            if not debug:
+                progress.set_progress(pagina_atual, quantidade_paginas, f'Gerando folha {pagina_atual} de {quantidade_paginas}')
 
             # CONDIÇÃO TEMPORARIA:
             for info_dict_dest in dict_diagrama[destino]:
@@ -61,26 +63,57 @@ def funcao_dwg_diagram_inter(self, dict_diagrama, path_to_save, file_capa, file_
             ModelSpace = acad_obj.ActiveDocument.ModelSpace
             ###### INSERIR DADOS DO CAD ######
             funcao_aux_inserir_dados_autocad(ModelSpace, dict_diagrama[destino])
+
+
             ###### INSERIR BLOCOS E PREENCHER COM DEMAIS DADOS ######
             aux_cad_insere_blocos_acessorios_motores(ModelSpace, dict_diagrama[destino])
-
             nome_final = dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE']
             num_folha = dict_diagrama[destino]['Titulo_tipico']['FOLHA']
             caminho_final = fr'{path_to_save}\{nome_final} - F{num_folha}'
-            ### INSERIR LOGO A1 #########
-            inserir_logo(-184.9999, 10.0000, file_logo_a1, ModelSpace)
-            ### INSERIR LOGO CLIENTE #######
-            inserir_logo(-162.7500, 10.0000, file_logo_cliente, ModelSpace)
+
+
+            try:
+                ### INSERIR LOGO A1 #########
+                inserir_logo(-184.9999, 10.0000, file_logo_a1, ModelSpace)
+
+            except:
+                #### INSERIR LOG DE ERRO, NÃO FOI INSERIDO LOGO DA A1
+                pass
+
+            try:
+                ### INSERIR LOGO CLIENTE #######
+                inserir_logo(-162.7500, 10.0000, file_logo_cliente, ModelSpace)
+            except:
+                #### INSERIR LOG DE ERRO, NÃO FOI INSERIDO LOGO DO CLIENTE A1
+                pass
 
             ###### SALVAR ARQUIVO #####
             acad_obj.ActiveDocument.SaveAs(caminho_final)
             sleep(2)
+
+            ###### FECHAR ARQUIVO #####
             acad_obj.ActiveDocument.Close()
             sleep(2)
 
-        inserir_nova_pagina(file_capa, path_to_save, dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE'], 1)
-        inserir_nova_pagina(file_indice, path_to_save, dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE'], 2)
-        funcao_aux_deletar_arquivos_bak(path_to_save)
+
+
+
+        try:
+            inserir_nova_pagina(file_indice, path_to_save, dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE'], 2)
+        except:
+            #### INSERIR LOG DE ERRO, NÃO FOI INSERIDO INDICE
+            pass
+
+        try:
+            ###### INCLUSÃO DE CAPA E INDICE #######
+            inserir_nova_pagina(file_capa, path_to_save, dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE'], 1)
+            funcao_aux_deletar_arquivos_bak(path_to_save)
+        except:
+            #### INSERIR LOG DE ERRO, NÃO FOI INSERIDO CAPA
+            pass
+
+
+
     except Exception as e:
         print(e)
 
