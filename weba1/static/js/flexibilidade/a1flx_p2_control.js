@@ -45,6 +45,7 @@ var InfoImportsOS;
 var InfoImportsAgenda;
 var UsuariosAdminOS;
 window.onload = async function () {
+    $("#style_switcher").hide();
     $('#ArquivoUploadInputExcelPrimarios').attr('accept', ".xlsx");
     OS = $("#OS").html();
     if (await CheckOSReadOnly() == true)

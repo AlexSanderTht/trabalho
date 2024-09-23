@@ -1228,8 +1228,145 @@ class A1FlexControleOSView(View):
             ActiveSO.tb_faso_meta_qualidade = IndicadorQualidade
             ActiveSO.tb_faso_meta_frequencia = FrequenciaMinima
             ActiveSO.save()
+        elif Operacao == 'AtualizarAtividades':
+            # TODO:
+            # [X] Verificar se valores são números e positivos
+            # [X] Verificar se o número de atividades selecionadas é maior ou igual ao número de atividades desenvolvidas
 
+
+            IDOSActive = request.POST.get('IDOSActive')
+
+            try:
+                # Tenta converter os valores para inteiro
+                meta_criterios = int(request.POST.get('metaCriterios'))
+                meta_estudos = int(request.POST.get('metaEstudos'))
+                meta_lista_molas = int(request.POST.get('metaListaMolas'))
+                meta_lista_linhas = int(request.POST.get('metaListaLinhas'))
+                meta_lista_juntas = int(request.POST.get('metaListaJuntas'))
+                meta_memoriais = int(request.POST.get('metaMemoriais'))
+            
+            except ValueError:
+                return JsonResponse({'error': 'Só é aceito numeros inteiros maiores que zero'}, status=400)
+
+            erro = False
+            erros = []
+
+
+            # Checando se são números inteiros são de fato inteiros e positivos
+            if not(isinstance(meta_criterios, int) and meta_criterios >= 0):
+                erro = True
+                erros.append('criterios')
+                                
+            if not(isinstance(meta_estudos, int) and meta_estudos >= 0):
+                erro = True
+                erros.append('estudos')
+
+            if not(isinstance(meta_lista_molas, int) and meta_lista_molas >= 0):
+                erro = True
+                erros.append('listaMolas')
+
+            if not(isinstance(meta_lista_linhas, int) and meta_lista_linhas >= 0):
+                erro = True
+                erros.append('indiceLinhas')
+
+            if not(isinstance(meta_lista_juntas, int) and meta_lista_juntas >= 0):
+                erro = True
+                erros.append('listaJuntas')
+
+            if not(isinstance(meta_memoriais, int) and meta_memoriais >= 0):
+                erro = True
+                erros.append('memorial')
+
+            if erro:
+                # Caso algum dos itens falhe na checagem anterior                
+                return JsonResponse({'error': erros}, status=400)
+            
+            else:
+
+                ActiveSO = TbFlexActiveSO.objects.get(tb_faso_id=IDOSActive)
+                atividades = TbAtividadesFlex.objects.filter(tb_atvflex_os=ActiveSO.tb_faso_os, tb_atvflex_revisao=0) #  Só queremos a primeira revisão "tb_atvflex_revisao=0" para trazer valores únicos
+
+                # Contagem de quantas atividades já foram desenvolvidas até o momento.
+
+                id_criterios = [15, 19]
+                id_estudos = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 20]
+                id_lista_molas  = [17, 21]
+                id_lista_linhas = [13, 22]
+                id_lista_juntas = [16, 23]
+                id_memoriais = [18, 24]
+
+                numero_criterios = 0
+                numero_estudos = 0
+                numero_lista_molas = 0
+                numero_lista_linhas = 0
+                numero_lista_juntas = 0
+                numero_memoriais = 0
+
+                for item in atividades:
+                    if item.tb_atvflex_identificador.tb_atv_ident_id in id_criterios:
+                        numero_criterios += 1
+                        continue
+
+                    elif item.tb_atvflex_identificador.tb_atv_ident_id in id_estudos:
+                        numero_estudos += 1
+                        continue
+
+                    elif item.tb_atvflex_identificador.tb_atv_ident_id in id_lista_molas:
+                        numero_lista_molas += 1
+                        continue
+
+                    elif item.tb_atvflex_identificador.tb_atv_ident_id in id_lista_linhas:
+                        numero_lista_linhas += 1
+                        continue
+
+                    elif item.tb_atvflex_identificador.tb_atv_ident_id in id_lista_juntas:
+                        numero_lista_juntas += 1
+                        continue
+
+                    elif item.tb_atvflex_identificador.tb_atv_ident_id in id_memoriais:
+                        numero_memoriais += 1
+                
+                if meta_criterios < numero_criterios:
+                    erro = True
+                    erros.append('criterios')
+
+                if meta_estudos < numero_estudos:
+                    erro = True
+                    erros.append('estudos')
+
+                if meta_lista_molas < numero_lista_molas:
+                    erro = True
+                    erros.append('listaMolas')
+
+                if meta_lista_linhas < numero_lista_linhas:
+                    erro = True
+                    erros.append('indiceLinhas')
+
+                if meta_lista_juntas < numero_lista_juntas:
+                    erro = True
+                    erros.append('listaJuntas')
+
+                if meta_memoriais < numero_memoriais:
+                    erro = True
+                    erros.append('memorial')
+
+                if erro:
+                    # Caso algum dos itens falhe na checagem anterior                
+                    return JsonResponse({'error': erros}, status=400)
+
+                else:
+
+                    ActiveSO.tb_faso_meta_criterios = meta_criterios
+                    ActiveSO.tb_faso_meta_estudos = meta_estudos
+                    ActiveSO.tb_faso_meta_lista_molas = meta_lista_molas
+                    ActiveSO.tb_faso_meta_lista_linhas = meta_lista_linhas
+                    ActiveSO.tb_faso_meta_lista_juntas = meta_lista_juntas
+                    ActiveSO.tb_faso_meta_memoriais = meta_memoriais
+                    ActiveSO.save()
+                    return JsonResponse({'response': 'Novas metas cadastradas'}, status=200)
+                
         return JsonResponse({'response': 'Response!'})
+
 
 class A1FlexReq(View):
     """

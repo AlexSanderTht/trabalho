@@ -373,12 +373,12 @@
 </style>
 <p hidden id="OS">{{os}}</p>
 <p hidden id="usuarioatual">{{usuarioatual}}</p>
-<div class="row">
-    <div class="col-5 mx-auto text-center">
+<div class="row mx-auto" style="margin-top: 1.8rem; height: fit-content">
+    <div class="col-4 mx-auto text-center" style="margin-left: 15px;">
         <h3 class="display-8" id="tituloos"><b>OS{{ os }}</b></h3>
     </div>
-    <div class="col-7">
-        <div class="row justify-content-end">
+    <div class="col">
+        <div class="row justify-content-end" style="margin-right: 15px;">
             <a href="/app/flexibilidade/sistemas/admin/{{os}}">
                 <button type="button" id="BotaoAdmin" class="subscribe btn btn-danger" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; margin-right: 5px; height: 34px; margin-top: 2px;display: none;">
                     Administração
@@ -386,11 +386,11 @@
             </a>
             <a href="/app/flexibilidade/sistemas/outrasativ/{{os}}">
                 <button type="button" id="BotaoOutrosTiposAtividades" class="subscribe btn btn-info" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; margin-right: 5px; height: 34px; margin-top: 2px;display: none;">
-                    Controle - Outros Tipos de Atividade
+                    Controle - Outras Atividades
                 </button>
             </a>
             <a href="/app/flexibilidade/sistemas/cadastrar/{{os}}">
-                <button type="button" id="BotaoCadastrarSistemas" class="subscribe btn btn-warning" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; margin-right: 5em; height: 34px; margin-top: 2px;display: none;">
+                <button type="button" id="BotaoCadastrarSistemas" class="subscribe btn btn-warning" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; height: 34px; margin-top: 2px;display: none;">
                     Cadastrar Sistemas
                 </button>
             </a>
@@ -398,13 +398,13 @@
     </div>
 </div>
 <center><div class="loadergb" id="loader"></div></center>
-<div class="row" id="LinhaSistemas" style="display: none">
-    <div class="" style="margin-left: 20px; margin-right: 20px">
+<div class="row mx-auto" id="LinhaSistemas" style="display: none">
+    <div class="" style="margin-left: 15px; margin-right: 15px">
         <div id="nav-tab-card" class="tab-pane fade show active col-12">
             <div id="nav-tab-card" class="tab-pane fade show active col-12">
-                <div style="color: #343a40; max-width: 90vw; max-height: 82vh; overflow: visible; font-size: 24px; background-color: #c2c8c6; text-align: center; border-left: 2px solid gray; border-right: 2px solid gray; border-top: 2px solid gray; margin-left: -15px; margin-right: -15px "><b>Sistemas</b></div>
+                <div style="color: #343a40; max-height: 82vh; overflow: visible; font-size: 24px; background-color: #c2c8c6; text-align: center; border-left: 2px solid gray; border-right: 2px solid gray; border-top: 2px solid gray; margin-left: -15px; margin-right: -15px "><b>Sistemas</b></div>
             </div>
-            <div id="TabelaSistemas" style="max-width: 90vw; max-height: 82vh; overflow: visible; font-size: 12px; padding: 2px;"></div>
+            <div id="TabelaSistemas" style="max-height: 82vh; overflow: visible; font-size: 12px; padding: 2px;"></div>
             <center>
                 <div class="row" style="width: 225px;">
                     <div class="col divBtn" title="Mostrar/Esconder Identificação"><button class="btnTabela" id="BtnIdentificacao" onclick="MostrarEsconderID(this)">ID</button></div>
@@ -455,13 +455,13 @@
         </tfoot>
     </table>
 </div>-->
-<div class="row" style="margin-top: 25px; margin-bottom: 200px; display: none" id="LinhaLinhas">
-    <div class="" style="margin-left: 20px; margin-right: 20px; ">
+<div class="row mx-auto" style="margin-top: 25px; display: none" id="LinhaLinhas">
+    <div class="" style="margin-left: 15px; margin-right: 15px; ">
         <div id="nav-tab-card" class="tab-pane fade show active col-12">
-            <div style="color: #343a40; max-width: 90vw; max-height: 82vh; overflow: visible; font-size: 24px; background-color: #c2c8c6; text-align: center; border-left: 2px solid gray; border-right: 2px solid gray; border-top: 2px solid gray "><b>Linhas</b></div>
+            <div style="color: #343a40; max-height: 82vh; overflow: visible; font-size: 24px; background-color: #c2c8c6; text-align: center; border-left: 2px solid gray; border-right: 2px solid gray; border-top: 2px solid gray "><b>Linhas</b></div>
         </div>
         <div id="nav-tab-card" class="tab-pane fade show active col-12">
-            <div id="TabelaLinhas" style="max-width: 90vw; max-height: 82vh; overflow: visible; font-size: 12px; padding: 2px"></div>
+            <div id="TabelaLinhas" style="max-height: 82vh; overflow: visible; font-size: 12px; padding: 2px"></div>
         </div>
     </div>
 </div>
