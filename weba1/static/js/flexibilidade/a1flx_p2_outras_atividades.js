@@ -20,6 +20,7 @@ var HourPersonAtividade;
 var UserAtual;
 var SistemasOS;
 window.onload = async function () {
+    $("#style_switcher").hide();
     OS = $("#OS").html();
     if (await CheckOSReadOnly() == true)
     {
@@ -376,7 +377,7 @@ async function AtualizarDisponibilidadeModelo3DAtividade(IDAtividade)
         InputDisponibilidade.classList.remove("InputDisponibilidade3DNAO")
         InputDisponibilidade.classList.add("InputDisponibilidade3DSIM")
         var Identificador = RetornaIdentificador(AtividadeFlex.tb_atvflex_identificador);
-        var IdentSerial = Identificador.tb_atv_ident_identif + ('000' + AtividadeFlex.tb_atvflex_serialnumber).substr(-3)
+        var IdentSerial = Identificador.tb_atv_ident_identif + ('000' + AtividadeFlex.tb_atvflex_serialnumber).slice(-3)
         var Link = `/app/flexibilidade/DetalhesSistemaID/${AtividadeFlex.tb_atvflex_id_inim}/`
         document.getElementById("BotaoAcessarReport3D").onclick = function () { window.open(Link, '_blank') }
         
@@ -403,7 +404,7 @@ async function MostrarModalArquivosAtividades(IDAtividade)
     AtualizarDisponibilidadeModelo3DAtividade(IDAtividade);
     document.getElementById("BotaoEnviarReport").dataset.idativ = IDAtividade;
     var Identificador = RetornaIdentificador(AtividadeFlex.tb_atvflex_identificador);
-    var IdentSerial = Identificador.tb_atv_ident_identif + ('000' + AtividadeFlex.tb_atvflex_serialnumber).substr(-3)
+    var IdentSerial = Identificador.tb_atv_ident_identif + ('000' + AtividadeFlex.tb_atvflex_serialnumber).slice(-3)
     $("#TituloModalReportSistema").html(`${IdentSerial}_R${AtividadeFlex.tb_atvflex_revisao} - Arquivos`)
     $("#ModalArquivosAtividades").modal('show')
     await CarregarTabelaArquivos(IDAtividade);
@@ -814,9 +815,88 @@ async function CriarTabelaAtividades()
     DadosDetalhesAtividades = []
     for (var i = 0; i < AtividadesFlex.length; i++)
     {
+        // Lógica para atualizar o identificador das atividades criadas antes da revisão 9 da A1-002-ITE-020.
+        // Exemplo:
+        // DE (Atividade antiga)                            -->      PARA (nova atividade)
+        // G - Planejamento                                 -->      E - Estudos
+        // G - Contratação de apoio externo                 -->      E - Estudos
+        // G - Estimativas extra-escopos                    -->      E - Estudos
+        // R - Reunião de kick-off                          -->      E - Estudos
+        // R - Reunião técnica                              -->      E - Estudos
+        // R - Reunião semanal                              -->      E - Estudos
+        // E - Estudo - Layout                              -->      E - Estudos
+        // E - Estudo - Estimativa cargas                   -->      E - Estudos
+        // E - Estudo - Critérios, consultoria, pesquisa    -->      E - Estudos
+        // A - Apoio time de projeto                        -->      E - Estudos
+        // A - Verificação de sistemas                      -->      E - Estudos
+        // A - Análise visual                               -->      E - Estudos
+        // F - Análise de elementos finitos                 -->      E - Estudos
+        // I - Índice de linhas para análise de flex        -->      I - Índice de Linhas para Análise de Flexibilidade
+        // D - Critérios de flexibilidade                   -->      C - Critérios
+        // D - Lista de juntas de expansão                  -->      J - Lista de Juntas de Expansão
+        // D - Lista de suportes mola                       -->      H - Lista de Suportes de Mola
+        // D - Memorial de cálculo                          -->      M - Memorial de Cálculo
+        let testVar = AtividadesFlex[i].tb_atvflex_identificador
+        let identificador_novo = null
+        if (testVar == 1 ||
+            testVar == 2 ||
+            testVar == 3 ||
+            testVar == 4 ||
+            testVar == 5 ||
+            testVar == 6 ||
+            testVar == 7 ||
+            testVar == 8 ||
+            testVar == 9 ||
+            testVar == 10 ||
+            testVar == 11 ||
+            testVar == 12 ||
+            testVar == 14){
+            identificador_novo = 20
+            
+        } else if (AtividadesFlex[i].tb_atvflex_identificador == 13){
+            identificador_novo = 22
+            
+        } else if (AtividadesFlex[i].tb_atvflex_identificador == 15){
+            identificador_novo = 19
+            
+        } else if (AtividadesFlex[i].tb_atvflex_identificador == 16){
+            identificador_novo = 23
+            
+        } else if (AtividadesFlex[i].tb_atvflex_identificador == 17){
+            identificador_novo = 21
+            
+        } else if (AtividadesFlex[i].tb_atvflex_identificador == 18){
+            identificador_novo = 24
+        }
+        
+        
         var Identificador = RetornaIdentificador(AtividadesFlex[i].tb_atvflex_identificador);
-        var IdentSerial = Identificador.tb_atv_ident_identif + ('000' + AtividadesFlex[i].tb_atvflex_serialnumber).substr(-3)
+        var IdentSerial = Identificador.tb_atv_ident_identif + ('000' + AtividadesFlex[i].tb_atvflex_serialnumber).slice(-3)
         var Tipo = Identificador.tb_atv_ident_descritivo;
+        
+        if (identificador_novo) {
+            var Identificador_rev9_ITE020 = RetornaIdentificador(identificador_novo)
+            IdentSerial += (`* (${Identificador_rev9_ITE020.tb_atv_ident_identif})`)
+            $('#RodapeAtividades').html("* Atividades criadas antes da Revisão 9 da A1-002-ITE-020.").prop("title",
+                ` 
+                Exemplo:
+                DE (Atividade antiga)                             -->      PARA (nova atividade)
+                _______________________________________________________________________________
+                G - Contratação de apoio externo                  -->      E - Estudos
+                R - Reunião semanal                               -->      E - Estudos
+                E - Estudo - Estimativa cargas                    -->      E - Estudos
+                E - Estudo - Critérios, consultoria, pesquisa     -->      E - Estudos
+                A - Verificação de sistemas                       -->      E - Estudos
+                F - Análise de elementos finitos                  -->      E - Estudos
+                D - Critérios de flexibilidade                    -->      C - Critérios
+                D - Lista de juntas de expansão                   -->      J - Lista de Juntas de Expansão
+                D - Lista de suportes mola                        -->      H - Lista de Suportes de Mola
+                D - Memorial de cálculo                           -->      M - Memorial de Cálculo
+                `)
+
+            Tipo = Identificador_rev9_ITE020.tb_atv_ident_descritivo
+        }
+
         var Titulo = AtividadesFlex[i].tb_atvflex_titulo;
         var Rev = AtividadesFlex[i].tb_atvflex_revisao;
         var DataInicio = AtividadesFlex[i].tb_atvflex_dt_inicio;
@@ -876,15 +956,14 @@ async function CriarTabelaAtividades()
             "exp": exp,
             "f1": f1,
             "StatusAtual": StatusAtual
-        })
-            
+        })            
         
     }
 
 
     var myTableDiv = document.getElementById("TabelaAtividades");
     myTableDiv.innerHTML = "";
-    var fieldTitlesIdentificacao = ["Identificador", "Tipo", "Título", "Revisão"]
+    var fieldTitlesIdentificacao = ["Identificador", "Revisão", "Tipo", "Título"]
     var fieldTitlesDatas = ["Iniciado", "Finalizado"]
     var fieldTitlesHoras = []
     for (var i = 0; i < Usuarios.length; i++) {
@@ -909,6 +988,7 @@ async function CriarTabelaAtividades()
     thIdentificacao.style.backgroundColor = CorIdentificacao
     thIdentificacao.style.color = 'white';
     thIdentificacao.style.fontSize = "16px"
+    thIdentificacao.style.maxWidth = '60vw'
     thIdentificacao.style.fontWeight = "bold"
     thIdentificacao.classList.add("Identificacao")
     thead.appendChild(thIdentificacao)
@@ -918,7 +998,8 @@ async function CriarTabelaAtividades()
     thDatas.colSpan = fieldTitlesDatas.length
     thDatas.style.backgroundColor = CorDatas
     thDatas.style.color = 'white';
-    thDatas.style.fontSize = "16px"
+    thDatas.style.fontSize = "16px" 
+    thDatas.style.maxWidth = '10vw'
     thDatas.style.fontWeight = "bold"
     thDatas.classList.add("Datas")
     thead.appendChild(thDatas)
@@ -929,6 +1010,7 @@ async function CriarTabelaAtividades()
     thHoras.style.backgroundColor = CorHoras
     thHoras.style.color = 'white';
     thHoras.style.fontSize = "16px"
+    thHoras.style.maxWidth = '30vw'
     thHoras.style.fontWeight = "bold"
     thHoras.classList.add("Horas")
     thead.appendChild(thHoras)
@@ -939,6 +1021,7 @@ async function CriarTabelaAtividades()
     thTecnico.style.backgroundColor = CorTecnico
     thTecnico.style.color = 'white';
     thTecnico.style.fontSize = "16px"
+    thTecnico.style.maxWidth = '50vw'
     thTecnico.style.fontWeight = "bold"
     thTecnico.classList.add("Tecnico")
     thead.appendChild(thTecnico)
@@ -949,6 +1032,7 @@ async function CriarTabelaAtividades()
     thStatus.style.backgroundColor = CorStatus
     thStatus.style.color = 'white';
     thStatus.style.fontSize = "16px"
+    thStatus.style.maxWidth = '30vw'
     thStatus.style.fontWeight = "bold"
     thStatus.classList.add("Status")
     thead.appendChild(thStatus)
@@ -1010,7 +1094,7 @@ async function CriarTabelaAtividades()
     var tableBody = document.createElement('TBODY');
     tableBody.classList.add("tbodyTab")
     table.appendChild(tableBody);
-    tableBody.setAttribute("style", "max-height: 300px; overflow-y: scroll;");
+    tableBody.setAttribute("style", "max-height: 70vh; overflow-y: scroll;");
 
     if (DadosDetalhesAtividades.length == 0) {
         var tr = document.createElement('TR');
@@ -1050,6 +1134,11 @@ async function CriarTabelaAtividades()
         tdIdentSerial.classList.add("Identificacao")
         tdIdentSerial.appendChild(document.createTextNode(DadosDetalhesAtividades[i]["IdentSerial"]));
         tr.appendChild(tdIdentSerial);
+        
+        var tdRevisao = document.createElement('TD');
+        tdRevisao.classList.add("Identificacao")
+        tdRevisao.appendChild(document.createTextNode(DadosDetalhesAtividades[i]["Revisao"]));
+        tr.appendChild(tdRevisao);
 
         var TdTipo = document.createElement('TD');
         var TxtTipo = ""
@@ -1080,12 +1169,6 @@ async function CriarTabelaAtividades()
         DivTitulo.style.whiteSpace = "nowrap"
         TdTitulo.appendChild(DivTitulo);
         tr.appendChild(TdTitulo);
-
-
-        var tdRevisao = document.createElement('TD');
-        tdRevisao.classList.add("Identificacao")
-        tdRevisao.appendChild(document.createTextNode(DadosDetalhesAtividades[i]["Revisao"]));
-        tr.appendChild(tdRevisao);
 
         var tdDataInicio = document.createElement('TD');
         var TxtDataInicio = ""
@@ -1287,7 +1370,7 @@ async function MostrarModalVinculosAtividades(idAtividade)
     }
     
     var Identificador = RetornaIdentificador(AtividadeFlex.tb_atvflex_identificador);
-    var IdentSerial = Identificador.tb_atv_ident_identif + ('000' + AtividadeFlex.tb_atvflex_serialnumber).substr(-3)
+    var IdentSerial = Identificador.tb_atv_ident_identif + ('000' + AtividadeFlex.tb_atvflex_serialnumber).slice(-3)
     $("#TituloModalVinculoAtividades").html(`${IdentSerial}_R${AtividadeFlex.tb_atvflex_revisao} - Vínculos`)
     await CarregarTabelaVinculos(idAtividade);
     $("#ModalVinculosAtividades").modal('show');
@@ -1560,9 +1643,12 @@ async function ModalAtividade(elemento)
     $("#ErrosTecnico").html("")
     $("#SelectIdentificadorAtiv").empty();
     for (var i = 0; i < Identificadores.length; i++) {
-        var o = new Option(Identificadores[i].tb_atv_ident_descritivo, Identificadores[i].tb_atv_ident_id);
-        $(o).html(Identificadores[i].tb_atv_ident_identif + " - " + Identificadores[i].tb_atv_ident_descritivo);
-        $("#SelectIdentificadorAtiv").append(o);
+        if (Identificadores[i].tb_atv_ident_id >= 19) {
+            // Lógica para apresentar somente as atividades a partir do id 19. Isto é, as atividades de acordo com a revisão 9 da A1-002-ITE-020.
+            var o = new Option(Identificadores[i].tb_atv_ident_descritivo, Identificadores[i].tb_atv_ident_id);
+            $(o).html(Identificadores[i].tb_atv_ident_identif + " - " + Identificadores[i].tb_atv_ident_descritivo);
+            $("#SelectIdentificadorAtiv").append(o);
+        }
 
     }
 
@@ -1617,7 +1703,7 @@ async function ModalAtividade(elemento)
         $("#ModalHoras").show();
         var AtividadeFlex = RetornaAtividade(IDAtiv);
         var DadosIdentificador = RetornaIdentificador(AtividadeFlex.tb_atvflex_identificador);
-        var Identificador = DadosIdentificador.tb_atv_ident_identif + ('000' + AtividadeFlex.tb_atvflex_serialnumber).substr(-3) + "_R" + AtividadeFlex.tb_atvflex_revisao;
+        var Identificador = DadosIdentificador.tb_atv_ident_identif + ('000' + AtividadeFlex.tb_atvflex_serialnumber).slice(-3) + "_R" + AtividadeFlex.tb_atvflex_revisao;
         document.getElementById("TituloModalAtividade").dataset.idativ = IDAtiv;
         $("#IniciaisUsuario").html("Total Horas " + UserAtual.tb_per_initials);
         $("#TituloModalAtividade").html(Identificador + " - Editar Atividade")

@@ -783,6 +783,17 @@ class P2AtividadesFlex(viewsets.ModelViewSet):
         ObjsRetornar = TbAtividadesFlex.objects.filter(tb_atvflex_os=OS).order_by('tb_atvflex_identificador__tb_atv_ident_identif', 'tb_atvflex_serialnumber')
         return ObjsRetornar
 
+class P2AtividadesFlexControlOS(viewsets.ModelViewSet):
+    # Para mostrar o número de atividades já criadas na OS
+    serializer_class = P2AtividadeFlexControlOSSerializer
+    def get_queryset(self):
+
+        NUMOS = self.request.query_params.get('os')
+        OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
+        Atividades = TbAtividadesFlex.objects.filter(tb_atvflex_os=OS, tb_atvflex_revisao=0) #  Só queremos a primeira revisão "tb_atvflex_revisao=0" para trazer valores únicos
+    
+        return Atividades
+
 class P2StatusAtividadeFlex(viewsets.ModelViewSet):
     serializer_class = P2StatusAtividadeFlexSerializer
     def get_queryset(self):
