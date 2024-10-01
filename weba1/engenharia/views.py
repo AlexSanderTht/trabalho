@@ -203,8 +203,15 @@ class A1Recognize(View):
             if obj_user.exists():
                 i['tb_local_map_type'] = 'exists'
                 i['tb_local_map_user_ldap'] = obj_user.first().tb_local_user_id_per.tb_per_id_ldap
+                i['first_name'] = obj_user.first().tb_local_user_id_per.tb_per_id_ldap.split('.')[0]
+                i['last_name'] = obj_user.first().tb_local_user_id_per.tb_per_id_ldap.split('.')[1]
             else:
-                i['tb_local_map_type'] = 'new'
+                if i['tb_local_map_reservado'] == 'RESERVADO':
+                    i['tb_local_map_type'] = 'reservado'
+                elif i['tb_local_map_reservado'] == 'TERCEIRO':
+                    i['tb_local_map_type'] = 'terceiro'
+                else:
+                    i['tb_local_map_type'] = 'new'
 
         # Dados para preencher cartão de visualização
         total_cards = len(locais)
@@ -309,6 +316,24 @@ class A1RecognizeSaveNewCardManual(View):
             return JsonResponse({'success': 'Nova localização registrada com sucesso!'})
         except Exception as e:
             return JsonResponse({'error': f"Falha ao cadastrar localização. Erro: {str(e)}"})
+
+
+class ReservaTerceiro(View):
+    def get(self, request, numb_local):
+        try:
+            local_map = TbLocalMap.objects.filter(tb_local_map_count=numb_local)
+            reserva_terceiro = request.GET.get('type_reserva')
+            for obj in local_map:
+                if reserva_terceiro == 'TERCEIRO':
+                    obj.tb_local_map_reservado = 'TERCEIRO'
+                elif reserva_terceiro == 'RESERVADO':
+                    obj.tb_local_map_reservado = 'RESERVADO'
+                else:
+                    obj.tb_local_map_reservado = None
+                obj.save()
+            return JsonResponse({'response': 'Nova localização registrada com sucesso!'})
+        except Exception as e:
+            return JsonResponse({'response': f"Falha ao cadastrar localização. Erro: {str(e)}"})
 
 
 class A1RecognizeSaveLocal(View):

@@ -408,6 +408,7 @@ class TbLocalMap(models.Model):
     tb_local_map_height = models.IntegerField(blank=True, null=True)
     tb_local_map_main_width = models.IntegerField(blank=True, null=True)
     tb_local_map_main_height = models.IntegerField(blank=True, null=True)
+    tb_local_map_reservado = models.CharField(max_length=20, blank=True, null=True)
 
     class Meta:
         managed = False
