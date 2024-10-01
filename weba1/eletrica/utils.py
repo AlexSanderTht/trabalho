@@ -47,6 +47,7 @@ from .plano_de_corte import find_code_a1mat_registered, return_veia_in_cabo
 from materials.models import TbMaterial
 
 
+
 def return_list(tb, info=None):
     """
     Função que retorna as listas para completar os comboboxes com inputs no front-end.
@@ -1014,8 +1015,7 @@ def check_equip(row):
             else:
                 return TbProblemStatusPro.objects.get(
                     tb_psttp_cod=code_status_tag_change)  # Tag mudou nessa versão da planilha
-        return TbProblemStatusPro.objects.get(
-            tb_psttp_cod=code_status_no_equip_register)  # Não há equipametos com essa tag cadastrados no banco
+        return None   #TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_no_equip_register)  # Não há equipametos com essa tag cadastrados no banco
 
 
 def check_conection(row):
@@ -1039,8 +1039,7 @@ def check_conection(row):
     if EquipOrig:
         EquipOrig = EquipOrig[first_element_queryset]
     else:
-        return TbProblemStatusPro.objects.get(
-            tb_psttp_cod=code_status_no_link_register)  # Não há uma ligação cadastrada pois um dos equipamentos não está cadastrada
+        return None #TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_no_link_register)  # Não há uma ligação cadastrada pois um dos equipamentos não está cadastrada
 
     if EquipDest:
         EquipDest = EquipDest[first_element_queryset]
@@ -3488,12 +3487,15 @@ def create_cabos_in_os(self, osnum, area, debug=False):
     if not debug:
         progress.set_progress(2, 3, 'Limpando registros antigos')
     search_cabos_exists = TbListaCabos.objects.filter(
-        tb_lista_cabos_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs)
+        tb_lista_cabos_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs,
+        tb_lista_cabos_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea)
     if search_cabos_exists:
         for ObjListaCabos in search_cabos_exists:
             ObjListaCabos.delete()
     search_status_cabos_exists = TbStatusGeracaoCabo.objects.filter(
-        tb_st_gc_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs)
+        tb_st_gc_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs,
+        tb_st_gc_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea,
+    )
     if search_status_cabos_exists:
         for ObjStatusGCabos in search_status_cabos_exists:
             ObjStatusGCabos.delete()
@@ -4146,7 +4148,8 @@ def create_dict_calc_cabos_mt(ObjLig: TbLigacao, ObjConfigCCMt: TbConfigCalcCabo
                 'check_blind': bool(ObjConfigCCMt.tb_config_cc_mt_check_blind),
                 'icc_fase': ObjConfigCCMt.tb_config_cc_mt_icc_terra,
                 'tempo_icc': ObjConfigCCMt.tb_config_cc_mt_tempo_icc_terra,
-                'numero_condutores': ObjConfigCCMt.tb_config_cc_mt_numero_condutores
+                'numero_condutores': ObjConfigCCMt.tb_config_cc_mt_numero_condutores,
+                'id_lig': ObjLig.pk
             }
             return kwargs_func
         else:
@@ -4390,11 +4393,12 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao, dict_aux_lig={}):
                         ObjConfigCCMt = search_config_cc_mt[first_element_queryset]
                         kwargs_for_calc_cabos_mt = create_dict_calc_cabos_mt(ObjLig, ObjConfigCCMt)
                         if type(kwargs_for_calc_cabos_mt) == dict:
+
                             result_calc = calc_cabos_mt(rev_control=True, **kwargs_for_calc_cabos_mt)
                             if result_calc['status']:
                                 register_tb_lig_registros_saida(ObjLig, result_calc['data'], 'MT')
                                 ObjRegistroSaidaMt = cc_md.TbCalcCabosMtRegistroSaida.objects.get(pk=result_calc['data'])
-                                sec_calc = ObjRegistroSaidaMt.tb_calc_rs_mt_sec_nom
+                                sec_calc = ObjRegistroSaidaMt.tb_calc_rs_mt_sec_nom.tb_sec_nc_mm2
                                 sec_neutro = None
                                 sec_terra = None
                                 quant_sec = ObjRegistroSaidaMt.tb_calc_rs_mt_num_condutores
@@ -5067,8 +5071,8 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
     """
     TagsInArea = [ObjEqpSubArea.tb_eq_sub_area_tag for ObjEqpSubArea in
                   TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area=ObjArea)]
-    queryset_ligs = TbLigacao.objects.filter(tb_lig_id_dest_eq_ele__tb_eq_ele_id_os_p=ObjOs,
-                                             tb_lig_id_dest_eq_ele__tb_eq_ele_tag__in=TagsInArea)
+    queryset_ligs = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs,
+                                             tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea)
     all_alis_in_area = {ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_id_tc.tb_tc_f_nome: {} for ObjLig in queryset_ligs}
     for ObjLig in queryset_ligs:
         tipo_cabo_func = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_id_tc.tb_tc_f_nome
@@ -5453,8 +5457,8 @@ def get_datas_for_export_lc_pdms(ObjArea, ObjOs, only_cabos=False):
     """
     TagsInArea = [ObjEqpSubArea.tb_eq_sub_area_tag for ObjEqpSubArea in
                   TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area=ObjArea)]
-    queryset_ligs = TbLigacao.objects.filter(tb_lig_id_dest_eq_ele__tb_eq_ele_id_os_p=ObjOs,
-                                             tb_lig_id_dest_eq_ele__tb_eq_ele_tag__in=TagsInArea)
+    queryset_ligs = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs,
+                                             tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea)
     all_alis_in_area = {ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag: {} for ObjLig in queryset_ligs}
     for ObjLig in queryset_ligs:
         all_alis_in_area[ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag][ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_id_tc.tb_tc_f_sigla] = []
@@ -5471,7 +5475,7 @@ def get_datas_for_export_lc_pdms(ObjArea, ObjOs, only_cabos=False):
                 dict_append[key_circuito_export_lc_pdms] = ObjLcTags.tb_lc_tags_tag_cabo.replace(' ', '_')
                 dict_append[key_tipo_export_lc_pdms] = ObjLcTags.tb_lc_tags_isol
                 dict_append[key_class_isol_export_lc_pdms] = f'{ObjLcTags.tb_lc_tags_class_isol} kV'
-                dict_append[key_formacao_export_lc_pdms] = discover_formacao_cabo_exists(ObjLc.tb_lista_cabos_method_calc, ObjLig, pdms=True)
+                dict_append[key_formacao_export_lc_pdms] = ObjLcTags.tb_lc_tags_form_cabo #discover_formacao_cabo_exists(ObjLc.tb_lista_cabos_method_calc, ObjLig, pdms=True)
                 dict_append[key_sec_export_lc_pdms] = ObjLcTags.tb_lc_tags_sec_calc
                 dict_append[key_origem_export_lc_pdms] = origem
                 dict_append[key_destino_export_lc_pdms] = destino
@@ -5520,7 +5524,7 @@ def register_new_item_tip_force_control(dict_request):
                 obj.save()
                 return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - adicionado com sucesso!"}
 
-        elif dict_request['id_tabela'] == 'tipo_acessorio':
+        elif dict_request['id_tabela'] == 'tipo_componente':
             obj = TbTipicosForcaAcessorios.objects.filter(tb_acess_tip_identify=dict_request['caracter'])
             if obj.exists():
                 if dict_request['acao'] == 'add':
@@ -5620,10 +5624,10 @@ def register_new_item_tip_force_control(dict_request):
                                                       tb_dia_furo_caixa_tip_rosca=dict_request['aux'])
                 obj.save()
                 return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - adicionado com sucesso!"}
-        elif dict_request['id_tabela'] == 'tipo_conduite':
-            obj_acess = TbTipicosForcaAcessorios.objects.get(tb_acess_tip_identify=dict_request['aux'])
-            obj = TbTipicosForcaRoscaEletroduto.objects.filter(tb_rosca_elet_tip_indentify=dict_request['caracter'],
-                                                               tb_rosca_elet_tip_dependency=obj_acess.pk)
+        elif dict_request['id_tabela'] == 'tipo_rosca_ligacao_motor':
+            obj_acess = TbTipicosForcaAcessorios.objects.get(tb_acess_tip_identify=dict_request['aux']).pk
+            obj = TbTipicosForcaRoscaEletroduto.objects.filter(tb_rosca_elet_tip_identify=dict_request['caracter'],
+                                                               tb_rosca_elet_tip_dependency=obj_acess)
             if obj.exists():
                 if dict_request['acao'] == 'add':
                     obj = obj[0]
@@ -5636,14 +5640,38 @@ def register_new_item_tip_force_control(dict_request):
                     obj[0].delete()
                     return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - removido com sucesso!"}
             else:
-                obj = TbTipicosForcaRoscaEletroduto(tb_rosca_elet_tip_indentify=dict_request['caracter'],
+                obj = TbTipicosForcaRoscaEletroduto(tb_rosca_elet_tip_identify=dict_request['caracter'],
                                                     tb_rosca_elet_tip_desc=dict_request['desc'],
                                                     tb_rosca_elet_tip_dependency=obj_acess)
                 obj.save()
                 return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - adicionado com sucesso!"}
 
+        elif dict_request['id_tabela'] == 'componente_ligacao_equip':
+
+            obj_acess = TbTipicosForcaAcessorios.objects.get(tb_acess_tip_identify=dict_request['aux']).pk
+            obj = TbTipicosForcaMaterialEquip.objects.filter(tb_mat_equip_tip_identify=dict_request['caracter'],
+                                                               tb_mat_equip_tip_dependency=obj_acess)
+            if obj.exists():
+                if dict_request['acao'] == 'add':
+                    obj = obj[0]
+                    obj.tb_rosca_elet_tip_indentify = dict_request['caracter']
+                    obj.tb_rosca_elet_tip_desc = dict_request['desc']
+                    obj.tb_mat_equip_tip_dependency = obj_acess
+                    obj.save()
+                    return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - alterado com sucesso!"}
+                else:
+                    obj[0].delete()
+                    return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - removido com sucesso!"}
+            else:
+                obj = TbTipicosForcaMaterialEquip(tb_mat_equip_tip_identify=dict_request['caracter'],
+                                                    tb_mat_equip_tip_desc=dict_request['desc'],
+                                                    tb_mat_equip_tip_dependency=obj_acess)
+                obj.save()
+                return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - adicionado com sucesso!"}
+
         else:
-            obj = TbTipicosForcaTipoRosca.objects.filter(tb_tipo_rosca_tip_identify=dict_request['caracter'])
+            obj_acess = TbTipicosForcaAcessorios.objects.get(tb_acess_tip_identify=dict_request['aux']).pk
+            obj = TbTipicosForcaTipoRosca.objects.filter(tb_tipo_rosca_tip_motora=obj_acess, tb_tipo_rosca_tip_identify=dict_request['caracter'])
             if obj.exists():
                 if dict_request['acao'] == 'add':
                     obj = obj[0]
@@ -5658,7 +5686,7 @@ def register_new_item_tip_force_control(dict_request):
             else:
                 obj = TbTipicosForcaTipoRosca(tb_tipo_rosca_tip_identify=dict_request['caracter'],
                                               tb_tipo_rosca_tip_desc=dict_request['desc'],
-                                              tb_tipo_rosca_tip_motora=dict_request['carga_motora'])
+                                              tb_tipo_rosca_tip_motora=obj_acess)
                 obj.save()
                 return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - adicionado com sucesso!"}
 
@@ -5679,8 +5707,11 @@ def return_list_options_fill_front(dict_request):
              'value': i.tb_area_tip_desc}
             for i in TbTipicosForcaArea.objects.filter(tb_area_tip_motora=rule)]
 
-    elif dict_request['current_id'] == 'tipo_acessorio':
-        rule = 1 if dict_request['tipo_carga'] == 'MO' else 0
+    elif (dict_request['current_id'] == 'tipo_componente' or dict_request['current_id'] == 'tipo_componente_acessorios'):
+        if dict_request['current_id'] == 'tipo_componente_acessorios':
+            rule = 2 if dict_request['tipo_carga'] == 'MO' else 0
+        else:
+            rule = 1 if dict_request['tipo_carga'] == 'MO' else 0
         response = [
             {'title': f'{i.tb_acess_tip_identify} | {i.tb_acess_tip_desc}',
              'id': f'{i.tb_acess_tip_identify}|{i.tb_acess_tip_desc}|{i.tb_acess_tip_motora}',
@@ -5688,9 +5719,10 @@ def return_list_options_fill_front(dict_request):
              'value': i.tb_acess_tip_desc}
             for i in TbTipicosForcaAcessorios.objects.filter(tb_acess_tip_motora=rule)]
 
+
     elif dict_request['current_id'] == 'forma_alim':
         # Com o caractere 3 que indica a posição física da alimentação pega o id
-        rule = TbTipicosForcaAcessorios.objects.get(tb_acess_tip_identify=dict_request['code'][1]).pk
+        rule = TbTipicosForcaAcessorios.objects.get(tb_acess_tip_identify=dict_request['code'][1], tb_acess_tip_motora=1).pk
         response = [
             {'title': f'{i.tb_alim_tip_identify} | {i.tb_alim_tip_desc}',
              'id': f'{i.tb_alim_tip_identify}|{i.tb_alim_tip_desc}|{i.tb_alim_tip_dependency.tb_acess_tip_identify}',
@@ -5698,23 +5730,50 @@ def return_list_options_fill_front(dict_request):
              'value': i.tb_alim_tip_desc}
             for i in TbTipicosForcaAlim.objects.filter(tb_alim_tip_dependency=rule)]
 
-    elif dict_request['current_id'] == 'diametro_eletroduto':
+    elif (dict_request['current_id'] == 'tipo_rosca_ligacao_motor' or dict_request['current_id'] == 'tipo_rosca_ligacao_acessorios'):
+        teste = dict_request['code'][0]
+        if dict_request['current_id'] == 'tipo_rosca_ligacao_motor':
+            rule = TbTipicosForcaAcessorios.objects.get(tb_acess_tip_identify=dict_request['code'][1], tb_acess_tip_motora=1).pk
+        else:
+            rule = TbTipicosForcaAcessorios.objects.get(tb_acess_tip_identify=dict_request['code'][0], tb_acess_tip_motora=2).pk
         response = [
-            {'title': f'{i.tb_diameter_tip_identify} | {i.tb_diameter_tip_desc}',
-             'id': f'{i.tb_diameter_tip_identify}|{i.tb_diameter_tip_desc}',
-             'data-carga-motora': '',
-             'value': i.tb_diameter_tip_desc}
-            for i in TbTipicosForcaDiameterEletroduct.objects.all()]
+            {'title': f'{i.tb_rosca_elet_tip_identify} | {i.tb_rosca_elet_tip_desc}',
+             'id': f'{i.tb_rosca_elet_tip_identify}|{i.tb_rosca_elet_tip_desc}|{i.tb_rosca_elet_tip_dependency}',
+             'data-carga-motora': i.tb_rosca_elet_tip_dependency,
+             'value': i.tb_rosca_elet_tip_desc}
+            for i in TbTipicosForcaRoscaEletroduto.objects.filter(tb_rosca_elet_tip_dependency=rule)]
+        if dict_request['current_id'] == 'tipo_rosca_ligacao_motor' and dict_request['code'][1] == 'P':
+            funcao_verifica_roscas_eletroduto_disponiveis('PRENSA CABO', response, dict_request['code'][0], dict_request['os'])
+        if dict_request['current_id'] == 'tipo_rosca_ligacao_motor' and dict_request['code'][1] == 'B':
+            funcao_verifica_roscas_eletroduto_disponiveis('BUCHA ACABAMENTO', response, dict_request['code'][0], dict_request['os'])
+        if dict_request['current_id'] == 'tipo_rosca_ligacao_motor' and dict_request['code'][1] == 'F':
+            funcao_verifica_roscas_eletroduto_disponiveis('CONECTER ELETRODUTOS', response, dict_request['code'][0], dict_request['os'])
+        if dict_request['current_id'] == 'tipo_rosca_ligacao_motor' and dict_request['code'][1] == 'S':
+            funcao_verifica_roscas_eletroduto_disponiveis('CONECTER ELETRODUTOS', response, dict_request['code'][0], dict_request['os'])
+        #if dict_request['current_id'] == 'tipo_rosca_ligacao_acessorios' and dict_request['code'][0] == 'P':
+        #    funcao_verifica_roscas_eletroduto_disponiveis('PRENSA CABO', response, dict_request['code'][0], dict_request['os'])
+        #if dict_request['current_id'] == 'tipo_rosca_ligacao_acessorios' and dict_request['code'][0] == 'B':
+        #    funcao_verifica_roscas_eletroduto_disponiveis('BUCHA ACABAMENTO', response, dict_request['code'][0], dict_request['os'])
 
-    elif dict_request['current_id'] == 'material_acess':
+    elif (dict_request['current_id'] == 'material_acess' or dict_request['current_id'] == 'material_acess_acessorios'):
         # Com o caractere 3 que indica a posição física da alimentação pega o id
-        rule = TbTipicosForcaAcessorios.objects.get(tb_acess_tip_identify=dict_request['code'][1]).pk
+        if dict_request['current_id'] == 'material_acess':
+            rule = TbTipicosForcaAcessorios.objects.get(tb_acess_tip_identify=dict_request['code'][1], tb_acess_tip_motora=1).pk
+        if dict_request['current_id'] == 'material_acess_acessorios':
+            rule = TbTipicosForcaAcessorios.objects.get(tb_acess_tip_identify=dict_request['code'][0], tb_acess_tip_motora=2).pk
         response = [
             {'title': f'{i.tb_mat_acess_tip_identify} | {i.tb_mat_acess_tip_desc}',
              'id': f'{i.tb_mat_acess_tip_identify}|{i.tb_mat_acess_tip_desc}|{i.tb_mat_acess_tip_dependency.tb_acess_tip_identify}',
              'data-carga-motora': i.tb_mat_acess_tip_dependency.tb_acess_tip_identify,
              'value': i.tb_mat_acess_tip_desc}
             for i in TbTipicosForcaMateriatAcessorio.objects.filter(tb_mat_acess_tip_dependency=rule)]
+        if rule in [4, 11] and dict_request['current_id'] == 'material_acess':
+            funcao_verifica_materiais_disponiveis('PRENSA CABO', response, dict_request['code'][0], dict_request['os'])
+        if rule in [1, 9] and dict_request['current_id'] == 'material_acess':
+            funcao_verifica_materiais_disponiveis('BUCHA ACABAMENTO', response, dict_request['code'][0], dict_request['os'])
+        if dict_request['code'][1] in ['F', 'S'] and dict_request['current_id'] == 'material_acess':
+            funcao_verifica_conectores_disponiveis(response, dict_request['code'][3])
+
 
     elif dict_request['current_id'] == 'diam_furo_caixa':
         rule = 'BSP'
@@ -5734,15 +5793,45 @@ def return_list_options_fill_front(dict_request):
              'value': i.tb_rosca_elet_tip_desc}
             for i in TbTipicosForcaRoscaEletroduto.objects.filter(tb_rosca_elet_tip_dependency=rule)]
 
+
+    elif dict_request['current_id'] == 'componente_ligacao_equip':
+        if dict_request['code'][5] == 'F':
+            rule = 0
+        else:
+            rule = TbTipicosForcaAcessorios.objects.get(tb_acess_tip_identify=dict_request['code'][1], tb_acess_tip_motora=1).pk
+
+        response = [
+            {'title': f'{i.tb_mat_equip_tip_identify} | {i.tb_mat_equip_tip_desc}',
+             'id': f'{i.tb_mat_equip_tip_identify}|{i.tb_mat_equip_tip_desc}|{i.tb_mat_equip_tip_dependency}',
+             'data-carga-motora': i.tb_mat_equip_tip_dependency,
+             'value': i.tb_mat_equip_tip_desc}
+            for i in TbTipicosForcaMaterialEquip.objects.filter(tb_mat_equip_tip_dependency=rule)]
+        if dict_request['code'][1] in ['S', 'F']:
+            funcao_verifica_conectores_disponiveis(response, dict_request['code'][3])
+        if dict_request['code'][5] == 'M':
+            funcao_verifica_materiais_disponiveis('PRENSA CABO CAIXA', response, dict_request['code'][0], dict_request['os'])
+        elif dict_request['code'][5] =='F':
+            pass
+        else:
+            funcao_verifica_materiais_disponiveis('PRENSA CABO', response, dict_request['code'][0], dict_request['os'])
+
+
     else:
-        rule = 1 if dict_request['tipo_carga'] == 'MO' else 0
+        if dict_request['current_id'] == 'tipo_rosca_acessorios':
+            rule = TbTipicosForcaAcessorios.objects.get(tb_acess_tip_identify=dict_request['code'][0], tb_acess_tip_motora=1).pk
+        else:
+            rule = TbTipicosForcaAcessorios.objects.get(tb_acess_tip_identify=dict_request['code'][1], tb_acess_tip_motora=1).pk
+        #rule = 1 if dict_request['tipo_carga'] == 'MO' else 0
         response = [
             {'title': f'{i.tb_tipo_rosca_tip_identify} | {i.tb_tipo_rosca_tip_desc}',
              'id': f'{i.tb_tipo_rosca_tip_identify}|{i.tb_tipo_rosca_tip_desc}|{i.tb_tipo_rosca_tip_motora}',
              'data-carga-motora': i.tb_tipo_rosca_tip_motora,
              'value': i.tb_tipo_rosca_tip_desc}
             for i in TbTipicosForcaTipoRosca.objects.filter(tb_tipo_rosca_tip_motora=rule)]
-
+        if dict_request['code'][1] not in ['F', 'S']:
+            funcao_verifica_roscas_caixa_disponiveis(response, dict_request['code'][0], dict_request['os'])
+        if dict_request['code'][1] in ['F', 'S'] and dict_request['current_id'] == 'tipo_rosca':
+            funcao_verifica_conectores_disponiveis_ph2(response, dict_request['code'][3])
     return response
 
 
@@ -6272,3 +6361,111 @@ def return_data_field_in_tb_material(field, coda1):
     else:
         return '-'
 
+def funcao_verifica_materiais_disponiveis(tipo_material, opcoes, area, os):
+    id_os = TbOsProjeto.objects.get(tb_os_p_num=os).pk
+    id_area = TbTipicosForcaArea.objects.get(tb_area_tip_identify=area).pk
+    #lista = [i.tb_tm_fc_cod for i in codigo_material_salvo]
+    for opcao in opcoes:
+        codigo_material_salvo = TbTiposMateriaisForca.objects.filter(tb_tm_fc_os=id_os, tb_tm_fc_area=id_area,
+                                                                      tb_tm_fc_nome=tipo_material).first()
+        if not codigo_material_salvo:
+            opcao['invalido'] = True
+            continue
+        else:
+            descricao_codigo = codigo_material_salvo.tb_tm_fc_cod
+        codigomat=TbTipicosForcaMateriatAcessorio.objects.filter(tb_mat_acess_tip_desc=opcao['value']).first().tb_mat_acess_tip_cod
+        busca1=TbMaterial.objects.filter(material_code__startswith=descricao_codigo)
+        busca2=busca1.filter(material_code__icontains=codigomat).first()
+        if not busca2:
+            opcao['invalido'] = True
+
+    return opcoes
+
+
+def funcao_verifica_roscas_eletroduto_disponiveis(tipo_material, opcoes, area, os):
+    id_os = TbOsProjeto.objects.get(tb_os_p_num=os).pk
+    id_area = TbTipicosForcaArea.objects.get(tb_area_tip_identify=area).pk
+    #lista = [i.tb_tm_fc_cod for i in codigo_material_salvo]
+    for opcao in opcoes:
+        codigo_material_salvo = TbTiposMateriaisForca.objects.filter(tb_tm_fc_os=id_os, tb_tm_fc_area=id_area,
+                                                                      tb_tm_fc_nome=tipo_material).first()
+        if not codigo_material_salvo:
+            opcao['invalido'] = True
+            continue
+        else:
+
+            descricao_codigo = codigo_material_salvo.tb_tm_fc_cod
+        codigomat=TbTipicosForcaRoscaEletroduto.objects.filter(tb_rosca_elet_tip_desc=opcao['value']).first().tb_rosca_elet_tip_identify
+        if codigomat == 'E':
+            codigomat = 'S'
+        busca1=TbMaterial.objects.filter(material_code__startswith=descricao_codigo)
+        busca2=busca1.filter(material_code__endswith=codigomat).first()
+        if not busca2 and (descricao_codigo != 'JEBARDBO' and tipo_material != 'BUCHA ACABAMENTO'):
+            opcao['invalido'] = True
+
+    return opcoes
+
+
+def funcao_verifica_roscas_caixa_disponiveis(opcoes, area, os):
+    id_os = TbOsProjeto.objects.get(tb_os_p_num=os).pk
+    id_area = TbTipicosForcaArea.objects.get(tb_area_tip_identify=area).pk
+    #lista = [i.tb_tm_fc_cod for i in codigo_material_salvo]
+    for opcao in opcoes:
+        codigo_prensa_cabo_caixa = TbTiposMateriaisForca.objects.filter(tb_tm_fc_os=id_os, tb_tm_fc_area=id_area,
+                                                                      tb_tm_fc_nome='PRENSA CABO CAIXA').first().tb_tm_fc_cod
+        codigo_prensa_cabo = TbTiposMateriaisForca.objects.filter(tb_tm_fc_os=id_os, tb_tm_fc_area=id_area,
+                                                                 tb_tm_fc_nome='PRENSA CABO').first().tb_tm_fc_cod
+        if codigo_prensa_cabo_caixa is None or codigo_prensa_cabo is None:
+            opcao['invalido'] = True
+            continue
+        codigomat=TbTipicosForcaTipoRosca.objects.filter(tb_tipo_rosca_tip_desc=opcao['value']).first().tb_tipo_rosca_tip_identify
+        if codigomat == 'M':
+            busca1=TbMaterial.objects.filter(material_code__startswith=codigo_prensa_cabo_caixa)
+        else:
+            busca1 = TbMaterial.objects.filter(material_code__startswith=codigo_prensa_cabo)
+        busca2=busca1.filter(material_code__endswith=codigomat).first()
+        if not busca2 and codigomat != 'F':
+            opcao['invalido'] = True
+
+    return opcoes
+
+
+def funcao_verifica_prensas_caixa_disponiveis(opcoes, area, os):
+    id_os = TbOsProjeto.objects.get(tb_os_p_num=os).pk
+    id_area = TbTipicosForcaArea.objects.get(tb_area_tip_identify=area).pk
+    #lista = [i.tb_tm_fc_cod for i in codigo_material_salvo]
+    for opcao in opcoes:
+        codigo_prensa_cabo_caixa = TbTiposMateriaisForca.objects.filter(tb_tm_fc_os=id_os, tb_tm_fc_area=id_area,
+                                                                      tb_tm_fc_nome='PRENSA CABO CAIXA').first().tb_tm_fc_cod
+        codigo_prensa_cabo = TbTiposMateriaisForca.objects.filter(tb_tm_fc_os=id_os, tb_tm_fc_area=id_area,
+                                                                 tb_tm_fc_nome='PRENSA CABO').first().tb_tm_fc_cod
+        if codigo_prensa_cabo_caixa is None or codigo_prensa_cabo is None:
+            opcao['invalido'] = True
+            continue
+        codigomat=TbTipicosForcaTipoRosca.objects.filter(tb_tipo_rosca_tip_desc=opcao['value']).first().tb_tipo_rosca_tip_identify
+        if codigomat == 'M':
+            busca1=TbMaterial.objects.filter(material_code__startswith=codigo_prensa_cabo_caixa)
+        else:
+            busca1 = TbMaterial.objects.filter(material_code__startswith=codigo_prensa_cabo)
+        busca2=busca1.filter(material_code__endswith=codigomat).first()
+        if not busca2 and codigomat != 'S' and codigomat != 'F':
+            opcao['invalido'] = True
+
+    return opcoes
+
+def funcao_verifica_conectores_disponiveis(opcoes, rosca):
+    if rosca == 'E':
+        opcoes[1]['invalido'] = True
+        opcoes[2]['invalido'] = True
+    else:
+        opcoes[0]['invalido'] = True
+    return opcoes
+
+def funcao_verifica_conectores_disponiveis_ph2(opcoes, rosca):
+    if rosca == 'E':
+        opcoes[0]['invalido'] = True
+        opcoes[1]['invalido'] = True
+        opcoes[2]['invalido'] = True
+    else:
+        opcoes[3]['invalido'] = True
+    return opcoes

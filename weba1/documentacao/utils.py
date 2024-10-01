@@ -1,6 +1,6 @@
 from celery import shared_task
 from django.utils import timezone
-from datetime import datetime,  timedelta
+from datetime import datetime, timedelta
 from django_celery_results.models import TaskResult
 from django.core.files import File
 from pandas import DataFrame
@@ -10,7 +10,7 @@ from requests.auth import HTTPBasicAuth
 from os import path as ospath
 import pandas as pd
 import numpy as np
-
+import cv2
 from .models import *
 from a1hub.models import TbServiceOrder
 from tubulacao.utils import Pipe
@@ -19,6 +19,11 @@ from weba1.settings import DEVEL, BLOCK_ROBODOC, ROBODOC_MAX_REQUEST
 from dateutil.relativedelta import relativedelta
 import datetime as dt
 from datetime import datetime, date
+import os
+import shutil
+from a1hub.utils import create_path
+import base64
+
 
 def new_report(tool_name, version, environment, task_id, user_name, desc, rep_path=None):
     if rep_path == None:
@@ -58,7 +63,8 @@ def new_document(report_id, ext, doc_name, file, num_os, status, reason, disc, t
     time = timezone.localtime(timezone.now())  # Hora finalizado
     qr = TbDocuments(document_ext=ext, document_name=doc_name, document_file=file, document_os=num_os,
                      document_status=status, document_reason=reason, document_disciplina=disc, document_type=tipo,
-                     document_act=act, document_rev=rev, document_time=time, document_dtime=dtime, report_id=report_query)
+                     document_act=act, document_rev=rev, document_time=time, document_dtime=dtime,
+                     report_id=report_query)
     qr.save()
     document_id = qr
     err_mail = []  # Cria variável que armazena
@@ -142,7 +148,7 @@ def verify_doc_version(nome_doc, new_tool_version):
     return True
 
 
-def get_history(os_doc=None, disciplina=None, tipo_doc=None,  description=None, data_inicial=None, data_final=None,
+def get_history(os_doc=None, disciplina=None, tipo_doc=None, description=None, data_inicial=None, data_final=None,
                 tudo=True):
     """
     Parameters
@@ -240,7 +246,7 @@ def get_history(os_doc=None, disciplina=None, tipo_doc=None,  description=None, 
         data['bar_data_in'].append(len_data_in)
         data['bar_data_out'].append(len_data_out)
         data['bar_data_dif'].append(len(documents_dif_history))
-        data['bar_week'].append(date_i.strftime('%d/%m')+' - '+date_w.strftime('%d/%m'))
+        data['bar_week'].append(date_i.strftime('%d/%m') + ' - ' + date_w.strftime('%d/%m'))
         #  Próxima semana, date_i será sábado.
         date_i = date_w + day
         date_w += week
@@ -269,7 +275,7 @@ def get_history(os_doc=None, disciplina=None, tipo_doc=None,  description=None, 
     return data
 
 
-def cad_templates(ambiente,os,path,nome,user,tipo_item,disc):
+def cad_templates(os, path, nome, status, tmpl_sheet: TbTemplatesSheet, path_img_crop=None):
     """
     Cadastra o template em questão tendo como base os inputs: (Parameters)
     ----------
@@ -296,11 +302,22 @@ def cad_templates(ambiente,os,path,nome,user,tipo_item,disc):
 
 
     """
-    defaults = {'template_ambiente':ambiente, 'template_os':os, 'template_path':path, 'template_user':user,
-                'template_tipo_item':tipo_item, 'template_data':timezone.localtime(timezone.now()),
-                'template_disc':disc}
-    qr = TbTemplates.objects.update_or_create(template_nome=nome, defaults=defaults)
-    return qr[0].id  # Retorna o ID
+    defaults = {
+        'template_os': os,
+        'template_nome': nome
+    }
+    obj_filter = TbTemplates.objects.filter(template_os=os, template_nome=nome)
+    if obj_filter.exists():
+        for obj in obj_filter:
+            obj.delete()
+
+    qr, created = TbTemplates.objects.update_or_create(template_path=path, template_data=datetime.now(),
+                                                       template_status=status,
+                                                       template_path_highlighted_crops=path_img_crop,
+                                                       template_id_sheet=tmpl_sheet,
+                                                       defaults=defaults,
+                                                       )
+    return qr
 
 
 def cad_plans(id_temp, dict_plans):
@@ -321,15 +338,42 @@ def cad_plans(id_temp, dict_plans):
             qr.save()  # Salva a querie executada
 
 
-def cad_crops(id_cr, cortes):  # Cadastra vários crops usando o ID e os cortes
+def create_crops_in_image(tmp_img_path, img_path, template_obj: TbTemplates):
+    image = cv2.imread(tmp_img_path)
+    list_crops = [(i.crop_x1, i.crop_y1, i.crop_x2, i.crop_y2) for i in
+                  TbCrops.objects.filter(id_template=template_obj)]
+    # red color in BGR
+    color = (0, 0, 255)
+    # Line thickness of 2 px
+    thickness = 7
+    font = cv2.FONT_HERSHEY_SIMPLEX
+    for index, tuple_axis in enumerate(list_crops):
+        x1, y1, x2, y2 = tuple_axis
+        start_point = (x1, y1)
+        # Ending coordinate, here (220, 220)
+        # represents the bottom right corner of rectangle
+        end_point = (x2, y2)
+        image = cv2.rectangle(image, start_point, end_point, color, thickness)
+        image = cv2.putText(image, f'{index + 1}', (x1 - 30, y1 - 15), font, 5, color, thickness, cv2.LINE_AA)
+
+    cv2.imwrite(img_path, image)
+
+
+def cad_crops(obj_template, cortes):  # Cadastra vários crops usando o ID e os cortes
+
     if cortes:
         for atrib in cortes.keys():  # Para cada atributo relacionado ao corte
-            TbCrops.objects.filter(crop_id=id_cr, crop_atributo=atrib).delete()
+            if TbCrops.objects.filter(id_template=obj_template, id_campos_gren__tb_cmt_id=atrib).exists():
+                for obj_crop in TbCrops.objects.filter(id_template=obj_template, id_campos_gren__tb_cmt_id=atrib):
+                    obj_crop.delete()
+
             for corte in cortes[atrib]:
-                cad_crop(id_cr, atrib, corte)
+                cad_crop(obj_template, atrib, corte)
+    create_crops_in_image(str(obj_template.template_path), obj_template.template_path_highlighted_crops,
+                          obj_template)
 
 
-def cad_crop(tem_id, atributo, pos):
+def cad_crop(tem_id, id_campos_green, pos):
     """
     Cadastra o corte em questão tendo como base os inputs: (Parameters)
     ----------
@@ -343,8 +387,10 @@ def cad_crop(tem_id, atributo, pos):
     -------
     None
     """
-    qr = TbCrops(crop_id=tem_id, crop_atributo=atributo, crop_x1=pos[0], crop_y1=pos[1], crop_x2=pos[2], crop_y2=pos[3])
-    qr.save()   # Salva a query executada
+    obj_cmt = TbCamposMapeadosTemplate.objects.get(pk=id_campos_green)
+    qr = TbCrops(id_template=tem_id, id_campos_gren=obj_cmt, crop_x1=pos[0], crop_y1=pos[1], crop_x2=pos[2],
+                 crop_y2=pos[3])
+    qr.save()  # Salva a query executada
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
@@ -352,21 +398,25 @@ def cons_template(os, ambiente, nome_template):
     """
     Essa função retorna um dicionário do template selecionado para verificação
     """
-    cons_temp = TbTemplates.objects.filter(template_os=os).filter(template_ambiente=ambiente).filter(template_nome__contains=nome_template)
-    id = cons_temp[len(cons_temp)-1]  # Recebe o cadastro mais atual do item (não aceita índice negativo)
+    cons_temp = TbTemplates.objects.filter(template_os=os).filter(template_ambiente=ambiente).filter(
+        template_nome__contains=nome_template)
+    id = cons_temp[len(cons_temp) - 1]  # Recebe o cadastro mais atual do item (não aceita índice negativo)
     cons_crops = TbCrops.objects.filter(crop_id=id)  # Filtra os cortes com ID daquele template
     atributos = list()  # Cria lista dos atributos do corte em questão
-    coords = list() # Cria lista de coordenadas em que o corte se ajusta
+    coords = list()  # Cria lista de coordenadas em que o corte se ajusta
     for crop in cons_crops:
         atributos.append(crop.crop_atributo)
         # Incrementa uma lista na lista de posições
         coords.append([crop.crop_x1, crop.crop_y1, crop.crop_x2, crop.crop_y2])
 
-    dict_cortes = {};i = 0  # Cria dicionário dos cortes
+    dict_cortes = {};
+    i = 0  # Cria dicionário dos cortes
     for atrib in atributos:
-        dict_cortes[atrib] = coords[i]; i+=1  # Popula o dicionário e incrementa uma posição na lista das coordenadas
+        dict_cortes[atrib] = coords[i];
+        i += 1  # Popula o dicionário e incrementa uma posição na lista das coordenadas
 
     return dict_cortes  # Retorna o dicionário dos cortes
+
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5, name='documentacao.utils.update_history')
 def update_history(self, date=None):
@@ -385,33 +435,37 @@ def update_history(self, date=None):
     else:
         time = datetime.strptime(date, '%d/%m/%Y')
         today = time.date()
-     # busca os documentos em cada atividade
+    # busca os documentos em cada atividade
     ambiente = 'greendocs.a1.ind.br'
     busca = ((30020, 30024, 'Finalizado', 'Data_Finalizado'), (30020, 30029, 'Finalizado EXT', 'Data_Finalizado'),
-             (30020, 30024, 'Upload Responsável', 'Entrega_realizada'), (30020, 30029, 'Upload Responsável EXT', 'Entrega_realizada'))
+             (30020, 30024, 'Upload Responsável', 'Entrega_realizada'),
+             (30020, 30029, 'Upload Responsável EXT', 'Entrega_realizada'))
     for projeto, tipo_item, atividade, campo in busca:
-         # Verifica se precisa pegar todos os documentos ou somente os de hoje.
+        # Verifica se precisa pegar todos os documentos ou somente os de hoje.
         url = (f"https://{ambiente}/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&"
-                "camposPesquisa={" f"16:'0|_|Docs de Projeto - {atividade}'"
-                f",'{campo}':'{date}'"
-                "}&retornaMetadados=True")
+               "camposPesquisa={" f"16:'0|_|Docs de Projeto - {atividade}'"
+               f",'{campo}':'{date}'"
+               "}&retornaMetadados=True")
         request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
         log_documentacao_request(url, 'GET', DEVEL)
         response_doc = request1.json()
         for document in response_doc:
-            document_name, document_rev, document_act = document['Nome_Documento'], document['NumeroRevisao'], document['NomeAtividade']
+            document_name, document_rev, document_act = document['Nome_Documento'], document['NumeroRevisao'], document[
+                'NomeAtividade']
             url = f"https://{ambiente}/api/v2/items?NomeDocumento={document_name}&TipoItem={tipo_item}"
             request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
             log_documentacao_request(url, 'GET', DEVEL)
             document = request1.json()
-            document_os, document_disciplina, document_type = document['Numero_da_OS'], document.get('Disciplina', '-'), document.get('Tipo_de_documento', '-')
+            document_os, document_disciplina, document_type = document['Numero_da_OS'], document.get('Disciplina',
+                                                                                                     '-'), document.get(
+                'Tipo_de_documento', '-')
             #  Verifica se o documento já foi cadastrado.
             query = TbHistory.objects.filter(history_document_name=document_name,
                                              history_document_rev=document_rev,
                                              history_document_act=document_act)
-             # Verifica se é para inserir ou atualizar o dado.
+            # Verifica se é para inserir ou atualizar o dado.
             if not query:
-                 # Cadastra novo documento
+                # Cadastra novo documento
                 query = TbHistory(history_document_name=document_name, history_document_act=document_act,
                                   history_document_rev=document_rev, history_document_os=document_os,
                                   history_document_disciplina=document_disciplina,
@@ -451,7 +505,7 @@ def fix_history(days):
         document_type = document.get('Tipo_de_documento', '-')
         row.history_document_type = document_type
         row.save()
-        c+=1
+        c += 1
         print(f'{c} de {total}')
 
 
@@ -727,10 +781,10 @@ class GreenDocs:
         self.ambiente = 'greendocs.a1.ind.br'
         self.projeto = 30020
         self.tipo_item = 30024
-        self.data_columns = {'Numero_do_cliente':'tb_gd_id_pp', 'Numero_da_OS': 'tb_gd_id_so',
-                             'NumeroRevisao':'tb_gd_rev', 'Nome_Documento':'tb_gd_doc_num', 'TAG':'tb_gd_tag',
-                             'GR_Referenciada':'tb_gd_cod', 'Situacao':'tb_gd_status', 'NomeAtividade':'tb_gd_acti',
-                             'Entrega_realizada':'tb_gd_time'}
+        self.data_columns = {'Numero_do_cliente': 'tb_gd_id_pp', 'Numero_da_OS': 'tb_gd_id_so',
+                             'NumeroRevisao': 'tb_gd_rev', 'Nome_Documento': 'tb_gd_doc_num', 'TAG': 'tb_gd_tag',
+                             'GR_Referenciada': 'tb_gd_cod', 'Situacao': 'tb_gd_status', 'NomeAtividade': 'tb_gd_acti',
+                             'Entrega_realizada': 'tb_gd_time'}
 
     def get_pipe_part_id(self, tag_str):
         """
@@ -755,8 +809,9 @@ class GreenDocs:
         """
         tz = tmz('America/Sao_Paulo')
         campos = f'"Tipo_de_documento":"ISO - Desenho de Isométrico","Numero_da_OS":"{self.os_num}"'  # Campos dos isométricos por os
-        url = (f'https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}' '&camposPesquisa={' + campos + '}'
-               '&retornaMetadados=1')
+        url = (
+                    f'https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}' '&camposPesquisa={' + campos + '}'
+                                                                                                                                              '&retornaMetadados=1')
         request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
         log_documentacao_request(url, 'GET', DEVEL)
         if request1.ok:
@@ -815,7 +870,8 @@ def log_documentacao_request(url, method, servidor):
     :return:None
     """
     try:
-        obj_doc_log = DocumentacaoLogsRequests(tb_log_req_url_request=url, tb_log_req_method=method, tb_log_req_type=servidor)
+        obj_doc_log = DocumentacaoLogsRequests(tb_log_req_url_request=url, tb_log_req_method=method,
+                                               tb_log_req_type=servidor)
         obj_doc_log.save()
     except:
         print("Problema ao salvar log Documentação")
@@ -834,3 +890,23 @@ def block_robodoc_verify():
         block_robodoc = True
 
     return block_robodoc
+
+
+def copy_temp_path(path_block_to_copy: str):
+    """
+    Funcao para copiar um bloco para uma pasta temporaria
+    :param path_block_to_copy: caminho do bloco que se deseja copiar
+    :return: caminho do bloco copiado.
+    """
+
+    temp_path = create_path()
+    path_copy = temp_path + '\\' + path_block_to_copy.split("\\")[-1]
+    shutil.copy(path_block_to_copy, path_copy)
+    return path_copy
+
+
+def convert_image_to_base64(path_img):
+    file = open(path_img, 'rb')
+    base_64_img = base64.b64encode(file.read()).decode()
+    file.close()
+    return base_64_img

@@ -35,7 +35,7 @@
     <button type="button" style="z-index: 10" class="btn btn-primary btn-warning position-absolute" onclick="window.history.go(-1)">Voltar</button>
 </div>
 
-<div class="container mt-5">
+<div class="container mt-5" style="max-width: 1400px;">
     <!------------------ Cabeçalho da ferramenta de Típicos Força e controle ------------------>
     <div class="row justify-content-center animate__animated animate__backInRight">
         <div class="col-lg-12 text-center">
@@ -49,7 +49,7 @@
     <!------------------ Fim do cabeçalho ------------------>
 
     <!------------------ Início container conteúdo ------------------>
-    <div class="container position-relative mt-3 p-4 bg-white bordas border shadow animate__animated animate__pulse">
+    <div class="container position-relative mt-3 p-4 bg-white bordas border shadow animate__animated animate__pulse" style="max-width: 1400px;">
         {% csrf_token %}
         <div class="card mb-0">
             <div class="card-header border-bottom-0">
@@ -57,6 +57,7 @@
                     <div class="nav nav-tabs" id="nav-tab" role="tablist">
                         <a class="nav-item nav-link active" id="nav-home-tab" data-toggle="tab" href="#nav-home" role="tab" aria-controls="nav-home" aria-selected="true"><i class="fa-solid fa-folder-open pr-3"></i>Configuração Documento</a>
                         <a class="nav-item nav-link" id="nav-profile-tab" data-toggle="tab" href="#nav-profile" role="tab" aria-controls="nav-profile" aria-selected="false"><i class="fa-solid fa-bolt pr-3"></i>Detalhes Típicos</a>
+                        <a class="nav-item nav-link" onclick = "carrega_configuracoes_acessorios(); $('#testModal').modal('show');" id="nav-acessorios-tab" data-toggle="tab" href="#nav-acessorios" role="tab" aria-controls="nav-acessorios" aria-selected="false"><i class="fa-solid fa-bolt pr-3"></i>Acessorios</a>
                     </div>
                 </nav>
                 <div class="tab-content border border-top-0 p-3 bg-white shadow">
@@ -75,19 +76,36 @@
                                 <div class="form-group text-left col-md-6 col-lg-6 px-3 d-flex">
                                     <div class="card mb-0 flex-grow-1 bg-light">
                                         <div class="card-body">
-                                            <span for="numero-doc">Setup Geral de Materiais</span><br>
-                                            <button type="button" class="btn btn-secondary mt-2 mx-auto" onclick="$('#modal_config_mat_fc').modal('show')">Configurar informações de materiais</button>
+                                            <div class="text-center mb-3">
+                                                <label>Configurações</label>
+                                            </div>
+                                            <div class="row mb-1">
+
+                                                <div class="col-6 d-flex align-items-center justify-content-center">
+                                                    <button type="button" class="btn btn-secondary" onclick="CarregaAreaMateriais(); $('#modal_config_mat_fc').modal('show');">Configurar informações de materiais</button>
+                                                </div>
+                                                <div class="col-6 d-flex align-items-center justify-content-center">
+                                                    <div class="dropdown d-flex align-items-center">
+                                                        <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Catálogos</button>
+                                                        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                                            <a class="dropdown-item" href="#" onclick="AtivarTabela(); $('#CatalogoEletrodutos').modal('show');">Eletrodutos</a>
+                                                            <a class="dropdown-item" href="#" onclick="CarregaModalTabelaCarcacas()">Carcaças</a>
+                                                            <a class="dropdown-item" href="#" onclick="CarregaFabricantesCabo(); $('#CatalogoCabos').modal('show');">Cabos</a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                             <div class="row justify-content-between mx-0">
-                                <!------------------ Início Tipo de carga ------------------>
+                                <!------------------ Início Tipo de carga ----------ajaxOptionNextLevel('tipo_carga_area', '1', 'MO'); -------->
                                 <div class="form-group text-left col-md-3 col-lg-3 mb-0 pl-0 d-flex">
                                     <div class="bd-callout bd-callout-default my-0 flex-grow-1 bg-light">
                                         <h6>Tipo de Carga</h6>
                                         <div class="form-check">
-                                            <input onclick="ajaxOptionNextLevel('tipo_carga_area', '1', 'MO')" name="options" class="form-check-input" type="radio" id="radio_input_motor" checked>
+                                            <input onclick="ajaxOptionNextLevel('tipo_componente_acessorios', '1', 'MO')" name="options" class="form-check-input" type="radio" id="radio_input_motor" checked>
                                             <label class="form-check-label" for="radio_input_motor">Motores</label>
                                         </div>
                                         <div class="form-check">
@@ -245,19 +263,21 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="form-group text-left col-md-6 col-lg-6 px-3 d-flex mb-0">
+                                <div class="form-group text-left col-md-6 col-lg-6 px-3 d-flex mb-0" >
                                     <div class="card mb-0 flex-grow-1 bg-light">
                                         <div class="card-body" id="select_detalhes_tipicos">
                                             <!------------------ Início Tipo de Carga e Área ------------------>
                                             <div class="form-group input-group-sm">
-                                                <label for="tipo_carga_area">Tipo de Carga e Área</label>
+                                                <label for="tipo_carga_area">2 - Tipo de Carga e Área</label>
                                                 <div class="input-group-sm rounded-pill d-flex">
                                                     <select class="form-control rounded-pill border-right-0" id="tipo_carga_area"
-                                                            onclick="fillPopoverSelect('tipo_carga_area');ajaxOptionNextLevel('tipo_acessorio', this.selectedOptions[0].id, 'MO');removeDisabledAtribute('tipo_acessorio');
-                                                            fillCodeTipico()">
-                                                        <option id="--" selected>Selecione</option>
+                                                            onmouseover="ajaxOptionNextLevel('tipo_carga_area', '0', 'MO'); ResetCadastro('equipamentos')"
+                                                            onchange="fillPopoverSelect('tipo_carga_area');ajaxOptionNextLevel('tipo_componente', this.selectedOptions[0].id, 'MO');removeDisabledAtribute('tipo_componente', 'select_detalhes_tipicos');
+                                                            fillCodeTipico();">
+                                                        <option id="--" selected>---</option>
                                                     </select>
-                                                    <div class="input-group-append">
+
+                                                    <!--<div class="input-group-append">
                                                         <button class="btn p-0 ml-3" type="button" data-toggle="popover" data-html="true" title="Adiconar Nova Carga e Área" data-content='
                                                         <form id="form_tipo_carga_area">
                                                             <div class="form-group input-group-sm">
@@ -286,22 +306,23 @@
                                                                 <i class="fa-solid fa-circle-xmark pr-2"></i>Remover</button>
                                                             </div>
                                                         </form>'><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
-                                                    </div>
+                                                    </div>-->
                                                 </div>
                                             </div><!------------------ Fim Tipo de Carga e Área ------------------>
 
                                             <!------------------ Início Tipo do Acessório ------------------>
                                             <div class="form-group input-group-sm">
-                                                <label for="tipo_acessorio">Tipo do Acessório</label>
+                                                <!--<label for="tipo_componente_acessorio">3 - Tipo de componente na extremidade do leito ou eletroduto </label>-->
+                                                <label>3 - Tipo de componente na extremidade do leito ou eletroduto </label>
                                                 <div class="input-group-sm rounded-pill d-flex">
-                                                    <select class="form-control rounded-pill border-right-0" id="tipo_acessorio"
-                                                            onclick="fillPopoverSelect('tipo_acessorio');fillCodeTipico();ajaxOptionNextLevel('forma_alim', this.selectedOptions[0].id, '');removeDisabledAtribute('forma_alim')" disabled>
-                                                        <option id="--" selected>Selecione</option>
+                                                    <select class="form-control rounded-pill border-right-0" id="tipo_componente"
+                                                            onclick="fillPopoverSelect('tipo_componente');fillCodeTipico();ajaxOptionNextLevel('forma_alim', this.selectedOptions[0].id, '');removeDisabledAtribute('forma_alim', 'select_detalhes_tipicos')" disabled>
+                                                        <option id="--" selected>---</option>
                                                     </select>
-                                                    <div class="input-group-append">
+                                                    <!--<div class="input-group-append">
                                                         <button class="btn p-0 ml-3" type="button"
                                                          data-toggle="popover" data-html="true" title="Adiconar Tipo do Acessório" data-content='
-                                                        <form id="form_tipo_acessorio">
+                                                        <form id="form_tipo_componente">
                                                             <div class="form-group input-group-sm">
                                                                 <label for="code-acess-new-item">Caractere 3</label>
                                                                 <input data-type="caracter" oninput="this.value=this.value.toUpperCase()" type="text" class="form-control rounded-pill" id="code-acess-new-item" placeholder="Digite os caracteres">
@@ -320,27 +341,27 @@
                                                                 <label class="form-check-label" for="carga-motora">Cargas Motora</label>
                                                             </div>
                                                             <div class="d-flex justify-content-around">
-                                                                <button type="button" onclick="EventDropItem(`form_tipo_acessorio`, `tipo_acessorio`, `add`)"
+                                                                <button type="button" onclick="EventDropItem(`form_tipo_componente`, `tipo_componente`, `add`)"
                                                                 class="btn btn-outline-primary rounded-pill btn-sm"">
                                                                 <i class="fa-solid fa-circle-plus pr-2"></i>Adicionar</button>
-                                                                <button type="button" onclick="ShowModalRemove(`form_tipo_acessorio`, `tipo_acessorio`, `remove`)"
+                                                                <button type="button" onclick="ShowModalRemove(`form_tipo_componente`, `tipo_componente`, `remove`)"
                                                                 class="btn btn-outline-danger rounded-pill btn-sm">
                                                                 <i class="fa-solid fa-circle-xmark pr-2"></i>Remover</button>
                                                             </div>
                                                         </form>'><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
-                                                    </div>
+                                                    </div>-->
                                                 </div>
                                             </div><!------------------ Fim Tipo do Acessório ------------------>
 
                                             <!------------------ Início Forma de Alimentação ------------------>
                                             <div class="form-group input-group-sm">
-                                                <label for="forma_alim">Forma de Alimentação</label>
+                                                <label for="forma_alim">4 - Posição física da ligação </label>
                                                 <div class="input-group-sm rounded-pill d-flex">
                                                     <select class="form-control rounded-pill" id="forma_alim"
-                                                            onclick="fillPopoverSelect('forma_alim');fillCodeTipico();ajaxOptionNextLevel('diametro_eletroduto', this.selectedOptions[0].id, '');removeDisabledAtribute('diametro_eletroduto')" disabled>
-                                                        <option id="--" selected>Selecione</option>
+                                                            onclick="fillPopoverSelect('forma_alim');fillCodeTipico();ajaxOptionNextLevel('tipo_rosca_ligacao_motor', this.selectedOptions[0].id, 'MO');removeDisabledAtribute('tipo_rosca_ligacao_motor', 'select_detalhes_tipicos')" disabled>
+                                                        <option id="--" selected>---</option>
                                                     </select>
-                                                    <div class="input-group-append">
+                                                    <!--<div class="input-group-append">
                                                         <button class="btn p-0 ml-3" type="button"
                                                          data-toggle="popover" data-html="true" title="Adiconar Forma de Alimentação" data-content='
                                                         <form id="form_forma_alim">
@@ -365,54 +386,68 @@
                                                                 <i class="fa-solid fa-circle-xmark pr-2"></i>Remover</button>
                                                             </div>
                                                         </form>'><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
-                                                    </div>
+                                                    </div>-->
                                                 </div>
                                             </div><!------------------ Fim Forma de Alimentação ------------------>
 
-                                            <!------------------ Início Diâmetro do Eletroduto ------------------>
+                                            <!------------------ Início Tipo de Rosca Eletroduto ------------------>
                                             <div class="form-group input-group-sm">
-                                                <label for="diametro_eletroduto">Diâmetro do Eletroduto</label>
+                                                <label for="tipo_rosca_ligacao_motor">5 - Tipo de Rosca Eletroduto</label>
                                                 <div class="input-group-sm rounded-pill d-flex">
-                                                    <select class="form-control rounded-pill" id="diametro_eletroduto"
-                                                            onclick="fillPopoverSelect('diametro_eletroduto');fillCodeTipico();ajaxOptionNextLevel('material_acess', this.selectedOptions[0].id, '');removeDisabledAtribute('material_acess')"disabled>
-                                                        <option id="--" selected>Selecione</option>
+                                                    <select class="form-control rounded-pill" id="tipo_rosca_ligacao_motor"
+                                                            onclick="fillPopoverSelect('tipo_rosca_ligacao_motor');fillCodeTipico();ajaxOptionNextLevel('material_acess', this.selectedOptions[0].id, '');removeDisabledAtribute('material_acess', 'select_detalhes_tipicos')"disabled>
+                                                        <option id="--" selected>---</option>
                                                     </select>
-                                                    <div class="input-group-append">
+                                                    <!--<div class="input-group-append">
                                                         <button class="btn p-0 ml-3" type="button"
-                                                         data-toggle="popover" data-html="true" title="Adiconar Diâmetro do Eletroduto" data-content='
-                                                        <form id="form_diametro_eletroduto">
+                                                         data-toggle="popover" data-html="true" title="Adiconar Tipo de Rosca da Caixa do Motor" data-content='
+                                                        <form id="form_tipo_rosca_ligacao_motor">
                                                             <div class="form-group input-group-sm">
-                                                                <label for="code-dia-elet-new-item">Caractere 5</label>
-                                                                <input data-type="caracter" oninput="this.value=this.value.toUpperCase()" type="text" class="form-control rounded-pill" id="code-dia-elet-new-item" placeholder="Digite os caracteres">
+                                                                <label for="code-tipo-rosca-ligacao-motor-item">Caractere 5</label>
+                                                                <input data-type="caracter" oninput="this.value=this.value.toUpperCase()" type="text" class="form-control rounded-pill" id="code-tipo-rosca-ligacao-motor-item" placeholder="Digite os caracteres">
                                                                 <div class="invalid-feedback text-center">Preencha este campo!</div>
                                                             </div>
                                                             <div class="form-group input-group-sm mb-3">
-                                                                <label for="desc-dia-elet-new-item">Descrição do Eletroduto</label>
-                                                                <input data-type="desc" type="text" class="form-control rounded-pill" id="desc-dia-elet-new-item" placeholder="Descreva este novo item!">
+                                                                <label for="desc-tipo-rosca-ligacao-motor">Descrição Tipo de Rosca de Ligacao</label>
+                                                                <input data-type="desc" type="text" class="form-control rounded-pill" id="desc-tipo-rosca-ligacao-motor" placeholder="Descreva este novo item!">
                                                                 <div class="invalid-feedback text-center">Preencha este campo!</div>
                                                             </div>
+                                                            <div class="form-group input-group-sm">
+                                                                <label for="dependency-tipo-rosca-ligacao-motor">Posição Alimentação (3° caracter)</label>
+                                                                <input data-type="aux" oninput="this.value=this.value.toUpperCase()" type="text" class="form-control rounded-pill" id="dependency-tipo-rosca-ligacao-motor" placeholder="Descreva este novo item!">
+                                                            </div>
                                                             <div class="d-flex justify-content-around">
-                                                                <button type="button" onclick="EventDropItem(`form_diametro_eletroduto`, `diametro_eletroduto`, `add`)"
+                                                                <button type="button" onclick="EventDropItem(`form_tipo_rosca_ligacao_motor`, `tipo_rosca_ligacao_motor`, `add`)"
                                                                 class="btn btn-outline-primary rounded-pill btn-sm"">
                                                                 <i class="fa-solid fa-circle-plus pr-2"></i>Adicionar</button>
-                                                                <button type="button" onclick="ShowModalRemove(`form_diametro_eletroduto`, `diametro_eletroduto`, `remove`)"
+                                                                <button type="button" onclick="ShowModalRemove(`form_tipo_rosca_ligacao_motor`, `tipo_rosca_ligacao_motor`, `remove`)"
                                                                 class="btn btn-outline-danger rounded-pill btn-sm">
                                                                 <i class="fa-solid fa-circle-xmark pr-2"></i>Remover</button>
                                                             </div>
                                                         </form>'><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
-                                                    </div>
+                                                    </div>-->
                                                 </div>
-                                            </div><!------------------ Fim Diâmetro do Eletroduto ------------------>
+                                            </div><!------------------ Fim Tipo de Rosca Eletroduto ------------------>
+
+
+                                            <!------------------ Início Diâmetro eletroduto ------------------>
+                                            <div class="form-group input-group-sm">
+                                                <label for="componente_ligacao_equip">6 - Diâmetro eletroduto</label>
+                                                <div class="input-group-sm rounded-pill d-flex">
+                                                    <input type="text" class="form-control rounded-pill" id="preenchimento_diametro_eletroduto" placeholder="Preenchimento automático" style="border: 1px solid #ccc; padding: 5px;" readonly>
+                                                </div>
+                                            </div><!------------------ Fim Diâmetro eletroduto ------------------>
+
 
                                             <!------------------ Início Material do Acessório ------------------>
                                             <div class="form-group input-group-sm">
-                                                <label for="material_acess">Material do Acessório</label>
+                                                <label for="material_acess">7 - Material do componente na extremidade do eletroduto </label>
                                                 <div class="input-group-sm rounded-pill d-flex">
                                                     <select class="form-control rounded-pill" id="material_acess"
-                                                        onclick="fillPopoverSelect('material_acess');fillCodeTipico();ajaxOptionNextLevel('diam_furo_caixa', this.selectedOptions[0].id, '');removeDisabledAtribute('diam_furo_caixa')"disabled>
-                                                        <option id="--" selected>Selecione</option>
+                                                        onclick="fillPopoverSelect('material_acess');fillCodeTipico();ajaxOptionNextLevel('tipo_rosca', this.selectedOptions[0].id, '');removeDisabledAtribute('tipo_rosca', 'select_detalhes_tipicos')"disabled>
+                                                        <option id="--" selected>---</option>
                                                     </select>
-                                                    <div class="input-group-append">
+                                                    <!--<div class="input-group-append">
                                                         <button class="btn p-0 ml-3" type="button"
                                                          data-toggle="popover" data-html="true" title="Adiconar Material do Acessório" data-content='
                                                         <form id="form_material_acess">
@@ -439,98 +474,19 @@
                                                                 <i class="fa-solid fa-circle-xmark pr-2"></i>Remover</button>
                                                             </div>
                                                         </form>'><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
-                                                    </div>
+                                                    </div>-->
                                                 </div>
                                             </div><!------------------ Fim Material do Acessório ------------------>
 
-                                            <!------------------ Início Diâmetro do furo da Caixa ------------------>
-                                            <div class="form-group input-group-sm">
-                                                <label for="diam_furo_caixa">Diâmetro do furo da Caixa de Alim. do Motor</label>
-                                                <div class="input-group-sm rounded-pill d-flex">
-                                                    <select class="form-control rounded-pill" id="diam_furo_caixa"
-                                                        onclick="fillPopoverSelect('diam_furo_caixa');fillCodeTipico();ajaxOptionNextLevel('tipo_conduite', this.selectedOptions[0].id, '');removeDisabledAtribute('tipo_conduite')"disabled>
-                                                        <option id="--" selected>Selecione</option>
-                                                    </select>
-                                                    <div class="input-group-append">
-                                                        <button class="btn p-0 ml-3" type="button"
-                                                         data-toggle="popover" data-html="true" title="Adiconar Referência e fixação" data-content='
-                                                        <form id="form_diam_furo_caixa">
-                                                            <div class="form-group input-group-sm">
-                                                                <label for="code-dia-furo-new-item">Caractere 7</label>
-                                                                <input data-type="caracter" oninput="this.value=this.value.toUpperCase()" type="text" class="form-control rounded-pill" id="code-dia-furo-new-item" placeholder="Digite os caracteres">
-                                                                <div class="invalid-feedback text-center">Preencha este campo!</div>
-                                                            </div>
-                                                            <div class="form-group input-group-sm">
-                                                                <label for="desc-dia-furo-new-item">Descrição do carcaça motor e bitola</label>
-                                                                <input data-type="desc" type="text" class="form-control rounded-pill" id="desc-dia-furo-new-item" placeholder="Descreva este novo item!">
-                                                                <div class="invalid-feedback text-center">Preencha este campo!</div>
-                                                            </div>
-                                                            <div class="form-group input-group-sm">
-                                                                <label for="dependency-dia-furo-new-item">Tipo da Rosca na carcaça</label>
-                                                                <input data-type="aux" oninput="this.value=this.value.toUpperCase()" type="text" class="form-control rounded-pill" id="dependency-dia-furo-new-item" placeholder="Descreva este novo item!">
-                                                            </div>
-                                                            <div class="d-flex justify-content-around">
-                                                                <button type="button" onclick="EventDropItem(`form_diam_furo_caixa`, `diam_furo_caixa`, `add`)"
-                                                                class="btn btn-outline-primary rounded-pill btn-sm"">
-                                                                <i class="fa-solid fa-circle-plus pr-2"></i>Adicionar</button>
-                                                                <button type="button" onclick="ShowModalRemove(`form_diam_furo_caixa`, `diam_furo_caixa`, `remove`)"
-                                                                class="btn btn-outline-danger rounded-pill btn-sm">
-                                                                <i class="fa-solid fa-circle-xmark pr-2"></i>Remover</button>
-                                                            </div>
-                                                        </form>'><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
-                                                    </div>
-                                                </div>
-                                            </div><!------------------ Fim Referência Diâmetro do furo da Caixa ------------------>
-
-                                            <!------------------ Início Tipo de Conduíte ------------------>
-                                            <div class="form-group input-group-sm">
-                                                <label for="tipo_conduite">Tipo de Conduíte</label>
-                                                <div class="input-group-sm rounded-pill d-flex">
-                                                    <select class="form-control rounded-pill" id="tipo_conduite"
-                                                    onclick="fillPopoverSelect('tipo_conduite');fillCodeTipico();ajaxOptionNextLevel('tipo_rosca', this.selectedOptions[0].id, '');removeDisabledAtribute('tipo_rosca')"disabled>
-                                                        <option id="--" selected>Selecione</option>
-                                                    </select>
-                                                    <div class="input-group-append">
-                                                        <button class="btn p-0 ml-3" type="button"
-                                                         data-toggle="popover" data-html="true" title="Adiconar Tipo de Controle" data-content='
-                                                        <form id="form_tipo_conduite">
-                                                            <div class="form-group input-group-sm">
-                                                                <label for="code-tipo-conduite-new-item">Caractere 10</label>
-                                                                <input data-type="caracter" oninput="this.value=this.value.toUpperCase()" type="text"
-                                                                class="form-control rounded-pill" id="code-tipo-conduite-new-item" placeholder="Digite os caracteres">
-                                                                <div class="invalid-feedback text-center">Preencha este campo!</div>
-                                                            </div>
-                                                            <div class="form-group input-group-sm">
-                                                                <label for="desc-tipo-conduite-new-item">Descrição do conduíte</label>
-                                                                <input data-type="desc" type="text" class="form-control rounded-pill" id="desc-tipo-conduite-new-item" placeholder="Descreva este novo item!">
-                                                                <div class="invalid-feedback text-center">Preencha este campo!</div>
-                                                            </div>
-                                                            <div class="form-group input-group-sm">
-                                                                <label for="dependency-tipo-conduite-new-item">Posição Alimentação (3° caracter)</label>
-                                                                <input data-type="aux" oninput="this.value=this.value.toUpperCase()" type="text" class="form-control rounded-pill" id="dependency-tipo-conduite-new-item" placeholder="Descreva este novo item!">
-                                                            </div>
-                                                            <div class="d-flex justify-content-around">
-                                                                <button type="button" onclick="EventDropItem(`form_tipo_conduite`, `tipo_conduite`, `add`)"
-                                                                class="btn btn-outline-primary rounded-pill btn-sm"">
-                                                                <i class="fa-solid fa-circle-plus pr-2"></i>Adicionar</button>
-                                                                <button type="button" onclick="ShowModalRemove(`form_tipo_conduite`, `tipo_conduite`, `remove`)"
-                                                                class="btn btn-outline-danger rounded-pill btn-sm">
-                                                                <i class="fa-solid fa-circle-xmark pr-2"></i>Remover</button>
-                                                            </div>
-                                                        </form>'><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
-                                                    </div>
-                                                </div>
-                                            </div><!------------------ Fim Tipo de Conduíte ------------------>
-
                                             <!------------------ Início Tipo de Rosca da Cx. de ligação do Motor ------------------>
                                             <div class="form-group input-group-sm">
-                                                <label for="tipo_rosca">Tipo de Rosca da Cx. de ligação do Motor</label>
+                                                <label for="tipo_rosca">8 - Tipo de rosca caixa de Ligação do Motor </label>
                                                 <div class="input-group-sm rounded-pill d-flex">
                                                     <select class="form-control rounded-pill" id="tipo_rosca"
-                                                        onclick="fillPopoverSelect('tipo_rosca');fillCodeTipico();"disabled>
-                                                        <option id="--" selected>Selecione</option>
+                                                        onclick="fillPopoverSelect('tipo_rosca');fillCodeTipico();ajaxOptionNextLevel('componente_ligacao_equip', this.selectedOptions[0].id, '');removeDisabledAtribute('componente_ligacao_equip', 'select_detalhes_tipicos')"disabled>
+                                                        <option id="--" selected>---</option>
                                                     </select>
-                                                    <div class="input-group-append">
+                                                    <!--<div class="input-group-append">
                                                         <button class="btn p-0 ml-3" type="button"
                                                          data-toggle="popover" data-html="true" title="Adiconar Tipo de Rosca" data-content='
                                                         <form id="form_tipo_rosca">
@@ -543,6 +499,10 @@
                                                                 <label for="desc-tipo-rosca-new-item">Descrição do motor/carga</label>
                                                                 <input data-type="desc" type="text" class="form-control rounded-pill" id="desc-tipo-rosca-new-item" placeholder="Descreva este novo item!">
                                                                 <div class="invalid-feedback text-center">Preencha este campo!</div>
+                                                            </div>
+                                                            <div class="form-group input-group-sm">
+                                                                <label for="dependency-tipo-rosca-new-item">Tipo da Rosca na carcaça</label>
+                                                                <input data-type="aux" oninput="this.value=this.value.toUpperCase()" type="text" class="form-control rounded-pill" id="dependency-tipo-rosca-new-item" placeholder="Descreva este novo item!">
                                                             </div>
                                                             <div class="form-check mb-3 text-center input-group-sm pl-0">
                                                                 <label class="switch_toggle mb-0 mt-1">
@@ -560,15 +520,97 @@
                                                                 <i class="fa-solid fa-circle-xmark pr-2"></i>Remover</button>
                                                             </div>
                                                         </form>'><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
-                                                    </div>
+                                                    </div>-->
                                                 </div>
                                             </div><!------------------ Fim Tipo de Rosca da Cx. de ligação do Motor ------------------>
 
+
+                                            <!------------------ Início Diâmetro Furo Caixa de Ligação ------------------>
+                                            <!--<div class="form-group input-group-sm">
+                                                <label for="componente_ligacao_equip">9 - Diâmetro Furo Caixa de Ligação </label>
+                                                <div class="input-group-sm rounded-pill d-flex">
+                                                    <input type="text" class="form-control rounded-pill" id="preenchimento_diametro_caixa" placeholder="Preenchimento automático pela carcaça cadastrada na tela de Equipamentos" style="border: 1px solid #ccc; padding: 5px;" readonly>
+                                                </div>
+                                            </div>--><!------------------ Fim Diâmetro Furo Caixa de Ligação ------------------>
+
+
+
+                                            <!------------------ Início Diâmetro eletroduto ------------------>
+                                            <div class="form-group input-group-sm">
+                                                <label for="componente_ligacao_equip">9 - Diâmetro Furo Caixa de Ligação </label>
+                                                <div class="input-group-sm rounded-pill d-flex">
+                                                    <input type="text" class="form-control rounded-pill" id="preenchimento_diametro_caixa" placeholder="Preenchumento automático" style="border: 1px solid #ccc; padding: 5px;" readonly>
+                                                </div>
+                                            </div><!------------------ Fim Diâmetro eletroduto ------------------>
+
+
+                                            <!------------------ Início Componente de Ligação para Lado do Equipamento ------------------>
+                                            <div class="form-group input-group-sm">
+                                                <label for="componente_ligacao_equip">10 - Material do componente roscado na caixa do motor</label>
+                                                <div class="input-group-sm rounded-pill d-flex">
+                                                    <select class="form-control rounded-pill" id="componente_ligacao_equip"
+                                                        onclick="fillPopoverSelect('componente_ligacao_equip');fillCodeTipico();">
+                                                        <option id="--" selected>---</option>
+                                                    </select>
+                                                    <!--<div class="input-group-append">
+                                                        <button class="btn p-0 ml-3" type="button"
+                                                         data-toggle="popover" data-html="true" title="Adiconar Referência e fixação" data-content='
+                                                        <form id="form_componente_ligacao_equip">
+                                                            <div class="form-group input-group-sm">
+                                                                <label for="code-componente_ligacao_equip">Caractere 7</label>
+                                                                <input data-type="caracter" oninput="this.value=this.value.toUpperCase()" type="text" class="form-control rounded-pill" id="code-componente_ligacao_equip" placeholder="Digite os caracteres">
+                                                                <div class="invalid-feedback text-center">Preencha este campo!</div>
+                                                            </div>
+                                                            <div class="form-group input-group-sm">
+                                                                <label for="desc-componente_ligacao_equip">Descrição do carcaça motor e bitola</label>
+                                                                <input data-type="desc" type="text" class="form-control rounded-pill" id="desc-componente_ligacao_equip" placeholder="Descreva este novo item!">
+                                                                <div class="invalid-feedback text-center">Preencha este campo!</div>
+                                                            </div>
+                                                            <div class="form-group input-group-sm">
+                                                                <label for="dependency-componente_ligacao_equip">Tipo da Rosca na carcaça</label>
+                                                                <input data-type="aux" oninput="this.value=this.value.toUpperCase()" type="text" class="form-control rounded-pill" id="dependency-componente_ligacao_equip" placeholder="Descreva este novo item!">
+                                                            </div>
+                                                            <div class="d-flex justify-content-around">
+                                                                <button type="button" onclick="EventDropItem(`form_componente_ligacao_equip`, `componente_ligacao_equip`, `add`)"
+                                                                class="btn btn-outline-primary rounded-pill btn-sm"">
+                                                                <i class="fa-solid fa-circle-plus pr-2"></i>Adicionar</button>
+                                                                <button type="button" onclick="ShowModalRemove(`form_componente_ligacao_equip`, `componente_ligacao_equip`, `remove`)"
+                                                                class="btn btn-outline-danger rounded-pill btn-sm">
+                                                                <i class="fa-solid fa-circle-xmark pr-2"></i>Remover</button>
+                                                            </div>
+                                                        </form>'><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
+                                                    </div>-->
+                                                </div>
+                                            </div><!------------------ Fim Referência Componente de Ligação para Lado do Equipamento ------------------>
+
+
+                                            <!------------------ Início Quantidade cabos  ------------------>
+                                            <!--<div class="form-group input-group-sm">
+                                                <label for="componente_ligacao_equip">11 - Quantidade cabos </label>
+                                                <div class="input-group-sm rounded-pill d-flex">
+                                                    <input type="text" class="form-control rounded-pill" id="preenchumento_qte_cabos" placeholder="Preenchimento automático pela LCA pela quantidade de cabos por fase" style="border: 1px solid #ccc; padding: 5px;" readonly>
+                                                </div>
+                                            </div>--><!------------------ Fim Quantidade cabos  ------------------>
+
+
+
+                                            <!------------------ Início Diâmetro eletroduto ------------------>
+                                            <div class="form-group input-group-sm">
+                                                <label for="componente_ligacao_equip">11 - Quantidade cabos</label>
+                                                <div class="input-group-sm rounded-pill d-flex">
+                                                    <input type="text" class="form-control rounded-pill" id="preenchumento_qte_cabos" placeholder="Preenchimento automático" style="border: 1px solid #ccc; padding: 5px;; font-size: 12px;" readonly>
+                                                </div>
+                                            </div><!------------------ Fim Diâmetro eletroduto ------------------>
+
+
+
                                             <!------------------ Início Código do Típico ------------------>
-                                            <div class="form-group input-group-sm d-flex justify-content-center">
-                                                <label class="pr-3" for="tipo_rosca">Código do Típico:</label>
-                                                <div class="col-lg-5 bg-white border rounded-pill d-flex justify-content-center align-items-center">
-                                                    <small id="codigo-tipico">************</small>
+                                            <div class="form-group input-group-sm">
+                                                <label class="pr-3">Código dos Típicos:</label>
+                                                <div class="row justify-content-between mx-auto">
+                                                    <div class="col-lg-5 bg-white border rounded-pill d-flex justify-content-center align-items-center">
+                                                        <small id="codigo-tipico">************</small>
+                                                    </div>
                                                 </div>
                                             </div><!------------------ Fim Código do Típico ------------------>
 
@@ -577,8 +619,8 @@
                                                 <div class="card mb-0 text-center">
                                                     <div class="card-body">
                                                         <h6>Adicionar/Exclui Típico da OS</h6>
-                                                        <a href="#" onclick="registerNewTipic()" class="btn btn-outline-primary"><i class="fa-solid fa-folder-plus pr-3"></i>Adicionar</a>
-                                                        <a href="#" class="btn btn-outline-danger"><i class="fa-solid fa-trash pr-3"></i>Excluir</a>
+                                                        <a href="#" onclick="registerNewTipic('cargas_select_tipicos', '#codigo-tipico', 'equipamento')" class="btn btn-outline-primary"><i class="fa-solid fa-folder-plus pr-3"></i>Adicionar</a>
+                                                        <a href="#" onclick= "DeletarTipicos('detalhes_tipicos', 'cargas_select_tipicos')" class="btn btn-outline-danger"><i class="fa-solid fa-trash pr-3"></i>Excluir</a>
                                                     </div>
                                                 </div>
                                             </div><!------------------ Início Adicionar/Exclui Típico da OS ------------------>
@@ -616,15 +658,193 @@
                             </div>
                         </form>
                     </div>
+                    <div class="tab-pane fade" id="nav-acessorios" role="tabpanel" aria-labelledby="nav-acessorios-tab">
+                        <form>
+                            <div class="row">
+                                <div class="form-group text-left col-md-3 col-lg-3 d-flex pr-0 mb-0">
+                                    <div class="card mb-0 flex-grow-1 bg-light">
+                                        <div class="card-body d-flex flex-column">
+                                            <div class="d-flex justify-content-between mb-1">
+                                                <span>Motores sem Típicos</span>
+                                                <span class="badge badge-primary my-auto" id="length_cargas_select_tipicos_acessorios"></span>
+                                            </div>
+                                            <div class="input-group input-group-sm mb-2">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text bg-white">
+                                                        <i class="fa-solid fa-magnifying-glass text-secondary"></i>
+                                                    </span>
+                                                </div>
+                                                <input oninput="filtrarOpcoes(this.value, 'cargas_select_tipicos-acessorios')" placeholder="Pesquisar..." type="text" class="form-control border-left-0 text-secondary">
+                                            </div>
+                                            <select class="form-control overflow_chrome overflow_firefox flex-grow-1" id="cargas_select_tipicos-acessorios" multiple></select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group text-left col-md-6 col-lg-6 px-3 d-flex mb-0">
+                                    <div class="card mb-0 flex-grow-1 bg-light">
+                                        <div class="card-body" id="select_detalhes_tipicos-acessorios">
+
+                                            <!------------------ Tipo de Carga e Área ------------------>
+                                            <div class="form-group input-group-sm">
+                                                <label for="componente_ligacao_equip">2 - Tipo de área </label>
+                                                <div class="input-group-sm rounded-pill d-flex">
+                                                    <input type="text" class="form-control rounded-pill" id="area_acessorio" placeholder="Preenchimento automático" style="border: 1px solid #ccc; padding: 5px;" readonly>
+                                                </div>
+                                            </div><!------------------ Fim Tipo de Carga e Área ------------------>
+
+
+                                            <!------------------ Início Tipo de componente na extremidade do leito ou eletroduto ------------------>
+                                            <div class="form-group input-group-sm">
+                                                <label for="tipo_componente">3 - Tipo de componente na extremidade do leito ou eletroduto </label>
+                                                <div class="input-group-sm rounded-pill d-flex">
+                                                    <select class="form-control rounded-pill" id="tipo_componente_acessorios"
+                                                        onmouseover="ajaxOptionNextLevel('tipo_componente_acessorios', '1', 'MO'); ResetCadastro('acessorios')"
+                                                        onclick="fillPopoverSelect('tipo_componente_acessorios');fillCodeTipicoAcessorios();ajaxOptionNextLevel('tipo_rosca_ligacao_acessorios', this.selectedOptions[0].id, '');removeDisabledAtribute('tipo_rosca_ligacao_acessorios', 'select_detalhes_tipicos-acessorios')">
+                                                        <option id="--" selected>---</option>
+                                                    </select>
+                                                </div>
+                                            </div><!------------------ Fim Tipo de componente na extremidade do leito ou eletroduto ------------------>
+
+
+                                            <!------------------ Início Posição física da ligação ------------------>
+                                            <div class="form-group input-group-sm">
+                                                <label for="componente_ligacao_equip">4 - Posição física da ligação </label>
+                                                <div class="input-group-sm rounded-pill d-flex">
+                                                    <input type="text" class="form-control rounded-pill" id="posicao_ligacao_acessorio" placeholder="Preenchimento automático" style="border: 1px solid #ccc; padding: 5px;" readonly>
+                                                </div>
+                                            </div><!------------------ Fim Posição física da ligação ------------------>
+
+                                            <!------------------ Início Tipo de Rosca Eletroduto ------------------>
+                                            <div class="form-group input-group-sm">
+                                                <label for="tipo_componente">5 - Tipo de Rosca Eletroduto </label>
+                                                <div class="input-group-sm rounded-pill d-flex">
+                                                    <select class="form-control rounded-pill" id="tipo_rosca_ligacao_acessorios"
+                                                        onchange="fillPopoverSelect('tipo_rosca_ligacao_acessorios');fillCodeTipicoAcessorios();ajaxOptionNextLevel('material_acess_acessorios', this.selectedOptions[0].id, '');removeDisabledAtribute('material_acess_acessorios',  'select_detalhes_tipicos-acessorios')"disabled>
+                                                        <option id="--" selected>---</option>
+                                                    </select>
+                                                </div>
+                                            </div><!------------------ Fim Tipo de Rosca Eletroduto ------------------>
+
+                                            <!------------------ Início Diâmetro eletroduto ------------------>
+                                            <div class="form-group input-group-sm">
+                                                <label for="componente_ligacao_equip">6 - Diâmetro eletroduto</label>
+                                                <div class="input-group-sm rounded-pill d-flex">
+                                                    <input type="text" class="form-control rounded-pill" id="diametro_eletr_acessorios" placeholder="Preenchimento automático" style="border: 1px solid #ccc; padding: 5px;" readonly>
+                                                </div>
+                                            </div><!------------------ Fim Diâmetro eletroduto ------------------>
+
+
+                                            <!------------------ Início Material do componente na extremidade do eletroduto ------------------>
+                                            <div class="form-group input-group-sm">
+                                                <label for="tipo_componente">7 - Material do componente na extremidade do eletroduto</label>
+                                                <div class="input-group-sm rounded-pill d-flex">
+                                                    <select class="form-control rounded-pill" id="material_acess_acessorios"
+                                                        onclick="fillPopoverSelect('material_acess_acessorios');fillCodeTipicoAcessorios();"disabled>
+                                                        <option id="--" selected>---</option>
+                                                    </select>
+                                                </div>
+                                            </div><!------------------ Fim Material do componente na extremidade do eletroduto ------------------>
+
+
+                                            <!------------------ Início Diâmetro Furo Caixa de Ligação ------------------>
+                                            <div class="form-group input-group-sm">
+                                                <label for="componente_ligacao_equip">8 - Tipo de rosca caixa de Ligação do Motor</label>
+                                                <div class="input-group-sm rounded-pill d-flex">
+                                                    <input type="text" class="form-control rounded-pill" id="rosca_caixa_acessorio" placeholder="Preenchimento automático" style="border: 1px solid #ccc; padding: 5px;" readonly>
+                                                </div>
+                                            </div><!------------------ Fim Diâmetro Furo Caixa de Ligação ------------------>
+
+
+                                            <!------------------ Início Diâmetro Furo Caixa de Ligação ------------------>
+                                            <div class="form-group input-group-sm">
+                                                <label for="componente_ligacao_equip">9 - Diâmetro Furo Caixa de Ligação </label>
+                                                <div class="input-group-sm rounded-pill d-flex">
+                                                    <input type="text" class="form-control rounded-pill" id="diametro_furo_caixa_acessorio" placeholder="Preenchimento automático" style="border: 1px solid #ccc; padding: 5px;" readonly>
+                                                </div>
+                                            </div><!------------------ Fim Diâmetro Furo Caixa de Ligação ------------------>
+
+
+                                            <!------------------ Início Diâmetro Furo Caixa de Ligação ------------------>
+                                            <div class="form-group input-group-sm">
+                                                <label for="componente_ligacao_equip">10 - Material do componente roscado na caixa do motor</label>
+                                                <div class="input-group-sm rounded-pill d-flex">
+                                                    <input type="text" class="form-control rounded-pill" id="mat_componente_acessorio" placeholder="Preenchimento automático" style="border: 1px solid #ccc; padding: 5px;" readonly>
+                                                </div>
+                                            </div><!------------------ Fim Diâmetro Furo Caixa de Ligação ------------------>
+
+
+                                            <!------------------ Início Sequencial numérico  ------------------>
+                                            <div class="form-group input-group-sm">
+                                                <label for="componente_ligacao_equip">11 - Sequencial numérico </label>
+                                                <div class="input-group-sm rounded-pill d-flex">
+                                                    <input type="text" class="form-control rounded-pill" id="sequencial_numerico_acessorio" placeholder="Preenchimento automático" style="border: 1px solid #ccc; padding: 5px;" readonly>
+                                                </div>
+                                            </div><!------------------ Fim Sequencial numérico  ------------------>
+
+
+                                            <!------------------ Início Código do Típico ------------------>
+                                            <div class="form-group input-group-sm d-flex justify-content-center">
+                                                <label class="pr-3">Código do Típico:</label>
+                                                <div class="col-lg-5 bg-white border rounded-pill d-flex justify-content-center align-items-center">
+                                                    <small id="codigo-tipico-acessorios">************</small>
+                                                </div>
+                                            </div><!------------------ Fim Código do Típico ------------------>
+
+                                            <!------------------ Início Adicionar/Exclui Típico da OS ------------------>
+                                            <div class="form-group mb-0">
+                                                <div class="card mb-0 text-center">
+                                                    <div class="card-body">
+                                                        <h6>Adicionar/Exclui Típico da OS</h6>
+                                                        <a href="#" onclick="registerNewTipic('cargas_select_tipicos-acessorios', '#codigo-tipico-acessorios', 'acessorios')" class="btn btn-outline-primary"><i class="fa-solid fa-folder-plus pr-3"></i>Adicionar</a>
+                                                        <a href="#" onclick= "DeletarTipicos('detalhes_tipicos_acessorios', 'cargas_select_tipicos-acessorios')" class="btn btn-outline-danger"><i class="fa-solid fa-trash pr-3"></i>Excluir</a>
+                                                    </div>
+                                                </div>
+                                            </div><!------------------ Início Adicionar/Exclui Típico da OS ------------------>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group text-left col-md-3 col-lg-3 d-flex pl-0 mb-0">
+                                    <div class="card mb-0 flex-grow-1 bg-light">
+                                        <div class="card-body">
+                                            <div class="h-50 d-flex flex-column">
+                                                <div class="d-flex justify-content-between mb-1">
+                                                    <span>Detalhes Típicos</span>
+                                                    <span class="badge badge-primary my-auto" id="length_detalhes_tipicos_acessorios"></span>
+                                                </div>
+                                                <div class="input-group input-group-sm mb-2">
+                                                    <div class="input-group-prepend">
+                                                        <span class="input-group-text bg-white">
+                                                            <i class="fa-solid fa-magnifying-glass text-secondary"></i>
+                                                        </span>
+                                                    </div>
+                                                    <input oninput="filtrarOpcoes(this.value, 'detalhes_tipicos_acessorios')" placeholder="Pesquisar..." type="text" class="form-control border-left-0 text-secondary">
+                                                </div>
+                                                <select class="form-control overflow_chrome overflow_firefox flex-grow-1" id="detalhes_tipicos_acessorios" multiple></select>
+                                            </div>
+                                            <div class="h-50 d-flex flex-column">
+                                                <div class="d-flex justify-content-between mb-1">
+                                                    <span>Cargas do Típico</span>
+                                                    <span class="badge badge-primary my-auto" id="length_cargas_tipicos-acessorios"></span>
+                                                </div>
+                                                <select class="form-control overflow_chrome overflow_firefox flex-grow-1" id="cargas_tipicos-acessorios" multiple></select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
     {% include "eletrica/ModalConfigMateriaisForcaControle.html"%}
+    {% include "eletrica/ModalAcessoriosForcaControle.html"%}
+    {% include "eletrica/ModaisCatalogosDeDimencionamento.html"%}
 
 </div>
 <!------------------ Início Modal de Remoção ------------------>
-<div class="modal fade animate__animated animate__pulse" id="modal_remove_item" role="dialog" aria-hidden="true">
+<div class="modal fade animate__animated animate__pulse" id="modal_remove_item" role="dialog" aria-hidden="true" style="max-width: 1400px;>
     <div class="modal-dialog">
         <div class="modal-content bordas">
             <div class="modal-header">
@@ -646,349 +866,5 @@
     </div>
 </div><!------------------ Fim Modal de Remoção ------------------>
 <script src="{% static 'js/eletrica/ControleTipicosFC.js' %}"></script>
-<script>
-
-    //--------------------- Função atualiza quantidade de options ---------------------//
-    $(document).ready(function() {
-        // Atualiza o valor de quantidade das cargas e tipicos
-        setInterval(function() {
-            $('#length_cargas_select_tipicos').text($('#cargas_select_tipicos option').filter(':visible').length);
-            $('#length_detalhes_tipicos').text($('#detalhes_tipicos option').filter(':visible').length);
-            $('#length_cargas_tipicos').text($('#cargas_tipicos option').filter(':visible').length);
-        }, 1000);
-
-        // Aplica a primeira configuração de current_id, filter_value, tipo_carga, next_id
-        filterOptionTipicos('tipo_carga_area', '1', 'MO', 'tipo_acessorio')
-
-        // Seta a regra disable para os selects
-        removeDisabledAtribute('tipo_carga_area')
-    });
-
-     //--------------------- Função de pesquisa em equipamentos e tipicos ---------------------//
-    function filtrarOpcoes(carga, id) {
-        let selectElement = document.getElementById(id);
-        let options = selectElement.options;
-
-        for (let i = 0; i < options.length; i++) {
-            let option = options[i];
-            let optionText = option.textContent.toLowerCase();
-
-            if (optionText.indexOf(carga.toLowerCase()) === -1) {
-                option.style.display = 'none';
-            } else {
-                option.style.display = '';
-            }
-        }
-    }
-
-    //--------------------- Função remove atributo disabled ---------------------//
-    function removeDisabledAtribute(id_select){
-        let list_select = document.getElementById('select_detalhes_tipicos').querySelectorAll('select');
-        let list_id = $.map(list_select , function(element) {return element.id});
-        let startingIndex = list_id.indexOf(id_select) + 1; // Encontra o índice do ID de partida posterior
-        let selectsDesabilitados =document.getElementById(id_select);
-
-        // Remove o atributo disabled do ID de partida
-        selectsDesabilitados.removeAttribute("disabled");
-
-        // Percorre os elementos a partir do índice encontrado e define o atributo 'disabled'
-        for (var i = startingIndex; i < list_id.length; i++) {
-          document.getElementById(list_id[i]).disabled = true;
-          $('#'+list_id[i]).val('--')
-        }
-    }
-
-    //--------------------- Função pega o valor do cookie com base no nome ---------------------//
-    function registerNewTipic() {
-        let options = document.getElementById("cargas_select_tipicos").selectedOptions
-        let code = $.map($('#codigo-tipico')[0].children  , function(element) {
-            return element.textContent}).join('')
-        let values_motor =''
-
-        if (options.length > 0) {
-            if ($('#tipo_rosca')[0].selectedOptions[0].id === '--' || $('#tipo_rosca')[0].disabled) {
-                // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
-                swalAlert(false, 'Selecione todas as configurações para continuar!', 'warning', false)
-            } else {
-                // Cria nova option com base no código do tipico
-                let new_option = `<option class="px-2 rounded text-truncate">${code}</option>`
-
-                // Preenche as cargas novamente
-                document.getElementById('detalhes_tipicos').innerHTML += new_option
-
-                // Loop incrementa options com base nos equipamentos retornados
-                for (var i = 0; i < options.length; i++) {
-                    values_motor += `<option class="px-2 rounded text-truncate">${options[i].text}</option>`
-                }
-
-                // Preenche as cargas novamente
-                document.getElementById('cargas_tipicos').innerHTML = values_motor
-            }
-        } else {
-            if ($('#tipo_rosca')[0].selectedOptions[0].id === '--' || $('#tipo_rosca')[0].disabled) {
-                // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
-                swalAlert(false, 'Selecione todas as configurações para continuar!', 'warning', false)
-            } else {
-                // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
-                swalAlert(false, 'Selecione algum motor para continuar!', 'warning', false)
-            }
-        }
-    }
-
-    //--------------------- Função pega o valor do cookie com base no nome ---------------------//
-    function getCookie(name) {
-        var cookies = document.cookie.split(';');
-        for (var i = 0; i < cookies.length; i++) {
-            var cookie = cookies[i].trim();
-            if (cookie.startsWith(name + '=')) {
-                return cookie.substring(name.length + 1);
-            }
-        }
-        return null;
-    }
-
-    //--------------------- Função async busca equipamentos ---------------------//
-    async function RetornaEquipOs(tipo) {
-        /**
-         * Função assincrona que faz a busca dos equipamentos por OS, na tabela de ligação e origem
-         * @param {string} tipo - Tipo do equipamento
-         * @return {*} - Retorna uma procedure
-         */
-        const osnum = getCookie('OS');
-        const area = getCookie('Area');
-
-        let request = await $.ajax({
-            url: "/app/eletrica/a1pro/RetornaEquipOs/",
-            method: "GET",
-            data: {'OSA1PRO': osnum, 'AREAA1PRO': area, 'TIPOEQUIP': tipo}
-        })
-        return request['Equips']
-}
-
-    //--------------------- Função filtra options com base na carga ---------------------//
-    async function filterOptionTipicos(current_id, value, tipo_carga, next_id){
-        let equipamentos = await RetornaEquipOs(tipo_carga);
-        let values_equip = '';
-
-        // Loop incrementa options com base nos equipamentos retornados
-        for (var i = 0; i < equipamentos.length; i++) {
-            values_equip += `<option class="px-2 rounded text-truncate" value=${equipamentos[i]['id']}>${equipamentos[i]['tag']}</option>`
-        }
-
-        // Preenche as cargas novamente
-        document.getElementById('cargas_select_tipicos').innerHTML = values_equip
-
-        // Busca o Primeiro option
-        ajaxOptionNextLevel(current_id, value, tipo_carga, next_id)
-    }
-
-    //--------------------- Função busca próximo nível do select ---------------------//
-    function ajaxOptionNextLevel(current_id, value, tipo_carga) {
-        // Verifica se a seleção efetivamente é diferente de '--'
-        if (value !== '--') {
-            let list_select = document.getElementById('select_detalhes_tipicos').querySelectorAll('select')
-            let list_title = $.map(list_select , function(element) {if (element.selectedOptions[0]) {
-                return element.selectedOptions[0].title.split(' | ')[0]}})
-            $.ajax({
-                url: "/app/eletrica/a1pro/NextLevelControleTipicosForca/", // Caminho do Ajax
-                type: "GET", // http method
-                dataType: "json",
-                data: {'next_level': JSON.stringify({'code': list_title, 'current_id': current_id, 'value': value, 'tipo_carga': tipo_carga})}, // Envia form pela solicitação do GET
-                success: function (data) {
-                    if (Array.isArray(data['message'])) {
-                        let itens = data['message']
-                        let options_itens = '<option id="--" value="--" selected>Selecione</option>'
-
-                        // Limpa as options primeiramente
-                        document.getElementById(current_id).innerHTML = ''
-
-                        // Loop incrementa options com base nos itens retornados
-                        for (var i = 0; i < itens.length; i++) {
-                            options_itens += `<option title="${itens[i]['title']}"
-                                            id="${itens[i]['id']}"
-                                            data-carga-motora="${itens[i]['data-carga-motora']}">${itens[i]['value']}</option>`
-                        }
-
-                        // Preenche as options novamente
-                        document.getElementById(current_id).innerHTML = options_itens
-                    } else {
-                        // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
-                        swalAlert(false, data['message']['error'], 'error', false)
-                    }
-                },
-                failure: function () {
-                    // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
-                    swalAlert(false, 'Algo deu errado ao buscar o próximo nível! verifique e tente novamente.', 'error', false)
-                }
-            })
-        }
-    }
-
-    //--------------------- Função atualiza codigo do tipico ---------------------//
-    function fillCodeTipico(){
-        let code = document.getElementById('codigo-tipico')
-        let list_select = document.getElementById('select_detalhes_tipicos').querySelectorAll('select')
-        let list_title = $.map(list_select , function(element) {if (element.selectedOptions[0]) {
-            return element.selectedOptions[0].title.split(' | ')[0]}})
-        let filteredArray = list_title.filter(function(item) {return item.trim() !== ''});
-        let maskedValue = "************";
-        let value = '';
-
-        // Adiciona o caractere '-' após o primeiro select
-        if (filteredArray.length > 1) {
-            filteredArray.splice(1, 0, '-');
-        }
-        // Adiciona o caractere 'X' após o 6 caractere
-        if (filteredArray.length > 6) {
-            filteredArray.splice(7, 0, 'X');
-        }
-        // Adiciona o caractere 'X' após o 7 caractere
-        if (filteredArray.length > 7) {
-            filteredArray.splice(8, 0, 'X');
-        }
-
-        value = filteredArray.join('');
-
-        for (let i = 0; i < value.length; i++) {
-            (function(index) {
-                let updatedValue = value.substr(0, index + 1) + maskedValue.substr(index + 1);
-                let maskedHTML = '';
-
-                for (let j = 0; j < updatedValue.length; j++) {
-                    maskedHTML += `<span class="animate__animated animate__fadeIn">${updatedValue[j]}</span>`;
-                }
-
-                code.innerHTML = maskedHTML;
-          })(i);
-        }
-    }
-
-    //--------------------- Função preenche inputs do popover ---------------------//
-    function fillPopoverSelect(id_select){
-        let option = document.getElementById(id_select).selectedOptions[0].id
-        if (option !== '--') {
-            let option_split = option.split('|')
-            if (id_select === 'tipo_carga_area') {
-                $('#code-area-new-item').val(option_split[0])
-                $('#desc-area-new-item').val(option_split[1])
-                $('#area-carga-motora').prop('checked', option_split[2].replace('0', '').replace('1', 'checked'))
-            } else if (id_select === 'tipo_acessorio') {
-                $('#code-acess-new-item').val(option_split[0])
-                $('#desc-acess-new-item').val(option_split[1])
-                $('#acessorio-carga-motora').prop('checked', option_split[2].replace('0', '').replace('1', 'checked'))
-            } else if (id_select === 'forma_alim') {
-                $('#code-alim-new-item').val(option_split[0])
-                $('#desc-alim-new-item').val(option_split[1])
-                $('#dependency-alim-new-item').val(option_split[2])
-            } else if (id_select === 'diametro_eletroduto') {
-                $('#code-dia-elet-new-item').val(option_split[0])
-                $('#desc-dia-elet-new-item').val(option_split[1])
-            } else if (id_select === 'material_acess') {
-                $('#code-mat-acess-new-item').val(option_split[0])
-                $('#desc-mat-acess-new-item').val(option_split[1])
-                $('#dependency-mat-acess-new-item').val(option_split[2])
-            } else if (id_select === 'diam_furo_caixa') {
-                $('#code-dia-furo-new-item').val(option_split[0])
-                $('#desc-dia-furo-new-item').val(option_split[1])
-                $('#dependency-dia-furo-new-item').val(option_split[2])
-            } else if (id_select === 'tipo_conduite') {
-                $('#code-tipo-conduite-new-item').val(option_split[0])
-                $('#desc-tipo-conduite-new-item').val(option_split[1])
-                $('#dependency-tipo-conduite-new-item').val(option_split[2])
-            } else if (id_select === 'tipo_rosca') {
-                $('#code-tipo-rosca-new-item').val(option_split[0])
-                $('#desc-tipo-rosca-new-item').val(option_split[1])
-                $('#tipo-rosca-new-item').val(option_split[2])
-            }
-        }
-    }
-
-    //--------------------- Função adiciona novo item ---------------------//
-    function EventDropItem(formId,nameForm,evento) {
-        let array_data = document.getElementById(formId).querySelectorAll('input[data-type]')
-        let values = {};
-        let is_invalid_input = ''
-
-        // Armazena o id do campo e ação
-        values['id_tabela'] = nameForm
-        values['acao'] = evento
-
-        // Percorre o array de inputs
-        for (let i = 0; i < array_data.length; i++) {
-            let input = array_data[i];
-
-            // Verifica tipo do input
-            if (input.type === 'checkbox') {
-                values[input.dataset.type] = input.checked // atribui o valor do checked à propriedade data-nome
-            } else {
-                if (input.value !== '') {
-                    // Verifica se contém classe de validação
-                    if (input.classList.contains('is-invalid')) {
-                        input.classList.remove('is-invalid')
-                    }
-                    values[input.dataset.type] = input.value; // atribui o valor do input à propriedade data-nome
-                } else {
-                    input.classList.add('is-invalid')
-                }
-            }
-        }
-        // Cria array de inputs que contem classe is-invalid
-        is_invalid_input = $.map(array_data, function(element) {return element.classList.contains('is-invalid')});
-
-        // Verifica se possui inputs invalidos no form
-        if (is_invalid_input.includes(true)) {
-            // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
-            swalAlert(false, 'O formulário apresenta erros! verifique e tente novamente.', 'error', false)
-        } else {
-            sendValuesToRegister(values)
-        }
-    }
-
-    //--------------------- Função ajax para cadastrar novo item ---------------------//
-    function sendValuesToRegister(dict) {
-        const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
-        $.ajax({
-            url: "/app/eletrica/a1pro/ControleTipicosForcaControle/", // Caminho do Ajax
-            type: "POST", // http method
-            headers:{'X-CSRFToken':csrf},
-            dataType: "json",
-            data: {'new_item': JSON.stringify(dict)}, // Envia form pela solicitação do POST
-            success: function (data) {
-                if ('success' in data['message']) {
-                    // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
-                    swalAlert(false, data['message']['success'], 'success', false)
-                    setTimeout(()=>{swal.close();window.location.reload();}, 2000)
-                } else {
-                    // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
-                    swalAlert(false, data['message']['error'], 'error', false)
-                }
-            },
-            failure: function () {
-                // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
-                swalAlert(false, 'Algo deu errado ao buscar códigos! verifique e tente novamente.', 'error', false)
-            }
-        })
-    }
-
-    // --------------------- Alert para notificar usuario ---------------------//
-    function swalAlert(titulo, texto, icone_img, btn){
-        swal({
-            title: titulo,
-            text: texto,
-            icon: icone_img,
-            button: btn,
-        })
-        $('div.swal-modal').addClass('bordas')
-        $('div.swal-title').addClass('h4')
-        $('button.swal-button').addClass('btn btn-primary px-5 rounded-pill')
-        $('div.swal-text').addClass('text-center')
-        $('div.swal-footer').addClass('d-flex justify-content-center')
-    }
-
-    // --------------------- Exibe modal para confirmar ação ---------------------//
-    function ShowModalRemove(id_form,id_input, action){
-        document.getElementById('execute_remove_item').onclick = function() {EventDropItem(id_form, id_input, action)};
-        $('#modal_remove_item').modal('show')
-    }
-</script>
+<script src="{% static 'js/eletrica/ControleTipicosForcaControle.js' %}"></script>
 {% endblock %}

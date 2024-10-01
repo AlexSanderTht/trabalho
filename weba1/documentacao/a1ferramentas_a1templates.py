@@ -4,8 +4,8 @@ Created on Fri Jan 15 16:28:22 2021
 
 @author: marcelo.filho
 """
-from shutil import move
-from os import path as ospath, mkdir
+from shutil import move, copy
+from os import path as ospath, mkdir, listdir
 from celery import shared_task
 from requests import get #Importa a biblioteca para API´s
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o greendocs
@@ -14,40 +14,117 @@ from pandas import ExcelFile
 from datetime import datetime
 
 from .utils import cad_templates
-from engenharia.convertdocs import convert_pdf_jpeg, convert_docx_pdf, dwg_to_pdf
+from engenharia.convertdocs import convert_pdf_jpeg, convert_pdf_jpeg_2, convert_pdf_jpeg_3, convert_docx_pdf, dwg_to_pdf, convert_xlsx_pdf
 from weba1.password import grendocs_user, grendocs_password
 from weba1.settings import DEVEL
 from documentacao.utils import log_documentacao_request
+from pathlib import Path
+import os
+from celery_progress.backend import ProgressRecorder
+from time import sleep
+from .models import *
+from engenharia.convertdocs import convert_pdf_jpeg, dwg_to_pdf, convert_docx_pdf, convert_xlsx_pdf, dwg_to_pdf_without_scale
+from .utils import new_report, new_document, update_report, verify_doc_version, block_robodoc_verify, copy_temp_path, convert_image_to_base64
+from a1hub.utils import create_path
+from PyPDF2 import PdfFileWriter, PdfFileReader
+from PIL import Image
+import base64
 
-@shared_task(bind=True)
-def cria_template(self, ambiente, os, path, nome, user, tipo_item, disciplina):
+
+def file_to_image(file_path, config_printer=None):
+    img_template = ''
+    if '.dwg' in file_path:
+        pdf = dwg_to_pdf_without_scale(file_path, config_printer)  # Converte o dwg enviado para pdf e depois para imagem
+        img_template = convert_pdf_jpeg(pdf[0], True)  # Converte o primeiro arquivo para jpeg
+    elif '.pdf' in file_path:
+        img_template = convert_pdf_jpeg(file_path, True)  # Converte para arquivo jpeg
+    elif '.jpeg' in file_path or '.PNG' in file_path or '.jpg' in file_path or '.png' in file_path:
+        img_template = file_path
+    elif '.docx' in file_path:
+        pdf = convert_docx_pdf(file_path)
+        img_template = convert_pdf_jpeg(pdf, True)
+    elif '.xls' in file_path:  # Se for uma planilha
+        img_template = file_path
+        temp_type = 'plan'
+
+    return img_template
+
+
+def file_to_pdf(file_path, config_printer=None):
+    img_template = ''
+    pdf = ''
+    if '.dwg' in file_path:
+        pdf = dwg_to_pdf_without_scale(file_path, config_printer)  # Converte o dwg enviado para pdf e depois para imagem
+        pdf = pdf[0]
+        #img_template = convert_pdf_jpeg_3(pdf[0], True)  # Converte o primeiro arquivo para jpeg
+    elif '.pdf' in file_path:
+        pdf = file_path
+    elif '.docx' in file_path:
+        pdf = convert_docx_pdf(file_path)
+    elif '.xlsx' in file_path:  # Se for uma planilha
+        pdf = convert_xlsx_pdf(file=file_path)
+
+    return pdf
+
+
+@shared_task(bind=True, name='a1templates.criacao_template')
+def cria_template(self, os_templates, path, sheet_length, debug=False):
     """
     Função que realiza upload do template
     """
-    temp_type = 'img'  # Tipo padrão é imagem
-    img_template = ''  # Nome vazio para o documento
-    if '.dwg' in path:
-        pdf = dwg_to_pdf(path, model_pass=True)  # Converte o dwg enviado para pdf e depois para imagem
-        img_template = convert_pdf_jpeg(pdf[0], True)  # Converte o primeiro arquivo para jpeg
-    elif '.pdf' in path:
-        img_template = convert_pdf_jpeg(path, True)  # Converte para arquivo jpeg
-    elif '.jpeg' in path or '.PNG' in path or '.jpg' in path or '.png' in path:
-        img_template = path
-    elif '.docx' in path:
-        pdf = convert_docx_pdf(path)
-        img_template = convert_pdf_jpeg(pdf, True)
-    elif '.xls' in path:  # Se for uma planilha
-        img_template = path
-        temp_type = 'plan'
+    if not debug:
+        progress = ProgressRecorder(cria_template)
+        progress.set_progress(0, len(path), 'Criando templates')
+        sleep(2)
+    template_sheet = TbTemplatesSheet.objects.get(tmp_sheet_name=sheet_length)
+    for index, file in enumerate(path):
+        file_name = Path(file).stem
+        if not debug:
+            progress.set_progress(index + 1, len(path), f"Criando template do arquivo: {file_name}")
+            sleep(2)
+        temp_type = 'img'  # Tipo padrão é imagem
+        config_printer = {'orientation': template_sheet.tmp_sheet_land_prot,
+                          'x_len': template_sheet.tmp_sheet_x_pdf_len,
+                          'y_len': template_sheet.tmp_sheet_y_pdf_len,
+                          'paper_siz': template_sheet.tmp_sheet_name_printer,
+                          'paper_name': template_sheet.tmp_sheet_name
+                          }
+        img_template = file_to_image(file, config_printer)
+        index_temp = str(img_template).index('Temp')
+        sub_dir_img_template = img_template[:index_temp]
+        # Cria o caminho para armazenar o template em questão
+        final_dir = sub_dir_img_template + f'a1ferramentas\\templates\\documentacao\\{os_templates}\\{file_name}\\'
+        final_dir_crop = sub_dir_img_template + f'a1ferramentas\\templates\\documentacao\\{os_templates}\\{file_name}_crop\\'
+        if not os.path.exists(final_dir):
+            os.makedirs(final_dir) # Cria o diretório onde o template será armazenado para consulta
+        if not os.path.exists(final_dir_crop):
+            os.makedirs(final_dir_crop) # Cria o diretório onde o template será armazenado para consulta
+        for i in os.listdir(final_dir_crop):
+            os.remove(os.path.join(final_dir_crop, i))
+        for i in os.listdir(final_dir):
+            os.remove(os.path.join(final_dir, i))
+        copy(img_template, final_dir)
+        copy(img_template, final_dir_crop)
+        for dir_ in os.listdir(final_dir):
+            cad_templates(os_templates, os.path.join(final_dir, dir_), file_name, 'INATIVO', template_sheet, os.path.join(final_dir_crop, dir_))
 
-    # Cria o caminho para armazenar o template em questão
-    temp_dir = ospath.dirname(img_template).replace('Temp', r'a1ferramentas\weba1\media\templates')
-    mkdir(temp_dir)  # Cria o diretório onde o template será armazenado para consulta
-    temp_loc = ospath.join(temp_dir, ospath.basename(img_template))
-    move(img_template, temp_loc)
 
-    id_temp = cad_templates(ambiente, os, temp_loc, nome, user, tipo_item, disciplina)
-    return temp_loc, id_temp, temp_type  # Retorna o caminho do template gerado em imagem, ID para cadasto dos cortes e o tipo
+def find_file_dimensions(file_path):
+
+    temp_file = copy_temp_path(file_path)
+    path_pdf_file = file_to_pdf(temp_file)
+    file_pdf = open(path_pdf_file, 'rb')
+    input_pdf = PdfFileReader(file_pdf)
+    input_pdf_x_l, input_pdf_y_l = input_pdf.getPage(0).cropBox.getUpperLeft()
+    input_pdf_x_r, input_pdf_y_r = input_pdf.getPage(0).cropBox.getLowerRight()
+    x_pdf_len = max(input_pdf_x_l, input_pdf_x_r)
+    y_pdf_len = max(input_pdf_y_l, input_pdf_y_r)
+    img_template = file_to_image(path_pdf_file)  # Nome vazio para o documento
+    img = Image.open(img_template)
+    # get width and height
+    x_img_len = img.width
+    y_img_len = img.height
+    return x_pdf_len, y_pdf_len, x_img_len, y_img_len
 
 
 def get_campos(nome, tipo_item):

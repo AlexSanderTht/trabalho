@@ -87,9 +87,9 @@ def a1cad():
                         settings = dsapp.GetPrintManager()
                         settings.SetSheets([name])
                         settings.Printer = 'PDF'
-                        settings.Quality = 2  # Normal 300dpi
-                        settings.PaperSize = 'ISO_expand_A4_(210.00_x_297.00_MM)'
-                        settings.StyleTable = r'C:\Program Files\Dassault Systemes\DraftSight\Default Files\Print Styles\monochrome.ctb'
+                        settings.Quality = 4  # Normal 300dpi
+                        #settings.PaperSize = 'ISO_expand_A3_(420.00_x_297.00_MM)'
+                        settings.StyleTable = r'C:\Program Files\Dassault Systemes\DraftSight\Default Files\Print Styles\Grayscale.ctb'
                         settings.SetPrintMargins(0.5, 0.5, 0.5, 0.5)
                         settings.Orientation = 1  # 0 para Paisagem, 1 para Retrato
                         settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)

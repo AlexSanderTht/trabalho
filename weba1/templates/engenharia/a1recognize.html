@@ -5,6 +5,8 @@
 {% endblock %}
 {% block main %}
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
+<link rel="stylesheet" href="{% static 'css/cropper.css' %}">
+<link rel="stylesheet" href="{% static 'css/main_crop.css' %}" type="text/css"/>
 <style>
     .blur-layer {
         background-image: url({% static 'models/Layout - Piso inferior.jpg' %});
@@ -276,7 +278,13 @@
                                             </label>
                                             <input type="file" id="fileInputImageNewUser" style="display: none" accept="image/*" onchange="handleImageChange('fileInputImageNewUser', 'img_new_profile')"/>
                                         </div>
+
                                         <div class="card-content flex-column">
+                                            <select data-filter-ctrl="Colaborador" id="select_reservado_terceiro" class="form-control border-0 bg-transparent text-center font-weight-bold" onchange="ChangeClassBG(this)">
+                                                <option value="0" selected>RESERVA/TERCEIRO</option>
+                                                <option class="bg-warning" value="RESERVADO">RESERVADO</option>
+                                                <option class="bg-success" value="TERCEIRO">TERCEIRO</option>
+                                            </select>
                                             <select data-filter-ctrl="Colaborador" id="select_new_user" class="form-control border-0 bg-transparent text-center font-weight-bold" onclick="selectLdapUser(this.selectedOptions[0])" onchange="selectLdapUser(this.selectedOptions[0])">
                                                 <option value="---" selected>Selecione o colaborador</option>
                                                 {% for us in users %}
@@ -402,18 +410,35 @@
                                 <div data-size-card-user="{{ loc.tb_local_map_pos_x}};{{ loc.tb_local_map_pos_y }};{{loc.tb_local_map_main_width}};{{loc.tb_local_map_main_height}}"
                                      style="width:  {{ loc.tb_local_map_width}}px; height: {{ loc.tb_local_map_height }}px;"
                                      class="position-absolute bg-light text-primary border border-primary d-flex justify-content-center align-items-center grid-snap"
-                                     title="N° {{ loc.tb_local_map_count}}"
-                                     onclick="toggleCardUser({{ loc.tb_local_map_count}})">
+                                     title="Vazio"
+                                     onclick="toggleCardUser({{ loc.tb_local_map_count}});ChageReservaTerceiro('NA')">
+                                    <i class="fa-solid fa-user px-1"></i>
+                                </div>
+                                {% elif loc.tb_local_map_type == 'reservado' %}
+                                <div data-size-card-user="{{ loc.tb_local_map_pos_x}};{{ loc.tb_local_map_pos_y }};{{loc.tb_local_map_main_width}};{{loc.tb_local_map_main_height}}"
+                                     style="width:  {{ loc.tb_local_map_width}}px; height: {{ loc.tb_local_map_height }}px;"
+                                     class="position-absolute bg-warning text-primary border border-primary d-flex justify-content-center align-items-center grid-snap"
+                                     title="Reservado"
+                                     onclick="toggleCardUser({{ loc.tb_local_map_count}}); ChageReservaTerceiro('RESERVADO')">
+                                    <i class="fa-solid fa-user px-1"></i>
+                                </div>
+                                {% elif loc.tb_local_map_type == 'terceiro' %}
+                                <div data-size-card-user="{{ loc.tb_local_map_pos_x}};{{ loc.tb_local_map_pos_y }};{{loc.tb_local_map_main_width}};{{loc.tb_local_map_main_height}}"
+                                     style="width:  {{ loc.tb_local_map_width}}px; height: {{ loc.tb_local_map_height }}px;"
+                                     class="position-absolute bg-success text-primary border border-primary d-flex justify-content-center align-items-center grid-snap"
+                                     title="Terceiro"
+                                     onclick="toggleCardUser({{ loc.tb_local_map_count}});ChageReservaTerceiro('TERCEIRO')">
                                     <i class="fa-solid fa-user px-1"></i>
                                 </div>
                                 {% else %}
                                 <div data-size-card-user="{{ loc.tb_local_map_pos_x}};{{ loc.tb_local_map_pos_y }};{{loc.tb_local_map_main_width}};{{loc.tb_local_map_main_height}}"
                                      style="width:  {{ loc.tb_local_map_width}}px; height: {{ loc.tb_local_map_height }}px;"
                                      class="position-absolute bg-primary border border-light text-light d-flex justify-content-center align-items-center grid-snap"
-                                     title="N° {{ loc.tb_local_map_count}}"
-                                     onclick="toggleCardUser({{ loc.tb_local_map_count}})">
+                                     title="{{ loc.tb_local_map_user_ldap}}"
+                                     onclick="toggleCardUser({{ loc.tb_local_map_count}});ChageReservaTerceiro('NA')">
                                     <i class="fa-solid fa-user px-1"></i>
-                                    <span class="position-absolute bg-primary border border-light px-2 rounded-pill" style="top: -15px">{{ loc.tb_local_map_user_ldap }}</span>
+                                    <span class="position-absolute bg-primary border border-light px-2 rounded-pill" style="top: -15px">{{ loc.last_name }}</span>
+                                    <span class="position-absolute bg-primary border border-light px-2 rounded-pill" style="top: -30px">{{ loc.first_name }}</span>
                                 </div>
                                 {% endif %}
                             {% endfor %}
@@ -901,6 +926,8 @@
             'main_width': image_container.naturalWidth,
             'main_height': image_container.naturalHeight,
         }
+        console.log(dict_request)
+        return
 
         $.ajax({
             url: "/app/engenharia/a1recognize/save_locals_manual/{{piso}}", // Caminho do Ajax
@@ -928,6 +955,11 @@
     }
 
     function saveOrUpdateStatusCard() {
+        let reserva_terceiro = document.getElementById('select_reservado_terceiro').selectedOptions[0].value !== '0'
+        if (reserva_terceiro){
+            return swalAlert('Atenção','Há uma reserva ou Terceiro cadastrado!', 'error', false)
+        }
+
         var select_new_user = document.getElementById('select_new_user');
         var input_new_user_ldap = document.getElementById('input_new_user_ldap');
         var input_machine_new_user = document.getElementById('input_machine_new_user');
@@ -1517,6 +1549,57 @@
           DropArquivo('arquivo_image','drop-image','jpg',file_txt)
         })
     });
+
+    function ChangeClassBG(obj_option){
+        obj_option.classList.remove('bg-transparent')
+        obj_option.classList.remove('bg-warning')
+        obj_option.classList.remove('bg-success')
+        let opt = obj_option.selectedOptions[0].value
+        if (opt === 'RESERVADO'){
+            SaveReservaUser('RESERVADO')
+            obj_option.classList.add("bg-warning")
+        }else if(opt === 'TERCEIRO'){
+            SaveReservaUser('TERCEIRO')
+            obj_option.classList.add("bg-success")
+        }else{
+            SaveReservaUser('NA')
+            obj_option.classList.add("bg-transparent")
+        }
+    }
+
+    function ChageReservaTerceiro(opt){
+        let obj_option = document.getElementById('select_reservado_terceiro')
+        obj_option.classList.remove('bg-transparent')
+        obj_option.classList.remove('bg-warning')
+        obj_option.classList.remove('bg-success')
+        if (opt === 'RESERVADO'){
+            obj_option.value = 'RESERVADO'
+            obj_option.classList.add("bg-warning")
+        }else if(opt === 'TERCEIRO'){
+            obj_option.value = 'TERCEIRO'
+            obj_option.classList.add("bg-success")
+        }else{
+            obj_option.classList.add("bg-transparent")
+            obj_option.value = '0'
+        }
+    }
+
+    function SaveReservaUser(type_reserva){
+
+        let numer_card = document.getElementById('card_new_user').dataset.idNumberLoc
+        $.ajax({
+            url: `/app/engenharia/a1recognize/reserva_terceiro/${numer_card}/`, // Caminho do Ajax
+            type: "GET", // http method
+            dataType: 'json',
+            data: {'type_reserva': type_reserva},
+            success: function (data) {
+                document.getElementById('input_machine_new_user').value = data['response']
+            },
+            failure: function () {
+                alert('Algo deu errado! verifique e tente novamente.')
+            }
+        });
+    }
 
 </script>
 
