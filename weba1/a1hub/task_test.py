@@ -12,7 +12,7 @@ from shutil import rmtree, copytree, copyfile
 from datetime import datetime
 import pythoncom
 from win32com.client import Dispatch
-
+from .models import TbLocalUser
 from documentacao.a1ferramentas_a1robodoc import task_check_files
 from engenharia.a1ferramentas_a1mat_listas import lst_pri, lst_iso, new_lst_sec
 from geral.a1ferramentas_a1rev import create_path, rev_xlsx
@@ -178,3 +178,11 @@ def test_tools():
         else:
             save_task_user_id(gerar_lista.delay(template, query, basename, 1))
     return
+
+
+@shared_task(bind=True, name='geral.atualiza_layouta1_removendo_usuarios_desativados')
+def atualiza_layouta1_removendo_usuarios_desativados():
+    all_inative_users = TbLocalUser.objects.filter(tb_local_user_id_per__tb_per_status=0)
+    for i in all_inative_users:
+        i.delete()
+    return 'Concluido!'
