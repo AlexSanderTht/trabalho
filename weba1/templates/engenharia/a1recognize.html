@@ -1604,6 +1604,7 @@
     }
 
     function ChageReservaTerceiro(opt){
+
         let obj_option = document.getElementById('select_reservado_terceiro')
         obj_option.classList.remove('bg-transparent')
         obj_option.classList.remove('bg-warning')
@@ -1621,7 +1622,9 @@
     }
 
     function SaveReservaUser(type_reserva){
-
+        if(document.getElementById('select_new_user').value !== '---'){
+            return swalAlert('Ação não é possivel', 'Não é possivel marcar um reservar um assento que já possui um usuário adicionado', 'error', false)
+        }
         let numer_card = document.getElementById('card_new_user').dataset.idNumberLoc
         $.ajax({
             url: `/app/engenharia/a1recognize/reserva_terceiro/${numer_card}/`, // Caminho do Ajax
