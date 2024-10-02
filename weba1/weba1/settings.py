@@ -322,6 +322,10 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'geral.aniver',
         'schedule': crontab(minute=0, hour=6)
     },
+    'atualiza_layouta1_removendo_usuarios_desativados': {
+        'task': 'geral.atualiza_layouta1_removendo_usuarios_desativados',
+        'schedule': crontab(minute=15, hour=6)
+    },
     'aniversario_sche': {
         'task': 'geral.update_table_aniv_schedule',
         'schedule': crontab(minute=0, hour=3)

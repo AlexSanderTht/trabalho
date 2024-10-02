@@ -201,10 +201,12 @@ class A1Recognize(View):
         for i in locais:
             obj_user = TbLocalUser.objects.filter(tb_local_user_id_map=i['tb_local_map_id'])
             if obj_user.exists():
+                login_ldap = obj_user.first().tb_local_user_id_per.tb_per_id_ldap
+                vec_login_ldap = str(login_ldap).split('.')
                 i['tb_local_map_type'] = 'exists'
-                i['tb_local_map_user_ldap'] = obj_user.first().tb_local_user_id_per.tb_per_id_ldap
-                i['first_name'] = obj_user.first().tb_local_user_id_per.tb_per_id_ldap.split('.')[0]
-                i['last_name'] = obj_user.first().tb_local_user_id_per.tb_per_id_ldap.split('.')[1]
+                i['tb_local_map_user_ldap'] = login_ldap
+                i['first_name'] = vec_login_ldap[0]
+                i['last_name'] = vec_login_ldap[1] if len(vec_login_ldap) > 1 else ''
             else:
                 if i['tb_local_map_reservado'] == 'RESERVADO':
                     i['tb_local_map_type'] = 'reservado'
@@ -215,15 +217,26 @@ class A1Recognize(View):
 
         # Dados para preencher cartão de visualização
         total_cards = len(locais)
-        total_preenchido = len(TbLocalUser.objects.filter(tb_local_user_id_map__tb_local_map_level=f'N{nivel_piso}'))
+        total_preenchido = len(TbLocalUser.objects.filter(tb_local_user_id_map__tb_local_map_level=f'N{nivel_piso}')) + len(TbLocalMap.objects.filter(tb_local_map_level=f'N{nivel_piso}', tb_local_map_reservado='TERCEIRO'))
+        total_reservado = len(TbLocalMap.objects.filter(tb_local_map_level=f'N{nivel_piso}', tb_local_map_reservado='RESERVADO'))
+        total_terceiros = len(TbLocalMap.objects.filter(tb_local_map_level=f'N{nivel_piso}', tb_local_map_reservado='TERCEIRO'))
         total_sem_preencher = total_cards - total_preenchido
-        percent_preenchido = int((total_preenchido / total_cards)*100)
-        percent_sem_preencher = int((total_sem_preencher / total_cards)*100)
+        percent_preenchido = round(float((total_preenchido / total_cards)*100), 2)
+        percent_sem_preencher = round(float((total_sem_preencher / total_cards)*100), 2)
+        percent_reservado = round(float((total_reservado / total_cards)*100), 2)
+        percent_terceiro = round(float((total_terceiros / total_cards)*100), 2)
+        int_preenchido = int((total_preenchido / total_cards)*100)
+        int_sem_preencher = int((total_sem_preencher / total_cards)*100)
+        int_reservado = int((total_reservado / total_cards)*100)
+        int_terceiro = int((total_terceiros / total_cards)*100)
 
         # Dicionário de objetos necessários
         context = {'type_acess': type_acess, 'locais': locais, 'img_save': img_save, 'users': users,
                    'total_preenchido': total_preenchido, 'total_sem_preencher': total_sem_preencher,
-                   'percent_preenchido': percent_preenchido, 'percent_sem_preencher': percent_sem_preencher, 'piso': nivel_piso}
+                   'percent_preenchido': percent_preenchido, 'percent_sem_preencher': percent_sem_preencher, 'piso': nivel_piso,
+                    'percent_reservado': percent_reservado, 'percent_terceiro': percent_terceiro, 'total_reservado': total_reservado,
+                   'total_terceiro': total_terceiros, 'int_preenchido': int_preenchido, 'int_sem_preencher': int_sem_preencher,
+                   'int_reservado': int_reservado, 'int_terceiro': int_terceiro}
 
         return render(request, 'engenharia/a1recognize.html', context=context)
 

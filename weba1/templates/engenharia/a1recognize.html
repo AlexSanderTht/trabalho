@@ -347,7 +347,7 @@
                                                         </div>
                                                     </div>
                                                     <div class="progress my-1" data-height="8" style="height: 8px;">
-                                                        <div id="progress_preenchido" class="progress-bar progress-bar-striped progress-bar-animated bg-info" role="progressbar" aria-valuemin="0" aria-valuemax="100" style="width: {{ percent_preenchido }}%;"></div>
+                                                        <div id="progress_preenchido" class="progress-bar progress-bar-striped progress-bar-animated bg-info" role="progressbar" aria-valuemin="0" aria-valuemax="100" style="width: {{ int_preenchido }}%;"></div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -365,7 +365,43 @@
                                                         </div>
                                                     </div>
                                                     <div class="progress my-1" data-height="8" style="height: 8px;">
-                                                        <div id="progress_sem_preencher" class="progress-bar progress-bar-striped progress-bar-animated bg-danger" role="progressbar" aria-valuemin="0" aria-valuemax="100" style="width: {{ percent_sem_preencher }}%;"></div>
+                                                        <div id="progress_sem_preencher" class="progress-bar progress-bar-striped progress-bar-animated bg-danger" role="progressbar" aria-valuemin="0" aria-valuemax="100" style="width: {{ int_sem_preencher }}%;"></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="card border-info mb-2">
+                                                <div class="card-statistic px-3 py-1">
+                                                    <div class="my-1 text-info">
+                                                        <h6 class="card-title mb-0">Reservado</h6>
+                                                    </div>
+                                                    <div class="row align-items-center mb-2 d-flex">
+                                                        <div class="col-8">
+                                                            <h5 id="card_statistic_reservado" class="d-flex align-items-center mb-0">{{ total_reservado }}</h5>
+                                                        </div>
+                                                        <div class="col-4 text-right">
+                                                            <span id="card_statistic_percent_reservado">{{ percent_reservado }}%</span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="progress my-1" data-height="8" style="height: 8px;">
+                                                        <div id="progress_reservado" class="progress-bar progress-bar-striped progress-bar-animated bg-info" role="progressbar" aria-valuemin="0" aria-valuemax="100" style="width: {{ int_reservado }}%;"></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="card border-info mb-2">
+                                                <div class="card-statistic px-3 py-1">
+                                                    <div class="my-1 text-info">
+                                                        <h6 class="card-title mb-0">Terceiro</h6>
+                                                    </div>
+                                                    <div class="row align-items-center mb-2 d-flex">
+                                                        <div class="col-8">
+                                                            <h5 id="card_statistic_terceiros" class="d-flex align-items-center mb-0">{{ total_terceiro }}</h5>
+                                                        </div>
+                                                        <div class="col-4 text-right">
+                                                            <span id="card_statistic_percent_terceiros">{{ percent_terceiro }}%</span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="progress my-1" data-height="8" style="height: 8px;">
+                                                        <div id="progress_terceiro" class="progress-bar progress-bar-striped progress-bar-animated bg-info" role="progressbar" aria-valuemin="0" aria-valuemax="100" style="width: {{ int_terceiro }}%;"></div>
                                                     </div>
                                                 </div>
                                             </div>

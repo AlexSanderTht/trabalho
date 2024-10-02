@@ -417,7 +417,7 @@ class TbLocalMap(models.Model):
 
 class TbLocalUser(models.Model):
     tb_local_user_id = models.AutoField(primary_key=True)
-    tb_local_user_id_per = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_local_user_id_per', blank=True, null=True)
+    tb_local_user_id_per = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_local_user_id_per', blank=True, null=True)
     tb_local_user_computer = models.CharField(max_length=100, blank=True, null=True)
     tb_local_user_status = models.CharField(max_length=11, blank=True, null=True)
     tb_local_user_id_map = models.ForeignKey(TbLocalMap, models.DO_NOTHING, db_column='tb_local_user_id_map', blank=True, null=True)
