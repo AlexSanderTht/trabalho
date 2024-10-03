@@ -436,18 +436,20 @@ def find_de_para_tampa(id_tipo_tampa_elet, id_tipo_tampa_band, matcode):
     :return: tuple() (código da tampa, código presilha, quantidade presilha)
     """
     if str(matcode).startswith('JD'):
+        tipo_bloco = bloco_eletrocalha
         id_tipo_tampa = id_tipo_tampa_elet
     else:
+        tipo_bloco = bloco_bandeja
         id_tipo_tampa = id_tipo_tampa_band
-    for band_elet in (bloco_bandeja, bloco_eletrocalha):
-        obj_depara_tampa = TbLstMatDeParaTampas.objects.filter(
-            tb_lst_mat_dpt_id_tipo_tamp__tb_lst_mat_tipo_tamp_id=id_tipo_tampa,
-            tb_lst_mat_dpt_band_ele=band_elet,
-            tb_lst_mat_dpt_cod=matcode)
 
-        if obj_depara_tampa.exists():
-            obj_depara_tampa = obj_depara_tampa[first_element_queryset]
-            return obj_depara_tampa.tb_lst_mat_dpt_cod_tampa, obj_depara_tampa.tb_lst_mat_dpt_presilha, obj_depara_tampa.tb_lst_mat_dpt_quant
+    obj_depara_tampa = TbLstMatDeParaTampas.objects.filter(
+        tb_lst_mat_dpt_id_tipo_tamp__tb_lst_mat_tipo_tamp_id=id_tipo_tampa,
+        tb_lst_mat_dpt_band_ele=tipo_bloco,
+        tb_lst_mat_dpt_cod=matcode)
+
+    if obj_depara_tampa.exists():
+        obj_depara_tampa = obj_depara_tampa[first_element_queryset]
+        return obj_depara_tampa.tb_lst_mat_dpt_cod_tampa, obj_depara_tampa.tb_lst_mat_dpt_presilha, obj_depara_tampa.tb_lst_mat_dpt_quant
     return None, None, None
 
 
