@@ -51,9 +51,10 @@ from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessori
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, export_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev
 from eletrica.add_classificacao_dte import funcao_exibe_diametros_e_acessorios, funcao_pesquisa_infos_acessorios, funcao_exibe_cadastrados, funcao_exibe_acessorios, funcao_retorna_diametros_eletroduto, funcao_exibe_diacabo_carcada_desc, funcao_cria_info_area_motores, funcao_exibe_tag_acess, funcao_exibe_tipicos_motores
-from eletrica.diagrama_interligacao import funcao_gera_diagram_interligacao
+from eletrica.diagrama_interligacao import funcao_gera_diagram_interligacao, converter_lista_de_textos, ordenar_lista_e_mover_vd, funcao_confere_aplicacoes
 from eletrica.integracao_comos import importa_devices_motor
 from .dwg_din import funcao_dwg_diagram_inter
+from .plano_de_corte import get_colors_cables_a1mat
 
 def a1pro_list_options(requests):
     """
@@ -4415,6 +4416,7 @@ class GerarDiagramaInterligacao(View):
     def get(self, request):
         return render(request, 'eletrica/GerarDiagramaInterligacao.html')
     def post(self, request):
+        log_error_dict = []
         file_capa = upload(request.FILES.get('FileCapa'))
         file_indice = upload(request.FILES.get('FileIndice'))
         file_logo_a1 = upload(request.FILES.get('FileLogoA1'))
@@ -4423,21 +4425,23 @@ class GerarDiagramaInterligacao(View):
         dicionario_diagrama_interligacao=funcao_gera_diagram_interligacao(dict_request['OSA1PRO'], dict_request['AREA'], dict_request['PAINEL ORIGEM'], dict_request)
         path_to_save = create_path()
         #task = funcao_dwg_diagram_inter.delay(dicionario_diagrama_interligacao, path_to_save, file_capa, file_indice, file_logo_a1, file_logo_cliente)
-        task = funcao_dwg_diagram_inter(dicionario_diagrama_interligacao, path_to_save, file_capa, file_indice, file_logo_a1, file_logo_cliente, debug=True)
+        task = funcao_dwg_diagram_inter(dicionario_diagrama_interligacao, path_to_save, log_error_dict, file_capa, file_indice, file_logo_a1, file_logo_cliente, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 class PaineisOrigemDiagramaInterligacao(View):
     def get(self, request):
         OSA1Pro = request.GET['OSA1PRO']
+        AreaA1Pro = request.GET['AREA']
         id_os = TbOsProjeto.objects.get(tb_os_p_num=OSA1Pro).tb_os_p_id
-
+        id_area = TbArea.objects.get(tb_area_id_os_p=id_os, tb_area_nome=AreaA1Pro).pk
         lista_motores_ids = [celula.tb_eq_ele_tag for celula in TbEquipEletric.objects.filter(tb_eq_ele_tipo__in=['MO', 'PN'], tb_eq_ele_id_os_p=id_os)]
         qs_revisao_lc = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_os=id_os, tb_rev_lc_destino__in=lista_motores_ids)
         lista_origens = [celula.tb_rev_lc_origem for celula in qs_revisao_lc]
         lista_origens = list(set(lista_origens))
         #lista_origens = sorted(lista_origens, reverse=True)
         lista_origens.sort()
-        return JsonResponse({'PAINEIS ORIGEM': lista_origens})
+        resultado_comparacao = funcao_confere_aplicacoes(id_os, id_area)
+        return JsonResponse({'PAINEIS ORIGEM': lista_origens, 'DIFERENCAS ENCONTRADAS': resultado_comparacao})
 
 class ExibeFuncoesDiagramaInterligacao(View):
     def get(self, request):
@@ -4512,14 +4516,18 @@ class InfosBorneDiagramaInterligacao(View):
         qs_funcao_os = TbFuncaoOs.objects.get(tb_fos_id_fg=id_funcao_geral, tb_fos_id_os=id_os).pk
         qs_cadastros_bornes=TbDiagramaInterligacaoBorne.objects.filter(tb_dim_borne_funcao=qs_funcao_os)
 
-        #############################################################
 
+
+        #############################################################
+        ids_area=[celula.pk for celula in TbArea.objects.filter(tb_area_id_os_p=id_os)]
         qs_ligacao = TbLigacao.objects.filter(tb_lig_id_fos=qs_funcao_os)
         lig_id = [celula.tb_lig_id for celula in qs_ligacao]
         qs_lista_cabos = TbListaCabos.objects.filter(tb_lista_cabos_id_lig__in=lig_id)
         cabos_id = [celula.tb_lista_cabos_id for celula in qs_lista_cabos]
         qs_lista_cabos_tags = TbListaCabosTags.objects.filter(tb_lc_tags_id_lc__in=cabos_id)
         form_cabo = [{f'{celula.tb_lc_tags_id_lc.tb_lista_cabos_id_lig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_nome}': f'{celula.tb_lc_tags_form_cabo}'} for celula in qs_lista_cabos_tags]
+        cabos_tag = [celula.tb_lc_tags_tag_cabo for celula in qs_lista_cabos_tags]
+
         valores_lista = [list(d.values())[0] for d in form_cabo]
         primeiro_valor = list(set(valores_lista))
 
@@ -4547,12 +4555,30 @@ class InfosBorneDiagramaInterligacao(View):
         #############################################################
 
         #COR DO CABO
+        ids_formacao_cabo = [celula.pk for celula in
+                             TbPlanoDeCorteArea.objects.filter(tb_plano_corte_formacao=comparacao,
+                                                               tb_plano_corte_id_area__in=ids_area)]
+        QsetPlanoCorte = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_desc__in=cabos_tag,
+                                                            tb_plano_corte_cabos_id_bobina__in=ids_formacao_cabo)
+        codigos_materiais = [celula.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_bobina.tb_bobinas_coda1 for celula in
+                           QsetPlanoCorte]
+        codigos_materiais = list(set(codigos_materiais))
+        lista_cores = []
+        for material in codigos_materiais:
+            cor = get_colors_cables_a1mat(material)
+            lista_cores.append(cor)
 
+        lista_cores = converter_lista_de_textos(lista_cores)
+        lista_cores = ordenar_lista_e_mover_vd(lista_cores)
+
+        lista_cores = list(set(lista_cores))
 
         ##############################################################
 
         colunas = ['REGUA ORIGEM', 'BORNE ORIGEM', 'VEIA ORIGEM', 'REGUA DESTINO', 'BORNE DESTINO', 'VEIA DESTINO']
         df = pd.DataFrame(columns=colunas)
+        if len(qs_cadastros_bornes) == 0:
+            cabos_id = [celula.tb_lc_tags_tag_cabo for celula in qs_lista_cabos_tags]
         linha_origem = 0
         linha_destino = 0
         for borne in qs_cadastros_bornes:
@@ -4587,8 +4613,8 @@ class InfosBorneDiagramaInterligacao(View):
             else:
                 # Caso geral, pegamos o último dígito da string
                 qte = int(comparacao[-1])
-            for _ in range(qte):
-                lista.append(['', '', '', '', '', ''])
+            for i in range(qte):
+                lista.append(['', '', lista_cores[i], '', '', lista_cores[i]])
         lista = indice + lista
         return JsonResponse({'DESCRICAO': descricao_funcao, 'FORMACAO': primeiro_valor, 'TABELA': lista, 'POSSIBILIDADES': []})
 
