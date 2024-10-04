@@ -21,8 +21,9 @@ destino_atual = ''
 # **********************************************************************************************************************
 #                                               PROCESSAMENTO DWG
 # **********************************************************************************************************************
-# @shared_task(bind=True, name='eletrica.funcao_dwg_diagram_inter')
-def funcao_dwg_diagram_inter(dict_diagrama, path_to_save, log_error_dict, file_capa, file_indice, file_logo_a1, file_logo_cliente, debug=False):
+
+@shared_task(bind=True, name='eletrica.funcao_dwg_diagram_inter')
+def funcao_dwg_diagram_inter(self, dict_diagrama, path_to_save, log_error_dict, file_capa, file_indice, file_logo_a1, file_logo_cliente, debug=False):
     """
     Função que insere os dados do diagrama de interligação.
     Args:
@@ -91,6 +92,8 @@ def funcao_dwg_diagram_inter(dict_diagrama, path_to_save, log_error_dict, file_c
                 sleep(2)
                 break
             except:
+                acad_obj = CadControl().win32
+                sleep(3)
                 continue
 
 
