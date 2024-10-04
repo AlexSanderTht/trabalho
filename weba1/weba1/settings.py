@@ -104,6 +104,7 @@ INSTALLED_APPS = [
     'corsheaders',
     'civil',
     'materials',
+    'comos_a1pro',
 ]
 
 MIDDLEWARE = [
