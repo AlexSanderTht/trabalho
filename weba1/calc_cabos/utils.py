@@ -1896,6 +1896,8 @@ def insert_values_in_cell_and_unit(sheet_excel, letter_col, line_number, value, 
         elif isinstance(value, str):
             # Trata valor string
             value_in_cell = value
+        else:
+            value_in_cell = 0
     except ValueError:
         value_in_cell = value
     sheet_excel[f'{letter_col}{str(line_number)}'] = value_in_cell
