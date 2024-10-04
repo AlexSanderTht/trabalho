@@ -4489,11 +4489,11 @@ class ExibeFuncoesDiagramaInterligacao(View):
                 TbDiagramaInterligacaoBorne.objects.filter(tb_dim_borne_funcao=id_funcao_os).delete()
 
             for index, row in df.iterrows():
-                if row['ORIGEM BORNES'] != '' and row['ORIGEM VEIAS'] != '':
+                if row['ORIGEM BORNES'] not in [None, ''] and row['ORIGEM VEIAS'] not in [None, '']:
                     QuerySetSalvarBornes = TbDiagramaInterligacaoBorne(tb_dim_borne_funcao=id_funcao_os, tb_dim_borne_tipo='ORIGEM', tb_dim_borne_regua=row['ORIGEM RÉGUA'], tb_dim_borne_nome=row['ORIGEM BORNES'], tb_dim_borne_cor=row['ORIGEM VEIAS'], tb_dim_borne_formacao=dict_request['FORMACAO'])
                     QuerySetSalvarBornes.save()
 
-                if row['DESTINO BORNES'] != '' and row['DESTINO VEIAS'] != '':
+                if row['DESTINO BORNES'] not in [None, ''] and row['DESTINO VEIAS'] not in [None, '']:
                     QuerySetSalvarBornes = TbDiagramaInterligacaoBorne(tb_dim_borne_funcao=id_funcao_os, tb_dim_borne_tipo='DESTINO', tb_dim_borne_regua=row['DESTINO RÉGUA'], tb_dim_borne_nome=row['DESTINO BORNES'], tb_dim_borne_cor=row['DESTINO VEIAS'], tb_dim_borne_formacao=dict_request['FORMACAO'])
                     QuerySetSalvarBornes.save()
 
@@ -4593,7 +4593,7 @@ class InfosBorneDiagramaInterligacao(View):
                 df.loc[linha_destino, 'VEIA DESTINO'] = borne.tb_dim_borne_cor
                 linha_destino = linha_destino + 1
         indice = [['ORIGEM', 'ORIGEM', 'ORIGEM', 'DESTINO', 'DESTINO', 'DESTINO'], ['RÉGUA', 'BORNES', 'VEIAS', 'RÉGUA', 'BORNES', 'VEIAS']]
-
+        df = df.fillna('')
         lista = df.values.tolist()
         if not qs_cadastros_bornes.first():
             if len(primeiro_valor) > 1:
@@ -4613,8 +4613,12 @@ class InfosBorneDiagramaInterligacao(View):
             else:
                 # Caso geral, pegamos o último dígito da string
                 qte = int(comparacao[-1])
-            for i in range(qte):
-                lista.append(['', '', lista_cores[i], '', '', lista_cores[i]])
+            if len(lista_cores) != 0:
+                for i in range(len(lista_cores)):
+                    lista.append(['', '', lista_cores[i], '', '', lista_cores[i]])
+            else:
+                for i in range(qte):
+                    lista.append(['', '', '', '', '', ''])
         lista = indice + lista
         return JsonResponse({'DESCRICAO': descricao_funcao, 'FORMACAO': primeiro_valor, 'TABELA': lista, 'POSSIBILIDADES': []})
 

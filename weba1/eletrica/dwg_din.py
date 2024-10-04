@@ -42,61 +42,67 @@ def funcao_dwg_diagram_inter(dict_diagrama, path_to_save, log_error_dict, file_c
     acad_obj = CadControl().win32
     sleep(3)
 
-    try:
-        for destino in dict_diagrama:
-            destino_atual = destino
-            dicionario_erros[destino_atual] = []
-            pagina_atual = pagina_atual + 1
-            if not debug:
-                progress.set_progress(pagina_atual, quantidade_paginas, f'Gerando folha {pagina_atual} de {quantidade_paginas}')
 
-            # IGNORA PARTES DO DICIONARIO QUE NÃO VAI MAIS SER USADO.
-            if destino in ['TRAFO', 'TRAFO_NUPS', 'TRAFO_BR', 'TRAFO_NUPS_BR']:
-                continue
-            for info_dict_dest in dict_diagrama[destino]:
-                try:
-                    if info_dict_dest not in ['ACESSORIO_RAQ', 'ACESSORIO_PTC']:
-                        way_template = fr'C:\A1fer\htdocs\GERENCIAR_TIPICOS\DIAGRAMA DE INTERLIGACAO\{info_dict_dest}'
-                        acad_obj.Documents.Open(way_template)
-                        tipo = info_dict_dest
-                        break
-                except:
+    for destino in dict_diagrama:
+        for _ in range(3):
+            try:
+                destino_atual = destino
+                dicionario_erros[destino_atual] = []
+                pagina_atual = pagina_atual + 1
+                if not debug:
+                    progress.set_progress(pagina_atual, quantidade_paginas, f'Gerando folha {pagina_atual} de {quantidade_paginas}')
+
+                # IGNORA PARTES DO DICIONARIO QUE NÃO VAI MAIS SER USADO.
+                if destino in ['TRAFO', 'TRAFO_NUPS', 'TRAFO_BR', 'TRAFO_NUPS_BR']:
                     continue
+                for info_dict_dest in dict_diagrama[destino]:
+                    try:
+                        if info_dict_dest not in ['ACESSORIO_RAQ', 'ACESSORIO_PTC']:
+                            way_template = fr'C:\A1fer\htdocs\GERENCIAR_TIPICOS\DIAGRAMA DE INTERLIGACAO\{info_dict_dest}'
+                            acad_obj.Documents.Open(way_template)
+                            sleep(2)
+                            tipo = info_dict_dest
+                            break
+                    except:
+                        continue
 
-            modelspace = acad_obj.ActiveDocument.ModelSpace
-            # ***** INSERIR DADOS DO CAD
-            funcao_aux_inserir_dados_autocad(modelspace, dict_diagrama[destino])
-            aux_cad_insere_blocos_acessorios_motores(modelspace, dict_diagrama[destino])
-            aux_cad_verifica_bornes(modelspace, dict_diagrama[destino], tipo)
+                modelspace = acad_obj.ActiveDocument.ModelSpace
+                # ***** INSERIR DADOS DO CAD
+                funcao_aux_inserir_dados_autocad(modelspace, dict_diagrama[destino])
+                aux_cad_insere_blocos_acessorios_motores(modelspace, dict_diagrama[destino])
+                aux_cad_verifica_bornes(modelspace, dict_diagrama[destino], tipo)
+                sleep(0.5)
+                nome_final = dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE']
+                num_folha = dict_diagrama[destino]['Titulo_tipico']['FOLHA']
+                caminho_final = fr'{path_to_save}\{nome_final} - F{num_folha}'
 
-            nome_final = dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE']
-            num_folha = dict_diagrama[destino]['Titulo_tipico']['FOLHA']
-            caminho_final = fr'{path_to_save}\{nome_final} - F{num_folha}'
+                # ***** INSERIR LOGO A1
+                aux_cad_insere_bloco_logo(-184.9999, 10.0000, file_logo_a1, modelspace, 'A1')
 
-            # ***** INSERIR LOGO A1
-            aux_cad_insere_bloco_logo(-184.9999, 10.0000, file_logo_a1, modelspace, 'A1')
+                # ***** INSERIR LOGO CLIENTE
+                aux_cad_insere_bloco_logo(-162.7500, 10.0000, file_logo_cliente, modelspace, 'CLIENTE')
 
-            # ***** INSERIR LOGO CLIENTE
-            aux_cad_insere_bloco_logo(-162.7500, 10.0000, file_logo_cliente, modelspace, 'CLIENTE')
+                # ***** SALVAR ARQUIVO
+                acad_obj.ActiveDocument.SaveAs(caminho_final)
+                sleep(2)
 
-            # ***** SALVAR ARQUIVO
-            acad_obj.ActiveDocument.SaveAs(caminho_final)
-            sleep(2)
+                # ***** FECHAR ARQUIVO
+                acad_obj.ActiveDocument.Close()
+                sleep(2)
+                break
+            except:
+                continue
 
-            # ***** FECHAR ARQUIVO
-            acad_obj.ActiveDocument.Close()
-            sleep(2)
 
-            # ***** INCLUSÃO DE CAPA E INDICE
-            inserir_nova_pagina(file_indice, path_to_save, dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE'], 2)
-            inserir_nova_pagina(file_capa, path_to_save, dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE'], 1)
-            funcao_aux_deletar_arquivos_bak(path_to_save)
-        if log_error_dict:
-            dicionario_erros.update(log_error_dict)
-        exportar_erros_para_txt(path_to_save)
-        clean_global_var()
-    except Exception as e:
-        print(e)
+    # ***** INCLUSÃO DE CAPA E INDICE
+    inserir_nova_pagina(file_indice, path_to_save, dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE'], 2)
+    inserir_nova_pagina(file_capa, path_to_save, dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE'], 1)
+    funcao_aux_deletar_arquivos_bak(path_to_save)
+    if log_error_dict:
+        dicionario_erros.update(log_error_dict)
+    exportar_erros_para_txt(path_to_save)
+    clean_global_var()
+
 
     sleep(1)
     os.system(f"C:\\a1fer\\kill_cad.bat")
@@ -155,6 +161,7 @@ def aux_cad_insere_blocos_acessorios_motores(modelspace, dict_equip):
                     quadrado_path = fr'C:\A1fer\htdocs\GERENCIAR_TIPICOS\DIAGRAMA DE INTERLIGACAO\QUADRADO_REF.dwg'
                     insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (-18.0000, y_coord, 0))
                     modelspace.InsertBlock(insertion_point, quadrado_path, 1.0, 1.0, 1.0, 0.0)
+                    sleep(0.5)
                 except Exception as e:
                     dicionario_erros[destino_atual].append(f'Problema ao inserir o quadrado em torno do motor.\n Código erro: {e}')
                 sleep(0.5)
@@ -291,7 +298,7 @@ def aux_cad_insere_bloco_borne(modelspace, x, y):
         block_path = fr'C:\A1fer\htdocs\GERENCIAR_TIPICOS\DIAGRAMA DE INTERLIGACAO\NUM_BORNE.dwg'
         insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (x, y, 0))
         block_borne = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
-
+        sleep(0.5)
         return block_borne, y - 4.0000
     except Exception as e:
         dicionario_erros[destino_atual].append(f'Problema ao inserir bloco do borne.\n Código erro: {e}')
@@ -309,6 +316,7 @@ def aux_cad_insere_bloco_regua(modelspace, x, y):
         block_path = fr'C:\A1fer\htdocs\GERENCIAR_TIPICOS\DIAGRAMA DE INTERLIGACAO\REGUA.dwg'
         insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (x, y + 4, 0))
         block = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
+        sleep(0.5)
         return block
     except Exception as e:
         dicionario_erros[destino_atual].append(f'Problema ao inserir bloco da regua.\n Código erro: {e}')
