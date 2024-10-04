@@ -364,10 +364,20 @@ def find_tala_from_matcode(matcode, num_os):
                             matcode_filter = filtro_tala_reta_articulada.tb_lst_mat_tf_code
                             if '%' in matcode_filter:
                                 split_percent = str(matcode_filter).split('%')
-                                matcode_filter = split_percent[first_element_list]
-
-                            if matcode_filter in matcode:
-                                return return_list_material_talas(obj_tala)
+                                matcode_aux = matcode
+                                filter_valid = True
+                                for part_code in split_percent:
+                                    if part_code in matcode_aux:
+                                        matcode_aux.replace(part_code, '')
+                                    else:
+                                        filter_valid = False
+                                        break
+                                if filter_valid:
+                                    return return_list_material_talas(obj_tala)
+                                #matcode_filter = split_percent[first_element_list]
+                            else:
+                                if matcode_filter in matcode:
+                                    return return_list_material_talas(obj_tala)
 
                 if obj_tala.tb_lst_mat_t_tala == tala_simples: # quando for tala simples é necessário pegar o grupo que que está naquela OS
                     qset_filtros = TbLstMatGMatFilhosFiltros.objects.filter(tb_lst_mat_g_mat_ff_id_ft__tb_lst_mat_g_mat_ft_id_tala=obj_tala)
@@ -375,10 +385,21 @@ def find_tala_from_matcode(matcode, num_os):
                     for filtro in qset_filtros:
                         matcode_filtro = filtro.tb_lst_mat_g_mat_ff_nome
                         if '%' in matcode_filtro:
-                            matcode_filtro = str(matcode_filtro).split('%')[first_element_list]
-
-                        if matcode_filtro in matcode:
-                            return return_list_material_talas(obj_tala, quant=filtro.tb_lst_mat_g_mat_ff_id_ft.tb_lst_mat_g_mat_ft_qnt_talas)
+                            split_percent = str(matcode_filtro).split('%')
+                            matcode_aux = matcode
+                            filter_valid = True
+                            for part_code in split_percent:
+                                if part_code in matcode_aux:
+                                    matcode_aux.replace(part_code, '')
+                                else:
+                                    filter_valid = False
+                                    break
+                            if filter_valid:
+                                return return_list_material_talas(obj_tala, quant=filtro.tb_lst_mat_g_mat_ff_id_ft.tb_lst_mat_g_mat_ft_qnt_talas)
+                            # matcode_filter = split_percent[first_element_list]
+                        else:
+                            if matcode_filtro in matcode:
+                                return return_list_material_talas(obj_tala, quant=filtro.tb_lst_mat_g_mat_ff_id_ft.tb_lst_mat_g_mat_ft_qnt_talas)
     return None
 
 
@@ -415,18 +436,20 @@ def find_de_para_tampa(id_tipo_tampa_elet, id_tipo_tampa_band, matcode):
     :return: tuple() (código da tampa, código presilha, quantidade presilha)
     """
     if str(matcode).startswith('JD'):
+        tipo_bloco = bloco_eletrocalha
         id_tipo_tampa = id_tipo_tampa_elet
     else:
+        tipo_bloco = bloco_bandeja
         id_tipo_tampa = id_tipo_tampa_band
-    for band_elet in (bloco_bandeja, bloco_eletrocalha):
-        obj_depara_tampa = TbLstMatDeParaTampas.objects.filter(
-            tb_lst_mat_dpt_id_tipo_tamp__tb_lst_mat_tipo_tamp_id=id_tipo_tampa,
-            tb_lst_mat_dpt_band_ele=band_elet,
-            tb_lst_mat_dpt_cod=matcode)
 
-        if obj_depara_tampa.exists():
-            obj_depara_tampa = obj_depara_tampa[first_element_queryset]
-            return obj_depara_tampa.tb_lst_mat_dpt_cod_tampa, obj_depara_tampa.tb_lst_mat_dpt_presilha, obj_depara_tampa.tb_lst_mat_dpt_quant
+    obj_depara_tampa = TbLstMatDeParaTampas.objects.filter(
+        tb_lst_mat_dpt_id_tipo_tamp__tb_lst_mat_tipo_tamp_id=id_tipo_tampa,
+        tb_lst_mat_dpt_band_ele=tipo_bloco,
+        tb_lst_mat_dpt_cod=matcode)
+
+    if obj_depara_tampa.exists():
+        obj_depara_tampa = obj_depara_tampa[first_element_queryset]
+        return obj_depara_tampa.tb_lst_mat_dpt_cod_tampa, obj_depara_tampa.tb_lst_mat_dpt_presilha, obj_depara_tampa.tb_lst_mat_dpt_quant
     return None, None, None
 
 
