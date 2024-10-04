@@ -38,7 +38,7 @@ import string
 
 class CadControl:
     def __init__(self):
-        lista_applicatiom = [ver_cad_2023, ver_cad_2012, ver_cad_2023, ver_cad_2024, ver_cad_2021, ver_cad_2008]
+        lista_applicatiom = [ver_cad_2016, ver_cad_2012, ver_cad_2023, ver_cad_2024, ver_cad_2021, ver_cad_2008]
         error = True
         break_loop = False
         for i in lista_applicatiom:
