@@ -927,6 +927,7 @@ def create_df_all_datas_calcs_mt(queryset_calcs_mt):
         structure_df[desc_sec_blind_export_mt].append(ObjDadosSaida.tb_calc_rs_mt_criterio_curto_blind)
         structure_df[desc_preco_export_mt].append(ObjPreco[0].tb_calc_cabos_price_custo_metro * ObjDadosEntrada.tb_calc_re_mt_comprimento
                                                   if ObjPreco.exists() else 0)
+        structure_df[desc_resumo_mt_checkbox].append(ObjDadosEntrada.tb_calc_re_mt_check_exposto)
     return pd.DataFrame(structure_df)
 
 
@@ -1177,10 +1178,11 @@ def fill_datas_in_excel_formated(df, columns_with_categories, ws):
                             bottom=Side(style='thin'))
     for index, row in df.iterrows():
         for col in row.index:
-            cell = ws.cell(row=index + row_start_datas_bt, column=return_index_column_export_bt(col, columns_with_categories))
-            cell.value = row[col]
-            cell.border = border_format
-            cell.alignment = align_center
+            if col != desc_resumo_mt_checkbox:
+                cell = ws.cell(row=index + row_start_datas_bt, column=return_index_column_export_bt(col, columns_with_categories))
+                cell.value = row[col]
+                cell.border = border_format
+                cell.alignment = align_center
 
 
 def adjust_size_columns_excel(df, columns_with_categories, ws):

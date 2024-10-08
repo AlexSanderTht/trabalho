@@ -62,7 +62,7 @@ class A1CalcCabosMT(View):
         tipo_cabo = TbTipoCabosMt.objects.all()
         blindagem = TbBlindagem.objects.all()
         secao_nominal = TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gte=minima_secao_cabos_mt)
-        projetos = [(ObjProj.pk, ObjProj.tb_proj_nome, ObjProj.tb_proj_ocultar) for ObjProj in TbProjeto.objects.filter(tb_proj_status='ATIVO')]
+        projetos = [(ObjProj.pk, ObjProj.tb_proj_nome, ObjProj.tb_proj_ocultar) for ObjProj in TbProjeto.objects.filter(tb_proj_status='ATIVO').order_by('tb_proj_nome')]
         conformacao = TbConformacaoCabosUnipolar.objects.all()
         context = {'ModoInstalacao': modo_instalacao,
                    'TipoCabo': tipo_cabo, 'Tensao': tensao,
@@ -375,7 +375,7 @@ class ExportCalcsMt(View):
 
     def get(self, request, id_proj):
         task = export_calcs_mt.delay(id_proj)
-        # task = export_calcs_mt(id_proj, True)
+        #task = export_calcs_mt(id_proj, True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -506,8 +506,9 @@ class ColsConfigProj(View):
 class ExportCargasMt(View):
 
     def get(self, request, id_proj):
+        #task = export_cargas_mt(id_proj=id_proj, debug=True)
         task = export_cargas_mt.delay(id_proj=id_proj)
-        save_task_user_id(task)
+        #save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
 
