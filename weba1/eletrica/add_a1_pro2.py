@@ -152,7 +152,7 @@ def funcao_aux_carrega_tabela():
 
 
 
-def funcao_aux_consultar_tabela(tipico_suporte):
+def funcao_aux_consultar_tabela(tipico_suporte, os_id):
     """
     Função que busca chumbador cadastrado para cada detalhe típico de suporte.
 
@@ -166,7 +166,10 @@ def funcao_aux_consultar_tabela(tipico_suporte):
 
     try:
         queryset = TbGtTemplates.objects.filter(tb_gt_tem_tipico__contains=tipico_suporte[:4], tb_gt_tem_tipico__endswith=tipico_suporte[-2:]).first()
-        tipico_chumbador = queryset.tb_gt_tem_chumbs
+        meio_codigo = tipico_suporte
+        endereco = encontra_endereco_chumbador(meio_codigo, os_id)
+        codigo_chumbador = encontra_codigo_chumbador_endereco(endereco)
+        tipico_chumbador = codigo_chumbador
         quantidade_chumbador = queryset.tb_gt_tem_quant_chumbs
         return {
             'tipico_chumbador': tipico_chumbador,
@@ -218,7 +221,7 @@ def funcao_aux_deletar_arquivos_bak(pasta):
             os.remove(caminho_arquivo)
 
 
-def funcao_aux_dicionario_indice_complementar():
+def funcao_aux_dicionario_indice_complementar(os_id):
     """
     Função que cria dicionário que informa relação de típicos de suporte para típicos de fixação.
 
@@ -235,37 +238,44 @@ def funcao_aux_dicionario_indice_complementar():
         meio_tipico = str(linha['TIPICO'])
         queryset = TbGtTemplates.objects.filter(tb_gt_tem_tipico__contains=meio_tipico[:4], tb_gt_tem_tipico__endswith=meio_tipico[-2:]).first()
         try:
-            tipico_chumbador = queryset.tb_gt_tem_chumbs
+
+            #antigo#tipico_chumbador = queryset.tb_gt_tem_chumbs
+            endereco_chumbador = encontra_endereco_chumbador(meio_tipico, os_id)
+            tipico_chumbador = encontra_codigo_chumbador_endereco(endereco_chumbador)
         except:
             tipico_chumbador = 'N/A'
         if (tipico_chumbador == '' or tipico_chumbador == None or tipico_chumbador == 'N/A'):
             tipico_chumbador = 'N/A'
         else:
-            tipico_chumbador = str(tipico_chumbador)[:-4]
+            tipico_chumbador = str(tipico_chumbador)
         dicionario_indice_complementar['SUPORTE']=tipico_suporte
         dicionario_indice_complementar['CHUMBADOR']=tipico_chumbador
         try:
             if int(tipico_suporte[9]) != 0 and (tipico_suporte[11]=='L' or tipico_suporte[11]=='U' or tipico_suporte[11]=='I'):
                 #dicionario_indice_complementar['FIX_LEITO'] = 'FX-EP35L01'
-                tipico_fixacao_bandeja = 'FX-EP35L01'
+                #tipico_fixacao_bandeja = 'FX-EP35L01'
+                tipico_fixacao_bandeja = verifica_tipo_fixacao_bandeja('BANDEJA', 'PERFIL')
                 tipico_fixacao_bandeja = tipico_fixacao_bandeja[0] + tipico_suporte[1] + tipico_fixacao_bandeja[2:]
                 dicionario_indice_complementar['FIX_LEITO'] = tipico_fixacao_bandeja
 
             if int(tipico_suporte[8]) != 0 and (tipico_suporte[11] == 'L' or tipico_suporte[11] == 'U' or tipico_suporte[11] == 'I'):
                 #dicionario_indice_complementar['FIX_ELETROCALHA'] = 'FX-EP12C01'
-                tipico_fixacao_bandeja = 'FX-EP12C01'
+                #tipico_fixacao_bandeja = 'FX-EP12C01'
+                tipico_fixacao_bandeja = verifica_tipo_fixacao_bandeja('ELETROCALHA', 'PERFIL')
                 tipico_fixacao_bandeja = tipico_fixacao_bandeja[0] + tipico_suporte[1] + tipico_fixacao_bandeja[2:]
                 dicionario_indice_complementar['FIX_ELETROCALHA'] = tipico_fixacao_bandeja
 
             if int(tipico_suporte[9]) != 0 and (tipico_suporte[11] == 'P' or tipico_suporte[11] == 'D'):
                 #dicionario_indice_complementar['FIX_LEITO'] = 'FX-PP35L01'
-                tipico_fixacao_bandeja = 'FX-PP35L01'
+                #tipico_fixacao_bandeja = 'FX-PP35L01'
+                tipico_fixacao_bandeja = verifica_tipo_fixacao_bandeja('BANDEJA', 'PERFILADO')
                 tipico_fixacao_bandeja = tipico_fixacao_bandeja[0] + tipico_suporte[1] + tipico_fixacao_bandeja[2:]
                 dicionario_indice_complementar['FIX_LEITO'] = tipico_fixacao_bandeja
 
             if int(tipico_suporte[8]) != 0 and (tipico_suporte[11] == 'P' or tipico_suporte[11] == 'D'):
                 #dicionario_indice_complementar['FIX_ELETROCALHA'] = 'FX-EP12C01'
-                tipico_fixacao_bandeja = 'FX-PP12C01'
+                #tipico_fixacao_bandeja = 'FX-PP12C01'
+                tipico_fixacao_bandeja = verifica_tipo_fixacao_bandeja('ELETROCALHA', 'PERFILADO')
                 tipico_fixacao_bandeja = tipico_fixacao_bandeja[0] + tipico_suporte[1] + tipico_fixacao_bandeja[2:]
                 dicionario_indice_complementar['FIX_ELETROCALHA'] = tipico_fixacao_bandeja
 
@@ -279,6 +289,39 @@ def funcao_aux_dicionario_indice_complementar():
         except:
             continue
     return indice_complementar
+
+def verifica_tipo_fixacao_bandeja(bandeja, suporte):
+    id_tipo = TbGerenciarTipicosGpsBandejas.objects.get(tb_gt_gp_band_tipo=bandeja, tb_gt_gp_fixacao=suporte).pk
+    path_fix_band = TbGpBandElet.objects.get(tb_gp_be_id_gps_band=id_tipo).tb_gp_be_id_gt_ftc.tb_gt_ftc_dir_dwg
+    # = TbGtFilesTalasChumb.objects.get(pk=id_grupo).
+    path_fix_band=path_fix_band[44:-4]
+    return path_fix_band
+
+
+
+def encontra_endereco_chumbador(codigo_suporte, os_id):
+    pasta_origem = TbGtTemplates.objects.get(tb_gt_tem_tipico__contains=codigo_suporte[:4], tb_gt_tem_tipico__endswith=codigo_suporte[-2:]).tb_gt_tem_chumbs
+    ids_pastas = [celula.pk for celula in TbGtFilesTalasChumb.objects.filter(tb_gt_ftc_tipo='CHUMBADORES', tb_gt_ftc_dir_dwg__icontains=pasta_origem)]
+    try:
+        endereco = TbGtTalasOs.objects.get(tb_gt_t_os_id_os=os_id, tb_gt_t_os_id_tala__in=ids_pastas).tb_gt_t_os_id_tala.tb_gt_ftc_dir_dwg
+    except Exception as e:
+        print()
+    return endereco
+
+def encontra_codigo_chumbador_endereco(nome_caminho):
+    # Localiza a última barra invertida
+    ultima_barra = nome_caminho.rfind('\\')
+
+    # Pega a parte após a última barra (nome completo do arquivo)
+    nome_arquivo = nome_caminho[ultima_barra + 1:]
+
+    # Localiza o índice do caractere underscore (_) no nome do arquivo
+    indice_underscore = nome_arquivo.rfind('_')
+
+    if indice_underscore != -1:
+        return nome_arquivo[
+               indice_underscore + 1:-4]
+    return None
 
 
 def funcao_aux_gerar_folha_indice_complementar(acad_obj, dicionario_indice_complementar, nome_base):
@@ -447,7 +490,7 @@ def funcao_aux_gerar_indice_principal(acad_obj, nome_base):
     funcao_aux_deletar_arquivos_bak(endereco_caderno)
 
 
-def funcao_add_a1_consulta_relatorioPDMS():
+def funcao_add_a1_consulta_relatorioPDMS(os_id):
     """
     Função que faz um processamento de dados do relatório HeL inputado pelo usuário.
 
@@ -458,8 +501,11 @@ def funcao_add_a1_consulta_relatorioPDMS():
     df = funcao_aux_carrega_tabela()
     df_filtrado = df[df.iloc[:, 5] != '-'].copy()
     for indice, linha in df_filtrado.iterrows():
+
         variavel_teste = linha['TÍPICO']
-        resultado_consulta = funcao_aux_consultar_tabela(linha['TÍPICO'])
+        resultado_consulta = funcao_aux_consultar_tabela(linha['TÍPICO'], os_id)
+        if resultado_consulta is None:
+            continue
         tipico_chumbador = resultado_consulta['tipico_chumbador']
         quantidade_chumbador = resultado_consulta['quantidade_chumbador']
         df_filtrado.loc[indice, 'Tipico chumbadores'] = tipico_chumbador
@@ -639,7 +685,8 @@ def funcao_add_a1_gerar_indices(acad_obj, path_to_copy, id_doc, save_method, err
     if not debug:
         progress.set_progress(2, 2, 'Percorrendo os arquivos')
     sleep(0.5)
-    dicionario_indice_complementar = funcao_aux_dicionario_indice_complementar()
+    id_os = ObjDoc.tb_doc_dt_id_os.pk
+    dicionario_indice_complementar = funcao_aux_dicionario_indice_complementar(id_os)
     funcao_aux_gerar_folha_indice_complementar(acad_obj, dicionario_indice_complementar, nome_base)
     sleep(0.5)
     funcao_aux_gerar_indice_principal(acad_obj, nome_base)

@@ -2309,7 +2309,8 @@ class GerenciarTipicos(View):
     @verify_user(tool='GerenciarTipicos')
     def get(self, request):
         context = {'Blocos': {}, 'BandEletr': list(), 'Templates': {}, 'TALAS': {}, 'CHUMBADORES': {},
-                   'GRUPOS_TEMPLATES': {}, 'GRUPOS_TEMPLATES_TALAS': {},  'BAND_ELET': {}, 'CHUMBS_UNIQ': {}}
+                   'GRUPOS_TEMPLATES': {}, 'GRUPOS_TEMPLATES_TALAS': {},  'BAND_ELET': {}, 'CHUMBS_UNIQ': {},
+                   'GRUPOS_TEMPLATES_BAND_ELET': {}}
         for ObjBlock in TbBlocksTipicosInsercao.objects.all():
             context['Blocos'][ObjBlock.tb_blocks_in_bloco] = {}
             context['Blocos'][ObjBlock.tb_blocks_in_bloco]['id'] = ObjBlock.pk
@@ -2329,6 +2330,8 @@ class GerenciarTipicos(View):
             context['GRUPOS_TEMPLATES'][ObjGp.pk] = ObjGp.tb_gt_gp_nome + f' - (Tipo: {ObjGp.tb_gt_gp_tipo_grupo})'
         for ObjGp in TbGerenciarTipicosGrupos.objects.filter(tb_gt_gp_tipo_grupo='TALAS'):
             context['GRUPOS_TEMPLATES_TALAS'][ObjGp.pk] = ObjGp.tb_gt_gp_nome + f' - (Tipo: {ObjGp.tb_gt_gp_tipo_grupo})'
+        for ObjGp in TbGerenciarTipicosGpsBandejas.objects.all():
+            context['GRUPOS_TEMPLATES_BAND_ELET'][ObjGp.pk] = ObjGp.tb_gt_gp_band_nome
         objs_chumbs = TbGtFilesTalasChumb.objects.filter(tb_gt_ftc_tipo__in=['CHUMBADORES'])
         if objs_chumbs.exists():
             name_chumbs = list(set([str(ospath.basename(i.tb_gt_ftc_dir_dwg)).split('_')[0] for i in objs_chumbs]))
@@ -3049,6 +3052,14 @@ class MateriaisFromGrupos(View):
         return JsonResponse({'all_sus': tuple_name, 'gp_name': grupo_obj.tb_gt_gp_nome, 'tipo_gp': grupo_obj.tb_gt_gp_tipo_grupo})
 
 
+class RequestMaterialFromGroupSubBand(View):
+    def get(self, request, id_grupo_band_ele):
+        grupo_obj = TbGerenciarTipicosGpsBandejas.objects.get(pk=id_grupo_band_ele)
+        list_materiais_of_grupo = [(i.tb_gt_mt_gp_id_mat, i.tb_gt_mt_gp_quant) for i in TbGerenciarTipicosMatsGp.objects.filter(tb_gt_mt_gp_id_gp_band=grupo_obj)]
+        tuple_name = [(i.pk, i.tb_gt_mat_nome, None, None, j) for i, j in list_materiais_of_grupo]
+        return JsonResponse({'all_sus': tuple_name, 'gp_name': grupo_obj.tb_gt_gp_band_nome, 'tipo_gp': 'BAND_ELET'})
+
+
 class MatsInTemplate(View):
 
     def get(self, request, id_grupo, id_template):
@@ -3077,6 +3088,22 @@ class GroupsInTemplate(View):
         return JsonResponse({'all_gps': all_gps, 'fix_band': ObjTemplate.tb_gt_tem_fixacao,
                              'id_chumb': id_chumbs, 'quant_chumb': ObjTemplate.tb_gt_tem_quant_chumbs,
                              'vista_planta': ObjTemplate.tb_gt_tem_vista_planta})
+
+
+class GroupsInTemplateBandElet(View):
+
+    def get(self, request, id_template):
+        ObjTemplate = TbGtFilesTalasChumb.objects.get(pk=id_template)
+        obj_gp_band_elet = TbGpBandElet.objects.filter(tb_gp_be_id_gt_ftc=ObjTemplate)
+        gp_band_elet = '0'
+        list_itens = []
+        if obj_gp_band_elet.exists():
+            obj_gp_band_elet = obj_gp_band_elet[0]
+            gp_band_elet = str(obj_gp_band_elet.tb_gp_be_id_gps_band.pk)
+            for i_b_e in TbGpMatBandElet.objects.filter(tb_gp_mbe_id_gt_be=obj_gp_band_elet):
+                list_itens.append({i_b_e.tb_gp_mbe_id_gt_mat.pk: i_b_e.tb_gp_mbe_item_number})
+
+        return JsonResponse({'gp_mat': gp_band_elet, 'gp_itens': list_itens})
 
 
 class GerarTipicosTemplates(View):
@@ -4203,13 +4230,15 @@ class UpdatePlanoDeCorte(View):
         return JsonResponse({'task_id': task.id})
 
 
-
 class GTFilesDwgsTalasChumbs(View):
 
     def post(self, request):
         datas_forms = loads(request.POST.get('datas_forms'))
         dwgs = upload(request.FILES.getlist(datas_forms['key_form_data']))
         list_names_files_front = datas_forms['names_files']
+        band_elet_info = {}
+        if 'data_band_elet' in request.POST:
+            band_elet_info = loads(request.POST.get('data_band_elet'))
         list_names_files_use = []
         if ospath.isfile(dwgs):
             if ospath.basename(dwgs) in list_names_files_front:
@@ -4220,13 +4249,13 @@ class GTFilesDwgsTalasChumbs(View):
                 if os.path.basename(file) in list_names_files_front:
                     if file.is_file():
                         list_names_files_use.append(str(file))
-        task = convert_dwgs_in_images_and_register.delay(datas_forms, list_names_files_use)
-        #task = convert_dwgs_in_images_and_register(datas_forms, list_names_files_use, debug=True)
+        task = convert_dwgs_in_images_and_register.delay(datas_forms, list_names_files_use, band_elet_info)
+        #task = convert_dwgs_in_images_and_register(datas_forms, list_names_files_use, band_elet_info, debug=True)
         return JsonResponse({'task_id': task.id})
 
     def get(self, request, id_tala_chumbs):
         ObjTalaChumbs = TbGtFilesTalasChumb.objects.get(pk=id_tala_chumbs)
-        group_talas  = '0'
+        group_talas = '0'
         if ObjTalaChumbs.tb_gt_ftc_tipo == 'TALAS':
             ObjGroupTalas = TbGtTalasGroup.objects.filter(tb_gt_ta_gr_id_gt_ftc=ObjTalaChumbs)
             if ObjGroupTalas.exists():
