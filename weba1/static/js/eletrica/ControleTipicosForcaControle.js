@@ -435,14 +435,14 @@
             data: {'new_item': JSON.stringify(dict)}, // Envia form pela solicitação do POST
             success: function (data) {
                 if ('success' in data['message']) {
-
+                    debugger;
                     // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
                     let string_erros = ''
                     for (let j=0; j < data['mensagem_erros'].length; j++) {
                         $('.swal2-popup').css('text-align', 'left');
                         string_erros = string_erros + data['mensagem_erros'][j];
                         }
-                    if (data['lista_equipamentos'].length != 0) {
+                    if (data['mensagem_erros'].length != 0) {
                         swalAlert(false, string_erros, 'error', false)
                     } else {
                         swalAlert(false, 'Típicos cadastrados com sucesso!', 'success', false)
@@ -511,7 +511,7 @@
                         }
                     }
 
-
+                    filterOptionTipicos('tipo_carga_area', '1', 'MO', 'tipo_componente')
 
 
 
