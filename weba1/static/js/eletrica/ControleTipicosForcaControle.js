@@ -1240,6 +1240,7 @@
                     let new_option = `<option class="px-2 rounded text-truncate">${novoItem}</option>`;
                     document.getElementById('copiar_materiais_os').innerHTML += new_option;
             }
+            CarregaMateriaisArea()
         }
        });
    }
@@ -1304,6 +1305,7 @@ function FormacaoDicionarioMateriais(str, index) {
 
 
 function CarregaMateriaisArea() {
+
     const osnum = getCookie('OS');
     const area_materiais = document.getElementById('area_materiais').selectedOptions[0].text;
     const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
