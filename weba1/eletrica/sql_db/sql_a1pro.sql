@@ -1352,6 +1352,36 @@ CREATE TABLE IF NOT EXISTS tb_gt_chumbs_os(
     foreign key(tb_gt_t_os_id_chumb) references tb_gt_files_talas_chumb(tb_gt_ftc_id) on delete cascade
 );
 
+CREATE TABLE IF NOT EXISTS tb_gt_chumbs_os(
+    tb_gt_c_os_id int auto_increment,
+    tb_gt_c_os_id_os int not null,
+    tb_gt_c_os_id_chumb int not null,
+    tb_gt_c_os_type enum('CHUMBADORES', 'BAND_ELET'),
+    primary key(tb_gt_c_os_id),
+    foreign key(tb_gt_c_os_id_os) references tb_os_projeto(tb_os_p_id) on delete cascade,
+    foreign key(tb_gt_t_os_id_chumb) references tb_gt_files_talas_chumb(tb_gt_ftc_id) on delete cascade
+);
+
+create table if not exists tb_gp_band_elet(
+    tb_gp_be_id int auto_increment NOT NULL,
+    tb_gp_be_id_gt_ftc INT NOT NULL,
+    tb_gp_be_id_gps_band INT NOT NULL,
+    PRIMARY KEY(tb_gp_be_id),
+    UNIQUE KEY (tb_gp_be_id_gt_ftc),
+    foreign key(tb_gp_be_id_gt_ftc) references tb_gt_files_talas_chumb(tb_gt_ftc_id) on delete cascade,
+    foreign key(tb_gp_be_id_gps_band) references tb_gerenciar_tipicos_gps_bandejas(tb_gt_gp_band_id) on delete cascade
+);
+
+create table if not exists tb_gp_mat_band_elet(
+    tb_gp_mbe_id INT auto_increment NOT NULL,
+    tb_gp_mbe_id_gt_be INT NOT NULL,
+    tb_gp_mbe_item_number INT,
+    tb_gp_mbe_id_gt_mat INT NOT NULL,
+    PRIMARY KEY(tb_gp_mbe_id),
+    foreign key(tb_gp_mbe_id_gt_be) references tb_gp_band_elet(tb_gp_be_id) on delete cascade,
+    foreign key(tb_gp_mbe_id_gt_mat) references tb_gerenciar_tipicos_materiais(tb_gt_mat_id) on delete cascade
+);
+
 CREATE TABLE IF NOT EXISTS tb_revisao_lista_cabos(
     tb_rev_lc_id int auto_increment,
     tb_rev_lc_circuito varchar(100) NOT NULL,
