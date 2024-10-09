@@ -36,7 +36,7 @@ def cadastrar_tipicos(dict_request):
     erro_cadastro = False
     if codigo_tipico[3] == 'P':
         erro, mensagem_erro, lista_para_cadastrar = funcao_verificacao_equip(dict_request['motores'], dict_request['os'], area_projeto)
-        if erro == False:
+        if erro == True:
             dict_request['motores'] = lista_para_cadastrar
             mensagem_erros.append(mensagem_erro)
     for motor in dict_request['motores']:
@@ -299,10 +299,12 @@ def funcao_salva_materiais(dict_request):
         chave = next(chave for chave in material if chave != 'QUANTIDADE')
 
         BuscaMaterial = TbTiposMateriaisForca.objects.filter(tb_tm_fc_area=id_area, tb_tm_fc_os=id_os,
-                                                            tb_tm_fc_nome=chave)
+                                                            tb_tm_fc_nome=chave).first()
+
         if BuscaMaterial:
             BuscaMaterial.tb_tm_fc_cod = material[chave]
             BuscaMaterial.tb_tm_fc_quant = material['QUANTIDADE']
+            BuscaMaterial.save()
         else:
             add_material = TbTiposMateriaisForca(tb_tm_fc_os=os, tb_tm_fc_area=area, tb_tm_fc_nome=chave,
                                                     tb_tm_fc_cod=material[chave],

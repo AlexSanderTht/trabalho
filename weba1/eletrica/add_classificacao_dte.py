@@ -1590,14 +1590,13 @@ def funcao_maior_diam_motor(detalhe_tipico, os):
     query_tipicos_forca_equip = TbTipicosForcaEquipamentos.objects.filter(tb_equipamento_tip_cod=detalhe_tipico)
     tag_motores = [celula.tb_equipamento_tip_eq.tb_eq_ele_tag for celula in query_tipicos_forca_equip]
 
-    id_area = TbArea.objects.get(tb_area_id_os_p=os).tb_area_id
+    #id_area = TbArea.objects.get(tb_area_id_os_p=os).tb_area_id
 
     lista_diametros = []
     for tag in tag_motores:
         lista_diametros.append(TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino=tag,
                                                                   tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES',
-                                                                  tb_rev_lc_id_os=os,
-                                                                  tb_rev_lc_id_area=id_area
+                                                                  tb_rev_lc_id_os=os
                                                                   ).order_by('-tb_rev_lc_rev').first().tb_rev_lc_secao)
 
     lista_formatada = [float(valor.replace(',', '.')) for valor in lista_diametros]
@@ -1609,13 +1608,11 @@ def funcao_maior_diam_motor(detalhe_tipico, os):
         maior_valor_rev = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino__in=tag_motores,
                                                                        tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES',
                                                                        tb_rev_lc_id_os=os,
-                                                                       tb_rev_lc_id_area=id_area,
                                                                        tb_rev_lc_secao=maior_valor_string).order_by('-tb_rev_lc_rev').values_list('tb_rev_lc_rev', flat=True).first()
 
         query_revisao_lista_cabos = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino__in=tag_motores,
                                                                        tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES',
                                                                        tb_rev_lc_id_os=os,
-                                                                       tb_rev_lc_id_area=id_area,
                                                                        tb_rev_lc_secao=maior_valor_string,
                                                                        tb_rev_lc_rev=maior_valor_rev)
 
@@ -3988,14 +3985,13 @@ def funcao_verificacao_equip(lista_tag, ordem_servico, id_area):
 
         motores_erros = ''
         lista_para_cadastrar = []
-        msg = f'Para instalação com prensa cabo, os diâmetros dos cabos devem ser iguais.\n\n'
+        msg = f'Para instalação com prensa cabo, os diâmetros dos cabos devem ser iguais. Apenas diâmetro {complemento} foi aceito. Motores não cadastrados por causa do diâmetro: \n'
         for chave, valor in tag_diam.items():
             if valor not in complemento:
-                motores_erros = motores_erros + f'{chave} - {valor}\n'
+                motores_erros = motores_erros + f'{chave} - {valor}, '
             else:
                 lista_para_cadastrar.append(chave)
-
-        return prop, msg + motores_erros, lista_para_cadastrar
+        return prop, msg + motores_erros + '\n\n', lista_para_cadastrar
     else:
         return prop, None, None
 
@@ -4015,7 +4011,7 @@ def codigo_motor_ajuste_cabos(codigo_tipico, lista_motores, os, id_area):
 
         if tipico_cadastrado:
             maior_diam_cadastrando = funcao_maior_diam_motor(codigo_tipico, os)
-            maior_diam_cadastrado = funcao_maior_diam_motor_cadastrando(lista_motores, os)
+            maior_diam_cadastrado = funcao_maior_diam_motor_cadastrando(lista_motores, os, id_area)
             if float(maior_diam_cadastrado) != float(maior_diam_cadastrando):
                 codigo_tipico = codigo_tipico[:len(codigo_tipico) - 1] + str((int(codigo_tipico[-1]) + 1))
 
@@ -4023,8 +4019,8 @@ def codigo_motor_ajuste_cabos(codigo_tipico, lista_motores, os, id_area):
     else:
         return codigo_tipico
 
-def funcao_maior_diam_motor_cadastrando(tag_motores, os):
-    id_area = TbArea.objects.get(tb_area_id_os_p=os).tb_area_id
+def funcao_maior_diam_motor_cadastrando(tag_motores, os, id_area):
+    #id_area = TbArea.objects.get(tb_area_id_os_p=os).tb_area_id
     lista_diametros = []
     for tag in tag_motores:
         lista_diametros.append(TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino=tag,
@@ -4108,7 +4104,7 @@ def codigo_acessorios_ajuste_cabos(codigo_tipico, lista_motores, os, id_area):
 
         if tipico_cadastrado:
             maior_diam_cadastrando = funcao_maior_diam_acessorios(codigo_tipico, os)
-            maior_diam_cadastrado = funcao_maior_diam_acessorios_cadastrando(lista_motores, os)
+            maior_diam_cadastrado = funcao_maior_diam_acessorios_cadastrando(lista_motores, os, id_area)
             if float(maior_diam_cadastrado) != float(maior_diam_cadastrando):
                 codigo_tipico = codigo_tipico[:len(codigo_tipico) - 1] + str((int(codigo_tipico[-1]) + 1))
 
@@ -4117,7 +4113,7 @@ def codigo_acessorios_ajuste_cabos(codigo_tipico, lista_motores, os, id_area):
         return codigo_tipico
 
 
-def funcao_maior_diam_acessorios_cadastrando(tag_acessorios, os):
+def funcao_maior_diam_acessorios_cadastrando(tag_acessorios, os, id_area):
     """
     Função que por meio de um detalhe típico e a ordem de serviço, retorna o maior diâmetro associado a uma tag da
     tabela tb_revisao_lista_cabos.
@@ -4133,7 +4129,7 @@ def funcao_maior_diam_acessorios_cadastrando(tag_acessorios, os):
     query inicial de tags;
     """
 
-    id_area = TbArea.objects.get(tb_area_id_os_p=os).tb_area_id
+    #id_area = TbArea.objects.get(tb_area_id_os_p=os).tb_area_id
 
     lista_diametros = []
     for tag in tag_acessorios:
