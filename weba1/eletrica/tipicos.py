@@ -1756,16 +1756,16 @@ def convert_dwgs_in_images_and_register(self, datas_forms, list_files, band_elet
                                                         tb_gp_mbe_id_gt_mat=obj_gtp)
                     obj_mat_band_elet.save()
 
-        if tipo_tala_chumbs == 'TALAS':
-            ObjGroup = TbGerenciarTipicosGrupos.objects.get(tb_gt_gp_id=datas_forms['group_talas'])
-            ObjTalasGroup = TbGtTalasGroup.objects.filter(tb_gt_ta_gr_id_gt_ftc=ObjTalasChumbs)
-            if ObjTalasGroup.exists():
-                ObjTalasGroup = ObjTalasGroup[first_element_queryset]
-                ObjTalasGroup.tb_gt_ta_gr_id_gt_gp = ObjGroup
-            else:
-                ObjTalasGroup = TbGtTalasGroup(tb_gt_ta_gr_id_gt_ftc=ObjTalasChumbs, tb_gt_ta_gr_id_gt_gp=ObjGroup)
-
-            ObjTalasGroup.save()
+        # if tipo_tala_chumbs == 'TALAS':
+        #     ObjGroup = TbGerenciarTipicosGrupos.objects.get(tb_gt_gp_id=datas_forms['group_talas'] if datas_forms['group_talas'] else 0)
+        #     ObjTalasGroup = TbGtTalasGroup.objects.filter(tb_gt_ta_gr_id_gt_ftc=ObjTalasChumbs)
+        #     if ObjTalasGroup.exists():
+        #         ObjTalasGroup = ObjTalasGroup[first_element_queryset]
+        #         ObjTalasGroup.tb_gt_ta_gr_id_gt_gp = ObjGroup
+        #     else:
+        #         ObjTalasGroup = TbGtTalasGroup(tb_gt_ta_gr_id_gt_ftc=ObjTalasChumbs, tb_gt_ta_gr_id_gt_gp=ObjGroup)
+        #
+        #     ObjTalasGroup.save()
 
     return f"Arquivos de {datas_forms['tala_chumbs']} registrados com sucesso!!"
 
