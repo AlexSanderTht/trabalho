@@ -303,7 +303,7 @@ def encontra_endereco_chumbador(codigo_suporte, os_id):
     pasta_origem = TbGtTemplates.objects.get(tb_gt_tem_tipico__contains=codigo_suporte[:4], tb_gt_tem_tipico__endswith=codigo_suporte[-2:]).tb_gt_tem_chumbs
     ids_pastas = [celula.pk for celula in TbGtFilesTalasChumb.objects.filter(tb_gt_ftc_tipo='CHUMBADORES', tb_gt_ftc_dir_dwg__icontains=pasta_origem)]
     try:
-        endereco = TbGtTalasOs.objects.get(tb_gt_t_os_id_os=os_id, tb_gt_t_os_id_tala__in=ids_pastas).tb_gt_t_os_id_tala.tb_gt_ftc_dir_dwg
+        endereco = TbGtChumbsOs.objects.get(tb_gt_c_os_id_os=os_id, tb_gt_c_os_id_chumb__in=ids_pastas).tb_gt_c_os_id_chumb.tb_gt_ftc_dir_dwg
     except Exception as e:
         print()
     return endereco
@@ -334,33 +334,39 @@ def funcao_aux_gerar_folha_indice_complementar(acad_obj, dicionario_indice_compl
                         Estrutura: {SUPORTE: código suporte, CHUMBADOR: código do chumbador, FIX_LEITO: código do fixador no leito, FIX_ELETROCALHA: código do fixador na eletrocalha}
     - nome_base: String contendo nome comum dos arquivos do caderno de típicos.
     """
-
-    endereco_template = 'C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\BLOCKS\\GERAL\\CORPO.dwg'
-    funcao_aux_limpar_folha(acad_obj)
-    modelspace = acad_obj.ActiveDocument.ModelSpace
-    block_path = 'C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\BLOCKS\\GERAL\\PRE-SETADOS\\CABECALHO - INDICE_COMPLEMENTAR.dwg'
-    insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (25, 269.5002, 0.0))
-    block_ref = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
-    block_path = 'C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\BLOCKS\\GERAL\\PRE-SETADOS\\LINHA - INDICE_COMPLEMENTAR.dwg'
-    y = 258.0001
-    for linha in dicionario_indice_complementar:
-        insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (25, y, 0.0))
-        block_ref = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
-        sleep(0.5)
-        for attrib in block_ref.GetAttributes():
-            if attrib.TagString in ['SUPORTE', 'CHUMBADOR', 'FIX_LEITO', 'FIX_ELETROCALHA']:
-                attrib.TextString = linha[attrib.TagString]
-        y = y - 3.5
-    funcao_aux_inserir_dados_autocad(acad_obj, {'Formato': {'QUANT': '-'},
-                                                            'Titulo_tipico': {'REVISAO': 0, 'DESCRICAO_2': 'INDICE COMPLEMENTAR', 'FOLHA': 3, 'CODIGO': '-'}})
-    sleep(0.5)
-    # Pegar dados para indice da folha 2
-    global indice_lista
-    funcao_add_a1_armazenar_dados_indice(indice_lista, acad_obj)
-    sleep(0.5)
-    caminho_indice_complementar = endereco_caderno + '\\' + nome_base + '-F3.dwg'
-    acad_obj.ActiveDocument.SaveAs(caminho_indice_complementar)
-    acad_obj.ActiveDocument.Close()
+    for _ in range(3):
+        try:
+            endereco_template = 'C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\BLOCKS\\GERAL\\CORPO.dwg'
+            funcao_aux_limpar_folha(acad_obj)
+            modelspace = acad_obj.ActiveDocument.ModelSpace
+            block_path = 'C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\BLOCKS\\GERAL\\PRE-SETADOS\\CABECALHO - INDICE_COMPLEMENTAR.dwg'
+            insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (25, 269.5002, 0.0))
+            block_ref = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
+            block_path = 'C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\BLOCKS\\GERAL\\PRE-SETADOS\\LINHA - INDICE_COMPLEMENTAR.dwg'
+            y = 258.0001
+            for linha in dicionario_indice_complementar:
+                insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (25, y, 0.0))
+                block_ref = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
+                sleep(0.5)
+                for attrib in block_ref.GetAttributes():
+                    if attrib.TagString in ['SUPORTE', 'CHUMBADOR', 'FIX_LEITO', 'FIX_ELETROCALHA']:
+                        attrib.TextString = linha[attrib.TagString]
+                y = y - 3.5
+            funcao_aux_inserir_dados_autocad(acad_obj, {'Formato': {'QUANT': '-'},
+                                                                    'Titulo_tipico': {'REVISAO': 0, 'DESCRICAO_2': 'INDICE COMPLEMENTAR', 'FOLHA': 3, 'CODIGO': '-'}})
+            sleep(0.5)
+            # Pegar dados para indice da folha 2
+            global indice_lista
+            funcao_add_a1_armazenar_dados_indice(indice_lista, acad_obj)
+            sleep(0.5)
+            caminho_indice_complementar = endereco_caderno + '\\' + nome_base + '-F3.dwg'
+            acad_obj.ActiveDocument.SaveAs(caminho_indice_complementar)
+            acad_obj.ActiveDocument.Close()
+            break
+        except:
+            os.system(f"C:\\a1fer\\kill_cad.bat")
+            acad_obj = CadControl().win32
+            continue
 
 #--------------------------------------------------------------------------------#
 #--------------------------------------------------------------------------------#
