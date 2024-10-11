@@ -4002,10 +4002,8 @@ def codigo_motor_ajuste_cabos(codigo_tipico, lista_motores, os, id_area):
             lista_filtada = funcao_filtrar_mot_acess_area(codigo_tipico, os, id_area)
             qs_equip_eletric = TbEquipEletric.objects.filter(tb_eq_ele_tag__in=lista_filtada)
             id_equip_eletric = [celula.tb_eq_ele_id for celula in qs_equip_eletric]
-            tipico_cadastrado = TbTipicosForcaEquipamentos.objects.filter(tb_equipamento_tip_cod__startswith=
-                                                                          codigo_tipico[:len(codigo_tipico) - 1],
-                                                                          tb_equipamento_tip_eq__in=
-                                                                          id_equip_eletric)
+            tipico_cadastrado = TbTipicosForcaEquipamentos.objects.filter(tb_equipamento_tip_cod__startswith=codigo_tipico[:len(codigo_tipico) - 1],
+                                                                          tb_equipamento_tip_eq__in=id_equip_eletric)
         except:
             tipico_cadastrado = 0
 

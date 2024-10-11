@@ -370,3 +370,7 @@ def funcao_remover_repetidos(dados, associacoes):
 
     return resultado_dados, associacoes
 
+def lista_formacao_cabo(lista_cargas_destino, lista_abas, os_id):
+    id_tipo_funcao = [celula.pk for celula in TbTipoCaboFuncao.objects.filter(tb_tc_f_nome__in=lista_abas)]
+    #TbFuncaoGeral.objects.filter(tb_fg_id_tc=ids_tipo_funcao)]
+    #ids_funcao_os = [celua.pk for celula in TbFuncaoOs.objects.filter(tb_fos_id_fg__in=id_tipo_funcao, tb_fos_id_os=os_id)]
