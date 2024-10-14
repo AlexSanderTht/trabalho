@@ -41,7 +41,7 @@ pyasn1==0.4.8
 pyodbc==4.0.30
 pyparsing==2.4.7
 PyPDF2==1.26.0
-PySimpleGUI==4.30.0
+PySimpleGUI>=4.30.0
 pytesseract==0.3.4
 python-crontab==2.5.1
 python-dateutil==2.8.1

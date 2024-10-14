@@ -15,23 +15,22 @@ from a1hub.utils import zip_path
 from .tipicos import copy_block
 from .add_a1_pro2 import funcao_aux_deletar_arquivos_bak
 import os
-# ***** VARIÁVEIS GLOBAIS
-dicionario_erros = {}
-destino_atual = ''
+from .defines_tipicos import *
+
+
 # **********************************************************************************************************************
 #                                               PROCESSAMENTO DWG
 # **********************************************************************************************************************
-
-@shared_task(bind=True, name='eletrica.funcao_dwg_diagram_inter')
-def funcao_dwg_diagram_inter(self, dict_diagrama, path_to_save, log_error_dict, file_capa, file_indice, file_logo_a1, file_logo_cliente, debug=False):
+# @shared_task(bind=True, name='eletrica.funcao_dwg_diagram_inter')
+def funcao_dwg_diagram_inter(dict_diagrama, path_to_save, log_error_dict, file_capa, file_indice, file_logo_a1, file_logo_cliente, debug=False):
     """
     Função que insere os dados do diagrama de interligação.
     Args:
         dict_diagrama -> Dicionário com dados dos blocos. (Dicionário)
         path_to_save -> String com o caminho onde deve ser salvo o DWG. (String)
     """
-    global destino_atual, dicionario_erros
-    quantidade_paginas = len(dict_diagrama) + 2
+
+    quantidade_paginas = len(dict_diagrama) + numero_paginas_inciais_diag_interligacao
 
     if not debug:
         progress = ProgressRecorder(funcao_dwg_diagram_inter)
@@ -43,12 +42,11 @@ def funcao_dwg_diagram_inter(self, dict_diagrama, path_to_save, log_error_dict, 
     acad_obj = CadControl().win32
     sleep(3)
 
-
+    erros_dwg = {}
     for destino in dict_diagrama:
         for _ in range(3):
             try:
-                destino_atual = destino
-                dicionario_erros[destino_atual] = []
+                erros_dwg.update({destino: []})
                 pagina_atual = pagina_atual + 1
                 if not debug:
                     progress.set_progress(pagina_atual, quantidade_paginas, f'Gerando folha {pagina_atual} de {quantidade_paginas}')
@@ -69,20 +67,38 @@ def funcao_dwg_diagram_inter(self, dict_diagrama, path_to_save, log_error_dict, 
 
                 modelspace = acad_obj.ActiveDocument.ModelSpace
                 # ***** INSERIR DADOS DO CAD
-                funcao_aux_inserir_dados_autocad(modelspace, dict_diagrama[destino])
-                aux_cad_insere_blocos_acessorios_motores(modelspace, dict_diagrama[destino])
-                aux_cad_verifica_bornes(modelspace, dict_diagrama[destino], tipo)
+                try:
+                    funcao_aux_inserir_dados_autocad(modelspace, dict_diagrama[destino])
+                except:
+                    erros_dwg[destino].append('Erro ao inserir dados no templete.')
+                    pass
+                try:
+                    aux_cad_insere_blocos_acessorios_motores(modelspace, dict_diagrama[destino])
+                except:
+                    erros_dwg[destino].append('Erro ao inserir dados nos blocos acessórios de motores.')
+                    pass
+                try:
+                    aux_cad_verifica_bornes(modelspace, dict_diagrama[destino], tipo)
+                except:
+                    erros_dwg[destino].append('Erro ao inserir dados nos blocos bornes.')
+                    pass
                 sleep(0.5)
                 nome_final = dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE']
                 num_folha = dict_diagrama[destino]['Titulo_tipico']['FOLHA']
                 caminho_final = fr'{path_to_save}\{nome_final} - F{num_folha}'
 
                 # ***** INSERIR LOGO A1
-                aux_cad_insere_bloco_logo(-184.9999, 10.0000, file_logo_a1, modelspace, 'A1')
-
+                try:
+                    aux_cad_insere_bloco_logo(-184.9999, 10.0000, file_logo_a1, modelspace, 'A1')
+                except:
+                    erros_dwg[destino].append('Erro ao inserir logo A1.')
+                    pass
                 # ***** INSERIR LOGO CLIENTE
-                aux_cad_insere_bloco_logo(-162.7500, 10.0000, file_logo_cliente, modelspace, 'CLIENTE')
-
+                try:
+                    aux_cad_insere_bloco_logo(-162.7500, 10.0000, file_logo_cliente, modelspace, 'CLIENTE')
+                except:
+                    erros_dwg[destino].append('Erro ao inserir logo CLIENTE.')
+                    pass
                 # ***** SALVAR ARQUIVO
                 acad_obj.ActiveDocument.SaveAs(caminho_final)
                 sleep(2)
@@ -95,16 +111,17 @@ def funcao_dwg_diagram_inter(self, dict_diagrama, path_to_save, log_error_dict, 
                 acad_obj = CadControl().win32
                 sleep(3)
                 continue
-
-
+    try:
+        exportar_erros_para_txt(path_to_save, erros_dwg, log_error_dict)
+    except Exception as e:
+        print(e)
     # ***** INCLUSÃO DE CAPA E INDICE
     inserir_nova_pagina(file_indice, path_to_save, dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE'], 2)
     inserir_nova_pagina(file_capa, path_to_save, dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE'], 1)
     funcao_aux_deletar_arquivos_bak(path_to_save)
-    if log_error_dict:
-        dicionario_erros.update(log_error_dict)
-    exportar_erros_para_txt(path_to_save)
-    clean_global_var()
+
+    exportar_erros_para_txt(path_to_save, erros_dwg, log_error_dict)
+
 
 
     sleep(1)
@@ -326,13 +343,10 @@ def aux_cad_insere_bloco_regua(modelspace, x, y):
 
 def aux_cad_insere_bloco_logo(coordenada_x, coordenada_y, arquivo, modelspace, logo):
 
-    global dicionario_erros, destino_atual
-    try:
-        insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (coordenada_x, coordenada_y, 0.0))
-        modelspace.InsertBlock(insertion_point, arquivo, 1.0, 1.0, 1.0, 0.0)
-        sleep(0.5)
-    except Exception as e:
-        dicionario_erros[destino_atual].append(f'Problema ao inserir bloco da logo {logo}.\n Código erro: {e}')
+    insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (coordenada_x, coordenada_y, 0.0))
+    modelspace.InsertBlock(insertion_point, arquivo, 1.0, 1.0, 1.0, 0.0)
+    sleep(0.5)
+
 
 def aux_cad_gera_coordenadas(tipo, y_borne=0):
     """
@@ -364,26 +378,43 @@ def inserir_nova_pagina(arquivo, path_to_copy, nome_arquivo, numero_pagina):
     except Exception as e:
         dicionario_erros[destino_atual].append(f'Não foi inserido índice e/ou capa.\n Código erro: {e}')
 
-def exportar_erros_para_txt(path):
 
-    global dicionario_erros
+def exportar_erros_para_txt(path_to_save, erros_dwg, log_error_dict):
+    path_to_save = path_to_save + r'\erros.txt'
+    if erros_dwg:
+        with open(path_to_save, 'w') as file:
+            # Seção 1: Erros de geração DWG
+            file.write("*** ERROS DE GERAÇÃO DWG ***\n\n")
+            for chave, lista_erros in erros_dwg.items():
+                file.write(f"{chave}:\n")
+                for erro in lista_erros:
+                    file.write(f"{erro};\n")
+                file.write("\n")
 
-    try:
-        with open(fr'{path}\ERROR.txt', 'w') as arquivo:
-            for chave, erros in dicionario_erros.items():
-                if erros:
-                    arquivo.write(f"*************** {chave} ***************\n")
-                    for i, erro in enumerate(erros):
-                        arquivo.write(f"{i+1}) {erro};\n")
+        # Seção 2: Erros nos dicionários
+        if log_error_dict:
+            with open(path_to_save, 'a') as file:
+                file.write("\n*** ERROS NA COLETA DE DADOS ***\n\n")
+                for dicionario in log_error_dict:
+                    for chave, lista_erros in dicionario.items():
+                        file.write(f"{chave}:\n")
+                        if lista_erros:  # Caso existam erros na lista
+                            for erro in lista_erros:
+                                file.write(f"{erro};\n")
+                        else:
+                            file.write("CHAVE: VALOR: (...);\n")
+                        file.write("\n")  # Linha em branco entre as entradas
 
-                    arquivo.write("\n")
-    except Exception as e:
-        print(e)
+"""def exportar_erros_para_txt(path_to_save, erros_dwg, log_error_dict):
 
-def clean_global_var():
-
-    global dicionario_erros, destino_atual
-    dicionario_erros = {}
-    destino_atual = ''
-
+    erros = [erros_dwg, log_error_dict[0]]
+    path_to_save = path_to_save + r'\erros.txt'
+    with open(path_to_save, 'w') as file:
+        for item in erros:
+            for chave, lista_erros in item.items():
+                file.write(f"{chave}:\n")
+                for erro in lista_erros:
+                    file.write(f"{erro};\n")
+                file.write("\n")
+"""
 
