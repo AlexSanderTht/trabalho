@@ -192,6 +192,7 @@ def gerar_tipico(acad, num_os, tipico_dict, id_doc, path_to_copy, repeticao_marc
 
     #doc1 = acad.Documents.Open(copy_block(ObjTemplate.tb_gt_tem_file, f'{ObjTemplate.tb_gt_tem_tipico}.dwg'))
     doc1 = acad.Documents.Open(merged_file)
+
     sleep(1.5)
     arquivo_antigo = merged_file
     logo_pos_x = ObjTemplate.tb_gt_tem_x_logo

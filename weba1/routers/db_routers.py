@@ -5,6 +5,8 @@ class CheckerRouter:
             return 'intranet_db'
         if model._meta.app_label == 'calc_cabos':
             return 'calc_cabos_db'
+        if model._meta.app_label == 'e3d_info':
+            return 'e3d_info_db'
         elif model._meta.app_label == 'eletrica':
             return 'a1pro_db'
         elif model._meta.app_label == 'pmo':
@@ -32,6 +34,8 @@ class CheckerRouter:
             return 'intranet_db'
         if model._meta.app_label == 'calc_cabos':
             return 'calc_cabos_db'
+        if model._meta.app_label == 'e3d_info':
+            return 'e3d_info_db'
         elif model._meta.app_label == 'eletrica':
             return 'a1pro_db'
         elif model._meta.app_label == 'pmo':
@@ -58,6 +62,8 @@ class CheckerRouter:
         if obj1._meta.app_label == 'intranet' or obj2._meta.app_label == 'intranet':
             return True
         if obj1._meta.app_label == 'calc_cabos' or obj2._meta.app_label == 'calc_cabos':
+            return True
+        if obj1._meta.app_label == 'e3d_info' or obj2._meta.app_label == 'e3d_info':
             return True
         elif 'intranet' not in [obj1._meta.app_label, obj2._meta.app_label]:
             return True
@@ -90,6 +96,8 @@ class CheckerRouter:
             return db == 'a1pro_db'
         if app_label == 'calc_cabos':
             return db == 'calc_cabos_db'
+        if app_label == 'e3d_info':
+            return db == 'e3d_info_db'
         if app_label == 'pmo':
             return db == 'a1pmo_db'
         elif app_label == 'energia':

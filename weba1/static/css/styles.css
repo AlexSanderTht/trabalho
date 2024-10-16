@@ -402,7 +402,7 @@ color:white;
 }
 
 .HeigthCard{
-  height: 300px;
+  height: 380px;
 }
 .tableFixHead{
   overflow: auto;
@@ -473,6 +473,7 @@ th{
     line-height: 1;
     width: 100%;
     position: relative;
+
 }
 
 .fs-label-wrap {
@@ -534,7 +535,7 @@ th{
 }
 
 .fs-dropdown .fs-options {
-    max-height: 90px;
+    max-height: 200px;
     overflow: auto;
 }
 
