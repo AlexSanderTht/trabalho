@@ -3034,6 +3034,27 @@ class DimensionamentoCarcacasForca(View):
         return JsonResponse({'STATUS': 'success', 'DESCRICAO': 'Tabela de carcaças atualizada com sucesso!'})
 
 
+class DwgsSuportesTipicosForca(View):
+    def get(self, request):
+        fixacao_infra_forca = [{'id_template': celula.pk, 'nome_template': celula.tb_gfsf_nome} for celula in TbGtFilesForca.objects.filter(tb_gfsf_tipo='SUPORTE')]
+
+        #TbTipicosForcaEquipamentos.objects.filter()tb_equipamento_tip_eq.tb_eq_ele_tag
+        return JsonResponse({'data': fixacao_infra_forca})
+
+
+class GetImgSuportesTipicosForca(View):
+    def get(self, request):
+        codigo_tipico = request.GET['CODIGO TIPICO']
+
+        try:
+            ObjTemplate = TbGtFilesForca.objects.get(tb_gfsf_nome=codigo_tipico).tb_gfsf_img_dwg
+            file = open(ObjTemplate, 'rb')
+            str_dwg = base64.b64encode(file.read()).decode()
+        except:
+            str_dwg = empty_img
+        return JsonResponse({'dwg': str_dwg})
+
+
 class AllSusGerenciarTipicosGrupos(View):
     def get(self, request):
         #materiais = TbGerenciarTipicosMateriais.objects.filter(pk__in=)

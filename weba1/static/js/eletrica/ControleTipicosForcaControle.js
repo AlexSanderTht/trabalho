@@ -1,3 +1,4 @@
+
     var hot;
     //--------------------- Função atualiza quantidade de options ---------------------//
     $(document).ready(function() {
@@ -42,7 +43,6 @@
     //--------------------- Função remove atributo disabled ---------------------//
     function removeDisabledAtribute(id_select, aba_tipico) {
         let teste = aba_tipico;
-        debugger;
         let list_select = document.getElementById(teste).querySelectorAll('select');
         let list_id = $.map(list_select , function(element) {return element.id});
         let startingIndex = list_id.indexOf(id_select) + 1; // Encontra o índice do ID de partida posterior
@@ -163,7 +163,6 @@
         let values_acessorios = '';
         let values_tipicos_forca = '';
         let values_tipicos_acessorios = '';
-        debugger;
         // Loop incrementa options com base nos equipamentos retornados
         for (var i = 0; i < equipamentos.length; i++) {
             values_equip += `<option class="px-2 rounded text-truncate" value=${equipamentos[i]['id']}>${equipamentos[i]['tag']}</option>`
@@ -187,7 +186,40 @@
         // Busca o Primeiro option
         ajaxOptionNextLevel(current_id, value, tipo_carga, next_id)
         ajaxOptionNextLevel('tipo_componente_acessorios', value, tipo_carga, 'tipo_rosca_ligacao_acessorios')
+
+        // Carrega detalhes típicos
+        //CarregaDwgsSuportes()
+
     }
+
+function CarregaDwgsSuportes() {
+    $.ajax({
+        url: "/app/eletrica/a1pro/DwgsSuportesTipicosForca/",
+        type: "GET",
+        data: {'OSA1PRO': 10, 'AREAA1PRO': 10},
+        success: function (data) {
+            document.getElementById('template_select').innerHTML = ''; // Mudei o ID para 'template_select'
+            for (var i = 0; i < data['data'].length; i++) {
+                var id_template = data['data'][i].id_template;
+                var nome_template = data['data'][i].nome_template;
+
+                // Cria uma opção para cada template
+                var templateHTML = `
+                    <option value="${id_template}" title="${nome_template}" onclick="getImgDwg('${nome_template}')">
+                        ${nome_template}
+                    </option>
+                `;
+                document.getElementById('template_select').insertAdjacentHTML('beforeend', templateHTML);
+            }
+        },
+        error: function (xhr, status, error) {
+            console.log("Erro:", error);
+            swalAlert(false, 'Algo deu errado ao buscar códigos! verifique e tente novamente.', 'error', false);
+        }
+    });
+}
+
+
 
     //--------------------- Função busca próximo nível do select ---------------------//
     function ajaxOptionNextLevel(current_id, value, tipo_carga) {
@@ -1445,6 +1477,20 @@ function CarregaFabricantesCabo() {
 
             document.getElementById('fabricante_cabo_equipamento').value=data['FABRICANTE CABO EQUIPAMENTO'];
             document.getElementById('fabricante_cabo_acessorio').value=data['FABRICANTE CABO ACESSORIO'];
+        }
+
+    });
+}
+
+
+
+function getImgDwg(codigo_tipico) {
+    $.ajax({
+        type: "GET",
+        url: "/app/eletrica/a1pro/GetImgSuportesTipicosForca/",
+        data: {'CODIGO TIPICO': codigo_tipico},
+        success: function(data) {
+            document.getElementById('img_dwg_suporte_fc').src = `data:image/png;base64,${data['dwg']}`
         }
 
     });

@@ -1373,8 +1373,8 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
     if not debug:
         progress.set_progress(3, 3, 'Iniciando criação dos tipicos!!')
 
-    acad = CadControl().win32
-    acad.Visible = True
+    #acad = CadControl().win32
+    #acad.Visible = True
     eletrica.add_a1_pro2.reinicia_variaveis_globais()
     path_to_copy = create_path()
     for index, dict_mapa in enumerate(results):
@@ -1383,12 +1383,12 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
         repeticao_marca = False
         for _ in range(3):
             try:
-                bool_result, path_or_result = gerar_tipico(acad, num_os, dict_mapa, id_doc, path_to_copy, repeticao_marca, logo_dwg_path=logo_dwg)
+                #bool_result, path_or_result = gerar_tipico(acad, num_os, dict_mapa, id_doc, path_to_copy, repeticao_marca, logo_dwg_path=logo_dwg)
                 bool_result, path_or_result = False, ''
                 break
             except Exception:
                 repeticao_marca = True
-                acad.ActiveDocument.Close(False)
+                #acad.ActiveDocument.Close(False)
                 if _ == 2:
                     list_erros.append(f"{dict_mapa[key_tipico_nome]} houve um erro no CAD gerando o tipico -> \n{traceback.format_exc()}")
                     continue
@@ -1402,10 +1402,10 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
     if not debug:
         progress.set_progress(4, 7, f'Gerando Tipicos de chumbadores')
     try:
-        acad = CadControl().win32
-        return_response_chumb, list_of_chumb = gerar_chumbadores(acad, num_os, id_doc, results, path_to_copy, logo_dwg_path=logo_dwg)
-        os.system(f"C:\\a1fer\\kill_cad.bat")
-        #return_response_chumb, list_of_chumb = False, ''
+        #acad = CadControl().win32
+        #return_response_chumb, list_of_chumb = gerar_chumbadores(acad, num_os, id_doc, results, path_to_copy, logo_dwg_path=logo_dwg)
+        #os.system(f"C:\\a1fer\\kill_cad.bat")
+        return_response_chumb, list_of_chumb = False, ''
     except Exception:
         return_response_chumb, list_of_chumb = False, f"Houve um problema com o cad na tipicos de chumbadores -> \n{traceback.format_exc()}"
 
@@ -1421,9 +1421,9 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
     if not debug:
         progress.set_progress(6, 7, f'Gerando Tipicos de talas')
     try:
-        acad = CadControl().win32
-        return_response_talas, list_of_talas = gerar_talas(acad, num_os, id_doc, area_tipicos, path_to_copy, logo_dwg_path=logo_dwg)
-        os.system(f"C:\\a1fer\\kill_cad.bat")
+        #acad = CadControl().win32
+        #return_response_talas, list_of_talas = gerar_talas(acad, num_os, id_doc, area_tipicos, path_to_copy, logo_dwg_path=logo_dwg)
+        #os.system(f"C:\\a1fer\\kill_cad.bat")
         return_response_talas, list_of_talas = False, ''
     except Exception :
         return_response_talas, list_of_talas = False, f"Houve um problema com o cad na geração de talas -> \n{traceback.format_exc()}"

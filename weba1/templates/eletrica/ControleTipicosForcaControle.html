@@ -4,6 +4,7 @@
 <title>Tipicos Força e Controle</title>
 {% endblock %}
 {% block main %}
+<script type=text/javascript src="{% static 'js/eletrica/GerenciarTipicos.js' %} "></script>
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 <style>
     body{
@@ -58,6 +59,7 @@
                         <a class="nav-item nav-link active" id="nav-home-tab" data-toggle="tab" href="#nav-home" role="tab" aria-controls="nav-home" aria-selected="true"><i class="fa-solid fa-folder-open pr-3"></i>Configuração Documento</a>
                         <a class="nav-item nav-link" id="nav-profile-tab" data-toggle="tab" href="#nav-profile" role="tab" aria-controls="nav-profile" aria-selected="false"><i class="fa-solid fa-bolt pr-3"></i>Detalhes Típicos</a>
                         <a class="nav-item nav-link" onclick = "carrega_configuracoes_acessorios(); $('#testModal').modal('show');" id="nav-acessorios-tab" data-toggle="tab" href="#nav-acessorios" role="tab" aria-controls="nav-acessorios" aria-selected="false"><i class="fa-solid fa-bolt pr-3"></i>Acessorios</a>
+                        <a class="nav-item nav-link" id="nav-suportes-tab" data-toggle="tab" href="#nav-suportes" role="tab" aria-controls="nav-suportes" aria-selected="false" onclick="CarregaDwgsSuportes()"><i class="fa-solid fa-bolt pr-3"></i>Suportes</a>
                     </div>
                 </nav>
                 <div class="tab-content border border-top-0 p-3 bg-white shadow">
@@ -834,6 +836,102 @@
                             </div>
                         </form>
                     </div>
+                    <div class="tab-pane fade" id="nav-suportes" role="tabpanel" aria-labelledby="nav-suportes-tab">
+                        <form>
+                            <div class="row">
+                                <div class="form-group text-left col-md-3 col-lg-3 d-flex pr-0 mb-0">
+                                    <div class="card mb-0 flex-grow-1 bg-light">
+                                        <div class="card-body d-flex flex-column">
+                                            <div class="d-flex justify-content-between mb-1">
+                                                <span>Motores sem Típicos</span>
+                                                <span class="badge badge-primary my-auto" id="length_cargas_select_tipicos_suportes"></span>
+                                            </div>
+                                            <div class="input-group input-group-sm mb-2">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text bg-white">
+                                                        <i class="fa-solid fa-magnifying-glass text-secondary"></i>
+                                                    </span>
+                                                </div>
+                                                <input oninput="filtrarOpcoes(this.value, 'cargas_select_tipicos-acessorios')" placeholder="Pesquisar..." type="text" class="form-control border-left-0 text-secondary">
+                                            </div>
+                                            <select class="form-control overflow_chrome overflow_firefox flex-grow-1" id="cargas_select_tipicos-suportes" multiple></select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group text-left col-md-6 col-lg-6 px-3 d-flex mb-0">
+                                    <div class="card mb-0 flex-grow-1 bg-light">
+                                        <div class="card-body" id="select_detalhes_tipicos-suportes">
+
+                                            <div class="row px-2 scrolim">
+                                                <div class="col-12">
+                                                    <div class="row" id="template_list"> <!-- Corrigido o ID -->
+                                                        <select class="form-control overflow_chrome overflow_firefox flex-grow-1" id="template_select" multiple></select>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+
+
+
+                                            <div class="row text-center">
+                                                <div class="container-fluid w-1000 h-1000 p-0">
+                                                    <img src="" id="img_dwg_suporte_fc" class="shadow" style="max-width: 100%; max-height: 100%;">
+                                                </div>
+                                            </div>
+
+                                            <!------------------ Início Adicionar/Exclui Típico da OS ------------------>
+                                            <div class="form-group mb-0">
+                                                <div class="card mb-0 text-center">
+                                                    <div class="card-body">
+                                                        <h6>Adicionar/Exclui Típico da OS</h6>
+                                                        <a href="#" onclick="registerNewTipic('cargas_select_tipicos-acessorios', '#codigo-tipico-acessorios', 'acessorios')" class="btn btn-outline-primary"><i class="fa-solid fa-folder-plus pr-3"></i>Adicionar</a>
+                                                        <a href="#" onclick= "DeletarTipicos('detalhes_tipicos_acessorios', 'cargas_select_tipicos-acessorios')" class="btn btn-outline-danger"><i class="fa-solid fa-trash pr-3"></i>Excluir</a>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+
+
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group text-left col-md-3 col-lg-3 d-flex pl-0 mb-0">
+                                    <div class="card mb-0 flex-grow-1 bg-light">
+                                        <div class="card-body">
+                                            <div class="h-50 d-flex flex-column">
+                                                <div class="d-flex justify-content-between mb-1">
+                                                    <span>Detalhes Típicos</span>
+                                                    <span class="badge badge-primary my-auto" id="length_detalhes_tipicos_suportes"></span>
+                                                </div>
+                                                <div class="input-group input-group-sm mb-2">
+                                                    <div class="input-group-prepend">
+                                                        <span class="input-group-text bg-white">
+                                                            <i class="fa-solid fa-magnifying-glass text-secondary"></i>
+                                                        </span>
+                                                    </div>
+                                                    <input oninput="filtrarOpcoes(this.value, 'detalhes_tipicos_acessorios')" placeholder="Pesquisar..." type="text" class="form-control border-left-0 text-secondary">
+                                                </div>
+                                                <select class="form-control overflow_chrome overflow_firefox flex-grow-1" id="detalhes_tipicos_suportes" multiple></select>
+                                            </div>
+                                            <div class="h-50 d-flex flex-column">
+                                                <div class="d-flex justify-content-between mb-1">
+                                                    <span>Cargas do Típico</span>
+                                                    <span class="badge badge-primary my-auto" id="length_cargas_tipicos-suportes"></span>
+                                                </div>
+                                                <select class="form-control overflow_chrome overflow_firefox flex-grow-1" id="cargas_tipicos-suportes" multiple></select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+
+
+
+                            </div>
+                        </form>
+                    </div>
+
+
                 </div>
             </div>
         </div>
@@ -867,4 +965,5 @@
 </div><!------------------ Fim Modal de Remoção ------------------>
 <script src="{% static 'js/eletrica/ControleTipicosFC.js' %}"></script>
 <script src="{% static 'js/eletrica/ControleTipicosForcaControle.js' %}"></script>
+
 {% endblock %}

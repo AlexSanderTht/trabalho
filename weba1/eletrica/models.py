@@ -1598,6 +1598,24 @@ class TbGtChumbsOs(models.Model):
         db_table = 'tb_gt_chumbs_os'
 
 
+class TbGtFilesForca(models.Model):
+    tb_gfsf_id = models.AutoField(primary_key=True)
+    tb_gfsf_nome = models.CharField(max_length=255, blank=True, null=True)
+    tb_gfsf_tipo = models.CharField(max_length=11)
+    tb_gfsf_dir_dwg = models.CharField(max_length=255)
+    tb_gfsf_img_dwg = models.CharField(max_length=255)
+    tb_gfsf_rodape_x = models.FloatField()
+    tb_gfsf_rodape_y = models.FloatField()
+    tb_gfsf_tabela_x = models.FloatField()
+    tb_gfsf_tabela_y = models.FloatField()
+    tb_gfsf_logo_x = models.FloatField()
+    tb_gfsf_logo_y = models.FloatField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_gt_files_forca'
+
+
 class TbGtTemplates(models.Model):
     tb_gt_tem_id = models.AutoField(primary_key=True)
     tb_gt_tem_file = models.CharField(max_length=255)
