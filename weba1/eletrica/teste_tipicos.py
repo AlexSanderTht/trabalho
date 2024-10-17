@@ -1172,9 +1172,9 @@ def gerar_chumbadores(acad, num_os, id_doc, all_maps, path_to_copy, logo_dwg_pat
             if ObjTemplate.tb_gt_tem_chumbs:
                 add_value_into_dict(dict_chumbadores, codigo_chumbador, quant_tipicos * dict_mapa[key_table_tipicos][first_element_queryset][key_qtde])
                 if ObjTemplate.tb_gt_tem_chumbs in dict_chumbs_tipicos:
-                    dict_chumbs_tipicos[codigo_chumbador].append((real_tipico_name, quant_tipicos * dict_mapa[key_table_tipicos][first_element_queryset][key_qtde]))
+                    dict_chumbs_tipicos[codigo_chumbador].append((real_tipico_name, endereco, quant_tipicos * dict_mapa[key_table_tipicos][first_element_queryset][key_qtde]))
                 else:
-                    dict_chumbs_tipicos[codigo_chumbador] = [(real_tipico_name, quant_tipicos * dict_mapa[key_table_tipicos][first_element_queryset][key_qtde])]
+                    dict_chumbs_tipicos[codigo_chumbador] = [(real_tipico_name, endereco, quant_tipicos * dict_mapa[key_table_tipicos][first_element_queryset][key_qtde])]
         else:
             list_of_errors.append(f'{tipico}: Não foi possivel encontrar o tipico {tipico}, cadastrado na base de dados')
 
@@ -1183,6 +1183,7 @@ def gerar_chumbadores(acad, num_os, id_doc, all_maps, path_to_copy, logo_dwg_pat
     dict_chumbadores = funcao_add_a1_consulta_relatorioPDMS(os_id)
     for key, value in dict_chumbadores.items():
         #objs_chumbs_os = TbGtChumbsOs.objects.filter(tb_gt_c_os_id_os=ObjOs, tb_gt_c_os_type='CHUMBADORES', tb_gt_c_os_id_chumb__tb_gt_ftc_dir_dwg__icontains=key)
+        endereco = TbGtFilesTalasChumb.objects.get(tb_gt_ftc_dir_dwg__icontains=key).tb_gt_ftc_dir_dwg
         objs_chumbs_os = TbGtFilesTalasChumb.objects.filter(tb_gt_ftc_dir_dwg=endereco)
         if not objs_chumbs_os.exists():
             return False, 'Não há uma configuração de chumbadores na OS'
@@ -1411,7 +1412,8 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
                 break
             except Exception:
                 repeticao_marca = True
-                acad.ActiveDocument.Close(False)
+                os.system(f"C:\\a1fer\\kill_cad.bat")
+                acad = CadControl().win32
                 if _ == 2:
                     list_erros.append(f"{dict_mapa[key_tipico_nome]} houve um erro no CAD gerando o tipico -> \n{traceback.format_exc()}")
                     continue

@@ -2899,7 +2899,7 @@ class ConfiguracaoMateriaisForca(View):
             return JsonResponse({'STATUS': 'erro', 'DESCRICAO': ''})
         if id_html == 'codigo_fixacao_leito' and len(codigo_material) < 11:
             return JsonResponse({'STATUS': 'erro', 'DESCRICAO': ''})
-        if id_html == 'codigo_bucha_acabamento' and (codigo_material[:4] != 'JEBA' or len(codigo_material) < 6):
+        if id_html == 'codigo_bucha_acabamento' and (codigo_material[:4] not in ['JEBA', 'JEBU'] or len(codigo_material) < 6):
             return JsonResponse({'STATUS': 'erro', 'DESCRICAO': ''})
         if id_html == 'codigo_bucha_reducao' and (codigo_material[:4] != 'JEBR' or len(codigo_material) < 8):
             return JsonResponse({'STATUS': 'erro', 'DESCRICAO': ''})
