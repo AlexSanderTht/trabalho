@@ -256,6 +256,7 @@ urlpatterns = [
     path('a1pro/IntegracaoComos/', IntegracaoComos.as_view(), name='IntegracaoComos/'),
     path('a1pro/ComparaClassesIntegracaoComos/', ComparaClassesIntegracaoComos.as_view(), name='ComparaClassesIntegracaoComos/'),
     path('', include(route.urls)),
+    path('a1pro/SalvarCabecalhoForca/', SalvarCabecalhoForca.as_view(), name='SalvarCabecalhoForca'),
 ]
 
 

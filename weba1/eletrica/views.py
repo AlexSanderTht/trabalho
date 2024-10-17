@@ -51,7 +51,7 @@ from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessori
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, export_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev
 from eletrica.add_classificacao_dte import funcao_exibe_diametros_e_acessorios, funcao_pesquisa_infos_acessorios, funcao_exibe_cadastrados, funcao_exibe_acessorios, funcao_retorna_diametros_eletroduto, funcao_exibe_diacabo_carcada_desc, funcao_cria_info_area_motores, funcao_exibe_tag_acess, funcao_exibe_tipicos_motores
-from eletrica.diagrama_interligacao import funcao_gera_diagram_interligacao, converter_lista_de_textos, ordenar_lista_e_mover_vd, funcao_confere_aplicacoes
+from eletrica.diagrama_interligacao import funcao_gera_diagram_interligacao, converter_lista_de_textos, ordenar_lista_e_mover_vd, funcao_confere_aplicacoes, funcao_update_cabecalho, funcao_mostra_campos
 from eletrica.integracao_comos import importa_devices_motor
 from .dwg_din import funcao_dwg_diagram_inter
 from .plano_de_corte import get_colors_cables_a1mat
@@ -4436,6 +4436,8 @@ class GerarDiagramaInterligacao(View):
     def get(self, request):
         return render(request, 'eletrica/GerarDiagramaInterligacao.html')
     def post(self, request):
+
+
         log_error_dict = []
         file_capa = upload(request.FILES.get('FileCapa'))
         file_indice = upload(request.FILES.get('FileIndice'))
@@ -4656,3 +4658,26 @@ class ComparaClassesIntegracaoComos(View):
         #                '20-4300-521': {'STATUS COMOS': False, 'STATUS A1PRO': True, 'POTÊNCIA A1PRO': '30kW', 'VELOCIDADE A1PRO': '1800'},
         #                '20-4300-519': {'STATUS COMOS': True, 'POTÊNCIA COMOS': '30kW', 'VELOCIDADE COMOS': '1800', 'STATUS A1PRO': True, 'POTÊNCIA A1PRO': '40kW', 'VELOCIDADE A1PRO': '1800'}}
         return JsonResponse(dict_request)
+
+
+class SalvarCabecalhoForca(View):
+    """
+    Classe da rota /app/eletrica/a1pro/GerarDiagramaInterligacao/
+    Cadastra e informa nos campos os valores cadastrados.
+    """
+    def post(self, request):
+        # Cadastra o painel de origem no database.
+        funcao_update_cabecalho(json.loads(request.body))
+        return JsonResponse({'STATUS': 'success', 'MESSAGE': 'Dados de cabeçalho salvos com sucesso!'})
+
+        # return JsonResponse({'message': 'Painel cadastrado com sucesso!'}, status=200)
+
+    def get(self, request):
+        # Função para carregar nos campos de cadastro.
+        try:
+            data = request.GET.get('TAG_PAINEL_ORIGEM')
+            valores_campos = funcao_mostra_campos(data)
+
+            return JsonResponse(valores_campos)
+        except Exception as e:
+            print(e)

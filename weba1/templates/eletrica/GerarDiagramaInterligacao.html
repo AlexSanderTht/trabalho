@@ -7,6 +7,7 @@
 
 {% block main %}
 <script type=text/javascript src="{% static 'js/eletrica/GerarTipicosDoc.js' %} "></script>
+<script type="text/javascript" src="{% static 'js/eletrica/GerarDiagramaInterligacao.js' %}"></script>
 
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 <div class="container-fluid h-100">
@@ -83,15 +84,24 @@
                 </div>
                 <div style="margin-top: 40px;"></div>
 
+                <!-- MODIFICAÇÃO MATHEUS -->
                 <div class="row mt-2" style="margin-top: 100px;">
                     <div class="col-3 text-right p-0">
                         <label for="painels_origem"><b style="font-weight: 640;">Selecione o painel:</b></label>
                     </div>
 
                     <div class="col-5">
-                        <select class="form-control" id="painels_origem"></select>
+                        <select class="form-control" id="painels_origem" onchange="PreencherCamposPainel()"></select>
                     </div>
 
+
+
+
+                    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+                    <div class="col-2">
+                         <button type="button" class="btn btn-success w-100" onclick="SalvarCabecalhoPainel()">Salvar</button>
+                    </div>
+                    <!-- MODIFICAÇÃO MATHEUS -->
                     <div class="col-4">
                     </div>
 
@@ -177,6 +187,7 @@
         </div>
     </div>
 </div>
+
 
 
 

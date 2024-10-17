@@ -75,7 +75,7 @@ def funcao_gera_dicionario_motores(os_p_num, sub_area_nome, rev_lc_origem, dict_
         os_p_num -> Código da ordem de serviço. (Inteiro)
         sub_area_nome -> Código de qual área. (String)
         rev_lc_origem -> Tag do motor associado a um painel de alimentação. (String)
-        dict_cabecalho -> Dicionário com as informação de cabeçalho. (Dicionário)
+        dict_cabecalho → Dicionário com as informação de cabeçalho. (Dicionário)
     Returns:
         ?
 
@@ -1724,6 +1724,89 @@ def funcao_gera_dicionario_motores_v2(os_p_num, sub_area_nome, rev_lc_origem, di
             atualiza_folha_cabecalho(num_folha)
 
         return dict_info
+
+    except Exception as e:
+        print(e)
+
+
+# **********************************************************************************************************************
+# **********************************************************************************************************************
+# 15/10/2024
+# IMPLEMENTAÇÃO DA FUNCIONALIDADE DO BOTÃO SALVAR.
+# class CopiaOsMateriaisForca(View)
+
+# Função que salva as informações do cabeçalho na tabela tb_cabecalho_din.
+def funcao_update_cabecalho(request_dict_cabecalho):
+    """
+    Função que salva as informações do cabeçalho na tabela tb_cabecalho_din.
+    Args:
+        dict_cabecalho → Dicionário da requisição POST. (Dicionário)
+    Returns:
+        Sem retorno. Salva as informações do cabeçalho no database.
+    """
+    try:
+        qs_equip_eletric = TbEquipEletric.objects.filter(tb_eq_ele_tag=request_dict_cabecalho['TAG_CCM']).first()
+        verificacao_cadastro = TbCabecalhoDin.objects.filter(tb_cd_painel_orig=qs_equip_eletric.tb_eq_ele_id).first()
+
+        if not verificacao_cadastro:
+
+            verificacao_cadastro = TbCabecalhoDin(tb_cd_painel_orig=qs_equip_eletric,
+                                                  tb_cd_num_a1=request_dict_cabecalho.get('NUMERO A1'),
+                                                  tb_cd_num_cliente=request_dict_cabecalho.get('NUMERO CLIENTE'),
+                                                  tb_cd_desc_doc=request_dict_cabecalho.get('DESCRICAO DO DOC'),
+                                                  tb_cd_desc_area=request_dict_cabecalho.get('DESCRICAO AREA'),
+                                                  tb_cd_dia_func=request_dict_cabecalho.get('DIAGRAMA FUNCIONAL'),
+                                                  tb_cd_rev_a1=request_dict_cabecalho.get('REVISAO A1'),
+                                                  tb_cd_rev_cliente=request_dict_cabecalho.get('REVISAO CLIENTE'))
+        else:
+
+            verificacao_cadastro.tb_cd_num_a1 = request_dict_cabecalho.get('NUMERO A1')
+            verificacao_cadastro.tb_cd_num_cliente = request_dict_cabecalho.get('NUMERO CLIENTE')
+            verificacao_cadastro.tb_cd_desc_doc = request_dict_cabecalho.get('DESCRICAO DO DOC')
+            verificacao_cadastro.tb_cd_desc_area = request_dict_cabecalho.get('DESCRICAO AREA')
+            verificacao_cadastro.tb_cd_dia_func = request_dict_cabecalho.get('DIAGRAMA FUNCIONAL')
+            verificacao_cadastro.tb_cd_rev_a1 = request_dict_cabecalho.get('REVISAO A1')
+            verificacao_cadastro.tb_cd_rev_cliente = request_dict_cabecalho.get('REVISAO CLIENTE')
+
+        if verificacao_cadastro:
+            verificacao_cadastro.save()
+
+    except Exception as e:
+        print(e)
+
+# Função para requisição GET da parte de geração do diagrama de interligação. Preenche os campos caso o painel tenha
+# sido cadastrado anteriormente.
+def funcao_mostra_campos(tag_painel):
+    """
+    Função para requisição GET da parte de geração do diagrama de interligação. Preenche os campos caso o painel tenha
+    sido cadastrado anteriormente.
+    Args:
+        tag_painel → String da requisição GET. (STRING)
+    Returns:
+        {tag_painel: valores_campos}
+    """
+    try:
+
+        qs_equip_eletric = TbEquipEletric.objects.filter(tb_eq_ele_tag=tag_painel).first()
+        qs_cabecalho_din = TbCabecalhoDin.objects.filter(tb_cd_painel_orig=qs_equip_eletric.tb_eq_ele_id).first()
+
+        if qs_cabecalho_din is not None:
+            valores_campos = {'numero_a1': qs_cabecalho_din.tb_cd_num_a1,
+                              'numero_cliente': qs_cabecalho_din.tb_cd_num_cliente,
+                              'descricao_documento': qs_cabecalho_din.tb_cd_desc_doc,
+                              'descricao_area': qs_cabecalho_din.tb_cd_desc_area,
+                              'diagrama_funcional': qs_cabecalho_din.tb_cd_dia_func,
+                              'revisao_a1': qs_cabecalho_din.tb_cd_rev_a1,
+                              'revisao_cliente': qs_cabecalho_din.tb_cd_rev_cliente}
+        else:
+            valores_campos = {'numero_a1': '',
+                              'numero_cliente': '',
+                              'descricao_documento': '',
+                              'descricao_area': '',
+                              'diagrama_funcional': '',
+                              'revisao_a1': ''}
+
+        return {tag_painel: valores_campos}
 
     except Exception as e:
         print(e)

@@ -24,6 +24,7 @@
 
      //--------------------- Função de pesquisa em equipamentos e tipicos ---------------------//
     function filtrarOpcoes(carga, id) {
+        debugger;
         let selectElement = document.getElementById(id);
         let options = selectElement.options;
 
@@ -42,7 +43,6 @@
     //--------------------- Função remove atributo disabled ---------------------//
     function removeDisabledAtribute(id_select, aba_tipico) {
         let teste = aba_tipico;
-        debugger;
         let list_select = document.getElementById(teste).querySelectorAll('select');
         let list_id = $.map(list_select , function(element) {return element.id});
         let startingIndex = list_id.indexOf(id_select) + 1; // Encontra o índice do ID de partida posterior
@@ -73,6 +73,7 @@
 
     //--------------------- Função pega o valor do cookie com base no nome ---------------------//
     function registerNewTipic(cargas_sem_tipico, codigo_montado, tipo_tipico) {
+
         let options = document.getElementById(cargas_sem_tipico).selectedOptions
         let code = $.map($(codigo_montado)[0].children  , function(element) {
             return element.textContent}).join('')
@@ -163,7 +164,6 @@
         let values_acessorios = '';
         let values_tipicos_forca = '';
         let values_tipicos_acessorios = '';
-        debugger;
         // Loop incrementa options com base nos equipamentos retornados
         for (var i = 0; i < equipamentos.length; i++) {
             values_equip += `<option class="px-2 rounded text-truncate" value=${equipamentos[i]['id']}>${equipamentos[i]['tag']}</option>`
@@ -572,6 +572,8 @@
         $('div.swal-footer').addClass('d-flex justify-content-center')
     }
 
+
+
     // --------------------- Exibe modal para confirmar ação ---------------------//
     document.addEventListener("DOMContentLoaded", function() {
     const detalhesTipicos = document.getElementById("detalhes_tipicos");
@@ -581,6 +583,7 @@
         const options = detalhesTipicos.selectedOptions;
         valorSelecionado = options[0].text;
         console.log("Valor selecionado:", valorSelecionado);
+        debugger;
         ajax_pesquisa_tipico(valorSelecionado, 'equipamento');
     });
 
@@ -594,6 +597,7 @@
     });
 
      function ajax_pesquisa_tipico(tipico, tipo) {
+        debugger;
         const osnum = getCookie('OS');
         const area = getCookie('Area');
         $.ajax({
@@ -817,7 +821,7 @@
     }
 
     function Consulta_DiametrosCadastrados(listaVerde) {
-        debugger;
+
         //listaVerde = ['RAQ', 'PTC', 'PTC3123'];
         //listaVerde=lista_cadastrados
         const selectElement = document.getElementById('acessorios_os');
@@ -834,7 +838,7 @@
 
 
     function SalvarDiametrosAcessorio() {
-        debugger;
+
         const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
         const optionsElementAcessorio = document.getElementById('acessorios_os').selectedOptions;
         let selectElementAcessorio;
@@ -913,7 +917,7 @@
                     updateValidationClass(codigo, true)
                 }
                 document.getElementById(descricao).innerHTML = data['DESCRICAO'];
-                debugger;
+
                 document.getElementById(unidade).innerHTML = data['UNIDADE'];
             },
             error: function (xhr, status, error) {
@@ -946,7 +950,7 @@
     }
 
     function InputDadosTabela(data, modal, tabela, valores_validos) {
-        debugger;
+
         const container = document.getElementById(tabela);
         hot = new Handsontable(container, {
             data: data,
@@ -985,7 +989,7 @@
                     td.style.color = '#4169E1';
                     };
                 }
-            debugger;
+
             let teste = valores_validos;
             if (valores_validos.length != 0) {
                 cellProperties.type = 'dropdown';
@@ -1432,18 +1436,3 @@ function AlterarFabricanteCabo() {
     });
 }
 
-
-function CarregaFabricantesCabo() {
-    const osnum = getCookie('OS');
-    $.ajax({
-        type: "GET",
-        url: "/app/eletrica/a1pro/FabricanteCaboForca/",
-        data: {'OS': osnum},
-        success: function(data) {
-
-            document.getElementById('fabricante_cabo_equipamento').value=data['FABRICANTE CABO EQUIPAMENTO'];
-            document.getElementById('fabricante_cabo_acessorio').value=data['FABRICANTE CABO ACESSORIO'];
-        }
-
-    });
-}

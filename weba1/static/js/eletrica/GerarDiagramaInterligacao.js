@@ -1,3 +1,6 @@
+//import { swalAlert } from './ControleTipicosForcaControle.js';
+
+
 let formFileSupBand = new FormData();
 
 
@@ -215,3 +218,94 @@ function VerifyFilesDiagramaInterligacao(){
     return list_files_error
 
 }
+
+/* ###################################### BOTÃO SALVAR ###################################### */
+
+function SalvarCabecalhoPainel() {
+
+    debugger;
+    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+    const numeroA1 = document.getElementById('numero_a1').value;
+    const numeroCliente = document.getElementById('numero_cliente').value;
+    const descricaoDocumento = document.getElementById('descricao_documento').value;
+    const descricaoArea = document.getElementById('descricao_area').value;
+    const diagramaFuncional = document.getElementById('diagrama_funcional').value;
+    const revisaoA1 = document.getElementById('revisao_a1').value;
+    const revisaoCliente = document.getElementById('revisao_cliente').value;
+    const painelSelecionado = document.getElementById('painels_origem').value;
+
+    const formData = {
+        'NUMERO A1': numeroA1,
+        'NUMERO CLIENTE': numeroCliente,
+        'DESCRICAO DO DOC': descricaoDocumento,
+        'DESCRICAO AREA': descricaoArea,
+        'DIAGRAMA FUNCIONAL': diagramaFuncional,
+        'REVISAO A1': revisaoA1,
+        'REVISAO CLIENTE': revisaoCliente,
+        'TAG_CCM': painelSelecionado
+    };
+
+    $.ajax({
+        type: "POST",
+        url: "/app/eletrica/a1pro/SalvarCabecalhoForca/",
+        headers:{'X-CSRFToken': csrf},
+        /*contentType: "application/json"*/
+        dataType: "json",
+        data: JSON.stringify(formData),
+        success: function(data) {
+            debugger;
+            swalAlert(false, 'Cabeçalho salvo com sucesso!', 'success', false);
+            /*$('#CatalogoCabos').modal('hide'); */
+        }
+    });
+
+
+}
+
+function PreencherCamposPainel(){
+    debugger;
+    const painelSelecionado = document.getElementById('painels_origem').value;
+     /*const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;*/
+    console.log("Painel selecionado:", painelSelecionado);
+    $.ajax({
+        type: "GET",
+        data: {'TAG_PAINEL_ORIGEM': painelSelecionado},
+        dataType: "json",
+        url: "/app/eletrica/a1pro/SalvarCabecalhoForca/",
+        /*headers:{'X-CSRFToken': csrf},*/
+        success: function(data) {
+            debugger;
+            /*swalAlert(false, 'blabla sucesso!', 'success', false);*/
+            if (data[painelSelecionado] !== '---') {
+                data = data[painelSelecionado];
+                document.getElementById('numero_a1').value = data['numero_a1'];
+                document.getElementById('numero_cliente').value = data['numero_cliente'];
+                document.getElementById('descricao_documento').value = data['descricao_documento'];
+                document.getElementById('descricao_area').value = data['descricao_area'];
+                document.getElementById('diagrama_funcional').value =  data['diagrama_funcional'];
+                document.getElementById('revisao_a1').value = data['revisao_a1'];
+                document.getElementById('revisao_cliente').value = data['revisao_cliente'];
+                }
+            else {
+                document.getElementById('numero_a1').value = '';
+                document.getElementById('numero_cliente').value = '';
+                document.getElementById('descricao_documento').value = '';
+                document.getElementById('descricao_area').value = '';
+                document.getElementById('diagrama_funcional').value = '';
+                document.getElementById('revisao_a1').value = '';
+                document.getElementById('revisao_cliente').value = '';
+                }
+        }
+    })
+}
+
+
+
+
+
+
+
+
+
+
+
