@@ -192,6 +192,16 @@ def cadastrar_tipicos(dict_request):
 
     #return {'success': 'detalhes típicos incluídos com sucesso!', 'tipicos': lista_tipicos}
 
+def cadastrar_tipicos_suportes(dict_request):
+    return {'status': 'success',
+            'desc_status': 'detalhes típicos incluídos com sucesso!',
+            'tipicos': [],
+            'tipicos_acessorios': [],
+            'mensagem_erros': [],
+            'lista_equipamentos': [],
+            'lista_equipamentos_acessorios': []}
+
+
 def determinar_tipo(caracteres):
     if len(caracteres) >= 9 and caracteres[8] == "M":
         return "MÉTRICA"

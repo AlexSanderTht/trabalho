@@ -585,6 +585,15 @@ class TbTbrLoad(models.Model):
         db_table = 'tb_tbr_load'
         unique_together = (('tb_tbr_load_id_sec', 'tb_tbr_load_quant_sec', 'tb_tbr_load_id_pot', 'tb_tbr_load_id_tbr_info'),)
 
+class TbTipicoForcaSuportes(models.Model):
+    tb_tfs_id = models.AutoField(primary_key=True)
+    tb_tfs_codigo_tip = models.CharField(max_length=50)
+    tb_tfs_id_eqp = models.ForeignKey(TbEquipEletric, models.DO_NOTHING, db_column='tb_tfs_id_eqp')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tipico_forca_suportes'
+
 
 class TbDistMedia(models.Model):
     tb_dm_id = models.AutoField(primary_key=True)

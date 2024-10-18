@@ -47,7 +47,7 @@ from openpyxl.utils.dataframe import dataframe_to_rows
 from openpyxl.worksheet.datavalidation import DataValidation
 from django.forms.models import model_to_dict
 from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisão_do_plano, consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte
-from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessorios, gera_caderno_tipicos, funcao_salva_materiais
+from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessorios, gera_caderno_tipicos, funcao_salva_materiais, cadastrar_tipicos_suportes
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, export_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev
 from eletrica.add_classificacao_dte import funcao_exibe_diametros_e_acessorios, funcao_pesquisa_infos_acessorios, funcao_exibe_cadastrados, funcao_exibe_acessorios, funcao_retorna_diametros_eletroduto, funcao_exibe_diacabo_carcada_desc, funcao_cria_info_area_motores, funcao_exibe_tag_acess, funcao_exibe_tipicos_motores
@@ -2679,6 +2679,8 @@ class CadastrarTipicosForca(View):
             message = cadastrar_tipicos(dict_request)
         if dict_request['tipo_tip'] == 'acessorios':
             message = cadastrar_tipicos_acessorios(dict_request)
+        if dict_request['tipo_tip'] == 'suportes':
+            message = cadastrar_tipicos_suportes(dict_request)
         #message = register_new_item_tip_force_control(dict_request)
         #analise = {message['status']: message['desc_status'], 'tipicos': message['tipicos']}
         analise = {'message': {message['status']: message['desc_status'], 'tipicos': message['tipicos'], 'tipicos_acessorios': message['tipicos_acessorios'], 'lista_equipamentos_acessorios': message['lista_equipamentos_acessorios']},
@@ -3036,10 +3038,43 @@ class DimensionamentoCarcacasForca(View):
 
 class DwgsSuportesTipicosForca(View):
     def get(self, request):
+        osnum = request.GET['OSA1PRO']
+        area = request.GET['AREAA1PRO']
+        os_id = TbOsProjeto.objects.get(tb_os_p_num=osnum).pk
+        area_id = TbArea.objects.filter(tb_area_nome=area, tb_area_id_os_p=os_id)
         fixacao_infra_forca = [{'id_template': celula.pk, 'nome_template': celula.tb_gfsf_nome} for celula in TbGtFilesForca.objects.filter(tb_gfsf_tipo='SUPORTE')]
-
+        lista_motores = [celula.pk for celula in TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os_id, tb_eq_ele_tipo='MO')]
+        lista_motores_cadastrados = [celula.tb_equipamento_tip_eq.tb_eq_ele_tag for celula in TbTipicosForcaEquipamentos.objects.filter(tb_equipamento_tip_eq__in=lista_motores)]
+        lista_suportes_cadastrados = [celula.tb_tfs_codigo_tip for celula in TbTipicoForcaSuportes.objects.filter(tb_tfs_id_eqp__in=lista_motores)]
+        lista_suportes_cadastrados = list(set(lista_suportes_cadastrados))
+        lista_eqps_suportes = [celula.tb_tfs_id_eqp.tb_eq_ele_tag for celula in TbTipicoForcaSuportes.objects.filter(tb_tfs_id_eqp__in=lista_motores)]
+        lista_motores_cadastrados = [item for item in lista_motores_cadastrados if item not in lista_eqps_suportes]
         #TbTipicosForcaEquipamentos.objects.filter()tb_equipamento_tip_eq.tb_eq_ele_tag
-        return JsonResponse({'data': fixacao_infra_forca})
+        return JsonResponse({'data': fixacao_infra_forca, 'motores cadastrados': lista_motores_cadastrados, 'suportes cadastrados': lista_suportes_cadastrados})
+
+    def post(self, request):
+        dict_request = loads(request.POST.get('dict_request'))
+        os_id = TbOsProjeto.objects.get(tb_os_p_num=dict_request['OSA1PRO']).pk
+        tipico_suporte = dict_request['TEMPLATE SUPORTE'].split(' --- ')[0]
+        ids_cargas = [celula.pk for celula in TbEquipEletric.objects.filter(tb_eq_ele_tag__in=dict_request['TAG MOTORES'], tb_eq_ele_id_os_p=os_id)]
+        for carga in ids_cargas:
+            verificacao_existente = TbTipicoForcaSuportes.objects.filter(tb_tfs_id_eqp=carga).first()
+            if verificacao_existente:
+                verificacao_existente.tb_tfs_codigo_tip = tipico_suporte
+                verificacao_existente.tb_tfs_id_eqp = carga
+                verificacao_existente.save()
+            else:
+                QsetEqp = TbEquipEletric.objects.get(pk=carga)
+                add_suporte = TbTipicoForcaSuportes(tb_tfs_codigo_tip=tipico_suporte, tb_tfs_id_eqp=QsetEqp)
+                add_suporte.save()
+        return JsonResponse({'TIPICO SUPORTE': tipico_suporte, 'STATUS': 'success', 'MENSAGEM': f'Suporte {tipico_suporte} cadastrado com sucesso!'})
+
+    def delete(self, request):
+        body = json.loads(request.body)
+        QsetSup = TbTipicoForcaSuportes.objects.filter(tb_tfs_codigo_tip__in=body['CODIGO SUPORTES'])
+        for i in QsetSup:
+            i.delete()
+        return JsonResponse({'STATUS': 'success', 'MENSAGEM': f'Suporte deletado  com sucesso!'})
 
 
 class GetImgSuportesTipicosForca(View):
@@ -3053,6 +3088,13 @@ class GetImgSuportesTipicosForca(View):
         except:
             str_dwg = empty_img
         return JsonResponse({'dwg': str_dwg})
+
+    def post(self, request):
+        dict_request = loads(request.POST.get('dict_request'))
+        os_id = TbOsProjeto.objects.get(tb_os_p_num=dict_request['OSA1PRO']).pk
+        ids_motores = [celula.tb_tfs_id_eqp.pk for celula in TbTipicoForcaSuportes.objects.filter(tb_tfs_codigo_tip=dict_request['SUPORTE'])]
+        tag_motores = [celula.tb_eq_ele_tag for celula in TbEquipEletric.objects.filter(pk__in=ids_motores, tb_eq_ele_id_os_p=os_id)]
+        return JsonResponse({'MOTORES': tag_motores})
 
 
 class AllSusGerenciarTipicosGrupos(View):

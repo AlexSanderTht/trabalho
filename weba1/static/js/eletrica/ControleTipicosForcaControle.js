@@ -193,10 +193,12 @@
     }
 
 function CarregaDwgsSuportes() {
+    const osnum = getCookie('OS');
+    const area = getCookie('Area');
     $.ajax({
         url: "/app/eletrica/a1pro/DwgsSuportesTipicosForca/",
         type: "GET",
-        data: {'OSA1PRO': 10, 'AREAA1PRO': 10},
+        data: {'OSA1PRO': osnum, 'AREAA1PRO': area},
         success: function (data) {
             document.getElementById('template_select').innerHTML = ''; // Mudei o ID para 'template_select'
             for (var i = 0; i < data['data'].length; i++) {
@@ -211,6 +213,22 @@ function CarregaDwgsSuportes() {
                 `;
                 document.getElementById('template_select').insertAdjacentHTML('beforeend', templateHTML);
             }
+            document.getElementById('cargas_select_tipicos-suportes').innerHTML = '';
+                for (let i = 0; i < data['motores cadastrados'].length; i++) {
+                    let novoItem = data['motores cadastrados'][i];
+                    let new_option = `<option class="px-2 rounded text-truncate">${novoItem}</option>`;
+                    document.getElementById('cargas_select_tipicos-suportes').innerHTML += new_option;
+                }
+
+
+            document.getElementById('detalhes_tipicos_suportes').innerHTML = '';
+                for (let i = 0; i < data['suportes cadastrados'].length; i++) {
+                    let novoItem = data['suportes cadastrados'][i];
+                    let new_option = `<option class="px-2 rounded text-truncate">${novoItem}</option>`;
+                    document.getElementById('detalhes_tipicos_suportes').innerHTML += new_option;
+                }
+
+
         },
         error: function (xhr, status, error) {
             console.log("Erro:", error);
@@ -608,6 +626,7 @@ function CarregaDwgsSuportes() {
     document.addEventListener("DOMContentLoaded", function() {
     const detalhesTipicos = document.getElementById("detalhes_tipicos");
     const detalhesTipicosAcessorios = document.getElementById("detalhes_tipicos_acessorios");
+    const detalhesTipicosSuportes = document.getElementById("detalhes_tipicos_suportes");
     let valorSelecionado = "";
     detalhesTipicos.addEventListener("click", function() {
         const options = detalhesTipicos.selectedOptions;
@@ -621,6 +640,11 @@ function CarregaDwgsSuportes() {
         valorSelecionado = options[0].text;
         console.log("Valor selecionado:", valorSelecionado);
         ajax_pesquisa_tipico(valorSelecionado, 'acessorios');
+    });
+    detalhesTipicosSuportes.addEventListener("click", function() {
+        const options = detalhesTipicosSuportes.selectedOptions;
+        valorSelecionado = options[0].text;
+        ajax_pesquisa_suporte(valorSelecionado);
     });
 
     });
@@ -1469,6 +1493,8 @@ function AlterarFabricanteCabo() {
 
 function CarregaFabricantesCabo() {
     const osnum = getCookie('OS');
+    const fabricante_cabo_equipamento = document.getElementById('length_cargas_select_tipicos_suportes').selectedOptions[0].text;
+
     $.ajax({
         type: "GET",
         url: "/app/eletrica/a1pro/FabricanteCaboForca/",
@@ -1495,3 +1521,90 @@ function getImgDwg(codigo_tipico) {
 
     });
 }
+
+function CadastraSuporte() {
+    const osnum = getCookie('OS');
+    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+    //cargas_select_tipicos-suportes
+    //template_select
+    const options = document.getElementById('cargas_select_tipicos-suportes').selectedOptions
+    const templateSelecionado = document.getElementById('template_select').selectedOptions[0].text;
+    let quant_options = options.length
+    var tagmotores = []
+     for (var i = 0; i < quant_options; i++) {
+        tagmotores.push(options[i].text);
+     }
+
+     dicionario = {'OSA1PRO': osnum ,'TAG MOTORES': tagmotores, 'TEMPLATE SUPORTE': templateSelecionado}
+
+    $.ajax({
+        type: "POST",
+        url: "/app/eletrica/a1pro/DwgsSuportesTipicosForca/",
+        headers:{'X-CSRFToken':csrf},
+        dataType: "json",
+        data: {'dict_request': JSON.stringify(dicionario)},
+        success: function(data) {
+            document.getElementById('descricao_eletroduto').innerHTML+=data['TIPICO SUPORTE'];
+            CarregaDwgsSuportes()
+
+        }
+
+    });
+}
+
+
+    function DeletaSuporte() {
+    debugger;
+    const osnum = getCookie('OS');
+    const area = getCookie('Area');
+
+
+    const options = document.getElementById('detalhes_tipicos_suportes').selectedOptions
+    let quant_options = options.length
+    var codigo_suportes = []
+     for (var i = 0; i < quant_options; i++) {
+        codigo_suportes.push(options[i].text);
+     }
+
+    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+        $.ajax({
+            type: "DELETE",
+            url: "/app/eletrica/a1pro/DwgsSuportesTipicosForca/",
+            headers:{'X-CSRFToken':csrf},
+            dataType: "json",
+            data: JSON.stringify({'OSA1PRO': osnum, 'AREAA1PRO': area, 'CODIGO SUPORTES': codigo_suportes}),
+            success: function(data) {
+                CarregaDwgsSuportes()
+            }
+        },
+        );
+    }
+    function StartDelSuporte() {
+        AlertaConfirmacao(DeletaSuporte, "Deseja realmente deletar os suportes selecionados?")
+    }
+
+    function ajax_pesquisa_suporte(valorSelecionado) {
+            const osnum = getCookie('OS');
+            const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+
+
+             dicionario = {'OSA1PRO': osnum ,'SUPORTE': valorSelecionado}
+
+            $.ajax({
+                type: "POST",
+                url: "/app/eletrica/a1pro/GetImgSuportesTipicosForca/",
+                headers:{'X-CSRFToken':csrf},
+                dataType: "json",
+                data: {'dict_request': JSON.stringify(dicionario)},
+                success: function(data) {
+                    document.getElementById('cargas_tipicos-suportes').innerHTML='';
+                    let values_motor ='';
+                    for (var i=0; i < data['MOTORES'].length; i++) {
+                        values_motor += `<option class="px-2 rounded text-truncate">${data['MOTORES'][i]}</option>`
+                    }
+                    document.getElementById('cargas_tipicos-suportes').innerHTML+=values_motor;
+
+                }
+
+            });
+    }
