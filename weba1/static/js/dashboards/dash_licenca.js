@@ -15,9 +15,12 @@ async function fill_all_elements(){
 }
 
 async function exec_all_funcs_datas(Info){
+    await PreencheValorConsumido(Info)
     await DadosTabela(Info)
     await DadosGraficoBarraEmpilhada(Info)
+    console.log('antes do grafico')
     await DadosGraficoRosca(Info)
+    console.log('Depois do grafico')
 }
 //////////// Cartão Portaria - IP ////////////
 
@@ -41,29 +44,33 @@ async function FiltroCatraca(Info) {
     document.getElementById('CatracaCheckDefault').innerHTML = itemlist
 }
 
-
-
-async function FiltroPessoas(Info) {
-    //let Info = await GetDatasInfo();
-    let nomes = Info['nome_pessoas_distintas']
-    let itemlist = ''
-    for (indices in nomes) {
-        let nome = nomes[indices]
-        itemlist += `<option>${nome}</option>`
-    }
-    document.getElementById('colaborador').innerHTML = itemlist
+async function SendLicValue(){
+    let value_lic = document.getElementById('valor_lic_unit').value
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    let request = await $.ajax({
+        url: "/app/dashboards/ValueLic/",
+        method: "POST",
+        headers:{'X-CSRFToken':csrftoken},
+        data: {'data': value_lic},
+        dataType: 'json',
+    }).done(function(data){
+        alert(data['data']);
+    });
 }
 
-async function FiltroTipoEvento(Info) {
-    //let Info = await GetDatasInfo();
-    let event_type = Info['unique_event_type']
-    let itemlist = ''
-    for (indices in event_type) {
-        let evento = event_type[indices]
-        itemlist += `<option>${evento}</option>`
-    }
-    document.getElementById('refeicao').innerHTML = itemlist
+async function RecivieLicValue(){
+    let value_lic = document.getElementById('valor_lic_unit').value
+    let request = await $.ajax({
+        url: "/app/dashboards/ValueLic/",
+
+        method: "GET",
+        data: {},
+    }).done(function(data){
+        document.getElementById('valor_lic_unit').value = data['data']
+    });
 }
+
+
 
 $(document).ready(function () {
 })
@@ -85,6 +92,20 @@ async function DadosTabela(Info) {
     document.getElementById('table-body').innerHTML = table_aux
 }
 
+async function PreencheValorConsumido(Info){
+    let lics_qtd = Info['license_used']
+    let valor_lics = Info['value_unit_licence']
+
+    document.getElementById('quant_lic').innerHTML = `${parseFloat(lics_qtd)}`
+    document.getElementById('valor_lic').innerHTML = `${numberToReal(parseFloat(valor_lics) * parseFloat(lics_qtd))}`
+}
+
+function numberToReal(numero) {
+    var numero = numero.toFixed(2).split('.');
+    numero[0] = "R$: " + numero[0].split(/(?=(?:...)*$)/).join('.');
+    return numero.join(',');
+}
+
 
 async function DadosGraficoBarraEmpilhada(Info) {
     //let Info = await GetDatasInfo();
@@ -101,17 +122,7 @@ async function DadosGraficoBarraEmpilhada(Info) {
     var fundo = []
     fundo = Object.keys(dados)
     for (let j = 0; j < catracas.length; j++) {
-        if (catracas[j] === 'PORTARIA 01') {
-            fundo = '#fc580c'
-        } else if (catracas[j] === 'PORTARIA 02') {
-            fundo = '#d9e1df'
-        } else if (catracas[j] === 'PORTARIA 03') {
-            fundo = '#ffa927'
-        } else if (catracas[j] === 'REFEITORIO') {
-            fundo = '#333237'
-        } else if (catracas[j] === 'RECEPCAO') {
-            fundo = '#0f4571'
-        }
+        fundo = getRandColor(5)
         object_data_set.push({
             label: catracas[j],
             data: dados[catracas[j]],
@@ -230,6 +241,7 @@ async function PostDataInfo() {
                       'ev': elements_selecteds['ev'],
                       'date_initial': date_initial,
                       'date_final': date_final})   // dados q vao pro back end
+    console.log('antes do post')
     await $.ajax({
         type: 'POST',
         headers:{'X-CSRFToken':csrftoken},
@@ -237,6 +249,7 @@ async function PostDataInfo() {
         dataType: 'json',
         data: {'data': post_datas}, // data sent with the post request
         success: function (data){
+            console.log('success')
             if (data['all_datas']['dataframe_tabela'].length == 0){  // verifica se a pesquisa foi invalida
                 return edit_modal('modal-load-portaria', 'Aviso!!', false)
             }
@@ -292,25 +305,17 @@ function reload_graphs(element_daddy, element_son, structure_element_son){
 }
 async function DadosGraficoRosca(Info) {
     let dados = Info['donut_count']
+    console.log('oioioi')
     let datasets = []
     let object_data_set = []
     let list_values = []
     let catracas = []
     catracas = Object.keys(dados)
+    console.log(catracas)
     let fundo = []
     let cont_all_values = 0
     for (let j = 0; j < catracas.length; j++) {
-        if (catracas[j] === 'PORTARIA 01') {
-            fundo.push('#fc580c')
-        } else if (catracas[j] === 'PORTARIA 02') {
-            fundo.push('#d9e1df')
-        } else if (catracas[j] === 'PORTARIA 03') {
-            fundo.push('#ffa927')
-        } else if (catracas[j] === 'REFEITORIO') {
-            fundo.push('#333237')
-        } else if (catracas[j] === 'RECEPCAO') {
-            fundo.push('#0f4571')
-        }
+        fundo.push(getRandColor(4))
         list_values.push(dados[catracas[j]])
         cont_all_values += dados[catracas[j]]
     }
@@ -357,10 +362,12 @@ async function DadosGraficoRosca(Info) {
             datasets: datasets,
         },
         options: {
-            legend: {display: false},
+            legend: {display: true,
+                    position: 'top',},
+            responsive: true,
             title: {
                 display: true,
-                text: 'Pessoas por portaria'
+                text: 'Percentual por OS'
             }
         },
     });
@@ -368,6 +375,15 @@ async function DadosGraficoRosca(Info) {
 }
 
 
+
+function getRandColor(brightness){
+
+    // Six levels of brightness from 0 to 5, 0 being the darkest
+    var rgb = [Math.random() * 256, Math.random() * 256, Math.random() * 256];
+    var mix = [brightness*51, brightness*51, brightness*51]; //51 => 255/5
+    var mixedrgb = [rgb[0] + mix[0], rgb[1] + mix[1], rgb[2] + mix[2]].map(function(x){ return Math.round(x/2.0)})
+    return "rgb(" + mixedrgb.join(",") + ")";
+}
 
 
 //Gráfico de Barras Empilhadas Modelo Padrão

@@ -402,11 +402,11 @@ color:white;
 }
 
 .HeigthCard{
-  height: 380px;
+  height: 55vh;
 }
 .tableFixHead{
   overflow: auto;
-  height: 380px;
+  height: 65vh;
 }
 .tableFixHeadRef{
   overflow: auto;

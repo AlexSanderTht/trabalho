@@ -17,7 +17,7 @@ from datetime import datetime
 from .utils import parse_str_datetime, apply_filters
 from a1hub.models import TbPerson
 from intranet.models import TbCadastroGeral
-from e3d_info.models import TbProject, TbSecao
+from e3d_info.models import TbProject, TbSecao, TbPriceE3d
 import pandas as pd
 
 class A1Gateway(View):
@@ -174,11 +174,66 @@ class GetDataInfoE3D(View):
 
         records_list = list(filtered_records.values())
 
+
         df = pd.DataFrame(records_list)
         df['tb_sec_initial_date'] = pd.to_datetime(df['tb_sec_initial_datetime']).dt.date
-        df_unique = df.drop_duplicates(subset=['tb_sec_id_uid', 'tb_sec_id_prj_id', 'tb_sec_initial_date'])
-        df_unique['tb_sec_id_uid'] = [TbCadastroGeral.objects.get(tb_cg_id_login=i).tb_cg_nome for i in df_unique['tb_sec_id_uid']]
-        df_unique['tb_sec_id_prj_id'] = [TbProject.objects.get(pk=i).tb_sec_num for i in df_unique['tb_sec_id_prj_id']]
+        df.drop_duplicates(subset=['tb_sec_id_uid', 'tb_sec_id_prj_id', 'tb_sec_initial_date'], keep='first', inplace=True)
 
-        filter_dates = apply_filters_e3d(date_initial, date_final, names, list_os)  # faz a query de acordo com os dados enviados e formata os dados para retorno
-        return JsonResponse({'all_datas': filter_dates})
+        q_result_cg = TbCadastroGeral.objects.filter(tb_cg_id_login__in=df['tb_sec_id_uid'])
+        q_result_prj = TbProject.objects.filter(pk__in=df['tb_sec_id_prj_id'])
+
+        for index, row in df.iterrows():
+            uid_df = row['tb_sec_id_uid']
+            prj_id = row['tb_sec_id_prj_id']
+
+            for obj in q_result_cg:
+                if uid_df == obj.tb_cg_id_login:
+                    df.at[index, 'tb_sec_id_uid'] = obj.tb_cg_nome
+                elif (uid_df == uid_ldap_sea_system) or (uid_df == uid_ldap_test_account):
+                    df.at[index, 'tb_sec_id_uid'] = 'Sea Systems'
+
+            for obj_prj in q_result_prj:
+                if obj_prj.tb_prj_id == prj_id:
+                    df.at[index, 'tb_sec_id_prj_id'] = obj_prj.tb_prj_os
+
+        q_result_prj = [prj.tb_prj_os for prj in q_result_prj for id_os in df['tb_sec_id_prj_id'] if
+                                    id_os == prj.pk]
+        filter_dates = format_datas_for_e3d(df, df)  # faz a query de acordo com os dados enviados e formata os dados para retorno
+        try:
+            return JsonResponse({'all_datas': filter_dates})
+        except Exception as e:
+            return JsonResponse({})
+
+
+class ValueLic(View):
+
+    def get(self, request):
+        """
+        Método get utilizado na abertura da ferramenta, mandando todos os dados de 2 meses atrás se baseando na data atual
+        """
+        value = TbPriceE3d.objects.all()
+        if value.exists():
+            value = value[index_first_element]
+            value = value.tb_p_e3d_valor
+            return JsonResponse({'data': value})
+        else:
+            return JsonResponse({'data': 0})
+
+    def post(self, request):
+        """
+        Método post dessa classe é acionado quando aperta o botao de aplicar filtros, os filtros sao aplicados conforme são preenchidos
+        """
+        value = json.loads(request.POST.get('data'))
+        for obj in TbPriceE3d.objects.all():
+            obj.delete()
+        try:
+            value = float(value)
+        except ValueError:
+            return JsonResponse({'data': 'Não foi possivel converter o número!'})
+
+        obj = TbPriceE3d(tb_p_e3d_valor=value)
+        obj.save()
+
+        return JsonResponse({'data': 'Valor Cadastrado'})
+
+

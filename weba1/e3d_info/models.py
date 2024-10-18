@@ -79,6 +79,15 @@ class TbProject(models.Model):
         db_table = 'tb_project'
 
 
+class TbPriceE3d(models.Model):
+    tb_p_e3d_id = models.AutoField(primary_key=True)
+    tb_p_e3d_valor = models.FloatField(db_column='tb_p_e3d_valor')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_price_e3d'
+
+
 class TbSecao(models.Model):
     tb_sec_id = models.AutoField(primary_key=True)
     tb_sec_id_uid = models.IntegerField()
