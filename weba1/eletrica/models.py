@@ -1262,6 +1262,7 @@ class TbTipicosForcaDimencionamentoEletroduto(models.Model):
         db_table = 'tb_tipicos_forca_dimencionamento_eletroduto'
         unique_together = (('tb_dim_tip_condutores_cabo', 'tb_dim_tip_secao_cabo', 'tb_dim_tip_id_eletroduto'),)
 
+
 class TbTipicosForcaFuroCaixaEquip(models.Model):
     tb_caixa_equip_tip_id = models.AutoField(primary_key=True)
     tb_caixa_equip_tip_identify = models.CharField(max_length=2)
@@ -1672,3 +1673,51 @@ class TbRevisaoListaCabos(models.Model):
         db_table = 'tb_revisao_lista_cabos'
         unique_together = (('tb_rev_lc_id_area', 'tb_rev_lc_id_os', 'tb_rev_lc_circuito', 'tb_rev_lc_origem', 'tb_rev_lc_destino', 'tb_rev_lc_rev'),)
 
+
+class TbGpBandElet(models.Model):
+    tb_gp_be_id = models.AutoField(primary_key=True)
+    tb_gp_be_id_gt_ftc = models.OneToOneField(TbGtFilesTalasChumb, models.CASCADE, db_column='tb_gp_be_id_gt_ftc')
+    tb_gp_be_id_gps_band = models.ForeignKey(TbGerenciarTipicosGpsBandejas, models.CASCADE, db_column='tb_gp_be_id_gps_band')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_gp_band_elet'
+
+
+class TbGpMatBandElet(models.Model):
+    tb_gp_mbe_id = models.AutoField(primary_key=True)
+    tb_gp_mbe_id_gt_be = models.ForeignKey(TbGpBandElet, models.CASCADE, db_column='tb_gp_mbe_id_gt_be')
+    tb_gp_mbe_item_number = models.IntegerField(blank=True, null=True)
+    tb_gp_mbe_id_gt_mat = models.ForeignKey(TbGerenciarTipicosMateriais, models.DO_NOTHING, db_column='tb_gp_mbe_id_gt_mat')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_gp_mat_band_elet'
+
+
+
+class TbDiagramaInterligacaoBorne(models.Model):
+    tb_dim_borne_id = models.AutoField(primary_key=True)
+    tb_dim_borne_funcao = models.ForeignKey('TbFuncaoOs', models.DO_NOTHING, db_column='tb_dim_borne_funcao')
+    tb_dim_borne_tipo = models.CharField(max_length=10)
+    tb_dim_borne_regua = models.CharField(max_length=10, blank=True, null=True)
+    tb_dim_borne_cor = models.CharField(max_length=10)
+    tb_dim_borne_nome = models.CharField(max_length=10)
+    tb_dim_borne_formacao = models.CharField(max_length=20)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_diagrama_interligacao_borne'
+
+
+class TbCoordenadasInsercaoBornes(models.Model):
+    tb_cib_id = models.AutoField(primary_key=True)
+    tb_cib_eqp = models.CharField(max_length=100)
+    tb_cib_origem_x = models.CharField(max_length=10)
+    tb_cib_origem_y = models.CharField(max_length=10)
+    tb_cib_destino_x = models.CharField(max_length=10)
+    tb_cib_destino_y = models.CharField(max_length=10)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_coordenadas_insercao_bornes'

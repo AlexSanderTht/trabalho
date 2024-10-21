@@ -492,6 +492,7 @@ desc_criterio_export_mt = desc_criterio_export_bt
 desc_resistencia_export_mt = 'Resistência Máxima em Corrente Alternada'
 desc_reatancia_export_mt = 'Reatância Máxima em Corrente Alternada'
 desc_sec_blind_export_mt = 'Seção da blindagem do cabo'
+desc_resumo_mt_checkbox = 'Checkbox'
 desc_preco_export_mt = desc_preco_export_bt
 
 map_fields_with_desc_export_mt = {desc_circuito_export_mt: 'tb_ce_resumo_mt_circuito',
@@ -536,7 +537,8 @@ map_fields_with_desc_export_mt = {desc_circuito_export_mt: 'tb_ce_resumo_mt_circ
                                   desc_resistencia_export_mt: 'tb_ce_resumo_mt_resistencia',
                                   desc_reatancia_export_mt: 'tb_ce_resumo_mt_reatancia',
                                   desc_sec_blind_export_mt: 'tb_ce_resumo_mt_secao_blindagem',
-                                  desc_preco_export_mt: 'tb_ce_resumo_mt_preco'}
+                                  desc_preco_export_mt: 'tb_ce_resumo_mt_preco',
+                                  desc_resumo_mt_checkbox: 'tb_ce_resumo_mt_checkbox'}
 
 measurement_units_mt = {desc_sec_min_export_mt: unit_mm2,
                         desc_sec_max_export_mt: unit_mm2,

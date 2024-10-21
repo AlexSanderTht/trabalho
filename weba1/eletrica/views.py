@@ -51,6 +51,10 @@ from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessori
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, export_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev
 from eletrica.add_classificacao_dte import funcao_exibe_diametros_e_acessorios, funcao_pesquisa_infos_acessorios, funcao_exibe_cadastrados, funcao_exibe_acessorios, funcao_retorna_diametros_eletroduto, funcao_exibe_diacabo_carcada_desc, funcao_cria_info_area_motores, funcao_exibe_tag_acess, funcao_exibe_tipicos_motores
+from eletrica.diagrama_interligacao import funcao_gera_diagram_interligacao, converter_lista_de_textos, ordenar_lista_e_mover_vd, funcao_confere_aplicacoes
+from eletrica.integracao_comos import importa_devices_motor
+from .dwg_din import funcao_dwg_diagram_inter
+from .plano_de_corte import get_colors_cables_a1mat
 
 def a1pro_list_options(requests):
     """
@@ -2305,7 +2309,8 @@ class GerenciarTipicos(View):
     @verify_user(tool='GerenciarTipicos')
     def get(self, request):
         context = {'Blocos': {}, 'BandEletr': list(), 'Templates': {}, 'TALAS': {}, 'CHUMBADORES': {},
-                   'GRUPOS_TEMPLATES': {}, 'GRUPOS_TEMPLATES_TALAS': {},  'BAND_ELET': {}, 'CHUMBS_UNIQ': {}}
+                   'GRUPOS_TEMPLATES': {}, 'GRUPOS_TEMPLATES_TALAS': {},  'BAND_ELET': {}, 'CHUMBS_UNIQ': {},
+                   'GRUPOS_TEMPLATES_BAND_ELET': {}}
         for ObjBlock in TbBlocksTipicosInsercao.objects.all():
             context['Blocos'][ObjBlock.tb_blocks_in_bloco] = {}
             context['Blocos'][ObjBlock.tb_blocks_in_bloco]['id'] = ObjBlock.pk
@@ -2325,6 +2330,8 @@ class GerenciarTipicos(View):
             context['GRUPOS_TEMPLATES'][ObjGp.pk] = ObjGp.tb_gt_gp_nome + f' - (Tipo: {ObjGp.tb_gt_gp_tipo_grupo})'
         for ObjGp in TbGerenciarTipicosGrupos.objects.filter(tb_gt_gp_tipo_grupo='TALAS'):
             context['GRUPOS_TEMPLATES_TALAS'][ObjGp.pk] = ObjGp.tb_gt_gp_nome + f' - (Tipo: {ObjGp.tb_gt_gp_tipo_grupo})'
+        for ObjGp in TbGerenciarTipicosGpsBandejas.objects.all():
+            context['GRUPOS_TEMPLATES_BAND_ELET'][ObjGp.pk] = ObjGp.tb_gt_gp_band_nome
         objs_chumbs = TbGtFilesTalasChumb.objects.filter(tb_gt_ftc_tipo__in=['CHUMBADORES'])
         if objs_chumbs.exists():
             name_chumbs = list(set([str(ospath.basename(i.tb_gt_ftc_dir_dwg)).split('_')[0] for i in objs_chumbs]))
@@ -2892,7 +2899,7 @@ class ConfiguracaoMateriaisForca(View):
             return JsonResponse({'STATUS': 'erro', 'DESCRICAO': ''})
         if id_html == 'codigo_fixacao_leito' and len(codigo_material) < 11:
             return JsonResponse({'STATUS': 'erro', 'DESCRICAO': ''})
-        if id_html == 'codigo_bucha_acabamento' and (codigo_material[:4] != 'JEBA' or len(codigo_material) < 6):
+        if id_html == 'codigo_bucha_acabamento' and (codigo_material[:4] not in ['JEBA', 'JEBU'] or len(codigo_material) < 6):
             return JsonResponse({'STATUS': 'erro', 'DESCRICAO': ''})
         if id_html == 'codigo_bucha_reducao' and (codigo_material[:4] != 'JEBR' or len(codigo_material) < 8):
             return JsonResponse({'STATUS': 'erro', 'DESCRICAO': ''})
@@ -3045,6 +3052,14 @@ class MateriaisFromGrupos(View):
         return JsonResponse({'all_sus': tuple_name, 'gp_name': grupo_obj.tb_gt_gp_nome, 'tipo_gp': grupo_obj.tb_gt_gp_tipo_grupo})
 
 
+class RequestMaterialFromGroupSubBand(View):
+    def get(self, request, id_grupo_band_ele):
+        grupo_obj = TbGerenciarTipicosGpsBandejas.objects.get(pk=id_grupo_band_ele)
+        list_materiais_of_grupo = [(i.tb_gt_mt_gp_id_mat, i.tb_gt_mt_gp_quant) for i in TbGerenciarTipicosMatsGp.objects.filter(tb_gt_mt_gp_id_gp_band=grupo_obj)]
+        tuple_name = [(i.pk, i.tb_gt_mat_nome, None, None, j) for i, j in list_materiais_of_grupo]
+        return JsonResponse({'all_sus': tuple_name, 'gp_name': grupo_obj.tb_gt_gp_band_nome, 'tipo_gp': 'BAND_ELET'})
+
+
 class MatsInTemplate(View):
 
     def get(self, request, id_grupo, id_template):
@@ -3073,6 +3088,22 @@ class GroupsInTemplate(View):
         return JsonResponse({'all_gps': all_gps, 'fix_band': ObjTemplate.tb_gt_tem_fixacao,
                              'id_chumb': id_chumbs, 'quant_chumb': ObjTemplate.tb_gt_tem_quant_chumbs,
                              'vista_planta': ObjTemplate.tb_gt_tem_vista_planta})
+
+
+class GroupsInTemplateBandElet(View):
+
+    def get(self, request, id_template):
+        ObjTemplate = TbGtFilesTalasChumb.objects.get(pk=id_template)
+        obj_gp_band_elet = TbGpBandElet.objects.filter(tb_gp_be_id_gt_ftc=ObjTemplate)
+        gp_band_elet = '0'
+        list_itens = []
+        if obj_gp_band_elet.exists():
+            obj_gp_band_elet = obj_gp_band_elet[0]
+            gp_band_elet = str(obj_gp_band_elet.tb_gp_be_id_gps_band.pk)
+            for i_b_e in TbGpMatBandElet.objects.filter(tb_gp_mbe_id_gt_be=obj_gp_band_elet):
+                list_itens.append({i_b_e.tb_gp_mbe_id_gt_mat.pk: i_b_e.tb_gp_mbe_item_number})
+
+        return JsonResponse({'gp_mat': gp_band_elet, 'gp_itens': list_itens})
 
 
 class GerarTipicosTemplates(View):
@@ -4199,13 +4230,15 @@ class UpdatePlanoDeCorte(View):
         return JsonResponse({'task_id': task.id})
 
 
-
 class GTFilesDwgsTalasChumbs(View):
 
     def post(self, request):
         datas_forms = loads(request.POST.get('datas_forms'))
         dwgs = upload(request.FILES.getlist(datas_forms['key_form_data']))
         list_names_files_front = datas_forms['names_files']
+        band_elet_info = {}
+        if 'data_band_elet' in request.POST:
+            band_elet_info = loads(request.POST.get('data_band_elet'))
         list_names_files_use = []
         if ospath.isfile(dwgs):
             if ospath.basename(dwgs) in list_names_files_front:
@@ -4216,13 +4249,13 @@ class GTFilesDwgsTalasChumbs(View):
                 if os.path.basename(file) in list_names_files_front:
                     if file.is_file():
                         list_names_files_use.append(str(file))
-        task = convert_dwgs_in_images_and_register.delay(datas_forms, list_names_files_use)
-        #task = convert_dwgs_in_images_and_register(datas_forms, list_names_files_use, debug=True)
+        task = convert_dwgs_in_images_and_register.delay(datas_forms, list_names_files_use, band_elet_info)
+        #task = convert_dwgs_in_images_and_register(datas_forms, list_names_files_use, band_elet_info, debug=True)
         return JsonResponse({'task_id': task.id})
 
     def get(self, request, id_tala_chumbs):
         ObjTalaChumbs = TbGtFilesTalasChumb.objects.get(pk=id_tala_chumbs)
-        group_talas  = '0'
+        group_talas = '0'
         if ObjTalaChumbs.tb_gt_ftc_tipo == 'TALAS':
             ObjGroupTalas = TbGtTalasGroup.objects.filter(tb_gt_ta_gr_id_gt_ftc=ObjTalaChumbs)
             if ObjGroupTalas.exists():
@@ -4425,3 +4458,230 @@ class materiais_tipicos(View):
         print('haha')
 
         return HttpResponse("A view materiais_tipicos foi acessada com sucesso!")
+
+
+
+class GerarDiagramaInterligacao(View):
+    def get(self, request):
+        return render(request, 'eletrica/GerarDiagramaInterligacao.html')
+    def post(self, request):
+        log_error_dict = []
+        file_capa = upload(request.FILES.get('FileCapa'))
+        file_indice = upload(request.FILES.get('FileIndice'))
+        file_logo_a1 = upload(request.FILES.get('FileLogoA1'))
+        file_logo_cliente = upload(request.FILES.get('FileLogoCliente'))
+        dict_request = json.loads(request.POST.get('dicionario_cabecalho'))
+        dicionario_diagrama_interligacao=funcao_gera_diagram_interligacao(dict_request['OSA1PRO'], dict_request['AREA'], dict_request['PAINEL ORIGEM'], dict_request)
+        path_to_save = create_path()
+        task = funcao_dwg_diagram_inter.delay(dicionario_diagrama_interligacao, path_to_save, log_error_dict, file_capa, file_indice, file_logo_a1, file_logo_cliente)
+        #task = funcao_dwg_diagram_inter(dicionario_diagrama_interligacao, path_to_save, log_error_dict, file_capa, file_indice, file_logo_a1, file_logo_cliente, debug=True)
+        save_task_user_id(task)
+        return JsonResponse({'task_id': task.id})
+class PaineisOrigemDiagramaInterligacao(View):
+    def get(self, request):
+        OSA1Pro = request.GET['OSA1PRO']
+        AreaA1Pro = request.GET['AREA']
+        id_os = TbOsProjeto.objects.get(tb_os_p_num=OSA1Pro).tb_os_p_id
+        id_area = TbArea.objects.get(tb_area_id_os_p=id_os, tb_area_nome=AreaA1Pro).pk
+        lista_motores_ids = [celula.tb_eq_ele_tag for celula in TbEquipEletric.objects.filter(tb_eq_ele_tipo__in=['MO', 'PN'], tb_eq_ele_id_os_p=id_os)]
+        qs_revisao_lc = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_os=id_os, tb_rev_lc_destino__in=lista_motores_ids)
+        lista_origens = [celula.tb_rev_lc_origem for celula in qs_revisao_lc]
+        lista_origens = list(set(lista_origens))
+        #lista_origens = sorted(lista_origens, reverse=True)
+        lista_origens.sort()
+        resultado_comparacao = funcao_confere_aplicacoes(id_os, id_area)
+        return JsonResponse({'PAINEIS ORIGEM': lista_origens, 'DIFERENCAS ENCONTRADAS': resultado_comparacao})
+
+class ExibeFuncoesDiagramaInterligacao(View):
+    def get(self, request):
+        OSA1Pro = request.GET['OSA1PRO']
+        os_id = TbOsProjeto.objects.get(tb_os_p_num=OSA1Pro).pk
+        qs_funcao_os = TbFuncaoOs.objects.filter(tb_fos_id_os=os_id)
+        lista_funcao_ids = [celula.pk for celula in qs_funcao_os]
+        qs_funcao_os=TbLigacao.objects.filter(tb_lig_id_fos__in=lista_funcao_ids)
+        lista_funcao_geral = [celula.tb_lig_id_fos.tb_fos_id_fg.tb_fg_nome for celula in qs_funcao_os]
+        lista_funcao_geral=list(set(lista_funcao_geral))
+        return JsonResponse({'FUNCOES': lista_funcao_geral})
+
+
+    def post(self, request):
+        try:
+            dict_request = json.loads(request.POST.get('data'))
+
+            # Criar o DataFrame a partir do dicionário
+            df = pd.DataFrame(dict_request['TABELA'])
+
+            # Criar a nova linha mesclando as duas primeiras linhas
+            nova_linha = [f"{df.iloc[0, i]} {df.iloc[1, i]}" for i in range(len(df.columns))]
+
+            # Remover as duas primeiras linhas do DataFrame
+            df = df.drop(index=[0, 1])
+
+            # Adicionar a nova linha no início do DataFrame
+            df.loc[-1] = nova_linha
+            df.index = df.index + 1  # Ajusta os índices
+            df = df.sort_index()  # Reordena os índices
+
+            # Definir a nova linha como o cabeçalho das colunas
+            df.columns = df.iloc[0]
+            df = df.drop(df.index[0])
+
+            # Iterar sobre cada linha do DataFrame a partir da segunda linha
+
+            id_os = TbOsProjeto.objects.get(tb_os_p_num=dict_request['OSA1PRO']).pk
+
+            qs_funcao_geral = TbFuncaoGeral.objects.get(tb_fg_nome=dict_request['FUNCAO']).tb_fg_id
+            id_funcao_os = TbFuncaoOs.objects.get(tb_fos_id_fg=qs_funcao_geral, tb_fos_id_os=id_os)
+
+            QuerySetExistenciaCadastro = TbDiagramaInterligacaoBorne.objects.filter(tb_dim_borne_funcao=id_funcao_os, tb_dim_borne_formacao=dict_request['FORMACAO']).first()
+            if QuerySetExistenciaCadastro:
+                TbDiagramaInterligacaoBorne.objects.filter(tb_dim_borne_funcao=id_funcao_os).delete()
+
+            for index, row in df.iterrows():
+                if row['ORIGEM BORNES'] not in [None, ''] and row['ORIGEM VEIAS'] not in [None, '']:
+                    QuerySetSalvarBornes = TbDiagramaInterligacaoBorne(tb_dim_borne_funcao=id_funcao_os, tb_dim_borne_tipo='ORIGEM', tb_dim_borne_regua=row['ORIGEM RÉGUA'], tb_dim_borne_nome=row['ORIGEM BORNES'], tb_dim_borne_cor=row['ORIGEM VEIAS'], tb_dim_borne_formacao=dict_request['FORMACAO'])
+                    QuerySetSalvarBornes.save()
+
+                if row['DESTINO BORNES'] not in [None, ''] and row['DESTINO VEIAS'] not in [None, '']:
+                    QuerySetSalvarBornes = TbDiagramaInterligacaoBorne(tb_dim_borne_funcao=id_funcao_os, tb_dim_borne_tipo='DESTINO', tb_dim_borne_regua=row['DESTINO RÉGUA'], tb_dim_borne_nome=row['DESTINO BORNES'], tb_dim_borne_cor=row['DESTINO VEIAS'], tb_dim_borne_formacao=dict_request['FORMACAO'])
+                    QuerySetSalvarBornes.save()
+
+            return JsonResponse({'STATUS': 'success', 'MESSAGE': 'Bornes salvos com sucesso!'})
+        except Exception as e:
+            print(e)
+            return JsonResponse({'STATUS': 'error', 'MESSAGE': 'Erro ao salvar bornes'})
+
+
+class InfosBorneDiagramaInterligacao(View):
+    def get(self, request):
+        OSA1Pro = request.GET['OSA1PRO']
+        fg_nome = request.GET['FUNCAO']
+        formacao_selecionada = request.GET['FORMACAO SELECIONADA']
+
+        id_os=TbOsProjeto.objects.get(tb_os_p_num=OSA1Pro).pk
+        qs_funcao_geral = TbFuncaoGeral.objects.get(tb_fg_nome=fg_nome)
+        descricao_funcao = qs_funcao_geral.tb_fg_tipo
+        id_funcao_geral = qs_funcao_geral.pk
+        qs_funcao_os = TbFuncaoOs.objects.get(tb_fos_id_fg=id_funcao_geral, tb_fos_id_os=id_os).pk
+        qs_cadastros_bornes=TbDiagramaInterligacaoBorne.objects.filter(tb_dim_borne_funcao=qs_funcao_os)
+
+
+
+        #############################################################
+        ids_area=[celula.pk for celula in TbArea.objects.filter(tb_area_id_os_p=id_os)]
+        qs_ligacao = TbLigacao.objects.filter(tb_lig_id_fos=qs_funcao_os)
+        lig_id = [celula.tb_lig_id for celula in qs_ligacao]
+        qs_lista_cabos = TbListaCabos.objects.filter(tb_lista_cabos_id_lig__in=lig_id)
+        cabos_id = [celula.tb_lista_cabos_id for celula in qs_lista_cabos]
+        qs_lista_cabos_tags = TbListaCabosTags.objects.filter(tb_lc_tags_id_lc__in=cabos_id)
+        form_cabo = [{f'{celula.tb_lc_tags_id_lc.tb_lista_cabos_id_lig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_nome}': f'{celula.tb_lc_tags_form_cabo}'} for celula in qs_lista_cabos_tags]
+        cabos_tag = [celula.tb_lc_tags_tag_cabo for celula in qs_lista_cabos_tags]
+
+        valores_lista = [list(d.values())[0] for d in form_cabo]
+        primeiro_valor = list(set(valores_lista))
+
+        if len(primeiro_valor) > 1 and formacao_selecionada == '---':
+            #if formacao_selecionada == '---':
+            todas_formacoes = ', '.join(primeiro_valor[:-1]) + ' e ' + primeiro_valor[-1]
+            return JsonResponse({'DESCRICAO': descricao_funcao,
+                                     'FORMACAO': todas_formacoes,
+                                     'TABELA':
+                                         [
+                                            ['ORIGEM', 'ORIGEM', 'ORIGEM', 'DESTINO', 'DESTINO', 'DESTINO'],
+                                            ['RÉGUA', 'BORNES', 'VEIAS', 'RÉGUA', 'BORNES', 'VEIAS'],
+                                             ['', '', '', '', '', '']
+                                        ],
+                                     'POSSIBILIDADES': primeiro_valor})
+
+        if len(primeiro_valor) > 1:
+            comparacao = formacao_selecionada
+        else:
+            comparacao = primeiro_valor[0]
+        qs_cadastros_bornes = qs_cadastros_bornes.filter(tb_dim_borne_formacao=comparacao)
+
+
+
+        #############################################################
+
+        #COR DO CABO
+        ids_formacao_cabo = [celula.pk for celula in
+                             TbPlanoDeCorteArea.objects.filter(tb_plano_corte_formacao=comparacao,
+                                                               tb_plano_corte_id_area__in=ids_area)]
+        QsetPlanoCorte = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_desc__in=cabos_tag,
+                                                            tb_plano_corte_cabos_id_bobina__in=ids_formacao_cabo)
+        codigos_materiais = [celula.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_bobina.tb_bobinas_coda1 for celula in
+                           QsetPlanoCorte]
+        codigos_materiais = list(set(codigos_materiais))
+        lista_cores = []
+        for material in codigos_materiais:
+            cor = get_colors_cables_a1mat(material)
+            lista_cores.append(cor)
+
+        lista_cores = converter_lista_de_textos(lista_cores)
+        lista_cores = ordenar_lista_e_mover_vd(lista_cores)
+
+        lista_cores = list(set(lista_cores))
+
+        ##############################################################
+
+        colunas = ['REGUA ORIGEM', 'BORNE ORIGEM', 'VEIA ORIGEM', 'REGUA DESTINO', 'BORNE DESTINO', 'VEIA DESTINO']
+        df = pd.DataFrame(columns=colunas)
+        if len(qs_cadastros_bornes) == 0:
+            cabos_id = [celula.tb_lc_tags_tag_cabo for celula in qs_lista_cabos_tags]
+        linha_origem = 0
+        linha_destino = 0
+        for borne in qs_cadastros_bornes:
+            if borne.tb_dim_borne_tipo == 'ORIGEM':
+                df.loc[linha_origem, 'REGUA ORIGEM'] = borne.tb_dim_borne_regua
+                df.loc[linha_origem, 'BORNE ORIGEM'] = borne.tb_dim_borne_nome
+                df.loc[linha_origem, 'VEIA ORIGEM'] = borne.tb_dim_borne_cor
+                linha_origem = linha_origem + 1
+            if borne.tb_dim_borne_tipo == 'DESTINO':
+                df.loc[linha_destino, 'REGUA DESTINO'] = borne.tb_dim_borne_regua
+                df.loc[linha_destino, 'BORNE DESTINO'] = borne.tb_dim_borne_nome
+                df.loc[linha_destino, 'VEIA DESTINO'] = borne.tb_dim_borne_cor
+                linha_destino = linha_destino + 1
+        indice = [['ORIGEM', 'ORIGEM', 'ORIGEM', 'DESTINO', 'DESTINO', 'DESTINO'], ['RÉGUA', 'BORNES', 'VEIAS', 'RÉGUA', 'BORNES', 'VEIAS']]
+        df = df.fillna('')
+        lista = df.values.tolist()
+        if not qs_cadastros_bornes.first():
+            if len(primeiro_valor) > 1:
+                comparacao = formacao_selecionada
+            else:
+                comparacao = primeiro_valor[0]
+            if comparacao.endswith('+ sh'):
+                if '1 x 3' in comparacao:
+                    qte= 4
+                elif comparacao.lower().startswith('2p'):
+                    qte = 3
+                elif comparacao.lower().startswith('4p'):
+                    qte = 5
+                else:
+                    # Aqui pegamos o dígito antes do 'P' e somamos 1
+                    qte = int(comparacao[0]) + 1
+            else:
+                # Caso geral, pegamos o último dígito da string
+                qte = int(comparacao[-1])
+            if len(lista_cores) != 0:
+                for i in range(len(lista_cores)):
+                    lista.append(['', '', lista_cores[i], '', '', lista_cores[i]])
+            else:
+                for i in range(qte):
+                    lista.append(['', '', '', '', '', ''])
+        lista = indice + lista
+        return JsonResponse({'DESCRICAO': descricao_funcao, 'FORMACAO': primeiro_valor, 'TABELA': lista, 'POSSIBILIDADES': []})
+
+
+class IntegracaoComos(View):
+    def get(self, request):
+        return render(request, 'eletrica/IntegracaoComos.html')
+
+class ComparaClassesIntegracaoComos(View):
+    def get(self, request):
+        os = request.GET['OSA1PRO']
+        area = request.GET['AREAA1PRO']
+        dict_request = importa_devices_motor(os, area)
+        #dict_request = {'20-4300-517': {'STATUS COMOS': True, 'POTÊNCIA COMOS': '30kW', 'VELOCIDADE COMOS': '1800', 'STATUS A1PRO': True, 'POTÊNCIA A1PRO': '40kW', 'VELOCIDADE A1PRO': '1800'},
+        #                '20-4300-521': {'STATUS COMOS': False, 'STATUS A1PRO': True, 'POTÊNCIA A1PRO': '30kW', 'VELOCIDADE A1PRO': '1800'},
+        #                '20-4300-519': {'STATUS COMOS': True, 'POTÊNCIA COMOS': '30kW', 'VELOCIDADE COMOS': '1800', 'STATUS A1PRO': True, 'POTÊNCIA A1PRO': '40kW', 'VELOCIDADE A1PRO': '1800'}}
+        return JsonResponse(dict_request)

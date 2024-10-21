@@ -2959,3 +2959,19 @@ async function VerifyCircuitoOkMt(method, id_selected, proj, circuito){
     })
     return {'error': error, 'msg_return': msg_return}
 }
+
+    function filterOptionsByInput(inputId, selectId) {
+        const input = document.getElementById(inputId);
+        const select = document.getElementById(selectId);
+        const filter = input.value.toLowerCase();
+        const options = select.options;
+
+        for (let i = 0; i < options.length; i++) {
+            const optionText = options[i].text.toLowerCase();
+            if (optionText.includes(filter)) {
+                options[i].style.display = ""; // Show option
+            } else {
+                options[i].style.display = "none"; // Hide option
+            }
+        }
+    }

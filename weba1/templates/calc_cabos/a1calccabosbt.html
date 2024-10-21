@@ -31,6 +31,8 @@
                             <div class="col-lg-12" id="project_select_card_calc_cabos">
                                 <div class="form-group text-left">
                                     <label for="procalc-bt-project">Projeto:</label>
+                                    <br>
+                                    <input class="border col-12" type="text" id="filter_input_bt" placeholder="Filtro de Projeto ...">
                                     <select class="form-control" id="procalc-bt-project" onchange="ChangeProjeto()" onclick="ChangeProjeto()">
                                         <option value="0">---</option>
                                         {% for id_proj, nome_proj, ocultar_proj in all_projs %}
@@ -216,5 +218,11 @@
                 $(this).removeClass('animate__animated animate__heartBeat');
             });
         });
+
+
+    document.getElementById('filter_input_bt').addEventListener('input', function() {
+        filterOptionsByInput('filter_input_bt', 'procalc-bt-projectt');
+    });
+
     </script>
 {% endblock %}

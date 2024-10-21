@@ -44,7 +44,7 @@ class CadControl:
         for i in lista_applicatiom:
             for j in range(0, 3):
                 try:
-                    os.system(f"C:\\a1fer\\kill_cad.bat")
+                    #os.system(f"C:\\a1fer\\kill_cad.bat")
                     sleep(2)
                     win = win32com.client.Dispatch(i, pythoncom.CoInitialize())
                     sleep(1)
@@ -1714,7 +1714,7 @@ def copy_block(path_block_to_copy, name_file, file_tmp_path=None):
 
 
 @shared_task(bind=True, name='eletrica.convert_dwgs_in_images_and_register')
-def convert_dwgs_in_images_and_register(self, datas_forms, list_files, debug=False):
+def convert_dwgs_in_images_and_register(self, datas_forms, list_files, band_elet_gp={}, debug=False):
     if not debug:
         progress = ProgressRecorder(convert_dwgs_in_images_and_register)
         progress.set_progress(1, 1, 'Preparando diretórios!!')
@@ -1730,7 +1730,6 @@ def convert_dwgs_in_images_and_register(self, datas_forms, list_files, debug=Fal
         shutil.move(file, new_dir_file)
         dir_img = convert_dwg_for_img([new_dir_file])
         ObjTalasChumbs = TbGtFilesTalasChumb() if not datas_forms['id_file_selected'] else TbGtFilesTalasChumb.objects.get(pk=datas_forms['id_file_selected'])
-
         tipo_tala_chumbs = datas_forms['tala_chumbs']
         ObjTalasChumbs.tb_gt_ftc_tipo = tipo_tala_chumbs
         ObjTalasChumbs.tb_gt_ftc_dir_dwg = new_dir_file
@@ -1742,16 +1741,31 @@ def convert_dwgs_in_images_and_register(self, datas_forms, list_files, debug=Fal
         ObjTalasChumbs.tb_gt_ftc_logo_x = datas_forms['x_logo']
         ObjTalasChumbs.tb_gt_ftc_logo_y = datas_forms['y_logo']
         ObjTalasChumbs.save()
-        if tipo_tala_chumbs == 'TALAS':
-            ObjGroup = TbGerenciarTipicosGrupos.objects.get(tb_gt_gp_id=datas_forms['group_talas'])
-            ObjTalasGroup = TbGtTalasGroup.objects.filter(tb_gt_ta_gr_id_gt_ftc=ObjTalasChumbs)
-            if ObjTalasGroup.exists():
-                ObjTalasGroup = ObjTalasGroup[first_element_queryset]
-                ObjTalasGroup.tb_gt_ta_gr_id_gt_gp = ObjGroup
-            else:
-                ObjTalasGroup = TbGtTalasGroup(tb_gt_ta_gr_id_gt_ftc=ObjTalasChumbs, tb_gt_ta_gr_id_gt_gp=ObjGroup)
+        if band_elet_gp:
+            objects_mat_gp_band_elet = TbGpBandElet.objects.filter(tb_gp_be_id_gt_ftc=ObjTalasChumbs)
+            for i in objects_mat_gp_band_elet:
+                i.delete()
+            obj_ger_mat = TbGerenciarTipicosGpsBandejas.objects.get(pk=list(band_elet_gp.keys())[0])
+            objects_mat_gp_band_elet = TbGpBandElet(tb_gp_be_id_gt_ftc=ObjTalasChumbs, tb_gp_be_id_gps_band=obj_ger_mat)
+            objects_mat_gp_band_elet.save()
+            for key, value in band_elet_gp.items():
+                for dicts in band_elet_gp[key]:
+                    obj_gtp = TbGerenciarTipicosMateriais.objects.get(pk=dicts['id_mat'])
+                    obj_mat_band_elet = TbGpMatBandElet(tb_gp_mbe_id_gt_be=objects_mat_gp_band_elet,
+                                                        tb_gp_mbe_item_number=dicts['num_item'],
+                                                        tb_gp_mbe_id_gt_mat=obj_gtp)
+                    obj_mat_band_elet.save()
 
-            ObjTalasGroup.save()
+        # if tipo_tala_chumbs == 'TALAS':
+        #     ObjGroup = TbGerenciarTipicosGrupos.objects.get(tb_gt_gp_id=datas_forms['group_talas'] if datas_forms['group_talas'] else 0)
+        #     ObjTalasGroup = TbGtTalasGroup.objects.filter(tb_gt_ta_gr_id_gt_ftc=ObjTalasChumbs)
+        #     if ObjTalasGroup.exists():
+        #         ObjTalasGroup = ObjTalasGroup[first_element_queryset]
+        #         ObjTalasGroup.tb_gt_ta_gr_id_gt_gp = ObjGroup
+        #     else:
+        #         ObjTalasGroup = TbGtTalasGroup(tb_gt_ta_gr_id_gt_ftc=ObjTalasChumbs, tb_gt_ta_gr_id_gt_gp=ObjGroup)
+        #
+        #     ObjTalasGroup.save()
 
     return f"Arquivos de {datas_forms['tala_chumbs']} registrados com sucesso!!"
 

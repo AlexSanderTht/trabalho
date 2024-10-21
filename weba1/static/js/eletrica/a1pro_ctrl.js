@@ -1498,6 +1498,29 @@ function ShowScreenGerenciarTalasChumbs(){
         SwitchAlertA1Pro('Favor selecione uma OS!!', true)
     }
 }
+function ShowScreenGerarDiagramaInterligacao(){
+    let os_selected = $('#pro-os').val()
+    if(os_selected !== 'none'){
+        window.open('GerarDiagramaInterligacao/', '_self')
+
+
+    }
+    else{
+        SwitchAlertA1Pro('Favor selecione uma OS!!', true)
+    }
+}
+
+function ShowScreenIntegracaoComos(){
+    let os_selected = $('#pro-os').val()
+    if(os_selected !== 'none'){
+        window.open('IntegracaoComos/', '_self')
+
+
+    }
+    else{
+        SwitchAlertA1Pro('Favor selecione uma OS!!', true)
+    }
+}
 
 function SwitchAlertA1Pro(text, error=false){
     let icon = error?'error':'success'

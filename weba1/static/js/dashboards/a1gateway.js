@@ -16,7 +16,6 @@ async function fill_all_elements(){
 
 async function exec_all_funcs_datas(Info){
     await UpdateDate(Info)
-    await CatracasSelecteds(Info)
     await CardPortaria1(Info)
     await DadosTabela(Info)
     await DadosGraficoBarraEmpilhada(Info)

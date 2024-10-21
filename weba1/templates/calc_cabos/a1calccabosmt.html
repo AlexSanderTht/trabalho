@@ -29,7 +29,11 @@
                         <div class="row">
                             <div class="col-lg-12" id="project_select_card_calc_cabos">
                                 <div class="form-group text-left">
+
                                     <label for="procalc-mt-project">Projeto:</label>
+                                    <br>
+                                    <input class="border col-12" type="text" id="filter_input_mt" placeholder="Search options...">
+
                                     <select class="form-control" id="procalc-mt-project" onchange="ChangeProjetoMt()" onclick="ChangeProjetoMt()">
                                         <option value="0">---</option>
                                         {% for id_proj, nome_proj, ocultar_proj in Projetos %}
@@ -164,5 +168,14 @@
     {% include "modal_sim_nao.html" %}
     <script src="{% static 'js/calc_cabos/a1calccabos.js' %}"></script>
     <script src="{% static 'js/calc_cabos/calccabosmt.js' %}"></script>
+
+
+<script>
+
+    document.getElementById('filter_input_mt').addEventListener('input', function() {
+        filterOptionsByInput('filter_input_mt', 'procalc-mt-project');
+    });
+
+</script>
 
 {% endblock %}

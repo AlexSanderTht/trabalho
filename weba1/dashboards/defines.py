@@ -139,3 +139,5 @@ def compile_full_query_catraca(list_pessoas: list, list_equips: list, date_initi
 
 index_first_element = 0
 index_second_element = 1
+uid_ldap_sea_system = 65503
+uid_ldap_test_account = 30214

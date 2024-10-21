@@ -104,6 +104,8 @@ INSTALLED_APPS = [
     'corsheaders',
     'civil',
     'materials',
+    'comos_a1pro',
+    'e3d_info',
 ]
 
 MIDDLEWARE = [
@@ -193,6 +195,14 @@ DATABASES = {
     'calc_cabos_db': {
         'ENGINE': 'mysql_server_has_gone_away',
         'NAME': 'db_calc_cabos',
+        'USER': user_hub,
+        'PASSWORD': password_hub,
+        'HOST': host_hub,
+        'PORT': '3306'
+    },
+    'e3d_info_db': {
+        'ENGINE': 'mysql_server_has_gone_away',
+        'NAME': 'db_e3d_info',
         'USER': user_hub,
         'PASSWORD': password_hub,
         'HOST': host_hub,
