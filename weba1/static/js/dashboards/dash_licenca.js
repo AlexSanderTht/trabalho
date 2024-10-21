@@ -18,9 +18,7 @@ async function exec_all_funcs_datas(Info){
     await PreencheValorConsumido(Info)
     await DadosTabela(Info)
     await DadosGraficoBarraEmpilhada(Info)
-    console.log('antes do grafico')
     await DadosGraficoRosca(Info)
-    console.log('Depois do grafico')
 }
 //////////// Cartão Portaria - IP ////////////
 
@@ -143,7 +141,7 @@ async function DadosGraficoBarraEmpilhada(Info) {
         options: {
             title: {
                 display: true,
-                text: 'Pessoas por Data & Catraca'
+                text: 'N° de Acessos por Data'
             },
             tooltips: {
                 displayColors: true,
@@ -222,26 +220,13 @@ async function PostDataInfo() {
     let date_initial = document.getElementById("DataInicio").value  // data inicial
     let date_final = document.getElementById("DataFim").value  // data final
     let elements_selecteds = pick_persons_and_catracas()  // foi feito essa função pois a estrutura para verificar qual é qual é trabalhosa
-    if(elements_selecteds['persons'].length == 0 && elements_selecteds['cat'].length == 0 && elements_selecteds['ev'].length == 0 && date_initial == "" && date_final == ""){  // verifica se n tem nada preenchido
-        reload_graphs('daddy-chart', 'doughnut-chart', `<canvas class="" id="doughnut-chart" width="" height=""></canvas>`)  // executa essa função pois tem um bug na hora de criar um o grafico novamemte
-        reload_graphs('graph-daddy', 'bar-chart-grouped', `<canvas id="bar-chart-grouped" width="" height="227px"></canvas>`)
-        return await fill_all_elements()  // retorna os elementos no estado inicial da pagina
-    }
-    else {
-        if (date_initial && date_final) {
-            if (verif_date(date_initial, date_final) == false) {
-                return change_color_date('form-control is-invalid')
-            }
-        }
-        edit_modal('modal-load-portaria', 'Aguarde...', true)  // exibe o modal sem o footer.
-        $('#modal-load-portaria').modal('show')
-    }
+    edit_modal('modal-load-portaria', 'Aguarde...', true)  // exibe o modal sem o footer.
+    $('#modal-load-portaria').modal('show')
     let post_datas = JSON.stringify({'per': elements_selecteds['persons'],
                       'catracas': elements_selecteds['cat'],
                       'ev': elements_selecteds['ev'],
                       'date_initial': date_initial,
                       'date_final': date_final})   // dados q vao pro back end
-    console.log('antes do post')
     await $.ajax({
         type: 'POST',
         headers:{'X-CSRFToken':csrftoken},
@@ -249,7 +234,9 @@ async function PostDataInfo() {
         dataType: 'json',
         data: {'data': post_datas}, // data sent with the post request
         success: function (data){
-            console.log('success')
+            setTimeout(function() {
+                $('#modal-load-portaria').modal('hide');  // Hide the modal
+            }, 500);  // 2000ms = 2 seconds
             if (data['all_datas']['dataframe_tabela'].length == 0){  // verifica se a pesquisa foi invalida
                 return edit_modal('modal-load-portaria', 'Aviso!!', false)
             }
@@ -305,13 +292,11 @@ function reload_graphs(element_daddy, element_son, structure_element_son){
 }
 async function DadosGraficoRosca(Info) {
     let dados = Info['donut_count']
-    console.log('oioioi')
     let datasets = []
     let object_data_set = []
     let list_values = []
     let catracas = []
     catracas = Object.keys(dados)
-    console.log(catracas)
     let fundo = []
     let cont_all_values = 0
     for (let j = 0; j < catracas.length; j++) {
@@ -333,7 +318,6 @@ async function DadosGraficoRosca(Info) {
 
     })
     datasets = object_data_set
-    // console.log(dados)
 
 
     var options = {

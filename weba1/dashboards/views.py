@@ -138,13 +138,14 @@ class GetDataInfoE3D(View):
         """
         Método get utilizado na abertura da ferramenta, mandando todos os dados de 2 meses atrás se baseando na data atual
         """
-        q = Query('catraca')  # Conexão com o banco de catracas DMPAcesso
-        str_query = compile_full_query_catraca(None, None, None, None, None)  # pega a query aq
-        data_base = q.select_all(str_query)  # executa a query mas ela não vem em df
-        dataframe = q.select_all(str_query, data_frame=True)  # aqui executa e ela retorna em formato de dataframe
-        dataframe_2 = ''
-        dict_return = format_datas_for_e3d(dataframe, data_base)  # formatando todos os dados que precisa no front end
-        return JsonResponse(dict_return)
+
+
+        filtered_records = TbSecao.objects.all()
+        filter_dates = format_datas_for_e3d(filtered_records)  # faz a query de acordo com os dados enviados e formata os dados para retorno
+        try:
+            return JsonResponse({'all_datas': filter_dates})
+        except:
+            return JsonResponse({})
 
     def post(self, request):
         """
@@ -172,37 +173,10 @@ class GetDataInfoE3D(View):
 
         filtered_records = TbSecao.objects.filter(**filter_dict)
 
-        records_list = list(filtered_records.values())
+        filter_dates = format_datas_for_e3d(filtered_records)  # faz a query de acordo com os dados enviados e formata os dados para retorno
 
+        return JsonResponse({'all_datas': filter_dates})
 
-        df = pd.DataFrame(records_list)
-        df['tb_sec_initial_date'] = pd.to_datetime(df['tb_sec_initial_datetime']).dt.date
-        df.drop_duplicates(subset=['tb_sec_id_uid', 'tb_sec_id_prj_id', 'tb_sec_initial_date'], keep='first', inplace=True)
-
-        q_result_cg = TbCadastroGeral.objects.filter(tb_cg_id_login__in=df['tb_sec_id_uid'])
-        q_result_prj = TbProject.objects.filter(pk__in=df['tb_sec_id_prj_id'])
-
-        for index, row in df.iterrows():
-            uid_df = row['tb_sec_id_uid']
-            prj_id = row['tb_sec_id_prj_id']
-
-            for obj in q_result_cg:
-                if uid_df == obj.tb_cg_id_login:
-                    df.at[index, 'tb_sec_id_uid'] = obj.tb_cg_nome
-                elif (uid_df == uid_ldap_sea_system) or (uid_df == uid_ldap_test_account):
-                    df.at[index, 'tb_sec_id_uid'] = 'Sea Systems'
-
-            for obj_prj in q_result_prj:
-                if obj_prj.tb_prj_id == prj_id:
-                    df.at[index, 'tb_sec_id_prj_id'] = obj_prj.tb_prj_os
-
-        q_result_prj = [prj.tb_prj_os for prj in q_result_prj for id_os in df['tb_sec_id_prj_id'] if
-                                    id_os == prj.pk]
-        filter_dates = format_datas_for_e3d(df, df)  # faz a query de acordo com os dados enviados e formata os dados para retorno
-        try:
-            return JsonResponse({'all_datas': filter_dates})
-        except Exception as e:
-            return JsonResponse({})
 
 
 class ValueLic(View):

@@ -118,36 +118,65 @@ def format_datas_for_return(df, no_df):
     return dict_return
 
 
-def format_datas_for_e3d(df: pd.DataFrame, no_df):
+def format_datas_for_e3d(filtered_records):
     """
-    Formata os dados com a forma que o front end ja está setado como padrao pra preencher os dados, graficos, tabela e etc
-    param df: Dataframe que é gerado pela query
-    param no_df: mesma coisa que o dataframe so que no formato de lista
-    return: Retorna um dicionario com o formato padrao q o front end utiliza pora pegar os dados
+    Formata os dados com a forma que o front end ja está setado como padrao pra preencher os dados, graficos,
+    A contagem das licenças é feita de forma simples, por acesso e não pelo uso simultaneo de licenças, ou seja,
+    apenas a abertura do programa por usuário é contabilizada, onde multiplos acessos do mesmo usuário não é
+    contabilizado
+     tabela e etc
+    :param filtered_records: Filtro de TbSecao
+    :return: dict() -> Retorna um dicionario com o formato padrao q o front end utiliza pora pegar os dados
     """
+
+    records_list = list(filtered_records.values())
+    # Vale observar que o queryset vindo de filtered_records é transformado em um dataframe, por isso que os nomes das
+    # colunas são os mesmos nomes dos camos da tabela tb_secao
+    df = pd.DataFrame(records_list)
+    df['tb_sec_initial_date'] = pd.to_datetime(df['tb_sec_initial_datetime']).dt.date
+    df = df.sort_values(by=['tb_sec_initial_datetime'])
+    df.drop_duplicates(subset=['tb_sec_id_uid', 'tb_sec_id_prj_id', 'tb_sec_initial_date'], keep='first', inplace=True)
+
+    q_result_cg = TbCadastroGeral.objects.filter(tb_cg_id_login__in=df['tb_sec_id_uid'])
+    q_result_prj = TbProject.objects.filter(pk__in=df['tb_sec_id_prj_id'])
+
+    for index, row in df.iterrows():
+        uid_df = row['tb_sec_id_uid']
+        prj_id = row['tb_sec_id_prj_id']
+
+        for obj in q_result_cg:
+            if uid_df == obj.tb_cg_id_login:
+                df.at[index, 'tb_sec_id_uid'] = obj.tb_cg_nome
+            elif (uid_df == uid_ldap_sea_system) or (uid_df == uid_ldap_test_account):
+                df.at[index, 'tb_sec_id_uid'] = 'Sea Systems'
+
+        for obj_prj in q_result_prj:
+            if obj_prj.tb_prj_id == prj_id:
+                df.at[index, 'tb_sec_id_prj_id'] = obj_prj.tb_prj_os
 
     set_os = set(df['tb_sec_id_prj_id'])
     dict_of_labels = {catraca: [] for catraca in set_os}
-
+    # aqui é criado o contador para o criar o grafico de rosca
     donut_count = {catraca: int((df['tb_sec_id_prj_id'] == catraca).sum()) for catraca in dict_of_labels}
-    """
-    Estes List Comprehension filtra cada variáriavel e retorna somente o n° de itens
-    quando p for igual a 'PORTARIA 01'     
-    """
+
     df['tb_sec_initial_datetime'] = df['tb_sec_initial_datetime'].dt.strftime('%d-%m-%Y')
     dataframe_table = list()
     subset_df = df[['tb_sec_id_uid', 'tb_sec_id_prj_id', 'tb_sec_hn', 'tb_sec_initial_datetime']]
-    subset_df = subset_df.rename(columns={'tb_sec_id_uid': 'PES_NOME', 'tb_sec_id_prj_id': 'TIPO', 'tb_sec_hn': 'EQPI_DESCRICAO', 'tb_sec_initial_datetime': 'DATA_HORA'})
+    # é criado um subset com as informações de tb_secao e se pega as colunas que serão uteis bem como se muda o nome
+    # das colunas  para ficar melhor a interpretação delas
+    subset_df = subset_df.rename(columns={'tb_sec_id_uid': 'PES_NOME', 'tb_sec_id_prj_id': 'TIPO',
+                                          'tb_sec_hn': 'EQPI_DESCRICAO', 'tb_sec_initial_datetime': 'DATA_HORA'})
 
     for i, row in subset_df.iterrows():
         dataframe_table.append(dict(row))
 
     data_distinta = list(set(subset_df['DATA_HORA']))
+    sorted_dates = sorted(data_distinta, key=lambda date: datetime.strptime(date, '%d-%m-%Y'))
     distinct_os = list(set(subset_df['TIPO']))
     dict_of_labels = dict()
     license_used = 0
+    # aqui é feito a contagem do numero de acessos.
     for os_name in distinct_os:
-        # df_filter = pd.DataFrame()
         list_counter = list()
         for date_d in data_distinta:
             df_filter = subset_df.loc[subset_df['DATA_HORA'] == date_d].loc[subset_df['TIPO'] == os_name]
@@ -159,10 +188,9 @@ def format_datas_for_e3d(df: pd.DataFrame, no_df):
         value_unit_licence = value_unit_licence[index_first_element].tb_p_e3d_valor
     else:
         value_unit_licence = 0
-    # dict_of_labels = {os_name for os_name in distinct_os}
     dict_return = {
                    'couter_dados_data': dict_of_labels,
-                   'data_distinta': data_distinta,
+                   'data_distinta': sorted_dates,
                    'dataframe_tabela': dataframe_table,
                    'donut_count': donut_count,
                    'license_used': license_used,

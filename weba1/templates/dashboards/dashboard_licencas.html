@@ -54,8 +54,8 @@
             </div>
 
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-primary" onclick="SendLicValue()">Save changes</button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Fechar</button>
+                <button type="button" class="btn btn-primary" onclick="SendLicValue()">Salvar</button>
             </div>
         </div>
     </div>
@@ -67,11 +67,11 @@
         <!------------------ Aba Filtro de conteúdo ------------------>
         <div class="col-sm-3 col-xl-2 borda_filtros bg-secondary imagem_LateralSup">
             <div class="row my-4">
-                <a class="col-sm-6 col-6" href="/app/dashboards/licencas/">
+                <a class="col-sm-6 col-6" href="/app/dashboards/licenca/">
                     <img class="ml-3" src="{% static 'dashboards\a1_menu_white.png' %}">
                 </a>
-                <a class="col-sm-6 col-6" href="/app/dashboards/a1gateway/">
-                    <h3 class="h3 float-right text-white font-weight-bold font-italic">Gateway</h3>
+                <a class="col-sm-6 col-6" href="/app/dashboards/licenca/">
+                    <h3 class="h3 float-right text-white font-weight-bold font-italic">Dash Consumo Lics.</h3>
                 </a>
             </div>
 
@@ -198,7 +198,7 @@
             <div class="row px-3 pb-3 hidden">
                 <div class="col-12 px-3 bg-white shadow rounded">
                     <div class="loader">
-                        <img src="{% static 'dashboards\spinner.gif' %}" alt="Loading..."/>
+                        <img src="{% static 'dashboards\spinner.gif' %}" alt=""/>
                     </div>
                     <div id="graph-daddy">
                         <canvas id="bar-chart-grouped" width="" height="300px"></canvas>
