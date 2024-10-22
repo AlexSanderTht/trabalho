@@ -1,4 +1,3 @@
-//import { swalAlert } from './ControleTipicosForcaControle.js';
 
 
 let formFileSupBand = new FormData();

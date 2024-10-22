@@ -85,8 +85,12 @@ def funcao_dwg_diagram_inter(dict_diagrama, path_to_save, log_error_dict, file_c
                 sleep(0.5)
                 nome_final = dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE']
                 num_folha = dict_diagrama[destino]['Titulo_tipico']['FOLHA']
-                caminho_final = fr'{path_to_save}\{nome_final} - F{num_folha}'
-
+                if num_folha < 10:
+                    caminho_final = fr'{path_to_save}\{nome_final}_F00{num_folha}'
+                if num_folha >= 10:
+                    caminho_final = fr'{path_to_save}\{nome_final}_F0{num_folha}'
+                if num_folha >= 100:
+                    caminho_final = fr'{path_to_save}\{nome_final}_F{num_folha}'
                 # ***** INSERIR LOGO A1
                 try:
                     aux_cad_insere_bloco_logo(-184.9999, 10.0000, file_logo_a1, modelspace, 'A1')
@@ -388,7 +392,7 @@ def exportar_erros_para_txt(path_to_save, erros_dwg, log_error_dict):
             for chave, lista_erros in erros_dwg.items():
                 file.write(f"{chave}:\n")
                 for erro in lista_erros:
-                    file.write(f"{erro};\n")
+                    file.write(f"{erro}\n")
                 file.write("\n")
 
         # Seção 2: Erros nos dicionários
@@ -400,7 +404,7 @@ def exportar_erros_para_txt(path_to_save, erros_dwg, log_error_dict):
                         file.write(f"{chave}:\n")
                         if lista_erros:  # Caso existam erros na lista
                             for erro in lista_erros:
-                                file.write(f"{erro};\n")
+                                file.write(f"{erro}\n")
                         else:
                             file.write("CHAVE: VALOR: (...);\n")
                         file.write("\n")  # Linha em branco entre as entradas
