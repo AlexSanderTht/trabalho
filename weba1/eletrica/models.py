@@ -594,6 +594,19 @@ class TbTipicoForcaSuportes(models.Model):
         managed = False
         db_table = 'tb_tipico_forca_suportes'
 
+class TbTipicoForcaFixacaoPlanta(models.Model):
+    tb_tffp_id = models.AutoField(primary_key=True)
+    tb_tffp_id_os = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_tffp_id_os')
+    tb_tffp_diametro = models.ForeignKey('TbTipicosForcaDiameterEletroduct', models.DO_NOTHING, db_column='tb_tffp_diametro')
+    tb_tffp_tipico_cod = models.CharField(max_length=50)
+    tb_tffp_quant_sup = models.IntegerField()
+    tb_tffp_dist_sup = models.FloatField()
+    tb_tffp_comprimento = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tipico_forca_fixacao_planta'
+
 
 class TbDistMedia(models.Model):
     tb_dm_id = models.AutoField(primary_key=True)
@@ -1610,7 +1623,7 @@ class TbGtChumbsOs(models.Model):
 class TbGtFilesForca(models.Model):
     tb_gfsf_id = models.AutoField(primary_key=True)
     tb_gfsf_nome = models.CharField(max_length=255, blank=True, null=True)
-    tb_gfsf_tipo = models.CharField(max_length=11)
+    tb_gfsf_tipo = models.CharField(max_length=100)
     tb_gfsf_dir_dwg = models.CharField(max_length=255)
     tb_gfsf_img_dwg = models.CharField(max_length=255)
     tb_gfsf_rodape_x = models.FloatField()

@@ -3083,11 +3083,12 @@ class GetImgSuportesTipicosForca(View):
 
         try:
             ObjTemplate = TbGtFilesForca.objects.get(tb_gfsf_nome=codigo_tipico).tb_gfsf_img_dwg
+            tipo_arquivo = TbGtFilesForca.objects.get(tb_gfsf_nome=codigo_tipico).tb_gfsf_tipo
             file = open(ObjTemplate, 'rb')
             str_dwg = base64.b64encode(file.read()).decode()
         except:
             str_dwg = empty_img
-        return JsonResponse({'dwg': str_dwg})
+        return JsonResponse({'dwg': str_dwg, 'tipo': tipo_arquivo})
 
     def post(self, request):
         dict_request = loads(request.POST.get('dict_request'))
@@ -3095,6 +3096,97 @@ class GetImgSuportesTipicosForca(View):
         ids_motores = [celula.tb_tfs_id_eqp.pk for celula in TbTipicoForcaSuportes.objects.filter(tb_tfs_codigo_tip=dict_request['SUPORTE'])]
         tag_motores = [celula.tb_eq_ele_tag for celula in TbEquipEletric.objects.filter(pk__in=ids_motores, tb_eq_ele_id_os_p=os_id)]
         return JsonResponse({'MOTORES': tag_motores})
+
+
+class DwgsFixacaoInfraTipicosForca(View):
+    def get(self, request):
+        osnum = request.GET['OSA1PRO']
+        area = request.GET['AREAA1PRO']
+        os_id = TbOsProjeto.objects.get(tb_os_p_num=osnum).pk
+        area_id = TbArea.objects.filter(tb_area_nome=area, tb_area_id_os_p=os_id)
+        #fixacao_infra_forca = [{'id_template': celula.pk, 'nome_template': celula.tb_gfsf_nome} for celula in TbGtFilesForca.objects.filter(tb_gfsf_tipo='SUPORTE')]
+        fixacao_infra_forca = [{'id_template': 1, 'nome_template': 'A'}, {'id_template': 2, 'nome_template': 'B'}]
+        fixacao_infra_forca = [{'id_template':celula.pk, 'nome_template': celula.tb_gfsf_nome} for celula in TbGtFilesForca.objects.filter(tb_gfsf_tipo='FIXACAO PLANTA')]
+        eqps_id = [celula.pk for celula in TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os_id)]
+        codigos = [celula.tb_equipamento_tip_cod for celula in TbTipicosForcaEquipamentos.objects.filter(tb_equipamento_tip_eq__in=eqps_id)]
+        acessorios_id = [celula.pk for celula in TbAcessorioEqp.objects.filter(tb_ace_eqp_id_eqp__in=eqps_id, tb_ace_eqp_id_acess_os=os_id)]
+        codigos_acessorios = [celula.tb_acessequips_tip_cod for celula in TbTipicosForcaAcessequips.objects.filter(tb_acessequips_tip_acess__in=acessorios_id)]
+        codigos = codigos + codigos_acessorios
+        lista_diametros = []
+        for cod in codigos:
+            diametro = TbTipicosForcaDiameterEletroduct.objects.get(tb_diameter_tip_identify=cod[6]).tb_diameter_tip_desc
+            lista_diametros.append(diametro)
+        lista_diametros = list(set(lista_diametros))
+        diametros_cadastrados = [celula.tb_tffp_diametro.tb_diameter_tip_desc for celula in TbTipicoForcaFixacaoPlanta.objects.filter(tb_tffp_id_os=os_id)]
+        lista_diametros = [item for item in lista_diametros if item not in diametros_cadastrados]
+        fixacoes_cadastradas = [celula.tb_tffp_tipico_cod for celula in TbTipicoForcaFixacaoPlanta.objects.filter(tb_tffp_id_os=os_id)]
+        return JsonResponse({'data': fixacao_infra_forca, 'lista diametros': lista_diametros, 'fixacoes_cadastradas': fixacoes_cadastradas})
+
+
+class CadastroFixacaoInfraTipicosForca(View):
+    def get(self, request):
+        diametro_selecionado = request.GET['DIAMETRO SELECIONADO']
+        caractere_diametro = TbTipicosForcaDiameterEletroduct.objects.get(tb_diameter_tip_desc=diametro_selecionado).tb_diameter_tip_identify
+        arquivos = [celula.tb_gfsf_nome for celula in TbGtFilesForca.objects.filter(tb_gfsf_tipo='FIXACAO PLANTA')]
+        lista_tipicos_fixacao = []
+        for file in arquivos:
+            if file[8] == caractere_diametro:
+                id_file = TbGtFilesForca.objects.get(tb_gfsf_nome=file, tb_gfsf_tipo="FIXACAO PLANTA").pk
+                lista_tipicos_fixacao.append({'id_template': id_file, 'nome_template': file})
+        return JsonResponse({'lista_tipicos_fixacao': lista_tipicos_fixacao})
+
+    def post(self, request):
+        dict_request = loads(request.POST.get('dict_request'))
+        diametro_id = TbTipicosForcaDiameterEletroduct.objects.get(tb_diameter_tip_desc=dict_request['DIAMETRO'])
+        os_id = TbOsProjeto.objects.get(tb_os_p_num=dict_request['OSA1PRO'])
+        lista_cadastrados = []
+        for tipico in dict_request['INFORMACOES TIPICOS']:
+            verificacao_existente = TbTipicoForcaFixacaoPlanta.objects.filter(tb_tffp_tipico_cod=tipico['tipico']).first()
+            if verificacao_existente:
+                verificacao_existente.tb_tffp_diametro = diametro_id
+                verificacao_existente.tb_tffp_id_os = os_id
+                verificacao_existente.tb_tffp_comprimento = dict_request['COMPRIMENTO TOTAL']
+                verificacao_existente.tb_tffp_dist_sup = dict_request['DISTANCIA SUPORTES']
+                verificacao_existente.tb_tffp_quant_sup = tipico['quantidade']
+                verificacao_existente.save()
+            else:
+                add_tipico = TbTipicoForcaFixacaoPlanta(tb_tffp_id_os = os_id, tb_tffp_tipico_cod=tipico['tipico'], tb_tffp_quant_sup=tipico['quantidade'], tb_tffp_diametro=diametro_id, tb_tffp_dist_sup=dict_request['DISTANCIA SUPORTES'], tb_tffp_comprimento = dict_request['COMPRIMENTO TOTAL'])
+                add_tipico.save()
+            lista_cadastrados.append(tipico['tipico'])
+
+        return JsonResponse({'message': {'STATUS': 'success', 'MENSAGEM': 'Suporte deletado  com sucesso!'}, 'lista_cadastrados': lista_cadastrados})
+
+    def delete(self, request):
+        body = json.loads(request.body)
+        QsetSup = TbTipicoForcaFixacaoPlanta.objects.filter(tb_tffp_tipico_cod__in=body['CODIGO FIXACAO INFRA'])
+        for i in QsetSup:
+            i.delete()
+        return JsonResponse({'STATUS': 'success', 'MENSAGEM': f'Suporte deletado  com sucesso!'})
+
+
+class InfosFixacaoInfraTipicosForca(View):
+    def get(self, request):
+        osnum = request.GET['OSA1PRO']
+        tipico = request.GET['TIPICO']
+        os_id = TbOsProjeto.objects.get(tb_os_p_num=osnum).pk
+        #id_tipico = TbTipicoForcaFixacaoPlanta.objects.get(tb_tffp_id_os=os_id, tb_tffp_tipico_cod=tipico).pk
+        distancia_entre_suportes = TbTipicoForcaFixacaoPlanta.objects.get(tb_tffp_id_os=os_id, tb_tffp_tipico_cod=tipico).tb_tffp_dist_sup
+        comprimento_infra = TbTipicoForcaFixacaoPlanta.objects.get(tb_tffp_id_os=os_id, tb_tffp_tipico_cod=tipico).tb_tffp_comprimento
+        quantidade_individual = TbTipicoForcaFixacaoPlanta.objects.get(tb_tffp_id_os=os_id, tb_tffp_tipico_cod=tipico).tb_tffp_quant_sup
+        ids_eqps = [celula.pk for celula in TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os_id, tb_eq_ele_tipo='MO')]
+        codigos = [celula.tb_equipamento_tip_cod for celula in TbTipicosForcaEquipamentos.objects.filter(tb_equipamento_tip_eq__in=ids_eqps)]
+        lista_tip = []
+        for cod in codigos:
+            if cod[6] == tipico[8]:
+                lista_tip.append(cod)
+        lista_motores = [celula.tb_equipamento_tip_eq.tb_eq_ele_tag for celula in TbTipicosForcaEquipamentos.objects.filter(tb_equipamento_tip_cod__in=lista_tip)]
+        quantidade_pecas = int(comprimento_infra / distancia_entre_suportes)
+        porcentagem = int(quantidade_individual * 100 / quantidade_pecas)
+        quantidade_pecas = str(quantidade_pecas)
+        quantidade_individual = str(quantidade_individual)
+        return JsonResponse({'tipico': tipico, 'quantidade': quantidade_individual, 'quantidade_pecas': quantidade_pecas,
+                             'comprimento_total': comprimento_infra, 'porcentagem': porcentagem, 'distancia_suportes': distancia_entre_suportes,
+                             'lista_motores': lista_motores})
 
 
 class AllSusGerenciarTipicosGrupos(View):
