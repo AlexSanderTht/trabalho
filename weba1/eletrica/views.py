@@ -3385,8 +3385,8 @@ class GeraTipicosDocForcaControle(View):
         #file_logo = upload(request.FILES.get('FileLogo'))
 
         id_doc = request.POST.get('id_num_doc')
-        task = gera_caderno_tipicos.delay(id_doc)
-        #task = gera_caderno_tipicos(id_doc, debug=True)
+        #task = gera_caderno_tipicos.delay(id_doc)
+        task = gera_caderno_tipicos(id_doc, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 

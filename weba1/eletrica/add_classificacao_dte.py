@@ -4234,3 +4234,115 @@ def funcao_filtrar_mot_acess_area(codigo_tipico, os, id_area):
         return motores_area_cadastrados
     except Exception as e:
         print(e)
+
+
+
+def busca_pagina_correta(os):
+    folhas_motores = len(funcao_exibe_tipicos_motores(os)) + 3
+    folhas_acessorios = len(funcao_exibe_codigos_acessorios(os))
+    folhas = folhas_motores + folhas_acessorios
+    return folhas
+
+
+def funcao_exibe_codigos_acessorios(os):
+    os_id = TbOsProjeto.objects.get(tb_os_p_num=os).pk
+    ids_eqps = [celula.pk for celula in TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os_id, tb_eq_ele_tipo='MO')]
+    codigos = [celula.tb_acessequips_tip_cod for celula in TbTipicosForcaAcessequips.objects.filter(tb_acessequips_tip_acess__in=ids_eqps)]
+    return codigos
+
+
+def funcao_cad_processa_dwg_pela_planta(id_doc, path_to_copy, progress):
+    """
+     Função que insere os dados nos campos (cabeçalho, tags e materiais) dos dwg típicos suportes e fixacoes.
+
+     Args:
+         id_doc: Request do front que aponta para o valor da ordem de serviço. (Int)
+         path_to_copy: caminho/pasta pre-definido onde os dwg são armazenados. (String)
+
+     Returns:
+         Função sem retorno.
+      """
+    global dicionario_erros_geral_dwg
+    dicionario_erros_dwg = {}
+    dict_geracao = {}
+    try:
+        nome_arquivo = TbDocumentosDetalhesTipicos.objects.get(pk=id_doc).tb_doc_dt_num_cliente
+        dict_suportes, folha = funcao_dicionario_suportes(id_doc)
+        dict_geracao.update(dict_suportes)
+        dict_fixacoes = funcao_dicionario_fixacao_infra(id_doc, folha)
+        dict_geracao.update(dict_fixacoes)
+        print()
+        nova_folha = 1
+        lista_cabecalhos = len(dict_geracao)
+        ########## processamento no AutoCAD #########
+        acad = CadControl().win32
+        sleep(3)
+        for sup in dict_geracao:
+            for _ in range(3):
+                try:
+                    if progress:
+                        progress.set_progress(nova_folha, len(lista_cabecalhos), f'Gerando folha {nova_folha} / {len(lista_cabecalhos)} das fixações')
+
+                    file = TbGtFilesForca.objects.get(tb_gfsf_nome__icontains=sup).tb_gfsf_dir_dwg
+                    acad.Documents.Open(file)
+                    sleep(1)
+
+                    funcao_aux_inserir_dados_autocad(acad,
+                                                     {'Titulo_tipico': dict_geracao[sup]['Titulo_tipico']})
+                    funcao_aux_inserir_dados_autocad(acad, {'Formato': dict_geracao[sup]['Formato']})
+                    caminho_final = path_to_copy + '\\' + nome_arquivo + ' - F' + str(dict_geracao[sup]['Titulo_tipico']['FOLHA'])
+                    acad.ActiveDocument.SaveAs(caminho_final)
+                    sleep(1)
+                    # esperar_autocad_estiver_pronto()
+                    acad.ActiveDocument.Close()
+                    sleep(1)
+                    nova_folha = nova_folha + 1
+                    break
+                except:
+                    os.system(f"C:\\a1fer\\kill_cad.bat")
+                    sleep(2)
+                    acad = CadControl().win32
+                    sleep(4)
+                    continue
+
+    except Exception as e:
+        print(e)
+
+def funcao_dicionario_suportes(id_doc):
+    os = TbDocumentosDetalhesTipicos.objects.get(tb_doc_dt_id=id_doc).tb_doc_dt_id_os.tb_os_p_num
+    dict_geracao_suportes = {}
+    os_id = TbOsProjeto.objects.get(tb_os_p_num=os).pk
+    ids_eqps = [celula.pk for celula in TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os_id, tb_eq_ele_tipo='MO')]
+
+    lista_suportes = [celula.tb_tfs_codigo_tip for celula in
+                      TbTipicoForcaSuportes.objects.filter(tb_tfs_id_eqp__in=ids_eqps)]
+    lista_suportes = list(set(lista_suportes))
+    folha = busca_pagina_correta(os)
+    for sup in lista_suportes:
+        quantidade = TbTipicoForcaSuportes.objects.filter(tb_tfs_codigo_tip=sup, tb_tfs_id_eqp__in=ids_eqps).count()
+        dict_docs = funcao_exibe_docs_tipicos(id_doc)
+        dict_geracao_suportes[sup] = dict_docs
+        dict_quant = {'Formato': {'QUANT': quantidade}}
+        dict_geracao_suportes[sup].update(dict_quant)
+        dict_folha = {'FOLHA': folha}
+        dict_geracao_suportes[sup]['Titulo_tipico'].update(dict_folha)
+        folha = folha + 1
+    return dict_geracao_suportes, folha
+
+
+def funcao_dicionario_fixacao_infra(id_doc, folha):
+    os = TbDocumentosDetalhesTipicos.objects.get(tb_doc_dt_id=id_doc).tb_doc_dt_id_os.tb_os_p_num
+    dict_geracao_suportes = {}
+    os_id = TbOsProjeto.objects.get(tb_os_p_num=os).pk
+    lista_fixacoes = [celula.tb_tffp_tipico_cod for celula in TbTipicoForcaFixacaoPlanta.objects.filter(tb_tffp_id_os=os_id)]
+    lista_fixacoes = list(set(lista_fixacoes))
+    for sup in lista_fixacoes:
+        quantidade = TbTipicoForcaFixacaoPlanta.objects.get(tb_tffp_tipico_cod=sup).tb_tffp_quant_sup
+        dict_docs = funcao_exibe_docs_tipicos(id_doc)
+        dict_geracao_suportes[sup] = dict_docs
+        dict_quant = {'Formato': {'QUANT': quantidade}}
+        dict_geracao_suportes[sup].update(dict_quant)
+        dict_folha = {'FOLHA': folha}
+        dict_geracao_suportes[sup]['Titulo_tipico'].update(dict_folha)
+        folha = folha + 1
+    return dict_geracao_suportes

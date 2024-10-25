@@ -2,7 +2,7 @@ from .models import *
 import pandas as pd
 import os
 from time import sleep
-from eletrica.add_classificacao_dte import funcao_cad_processa_dwg_acessorios, funcao_cad_processa_dwg_motor, funcao_exibe_tipico_acessorio, funcao_exibe_tipicos_motores, funcao_aux_cad_insere_dados_materiais_motores, funcao_exibe_tag_acess, funcao_exibe_tipicos_docs, funcao_exibe_tipicos_acessorios_motores, funcao_verificacao_equip, funcao_verificacao_acess, codigo_motor_ajuste_cabos, codigo_acessorios_ajuste_cabos
+from eletrica.add_classificacao_dte import funcao_cad_processa_dwg_acessorios, funcao_cad_processa_dwg_motor, funcao_cad_processa_dwg_pela_planta, funcao_exibe_tipico_acessorio, funcao_exibe_tipicos_motores, funcao_aux_cad_insere_dados_materiais_motores, funcao_exibe_tag_acess, funcao_exibe_tipicos_docs, funcao_exibe_tipicos_acessorios_motores, funcao_verificacao_equip, funcao_verificacao_acess, codigo_motor_ajuste_cabos, codigo_acessorios_ajuste_cabos
 import win32com.client
 from eletrica.tipicos import CadControl
 from eletrica.add_a1_pro2 import funcao_aux_deletar_arquivos_bak
@@ -281,6 +281,7 @@ def cadastrar_tipicos_acessorios(dict_request):
 @shared_task(bind=True, name='eletrica.gera_caderno_tipicos')
 def gera_caderno_tipicos(self, id_doc, debug=False):
 
+    ####### GERA EQUIPAMENTOS DE ALIMENTAÇÃO DE CARGAS ######
     if not debug:
         progress = ProgressRecorder(gera_caderno_tipicos)
         progress.set_progress(1, 3, 'Gerando típicos para alimentação de equipamentos')
@@ -288,10 +289,26 @@ def gera_caderno_tipicos(self, id_doc, debug=False):
         progress = False
     path_to_copy = create_path()
     funcao_cad_processa_dwg_motor(id_doc, path_to_copy, progress)
+
+
+    ####### GERA ACESSORIOS DE ALIMENTAÇÃO DE CARGAS ######
     if not debug:
         progress.set_progress(2, 3, 'Gerando típicos para alimentação de acessórios')
+
     funcao_cad_processa_dwg_acessorios(id_doc, path_to_copy, progress)
+
+
+    ####### GERA FIXACOES E SUPORTES PELA PLANTA ######
+    if not debug:
+        progress.set_progress(2, 3, 'Gerando típicos para fixações e suportes')
+    funcao_cad_processa_dwg_pela_planta(id_doc, path_to_copy, progress)
+
+
+
+
     funcao_aux_deletar_arquivos_bak(path_to_copy)
+
+
     if not debug:
         progress.set_progress(3, 3, 'Concluído!')
     return zip_path(path_to_copy)
