@@ -56,6 +56,7 @@ from eletrica.integracao_comos import importa_devices_motor
 from .dwg_din import funcao_dwg_diagram_inter
 from .plano_de_corte import get_colors_cables_a1mat
 
+
 def a1pro_list_options(requests):
     """
     Lista as opções em função do id do campo selecionado pelo usuário no front-end via AJAX pelo método GET.
@@ -4437,14 +4438,15 @@ class GerarDiagramaInterligacao(View):
         return render(request, 'eletrica/GerarDiagramaInterligacao.html')
     def post(self, request):
 
-
         log_error_dict = []
         file_capa = upload(request.FILES.get('FileCapa'))
         file_indice = upload(request.FILES.get('FileIndice'))
         file_logo_a1 = upload(request.FILES.get('FileLogoA1'))
         file_logo_cliente = upload(request.FILES.get('FileLogoCliente'))
         dict_request = json.loads(request.POST.get('dicionario_cabecalho'))
+        # dict_request['PAINEL ORIGEM'] = 'INSERTO'
         dicionario_diagrama_interligacao, log_error_dict = funcao_gera_diagram_interligacao(dict_request['OSA1PRO'], dict_request['AREA'], dict_request['PAINEL ORIGEM'], dict_request)
+
         path_to_save = create_path()
         #task = funcao_dwg_diagram_inter.delay(dicionario_diagrama_interligacao, path_to_save, log_error_dict, file_capa, file_indice, file_logo_a1, file_logo_cliente)
         task = funcao_dwg_diagram_inter(dicionario_diagrama_interligacao, path_to_save, log_error_dict, file_capa, file_indice, file_logo_a1, file_logo_cliente, debug=True)

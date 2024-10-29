@@ -51,7 +51,7 @@ def funcao_dwg_diagram_inter(dict_diagrama, path_to_save, log_error_dict, file_c
                 if not debug:
                     progress.set_progress(pagina_atual, quantidade_paginas, f'Gerando folha {pagina_atual} de {quantidade_paginas}')
 
-                # IGNORA PARTES DO DICIONARIO QUE NÃO VAI MAIS SER USADO.
+                # IGNORA PARTES DO DICIONÁRIO QUE NÃO VAI MAIS SER USADO.
                 if destino in ['TRAFO', 'TRAFO_NUPS', 'TRAFO_BR', 'TRAFO_NUPS_BR']:
                     continue
                 for info_dict_dest in dict_diagrama[destino]:
