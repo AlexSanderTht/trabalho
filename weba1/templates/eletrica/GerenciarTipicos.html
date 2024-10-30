@@ -36,9 +36,18 @@
                 <a class="nav-link" href="#" onclick="NavMenuTipicos('content_bandeja_eletrocalhas')">Tipicos Band/Elet</a>
             </li>
 
-            <li class="nav-item">
-                <a class="nav-link" href="#" onclick="NavMenuTipicos('content_alimentacao_equips')">Tipicos Alim. Equipamentos</a>
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="width: 150px">Força e Controle</a>
+                <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                    <a class="dropdown-item" href="#" onclick="NavMenuTipicos('content_alimentacao_equips')">Alim. Motores</a>
+                    <a class="dropdown-item" href="#" onclick="NavMenuTipicos('content_acessorio_forca')">Acessórios de Motores</a>
+                    <a class="dropdown-item" href="#" onclick="NavMenuTipicos('content_fixacao_forca')">Fixação</a>
+                    <a class="dropdown-item" href="#" onclick="NavMenuTipicos('content_derivacao_forca')">Derivações</a>
+                </div>
             </li>
+
+
+
         </ul>
       </div>
     </nav>
@@ -54,6 +63,9 @@
             {% include './GerenciarTipicosChumbs.html' %}
             {% include './GerenciarTipicosBandElet.html' %}
             {% include './GerenciarForcaControle.html' %}
+            {% include './GerenciarFixacoesForca.html' %}
+            {% include './GerenciarDerivacoesForca.html' %}
+            {% include './GerenciarAcessoriosForca.html' %}
         </div>
     </div>
 </div>

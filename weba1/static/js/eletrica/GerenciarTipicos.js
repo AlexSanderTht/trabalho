@@ -151,7 +151,7 @@ function InitProgressGerenciarTipicos(task_id){
 
 
 function NavMenuTipicos(id_show){
-    let all_ids = ['content_insert_blocks', 'content_templates', 'template_tipicos_band_eletro', 'content_talas', 'content_chumbs', 'content_bandeja_eletrocalhas', 'content_alimentacao_equips']
+    let all_ids = ['content_insert_blocks', 'content_templates', 'template_tipicos_band_eletro', 'content_talas', 'content_chumbs', 'content_bandeja_eletrocalhas', 'content_alimentacao_equips', 'content_fixacao_forca']
     if(id_show === 'content_templates'){
         document.getElementById('div_all_templates').hidden = false
     }else{
@@ -1233,12 +1233,12 @@ function GetAndVerifDatasFilesForca(tipo_tipico){
     let value_data_name_file
     let errors = []
     if(tipo_tipico === 'SUPORTE'){
+        word_patterns_in_ids = 'fixacao_forca'
+        value_data_name_file = 'name_file_fixacao_forca'
+    }else if(talas_chumbs === 'MOTOR'){
         word_patterns_in_ids = 'motor_forca'
         value_data_name_file = 'name_file_motor_forca'
-    }/*else if(talas_chumbs === 'CHUMBADORES'){
-        word_patterns_in_ids = 'chumbs'
-        value_data_name_file = 'name_file_chumbs'
-    }else{
+    }/*else{
         word_patterns_in_ids = 'band_elet'
         value_data_name_file = 'name_file_band_elet'
     }*/
@@ -1370,21 +1370,21 @@ function GetIdSelectedMotorForca(tipo_tipico){
 
 function ReturnKeyInFormDataForca(tipo_tipico){
     if(tipo_tipico === 'SUPORTE'){
+        return 'FilesFixacaoForca'
+    }else if(talas_chumbs === 'MOTOR'){
         return 'FilesMotorForca'
-    }/*else if(talas_chumbs === 'CHUMBADORES'){
-        return 'FilesChumbs'
-    }else{
+    }/*else{
         return 'FilesBandElet'
     }*/
 }
 
 function ReturnIdContainerForca(tipo_tipico){
     debugger;
-    if(tipo_tipico === 'SUPORTE'){
+    if(tipo_tipico === 'MOTOR'){
         return 'content_alimentacao_equips'
-    }/*else if(talas_chumbs === 'CHUMBADORES'){
-        return 'content_chumbs'
-    }else{
+    }else if(talas_chumbs === 'SUPORTE'){
+        return 'content_fixacao_forca'
+    }/*else{
         return "content_bandeja_eletrocalhas"
     }*/
 }

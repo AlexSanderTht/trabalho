@@ -1824,32 +1824,29 @@ def gera_pdf_dwg_forca(dwg):
         path: caminho do arquivo convertido
         '': Erro de conversão
     """
-    dsapp = Dispatch('DraftSight.Application', pythoncom.CoInitialize())  # Abre o Draft Sight
+    dsapp = Dispatch('DraftSight.Application', pythoncom.CoInitialize()) #Abre o Draft Sight
 
     try:
         pdf = dwg.replace('.dwg', ".pdf")
-        dsdoc = dsapp.OpenDocument2(dwg, 0, 0)  # Abre o arquivo DWG.
+        dsdoc = dsapp.OpenDocument2(dwg, 0, 0)  # Default, Default.
 
         # Configuração de impressão para a área do Model
+        #dados_extraidos = funcao_aux_extrair_dados_draftsight(dsdoc, {'Titulo_tipico': ['CODIGO', 'DESCRICAO_2']})
         settings = dsapp.GetPrintManager()
         settings.Printer = 'PDF'
         settings.Quality = 2  # Qualidade 300dpi
-        settings.PaperSize = 'ISO_A4 (210.00 x 297.00 MM)'
-        settings.SetPrintMargins(0, 0, 0, 0)  # Margens em mm
-
-        # Forçar a orientação para retrato
-        settings.Orientation = 0  # 0 para retrato
-
-        # Definir a área de impressão em retrato para A4
-        settings.SetPrintRange(0, '', False, 0, 0, 210, 297)  # Área de impressão no Model
-        settings.ScaleToFit = False
-        settings.PrintOnCenter = False
+        settings.PaperSize = 'ISO_expand_A4_(210.00_x_297.00_MM)'
+        settings.SetPrintMargins(2, 2, 2, 2)  # Margens em mm
+        settings.Orientation = 1  # 0 para retrato, 1 para paisagem
+        settings.SetPrintRange(2, '', False, 0, 0, 210, 297)  # Define a área de impressão para o Model
+        settings.ScaleToFit = True
+        settings.PrintOnCenter = True
         settings.PrintSheetLast = True
         settings.HideGeometryOnSheet = False
         settings.PrintOut(1, pdf)  # Realiza a impressão para o PDF
     except Exception as e:
-        print(e)
-    # Fecha todos os documentos que têm o mesmo nome básico.
+        print()
+    # Fecha todos os documentos que tem o mesmo nome básico.
     time_close = time()
     done = False
 
@@ -1863,6 +1860,7 @@ def gera_pdf_dwg_forca(dwg):
             doc_list = [doc_list]
         for close_this in doc_list:
             for c in close_this[::-1]:
+                # print(c.GetPathName())
                 if c.GetPathName():
                     if os.path.basename(dwg) in c.GetPathName():
                         dsapp.CloseDocument(c.GetPathName(), False)

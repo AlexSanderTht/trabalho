@@ -2310,7 +2310,7 @@ class GerenciarTipicos(View):
     def get(self, request):
         context = {'Blocos': {}, 'BandEletr': list(), 'Templates': {}, 'TALAS': {}, 'CHUMBADORES': {},
                    'GRUPOS_TEMPLATES': {}, 'GRUPOS_TEMPLATES_TALAS': {},  'BAND_ELET': {}, 'CHUMBS_UNIQ': {},
-                   'AlimentacaoEquipamentos': {}}
+                   'AlimentacaoEquipamentos': {}, 'FixacaoForca': {}}
         for ObjBlock in TbBlocksTipicosInsercao.objects.all():
             context['Blocos'][ObjBlock.tb_blocks_in_bloco] = {}
             context['Blocos'][ObjBlock.tb_blocks_in_bloco]['id'] = ObjBlock.pk
@@ -2330,10 +2330,14 @@ class GerenciarTipicos(View):
             context['GRUPOS_TEMPLATES'][ObjGp.pk] = ObjGp.tb_gt_gp_nome + f' - (Tipo: {ObjGp.tb_gt_gp_tipo_grupo})'
         for ObjGp in TbGerenciarTipicosGrupos.objects.filter(tb_gt_gp_tipo_grupo='TALAS'):
             context['GRUPOS_TEMPLATES_TALAS'][ObjGp.pk] = ObjGp.tb_gt_gp_nome + f' - (Tipo: {ObjGp.tb_gt_gp_tipo_grupo})'
-        for ObjGp in TbGtFilesForca.objects.filter(tb_gfsf_tipo='SUPORTE'):
+        for ObjGp in TbGtFilesForca.objects.filter(tb_gfsf_tipo='FORCA'):
             nome_completo = ObjGp.tb_gfsf_nome
             codigo = nome_completo.split(" --- ")[0]
             context['AlimentacaoEquipamentos'][ObjGp.pk] = codigo
+        for ObjGp in TbGtFilesForca.objects.filter(tb_gfsf_tipo='SUPORTE'):
+            nome_completo = ObjGp.tb_gfsf_nome
+            codigo = nome_completo.split(" --- ")[0]
+            context['FixacaoForca'][ObjGp.pk] = codigo
         objs_chumbs = TbGtFilesTalasChumb.objects.filter(tb_gt_ftc_tipo__in=['CHUMBADORES'])
         if objs_chumbs.exists():
             name_chumbs = list(set([str(ospath.basename(i.tb_gt_ftc_dir_dwg)).split('_')[0] for i in objs_chumbs]))
