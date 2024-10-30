@@ -2309,7 +2309,8 @@ class GerenciarTipicos(View):
     @verify_user(tool='GerenciarTipicos')
     def get(self, request):
         context = {'Blocos': {}, 'BandEletr': list(), 'Templates': {}, 'TALAS': {}, 'CHUMBADORES': {},
-                   'GRUPOS_TEMPLATES': {}, 'GRUPOS_TEMPLATES_TALAS': {},  'BAND_ELET': {}, 'CHUMBS_UNIQ': {}}
+                   'GRUPOS_TEMPLATES': {}, 'GRUPOS_TEMPLATES_TALAS': {},  'BAND_ELET': {}, 'CHUMBS_UNIQ': {},
+                   'AlimentacaoEquipamentos': {}}
         for ObjBlock in TbBlocksTipicosInsercao.objects.all():
             context['Blocos'][ObjBlock.tb_blocks_in_bloco] = {}
             context['Blocos'][ObjBlock.tb_blocks_in_bloco]['id'] = ObjBlock.pk
@@ -2329,6 +2330,10 @@ class GerenciarTipicos(View):
             context['GRUPOS_TEMPLATES'][ObjGp.pk] = ObjGp.tb_gt_gp_nome + f' - (Tipo: {ObjGp.tb_gt_gp_tipo_grupo})'
         for ObjGp in TbGerenciarTipicosGrupos.objects.filter(tb_gt_gp_tipo_grupo='TALAS'):
             context['GRUPOS_TEMPLATES_TALAS'][ObjGp.pk] = ObjGp.tb_gt_gp_nome + f' - (Tipo: {ObjGp.tb_gt_gp_tipo_grupo})'
+        for ObjGp in TbGtFilesForca.objects.filter(tb_gfsf_tipo='SUPORTE'):
+            nome_completo = ObjGp.tb_gfsf_nome
+            codigo = nome_completo.split(" --- ")[0]
+            context['AlimentacaoEquipamentos'][ObjGp.pk] = codigo
         objs_chumbs = TbGtFilesTalasChumb.objects.filter(tb_gt_ftc_tipo__in=['CHUMBADORES'])
         if objs_chumbs.exists():
             name_chumbs = list(set([str(ospath.basename(i.tb_gt_ftc_dir_dwg)).split('_')[0] for i in objs_chumbs]))
@@ -4404,6 +4409,49 @@ class GTFilesDwgsTalasChumbs(View):
         tipo = ObjTalasChumbs.tb_gt_ftc_tipo
         name_file = ospath.basename(ObjTalasChumbs.tb_gt_ftc_dir_dwg)
         ObjTalasChumbs.delete()
+        return JsonResponse({'return': f'Arquivo {name_file} de {tipo} removido!!', 'tipo': tipo})
+
+
+class GtTemplatesForca(View):
+    def get(self, request, id_tipico):
+        QsetForca = TbGtFilesForca.objects.get(pk=id_tipico)
+
+        imagem_tipico = QsetForca.tb_gfsf_img_dwg
+        try:
+            file = open(imagem_tipico, 'rb')
+            base_64_img = base64.b64encode(file.read()).decode()
+        except:
+            base_64_img = empty_img
+        medidas = {'x_footer': QsetForca.tb_gfsf_rodape_x, 'y_footer': QsetForca.tb_gfsf_rodape_y,
+                   'x_table': QsetForca.tb_gfsf_tabela_x, 'y_table': QsetForca.tb_gfsf_tabela_y,
+                   'x_logo': QsetForca.tb_gfsf_logo_x, 'y_logo': QsetForca.tb_gfsf_logo_y,
+                   'group_talas': id_tipico}
+        return JsonResponse({'img': base_64_img, 'name_file': ospath.basename(QsetForca.tb_gfsf_dir_dwg),
+                             'tipo': QsetForca.tb_gfsf_tipo, 'medidas': medidas})
+
+    def post(self, request):
+        datas_forms = loads(request.POST.get('datas_forms'))
+        dwgs = upload(request.FILES.getlist(datas_forms['key_form_data']))
+        list_names_files_front = datas_forms['names_files']
+        list_names_files_use = []
+        if ospath.isfile(dwgs):
+            if ospath.basename(dwgs) in list_names_files_front:
+                list_names_files_use.append(str(dwgs))
+        else:
+            path_win = pathlib.Path(dwgs)
+            for file in path_win.iterdir():
+                if os.path.basename(file) in list_names_files_front:
+                    if file.is_file():
+                        list_names_files_use.append(str(file))
+        #task = convert_dwgs_forca_in_images_and_register.delay(datas_forms, list_names_files_use)
+        task = convert_dwgs_forca_in_images_and_register(datas_forms, list_names_files_use, debug=True)
+        return JsonResponse({'task_id': task.id})
+
+    def delete(self, request, id_tipico):
+        ObjForca = TbGtFilesForca.objects.get(pk=id_tipico)
+        tipo = ObjForca.tb_gfsf_tipo
+        name_file = ospath.basename(ObjForca.tb_gfsf_nome)
+        ObjForca.delete()
         return JsonResponse({'return': f'Arquivo {name_file} de {tipo} removido!!', 'tipo': tipo})
 
 

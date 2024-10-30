@@ -4346,3 +4346,6 @@ def funcao_dicionario_fixacao_infra(id_doc, folha):
         dict_geracao_suportes[sup]['Titulo_tipico'].update(dict_folha)
         folha = folha + 1
     return dict_geracao_suportes
+
+
+#####verificar depois... ####funcao_add_a1_armazenar_dados_indice(indice_lista, acad_obj)

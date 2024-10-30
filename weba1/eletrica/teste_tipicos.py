@@ -1383,8 +1383,8 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
         repeticao_marca = False
         for _ in range(3):
             try:
-                #bool_result, path_or_result = gerar_tipico(acad, num_os, dict_mapa, id_doc, path_to_copy, repeticao_marca, logo_dwg_path=logo_dwg)
-                bool_result, path_or_result = False, ''
+                bool_result, path_or_result = gerar_tipico(acad, num_os, dict_mapa, id_doc, path_to_copy, repeticao_marca, logo_dwg_path=logo_dwg)
+                #bool_result, path_or_result = False, ''
                 break
             except Exception:
                 repeticao_marca = True
