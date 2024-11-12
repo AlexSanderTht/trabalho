@@ -1350,16 +1350,18 @@ def show_problems(dataframe: DataFrame, tempate_eletrica=False):
 
 
 @shared_task(bind=True, name='weba1.eletrica.export_plan_cargas')
-def export_plan(self, OsNum, debug=False):
+def export_plan(self, os_num, area, debug=False):
     """
     Função para montar o mapa de preenchimento e inserir dentro da planilha os valores que estão no banco de dados
     há algumas outras informações sobre map_plan_import_equipamentos em defines.py
     :param self: não é utilizado, paramentro necessário somente por @shared_task
-    :param OsNum: str() numero da os que será cadastrado
+    :param os_num: str() numero da os
+    :param area: str() numero da area
     :param debug: bool() paramentro para se debugar a task
     :return: str() retorna os valores
     """
-    TbOs = TbOsProjeto.objects.get(tb_os_p_num=OsNum)
+    TbOs = TbOsProjeto.objects.get(tb_os_p_num=os_num)
+    list_tags_equips = [i.tb_eq_sub_area_tag for i in TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=TbOs)]
     map_to_fill = list()
     # criando a parte do mapa para ser preenchido as informações de OS
     map_to_fill.append({key_row: row_plan_carga_os, key_column: column_plan_carga_os, key_value: [TbOs.tb_os_p_num]})
@@ -1368,7 +1370,7 @@ def export_plan(self, OsNum, debug=False):
     map_to_fill.append(
         {key_row: row_plan_carga_clente, key_column: column_plan_carga_cliente, key_value: [TbOs.tb_os_p_cliente]})
 
-    QSetligList = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=TbOs)
+    QSetligList = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=TbOs, tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=list_tags_equips)
     if not debug:
         progress = ProgressRecorder(export_plan)
         progress.set_progress(1, 3, 'Iniciando a exportação')

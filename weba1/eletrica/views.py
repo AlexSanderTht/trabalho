@@ -489,8 +489,9 @@ class DownloadCargasInDb(View):
 
     def post(self, request, id_task):
         osNum = request.COOKIES['OS']
-        #task = export_plan(osNum, debug=True)
-        task = export_plan.delay(osNum)
+        Area = request.COOKIES['Area']
+        #task = export_plan(osNum, Area, debug=True)
+        task = export_plan.delay(osNum, Area)
         save_task_user_id(task)
         return JsonResponse({'id': task.id})
 
