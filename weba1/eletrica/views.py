@@ -4487,18 +4487,19 @@ class GtTemplatesForca(View):
         #task = convert_dwgs_forca_in_images_and_register(datas_forms, list_names_files_use, debug=True)
         return JsonResponse({'task_id': task.id})
 
-
-class TemplatesBlocos(View):
-    def get(self, request):
-        print()
-        return JsonResponse({'return': f'Arquivo removido!!'})
-
     def delete(self, request, id_tipico):
         ObjForca = TbGtFilesForca.objects.get(pk=id_tipico)
         tipo = ObjForca.tb_gfsf_tipo
         name_file = ospath.basename(ObjForca.tb_gfsf_nome)
         ObjForca.delete()
         return JsonResponse({'return': f'Arquivo {name_file} de {tipo} removido!!', 'tipo': tipo})
+
+class TemplatesBlocos(View):
+    def get(self, request):
+        print()
+        return JsonResponse({'return': f'Arquivo removido!!'})
+
+
 
 
 class ListaMateriaisPlanoDeCorte(View):
