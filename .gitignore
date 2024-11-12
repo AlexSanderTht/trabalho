@@ -13,6 +13,7 @@ celerybeat*
 weba1/media/templates/
 weba1/static/templates/
 /venv/
+/venv2024/
 /weba1/models
 .vs/slnx.sqlite
 .vs/weba1/v17/.suo
