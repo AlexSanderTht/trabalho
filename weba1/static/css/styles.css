@@ -1464,11 +1464,11 @@ box-shadow:  #f58c32;
     border-radius: 12px
 }
 .card-area{
-    width: 30px;
+    width: 15px;
     background-image: linear-gradient(to right top, #ff9900, #ff8431, #ff714c, #ff6362, #f15a76, #e95d8c, #dc639f, #cc6baf, #bf7bc6, #ae8bd8, #9c9ae4, #8aa7ec);
 }
 .card-tipos{
-    width: 30px;
+    width: 15px;
     background-image: linear-gradient(to right top, #d16ba5, #c777b9, #ba83ca, #aa8fd8, #9a9ae1, #8aa7ec, #79b3f4, #69bff8, #52cffe, #41dfff, #46eefa, #5ffbf1);
 }
 .img-color{
@@ -1476,10 +1476,10 @@ box-shadow:  #f58c32;
 }
 .card-items{
     background-image: linear-gradient(to right top, #fad961, #fac047, #faa631, #f98a22, #f76b1c);
-    width: 30px;
+    width: 15px;
 }
 .card-materiais{
-    width: 30px;
+    width: 15px;
     background-image: linear-gradient(to right top, #acacac, #9d9d9e, #8f8f8f, #818081, #747273, #737172, #737172, #727071, #7e7d7e, #8a8a8a, #979797, #a4a4a4);
 }
 
