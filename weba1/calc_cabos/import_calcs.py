@@ -30,7 +30,7 @@ def delete_calc_before_import():
     except Exception as e:
         return {'return': f"Falha ao substituir cargas. Erro: {str(e)}", 'icon': 'error'}
 
-@shared_task(bind=True, name='weba1.calc_cabos.import_calcs_bt')
+@shared_task(bind=True, name='calc_cabos.import_calcs_bt')
 def import_calcs_bt(self, dir_file_xlsx, id_proj, debug=False):
     """
     Importa os calculos de bt da planilha excel
@@ -76,7 +76,7 @@ def import_calcs_bt(self, dir_file_xlsx, id_proj, debug=False):
     return zip_path(temp_path)
 
 
-@shared_task(bind=True, name='weba1.calc_cabos.import_calcs_mt')
+@shared_task(bind=True, name='calc_cabos.import_calcs_mt')
 def import_calcs_mt(self, dir_file_xlsx, id_proj, debug=False):
     """
     Importa os dados de MT da importação vindo do template excel
@@ -530,7 +530,7 @@ def insert_proj_in_template_export(proj_name, ws):
     ws['B2'] = proj_name
 
 
-@shared_task(bind=True, name='weba1.calc_cabos.export_cargas_bt')
+@shared_task(bind=True, name='calc_cabos.export_cargas_bt')
 def export_cargas_bt(self, id_proj, debug=False):
     """
     Exporta todos os registros de entrada relacionados ao projeto selecionado pelo usuario no front
@@ -565,7 +565,7 @@ def export_cargas_bt(self, id_proj, debug=False):
     return file_name
 
 
-@shared_task(bind=True, name='weba1.calc_cabos.export_cargas_mt')
+@shared_task(bind=True, name='calc_cabos.export_cargas_mt')
 def export_cargas_mt(self, id_proj, debug=False):
     """
     Exporta todos os registros de entrada relacionados ao projeto selecionado pelo usuario no front
@@ -799,7 +799,7 @@ def return_tb_config_export_resumo_mt(ObjProj: TbProjeto):
     return ObjConfigExportResumoMt
 
 
-@shared_task(bind=True, name='weba1.calc_cabos.export_calcs_bt')
+@shared_task(bind=True, name='calc_cabos.export_calcs_bt')
 def export_calcs_bt(self, id_proj, debug=False):
     """
     Exporta todos os calculos de bt para um arquivo excel de acordo com a configuração feita pelo projeto
@@ -836,7 +836,7 @@ def export_calcs_bt(self, id_proj, debug=False):
     return dir_file
 
 
-@shared_task(bind=True, name='weba1.calc_cabos.export_calcs_mt')
+@shared_task(bind=True, name='calc_cabos.export_calcs_mt')
 def export_calcs_mt(self, id_proj, debug=False):
     """
     Exporta todos os calculos de mt para um arquivo excel de acordo com a configuração feita pelo projeto

@@ -64,7 +64,7 @@ def ConverterDadosArquivo(Arquivo):
         Cell = worksheet.cell(row=NumeroLinha, column=3)
     return Dados
 
-@celery.task(bind=True,)
+@shared_task(bind=True,)
 def RetornarDadosArquivo(self, Dados, OS):
     OSLinha = TbServiceOrder.objects.get(tb_so_id=OS);
     # wb = openpyxl.load_workbook(Arquivo, data_only=True)
@@ -186,7 +186,7 @@ def ProcuraLinhaSimilar(NomeLinha, Porcentagem, OS, LinhasPesquisar):
             break;
     return PossuiLinhaParecida
 
-@celery.task(bind=True,)
+@shared_task(bind=True,)
 def AjustarLinhas(self, DadosLinhas, Username, IDOS):
     Person = TbPerson.objects.filter(tb_per_id_ldap=Username).first()
     progress_recorder = ProgressRecorder(self)

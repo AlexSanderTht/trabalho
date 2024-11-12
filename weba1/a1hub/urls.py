@@ -6,10 +6,10 @@ from .api.viewsets import *
 
 
 route = routers.DefaultRouter()
-route.register('RetornarPerson', A1HubRetornarPerson, 'A1HUB')
-route.register('RetornarTools', A1HubRetornarTools, 'A1HUB')
-route.register('RetornarToolsAccess', A1HubRetornarToolsAccess, 'A1HUB')
-route.register('RetornarAccess', A1HubRetornarAccess, 'A1HUB')
+route.register('RetornarPerson', A1HubRetornarPerson, 'RetornarPerson')
+route.register('RetornarTools', A1HubRetornarTools, 'RetornarTools')
+route.register('RetornarToolsAccess', A1HubRetornarToolsAccess, 'RetornarToolsAccess')
+route.register('RetornarAccess', A1HubRetornarAccess, 'RetornarAccess')
 
 
 urlpatterns = [
@@ -30,6 +30,9 @@ urlpatterns = [
     path('manage_log_firewall/download/<str:name_file>/', A1HubManageLogsFirewallDownload.as_view(), name='manage_los_firewall_download'),
     path('manage_name_tasks/', A1HubNameTasks.as_view(), name='manage_name_tasks'),
     path('manage_name_tasks/insert_or_update/', A1HubInsertOrUpdateNameTasks.as_view(), name='manage_name_tasks'),
+    path('download/<slug:task_id>/', DownloadTaskFileView.as_view(), name='download_task_file'),
+    path('revoke-task/<str:task_id>/', RevokeAnyTaskView.as_view(), name='revoke_any_task'),
+
     # path('postDataQrcode', PostQrcode.as_view(), name='postDataQrcode')
 
     # path('controle_usuarios/', include(route.urls)),

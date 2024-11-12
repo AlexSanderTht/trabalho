@@ -508,7 +508,7 @@ class ExportCargasMt(View):
     def get(self, request, id_proj):
         #task = export_cargas_mt(id_proj=id_proj, debug=True)
         task = export_cargas_mt.delay(id_proj=id_proj)
-        #save_task_user_id(task)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
 

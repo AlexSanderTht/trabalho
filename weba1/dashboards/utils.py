@@ -131,7 +131,7 @@ def format_datas_for_e3d(filtered_records):
 
     records_list = list(filtered_records.values())
     # Vale observar que o queryset vindo de filtered_records é transformado em um dataframe, por isso que os nomes das
-    # colunas são os mesmos nomes dos camos da tabela tb_secao
+    # colunas são os mesmos nomes dos campos da tabela tb_secao
     df = pd.DataFrame(records_list)
     df['tb_sec_initial_date'] = pd.to_datetime(df['tb_sec_initial_datetime']).dt.date
     df = df.sort_values(by=['tb_sec_initial_datetime'])

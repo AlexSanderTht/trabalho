@@ -2210,6 +2210,11 @@ class ConvertTemplates(View):
 
     def post(self, request):
         file = upload(request.FILES.get('FileTemplateConvert'))
+        os_numb = request.FILES.get('Os_do_front')
+        temp_c = ''
+
+        direc_to_create = r'C:\A1Fer\htdocs\GERENCIAR_TIPICOS\DIAGRAMA INTERLIGACAO OS'
+        os.makedirs('')
         #task = import_cargas_eletrica(file, request.COOKIES['OS'], debug=True)
         task = import_cargas_eletrica.delay(file, request.COOKIES['OS'], debug=False)
         save_task_user_id(task)

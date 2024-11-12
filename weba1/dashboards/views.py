@@ -138,8 +138,6 @@ class GetDataInfoE3D(View):
         """
         Método get utilizado na abertura da ferramenta, mandando todos os dados de 2 meses atrás se baseando na data atual
         """
-
-
         filtered_records = TbSecao.objects.all()
         filter_dates = format_datas_for_e3d(filtered_records)  # faz a query de acordo com os dados enviados e formata os dados para retorno
         try:
@@ -176,7 +174,6 @@ class GetDataInfoE3D(View):
         filter_dates = format_datas_for_e3d(filtered_records)  # faz a query de acordo com os dados enviados e formata os dados para retorno
 
         return JsonResponse({'all_datas': filter_dates})
-
 
 
 class ValueLic(View):
