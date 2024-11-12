@@ -1,0 +1,150 @@
+{% load static %}
+<div class="container-fluid " id="content_insercao" hidden>
+    <div class="col-xs-12 col-sm-12  col-md-12 col-lg-12 row ">
+        <div class="col-xs-6 col-sm-6 col-md-6 col-lg-6 h-90 border-right">
+            <div class="box-scrollbar overflow_chrome overflow_firefox" style="height: 650px; max-width: 700px; overflow-x: hidden; border: 1px solid #ccc; padding: 10px;">
+
+            <div class="row justify-content-center" id="cabecalho_indice_geral">
+                <div class="col-12" style="max-width: 600px;">
+                    <div class="list-group-item d-flex justify-content-between align-items-center p-2">
+                        <div class="d-flex align-items-center">
+                            <img src="{% static 'DWG.png' %}" alt="Image TXT" width="16" height="16" class="me-2">
+                            <span>CABEÇALHO ÍNDICE GERAL</span>
+                        </div>
+                        <span class="ms-auto text-danger">Não cadastrado</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row justify-content-center" id="linha_indice_geral">
+                <div class="col-12" style="max-width: 600px;">
+                    <div class="list-group-item d-flex justify-content-between align-items-center p-2">
+                        <div class="d-flex align-items-center">
+                            <img src="{% static 'DWG.png' %}" alt="Image TXT" width="16" height="16" class="me-2">
+                            <span>LINHA ÍNDICE GERAL</span>
+                        </div>
+                        <span class="ms-auto text-danger">Não cadastrado</span>
+                    </div>
+                </div>
+            </div>
+
+           <div class="row justify-content-center" id="cabecalho_indice_complementar">
+                <div class="col-12" style="max-width: 600px;">
+                    <div class="list-group-item d-flex justify-content-between align-items-center p-2">
+                        <div class="d-flex align-items-center">
+                            <img src="{% static 'DWG.png' %}" alt="Image TXT" width="16" height="16" class="me-2">
+                            <span>CABEÇALHO ÍNDICE COMPLEMENTAR</span>
+                        </div>
+                        <span class="ms-auto text-danger">Não cadastrado</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row justify-content-center" id="linha_indice_complementar">
+                <div class="col-12" style="max-width: 600px;">
+                    <div class="list-group-item d-flex justify-content-between align-items-center p-2">
+                        <div class="d-flex align-items-center">
+                            <img src="{% static 'DWG.png' %}" alt="Image TXT" width="16" height="16" class="me-2">
+                            <span>LINHA ÍNDICE COMPLEMENTAR</span>
+                        </div>
+                        <span class="ms-auto text-danger">Não cadastrado</span>
+                    </div>
+                </div>
+            </div>
+
+
+
+            <div class="row justify-content-center" id="componente">
+                <div class="col-12" style="max-width: 600px;">
+                    <div class="list-group-item d-flex justify-content-between align-items-center p-2">
+                        <div class="d-flex align-items-center">
+                            <img src="{% static 'DWG.png' %}" alt="Image TXT" width="16" height="16" class="me-2">
+                            <span>Componente</span>
+                        </div>
+                        <span class="ms-auto text-success">Cadastrado</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row justify-content-center" id="tabela_uma_coluna">
+                <div class="col-12" style="max-width: 600px;">
+                    <div class="list-group-item d-flex justify-content-between align-items-center p-2">
+                        <div class="d-flex align-items-center">
+                            <img src="{% static 'DWG.png' %}" alt="Image TXT" width="16" height="16" class="me-2">
+                            <span>TABELA 1 COLUNA</span>
+                        </div>
+                        <span class="ms-auto text-success">Cadastrado</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row justify-content-center" id="tabela_duas_colunas">
+                <div class="col-12" style="max-width: 600px;">
+                    <div class="list-group-item d-flex justify-content-between align-items-center p-2">
+                        <div class="d-flex align-items-center">
+                            <img src="{% static 'DWG.png' %}" alt="Image TXT" width="16" height="16" class="me-2">
+                            <span>TABELA 2 COLUNAS</span>
+                        </div>
+                        <span class="ms-auto text-success">Cadastrado</span>
+                    </div>
+                </div>
+            </div>
+
+
+           <div class="row justify-content-center" id="template_simples">
+                <div class="col-12" style="max-width: 600px;" onclick="ShowImgBloco('template_simples')">
+                    <div class="list-group-item d-flex justify-content-between align-items-center p-2">
+                        <div class="d-flex align-items-center">
+                            <img src="{% static 'DWG.png' %}" alt="Image TXT" width="16" height="16" class="me-2">
+                            <span>TEMPLATE SIMPLES</span>
+                        </div>
+                        <span class="ms-auto text-success">Cadastrado</span>
+                    </div>
+                </div>
+            </div>
+
+
+
+
+
+
+
+          </div>
+
+        </div>
+        <div class="col-xs-6 col-sm-6 col-md-6 col-lg-6 h-90 border-right">
+
+
+
+
+        </div>
+
+    </div>
+</div>
+
+
+
+<script>
+    jQuery(document).ready(function($) {
+        $('#cardzone_files_talas').on('dragover', function(event_2) {
+          event_2.preventDefault();
+          event_2.stopPropagation();
+          $(this).addClass('upload-hover');
+        })
+
+        $('#cardzone_files_talas').on('dragleave', function(event) {
+          event.preventDefault();
+          event.stopPropagation();
+          $(this).removeClass('upload-hover');
+        })
+
+        $('#cardzone_files_talas').on('drop', function(event) {
+          event.preventDefault();
+          event.stopPropagation();
+          $(this).removeClass('upload-hover');
+          let file_dwg = event.originalEvent.dataTransfer;
+          // A função abaixo altera o conteudo do campo dropdown
+          DropArquivosTalasChumbs('TALAS', "{% static 'DWG.png' %}", file_dwg)
+        })
+    })
+</script>

@@ -1313,6 +1313,16 @@ class TbTipicosForcaEquipamentos(models.Model):
         unique_together = (('tb_equipamento_tip_cod', 'tb_equipamento_tip_eq'),)
 
 
+class TbTipicoForcaTipoDerivacao(models.Model):
+    tb_tftd_id = models.AutoField(primary_key=True)
+    tb_tftd_id_os = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_tftd_id_os')
+    tb_tftd_posicao = models.CharField(max_length=255)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tipico_forca_tipo_derivacao'
+
+
 class TbTipicosForcaAcessdiams(models.Model):
     tb_acessdiams_tip_id = models.AutoField(primary_key=True)
     tb_acessdiams_tip_tipoacessorio = models.OneToOneField(TbAcessoriosOs, models.DO_NOTHING, db_column='tb_acessdiams_tip_tipoacessorio')
@@ -1618,6 +1628,21 @@ class TbGtChumbsOs(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_gt_chumbs_os'
+
+
+class TbGtFilesBlocosTipicos(models.Model):
+    tb_gfbt_id = models.AutoField(primary_key=True)
+    tb_gfbt_tipo = models.CharField(max_length=255)
+    tb_gfbt_dir_dwg = models.CharField(max_length=255)
+    tb_gfbt_img_dwg = models.CharField(max_length=255)
+    tb_gfbt_dist_max_x = models.FloatField(blank=True, null=True)
+    tb_gfbt_dist_max_y = models.FloatField(blank=True, null=True)
+    tb_gfbt_posicao_insert_x = models.FloatField(blank=True, null=True)
+    tb_gfbt_posicao_insert_y = models.FloatField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_gt_files_blocos_tipicos'
 
 
 class TbGtFilesForca(models.Model):

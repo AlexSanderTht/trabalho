@@ -1597,10 +1597,11 @@ function getImgDwg(codigo_tipico) {
         url: "/app/eletrica/a1pro/GetImgSuportesTipicosForca/",
         data: {'CODIGO TIPICO': codigo_tipico},
         success: function(data) {
+        debugger;
             if (data['tipo']==='SUPORTE') {
             document.getElementById('img_dwg_suporte_fc').src = `data:image/png;base64,${data['dwg']}`
             }
-            if (data['tipo']==='FIXACAO PLANTA') {
+            if (data['tipo']==='FIXACAO') {
             document.getElementById('img_dwg_fixacao_infra_fc').src = `data:image/png;base64,${data['dwg']}`
             }
         }
@@ -1954,4 +1955,24 @@ function ajax_pesquisa_fixacao_infra(valorSelecionado) {
             },
         );
 
+}
+
+function SalvarTipoDerivacao() {
+    debugger;
+    const osnum = getCookie('OS');
+    const selectedOption = document.querySelector('input[name="options"]:checked').value;
+    dict_request = {'OSA1PRO': osnum, 'TIPO DERIVACAO': selectedOption}
+    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+    $.ajax({
+                type: "POST",
+                url: "/app/eletrica/a1pro/ControleTipicosDerivacao/",
+                headers:{'X-CSRFToken':csrf},
+                dataType: "json",
+                data: {'dict_request': JSON.stringify(dict_request)},
+                success: function(data) {
+                    swalAlert(false, data['message'], 'success', false)
+
+                }
+
+    });
 }

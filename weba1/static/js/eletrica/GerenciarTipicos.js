@@ -151,7 +151,7 @@ function InitProgressGerenciarTipicos(task_id){
 
 
 function NavMenuTipicos(id_show){
-    let all_ids = ['content_insert_blocks', 'content_templates', 'template_tipicos_band_eletro', 'content_talas', 'content_chumbs', 'content_bandeja_eletrocalhas', 'content_alimentacao_equips', 'content_fixacao_forca']
+    let all_ids = ['content_insert_blocks', 'content_templates', 'template_tipicos_band_eletro', 'content_talas', 'content_chumbs', 'content_bandeja_eletrocalhas', 'content_alimentacao_equips', 'content_fixacao_forca', 'content_suporte_forca', 'content_derivacao_forca', 'content_acessorio_forca', 'content_fixleito_forca', 'content_insercao']
     if(id_show === 'content_templates'){
         document.getElementById('div_all_templates').hidden = false
     }else{
@@ -824,6 +824,7 @@ function ClickTalasChumbsExists(id_talas_chumbs, img_jinja){
         dataType: 'json',
         data: {},
         success: function (data) {
+        debugger;
             ClearDropzoneTalasChumbs(data['tipo'])
             ShowImgDwgInTalasChumbs(data['img'], data['tipo'])
             FillDatasFileTalasChumbsInDropzone(data['medidas'], data['name_file'], data['tipo'], img_jinja, id_talas_chumbs)
@@ -1141,8 +1142,18 @@ function ClickForcaMotoresExists(id_tipico, img_jinja) {
 
 function ShowImgDwgInForca(img_base_64, id_tipico){
     let id_element_img
-    if(id_tipico === 'SUPORTE'){
+    if(id_tipico === 'MOTOR'){
         id_element_img = 'img_dwg_motor_forca'
+    } else if(id_tipico === 'SUPORTE'){
+        id_element_img = 'img_dwg_suporte_forca'
+    } else if(id_tipico === 'FIXACAO'){
+        id_element_img = 'img_dwg_fixacao_forca'
+    } else if(id_tipico === 'DERIVACAO'){
+        id_element_img = 'img_dwg_derivacao_forca'
+    } else if(id_tipico === 'ACESSORIO'){
+        id_element_img = 'img_dwg_acessorio_forca'
+    } else if(id_tipico === 'FIX LEITO'){
+        id_element_img = 'img_dwg_fixleito_forca'
     }
     document.getElementById(id_element_img).src = `data:image/png;base64,${img_base_64}`
 }
@@ -1168,10 +1179,20 @@ function FillDatasFileForcaInDropzone(medidas, name_file, tipo_tipico, img_jinja
     let dict_aux
     if(tipo_tipico === 'SUPORTE'){
         //document.getElementById('grupos_files_motores_forca').value = medidas['group_talas']
-        dict_aux = {'pattern_in_id': 'motor_forca', 'value_data_name_file': 'name_file_tala', 'id_element_files': 'content_files_motor_forca', 'form_files': 'forms_files_motor_forca'}
-    }/*else if(talas_chumbs === 'CHUMBADORES'){
-        dict_aux = {'pattern_in_id': 'chumbs', 'value_data_name_file': 'name_file_chumbs', 'id_element_files': 'content_files_chumbs', 'form_files': 'forms_files_chumbs'}
-    }else{
+        dict_aux = {'pattern_in_id': 'suporte_forca', 'value_data_name_file': 'name_file_suporte_forca', 'id_element_files': 'content_files_suporte_forca', 'form_files': 'forms_files_suporte_forca'}
+    } else if(tipo_tipico === 'MOTOR'){
+        dict_aux = {'pattern_in_id': 'motor_forca', 'value_data_name_file': 'name_file_motor_forca', 'id_element_files': 'content_files_motor_forca', 'form_files': 'forms_files_motor_forca'}
+    } else if(tipo_tipico === 'FIXACAO'){
+        dict_aux = {'pattern_in_id': 'fixacao_forca', 'value_data_name_file': 'name_file_fixacao_forca', 'id_element_files': 'content_files_fixacao_forca', 'form_files': 'forms_files_fixacao_forca'}
+    } else if(tipo_tipico === 'DERIVACAO'){
+        dict_aux = {'pattern_in_id': 'derivacao_forca', 'value_data_name_file': 'name_file_derivacao_forca', 'id_element_files': 'content_files_derivacao_forca', 'form_files': 'forms_files_derivacao_forca'}
+    } else if(tipo_tipico === 'ACESSORIO'){
+        dict_aux = {'pattern_in_id': 'acessorio_forca', 'value_data_name_file': 'name_file_acessorio_forca', 'id_element_files': 'content_files_acessorio_forca', 'form_files': 'forms_files_acessorio_forca'}
+    } else if(tipo_tipico === 'FIX LEITO'){
+        dict_aux = {'pattern_in_id': 'fixleito_forca', 'value_data_name_file': 'name_file_fixleito_forca', 'id_element_files': 'content_files_acessorio_forca', 'form_files': 'forms_files_acessorio_forca'}
+    }
+    debugger;
+    /*else{
         dict_aux = {'pattern_in_id': 'band_elet', 'value_data_name_file': 'name_file_band_elet', 'id_element_files': 'content_files_band_elet', 'form_files': 'forms_files_band_elet'}
     }
     */let inner_html_file = `
@@ -1213,7 +1234,6 @@ function SendFilesDwgForca(talas_chumbs){
         processData: false,
         contentType: false,
         success: function (data) {
-            debugger;
             $('#modal_load_celery').modal('show')
             localStorage.setItem("screen_load", ReturnIdContainerForca(talas_chumbs))
             InitProgressGerenciarTipicos(data['task_id'])
@@ -1233,15 +1253,24 @@ function GetAndVerifDatasFilesForca(tipo_tipico){
     let value_data_name_file
     let errors = []
     if(tipo_tipico === 'SUPORTE'){
-        word_patterns_in_ids = 'fixacao_forca'
-        value_data_name_file = 'name_file_fixacao_forca'
-    }else if(talas_chumbs === 'MOTOR'){
+        word_patterns_in_ids = 'suporte_forca'
+        value_data_name_file = 'name_file_suporte_forca'
+    } else if(tipo_tipico === 'MOTOR'){
         word_patterns_in_ids = 'motor_forca'
         value_data_name_file = 'name_file_motor_forca'
-    }/*else{
-        word_patterns_in_ids = 'band_elet'
-        value_data_name_file = 'name_file_band_elet'
-    }*/
+    } else if(tipo_tipico === 'FIXACAO'){
+        word_patterns_in_ids = 'fixacao_forca'
+        value_data_name_file = 'name_file_fixacao_forca'
+    } else if(tipo_tipico === 'DERIVACAO'){
+        word_patterns_in_ids = 'derivacao_forca'
+        value_data_name_file = 'name_file_derivacao_forca'
+    } else if(tipo_tipico === 'ACESSORIO'){
+        word_patterns_in_ids = 'acessorio_forca'
+        value_data_name_file = 'name_file_acessorio_forca'
+    } else if(tipo_tipico === 'FIX LEITO'){
+        word_patterns_in_ids = 'fixleito_forca'
+        value_data_name_file = 'name_file_fixleito_forca'
+    }
 
     let x_rodape = document.getElementById(word_patterns_in_ids + '_x_footer').value === '' ? 0 : document.getElementById(word_patterns_in_ids + '_x_footer').value
     let y_rodape = document.getElementById(word_patterns_in_ids + '_y_footer').value === '' ? 0 : document.getElementById(word_patterns_in_ids + '_y_footer').value
@@ -1271,21 +1300,47 @@ function GetAndVerifDatasFilesForca(tipo_tipico){
 }
 
 function BuscaPastaDestino(tipo_tipico) {
+debugger;
     if (tipo_tipico === 'SUPORTE'){
-        pasta_destino = 'FORCA E CONTROLE'
+        pasta_destino = 'SUPORTES EQUIPAMENTO'
+        return pasta_destino
+    }
+    else if (tipo_tipico === 'MOTOR'){
+        pasta_destino = 'MOTORES'
+        return pasta_destino
+    }
+    else if (tipo_tipico === 'FIXACAO'){
+        pasta_destino = 'FIXACAO INFRA'
+        return pasta_destino
+    }
+    else if (tipo_tipico === 'FIX LEITO'){
+        pasta_destino = 'FIXACAO LEITO'
+        return pasta_destino
+    } else if (tipo_tipico === 'DERIVACAO'){
+        pasta_destino = 'DERIVACOES'
+        return pasta_destino
+    } else if (tipo_tipico === 'ACESSORIO'){
+        pasta_destino = 'ACESSORIO MOTORES'
         return pasta_destino
     }
 }
 
 function DropArquivosForcaControle(tipo_tipico, dwg_image, file_drop=null){
     let ids_elements
+    debugger;
     if(tipo_tipico === 'SUPORTE'){
+        ids_elements = {'input': 'arquivo_dwg_suporte_forca', 'forms_file': 'forms_files_suporte_forca', 'key_form_data': 'FilesSuporteForca', 'content_files': 'content_files_suporte_forca', 'value_data_name_file': 'name_file_suporte_forca'}
+    } else if(tipo_tipico === 'MOTOR'){
         ids_elements = {'input': 'arquivo_dwg_motor_forca', 'forms_file': 'forms_files_motor_forca', 'key_form_data': 'FilesMotorForca', 'content_files': 'content_files_motor_forca', 'value_data_name_file': 'name_file_motor_forca'}
-    }/*else if(talas_chumbs === 'CHUMBADORES'){
-        ids_elements = {'input': 'arquivo_dwg_chumbs', 'forms_file': 'forms_files_chumbs', 'key_form_data': 'FilesChumbs', 'content_files': 'content_files_chumbs', 'value_data_name_file': 'name_file_chumbs'}
-    }else{
-        ids_elements = {'input': 'arquivo_dwg_band_elet', 'forms_file': 'forms_files_band_elet', 'key_form_data': 'FilesBandElet', 'content_files': 'content_files_band_elet', 'value_data_name_file': 'name_file_band_elet'}
-    }*/
+    } else if(tipo_tipico === 'FIXACAO'){
+        ids_elements = {'input': 'arquivo_dwg_fixacao_forca', 'forms_file': 'forms_files_fixacao_forca', 'key_form_data': 'FilesFixacaoForca', 'content_files': 'content_files_fixacao_forca', 'value_data_name_file': 'name_file_fixacao_forca'}
+    } else if(tipo_tipico === 'DERIVACAO'){
+        ids_elements = {'input': 'arquivo_dwg_derivacao_forca', 'forms_file': 'forms_files_derivacao_forca', 'key_form_data': 'FilesDerivacaoForca', 'content_files': 'content_files_derivacao_forca', 'value_data_name_file': 'name_file_derivacao_forca'}
+    } else if(tipo_tipico === 'ACESSORIO'){
+        ids_elements = {'input': 'arquivo_dwg_acessorio_forca', 'forms_file': 'forms_files_acessorio_forca', 'key_form_data': 'FilesAcessorioForca', 'content_files': 'content_files_acessorio_forca', 'value_data_name_file': 'name_file_acessorio_forca'}
+    } else if(tipo_tipico === 'FIX LEITO'){
+        ids_elements = {'input': 'arquivo_dwg_fixleito_forca', 'forms_file': 'forms_files_fixleito_forca', 'key_form_data': 'FilesFixleitoForca', 'content_files': 'content_files_fixleito_forca', 'value_data_name_file': 'name_file_fixleito_forca'}
+    }
     let form_file = document.getElementById(ids_elements['forms_file']);
     let input_file = document.getElementById(ids_elements['input']);
     let element_content_files = document.getElementById(ids_elements['content_files'])
@@ -1359,34 +1414,50 @@ function DropArquivosForcaControle(tipo_tipico, dwg_image, file_drop=null){
 function GetIdSelectedMotorForca(tipo_tipico){
     let id_input
     if(tipo_tipico === 'SUPORTE'){
+        id_input = 'suporte_forca_exists_selected'
+    } else if(tipo_tipico === 'MOTOR'){
         id_input = 'motor_forca_exists_selected'
-    }/*else if(talas_chumbs === 'CHUMBADORES'){
-        id_input = 'chumbs_exists_selected'
-    }else{
-        id_input = 'band_elet_exists_selected'
-    }*/
+    } else if(tipo_tipico === 'DERIVACAO'){
+        id_input = 'derivacao_forca_exists_selected'
+    } else if(tipo_tipico === 'ACESSORIO'){
+        id_input = 'acessorio_forca_exists_selected'
+    } else if(tipo_tipico === 'FIXACAO'){
+        id_input = 'fixacao_forca_exists_selected'
+    } else if(tipo_tipico === 'FIX LEITO'){
+        id_input = 'fixleito_forca_exists_selected'
+    }
     return document.getElementById(id_input).value === '' ? null : document.getElementById(id_input).value
 }
 
 function ReturnKeyInFormDataForca(tipo_tipico){
     if(tipo_tipico === 'SUPORTE'){
-        return 'FilesFixacaoForca'
-    }else if(talas_chumbs === 'MOTOR'){
+        return 'FilesSuporteForca'
+    } else if(tipo_tipico === 'MOTOR'){
         return 'FilesMotorForca'
-    }/*else{
-        return 'FilesBandElet'
-    }*/
+    } else if(tipo_tipico === 'FIXACAO'){
+        return 'FilesFixacaoForca'
+    } else if(tipo_tipico === 'DERIVACAO'){
+        return 'FilesDerivacaoForca'
+    } else if(tipo_tipico === 'ACESSORIO'){
+        return 'FilesAcessorioForca'
+    } else if(tipo_tipico === 'FIX LEITO'){
+        return 'FilesFixleitoForca'
+    }
 }
 
 function ReturnIdContainerForca(tipo_tipico){
     debugger;
     if(tipo_tipico === 'MOTOR'){
         return 'content_alimentacao_equips'
-    }else if(talas_chumbs === 'SUPORTE'){
+    } else if(tipo_tipico === 'SUPORTE'){
+        return 'content_suporte_forca'
+    } else if(tipo_tipico === 'FIXACAO'){
         return 'content_fixacao_forca'
-    }/*else{
-        return "content_bandeja_eletrocalhas"
-    }*/
+    } else if(tipo_tipico === 'DERIVACAO'){
+        return 'content_derivacao_forca'
+    } else if(tipo_tipico === 'ACESSORIO'){
+        return 'content_acessorio_forca'
+    }
 }
 
 function DeleteFileTipicoForcaExists(id){
@@ -1434,6 +1505,21 @@ function AlertaConfirmacao(text_swal) {
   }).then((value) => value);
 }
 
-
+function ShowImgBloco(bloco_id) {
+    debugger;
+    $.ajax({
+        type: "GET",
+        url: "/app/eletrica/GerenciarTipicos/TemplatesBlocos/",
+        dataType: 'json',
+        data: {'TIPO BLOCO': bloco_id},
+        success: function (data) {
+            ClearDropzoneTalasChumbs(data['tipo'])
+            ShowImgDwgInForca(data['img'], data['tipo'])
+            FillDatasFileForcaInDropzone(data['medidas'], data['name_file'], data['tipo'], img_jinja, id_tipico)
+        },
+        failure: function (error) {
+        },
+    });
+}
 
 NavMenuTipicos(localStorage.getItem("screen_load") !== null?localStorage.getItem("screen_load"):'content_insert_blocks')

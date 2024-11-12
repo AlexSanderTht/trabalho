@@ -14,7 +14,7 @@
                     </div>
                     <!------------------ Fim Message ------------------>
                     <label class="mt-2 btn btn-primary rounded-pill text-white">
-                        <input multiple="multiple" accept=".dwg" class="hidden" type="file" id="arquivo_dwg_fixacao_forca" onchange="DropArquivosForcaControle('SUPORTE', '{% static 'DWG.png' %}')"/>
+                        <input multiple="multiple" accept=".dwg" class="hidden" type="file" id="arquivo_dwg_fixacao_forca" onchange="DropArquivosForcaControle('FIXACAO', '{% static 'DWG.png' %}')"/>
                         Upload
                     </label>
                 </div>
@@ -103,7 +103,7 @@
             <div class="col mt-5 ">
                 <div class="d-grid gap-2 float-right p-1">
                     <!--<button type="button" class="btn btn-outline-danger me-md-2" onclick="ClearDropzoneTalasChumbs('TALAS')">Limpar</button>-->
-                    <button type="button" class="btn btn-outline-success" onclick="SendFilesDwgForca('SUPORTE')">Salvar</button>
+                    <button type="button" class="btn btn-outline-success" onclick="SendFilesDwgForca('FIXACAO')">Salvar</button>
                     <input class="form-control form-control-sm" type="text" hidden id="fixacao_forca_exists_selected">
                 </div>
             </div>
@@ -111,14 +111,7 @@
         </div>
         <div class="col-xs-6 col-sm-6 col-md-6 col-lg-6 h-90 border-right">
           <div class="row">
-            <div class="col-xs-6 col-sm-6 col-md-6 col-lg-6">
-              <div class="text-center mt-2">
-                <h5>Visualização do Tipico</h5>
-              </div>
-              <div class="container-fluid w-100 h-100 p-0">
-                <img src="" id="img_dwg_fixacao_forca" class="shadow" style="width: 800px; height: 710px; border: 5px solid #333; border-radius: 20px;">
-              </div>
-            </div>
+
             <div class="col-xs-6 col-sm-6 col-md-6 col-lg-6">
           <div class="input-group mb-4 mt-5">
             <div class="search-box border border-secondary-subtle w-50 d-flex justify-content-center">
@@ -128,7 +121,7 @@
               </a>
             </div>
           </div>
-          <div class="box-scrollbar overflow_chrome overflow_firefox" style="max-height: 650px; max-width: 500px; overflow-x: hidden; border: 1px solid #ccc; padding: 10px;">
+          <div class="box-scrollbar overflow_chrome overflow_firefox" style="height: 630px; max-width: 500px; overflow-x: hidden; border: 1px solid #ccc; padding: 10px;">
             <div class="row justify-content-center" id="cards_files_talas">
               {% for id_tala, nome_tala in FixacaoForca.items %}
                 <div class="col-12" style="max-width: 300px;" onclick="ClickForcaMotoresExists({{id_tala}}, '{% static 'DWG.png' %}')" title="{{nome_tala}}">
@@ -146,6 +139,18 @@
             </div>
           </div>
         </div>
+
+
+
+        <div class="col-xs-6 col-sm-6 col-md-6 col-lg-6">
+              <div class="text-center mt-2">
+                <h5>Visualização do Tipico</h5>
+              </div>
+              <div class="container-fluid w-100 h-100 p-0">
+                <img src="" id="img_dwg_fixacao_forca" class="shadow" style="width: 800px; height: 710px; border: 5px solid #333; border-radius: 20px;">
+              </div>
+        </div>
+
   </div>
 </div>
 

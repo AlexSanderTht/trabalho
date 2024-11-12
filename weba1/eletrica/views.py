@@ -2310,7 +2310,7 @@ class GerenciarTipicos(View):
     def get(self, request):
         context = {'Blocos': {}, 'BandEletr': list(), 'Templates': {}, 'TALAS': {}, 'CHUMBADORES': {},
                    'GRUPOS_TEMPLATES': {}, 'GRUPOS_TEMPLATES_TALAS': {},  'BAND_ELET': {}, 'CHUMBS_UNIQ': {},
-                   'AlimentacaoEquipamentos': {}, 'FixacaoForca': {}}
+                   'AlimentacaoEquipamentos': {}, 'FixacaoForca': {}, 'SuporteForca': {}, 'DerivacaoForca': {}, 'AcessorioForca': {}, 'FixleitoForca': {}}
         for ObjBlock in TbBlocksTipicosInsercao.objects.all():
             context['Blocos'][ObjBlock.tb_blocks_in_bloco] = {}
             context['Blocos'][ObjBlock.tb_blocks_in_bloco]['id'] = ObjBlock.pk
@@ -2330,14 +2330,35 @@ class GerenciarTipicos(View):
             context['GRUPOS_TEMPLATES'][ObjGp.pk] = ObjGp.tb_gt_gp_nome + f' - (Tipo: {ObjGp.tb_gt_gp_tipo_grupo})'
         for ObjGp in TbGerenciarTipicosGrupos.objects.filter(tb_gt_gp_tipo_grupo='TALAS'):
             context['GRUPOS_TEMPLATES_TALAS'][ObjGp.pk] = ObjGp.tb_gt_gp_nome + f' - (Tipo: {ObjGp.tb_gt_gp_tipo_grupo})'
-        for ObjGp in TbGtFilesForca.objects.filter(tb_gfsf_tipo='FORCA'):
+        #########ALIMENTAÇÃO DE CARGAS #####################
+        for ObjGp in TbGtFilesForca.objects.filter(tb_gfsf_tipo='MOTOR'):
             nome_completo = ObjGp.tb_gfsf_nome
             codigo = nome_completo.split(" --- ")[0]
             context['AlimentacaoEquipamentos'][ObjGp.pk] = codigo
-        for ObjGp in TbGtFilesForca.objects.filter(tb_gfsf_tipo='SUPORTE'):
+        try:
+            for ObjGp in TbGtFilesForca.objects.filter(tb_gfsf_tipo='SUPORTE'):
+                nome_completo = ObjGp.tb_gfsf_nome
+                codigo = nome_completo.split(" --- ")[0]
+                context['SuporteForca'][ObjGp.pk] = codigo
+        except Exception as e:
+            print()
+        for ObjGp in TbGtFilesForca.objects.filter(tb_gfsf_tipo='FIXACAO'):
             nome_completo = ObjGp.tb_gfsf_nome
             codigo = nome_completo.split(" --- ")[0]
             context['FixacaoForca'][ObjGp.pk] = codigo
+        for ObjGp in TbGtFilesForca.objects.filter(tb_gfsf_tipo='DERIVACAO'):
+            nome_completo = ObjGp.tb_gfsf_nome
+            codigo = nome_completo.split(" --- ")[0]
+            context['DerivacaoForca'][ObjGp.pk] = codigo
+        for ObjGp in TbGtFilesForca.objects.filter(tb_gfsf_tipo='ACESSORIO'):
+            nome_completo = ObjGp.tb_gfsf_nome
+            codigo = nome_completo.split(" --- ")[0]
+            context['AcessorioForca'][ObjGp.pk] = codigo
+        for ObjGp in TbGtFilesForca.objects.filter(tb_gfsf_tipo='FIX LEITO'):
+            nome_completo = ObjGp.tb_gfsf_nome
+            codigo = nome_completo.split(" --- ")[0]
+            context['FixleitoForca'][ObjGp.pk] = codigo
+        #####################################################
         objs_chumbs = TbGtFilesTalasChumb.objects.filter(tb_gt_ftc_tipo__in=['CHUMBADORES'])
         if objs_chumbs.exists():
             name_chumbs = list(set([str(ospath.basename(i.tb_gt_ftc_dir_dwg)).split('_')[0] for i in objs_chumbs]))
@@ -2616,6 +2637,21 @@ class ControleTipicosForcaControle(View):
         message = register_new_item_tip_force_control(dict_request)
         return JsonResponse({'message': message})
 
+class ControleTipicosDerivacao(View):
+    def post(self, request):
+        dict_request = json.loads(request.POST.get('dict_request'))
+        QsetOs = TbOsProjeto.objects.get(tb_os_p_num=dict_request['OSA1PRO'])
+        os_id = QsetOs.pk
+        BuscaDerivacao = TbTipicoForcaTipoDerivacao.objects.filter(tb_tftd_id_os=os_id).first()
+        if BuscaDerivacao:
+            BuscaDerivacao.tb_tftd_posicao = dict_request['TIPO DERIVACAO']
+            BuscaDerivacao.save()
+            return JsonResponse({'message': 'Tipo de derivação alterada com sucesso!'})
+        else:
+            add_derivacao = TbTipicoForcaTipoDerivacao(tb_tftd_id_os=QsetOs, tb_tftd_posicao=dict_request['TIPO DERIVACAO'])
+            add_derivacao.save()
+            return JsonResponse({'message': 'Tipo de derivação salva com sucesso!'})
+
 
 class NextLevelControleTipicosForca(View):
     def get(self, request):
@@ -2647,6 +2683,7 @@ class OpcoesIniciaisConfigsAcessorios(View):
             condicao.tb_acessdiams_tip_tipoacessorio=IdAcessoriosOs
             condicao.tb_acessdiams_tip_eletr=IdDiamEletroduto
             condicao.tb_acessdiams_tip_furacao=IdDiamCaixa
+            condicao.save()
             lista_acessorios_cadastrados = funcao_exibe_cadastrados(dict_request['OS'])
             return JsonResponse({'STATUS': 'success', 'MENSAGEM': 'Diâmetros de acessório alterados com sucesso!', 'ACESSORIOS_CADASTRADOS': lista_acessorios_cadastrados})
         else:
@@ -3115,7 +3152,7 @@ class DwgsFixacaoInfraTipicosForca(View):
         area_id = TbArea.objects.filter(tb_area_nome=area, tb_area_id_os_p=os_id)
         #fixacao_infra_forca = [{'id_template': celula.pk, 'nome_template': celula.tb_gfsf_nome} for celula in TbGtFilesForca.objects.filter(tb_gfsf_tipo='SUPORTE')]
         fixacao_infra_forca = [{'id_template': 1, 'nome_template': 'A'}, {'id_template': 2, 'nome_template': 'B'}]
-        fixacao_infra_forca = [{'id_template':celula.pk, 'nome_template': celula.tb_gfsf_nome} for celula in TbGtFilesForca.objects.filter(tb_gfsf_tipo='FIXACAO PLANTA')]
+        fixacao_infra_forca = [{'id_template':celula.pk, 'nome_template': celula.tb_gfsf_nome} for celula in TbGtFilesForca.objects.filter(tb_gfsf_tipo='FIXACAO')]
         eqps_id = [celula.pk for celula in TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os_id)]
         codigos = [celula.tb_equipamento_tip_cod for celula in TbTipicosForcaEquipamentos.objects.filter(tb_equipamento_tip_eq__in=eqps_id)]
         acessorios_id = [celula.pk for celula in TbAcessorioEqp.objects.filter(tb_ace_eqp_id_eqp__in=eqps_id, tb_ace_eqp_id_acess_os=os_id)]
@@ -3389,13 +3426,12 @@ class GeraTipicosDocForcaControle(View):
 
     def post(self, request):
         #eletrica.add_a1_pro2.add_tipicos()
-        #file_xlsx = upload(request.FILES.get('FileRelatPDMS'))
-        #file_capa = upload(request.FILES.get('FileCapa'))
-        #file_logo = upload(request.FILES.get('FileLogo'))
+        file_capa = upload(request.FILES.get('FileCapaForca'))
+        file_logo = upload(request.FILES.get('FileLogoForca'))
 
         id_doc = request.POST.get('id_num_doc')
-        #task = gera_caderno_tipicos.delay(id_doc)
-        task = gera_caderno_tipicos(id_doc, debug=True)
+        #task = gera_caderno_tipicos.delay(id_doc, file_capa, file_logo)
+        task = gera_caderno_tipicos(id_doc, file_capa, file_logo, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -4447,9 +4483,15 @@ class GtTemplatesForca(View):
                 if os.path.basename(file) in list_names_files_front:
                     if file.is_file():
                         list_names_files_use.append(str(file))
-        #task = convert_dwgs_forca_in_images_and_register.delay(datas_forms, list_names_files_use)
-        task = convert_dwgs_forca_in_images_and_register(datas_forms, list_names_files_use, debug=True)
+        task = convert_dwgs_forca_in_images_and_register.delay(datas_forms, list_names_files_use)
+        #task = convert_dwgs_forca_in_images_and_register(datas_forms, list_names_files_use, debug=True)
         return JsonResponse({'task_id': task.id})
+
+
+class TemplatesBlocos(View):
+    def get(self, request):
+        print()
+        return JsonResponse({'return': f'Arquivo removido!!'})
 
     def delete(self, request, id_tipico):
         ObjForca = TbGtFilesForca.objects.get(pk=id_tipico)

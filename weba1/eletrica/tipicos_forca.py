@@ -2,7 +2,7 @@ from .models import *
 import pandas as pd
 import os
 from time import sleep
-from eletrica.add_classificacao_dte import funcao_cad_processa_dwg_acessorios, funcao_cad_processa_dwg_motor, funcao_cad_processa_dwg_pela_planta, funcao_exibe_tipico_acessorio, funcao_exibe_tipicos_motores, funcao_aux_cad_insere_dados_materiais_motores, funcao_exibe_tag_acess, funcao_exibe_tipicos_docs, funcao_exibe_tipicos_acessorios_motores, funcao_verificacao_equip, funcao_verificacao_acess, codigo_motor_ajuste_cabos, codigo_acessorios_ajuste_cabos
+from eletrica.add_classificacao_dte import funcao_cad_processa_dwg_acessorios, funcao_cad_processa_dwg_motor, funcao_cad_processa_dwg_pela_planta, funcao_exibe_tipico_acessorio, funcao_exibe_tipicos_motores, funcao_aux_cad_insere_dados_materiais_motores, funcao_exibe_tag_acess, funcao_exibe_tipicos_docs, funcao_exibe_tipicos_acessorios_motores, funcao_verificacao_equip, funcao_verificacao_acess, codigo_motor_ajuste_cabos, codigo_acessorios_ajuste_cabos, funcao_cad_processa_dwg_derivacoes, funcao_cad_processa_dwg_indices
 import win32com.client
 from eletrica.tipicos import CadControl
 from eletrica.add_a1_pro2 import funcao_aux_deletar_arquivos_bak
@@ -10,6 +10,7 @@ from a1hub.utils import create_path, zip_path
 from collections import defaultdict
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
+from .tipicos import copy_block
 
 def cadastrar_tipicos(dict_request):
     lista_tipicos = []
@@ -279,38 +280,52 @@ def cadastrar_tipicos_acessorios(dict_request):
             'lista_equipamentos_acessorios': []}
 
 @shared_task(bind=True, name='eletrica.gera_caderno_tipicos')
-def gera_caderno_tipicos(self, id_doc, debug=False):
-
+def gera_caderno_tipicos(self, id_doc, file_capa, file_logo, debug=False):
+    indice_lista = []
+    folha = 3
     ####### GERA EQUIPAMENTOS DE ALIMENTAÇÃO DE CARGAS ######
     if not debug:
         progress = ProgressRecorder(gera_caderno_tipicos)
-        progress.set_progress(1, 3, 'Gerando típicos para alimentação de equipamentos')
+        progress.set_progress(1, 6, 'Gerando típicos para alimentação de equipamentos')
     else:
         progress = False
     path_to_copy = create_path()
-    funcao_cad_processa_dwg_motor(id_doc, path_to_copy, progress)
+    #folha, indice_lista = funcao_cad_processa_dwg_motor(id_doc, path_to_copy, file_logo, folha, indice_lista, progress)
+
+    ####### CAPA ######
+    nome_arquivo = TbDocumentosDetalhesTipicos.objects.get(pk=id_doc).tb_doc_dt_num_cliente
+    nome_capa = str(nome_arquivo) + ' - F1'
+    new_path_capa = copy_block(file_capa, nome_capa + '.dwg', path_to_copy)
+
+    ####### GERA ACESSORIOS DE ALIMENTAÇÃO DE CARGAS ######
+    if not debug:
+        progress.set_progress(2, 6, 'Gerando típicos para alimentação de acessórios')
+
+    folha, indice_lista = funcao_cad_processa_dwg_acessorios(id_doc, path_to_copy, file_logo, folha, indice_lista, progress)
 
 
     ####### GERA ACESSORIOS DE ALIMENTAÇÃO DE CARGAS ######
     if not debug:
-        progress.set_progress(2, 3, 'Gerando típicos para alimentação de acessórios')
+        progress.set_progress(3, 6, 'Gerando típicos para alimentação de acessórios')
 
-    funcao_cad_processa_dwg_acessorios(id_doc, path_to_copy, progress)
+    folha, indice_lista = funcao_cad_processa_dwg_derivacoes(id_doc, path_to_copy, file_logo, folha, indice_lista, progress)
 
 
     ####### GERA FIXACOES E SUPORTES PELA PLANTA ######
     if not debug:
-        progress.set_progress(2, 3, 'Gerando típicos para fixações e suportes')
-    funcao_cad_processa_dwg_pela_planta(id_doc, path_to_copy, progress)
+        progress.set_progress(4, 6, 'Gerando típicos para fixações e suportes')
+    folha, indice_lista = funcao_cad_processa_dwg_pela_planta(id_doc, path_to_copy, file_logo, folha, indice_lista, progress)
 
-
-
+    ####### GERA INDICES ######
+    if not debug:
+        progress.set_progress(5, 6, 'Gerando típicos para os índices')
+    funcao_cad_processa_dwg_indices(id_doc, path_to_copy, file_logo, indice_lista, progress)
 
     funcao_aux_deletar_arquivos_bak(path_to_copy)
 
 
     if not debug:
-        progress.set_progress(3, 3, 'Concluído!')
+        progress.set_progress(6, 6, 'Concluído!')
     return zip_path(path_to_copy)
 
 

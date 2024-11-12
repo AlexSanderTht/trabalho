@@ -1766,7 +1766,10 @@ def convert_dwgs_forca_in_images_and_register(self, datas_forms, list_files, deb
         progress.set_progress(1, 1, 'Preparando diretórios!!')
     if not os.path.exists(dir_path_gerenciar_tipicos):
         os.mkdir(dir_path_gerenciar_tipicos)
-    path_talas_chumbs = os.path.join(dir_path_gerenciar_tipicos, datas_forms['pasta_destino'])
+    path_talas_chumbs = os.path.join(dir_path_gerenciar_tipicos, 'ALIMENTACAO CARGAS')
+    if not os.path.exists(path_talas_chumbs):
+        os.mkdir(path_talas_chumbs)
+    path_talas_chumbs = os.path.join(path_talas_chumbs, datas_forms['pasta_destino'])
     if not os.path.exists(path_talas_chumbs):
         os.mkdir(path_talas_chumbs)
     for index, file in enumerate(list_files):
@@ -1779,8 +1782,10 @@ def convert_dwgs_forca_in_images_and_register(self, datas_forms, list_files, deb
         dir_img = convert_pdf_to_png(list_of_pdf, path_talas_chumbs)
         ObjForca = TbGtFilesForca() if not datas_forms['id_file_selected'] else TbGtFilesForca.objects.get(pk=datas_forms['id_file_selected'])
 
-        tipo_tala_chumbs = datas_forms['tipo_tipico']
-        ObjForca.tb_gfsf_nome = datas_forms['names_files'][index]
+        nome_arquivo = os.path.basename(new_dir_file)
+        nome_arquivo = nome_arquivo.replace(".dwg", "")
+
+        ObjForca.tb_gfsf_nome = nome_arquivo
         ObjForca.tb_gfsf_tipo = datas_forms['tipo_tipico']
         ObjForca.tb_gfsf_dir_dwg = new_dir_file
         ObjForca.tb_gfsf_img_dwg = dir_img
@@ -1824,29 +1829,44 @@ def gera_pdf_dwg_forca(dwg):
         path: caminho do arquivo convertido
         '': Erro de conversão
     """
-    dsapp = Dispatch('DraftSight.Application', pythoncom.CoInitialize()) #Abre o Draft Sight
+    dsapp = Dispatch('DraftSight.Application', pythoncom.CoInitialize())  # Abre o DraftSight
 
     try:
         pdf = dwg.replace('.dwg', ".pdf")
         dsdoc = dsapp.OpenDocument2(dwg, 0, 0)  # Default, Default.
 
         # Configuração de impressão para a área do Model
-        #dados_extraidos = funcao_aux_extrair_dados_draftsight(dsdoc, {'Titulo_tipico': ['CODIGO', 'DESCRICAO_2']})
         settings = dsapp.GetPrintManager()
+
+        # Reseta a impressora para evitar cache de configuração
+        settings.Printer = ''
         settings.Printer = 'PDF'
+
+        # Configurações de qualidade e papel
         settings.Quality = 2  # Qualidade 300dpi
-        settings.PaperSize = 'ISO_expand_A4_(210.00_x_297.00_MM)'
-        settings.SetPrintMargins(2, 2, 2, 2)  # Margens em mm
+        #settings.PaperSize = 'ISO_A4 (210.00 x 297.00 MM)'
+        settings.SetPrintMargins(0, 0, 0, 0)  # Margens em mm
+
+        # Configura a orientação para retrato (0) ou paisagem (1)
         settings.Orientation = 1  # 0 para retrato, 1 para paisagem
-        settings.SetPrintRange(2, '', False, 0, 0, 210, 297)  # Define a área de impressão para o Model
+        print(f"Orientação configurada para: {settings.Orientation}")
+
+        # Define a área de impressão para o Model
+        settings.SetPrintRange(0, '', False, 0, 0, 210, 297)
         settings.ScaleToFit = True
-        settings.PrintOnCenter = True
-        settings.PrintSheetLast = True
-        settings.HideGeometryOnSheet = False
-        settings.PrintOut(1, pdf)  # Realiza a impressão para o PDF
+        settings.PrintOnCenter = False
+        #settings.PrintSheetLast = True
+        #settings.HideGeometryOnSheet = False
+
+        # Imprime para o PDF
+        print(f"Arquivo: {dwg}, Impressora: {settings.Printer}, Orientação: {settings.Orientation}")
+        settings.PrintOut(1, pdf)
+
     except Exception as e:
-        print()
-    # Fecha todos os documentos que tem o mesmo nome básico.
+        print("Erro durante a conversão:", e)
+        return ''  # Retorna string vazia em caso de erro
+
+    # Fecha todos os documentos que têm o mesmo nome básico.
     time_close = time()
     done = False
 
@@ -1860,7 +1880,6 @@ def gera_pdf_dwg_forca(dwg):
             doc_list = [doc_list]
         for close_this in doc_list:
             for c in close_this[::-1]:
-                # print(c.GetPathName())
                 if c.GetPathName():
                     if os.path.basename(dwg) in c.GetPathName():
                         dsapp.CloseDocument(c.GetPathName(), False)
