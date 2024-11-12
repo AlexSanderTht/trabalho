@@ -1,4 +1,7 @@
 {% load static %}
+{% load poll_extras %}
+{% verify_tool as user_info %}
+
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 <link href="{% static 'css/pagination.min.css' %} " rel="stylesheet"/>
 <style>
@@ -87,7 +90,7 @@
 
 </style>
 
-<div class="pos-f-t position-absolute bordas"  style="width: 28rem; right: 5%; z-index: 1;">
+<div class="pos-f-t position-absolute bordas"  style="width: 30rem; right: 5%; z-index: 1;">
     {% csrf_token %}
     <div class="collapse" id="navbarToggleExternalContent">
         <div class="color_card_notification px-4 border-bottom border-secondary">
@@ -103,27 +106,25 @@
                 </div><!---------------- Fim Cabeçalho ---------------->
 
                 <!---------------- Início Lista de tasks ---------------->
-                <div id="list_tasks_user"></div>
+                    <div style="height:300px; overflow-y:scroll" id="list_tasks_user" class="overflow-auto">
 
+                    </div>
                 <!---------------- Início Barra de Navegação ---------------->
                 <div id="pagination-container"></div>
 
-                <button id="stop_load_task" style="right: -1%; bottom: 10px; outline: none;" title="Parar carregamento" class="position-absolute border border-white bg-danger text-white rounded-pill py-1 px-2">
-                    <i class="fa-regular fa-circle-stop"></i> Parar
-                </button>
             </div><!---------------- Fim card de tasks ---------------->
          </div>
     </div>
     <nav class="navbar navbar-dark color_card_notification border_bottom">
         <!---------------- Botão navbar de histórico de tasks ---------------->
         <a class="navbar-toggler text-white border-0 w-100 text-center d-flex align-items-center" type="button" data-toggle="collapse" data-target="#navbarToggleExternalContent" aria-controls="navbarToggleExternalContent" aria-expanded="false" aria-label="Toggle navigation">
-            <i class="fa-solid fa-bell fa-sm pr-3"></i><small class="font_size_0_8">Histórico de tasks</small>
+            <i class="fa-solid fa-bell fa-sm pr-3"></i><small class="font_size_0_8" id="tasks_number">Fila de Task: n° 0</small>
         </a><!---------------- Fim Botão navbar de histórico de tasks ---------------->
 
         <!---------------- Animação de Loading ---------------->
         <div id="loader_task_ctrl_user" class="loader_task_notify position-absolute my-auto" style="right: 5%; top: 35%;"></div>
 
-        <small id="last_time_update" onclick="forceFindTasks()" title="Clique para buscar as tasks!" class="position-absolute my-auto text-white" style="right: 10%; top: 25%; opacity: 0.8"></small>
+        <small id="last_time_update" title="Clique para buscar as tasks!" class="position-absolute my-auto text-white" style="right: 10%; top: 25%; opacity: 0.8"></small>
 
         <!---------------- Animação de notificação ---------------->
         <div id="notification_task_ctrl_user" class="lds-ripple position-absolute" style="left: -1%; top: -50%;">
@@ -135,216 +136,332 @@
 </div>
 <script src="{% static 'js/pagination.js' %}"></script>
 <script>
-    //--------------------- Função atualiza quantidade de cards ---------------------//
-    $(document).ready(function() {
-        // Selecionar o botão pelo seu ID
-        const btnCtrl = document.getElementById('stop_load_task');
-        let ctrl = 0;
+    const csrf_ = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    const user_id = JSON.parse('{{user_info.id_user}}');
+    let id_for_request = user_id
+    // let ws_t
+    // let ws
+    // initializeWebSocket(user_id);
+    // initializeWebSocketTaskResult();
+    let list_tasks_update_user = []
+    let list_tasks_ids = []
 
-        // Adiciona evento de clique ao botão
-        btnCtrl.addEventListener('click', function() {
-            // Verifica o estado atual do contador e atualizar o valor de ctrl
-            ctrl = ctrl === 0 ? 1 : 0;
+    // tentativa de implementar websocket, comentado para tentar colocar em produção em um momento mais oportuno
+    // setInterval(function() {
+    //     if (ws.readyState === WebSocket.OPEN) {
+    //         ws.send(JSON.stringify({ }));
+    //     }
+    // }, 8000);
+    //
+    // setInterval(function() {
+    //     if (ws_t.readyState === WebSocket.OPEN) {
+    //         ws_t.send(JSON.stringify({'task_ids': list_tasks_ids}))
+    //     }
+    // },6000);
+    //
+    // setInterval(function(){
+    //     if(ws_t.readyState === WebSocket.CLOSED){
+    //         initializeWebSocketTaskResult()
+    //     }
+    //     if(ws.readyState === WebSocket.CLOSED){
+    //         initializeWebSocket(user_id)
+    //     }
+    // }
+    // ,20000);
 
-            if (btnCtrl.classList.contains("bg-danger")) {
-                btnCtrl.classList.remove("bg-danger");
-                btnCtrl.classList.add("bg-primary");
-                btnCtrl.innerHTML = `<i class="fa-regular fa-circle-play"></i> Continuar`;
-            } else {
-                btnCtrl.classList.remove("bg-primary");
-                btnCtrl.classList.add("bg-danger");
-                btnCtrl.innerHTML = `<i class="fa-regular fa-circle-stop"></i> Parar`;
-            }
-        });
+    setInterval(async function() {
+        try {
+            const response = await fetch(`/app/tasks/${id_for_request}/`);
+            if (response.ok) {
+                const taskListData = await response.json();
+                // const data = JSON.parse(taskListData);
+                // console.log(taskListData)
 
-        // Busca horário da última task a cada segundo
-        setInterval(function() {
-            if (ctrl === 0) {
-                findLastTimeTasks();
-            }
-        }, 1000);
+                let html
+                let father_tasks = document.getElementById('list_tasks_user')
+                let back_ground_style
+                let border_style
+                taskListData.tasks.forEach(task => {
+                    if( document.getElementById(`${task.result}`) === null){
+                        if(task.status === 'SUCCESS'){
+                            back_ground_style = 'text-success border-success'
+                        }else if(task.status === 'FAILURE'){
+                            back_ground_style = 'text-danger border-danger'
+                        }else if(task.status === 'REVOKED'){
+                            back_ground_style = 'text-muted border-muted'
+                        }else{
+                            back_ground_style = 'text-warning border-warning'
+                        }
 
-        // Busca Tasks ao carregar a página
-        findTasks()
+                        html = `<div id="${task.result}" class="card-body bg-white rounded p-2 mb-1 d-flex justify-content-between">
+                                    <div class="accordion w-100" id="accordion_task_${task.result}">
+                                        <div class="card border-0 mb-0">
+                                            <div class="card-header text-truncate border-0 p-0" id="heading_three_${task.result}">
+                                                <h6 class="mb-0">
+                                                    <button class="btn btn-link bg-white collapsed py-0 w-100 text-left" type="button" data-toggle="collapse" data-target="#collapse_task_${task.result}" aria-expanded="false" aria-controls="collapse_task_${task.result}">
+                                                        <dd class="mb-0 text-secondary text-truncate font_size_0_8 my-auto" title="${task.name}">
+                                                            <b>${task.name}</b>
+                                                        </dd>
+                                                    </button>
+                                                </h6>
+                                            </div>
+                                            <small class=" ml-2 ">
+                                                <div class="progress my-auto col-8">
+                                                    <div id="progress-bar-${task.result}" class="progress-bar" role="progressbar" style="width: 0%" aria-valuenow="" aria-valuemin="0" aria-valuemax="100">0%</div>
+                                                </div>
+                                            </small>
+                                            <small class="text-secondary ml-1">Date: <b>(${task.date_c}) - ${task.per_name}</b></small>
+                                            <button title="Status task" style="right: 5px;" class="border ${back_ground_style} align-middle rounded-pill px-2 position-absolute">
+                                                 ${task.status}
+                                            </button>
+                                            <button title="Status task" style="right: 5px; top: 27px" class="text-success border border-success align-middle rounded-pill px-2 position-absolute" onclick="downloadTaskFile('${task.result}')">
+                                                <i class="fa-solid fa-download pb-1 ml-1"></i> Baixar
+                                            </button>
+                                            <button hidden title="Status task" style="right: 5px; top: 55px" class="text-danger border border-danger align-middle rounded-pill px-2 position-absolute" onclick="revokeTask('${task.result}')">
+                                                <i class="fa-solid fa-circle-stop pb-1 ml-1"></i> Parar Task
+                                            </button>
 
-        // Exibe/Oculta botão
-        showStopButton()
+                                        </div>
+                                    </div>
+                                </div>
+                                   `;
 
-        // Intervalo de 3 seg. para verificação de tasks
-        setInterval(function() {
-            // Obtem o tempo atual
-            let now = new Date();
-
-            // Obtem a string de tempo fornecida
-            let timeString = $('#last_time_update')[0].innerHTML;
-
-            // Exibe/Oculta botão
-            showStopButton()
-
-            if (timeString !== '') {
-                // Separa a string em horas, minutos e segundos
-                let timeParts = timeString.split(':');
-                let hours = parseInt(timeParts[0].split(' ')[1]);
-                let minutes = parseInt(timeParts[1]);
-                let seconds = parseInt(timeParts[2]);
-                let dataAtual = now.toLocaleDateString('pt-br')
-
-                // Pega o texto do botão de filtro
-                let buttonFilter = document.getElementById('filter_tasks').innerText
-
-                // Verificar se a string representa a data atual
-                if (timeString.split(' ')[0] === dataAtual || buttonFilter.includes('Todas')) {
-                    // Criar um novo objeto de data com o tempo atual e a data de hoje
-                    let dateTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes, seconds);
-
-                    // Calcular a diferença em minutos
-                    let diffInMinutes = Math.floor((now - dateTime) / (1000 * 60));
-
-                    // Verificar se a diferença é menor que 60 minutos
-                    if ((diffInMinutes >= 0 && diffInMinutes <= 60 && ctrl === 0) || (buttonFilter.includes('Todas') && ctrl === 0)) {
-                        // Exibe as animações de pesquisa e load
-                        document.getElementById('loader_task_ctrl_user').hidden = false
-                        document.getElementById('notification_task_ctrl_user').hidden = false
-
-                        // Busca tasks por usuário
-                        findTasks()
+                        father_tasks.insertAdjacentHTML('afterbegin', html)
                     }
-                }
+                    list_tasks_update_user.push(task)
+                    list_tasks_ids.push(task.result)
+                });
+                // document.getElementById('tasks_number').innerHTML =  `Fila de Task: n° ${data.qtd_tasks}`
+                // Update your UI with taskListData
+            } else {
+                console.error("Failed to fetch task list.");
             }
-        }, 3000);
-    });
-
-    //--------------------- Atualiza botão de filtro ---------------------//
-    var button = document.getElementById('filter_tasks');
-    button.addEventListener('click', function() {
-        var button = document.getElementById('filter_tasks');
-
-        // Remove a classe de animação anterior
-        button.classList.remove('animate__flipInY');
-
-        // Toggle entre as classes e o conteúdo
-        if (button.classList.contains('btn-outline-light')) {
-            button.classList.remove('btn-outline-light');
-            button.classList.add('btn-primary');
-            button.innerHTML = '<i class="fa-solid fa-users-line"></i> Todas tasks';
-        } else {
-            button.classList.remove('btn-primary');
-            button.classList.add('btn-outline-light');
-            button.innerHTML = '<i class="fa-solid fa-person-walking-luggage"></i> Minhas tasks';
+        } catch (error) {
+            console.error("Error fetching task list:", error);
         }
-        // Adiciona a classe de animação após um pequeno intervalo para garantir a remoção da classe anterior
-        setTimeout(function() {
-            button.classList.add('animate__flipInY');
-        }, 10);
-    });
+    }, 8000);  // Poll every 8 seconds
 
-    // Remove a classe de animação após a conclusão da animação
-    button.addEventListener('animationend', function() {
-        button.classList.remove('animate__flipInY');
-    });
 
-    //--------------------- Função Exibe/Oculta botão ---------------------//
-    function showStopButton() {
-        const listTasksUser = document.getElementById('list_tasks_user');
-        const btnCtrl = document.getElementById('stop_load_task');
+    setInterval(async function() {
+        try {
+            const response = await fetch(`/app/task-results/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrf_,
+                    'Content-Type': 'application/json',
+                },
+                dataType: 'json',
+                body: JSON.stringify({ 'task_ids': list_tasks_ids })
+            });
+            if (response.ok) {
+                const taskResultData = await response.json();
+                taskResultData.tasks.forEach(task => {
+                    const progress = task.progress || 0;
+                    updateTaskProgress(task.id, progress, task.status);
+                });
+                document.getElementById('tasks_number').innerHTML =  `Fila de Task: n° ${taskResultData.qtd_tasks}`
 
-        // Verifica se a lista de tarefas está vazia
-        if (listTasksUser.childElementCount === 0) {
-            btnCtrl.hidden = true; // Oculta o botão se a lista estiver vazia
-        } else {
-            btnCtrl.hidden = false; // Mostra o botão se a lista tiver itens
+                // Update your UI with taskResultData
+            } else {
+                console.error("Failed to fetch task results.");
+            }
+        } catch (error) {
+            console.error("Error fetching task results:", error);
+        }
+    }, 6000);  // Poll every 6 seconds
+
+
+    setInterval(verifySession, 5 * 60 * 1000); // verifica a seção a cada 5 minutos
+
+    function updateTaskProgress(taskId, progress, status) {
+        const taskItem = document.getElementById(`progress-bar-${taskId}`);
+        if (taskItem) {
+            taskItem.style.width = `${progress}%`;
+            taskItem.setAttribute("aria-valuenow", progress);
+            taskItem.textContent = `${progress}% - ${status}`;
+            taskItem.style.backgroundColor = "blue";
+            if (status === 'SUCCESS') {
+                taskItem.style.backgroundColor = "green";
+                taskItem.style.width = `100%`;
+                taskItem.textContent = `100% - ${status}`
+            } else if (status === 'FAILURE') {
+                taskItem.style.width = `100%`;
+                taskItem.textContent = `100% - ${status}`
+                taskItem.style.backgroundColor = "purple"
+            }else if (status === 'REVOKED') {
+                taskItem.style.width = `100%`;
+                taskItem.textContent = `100% - ${status}`
+                taskItem.style.backgroundColor = "gray"
+            }
         }
     }
 
-    //--------------------- Função ajax para cadastrar novo item ---------------------//
-    function findLastTimeTasks() {
-        let text_button = document.getElementById('filter_tasks').innerText
-        $.ajax({
-            url: "/app/a1hub/TaskHitoric/", // Caminho do Ajax
-            method: "GET", // http method
-            // headers:{'X-CSRFToken':document.getElementsByName('csrfmiddlewaretoken')[0].value},
-            dataType: "json",
-            data: {'filter_tasks': text_button}, // Envia form pela solicitação do GET
-            success: function (result) {
-                // Atualiza Datetime last update
-                $('#last_time_update')[0].innerHTML = result['last_result'];
-            },
-            failure: function () {
-                // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
-                swalAlert(false, 'Algo deu errado ao buscar códigos! verifique e tente novamente.', 'error', false)
-            }
-        })
+    function initializeWebSocketTaskResult(){
+        const protocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
+        let host = window.location.host;
+        let port = ':8001';
+        console.log(host)
+        if (host === 'localhost:8000'){
+
+            host = 'localhost';
+        }
+        ws_t = new WebSocket(`${protocol}${host}${port}/ws/task-progress/`);
+
+        ws_t.onmessage = function(event) {
+            const data = JSON.parse(event.data);
+            data.tasks.forEach(task => {
+                const progress = task.progress || 0;
+                updateTaskProgress(task.id, progress, task.status);
+            });
+            document.getElementById('tasks_number').innerHTML =  `Fila de Task: n° ${data.qtd_tasks}`
+        };
+        ws_t.onerror = function(error) {
+            console.error("WebSocket Taks error:", error);
+        };
+
+        ws_t.onclose = function() {
+            console.log("WebSocket Taks connection closed");
+        };
+
+        ws_t.onopen = function () {
+            console.log("WebSocket Taks Opened")
+        }
     }
 
-    //--------------------- Função ajax para cadastrar novo item ---------------------//
-    function findTasks() {
-        let text_button = document.getElementById('filter_tasks').innerText
 
-        $.ajax({
-            url: "/app/a1hub/TaskHitoric/", // Caminho do Ajax
-            method: "POST", // http method
-            headers:{'X-CSRFToken':document.getElementsByName('csrfmiddlewaretoken')[0].value},
-            dataType: "json",
-            data: {'filter_tasks': text_button}, // Envia form pela solicitação do POST
-            success: function (result) {
-                if (typeof result['data'] === 'object') {
-                    // Aplica paginação na lista de tasks
-                    paginationListTask(result['data'])
-                } else {
-                    // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
-                    swalAlert(false, result['data'], 'error', false)
+    function initializeWebSocket(person_id) {
+        const protocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
+        let host = window.location.host;
+        let port = ':8001';
+        console.log(host)
+        if (host === 'localhost:8000'){
+
+            host = 'localhost'
+        }
+        // Close any existing WebSocket connection
+        if (ws) {
+            ws.close();
+        }
+
+        // Initialize the WebSocket with the new person_id
+        ws = new WebSocket(`${protocol}${host}${port}/ws/task-list/${person_id}/`);
+
+        // Set up WebSocket event handlers
+        ws.onopen = function() {
+            console.log(`WebSocket connection established for person_id: ${person_id}`);
+        };
+
+        ws.onmessage = function(event) {
+            const data = JSON.parse(event.data);
+            list_tasks_update_user
+            list_tasks_update_user.length = 0
+            list_tasks_ids
+            list_tasks_ids.length = 0
+            let html
+            let father_tasks = document.getElementById('list_tasks_user')
+            let back_ground_style
+            let border_style
+            data.tasks.forEach(task => {
+                if( document.getElementById(`${task.result}`) === null){
+                    if(task.status === 'SUCCESS'){
+                        back_ground_style = 'text-success border-success'
+                    }else if(task.status === 'FAILURE'){
+                        back_ground_style = 'text-danger border-danger'
+                    }else if(task.status === 'REVOKED'){
+                        back_ground_style = 'text-muted border-muted'
+                    }else{
+                        back_ground_style = 'text-warning border-warning'
+                    }
+
+                    html = `<div id="${task.result}" class="card-body bg-white rounded p-2 mb-1 d-flex justify-content-between">
+                                <div class="accordion w-100" id="accordion_task_${task.result}">
+                                    <div class="card border-0 mb-0">
+                                        <div class="card-header text-truncate border-0 p-0" id="heading_three_${task.result}">
+                                            <h6 class="mb-0">
+                                                <button class="btn btn-link bg-white collapsed py-0 w-100 text-left" type="button" data-toggle="collapse" data-target="#collapse_task_${task.result}" aria-expanded="false" aria-controls="collapse_task_${task.result}">
+                                                    <dd class="mb-0 text-secondary text-truncate font_size_0_8 my-auto" title="${task.name}">
+                                                        <b>${task.name}</b>
+                                                    </dd>
+                                                </button>
+                                            </h6>
+                                        </div>
+                                        <small class=" ml-2 ">
+                                            <div class="progress my-auto col-8">
+                                                <div id="progress-bar-${task.result}" class="progress-bar" role="progressbar" style="width: 0%" aria-valuenow="" aria-valuemin="0" aria-valuemax="100">0%</div>
+                                            </div>
+                                        </small>
+                                        <small class="text-secondary ml-1">Date: <b>(${task.date_c}) - ${task.per_name}</b></small>
+                                        <button title="Status task" style="right: 5px;" class="border ${back_ground_style} align-middle rounded-pill px-2 position-absolute">
+                                             ${task.status}
+                                        </button>
+                                        <button title="Status task" style="right: 5px; top: 27px" class="text-success border border-success align-middle rounded-pill px-2 position-absolute" onclick="downloadTaskFile('${task.result}')">
+                                            <i class="fa-solid fa-download pb-1 ml-1"></i> Baixar
+                                        </button>
+                                        <button hidden title="Status task" style="right: 5px; top: 55px" class="text-danger border border-danger align-middle rounded-pill px-2 position-absolute" onclick="revokeTask('${task.result}')">
+                                            <i class="fa-solid fa-circle-stop pb-1 ml-1"></i> Parar Task
+                                        </button>
+
+                                    </div>
+                                </div>
+                            </div>
+                               `;
+
+                    father_tasks.insertAdjacentHTML('afterbegin', html)
                 }
-            },
-            failure: function () {
-                // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
-                swalAlert(false, 'Algo deu errado ao buscar códigos! verifique e tente novamente.', 'error', false)
-            }
-        })
+                list_tasks_update_user.push(task)
+                list_tasks_ids.push(task.result)
+            });
+        };
+
+        ws.onerror = function(error) {
+            console.error("WebSocket error:", error);
+        };
+
+        ws.onclose = function() {
+            console.log("WebSocket connection closed");
+        };
     }
+    function openInNewTab(url) {
+        let link = document.createElement("a");
+        link.download = 'File'; // <- name instead of 'name'
+        link.href = url;
+        link.click();
+        link.remove();
 
-    function forceFindTasks() {
-        // Exibe as animações de pesquisa e load
-        document.getElementById('loader_task_ctrl_user').hidden = false
-        document.getElementById('notification_task_ctrl_user').hidden = false
-        findTasks()
     }
-
-    // --------------------- Aplica paginação as tasks ---------------------//
-    function paginationListTask(result) {
-        $('#pagination-container').pagination({
-            dataSource: result, // Substitua por sua fonte de dados real
-            pageSize: 5, // Quantidade de cards exibidos por página
-            autoHidePrevious: true,
-            autoHideNext: true,
-            prevText: 'Previous',
-            nextText: 'Next',
-            callback: function (data, pagination) {
-                var container = $('#list_tasks_user');
-
-                // Limpa o campo dos cartões primeiramente
-                container.empty();
-
-                // Preenche todos os cartões
-                let html = templateCardsTasks(data);
-                container.html(html);
+    function downloadTaskFile(taskId) {
+        const protocol = window.location.protocol
+        // Perform a HEAD request to check if the file is available
+        $.ajax({
+            url: `/app/a1hub/download/${taskId}/`,
+            type: 'HEAD',  // Using HEAD to check availability
+            method: "GET",
+            success: function() {
+                // If the file exists, trigger the download by navigating to the URL
+                openInNewTab(`${protocol}//${window.location.host}/app/a1hub/download/${taskId}/`);
             },
-            afterRender: function () {
-                $('#pagination-container li.paginationjs-prev').find('a').addClass('px-2 text-primary font_size_0_8 bg-transparent');
-                $('#pagination-container li.paginationjs-page').find('a').addClass('text-primary font_size_0_8 bg-transparent');
-                $('#pagination-container li.paginationjs-next').find('a').addClass('px-2 text-primary font_size_0_8 bg-transparent');
-                $('#pagination-container div.paginationjs').addClass('d-flex justify-content-start my-2 ');
-                $('#pagination-container div.paginationjs').find('ul').addClass('pagination pagination-sm justify-content-start');
+            error: function() {
+                swalAlert("Atenção!", 'Arquivo não encontrado', 'error', false);
             }
         });
-
-        // Esconde as animações de pesquisa e load
-        setTimeout(function () {
-            document.getElementById('loader_task_ctrl_user').hidden = true
-            document.getElementById('notification_task_ctrl_user').hidden = true
-        }, 1500);
     }
 
-    // --------------------- Alert para notificar usuario ---------------------//
+    function revokeTask(taskId) {
+        $.ajax({
+            url: `/app/a1hub/revoke-task/${taskId}/`,  // URL for the centralized revocation view
+            type: 'HEAD',
+            method: "GET",
+            success: function(response) {
+                swalAlert("Atenção!", response.message, 'error', false);
+            },
+            error: function(xhr) {
+                const response = xhr.responseJSON;
+                swalAlert("Atenção!", response ? response.message : "Error revoking task.",  response ? response.status: 'error', false);
+            }
+        });
+    }
+
+  // --------------------- Alert para notificar usuario ---------------------//
     function swalAlert(titulo, texto, icone_img, btn){
         swal({
             title: titulo,
@@ -359,216 +476,58 @@
         $('div.swal-footer').addClass('d-flex justify-content-center')
     }
 
-    // --------------------- Função para atualizar a página ---------------------//
-    function templateCardsTasks(data) {
-        // Cria template HTML
-        let template_html = '';
+    var button = document.getElementById('filter_tasks');
+    button.addEventListener('click', function() {
+        var button = document.getElementById('filter_tasks');
 
-        // Percorre cada array do objeto
-        data.forEach(function (array, index) {
-            let primeiroItem = array[0];
-            let segundoItem = array[1];
-            let status = array[2];
-            let terceiroItem = array[2].charAt(0).toUpperCase() + array[2].substring(1).toLowerCase();
-            let quartoItem = array[3];
-            let quintoItem = array[4];
-            let setimoItem = array[6];
-            let html = '';
-            let htmlQuintoItem = '';
+        // Remove a classe de animação anterior
+        button.classList.remove('animate__flipInY');
 
-            // Converter a string para um objeto JSON e primeira letra pra maiúsculo
-            quartoItem = JSON.parse(quartoItem);
-            setimoItem = setimoItem.replace(/\b\w/g, function (match) {return match.toUpperCase();});
+        // Toggle entre as classes e o conteúdo
+        if (button.classList.contains('btn-outline-light')) {
+            button.classList.remove('btn-outline-light');
+            button.classList.add('btn-primary');
+            button.innerHTML = '<i class="fa-solid fa-users-line"></i> Todas tasks';
+            document.getElementById('list_tasks_user').innerHTML = ''
+            // initializeWebSocket(0)
+            id_for_request = 0
 
-            if (quintoItem === true) {
-                htmlQuintoItem = `<button class="btn btn-sm btn-outline-success py-0 rounded-pill" onclick='downloadFileTaskHistoric("${array[5]}")'><i class="fa-solid fa-download pb-1"></i> Baixar</button>`
-            } else {
-                htmlQuintoItem = ''
-            }
+        } else {
+            button.classList.remove('btn-primary');
+            button.classList.add('btn-outline-light');
+            button.innerHTML = '<i class="fa-solid fa-person-walking-luggage"></i> Minhas tasks';
+            document.getElementById('list_tasks_user').innerHTML = ''
+            // initializeWebSocket(user_id)
+            id_for_request = user_id
+        }
+        // Adiciona a classe de animação após um pequeno intervalo para garantir a remoção da classe anterior
+        setTimeout(function() {
+            button.classList.add('animate__flipInY');
+        }, 10);
+    });
 
-            // Verifica se o segundo item é 'FAILURE'
-            if (status === 'FAILURE') {
-                // HTML para falha
-                html = `<div class="card-body bg-white rounded p-2 mb-1 d-flex justify-content-between">
-                            <div class="accordion w-100" id="accordion_task_${index}">
-                                <div class="card border-0 mb-0">
-                                    <div class="card-header text-truncate border-0 p-0" id="heading_three_${index}">
-                                        <h6 class="mb-0">
-                                            <button class="btn btn-link bg-white collapsed py-0 w-100 text-left" type="button" data-toggle="collapse" data-target="#collapse_task_${index}" aria-expanded="false" aria-controls="collapse_task_${index}">
-                                            <dd class="mb-0 text-secondary text-truncate font_size_0_8" title="${primeiroItem}">${primeiroItem}</dd>
-                                            </button>
-                                        </h6>
-                                    </div>
-                           `;
+    // Remove a classe de animação após a conclusão da animação
+    button.addEventListener('animationend', function() {
+        button.classList.remove('animate__flipInY');
+    });
 
-                if (quartoItem) {
-                    // Verifica quais parametros foram passado no quartoItem;
-                    // se o quartoItem for uma string ele recebe ele mesmo,
-                    // se não, acessa o primeiro item da array.
-                    if (typeof(quartoItem) !== 'string') {
-                        let key_response = 'exc_message' in quartoItem ? 'exc_message' : Object.keys(quartoItem)[0]
-                        let value_response = quartoItem[key_response]
-                        quartoItem = typeof(value_response) !== 'string' ? value_response[0] : value_response;
-                    }
+    async function verifySession() {
+    try {
+        const response = await fetch('/check-session/');
+        if (!response.ok) {
+            throw new Error('Network response was not ok');
+        }
 
-                    html += `<div id="collapse_task_${index}" class="collapse" aria-labelledby="heading_three_${index}"
-                         data-parent="#accordion_task_${index}">
-                        <div class="card-body border mt-2">
-                            <small class="text-secondary">Último status</small>
-                            <p class="mb-2 overflow-container-tasks">${quartoItem}</p>
-                            ${htmlQuintoItem}
-                        </div>
-                    </div>`
-                } else {
-                    html += `<div id="collapse_task_${index}" class="collapse" aria-labelledby="heading_three_${index}"
-                         data-parent="#accordion_task_${index}">
-                        <div class="card-body border mt-2">
-                            <small class="text-secondary">Último status</small>
-                            <p class="mb-2">Nenhum retorno encontrado 😡😡😡!</p>
-                        </div>
-                    </div>`
-                }
-
-                html += `<small class="text-secondary pl-2 ml-1">${segundoItem} <b>(${setimoItem})</b></small>
-                                </div>
-                            </div>
-                           <p title="Status task" style="right: 5px;" class="text-danger border border-danger align-middle rounded-pill px-2 position-absolute">
-                                <i class="fa-regular fa-circle-xmark pb-1 ml-1"></i> ${terceiroItem}
-                           </p>
-                        </div>`
-
-            } else if (status === 'SUCCESS') {
-                // HTML para sucesso
-                html = `<div class="card-body bg-white rounded p-2 mb-1 d-flex justify-content-between">
-                            <div class="accordion w-100" id="accordion_task_${index}">
-                                <div class="card border-0 mb-0">
-                                    <div class="card-header text-truncate border-0 p-0" id="heading_three_${index}">
-                                        <h6 class="mb-0">
-                                            <button class="btn btn-link bg-white collapsed py-0 w-100 text-left" type="button" data-toggle="collapse" data-target="#collapse_task_${index}" aria-expanded="false" aria-controls="collapse_task_${index}">
-                                            <dd class="mb-0 text-secondary text-truncate font_size_0_8" title="${primeiroItem}">${primeiroItem}</dd>
-                                            </button>
-                                        </h6>
-                                    </div>`;
-                if (quartoItem) {
-                    // Verifica quais parametros foram passado no quartoItem;
-                    // se o quartoItem for uma string ele recebe ele mesmo,
-                    // se não, acessa o primeiro item da array.
-                    if (typeof(quartoItem) !== 'string') {
-                        let key_response = Object.keys(quartoItem)[0]
-                        let value_response = quartoItem[key_response]
-                        quartoItem = typeof(value_response) !== 'string' ? value_response[0] : value_response;
-                    }
-
-                    html += `<div id="collapse_task_${index}" class="collapse" aria-labelledby="heading_three_${index}"
-                         data-parent="#accordion_task_${index}">
-                        <div class="card-body border mt-2">
-                            <small class="text-secondary">Último status</small>
-                            <p class="mb-2 overflow-container-tasks">${quartoItem}</p>
-                            ${htmlQuintoItem}
-                        </div>
-                    </div>`
-                } else {
-                    html += `<div id="collapse_task_${index}" class="collapse" aria-labelledby="heading_three_${index}"
-                         data-parent="#accordion_task_${index}">
-                        <div class="card-body border mt-2">
-                            <small class="text-secondary">Último status</small>
-                            <p class="mb-2">Nenhum retorno encontrado 😡😡😡!</p>
-                        </div>
-                    </div>`
-                }
-
-                html += `<small class="text-secondary pl-2 ml-1">${segundoItem} <b>(${setimoItem})</b></small>
-                                </div>
-                            </div>
-                            <p title="Status task" style="right: 5px;" class="text-success border border-success bg-white align-middle rounded-pill px-2 position-absolute">
-                                <i class="fa-regular fa-circle-check pb-1"></i> ${terceiroItem}
-                            </p>
-                        </div>`
-            } else {
-
-                // HTML para progresso
-                html = `<div class="card-body bg-white rounded p-2 mb-1 d-flex justify-content-between">
-                            <div class="accordion w-100" id="accordion_task_${index}">
-                                <div class="card border-0 mb-0">
-                                    <div class="card-header text-truncate border-0 p-0" id="heading_three_${index}">
-                                        <h6 class="mb-0">
-                                            <button class="btn btn-link bg-white collapsed py-0 w-100 text-left" type="button" data-toggle="collapse" data-target="#collapse_task_${index}" aria-expanded="false" aria-controls="collapse_task_${index}">
-                                            <dd class="mb-0 text-secondary text-truncate font_size_0_8" title="${primeiroItem}">${primeiroItem}</dd>
-                                            </button>
-                                        </h6>
-                                    </div>`
-
-                if (quartoItem) {
-                    // Verifica se contém a propriedade percent e adiciona o conteudo html da progressbar
-                    let is_progress_bar = quartoItem.hasOwnProperty('percent');
-
-                    // Verifica se é uma barra de progresso
-                    if (is_progress_bar) {
-                        html += `<div id="collapse_task_${index}" class="collapse" aria-labelledby="heading_three_${index}"
-                             data-parent="#accordion_task_${index}">
-                            <div class="card-body border mt-2">
-                                <b title="Status percentual task" style="right: 5px;" class="align-middle rounded-pill px-2 position-absolute">${quartoItem.percent.toString().replace('.',',')}%</b>
-                                <small class="text-secondary">Último status</small>
-                                <p class="mb-2 overflow-container-tasks">${quartoItem.description}</p>
-                                <!------------------ Início Celery Progress ------------------>
-                                <div class="progress-wrapper d-flex flex-wrap">
-                                    <div class="bordas progress-bar progress-bar-striped progress-bar-animated" style="background-color: #68a9ef; width: ${quartoItem.percent}%;">&nbsp;</div>
-                                </div>
-                            </div>
-                        </div>`
-                    } else {
-                        html += `<div id="collapse_task_${index}" class="collapse" aria-labelledby="heading_three_${index}"
-                             data-parent="#accordion_task_${index}">
-                            <div class="card-body border mt-2">
-                                <small class="text-secondary">Último status</small>
-                                <p class="mb-2 overflow-container-tasks">${quartoItem}</p>
-                                ${htmlQuintoItem}
-                            </div>
-                        </div>`
-                    }
-
-                } else {
-                    html += `<div id="collapse_task_${index}" class="collapse" aria-labelledby="heading_three_${index}"
-                         data-parent="#accordion_task_${index}">
-                        <div class="card-body border mt-2">
-                            <small class="text-secondary">Último status</small>
-                            <p class="mb-2">Nenhum retorno encontrado 😡😡😡!</p>
-                        </div>
-                    </div>`
-                }
-
-                html += `<small class="text-secondary pl-2 ml-1">${segundoItem} <b>(${setimoItem})</b></small>
-                                </div>
-                            </div>
-                            <p title="Status task" style="right: 5px;" class="text-primary border border-primary align-middle rounded-pill px-2 position-absolute">
-                                <i class="fas fa-sync fa-spin"></i> ${terceiroItem}
-                            </p>
-                        </div>`
-
-            }
-            // Adiciona o HTML ao elemento com ID "list_tasks_user"
-            // $('#list_tasks_user').append(html);
-            template_html += html;
-        });
-
-        return template_html;
+        let data = await response.json();
+        // If session is not active, redirect to the home page
+        if (!data.session_active) {
+            window.location.href = '/';
+        }
+    } catch (error) {
+        console.error('Error checking session:', error);
     }
+}
 
-    // --------------------- Função para buscar arquivo de retorno ---------------------//
-    function downloadFileTaskHistoric(data) {
-        let url_download = window.location.protocol + "//" + window.location.host + "/app/a1hub/TaskHitoric/download/" + data +'/'
-        fetch(url_download).then(response => {
-            if (response.headers.get('Content-Type').includes('application/json')) {
-                // Caso o retorno seja um JsonResponse
-                // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
-                swalAlert(false, response.json(), 'error', false)
-            }
-        }).then(data => {
-            window.location.href = url_download
-        })
-        .catch(error => {
-            // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
-            swalAlert(false, 'Algo deu errado ao baixar o arquivo!'+ error, 'error', false)
-        });
-    }
+
+
 </script>

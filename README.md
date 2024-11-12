@@ -100,8 +100,14 @@ Clonar diretório do projeto.
 * Criar uma pasta com o nome de "A1Fer" no seu Disco Local, e dentro dessa pasta criar outra pasta com o nome de "htdocs" que é o onde você ira clonar seu projeto.
 * Para clonar execute o seguinte comando no Git Bash dentro do local citado acima: `git clone https://git.a1.ind.br/sea/a1ferramentas.git`
 
-Criar uma venv python conforme documentação:
-* https://docs.python.org/3.8/library/venv.html
+Criar uma venv python executando o comando no diretório C:\A1Fer\:
+```
+py -3.8 -m venv venv
+```
+Atualizar o pip para a versão 23.3:
+```
+python -m pip install --upgrade pip==23.3.1
+```
 
 Após a criação e ativação da venv executar o comando:
 

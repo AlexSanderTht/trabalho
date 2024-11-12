@@ -156,17 +156,17 @@
                                     Motores / Cargas
                                 </button>
                                 <div class="dropdown-menu mt-0" aria-labelledby="btnGroupDrop1">
-                                    <a class="dropdown-item" id="acessorios-dropdown" onclick="printAcessorio()">Acessorios</a>
-                                    <a class="dropdown-item" id="funcao-dropdown" onclick="FillFuncs()">Função</a>
                                     <a class="dropdown-item" id="equipamentos-dropdown" onclick="check_os_and_area('eqps')">Equipamentos</a>
-                                    <a class="dropdown-item" id="gav-cubs-dropdown" onclick="print_options_painel()">Gavetas/Cubículos</a>
-                                    <a class="dropdown-item" id="tipo-ligacao-dropdown" onclick="ShowModalAndCreateSelectTiposLig();">Tipo de Alimentação</a>
-                                    <a class="dropdown-item" id="tipo-cabo-func" onclick="ShowModalTpcFunc()">Tipo Cabo Função</a>
-                                    <a class="dropdown-item" id="sinais-dropdown" onclick="printSinais()">Sinais</a>
                                     <a class="dropdown-item" id="ligacoes-dropdown" onclick="check_os_and_area('cargas')">Ligações</a>
+                                    <a class="dropdown-item" id="funcao-dropdown" onclick="FillFuncs()">Função</a>
+                                    <a class="dropdown-item" id="tipo-ligacao-dropdown" onclick="ShowModalAndCreateSelectTiposLig();">Tipo de Alimentação</a>
+                                    <a class="dropdown-item" id="acessorios-dropdown" onclick="printAcessorio()">Acessorios</a>
+                                    <a class="dropdown-item" id="sinais-dropdown" onclick="printSinais()">Sinais</a>
+                                    <a class="dropdown-item" id="gav-cubs-dropdown" onclick="print_options_painel()">Gavetas/Cubículos</a>
+                                    <a class="dropdown-item" id="tipo-cabo-func" onclick="ShowModalTpcFunc()">Tipo Cabo Função</a>
                                     <a class="dropdown-item" id="motor-status-dropdown" onclick="print_options_search('MotorStatus/', 'tb_stt', '#motor-status-select', '#motorstatus', 'motor-status')">Motor status</a>
                                     <a class="dropdown-item" id="tipo-partida-dropdown" onclick="printPartidas()">Tipo Partida</a>
-                                    <a class="dropdown-item" id="resumo-tbr-dropdown" onclick="ResumoTBR()">TBR</a>
+                                    <a hidden class="dropdown-item" id="resumo-tbr-dropdown" onclick="ResumoTBR()">TBR</a>
                                     <a class="dropdown-item" id="cadastro-bornes" onclick="printBornes()">Bornes</a>
                                     <a class="dropdown-item" id="integracao-comos" onclick="ShowScreenIntegracaoComos()">Comos</a>
                                 </div>
@@ -188,19 +188,17 @@
                                     Cabos
                                 </button>
                                 <div class="dropdown-menu mt-0" aria-labelledby="btnGroupDrop1">
-
-                                    <a class="dropdown-item" id="setup-sinais-acess-dropdown" data-toggle="modal" onclick="DataPageSetup()">Setup Sinais e Acess.</a>
-                                    <a class="dropdown-item" id="classe-isolacao-dropdown" onclick="fill_all_selects()">Classe de Isolação</a>
-                                    <a class="dropdown-item" id="formacao-cabos-dropdown" onclick="fill_select_func_form_cabo()">Formação dos Cabos</a>
-                                    <a class="dropdown-item" id="criterio-formacao-tag-dropdown" onclick="verify_selects_show_modal('criterios_tag'); working_with_nav_menu('crit-tag-alimentacao',['crit-tag-alimentacao', 'crit-tag-sinal', 'crit-tag-acessorio', 'crit-tag-neutro', 'crit-tag-terra']);FillFTagExistsInOs();">Critério Formação TAG</a>
-                                    <a class="dropdown-item" id="codigos-a1mat-dropdown"  onclick="get_page_a1_mat()" >Códigos - A1MAT</a>
-                                    <a class="dropdown-item" id="method-calc-dropdown" onclick="ShowDistMedia()">Distância Média</a>
                                     <a class="dropdown-item" id="config-calc-cabos-dropdown" onclick="FillFuncsAndShowModalConfigCC()">Configuração Calc Cabos</a>
+                                    <a class="dropdown-item" id="method-calc-dropdown" onclick="ShowDistMedia()">Distância Média</a>
+                                    <a class="dropdown-item" id="codigos-a1mat-dropdown"  onclick="get_page_a1_mat()" >Códigos - A1MAT</a>
+                                    <a class="dropdown-item" id="criterio-formacao-tag-dropdown" onclick="verify_selects_show_modal('criterios_tag'); working_with_nav_menu('crit-tag-alimentacao',['crit-tag-alimentacao', 'crit-tag-sinal', 'crit-tag-acessorio', 'crit-tag-neutro', 'crit-tag-terra']);FillFTagExistsInOs();">Critério Formação TAG</a>
+                                    <a class="dropdown-item" id="classe-isolacao-dropdown" onclick="fill_all_selects()">Classe de Isolação</a>
+                                    <a class="dropdown-item" id="setup-sinais-acess-dropdown" data-toggle="modal" onclick="DataPageSetup()">Setup Sinais e Acess.</a>
+                                    <a class="dropdown-item" id="formacao-cabos-dropdown" onclick="fill_select_func_form_cabo()">Formação dos Cabos</a>
                                     <a class="dropdown-item" id="lista-de-cabos-dropdown" onclick="OpenScreenListaCabos()">Lista de Cabos</a>
 <!--                                    <a class="dropdown-item" id="contagem-cabos-dropdown" data-toggle="modal" data-target="#contagemcabos">Contagem de Cabos</a>-->
                                     <a class="dropdown-item" id="bobinas-dropdown" onclick="window.open('/app/eletrica/a1pro/Bobinas/', '_self')">Bobinas</a>
 <!--                                    <a class="dropdown-item" id="setup-cabos-dropdown" href="#">Setup Cabos</a>-->
-
                                 </div>
                             </div>
 
@@ -876,7 +874,7 @@
             </div>
         </div>
     </div>
-    <script src="{% static 'js/calc_cabos/a1calccabos.js' %}"></script>
+    <script src="{% static 'js/calc_cabos/a1calccabosjs.js' %}"></script>
     <script>
         window.onload = clean_forms_index()
         $('#cadastro').modal({backdrop: 'static', keyboard: false, show: false})

@@ -14,6 +14,7 @@ import os
 from celery.schedules import crontab
 from pytz import timezone
 from .password import PassDevelA1Hub, PassDevelIntranet, PassMasterA1Hub, PassMasterIntranet, PassMasterDMPAcesso, PassMasterGLPI
+from kombu import Queue, Exchange
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -75,6 +76,9 @@ CORS_ORIGIN_WHITELIST = tuple([f'http://{item}:8000' if not('fer' in item) else 
 
 # Application definition
 INSTALLED_APPS = [
+    # 'media.apps.MediaConfig'
+    # 'civil.apps.MediaConfig',
+    "daphne",
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -139,9 +143,24 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'weba1.wsgi.application'
+ASGI_APPLICATION = "weba1.asgi.application"
+
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {
+            "hosts": [("127.0.0.1", 6379)],
+        },
+    },
+}
+
+SESSION_COOKIE_AGE = 3 * 3600   # 3 horas a duração da session
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
 
 # Database
 # https://docs.djangoproject.com/en/3.0/ref/settings/#databases
+
 DATABASES = {
     'default': {
         'ENGINE': 'mysql_server_has_gone_away',
@@ -313,7 +332,7 @@ STATICFILES_DIRS = (
     os.path.join(BASE_DIR, 'static'),
 )
 
-MEDIA_URL = '/media/'
+MEDIA_URL = '/media_/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 CELERY_BROKER_URL = 'redis://localhost:6379'
@@ -321,9 +340,39 @@ CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_BACKEND = 'django-db'
 CELERY_TIMEZONE = timezone('America/Sao_Paulo')
+
+task_exchange = Exchange('default', type='direct')
+task_exchange_dwg = Exchange('files_dwg', type='direct')
+
+CELERY_TASK_QUEUES = (
+    Queue('default', task_exchange, routing_key='default'),
+    Queue('files_using_dwg', task_exchange_dwg, routing_key='files_dwg'),
+)
+
+CELERY_TASK_DEFAULT_QUEUE = 'default'
+queue_files_dwg = {'queue': 'files_using_dwg'}
+
+CELERY_TASK_ROUTES = {
+    'eletrica.convert_dwgs_in_images_and_register': queue_files_dwg,
+    'eletrica.funcao_dwg_diagram_inter': queue_files_dwg,
+    'eletrica.insert_datas_doc_in_dwgs': queue_files_dwg,
+    'eletrica.tipicos.percorre_dwg': queue_files_dwg,
+    'eletrica.register_file_block_insert': queue_files_dwg,
+    'eletrica.register_file_block_insert_band_elet': queue_files_dwg,
+    'eletrica.register_file_template_gt': queue_files_dwg,
+    'eletrica.gera_caderno_tipicos': queue_files_dwg,
+    'eletrica.rev_tipicos': queue_files_dwg,
+}
+
+
+CELERY_ALWAYS_EAGER = False
+CELERY_ACKS_LATE = True
+CELERY_TASK_PUBLISH_RETRY = True
+CELERY_DISABLE_RATE_LIMITS = False
+
 #CELERY_TIMEZONE = 'UTC'
 #CELERY_ENABLE_UTC = True
-CELERY_RESULT_EXPIRES = None#celery.backend_cleanup por padrão limpa as tarefas todos os dias 4 da manhã
+CELERY_RESULT_EXPIRES = None #celery.backend_cleanup por padrão limpa as tarefas todos os dias 4 da manhã
 # CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers.DatabaseScheduler'  # NÃO USAR
 
 CELERY_BEAT_SCHEDULE = {
@@ -420,7 +469,12 @@ LOGGING = {
             'level': 'DEBUG',
             'class': 'logging.FileHandler',
             'filename': r'C:\a1fer\htdocs\a1ferramentas\weba1\logs\debug.log',
-        }
+        },
+        'daphne_file': {
+            'level': 'DEBUG',
+            'class': 'logging.FileHandler',
+            'filename': r'C:\a1fer\htdocs\a1ferramentas\weba1\logs\daphne.log',  # Specify the path for Daphne logs
+        },
     },
     'loggers': {
         'A1Ferramentas': {
@@ -433,5 +487,15 @@ LOGGING = {
             'level': 'DEBUG',
             'propagate': True,
         },
+    },
+    'daphne': {
+        'handlers': ['daphne_file'],
+        'level': 'DEBUG',
+        'propagate': False,
+    },
+    'channels': {
+        'handlers': ['daphne_file'],
+        'level': 'DEBUG',
+        'propagate': False,
     },
 }

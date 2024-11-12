@@ -127,7 +127,7 @@
 
             <div class="col-lg-2 mt-3 img_format_cabo_calccabos position-absolute" id="a1calcformat" >
                 <div class="row ml-1 p-2 bg-white border rounded" id ="descritivo_modo_instalacao" hidden>
-                    <img class="col" id="imagem" src="/app/calc_cabos/load_img_bt/">
+                    <img class="col" id="imagem" src="/app/calc_cabos/load_img_bt/2">
                     <label for="numero_metodo_instalacao">Número modo de instalação:</label>
                     <input class="col" id="numero_metodo_instalacao" readonly>
                     <label for="texto_modo_instalacao">Descrição modo de instalação:</label>
@@ -204,12 +204,12 @@
             </div>
         </div>
     </div><!------------------ Fim Modal Mensagem Submit ------------------>
+    <script src="{% static 'js/calc_cabos/a1calccabosjs.js' %}"></script>
+    <script src="{% static 'js/calc_cabos/calccabosbt.js' %}"></script>
     {% with nivel_tensao='BT' %}
         {% include "./modal_import_calcs.html" %}
     {% endwith %}
     {% include "modal_sim_nao.html" %}
-    <script src="{% static 'js/calc_cabos/a1calccabos.js' %}"></script>
-    <script src="{% static 'js/calc_cabos/calccabosbt.js' %}"></script>
     <script>
         $(document).ready(function() {
             $('.box').hover(function() {

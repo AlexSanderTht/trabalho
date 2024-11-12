@@ -18,9 +18,9 @@ from django.conf import settings
 from django.contrib import admin
 from django.conf.urls.static import static
 from django.views.generic import RedirectView
-from django.conf.urls import url
-from .views import Home, Manual, AppPage, Test, handler_500, handler_400, handler_403, handler_404
-
+from django.urls import re_path
+from .views import Home, Manual, AppPage, Test, handler_500, handler_400, handler_403, handler_404, check_session_active
+from .views import TaskListView, TaskResultView
 
 urlpatterns = [
     path('', Home.as_view(), name='Login'),
@@ -41,10 +41,14 @@ urlpatterns = [
     path('app/a1hist/', include('a1hist.urls')),
     path('app/pmo/', include('pmo.urls')),
     path('app/calc_cabos/', include('calc_cabos.urls')),
-    url(r'^favicon\.ico$', RedirectView.as_view(url='/static/favicon.ico')),
+    re_path(r'^favicon\.ico$', RedirectView.as_view(url='/static/favicon.ico')),
+    path('check-session/', check_session_active, name='check_session'),
+    path('app/tasks/<int:person_id>/', TaskListView.as_view(), name='task_list'),
+    path('app/task-results/', TaskResultView.as_view(), name='task_result'),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
 
 handler404 = "weba1.views.handler_404"
 handler500 = 'weba1.views.handler_500'
