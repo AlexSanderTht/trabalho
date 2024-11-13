@@ -163,9 +163,9 @@
                                     <a class="dropdown-item" id="acessorios-dropdown" onclick="printAcessorio()">Acessorios</a>
                                     <a class="dropdown-item" id="sinais-dropdown" onclick="printSinais()">Sinais</a>
                                     <a class="dropdown-item" id="gav-cubs-dropdown" onclick="print_options_painel()">Gavetas/Cubículos</a>
-                                    <a class="dropdown-item" id="tipo-cabo-func" onclick="ShowModalTpcFunc()">Tipo Cabo Função</a>
+                                    <a class="dropdown-item" id="tipo-cabo-func" onclick="ShowModalTpcFunc()">Tipo de Função</a>
                                     <a class="dropdown-item" id="motor-status-dropdown" onclick="print_options_search('MotorStatus/', 'tb_stt', '#motor-status-select', '#motorstatus', 'motor-status')">Motor status</a>
-                                    <a class="dropdown-item" id="tipo-partida-dropdown" onclick="printPartidas()">Tipo Partida</a>
+                                    <a class="dropdown-item" id="tipo-partida-dropdown" onclick="printPartidas()">Tipo de Partida</a>
                                     <a hidden class="dropdown-item" id="resumo-tbr-dropdown" onclick="ResumoTBR()">TBR</a>
                                     <a class="dropdown-item" id="cadastro-bornes" onclick="printBornes()">Bornes</a>
                                     <a class="dropdown-item" id="integracao-comos" onclick="ShowScreenIntegracaoComos()">Comos</a>
@@ -188,12 +188,12 @@
                                     Cabos
                                 </button>
                                 <div class="dropdown-menu mt-0" aria-labelledby="btnGroupDrop1">
-                                    <a class="dropdown-item" id="config-calc-cabos-dropdown" onclick="FillFuncsAndShowModalConfigCC()">Configuração Calc Cabos</a>
+                                    <a class="dropdown-item" id="config-calc-cabos-dropdown" onclick="FillFuncsAndShowModalConfigCC()">Configuração Cálculo</a>
                                     <a class="dropdown-item" id="method-calc-dropdown" onclick="ShowDistMedia()">Distância Média</a>
                                     <a class="dropdown-item" id="codigos-a1mat-dropdown"  onclick="get_page_a1_mat()" >Códigos - A1MAT</a>
-                                    <a class="dropdown-item" id="criterio-formacao-tag-dropdown" onclick="verify_selects_show_modal('criterios_tag'); working_with_nav_menu('crit-tag-alimentacao',['crit-tag-alimentacao', 'crit-tag-sinal', 'crit-tag-acessorio', 'crit-tag-neutro', 'crit-tag-terra']);FillFTagExistsInOs();">Critério Formação TAG</a>
+                                    <a class="dropdown-item" id="criterio-formacao-tag-dropdown" onclick="verify_selects_show_modal('criterios_tag'); working_with_nav_menu('crit-tag-alimentacao',['crit-tag-alimentacao', 'crit-tag-sinal', 'crit-tag-acessorio', 'crit-tag-neutro', 'crit-tag-terra']);FillFTagExistsInOs();">Formação TAG</a>
                                     <a class="dropdown-item" id="classe-isolacao-dropdown" onclick="fill_all_selects()">Classe de Isolação</a>
-                                    <a class="dropdown-item" id="setup-sinais-acess-dropdown" data-toggle="modal" onclick="DataPageSetup()">Setup Sinais e Acess.</a>
+                                    <a class="dropdown-item" id="setup-sinais-acess-dropdown" data-toggle="modal" onclick="DataPageSetup()">Sinais e Acessórios</a>
                                     <a hidden class="dropdown-item" id="formacao-cabos-dropdown" onclick="fill_select_func_form_cabo()">Formação dos Cabos</a>
                                     <a class="dropdown-item" id="lista-de-cabos-dropdown" onclick="OpenScreenListaCabos()">Lista de Cabos</a>
 <!--                                    <a class="dropdown-item" id="contagem-cabos-dropdown" data-toggle="modal" data-target="#contagemcabos">Contagem de Cabos</a>-->
@@ -204,20 +204,19 @@
 
                             <div class="btn-group dropdown" role="group">
                                 <button type="button" class="btn btn-secondary dropdown-toggle" aria-haspopup="true" aria-expanded="false">
-                                    Controle Típicos
+                                    Controle de Detalhes Típicos
                                 </button>
                                 <div class="dropdown-menu mt-0" aria-labelledby="btnGroupDrop1">
-                                    <a class="dropdown-item" id="gerenciar-tags-tipicos-dropdown" onclick="screenGerenciarTagsTipicos()">Gerenciar TAG's Típicos Sup. e Band.</a>
-                                    <a class="dropdown-item" id="controle-tipicos-doc-dropdown" onclick="ScreenControleTipicos()">Controle de Tipicos Sup. e Band.</a>
-                                    <a class="dropdown-item" id="controle-tipicos-forca-control-dropdown" onclick="ScreenControleTipicosForcaControle()">Controle de Típicos Força e Controle</a>
-                                    <a class="dropdown-item" id="gerenciar-talas-chumbs-os-dropdown" onclick="ShowScreenGerenciarTalasChumbs()">Gerenciar Talas e Chumbadores OS</a>
-
+                                    <a hidden class="dropdown-item" id="gerenciar-tags-tipicos-dropdown" onclick="screenGerenciarTagsTipicos()">Gerenciar TAG's Típicos Sup. e Band.</a>
+                                    <a class="dropdown-item" id="controle-tipicos-doc-dropdown" onclick="ScreenControleTipicos()">Suportes e Bandejas - Materiais</a>
+                                    <a class="dropdown-item" id="gerenciar-talas-chumbs-os-dropdown" onclick="ShowScreenGerenciarTalasChumbs()">Suportes e Bandejas - Talas e Fixações</a>
+                                    <a class="dropdown-item" id="controle-tipicos-forca-control-dropdown" onclick="ScreenControleTipicosForcaControle()">Alimentação de Cargas</a>
                                 </div>
                             </div>
 
                             <div class="btn-group dropdown" role="group">
                                 <button type="button" class="btn btn-secondary dropdown-toggle" aria-haspopup="true" aria-expanded="false">
-                                    Gerar Documentos
+                                    Geração Documentos
                                 </button>
                                 <div class="dropdown-menu mt-0" aria-labelledby="btnGroupDrop1">
 <!--                                    <a class="dropdown-item" id="lista-motores-doc-dropdown" href="#">Lista de Motores</a>-->
@@ -229,14 +228,15 @@
 <!--                                    <a class="dropdown-item" id="diagrama-unifilar-doc-dropdown" href="#">Diagrama Unifilar</a>-->
 <!--                                    <a class="dropdown-item" id="det-tipicos-doc-dropdown" href="#">Det.Típicos</a>-->
 <!--                                    <a class="dropdown-item" id="diagrama-trifilar-doc-dropdown" href="#">Diagrama Trifilar</a>-->
-                                    <a class="dropdown-item" id="gerar-tipicos-doc-dropdown" onclick="ScreenGerarTipicosDoc()">Gerar Tipicos</a>
-                                    <a class="dropdown-item" id="list-mat-doc-dropdown" onclick="ShowScreenListaMateriais()">Lista de Materiais Sup. e Band.</a>
-                                    <a class="dropdown-item" id="cad-plano-corte-dropdown" onclick="ScreenCadastroPlanoDeCorte()">Cadastro de Plano de Corte</a>
+                                    <a class="dropdown-item" id="gerar-tipicos-doc-dropdown" onclick="ScreenGerarTipicosDoc()">Detalhes Tipicos</a>
+                                    <a class="dropdown-item" id="list-mat-doc-dropdown" onclick="ShowScreenListaMateriais()">Lista de Materiais</a>
+                                    <a class="dropdown-item" id="list-cabos-doc-dropdown" onclick="">Lista de Cabos</a>
+                                    <a class="dropdown-item" id="cad-plano-corte-dropdown" onclick="ScreenCadastroPlanoDeCorte()">Plano de Corte de Cabos</a>
                                     <a class="dropdown-item" id="list-mat-plano-corte-dropdown" onclick="ExportacaoListaMateriaisPlanoDeCorte()">Lista de Materiais Cabos e Terminais</a>
                                     <a class="dropdown-item" id="gera-book-excel" onclick="MemorialBookExcel(document.getElementById('pro-os').value)">Memorial Cálculo Excel</a>
                                     <a class="dropdown-item" id="gera-book-pdf" onclick="$('#bookpdf').modal('show')">Memorial Cálculo PDF</a>
                                     <a class="dropdown-item" id="gera-lista-motores" onclick="ListaDeMotores(document.getElementById('pro-os').value)">Lista de Motores</a>
-                                    <a class="dropdown-item" id="gerar-diagrama-interligacao" onclick="ShowScreenGerarDiagramaInterligacao()">Gerar Diagrama de Interligação</a>
+                                    <a class="dropdown-item" id="gerar-diagrama-interligacao" onclick="ShowScreenGerarDiagramaInterligacao()">Diagrama de Interligação</a>
                                 </div>
                             </div>
 
@@ -256,7 +256,7 @@
                             {% endif %}
 
                             <!-- Botão de debug do a1pro-->
-                            <button type="button" class="btn btn-warning" onclick="DebugA1Pro()">Debug A1Pro</button>
+                            <button hidden type="button" class="btn btn-warning" onclick="DebugA1Pro()">Debug A1Pro</button>
                             <!-- Fim Botão de debug do a1pro-->
                         </div>
                     </div>
@@ -385,22 +385,6 @@
                         </div>
                     </div>
 
-                    <!--inicio cargas-->
-                    <div class="modal fade bd-example-modal-lg" id="cargas" role="dialog" aria-labelledby="cargasLabel" aria-hidden="true">
-                        <div class="modal-dialog modal-lg" role="document">
-                            <div class="modal-content"  id="cargas-content" >
-                                <div class="w3-container modal-value" >
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                    {% include './cad_carga/cad_carga_main.html' %}
-                                    {% block cad_cargas %}
-                                    {% endblock cad_cargas %}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Fim  cargas-->
 
                     <!--inicio acessorios-->
                     <div class="modal fade" id="acessorios" role="dialog" aria-labelledby="acessoriosLabel" aria-hidden="true">
@@ -714,23 +698,6 @@
                     </div><!-- Fim criterios-->
 
                     <!--inicio codigos-a1mat-->
-                    <div class="modal fade" id="codigos_a1mat" tabindex="-1" role="dialog" aria-labelledby="codigos_a1matLabel" aria-hidden="true">
-
-                        <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width: 1300px; margin-left:-250px;">
-                                <div class="w3-container modal-value" >
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                    {% include './codigos_a1mat.html' %}
-                                    {% block codigos_a1mat %}
-                                    {% endblock %}
-                                </div>
-                            </div>
-                        </div>
-                    </div><!-- Fim codigos-a1mat-->
-
-                    <!--inicio codigos-a1mat-->
                     <div class="modal fade" id="tipocabo" tabindex="-1" role="dialog" aria-labelledby="tipocaboLabel" aria-hidden="true">
                         <div class="modal-dialog" role="document">
                             <div class="modal-content" style=" width: 600px;margin-top:150px; margin-left: 80px;" >
@@ -863,6 +830,8 @@
                         </div>
                      </div><!------------------ Fim Campo modal duplicata Colaborador ------------------>
 
+
+
                     <!-- Modal de Warning feito para usar no a1pro, facilmente manipulado com js-->
                     {% include './modal_warning.html' %}
                     <!-- Fim Modal de Warning feito para usar no a1pro, facilmente manipulado com js-->
@@ -877,7 +846,7 @@
     <script src="{% static 'js/calc_cabos/a1calccabosjs.js' %}"></script>
     <script>
         window.onload = clean_forms_index()
-        $('#cadastro').modal({backdrop: 'static', keyboard: false, show: false})
+        // $('#cadastro').modal({backdrop: 'static', keyboard: false, show: false})
     </script>
 {% endblock %}
 

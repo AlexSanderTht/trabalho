@@ -136,9 +136,9 @@
 </div>
 <script src="{% static 'js/pagination.js' %}"></script>
 <script>
-    const csrf_ = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    const csrf_ = document.getElementsByName('csrfmiddlewaretoken')[0].value;
     const user_id = JSON.parse('{{user_info.id_user}}');
-    let id_for_request = user_id
+    let id_for_request = user_id;
     // let ws_t
     // let ws
     // initializeWebSocket(user_id);

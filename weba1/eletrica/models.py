@@ -153,7 +153,6 @@ class TbDiametroExternoForca(models.Model):
         unique_together = (('tb_diam_fc_formacao', 'tb_diam_fc_secao', 'tb_diam_fc_fabricante'),)
 
 
-
 class TbEquipEletric(models.Model):
     tb_eq_ele_id = models.AutoField(primary_key=True)
     tb_eq_ele_id_os_p = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_eq_ele_id_os_p')
