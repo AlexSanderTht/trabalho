@@ -130,7 +130,9 @@ class ProjectControlCalcCabos(View):
                                                                           'cols_mt': columns_config_mt})
 
     def post(self, request):
-        return_func = new_proj_project_control(request.POST.get('nome_projeto'))
+        datas_front = loads(request.POST.get('datasFront'))
+        return_func = new_proj_project_control(datas_front['nome_projeto'], datas_front['checkbox_config'],
+                                               datas_front['cols_use_bt'], datas_front['cols_use_mt'])
         if return_func['Obj']:
             register_logs_project_control(return_func['Obj'], 'CRIADO', request.session.get('user_info')['id_user'])
         return JsonResponse({'return': return_func['msg']})
