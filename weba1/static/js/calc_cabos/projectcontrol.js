@@ -15,14 +15,13 @@ function GetNomeValueNewProj(id_element_name){
 
 function CreateNewProj(){
     let nome_proj = GetNomeValueNewProj('new_proj_name')
-    console.log(nome_proj)
     if(nome_proj!==null){
         $.ajax({
           type: "POST",
           headers: {'X-CSRFToken': csrf},
           url: window.location.href,
           dataType: 'json',
-          data: {'nome_projeto': nome_proj.trim()},
+          data: {'datasFront': JSON.stringify({'nome_projeto': nome_proj.trim(), 'checkbox_config': 'default', 'cols_use_bt': ColsDefaultBt(), 'cols_use_mt': ColsDefaultMt()})},
           success: function (data){
               setTimeout(()=>{
                   alert(data['return'])

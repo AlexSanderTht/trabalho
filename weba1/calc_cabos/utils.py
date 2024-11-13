@@ -1565,7 +1565,7 @@ def boleano_pra_sim_ou_nao(value_boolean):
     return sim_nao
 
 
-def new_proj_project_control(name_proj):
+def new_proj_project_control(name_proj, checkbox_config, cols_use_bt, cols_use_mt):
     """
     Pequena função para criação de um novo projeto em ProjectControlCalcCabos
     param name_proj: nome do projeto que está querendo criar
@@ -1579,8 +1579,68 @@ def new_proj_project_control(name_proj):
         ObjNewProj = TbProjeto(tb_proj_nome=name_proj, tb_proj_status='ATIVO', tb_proj_ocultar='NÃO',
                                tb_proj_data_criacao=datetime.utcnow() - relativedelta(hours=3))
         ObjNewProj.save()
+        configure_export_resumo_proj('BT', cols_use_bt, ObjNewProj.pk, checkbox_config)
+        configure_export_resumo_proj('MT', cols_use_mt, ObjNewProj.pk, checkbox_config)
         msg_return = f'Projeto {name_proj} criado!!'
     return {'Obj': ObjNewProj, 'msg': msg_return}
+
+def configure_export_resumo_proj(nivel_tensao, cols_selected, id_proj, last_checkbox):
+    """
+    Registra as colunas que irão ser utilizadas na exportação dos calculos
+    @param nivel_tensao: Nivel da tensao Bt ou Mt
+    @type nivel_tensao: str
+    @param cols_selected: Lista com as colunas que vão ser utilizadas na exportação
+    @type cols_selected: list
+    @param id_proj: id do projeto selecionado
+    @type id_proj: int
+    @return: None
+    @rtype: None
+    """
+    ObjProj = TbProjeto.objects.get(pk=id_proj)
+    ObjConfigExport = return_tb_config_export_resumo_bt(ObjProj) if nivel_tensao == 'BT' else return_tb_config_export_resumo_mt(ObjProj)
+    dict_map = map_fields_with_desc_export_bt if nivel_tensao == 'BT' else map_fields_with_desc_export_mt
+    for desc in dict_map:
+        field_value = 1 if desc in cols_selected else 0
+        ObjConfigExport.__dict__[dict_map[desc]] = field_value
+    if nivel_tensao == 'BT':
+        ObjConfigExport.tb_ce_resumo_checkbox = last_checkbox if last_checkbox != '' else None
+    else:
+        ObjConfigExport.tb_ce_resumo_mt_checkbox = last_checkbox if last_checkbox != '' else None
+    ObjConfigExport.save()
+
+
+def return_tb_config_export_resumo_bt(ObjProj: TbProjeto):
+    """
+    Entrega o objeto de TbConfigExportResumoBt
+    @param ObjProj: objeto do projeto que vai ser feita a configuração
+    @type ObjProj: object
+    @return: objeto de TbConfigExportResumoBt
+    @rtype: object
+    """
+    search_obj = TbConfigExportResumoBt.objects.filter(tb_ce_resumo_id_proj=ObjProj)
+    if search_obj:
+        ObjConfigExportResumoBt = search_obj[first_elemet_queryset]
+    else:
+        ObjConfigExportResumoBt = TbConfigExportResumoBt(tb_ce_resumo_id_proj=ObjProj)
+    ObjConfigExportResumoBt.save()
+    return ObjConfigExportResumoBt
+
+
+def return_tb_config_export_resumo_mt(ObjProj: TbProjeto):
+    """
+    Entrega o objeto de TbConfigExportResumoMt
+    @param ObjProj: objeto do projeto que vai ser feita a configuração
+    @type ObjProj: object
+    @return: objeto de TbConfigExportResumoMt
+    @rtype: object
+    """
+    search_obj = TbConfigExportResumoMt.objects.filter(tb_ce_resumo_mt_id_proj=ObjProj)
+    if search_obj:
+        ObjConfigExportResumoMt = search_obj[first_elemet_queryset]
+    else:
+        ObjConfigExportResumoMt = TbConfigExportResumoMt(tb_ce_resumo_mt_id_proj=ObjProj)
+    ObjConfigExportResumoMt.save()
+    return ObjConfigExportResumoMt
 
 
 def copy_content_proj_project_control(ObjProjCopy: TbProjeto, ObjProjPaste: TbProjeto):
