@@ -158,7 +158,13 @@ function NavMenuTipicos(id_show){
         document.getElementById('div_all_templates').hidden = true
     }
     for (let i = 0; i <all_ids.length;i++){
-        document.getElementById(all_ids[i]).hidden = all_ids[i] === id_show?false:true
+        document.getElementById(all_ids[i]).hidden = !(all_ids[i] === id_show)
+        if(all_ids[i] === id_show){
+            $('#' + all_ids[i] + '_nav').addClass('active')
+        }
+        else{
+            $('#' + all_ids[i] + '_nav').removeClass('active')
+        }
     }
 }
 

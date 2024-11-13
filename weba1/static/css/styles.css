@@ -1413,6 +1413,8 @@ background: linear-gradient(to right, rgb(252, 74, 26), rgb(247, 183, 51));
 #content_insert_blocks{
     display: flex ;
     height: 810px;
+    max-height: 810px;
+    overflow-y: auto;
 }
 
 .estl_modal{
@@ -1661,4 +1663,8 @@ border: transparent;
 .hover_dwgs_talas_chumbs_os:hover{
     opacity: 0.6;
     cursor: pointer;
+}
+
+.w-95{
+    width: 95%;
 }
