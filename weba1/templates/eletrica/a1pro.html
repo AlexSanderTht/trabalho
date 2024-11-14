@@ -160,12 +160,11 @@
                                     <a class="dropdown-item" id="ligacoes-dropdown" onclick="check_os_and_area('cargas')">Ligações</a>
                                     <a class="dropdown-item" id="funcao-dropdown" onclick="FillFuncs()">Função</a>
                                     <a class="dropdown-item" id="tipo-ligacao-dropdown" onclick="ShowModalAndCreateSelectTiposLig();">Tipo de Alimentação</a>
+                                    <a class="dropdown-item" id="tipo-partida-dropdown" onclick="printPartidas()">Tipo de Partida</a>
                                     <a class="dropdown-item" id="acessorios-dropdown" onclick="printAcessorio()">Acessorios</a>
                                     <a class="dropdown-item" id="sinais-dropdown" onclick="printSinais()">Sinais</a>
                                     <a class="dropdown-item" id="gav-cubs-dropdown" onclick="print_options_painel()">Gavetas/Cubículos</a>
-                                    <a class="dropdown-item" id="tipo-cabo-func" onclick="ShowModalTpcFunc()">Tipo de Função</a>
                                     <a class="dropdown-item" id="motor-status-dropdown" onclick="print_options_search('MotorStatus/', 'tb_stt', '#motor-status-select', '#motorstatus', 'motor-status')">Motor status</a>
-                                    <a class="dropdown-item" id="tipo-partida-dropdown" onclick="printPartidas()">Tipo de Partida</a>
                                     <a hidden class="dropdown-item" id="resumo-tbr-dropdown" onclick="ResumoTBR()">TBR</a>
                                     <a class="dropdown-item" id="cadastro-bornes" onclick="printBornes()">Bornes</a>
                                     <a class="dropdown-item" id="integracao-comos" onclick="ShowScreenIntegracaoComos()">Comos</a>
@@ -195,7 +194,8 @@
                                     <a class="dropdown-item" id="classe-isolacao-dropdown" onclick="fill_all_selects()">Classe de Isolação</a>
                                     <a class="dropdown-item" id="setup-sinais-acess-dropdown" data-toggle="modal" onclick="DataPageSetup()">Sinais e Acessórios</a>
                                     <a hidden class="dropdown-item" id="formacao-cabos-dropdown" onclick="fill_select_func_form_cabo()">Formação dos Cabos</a>
-                                    <a class="dropdown-item" id="lista-de-cabos-dropdown" onclick="OpenScreenListaCabos()">Geração de Cabos</a>
+                                    <a class="dropdown-item" id="tipo-cabo-func" onclick="ShowModalTpcFunc()">Tipo de Função</a>
+                                    <a class="dropdown-item" id="lista-de-cabos-dropdown" onclick="OpenScreenListaCabos()">Lista de Cabos</a>
 <!--                                    <a class="dropdown-item" id="contagem-cabos-dropdown" data-toggle="modal" data-target="#contagemcabos">Contagem de Cabos</a>-->
                                     <a class="dropdown-item" id="bobinas-dropdown" onclick="window.open('/app/eletrica/a1pro/Bobinas/', '_self')">Bobinas</a>
 <!--                                    <a class="dropdown-item" id="setup-cabos-dropdown" href="#">Setup Cabos</a>-->
@@ -233,7 +233,7 @@
                                     <a class="dropdown-item" id="list-cabos-doc-dropdown" onclick="ListaDeCabos()">Lista de Cabos</a>
                                     <a class="dropdown-item" id="cad-plano-corte-dropdown" onclick="ScreenCadastroPlanoDeCorte()">Plano de Corte de Cabos</a>
                                     <a class="dropdown-item" id="list-mat-plano-corte-dropdown" onclick="ExportacaoListaMateriaisPlanoDeCorte()">Lista de Materiais Cabos e Terminais</a>
-                                    <a class="dropdown-item" id="gera-memorial" onclick="$('#modal_export_memorial').modal('show')">Export Memorial</a>
+                                    <a class="dropdown-item" id="gera-memorial" onclick="$('#modal_export_memorial').modal('show')">Memorial de Cálculo</a>
                                     <a class="dropdown-item" id="gerar-diagrama-interligacao" onclick="ShowScreenGerarDiagramaInterligacao()">Diagrama de Interligação</a>
                                 </div>
                             </div>

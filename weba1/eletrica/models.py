@@ -587,12 +587,14 @@ class TbTbrLoad(models.Model):
 
 class TbDistMedia(models.Model):
     tb_dm_id = models.AutoField(primary_key=True)
-    tb_dm_id_os = models.OneToOneField('TbOsProjeto', models.DO_NOTHING, db_column='tb_dm_id_os')
+    tb_dm_id_os = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_dm_id_os')
+    tb_dm_id_area = models.ForeignKey(TbArea, models.DO_NOTHING, db_column='tb_dm_id_area')
     tb_mc_dist = models.FloatField()
 
     class Meta:
         managed = False
         db_table = 'tb_dist_media'
+        unique_together = (('tb_dm_id_os', 'tb_dm_id_area'),)
 
 
 class TbFormacaoTag(models.Model):

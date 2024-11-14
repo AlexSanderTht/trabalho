@@ -1093,7 +1093,8 @@ class DistMedia(View):
     def get(self, request):
         dist = ''
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
-        SearchDistMedia = TbDistMedia.objects.filter(tb_dm_id_os=ObjOs)
+        ObjArea = TbArea.objects.get(tb_area_id_os_p=ObjOs, tb_area_nome=request.COOKIES['Area'])
+        SearchDistMedia = TbDistMedia.objects.filter(tb_dm_id_os=ObjOs, tb_dm_id_area=ObjArea)
         if SearchDistMedia:
             ObjDistMedia = SearchDistMedia[first_element_queryset]
             dist = ObjDistMedia.tb_mc_dist
@@ -1102,13 +1103,14 @@ class DistMedia(View):
     def post(self, request):
         dist = json.loads(request.POST.get('dist_media'))['dist']
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
-        SearchDistMedia = TbDistMedia.objects.filter(tb_dm_id_os=ObjOs)
+        ObjArea = TbArea.objects.get(tb_area_id_os_p=ObjOs, tb_area_nome=request.COOKIES['Area'])
+        SearchDistMedia = TbDistMedia.objects.filter(tb_dm_id_os=ObjOs, tb_dm_id_area=ObjArea)
         if SearchDistMedia:
             ObjDistMedia = SearchDistMedia[first_element_queryset]
             ObjDistMedia.tb_mc_dist = dist
             ctrl = 'Atualizada'
         else:
-            ObjDistMedia = TbDistMedia(tb_dm_id_os=ObjOs, tb_mc_dist=dist)
+            ObjDistMedia = TbDistMedia(tb_dm_id_os=ObjOs, tb_dm_id_area=ObjArea, tb_mc_dist=dist)
             ctrl = 'Criada'
         ObjDistMedia.save()
         return JsonResponse({'return': f'Distância Média {ctrl} na OS: {ObjOs.tb_os_p_num}'})

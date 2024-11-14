@@ -475,10 +475,12 @@ CREATE TABLE IF NOT EXISTS tb_tbr_load(
 CREATE TABLE IF NOT EXISTS tb_dist_media(
 	tb_dm_id INT AUTO_INCREMENT,
 	tb_dm_id_os INT NOT NULL,
+	tb_dm_id_area int not null,
     tb_mc_dist float not null,
 	PRIMARY KEY(tb_dm_id),
 	FOREIGN KEY(tb_dm_id_os) REFERENCES tb_os_projeto(tb_os_p_id) ON DELETE CASCADE,
-	UNIQUE KEY(tb_dm_id_os)
+	FOREIGN KEY(tb_dm_id_area) REFERENCES tb_area(tb_area_id) ON DELETE CASCADE,
+	UNIQUE KEY(tb_dm_id_os, tb_dm_id_area)
 );
 
 -- CREATE TABLE IF NOT EXISTS tb_method_calc (
