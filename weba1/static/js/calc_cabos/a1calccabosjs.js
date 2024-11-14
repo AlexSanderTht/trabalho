@@ -66,7 +66,6 @@ function ClearFatorAgrupamento(){
 
 function VerifyFormsCalcBt(id_element, range_min, range_max) {
     var val_element = document.getElementById(id_element).value
-    console.log(val_element)
     var list_class_element = Array.from(document.getElementById(id_element).classList)
     if (list_class_element.includes('bg-danger')) {
         RemoveClassIsInvalid(id_element)
@@ -1044,18 +1043,18 @@ function CreateTableFAgrupNBR(datas_table) {
                 <tr>
                     <th scope="row">${datas_table['ref_num']}</th>
                     <td>${datas_table['desc']}</td>
-                    <td onclick="SetVelueGrounping(${datas_table['1']})" class="tb_f_agrup">${datas_table['1']}</td>
-                    <td onclick="SetVelueGrounping(${datas_table['2']})" class="tb_f_agrup">${datas_table['2']}</td>
-                    <td onclick="SetVelueGrounping(${datas_table['3']})" class="tb_f_agrup">${datas_table['3']}</td>
-                    <td onclick="SetVelueGrounping(${datas_table['4']})" class="tb_f_agrup">${datas_table['4']}</td>
-                    <td onclick="SetVelueGrounping(${datas_table['5']})" class="tb_f_agrup">${datas_table['5']}</td>
-                    <td onclick="SetVelueGrounping(${datas_table['6']})" class="tb_f_agrup">${datas_table['6']}</td>
-                    <td onclick="SetVelueGrounping(${datas_table['7']})" class="tb_f_agrup">${datas_table['7']}</td>
-                    <td onclick="SetVelueGrounping(${datas_table['8']})" class="tb_f_agrup">${datas_table['8']}</td>
-                    <td onclick="SetVelueGrounping(${datas_table['9/11']})" class="tb_f_agrup">${datas_table['9/11']}</td>
-                    <td onclick="SetVelueGrounping(${datas_table['12/15']})" class="tb_f_agrup">${datas_table['12/15']}</td>
-                    <td onclick="SetVelueGrounping(${datas_table['16/19']})" class="tb_f_agrup">${datas_table['16/19']}</td>
-                    <td onclick="SetVelueGrounping(${datas_table['20']})" class="tb_f_agrup">${datas_table['20']}</td>
+                    <td onclick="SetVelueGrounping('${datas_table['1']}')" class="tb_f_agrup">${datas_table['1']}</td>
+                    <td onclick="SetVelueGrounping('${datas_table['2']}')" class="tb_f_agrup">${datas_table['2']}</td>
+                    <td onclick="SetVelueGrounping('${datas_table['3']}')" class="tb_f_agrup">${datas_table['3']}</td>
+                    <td onclick="SetVelueGrounping('${datas_table['4']}')" class="tb_f_agrup">${datas_table['4']}</td>
+                    <td onclick="SetVelueGrounping('${datas_table['5']}')" class="tb_f_agrup">${datas_table['5']}</td>
+                    <td onclick="SetVelueGrounping('${datas_table['6']}')" class="tb_f_agrup">${datas_table['6']}</td>
+                    <td onclick="SetVelueGrounping('${datas_table['7']}')" class="tb_f_agrup">${datas_table['7']}</td>
+                    <td onclick="SetVelueGrounping('${datas_table['8']}')" class="tb_f_agrup">${datas_table['8']}</td>
+                    <td onclick="SetVelueGrounping('${datas_table['9/11']}')" class="tb_f_agrup">${datas_table['9/11']}</td>
+                    <td onclick="SetVelueGrounping('${datas_table['12/15']}')" class="tb_f_agrup">${datas_table['12/15']}</td>
+                    <td onclick="SetVelueGrounping('${datas_table['16/19']}')" class="tb_f_agrup">${datas_table['16/19']}</td>
+                    <td onclick="SetVelueGrounping('${datas_table['20']}')" class="tb_f_agrup">${datas_table['20']}</td>
                 </tr>
             </tbody>
         </table>
@@ -1778,7 +1777,6 @@ async function FillDatasCalcMt(datas_calc){
     document.getElementById('procalc-mt-voltage-service').value = datas_calc['tensao_proj']
     VeirifyTensaoServico(datas_calc['tensao_proj'])
     $('#blindagem').val(datas_calc['blindagem'])
-    console.log(datas_calc['tipo_cabo'])
     $('#procalc-mt-type-cable').val(datas_calc['tipo_cabo'])
     $('#procalc-campo-material-cabo-sl').val(datas_calc['material'])
     document.getElementById('procalc-mt-length').value = datas_calc['comprimento']

@@ -122,7 +122,7 @@
                     <label for="procalc-mt-drop-voltage">Queda tensão máxima em regime:</label>
                 </div>
                 <div class="col-lg-4 ml-1 pr-0">
-                    <input type="number" step="0.1" min="0" max="100" class="form-control h-100" id="procalc-mt-drop-voltage" onkeyup="VerifyFormsCalcBt(this.id, 0, 100)">
+                    <input class="form-control h-100" id="procalc-mt-drop-voltage" onkeyup="VerifyFormsCalcBt(this.id, 0, 100)">
                 </div>
                 <div class="col-lg-1 my-auto">
                     <label for="procalc-mt-drop-voltage">%</label>
@@ -136,7 +136,7 @@
                     <label for="queda_tensao_partida">Queda tensão máxima na partida:</label>
                 </div>
                 <div class="col-lg-4 ml-1 pr-0">
-                    <input type="number" step="0.1" min="0" max="100" class="form-control h-100" id="queda_tensao_partida" onkeyup="VerifyFormsCalcBt(this.id, 0, 100)">
+                    <input class="form-control h-100" id="queda_tensao_partida" onkeyup="VerifyFormsCalcBt(this.id, 0, 100)">
                 </div>
                 <div class="col-lg-1 my-auto">
                     <label for="queda_tensao_partida">%</label>
@@ -178,7 +178,7 @@
             <label for="procalc-mt-clust-fac">Fator de agrupamento:</label>
         </div>
         <div class="col-lg-2 ml-1">
-            <input type="number" step="0.1" class="form-control h-100" id="procalc-mt-clust-fac" onkeyup="VerifyFormsCalcBt(this.id, 0, 1)">
+            <input class="form-control h-100" id="procalc-mt-clust-fac" onkeyup="VerifyFormsCalcBt(this.id, 0, 1)">
         </div>
         <div class="col-lg-1 text-left p-0 ml-1 d-flex align-items-center border-right">
         </div>
@@ -196,7 +196,7 @@
             <label for="procalc-mt-chain-cc">Icc nos condutores:</label>
         </div>
         <div class="col-lg-2 ml-1">
-            <input type="number" step="0.1" class="form-control h-100" id="procalc-mt-chain-cc">
+            <input class="form-control h-100" id="procalc-mt-chain-cc">
         </div>
         <div class="col-lg-1 text-left p-0 ml-1 d-flex align-items-center border-right">
             <label for="procalc-mt-chain-cc">kA</label>
@@ -205,7 +205,7 @@
             <label for="procalc-mt-icc-terra" hidden>Icc Fase-Terra:</label>
         </div>
         <div class="col-lg-2 d-flex-without-important align-items-center">
-           <input type="number" step="0.1" class="form-control h-100" id="procalc-mt-icc-terra" hidden>
+           <input class="form-control h-100" id="procalc-mt-icc-terra" hidden>
         </div>
         <div class="col-lg d-flex-without-important">
             <label for="procalc-mt-icc-terra" hidden>kA</label>
@@ -219,7 +219,7 @@
             <label for="procalc-mt-time-corrent-cond">Tempo de Icc nos condutores:</label>
         </div>
         <div class="col-lg-2 ml-1">
-            <input type="number" step="0.1" class="form-control h-100" id="procalc-mt-time-corrent-cond" onkeyup="VerifyFormsCalcBt(this.id, 0, 5)">
+            <input class="form-control h-100" id="procalc-mt-time-corrent-cond" onkeyup="VerifyFormsCalcBt(this.id, 0, 5)">
         </div>
         <div class="col-lg-1 text-left p-0 ml-1 d-flex align-items-center border-right">
             <label for="procalc-mt-time-corrent-cond">s</label>
@@ -228,7 +228,7 @@
             <label for="procalc-mt-tempo-icc-terra" hidden>Tempo Icc Fase-Terra:</label>
         </div>
         <div class="col-lg-2 d-flex-without-important align-items-center">
-           <input type="number" step="0.1" class="form-control h-100" id="procalc-mt-tempo-icc-terra" hidden onkeyup="VerifyFormsCalcBt(this.id, 0, 5)">
+           <input class="form-control h-100" id="procalc-mt-tempo-icc-terra" hidden onkeyup="VerifyFormsCalcBt(this.id, 0, 5)">
         </div>
         <div class="col-lg d-flex-without-important align-items-center justify-content-center">
             <label for="procalc-mt-tempo-icc-terra" hidden>s</label>
@@ -256,7 +256,7 @@
             <label for="procalc-mt-num-cond">Número de condutores por fase:</label>
         </div>
         <div class="col-lg-2 d-flex align-items-center">
-           <input type="number" class="form-control h-100" id="procalc-mt-num-cond" onkeyup="VerifyFormsCalcBt(this.id, 1, false)">
+           <input class="form-control h-100" id="procalc-mt-num-cond" onkeyup="VerifyFormsCalcBt(this.id, 1, false)">
         </div>
         <div class="col-lg d-flex align-items-center justify-content-center">
         </div>
@@ -291,7 +291,7 @@
             <label for="fator_dist_terra">Fator de correção de profundidade:</label>
         </div>
         <div class="col-lg-2 ml-1">
-            <input type="number" step="0.1" class="form-control h-100" id="fator_dist_terra" onkeyup="VerifyFormsCalcBt(this.id, 0, 2)" onclick="VerifyFormsCalcBt(this.id, 0, 2)" value="1" readonly>
+            <input class="form-control h-100" id="fator_dist_terra" onkeyup="VerifyFormsCalcBt(this.id, 0, 2)" onclick="VerifyFormsCalcBt(this.id, 0, 2)" value="1" readonly>
         </div>
         <div class="col-lg d-flex align-items-center">
 <!--            <input type="checkbox" id="checkbox_fatores_livres" onchange="ChangeCheckBoxFatoresLivres(this)">-->
