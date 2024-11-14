@@ -4691,3 +4691,9 @@ class ComparaClassesIntegracaoComos(View):
         #                '20-4300-521': {'STATUS COMOS': False, 'STATUS A1PRO': True, 'POTÊNCIA A1PRO': '30kW', 'VELOCIDADE A1PRO': '1800'},
         #                '20-4300-519': {'STATUS COMOS': True, 'POTÊNCIA COMOS': '30kW', 'VELOCIDADE COMOS': '1800', 'STATUS A1PRO': True, 'POTÊNCIA A1PRO': '40kW', 'VELOCIDADE A1PRO': '1800'}}
         return JsonResponse(dict_request)
+
+
+def get_os_area(request):
+    os_numb = request.COOKIES['OS']
+    area_numb = request.COOKIES['Area']
+    return JsonResponse({'os': f'{os_numb}', 'area': f'{area_numb}'})

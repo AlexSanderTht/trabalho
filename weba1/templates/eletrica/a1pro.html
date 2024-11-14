@@ -195,7 +195,7 @@
                                     <a class="dropdown-item" id="classe-isolacao-dropdown" onclick="fill_all_selects()">Classe de Isolação</a>
                                     <a class="dropdown-item" id="setup-sinais-acess-dropdown" data-toggle="modal" onclick="DataPageSetup()">Sinais e Acessórios</a>
                                     <a hidden class="dropdown-item" id="formacao-cabos-dropdown" onclick="fill_select_func_form_cabo()">Formação dos Cabos</a>
-                                    <a class="dropdown-item" id="lista-de-cabos-dropdown" onclick="OpenScreenListaCabos()">Lista de Cabos</a>
+                                    <a class="dropdown-item" id="lista-de-cabos-dropdown" onclick="OpenScreenListaCabos()">Geração de Cabos</a>
 <!--                                    <a class="dropdown-item" id="contagem-cabos-dropdown" data-toggle="modal" data-target="#contagemcabos">Contagem de Cabos</a>-->
                                     <a class="dropdown-item" id="bobinas-dropdown" onclick="window.open('/app/eletrica/a1pro/Bobinas/', '_self')">Bobinas</a>
 <!--                                    <a class="dropdown-item" id="setup-cabos-dropdown" href="#">Setup Cabos</a>-->
@@ -230,12 +230,10 @@
 <!--                                    <a class="dropdown-item" id="diagrama-trifilar-doc-dropdown" href="#">Diagrama Trifilar</a>-->
                                     <a class="dropdown-item" id="gerar-tipicos-doc-dropdown" onclick="ScreenGerarTipicosDoc()">Detalhes Tipicos</a>
                                     <a class="dropdown-item" id="list-mat-doc-dropdown" onclick="ShowScreenListaMateriais()">Lista de Materiais</a>
-                                    <a class="dropdown-item" id="list-cabos-doc-dropdown" onclick="">Lista de Cabos</a>
+                                    <a class="dropdown-item" id="list-cabos-doc-dropdown" onclick="ListaDeCabos()">Lista de Cabos</a>
                                     <a class="dropdown-item" id="cad-plano-corte-dropdown" onclick="ScreenCadastroPlanoDeCorte()">Plano de Corte de Cabos</a>
                                     <a class="dropdown-item" id="list-mat-plano-corte-dropdown" onclick="ExportacaoListaMateriaisPlanoDeCorte()">Lista de Materiais Cabos e Terminais</a>
-                                    <a class="dropdown-item" id="gera-book-excel" onclick="MemorialBookExcel(document.getElementById('pro-os').value)">Memorial Cálculo Excel</a>
-                                    <a class="dropdown-item" id="gera-book-pdf" onclick="$('#bookpdf').modal('show')">Memorial Cálculo PDF</a>
-                                    <a class="dropdown-item" id="gera-lista-motores" onclick="ListaDeMotores(document.getElementById('pro-os').value)">Lista de Motores</a>
+                                    <a class="dropdown-item" id="gera-memorial" onclick="$('#modal_export_memorial').modal('show')">Export Memorial</a>
                                     <a class="dropdown-item" id="gerar-diagrama-interligacao" onclick="ShowScreenGerarDiagramaInterligacao()">Diagrama de Interligação</a>
                                 </div>
                             </div>
@@ -804,6 +802,23 @@
                     </div>
                     <!-- Fim modal verificação de exclusão gav -->
 
+                    <div class="modal fade" id="modal_export_memorial" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                      <div class="modal-dialog" role="document">
+                        <div class="modal-content" style="left: 14%;width: 550px;">
+                          <div class="modal-header">
+                            <h5 class="modal-title">Exportação Memorial</h5>
+                            <button type="button" class="close" onclick="$('#modal_export_memorial').modal('hide')" aria-label="Close">
+                              <span aria-hidden="true">&times;</span>
+                            </button>
+                          </div>
+                          <div class="modal-footer justify-content-center">
+                            <button type="button" class="btn btn-warning" onclick="$('#bookpdf').modal('show');$('#modal_export_memorial').modal('hide')">Memorial Cálculo PDF</button>
+                            <button type="button" class="btn btn-danger" onclick="MemorialBookExcel(document.getElementById('pro-os').value);$('#modal_export_memorial').modal('hide')">Memorial Cálculo Excel</button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
                     <!------------------ inicio Campo modal duplicata Colaborador ------------------>
                     <div class="modal fade" id="modal_loading_list_material">
                         <div class="modal-dialog modal-dialog-centered">
@@ -839,13 +854,14 @@
                     {% with id_modal='modal-load-a1pro' %}
                         {% include '../catracas/modal_load.html' %}
                     {% endwith %}
+
                 </div>
             </div>
         </div>
     </div>
     <script src="{% static 'js/calc_cabos/a1calccabosjs.js' %}"></script>
     <script>
-        window.onload = clean_forms_index()
+        window.onload = on_load_a1pro()
         // $('#cadastro').modal({backdrop: 'static', keyboard: false, show: false})
     </script>
 {% endblock %}

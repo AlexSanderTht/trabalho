@@ -1102,6 +1102,35 @@ function clean_forms_index(){
     document.getElementById('pro-os-unid-fabril').value = ""
     document.getElementById('pro-os-desc').value = ""
     document.getElementById('pro-os-client').value = ""
+
+
+
+
+}
+
+function on_load_a1pro(){
+
+    clean_forms_index()
+
+    $.ajax({
+        url: 'get_os_area/',
+        method: 'GET',
+        success: function(response) {
+            // Check if there's a selected service order
+            if (response.os) {
+                // Set the dropdown to the last selected service order
+                $('#pro-os').val(response.os);
+                $('#pro-os').trigger('change');
+                setTimeout(function() {
+                    $('#pro-area').val(response.area);
+                    $('#pro-area').trigger('change');
+                }, 2000);
+            }
+        },
+        error: function(xhr, status, error) {
+            console.error("Error fetching selected OS:", error);
+        }
+    });
 }
 
 function verify_os_scr_index(){
@@ -1531,3 +1560,77 @@ function SwitchAlertA1Pro(text, error=false){
     })
 
 }
+
+function ListaDeCabos() {
+    $('#bookexcel').modal('show')
+    let csrftoken = document.getElementsByName("csrfmiddlewaretoken")
+
+    $.ajax({
+        url: "/app/eletrica/a1pro/ExportLc/", // Caminho do Ajax
+        type: "GET", // http method
+        headers: {'X-CSRFToken': csrftoken[0].value},
+        dataType: "json",
+        cache: false,
+        processData: false,
+        contentType: false,// Envia dados pela solicitação do POST
+        beforeSend: function () {
+            document.getElementById("div_bar_task_book_excel").hidden = false;
+        },
+        success: function (data) {
+            var progressUrl = `/celery-progress/${data["task_id"]}/`
+            CeleryProgressBarCalcCabos.initProgressBar(progressUrl, {
+                progressBarId: 'progress-bar-book-excel',
+                progressBarMessageId: 'progress-bar-message-book-excel',
+                onSuccess: customSucess,
+                onError: customError,
+                onProgress: onProgressCustom
+            })
+
+
+            function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
+                progressBarElement.style.backgroundColor = '#68a9ef';
+                progressBarMessageElement.innerHTML = progress.description || "";
+                progressBarElement.style.width = progress.percent + "%";
+            }
+
+            function customSucess(progressBarElement, progressBarMessageElement, result) {
+                progressBarElement.style.backgroundColor = '#76ce60';
+                progressBarMessageElement.innerHTML = "Sucesso";
+                let hamster = document.getElementById('hamstein')
+                let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["task_id"] + '/'
+                document.getElementById('download_file_memorial_excel').action = url_download
+                document.getElementById('download_file_memorial_excel').submit()
+                hamster.classList.add('animate__backOutLeft')
+                hamster.addEventListener('animationend', function () {
+                    hamster.classList.remove('animate__backOutLeft');
+                    progressBarElement.style.backgroundColor = '#68a9ef';
+                    progressBarMessageElement.innerHTML = "Aguardando Inicialização da tarefa..."
+                    progressBarElement.style.width = '0%'
+                });
+                // Pausa o cronômetro
+                setTimeout(() => {
+                    document.getElementById("div_bar_task_book_excel").hidden = true
+                    $('#bookexcel').modal('hide')
+                    swalAlert(false, 'Book gerado com sucesso!', 'success', false)
+                }, 1000)
+
+            }
+
+            function customError(progressBarElement, progressBarMessageElement, excMessage) {
+                progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + excMessage;
+                progressBarElement.style.backgroundColor = '#dc4f63';
+                // Pausa o cronômetro
+
+                setTimeout(() => {
+                    document.getElementById("div_bar_task_book_excel").hidden = true
+                }, 1000)
+            }
+        }
+        ,
+        failure: function () {
+            swalAlert(false, 'Algo deu errado ao fazer o Download! verifique e tente novamente.', 'error', false)
+        }
+    });
+
+}
+
