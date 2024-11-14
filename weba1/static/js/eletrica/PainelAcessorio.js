@@ -1,0 +1,150 @@
+/* ------------------------------------------------ MODAL SETUP ------------------------------------------------ */
+let formFileSupBand = new FormData();
+
+function PresetAcessorios(){
+    debugger;
+    $('#modal_tipo_material').on('shown.bs.modal', function (){
+        $('#modal_tipo_material').trigger('focus')
+    })
+}
+
+function DropRelatPdms(id_dropzone, id_input_file, key_form_data, xlsx=false, file_event=null){
+        debugger;
+        let container_drop_file = document.getElementById(id_dropzone)
+        let input_file = document.getElementById(id_input_file)
+        let file = file_event === null ? input_file.files[0]:file_event.files[0]
+        let error_file = false
+        let name_file_splited = file.name.split('.')
+        let extension = name_file_splited[name_file_splited.length - 1]
+        let image
+        if(xlsx){
+            if(extension !== 'xlsx'){
+                error_file = true
+            }
+            image = "{% static 'XLS.png' %}"
+        }
+        else{
+            if(extension !== 'dwg'){
+                error_file = true
+            }
+            image = "{% static 'DWG.png' %}"
+        }
+        if(!error_file){
+            //ClearDropsZonesBandEle(container_drop_file)
+            formFileSupBand.append(key_form_data, file)
+            container_drop_file.innerHTML += `<div class="col mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown">
+                                                <span type="text" title="${file.name}" class="col border-0 input-group-text bg-white text-truncate">${file.name}</span>
+                                                <div class="input-group-append">
+                                                     <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button" onclick="DeleteFileSupBandGtDocs(this, '${key_form_data}')">
+                                                        <i class="fas fa-times-circle fa-lg"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>`
+        }
+        else{
+            SwitchAlertGtDoc('Extensão de arquivo inválida!!', true)
+        }
+}
+
+function DeleteFileSupBandGtDocs(btn_del, key_form_data){
+    btn_del.parentElement.parentElement.remove()
+    formFileSupBand.delete(key_form_data)
+}
+
+jQuery(document).ready(function($) {
+        debugger;
+        let params = { 'capa_dwg_1': {'id_input': 'uploaded-file-1', 'key_form_data': 'FileAcessorio', 'xlsx': false}}
+        for(let id_dropzone in params){
+            $('#'+id_dropzone).on('dragover', function(event_2) {
+              event_2.preventDefault();
+              event_2.stopPropagation();
+              $(this).addClass('upload-hover-blue');
+            })
+
+            $('#'+id_dropzone).on('drop', function(event_2) {
+              event_2.preventDefault();
+              event_2.stopPropagation();
+              $(this).removeClass('upload-hover-blue');
+              let file = event_2.originalEvent.dataTransfer;
+              // A função abaixo altera o conteudo do campo dropdown
+              DropRelatPdms(id_dropzone, params[id_dropzone]['id_input'], params[id_dropzone]['key_form_data'], params[id_dropzone]['xlsx'], file)
+            })
+
+            $('#'+id_dropzone).on('dragleave', function(event_2) {
+              event_2.preventDefault();
+              event_2.stopPropagation();
+              $(this).removeClass('upload-hover-blue');
+            })
+        }
+    });
+
+
+function EnviarDwgAcessorio(){
+    debugger;
+
+    formFileSupBand.append('OS', JSON.stringify(getCookie('OS')))
+    formFileSupBand.append('Area', JSON.stringify(getCookie('Area')))
+    formFileSupBand.append('X', JSON.stringify(document.getElementById('X').value));
+    formFileSupBand.append('Y', JSON.stringify(document.getElementById('Y').value));
+    formFileSupBand.append('nome', JSON.stringify(document.getElementById('nome-acessorio').value));
+
+    const X = document.getElementById('X').value;
+    const Y = document.getElementById('Y').value;
+    const area = getCookie('Area');
+    const osnum = getCookie('OS');
+    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+    $.ajax({
+        type: "POST",
+        url: "/app/eletrica/a1pro/PresetAcessorios/",
+
+        headers:{'X-CSRFToken':csrf},
+        dataType: "json",
+        data: formFileSupBand,
+        processData: false,
+        contentType: false,
+        success: function (data) {
+            $('#modal_load_celery').modal('show')
+            InitProgressGerarTipicos(data['task_id'])
+        },
+        failure: function () {
+                alert('Algo deu errado! verifique e tente novamente.')
+        }
+    })
+}
+
+function getCookie(name) {
+        var cookies = document.cookie.split(';');
+        for (var i = 0; i < cookies.length; i++){
+            var cookie = cookies[i].trim();
+            if (cookie.startsWith(name + '=')){
+                return cookie.substring(name.length + 1);
+            }
+        }
+        return null;
+    }
+
+
+function AdicionarAcessorioOs(){
+    debugger;
+    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+    const acessorio = document.getElementById('acessorios').value;
+    const OS = JSON.stringify(getCookie('OS'))
+
+
+    $.ajax({
+        type: "POST",
+        url: "/app/eletrica/a1pro/PainelAcessorio/",
+        headers:{'X-CSRFToken': csrf},
+        /*contentType: "application/json"*/
+        dataType: "json",
+        data: {'OS': OS, 'acessorio': acessorio},
+        success: function(data) {
+
+            debugger;
+            swalAlert(false, data['MESSAGE'], data['STATUS'], false);
+            /*$('#CatalogoCabos').modal('hide'); */
+        }
+    });
+}
+
+

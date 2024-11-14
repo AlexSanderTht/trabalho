@@ -257,6 +257,10 @@ urlpatterns = [
     path('a1pro/ComparaClassesIntegracaoComos/', ComparaClassesIntegracaoComos.as_view(), name='ComparaClassesIntegracaoComos/'),
     path('', include(route.urls)),
     path('a1pro/SalvarCabecalhoForca/', SalvarCabecalhoForca.as_view(), name='SalvarCabecalhoForca'),
+    path('a1pro/GerarDiagramaInterligacao/PainelAcessorio/', PainelAcessorio.as_view(), name='PainelAcessorio'),
+    path('a1pro/PresetAcessorios/', PresetAcessorios.as_view(), name='PresetAcessorios'),
+    path('a1pro/PainelAcessorio/', PainelAcessorio.as_view(), name='PainelAcessorio'),
+
 ]
 
 

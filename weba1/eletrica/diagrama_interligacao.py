@@ -6,9 +6,17 @@ import win32com.client
 import pythoncom
 
 # ****** IMPORTS GERAIS
+import json
+import os
+
+from weba1.utils import upload
+from json import loads
 from time import sleep
 from difflib import get_close_matches
-import os
+from shutil import move
+
+from eletrica.defines_di import *
+
 # **********************************************************************************************************************
 #                                               PROCESSAMENTO DWG
 # **********************************************************************************************************************
@@ -867,15 +875,28 @@ def aux_formacao_motor(os_id, tag_motor, maior_rev, tipo_destino):
     id_eqp = TbEquipEletric.objects.get(tb_eq_ele_tag=tag_motor, tb_eq_ele_id_os_p=os_id).pk
     if tipo_destino != 'ATERRAMENTO':
 
+        qs_tipo_cabo_funcao = TbTipoCaboFuncao.objects.get(tb_tc_f_nome=tipo_destino).tb_tc_f_id
+        qs_funcao_geral = TbFuncaoGeral.objects.filter(tb_fg_id_tc=qs_tipo_cabo_funcao)
+        lista_funcao_geral = [celula.tb_fg_id for celula in qs_funcao_geral]
+        qs_funcao_os = TbFuncaoOs.objects.filter(tb_fos_id_fg__in=lista_funcao_geral, tb_fos_id_os=os_id)
+        lista_funcao_os = [celula.tb_fos_id for celula in qs_funcao_os]
+        qs_diagrama_interligacao_borne = TbDiagramaInterligacaoBorne.objects.filter(tb_dim_borne_funcao__in=lista_funcao_os,
+                                                                                    tb_dim_borne_tipo='ORIGEM')
+        lista_cabo_cor = [celula.tb_dim_borne_cor for celula in qs_diagrama_interligacao_borne]
+
         id_tipo_funcao_cabo = TbTipoCaboFuncao.objects.get(tb_tc_f_nome=tipo_destino).pk
 
         ids_funcao_geral = [celula.pk for celula in TbFuncaoGeral.objects.filter(tb_fg_id_tc=id_tipo_funcao_cabo)]
 
-        ids_funcao_os = [celula.pk for celula in TbFuncaoOs.objects.filter(tb_fos_id_fg__in=ids_funcao_geral, tb_fos_id_os=os_id)]
+        ids_funcao_os = [celula.pk for celula in
+                         TbFuncaoOs.objects.filter(tb_fos_id_fg__in=ids_funcao_geral, tb_fos_id_os=os_id)]
 
-        lista_funcao_os = [celula.tb_lig_id_fos.pk for celula in TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=id_eqp, tb_lig_id_fos__in=ids_funcao_os)]
+        lista_funcao_os = [celula.tb_lig_id_fos.pk for celula in
+                           TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=id_eqp, tb_lig_id_fos__in=ids_funcao_os)]
 
-        lista_cabo_cor = [[celula.tb_dim_borne_cor, celula.tb_dim_borne_nome] for celula in TbDiagramaInterligacaoBorne.objects.filter(tb_dim_borne_funcao__in=lista_funcao_os, tb_dim_borne_tipo='ORIGEM')]
+        lista_cabo_cor = [[celula.tb_dim_borne_cor, celula.tb_dim_borne_nome] for celula in
+                          TbDiagramaInterligacaoBorne.objects.filter(tb_dim_borne_funcao__in=lista_funcao_os,
+                                                                     tb_dim_borne_tipo='ORIGEM')]
 
         for i, cor_cabo in enumerate(lista_cabo_cor):
             # COR DOS CABOS:
@@ -982,15 +1003,18 @@ def aux_formacao_painel(os_id, tag_painel_origem, tag_painel, maior_rev, tipo_de
         lista_tag_cabo = [celula.tb_rev_lc_circuito for celula in qs_revisao_lc_info_painel]
         for i, tag_cabo in enumerate(lista_tag_cabo):
             # FORMAÇÃO, TAG CABO E SEÇÃO:
+
             formacao = TbRevisaoListaCabos.objects.get(tb_rev_lc_destino=tag_painel,
                                                        tb_rev_lc_circuito=tag_cabo,
                                                        tb_rev_lc_id_os=os_id,
                                                        tb_rev_lc_rev=maior_rev).tb_rev_lc_formacao
+
             secao = TbRevisaoListaCabos.objects.get(tb_rev_lc_destino=tag_painel,
                                                     tb_rev_lc_circuito=tag_cabo,
                                                     tb_rev_lc_id_os=os_id,
                                                     tb_rev_lc_rev=maior_rev
                                                     ).tb_rev_lc_secao
+
             if secao[-2:] == ',0':
                 secao = secao[:-2]
             if formacao[-2:] == 'sh':
@@ -1009,6 +1033,7 @@ def aux_formacao_painel(os_id, tag_painel_origem, tag_painel, maior_rev, tipo_de
                            TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=id_eqp, tb_lig_id_fos__in=ids_funcao_os)]
         lista_cabo_cor = [[celula.tb_dim_borne_cor, celula.tb_dim_borne_nome] for celula in
                           TbDiagramaInterligacaoBorne.objects.filter(tb_dim_borne_funcao__in=lista_funcao_os, tb_dim_borne_tipo='ORIGEM')]
+
         for i, cabo_cor in enumerate(lista_cabo_cor):
             dict_formacao_painel.update({f'ALIM_VEIA{i + 1}': cabo_cor[0]})
             dict_formacao_painel.update({f'CARGA_VEIA{i + 1}': cabo_cor[0]})
@@ -1769,10 +1794,6 @@ def funcao_gera_dicionario_motores_v2(os_p_num, sub_area_nome, rev_lc_origem, di
 
 # **********************************************************************************************************************
 # **********************************************************************************************************************
-# 15/10/2024
-# IMPLEMENTAÇÃO DA FUNCIONALIDADE DO BOTÃO SALVAR.
-# class CopiaOsMateriaisForca(View)
-
 # Função que salva as informações do cabeçalho na tabela tb_cabecalho_din.
 def funcao_update_cabecalho(request_dict_cabecalho):
     """
@@ -1849,13 +1870,79 @@ def funcao_mostra_campos(tag_painel):
     except Exception as e:
         print(e)
 
+# Função que atualiza a tabela tb_diagrama_interligacao_acessorios com as informações do SETUP de acessórios.
+def funcao_update_info_acessorio(request_update_acessorio):
+    """
+    Função que atualiza a tabela tb_diagrama_interligacao_acessorios com as informações do SETUP de acessórios.
+    Este SETUP de acessórios podem ser adicionados posteriormente em ordem de serviço especificas para geração
+    do cardeno do diagrama de interligação.
+    """
+    X, Y, nome = (json.loads(request_update_acessorio.POST.get('X')),
+                  json.loads(request_update_acessorio.POST.get('Y')),
+                  json.loads(request_update_acessorio.POST.get('nome')))
+    file = upload(request_update_acessorio.FILES.get('FileAcessorio'))
+    nome = nome.replace(" ", "_")
+    way_template_acessorio = way_template_setup_acessorio + f'{nome}.dwg'
+    try:
+        verificacao_cadastro = TbDiagramaInterligacaoAcessorio.objects.filter(tb_di_int_ac_nome=nome).first()
 
+        if verificacao_cadastro:
+            verificacao_cadastro.tb_di_int_ac_nome = nome
+            verificacao_cadastro.tb_di_int_ac_altura = Y
+            verificacao_cadastro.tb_di_int_ac_largura = X
+            verificacao_cadastro.tb_di_int_ac_path_dwg = way_template_acessorio
+            verificacao_cadastro.tb_di_int_ac_path_img = '?'
+            verificacao_cadastro.save()
 
-def func_teste():
-    qs_equip_eletric = TbEquipEletric.objects.filter()
+        else:
+            TbDiagramaInterligacaoAcessorio(tb_di_int_ac_nome=nome,
+                                            tb_di_int_ac_altura=Y,
+                                            tb_di_int_ac_largura=X,
+                                            tb_di_int_ac_path_dwg=way_template_acessorio,
+                                            tb_di_int_ac_path_img='?',
+                                            ).save()
+
+        funcao_salva_dwg_acessorio(file, way_template_acessorio)
+    except Exception as e:
+        print(e)
+
+# Salva o DWG do acessório na pasta SETUP.
+def funcao_salva_dwg_acessorio(dwg_acessorio, way_template_acessorio):
+    """
+    Salva o DWG do acessório na pasta SETUP dentro de C:\A1Fer\htdocs\GERENCIAR_TIPICOS\DIAGRAMA DE INTERLIGACAO\setup.
+    Posteriormente pode ser adicionado em qualquer OS para geração do diagrama de interligação.
+    """
+    move(dwg_acessorio, way_template_acessorio)
+
+def funcao_puxa_acessorios_setup():
+
     pass
 
+def funcao_salva_dwg_acessorio_os(request_acessorio):
+    """
+    Adiciona o acessório para uma OS em específico.
+    Args:
+        request_acessorio → Parâmetro de requisição do front que contem as informações para cadastro de acessório para
+                            uma ordem de serviço em específico.
+    Returns:
+          Retorna os valores dos parâmetros para função swartAlert do javascript para o modal de confirmação se foi ou
+          não adicionado o acessório a ordem de serviço.
+    """
+    try:
+        id_acessorio = json.loads(request_acessorio.POST.get('acessorio'))
+        id_os = json.loads(request_acessorio.POST.get('OS'))
+        os_instance = TbOsProjeto.objects.get(tb_os_p_num=id_os)
+        acessorio_instance = TbDiagramaInterligacaoAcessorio.objects.get(tb_di_int_ac_id=id_acessorio)
+        verificacao_acessorio = TbDiagramaInterligacaoAcessorioOs.objects.filter(tb_di_int_ac_os_id_di_int_ac=id_acessorio).first()
+        if not verificacao_acessorio:
+            TbDiagramaInterligacaoAcessorioOs(tb_di_int_ac_os_id_di_int_ac=acessorio_instance,
+                                              tb_di_int_ac_os_id_os_p=os_instance).save()
+            return 'success', 'Acessório foi adicionado com sucesso.'
+        else:
+            return 'error', 'Acessório já foi adicionado.'
 
+    except Exception as e:
+        print(e)
 
 
 

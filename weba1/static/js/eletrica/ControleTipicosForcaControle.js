@@ -662,6 +662,7 @@
 
 
     function carrega_configuracoes_acessorios() {
+        debugger;
         const osnum = getCookie('OS');
         const area = getCookie('Area');
         $.ajax({

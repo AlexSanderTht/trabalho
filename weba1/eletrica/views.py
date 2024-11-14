@@ -51,7 +51,7 @@ from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessori
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, export_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev
 from eletrica.add_classificacao_dte import funcao_exibe_diametros_e_acessorios, funcao_pesquisa_infos_acessorios, funcao_exibe_cadastrados, funcao_exibe_acessorios, funcao_retorna_diametros_eletroduto, funcao_exibe_diacabo_carcada_desc, funcao_cria_info_area_motores, funcao_exibe_tag_acess, funcao_exibe_tipicos_motores
-from eletrica.diagrama_interligacao import funcao_gera_diagram_interligacao, converter_lista_de_textos, ordenar_lista_e_mover_vd, funcao_confere_aplicacoes, funcao_update_cabecalho, funcao_mostra_campos
+from eletrica.diagrama_interligacao import funcao_salva_dwg_acessorio_os, funcao_puxa_acessorios_setup, funcao_update_info_acessorio, funcao_gera_diagram_interligacao, converter_lista_de_textos, ordenar_lista_e_mover_vd, funcao_confere_aplicacoes, funcao_update_cabecalho, funcao_mostra_campos
 from eletrica.integracao_comos import importa_devices_motor
 from .dwg_din import funcao_dwg_diagram_inter
 from .plano_de_corte import get_colors_cables_a1mat
@@ -4683,3 +4683,37 @@ class SalvarCabecalhoForca(View):
             return JsonResponse(valores_campos)
         except Exception as e:
             print(e)
+
+class PainelAcessorio(View):
+    """
+    Cadastra o acessorios para uma OS.
+    """
+    def get(self, request):
+        obj_di_acess = TbDiagramaInterligacaoAcessorio.objects.all()
+        list_names_acess = [(i.pk, i.tb_di_int_ac_nome) for i in obj_di_acess]
+        return render(request, 'eletrica/PainelAcessorio.html', {'OS': request.COOKIES['OS'], 'list_names_access': list_names_acess})
+
+    def post(self, request):
+        """
+        Envia os DWG que serão usados na geração do caderno de interligação para uma OS específica.
+        """
+        status, msg = funcao_salva_dwg_acessorio_os(request)
+        return JsonResponse({'STATUS': status, 'MESSAGE': msg})
+
+
+
+class PresetAcessorios(View):
+    """
+    Funcionalidade do modal ModalSetupAcessoriosInterligacao. Setup para geração do diagrama de interligação que pode
+    posteriormente ser usado em OS específicas.
+    """
+    def post(self, request):
+        funcao_update_info_acessorio(request)
+        print()
+
+class DropdownAcessoriosCadastrados(View):
+
+    def get(self, request):
+        funcao_puxa_acessorios_setup(json.loads(request.body))
+
+

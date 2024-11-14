@@ -1,8 +1,7 @@
-
-
 let formFileSupBand = new FormData();
 
 $(document).ready(function() {
+    debugger;
     const osnum = getCookie('OS');
     const area = getCookie('Area');
     $.ajax({
@@ -10,15 +9,16 @@ $(document).ready(function() {
         data: {'OSA1PRO': osnum, 'AREA': area},
         url: "/app/eletrica/a1pro/PaineisOrigemDiagramaInterligacao/",
         success: function (data){
+            debugger;
             document.getElementById('painels_origem').innerHTML = `<option class="px-2 rounded text-truncate">---</option>`;
             for (let i = 0; i < data['PAINEIS ORIGEM'].length; i++) {
                 let novoItem = data['PAINEIS ORIGEM'][i];
                 let new_option = `<option class="px-2 rounded text-truncate">${novoItem}</option>`;
                 document.getElementById('painels_origem').innerHTML += new_option;
             }
-            if (data['DIFERENCAS ENCONTRADAS'].length != 0) {
+            if (data['DIFERENCAS ENCONTRADAS'].length != 0){
                 let mensagem = 'Favor consolidar Lista ou corrigir diferenças para cabos indicados abaixo:<br><br>'; // Inicia a mensagem com quebras de linha
-                for (let i = 0; i < data['DIFERENCAS ENCONTRADAS'].length; i++) {
+                for (let i = 0; i < data['DIFERENCAS ENCONTRADAS'].length; i++){
                     mensagem += '<strong>' + String(i + 1) + '. </strong>' + data['DIFERENCAS ENCONTRADAS'][i] + '<br>'; // Formata cada erro
                 }
                 BigBoxAlert('Diferenças entre Lista de Cabos Consolidada e Ligações Cadastradas', mensagem, 'warning', false);
@@ -56,6 +56,7 @@ function BigBoxAlert(titulo, texto, icone_img, btn) {
 }
 
 function GerarDiagramaInterligacao(){
+    debugger;
     const area = getCookie('Area');
     const osnum = getCookie('OS');
     const numero_a1 = document.getElementById('numero_a1').value;
@@ -202,10 +203,9 @@ function VerifyFilesDiagramaInterligacao(){
     return list_files_error
 }
 
-/* ###################################### BOTÃO SALVAR ###################################### */
+/* ----------------------------------------- BOTÃO SALVAR ----------------------------------------- */
 
 function SalvarCabecalhoPainel() {
-
     debugger;
     const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
     const numeroA1 = document.getElementById('numero_a1').value;
@@ -235,8 +235,7 @@ function SalvarCabecalhoPainel() {
         /*contentType: "application/json"*/
         dataType: "json",
         data: JSON.stringify(formData),
-        success: function(data) {
-            debugger;
+        success: function(data){
             swalAlert(false, 'Cabeçalho salvo com sucesso!', 'success', false);
             /*$('#CatalogoCabos').modal('hide'); */
         }
@@ -246,7 +245,7 @@ function SalvarCabecalhoPainel() {
 function PreencherCamposPainel(){
     debugger;
     const painelSelecionado = document.getElementById('painels_origem').value;
-     /*const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;*/
+    /*const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;*/
     console.log("Painel selecionado:", painelSelecionado);
     $.ajax({
         type: "GET",
@@ -280,8 +279,10 @@ function PreencherCamposPainel(){
     })
 }
 
+/* ----------------------------------------- DROPZONE ATUALIZAÇÃO ----------------------------------------- */
+
 function ReturnParamsDropFilesInDropzoneInterligacao(){
-    return {
+    return{
         'capa_dwg_1': {'id_input': 'uploaded-file-1', 'key_form_data': 'FileCapa', 'xlsx': false},
         'capa_dwg_2': {'id_input': 'uploaded-file-2', 'key_form_data': 'FileIndice', 'xlsx':false},
         'capa_dwg_3': {'id_input': 'uploaded-file-3', 'key_form_data': 'FileLogoA1', 'xlsx': false},
@@ -289,10 +290,13 @@ function ReturnParamsDropFilesInDropzoneInterligacao(){
     }
 }
 
+/* ----------------------------------------- PAINEL ACESSÓRIOS ----------------------------------------- */
 
-
-
-
+function ShowScreenPainelAcessorio(){
+    debugger;
+    /*let os_selected = $('#pro-os').val()*/
+     window.open('PainelAcessorio/', '_self')
+}
 
 
 

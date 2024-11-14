@@ -26,8 +26,8 @@ def funcao_dwg_diagram_inter(dict_diagrama, path_to_save, log_error_dict, file_c
     """
     Função que insere os dados do diagrama de interligação.
     Args:
-        dict_diagrama -> Dicionário com dados dos blocos. (Dicionário)
-        path_to_save -> String com o caminho onde deve ser salvo o DWG. (String)
+        dict_diagrama → Dicionário com dados dos blocos. (Dicionário)
+        path_to_save → ‘String’ com o caminho onde deve ser salvo o DWG. (String)
     """
 
     quantidade_paginas = len(dict_diagrama) + numero_paginas_inciais_diag_interligacao
