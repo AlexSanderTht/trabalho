@@ -4194,7 +4194,7 @@ def return_datas_partida_motor(ObjCarga, corrente):
             ip_in = 1
     except ValueError:
         ip_in = 1
-    corrente_partida = corrente * float(ip_in)
+    corrente_partida = round(corrente * float(ip_in), 2)
     if ObjInfoMotor.tb_info_motor_fp_partida:
         fator_potencia_pt = ObjInfoMotor.tb_info_motor_fp_partida
     tipo_partida = ObjInfoMotor.tb_info_motor_id_tp.tb_tp_tipo if ObjInfoMotor.tb_info_motor_id_tp else 'DIRETA'
