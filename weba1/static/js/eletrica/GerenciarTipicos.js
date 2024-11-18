@@ -681,16 +681,37 @@ async function ClickTemplatesSaveGt(id_template){
     });
 }
 
-function DeleteTemplateSaveGt(id_template){
-    $.ajax({
-        type: "DELETE",
+function changeCheckboxSelectAllTemplates(checked){
+    const allTemplatesExists = document.getElementsByClassName('check_in_templates_exists')
+    for (let i = 0; i <allTemplatesExists.length;i++){
+        let checkTemplate = allTemplatesExists[i]
+        checkTemplate.checked = checked
+    }
+}
+
+async function deleteTemplatesSelecteds(){
+    const allTemplatesSelecteds = Array.from(document.getElementsByClassName('check_in_templates_exists')).filter(check=>check.checked).map(check=>{return check.value})
+    if(allTemplatesSelecteds.length > 0){
+        await DeleteTemplateSaveGt(allTemplatesSelecteds)
+    }
+    else{
+        SwitchAlertGt("Selecione pelo menos um template para remover!!", true)
+    }
+}
+
+async function DeleteTemplateSaveGt(arrayIdsTemplates){
+    await $.ajax({
+        type: "GET",
         headers: {'X-CSRFToken': csrftoken},
-        url: "/app/eletrica/GerenciarTipicos/TemplateDwgImage/" + id_template + "/",
+        url: "/app/eletrica/GerenciarTipicos/DeleteTemplatesExists/",
         dataType: 'json',
-        data: {},
+        data: {'datas_front': JSON.stringify({
+                'idsTemplatesDelete': arrayIdsTemplates
+            })},
         success: function (data) {
             SwitchAlertGt(data['return'])
             localStorage.setItem("screen_load", "content_templates")
+            changeCheckboxSelectAllTemplates(false)
             document.querySelectorAll('.swal-button.swal-button--confirm')[0].onclick = FecharModalReturnDeleteTemplate
         },
         failure: function (error) {
@@ -701,6 +722,7 @@ function DeleteTemplateSaveGt(id_template){
 function FecharModalReturnDeleteTemplate(){
     window.location.reload()
 }
+
 
 async function GetDatasTemplateExistsGt(id_template){
     var datas_return

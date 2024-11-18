@@ -174,6 +174,7 @@ urlpatterns = [
     path('GerenciarTipicos/TalasChumbs/', GTFilesDwgsTalasChumbs.as_view(), name='GTFilesDwgsTalasChumbs'),
     path('GerenciarTipicos/TalasChumbs/<int:id_tala_chumbs>/', GTFilesDwgsTalasChumbs.as_view(), name='GTFilesDwgsTalasChumbs'),
     path('GerenciarTipicos/TemplateDwgImage/<int:id_template>/', GerarTipicosTemplates.as_view(), name='TemplateDwgImage'),
+    path('GerenciarTipicos/DeleteTemplatesExists/', DeleteTemplates.as_view(), name='DeleteTemplates'),
     path('GerenciarTipicos/DatasTemplateSelectedGt/<int:id_template>/', DatasTemplateSelectedGt.as_view(), name='DatasTemplateSelectedGt'),
     path('GerenciarTipicos/AllSusGerenciarTipicosGrupos/', AllSusGerenciarTipicosGrupos.as_view(), name='AllSusGerenciarTipicosGrupos'),
     path('GerenciarTipicos/MaterialFromTipicosGrupos/<int:id_grupo>/', MateriaisFromGrupos.as_view(), name='MaterialFromTipicosGrupos'),
