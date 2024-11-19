@@ -7,6 +7,7 @@
 
 {% block main %}
 <script type=text/javascript src="{% static 'js/eletrica/GerarTipicosDoc.js' %} "></script>
+<script type="text/javascript" src="{% static 'js/eletrica/GerarDiagramaInterligacao.js' %}"></script>
 
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 <div class="container-fluid h-100">
@@ -47,8 +48,6 @@
                     </div>
                 </div>
 
-
-
                 <div class="row mt-4">
                     <div class="col-3 text-right p-0">
                         <label for="descricao_area">Descrição da Área:</label>
@@ -84,17 +83,28 @@
                 <div style="margin-top: 40px;"></div>
 
                 <div class="row mt-2" style="margin-top: 100px;">
+
                     <div class="col-3 text-right p-0">
                         <label for="painels_origem"><b style="font-weight: 640;">Selecione o painel:</b></label>
                     </div>
 
                     <div class="col-5">
-                        <select class="form-control" id="painels_origem"></select>
+                        <select class="form-control" id="painels_origem" onchange="PreencherCamposPainel()"></select>
+                    </div>
+
+                    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+
+                    <div class="col-2">
+                        <button type="button" class="btn btn-success w-100" onclick="SalvarCabecalhoPainel()">Salvar</button>
+                    </div>
+
+                    <div class="col-2">
+                        <button type="button" class="btn btn-success w-100" onclick="ShowScreenPainelAcessorio()">Acessórios</button>
                     </div>
 
                     <div class="col-4">
-                    </div>
 
+                    </div>
                 </div>
             </div>
 
@@ -115,7 +125,10 @@
     LOGO CLIENTE:
 </div>
     </div>
+
+
 <div class="row px-0 mx-1 animate__animated animate__fadeIn mt-2 scroll_tipicos_doc" id="drop-area-capa_dwg">
+
     <div class="col-3 card_dropzone_blue text-center" id="capa_dwg_1">
         <div class="file-dropzone">
             <span class="font-italic text-primary">Arraste e solte o arquivo (*.DWG)</span><br>
@@ -167,6 +180,7 @@
             <div id="uploaded-file-4" class="uploaded-file mt-3"></div>
         </div>
     </div>
+
 </div>
 
 
@@ -177,6 +191,7 @@
         </div>
     </div>
 </div>
+
 
 
 

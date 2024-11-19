@@ -51,10 +51,11 @@ from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessori
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, export_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev
 from eletrica.add_classificacao_dte import funcao_exibe_diametros_e_acessorios, funcao_pesquisa_infos_acessorios, funcao_exibe_cadastrados, funcao_exibe_acessorios, funcao_retorna_diametros_eletroduto, funcao_exibe_diacabo_carcada_desc, funcao_cria_info_area_motores, funcao_exibe_tag_acess, funcao_exibe_tipicos_motores
-from eletrica.diagrama_interligacao import funcao_gera_diagram_interligacao, converter_lista_de_textos, ordenar_lista_e_mover_vd, funcao_confere_aplicacoes
+from eletrica.diagrama_interligacao import funcao_contexto_painel_acessorio, funcao_salva_dwg_acessorio_os, funcao_puxa_acessorios_setup, funcao_update_info_acessorio, funcao_gera_diagram_interligacao, converter_lista_de_textos, ordenar_lista_e_mover_vd, funcao_confere_aplicacoes, funcao_update_cabecalho, funcao_mostra_campos
 from eletrica.integracao_comos import importa_devices_motor
 from .dwg_din import funcao_dwg_diagram_inter
 from .plano_de_corte import get_colors_cables_a1mat
+
 
 def a1pro_list_options(requests):
     """
@@ -4479,10 +4480,12 @@ class GerarDiagramaInterligacao(View):
         file_logo_a1 = upload(request.FILES.get('FileLogoA1'))
         file_logo_cliente = upload(request.FILES.get('FileLogoCliente'))
         dict_request = json.loads(request.POST.get('dicionario_cabecalho'))
-        dicionario_diagrama_interligacao=funcao_gera_diagram_interligacao(dict_request['OSA1PRO'], dict_request['AREA'], dict_request['PAINEL ORIGEM'], dict_request)
+        # dict_request['PAINEL ORIGEM'] = 'INSERTO'
+        dicionario_diagrama_interligacao, log_error_dict = funcao_gera_diagram_interligacao(dict_request['OSA1PRO'], dict_request['AREA'], dict_request['PAINEL ORIGEM'], dict_request)
+
         path_to_save = create_path()
-        task = funcao_dwg_diagram_inter.delay(dicionario_diagrama_interligacao, path_to_save, log_error_dict, file_capa, file_indice, file_logo_a1, file_logo_cliente)
-        #task = funcao_dwg_diagram_inter(dicionario_diagrama_interligacao, path_to_save, log_error_dict, file_capa, file_indice, file_logo_a1, file_logo_cliente, debug=True)
+        #task = funcao_dwg_diagram_inter.delay(dicionario_diagrama_interligacao, path_to_save, log_error_dict, file_capa, file_indice, file_logo_a1, file_logo_cliente)
+        task = funcao_dwg_diagram_inter(dicionario_diagrama_interligacao, path_to_save, log_error_dict, file_capa, file_indice, file_logo_a1, file_logo_cliente, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 class PaineisOrigemDiagramaInterligacao(View):
@@ -4694,8 +4697,57 @@ class ComparaClassesIntegracaoComos(View):
         #                '20-4300-519': {'STATUS COMOS': True, 'POTÊNCIA COMOS': '30kW', 'VELOCIDADE COMOS': '1800', 'STATUS A1PRO': True, 'POTÊNCIA A1PRO': '40kW', 'VELOCIDADE A1PRO': '1800'}}
         return JsonResponse(dict_request)
 
-
 def get_os_area(request):
     os_numb = request.COOKIES['OS']
     area_numb = request.COOKIES['Area']
     return JsonResponse({'os': f'{os_numb}', 'area': f'{area_numb}'})
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+class SalvarCabecalhoForca(View):
+    """
+    Classe da rota /app/eletrica/a1pro/GerarDiagramaInterligacao/
+    Cadastra e informa nos campos os valores cadastrados.
+    """
+    def post(self, request):
+        # Cadastra o painel de origem no database.
+        funcao_update_cabecalho(json.loads(request.body))
+        return JsonResponse({'STATUS': 'success', 'MESSAGE': 'Dados de cabeçalho salvos com sucesso!'})
+
+    def get(self, request):
+        # Função para carregar nos campos de cadastro.
+        data = request.GET.get('TAG_PAINEL_ORIGEM')
+        valores_campos = funcao_mostra_campos(data)
+        return JsonResponse(valores_campos)
+
+class PainelAcessorio(View):
+    """
+    Cadastra o acessorios para uma OS.
+    """
+    def get(self, request):
+        try:
+            lista_context = funcao_contexto_painel_acessorio(request)
+            return render(request,
+                          'eletrica/PainelAcessorio.html',
+                          {'OS': request.COOKIES['OS'],
+                                  'list_names_access': lista_context[0],
+                                  'list_names_access_os': lista_context[1]})
+        except Exception as e:
+            print(e)
+
+    def post(self, request):
+        """
+        Envia os DWG que serão usados na geração do caderno de interligação para uma OS específica.
+        """
+        status, msg = funcao_salva_dwg_acessorio_os(request)
+        return JsonResponse({'STATUS': status, 'MESSAGE': msg})
+
+class PresetAcessorios(View):
+    """
+    Funcionalidade do modal ModalSetupAcessoriosInterligacao. Setup para geração do diagrama de interligação que pode
+    posteriormente ser usado em OS específicas.
+    """
+    def post(self, request):
+        funcao_update_info_acessorio(request)
+
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+>>>>>>> origin/Feature_A1Ferramentas_A1PRO_20240904_diagrama_interligacao

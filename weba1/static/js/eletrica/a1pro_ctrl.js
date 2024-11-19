@@ -169,6 +169,7 @@ function check_os_and_area(tela){
      * @id_modal {String} Nome do id que vai ser chamado o modal
      * @return {Boolean} false para falha e true para funcionou
      */
+    debugger;
     const os_value = $('#pro-os').val();
     const area_value = $('#pro-area').val();
     var url = ''
@@ -1528,11 +1529,10 @@ function ShowScreenGerenciarTalasChumbs(){
     }
 }
 function ShowScreenGerarDiagramaInterligacao(){
+    debugger;
     let os_selected = $('#pro-os').val()
     if(os_selected !== 'none'){
         window.open('GerarDiagramaInterligacao/', '_self')
-
-
     }
     else{
         SwitchAlertA1Pro('Favor selecione uma OS!!', true)
@@ -1634,3 +1634,14 @@ function ListaDeCabos() {
 
 }
 
+
+function ShowScreenCarregarAcessorios(){
+    debugger;
+    let os_selected = $('#pro-os').val()
+        if(os_selected !== 'none'){
+            window.open('CarregarAcessorios/', '_self')
+        }
+        else{
+            SwitchAlertA1Pro('Selecione uma OS antes de prosseguir.', true)
+        }
+}

@@ -1,7 +1,7 @@
 let formFileSupBand = new FormData();
 
-
 $(document).ready(function() {
+    debugger;
     const osnum = getCookie('OS');
     const area = getCookie('Area');
     $.ajax({
@@ -9,15 +9,16 @@ $(document).ready(function() {
         data: {'OSA1PRO': osnum, 'AREA': area},
         url: "/app/eletrica/a1pro/PaineisOrigemDiagramaInterligacao/",
         success: function (data){
+            debugger;
             document.getElementById('painels_origem').innerHTML = `<option class="px-2 rounded text-truncate">---</option>`;
             for (let i = 0; i < data['PAINEIS ORIGEM'].length; i++) {
                 let novoItem = data['PAINEIS ORIGEM'][i];
                 let new_option = `<option class="px-2 rounded text-truncate">${novoItem}</option>`;
                 document.getElementById('painels_origem').innerHTML += new_option;
             }
-            if (data['DIFERENCAS ENCONTRADAS'].length != 0) {
+            if (data['DIFERENCAS ENCONTRADAS'].length != 0){
                 let mensagem = 'Favor consolidar Lista ou corrigir diferenças para cabos indicados abaixo:<br><br>'; // Inicia a mensagem com quebras de linha
-                for (let i = 0; i < data['DIFERENCAS ENCONTRADAS'].length; i++) {
+                for (let i = 0; i < data['DIFERENCAS ENCONTRADAS'].length; i++){
                     mensagem += '<strong>' + String(i + 1) + '. </strong>' + data['DIFERENCAS ENCONTRADAS'][i] + '<br>'; // Formata cada erro
                 }
                 BigBoxAlert('Diferenças entre Lista de Cabos Consolidada e Ligações Cadastradas', mensagem, 'warning', false);
@@ -54,13 +55,8 @@ function BigBoxAlert(titulo, texto, icone_img, btn) {
     $('div.swal-footer').addClass('d-flex justify-content-center');
 }
 
-
-
-
-
-
-
 function GerarDiagramaInterligacao(){
+    debugger;
     const area = getCookie('Area');
     const osnum = getCookie('OS');
     const numero_a1 = document.getElementById('numero_a1').value;
@@ -106,7 +102,6 @@ function GerarDiagramaInterligacao(){
     })
 }
 
-
     function getCookie(name) {
         var cookies = document.cookie.split(';');
         for (var i = 0; i < cookies.length; i++) {
@@ -117,8 +112,6 @@ function GerarDiagramaInterligacao(){
         }
         return null;
     }
-
-
 
     function DropRelatPdms(id_dropzone, id_input_file, key_form_data, xlsx=false, file_event=null){
         debugger;
@@ -142,7 +135,7 @@ function GerarDiagramaInterligacao(){
             image = "{% static 'DWG.png' %}"
         }
         if(!error_file){
-            ClearDropsZonesBandEle(container_drop_file)
+            //ClearDropsZonesBandEle(container_drop_file)
             formFileSupBand.append(key_form_data, file)
             container_drop_file.innerHTML += `<div class="col mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown">
                                                 <span type="text" title="${file.name}" class="col border-0 input-group-text bg-white text-truncate">${file.name}</span>
@@ -156,13 +149,11 @@ function GerarDiagramaInterligacao(){
         else{
             SwitchAlertGtDoc('Extensão de arquivo inválida!!', true)
         }
+}
 
-
-
-    }
-
-    jQuery(document).ready(function($) {
-        let params = ReturnParamsDropFilesInDropzone()
+   jQuery(document).ready(function($) {
+        debugger;
+        let params = ReturnParamsDropFilesInDropzoneInterligacao()
         for(let id_dropzone in params){
             $('#'+id_dropzone).on('dragover', function(event_2) {
               event_2.preventDefault();
@@ -187,7 +178,6 @@ function GerarDiagramaInterligacao(){
         }
     });
 
-
 function ClearDropsZonesBandEle(container){
     let dropzone_childrens = container.children
     for(let i = 0; i <dropzone_childrens.length;i++){
@@ -197,12 +187,10 @@ function ClearDropsZonesBandEle(container){
     }
 }
 
-
 function DeleteFileSupBandGtDocs(btn_del, key_form_data){
     btn_del.parentElement.parentElement.remove()
     formFileSupBand.delete(key_form_data)
 }
-
 
 function VerifyFilesDiagramaInterligacao(){
     let keys_exists_in_form_data = {'FileCapa': 'FileCapa', 'FileIndice': 'FileIndice', 'FileLogoA1': 'FileLogoA1', 'FileLogoCliente': 'FileLogoCliente'}
@@ -213,5 +201,103 @@ function VerifyFilesDiagramaInterligacao(){
         }
     }
     return list_files_error
-
 }
+
+/* ----------------------------------------- BOTÃO SALVAR ----------------------------------------- */
+
+function SalvarCabecalhoPainel() {
+    debugger;
+    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+    const numeroA1 = document.getElementById('numero_a1').value;
+    const numeroCliente = document.getElementById('numero_cliente').value;
+    const descricaoDocumento = document.getElementById('descricao_documento').value;
+    const descricaoArea = document.getElementById('descricao_area').value;
+    const diagramaFuncional = document.getElementById('diagrama_funcional').value;
+    const revisaoA1 = document.getElementById('revisao_a1').value;
+    const revisaoCliente = document.getElementById('revisao_cliente').value;
+    const painelSelecionado = document.getElementById('painels_origem').value;
+
+    const formData = {
+        'NUMERO A1': numeroA1,
+        'NUMERO CLIENTE': numeroCliente,
+        'DESCRICAO DO DOC': descricaoDocumento,
+        'DESCRICAO AREA': descricaoArea,
+        'DIAGRAMA FUNCIONAL': diagramaFuncional,
+        'REVISAO A1': revisaoA1,
+        'REVISAO CLIENTE': revisaoCliente,
+        'TAG_CCM': painelSelecionado
+    };
+
+    $.ajax({
+        type: "POST",
+        url: "/app/eletrica/a1pro/SalvarCabecalhoForca/",
+        headers:{'X-CSRFToken': csrf},
+        /*contentType: "application/json"*/
+        dataType: "json",
+        data: JSON.stringify(formData),
+        success: function(data){
+            swalAlert(false, 'Cabeçalho salvo com sucesso!', 'success', false);
+            /*$('#CatalogoCabos').modal('hide'); */
+        }
+    });
+}
+
+function PreencherCamposPainel(){
+    debugger;
+    const painelSelecionado = document.getElementById('painels_origem').value;
+    /*const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;*/
+    console.log("Painel selecionado:", painelSelecionado);
+    $.ajax({
+        type: "GET",
+        data: {'TAG_PAINEL_ORIGEM': painelSelecionado},
+        dataType: "json",
+        url: "/app/eletrica/a1pro/SalvarCabecalhoForca/",
+        /*headers:{'X-CSRFToken': csrf},*/
+        success: function(data) {
+            debugger;
+            /*swalAlert(false, 'blabla sucesso!', 'success', false);*/
+            if (data[painelSelecionado] !== '---') {
+                data = data[painelSelecionado];
+                document.getElementById('numero_a1').value = data['numero_a1'];
+                document.getElementById('numero_cliente').value = data['numero_cliente'];
+                document.getElementById('descricao_documento').value = data['descricao_documento'];
+                document.getElementById('descricao_area').value = data['descricao_area'];
+                document.getElementById('diagrama_funcional').value =  data['diagrama_funcional'];
+                document.getElementById('revisao_a1').value = data['revisao_a1'];
+                document.getElementById('revisao_cliente').value = data['revisao_cliente'];
+                }
+            else {
+                document.getElementById('numero_a1').value = '';
+                document.getElementById('numero_cliente').value = '';
+                document.getElementById('descricao_documento').value = '';
+                document.getElementById('descricao_area').value = '';
+                document.getElementById('diagrama_funcional').value = '';
+                document.getElementById('revisao_a1').value = '';
+                document.getElementById('revisao_cliente').value = '';
+                }
+        }
+    })
+}
+
+/* ----------------------------------------- DROPZONE ATUALIZAÇÃO ----------------------------------------- */
+
+function ReturnParamsDropFilesInDropzoneInterligacao(){
+    return{
+        'capa_dwg_1': {'id_input': 'uploaded-file-1', 'key_form_data': 'FileCapa', 'xlsx': false},
+        'capa_dwg_2': {'id_input': 'uploaded-file-2', 'key_form_data': 'FileIndice', 'xlsx':false},
+        'capa_dwg_3': {'id_input': 'uploaded-file-3', 'key_form_data': 'FileLogoA1', 'xlsx': false},
+        'capa_dwg_4': {'id_input': 'uploaded-file-4', 'key_form_data': 'FileLogoCliente', 'xlsx': false}
+    }
+}
+
+/* ----------------------------------------- PAINEL ACESSÓRIOS ----------------------------------------- */
+
+function ShowScreenPainelAcessorio(){
+    debugger;
+    /*let os_selected = $('#pro-os').val()*/
+     window.open('PainelAcessorio/', '_self')
+}
+
+
+
+

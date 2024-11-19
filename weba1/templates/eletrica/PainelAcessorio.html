@@ -1,0 +1,89 @@
+{% extends '../base.html' %}
+{% load static %}
+{% block head %}
+{% csrf_token %}
+<title>A1pro</title>
+{% endblock %}
+
+{% block main %}
+<script type="text/javascript" src="{% static 'js/eletrica/PainelAcessorio.js' %}"></script>
+
+<link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
+<div class="container-fluid h-100">
+
+    <div class="text-justify m-3">
+        <button class="btn btn-primary btn-warning" onclick="window.history.go(-1)">Voltar</button>
+    </div>
+
+    <div class="row d-flex justify-content-center mt-2">
+        <h3>Cadastro de Acessórios</h3>
+    </div>
+    <div class="row d-flex justify-content-center mt-2">
+        <h4>OS {{OS}}</h4>
+        <div id="os_tela_diagram_interligacao" hidden>{{OS}}</div>
+    </div>
+
+    <div class="container-fluid d-flex justify-content-center">
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
+
+            <div class="row d-flex align-items-center mb-4">
+
+                <div class="col-auto">
+                    <label for="acessorios"><b style="font-weight: 640;">Selecione o acessório:</b></label>
+                </div>
+
+                <div class="col">
+                    <select class="form-control" id="acessorios">
+                        <option value="0">---</option>
+                        {% for id_pk, name in list_names_access%}
+                            <option value="{{id_pk}}">{{name}}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-auto">
+                    <button type="button" class="btn btn-success w-100" onclick="AdicionarAcessorioOs()">adicionar</button>
+                </div>
+
+                <div class="col-auto">
+                    <button type="button" class="btn btn-success w-100" onclick="PresetAcessorios()" data-toggle="modal" data-target="#exampleModal">SETUP</button>
+                </div>
+
+            </div>
+
+            <div id="lista-acessorios_os" style="border: 1px solid black; width: 200px; height: 300px; padding: 20px;">
+                <div class="col-10">
+
+                    <div class="row d-flex justify-content-center mt-2">
+                        <h4>OS {{OS}}</h4>
+                        <div id="acessorio-os" hidden>{{OS}}</div>
+                    </div>
+
+                    {% for name in list_names_access_os %}
+                        <div>{{name}}</div>
+                    {% endfor %}
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+</div>
+
+{% include './ModalDadosDocumento.html' %}
+{% include './ModalLoadCelery.html' %}
+{% include 'eletrica/ModalSetupAcessoriosInterligacao.html'%}
+
+<script type="text/javascript" src="{% static 'js/eletrica/PainelAcessorio.js' %}"></script>
+
+<script>
+    debugger;
+    $('#exampleModal').on('hidden.bs.modal', function () {
+        location.reload();
+});
+</script>
+
+{% endblock %}

@@ -1722,3 +1722,44 @@ class TbCoordenadasInsercaoBornes(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_coordenadas_insercao_bornes'
+
+
+class TbCabecalhoDin(models.Model):
+    tb_cd_id = models.AutoField(primary_key=True)
+    tb_cd_painel_orig = models.ForeignKey('TbEquipEletric', models.DO_NOTHING, db_column='tb_cd_painel_orig')
+    tb_cd_num_a1 = models.CharField(max_length=225)
+    tb_cd_num_cliente = models.CharField(max_length=225)
+    tb_cd_desc_doc = models.CharField(max_length=225)
+    tb_cd_desc_area = models.CharField(max_length=225)
+    tb_cd_dia_func = models.CharField(max_length=225)
+    tb_cd_rev_a1 = models.CharField(max_length=225)
+    tb_cd_rev_cliente = models.CharField(max_length=225)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_cabecalho_din'
+
+
+class TbDiagramaInterligacaoAcessorio(models.Model):
+    tb_di_int_ac_id = models.AutoField(primary_key=True)
+    tb_di_int_ac_nome = models.CharField(unique=True, max_length=255, blank=True, null=True)
+    tb_di_int_ac_altura = models.FloatField(blank=True, null=True)
+    tb_di_int_ac_largura = models.FloatField(blank=True, null=True)
+    tb_di_int_ac_path_dwg = models.TextField(blank=True, null=True)
+    tb_di_int_ac_path_img = models.TextField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_diagrama_interligacao_acessorio'
+
+
+
+class TbDiagramaInterligacaoAcessorioOs(models.Model):
+    tb_di_int_ac_os_id = models.AutoField(primary_key=True)
+    tb_di_int_ac_os_id_di_int_ac = models.ForeignKey(TbDiagramaInterligacaoAcessorio, models.DO_NOTHING, db_column='tb_di_int_ac_os_id_di_int_ac')
+    tb_di_int_ac_os_id_os_p = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_di_int_ac_os_id_os_p')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_diagrama_interligacao_acessorio_os'
+        unique_together = (('tb_di_int_ac_os_id_di_int_ac', 'tb_di_int_ac_os_id_os_p'),)
