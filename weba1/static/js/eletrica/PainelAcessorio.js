@@ -142,6 +142,7 @@ function AdicionarAcessorioOs(){
 
             debugger;
             swalAlert(false, data['MESSAGE'], data['STATUS'], false);
+             location.reload();
             /*$('#CatalogoCabos').modal('hide'); */
         }
     });

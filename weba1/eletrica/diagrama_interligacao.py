@@ -942,11 +942,11 @@ def aux_formacao_motor_acessorio(os_id, tag_motor, maior_rev, tipo_destino):
         for i, tag_cabo in enumerate(lista_tag_cabo):
 
             # FORMAÇÃO, TAG CABO E SEÇÃO:
-            formacao = TbRevisaoListaCabos.objects.get(tb_rev_lc_destino=tag_motor,
-                                                       tb_rev_lc_circuito=tag_cabo).tb_rev_lc_formacao
+            formacao = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino=tag_motor,
+                                                          tb_rev_lc_circuito=tag_cabo).first().tb_rev_lc_formacao
 
-            secao = TbRevisaoListaCabos.objects.get(tb_rev_lc_destino=tag_motor,
-                                                    tb_rev_lc_circuito=tag_cabo).tb_rev_lc_secao
+            secao = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino=tag_motor,
+                                                       tb_rev_lc_circuito=tag_cabo).first().tb_rev_lc_secao
 
             if secao[-2:] == ',0' and secao != '1,0':
                 secao = secao[:-2]
@@ -1944,6 +1944,28 @@ def funcao_salva_dwg_acessorio_os(request_acessorio):
     except Exception as e:
         print(e)
 
+
+def funcao_contexto_painel_acessorio(request_acessorio):
+    """
+    Função que dá o contexto da renderização do caminho:
+    /app/eletrica/a1pro/GerarDiagramaInterligacao/PainelAcessorio/
+    Args:
+        Request do front.
+    Returns:
+        Lista com o contexto → [lista_acess, lista_acess_os]
+    Obs:
+        lista_acess → Contexto do dropdown; (acessórios do setup)
+        lista_acess_os → Contexto da ordem de serviço; (acessórios adicionados na o.s)
+    """
+    qs_diagrama_interligacao_all = TbDiagramaInterligacaoAcessorio.objects.all()
+    lista_acess = [(celula.pk, celula.tb_di_int_ac_nome) for celula in qs_diagrama_interligacao_all]
+    id_os = TbOsProjeto.objects.get(tb_os_p_num=request_acessorio.COOKIES['OS']).tb_os_p_id
+    qs_diagrama_interligacao_os = TbDiagramaInterligacaoAcessorioOs.objects.filter(tb_di_int_ac_os_id_os_p=id_os)
+    lista_di_os = [celula.tb_di_int_ac_os_id_di_int_ac.pk for celula in qs_diagrama_interligacao_os]
+    qs_diagrama_interligacao = TbDiagramaInterligacaoAcessorio.objects.filter(tb_di_int_ac_id__in=lista_di_os)
+    lista_acess_os = [celula.tb_di_int_ac_nome for celula in qs_diagrama_interligacao]
+    lista_context = [lista_acess, lista_acess_os]
+    return lista_context
 
 
 

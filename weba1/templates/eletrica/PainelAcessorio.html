@@ -33,7 +33,7 @@
                 </div>
 
                 <div class="col">
-                    <select class="form-control" id="acessorios" onchange="PreencherCamposPainel()">
+                    <select class="form-control" id="acessorios">
                         <option value="0">---</option>
                         {% for id_pk, name in list_names_access%}
                             <option value="{{id_pk}}">{{name}}</option>
@@ -50,8 +50,27 @@
                 </div>
 
             </div>
+
+            <div id="lista-acessorios_os" style="border: 1px solid black; width: 200px; height: 300px; padding: 20px;">
+                <div class="col-10">
+
+                    <div class="row d-flex justify-content-center mt-2">
+                        <h4>OS {{OS}}</h4>
+                        <div id="acessorio-os" hidden>{{OS}}</div>
+                    </div>
+
+                    {% for name in list_names_access_os %}
+                        <div>{{name}}</div>
+                    {% endfor %}
+
+                </div>
+            </div>
         </div>
     </div>
+
+
+
+
 </div>
 
 {% include './ModalDadosDocumento.html' %}
