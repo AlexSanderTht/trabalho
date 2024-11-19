@@ -4750,4 +4750,4 @@ class PresetAcessorios(View):
         funcao_update_info_acessorio(request)
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
->>>>>>> origin/Feature_A1Ferramentas_A1PRO_20240904_diagrama_interligacao
+
