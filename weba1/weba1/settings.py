@@ -78,7 +78,7 @@ CORS_ORIGIN_WHITELIST = tuple([f'http://{item}:8000' if not('fer' in item) else 
 INSTALLED_APPS = [
     # 'media.apps.MediaConfig'
     # 'civil.apps.MediaConfig',
-    "daphne",
+    #"daphne",
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -145,14 +145,14 @@ TEMPLATES = [
 WSGI_APPLICATION = 'weba1.wsgi.application'
 ASGI_APPLICATION = "weba1.asgi.application"
 
-CHANNEL_LAYERS = {
-    "default": {
-        "BACKEND": "channels_redis.core.RedisChannelLayer",
-        "CONFIG": {
-            "hosts": [("127.0.0.1", 6379)],
-        },
-    },
-}
+# CHANNEL_LAYERS = {
+#     "default": {
+#         "BACKEND": "channels_redis.core.RedisChannelLayer",
+#         "CONFIG": {
+#             "hosts": [("127.0.0.1", 6379)],
+#         },
+#     },
+# }
 
 SESSION_COOKIE_AGE = 3 * 3600   # 3 horas a duração da session
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
@@ -236,7 +236,7 @@ DATABASES = {
         'PORT': '3306'
     },
     'intranet_db': {
-        'ENGINE': 'mysql_server_has_gone_away',
+        'ENGINE': 'django.db.backends.mysql',
         'NAME': 'db_intranet',
         'USER': user_intra,
         'PASSWORD': password_intra,
@@ -274,7 +274,7 @@ DATABASES = {
         'PORT': '3306'
     },
     'materials_db': {
-        'ENGINE': 'mysql_server_has_gone_away',
+        'ENGINE': 'django.db.backends.mysql',
         'NAME': 'db_materials',
         'USER': user_intra,
         'PASSWORD': password_intra,
