@@ -28,6 +28,8 @@ from django_celery_results.models import TaskResult
 import logging
 import json
 import aioredis
+import redis
+from django.core.cache import cache
 
 logger = logging.getLogger("channels")
 
@@ -107,33 +109,33 @@ def check_session_active(request):
     return JsonResponse({'session_active': is_authenticated})
 
 
-async def get_redis_connection():
-    try:
-        redis_conn = await aioredis.from_url("redis://localhost:6379/0")
-        return redis_conn
-    except Exception as e:
-        logger.error("Error connecting to Redis: %s", e, exc_info=True)
-        return None
+# def get_redis_connection():
+#     try:
+#         redis_conn = aioredis.from_url("redis://localhost:6379/0")
+#         return redis_conn
+#     except Exception as e:
+#         logger.error("Error connecting to Redis: %s", e, exc_info=True)
+#         return None
 
 
 class TaskListView(View):
-    async def get(self, request, person_id):
+    def get(self, request, person_id):
         try:
             # Fetch task results asynchronously
-            task_results = await sync_to_async(get_task_result)(person_id) #get_task_result(person_id)
+            task_results = get_task_result(person_id) #get_task_result(person_id)
             return JsonResponse({'tasks': task_results})
         except Exception as e:
             logger.error("Error in TaskListConsumer receive: %s", e, exc_info=True)
 
 
 class TaskResultView(View):
-    async def post(self, request):
+    def post(self, request):
         try:
             data = json.loads(request.body)
             task_ids = data.get("task_ids", [])
-            task_updates = await sync_to_async(get_task_updates)(task_ids)
-            qtd_tasks = await count_waiting_tasks('files_using_dwg') #await sync_to_async(count_waiting_tasks)('files_using_dwg')
-            qtd_tasks += await count_waiting_tasks('default')
+            task_updates = get_task_updates(task_ids)
+            qtd_tasks = count_waiting_tasks() #await sync_to_async(count_waiting_tasks)('files_using_dwg')
+            # qtd_tasks += count_waiting_tasks('default')
             return JsonResponse({"tasks": task_updates, 'qtd_tasks': qtd_tasks})
         except Exception as e:
             logger.error("Error in TaskResultView: %s", e, exc_info=True)
@@ -142,6 +144,10 @@ class TaskResultView(View):
 
 def get_task_result(person_id):
     max_len_tasks = 15
+    cache_key = f"task_result_{person_id}"
+    cached_result = cache.get(cache_key)
+    if cached_result is not None:
+        return cached_result
     if int(person_id) == 0:
         # Return a limited number of tasks for all users
         all_tasks_person = TbHistoricTask.objects.all().order_by('-tb_hist_task_id')
@@ -149,6 +155,7 @@ def get_task_result(person_id):
         dicts_ids_person = {f'{obj_hist_task.tb_hist_task_id_task}': f'{TbPerson.objects.get(pk=obj_hist_task.tb_hist_task_id_person).tb_per_id_ldap}' for obj_hist_task in all_tasks_person_aux}
         list_id_tasks = [task.tb_hist_task_id_task for task in all_tasks_person_aux]
         list_tasks_all = [{'status': task.status, 'result': task.task_id, 'name': task.task_name, 'date_c': task.date_created.strftime('%d-%m-%Y %H:%M:%S'), 'per_name': dicts_ids_person[task.task_id]} for task in TaskResult.objects.filter(task_id__in=list_id_tasks)]
+        cache.set(cache_key, list_tasks_all, timeout=15)  # Cache for 10 seconds
         return list_tasks_all
     else:
         # Get tasks specific to a person
@@ -156,6 +163,7 @@ def get_task_result(person_id):
         all_tasks_person = TbHistoricTask.objects.filter(tb_hist_task_id_person=person_obj.pk)
         filtered_obj_tasks = [(TaskResult.objects.filter(task_id=i.tb_hist_task_id_task)[0], i.tb_hist_task_id_task) for i in all_tasks_person.order_by('-tb_hist_task_id')[:max_len_tasks] if TaskResult.objects.filter(task_id=i.tb_hist_task_id_task)]
         list_tasks_user = [{'status': task.status, 'result': task.task_id, 'name': task.task_name, 'date_c': task.date_created.strftime('%d-%m-%Y %H:%M:%S'), 'per_name': 'Você'} for task, per_name in filtered_obj_tasks[:max_len_tasks]]
+        cache.set(cache_key, list_tasks_user, timeout=15)
         return list_tasks_user
 
 
@@ -168,10 +176,20 @@ def get_task_updates(task_ids):
     ]
 
 
-async def count_waiting_tasks(queue_name):
-    redis_conn = await get_redis_connection()
+redis_pool = redis.ConnectionPool(host='localhost', port=6379, db=0)
+
+def get_redis_connection():
+    return redis.Redis(connection_pool=redis_pool)
+
+
+def count_waiting_tasks():
+    redis_conn = get_redis_connection()
+    # redis_conn = get_redis_connection()
     if redis_conn:
-        queue_length = await redis_conn.llen(queue_name)
-        return queue_length if queue_length else 0
+        pipe = redis_conn.pipeline()
+        for queue_name in ['files_using_dwg', 'default']:
+            pipe.llen(queue_name)
+        queue_lengths = pipe.execute()
+        return sum(queue_lengths)
     else:
         return 0

@@ -143,7 +143,7 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'weba1.wsgi.application'
-ASGI_APPLICATION = "weba1.asgi.application"
+# ASGI_APPLICATION = "weba1.asgi.application"
 
 # CHANNEL_LAYERS = {
 #     "default": {
@@ -236,7 +236,7 @@ DATABASES = {
         'PORT': '3306'
     },
     'intranet_db': {
-        'ENGINE': 'django.db.backends.mysql',
+        'ENGINE': 'mysql_server_has_gone_away',
         'NAME': 'db_intranet',
         'USER': user_intra,
         'PASSWORD': password_intra,
@@ -274,7 +274,7 @@ DATABASES = {
         'PORT': '3306'
     },
     'materials_db': {
-        'ENGINE': 'django.db.backends.mysql',
+        'ENGINE': 'mysql_server_has_gone_away',
         'NAME': 'db_materials',
         'USER': user_intra,
         'PASSWORD': password_intra,
