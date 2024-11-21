@@ -4751,3 +4751,6 @@ class PresetAcessorios(View):
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+class GerenciamentoTemplatesExcel(View):
+    def get(self, request):
+        return render(request, 'eletrica/PainelAcessorio.html',)

@@ -696,6 +696,7 @@ def rev_tipicos(self, dir_file_rev_ant, dir_file_rev_sup, rev_num, debug=False):
     df_file_ant = datas_df_ant.loc[9:]
     df_file_ant.columns = list(datas_df_ant.loc[7].values)
     df_file_ant.dropna(how='all', inplace=True)
+    df_file_ant = df_file_ant.dropna(subset=['CÓDIGO A1'])
     df_file_ant = df_file_ant.sort_values(by='DESCRIÇÃO')
     if None in list(df_file_ant.columns):
         df_file_ant.drop([None], axis=1, inplace=True)
