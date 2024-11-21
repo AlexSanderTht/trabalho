@@ -38,7 +38,7 @@
                     <select class="form-control" id="acessorios">
                         <option value="0">---</option>
                         {% for id_pk, name, in_use in list_names_access%}
-                            <option {% if in_use == True %} class='bg-danger' {% endif %} value="{{id_pk}}">{{name}}</option>
+                            <option {% if in_use == True %} disabled class='bg-danger' {% endif %} value="{{id_pk}}">{{name}}</option>
                         {% endfor %}
                     </select>
                 </div>
