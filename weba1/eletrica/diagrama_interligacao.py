@@ -1918,6 +1918,7 @@ def funcao_puxa_acessorios_setup():
 
     pass
 
+# Adiciona o acessório para uma OS em específico.
 def funcao_salva_dwg_acessorio_os(request_acessorio):
     """
     Adiciona o acessório para uma OS em específico.
@@ -1933,7 +1934,8 @@ def funcao_salva_dwg_acessorio_os(request_acessorio):
         id_os = json.loads(request_acessorio.POST.get('OS'))
         os_instance = TbOsProjeto.objects.get(tb_os_p_num=id_os)
         acessorio_instance = TbDiagramaInterligacaoAcessorio.objects.get(tb_di_int_ac_id=id_acessorio)
-        verificacao_acessorio = TbDiagramaInterligacaoAcessorioOs.objects.filter(tb_di_int_ac_os_id_di_int_ac=id_acessorio).first()
+        verificacao_acessorio = TbDiagramaInterligacaoAcessorioOs.objects.filter(tb_di_int_ac_os_id_di_int_ac=id_acessorio,
+                                                                                 tb_di_int_ac_os_id_os_p=os_instance).first()
         if not verificacao_acessorio:
             TbDiagramaInterligacaoAcessorioOs(tb_di_int_ac_os_id_di_int_ac=acessorio_instance,
                                               tb_di_int_ac_os_id_os_p=os_instance).save()
@@ -1944,7 +1946,7 @@ def funcao_salva_dwg_acessorio_os(request_acessorio):
     except Exception as e:
         print(e)
 
-
+# Função que dá o contexto da renderização.
 def funcao_contexto_painel_acessorio(request_acessorio):
     """
     Função que dá o contexto da renderização do caminho:
@@ -1967,6 +1969,17 @@ def funcao_contexto_painel_acessorio(request_acessorio):
     lista_context = [lista_acess, lista_acess_os]
     return lista_context
 
+def deleta_acessorio_os(request_acessorio_os):
+
+    try:
+        qs_os_projeto = TbOsProjeto.objects.get(tb_os_p_num=request_acessorio_os.COOKIES['OS']).tb_os_p_id
+        qs_di_acess = TbDiagramaInterligacaoAcessorio.objects.get(tb_di_int_ac_nome=request_acessorio_os.POST.get('acessorio_os')).tb_di_int_ac_id
+        qs_di_acess_os = TbDiagramaInterligacaoAcessorioOs.objects.filter(tb_di_int_ac_os_id_os_p=qs_os_projeto,
+                                                                          tb_di_int_ac_os_id_di_int_ac=qs_di_acess)
+        qs_di_acess_os.delete()
+
+    except Exception as e:
+        print(e)
 
 
 
