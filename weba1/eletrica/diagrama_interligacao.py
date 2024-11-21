@@ -1960,10 +1960,11 @@ def funcao_contexto_painel_acessorio(request_acessorio):
         lista_acess_os → Contexto da ordem de serviço; (acessórios adicionados na o.s)
     """
     qs_diagrama_interligacao_all = TbDiagramaInterligacaoAcessorio.objects.all()
-    lista_acess = [(celula.pk, celula.tb_di_int_ac_nome) for celula in qs_diagrama_interligacao_all]
+
     id_os = TbOsProjeto.objects.get(tb_os_p_num=request_acessorio.COOKIES['OS']).tb_os_p_id
     qs_diagrama_interligacao_os = TbDiagramaInterligacaoAcessorioOs.objects.filter(tb_di_int_ac_os_id_os_p=id_os)
     lista_di_os = [celula.tb_di_int_ac_os_id_di_int_ac.pk for celula in qs_diagrama_interligacao_os]
+    lista_acess = [(celula.pk, celula.tb_di_int_ac_nome, True) if celula.pk in lista_di_os else (celula.pk, celula.tb_di_int_ac_nome, False) for celula in qs_diagrama_interligacao_all]
     qs_diagrama_interligacao = TbDiagramaInterligacaoAcessorio.objects.filter(tb_di_int_ac_id__in=lista_di_os)
     lista_acess_os = [celula.tb_di_int_ac_nome for celula in qs_diagrama_interligacao]
     lista_context = [lista_acess, lista_acess_os]
