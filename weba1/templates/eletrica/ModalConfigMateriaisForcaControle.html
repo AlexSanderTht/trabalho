@@ -280,6 +280,56 @@
               </div>
           </div>
 
+          <!-------------------------- CONDULETES --------------------------------------->
+          <div class="row" style="margin-top: 25px;">
+
+              <div class="col-3">
+                  <div class="label"><strong>CONDULETE:</strong></div>
+                  <input type="text" class="form-control" id="codigo_condulete" maxlength="11" oninput="ConsultaMateriais('codigo_condulete', 'descricao_condulete', 'unidade_condulete', 'quantitativo_condulete')" placeholder="6 caracteres">
+              </div>
+              <div class="col">
+                <p class="inline-center" style="margin-top: 25px; font-size: 15px;">
+                    <span id="descricao_condulete"></span>
+                </p>
+
+              </div>
+                <div id = 'quantitativo_condulete' hidden='true'>
+                <div class="form-group">
+                    <label for='quantidade_conector_eletrodutos' class="col-form-label">QUANTIDADE</label>
+                    <div class="d-flex align-items-center">
+                        <input type="text" class="form-control w-50" id="quantidade_conulete" value="N/A" readonly>
+                        <span id="unidade_condulete" class="ml-2"></span>
+                    </div>
+
+                </div>
+              </div>
+          </div>
+
+          <!-------------------------- LUVA --------------------------------------->
+          <div class="row" style="margin-top: 25px;">
+              <div class="col-3">
+                  <div class="label"><strong>LUVA:</strong></div>
+                  <input type="text" class="form-control" id='codigo_luva' maxlength="11" oninput="ConsultaMateriais('codigo_luva', 'descricao_luva', 'unidade_luva', 'quantitativo_luva')" placeholder="8 caracteres">
+              </div>
+              <div class="col">
+                <p class="inline-center" style="margin-top: 25px; font-size: 15px;">
+                    <span id="descricao_luva"></span>
+                </p>
+
+              </div>
+                <div id = 'quantitativo_luva' hidden='true'>
+                <div class="form-group">
+                    <label for='quantidade_luva' class="col-form-label">QUANTIDADE</label>
+                    <div class="d-flex align-items-center">
+                        <input type="text" class="form-control w-50" id="quantidade_luva" value="N/A" readonly>
+                        <span id="unidade_luva" class="ml-2"></span>
+                    </div>
+
+                </div>
+              </div>
+          </div>
+
+
           <div class="row" style="margin-top: 25px;">
 
 

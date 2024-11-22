@@ -374,7 +374,9 @@ def funcao_cria_info_area_motores(tipo_area, os):
                         'PRENSA CABO',
                         'PRENSA CABO CAIXA',
                         'ELETRODUTO FLEXIVEL',
-                        'CONECTER ELETRODUTOS'
+                        'CONECTER ELETRODUTOS',
+                        'CONDULETE',
+                        'LUVA'
                         ]
 
     chave = [
@@ -385,7 +387,9 @@ def funcao_cria_info_area_motores(tipo_area, os):
         ['codigo_prensa_cabo', 'quantidade_prensa_cabo'],
         ['codigo_prensa_cabo_caixa', 'quantidade_prensa_cabo_caixa'],
         ['codigo_eletroduto_flexivel', 'quantidade_eletroduto_flexivel'],
-        ['codigo_conector_eletrodutos', 'quantidade_conector_eletrodutos']
+        ['codigo_conector_eletrodutos', 'quantidade_conector_eletrodutos'],
+        ['codigo_condulete'],
+        ['codigo_luva']
             ]
 
     query_tipicos_area = TbTipicosForcaArea.objects.get(tb_area_tip_desc=tipo_area).pk
@@ -393,7 +397,7 @@ def funcao_cria_info_area_motores(tipo_area, os):
     info = {}
     info_elementos = {}
 
-    for i in range(8):
+    for i in range(10):
 
         try:
 
@@ -3348,11 +3352,8 @@ def funcao_cad_processa_dwg_motor(id_doc, path_to_copy, file_logo, folha, indice
                         raise ValueError("Resultado é None, lançando exceção para o bloco except.")
                     caminho = TbGtFilesForca.objects.filter(tb_gfsf_nome=file)
                     caminho = TbGtFilesForca.objects.filter(tb_gfsf_nome=file).first().tb_gfsf_dir_dwg
-
-                    #caminho = 'C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\FORCA E CONTROLE\\' + f'{file}'
                     acad_obj.Documents.Open(caminho)
                     sleep(2)
-                    #esperar_autocad_estiver_pronto()
                     caminho_final = path_to_copy + '\\' + nome_arquivo + ' - F' + str(folha)
 
                     for i in range(len(lista_cabecalhos_motores)):
@@ -3438,7 +3439,8 @@ def funcao_cad_processa_dwg_acessorios(id_doc, path_to_copy, file_logo, folha, i
                         if dicionario_erros_dwg:
                             dicionario_erros_geral_dwg.update(dicionario_erros_dwg)
                         break
-                    caminho = 'C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\FORCA E CONTROLE\\' + f'{file_acessorio}'
+                    #caminho = 'C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\FORCA E CONTROLE\\' + f'{file_acessorio}'
+                    caminho = TbGtFilesForca.objects.filter(tb_gfsf_nome=file_acessorio).first().tb_gfsf_dir_dwg
                     acad_obj.Documents.Open(caminho)
                     sleep(2)
                     #caminho_final = path_to_copy + '\\' + nome_arquivo + ' - F' + str(folhas_anteriores + nova_folha)
@@ -3451,7 +3453,7 @@ def funcao_cad_processa_dwg_acessorios(id_doc, path_to_copy, file_logo, folha, i
                             if codigo_acessorio in lista_tipico_tags_acess:
                                 lista_tags_aces = dict_tipico_tag_acess[codigo_acessorio]
                                 funcao_aux_cad_insere_dados_tag_acessorios(acad_obj, lista_tags_aces)
-                                funcao_aux_cad_insere_dados_materiais_acessorio(acad_obj, codigo_acessorio, dict_materiais)
+                                funcao_aux_cad_insere_dados_materiais_acessorio(acad_obj, codigo_acessorio, dict_materiais, caminho)
                                 funcao_aux_cad_insere_indicadores_acessorios(acad_obj, dict_indicadores[codigo_acessorio])
                                 indice_lista = funcao_add_a1_armazenar_dados_indice(indice_lista, acad_obj)
                                 acad_obj.ActiveDocument.SaveAs(caminho_final)
@@ -3502,7 +3504,6 @@ def funcao_cad_processa_dwg_derivacoes(id_doc, path_to_copy, file_logo, folha, i
             try:
                 # file_acessorio = funcao_find_best_match('C:\A1FER\htdocs\GERENCIAR_TIPICOS\FORCA E CONTROLE', codigo_acessorio)
                 nome_arquivo = funcao_find_best_match(codigo)
-                #caminho = 'C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\FORCA E CONTROLE\\' + f'{file_acessorio}'
                 caminho = TbGtFilesForca.objects.filter(tb_gfsf_nome=nome_arquivo).first().tb_gfsf_dir_dwg
                 acad_obj.Documents.Open(caminho)
                 sleep(2)
@@ -3530,6 +3531,200 @@ def funcao_cad_processa_dwg_derivacoes(id_doc, path_to_copy, file_logo, folha, i
                 continue
     return folha, indice_lista
 
+
+def funcao_cad_processa_dwg_pela_planta(id_doc, path_to_copy, file_logo, folha, indice_lista, progress):
+    """
+     Função que insere os dados nos campos (cabeçalho, tags e materiais) dos dwg típicos suportes e fixacoes.
+
+     Args:
+         id_doc: Request do front que aponta para o valor da ordem de serviço. (Int)
+         path_to_copy: caminho/pasta pre-definido onde os dwg são armazenados. (String)
+
+     Returns:
+         Função sem retorno.
+      """
+    global dicionario_erros_geral_dwg
+    dicionario_erros_dwg = {}
+    dict_geracao = {}
+    try:
+        nome_arquivo = TbDocumentosDetalhesTipicos.objects.get(pk=id_doc).tb_doc_dt_num_cliente
+        dict_suportes, folha = funcao_dicionario_suportes(id_doc, folha)
+        dict_geracao.update(dict_suportes)
+        dict_fixacoes, folha = funcao_dicionario_fixacao_infra(id_doc, folha)
+        dict_geracao.update(dict_fixacoes)
+        dict_fixleitos = funcao_dicionario_fixacao_leito(id_doc, folha)
+        dict_geracao.update(dict_fixleitos)
+        nova_folha = 1
+        lista_cabecalhos = len(dict_geracao)
+        ########## processamento no AutoCAD #########
+        acad = CadControl().win32
+        sleep(3)
+        for sup in dict_geracao:
+            for _ in range(3):
+                try:
+                    if progress:
+                        progress.set_progress(nova_folha, lista_cabecalhos, f'Gerando folha {nova_folha} / {lista_cabecalhos} das fixações')
+
+                    file = TbGtFilesForca.objects.get(tb_gfsf_nome__icontains=sup).tb_gfsf_dir_dwg
+                    acad.Documents.Open(file)
+                    sleep(1)
+                    funcao_insere_logos(acad, file_logo, file)
+                    funcao_aux_inserir_dados_autocad(acad,
+                                                     {'Titulo_tipico': dict_geracao[sup]['Titulo_tipico']})
+                    funcao_aux_inserir_dados_autocad(acad, {'Formato': dict_geracao[sup]['Formato']})
+                    caminho_final = path_to_copy + '\\' + nome_arquivo + ' - F' + str(dict_geracao[sup]['Titulo_tipico']['FOLHA'])
+                    indice_lista = funcao_add_a1_armazenar_dados_indice(indice_lista, acad)
+                    acad.ActiveDocument.SaveAs(caminho_final)
+                    sleep(1)
+                    # esperar_autocad_estiver_pronto()
+                    acad.ActiveDocument.Close()
+                    sleep(1)
+                    nova_folha = nova_folha + 1
+                    break
+                except:
+                    os.system(f"C:\\a1fer\\kill_cad.bat")
+                    sleep(2)
+                    acad = CadControl().win32
+                    sleep(4)
+                    continue
+
+    except Exception as e:
+        print(e)
+    return folha, indice_lista
+
+
+def funcao_cad_processa_dwg_indices(id_doc, path_to_copy, file_logo, indice_lista, progress):
+
+
+    folha_simples = TbGtFilesBlocosTipicos.objects.get(tb_gfbt_tipo='template_simples').tb_gfbt_dir_dwg
+    ############## GERAÇÃO DE ÍNDICE COMPLEMENTAR #######
+    dict_tabela_indice_complementar = funcao_gera_dicionario_lista_complementar(id_doc)
+    acad = CadControl().win32
+    sleep(3)
+    for _ in range(3):
+        try:
+            if progress:
+                progress.set_progress(1, 2, 'Gerando folha 2 / 2 dos índices')
+            acad.Documents.Open(folha_simples)
+            sleep(2)
+
+            #---------------- DADOS CABEÇALHO INDICE COMPLEMENTAR ---------------#
+            cabecalho_indice_complementar = 'C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\ALIMENTACAO CARGAS\\BLOCOS\\CABECALHO - INDICE_COMPLEMENTAR.dwg'
+            QsetCabecIndiceComp = TbGtFilesBlocosTipicos.objects.get(tb_gfbt_tipo='cabecalho_indice_complementar')
+            cabecalho_indice_complementar = QsetCabecIndiceComp.tb_gfbt_dir_dwg
+            insert_x_cabec_indice_comp = QsetCabecIndiceComp.tb_gfbt_posicao_insert_x
+            insert_y_cabec_indice_comp = QsetCabecIndiceComp.tb_gfbt_posicao_insert_y
+
+            #---------------- DADOS LINHA INDICE COMPLEMENTAR ---------------#
+            linha_indice_complementar = 'C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\ALIMENTACAO CARGAS\\BLOCOS\\LINHA - INDICE_COMPLEMENTAR.dwg'
+            QsetLinhaIndiceComp = TbGtFilesBlocosTipicos.objects.get(tb_gfbt_tipo='linha_indice_complementar')
+            linha_indice_complementar = QsetLinhaIndiceComp.tb_gfbt_dir_dwg
+            linha_indice_complementar = QsetLinhaIndiceComp.tb_gfbt_dir_dwg
+            insert_x_linha_indice_comp = QsetLinhaIndiceComp.tb_gfbt_posicao_insert_x
+            insert_y_linha_indice_comp = QsetLinhaIndiceComp.tb_gfbt_posicao_insert_y
+            altura_linha = QsetLinhaIndiceComp.tb_gfbt_dist_max_y
+
+            #--------- INSERÇÃO DE BLOCOS --------#
+            modelspace = acad.ActiveDocument.ModelSpace
+            insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (insert_x_cabec_indice_comp, insert_y_cabec_indice_comp, 0))
+            block_ref = modelspace.InsertBlock(insertion_point, cabecalho_indice_complementar, 1.0, 1.0, 1.0, 0.0)
+            sleep(0.5)
+            y = insert_y_linha_indice_comp
+            for linha in dict_tabela_indice_complementar:
+                insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (insert_x_linha_indice_comp, y, 0.0))
+                block_ref = modelspace.InsertBlock(insertion_point, linha_indice_complementar, 1.0, 1.0, 1.0, 0.0)
+                sleep(0.5)
+                for attrib in block_ref.GetAttributes():
+                    if attrib.TagString in linha.keys():
+                        attrib.TextString = linha[attrib.TagString]
+                y = y - altura_linha
+            #---------- FINALIZAÇÃO DO INDICE COMPLEMENTAR ----------#
+            funcao_aux_inserir_dados_autocad(acad, {'Formato': {'QUANT': '-'},
+                                                        'Titulo_tipico': {'REVISAO': 0,
+                                                                          'DESCRICAO_2': 'INDICE COMPLEMENTAR',
+                                                                          'FOLHA': 3, 'CODIGO': '-'}})
+
+            indice_lista = funcao_add_a1_armazenar_dados_indice(indice_lista, acad)
+            nome_arquivo = TbDocumentosDetalhesTipicos.objects.get(pk=id_doc).tb_doc_dt_num_cliente
+            caminho_final = path_to_copy + '\\' + nome_arquivo + ' - F3'
+            acad.ActiveDocument.SaveAs(caminho_final)
+            sleep(1)
+            acad.ActiveDocument.Close()
+            sleep(1)
+            break
+        except:
+            os.system(f"C:\\a1fer\\kill_cad.bat")
+            sleep(2)
+            acad = CadControl().win32
+            sleep(3)
+            continue
+
+    ############### GERAÇÃO DE ÍNDICE GERAL ##############
+    indice_lista = [
+        {('NUM_FOLHA' if chave == 'FOLHA' else chave): valor for chave, valor in dicionario.items()}
+        for dicionario in indice_lista
+    ]
+    indice_lista = [dicionario for dicionario in indice_lista if dicionario]
+    indice_lista = sorted(indice_lista, key=lambda x: int(x['NUM_FOLHA']))
+    for _ in range(3):
+        try:
+            if progress:
+                progress.set_progress(1, 2, f'Gerando folha 2 / 2 dos índices')
+            acad.Documents.Open(folha_simples)
+
+            #---------- DADOS CABEÇALHO INDICE GERAL -----------#
+            QsetCabecIndiceGeral = TbGtFilesBlocosTipicos.objects.get(tb_gfbt_tipo='cabecalho_indice_geral')
+            cabecalho_indice_geral = QsetCabecIndiceGeral.tb_gfbt_dir_dwg
+            insert_x_cabec_indice_geral = QsetCabecIndiceGeral.tb_gfbt_posicao_insert_x
+            insert_y_cabec_indice_geral = QsetCabecIndiceGeral.tb_gfbt_posicao_insert_y
+
+            #----------- DADOS LINHA INDICE GERAL -----------#
+            QsetLinhaIndiceGeral = TbGtFilesBlocosTipicos.objects.get(tb_gfbt_tipo='linha_indice_geral')
+            linha_indice_geral = QsetLinhaIndiceGeral.tb_gfbt_dir_dwg
+            insert_x_linha_indice_geral = QsetLinhaIndiceGeral.tb_gfbt_posicao_insert_x
+            insert_y_linha_indice_geral = QsetLinhaIndiceGeral.tb_gfbt_posicao_insert_y
+            altura_linha = QsetLinhaIndiceGeral.tb_gfbt_dist_max_y
+
+            # --------- INSERÇÃO DE BLOCOS --------#
+            modelspace = acad.ActiveDocument.ModelSpace
+            insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (insert_x_cabec_indice_geral, insert_y_cabec_indice_geral, 0))
+            block_ref = modelspace.InsertBlock(insertion_point, cabecalho_indice_geral, 1.0, 1.0, 1.0, 0.0)
+            sleep(0.5)
+            y = insert_y_linha_indice_geral
+            for linha in indice_lista:
+                insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (insert_x_linha_indice_geral, y, 0.0))
+                block_ref = modelspace.InsertBlock(insertion_point, linha_indice_geral, 1.0, 1.0, 1.0, 0.0)
+                sleep(0.5)
+                for attrib in block_ref.GetAttributes():
+                    if attrib.TagString in ['NUM_FOLHA', 'TIPICO', 'DESCRICAO', 'REVISAO']:
+                        attrib.TextString = linha[attrib.TagString]
+                y = y - altura_linha
+
+
+            # ---------- FINALIZAÇÃO DO INDICE COMPLEMENTAR ----------#
+            indice_lista = funcao_add_a1_armazenar_dados_indice(indice_lista, acad)
+            nome_arquivo = TbDocumentosDetalhesTipicos.objects.get(pk=id_doc).tb_doc_dt_num_cliente
+            funcao_aux_inserir_dados_autocad(acad, {'Formato': {'QUANT': '-'},
+                                                    'Titulo_tipico': {'REVISAO': 0,
+                                                                      'DESCRICAO_2': 'ÍNDICE',
+                                                                      'FOLHA': 2, 'CODIGO': '-'}})
+            caminho_final = path_to_copy + '\\' + nome_arquivo + ' - F2'
+            acad.ActiveDocument.SaveAs(caminho_final)
+            sleep(1)
+            acad.ActiveDocument.Close()
+            sleep(1)
+            break
+        except:
+            os.system(f"C:\\a1fer\\kill_cad.bat")
+            sleep(2)
+            acad = CadControl().win32
+            sleep(4)
+            continue
+    os.system(f"C:\\a1fer\\kill_cad.bat")
+    sleep(2)
+
+
+
 # **********************************************************************************************************************
 #                                     FUNÇÕES AUXILIARES AUTOCAD
 # **********************************************************************************************************************
@@ -3545,11 +3740,12 @@ def funcao_aux_cad_insere_dados_tag_motores(acad_obj, tags, endereco_template):
     """
     try:
         modelspace = acad_obj.ActiveDocument.ModelSpace
-        block_path = 'C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\BLOCKS\\GERAL\\PRE-SETADOS\\TAG.dwg'
 
+        QsetTabelaUmaColuna = TbGtFilesBlocosTipicos.objects.get(tb_gfbt_tipo='tabela_uma_coluna')
+        delta_y = QsetTabelaUmaColuna.tb_gfbt_dist_max_y
+        block_path = QsetTabelaUmaColuna.tb_gfbt_dir_dwg
         x = TbGtFilesForca.objects.filter(tb_gfsf_dir_dwg=endereco_template).first().tb_gfsf_tabela_x
         y = TbGtFilesForca.objects.filter(tb_gfsf_dir_dwg=endereco_template).first().tb_gfsf_tabela_y
-        delta_y = 4.5003
 
         lista = tags
         for c in range(len(lista)):
@@ -3613,14 +3809,13 @@ def funcao_aux_cad_insere_dados_materiais_motores(acad_obj, codigo, dicionario_m
 
     try:
         modelspace = acad_obj.ActiveDocument.ModelSpace
-        block_path = 'C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\BLOCKS\\GERAL\\PRE-SETADOS\\Componente.dwg'
+        QsetComponente = TbGtFilesBlocosTipicos.objects.get(tb_gfbt_tipo='componente')
+        block_path = QsetComponente.tb_gfbt_dir_dwg
 
-        x = 25.0
-        y = 12.0
+
         x = TbGtFilesForca.objects.filter(tb_gfsf_dir_dwg=endereco_template).first().tb_gfsf_rodape_x
         y = TbGtFilesForca.objects.filter(tb_gfsf_dir_dwg=endereco_template).first().tb_gfsf_rodape_y
-        delta_y = 3.5
-
+        delta_y = QsetComponente.tb_gfbt_dist_max_y
         if codigo in dicionario_materiais:
 
             for i in range(len(dicionario_materiais[codigo])):
@@ -3655,11 +3850,13 @@ def funcao_aux_cad_insere_dados_tag_acessorios(acad_obj, lista_tags_acessorios):
    """
     try:
         modelspace = acad_obj.ActiveDocument.ModelSpace
-        block_path = 'C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\BLOCKS\\GERAL\\PRE-SETADOS\\TAG_ACESSORIOS.dwg'
 
-        x = 201.0458
-        y = 265.5000
-        delta_y = 4.5003
+        QsetTabDuasColunas = TbGtFilesBlocosTipicos.objects.get(tb_gfbt_tipo='tabela_duas_colunas')
+        block_path = QsetTabDuasColunas.tb_gfbt_dir_dwg
+        x = QsetTabDuasColunas.tb_gfbt_posicao_insert_x
+        y = QsetTabDuasColunas.tb_gfbt_posicao_insert_y
+
+        delta_y = QsetTabDuasColunas.tb_gfbt_dist_max_y
 
         for c in range(len(lista_tags_acessorios)):
             insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (x, y, 0))
@@ -3677,7 +3874,7 @@ def funcao_aux_cad_insere_dados_tag_acessorios(acad_obj, lista_tags_acessorios):
         print(e)
     pass
 
-def funcao_aux_cad_insere_dados_materiais_acessorio(acad_obj, codigo, dicionario_materiais_acessorios):
+def funcao_aux_cad_insere_dados_materiais_acessorio(acad_obj, codigo, dicionario_materiais_acessorios, endereco_template):
     """
     Preenche os materiais do detalhe típico de acessorios. Um típico pode ter vários materiais.
     Args:
@@ -3690,11 +3887,13 @@ def funcao_aux_cad_insere_dados_materiais_acessorio(acad_obj, codigo, dicionario
         """
     try:
         modelspace = acad_obj.ActiveDocument.ModelSpace
-        block_path = 'C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\BLOCKS\\GERAL\\PRE-SETADOS\\Componente.dwg'
-
-        x = 25.0
-        y = 12.0
         delta_y = 3.5
+        QsetComponente = TbGtFilesBlocosTipicos.objects.get(tb_gfbt_tipo='componente')
+        block_path = QsetComponente.tb_gfbt_dir_dwg
+
+        x = TbGtFilesForca.objects.filter(tb_gfsf_dir_dwg=endereco_template).first().tb_gfsf_rodape_x
+        y = TbGtFilesForca.objects.filter(tb_gfsf_dir_dwg=endereco_template).first().tb_gfsf_rodape_y
+        delta_y = QsetComponente.tb_gfbt_dist_max_y
 
         if codigo in dicionario_materiais_acessorios:
 
@@ -3749,8 +3948,8 @@ def compare_names(reference, candidate):
     for ref_char, cand_char in zip(reference, candidate):
         if ref_char == cand_char:
             match_count += 1
-        if cand_char == '_' and ref_char != '0':
-            match_count += 1
+        #if cand_char == '_' and ref_char != '0':
+        #    match_count += 1
         if cand_char != ref_char and cand_char != '_':
             match_count = 0
             break
@@ -4355,157 +4554,8 @@ def funcao_exibe_codigos_acessorios(os):
     return codigos
 
 
-def funcao_cad_processa_dwg_pela_planta(id_doc, path_to_copy, file_logo, folha, indice_lista, progress):
-    """
-     Função que insere os dados nos campos (cabeçalho, tags e materiais) dos dwg típicos suportes e fixacoes.
-
-     Args:
-         id_doc: Request do front que aponta para o valor da ordem de serviço. (Int)
-         path_to_copy: caminho/pasta pre-definido onde os dwg são armazenados. (String)
-
-     Returns:
-         Função sem retorno.
-      """
-    global dicionario_erros_geral_dwg
-    dicionario_erros_dwg = {}
-    dict_geracao = {}
-    try:
-        nome_arquivo = TbDocumentosDetalhesTipicos.objects.get(pk=id_doc).tb_doc_dt_num_cliente
-        dict_suportes, folha = funcao_dicionario_suportes(id_doc, folha)
-        dict_geracao.update(dict_suportes)
-        dict_fixacoes, folha = funcao_dicionario_fixacao_infra(id_doc, folha)
-        dict_geracao.update(dict_fixacoes)
-        dict_fixleitos = funcao_dicionario_fixacao_leito(id_doc, folha)
-        dict_geracao.update(dict_fixleitos)
-        nova_folha = 1
-        lista_cabecalhos = len(dict_geracao)
-        ########## processamento no AutoCAD #########
-        acad = CadControl().win32
-        sleep(3)
-        for sup in dict_geracao:
-            for _ in range(3):
-                try:
-                    if progress:
-                        progress.set_progress(nova_folha, len(lista_cabecalhos), f'Gerando folha {nova_folha} / {len(lista_cabecalhos)} das fixações')
-
-                    file = TbGtFilesForca.objects.get(tb_gfsf_nome__icontains=sup).tb_gfsf_dir_dwg
-                    acad.Documents.Open(file)
-                    sleep(1)
-                    funcao_insere_logos(acad, file_logo, file)
-                    funcao_aux_inserir_dados_autocad(acad,
-                                                     {'Titulo_tipico': dict_geracao[sup]['Titulo_tipico']})
-                    funcao_aux_inserir_dados_autocad(acad, {'Formato': dict_geracao[sup]['Formato']})
-                    caminho_final = path_to_copy + '\\' + nome_arquivo + ' - F' + str(dict_geracao[sup]['Titulo_tipico']['FOLHA'])
-                    indice_lista = funcao_add_a1_armazenar_dados_indice(indice_lista, acad)
-                    acad.ActiveDocument.SaveAs(caminho_final)
-                    sleep(1)
-                    # esperar_autocad_estiver_pronto()
-                    acad.ActiveDocument.Close()
-                    sleep(1)
-                    nova_folha = nova_folha + 1
-                    break
-                except:
-                    os.system(f"C:\\a1fer\\kill_cad.bat")
-                    sleep(2)
-                    acad = CadControl().win32
-                    sleep(4)
-                    continue
-
-    except Exception as e:
-        print(e)
-    return folha, indice_lista
 
 
-def funcao_cad_processa_dwg_indices(id_doc, path_to_copy, file_logo, indice_lista, progress):
-
-
-    ###### GERAÇÃO DE ÍNDICE COMPLEMENTAR #######
-    dict_tabela_indice_complementar = funcao_gera_dicionario_lista_complementar(id_doc)
-    acad = CadControl().win32
-    sleep(3)
-    for _ in range(3):
-        try:
-            if progress:
-                progress.set_progress(1, 2, 'Gerando folha 2 / 2 dos índices')
-            funcao_aux_limpar_folha(acad, path_to_copy)
-            cabecalho_indice_complementar = 'C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\ALIMENTACAO CARGAS\\BLOCOS\\CABECALHO - INDICE_COMPLEMENTAR.dwg'
-            linha_indice_complementar = 'C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\ALIMENTACAO CARGAS\\BLOCOS\\LINHA - INDICE_COMPLEMENTAR.dwg'
-            modelspace = acad.ActiveDocument.ModelSpace
-            insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (25, 269.5002, 0))
-            block_ref = modelspace.InsertBlock(insertion_point, cabecalho_indice_complementar, 1.0, 1.0, 1.0, 0.0)
-            sleep(0.5)
-            y = 258.0001
-            for linha in dict_tabela_indice_complementar:
-                insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (25, y, 0.0))
-                block_ref = modelspace.InsertBlock(insertion_point, linha_indice_complementar, 1.0, 1.0, 1.0, 0.0)
-                sleep(0.5)
-                for attrib in block_ref.GetAttributes():
-                    if attrib.TagString in linha.keys():
-                        attrib.TextString = linha[attrib.TagString]
-                y = y - 3.5
-            funcao_aux_inserir_dados_autocad(acad, {'Formato': {'QUANT': '-'},
-                                                        'Titulo_tipico': {'REVISAO': 0,
-                                                                          'DESCRICAO_2': 'INDICE COMPLEMENTAR',
-                                                                          'FOLHA': 3, 'CODIGO': '-'}})
-
-            indice_lista = funcao_add_a1_armazenar_dados_indice(indice_lista, acad)
-            nome_arquivo = TbDocumentosDetalhesTipicos.objects.get(pk=id_doc).tb_doc_dt_num_cliente
-            caminho_final = path_to_copy + '\\' + nome_arquivo + ' - F3'
-            acad.ActiveDocument.SaveAs(caminho_final)
-            sleep(1)
-            acad.ActiveDocument.Close()
-            sleep(1)
-            break
-        except:
-            os.system(f"C:\\a1fer\\kill_cad.bat")
-            sleep(2)
-            acad = CadControl().win32
-            sleep(3)
-            continue
-
-    ###### GERAÇÃO DE ÍNDICE GERAL #######
-    indice_lista = [
-        {('NUM_FOLHA' if chave == 'FOLHA' else chave): valor for chave, valor in dicionario.items()}
-        for dicionario in indice_lista
-    ]
-    indice_lista = [dicionario for dicionario in indice_lista if dicionario]
-    indice_lista = sorted(indice_lista, key=lambda x: int(x['NUM_FOLHA']))
-    for _ in range(3):
-        try:
-            if progress:
-                progress.set_progress(1, 2, f'Gerando folha 2 / 2 dos índices')
-            funcao_aux_limpar_folha(acad, path_to_copy)
-            cabecalho_indice_geral = 'C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\ALIMENTACAO CARGAS\\BLOCOS\\CABEÇALHO - INDICE.dwg'
-            linha_indice_geral = 'C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\ALIMENTACAO CARGAS\\BLOCOS\\LINHA - INDICE.dwg'
-            modelspace = acad.ActiveDocument.ModelSpace
-            insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (25, 269.5002, 0))
-            block_ref = modelspace.InsertBlock(insertion_point, cabecalho_indice_geral, 1.0, 1.0, 1.0, 0.0)
-            sleep(0.5)
-            y = 262.5001
-            for linha in indice_lista:
-                insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (25, y, 0.0))
-                block_ref = modelspace.InsertBlock(insertion_point, linha_indice_geral, 1.0, 1.0, 1.0, 0.0)
-                sleep(0.5)
-                for attrib in block_ref.GetAttributes():
-                    if attrib.TagString in ['NUM_FOLHA', 'TIPICO', 'DESCRICAO', 'REVISAO']:
-                        attrib.TextString = linha[attrib.TagString]
-                y = y - 3.5
-            indice_lista = funcao_add_a1_armazenar_dados_indice(indice_lista, acad)
-            nome_arquivo = TbDocumentosDetalhesTipicos.objects.get(pk=id_doc).tb_doc_dt_num_cliente
-            caminho_final = path_to_copy + '\\' + nome_arquivo + ' - F2'
-            acad.ActiveDocument.SaveAs(caminho_final)
-            sleep(1)
-            acad.ActiveDocument.Close()
-            sleep(1)
-            break
-        except:
-            os.system(f"C:\\a1fer\\kill_cad.bat")
-            sleep(2)
-            acad = CadControl().win32
-            sleep(4)
-            continue
-    os.system(f"C:\\a1fer\\kill_cad.bat")
-    sleep(2)
 
 
 def funcao_dicionario_suportes(id_doc, folha):
@@ -4582,7 +4632,9 @@ def funcao_insere_logos(acad, endereco_logo, caminh_arquivo):
         pass
 
 def funcao_insere_linha_tabela(acad, caminho_arquivo, tabela_derivacoes):
-    delta_y = 4.5
+    QsetTabelaUmaColuna = TbGtFilesBlocosTipicos.objects.get(tb_gfbt_tipo='tabela_uma_coluna')
+    delta_y = QsetTabelaUmaColuna.tb_gfbt_dist_max_y
+    block_path = QsetTabelaUmaColuna.tb_gfbt_dir_dwg
     endereco_logo = 'C:\\A1FER\htdocs\\GERENCIAR_TIPICOS\\BLOCKS\\GERAL\\PRE-SETADOS\\TAG_ACESSORIOS.dwg'
     modelspace = acad.ActiveDocument.ModelSpace
     x = TbGtFilesForca.objects.filter(tb_gfsf_dir_dwg=caminho_arquivo).first().tb_gfsf_tabela_x
@@ -4590,7 +4642,7 @@ def funcao_insere_linha_tabela(acad, caminho_arquivo, tabela_derivacoes):
 
     for linha_tabela in tabela_derivacoes:
         insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (x, y, 0))
-        block_ref = modelspace.InsertBlock(insertion_point, endereco_logo, 1.0, 1.0, 1.0, 0.0)
+        block_ref = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
         sleep(0.5)
         for attrib in block_ref.GetAttributes():
             if attrib.TagString in ['TAG']:
@@ -4723,3 +4775,49 @@ def funcao_gera_dicionario_lista_complementar(id_doc):
                 dict_linha[f'COD_ACESS_{index + 1}'] = acessorio
         lista_dicionarios.append(dict_linha)
     return lista_dicionarios
+
+def listar_arquivos_dwg(diretorio):
+    arquivos_dwg = []
+    for raiz, _, arquivos in os.walk(diretorio):
+        for arquivo in arquivos:
+            if arquivo.lower().endswith(".dwg"):
+                arquivos_dwg.append(os.path.join(raiz, arquivo))
+    return arquivos_dwg
+def funcao_gerar_indice(diretorio='U:\\GERAR FOLHA INDICE\\DETALHES TIPICOS', arquivo_indice='U:\\GERAR FOLHA INDICE\\TEMPLATES\\CORPO.dwg', cabecalho_indice_geral='U:\\GERAR FOLHA INDICE\\TEMPLATES\\CABEÇALHO - INDICE.dwg', linha_indice_geral='U:\\GERAR FOLHA INDICE\\TEMPLATES\\LINHA - INDICE.dwg'):
+    acad = CadControl().win32
+    sleep(3)
+    lista_arquivos = listar_arquivos_dwg(diretorio)
+    indice_lista = []
+    for arquivo in lista_arquivos:
+        acad.Documents.Open(arquivo)
+        sleep(2)
+        indice_lista = funcao_add_a1_armazenar_dados_indice(indice_lista, acad)
+        acad.ActiveDocument.Close()
+        sleep(1)
+    indice_lista = [
+        {('NUM_FOLHA' if chave == 'FOLHA' else chave): valor for chave, valor in dicionario.items()}
+        for dicionario in indice_lista
+    ]
+    indice_lista = [dicionario for dicionario in indice_lista if dicionario]
+    indice_lista = sorted(indice_lista, key=lambda x: int(x['NUM_FOLHA']))
+    acad.Documents.Open(arquivo_indice)
+    sleep(2)
+    modelspace = acad.ActiveDocument.ModelSpace
+    insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (25, 269.5002, 0))
+    block_ref = modelspace.InsertBlock(insertion_point, cabecalho_indice_geral, 1.0, 1.0, 1.0, 0.0)
+    sleep(0.5)
+    y = 262.5001
+    for linha in indice_lista:
+        insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (25, y, 0.0))
+        block_ref = modelspace.InsertBlock(insertion_point, linha_indice_geral, 1.0, 1.0, 1.0, 0.0)
+        sleep(0.5)
+        for attrib in block_ref.GetAttributes():
+            if attrib.TagString in ['NUM_FOLHA', 'TIPICO', 'DESCRICAO', 'REVISAO']:
+                attrib.TextString = linha[attrib.TagString]
+        y = y - 3.5
+
+    caminho_final = diretorio + '\\' + 'INDICE'
+    acad.ActiveDocument.SaveAs(caminho_final)
+    sleep(1)
+    acad.ActiveDocument.Close()
+    sleep(1)

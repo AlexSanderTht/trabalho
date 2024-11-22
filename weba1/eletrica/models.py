@@ -1323,6 +1323,19 @@ class TbTipicoForcaTipoDerivacao(models.Model):
         db_table = 'tb_tipico_forca_tipo_derivacao'
 
 
+class TbTipicosForcaAcessEletr(models.Model):
+    tb_tfae_id = models.AutoField(primary_key=True)
+    tb_tfae_os = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_tfae_os')
+    tb_tfae_nome = models.CharField(max_length=50)
+    tb_tfae_codigo = models.CharField(max_length=255)
+    tb_tfae_quantidade = models.IntegerField()
+    tb_tfae_pc_eletr = models.IntegerField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tipicos_forca_acess_eletr'
+
+
 class TbTipicosForcaAcessdiams(models.Model):
     tb_acessdiams_tip_id = models.AutoField(primary_key=True)
     tb_acessdiams_tip_tipoacessorio = models.OneToOneField(TbAcessoriosOs, models.DO_NOTHING, db_column='tb_acessdiams_tip_tipoacessorio')
