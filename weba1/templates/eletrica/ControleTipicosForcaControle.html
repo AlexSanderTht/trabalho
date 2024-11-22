@@ -4,7 +4,9 @@
 <title>Tipicos Força e Controle</title>
 {% endblock %}
 {% block main %}
-<script type=text/javascript src="{% static 'js/eletrica/GerenciarTipicos.js' %} "></script>
+{% include './ModalLoadCelery.html' %}
+<script type=text/javascript src="{% static 'js/eletrica/GerarTipicosDoc.js' %} "></script>
+<script type=text/javascript src="{% static 'js/eletrica/ControleTipicosForcaControle.js' %} "></script>
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 <style>
     body{
@@ -958,7 +960,7 @@
                                     <div class="card mb-0 flex-grow-1 bg-light">
                                         <div class="card-body d-flex flex-column">
                                             <div class="d-flex justify-content-between mb-1">
-                                                <span>Motores sem Típicos</span>
+                                                <span>Eletrodutos do Projeto</span>
                                                 <span class="badge badge-primary my-auto" id="length_cargas_select_tipicos_fixacao_infra"></span>
                                             </div>
                                             <div class="input-group input-group-sm mb-2">
@@ -1008,7 +1010,8 @@
                                                         </div>
 
 
-                                                        <div class="border p-3 overflow_chrome overflow_firefox" id="tipicos_selecionados_fixacao_infra" style="height: 100px;"></div>
+                                                        <div class="border p-3 overflow_chrome overflow_firefox" id="tipicos_selecionados_fixacao_infra" style="height: 150px;"></div>
+                                                        <button type="button" class="btn btn-secondary mt-3" onclick="CarregaAcessoriosEletrodutos(); $('#modal_acessorios_eletroduto').modal('show');">Acessorios de Eletroduto</button>
 
 
                                                     </div>
@@ -1024,7 +1027,7 @@
 
 
                                             <div class="row text-center">
-                                                <div class="container-fluid w-1000 h-1000 p-0" style="margin-top: 20px;"> <!-- Altere 20px para o valor desejado -->
+                                                <div class="container-fluid w-1000 h-300 p-0" style="margin-top: 20px;"> <!-- Altere 20px para o valor desejado -->
                                                     <img src="" id="img_dwg_fixacao_infra_fc" class="shadow" style="max-width: 100%; max-height: 100%;">
                                                 </div>
                                             </div>
@@ -1092,6 +1095,7 @@
     {% include "eletrica/ModalConfigMateriaisForcaControle.html"%}
     {% include "eletrica/ModalAcessoriosForcaControle.html"%}
     {% include "eletrica/ModaisCatalogosDeDimencionamento.html"%}
+    {% include "eletrica/GerarAcessoriosEletrForcaControle.html"%}
 
 </div>
 <!------------------ Início Modal de Remoção ------------------>
@@ -1117,6 +1121,6 @@
     </div>
 </div><!------------------ Fim Modal de Remoção ------------------>
 <script src="{% static 'js/eletrica/ControleTipicosFC.js' %}"></script>
-<script src="{% static 'js/eletrica/ControleTipicosForcaControle.js' %}"></script>
+<!--<script src="{% static 'js/eletrica/ControleTipicosForcaControle.js' %}"></script>-->
 
 {% endblock %}

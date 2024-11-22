@@ -1042,6 +1042,7 @@ function toggleInputBox(checkbox, inputBoxId) {
             method: "GET",
             data: {'ID HTML': codigo, 'CODIGO MATERIAL': codigo_material},
             success: function(data) {
+            debugger;
                 if (data['STATUS']==='erro') {
                     document.getElementById(IdQuantitativo).setAttribute('hidden', true);
                     updateValidationClass(codigo, false)
@@ -1303,7 +1304,8 @@ function toggleInputBox(checkbox, inputBoxId) {
         'codigo_prensa_cabo', 'quantidade_prensa_cabo',
         'codigo_prensa_cabo_caixa', 'quantidade_prensa_cabo_caixa',
         'codigo_eletroduto_flexivel', 'quantidade_conector_eletrodutos',
-        'codigo_conector_eletrodutos']
+        'codigo_conector_eletrodutos', 'codigo_condulete',
+        'codigo_luva']
 
         //let resultado_verificacao = checkValidationClass('codigo_eletroduto');
         let resultado_verificacao = parametros.some(param => !checkValidationClass(param));
@@ -1329,6 +1331,8 @@ function toggleInputBox(checkbox, inputBoxId) {
         const quantidade_eletroduto_flexivel = document.getElementById('quantidade_eletroduto_flexivel').value;
         const codigo_conector_eletrodutos = document.getElementById('codigo_conector_eletrodutos').value;
         const quantidade_conector_eletrodutos = document.getElementById('quantidade_conector_eletrodutos').value;
+        const codigo_condulete = document.getElementById('codigo_condulete').value;
+        const codigo_luva = document.getElementById('codigo_luva').value;
 
         let dicionario = {'OSA1': osnum, 'AREA': descricao_area, 'MATERIAIS':
                         [{'ELETRODUTO': codigo_eletroduto, 'QUANTIDADE': quant_eletroduto},
@@ -1338,7 +1342,9 @@ function toggleInputBox(checkbox, inputBoxId) {
                          {'PRENSA CABO': codigo_prensa_cabo, 'QUANTIDADE': quantidade_prensa_cabo},
                          {'PRENSA CABO CAIXA': codigo_prensa_cabo_caixa, 'QUANTIDADE': quantidade_prensa_cabo_caixa},
                          {'ELETRODUTO FLEXIVEL': codigo_eletroduto_flexivel, 'QUANTIDADE': quantidade_eletroduto_flexivel},
-                         {'CONECTER ELETRODUTOS': codigo_conector_eletrodutos, 'QUANTIDADE': quantidade_conector_eletrodutos}]};
+                         {'CONECTER ELETRODUTOS': codigo_conector_eletrodutos, 'QUANTIDADE': quantidade_conector_eletrodutos},
+                         {'CONDULETE': codigo_condulete},
+                         {'LUVA': codigo_luva}]};
         dicionario['MATERIAIS'] = dicionario['MATERIAIS'].concat(materiais_fixacao_leito);
         const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
         if (resultado_verificacao === true || descricao_area === '---') {
@@ -1379,6 +1385,7 @@ function toggleInputBox(checkbox, inputBoxId) {
             }
             CarregaMateriaisArea()
         }
+
        });
    }
 
@@ -1456,6 +1463,8 @@ function CarregaMateriaisArea() {
     document.getElementById('codigo_prensa_cabo_caixa').value='';
     document.getElementById('codigo_eletroduto_flexivel').value='';
     document.getElementById('codigo_conector_eletrodutos').value='';
+    document.getElementById('codigo_condulete').value='';
+    document.getElementById('codigo_luva').value='';
 
     document.getElementById('descricao_eletroduto').innerHTML='';
     document.getElementById('descricao_fixacao_eletroduto').innerHTML='';
@@ -1465,6 +1474,8 @@ function CarregaMateriaisArea() {
     document.getElementById('descricao_prensa_cabo_caixa').innerHTML='';
     document.getElementById('descricao_eletroduto_flexivel').innerHTML='';
     document.getElementById('descricao_conector_eletrodutos').innerHTML='';
+    document.getElementById('descricao_condulete').innerHTML='';
+    document.getElementById('descricao_luva').innerHTML='';
 
     document.getElementById('quantitativo_eletroduto').setAttribute('hidden', true);
     document.getElementById('quantitativo_fixacao_eletroduto').setAttribute('hidden', true);
@@ -1474,6 +1485,8 @@ function CarregaMateriaisArea() {
     document.getElementById('quantitativo_prensa_cabo_caixa').setAttribute('hidden', true);
     document.getElementById('quantitativo_eletroduto_flexivel').setAttribute('hidden', true);
     document.getElementById('quantitativo_conector_eletrodutos').setAttribute('hidden', true);
+    document.getElementById('quantitativo_condulete').setAttribute('hidden', true);
+    document.getElementById('quantitativo_luva').setAttribute('hidden', true);
 
     removeValidationClass('codigo_eletroduto');
     removeValidationClass('codigo_fixacao_eletroduto');
@@ -1483,6 +1496,8 @@ function CarregaMateriaisArea() {
     removeValidationClass('codigo_prensa_cabo_caixa');
     removeValidationClass('codigo_eletroduto_flexivel');
     removeValidationClass('codigo_conector_eletrodutos');
+    removeValidationClass('codigo_condulete');
+    removeValidationClass('codigo_luva');
 
     let dicionario = {'OS': osnum, 'DESCRICAO AREA': area_materiais}
     $.ajax({
@@ -1506,6 +1521,7 @@ function CarregaMateriaisArea() {
                     if (key.startsWith("quantidade")) {
                         IdQuantitativo = key.replace("quantidade", "quantitativo");
                         document.getElementById(IdQuantitativo).removeAttribute('hidden');
+                        debugger;
                         document.getElementById(key).value = data[area_materiais][key];
                         ConsultaQuantitativo(key)
                     //} else if (key.startsWith("unidade")){
@@ -1788,6 +1804,7 @@ function removeItem(button) {
     }
 
 function SelecionarDiametroFixacaoInfra() {
+    debugger;
     const diametro_selecionado = document.getElementById('cargas_select_tipicos-fixacao_infra').selectedOptions[0].text;
     $.ajax({
         type: "GET",
@@ -1976,3 +1993,203 @@ function SalvarTipoDerivacao() {
 
     });
 }
+
+
+function SelecionarEspecificacao() {
+    const osnum = getCookie('OS');
+    const tipo_acessorio = document.getElementById('tipo_acessorio').selectedOptions[0].text;
+    document.getElementById('especificacao_acessorio').innerHTML = '';
+    document.getElementById('tipo_rosca_acessorio_eletr').innerHTML = '';
+    $.ajax({
+            url: "/app/eletrica/a1pro/ConduletesForcaControle/",
+            method: "GET",
+            data: {'OSA1PRO': osnum, 'TIPO ACESSORIO': tipo_acessorio},
+            success: function(data) {
+                    for (let i = 0; i < data['OPCOES HABILITADAS'].length; i++) {
+                    let novoItem = data['OPCOES HABILITADAS'][i];
+                    let new_option = `<option class="px-2 rounded text-truncate">${novoItem}</option>`;
+                    document.getElementById('especificacao_acessorio').innerHTML += new_option;
+                    }
+                    for (let i = 0; i < data['ROSCAS DISPONIVEIS'].length; i++) {
+                    let novoItem = data['ROSCAS DISPONIVEIS'][i];
+                    let new_option = `<option class="px-2 rounded text-truncate">${novoItem}</option>`;
+                    document.getElementById('tipo_rosca_acessorio_eletr').innerHTML += new_option;
+                    }
+                }
+                //
+            },
+        );
+}
+
+/*function CarregaDadosLuva() {
+
+    lista_opcoes = ['Peça do letroduto com 3m', 'Peça do letroduto com 6m']
+    for (let i = 0; i < lista_opcoes.length; i++) {
+                    let novoItem = lista_opcoes[i];
+                    let new_option = `<option class="px-2 rounded text-truncate">${novoItem}</option>`;
+                    document.getElementById('especificacao_acessorio').innerHTML += new_option;
+    }
+}
+
+function SelecionarEspecificacao() {
+    document.getElementById('especificacao_acessorio').innerHTML = ''
+    const tipo_acessorio = document.getElementById('tipo_acessorio').selectedOptions[0].text;
+    if (tipo_acessorio==='CONDULETE') {
+        CarregaDadosCondulete()
+    } else {
+        CarregaDadosLuva()
+    }
+}*/
+
+function SalvaAcessorioEletroduto() {
+    const osnum = getCookie('OS');
+    const tipo_acessorio = document.getElementById('tipo_acessorio').selectedOptions[0].text;
+    const especificacao_acessorio = document.getElementById('especificacao_acessorio').selectedOptions[0].text;
+    const porcentagem_acessorio = document.getElementById('porcentagem_acessorio').value;
+    const tipo_rosca_acessorio_eletr = document.getElementById('tipo_rosca_acessorio_eletr').selectedOptions[0].text;
+    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+    let dict_request = {'OSA1PRO': osnum, 'TIPO ACESSORIO': tipo_acessorio, 'ESPECIFICACAO': especificacao_acessorio, 'PORCENTAGEM': porcentagem_acessorio, 'TIPO ROSCA': tipo_rosca_acessorio_eletr}
+    $.ajax({
+                type: "POST",
+                url: "/app/eletrica/a1pro/ConduletesForcaControle/",
+                headers:{'X-CSRFToken':csrf},
+                dataType: "json",
+                data: {'dict_request': JSON.stringify(dict_request)},
+                success: function(data) {
+                    CarregaAcessoriosEletrodutos()
+                    //swalAlert(false, data['message'], 'success', false)
+
+                }
+
+    });
+}
+
+function CarregaAcessoriosEletrodutos() {
+    document.getElementById('acessorios_eletrodutos_cadastrados').innerHTML='';
+    const osnum = getCookie('OS');
+    $.ajax({
+            url: "/app/eletrica/a1pro/CarregaAcessoriosEletrForca/",
+            method: "GET",
+            data: {'OSA1PRO': osnum},
+            success: function(data) {
+            debugger;
+                for (var i = 0; i < data['lista_cadastrados'].length; i++) {
+                    var templateHTML = `
+                                    <div class="d-flex justify-content-between position-relative"
+                                         onmouseover="this.querySelector('button').style.display = 'flex';"
+                                         onmouseout="this.querySelector('button').style.display = 'none';">
+
+                                        <div class="form-group ml-4">
+                                            <input type="text" class="form-control border-left-0 text-secondary" value="${data['lista_cadastrados'][i]}" id="card_${i}" readonly style="font-size: 11px;">
+                                        </div>
+
+                                        <!-- Botão de remoção -->
+                                        <button title="Remover arquivo"
+                                                class="btn btn-outline-danger rounded-circle border-0 position-absolute"
+                                                style="width: 35px; height: 35px; display: none; justify-content: center; align-items: center; right: 0;"
+                                                type="button"
+                                                onclick="DeletaAcessorioEletroduto('card_${i}'); removeItem(this)">
+                                            <i class="fas fa-times-circle fa-xs"></i>
+                                        </button>
+                                    </div>
+                                `;
+
+
+
+                    document.getElementById('acessorios_eletrodutos_cadastrados').insertAdjacentHTML('beforeend', templateHTML);
+
+                }
+            }
+                //
+
+        });
+
+}
+
+
+/*function CarregaAcessoriosEletrodutos() {
+    await $.ajax({
+          type: "PUT",
+          url: "/app/eletrica/a1pro/ConduletesForcaControle/",
+          dataType: 'json',
+          data: {'reserve': reserve},
+          success: function (data){
+
+    });
+}*/
+
+function DeletaAcessorioEletroduto(id_acessorio_cadastrado) {
+    const osnum = getCookie('OS');
+    const acessorio_cadastrado = document.getElementById(id_acessorio_cadastrado).value;
+
+    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+        $.ajax({
+            type: "DELETE",
+            url: "/app/eletrica/a1pro/ConduletesForcaControle/",
+            headers:{'X-CSRFToken':csrf},
+            dataType: "json",
+            data: JSON.stringify({'OSA1PRO': osnum, 'ACESSORIO CADASTRADO': acessorio_cadastrado}),
+            success: function(data) {
+
+            }
+        },
+        );
+}
+
+
+function GerarMateriaisEletrodutos() {
+    var forms = new FormData();
+    $('#modal_acessorios_eletroduto').modal('hide');
+    debugger;
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+    const osnum = getCookie('OS');
+    let dict_request = {'OSA1PRO': osnum}
+    forms.append('dict_request', JSON.stringify(dict_request));
+    $.ajax({
+        url: "/app/eletrica/a1pro/CarregaAcessoriosEletrForca/",
+        type: "POST", // http method
+        headers:{'X-CSRFToken':csrftoken},
+        dataType: "json",
+        data: forms, // Envia form pela solicitação do POST
+        processData: false,
+        contentType: false,
+        success: function (data) {
+            $('#modal_load_celery').modal('show')
+            InitProgressGerarTipicos(data['task_id'])
+        },
+        failure: function () {
+                alert('Algo deu errado! verifique e tente novamente.')
+            }
+    });
+
+}
+
+/*function InitProgressGerenciarTipicos(task_id){
+    var progressUrl = `/celery-progress/${task_id}/`
+    CeleryProgressBar.initProgressBar(progressUrl, {
+          onSuccess: customSucess,
+          onError: customError,
+          onProgress: customProgress,
+        })
+
+        function customSucess(progressBarElement, progressBarMessageElement, result){
+            progressBarElement.style.backgroundColor = '#76ce60';
+            setTimeout(HideModalLoadCelery, 8000)
+            SwitchAlertGt(result)
+            document.querySelectorAll('.swal-button.swal-button--confirm')[0].onclick = FecharModalReturnDeleteTemplate
+        }
+
+        function customError(progressBarElement, progressBarMessageElement, excMessage){
+            progressBarElement.style.backgroundColor = '#dc4f63';
+            progressBarMessageElement.innerHTML = "Houve um erro inesperado. Entre em contato com o SEA e informe o número da tarefa: "
+            + progressUrl;
+            setTimeout(HideModalLoadCelery, 8000)
+        }
+
+        function customProgress(progressBarElement, progressBarMessageElement, progress){
+            progressBarElement.style.backgroundColor = '#68a9ef';
+            progressBarElement.style.width = progress.percent + "%";
+            var description = progress.description || "";
+            progressBarMessageElement.innerHTML = description
+        }
+}*/
