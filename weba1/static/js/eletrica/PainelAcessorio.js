@@ -1,5 +1,5 @@
 /* ------------------------------------------------ MODAL SETUP ------------------------------------------------ */
-let formFileSupBand = new FormData();
+let formFileDin = new FormData();
 
 function PresetAcessorios(){
     debugger;
@@ -31,7 +31,7 @@ function DropRelatPdms(id_dropzone, id_input_file, key_form_data, xlsx=false, fi
         }
         if(!error_file){
             //ClearDropsZonesBandEle(container_drop_file)
-            formFileSupBand.append(key_form_data, file)
+            formFileDin.append(key_form_data, file)
             container_drop_file.innerHTML += `<div class="col mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown">
                                                 <span type="text" title="${file.name}" class="col border-0 input-group-text bg-white text-truncate">${file.name}</span>
                                                 <div class="input-group-append">
@@ -48,8 +48,27 @@ function DropRelatPdms(id_dropzone, id_input_file, key_form_data, xlsx=false, fi
 
 function DeleteFileSupBandGtDocs(btn_del, key_form_data){
     btn_del.parentElement.parentElement.remove()
-    formFileSupBand.delete(key_form_data)
+    formFileDin.delete(key_form_data)
 }
+
+function DeleteAcessorioOs(btn_del, acess){
+    debugger;
+    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+    btn_del.parentElement.parentElement.remove()
+
+    $.ajax({
+        type: "POST",
+        url: "/app/eletrica/a1pro/DeleteAcessorioOs/",
+        headers:{'X-CSRFToken': csrf},
+        dataType: "json",
+        data: {'acessorio_os': acess},
+        success: function (){
+            debugger;
+            location.reload();
+        }
+    });
+}
+
 
 jQuery(document).ready(function($) {
         debugger;
@@ -82,11 +101,11 @@ jQuery(document).ready(function($) {
 function EnviarDwgAcessorio(){
     debugger;
 
-    formFileSupBand.append('OS', JSON.stringify(getCookie('OS')))
-    formFileSupBand.append('Area', JSON.stringify(getCookie('Area')))
-    formFileSupBand.append('X', JSON.stringify(document.getElementById('X').value));
-    formFileSupBand.append('Y', JSON.stringify(document.getElementById('Y').value));
-    formFileSupBand.append('nome', JSON.stringify(document.getElementById('nome-acessorio').value));
+    formFileDin.append('OS', JSON.stringify(getCookie('OS')))
+    formFileDin.append('Area', JSON.stringify(getCookie('Area')))
+    formFileDin.append('X', JSON.stringify(document.getElementById('X').value));
+    formFileDin.append('Y', JSON.stringify(document.getElementById('Y').value));
+    formFileDin.append('nome', JSON.stringify(document.getElementById('nome-acessorio').value));
 
     const X = document.getElementById('X').value;
     const Y = document.getElementById('Y').value;
@@ -99,10 +118,11 @@ function EnviarDwgAcessorio(){
 
         headers:{'X-CSRFToken':csrf},
         dataType: "json",
-        data: formFileSupBand,
+        data: formFileDin,
         processData: false,
         contentType: false,
         success: function (data) {
+
             $('#modal_load_celery').modal('show')
             InitProgressGerarTipicos(data['task_id'])
         },
@@ -130,7 +150,6 @@ function AdicionarAcessorioOs(){
     const acessorio = document.getElementById('acessorios').value;
     const OS = JSON.stringify(getCookie('OS'))
 
-
     $.ajax({
         type: "POST",
         url: "/app/eletrica/a1pro/PainelAcessorio/",
@@ -139,13 +158,8 @@ function AdicionarAcessorioOs(){
         dataType: "json",
         data: {'OS': OS, 'acessorio': acessorio},
         success: function(data) {
-
-            debugger;
-            swalAlert(false, data['MESSAGE'], data['STATUS'], false);
-             location.reload();
-            /*$('#CatalogoCabos').modal('hide'); */
+            location.reload();
         }
     });
 }
-
 
