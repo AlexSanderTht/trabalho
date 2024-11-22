@@ -98,8 +98,19 @@ jQuery(document).ready(function($) {
     });
 
 
+function SwitchAlertGt(text, error=false){
+    let icon = error?'error':'success'
+    swal({
+        text: text,
+        icon: icon,
+        button: 'Fechar'
+    })
+
+}
+
+
 function EnviarDwgAcessorio(){
-    debugger;
+    // debugger;
 
     formFileDin.append('OS', JSON.stringify(getCookie('OS')))
     formFileDin.append('Area', JSON.stringify(getCookie('Area')))
@@ -115,16 +126,15 @@ function EnviarDwgAcessorio(){
     $.ajax({
         type: "POST",
         url: "/app/eletrica/a1pro/PresetAcessorios/",
-
         headers:{'X-CSRFToken':csrf},
         dataType: "json",
         data: formFileDin,
         processData: false,
         contentType: false,
         success: function (data) {
-
-            $('#modal_load_celery').modal('show')
-            InitProgressGerarTipicos(data['task_id'])
+            SwitchAlertGt("Cadastrado!", false)
+            // $('#modal_load_celery').modal('show')
+            // InitProgressGerarTipicos(data['task_id'])
         },
         failure: function () {
                 alert('Algo deu errado! verifique e tente novamente.')

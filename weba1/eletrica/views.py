@@ -4748,6 +4748,7 @@ class PresetAcessorios(View):
     """
     def post(self, request):
         funcao_update_info_acessorio(request)
+        return JsonResponse({'result': 'success'})
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
