@@ -4709,8 +4709,10 @@ class PresetAcessorios(View):
 
 
 class DeleteAcessorioOs(View):
+    """
+    Deleta o acessório adicionado a ordem de serviço pelo botão 'x'
+    """
     def post(self, request):
         deleta_acessorio_os(request)
-        print()
-
+        return JsonResponse({"message": "Acessório atualizado com sucesso!"}, status=200)
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

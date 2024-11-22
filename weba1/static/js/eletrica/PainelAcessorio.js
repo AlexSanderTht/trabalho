@@ -61,7 +61,11 @@ function DeleteAcessorioOs(btn_del, acess){
         url: "/app/eletrica/a1pro/DeleteAcessorioOs/",
         headers:{'X-CSRFToken': csrf},
         dataType: "json",
-        data: {'acessorio_os': acess}
+        data: {'acessorio_os': acess},
+        success: function (){
+            debugger;
+            location.reload();
+        }
     });
 }
 
