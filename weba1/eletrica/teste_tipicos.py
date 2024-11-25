@@ -1092,7 +1092,7 @@ def gerar_bandejas_eletrocalhas(acad, num_os, id_doc, all_maps, path_to_copy, lo
                             material_dimension = return_data_field_in_tb_material('material_dimension', obj_cod_material.tb_gt_mt_cd_cod_mat)
                             desc = (desc_material[:120] + '..') if len(desc_material) > 120 else desc_material
                             desc += " - " + material_dimension
-                            dict_material = {name_block_tipico_quant: obj_mat.tb_gt_mt_gp_quant,
+                            dict_material = {name_block_tipico_quant: QsetFindMat.tb_gt_mt_gp_quant,
                                             name_bloco_tipico_item: index + 1,
                                             name_block_tipico_coda1: obj_cod_material.tb_gt_mt_cd_cod_mat,
                                             name_block_tipico_desc: desc, name_block_tipico_unid: material_unit

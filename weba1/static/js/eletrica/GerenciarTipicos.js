@@ -1,4 +1,3 @@
-
 const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
 
 function SwitchAlertGt(text, error=false){
