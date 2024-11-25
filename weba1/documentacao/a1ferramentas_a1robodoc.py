@@ -1476,7 +1476,7 @@ class A1FerRobodoc(ProgressTask):
                         file_name_with_extention = str(file).split('\\')[-1]
                         if path_pdf_file != '':
                             file_pdf = open(path_pdf_file, 'rb')
-                            input_pdf = PdfFileReader(file_pdf)
+                            input_pdf = PdfFileReader(file_pdf, strict=False)
                             input_pdf_x, input_pdf_y = input_pdf.getPage(0).cropBox.getUpperLeft()
                             verification_body = list()
                             img_file = path_for_error_img
