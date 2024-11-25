@@ -2652,6 +2652,12 @@ class ControleTipicosDerivacao(View):
             add_derivacao.save()
             return JsonResponse({'message': 'Tipo de derivação salva com sucesso!'})
 
+    def get(self, request):
+        os = request.GET['OSA1PRO']
+        os_id = TbOsProjeto.objects.get(tb_os_p_num=os).pk
+        posicao = TbTipicoForcaTipoDerivacao.objects.get(tb_tftd_id_os=os_id).tb_tftd_posicao
+        return JsonResponse({'posicao': posicao})
+
 
 class NextLevelControleTipicosForca(View):
     def get(self, request):
