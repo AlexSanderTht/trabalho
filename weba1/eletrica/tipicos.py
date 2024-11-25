@@ -29,7 +29,7 @@ from django.db.models import Q
 from copy import deepcopy
 import traceback
 from a1hub.utils import copy_arq
-
+from engenharia.convertdocs import convert_pdf_jpeg
 
 base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 poppler_path = os.path.join(base_dir, 'poppler-0.68.0', 'bin')
@@ -1506,10 +1506,13 @@ def convert_dwg_for_img(dir_file):
     list_of_pdf, list_of_errors = dwg_to_list_pdf_gerenciar_tipicos(dir_file)
     dir_img = ''
     for indx, pdf in enumerate(list_of_pdf):
-        page = convert_from_path(pdf_path=pdf, poppler_path=poppler_path)[0]
-        fileimg = dir_file[0].replace('.dwg', '.jpg')
-        page.save(fileimg, "JPEG")
-        dir_img = fileimg
+        try:
+            page = convert_from_path(pdf_path=pdf, poppler_path=poppler_path)[0]
+            fileimg = dir_file[0].replace('.dwg', '.jpg')
+            page.save(fileimg, "JPEG")
+            dir_img = fileimg
+        except Exception as e:
+            print()
     return dir_img
 
 
@@ -1769,6 +1772,223 @@ def convert_dwgs_in_images_and_register(self, datas_forms, list_files, band_elet
         #     ObjTalasGroup.save()
 
     return f"Arquivos de {datas_forms['tala_chumbs']} registrados com sucesso!!"
+
+@shared_task(bind=True, name='eletrica.convert_dwgs_forca_in_images_and_register')
+def convert_dwgs_forca_in_images_and_register(self, datas_forms, list_files, debug=False):
+    if not debug:
+        progress = ProgressRecorder(convert_dwgs_forca_in_images_and_register)
+        progress.set_progress(1, 1, 'Preparando diretórios!!')
+    if not os.path.exists(dir_path_gerenciar_tipicos):
+        os.mkdir(dir_path_gerenciar_tipicos)
+    path_talas_chumbs = os.path.join(dir_path_gerenciar_tipicos, 'ALIMENTACAO CARGAS')
+    if not os.path.exists(path_talas_chumbs):
+        os.mkdir(path_talas_chumbs)
+    path_talas_chumbs = os.path.join(path_talas_chumbs, datas_forms['pasta_destino'])
+    if not os.path.exists(path_talas_chumbs):
+        os.mkdir(path_talas_chumbs)
+    for index, file in enumerate(list_files):
+        if not debug:
+            progress.set_progress(index + 1, len(list_files), 'Convertendo arquivos DWG em imagem!!')
+        new_dir_file = os.path.join(path_talas_chumbs, os.path.basename(file))
+        shutil.move(file, new_dir_file)
+        #list_of_pdf, list_of_errors = dwg_to_list_pdf_gerenciar_tipicos([new_dir_file])
+        list_of_pdf = gera_pdf_dwg_forca(new_dir_file)
+        dir_img = convert_pdf_jpeg(list_of_pdf, True)
+        #dir_img = convert_pdf_to_png(list_of_pdf, path_talas_chumbs)
+        ObjForca = TbGtFilesForca() if not datas_forms['id_file_selected'] else TbGtFilesForca.objects.get(pk=datas_forms['id_file_selected'])
+
+        nome_arquivo = os.path.basename(new_dir_file)
+        nome_arquivo = nome_arquivo.replace(".dwg", "")
+
+        ObjForca.tb_gfsf_nome = nome_arquivo
+        ObjForca.tb_gfsf_tipo = datas_forms['tipo_tipico']
+        ObjForca.tb_gfsf_dir_dwg = new_dir_file
+        ObjForca.tb_gfsf_img_dwg = dir_img
+        ObjForca.tb_gfsf_rodape_x = datas_forms['x_rodape']
+        ObjForca.tb_gfsf_rodape_y = datas_forms['y_rodape']
+        ObjForca.tb_gfsf_tabela_x = datas_forms['x_table']
+        ObjForca.tb_gfsf_tabela_y = datas_forms['y_table']
+        ObjForca.tb_gfsf_logo_x = datas_forms['x_logo']
+        ObjForca.tb_gfsf_logo_y = datas_forms['y_logo']
+        ObjForca.save()
+
+
+    return f"Arquivos registrados com sucesso!!"
+
+@shared_task(bind=True, name='eletrica.convert_dwgs_blocos_in_images_and_register')
+def convert_dwgs_blocos_in_images_and_register(self, datas_forms, list_files, debug=False):
+    if not debug:
+        progress = ProgressRecorder(convert_dwgs_blocos_in_images_and_register)
+        progress.set_progress(1, 1, 'Preparando diretórios!!')
+    if not os.path.exists(dir_path_gerenciar_tipicos):
+        os.mkdir(dir_path_gerenciar_tipicos)
+    path_talas_chumbs = os.path.join(dir_path_gerenciar_tipicos, 'BLOCKS')
+    if not os.path.exists(path_talas_chumbs):
+        os.mkdir(path_talas_chumbs)
+    path_talas_chumbs = os.path.join(path_talas_chumbs, 'GERAL')
+    if not os.path.exists(path_talas_chumbs):
+        os.mkdir(path_talas_chumbs)
+    for index, file in enumerate(list_files):
+        if not debug:
+            progress.set_progress(index + 1, len(list_files), 'Convertendo arquivos DWG em imagem!!')
+        new_dir_file = os.path.join(path_talas_chumbs, os.path.basename(file))
+        shutil.move(file, new_dir_file)
+        #list_of_pdf, list_of_errors = dwg_to_list_pdf_gerenciar_tipicos([new_dir_file])
+        list_of_pdf = gera_pdf_dwg_blocos(new_dir_file)
+        dir_img = convert_pdf_jpeg(list_of_pdf, True)
+        #dir_img = convert_pdf_to_png(list_of_pdf, path_talas_chumbs)
+        ObjBlocos = TbGtFilesBlocosTipicos.objects.filter(tb_gfbt_tipo=datas_forms['chaveId']).first()
+
+        if ObjBlocos:
+            ObjBlocos.tb_gfbt_img_dwg = dir_img
+            ObjBlocos.tb_gfbt_dir_dwg = new_dir_file
+            ObjBlocos.tb_gfbt_dist_max_y = float(datas_forms['altura_bloco'])
+            ObjBlocos.tb_gfbt_dist_max_x = float(datas_forms['comprimento_bloco'])
+            ObjBlocos.tb_gfbt_posicao_insert_x = float(datas_forms['insercao_x_bloco'])
+            ObjBlocos.tb_gfbt_posicao_insert_y = float(datas_forms['insercao_y_bloco'])
+            ObjBlocos.save()
+        else:
+            ObjBlocos = TbGtFilesBlocosTipicos(tb_gfbt_tipo=datas_forms['chaveId'], tb_gfbt_img_dwg=dir_img, tb_gfbt_dir_dwg=new_dir_file, tb_gfbt_dist_max_x=datas_forms['comprimento_bloco'], tb_gfbt_dist_max_y=datas_forms['altura_bloco'], tb_gfbt_posicao_insert_x=datas_forms['insercao_x_bloco'], tb_gfbt_posicao_insert_y = datas_forms['insercao_y_bloco'])
+            ObjBlocos.save()
+
+    return f"Arquivos registrados com sucesso!!"
+
+
+
+
+
+def gera_pdf_dwg_forca(dwg):
+    """
+    Função de conversão de DWG para PDF
+    Input: STR
+        arq: Caminho completo do arquivo que será verificado
+    Returns: STR
+        path: caminho do arquivo convertido
+        '': Erro de conversão
+    """
+    dsapp = Dispatch('DraftSight.Application', pythoncom.CoInitialize())  # Abre o DraftSight
+
+    try:
+        pdf = dwg.replace('.dwg', ".pdf")
+        dsdoc = dsapp.OpenDocument2(dwg, 0, 0)  # Default, Default.
+
+        # Configuração de impressão para a área do Model
+        settings = dsapp.GetPrintManager()
+
+        # Reseta a impressora para evitar cache de configuração
+        settings.Printer = ''
+        settings.Printer = 'PDF'
+
+        # Configurações de qualidade e papel
+        settings.Quality = 2  # Qualidade 300dpi
+        #settings.PaperSize = 'ISO_A4 (210.00 x 297.00 MM)'
+        settings.SetPrintMargins(0, 0, 0, 0)  # Margens em mm
+
+        # Configura a orientação para retrato (0) ou paisagem (1)
+        settings.Orientation = 1  # 0 para retrato, 1 para paisagem
+        print(f"Orientação configurada para: {settings.Orientation}")
+
+        # Define a área de impressão para o Model
+        settings.SetPrintRange(0, '', False, 0, 0, 210, 297)
+        settings.ScaleToFit = True
+        settings.PrintOnCenter = False
+        #settings.PrintSheetLast = True
+        #settings.HideGeometryOnSheet = False
+
+        # Imprime para o PDF
+        print(f"Arquivo: {dwg}, Impressora: {settings.Printer}, Orientação: {settings.Orientation}")
+        settings.PrintOut(1, pdf)
+
+    except Exception as e:
+        print("Erro durante a conversão:", e)
+        return ''  # Retorna string vazia em caso de erro
+
+    # Fecha todos os documentos que têm o mesmo nome básico.
+    time_close = time()
+    done = False
+
+    while True:
+        doc_list = dsapp.GetDocuments()
+        dtime = time() - time_close
+        if not doc_list or dtime > 30 or done:
+            break
+
+        if type(doc_list) != list:
+            doc_list = [doc_list]
+        for close_this in doc_list:
+            for c in close_this[::-1]:
+                if c.GetPathName():
+                    if os.path.basename(dwg) in c.GetPathName():
+                        dsapp.CloseDocument(c.GetPathName(), False)
+                        done = False
+                    elif 'NONAME_0' in c.GetPathName():
+                        done = True
+                        break
+            if done:
+                break
+    return pdf
+
+
+def gera_pdf_dwg_blocos(dwg):
+    """
+    Função de conversão de DWG para PDF
+    Input: STR
+        arq: Caminho completo do arquivo que será verificado
+    Returns: STR
+        path: caminho do arquivo convertido
+        '': Erro de conversão
+    """
+    dsapp = Dispatch('DraftSight.Application', pythoncom.CoInitialize())  # Abre o DraftSight
+
+    try:
+        pdf = dwg.replace('.dwg', ".pdf")
+        dsdoc = dsapp.OpenDocument2(dwg, 0, 0)  # Default, Default.
+        name = [x.Name for x in dsdoc.GetSheets()[:2]][0]  # Pega apenas o primeiro
+        # Configuração de impressão para a área do Model
+        settings = dsapp.GetPrintManager()
+        settings.SetSheets([name])
+        settings.Printer = 'PDF'
+        settings.Quality = 2  # Normal 300dpi
+        settings.PaperSize = 'ISO_expand_A3_(420.00_x_297.00_MM)'
+        settings.SetPrintMargins(2, 2, 2, 2)  # Pode dar problema na área de impressão
+        settings.Orientation = 0  # Portrait
+        settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)
+        # AllGeometry, Named_View, Window, lower x, lower y, upper x, upper y.
+        settings.ScaleToFit = True
+        settings.PrintOnCenter = True
+        settings.PrintSheetLast = True
+        settings.HideGeometryOnSheet = False
+        settings.PrintOut(1, pdf)  # N copies.
+
+    except Exception as e:
+        print("Erro durante a conversão:", e)
+        return ''  # Retorna string vazia em caso de erro
+
+    # Fecha todos os documentos que têm o mesmo nome básico.
+    time_close = time()
+    done = False
+
+    while True:
+        doc_list = dsapp.GetDocuments()
+        dtime = time() - time_close
+        if not doc_list or dtime > 30 or done:
+            break
+
+        if type(doc_list) != list:
+            doc_list = [doc_list]
+        for close_this in doc_list:
+            for c in close_this[::-1]:
+                if c.GetPathName():
+                    if os.path.basename(dwg) in c.GetPathName():
+                        dsapp.CloseDocument(c.GetPathName(), False)
+                        done = False
+                    elif 'NONAME_0' in c.GetPathName():
+                        done = True
+                        break
+            if done:
+                break
+    return pdf
+
 
 
 def order_chumbs_per_groups(ObjOs, type_chumb='CHUMBADORES'):

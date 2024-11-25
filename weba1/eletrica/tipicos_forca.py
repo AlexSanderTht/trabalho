@@ -1,15 +1,17 @@
 from .models import *
 import pandas as pd
 import os
+from .materiais_elet import *
 from time import sleep
-from eletrica.add_classificacao_dte import funcao_cad_processa_dwg_acessorios, funcao_cad_processa_dwg_motor, funcao_exibe_tipico_acessorio, funcao_exibe_tipicos_motores, funcao_aux_cad_insere_dados_materiais_motores, funcao_exibe_tag_acess, funcao_exibe_tipicos_docs, funcao_exibe_tipicos_acessorios_motores, funcao_verificacao_equip, funcao_verificacao_acess, codigo_motor_ajuste_cabos, codigo_acessorios_ajuste_cabos
+from eletrica.add_classificacao_dte import funcao_cad_processa_dwg_acessorios, funcao_cad_processa_dwg_motor, funcao_cad_processa_dwg_pela_planta, funcao_exibe_tipico_acessorio, funcao_exibe_tipicos_motores, funcao_aux_cad_insere_dados_materiais_motores, funcao_exibe_tag_acess, funcao_exibe_tipicos_docs, funcao_exibe_tipicos_acessorios_motores, funcao_verificacao_equip, funcao_verificacao_acess, codigo_motor_ajuste_cabos, codigo_acessorios_ajuste_cabos, funcao_cad_processa_dwg_derivacoes, funcao_cad_processa_dwg_indices
 import win32com.client
 from eletrica.tipicos import CadControl
-from eletrica.add_a1_pro2 import funcao_aux_deletar_arquivos_bak
+from eletrica.add_a1_pro2 import funcao_aux_deletar_arquivos_bak, funcao_aux_inserir_dados_autocad
 from a1hub.utils import create_path, zip_path
 from collections import defaultdict
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
+from .tipicos import copy_block
 
 def cadastrar_tipicos(dict_request):
     lista_tipicos = []
@@ -192,6 +194,16 @@ def cadastrar_tipicos(dict_request):
 
     #return {'success': 'detalhes típicos incluídos com sucesso!', 'tipicos': lista_tipicos}
 
+def cadastrar_tipicos_suportes(dict_request):
+    return {'status': 'success',
+            'desc_status': 'detalhes típicos incluídos com sucesso!',
+            'tipicos': [],
+            'tipicos_acessorios': [],
+            'mensagem_erros': [],
+            'lista_equipamentos': [],
+            'lista_equipamentos_acessorios': []}
+
+
 def determinar_tipo(caracteres):
     if len(caracteres) >= 9 and caracteres[8] == "M":
         return "MÉTRICA"
@@ -269,27 +281,62 @@ def cadastrar_tipicos_acessorios(dict_request):
             'lista_equipamentos_acessorios': []}
 
 @shared_task(bind=True, name='eletrica.gera_caderno_tipicos')
-def gera_caderno_tipicos(self, id_doc, debug=False):
-
+def gera_caderno_tipicos(self, id_doc, file_capa, file_logo, debug=False):
+    indice_lista = []
+    folha = 3
+    ####### GERA EQUIPAMENTOS DE ALIMENTAÇÃO DE CARGAS ######
     if not debug:
         progress = ProgressRecorder(gera_caderno_tipicos)
-        progress.set_progress(1, 3, 'Gerando típicos para alimentação de equipamentos')
+        progress.set_progress(1, 6, 'Gerando típicos para alimentação de equipamentos')
     else:
         progress = False
     path_to_copy = create_path()
-    funcao_cad_processa_dwg_motor(id_doc, path_to_copy, progress)
+    folha, indice_lista = funcao_cad_processa_dwg_motor(id_doc, path_to_copy, file_logo, folha, indice_lista, progress)
+
+    ####### CAPA ######
+    try:
+        nome_arquivo = TbDocumentosDetalhesTipicos.objects.get(pk=id_doc).tb_doc_dt_num_cliente
+        nome_capa = str(nome_arquivo) + ' - F1'
+        new_path_capa = copy_block(file_capa, nome_capa + '.dwg', path_to_copy)
+    except:
+        pass
+
+    ####### GERA ACESSORIOS DE ALIMENTAÇÃO DE CARGAS ######
     if not debug:
-        progress.set_progress(2, 3, 'Gerando típicos para alimentação de acessórios')
-    funcao_cad_processa_dwg_acessorios(id_doc, path_to_copy, progress)
+        progress.set_progress(2, 6, 'Gerando típicos para alimentação de acessórios')
+
+    #folha, indice_lista = funcao_cad_processa_dwg_acessorios(id_doc, path_to_copy, file_logo, folha, indice_lista, progress)
+
+
+    ####### GERA ACESSORIOS DE ALIMENTAÇÃO DE CARGAS ######
+    if not debug:
+        progress.set_progress(3, 6, 'Gerando típicos para alimentação de acessórios')
+
+    #folha, indice_lista = funcao_cad_processa_dwg_derivacoes(id_doc, path_to_copy, file_logo, folha, indice_lista, progress)
+
+
+    ####### GERA FIXACOES E SUPORTES PELA PLANTA ######
+    if not debug:
+        progress.set_progress(4, 6, 'Gerando típicos para fixações e suportes')
+    folha, indice_lista = funcao_cad_processa_dwg_pela_planta(id_doc, path_to_copy, file_logo, folha, indice_lista, progress)
+
+    ####### GERA INDICES ######
+    if not debug:
+        progress.set_progress(5, 6, 'Gerando típicos para os índices')
+    funcao_cad_processa_dwg_indices(id_doc, path_to_copy, file_logo, indice_lista, progress)
+
     funcao_aux_deletar_arquivos_bak(path_to_copy)
+
+
     if not debug:
-        progress.set_progress(3, 3, 'Concluído!')
+        progress.set_progress(6, 6, 'Concluído!')
     return zip_path(path_to_copy)
 
 
 def funcao_salva_materiais(dict_request):
     os = TbOsProjeto.objects.get(tb_os_p_num=dict_request['OSA1'])
     area = TbTipicosForcaArea.objects.get(tb_area_tip_desc=dict_request['AREA'])
+    todas_areas = TbTipicosForcaArea.objects.all()
     id_area = area.pk
     id_os = os.pk
     TbTiposMateriaisForca.objects.filter(tb_tm_fc_nome__startswith='FIXACAO LEITO', tb_tm_fc_area=id_area, tb_tm_fc_os=id_os).delete()
@@ -297,19 +344,34 @@ def funcao_salva_materiais(dict_request):
 
     for material in dict_request['MATERIAIS']:
         chave = next(chave for chave in material if chave != 'QUANTIDADE')
-
-        BuscaMaterial = TbTiposMateriaisForca.objects.filter(tb_tm_fc_area=id_area, tb_tm_fc_os=id_os,
-                                                            tb_tm_fc_nome=chave).first()
-
-        if BuscaMaterial:
-            BuscaMaterial.tb_tm_fc_cod = material[chave]
-            BuscaMaterial.tb_tm_fc_quant = material['QUANTIDADE']
-            BuscaMaterial.save()
+        if chave in ['CONDULETE', 'LUVA']:
+            material['QUANTIDADE'] = 0
+            for ar in todas_areas:
+                id_ar = ar.pk
+                BuscaMaterial = TbTiposMateriaisForca.objects.filter(tb_tm_fc_area=id_ar, tb_tm_fc_os=id_os,
+                                                                     tb_tm_fc_nome=chave).first()
+                if BuscaMaterial:
+                    BuscaMaterial.tb_tm_fc_cod = material[chave]
+                    BuscaMaterial.tb_tm_fc_quant = material['QUANTIDADE']
+                    BuscaMaterial.save()
+                else:
+                    add_material = TbTiposMateriaisForca(tb_tm_fc_os=os, tb_tm_fc_area=ar, tb_tm_fc_nome=chave,
+                                                         tb_tm_fc_cod=material[chave],
+                                                         tb_tm_fc_quant=material['QUANTIDADE'])
+                    add_material.save()
         else:
-            add_material = TbTiposMateriaisForca(tb_tm_fc_os=os, tb_tm_fc_area=area, tb_tm_fc_nome=chave,
-                                                    tb_tm_fc_cod=material[chave],
-                                                    tb_tm_fc_quant=material['QUANTIDADE'])
-            add_material.save()
+            BuscaMaterial = TbTiposMateriaisForca.objects.filter(tb_tm_fc_area=id_area, tb_tm_fc_os=id_os,
+                                                                tb_tm_fc_nome=chave).first()
+
+            if BuscaMaterial:
+                BuscaMaterial.tb_tm_fc_cod = material[chave]
+                BuscaMaterial.tb_tm_fc_quant = material['QUANTIDADE']
+                BuscaMaterial.save()
+            else:
+                add_material = TbTiposMateriaisForca(tb_tm_fc_os=os, tb_tm_fc_area=area, tb_tm_fc_nome=chave,
+                                                        tb_tm_fc_cod=material[chave],
+                                                        tb_tm_fc_quant=material['QUANTIDADE'])
+                add_material.save()
 
 
 
@@ -370,3 +432,97 @@ def funcao_remover_repetidos(dados, associacoes):
 
     return resultado_dados, associacoes
 
+def lista_formacao_cabo(lista_cargas_destino, lista_abas, os_id):
+    id_tipo_funcao = [celula.pk for celula in TbTipoCaboFuncao.objects.filter(tb_tc_f_nome__in=lista_abas)]
+    #TbFuncaoGeral.objects.filter(tb_fg_id_tc=ids_tipo_funcao)]
+    #ids_funcao_os = [celua.pk for celula in TbFuncaoOs.objects.filter(tb_fos_id_fg__in=id_tipo_funcao, tb_fos_id_os=os_id)]
+
+@shared_task(bind=True, name='eletrica.funcao_gera_dwg_materiais_planta')
+def funcao_gera_dwg_materiais_planta(self, dict_request, debug=False):
+    if not debug:
+        progress = ProgressRecorder(funcao_gera_dwg_materiais_planta)
+        progress.set_progress(1, 3, 'Buscando materiais')
+    os_id = TbOsProjeto.objects.get(tb_os_p_num=dict_request['OSA1PRO']).pk
+    ######### GERA DICIONARIO DE MATERIAIS ##########
+    item = 1
+    # ---------- ACESSÓRIOS DE ELETRODUTO ------------ #
+    lista_materiais = [{'CODA1': celula.tb_tfae_codigo, 'QUANT': celula.tb_tfae_quantidade} for celula in
+                       TbTipicosForcaAcessEletr.objects.filter(tb_tfae_os=os_id)]
+    for acessorio in lista_materiais:
+        try:
+            inicio_descricao = TbMaterial.objects.filter(material_code=acessorio['CODA1']).first().material_short_desc
+            fim_descricao = TbMaterial.objects.filter(material_code=acessorio['CODA1']).first().material_dimension
+            acessorio['DESCRICAO'] = inicio_descricao + fim_descricao
+            acessorio['UNID'] = TbMaterial.objects.filter(material_code=acessorio['CODA1']).first().material_unit
+        except:
+            acessorio['DESCRICAO'] = 'Material não encontrado'
+            acessorio['UNID'] = '-'
+        acessorio['ITEM'] = item
+        item = item + 1
+    # ---------- PEÇAS DE ELETRODUTOS ----------- #
+    QsetEletroduto = TbTiposMateriaisForca.objects.filter(tb_tm_fc_area=10, tb_tm_fc_nome='ELETRODUTO').first()
+    if QsetEletroduto:
+        codigo_eletroduto = QsetEletroduto.tb_tm_fc_cod
+    else:
+        codigo_eletroduto = TbTiposMateriaisForca.objects.filter(tb_tm_fc_nome='ELETRODUTO').first().tb_tm_fc_cod
+
+    lista_fixacao = [{'CODA1': celula.tb_tffp_tipico_cod, 'QUANT': celula.tb_tffp_comprimento} for celula in
+                     TbTipicoForcaFixacaoPlanta.objects.filter(tb_tffp_id_os=os_id)]
+
+    QsetLuva = TbTipicosForcaAcessEletr.objects.filter(tb_tfae_os=os_id, tb_tfae_nome__icontains='Luva').first()
+    peca_eletroduto = QsetLuva.tb_tfae_pc_eletr
+    tipo_rosca_eletroduto = QsetLuva.tb_tfae_codigo[10]
+    for fixacao in lista_fixacao:
+        fixacao['QUANT'] = (fixacao['QUANT'] + 2) // peca_eletroduto
+        fixacao['CODA1'] = codigo_eletroduto + '0' + fixacao['CODA1'][8] + tipo_rosca_eletroduto
+        try:
+            inicio_descricao = TbMaterial.objects.filter(material_code=fixacao['CODA1']).first().material_short_desc
+            fim_descricao = TbMaterial.objects.filter(material_code=fixacao['CODA1']).first().material_dimension
+            fixacao['DESCRICAO'] = inicio_descricao + fim_descricao
+        except:
+            acessorio['DESCRICAO'] = 'Material não encontrado'
+        fixacao['ITEM'] = item
+        item = item + 1
+        lista_materiais.append(fixacao)
+    ######### GERAÇÃO DO DWG ##########
+    acad = CadControl().win32
+    sleep(3)
+    caminho_dwg = TbGtFilesBlocosTipicos.objects.get(tb_gfbt_tipo='template_simples').tb_gfbt_dir_dwg
+
+    acad.Documents.Open(caminho_dwg)
+    sleep(2)
+    if not debug:
+        progress.set_progress(2, 3, 'Gerando DWG')
+    QsetComponemte = TbGtFilesBlocosTipicos.objects.get(tb_gfbt_tipo='componente')
+    caminho_componente = QsetComponemte.tb_gfbt_dir_dwg
+    insert_x_componente = QsetComponemte.tb_gfbt_posicao_insert_x
+    insert_y_componente = QsetComponemte.tb_gfbt_posicao_insert_y
+    altura_componente = QsetComponemte.tb_gfbt_dist_max_y
+    modelspace = acad.ActiveDocument.ModelSpace
+    y = insert_y_componente
+    x = insert_x_componente
+    for linha in lista_materiais:
+        try:
+            insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (x, y, 0.0))
+            block_ref = modelspace.InsertBlock(insertion_point, caminho_componente, 1.0, 1.0, 1.0, 0.0)
+            sleep(0.5)
+            for attrib in block_ref.GetAttributes():
+                if attrib.TagString in linha.keys():
+                    attrib.TextString = linha[attrib.TagString]
+                    sleep(0.3)
+            y = y + altura_componente
+        except Exception as e:
+            print()
+    funcao_aux_inserir_dados_autocad(acad, {'Formato': {'QUANT': '-'},
+                                            'Titulo_tipico': {'REVISAO': 0,
+                                                              'DESCRICAO_2': 'ÍNDICE',
+                                                              'FOLHA': 2, 'CODIGO': '-'}})
+    path_to_copy = create_path()
+    caminho_dwg = path_to_copy + '\\MATERIAIS ELETRODUTO.dwg'
+    acad.ActiveDocument.SaveAs(caminho_dwg)
+    sleep(2)
+    acad.ActiveDocument.Close()
+    sleep(2)
+    if not debug:
+        progress.set_progress(3, 3, 'Concluído!')
+    return zip_path(path_to_copy)

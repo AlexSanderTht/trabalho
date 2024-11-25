@@ -1,3 +1,4 @@
+
     var hot;
     //--------------------- Função atualiza quantidade de options ---------------------//
     $(document).ready(function() {
@@ -9,6 +10,9 @@
             $('#length_cargas_select_tipicos_acessorios').text($('#cargas_select_tipicos-acessorios option').filter(':visible').length);
             $('#length_detalhes_tipicos_acessorios').text($('#detalhes_tipicos_acessorios option').filter(':visible').length);
             $('#length_cargas_tipicos-acessorios').text($('#cargas_tipicos-acessorios option').filter(':visible').length);
+            $('#length_cargas_select_tipicos_suportes').text($('#cargas_select_tipicos-suportes option').filter(':visible').length);
+            $('#length_detalhes_tipicos_suportes').text($('#detalhes_tipicos_suportes option').filter(':visible').length);
+            $('#length_cargas_tipicos-suportes').text($('#cargas_tipicos-suportes option').filter(':visible').length);
         }, 1000);
         /*$('#testModal').modal({
         backdrop: 'static',
@@ -16,7 +20,7 @@
         });*/
         // Aplica a primeira configuração de current_id, filter_value, tipo_carga, next_id
         filterOptionTipicos('tipo_carga_area', '1', 'MO', 'tipo_componente')
-
+        CarregaDescidaDerivacoes()
         // Seta a regra disable para os selects
         removeDisabledAtribute('tipo_carga_area', 'select_detalhes_tipicos');
         removeDisabledAtribute('tipo_componente_acessorios', 'select_detalhes_tipicos-acessorios')
@@ -187,7 +191,129 @@
         // Busca o Primeiro option
         ajaxOptionNextLevel(current_id, value, tipo_carga, next_id)
         ajaxOptionNextLevel('tipo_componente_acessorios', value, tipo_carga, 'tipo_rosca_ligacao_acessorios')
+
+        // Carrega detalhes típicos
+        //CarregaDwgsSuportes()
+
     }
+
+function CarregaDwgsSuportes() {
+    const osnum = getCookie('OS');
+    const area = getCookie('Area');
+    document.getElementById('cargas_tipicos-suportes').innerHTML='';
+    $.ajax({
+        url: "/app/eletrica/a1pro/DwgsSuportesTipicosForca/",
+        type: "GET",
+        data: {'OSA1PRO': osnum, 'AREAA1PRO': area},
+        success: function (data) {
+            document.getElementById('template_select').innerHTML = ''; // Mudei o ID para 'template_select'
+            for (var i = 0; i < data['data'].length; i++) {
+                var id_template = data['data'][i].id_template;
+                var nome_template = data['data'][i].nome_template;
+
+                // Cria uma opção para cada template
+                var templateHTML = `
+                    <option value="${id_template}" title="${nome_template}" onclick="getImgDwg('${nome_template}')">
+                        ${nome_template}
+                    </option>
+                `;
+                document.getElementById('template_select').insertAdjacentHTML('beforeend', templateHTML);
+            }
+            document.getElementById('cargas_select_tipicos-suportes').innerHTML = '';
+                for (let i = 0; i < data['motores cadastrados'].length; i++) {
+                    let novoItem = data['motores cadastrados'][i];
+                    let new_option = `<option class="px-2 rounded text-truncate">${novoItem}</option>`;
+                    document.getElementById('cargas_select_tipicos-suportes').innerHTML += new_option;
+                }
+
+
+            document.getElementById('detalhes_tipicos_suportes').innerHTML = '';
+                for (let i = 0; i < data['suportes cadastrados'].length; i++) {
+                    let novoItem = data['suportes cadastrados'][i];
+                    let new_option = `<option class="px-2 rounded text-truncate">${novoItem}</option>`;
+                    document.getElementById('detalhes_tipicos_suportes').innerHTML += new_option;
+                }
+
+
+        },
+        error: function (xhr, status, error) {
+            console.log("Erro:", error);
+            swalAlert(false, 'Algo deu errado ao buscar códigos! verifique e tente novamente.', 'error', false);
+        }
+    });
+}
+
+
+function CarregaDwgsFixacaoInfra() {
+    const osnum = getCookie('OS');
+    const area = getCookie('Area');
+    document.getElementById('tipicos_selecionados_fixacao_infra').innerHTML='';
+    document.getElementById('cargas_tipicos-fixacao_infra').innerHTML='';
+
+    $.ajax({
+        url: "/app/eletrica/a1pro/DwgsFixacaoInfraTipicosForca/",
+        type: "GET",
+        data: {'OSA1PRO': osnum, 'AREAA1PRO': area},
+        success: function (data) {
+            document.getElementById('template_select_fixacao_infra').innerHTML = ''; // Mudei o ID para 'template_select'
+            for (var i = 0; i < data['data'].length; i++) {
+                var id_template = data['data'][i].id_template;
+                var nome_template = data['data'][i].nome_template;
+
+                // Cria uma opção para cada template
+                var templateHTML = `
+                    <option value="${id_template}" title="${nome_template}" onclick="getImgDwg('${nome_template}')">
+                        ${nome_template}
+                    </option>
+                `;
+
+                document.getElementById('template_select_fixacao_infra').insertAdjacentHTML('beforeend', templateHTML);
+
+            }
+
+            document.getElementById('cargas_select_tipicos-fixacao_infra').innerHTML = '';
+                for (let i = 0; i < data['lista diametros'].length; i++) {
+                    let novoItem = data['lista diametros'][i];
+                    let new_option = `<option class="px-2 rounded text-truncate" onclick="SelecionarDiametroFixacaoInfra()">${novoItem}</option>`;
+                    document.getElementById('cargas_select_tipicos-fixacao_infra').innerHTML += new_option;
+                }
+
+                document.getElementById('detalhes_tipicos_fixacao_infra').innerHTML = '';
+                    for (let i = 0; i < data['fixacoes_cadastradas'].length; i++) {
+                    debugger;
+                        let novoItem = data['fixacoes_cadastradas'][i];
+                        let new_option = `<option class="px-2 rounded text-truncate">${novoItem}</option>`;
+                        document.getElementById('detalhes_tipicos_fixacao_infra').innerHTML += new_option;
+                    }
+
+
+            /*
+            document.getElementById('detalhes_tipicos_suportes').innerHTML = '';
+                for (let i = 0; i < data['suportes cadastrados'].length; i++) {
+                    let novoItem = data['suportes cadastrados'][i];
+                    let new_option = `<option class="px-2 rounded text-truncate">${novoItem}</option>`;
+                    document.getElementById('detalhes_tipicos_suportes').innerHTML += new_option;
+                }
+            */
+
+
+        },
+        error: function (xhr, status, error) {
+            console.log("Erro:", error);
+            swalAlert(false, 'Algo deu errado ao buscar códigos! verifique e tente novamente.', 'error', false);
+        }
+    });
+}
+
+
+function toggleInputBox(checkbox, inputBoxId) {
+    var inputBox = document.getElementById(inputBoxId);
+    if (checkbox.checked) {
+        inputBox.style.display = "block"; // Mostra o input
+    } else {
+        inputBox.style.display = "none"; // Esconde o input
+    }
+}
 
     //--------------------- Função busca próximo nível do select ---------------------//
     function ajaxOptionNextLevel(current_id, value, tipo_carga) {
@@ -578,6 +704,8 @@
     document.addEventListener("DOMContentLoaded", function() {
     const detalhesTipicos = document.getElementById("detalhes_tipicos");
     const detalhesTipicosAcessorios = document.getElementById("detalhes_tipicos_acessorios");
+    const detalhesTipicosSuportes = document.getElementById("detalhes_tipicos_suportes");
+    const detalhesTipicosFixacaoInfra = document.getElementById("detalhes_tipicos_fixacao_infra");
     let valorSelecionado = "";
     detalhesTipicos.addEventListener("click", function() {
         const options = detalhesTipicos.selectedOptions;
@@ -592,6 +720,17 @@
         valorSelecionado = options[0].text;
         console.log("Valor selecionado:", valorSelecionado);
         ajax_pesquisa_tipico(valorSelecionado, 'acessorios');
+    });
+    detalhesTipicosSuportes.addEventListener("click", function() {
+        const options = detalhesTipicosSuportes.selectedOptions;
+        valorSelecionado = options[0].text;
+        ajax_pesquisa_suporte(valorSelecionado);
+    });
+
+    detalhesTipicosFixacaoInfra.addEventListener("click", function() {
+        const options = detalhesTipicosFixacaoInfra.selectedOptions;
+        valorSelecionado = options[0].text;
+        ajax_pesquisa_fixacao_infra(valorSelecionado);
     });
 
     });
@@ -910,6 +1049,7 @@
             method: "GET",
             data: {'ID HTML': codigo, 'CODIGO MATERIAL': codigo_material},
             success: function(data) {
+            debugger;
                 if (data['STATUS']==='erro') {
                     document.getElementById(IdQuantitativo).setAttribute('hidden', true);
                     updateValidationClass(codigo, false)
@@ -1171,7 +1311,8 @@
         'codigo_prensa_cabo', 'quantidade_prensa_cabo',
         'codigo_prensa_cabo_caixa', 'quantidade_prensa_cabo_caixa',
         'codigo_eletroduto_flexivel', 'quantidade_conector_eletrodutos',
-        'codigo_conector_eletrodutos']
+        'codigo_conector_eletrodutos', 'codigo_condulete',
+        'codigo_luva']
 
         //let resultado_verificacao = checkValidationClass('codigo_eletroduto');
         let resultado_verificacao = parametros.some(param => !checkValidationClass(param));
@@ -1182,9 +1323,9 @@
         const quant_eletroduto = document.getElementById('quantidade_eletroduto').value;
         const codigo_fixacao_eletroduto = document.getElementById('codigo_fixacao_eletroduto').value;
         const quantidade_fixacao_eletroduto = document.getElementById('quantidade_fixacao_eletroduto').value;
-        const selectElement = document.getElementById('materiais_fixacao_leito');
+        //const selectElement = document.getElementById('materiais_fixacao_leito');
         const materiaisFixacaoLeito = Array.from(selectElement.options).map(option => option.text);
-        const materiais_fixacao_leito = materiaisFixacaoLeito.map((item, index) => FormacaoDicionarioMateriais(item, index)).filter(item => item !== null);
+        //const materiais_fixacao_leito = materiaisFixacaoLeito.map((item, index) => FormacaoDicionarioMateriais(item, index)).filter(item => item !== null);
         const codigo_bucha_acabamento = document.getElementById('codigo_bucha_acabamento').value;
         const quantidade_bucha_acabamento = document.getElementById('quantidade_bucha_acabamento').value;
         const codigo_bucha_reducao = document.getElementById('codigo_bucha_reducao').value;
@@ -1197,6 +1338,8 @@
         const quantidade_eletroduto_flexivel = document.getElementById('quantidade_eletroduto_flexivel').value;
         const codigo_conector_eletrodutos = document.getElementById('codigo_conector_eletrodutos').value;
         const quantidade_conector_eletrodutos = document.getElementById('quantidade_conector_eletrodutos').value;
+        const codigo_condulete = document.getElementById('codigo_condulete').value;
+        const codigo_luva = document.getElementById('codigo_luva').value;
 
         let dicionario = {'OSA1': osnum, 'AREA': descricao_area, 'MATERIAIS':
                         [{'ELETRODUTO': codigo_eletroduto, 'QUANTIDADE': quant_eletroduto},
@@ -1206,8 +1349,10 @@
                          {'PRENSA CABO': codigo_prensa_cabo, 'QUANTIDADE': quantidade_prensa_cabo},
                          {'PRENSA CABO CAIXA': codigo_prensa_cabo_caixa, 'QUANTIDADE': quantidade_prensa_cabo_caixa},
                          {'ELETRODUTO FLEXIVEL': codigo_eletroduto_flexivel, 'QUANTIDADE': quantidade_eletroduto_flexivel},
-                         {'CONECTER ELETRODUTOS': codigo_conector_eletrodutos, 'QUANTIDADE': quantidade_conector_eletrodutos}]};
-        dicionario['MATERIAIS'] = dicionario['MATERIAIS'].concat(materiais_fixacao_leito);
+                         {'CONECTER ELETRODUTOS': codigo_conector_eletrodutos, 'QUANTIDADE': quantidade_conector_eletrodutos},
+                         {'CONDULETE': codigo_condulete},
+                         {'LUVA': codigo_luva}]};
+        //dicionario['MATERIAIS'] = dicionario['MATERIAIS'].concat(materiais_fixacao_leito);
         const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
         if (resultado_verificacao === true || descricao_area === '---') {
             swalAlert(false, 'Informe materiais válidos para todos os campos!', 'error', false);
@@ -1247,6 +1392,7 @@
             }
             CarregaMateriaisArea()
         }
+
        });
    }
 
@@ -1274,14 +1420,13 @@
         //let new_option = `<option class="px-2 rounded text-truncate"><span style="font-weight: bold;">${codigo_fixacao_leito}</span> : ${descricao_fixacao_leito} - QTE: ${quantidade_fixacao_leito}</option>`;
 
         let new_option = `<option class="px-2 rounded text-truncate">${novoItem}</option>`;
-        /*document.getElementById('materiais_fixacao_leito').innerHTML += new_option;*/
-         let selectElement = document.getElementById('materiais_fixacao_leito');
+         //let selectElement = document.getElementById('materiais_fixacao_leito');
          selectElement.insertAdjacentHTML('beforeend', new_option);
         $('#modal_add_material').modal('hide')
     }
 
 
-    function DeletarMaterialFixacao() {
+    /*function DeletarMaterialFixacao() {
         const materiais_fixacao_leito = document.getElementById('materiais_fixacao_leito').selectedOptions[0].text;
         const selectElement = document.getElementById('materiais_fixacao_leito')
         let itemToRemove = materiais_fixacao_leito;
@@ -1291,7 +1436,7 @@
                 break;
             }
         }
-    }
+    }*/
 
 function FormacaoDicionarioMateriais(str, index) {
     // Usando uma expressão regular para extrair o código e a quantidade
@@ -1310,12 +1455,11 @@ function FormacaoDicionarioMateriais(str, index) {
 
 
 function CarregaMateriaisArea() {
-
     const osnum = getCookie('OS');
     const area_materiais = document.getElementById('area_materiais').selectedOptions[0].text;
     const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
 
-    document.getElementById('materiais_fixacao_leito').innerHTML = '';
+    //document.getElementById('materiais_fixacao_leito').innerHTML = '';
     document.getElementById('codigo_eletroduto').value='';
     document.getElementById('codigo_fixacao_eletroduto').value='';
     document.getElementById('codigo_bucha_acabamento').value='';
@@ -1324,6 +1468,8 @@ function CarregaMateriaisArea() {
     document.getElementById('codigo_prensa_cabo_caixa').value='';
     document.getElementById('codigo_eletroduto_flexivel').value='';
     document.getElementById('codigo_conector_eletrodutos').value='';
+    document.getElementById('codigo_condulete').value='';
+    document.getElementById('codigo_luva').value='';
 
     document.getElementById('descricao_eletroduto').innerHTML='';
     document.getElementById('descricao_fixacao_eletroduto').innerHTML='';
@@ -1333,6 +1479,8 @@ function CarregaMateriaisArea() {
     document.getElementById('descricao_prensa_cabo_caixa').innerHTML='';
     document.getElementById('descricao_eletroduto_flexivel').innerHTML='';
     document.getElementById('descricao_conector_eletrodutos').innerHTML='';
+    document.getElementById('descricao_condulete').innerHTML='';
+    document.getElementById('descricao_luva').innerHTML='';
 
     document.getElementById('quantitativo_eletroduto').setAttribute('hidden', true);
     document.getElementById('quantitativo_fixacao_eletroduto').setAttribute('hidden', true);
@@ -1342,6 +1490,8 @@ function CarregaMateriaisArea() {
     document.getElementById('quantitativo_prensa_cabo_caixa').setAttribute('hidden', true);
     document.getElementById('quantitativo_eletroduto_flexivel').setAttribute('hidden', true);
     document.getElementById('quantitativo_conector_eletrodutos').setAttribute('hidden', true);
+    document.getElementById('quantitativo_condulete').setAttribute('hidden', true);
+    document.getElementById('quantitativo_luva').setAttribute('hidden', true);
 
     removeValidationClass('codigo_eletroduto');
     removeValidationClass('codigo_fixacao_eletroduto');
@@ -1351,6 +1501,8 @@ function CarregaMateriaisArea() {
     removeValidationClass('codigo_prensa_cabo_caixa');
     removeValidationClass('codigo_eletroduto_flexivel');
     removeValidationClass('codigo_conector_eletrodutos');
+    removeValidationClass('codigo_condulete');
+    removeValidationClass('codigo_luva');
 
     let dicionario = {'OS': osnum, 'DESCRICAO AREA': area_materiais}
     $.ajax({
@@ -1362,7 +1514,7 @@ function CarregaMateriaisArea() {
         success: function(data) {
             //document.getElementById('area_materiais').innerHTML = '---';
             for (let key in data[area_materiais]) {
-                if (key === 'materiais_fixacao_leito') {
+                /*if (key === 'materiais_fixacao_leito') {
                     for (let i = 0; i < data[area_materiais][key].length; i++) {
 
                         let novoItem = data[area_materiais][key][i];
@@ -1370,10 +1522,11 @@ function CarregaMateriaisArea() {
                         document.getElementById('materiais_fixacao_leito').innerHTML += new_option;
                         document.getElementById(IdQuantitativo).removeAttribute('hidden');
                     }
-                } else {
+                } else {*/
                     if (key.startsWith("quantidade")) {
                         IdQuantitativo = key.replace("quantidade", "quantitativo");
                         document.getElementById(IdQuantitativo).removeAttribute('hidden');
+                        debugger;
                         document.getElementById(key).value = data[area_materiais][key];
                         ConsultaQuantitativo(key)
                     //} else if (key.startsWith("unidade")){
@@ -1385,7 +1538,7 @@ function CarregaMateriaisArea() {
                         IdUnidade = key.replace('codigo', 'unidade')
                         ConsultaMateriais(key, IdDescricao, IdUnidade, IdQuantitativo)
                     }
-                }
+                //}
             }
         }
        });
@@ -1437,5 +1590,599 @@ function AlterarFabricanteCabo() {
         }
 
     });
+}
+
+
+function CarregaFabricantesCabo() {
+    const osnum = getCookie('OS');
+    const fabricante_cabo_equipamento = document.getElementById('fabricante_cabo_equipamento').selectedOptions[0].text;
+
+    $.ajax({
+        type: "GET",
+        url: "/app/eletrica/a1pro/FabricanteCaboForca/",
+        data: {'OS': osnum},
+        success: function(data) {
+
+            document.getElementById('fabricante_cabo_equipamento').value=data['FABRICANTE CABO EQUIPAMENTO'];
+            document.getElementById('fabricante_cabo_acessorio').value=data['FABRICANTE CABO ACESSORIO'];
+        }
+
+    });
+}
+
+
+
+function getImgDwg(codigo_tipico) {
+    $.ajax({
+        type: "GET",
+        url: "/app/eletrica/a1pro/GetImgSuportesTipicosForca/",
+        data: {'CODIGO TIPICO': codigo_tipico},
+        success: function(data) {
+        debugger;
+            if (data['tipo']==='SUPORTE') {
+            document.getElementById('img_dwg_suporte_fc').src = `data:image/png;base64,${data['dwg']}`
+            }
+            if (data['tipo']==='FIXACAO') {
+            document.getElementById('img_dwg_fixacao_infra_fc').src = `data:image/png;base64,${data['dwg']}`
+            }
+        }
+
+    });
+}
+
+function CadastraSuporte() {
+    const osnum = getCookie('OS');
+    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+    //cargas_select_tipicos-suportes
+    //template_select
+    const options = document.getElementById('cargas_select_tipicos-suportes').selectedOptions
+    const templateSelecionado = document.getElementById('template_select').selectedOptions[0].text;
+    let quant_options = options.length
+    var tagmotores = []
+     for (var i = 0; i < quant_options; i++) {
+        tagmotores.push(options[i].text);
+     }
+
+     dicionario = {'OSA1PRO': osnum ,'TAG MOTORES': tagmotores, 'TEMPLATE SUPORTE': templateSelecionado}
+
+    $.ajax({
+        type: "POST",
+        url: "/app/eletrica/a1pro/DwgsSuportesTipicosForca/",
+        headers:{'X-CSRFToken':csrf},
+        dataType: "json",
+        data: {'dict_request': JSON.stringify(dicionario)},
+        success: function(data) {
+            document.getElementById('descricao_eletroduto').innerHTML+=data['TIPICO SUPORTE'];
+            CarregaDwgsSuportes()
+
+        }
+
+    });
+}
+
+
+    function DeletaSuporte() {
+    const osnum = getCookie('OS');
+    const area = getCookie('Area');
+
+
+    const options = document.getElementById('detalhes_tipicos_suportes').selectedOptions
+    let quant_options = options.length
+    var codigo_suportes = []
+     for (var i = 0; i < quant_options; i++) {
+        codigo_suportes.push(options[i].text);
+     }
+
+    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+        $.ajax({
+            type: "DELETE",
+            url: "/app/eletrica/a1pro/DwgsSuportesTipicosForca/",
+            headers:{'X-CSRFToken':csrf},
+            dataType: "json",
+            data: JSON.stringify({'OSA1PRO': osnum, 'AREAA1PRO': area, 'CODIGO SUPORTES': codigo_suportes}),
+            success: function(data) {
+                CarregaDwgsSuportes()
+            }
+        },
+        );
+    }
+
+
+    function StartDelSuporte() {
+        AlertaConfirmacao(DeletaSuporte, "Deseja realmente deletar os suportes selecionados?")
+    }
+
+    function ajax_pesquisa_suporte(valorSelecionado) {
+            const osnum = getCookie('OS');
+            const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+
+
+             dicionario = {'OSA1PRO': osnum ,'SUPORTE': valorSelecionado}
+
+            $.ajax({
+                type: "POST",
+                url: "/app/eletrica/a1pro/GetImgSuportesTipicosForca/",
+                headers:{'X-CSRFToken':csrf},
+                dataType: "json",
+                data: {'dict_request': JSON.stringify(dicionario)},
+                success: function(data) {
+                    document.getElementById('cargas_tipicos-suportes').innerHTML='';
+                    let values_motor ='';
+                    for (var i=0; i < data['MOTORES'].length; i++) {
+                        values_motor += `<option class="px-2 rounded text-truncate">${data['MOTORES'][i]}</option>`
+                    }
+                    document.getElementById('cargas_tipicos-suportes').innerHTML+=values_motor;
+
+                }
+
+            });
+    }
+
+    function AddFixacaoUsuario() {
+    const options = document.getElementById('template_select_fixacao_infra').selectedOptions
+        let quant_options = options.length
+        var codigo_suportes = []
+         for (var i = 0; i < quant_options; i++) {
+            codigo_suportes.push(options[i].text);
+         }
+         AddFixacao(codigo_suportes)
+    }
+
+
+    function AddFixacao(codigo_suportes) {
+        //const options = document.getElementById('template_select_fixacao_infra').selectedOptions
+        document.getElementById('tipicos_selecionados_fixacao_infra').innerHTML='';
+        let quant_options = codigo_suportes.length
+        //var codigo_suportes = []
+         //for (var i = 0; i < quant_options; i++) {
+         //   codigo_suportes.push(options[i].text);
+         //}
+            for (var i = 0; i < quant_options; i++) {
+                var templateHTML = `
+                                    <div class="d-flex justify-content-between position-relative"
+                                         style="padding-right: 30px;"
+                                         onmouseover="showButton(this)"
+                                         onmouseout="hideButton(this)">
+                                        <div class="form-group flex-grow-1">
+                                            <input type="text" id="tipico_${codigo_suportes[i]}" value="${codigo_suportes[i]}" class="form-control border-left-0 text-secondary" style="font-size: 11px;">
+                                        </div>
+
+                                        <div class="form-group ml-4" style="width: 95px; position: relative;">
+                                            <input type="text" class="form-control border-left-0 text-secondary"
+                                                    id="porcentagem_${codigo_suportes[i]}"
+                                                   style="padding-right: 25px; font-size: 11px;"
+                                                   oninput="InputPorcentagem(this.value, 'quantidade_${codigo_suportes[i]}')">
+                                            <span style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: #6c757d;">%</span>
+                                        </div>
+
+                                        <div class="form-group ml-4" style="width: 95px;">
+                                            <input type="text" class="form-control border-left-0 text-secondary" id="quantidade_${codigo_suportes[i]}" readonly style="font-size: 11px;">
+                                        </div>
+
+                                        <!-- Botão de remoção -->
+                                        <button title="Remover arquivo"
+                                                class="btn btn-outline-danger rounded-circle border-0 position-absolute"
+                                                style="width: 35px; height: 35px; display: none; justify-content: center; align-items: center; right: 0;"
+                                                type="button"
+                                                onclick="removeItem(this)">
+                                            <i class="fas fa-times-circle fa-xs"></i>
+                                        </button>
+                                    </div>
+                                `;
+
+
+
+                                document.getElementById('tipicos_selecionados_fixacao_infra').insertAdjacentHTML('beforeend', templateHTML);
+
+            }
+
+    }
+
+
+
+function InputPorcentagem(porcentagem, box_quantidade_real) {
+    quantidade_total = document.getElementById('quantidade_pecas').value;
+    quantidade = parseInt(porcentagem) * parseInt(quantidade_total) / 100
+    var quantidade_arredondada = Math.ceil(quantidade);
+    document.getElementById(box_quantidade_real).value = quantidade_arredondada;
+}
+
+
+function showButton(container) {
+    var button = container.querySelector('button');
+    if (button) {
+        button.style.display = 'flex'; // Exibe o botão
+    }
+}
+
+// Função para esconder o botão
+function hideButton(container) {
+    var button = container.querySelector('button');
+    if (button) {
+        button.style.display = 'none'; // Oculta o botão
+    }
+}
+
+function removeItem(button) {
+        var container = button.closest('.d-flex');
+        container.remove(); // Remove o contêiner
+    }
+
+function SelecionarDiametroFixacaoInfra() {
+    debugger;
+    const diametro_selecionado = document.getElementById('cargas_select_tipicos-fixacao_infra').selectedOptions[0].text;
+    $.ajax({
+        type: "GET",
+        url: "/app/eletrica/a1pro/CadastroFixacaoInfraTipicosForca/",
+        data: {'DIAMETRO SELECIONADO': diametro_selecionado},
+        success: function(data) {
+            document.getElementById('template_select_fixacao_infra').innerHTML='';
+            for (var i = 0; i < data['lista_tipicos_fixacao'].length; i++) {
+                var id_template = data['lista_tipicos_fixacao'][i].id_template;
+                var nome_template = data['lista_tipicos_fixacao'][i].nome_template;
+
+                // Cria uma opção para cada template
+                var templateHTML = `
+                    <option value="${id_template}" title="${nome_template}" onclick="getImgDwg('${nome_template}')">
+                        ${nome_template}
+                    </option>
+                `;
+
+                document.getElementById('template_select_fixacao_infra').insertAdjacentHTML('beforeend', templateHTML);
+
+        }
+        }
+    });
+}
+
+function CalculaQteTotalPecas() {
+    const distancia_suportes = document.getElementById('distancia_suportes').value;
+    const comprimento_total = document.getElementById('comprimento_total').value;
+    var quantidade_total_pecas = parseInt(comprimento_total) / parseInt(distancia_suportes)
+    var quantidade_arredondada = Math.ceil(quantidade_total_pecas);
+    document.getElementById('quantidade_pecas').value = quantidade_arredondada
+}
+
+function ExtraiTipicosFixacaoInfra() {
+    var container = document.getElementById("tipicos_selecionados_fixacao_infra");
+
+    if (container) {
+        // Seleciona todos os inputs dentro do container
+        var inputs = container.querySelectorAll('input');
+
+        // Lista para armazenar os dicionários
+        var listaDados = [];
+
+        // Objeto temporário para armazenar pares tipico-quantidade
+        var tempData = {};
+        debugger;
+        inputs.forEach(function(input) {
+            // Verifica se o ID começa com 'tipico_' e armazena o valor temporariamente
+            if (input.id.startsWith('tipico_')) {
+                tempData[input.id] = { tipico: input.value, quantidade: null };
+            }
+            // Verifica se o ID começa com 'quantidade_' e tenta associar ao correspondente 'tipico_'
+            if (input.id.startsWith('quantidade_')) {
+                var tipicoId = input.id.replace('quantidade_', 'tipico_');
+                if (tempData[tipicoId]) {
+                    tempData[tipicoId].quantidade = input.value;
+                }
+            }
+        });
+
+        // Converte o objeto tempData para uma lista de dicionários
+        for (var key in tempData) {
+            listaDados.push(tempData[key]);
+        }
+
+        // Exibe a lista de dicionários no console
+        return listaDados
+}
+}
+
+function SalvarFixacaoInfra() {
+    var dicionarios_tipicos = []
+    dicionarios_tipicos = ExtraiTipicosFixacaoInfra()
+    const diametro_selecionado = document.getElementById('cargas_select_tipicos-fixacao_infra').value;
+    const comprimento_total = document.getElementById('comprimento_total').value;
+    const distancia_suportes = document.getElementById('distancia_suportes').value;
+    const osnum = getCookie('OS');
+    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+    dict_request = {'OSA1PRO': osnum, 'DIAMETRO': diametro_selecionado, 'COMPRIMENTO TOTAL': comprimento_total, 'DISTANCIA SUPORTES': distancia_suportes, 'INFORMACOES TIPICOS': dicionarios_tipicos}
+    $.ajax({
+                type: "POST",
+                url: "/app/eletrica/a1pro/CadastroFixacaoInfraTipicosForca/",
+                headers:{'X-CSRFToken':csrf},
+                dataType: "json",
+                data: {'dict_request': JSON.stringify(dict_request)},
+                success: function(data) {
+                    CarregaDwgsFixacaoInfra()
+                    swalAlert(false, data['message']['MENSAGEM'], data['message']['STATUS'], false)
+
+                }
+
+            });
+
+}
+
+function StartDelFixacaoInfra() {
+    AlertaConfirmacao(DeletaFixacaoInfra, "Deseja realmente deletar os típicos selecionados?")
+}
+
+function DeletaFixacaoInfra() {
+
+    const options = document.getElementById('detalhes_tipicos_fixacao_infra').selectedOptions
+    const osnum = getCookie('OS');
+    const area = getCookie('Area');
+    let quant_options = options.length
+    var codigo_suportes = []
+     for (var i = 0; i < quant_options; i++) {
+        codigo_suportes.push(options[i].text);
+     }
+
+    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+        $.ajax({
+            type: "DELETE",
+            url: "/app/eletrica/a1pro/CadastroFixacaoInfraTipicosForca/",
+            headers:{'X-CSRFToken':csrf},
+            dataType: "json",
+            data: JSON.stringify({'OSA1PRO': osnum, 'AREAA1PRO': area, 'CODIGO FIXACAO INFRA': codigo_suportes}),
+            success: function(data) {
+                CarregaDwgsFixacaoInfra()
+            }
+        },
+        );
+}
+
+
+function InfosFixacaoInfra() {
+    const tipico_selecionado = document.getElementById('cargas_select_tipicos-fixacao_infra').selectedOptions[0].text;
+    const osnum = getCookie('OS');
+    $.ajax({
+        type: "GET",
+        url: "/app/eletrica/a1pro/InfosFixacaoInfraTipicosForca/",
+        data: {'OSA1PRO': osnum, 'TIPICO': tipico_selecionado},
+        success: function(data) {
+            debugger;
+        }
+
+    });
+}
+
+function ajax_pesquisa_fixacao_infra(valorSelecionado) {
+        const osnum = getCookie('OS');
+        const area = getCookie('Area');
+        $.ajax({
+            url: "/app/eletrica/a1pro/InfosFixacaoInfraTipicosForca/",
+            method: "GET",
+            data: {'OSA1PRO': osnum, 'AREAA1PRO': area, 'TIPICO': valorSelecionado},
+            success: function(data) {
+                let new_option = '';
+                for (var i = 0; i < data['lista_motores'].length; i++) {
+                    new_option += `<option class="px-2 rounded text-truncate">${data['lista_motores'][i]}</option>`
+                }
+                document.getElementById('cargas_tipicos-fixacao_infra').innerHTML = new_option;
+                document.getElementById('comprimento_total').value = data['comprimento_total'];
+                document.getElementById('distancia_suportes').value = data['distancia_suportes'];
+                document.getElementById('quantidade_pecas').value = data['quantidade_pecas'];
+                AddFixacao([data['tipico']])
+                debugger;
+                let tipico = data['tipico']
+                var IdQuantidade = 'quantidade_' + tipico
+                var IdPorcentagem = 'porcentagem_' + tipico
+                document.getElementById(IdQuantidade).value = data['quantidade'];
+                document.getElementById(IdPorcentagem).value = data['porcentagem'];
+                }
+                //
+            },
+        );
+
+}
+
+function SalvarTipoDerivacao() {
+    debugger;
+    const osnum = getCookie('OS');
+    const selectedOption = document.querySelector('input[name="options"]:checked').value;
+    dict_request = {'OSA1PRO': osnum, 'TIPO DERIVACAO': selectedOption}
+    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+    $.ajax({
+                type: "POST",
+                url: "/app/eletrica/a1pro/ControleTipicosDerivacao/",
+                headers:{'X-CSRFToken':csrf},
+                dataType: "json",
+                data: {'dict_request': JSON.stringify(dict_request)},
+                success: function(data) {
+                    swalAlert(false, data['message'], 'success', false)
+
+                }
+
+    });
+}
+
+
+function SelecionarEspecificacao() {
+    const osnum = getCookie('OS');
+    const tipo_acessorio = document.getElementById('tipo_acessorio').selectedOptions[0].text;
+    document.getElementById('especificacao_acessorio').innerHTML = '';
+    document.getElementById('tipo_rosca_acessorio_eletr').innerHTML = '';
+    $.ajax({
+            url: "/app/eletrica/a1pro/ConduletesForcaControle/",
+            method: "GET",
+            data: {'OSA1PRO': osnum, 'TIPO ACESSORIO': tipo_acessorio},
+            success: function(data) {
+                    for (let i = 0; i < data['OPCOES HABILITADAS'].length; i++) {
+                    let novoItem = data['OPCOES HABILITADAS'][i];
+                    let new_option = `<option class="px-2 rounded text-truncate">${novoItem}</option>`;
+                    document.getElementById('especificacao_acessorio').innerHTML += new_option;
+                    }
+                    for (let i = 0; i < data['ROSCAS DISPONIVEIS'].length; i++) {
+                    let novoItem = data['ROSCAS DISPONIVEIS'][i];
+                    let new_option = `<option class="px-2 rounded text-truncate">${novoItem}</option>`;
+                    document.getElementById('tipo_rosca_acessorio_eletr').innerHTML += new_option;
+                    }
+                }
+                //
+            },
+        );
+}
+
+function SalvaAcessorioEletroduto() {
+    const osnum = getCookie('OS');
+    const tipo_acessorio = document.getElementById('tipo_acessorio').selectedOptions[0].text;
+    const especificacao_acessorio = document.getElementById('especificacao_acessorio').selectedOptions[0].text;
+    const porcentagem_acessorio = document.getElementById('porcentagem_acessorio').value;
+    const tipo_rosca_acessorio_eletr = document.getElementById('tipo_rosca_acessorio_eletr').selectedOptions[0].text;
+    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+    let dict_request = {'OSA1PRO': osnum, 'TIPO ACESSORIO': tipo_acessorio, 'ESPECIFICACAO': especificacao_acessorio, 'PORCENTAGEM': porcentagem_acessorio, 'TIPO ROSCA': tipo_rosca_acessorio_eletr}
+    $.ajax({
+                type: "POST",
+                url: "/app/eletrica/a1pro/ConduletesForcaControle/",
+                headers:{'X-CSRFToken':csrf},
+                dataType: "json",
+                data: {'dict_request': JSON.stringify(dict_request)},
+                success: function(data) {
+                    CarregaAcessoriosEletrodutos()
+                    //swalAlert(false, data['message'], 'success', false)
+
+                }
+
+    });
+}
+
+function CarregaAcessoriosEletrodutos() {
+    document.getElementById('acessorios_eletrodutos_cadastrados').innerHTML='';
+    const osnum = getCookie('OS');
+    $.ajax({
+            url: "/app/eletrica/a1pro/CarregaAcessoriosEletrForca/",
+            method: "GET",
+            data: {'OSA1PRO': osnum},
+            success: function(data) {
+            debugger;
+                for (var i = 0; i < data['lista_cadastrados'].length; i++) {
+                    var templateHTML = `
+                                    <div class="d-flex justify-content-between position-relative"
+                                         onmouseover="this.querySelector('button').style.display = 'flex';"
+                                         onmouseout="this.querySelector('button').style.display = 'none';">
+
+                                        <div class="form-group ml-4">
+                                            <input type="text" class="form-control border-left-0 text-secondary" value="${data['lista_cadastrados'][i]}" id="card_${i}" readonly style="font-size: 11px;">
+                                        </div>
+
+                                        <!-- Botão de remoção -->
+                                        <button title="Remover arquivo"
+                                                class="btn btn-outline-danger rounded-circle border-0 position-absolute"
+                                                style="width: 35px; height: 35px; display: none; justify-content: center; align-items: center; right: 0;"
+                                                type="button"
+                                                onclick="DeletaAcessorioEletroduto('card_${i}'); removeItem(this)">
+                                            <i class="fas fa-times-circle fa-xs"></i>
+                                        </button>
+                                    </div>
+                                `;
+
+
+
+                    document.getElementById('acessorios_eletrodutos_cadastrados').insertAdjacentHTML('beforeend', templateHTML);
+
+                }
+            }
+                //
+
+        });
+
+}
+
+function DeletaAcessorioEletroduto(id_acessorio_cadastrado) {
+    const osnum = getCookie('OS');
+    const acessorio_cadastrado = document.getElementById(id_acessorio_cadastrado).value;
+
+    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+        $.ajax({
+            type: "DELETE",
+            url: "/app/eletrica/a1pro/ConduletesForcaControle/",
+            headers:{'X-CSRFToken':csrf},
+            dataType: "json",
+            data: JSON.stringify({'OSA1PRO': osnum, 'ACESSORIO CADASTRADO': acessorio_cadastrado}),
+            success: function(data) {
+
+            }
+        },
+        );
+}
+
+
+function GerarMateriaisEletrodutos() {
+    var forms = new FormData();
+    $('#modal_acessorios_eletroduto').modal('hide');
+    debugger;
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+    const osnum = getCookie('OS');
+    let dict_request = {'OSA1PRO': osnum}
+    forms.append('dict_request', JSON.stringify(dict_request));
+    $.ajax({
+        url: "/app/eletrica/a1pro/CarregaAcessoriosEletrForca/",
+        type: "POST", // http method
+        headers:{'X-CSRFToken':csrftoken},
+        dataType: "json",
+        data: forms, // Envia form pela solicitação do POST
+        processData: false,
+        contentType: false,
+        success: function (data) {
+            $('#modal_load_celery').modal('show')
+            InitProgressGerarTipicos(data['task_id'])
+        },
+        failure: function () {
+                alert('Algo deu errado! verifique e tente novamente.')
+            }
+    });
+
+}
+
+/*function InitProgressGerenciarTipicos(task_id){
+    var progressUrl = `/celery-progress/${task_id}/`
+    CeleryProgressBar.initProgressBar(progressUrl, {
+          onSuccess: customSucess,
+          onError: customError,
+          onProgress: customProgress,
+        })
+
+        function customSucess(progressBarElement, progressBarMessageElement, result){
+            progressBarElement.style.backgroundColor = '#76ce60';
+            setTimeout(HideModalLoadCelery, 8000)
+            SwitchAlertGt(result)
+            document.querySelectorAll('.swal-button.swal-button--confirm')[0].onclick = FecharModalReturnDeleteTemplate
+        }
+
+        function customError(progressBarElement, progressBarMessageElement, excMessage){
+            progressBarElement.style.backgroundColor = '#dc4f63';
+            progressBarMessageElement.innerHTML = "Houve um erro inesperado. Entre em contato com o SEA e informe o número da tarefa: "
+            + progressUrl;
+            setTimeout(HideModalLoadCelery, 8000)
+        }
+
+        function customProgress(progressBarElement, progressBarMessageElement, progress){
+            progressBarElement.style.backgroundColor = '#68a9ef';
+            progressBarElement.style.width = progress.percent + "%";
+            var description = progress.description || "";
+            progressBarMessageElement.innerHTML = description
+        }
+}*/
+
+
+function CarregaDescidaDerivacoes() {
+    const osnum = getCookie('OS');
+    $.ajax({
+            url: "/app/eletrica/a1pro/ControleTipicosDerivacao/",
+            method: "GET",
+            data: {'OSA1PRO': osnum},
+            success: function(data) {
+                    if (data['posicao'] === 'Por cima') {
+                        document.getElementById('derivacao_por_cima').checked = true;
+                    } else if (data['posicao'] === 'Por baixo') {
+                        document.getElementById('derivacao_por_baixo').checked = true;
+                    }
+                }
+                //
+            },
+        );
 }
 

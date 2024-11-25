@@ -584,6 +584,28 @@ class TbTbrLoad(models.Model):
         db_table = 'tb_tbr_load'
         unique_together = (('tb_tbr_load_id_sec', 'tb_tbr_load_quant_sec', 'tb_tbr_load_id_pot', 'tb_tbr_load_id_tbr_info'),)
 
+class TbTipicoForcaSuportes(models.Model):
+    tb_tfs_id = models.AutoField(primary_key=True)
+    tb_tfs_codigo_tip = models.CharField(max_length=50)
+    tb_tfs_id_eqp = models.ForeignKey(TbEquipEletric, models.DO_NOTHING, db_column='tb_tfs_id_eqp')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tipico_forca_suportes'
+
+class TbTipicoForcaFixacaoPlanta(models.Model):
+    tb_tffp_id = models.AutoField(primary_key=True)
+    tb_tffp_id_os = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_tffp_id_os')
+    tb_tffp_diametro = models.ForeignKey('TbTipicosForcaDiameterEletroduct', models.DO_NOTHING, db_column='tb_tffp_diametro')
+    tb_tffp_tipico_cod = models.CharField(max_length=50)
+    tb_tffp_quant_sup = models.IntegerField()
+    tb_tffp_dist_sup = models.FloatField()
+    tb_tffp_comprimento = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tipico_forca_fixacao_planta'
+
 
 class TbDistMedia(models.Model):
     tb_dm_id = models.AutoField(primary_key=True)
@@ -1293,6 +1315,29 @@ class TbTipicosForcaEquipamentos(models.Model):
         unique_together = (('tb_equipamento_tip_cod', 'tb_equipamento_tip_eq'),)
 
 
+class TbTipicoForcaTipoDerivacao(models.Model):
+    tb_tftd_id = models.AutoField(primary_key=True)
+    tb_tftd_id_os = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_tftd_id_os')
+    tb_tftd_posicao = models.CharField(max_length=255)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tipico_forca_tipo_derivacao'
+
+
+class TbTipicosForcaAcessEletr(models.Model):
+    tb_tfae_id = models.AutoField(primary_key=True)
+    tb_tfae_os = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_tfae_os')
+    tb_tfae_nome = models.CharField(max_length=50)
+    tb_tfae_codigo = models.CharField(max_length=255)
+    tb_tfae_quantidade = models.IntegerField()
+    tb_tfae_pc_eletr = models.IntegerField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tipicos_forca_acess_eletr'
+
+
 class TbTipicosForcaAcessdiams(models.Model):
     tb_acessdiams_tip_id = models.AutoField(primary_key=True)
     tb_acessdiams_tip_tipoacessorio = models.OneToOneField(TbAcessoriosOs, models.DO_NOTHING, db_column='tb_acessdiams_tip_tipoacessorio')
@@ -1598,6 +1643,39 @@ class TbGtChumbsOs(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_gt_chumbs_os'
+
+
+class TbGtFilesBlocosTipicos(models.Model):
+    tb_gfbt_id = models.AutoField(primary_key=True)
+    tb_gfbt_tipo = models.CharField(max_length=255)
+    tb_gfbt_dir_dwg = models.CharField(max_length=255)
+    tb_gfbt_img_dwg = models.CharField(max_length=255)
+    tb_gfbt_dist_max_x = models.FloatField(blank=True, null=True)
+    tb_gfbt_dist_max_y = models.FloatField(blank=True, null=True)
+    tb_gfbt_posicao_insert_x = models.FloatField(blank=True, null=True)
+    tb_gfbt_posicao_insert_y = models.FloatField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_gt_files_blocos_tipicos'
+
+
+class TbGtFilesForca(models.Model):
+    tb_gfsf_id = models.AutoField(primary_key=True)
+    tb_gfsf_nome = models.CharField(max_length=255, blank=True, null=True)
+    tb_gfsf_tipo = models.CharField(max_length=100)
+    tb_gfsf_dir_dwg = models.CharField(max_length=255)
+    tb_gfsf_img_dwg = models.CharField(max_length=255)
+    tb_gfsf_rodape_x = models.FloatField()
+    tb_gfsf_rodape_y = models.FloatField()
+    tb_gfsf_tabela_x = models.FloatField()
+    tb_gfsf_tabela_y = models.FloatField()
+    tb_gfsf_logo_x = models.FloatField()
+    tb_gfsf_logo_y = models.FloatField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_gt_files_forca'
 
 
 class TbGtTemplates(models.Model):
