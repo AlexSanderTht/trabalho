@@ -454,8 +454,10 @@ def funcao_gera_dwg_materiais_planta(self, dict_request, debug=False):
             inicio_descricao = TbMaterial.objects.filter(material_code=acessorio['CODA1']).first().material_short_desc
             fim_descricao = TbMaterial.objects.filter(material_code=acessorio['CODA1']).first().material_dimension
             acessorio['DESCRICAO'] = inicio_descricao + fim_descricao
+            acessorio['UNID'] = TbMaterial.objects.filter(material_code=acessorio['CODA1']).first().material_unit
         except:
             acessorio['DESCRICAO'] = 'Material não encontrado'
+            acessorio['UNID'] = '-'
         acessorio['ITEM'] = item
         item = item + 1
     # ---------- PEÇAS DE ELETRODUTOS ----------- #

@@ -20,7 +20,7 @@
         });*/
         // Aplica a primeira configuração de current_id, filter_value, tipo_carga, next_id
         filterOptionTipicos('tipo_carga_area', '1', 'MO', 'tipo_componente')
-
+        CarregaDescidaDerivacoes()
         // Seta a regra disable para os selects
         removeDisabledAtribute('tipo_carga_area', 'select_detalhes_tipicos');
         removeDisabledAtribute('tipo_componente_acessorios', 'select_detalhes_tipicos-acessorios')
@@ -1316,9 +1316,9 @@ function toggleInputBox(checkbox, inputBoxId) {
         const quant_eletroduto = document.getElementById('quantidade_eletroduto').value;
         const codigo_fixacao_eletroduto = document.getElementById('codigo_fixacao_eletroduto').value;
         const quantidade_fixacao_eletroduto = document.getElementById('quantidade_fixacao_eletroduto').value;
-        const selectElement = document.getElementById('materiais_fixacao_leito');
+        //const selectElement = document.getElementById('materiais_fixacao_leito');
         const materiaisFixacaoLeito = Array.from(selectElement.options).map(option => option.text);
-        const materiais_fixacao_leito = materiaisFixacaoLeito.map((item, index) => FormacaoDicionarioMateriais(item, index)).filter(item => item !== null);
+        //const materiais_fixacao_leito = materiaisFixacaoLeito.map((item, index) => FormacaoDicionarioMateriais(item, index)).filter(item => item !== null);
         const codigo_bucha_acabamento = document.getElementById('codigo_bucha_acabamento').value;
         const quantidade_bucha_acabamento = document.getElementById('quantidade_bucha_acabamento').value;
         const codigo_bucha_reducao = document.getElementById('codigo_bucha_reducao').value;
@@ -1345,7 +1345,7 @@ function toggleInputBox(checkbox, inputBoxId) {
                          {'CONECTER ELETRODUTOS': codigo_conector_eletrodutos, 'QUANTIDADE': quantidade_conector_eletrodutos},
                          {'CONDULETE': codigo_condulete},
                          {'LUVA': codigo_luva}]};
-        dicionario['MATERIAIS'] = dicionario['MATERIAIS'].concat(materiais_fixacao_leito);
+        //dicionario['MATERIAIS'] = dicionario['MATERIAIS'].concat(materiais_fixacao_leito);
         const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
         if (resultado_verificacao === true || descricao_area === '---') {
             swalAlert(false, 'Informe materiais válidos para todos os campos!', 'error', false);
@@ -1413,14 +1413,13 @@ function toggleInputBox(checkbox, inputBoxId) {
         //let new_option = `<option class="px-2 rounded text-truncate"><span style="font-weight: bold;">${codigo_fixacao_leito}</span> : ${descricao_fixacao_leito} - QTE: ${quantidade_fixacao_leito}</option>`;
 
         let new_option = `<option class="px-2 rounded text-truncate">${novoItem}</option>`;
-        /*document.getElementById('materiais_fixacao_leito').innerHTML += new_option;*/
-         let selectElement = document.getElementById('materiais_fixacao_leito');
+         //let selectElement = document.getElementById('materiais_fixacao_leito');
          selectElement.insertAdjacentHTML('beforeend', new_option);
         $('#modal_add_material').modal('hide')
     }
 
 
-    function DeletarMaterialFixacao() {
+    /*function DeletarMaterialFixacao() {
         const materiais_fixacao_leito = document.getElementById('materiais_fixacao_leito').selectedOptions[0].text;
         const selectElement = document.getElementById('materiais_fixacao_leito')
         let itemToRemove = materiais_fixacao_leito;
@@ -1430,7 +1429,7 @@ function toggleInputBox(checkbox, inputBoxId) {
                 break;
             }
         }
-    }
+    }*/
 
 function FormacaoDicionarioMateriais(str, index) {
     // Usando uma expressão regular para extrair o código e a quantidade
@@ -1449,12 +1448,12 @@ function FormacaoDicionarioMateriais(str, index) {
 
 
 function CarregaMateriaisArea() {
-
+    debugger;
     const osnum = getCookie('OS');
     const area_materiais = document.getElementById('area_materiais').selectedOptions[0].text;
     const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
 
-    document.getElementById('materiais_fixacao_leito').innerHTML = '';
+    //document.getElementById('materiais_fixacao_leito').innerHTML = '';
     document.getElementById('codigo_eletroduto').value='';
     document.getElementById('codigo_fixacao_eletroduto').value='';
     document.getElementById('codigo_bucha_acabamento').value='';
@@ -1509,7 +1508,7 @@ function CarregaMateriaisArea() {
         success: function(data) {
             //document.getElementById('area_materiais').innerHTML = '---';
             for (let key in data[area_materiais]) {
-                if (key === 'materiais_fixacao_leito') {
+                /*if (key === 'materiais_fixacao_leito') {
                     for (let i = 0; i < data[area_materiais][key].length; i++) {
 
                         let novoItem = data[area_materiais][key][i];
@@ -1517,7 +1516,7 @@ function CarregaMateriaisArea() {
                         document.getElementById('materiais_fixacao_leito').innerHTML += new_option;
                         document.getElementById(IdQuantitativo).removeAttribute('hidden');
                     }
-                } else {
+                } else {*/
                     if (key.startsWith("quantidade")) {
                         IdQuantitativo = key.replace("quantidade", "quantitativo");
                         document.getElementById(IdQuantitativo).removeAttribute('hidden');
@@ -1533,7 +1532,7 @@ function CarregaMateriaisArea() {
                         IdUnidade = key.replace('codigo', 'unidade')
                         ConsultaMateriais(key, IdDescricao, IdUnidade, IdQuantitativo)
                     }
-                }
+                //}
             }
         }
        });
@@ -2021,26 +2020,6 @@ function SelecionarEspecificacao() {
         );
 }
 
-/*function CarregaDadosLuva() {
-
-    lista_opcoes = ['Peça do letroduto com 3m', 'Peça do letroduto com 6m']
-    for (let i = 0; i < lista_opcoes.length; i++) {
-                    let novoItem = lista_opcoes[i];
-                    let new_option = `<option class="px-2 rounded text-truncate">${novoItem}</option>`;
-                    document.getElementById('especificacao_acessorio').innerHTML += new_option;
-    }
-}
-
-function SelecionarEspecificacao() {
-    document.getElementById('especificacao_acessorio').innerHTML = ''
-    const tipo_acessorio = document.getElementById('tipo_acessorio').selectedOptions[0].text;
-    if (tipo_acessorio==='CONDULETE') {
-        CarregaDadosCondulete()
-    } else {
-        CarregaDadosLuva()
-    }
-}*/
-
 function SalvaAcessorioEletroduto() {
     const osnum = getCookie('OS');
     const tipo_acessorio = document.getElementById('tipo_acessorio').selectedOptions[0].text;
@@ -2105,18 +2084,6 @@ function CarregaAcessoriosEletrodutos() {
         });
 
 }
-
-
-/*function CarregaAcessoriosEletrodutos() {
-    await $.ajax({
-          type: "PUT",
-          url: "/app/eletrica/a1pro/ConduletesForcaControle/",
-          dataType: 'json',
-          data: {'reserve': reserve},
-          success: function (data){
-
-    });
-}*/
 
 function DeletaAcessorioEletroduto(id_acessorio_cadastrado) {
     const osnum = getCookie('OS');
@@ -2193,3 +2160,22 @@ function GerarMateriaisEletrodutos() {
             progressBarMessageElement.innerHTML = description
         }
 }*/
+
+
+function CarregaDescidaDerivacoes() {
+    const osnum = getCookie('OS');
+    $.ajax({
+            url: "/app/eletrica/a1pro/ControleTipicosDerivacao/",
+            method: "GET",
+            data: {'OSA1PRO': osnum},
+            success: function(data) {
+                    if (data['posicao'] === 'Por cima') {
+                        document.getElementById('derivacao_por_cima').checked = true;
+                    } else if (data['posicao'] === 'Por baixo') {
+                        document.getElementById('derivacao_por_baixo').checked = true;
+                    }
+                }
+                //
+            },
+        );
+}
