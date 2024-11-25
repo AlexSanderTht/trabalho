@@ -29,7 +29,6 @@ from django.db.models import Q
 from copy import deepcopy
 import traceback
 from a1hub.utils import copy_arq
-# import fitz
 from engenharia.convertdocs import convert_pdf_jpeg
 
 base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
@@ -1840,24 +1839,7 @@ def convert_dwgs_blocos_in_images_and_register(self, datas_forms, list_files, de
     return f"Arquivos registrados com sucesso!!"
 
 
-# def convert_pdf_to_png(pdf_path, output_path):
-#     out_path =  convert_pdf_jpeg(pdf_path, True)
-#     # Abre o PDF e carrega a primeira página
-#     # doc = fitz.open(pdf_path)
-#     # page = doc.load_page(0)
-#     #
-#     # # Obtém o nome do arquivo PDF sem a extensão
-#     # pdf_name = os.path.splitext(os.path.basename(pdf_path))[0]
-#     #
-#     # # Define o caminho completo do arquivo PNG a ser salvo
-#     # png_path = os.path.join(output_path, f"{pdf_name}.png")
-#     #
-#     # # Converte a página para imagem e salva
-#     # pix = page.get_pixmap()
-#     # pix.save(png_path)
-#
-#     # Retorna o caminho do PNG gerado
-#     return png_path
+
 
 
 def gera_pdf_dwg_forca(dwg):
