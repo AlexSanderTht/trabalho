@@ -29,8 +29,8 @@ from django.db.models import Q
 from copy import deepcopy
 import traceback
 from a1hub.utils import copy_arq
-import fitz
-
+# import fitz
+from engenharia.convertdocs import convert_pdf_jpeg
 
 base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 poppler_path = os.path.join(base_dir, 'poppler-0.68.0', 'bin')
@@ -1779,7 +1779,8 @@ def convert_dwgs_forca_in_images_and_register(self, datas_forms, list_files, deb
         shutil.move(file, new_dir_file)
         #list_of_pdf, list_of_errors = dwg_to_list_pdf_gerenciar_tipicos([new_dir_file])
         list_of_pdf = gera_pdf_dwg_forca(new_dir_file)
-        dir_img = convert_pdf_to_png(list_of_pdf, path_talas_chumbs)
+        dir_img = convert_pdf_jpeg(list_of_pdf, True)
+        #dir_img = convert_pdf_to_png(list_of_pdf, path_talas_chumbs)
         ObjForca = TbGtFilesForca() if not datas_forms['id_file_selected'] else TbGtFilesForca.objects.get(pk=datas_forms['id_file_selected'])
 
         nome_arquivo = os.path.basename(new_dir_file)
@@ -1820,7 +1821,8 @@ def convert_dwgs_blocos_in_images_and_register(self, datas_forms, list_files, de
         shutil.move(file, new_dir_file)
         #list_of_pdf, list_of_errors = dwg_to_list_pdf_gerenciar_tipicos([new_dir_file])
         list_of_pdf = gera_pdf_dwg_blocos(new_dir_file)
-        dir_img = convert_pdf_to_png(list_of_pdf, path_talas_chumbs)
+        dir_img = convert_pdf_jpeg(list_of_pdf, True)
+        #dir_img = convert_pdf_to_png(list_of_pdf, path_talas_chumbs)
         ObjBlocos = TbGtFilesBlocosTipicos.objects.filter(tb_gfbt_tipo=datas_forms['chaveId']).first()
 
         if ObjBlocos:
@@ -1838,23 +1840,24 @@ def convert_dwgs_blocos_in_images_and_register(self, datas_forms, list_files, de
     return f"Arquivos registrados com sucesso!!"
 
 
-def convert_pdf_to_png(pdf_path, output_path):
-    # Abre o PDF e carrega a primeira página
-    doc = fitz.open(pdf_path)
-    page = doc.load_page(0)
-
-    # Obtém o nome do arquivo PDF sem a extensão
-    pdf_name = os.path.splitext(os.path.basename(pdf_path))[0]
-
-    # Define o caminho completo do arquivo PNG a ser salvo
-    png_path = os.path.join(output_path, f"{pdf_name}.png")
-
-    # Converte a página para imagem e salva
-    pix = page.get_pixmap()
-    pix.save(png_path)
-
-    # Retorna o caminho do PNG gerado
-    return png_path
+# def convert_pdf_to_png(pdf_path, output_path):
+#     out_path =  convert_pdf_jpeg(pdf_path, True)
+#     # Abre o PDF e carrega a primeira página
+#     # doc = fitz.open(pdf_path)
+#     # page = doc.load_page(0)
+#     #
+#     # # Obtém o nome do arquivo PDF sem a extensão
+#     # pdf_name = os.path.splitext(os.path.basename(pdf_path))[0]
+#     #
+#     # # Define o caminho completo do arquivo PNG a ser salvo
+#     # png_path = os.path.join(output_path, f"{pdf_name}.png")
+#     #
+#     # # Converte a página para imagem e salva
+#     # pix = page.get_pixmap()
+#     # pix.save(png_path)
+#
+#     # Retorna o caminho do PNG gerado
+#     return png_path
 
 
 def gera_pdf_dwg_forca(dwg):
