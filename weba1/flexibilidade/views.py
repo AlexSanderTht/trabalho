@@ -1236,17 +1236,25 @@ class A1FlexControleOSView(View):
 
             IDOSActive = request.POST.get('IDOSActive')
 
+            metaCriterios = request.POST.get('metaCriterios')
+            metaEstudos = request.POST.get('metaEstudos')
+            metaListaMolas = request.POST.get('metaListaMolas')
+            metaListaLinhas = request.POST.get('metaListaLinhas')
+            metaListaJuntas = request.POST.get('metaListaJuntas')
+            metaMemoriais = request.POST.get('metaMemoriais')
+
             try:
                 # Tenta converter os valores para inteiro
-                meta_criterios = int(request.POST.get('metaCriterios'))
-                meta_estudos = int(request.POST.get('metaEstudos'))
-                meta_lista_molas = int(request.POST.get('metaListaMolas'))
-                meta_lista_linhas = int(request.POST.get('metaListaLinhas'))
-                meta_lista_juntas = int(request.POST.get('metaListaJuntas'))
-                meta_memoriais = int(request.POST.get('metaMemoriais'))
+                # Checangem se o valor é vazio. Por algum motivo alguns zeros vêm vazio somente em produção (no devel não vem). Check feito aqui e no front tb.
+                meta_criterios = int(0 if metaCriterios == "" else metaCriterios)
+                meta_estudos = int(0 if metaEstudos == "" else metaEstudos)
+                meta_lista_molas = int(0 if metaListaMolas == "" else metaListaMolas)
+                meta_lista_linhas = int(0 if metaListaLinhas == "" else metaListaLinhas)
+                meta_lista_juntas = int(0 if metaListaJuntas == "" else metaListaJuntas)
+                meta_memoriais = int(0 if metaMemoriais == "" else metaMemoriais)
             
             except ValueError:
-                return JsonResponse({'error': 'Só é aceito numeros inteiros maiores que zero'}, status=400)
+                return JsonResponse({'error': ['Só são aceitos números inteiros maiores que zero']}, status=400)
 
             erro = False
             erros = []
