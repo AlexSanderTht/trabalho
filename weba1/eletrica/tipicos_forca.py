@@ -283,7 +283,7 @@ def cadastrar_tipicos_acessorios(dict_request):
 @shared_task(bind=True, name='eletrica.gera_caderno_tipicos')
 def gera_caderno_tipicos(self, id_doc, file_capa, file_logo, debug=False):
     indice_lista = []
-    folha = 3
+    folha = 4
     ####### GERA EQUIPAMENTOS DE ALIMENTAÇÃO DE CARGAS ######
     if not debug:
         progress = ProgressRecorder(gera_caderno_tipicos)
@@ -305,14 +305,14 @@ def gera_caderno_tipicos(self, id_doc, file_capa, file_logo, debug=False):
     if not debug:
         progress.set_progress(2, 6, 'Gerando típicos para alimentação de acessórios')
 
-    #folha, indice_lista = funcao_cad_processa_dwg_acessorios(id_doc, path_to_copy, file_logo, folha, indice_lista, progress)
+    folha, indice_lista = funcao_cad_processa_dwg_acessorios(id_doc, path_to_copy, file_logo, folha, indice_lista, progress)
 
 
     ####### GERA ACESSORIOS DE ALIMENTAÇÃO DE CARGAS ######
     if not debug:
         progress.set_progress(3, 6, 'Gerando típicos para alimentação de acessórios')
 
-    #folha, indice_lista = funcao_cad_processa_dwg_derivacoes(id_doc, path_to_copy, file_logo, folha, indice_lista, progress)
+    folha, indice_lista = funcao_cad_processa_dwg_derivacoes(id_doc, path_to_copy, file_logo, folha, indice_lista, progress)
 
 
     ####### GERA FIXACOES E SUPORTES PELA PLANTA ######
