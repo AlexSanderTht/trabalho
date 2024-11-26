@@ -3490,6 +3490,7 @@ def funcao_cad_processa_dwg_derivacoes(id_doc, path_to_copy, file_logo, folha, i
     global dicionario_erros_geral_dwg
     dict_geracao_tabela = funcao_tabela_derivacoes(id_doc)
     lista_cabecalho_tipicos = gera_cabecalho_derivacoes(id_doc, dict_geracao_tabela, folha)
+    nome_arquivo = TbDocumentosDetalhesTipicos.objects.get(pk=id_doc).tb_doc_dt_num_cliente
     nova_folha = 0
     os.system(f"C:\\a1fer\\kill_cad.bat")
     acad_obj = CadControl().win32
@@ -3499,16 +3500,15 @@ def funcao_cad_processa_dwg_derivacoes(id_doc, path_to_copy, file_logo, folha, i
         folha = folha + 1
         if progress:
             progress.set_progress(nova_folha, len(lista_cabecalho_tipicos),
-                                  f'Gerando folha {nova_folha} / {len(lista_cabecalho_tipicos)} da alimentação de equipamentos')
+                                  f'Gerando folha {nova_folha} / {len(lista_cabecalho_tipicos)} das derivações de saída')
         for tentativas in range(3):
             try:
                 # file_acessorio = funcao_find_best_match('C:\A1FER\htdocs\GERENCIAR_TIPICOS\FORCA E CONTROLE', codigo_acessorio)
-                nome_arquivo = funcao_find_best_match(codigo)
-                caminho = TbGtFilesForca.objects.filter(tb_gfsf_nome=nome_arquivo).first().tb_gfsf_dir_dwg
+                arquivo_derivacao = funcao_find_best_match(codigo)
+                caminho = TbGtFilesForca.objects.filter(tb_gfsf_nome=arquivo_derivacao).first().tb_gfsf_dir_dwg
                 acad_obj.Documents.Open(caminho)
                 sleep(2)
                 # caminho_final = path_to_copy + '\\' + nome_arquivo + ' - F' + str(folhas_anteriores + nova_folha)
-                caminho_final = path_to_copy + '\\' + nome_arquivo + ' - F' + str(folha)
                 funcao_insere_logos(acad_obj, file_logo, caminho)
                 funcao_aux_inserir_dados_autocad(acad_obj, {'Titulo_tipico': lista_cabecalho_tipicos[codigo]['Titulo_tipico']})
                 funcao_aux_inserir_dados_autocad(acad_obj, {'Formato': lista_cabecalho_tipicos[codigo]['Formato']})
