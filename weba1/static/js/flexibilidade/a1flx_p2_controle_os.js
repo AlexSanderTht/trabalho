@@ -1291,12 +1291,13 @@ function SalvarAtividades() {
         return
     }
     // Caso contrário ou o número informado é igual ou maior
-    criterios = $("#criterios").val()
-    estudos = $("#estudos").val()
-    listaMolas = $("#listaMolas").val()
-    indiceLinhas = $("#indiceLinhas").val()
-    listaJuntas = $("#listaJuntas").val()
-    memorial = $("#memorial").val()
+    // Checar se o valor é "", no devel funciona (considerado 0 - zero), em produção da erro para converter para int.
+    criterios = $("#criterios").val() == false ? 0 : $("#criterios").val()
+    estudos = $("#estudos").val() == false ? 0 : $("#estudos").val()
+    listaMolas = $("#listaMolas").val() == false ? 0 : $("#listaMolas").val()
+    indiceLinhas = $("#indiceLinhas").val() == false ? 0 : $("#indiceLinhas").val()
+    listaJuntas = $("#listaJuntas").val() == false ? 0 : $("#listaJuntas").val()
+    memorial = $("#memorial").val() == false ? 0 : $("#memorial").val()
 
     const csrf = document.getElementsByName("csrfmiddlewaretoken")
 
