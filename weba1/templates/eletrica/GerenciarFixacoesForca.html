@@ -121,7 +121,7 @@
               <div class="row justify-content-center" id="cards_files_talas">
               {% for id_tala, nome_tala in FixacaoForca.items %}
                 <div class="col-12" style="max-width: 300px;" onclick="ClickForcaMotoresExists({{id_tala}}, '{% static 'DWG.png' %}')" title="{{nome_tala}}">
-                  <div class="list-group-item d-flex justify-content-between align-items-center p-2">
+                  <div class="list-group-item-hover bg-white border d-flex justify-content-between align-items-center p-2">
                     <img src="{% static 'DWG.png' %}" alt="Image TXT" width="16" height="16">
                     <span class="mb-0 text-truncate" style="font-size: 0.875rem;">{{nome_tala}}</span>
                     <div class="excluir">

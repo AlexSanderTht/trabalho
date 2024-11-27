@@ -1271,11 +1271,27 @@ input:checked + .slider_switch:before {
     opacity: 0.5;
     /*background-color: black;*/
 }
+
+.list-group-item-hover{
+    margin-top:10px ;
+    border-radius: none;
+    cursor: pointer;
+    transition: all 0.3s ease-in-out;
+}
+
+.list-group-item-hover:hover{
+    transform: scaleX(1.1);
+}
+
 .excluir{
     opacity: 0;
     transition: all 0.6s ease-in-out;
 }
 .list-group-item:hover .excluir{
+    opacity: 1;
+}
+
+.list-group-item-hover:hover .excluir{
     opacity: 1;
 }
 .search-box {
@@ -1284,7 +1300,9 @@ input:checked + .slider_switch:before {
     padding: 10px;
     border-radius: 40px ;
 
-
+}
+.item-backgroud-soft-blue{
+    background-color: #e0f7fa;
 }
 .search-box:hover {
     box-shadow: 1px 1px 1em #dedede;

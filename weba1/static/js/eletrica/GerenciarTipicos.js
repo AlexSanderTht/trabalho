@@ -1811,6 +1811,8 @@ function StatusBlocos() {
 }
 
 function DropArquivosBlocos(dwg_image, file_drop=null){
+
+    debugger;
     id_selected = 'teste'
     let ids_elements
         ids_elements = {'input': 'arquivo_dwg_insercao_blocos', 'forms_file': 'forms_files_insercao_blocos', 'key_form_data': 'FilesInsercaoBlocos', 'content_files': 'content_files_insercao_blocos', 'value_data_name_file': 'name_file_insercao_blocos'}
@@ -1882,14 +1884,17 @@ function DropArquivosBlocos(dwg_image, file_drop=null){
 
 function selecionarItem(elemento) {
     // Remove o estilo de seleção de todos os itens
-    document.querySelectorAll(".list-group-item").forEach(item => {
-        item.style.border = "";
-        item.style.backgroundColor = "";
-    });
 
+    document.querySelectorAll(".item-backgroud-soft-blue").forEach(item => {
+        item.classList.remove('item-backgroud-soft-blue')
+        item.classList.add('bg-white');
+        item.classList.remove('border-primary')
+    });
+    elemento.classList.add('border-primary')
+    elemento.classList.remove('bg-white')
+    elemento.classList.add('item-backgroud-soft-blue')
     // Aplica o estilo de seleção ao elemento clicado
-    elemento.style.border = "2px solid blue";
-    elemento.style.backgroundColor = "#e0f7fa";
+
     document.getElementById('img_dwg_template_bloco').src = '';
     document.getElementById('content_files_insercao_blocos').innerHTML = ''
     document.getElementById('box_dimencao_bloco').hidden = false
@@ -1897,13 +1902,11 @@ function selecionarItem(elemento) {
 }
 
 function SalvarTemplateBloco() {
-    const cardSelecionado = Array.from(document.querySelectorAll(".list-group-item"))
-        .find(item => item.style.border === "2px solid blue");
+    const cardSelecionado = document.querySelectorAll(".item-backgroud-soft-blue")[0];
     // Verifica se algum card foi selecionado
     if (!cardSelecionado) {
         return SwitchAlertGt('Selecione qual bloco deseja cadastrar!', true)
     }
-
 
     // Seleciona o span com id que começa com 'nome_' e obtém a chave do id
     const spanId = cardSelecionado.querySelector("span[id^='nome_']").id;
