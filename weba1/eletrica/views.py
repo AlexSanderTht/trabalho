@@ -55,7 +55,8 @@ from eletrica.diagrama_interligacao import funcao_contexto_painel_acessorio, fun
 from eletrica.integracao_comos import importa_devices_motor
 from .dwg_din import funcao_dwg_diagram_inter
 from .plano_de_corte import get_colors_cables_a1mat
-
+from django.core.files.storage import default_storage
+from django.core.files.base import ContentFile
 
 def a1pro_list_options(requests):
     """
@@ -4750,4 +4751,89 @@ class PresetAcessorios(View):
         funcao_update_info_acessorio(request)
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+class DadosDocumentosListaCabos(View):
+    def get(self, request):
+        osNum = request.COOKIES['OS']
+        Area = request.COOKIES['Area']
+        result = {
+            "num_doc_a1": '',
+            "num_doc_cliente": '',
+            "num_rev_a1": '',
+            "num_rev_cliente": '',
+            "tb_ddlc_path_capa": False,
+            "tb_ddlc_path_templates": False,
+        }
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=osNum)
+        ObjArea = TbArea.objects.get(tb_area_nome=Area, tb_area_id_os_p=ObjOs)
+        objdoc = TbDadosDocumentosListaCabos.objects.filter(tb_ddlc_id_area=ObjArea)
+
+        if objdoc.exists():
+            objdoc = objdoc.first()
+            result["num_doc_a1"] = objdoc.tb_ddlc_n_doc_a1
+            result["num_doc_cliente"] = objdoc.tb_ddlc_n_doc_cliente
+            result["num_rev_a1"] = objdoc.tb_ddlc_n_rev_a1
+            result["num_rev_cliente"] = objdoc.tb_ddlc_n_rev_cliente
+            result["tb_ddlc_path_capa"] = True if objdoc.tb_ddlc_path_capa else False
+            result["tb_ddlc_path_templates"] = True if objdoc.tb_ddlc_path_templates else False
+
+        return JsonResponse({'data': result})
+
+
+    def post(self, request):
+        n_doc_a1 = request.POST.get("n_doc_a1")
+        n_doc_cliente = request.POST.get("n_doc_cliente")
+        n_rev_a1 = request.POST.get("n_rev_a1")
+        n_rev_cliente = request.POST.get("n_rev_cliente")
+        capa_file = upload(request.FILES.get("capa_file"))
+        template_file = upload(request.FILES.get("template_file"))
+        osNum = request.COOKIES['OS']
+        Area = request.COOKIES['Area']
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=osNum)
+        ObjArea = TbArea.objects.get(tb_area_nome=Area, tb_area_id_os_p=ObjOs)
+        dir_templates = dir_dados_documentos_lista_cabos + rf'\{Area}\template'
+        dir_templates_capa = dir_dados_documentos_lista_cabos + rf'\{Area}\capa'
+        path_file_template = create_or_update_file(capa_file, dir_templates)
+        path_file_capa = create_or_update_file(template_file, dir_templates_capa)
+        # File handling
+        capa_path = None
+        template_path = None
+
+        obj_doc_info = TbDadosDocumentosListaCabos.objects.filter(tb_ddlc_id_area=ObjArea)
+        if obj_doc_info.exists():
+
+            obj_doc_info = obj_doc_info.first()
+            obj_doc_info.tb_ddlc_n_doc_a1 = n_doc_a1
+            obj_doc_info.tb_ddlc_n_doc_cliente = n_doc_cliente
+            obj_doc_info.tb_ddlc_n_rev_a1 = n_rev_a1
+            obj_doc_info.tb_ddlc_n_rev_cliente = n_rev_cliente
+            obj_doc_info.tb_ddlc_path_capa = path_file_capa
+            obj_doc_info.tb_ddlc_path_templates = path_file_template
+            obj_doc_info.save()
+        else:
+            # Save data to the database
+            obj_doc_info = TbDadosDocumentosListaCabos.objects.create(
+                tb_ddlc_n_doc_a1=n_doc_a1,
+                tb_ddlc_id_area=ObjArea,
+                tb_ddlc_n_doc_cliente=n_doc_cliente,
+                tb_ddlc_n_rev_a1=n_rev_a1,
+                tb_ddlc_n_rev_cliente=n_rev_cliente,
+                tb_ddlc_path_capa=path_file_capa,
+                tb_ddlc_path_templates=path_file_template,
+            )
+            obj_doc_info.save()
+
+        return JsonResponse({"message": "Data saved successfully!"}, status=200)
+
+
+def create_or_update_file(path_area_file, file_path):
+    if os.path.isdir(file_path):
+        for dr in os.listdir(file_path):
+            os.remove(file_path + '\\' + dr)
+    else:
+        os.makedirs(file_path)
+
+    shutil.copy2(path_area_file, file_path)
+    return file_path + '\\' + str(path_area_file).split('\\')[-1]
+
 

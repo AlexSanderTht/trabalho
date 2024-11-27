@@ -262,6 +262,7 @@ urlpatterns = [
     path('a1pro/GerarDiagramaInterligacao/PainelAcessorio/', PainelAcessorio.as_view(), name='PainelAcessorio'),
     path('a1pro/PresetAcessorios/', PresetAcessorios.as_view(), name='PresetAcessorios'),
     path('a1pro/PainelAcessorio/', PainelAcessorio.as_view(), name='PainelAcessorio'),
+    path('a1pro/DadosDocumentosListaCabos/', DadosDocumentosListaCabos.as_view(), name='DadosDocumentosListaCabos'),
 
 ]
 
