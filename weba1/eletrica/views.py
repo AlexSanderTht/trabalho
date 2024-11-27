@@ -4791,10 +4791,14 @@ class DadosDocumentosListaCabos(View):
         Area = request.COOKIES['Area']
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=osNum)
         ObjArea = TbArea.objects.get(tb_area_nome=Area, tb_area_id_os_p=ObjOs)
-        dir_templates = dir_dados_documentos_lista_cabos + rf'\{Area}\template'
-        dir_templates_capa = dir_dados_documentos_lista_cabos + rf'\{Area}\capa'
-        path_file_template = create_or_update_file(capa_file, dir_templates)
-        path_file_capa = create_or_update_file(template_file, dir_templates_capa)
+        path_file_capa = None
+        path_file_template = None
+        if capa_file:
+            dir_templates = dir_dados_documentos_lista_cabos + rf'\{Area}\template'
+            path_file_template = create_or_update_file(capa_file, dir_templates)
+        if template_file:
+            dir_templates_capa = dir_dados_documentos_lista_cabos + rf'\{Area}\capa'
+            path_file_capa = create_or_update_file(template_file, dir_templates_capa)
         # File handling
         capa_path = None
         template_path = None

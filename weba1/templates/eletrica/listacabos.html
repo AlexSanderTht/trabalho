@@ -429,26 +429,6 @@
             document.getElementById("n_doc_dados_doc_a1_lista_cabos").classList.add("input-error");
             isValid = false;
         }
-        if (!nDocCliente) {
-            document.getElementById("n_doc_dados_doc_cliente_lista_cabos").classList.add("input-error");
-            isValid = false;
-        }
-        if (!nRevA1) {
-            document.getElementById("n_rev_dados_doc_a1_lista_cabos").classList.add("input-error");
-            isValid = false;
-        }
-        if (!nRevCliente) {
-            document.getElementById("n_rev_dados_doc_cliente_lista_cabos").classList.add("input-error");
-            isValid = false;
-        }
-        if (!capaFile) {
-            document.getElementById("file_dados_doc_lista_cabos_capa").classList.add("input-error");
-            isValid = false;
-        }
-        if (!templateFile) {
-            document.getElementById("file_dados_doc_lista_cabos_template").classList.add("input-error");
-            isValid = false;
-        }
 
         // If all fields are valid, send data to the backend
         if (isValid) {
@@ -466,8 +446,18 @@
         const nDocCliente = document.getElementById("n_doc_dados_doc_cliente_lista_cabos").value.trim();
         const nRevA1 = document.getElementById("n_rev_dados_doc_a1_lista_cabos").value.trim();
         const nRevCliente = document.getElementById("n_rev_dados_doc_cliente_lista_cabos").value.trim();
-        const capaFile = document.getElementById("file_dados_doc_lista_cabos_capa").files[0];
-        const templateFile = document.getElementById("file_dados_doc_lista_cabos_template").files[0];
+        let capaFile
+        let templateFile
+        if (document.getElementById("file_dados_doc_lista_cabos_capa").files){
+            capaFile =  document.getElementById("file_dados_doc_lista_cabos_capa").files[0];
+        }else{
+            capaFile = []
+        }
+        if(document.getElementById("file_dados_doc_lista_cabos_template").files){
+            templateFile = document.getElementById("file_dados_doc_lista_cabos_template").files[0]
+        }else{
+            templateFile = []
+        }
 
         // Add inputs to FormData
         formData.append("n_doc_a1", nDocA1);
