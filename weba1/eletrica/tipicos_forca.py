@@ -479,6 +479,7 @@ def funcao_gera_dwg_materiais_planta(self, dict_request, debug=False):
             inicio_descricao = TbMaterial.objects.filter(material_code=fixacao['CODA1']).first().material_short_desc
             fim_descricao = TbMaterial.objects.filter(material_code=fixacao['CODA1']).first().material_dimension
             fixacao['DESCRICAO'] = inicio_descricao + fim_descricao
+            fixacao['UNID'] = TbMaterial.objects.filter(material_code=fixacao['CODA1']).first().material_unit
         except:
             acessorio['DESCRICAO'] = 'Material não encontrado'
         fixacao['ITEM'] = item
@@ -523,6 +524,8 @@ def funcao_gera_dwg_materiais_planta(self, dict_request, debug=False):
     sleep(2)
     acad.ActiveDocument.Close()
     sleep(2)
+    os.system(f"C:\\a1fer\\kill_cad.bat")
+    sleep(1)
     if not debug:
         progress.set_progress(3, 3, 'Concluído!')
     return zip_path(path_to_copy)
