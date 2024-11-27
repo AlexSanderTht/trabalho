@@ -149,7 +149,7 @@
                     <div class="row" id="cards_files_band_elet">
                         {% for id_band_elet, nome_band_elet in BAND_ELET.items %}
                             <div class="col-6 name_filter_templ px-4" title="{{nome_band_elet}}">
-                                <div class="row p-2 border rounded-4 my-2 bg-primary">
+                                <div class="row p-2 border rounded-4 my-2 bg-secondary">
                                     <div class="col-8">
                                         <div class="bg-white rounded-4 border p-2 d-inline-flex w-100 muda_cursor_hover" onclick="ClickTalasChumbsExists({{id_band_elet}}, '{% static 'DWG.png' %}');FillDatasInTemplateExistsBandElet({{id_band_elet}})">
                                             <img  src="{% static 'DWG.png' %}" alt="Image TXT"  width="40">
