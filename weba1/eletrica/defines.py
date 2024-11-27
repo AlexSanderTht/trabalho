@@ -469,6 +469,9 @@ dir_template_export_lc_abas = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]),
 dir_template_empty_file = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'empty_file.xlsx')
 # FIM LISTA DE CABOS
 
+dir_template_eletrica = r'C:\A1Fer\htdocs\Templates_Eletricas'
+dir_dados_documentos_lista_cabos = dir_template_eletrica + r'\dados_documentos_lista_cabos'
+
 # LISTA CABOS PDMS
 key_circuito_export_lc_pdms = key_circuito_export_lc
 key_tipo_export_lc_pdms = key_tipo_export_lc

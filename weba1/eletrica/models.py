@@ -1841,3 +1841,19 @@ class TbDiagramaInterligacaoAcessorioOs(models.Model):
         managed = False
         db_table = 'tb_diagrama_interligacao_acessorio_os'
         unique_together = (('tb_di_int_ac_os_id_di_int_ac', 'tb_di_int_ac_os_id_os_p'),)
+
+
+class TbDadosDocumentosListaCabos(models.Model):
+    tb_ddlc_id = models.AutoField(primary_key=True)
+    tb_ddlc_id_area = models.ForeignKey(TbArea, models.DO_NOTHING, db_column='tb_ddlc_id_area', unique=True)
+    tb_ddlc_n_doc_a1 = models.CharField(max_length=200)
+    tb_ddlc_n_doc_cliente = models.CharField(max_length=200, blank=True, null=True)
+    tb_ddlc_n_rev_a1 = models.CharField(max_length=10, blank=True, null=True)
+    tb_ddlc_n_rev_cliente = models.CharField(max_length=10, blank=True, null=True)
+    tb_ddlc_path_capa = models.TextField(blank=True, null=True)
+    tb_ddlc_path_templates = models.TextField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_dados_documentos_lista_cabos'
+

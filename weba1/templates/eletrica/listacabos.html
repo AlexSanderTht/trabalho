@@ -17,6 +17,11 @@
     <!--------------- Fim do Cabeçalho --------------->
 </div>
 
+<style>
+    .input-error {
+    border: 2px solid red;
+}
+</style>
 <div class="container-fluid" data-keyboard="false">
     <div class="row justify-content-center">
         <!------------- Botões superiores ------------->
@@ -36,7 +41,7 @@
             </div>
             <button type="button" class="tablinks btn btn-warning mr-2" onclick="ModalImportarRotas()">Import Rotas</button>
             <button type="button" class="tablinks btn btn-warning mr-2" onclick="consolidacao()">Consolidação</button>
-            <button type="button" class="tablinks btn btn-warning mr-2" onclick="$('#modal_dados_documento_gerar_cabos').modal('show')">Dados Documentos</button>
+            <button type="button" class="tablinks btn btn-warning mr-2" onclick="getDadosDoc();$('#modal_dados_documento_gerar_cabos').modal('show')">Dados Documentos</button>
             <button type="button" class="btn btn-outline-primary rounded-pill">Rev: <label id="show_rev"></label> </button>
         </div><!--------------- Fim Botões superiores --------------->
 
@@ -206,34 +211,34 @@
                         <input type="number" class="form-control" id="n_rev_dados_doc_cliente_lista_cabos">
                     </div>
                 </div>
-                <div class="row mt-1" >
+                <div class="row mt-1">
                     <div class="col-3 text-right p-0">
                         <label for="file_dados_doc_lista_cabos_capa">Capa:</label>
                     </div>
-                    <div class="col-7 ">
+                    <div class="col-7">
                         <input class="form-control form-control-lg" id="file_dados_doc_lista_cabos_capa" type="file" accept=".xlsx">
+                        <!-- File Status -->
+                        <small id="status_capa" class="text-muted">Sem Arquivos.</small>
                     </div>
                 </div>
-                <i class="fa-solid fa-file-pen muda_cursor_hover text-center text-primary"></i>
-                <div class="row mt-1" >
+                <div class="row mt-1">
                     <div class="col-3 text-right p-0">
                         <label for="file_dados_doc_lista_cabos_template">Template:</label>
                     </div>
                     <div class="col-8">
                         <input class="form-control form-control-lg" id="file_dados_doc_lista_cabos_template" type="file" accept=".xlsx">
+                        <!-- File Status -->
+                        <small id="status_template" class="text-muted">Sem Arquivos.</small>
                     </div>
                 </div>
                 <br>
                 <br>
 
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-warning" onclick="SendDadosDoc()">Salvar</button>
+                    <button type="button" class="btn btn-warning" onclick="validateAndSendDadosDoc()">Salvar</button>
                     <button type="button" class="btn btn-warning" onclick="$('#modal_dados_documento_gerar_cabos').modal('hide');FillSelectAllNumDocs('num_doc')">Fechar</button>
                 </div>
             </div>
-
-
-
 
         </div>
     </div>
@@ -401,8 +406,127 @@
         onProgressDefault: onProgressDefault,
         initProgressBar: updateProgress,  // just for api cleanliness
     };
+
 })();
 
+    function validateAndSendDadosDoc() {
+        // Get the input fields
+        const nDocA1 = document.getElementById("n_doc_dados_doc_a1_lista_cabos").value.trim();
+        const nDocCliente = document.getElementById("n_doc_dados_doc_cliente_lista_cabos").value.trim();
+        const nRevA1 = document.getElementById("n_rev_dados_doc_a1_lista_cabos").value.trim();
+        const nRevCliente = document.getElementById("n_rev_dados_doc_cliente_lista_cabos").value.trim();
+        const capaFile = document.getElementById("file_dados_doc_lista_cabos_capa").files.length;
+        const templateFile = document.getElementById("file_dados_doc_lista_cabos_template").files.length;
+
+        // Flag to track validation
+        let isValid = true;
+
+        // Clear previous error messages
+        document.querySelectorAll(".input-error").forEach(element => {
+            element.classList.remove("input-error");
+        });
+
+        // Validate inputs
+        if (!nDocA1) {
+            document.getElementById("n_doc_dados_doc_a1_lista_cabos").classList.add("input-error");
+            isValid = false;
+        }
+
+        // If all fields are valid, send data to the backend
+        if (isValid) {
+            SendDadosDocListaCabos(); // Call your existing function to send the data
+        } else {
+            swalAlert_DOC_without_reload('Warning', 'Por favor, campos estão faltando', 'warning', false)
+            alert("Por favor, campos estão faltando.");
+        }
+    }
+
+    function SendDadosDocListaCabos() {
+        const formData = new FormData();
+        const csrf = document.getElementsByName("csrfmiddlewaretoken")[0].value
+        // Collect inputs
+        const nDocA1 = document.getElementById("n_doc_dados_doc_a1_lista_cabos").value.trim();
+        const nDocCliente = document.getElementById("n_doc_dados_doc_cliente_lista_cabos").value.trim();
+        const nRevA1 = document.getElementById("n_rev_dados_doc_a1_lista_cabos").value.trim();
+        const nRevCliente = document.getElementById("n_rev_dados_doc_cliente_lista_cabos").value.trim();
+        let capaFile
+        let templateFile
+        if (document.getElementById("file_dados_doc_lista_cabos_capa").files){
+            capaFile =  document.getElementById("file_dados_doc_lista_cabos_capa").files[0];
+        }else{
+            capaFile = []
+        }
+        if(document.getElementById("file_dados_doc_lista_cabos_template").files){
+            templateFile = document.getElementById("file_dados_doc_lista_cabos_template").files[0]
+        }else{
+            templateFile = []
+        }
+
+        // Add inputs to FormData
+        formData.append("n_doc_a1", nDocA1);
+        formData.append("n_doc_cliente", nDocCliente);
+        formData.append("n_rev_a1", nRevA1);
+        formData.append("n_rev_cliente", nRevCliente);
+        formData.append("capa_file", capaFile);
+        formData.append("template_file", templateFile);
+
+        // Send AJAX POST request
+        fetch("/app/eletrica/a1pro/DadosDocumentosListaCabos/", {
+            method: "POST",
+            body: formData,
+            headers: {
+                "X-CSRFToken": csrf, // Include CSRF token
+            },
+        }).then((response) => {
+                if (response.ok) {
+                    return response.json();
+                } else {
+                    throw new Error("Failed to save data.");
+                }
+            })
+            .then((data) => {
+                swalAlert_DOC('Sucesso', 'Dados do documento salvo com sucesso.', 'success', false)
+                // alert("Data saved successfully!");
+                // Optionally refresh or clear the form
+            })
+            .catch((error) => {
+                swalAlert_DOC_without_reload('Error', 'Dados do documento salvo com sucesso.', 'error', false)
+                // alert("Error: " + error.message);
+            });
+    }
+
+    function getDadosDoc() {
+        fetch("/app/eletrica/a1pro/DadosDocumentosListaCabos", {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json",
+            },
+        })
+            .then((response) => {
+                if (response.ok) {
+                    return response.json();
+                } else {
+                    throw new Error("Failed to fetch data.");
+                }
+            })
+            .then((data) => {
+                // Call function to render data
+                renderDadosDoc(data);
+            })
+            .catch((error) => {
+                console.error("Error:", error.message);
+            });
+    }
+
+    function renderDadosDoc(data) {
+        console.log(data['data'])
+        document.getElementById("n_doc_dados_doc_a1_lista_cabos").value = data['data']['num_doc_a1'];
+        document.getElementById("n_doc_dados_doc_cliente_lista_cabos").value  = data['data']['num_doc_cliente'];
+        document.getElementById("n_rev_dados_doc_a1_lista_cabos").value = data['data']['num_rev_a1'];
+        document.getElementById("n_rev_dados_doc_cliente_lista_cabos").value = data['data']['num_rev_cliente'];
+        document.getElementById("status_capa").innerText = data['data']['tb_ddlc_path_capa'] ? 'capa.xlsx': 'Sem Arquivos.';
+        document.getElementById("status_template").innerText = data['data']['tb_ddlc_path_templates'] ? 'Template_os.xlsx': 'Sem Arquivos.';
+    }
 </script>
 
 {% include "eletrica/LoadWheelModal.html"%}

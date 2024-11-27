@@ -1436,3 +1436,18 @@ CREATE TABLE IF NOT EXISTS tb_diagrama_interligacao_acessorio_os(
 	UNIQUE KEY(tb_di_int_ac_os_id_os_p)
 
 );
+
+create table if not exists tb_dados_documentos_lista_cabos(
+    tb_ddlc_id int not null auto_increment,
+    tb_ddlc_id_area INT NOT NULL,
+    tb_ddlc_n_doc_a1 VARCHAR(200) NOT NULL,
+    tb_ddlc_n_doc_cliente VARCHAR(200),
+    tb_ddlc_n_rev_a1 varchar(10),
+    tb_ddlc_n_rev_cliente varchar(10),
+    tb_ddlc_path_capa text,
+    tb_ddlc_path_templates text,
+    primary key(tb_ddlc_id),
+    foreign key(tb_ddlc_id_area) references tb_area(tb_area_id),
+    unique key(tb_ddlc_id_area)
+
+);
