@@ -1035,7 +1035,7 @@ function toggleInputBox(checkbox, inputBoxId) {
         }
 
         if (redOptionExists) {
-            swalAlert(false, 'Erro: Informar diâmetros para todos os acessórios, antes de continuar.', 'error', false);
+            swalAlert(false, 'Erro: Informar diâmetros para todos os acessórios, antes de continuar.\n Ocorrerá erro as cadastrar acessórios sem a conclusão desta etapa!', 'error', false);
         } else {
             $('#testModal').modal('hide');
         }
@@ -1654,7 +1654,7 @@ function CadastraSuporte() {
         success: function(data) {
             document.getElementById('descricao_eletroduto').innerHTML+=data['TIPICO SUPORTE'];
             CarregaDwgsSuportes()
-
+            swalAlert(false, data['message']['MENSAGEM'], data['message']['STATUS'], false)
         }
 
     });
@@ -1730,13 +1730,8 @@ function CadastraSuporte() {
 
 
     function AddFixacao(codigo_suportes) {
-        //const options = document.getElementById('template_select_fixacao_infra').selectedOptions
-        document.getElementById('tipicos_selecionados_fixacao_infra').innerHTML='';
+        //document.getElementById('tipicos_selecionados_fixacao_infra').innerHTML='';
         let quant_options = codigo_suportes.length
-        //var codigo_suportes = []
-         //for (var i = 0; i < quant_options; i++) {
-         //   codigo_suportes.push(options[i].text);
-         //}
             for (var i = 0; i < quant_options; i++) {
                 var templateHTML = `
                                     <div class="d-flex justify-content-between position-relative"
@@ -1782,9 +1777,8 @@ function CadastraSuporte() {
 
 function InputPorcentagem(porcentagem, box_quantidade_real) {
     quantidade_total = document.getElementById('quantidade_pecas').value;
-    quantidade = parseInt(porcentagem) * parseInt(quantidade_total) / 100
-    var quantidade_arredondada = Math.ceil(quantidade);
-    document.getElementById(box_quantidade_real).value = quantidade_arredondada;
+    quantidade = Math.ceil(parseFloat(porcentagem) * parseFloat(quantidade_total) / 100)
+    document.getElementById(box_quantidade_real).value = quantidade;
 }
 
 
@@ -1829,6 +1823,7 @@ function SelecionarDiametroFixacaoInfra() {
                 `;
 
                 document.getElementById('template_select_fixacao_infra').insertAdjacentHTML('beforeend', templateHTML);
+                document.getElementById('tipicos_selecionados_fixacao_infra').innerHTML = '';
 
         }
         }
@@ -1838,9 +1833,8 @@ function SelecionarDiametroFixacaoInfra() {
 function CalculaQteTotalPecas() {
     const distancia_suportes = document.getElementById('distancia_suportes').value;
     const comprimento_total = document.getElementById('comprimento_total').value;
-    var quantidade_total_pecas = parseInt(comprimento_total) / parseInt(distancia_suportes)
-    var quantidade_arredondada = Math.ceil(quantidade_total_pecas);
-    document.getElementById('quantidade_pecas').value = quantidade_arredondada
+    var quantidade_total_pecas = Math.ceil(comprimento_total / distancia_suportes);
+    document.getElementById('quantidade_pecas').value = quantidade_total_pecas
 }
 
 function ExtraiTipicosFixacaoInfra() {

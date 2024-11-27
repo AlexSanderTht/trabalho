@@ -3081,14 +3081,14 @@ class ConduletesForcaControle(View):
         codigo_material = TbTiposMateriaisForca.objects.filter(tb_tm_fc_os=os_id,
                                                                tb_tm_fc_nome=dict_request['TIPO ACESSORIO']).first().tb_tm_fc_cod
         lista_codigos = []
-        lista_eletrodutos = [{'id_diametro': celula.tb_tffp_diametro.pk, 'comprimento': celula.tb_tffp_comprimento} for celula in TbTipicoForcaFixacaoPlanta.objects.filter(tb_tffp_id_os=os_id)]
+        lista_eletrodutos = [{'id_diametro': celula.tb_tffp_diametro.pk, 'pecas': celula.tb_tffp_quant_sup} for celula in TbTipicoForcaFixacaoPlanta.objects.filter(tb_tffp_id_os=os_id)]
 
         for eletroduto in lista_eletrodutos:
 
             ##############OBTÊM VARIÁVEIS DE NOME E QUANTIDADE CFE TIPO DE ACESSORIO
             if dict_request['TIPO ACESSORIO'] == 'CONDULETE':
                 cod = codigo_material + dict_request['ESPECIFICACAO'] + '2' + str(eletroduto['id_diametro']) + dict_request['TIPO ROSCA']
-                qte = int(int(dict_request['PORCENTAGEM']) * eletroduto['comprimento'] / 100 + 0.9999)
+                qte = int(int(dict_request['PORCENTAGEM']) * eletroduto['pecas'] / 100 + 0.9999)
                 nome = 'Condulete ' + dict_request['ESPECIFICACAO'] + f" --- {dict_request['PORCENTAGEM']} %"
                 QsetOs = TbOsProjeto.objects.get(tb_os_p_num=dict_request['OSA1PRO'])
                 QsetMaterial = TbTipicosForcaAcessEletr(tb_tfae_nome=nome, tb_tfae_os=QsetOs, tb_tfae_codigo=cod,
@@ -3097,7 +3097,7 @@ class ConduletesForcaControle(View):
             if dict_request['TIPO ACESSORIO'] == 'LUVA':
                 cod = codigo_material + '0' + str(eletroduto['id_diametro']) + dict_request['TIPO ROSCA']
                 if dict_request['ESPECIFICACAO'] == 'Peça do eletroduto com 3m':
-                    pc_eletroduto = eletroduto['comprimento'] / 3
+                    pc_eletroduto = eletroduto['pecas'] / 3
                     qte = int(pc_eletroduto * int(dict_request['PORCENTAGEM']) / 100 + 0.9999)
                     nome = 'Luva ' + f" --- {dict_request['PORCENTAGEM']} %"
                     QsetOs = TbOsProjeto.objects.get(tb_os_p_num=dict_request['OSA1PRO'])
@@ -4637,7 +4637,7 @@ class GtTemplatesForca(View):
                 if os.path.basename(file) in list_names_files_front:
                     if file.is_file():
                         list_names_files_use.append(str(file))
-        task = convert_dwgs_forca_in_images_and_register.delay(datas_forms, list_names_files_use, debug=True)
+        task = convert_dwgs_forca_in_images_and_register.delay(datas_forms, list_names_files_use)
         #task = convert_dwgs_forca_in_images_and_register(datas_forms, list_names_files_use, debug=True)
         return JsonResponse({'task_id': task.id})
 

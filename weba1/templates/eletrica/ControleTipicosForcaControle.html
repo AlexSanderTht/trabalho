@@ -1,7 +1,7 @@
 {% extends '../base.html' %}
 {% load static %}
 {% block head %}
-<title>Tipicos Força e Controle</title>
+<title>Típicos de Alimentação de Cargas</title>
 {% endblock %}
 {% block main %}
 {% include './ModalLoadCelery.html' %}
@@ -42,10 +42,10 @@
     <!------------------ Cabeçalho da ferramenta de Típicos Força e controle ------------------>
     <div class="row justify-content-center animate__animated animate__backInRight">
         <div class="col-lg-12 text-center">
-            <h1>Força e Controle</h1>
+            <h1>Alimentção de Cargas</h1>
         </div>
         <div class="col-lg-12 text-center text-secondary">
-            <h5>Esta ferramenta é dedicada ao controle de típicos de Força e Controle.</h5>
+            <h5>Esta ferramenta é dedicada ao controle dos típicos de Alimentção de Cargas.</h5>
         </div>
     </div>
 
@@ -991,26 +991,43 @@
                                                     <div class="col-7">
                                                         <div class="d-flex justify-content-between">
                                                             <div class="form-group">
-                                                                <label for="distancia_suportes" class="form-label small">Dist. Suportes</label>
+                                                                <label for="distancia_suportes" class="form-label small"><strong>Dist. Suportes</strong></label>
                                                                 <input id="distancia_suportes" type="text" class="form-control" onchange="CalculaQteTotalPecas()">
                                                             </div>
 
                                                             <div class="form-group ml-4">
-                                                                <label for="comprimento_total" class="form-label small">Comprimento</label>
+                                                                <label for="comprimento_total" class="form-label small"><strong>Comprimento</strong></label>
                                                                 <input id="comprimento_total" type="text" class="form-control border-left-0 text-secondary" onchange="CalculaQteTotalPecas()">
                                                             </div>
 
                                                             <div class="form-group ml-4">
-                                                                <label for="quantidade_pecas" class="form-label small">Qte Peças</label>
+                                                                <label for="quantidade_pecas" class="form-label small" ><strong>Qte Peças</strong></label>
                                                                 <input id="quantidade_pecas" type="text" class="form-control border-left-0 text-secondary" readonly>
                                                             </div>
 
 
 
                                                         </div>
+                                                        <div class="row">
+                                                            <div class="col text-center" style="font-size: 15px;">
+                                                                Típicos
+                                                            </div>
+                                                            <div class="col text-center" style="font-size: 15px;">
+                                                                % Peças
+                                                            </div>
+                                                            <div class="col text-center" style="font-size: 15px; margin-right: 30px;">
+                                                                Qte Tip.
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="border p-3 overflow_chrome overflow_firefox" id="tipicos_selecionados_fixacao_infra" style="height: 150px;">
+
+                                                            <!-- Cabeçalhos -->
 
 
-                                                        <div class="border p-3 overflow_chrome overflow_firefox" id="tipicos_selecionados_fixacao_infra" style="height: 150px;"></div>
+
+                                                        </div>
+
                                                         <button type="button" class="btn btn-secondary mt-3" onclick="CarregaAcessoriosEletrodutos(); $('#modal_acessorios_eletroduto').modal('show');">Acessorios de Eletroduto</button>
 
 
