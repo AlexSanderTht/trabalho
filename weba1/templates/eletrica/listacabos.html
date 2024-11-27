@@ -434,6 +434,7 @@
         if (isValid) {
             SendDadosDocListaCabos(); // Call your existing function to send the data
         } else {
+            swalAlert_DOC_without_reload('Warning', 'Por favor, campos estão faltando', 'warning', false)
             alert("Por favor, campos estão faltando.");
         }
     }
@@ -482,11 +483,13 @@
                 }
             })
             .then((data) => {
-                alert("Data saved successfully!");
+                swalAlert_DOC('Sucesso', 'Dados do documento salvo com sucesso.', 'success', false)
+                // alert("Data saved successfully!");
                 // Optionally refresh or clear the form
             })
             .catch((error) => {
-                alert("Error: " + error.message);
+                swalAlert_DOC_without_reload('Error', 'Dados do documento salvo com sucesso.', 'error', false)
+                // alert("Error: " + error.message);
             });
     }
 
