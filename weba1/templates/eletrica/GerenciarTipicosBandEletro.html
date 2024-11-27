@@ -19,7 +19,7 @@
                         </label>
                     </div>
                     <div id="cardzone_block_band_eletro"></div>
-                    <div class="container-fluid  radius_10 text-white animate__animated animate__zoomInDown p-3 " id="band_ele_forms_file" hidden>
+                    <div class="container-fluid bg-primary radius_10 text-white animate__animated animate__zoomInDown p-3 " id="band_ele_forms_file" hidden>
                         <div class="row mt-2">
                             <div class="col ">
                                 <label>Nome do Bloco:</label>
@@ -87,29 +87,65 @@
                         </div>
                     </div>
                 </div>
-                <div class="col mt-5">
-                    <div class="input-group  mb-4" >
-                        <div class="search-box border border-secondary-subtle d-flex justify-content-end float-end">
-                           <input type="search"  class="search-text" id="TextFix" placeholder="Pesquisar..." onkeyup="FilterTipicosProject(this.value)" >
-                           <a id="search-button" class="search-btn" >
-                             <img class="loupe-white" src="{% static 'search_FILL0_wght400_GRAD0_opsz48.svg' %}" >
-                           </a>
+
+                <div class="col-12 my-2 d-flex justify-content-end border-bottom py-2">
+                    <button onclick="ClickButtonLimparBandEle()" class="btn btn-outline-secondary me-md-2">Limpar</button>
+                     <button onclick="SendInfoFileBlock()" class="btn btn-outline-primary">Salvar</button>
+                     <input class="form-control form-control-sm" type="text" hidden id="band_ele_exists_selected">
+                </div>
+
+                <div class="row my-2">
+                    <div class="col-auto">
+                        <div class="input-group">
+                            <div class="search-box border border-secondary-subtle d-flex justify-content-end float-end">
+                               <input type="search"  class="search-text" id="TextFix" placeholder="Pesquisar..." onkeyup="FilterTipicosProject(this.value)" >
+                               <a id="search-button" class="search-btn" >
+                                 <img class="loupe-white" src="{% static 'search_FILL0_wght400_GRAD0_opsz48.svg' %}" >
+                               </a>
+                            </div>
                         </div>
                     </div>
-                    <div class="row px-2 scrolim" >
-                        <div class="col-xs-12 col-sm-12  col-md-12 col-lg-12">
+
+                    <div class="col-auto d-inline-flex align-items-end">
+                        <div class="form-check">
+                          <input class="form-check-input border-primary" type="checkbox" id="selectAllTemplates" onchange="changeCheckboxSelectAllChecks(this.checked, 'check_in_band_ele_exists')">
+                          <label class="form-check-label" for="selectAllTemplates">
+                            Selecionar todos
+                          </label>
+                        </div>
+                    </div>
+
+                    <div class="col-auto d-inline-flex align-items-end">
+                        <button type="button" class="btn btn-danger" onclick="deleteAllBandEleSelecteds()">Remover Selecionados</button>
+                    </div>
+                </div>
+                <div class="col">
+
+                    <div class="row px-2 overflow-y-auto py-2" style="height: 200px;">
+                        <div class="col-12">
                             <div class="row" >
                                {% for id_band, name_band, name_reduce in BandEletr %}
-                                    <div class="col-6 name_filter_BandEletr"   onclick="ShowDwgInScreenBandEletr('{{id_band}}');GetInfoBlockEletBand('{{id_band}}')"  title="{{name_band}}">
-                                        <div class="list-group-item d-flex  justify-content-between align-content-center">
-                                            <img  src="{% static 'DWG.png' %}" alt="Image TXT" width="30">
-                                            <div class="ml-2">
-                                                <span type="text" class="mb-0">{{name_band}}</span>
+                                    <div class="col-6 name_filter_BandEletr px-4"  title="{{name_band}}">
+                                        <div class="row p-2 border rounded-4 my-2 bg-primary">
+                                            <div class="col-8">
+                                                <div class="bg-white rounded-4 border p-2 d-inline-flex w-100 muda_cursor_hover" onclick="ShowDwgInScreenBandEletr('{{id_band}}');GetInfoBlockEletBand('{{id_band}}')">
+                                                    <img  src="{% static 'DWG.png' %}" alt="Image TXT" width="30">
+                                                    <div class="ms-2">
+                                                        <span type="text" class="mb-0">{{name_band}}</span>
+                                                    </div>
+                                                </div>
                                             </div>
-                                            <div class="excluir">
-                                                <button title="Remover arquivo" id="buttomt" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button">
-                                                     <i class="fas fa-times-circle fa-xl" onclick="DeleteFileDwgBandEletr(this, '{{name_band}}','{{id_band}}')"></i>
-                                                </button>
+
+                                            <div class="col-4">
+                                                <div class="rounded-4 bg-white border p-2 w-100 d-inline-flex justify-content-between align-items-center">
+                                                    <button title="Remover arquivo" class="btn btn-outline-danger rounded-pill border-0" type="button">
+                                                         <i class="fas fa-times-circle fa-xl" onclick="DeleteFileDwgBandEletr(['{{id_band}}'])"></i>
+                                                    </button>
+
+                                                    <div class="form-check">
+                                                      <input class="form-check-input border border-primary check_in_band_ele_exists" value="{{id_band}}" id="checkbox_select_band_ele_{{id_band}}" type="checkbox">
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -118,9 +154,7 @@
                         </div>
                     </div>
                     <div class="d-grid gap-2 float-right p-2  mt-3">
-                         <button onclick="ClickButtonLimparBandEle()" class="btn btn-outline-danger me-md-2">Limpar</button>
-                         <button onclick="SendInfoFileBlock()" class="btn btn-outline-success ">Salvar</button>
-                         <input class="form-control form-control-sm" type="text" hidden id="band_ele_exists_selected">
+
                     </div>
                 </div>
              </div>

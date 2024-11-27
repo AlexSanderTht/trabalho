@@ -2444,10 +2444,15 @@ class ShowDwgInScreenBandElet(View):
         except:
             return JsonResponse({'dwg': empty_img})
 
-    def delete(self, request, id_block):
-        ObjBlock = TbBlocksTipicosBandElet.objects.get(pk=id_block)
-        ObjBlock.delete()
-        return JsonResponse({'return': f'Bloco removido!!'})
+
+class DeleteBandElet(View):
+
+    def get(self, request):
+        datas_front = loads(request.GET.get('datas_front'))
+        queryset_delete = TbBlocksTipicosBandElet.objects.filter(tb_block_tip_be_id__in=datas_front['idsBandEleDelete'])
+        names_band_ele_del = [ObjBandEle.tb_block_tip_be_name for ObjBandEle in queryset_delete]
+        queryset_delete.delete()
+        return JsonResponse({'return': f"Removidos: {', '.join(names_band_ele_del)}"})
 
 
 class ControleTipicos(View):
@@ -4600,6 +4605,7 @@ class GTFilesDwgsTalasChumbs(View):
         return JsonResponse({'return': f'Arquivo {name_file} de {tipo} removido!!', 'tipo': tipo})
 
 
+
 class GtTemplatesForca(View):
     def get(self, request, id_tipico):
         QsetForca = TbGtFilesForca.objects.get(pk=id_tipico)
@@ -4682,6 +4688,16 @@ class StatusBlocos(View):
         for QsetBloco in TbGtFilesBlocosTipicos.objects.all():
             lista_blocos.append(QsetBloco.tb_gfbt_tipo)
         return JsonResponse({'LISTA CADASTRADOS': lista_blocos})
+
+class DeleteTalasChumbs(View):
+
+    def get(self, request):
+        datas_front = loads(request.GET.get('datas_front'))
+        queryset_del = TbGtFilesTalasChumb.objects.filter(tb_gt_ftc_id__in=datas_front['arrayIds'])
+        names = [os.path.basename(ObjTalaChumbs.tb_gt_ftc_dir_dwg) for ObjTalaChumbs in queryset_del]
+        queryset_del.delete()
+        return JsonResponse({'return': f"Removidos: {', '.join(names)}"})
+
 
 class ListaMateriaisPlanoDeCorte(View):
 
@@ -4895,6 +4911,7 @@ class PaineisOrigemDiagramaInterligacao(View):
         lista_origens.sort()
         resultado_comparacao = funcao_confere_aplicacoes(id_os, id_area)
         return JsonResponse({'PAINEIS ORIGEM': lista_origens, 'DIFERENCAS ENCONTRADAS': resultado_comparacao})
+
 
 class ExibeFuncoesDiagramaInterligacao(View):
     def get(self, request):

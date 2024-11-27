@@ -151,7 +151,7 @@ function InitProgressGerenciarTipicos(task_id){
 
 
 function NavMenuTipicos(id_show, id_active){
-    const all_ids = ['content_insert_blocks', 'content_templates', 'template_tipicos_band_eletro', 'content_talas', 'content_chumbs', 'content_bandeja_eletrocalhas']
+    const all_ids = ['content_insert_blocks', 'content_templates', 'template_tipicos_band_eletro', 'content_talas', 'content_chumbs', 'content_bandeja_eletrocalhas', 'content_alimentacao_equips', 'content_fixacao_forca', 'content_suporte_forca', 'content_derivacao_forca', 'content_acessorio_forca', 'content_fixleito_forca', 'content_insercao']
     const idsActive = ['nav_link_insert', 'nav_link_sups_band']
     if(id_show === 'content_templates'){
         document.getElementById('div_all_templates').hidden = false
@@ -1393,5 +1393,567 @@ function GetNamesFilesInCardsTemplates(){
     return lst_names
 }
 
+function ClickForcaMotoresExists(id_tipico, img_jinja) {
+    $.ajax({
+        type: "GET",
+        headers: {'X-CSRFToken': csrftoken},
+        url: "/app/eletrica/GerenciarTipicos/GtTemplatesForca/" + id_tipico + "/",
+        dataType: 'json',
+        data: {},
+        success: function (data) {
+            ClearDropzoneTalasChumbs(data['tipo'])
+            ShowImgDwgInForca(data['img'], data['tipo'])
+            FillDatasFileForcaInDropzone(data['medidas'], data['name_file'], data['tipo'], img_jinja, id_tipico)
+        },
+        failure: function (error) {
+        },
+    });
+}
+
+function ShowImgDwgInForca(img_base_64, id_tipico){
+    let id_element_img
+    if(id_tipico === 'MOTOR'){
+        id_element_img = 'img_dwg_motor_forca'
+    } else if(id_tipico === 'SUPORTE'){
+        id_element_img = 'img_dwg_suporte_forca'
+    } else if(id_tipico === 'FIXACAO'){
+        id_element_img = 'img_dwg_fixacao_forca'
+    } else if(id_tipico === 'DERIVACAO'){
+        id_element_img = 'img_dwg_derivacao_forca'
+    } else if(id_tipico === 'ACESSORIO'){
+        id_element_img = 'img_dwg_acessorio_forca'
+    } else if(id_tipico === 'FIX LEITO'){
+        id_element_img = 'img_dwg_fixleito_forca'
+    }
+    document.getElementById(id_element_img).src = `data:image/png;base64,${img_base_64}`
+}
+
+function ClearDropzoneTipicosForca(tipo){
+    let dict_aux = tipo === 'TALAS' ? {'pattern_in_id': 'tala', 'form_files': 'forms_files_talas', 'id_element_files': 'content_files_talas', 'id_element_img': 'img_dwg_tala'} : {'pattern_in_id': 'chumbs', 'form_files': 'forms_files_chumbs', 'id_element_files': 'content_files_chumbs', 'id_element_img': 'img_dwg_chumbs'}
+    let key_form_data = ReturnKeyInFormData(talas_chumbs)
+    document.getElementById(dict_aux['id_element_img']).src = ''
+    FilesTalasChumbs.delete(key_form_data)
+    document.getElementById(dict_aux['form_files']).hidden = true
+    document.getElementById(dict_aux['id_element_files']).innerHTML = ''
+    document.getElementById(dict_aux['pattern_in_id'] + '_x_footer').value = ''
+    document.getElementById(dict_aux['pattern_in_id'] + '_y_footer').value = ''
+    document.getElementById(dict_aux['pattern_in_id'] + '_x_table').value = ''
+    document.getElementById(dict_aux['pattern_in_id'] + '_y_table').value = ''
+    document.getElementById(dict_aux['pattern_in_id'] + '_x_logo').value = ''
+    document.getElementById(dict_aux['pattern_in_id'] + '_y_logo').value = ''
+    MarkIdSelectedTalasChumbs(talas_chumbs, '')
+
+}
+
+function FillDatasFileForcaInDropzone(medidas, name_file, tipo_tipico, img_jinja, id_selected){
+debugger;
+    let dict_aux
+    if(tipo_tipico === 'SUPORTE'){
+        //document.getElementById('grupos_files_motores_forca').value = medidas['group_talas']
+        dict_aux = {'pattern_in_id': 'suporte_forca', 'value_data_name_file': 'name_file_suporte_forca', 'id_element_files': 'content_files_suporte_forca', 'form_files': 'forms_files_suporte_forca'}
+    } else if(tipo_tipico === 'MOTOR'){
+        dict_aux = {'pattern_in_id': 'motor_forca', 'value_data_name_file': 'name_file_motor_forca', 'id_element_files': 'content_files_motor_forca', 'form_files': 'forms_files_motor_forca'}
+    } else if(tipo_tipico === 'FIXACAO'){
+        dict_aux = {'pattern_in_id': 'fixacao_forca', 'value_data_name_file': 'name_file_fixacao_forca', 'id_element_files': 'content_files_fixacao_forca', 'form_files': 'forms_files_fixacao_forca'}
+    } else if(tipo_tipico === 'DERIVACAO'){
+        dict_aux = {'pattern_in_id': 'derivacao_forca', 'value_data_name_file': 'name_file_derivacao_forca', 'id_element_files': 'content_files_derivacao_forca', 'form_files': 'forms_files_derivacao_forca'}
+    } else if(tipo_tipico === 'ACESSORIO'){
+        dict_aux = {'pattern_in_id': 'acessorio_forca', 'value_data_name_file': 'name_file_acessorio_forca', 'id_element_files': 'content_files_acessorio_forca', 'form_files': 'forms_files_acessorio_forca'}
+    } else if(tipo_tipico === 'FIX LEITO'){
+        dict_aux = {'pattern_in_id': 'fixleito_forca', 'value_data_name_file': 'name_file_fixleito_forca', 'id_element_files': 'content_files_fixleito_forca', 'form_files': 'forms_files_fixleito_forca'}
+    }
+    let inner_html_file = `
+                        <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12 mx-auto input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown hover_dwgs_gerenciar_tipicos mb-2">
+                            <div class="input-group-prepend my-auto px-1">
+                                <img class="imgdwg" src="${img_jinja}">
+                            </div>
+                            <span type="text" title="${name_file}" class="col border-0 input-group-text bg-white text-truncate" data-name-file="${dict_aux['value_data_name_file']}">${name_file}</span>
+                            <div class="input-group-append">
+                                <button class="btn btn-outline-danger rounded-pill px-2 my-1 mb-2 border-0" type="button">
+                                    <i class="fas fa-times-circle fa-lg" onclick=""></i>
+                                </button>
+                            </div>
+                        </div>`
+    document.getElementById(dict_aux['pattern_in_id'] + '_x_footer').value = medidas['x_footer']
+    document.getElementById(dict_aux['pattern_in_id'] + '_y_footer').value = medidas['y_footer']
+    document.getElementById(dict_aux['pattern_in_id'] + '_x_table').value = medidas['x_table']
+    document.getElementById(dict_aux['pattern_in_id'] + '_y_table').value = medidas['y_table']
+    document.getElementById(dict_aux['pattern_in_id'] + '_x_logo').value = medidas['x_logo']
+    document.getElementById(dict_aux['pattern_in_id'] + '_y_logo').value = medidas['y_logo']
+    document.getElementById(dict_aux['form_files']).hidden = false
+}
+
+function SendFilesDwgForca(talas_chumbs){
+    debugger;
+    let datas_talas = GetAndVerifDatasFilesForca(talas_chumbs)
+    if(typeof datas_talas === "string"){
+        return SwitchAlertGt(datas_talas, true)
+    }
+    FilesTalasChumbs.delete('datas_forms')
+    FilesTalasChumbs.append('datas_forms', JSON.stringify(datas_talas))
+    $.ajax({
+        url: "/app/eletrica/GerenciarTipicos/GtTemplatesForca/", // Caminho do Ajax
+        type: "POST", // http method
+        headers:{'X-CSRFToken':csrftoken},
+        dataType: "json",
+        data: FilesTalasChumbs, // Envia form pela solicitação do POST
+        processData: false,
+        contentType: false,
+        success: function (data) {
+            $('#modal_load_celery').modal('show')
+            localStorage.setItem("screen_load", ReturnIdContainerForca(talas_chumbs))
+            InitProgressGerenciarTipicos(data['task_id'])
+        },
+        error: function (xhr, status, error) {
+        console.error("Error: ", status, error);
+        console.error("Response: ", xhr.responseText);
+        alert('Algo deu errado! Verifique e tente novamente.');
+        }
+    })
+
+}
+
+function GetAndVerifDatasFilesForca(tipo_tipico){
+    let key_in_form_data = ReturnKeyInFormDataForca(tipo_tipico)
+    let word_patterns_in_ids
+    let value_data_name_file
+    let errors = []
+    if(tipo_tipico === 'SUPORTE'){
+        word_patterns_in_ids = 'suporte_forca'
+        value_data_name_file = 'name_file_suporte_forca'
+    } else if(tipo_tipico === 'MOTOR'){
+        word_patterns_in_ids = 'motor_forca'
+        value_data_name_file = 'name_file_motor_forca'
+    } else if(tipo_tipico === 'FIXACAO'){
+        word_patterns_in_ids = 'fixacao_forca'
+        value_data_name_file = 'name_file_fixacao_forca'
+    } else if(tipo_tipico === 'DERIVACAO'){
+        word_patterns_in_ids = 'derivacao_forca'
+        value_data_name_file = 'name_file_derivacao_forca'
+    } else if(tipo_tipico === 'ACESSORIO'){
+        word_patterns_in_ids = 'acessorio_forca'
+        value_data_name_file = 'name_file_acessorio_forca'
+    } else if(tipo_tipico === 'FIX LEITO'){
+        word_patterns_in_ids = 'fixleito_forca'
+        value_data_name_file = 'name_file_fixleito_forca'
+    }
+
+    let x_rodape = document.getElementById(word_patterns_in_ids + '_x_footer').value === '' ? 0 : document.getElementById(word_patterns_in_ids + '_x_footer').value
+    let y_rodape = document.getElementById(word_patterns_in_ids + '_y_footer').value === '' ? 0 : document.getElementById(word_patterns_in_ids + '_y_footer').value
+    let x_table = document.getElementById(word_patterns_in_ids + '_x_table').value === '' ? 0 : document.getElementById(word_patterns_in_ids + '_x_table').value
+    let y_table = document.getElementById(word_patterns_in_ids + '_y_table').value === '' ? 0 : document.getElementById(word_patterns_in_ids + '_y_table').value
+    let x_logo = document.getElementById(word_patterns_in_ids + '_x_logo').value === '' ? 0 : document.getElementById(word_patterns_in_ids + '_x_logo').value
+    let y_logo = document.getElementById(word_patterns_in_ids + '_y_logo').value === '' ? 0 : document.getElementById(word_patterns_in_ids + '_y_logo').value
+    let names_files = ReturnListNameFilesInDropZone(value_data_name_file)
+    let id_file_selected = GetIdSelectedMotorForca(tipo_tipico)
+    pasta_destino = BuscaPastaDestino(tipo_tipico)
+
+        return {
+            'names_files': names_files,
+            'x_rodape': x_rodape,
+            'y_rodape': y_rodape,
+            'x_table': x_table,
+            'y_table': y_table,
+            'x_logo': x_logo,
+            'y_logo': y_logo,
+            'key_form_data': key_in_form_data,
+            'pasta_destino': pasta_destino,
+            'id_file_selected': id_file_selected,
+            'tipo_tipico': tipo_tipico
+        }
+
+
+}
+
+function BuscaPastaDestino(tipo_tipico) {
+debugger;
+    if (tipo_tipico === 'SUPORTE'){
+        pasta_destino = 'SUPORTES EQUIPAMENTO'
+        return pasta_destino
+    }
+    else if (tipo_tipico === 'MOTOR'){
+        pasta_destino = 'MOTORES'
+        return pasta_destino
+    }
+    else if (tipo_tipico === 'FIXACAO'){
+        pasta_destino = 'FIXACAO INFRA'
+        return pasta_destino
+    }
+    else if (tipo_tipico === 'FIX LEITO'){
+        pasta_destino = 'FIXACAO LEITO'
+        return pasta_destino
+    } else if (tipo_tipico === 'DERIVACAO'){
+        pasta_destino = 'DERIVACOES'
+        return pasta_destino
+    } else if (tipo_tipico === 'ACESSORIO'){
+        pasta_destino = 'ACESSORIO MOTORES'
+        return pasta_destino
+    }
+}
+
+function DropArquivosForcaControle(tipo_tipico, dwg_image, file_drop=null){
+    let ids_elements
+    if(tipo_tipico === 'SUPORTE'){
+        ids_elements = {'input': 'arquivo_dwg_suporte_forca', 'forms_file': 'forms_files_suporte_forca', 'key_form_data': 'FilesSuporteForca', 'content_files': 'content_files_suporte_forca', 'value_data_name_file': 'name_file_suporte_forca'}
+    } else if(tipo_tipico === 'MOTOR'){
+        ids_elements = {'input': 'arquivo_dwg_motor_forca', 'forms_file': 'forms_files_motor_forca', 'key_form_data': 'FilesMotorForca', 'content_files': 'content_files_motor_forca', 'value_data_name_file': 'name_file_motor_forca'}
+    } else if(tipo_tipico === 'FIXACAO'){
+        ids_elements = {'input': 'arquivo_dwg_fixacao_forca', 'forms_file': 'forms_files_fixacao_forca', 'key_form_data': 'FilesFixacaoForca', 'content_files': 'content_files_fixacao_forca', 'value_data_name_file': 'name_file_fixacao_forca'}
+    } else if(tipo_tipico === 'DERIVACAO'){
+        ids_elements = {'input': 'arquivo_dwg_derivacao_forca', 'forms_file': 'forms_files_derivacao_forca', 'key_form_data': 'FilesDerivacaoForca', 'content_files': 'content_files_derivacao_forca', 'value_data_name_file': 'name_file_derivacao_forca'}
+    } else if(tipo_tipico === 'ACESSORIO'){
+        ids_elements = {'input': 'arquivo_dwg_acessorio_forca', 'forms_file': 'forms_files_acessorio_forca', 'key_form_data': 'FilesAcessorioForca', 'content_files': 'content_files_acessorio_forca', 'value_data_name_file': 'name_file_acessorio_forca'}
+    } else if(tipo_tipico === 'FIX LEITO'){
+        ids_elements = {'input': 'arquivo_dwg_fixleito_forca', 'forms_file': 'forms_files_fixleito_forca', 'key_form_data': 'FilesFixleitoForca', 'content_files': 'content_files_fixleito_forca', 'value_data_name_file': 'name_file_fixleito_forca'}
+    }
+    let form_file = document.getElementById(ids_elements['forms_file']);
+    let input_file = document.getElementById(ids_elements['input']);
+    let element_content_files = document.getElementById(ids_elements['content_files'])
+    let content_element_content = ``
+    let files = file_drop === null ? input_file.files : file_drop.files
+    debugger;
+    let id_selected = GetIdSelectedMotorForca(tipo_tipico)
+    let error_file;
+    let name_file_splited;
+    let extension ;
+    let list_files_error = []
+
+    for (let i = 0; i <files.length;i++){
+        let file = files[i]
+        error_file = false
+        name_file_splited = file.name.split('.')
+        extension = name_file_splited[name_file_splited.length - 1]
+        extension = extension.toUpperCase()
+        if(extension !== 'DWG'){
+            error_file = true
+        }
+        if(id_selected === null){
+
+        }
+        if(!error_file) {
+            let str_file_html = `
+                                <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12 mx-auto input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown hover_dwgs_gerenciar_tipicos mb-2">
+                                    <div class="input-group-prepend my-auto px-1">
+                                        <img class="imgdwg" src="${dwg_image}">
+                                    </div>
+                                    <span type="text" title="${file.name}" class="col border-0 input-group-text bg-white text-truncate" data-name-file="${ids_elements['value_data_name_file']}">${file.name}</span>
+                                    <div class="input-group-append">
+                                        <button class="btn btn-outline-danger rounded-pill px-2 my-1 mb-2 border-0" type="button">
+                                            <i class="fas fa-times-circle fa-lg" onclick="DeleteFileInLstFilesTalasChumbs(this)"></i>
+                                        </button>
+                                    </div>
+                                </div>`
+            if(id_selected === null){
+                content_element_content += str_file_html
+                FilesTalasChumbs.append(ids_elements['key_form_data'], file)
+                form_file.hidden = false
+            }
+            else{
+                if(i === files.length - 1){
+                    content_element_content += str_file_html
+                    FilesTalasChumbs.append(ids_elements['key_form_data'], file)
+                }
+            }
+
+        }
+        else{
+            if(id_selected === null){
+                list_files_error.push(file.name)
+            }
+            else{
+                if(i === files.length - 1){
+                    list_files_error.push(file.name)
+                }
+            }
+
+        }
+    }
+    if(list_files_error.length > 0){
+        return SwitchAlertCT('Arquivo(s) inválido(s): ' + list_files_error.join(', '), true)
+    }
+    else{
+        element_content_files.innerHTML = content_element_content
+    }
+}
+
+function GetIdSelectedMotorForca(tipo_tipico){
+    let id_input
+    if(tipo_tipico === 'SUPORTE'){
+        id_input = 'suporte_forca_exists_selected'
+    } else if(tipo_tipico === 'MOTOR'){
+        id_input = 'motor_forca_exists_selected'
+    } else if(tipo_tipico === 'DERIVACAO'){
+        id_input = 'derivacao_forca_exists_selected'
+    } else if(tipo_tipico === 'ACESSORIO'){
+        id_input = 'acessorio_forca_exists_selected'
+    } else if(tipo_tipico === 'FIXACAO'){
+        id_input = 'fixacao_forca_exists_selected'
+    } else if(tipo_tipico === 'FIX LEITO'){
+        id_input = 'fixleito_forca_exists_selected'
+    }
+    return document.getElementById(id_input).value === '' ? null : document.getElementById(id_input).value
+}
+
+function ReturnKeyInFormDataForca(tipo_tipico){
+    if(tipo_tipico === 'SUPORTE'){
+        return 'FilesSuporteForca'
+    } else if(tipo_tipico === 'MOTOR'){
+        return 'FilesMotorForca'
+    } else if(tipo_tipico === 'FIXACAO'){
+        return 'FilesFixacaoForca'
+    } else if(tipo_tipico === 'DERIVACAO'){
+        return 'FilesDerivacaoForca'
+    } else if(tipo_tipico === 'ACESSORIO'){
+        return 'FilesAcessorioForca'
+    } else if(tipo_tipico === 'FIX LEITO'){
+        return 'FilesFixleitoForca'
+    }
+}
+
+function ReturnIdContainerForca(tipo_tipico){
+    if(tipo_tipico === 'MOTOR'){
+        return 'content_alimentacao_equips'
+    } else if(tipo_tipico === 'SUPORTE'){
+        return 'content_suporte_forca'
+    } else if(tipo_tipico === 'FIXACAO'){
+        return 'content_fixacao_forca'
+    } else if(tipo_tipico === 'DERIVACAO'){
+        return 'content_derivacao_forca'
+    } else if(tipo_tipico === 'ACESSORIO'){
+        return 'content_acessorio_forca'
+    }
+}
+
+function DeleteFileTipicoForcaExists(id){
+    $.ajax({
+        type: "DELETE",
+        headers: {'X-CSRFToken': csrftoken},
+        url: "/app/eletrica/GerenciarTipicos/GtTemplatesForca/" + id + "/",
+        dataType: 'json',
+        data: {},
+        success: function (data) {
+            SwitchAlertGt(data['return'])
+            localStorage.setItem("screen_load", ReturnIdContainerForca(data['tipo']))
+            document.querySelectorAll('.swal-button.swal-button--confirm')[0].onclick = FecharModalReturnDeleteTemplate
+        },
+        failure: function (error) {
+        },
+    });
+}
+var FilesInsercaoBlocos = new FormData()
+async function DeletaTipicoForca(id, nome_tipico) {
+  const resposta = await AlertaConfirmacao(`Deseja deletar o detalhe típico ${nome_tipico}?`);
+  if (resposta) {
+    DeleteFileTipicoForcaExists(id);
+  }
+}
+
+function AlertaConfirmacao(text_swal) {
+  return swal({
+    icon: 'warning',
+    buttons: {
+      confirm: {
+        text: "Sim",
+        value: true,
+        className: "swal-button swal-button--confirm bg-danger"
+      },
+      cancel: "Não",
+    },
+    content: {
+      element: "span",
+      attributes: {
+        innerHTML: text_swal,
+      },
+    },
+  }).then((value) => value);
+}
+
+function ShowImgBloco(tipo_bloco) {
+    if (document.getElementById(`status_${tipo_bloco}`).innerText === 'Não cadastrado') {
+    document.getElementById("box_dimencao_bloco").setAttribute("hidden", true);
+    document.getElementById("box_posicao_bloco").setAttribute("hidden", true);
+    document.getElementById('img_dwg_template_bloco').src = ''; // Se você quiser limpar a imagem
+    return;
+    }
+    $.ajax({
+        type: "GET",
+        url: "/app/eletrica/GerenciarTipicos/TemplatesBlocos/",
+        dataType: 'json',
+        data: {'TIPO BLOCO': tipo_bloco},
+        success: function (data) {
+            document.getElementById('img_dwg_template_bloco').src = `data:image/png;base64,${data['img']}`
+            document.getElementById("box_dimencao_bloco").removeAttribute("hidden");
+            document.getElementById('comprimento_bloco').value = data['medidas']['comprimento']
+            document.getElementById('altura_bloco').value = data['medidas']['altura']
+            document.getElementById("box_posicao_bloco").removeAttribute("hidden");
+            document.getElementById('insercao_x_bloco').value = data['medidas']['insercao_x']
+            document.getElementById('insercao_y_bloco').value = data['medidas']['insercao_y']
+        },
+        failure: function (error) {
+        },
+    });
+}
+
+
+function StatusBlocos() {
+    $.ajax({
+        type: "GET",
+        url: "/app/eletrica/GerenciarTipicos/StatusBlocos/",
+        dataType: 'json',
+        success: function (data) {
+            for(let cadastrado of data['LISTA CADASTRADOS']) {
+                document.getElementById(`status_${cadastrado}`).innerText = 'Cadastrado';
+                document.getElementById(`status_${cadastrado}`).classList.remove("ms-auto", "text-danger");
+                document.getElementById(`status_${cadastrado}`).classList.add("ms-auto", "text-success");
+            }
+        },
+    });
+}
+
+function DropArquivosBlocos(dwg_image, file_drop=null){
+    id_selected = 'teste'
+    let ids_elements
+        ids_elements = {'input': 'arquivo_dwg_insercao_blocos', 'forms_file': 'forms_files_insercao_blocos', 'key_form_data': 'FilesInsercaoBlocos', 'content_files': 'content_files_insercao_blocos', 'value_data_name_file': 'name_file_insercao_blocos'}
+
+
+    let input_file = document.getElementById('arquivo_dwg_insercao_blocos');
+    let element_content_files = document.getElementById('content_files_insercao_blocos')
+    let content_element_content = ``
+    let files = file_drop === null ? input_file.files : file_drop.files
+    //let id_selected = GetIdSelectedMotorForca(tipo_tipico)
+    let error_file;
+    let name_file_splited;
+    let extension ;
+    let list_files_error = []
+
+    for (let i = 0; i <files.length;i++){
+        let file = files[i]
+        error_file = false
+        name_file_splited = file.name.split('.')
+        extension = name_file_splited[name_file_splited.length - 1]
+        extension = extension.toUpperCase()
+        if(extension !== 'DWG'){
+            error_file = true
+        }
+
+        if(!error_file) {
+            let str_file_html = `
+                                <div class="col-xs-7 col-sm-7 col-md-7 col-lg-7 mx-auto input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown hover_dwgs_gerenciar_tipicos mb-2">
+                                    <div class="input-group-prepend my-auto px-1">
+                                        <img class="imgdwg" src="${dwg_image}">
+                                    </div>
+                                    <span type="text" title="${file.name}" class="col border-0 input-group-text bg-white text-truncate" data-name-file="${ids_elements['value_data_name_file']}">${file.name}</span>
+                                    <div class="input-group-append">
+                                        <button class="btn btn-outline-danger rounded-pill px-2 my-1 mb-2 border-0" type="button">
+                                            <i class="fas fa-times-circle fa-lg" onclick="DeleteFileInLstFilesTalasChumbs(this)"></i>
+                                        </button>
+                                    </div>
+                                </div>`
+            if(id_selected != null){
+                content_element_content = str_file_html
+                debugger;
+                FilesInsercaoBlocos.append(ids_elements['key_form_data'], file)
+                //form_file.hidden = false
+            }
+
+
+        }
+        else{
+            if(id_selected === null){
+                list_files_error.push(file.name)
+            }
+            else{
+                if(i === files.length - 1){
+                    list_files_error.push(file.name)
+                }
+            }
+
+        }
+    }
+    if(list_files_error.length > 0){
+        return SwitchAlertCT('Arquivo(s) inválido(s): ' + list_files_error.join(', '), true)
+    }
+    else{
+        element_content_files.innerHTML = content_element_content
+        document.getElementById('box_dimencao_bloco').hidden = false
+        document.getElementById('box_posicao_bloco').hidden = false
+    }
+}
+
+function selecionarItem(elemento) {
+    // Remove o estilo de seleção de todos os itens
+    document.querySelectorAll(".list-group-item").forEach(item => {
+        item.style.border = "";
+        item.style.backgroundColor = "";
+    });
+
+    // Aplica o estilo de seleção ao elemento clicado
+    elemento.style.border = "2px solid blue";
+    elemento.style.backgroundColor = "#e0f7fa";
+    document.getElementById('img_dwg_template_bloco').src = '';
+    document.getElementById('content_files_insercao_blocos').innerHTML = ''
+    document.getElementById('box_dimencao_bloco').hidden = false
+    document.getElementById('box_posicao_bloco').hidden = false
+}
+
+function SalvarTemplateBloco() {
+    const cardSelecionado = Array.from(document.querySelectorAll(".list-group-item"))
+        .find(item => item.style.border === "2px solid blue");
+    // Verifica se algum card foi selecionado
+    if (!cardSelecionado) {
+        return SwitchAlertGt('Selecione qual bloco deseja cadastrar!', true)
+    }
+
+
+    // Seleciona o span com id que começa com 'nome_' e obtém a chave do id
+    const spanId = cardSelecionado.querySelector("span[id^='nome_']").id;
+    const chaveId = spanId.replace('nome_', '');
+     console.log(chaveId)// Remove o prefixo 'nome_' para obter apenas a chave
+
+    // Verifica se os cards estão aparecendo
+    const boxDimensao = document.getElementById("box_dimencao_bloco");
+    const boxPosicao = document.getElementById("box_posicao_bloco");
+
+    if (boxDimensao.hidden && boxPosicao.hidden === true) {
+        return SwitchAlertGt('Selecione qual bloco deseja cadastrar!', true)
+    }
+
+     comprimento_bloco = document.getElementById('comprimento_bloco').value
+     altura_bloco = document.getElementById('altura_bloco').value
+     insercao_x_bloco = document.getElementById('insercao_x_bloco').value
+     insercao_y_bloco = document.getElementById('insercao_y_bloco').value
+     let names_files = ReturnListNameFilesInDropZone('name_file_insercao_blocos')
+     var infos_save = {'chaveId': chaveId, 'names_files': names_files, 'comprimento_bloco': comprimento_bloco, 'altura_bloco': altura_bloco, 'insercao_x_bloco': insercao_x_bloco, 'insercao_y_bloco': insercao_y_bloco, 'key_form_data': 'FilesInsercaoBlocos'}
+     if (infos_save['names_files'].length === 0) {
+        return SwitchAlertCT('Selecione o arquivo antes de continuar!', true)
+    }
+     FilesInsercaoBlocos.delete('datas_forms')
+     FilesInsercaoBlocos.append('datas_forms', JSON.stringify(infos_save))
+     $.ajax({
+        url: "/app/eletrica/GerenciarTipicos/TemplatesBlocos/", // Caminho do Ajax
+        type: "POST", // http method
+        headers:{'X-CSRFToken': csrftoken},
+        dataType: "json",
+        data: FilesInsercaoBlocos, // Envia form pela solicitação do POST
+        processData: false,
+        contentType: false,
+        success: function (data) {
+            $('#modal_load_celery').modal('show')
+            localStorage.setItem("screen_load", 'content_insercao')
+
+            InitProgressGerenciarTipicos(data['task_id'])
+            StatusBlocos()
+        },
+        error: function (xhr, status, error) {
+        console.error("Error: ", status, error);
+        console.error("Response: ", xhr.responseText);
+        return SwitchAlertGt('Algo deu errado! Verifique e tente novamente.', true)
+        }
+    })
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+    StatusBlocos()
+});
 
 NavMenuTipicos(localStorage.getItem("screen_load") !== null?localStorage.getItem("screen_load"):'content_insert_blocks')

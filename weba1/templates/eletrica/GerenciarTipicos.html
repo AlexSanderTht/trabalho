@@ -28,7 +28,7 @@
                   <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
-                    <ul class="nav nav-pills d-flex justify-content-end w-100">
+                    <ul class="nav nav-pills d-flex justify-content-center w-100">
                         <li class="nav-item">
                             <a class="nav-link rounded-4 active" id="nav_link_insert" href="#" onclick="NavMenuTipicos('content_insert_blocks', this.id)">Inserção</a>
                         </li>
@@ -43,13 +43,26 @@
                                 <li><a class="dropdown-item" onclick="NavMenuTipicos('content_bandeja_eletrocalhas', 'nav_link_sups_band')">Tipicos Band/Elet</a></li>
                             </ul>
                         </li>
+
+                        <li class="nav-item dropdown">
+                            <a class="nav-link rounded-4 dropdown-toggle" href="#" id="nav_link_forca_controle" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Alimentação de Cargas</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" onclick="NavMenuTipicos('content_acessorio_forca', 'nav_link_forca_controle')">Acessórios de motores</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="NavMenuTipicos('content_alimentacao_equips', 'nav_link_forca_controle')">Alimentação de motores</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="NavMenuTipicos('content_derivacao_forca', 'nav_link_forca_controle')">Derivações de saída</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="NavMenuTipicos('content_fixacao_forca', 'nav_link_forca_controle')">Fixação para eletrodutos</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="NavMenuTipicos('content_fixleito_forca', 'nav_link_forca_controle')">Fixação para leito</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="NavMenuTipicos('content_suporte_forca', 'nav_link_forca_controle')">Suportes para equipamentos</a></li>
+                            </ul>
+                        </li>
                     </ul>
                 </div>
               </div>
             </nav>
         </div>
         {% csrf_token %}
-        <div class="container-fluid w-auto" >
+
+        <div class="container-fluid w-auto " >
             <div class="row mx-0">
                 <div class="card-body shadow rounded-bottom-4 border">
                     {% include './GerenciarTipicosInsercao.html' %}
@@ -58,6 +71,13 @@
                     {% include './GerenciarTipicosTalas.html' %}
                     {% include './GerenciarTipicosChumbs.html' %}
                     {% include './GerenciarTipicosBandElet.html' %}
+                    {% include './GerenciarForcaControle.html' %}
+                    {% include './GerenciarFixacoesForca.html' %}
+                    {% include './GerenciarDerivacoesForca.html' %}
+                    {% include './GerenciarAcessoriosForca.html' %}
+                    {% include './GerenciarSuportesForca.html' %}
+                    {% include './GerenciarFixleitoForca.html' %}
+                    {% include './GerenciarInsercoes.html' %}
                 </div>
             </div>
         </div>

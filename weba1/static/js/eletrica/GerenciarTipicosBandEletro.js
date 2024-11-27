@@ -16,7 +16,7 @@
 // }
 //
 
-function DeleteFileDwgBandEletr(button_del, input_file, id_block){
+function DeleteFileDwgBandEletr(arrayDel){
      swal({
             title: "Você tem certeza?",
             text: "Não é possivel recuperar esse arquivo após a ação!",
@@ -33,12 +33,18 @@ function DeleteFileDwgBandEletr(button_del, input_file, id_block){
             }
          }).then((result)=>{
              if(result === 'SIM'){
-                 button_del.parentElement.parentElement.parentElement.remove()
-                 DeleteBlockBandEletr(id_block)
+                 DeleteBlockBandEletr(arrayDel)
              }
          }
      );
 
+}
+
+function deleteAllBandEleSelecteds(){
+    const allSelecteds = Array.from(document.getElementsByClassName('check_in_band_ele_exists')).filter(check=>check.checked).map(check=>{return check.value})
+    if(allSelecteds.length > 0){
+        DeleteFileDwgBandEletr(allSelecteds)
+    }
 }
 
 function ClearFilesBandEleDropzoneGt(){
@@ -107,22 +113,21 @@ function ShowDwgInScreenBandEletr(id_block){
     });
 }
 
-function DeleteBlockBandEletr(id_block){
+function DeleteBlockBandEletr(arrayIds){
     $.ajax({
-        type: "DELETE",
+        type: "GET",
         headers: {'X-CSRFToken': csrftoken},
-        url: "/app/eletrica/GerenciarTipicosBandEletro/ShowDwgInScreen/" + id_block + "/",
+        url: "/app/eletrica/GerenciarTipicosBandEletro/DeleteBandElet/",
         dataType: 'json',
-        data: {},
+        data: {'datas_front': JSON.stringify({
+                'idsBandEleDelete': arrayIds
+            })},
         success: function (data) {
+            SwitchAlertGt(data['return'])
             localStorage.setItem("screen_load", "template_tipicos_band_eletro")
-            swal({
-                text: data['return'],
-                icon: "success",
-                button: 'Fechar'
-            })
             $('div.swal-modal').addClass('bordas')
             $('button.swal-button').addClass('btn btn-primary px-5 rounded-pill')
+            changeCheckboxSelectAllChecks(false, 'check_in_band_ele_exists')
             $('button.swal-button').click(function() {
               window.location.reload()
             });
