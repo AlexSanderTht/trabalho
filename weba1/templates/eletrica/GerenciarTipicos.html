@@ -6,7 +6,9 @@
 {% block main %}
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 <link rel="stylesheet" href="{% static 'bootstrap-5.3.3-dist/css/bootstrap.css' %}"/>
-
+<link rel="stylesheet" href="{% static 'bootstrap-5.3.3-dist/css/bootstrap.min.css' %}"/>
+<script src="{% static 'bootstrap-5.3.3-dist/js/bootstrap.bundle.js' %}"></script>
+<script src="{% static 'bootstrap-5.3.3-dist/js/bootstrap.js' %}"></script>
 <style>
     a.nav-link.active{
         color: white !important;
@@ -26,29 +28,20 @@
                   <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
-                    <ul class="nav nav-pills nav-fill w-100">
+                    <ul class="nav nav-pills d-flex justify-content-end w-100">
                         <li class="nav-item">
-                            <a class="nav-link rounded-4 active" id="content_insert_blocks_nav" href="#" onclick="NavMenuTipicos('content_insert_blocks')">Inserção</a>
+                            <a class="nav-link rounded-4 active" id="nav_link_insert" href="#" onclick="NavMenuTipicos('content_insert_blocks', this.id)">Inserção</a>
                         </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link rounded-4" id="content_templates_nav" href="#" onclick="NavMenuTipicos('content_templates')">Templates</a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link rounded-4" id="template_tipicos_band_eletro_nav" href="#" onclick="NavMenuTipicos('template_tipicos_band_eletro')">Bandeja/Eletrocalha</a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link rounded-4" id="content_talas_nav" href="#" onclick="NavMenuTipicos('content_talas')">Talas</a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link rounded-4" id="content_chumbs_nav" href="#" onclick="NavMenuTipicos('content_chumbs')">Chumbador</a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link rounded-4" id="content_bandeja_eletrocalhas_nav" href="#" onclick="NavMenuTipicos('content_bandeja_eletrocalhas')">Tipicos Band/Elet</a>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link rounded-4 dropdown-toggle" id="nav_link_sups_band" data-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false">Suportes e Bandejas</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" onclick="NavMenuTipicos('content_templates', 'nav_link_sups_band')">Templates</a></li>
+                                <li><a class="dropdown-item" onclick="NavMenuTipicos('template_tipicos_band_eletro', 'nav_link_sups_band')">Bandeja/Eletrocalha</a></li>
+                                <li><a class="dropdown-item" onclick="NavMenuTipicos('content_talas', 'nav_link_sups_band')">Talas</a></li>
+                                <li><a class="dropdown-item" onclick="NavMenuTipicos('content_chumbs', 'nav_link_sups_band')">Chumbador</a></li>
+                                <li><a class="dropdown-item" onclick="NavMenuTipicos('content_bandeja_eletrocalhas', 'nav_link_sups_band')">Tipicos Band/Elet</a></li>
+                            </ul>
                         </li>
                     </ul>
                 </div>
@@ -73,7 +66,7 @@
 
 {% include './ModalLoadCelery.html' %}
 <script src="{% static 'js/eletrica/GerenciarTipicos.js' %}"></script>
-<script src="{% static 'bootstrap-5.3.3-dist/js/bootstrap.js' %}"></script>
+
 {% endblock %}
 
 <script>

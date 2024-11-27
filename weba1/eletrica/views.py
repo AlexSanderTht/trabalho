@@ -2409,10 +2409,15 @@ class ShowDwgInScreenBandElet(View):
         except:
             return JsonResponse({'dwg': empty_img})
 
-    def delete(self, request, id_block):
-        ObjBlock = TbBlocksTipicosBandElet.objects.get(pk=id_block)
-        ObjBlock.delete()
-        return JsonResponse({'return': f'Bloco removido!!'})
+
+class DeleteBandElet(View):
+
+    def get(self, request):
+        datas_front = loads(request.GET.get('datas_front'))
+        queryset_delete = TbBlocksTipicosBandElet.objects.filter(tb_block_tip_be_id__in=datas_front['idsBandEleDelete'])
+        names_band_ele_del = [ObjBandEle.tb_block_tip_be_name for ObjBandEle in queryset_delete]
+        queryset_delete.delete()
+        return JsonResponse({'return': f"Removidos: {', '.join(names_band_ele_del)}"})
 
 
 class ControleTipicos(View):
@@ -4297,6 +4302,16 @@ class GTFilesDwgsTalasChumbs(View):
         name_file = ospath.basename(ObjTalasChumbs.tb_gt_ftc_dir_dwg)
         ObjTalasChumbs.delete()
         return JsonResponse({'return': f'Arquivo {name_file} de {tipo} removido!!', 'tipo': tipo})
+
+
+class DeleteTalasChumbs(View):
+
+    def get(self, request):
+        datas_front = loads(request.GET.get('datas_front'))
+        queryset_del = TbGtFilesTalasChumb.objects.filter(tb_gt_ftc_id__in=datas_front['arrayIds'])
+        names = [os.path.basename(ObjTalaChumbs.tb_gt_ftc_dir_dwg) for ObjTalaChumbs in queryset_del]
+        queryset_del.delete()
+        return JsonResponse({'return': f"Removidos: {', '.join(names)}"})
 
 
 class ListaMateriaisPlanoDeCorte(View):

@@ -1384,21 +1384,33 @@ input:checked + .slider_switch:before {
 }
 #template_tipicos_band_eletro{
     display: flex ;
-    height: 750px;
+    height: 810px;
+    max-height: 810px;
+    overflow-y: auto;
 }
 
-#band_ele_forms_file{
+#content_talas{
+    display: flex ;
+    height: 810px;
+    max-height: 810px;
+    overflow-y: auto;
+}
 
-background: linear-gradient(to right, rgb(252, 74, 26), rgb(247, 183, 51));
+#content_chumbs{
+    display: flex;
+    height: 810px;
+    max-height: 810px;
+    overflow-y: auto;
+}
+
+#content_bandeja_eletrocalhas{
+    display: flex ;
+    height: 810px;
+    max-height: 810px;
+    overflow-y: auto;
 }
 
 #element_file{
- background: linear-gradient(to right, rgb(252, 74, 26), rgb(247, 183, 51));}
-#forms_files_talas{
- background: linear-gradient(to right, rgb(252, 74, 26), rgb(247, 183, 51));
-}#forms_files_chumbs{
- background: linear-gradient(to right, rgb(252, 74, 26), rgb(247, 183, 51));
-}#forms_files_band_elet{
  background: linear-gradient(to right, rgb(252, 74, 26), rgb(247, 183, 51));
 }
 

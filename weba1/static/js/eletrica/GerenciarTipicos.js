@@ -150,8 +150,9 @@ function InitProgressGerenciarTipicos(task_id){
 }
 
 
-function NavMenuTipicos(id_show){
-    let all_ids = ['content_insert_blocks', 'content_templates', 'template_tipicos_band_eletro', 'content_talas', 'content_chumbs', 'content_bandeja_eletrocalhas']
+function NavMenuTipicos(id_show, id_active){
+    const all_ids = ['content_insert_blocks', 'content_templates', 'template_tipicos_band_eletro', 'content_talas', 'content_chumbs', 'content_bandeja_eletrocalhas']
+    const idsActive = ['nav_link_insert', 'nav_link_sups_band']
     if(id_show === 'content_templates'){
         document.getElementById('div_all_templates').hidden = false
     }else{
@@ -159,11 +160,15 @@ function NavMenuTipicos(id_show){
     }
     for (let i = 0; i <all_ids.length;i++){
         document.getElementById(all_ids[i]).hidden = !(all_ids[i] === id_show)
-        if(all_ids[i] === id_show){
-            $('#' + all_ids[i] + '_nav').addClass('active')
+
+    }
+
+    for (let i = 0; i <idsActive.length;i++){
+        if(idsActive[i] === id_active){
+            $('#' + idsActive[i]).addClass('active')
         }
         else{
-            $('#' + all_ids[i] + '_nav').removeClass('active')
+            $('#' + idsActive[i]).removeClass('active')
         }
     }
 }
@@ -681,8 +686,8 @@ async function ClickTemplatesSaveGt(id_template){
     });
 }
 
-function changeCheckboxSelectAllTemplates(checked){
-    const allTemplatesExists = document.getElementsByClassName('check_in_templates_exists')
+function changeCheckboxSelectAllChecks(checked, classQuerySelector){
+    const allTemplatesExists = document.getElementsByClassName(classQuerySelector)
     for (let i = 0; i <allTemplatesExists.length;i++){
         let checkTemplate = allTemplatesExists[i]
         checkTemplate.checked = checked
@@ -711,7 +716,7 @@ async function DeleteTemplateSaveGt(arrayIdsTemplates){
         success: function (data) {
             SwitchAlertGt(data['return'])
             localStorage.setItem("screen_load", "content_templates")
-            changeCheckboxSelectAllTemplates(false)
+            changeCheckboxSelectAllChecks(false, 'check_in_templates_exists')
             document.querySelectorAll('.swal-button.swal-button--confirm')[0].onclick = FecharModalReturnDeleteTemplate
         },
         failure: function (error) {
@@ -1149,22 +1154,67 @@ function ClearDropzoneTalasChumbs(talas_chumbs){
 
 }
 
-function DeleteFileTalasChumbsExists(id){
+function DeleteFileTalasChumbsExists(arrayIds, tipo){
     $.ajax({
-        type: "DELETE",
+        type: "GET",
         headers: {'X-CSRFToken': csrftoken},
-        url: "/app/eletrica/GerenciarTipicos/TalasChumbs/" + id + "/",
+        url: "/app/eletrica/GerenciarTipicos/DeleteTalasChumbs/",
         dataType: 'json',
-        data: {},
+        data: {'datas_front': JSON.stringify({'arrayIds': arrayIds})},
         success: function (data) {
             SwitchAlertGt(data['return'])
-            localStorage.setItem("screen_load", ReturnIdContainerTalasChumbs(data['tipo']))
+            changeCheckboxSelectAllChecks(false, returnClassInCheckbox(tipo))
+            localStorage.setItem("screen_load", ReturnIdContainerTalasChumbs(tipo))
             document.querySelectorAll('.swal-button.swal-button--confirm')[0].onclick = FecharModalReturnDeleteTemplate
         },
         failure: function (error) {
         },
     });
 }
+
+function clickBtnDelTalasChumbsSelecteds(tipo){
+    const idsDel = Array.from(document.getElementsByClassName(returnClassInCheckbox(tipo))).filter(check=>check.checked).map(check=>{return check.value})
+    if(idsDel.length > 0){
+        confirmDeleteTalasChumbs(idsDel, tipo)
+    }
+}
+
+function confirmDeleteTalasChumbs(arrayIds, tipo){
+    swal({
+            title: "Você tem certeza?",
+            text: "Não é possivel recuperar esse arquivo após a ação!",
+            type: "warning",
+            buttons:{
+                yes:{
+                    text: 'SIM',
+                    value: 'SIM'
+                },
+                no:{
+                    text: 'NÃO',
+                    value: 'NÃO'
+                }
+            }
+         }).then((result)=>{
+             if(result === 'SIM'){
+                 DeleteFileTalasChumbsExists(arrayIds, tipo)
+             }
+         }
+     );
+}
+
+function returnClassInCheckbox(tipo){
+    if(tipo === 'TALAS'){
+        return 'check_in_tala_exists'
+    }
+    else if(tipo === 'CHUMBADORES'){
+        return 'check_in_chumbs_exists'
+    }
+    else{
+        return 'check_in_band_elet_exists'
+    }
+}
+
+
 
 function ReturnIdContainerTalasChumbs(talas_chumbs){
     
