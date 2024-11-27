@@ -78,7 +78,7 @@ CORS_ORIGIN_WHITELIST = tuple([f'http://{item}:8000' if not('fer' in item) else 
 INSTALLED_APPS = [
     # 'media.apps.MediaConfig'
     # 'civil.apps.MediaConfig',
-    "daphne",
+    #"daphne",
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
