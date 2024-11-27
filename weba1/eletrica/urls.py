@@ -178,6 +178,7 @@ urlpatterns = [
     path('GerenciarTipicos/TemplatesBlocos/', TemplatesBlocos.as_view(), name='TemplatesBlocos'),
     path('GerenciarTipicos/StatusBlocos/', StatusBlocos.as_view(), name='StatusBlocos'),
     path('GerenciarTipicos/TemplateDwgImage/<int:id_template>/', GerarTipicosTemplates.as_view(), name='TemplateDwgImage'),
+    path('GerenciarTipicos/DeleteTemplatesExists/', DeleteTemplates.as_view(), name='DeleteTemplates'),
     path('GerenciarTipicos/DatasTemplateSelectedGt/<int:id_template>/', DatasTemplateSelectedGt.as_view(), name='DatasTemplateSelectedGt'),
     path('GerenciarTipicos/AllSusGerenciarTipicosGrupos/', AllSusGerenciarTipicosGrupos.as_view(), name='AllSusGerenciarTipicosGrupos'),
     path('GerenciarTipicos/MaterialFromTipicosGrupos/<int:id_grupo>/', MateriaisFromGrupos.as_view(), name='MaterialFromTipicosGrupos'),

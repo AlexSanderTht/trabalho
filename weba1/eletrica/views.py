@@ -3458,6 +3458,18 @@ class GerarTipicosTemplates(View):
         return JsonResponse({'return': f'Template {name_template} removido!!'})
 
 
+class DeleteTemplates(View):
+
+    def get(self, request):
+        datas_front = loads(request.GET.get('datas_front'))
+        queryset_templates_delete = TbGtTemplates.objects.filter(tb_gt_tem_id__in=datas_front['idsTemplatesDelete'])
+        list_names_templates_del = []
+        for ObjTemplate in queryset_templates_delete:
+            list_names_templates_del.append(ObjTemplate.tb_gt_tem_tipico)
+            ObjTemplate.delete()
+        return JsonResponse({'return': f"Templates removidos: {', '.join(list_names_templates_del)}"})
+
+
 class DatasTemplateSelectedGt(View):
 
     def get(self, request, id_template):

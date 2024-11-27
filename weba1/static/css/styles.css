@@ -821,6 +821,7 @@ th{
 
 .muda_cursor_hover:hover {
     cursor: pointer;
+    opacity: 0.5;
 }
 .switch_btn {
     position: relative;
@@ -1267,7 +1268,8 @@ input:checked + .slider_switch:before {
     transition: all 0.3s ease-in-out;
 }
 .list-group-item:hover{
-    transform: scaleX(1.1);
+    opacity: 0.5;
+    /*background-color: black;*/
 }
 .excluir{
     opacity: 0;
@@ -1392,9 +1394,7 @@ background: linear-gradient(to right, rgb(252, 74, 26), rgb(247, 183, 51));
 
 #element_file{
  background: linear-gradient(to right, rgb(252, 74, 26), rgb(247, 183, 51));}
-#filetemplate{
- background: linear-gradient(to right, rgb(252, 74, 26), rgb(247, 183, 51));
-}#forms_files_talas{
+#forms_files_talas{
  background: linear-gradient(to right, rgb(252, 74, 26), rgb(247, 183, 51));
 }#forms_files_chumbs{
  background: linear-gradient(to right, rgb(252, 74, 26), rgb(247, 183, 51));
@@ -1404,7 +1404,9 @@ background: linear-gradient(to right, rgb(252, 74, 26), rgb(247, 183, 51));
 
 #content_templates{
     display: flex ;
-    height: 750px;
+    height: 810px;
+    max-height: 810px;
+    overflow-y: auto;
 }
 
 .imgdwg{
@@ -1413,6 +1415,8 @@ background: linear-gradient(to right, rgb(252, 74, 26), rgb(247, 183, 51));
 #content_insert_blocks{
     display: flex ;
     height: 810px;
+    max-height: 810px;
+    overflow-y: auto;
 }
 
 .estl_modal{
@@ -1662,3 +1666,8 @@ border: transparent;
     opacity: 0.6;
     cursor: pointer;
 }
+
+.w-95{
+    width: 95%;
+}
+
