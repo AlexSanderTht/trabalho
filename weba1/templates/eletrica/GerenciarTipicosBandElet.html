@@ -26,24 +26,26 @@
                     <div class="row mt-1 d-flex justify-content-around">
                         <div class="col-3 bg-secondary radius_10 mb-1">
                             <div class="col-12 text-center">
-                                Coordenadas Rodapé
+                                Coordenadas Rodapé <i class="fa-solid fa-sort muda_cursor_hover" onclick="HideShowMedidas(['band_elet_medidas_logo', 'band_elet_medidas_circulo', 'band_elet_medidas_rodape'])"></i>
                             </div>
 
-                            <div class="row col-12">
-                                <div class="col-3">
-                                    <label>X:</label>
+                            <div class="container-fluid p-0" id="band_elet_medidas_rodape" hidden>
+                                <div class="row col-12">
+                                    <div class="col-3">
+                                        <label>X:</label>
+                                    </div>
+                                    <div class="col-9">
+                                        <input class="form-control form-control-sm" type="number" id="band_elet_x_footer" value="25">
+                                    </div>
                                 </div>
-                                <div class="col-9">
-                                    <input class="form-control form-control-sm" type="number" id="band_elet_x_footer" value="25">
-                                </div>
-                            </div>
 
-                            <div class="row col-12 mb-2">
-                                <div class="col-3">
-                                    <label>Y:</label>
-                                </div>
-                                <div class="col-9">
-                                    <input class="form-control form-control-sm" type="number" id="band_elet_y_footer" value="14">
+                                <div class="row col-12 mb-2">
+                                    <div class="col-3">
+                                        <label>Y:</label>
+                                    </div>
+                                    <div class="col-9">
+                                        <input class="form-control form-control-sm" type="number" id="band_elet_y_footer" value="14">
+                                    </div>
                                 </div>
                             </div>
 
@@ -51,46 +53,52 @@
 
                         <div class="col-3 bg-secondary radius_10 mb-1">
                             <div class="col-12 text-center">
-                                Coordenadas dos Circulos
-                            </div>
-                            <div class="row col-12">
-                                <div class="col-3">
-                                    <label>X:</label>
-                                </div>
-                                <div class="col-9">
-                                    <input class="form-control form-control-sm" type="number" id="band_elet_x_table" value="140">
-                                </div>
+                                Coordenadas dos Circulos <i class="fa-solid fa-sort muda_cursor_hover" onclick="HideShowMedidas(['band_elet_medidas_logo', 'band_elet_medidas_circulo', 'band_elet_medidas_rodape'])"></i>
                             </div>
 
-                            <div class="row col-12 mb-2">
-                                <div class="col-3">
-                                    <label>Y:</label>
+                            <div class="container-fluid p-0" id="band_elet_medidas_circulo" hidden>
+                                <div class="row col-12">
+                                    <div class="col-3">
+                                        <label>X:</label>
+                                    </div>
+                                    <div class="col-9">
+                                        <input class="form-control form-control-sm" type="number" id="band_elet_x_table" value="140">
+                                    </div>
                                 </div>
-                                <div class="col-9">
-                                    <input class="form-control form-control-sm" type="number" id="band_elet_y_table" value="250">
+
+                                <div class="row col-12 mb-2">
+                                    <div class="col-3">
+                                        <label>Y:</label>
+                                    </div>
+                                    <div class="col-9">
+                                        <input class="form-control form-control-sm" type="number" id="band_elet_y_table" value="250">
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
                         <div class="col-3 bg-secondary radius_10 mb-1">
                             <div class="col-12 text-center">
-                                Medidas Logo
-                            </div>
-                            <div class="row col-12">
-                                <div class="col-3">
-                                    <label>X:</label>
-                                </div>
-                                <div class="col-9">
-                                    <input class="form-control form-control-sm" type="number" id="band_elet_x_logo" value="25">
-                                </div>
+                                Medidas Logo <i class="fa-solid fa-sort muda_cursor_hover" onclick="HideShowMedidas(['band_elet_medidas_logo', 'band_elet_medidas_circulo', 'band_elet_medidas_rodape'])"></i>
                             </div>
 
-                            <div class="row col-12 mb-2">
-                                <div class="col-3">
-                                    <label>Y:</label>
+                            <div class="container-fluid p-0" id="band_elet_medidas_logo" hidden>
+                                <div class="row col-12">
+                                    <div class="col-3">
+                                        <label>X:</label>
+                                    </div>
+                                    <div class="col-9">
+                                        <input class="form-control form-control-sm" type="number" id="band_elet_x_logo" value="25">
+                                    </div>
                                 </div>
-                                <div class="col-9">
-                                    <input class="form-control form-control-sm" type="number" id="band_elet_y_logo" value="269.5">
+
+                                <div class="row col-12 mb-2">
+                                    <div class="col-3">
+                                        <label>Y:</label>
+                                    </div>
+                                    <div class="col-9">
+                                        <input class="form-control form-control-sm" type="number" id="band_elet_y_logo" value="269.5">
+                                    </div>
                                 </div>
                             </div>
                         </div>
