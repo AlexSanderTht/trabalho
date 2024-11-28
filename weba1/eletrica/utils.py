@@ -1361,7 +1361,8 @@ def export_plan(self, os_num, area, debug=False):
     :return: str() retorna os valores
     """
     TbOs = TbOsProjeto.objects.get(tb_os_p_num=os_num)
-    list_tags_equips = [i.tb_eq_sub_area_tag for i in TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=TbOs)]
+    list_tags_equips = [i.tb_eq_sub_area_tag for i in TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=TbOs,
+                                                                                    tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_nome=area)]
     map_to_fill = list()
     # criando a parte do mapa para ser preenchido as informações de OS
     map_to_fill.append({key_row: row_plan_carga_os, key_column: column_plan_carga_os, key_value: [TbOs.tb_os_p_num]})
