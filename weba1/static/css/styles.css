@@ -1469,8 +1469,8 @@ input:checked + .slider_switch:before {
   height: 40px;
 }
 .efeitbote:hover{
-background-color: #ff9320;
-transition: 0.1s;
+    background-color: #ff9320;
+    transition: 0.1s;
 }
 
 .input-a1style{

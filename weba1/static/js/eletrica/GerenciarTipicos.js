@@ -1240,8 +1240,7 @@ function FilterFilesExistsTalasChumbs(id_content_files, value_input){
     }
 }
 
-function HideShowMedidas(){
-    let list_ids_containers_medidas = ['templates_medidas_rodape', 'templates_medidas_table', 'templates_medidas_logo']
+function HideShowMedidas(list_ids_containers_medidas){
     for (let i = 0; i <list_ids_containers_medidas.length;i++){
         document.getElementById(list_ids_containers_medidas[i]).hidden = !document.getElementById(list_ids_containers_medidas[i]).hidden
     }
