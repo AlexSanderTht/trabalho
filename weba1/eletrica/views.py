@@ -2340,7 +2340,7 @@ class GerenciarTipicos(View):
         for ObjTalaChumbs in TbGtFilesTalasChumb.objects.all():
             context[ObjTalaChumbs.tb_gt_ftc_tipo][ObjTalaChumbs.pk] = ospath.basename(ObjTalaChumbs.tb_gt_ftc_dir_dwg)
         for ObjGp in TbGerenciarTipicosGrupos.objects.filter(~Q(tb_gt_gp_tipo_grupo='TALAS')):
-            context['GRUPOS_TEMPLATES'][ObjGp.pk] = ObjGp.tb_gt_gp_nome + f' - (Tipo: {ObjGp.tb_gt_gp_tipo_grupo})'
+            context['GRUPOS_TEMPLATES'][ObjGp.pk] = ObjGp.tb_gt_gp_nome + f' - (Tipo: {"MULTIPLICADOR" if ObjGp.tb_gt_gp_tipo_grupo == "NORMAL" else ObjGp.tb_gt_gp_tipo_grupo})'
         for ObjGp in TbGerenciarTipicosGrupos.objects.filter(tb_gt_gp_tipo_grupo='TALAS'):
             context['GRUPOS_TEMPLATES_TALAS'][ObjGp.pk] = ObjGp.tb_gt_gp_nome + f' - (Tipo: {ObjGp.tb_gt_gp_tipo_grupo})'
         for ObjGp in TbGerenciarTipicosGpsBandejas.objects.all():
@@ -3355,7 +3355,7 @@ class InfosFixacaoInfraTipicosForca(View):
 class AllSusGerenciarTipicosGrupos(View):
     def get(self, request):
         #materiais = TbGerenciarTipicosMateriais.objects.filter(pk__in=)
-        tuple_name = [(i.tb_gt_gp_id, i.tb_gt_gp_nome) for i in TbGerenciarTipicosGrupos.objects.all()]
+        tuple_name = [(i.tb_gt_gp_id, 'MULTIPLICADOR') if i.tb_gt_gp_nome == 'NORMAL' else (i.tb_gt_gp_id, i.tb_gt_gp_nome) for i in TbGerenciarTipicosGrupos.objects.all()]
         return JsonResponse({'all_sus': tuple_name})
 
 

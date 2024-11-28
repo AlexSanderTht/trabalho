@@ -218,6 +218,12 @@ async function AddGroupInTemplate(id_template=null){
             }
             let value_quant_gp = quant_gp === null ? '': quant_gp
             let content_html_tipo_gp = datas_gp['tipo_gp'] === 'FIXACAO' || datas_gp['tipo_gp'] === 'NORMAL' ? `<input type="number" class="form-control form-control-sm" title="${datas_gp['tipo_gp']}" value="${value_quant_gp}">`:datas_gp['tipo_gp']
+            let tipo_grupo
+            if(datas_gp['tipo_gp'] === 'NORMAL'){
+                tipo_grupo = 'MULTIPLICADOR'
+            }else{
+                tipo_grupo = datas_gp['tipo_gp']
+            }
             document.getElementById('templates_groups_add').insertAdjacentHTML(
                 'beforeend',`<div class="container-fluid mt-1">
                                                                                         <div class="row col-12 radius_10 ${ReturnClassBgGpTemplates(datas_gp['tipo_gp'])} ml-3" title="${gp}">
@@ -225,7 +231,7 @@ async function AddGroupInTemplate(id_template=null){
                                                                                                 <i class="fa-solid fa-xmark hover_dwgs_talas_chumbs_os" onclick="DeleteGroupInTemplate(this)"></i>
                                                                                             </div>
                                                                                             <div class="col-7 d-flex align-items-center text-truncate">
-                                                                                                ${datas_gp['gp_name']}  - (Tipo: ${datas_gp['tipo_gp']})
+                                                                                                ${datas_gp['gp_name']}  - (Tipo: ${tipo_grupo})
                                                                                             </div>
                                                                                             <div class="col-1 d-flex align-items-center">
                                                                                                 
@@ -292,7 +298,12 @@ async function AddGroupInBandElet(id_template=null){
         }
         let value_quant_gp = quant_gp === null ? '': quant_gp
         let content_html_tipo_gp = datas_gp['tipo_gp'] === 'FIXACAO' || datas_gp['tipo_gp'] === 'NORMAL' ? `<input type="number" class="form-control form-control-sm" title="${datas_gp['tipo_gp']}" value="${value_quant_gp}">`: datas_gp['tipo_gp']
-
+        let tipo_grupo
+        if(datas_gp['tipo_gp'] === 'NORMAL'){
+            tipo_grupo = 'MULTIPLICADOR'
+        }else{
+            tipo_grupo = datas_gp['tipo_gp']
+        }
         document.getElementById('grupo_content').innerHTML = `
                                                                         <div class="container-fluid mt-1">
                                                                             <div class="row col-12 radius_10 ${ReturnClassBgGpTemplates(datas_gp['tipo_gp'])} ml-3" title="${gp}">
@@ -300,7 +311,7 @@ async function AddGroupInBandElet(id_template=null){
                                                                                     <i class="fa-solid fa-xmark hover_dwgs_talas_chumbs_os" onclick="DeleteGroupInTemplate(this)"></i>
                                                                                 </div>
                                                                                 <div class="col-7 d-flex align-items-center text-truncate">
-                                                                                    ${datas_gp['gp_name']}  - (Tipo: ${datas_gp['tipo_gp']})
+                                                                                    ${datas_gp['gp_name']}  - (Tipo: ${tipo_grupo})
                                                                                 </div>
                                                                                 <div class="col-1 d-flex align-items-center">
                                                                                     
