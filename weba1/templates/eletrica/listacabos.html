@@ -498,6 +498,7 @@
     }
 
     function getDadosDoc() {
+
         fetch("/app/eletrica/a1pro/DadosDocumentosListaCabos/", {
             method: "GET",
             headers: {
@@ -513,6 +514,7 @@
             })
             .then((data) => {
                 // Call function to render data
+                debugger;
                 renderDadosDoc(data);
             })
             .catch((error) => {
@@ -528,6 +530,20 @@
         document.getElementById("n_rev_dados_doc_cliente_lista_cabos").value = data['data']['num_rev_cliente'];
         document.getElementById("status_capa").innerText = data['data']['tb_ddlc_path_capa'] ? 'capa.xlsx': 'Sem Arquivos.';
         document.getElementById("status_template").innerText = data['data']['tb_ddlc_path_templates'] ? 'Template_os.xlsx': 'Sem Arquivos.';
+        if (data['data']['tb_ddlc_path_capa'] === true){
+            document.getElementById("status_capa").classList.remove('text-muted')
+            document.getElementById("status_capa").classList.add("text-success", "font-weight-bold")
+        }else{
+            document.getElementById("status_capa").classList.remove('text-success', 'font-weight-bold')
+            document.getElementById("status_capa").classList.add('text-muted')
+        }
+        if (data['data']['tb_ddlc_path_templates'] === true){
+            document.getElementById("status_template").classList.remove('text-muted')
+            document.getElementById("status_template").classList.add('text-success', 'font-weight-bold')
+        }else{
+            document.getElementById("status_template").classList.remove('text-success', 'font-weight-bold')
+            document.getElementById("status_template").classList.add('text-muted')
+        }
     }
 </script>
 
