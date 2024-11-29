@@ -694,6 +694,8 @@ class GetDatasAux(View):
 class RetornaEqpInfo(View):
 
     def get(self, request, id_eqp):
+
+        code_tip = funcao_find_detalhe_tip_of_motor(id_eqp)
         ObjEquipamento = TbEquipEletric.objects.get(pk=id_eqp)
         obj_os = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
         AreaEqp, SubAreaEqp = find_area_sub_area_by_os_tag(obj_os, ObjEquipamento.tb_eq_ele_tag)
@@ -717,7 +719,8 @@ class RetornaEqpInfo(View):
                        'desc_pt': ObjEquipamento.tb_eq_ele_desc_pt, 'desc_en': ObjEquipamento.tb_eq_ele_desc_en,
                        'obs': ObjEquipamento.tb_eq_ele_obs, 'area': AreaEqp, 'sub_area': SubAreaEqp,
                        'acessorios': AcessInEqp, 'auxiliares': AuxInEquip, 'tipo_equip': ObjEquipamento.tb_eq_ele_tipo,
-                       'gerar_cabo': bool(ObjEquipamento.tb_eq_ele_gerar_cabo)}
+                       'gerar_cabo': bool(ObjEquipamento.tb_eq_ele_gerar_cabo),
+                       'code_tipico': code_tip}
         Motor = {}
         if ObjEquipamento.tb_eq_ele_tipo == 'MO':
             ObjMotor = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=ObjEquipamento)
