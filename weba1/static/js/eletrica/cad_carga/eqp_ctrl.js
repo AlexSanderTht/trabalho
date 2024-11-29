@@ -108,6 +108,7 @@ async function FillInfoEquip(IdEqp) {
          * Função para preencher todas as informações do Equipamento e também do Destino
          * @param {Int} IdLicacao - Id da tabela TbLicacao
          */
+         debugger;
         document.querySelectorAll("div.position-relative > *")[0].style.visibility=''
         document.querySelectorAll("div.position-relative > *")[0].classList.add('animate__zoomIn')
         LimitFieldsEqp(false, true)
@@ -248,6 +249,7 @@ async function FillFieldsEqp(InfoEqp, All){
     document.getElementById('CargaTensao').value = DadosEqp['tensao']
     document.getElementById('CargaProtecao').value = DadosEqp['grau_prot']
     document.getElementById('CargaFornecedor').value = DadosEqp['fornecedor']
+    document.getElementById('code_tipico').value = DadosEqp['code_tipico']
     if(All == true){
         $('#CargaStatus').val(DadosEqp['status'])
     }
@@ -258,6 +260,7 @@ async function FillFieldsEqp(InfoEqp, All){
     document.getElementById('CargaDescPT').value = DadosEqp['desc_pt']
     document.getElementById('CargaDescEN').value = DadosEqp['desc_en']
     document.getElementById('CargaObservacao').value = DadosEqp['obs']
+    document.getElementById('code_tipico').value = DadosEqp['code_tipico']
     if(All == true){
         $('#CargaArea').val(DadosEqp['area'])
         await change_area_eqps()
@@ -289,6 +292,7 @@ async function RetornaEqpInfo(id_eqp){
      * @param {int} id_eqp - Id da tabela TbEquipEletric
      * @return {*} - Retorna uma procedure
      */
+     debugger;
     let request = await $.ajax({
         url: `/app/eletrica/a1pro/RetornaEqpInfo/${id_eqp}/`,
         method: "GET",

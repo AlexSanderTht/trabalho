@@ -2015,7 +2015,6 @@ def function_update_acess_dwg(request_acessorio):
     try:
         file_dwg = upload(request_acessorio.FILES.get('FileAcessorio'))
 
-
         os = json.loads(request_acessorio.POST.get('OS'))
         obj_os = TbOsProjeto.objects.filter(tb_os_p_num=os).first()
 
@@ -2036,6 +2035,7 @@ def function_update_acess_dwg(request_acessorio):
             except:
                 qs_verify = 0
 
+            way_block_acess = f'{way_template_setup_acessorio}{os}\\{name_std}'
             if qs_verify:
                 qs_verify.tb_ac_name_os_id_ac_name = obj_name_std
                 qs_verify.tb_ac_name_os_id_acess = obj_name_os
@@ -2043,7 +2043,7 @@ def function_update_acess_dwg(request_acessorio):
                 qs_verify.tb_ac_name_os_altura = y_delta
                 qs_verify.tb_ac_name_os_largura = x_delta
                 qs_verify.tb_ac_name_os_img = '?'
-                qs_verify.tb_ac_name_os_path = '?'
+                qs_verify.tb_ac_name_os_path = way_block_acess
                 qs_verify.save()
 
             else:
@@ -2053,10 +2053,11 @@ def function_update_acess_dwg(request_acessorio):
                                     tb_ac_name_os_altura=y_delta,
                                     tb_ac_name_os_largura=x_delta,
                                     tb_ac_name_os_img='?',
-                                    tb_ac_name_os_path='?',
+                                    tb_ac_name_os_path=way_block_acess,
                                     ).save()
 
             function_save_dir_os_dwg(file_dwg, os, name_std)
+
 
         return list_fill_fields
 
@@ -2120,15 +2121,19 @@ def function_check_list_acess(ordem_servico):
 
 def function_delete_acessorio_dwg(request_acessorio_os):
     """
-    Função que deleta do db as
+    Função que deleta do db as informações do acessório e deleta o DWG da pasta.
     """
     try:
         qs_os_projeto = TbOsProjeto.objects.get(tb_os_p_num=request_acessorio_os.COOKIES['OS']).tb_os_p_id
         name_os = request_acessorio_os.POST.get('name_os')
         name_std = request_acessorio_os.POST.get('name_std')
-        qs_acess_names_os = TbAcessoriosNamesOs.objects.filter(tb_ac_name_os_id_acess=name_os,
-                                                               tb_ac_name_os_id_ac_name=name_std,
-                                                               tb_ac_name_os_id_os_p=qs_os_projeto)
+        qs_acess_names_os = TbAcessoriosNamesOs.objects.get(tb_ac_name_os_id_acess=name_os,
+                                                            tb_ac_name_os_id_ac_name=name_std,
+                                                            tb_ac_name_os_id_os_p=qs_os_projeto)
+        way_block_acess = f'{qs_acess_names_os.tb_ac_name_os_path}.dwg'
+
+        if os.path.exists(way_block_acess):
+            os.remove(way_block_acess)
         qs_acess_names_os.delete()
     except Exception as e:
         print(e)

@@ -127,8 +127,6 @@ function DeleteAcessorioOs(btn_del, name_os, name_std){
         }
     });
 }
-
-
 /* ------------------------------------------------ PAINEL ACESSORIO ------------------------------------------------ */
 
 
@@ -139,27 +137,20 @@ function DeleteAcessorioOs(btn_del, name_os, name_std){
 
 
 
+
+
+
+/* ------------------------------------------------ MORTO ----------------------------------------------------------- */
 function PresetAcessorios(){
     debugger;
     $('#modal_tipo_material').on('shown.bs.modal', function (){
         $('#modal_tipo_material').trigger('focus')
     })
 }
-
-
-
 function DeleteFileSupBandGtDocs(btn_del, key_form_data){
     btn_del.parentElement.parentElement.remove()
     formFileDin.delete(key_form_data)
 }
-
-
-
-
-
-
-
-
 function SwitchAlertGt(text, error=false){
     let icon = error?'error':'success'
     swal({
@@ -167,10 +158,7 @@ function SwitchAlertGt(text, error=false){
         icon: icon,
         button: 'Fechar'
     })
-
 }
-
-
 function EnviarDwgAcessorio(){
     // debugger;
 
@@ -214,8 +202,6 @@ function getCookie(name) {
         }
         return null;
     }
-
-
 function AdicionarAcessorioOs(){
     debugger;
     const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
@@ -234,4 +220,4 @@ function AdicionarAcessorioOs(){
         }
     });
 }
-
+/* ------------------------------------------------ MORTO ----------------------------------------------------------- */
