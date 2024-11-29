@@ -44,7 +44,7 @@ def funcao_dwg_diagram_inter(dict_diagrama, path_to_save, log_error_dict, file_c
 
     erros_dwg = {}
     for destino in dict_diagrama:
-        destino = ''
+        destino ='4011-0-30-0046-MOT'
         for _ in range(3):
             try:
                 erros_dwg.update({destino: []})
@@ -160,7 +160,7 @@ def aux_cad_insere_blocos_acessorios_motores(modelspace, dict_equip):
         cord_y -> Inteiro que especifíca coordenada em Y. (INTEIRO)
 
     Returns:
-        cord_y -> Inteiro com o valor da nova coordenada para nova inserção. (Inteiro)
+        cord_y → Inteiro com o valor da nova coordenada para nova inserção. (Inteiro)
 
     Observações:
         ponto referência -> (18.000, 222.0000)

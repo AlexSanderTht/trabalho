@@ -1148,6 +1148,12 @@ input:checked + .slider_switch:before {
     border-radius: 15px;
 }
 
+.content-diagrama-interligacao{
+    width: 700px;
+    max-height: 900px;
+    border-radius: 15px;
+}
+
 .content-bobinas{
     width: 1700px;
     /*height: 900px;*/

@@ -112,6 +112,9 @@ INSTALLED_APPS = [
     'e3d_info',
 ]
 
+
+
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -123,6 +126,8 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'threadlocals.middleware.ThreadLocalMiddleware',
 ]
+
+
 
 ROOT_URLCONF = 'weba1.urls'
 

@@ -1821,10 +1821,6 @@ class TbCabecalhoDin(models.Model):
 class TbDiagramaInterligacaoAcessorio(models.Model):
     tb_di_int_ac_id = models.AutoField(primary_key=True)
     tb_di_int_ac_nome = models.CharField(unique=True, max_length=255, blank=True, null=True)
-    tb_di_int_ac_altura = models.FloatField(blank=True, null=True)
-    tb_di_int_ac_largura = models.FloatField(blank=True, null=True)
-    tb_di_int_ac_path_dwg = models.TextField(blank=True, null=True)
-    tb_di_int_ac_path_img = models.TextField(blank=True, null=True)
 
     class Meta:
         managed = False
@@ -1843,6 +1839,7 @@ class TbDiagramaInterligacaoAcessorioOs(models.Model):
         unique_together = (('tb_di_int_ac_os_id_di_int_ac', 'tb_di_int_ac_os_id_os_p'),)
 
 
+
 class TbDadosDocumentosListaCabos(models.Model):
     tb_ddlc_id = models.AutoField(primary_key=True)
     tb_ddlc_id_area = models.ForeignKey(TbArea, models.DO_NOTHING, db_column='tb_ddlc_id_area', unique=True)
@@ -1856,4 +1853,27 @@ class TbDadosDocumentosListaCabos(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_dados_documentos_lista_cabos'
+
+
+class TbAcessoriosNamesOs(models.Model):
+    tb_ac_name_os_id = models.AutoField(primary_key=True)
+    tb_ac_name_os_id_ac_name = models.ForeignKey('TbAcessoriosNamesStandard', models.DO_NOTHING, db_column='tb_ac_name_os_id_ac_name')
+    tb_ac_name_os_id_acess = models.ForeignKey(TbAcessorios, models.DO_NOTHING, db_column='tb_ac_name_os_id_acess')
+    tb_ac_name_os_id_os_p = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_ac_name_os_id_os_p')
+    tb_ac_name_os_altura = models.FloatField()
+    tb_ac_name_os_largura = models.FloatField()
+    tb_ac_name_os_img = models.CharField(max_length=255)
+    tb_ac_name_os_path = models.CharField(max_length=255)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_acessorios_names_os'
+
+class TbAcessoriosNamesStandard(models.Model):
+    tb_ac_name_id = models.AutoField(primary_key=True)
+    tb_ac_name_std = models.CharField(unique=True, max_length=255)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_acessorios_names_standard'
 
