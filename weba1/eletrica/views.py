@@ -5221,14 +5221,11 @@ class DadosDocumentosListaCabos(View):
         path_file_capa = None
         path_file_template = None
         if capa_file:
-            dir_templates = dir_dados_documentos_lista_cabos + rf'\{Area}\template'
-            path_file_template = create_or_update_file(capa_file, dir_templates)
+            dir_templates_capa = dir_dados_documentos_lista_cabos + rf'\{Area}\template'
+            path_file_capa = create_or_update_file(capa_file, dir_templates_capa)
         if template_file:
-            dir_templates_capa = dir_dados_documentos_lista_cabos + rf'\{Area}\capa'
-            path_file_capa = create_or_update_file(template_file, dir_templates_capa)
-        # File handling
-        capa_path = None
-        template_path = None
+            dir_templates = dir_dados_documentos_lista_cabos + rf'\{Area}\capa'
+            path_file_template = create_or_update_file(template_file, dir_templates)
 
         obj_doc_info = TbDadosDocumentosListaCabos.objects.filter(tb_ddlc_id_area=ObjArea)
         if obj_doc_info.exists():

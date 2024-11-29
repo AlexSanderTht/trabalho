@@ -238,7 +238,7 @@
 
                 <div class="modal-footer">
                     <button type="button" class="btn btn-warning" onclick="validateAndSendDadosDoc()">Salvar</button>
-                    <button type="button" class="btn btn-warning" onclick="$('#modal_dados_documento_gerar_cabos').modal('hide');FillSelectAllNumDocs('num_doc')">Fechar</button>
+                    <button type="button" class="btn btn-warning" onclick="$('#modal_dados_documento_gerar_cabos').modal('hide');">Fechar</button>
                 </div>
             </div>
 
@@ -498,7 +498,7 @@
     }
 
     function getDadosDoc() {
-        fetch("/app/eletrica/a1pro/DadosDocumentosListaCabos", {
+        fetch("/app/eletrica/a1pro/DadosDocumentosListaCabos/", {
             method: "GET",
             headers: {
                 "Content-Type": "application/json",
