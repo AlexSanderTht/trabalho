@@ -108,19 +108,9 @@
             <div class="row d-flex justify-content-center mt-2">
                 <h5>CHECK-LIST ACESSÓRIOS</h5>
             </div>
-            <style>
-                .list-group-item {
-                    display: flex;
-                    justify-content: space-between;
-                    align-items: center;
-                    white-space: nowrap; /* Evita quebra de linha */
-                    flex-grow: 1;       /* Permite expansão horizontal */
-                    overflow: hidden;   /* Opcional: esconde texto extra caso tenha limite de largura */
-                }
-            </style>
 
                 {% for id_pk_os, name_os, id_pk_std, name_std in list_names_acess_check%}
-                    <li class="list-group-item">
+                    <li class="list-group-item-hover rounded-4  bg-white border d-flex justify-content-between align-items-center p-2">
                         {{name_os}} → {{name_std}}
                         <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button" onclick="DeleteAcessorioOs(this, '{{id_pk_os}}', '{{id_pk_std}}')">
                             <i class="fas fa-times-circle fa-lg"></i>
