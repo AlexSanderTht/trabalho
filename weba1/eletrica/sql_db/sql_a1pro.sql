@@ -1404,3 +1404,25 @@ CREATE TABLE IF NOT EXISTS tb_diagrama_interligacao_acessorio_os(
 	UNIQUE KEY(tb_di_int_ac_os_id_os_p)
 
 );
+
+CREATE TABLE IF NOT EXISTS tb_acessorios_names_standard(
+    tb_ac_name_id INT not null auto_increment,
+    tb_ac_name_std VARCHAR(255) NOT NULL,
+    PRIMARY KEY(tb_ac_name_id),
+    UNIQUE KEY(tb_ac_name_std)
+);
+
+CREATE TABLE IF NOT EXISTS tb_acessorios_names_os(
+    tb_ac_name_os_id INT not null auto_increment,
+    tb_ac_name_os_id_ac_name INT NOT NULL,
+	 tb_ac_name_os_id_acess INT NOT NULL,
+	 tb_ac_name_os_id_os_p INT NOT NULL,
+    tb_ac_name_os_altura FLOAT NOT NULL,
+    tb_ac_name_os_largura FLOAT NOT NULL,
+    tb_ac_name_os_img VARCHAR(255) NOT NULL,
+    tb_ac_name_os_path VARCHAR(255) NOT NULL,
+    PRIMARY KEY(tb_ac_name_os_id),
+    FOREIGN KEY(tb_ac_name_os_id_ac_name) REFERENCES tb_acessorios_names_standard(tb_ac_name_id) ON DELETE CASCADE,
+    FOREIGN KEY(tb_ac_name_os_id_acess) REFERENCES tb_acessorios(tb_acess_id) ON DELETE CASCADE,
+    FOREIGN KEY(tb_ac_name_os_id_os_p) REFERENCES tb_os_projeto(tb_os_p_id) ON DELETE CASCADE
+);

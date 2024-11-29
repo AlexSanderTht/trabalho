@@ -105,7 +105,11 @@ INSTALLED_APPS = [
     'civil',
     'materials',
     'comos_a1pro',
+
 ]
+
+
+
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -118,6 +122,8 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'threadlocals.middleware.ThreadLocalMiddleware',
 ]
+
+
 
 ROOT_URLCONF = 'weba1.urls'
 

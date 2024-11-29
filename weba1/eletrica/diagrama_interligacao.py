@@ -8,12 +8,11 @@ import pythoncom
 # ****** IMPORTS GERAIS
 import json
 import os
-
 from weba1.utils import upload
 from json import loads
 from time import sleep
 from difflib import get_close_matches
-from shutil import move
+from shutil import move, copy2
 
 from eletrica.defines_di import *
 
@@ -1946,8 +1945,14 @@ def funcao_salva_dwg_acessorio_os(request_acessorio):
     except Exception as e:
         print(e)
 
+
+
+
+
+
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Função que dá o contexto da renderização.
-def funcao_contexto_painel_acessorio(request_acessorio):
+def function_context_painel_acess(request_acessorio):
     """
     Função que dá o contexto da renderização do caminho:
     /app/eletrica/a1pro/GerarDiagramaInterligacao/PainelAcessorio/
@@ -1958,34 +1963,172 @@ def funcao_contexto_painel_acessorio(request_acessorio):
     Obs:
         lista_acess → Contexto do dropdown; (acessórios do setup)
         lista_acess_os → Contexto da ordem de serviço; (acessórios adicionados na o.s)
+    """''
+    ordem_servico = request_acessorio.COOKIES['OS']
+    lista_context_acess_std = function_search_name_acess_standard()
+    lista_context_acess_os = function_search_name_acess_os(ordem_servico)
+    lista_context_match_acess = function_check_list_acess(ordem_servico)
+
+    return lista_context_acess_std, lista_context_acess_os, lista_context_match_acess
+
+# Função que retorna os acessórios adicionados a uma ordem de serviço.
+def function_search_name_acess_os(ordem_servico):
     """
-    qs_diagrama_interligacao_all = TbDiagramaInterligacaoAcessorio.objects.all()
-    qs_os_projeto = TbOsProjeto.objects.get(tb_os_p_num=request_acessorio.COOKIES['OS'])
-    qs_diagrama_interligacao_os = TbDiagramaInterligacaoAcessorioOs.objects.filter(tb_di_int_ac_os_id_os_p=qs_os_projeto)
-    lista_di_os = [celula.tb_di_int_ac_os_id_di_int_ac.pk for celula in qs_diagrama_interligacao_os]
-    lista_acess = [(celula.pk, celula.tb_di_int_ac_nome, True) if celula.pk in lista_di_os else (celula.pk, celula.tb_di_int_ac_nome, False) for celula in qs_diagrama_interligacao_all]
-    qs_diagrama_interligacao = TbDiagramaInterligacaoAcessorio.objects.filter(tb_di_int_ac_id__in=lista_di_os)
-    lista_acess_os = [celula.tb_di_int_ac_nome for celula in qs_diagrama_interligacao]
-    lista_context = [lista_acess, lista_acess_os]
-    return lista_context
+    Função que retorna os acessórios adicionados a uma ordem de serviço. Usado para dar contexto ao dropdown dos
+    acessórios.
+    Args:
+        ordem_servico → String da ordem de serviço. (‘STRING’)
+    Returns:
+        lista_acessorios_os → Lista com os acessórios da ordem de serviço. (LISTA)
+            lista_acessorios_os = [ACESSÓRIO n, ACESSÓRIO n+1, ACESSÓRIO n-ésimo]
+    """
+    os_id = TbOsProjeto.objects.get(tb_os_p_num=ordem_servico).tb_os_p_id
+    lista_acessorio_id = [celula.tb_acess_id for celula in TbAcessorios.objects.all()]
+    qs_acessorio_os = TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p=os_id,
+                                                    tb_acess_os_id_acess__in=lista_acessorio_id)
+    lista_acessorio_id_os = [celula.tb_acess_os_id_acess.pk for celula in qs_acessorio_os]
+    qs_acessorios = TbAcessorios.objects.filter(tb_acess_id__in=lista_acessorio_id_os)
+    lista_acessorios_os = [(celula.pk, celula.tb_acess_nome)  for celula in qs_acessorios]
 
-def deleta_acessorio_os(request_acessorio_os):
+    return lista_acessorios_os
 
+def function_search_name_acess_standard():
+    """
+    Função que retorna os nomes padrão para inserção de acessórios funcionar.
+    Returns:
+        lista_acessorio_padrao → Lista com os nomes padrão. (LISTA)
+    """
+    lista_acessorio_padrao = [(celula.pk, celula.tb_ac_name_std) for celula in TbAcessoriosNamesStandard.objects.all()]
+    return lista_acessorio_padrao
+
+def function_update_acess_dwg(request_acessorio):
+    """
+    Função que cadastra o DWG.
+    Args:
+        request_acessorio → Request do front. Informações pertinentes:
+            * Nome adicionado na os.
+            * Valor da os.
+            * Coordenadas para inserção.
+    Returns:
+        Retorno para o front.
+    """
     try:
-        qs_os_projeto = TbOsProjeto.objects.get(tb_os_p_num=request_acessorio_os.COOKIES['OS']).tb_os_p_id
-        qs_di_acess = TbDiagramaInterligacaoAcessorio.objects.get(tb_di_int_ac_nome=request_acessorio_os.POST.get('acessorio_os')).tb_di_int_ac_id
-        qs_di_acess_os = TbDiagramaInterligacaoAcessorioOs.objects.filter(tb_di_int_ac_os_id_os_p=qs_os_projeto,
-                                                                          tb_di_int_ac_os_id_di_int_ac=qs_di_acess)
-        qs_di_acess_os.delete()
+        file_dwg = upload(request_acessorio.FILES.get('FileAcessorio'))
+
+
+        os = json.loads(request_acessorio.POST.get('OS'))
+        obj_os = TbOsProjeto.objects.filter(tb_os_p_num=os).first()
+
+        name_std = json.loads(request_acessorio.POST.get('acessorios_nome_padrao'))
+        obj_name_std = TbAcessoriosNamesStandard.objects.filter(tb_ac_name_std=name_std).first()
+
+        name_os = json.loads(request_acessorio.POST.get('acessorios_nome_os'))
+        obj_name_os = TbAcessorios.objects.filter(tb_acess_nome=name_os).first()
+
+        y_delta = json.loads(request_acessorio.POST.get('Y'))
+        x_delta = json.loads(request_acessorio.POST.get('X'))
+
+        list_fill_fields = function_warning_msg([file_dwg, obj_name_std, obj_name_os, y_delta, x_delta])
+        if len(list_fill_fields) == 0:
+            try:
+                qs_verify = TbAcessoriosNamesOs.objects.get(tb_ac_name_os_id_ac_name=obj_name_std.tb_ac_name_id,
+                                                            tb_ac_name_os_id_os_p=obj_os.tb_os_p_id)
+            except:
+                qs_verify = 0
+
+            if qs_verify:
+                qs_verify.tb_ac_name_os_id_ac_name = obj_name_std
+                qs_verify.tb_ac_name_os_id_acess = obj_name_os
+                qs_verify.tb_ac_name_os_id_os_p = obj_os
+                qs_verify.tb_ac_name_os_altura = y_delta
+                qs_verify.tb_ac_name_os_largura = x_delta
+                qs_verify.tb_ac_name_os_img = '?'
+                qs_verify.tb_ac_name_os_path = '?'
+                qs_verify.save()
+
+            else:
+                TbAcessoriosNamesOs(tb_ac_name_os_id_ac_name=obj_name_std,
+                                    tb_ac_name_os_id_acess=obj_name_os,
+                                    tb_ac_name_os_id_os_p=obj_os,
+                                    tb_ac_name_os_altura=y_delta,
+                                    tb_ac_name_os_largura=x_delta,
+                                    tb_ac_name_os_img='?',
+                                    tb_ac_name_os_path='?',
+                                    ).save()
+
+            function_save_dir_os_dwg(file_dwg, os, name_std)
+
+        return list_fill_fields
 
     except Exception as e:
         print(e)
 
+def function_save_dir_os_dwg(file_dwg, code_os, name_std):
+    """
+    Função que salva o dwg do acessório em uma pasta específica da ordem de serviço.
+    Args:
+        file_dwg → Arquivo do front importado.
+        code_os → String da ordem de serviço. (STRING)
+        name_std → Nome padrão do acessório. (STRING)
+    """
+    try:
+        way_template_setup_acessorio_os = way_template_setup_acessorio + code_os
+        caminho_arquivo = way_template_setup_acessorio_os + '\\' + name_std
+        if not os.path.exists(way_template_setup_acessorio_os):
+            os.makedirs(way_template_setup_acessorio_os)
+        copy2(file_dwg, way_template_setup_acessorio_os)
+        # with open(caminho_arquivo + '.dwg', "w") as file:
+        #     file.write(file_dwg)
+    except Exception as e:
+        print(e)
 
+def function_warning_msg(list_info_fields):
+    """
+    Função que retorna uma lista com as strings de quais campos faltou preencher.
+    Args:
+         list_info_fields → Lista com os dados dos campos recebidos do front.
+            [file_dwg, obj_name_std, obj_name_os, y_delta, x_delta]
+    Returns:
+        list_warnings → Mensagens de erro ou de sucesso.
+    """
+    list_warnings_std = ['Faltou inserir o arquivo do acessório;\n',
+                         'Faltou preencher o campo "Nome padrão";\n',
+                         'Faltou preencher o campo "Nome cadastrado";\n',
+                         'Faltou preencher o campo "Largura Y";\n',
+                         'Faltou preencher o campo "Largura X";\n']
+    list_warnings = []
+    for i, obj in enumerate(list_info_fields):
+        if not obj:
+            list_warnings.append(list_warnings_std[i])
 
+    return list_warnings
 
+def function_check_list_acess(ordem_servico):
+    """
+    Função que lista a relação do nome do acessório cadastrado para ordem de serviço com qual o nome padrão. Relação
+    fundamental para que a geração do caderno funcione.
+    Args:
+        ordem_servico → String com o código ordem de serviço. (String)
+    Returns:
+        list_check_acess → Lista com as tuplas relacionais de acessórios.
+            [(pk, nome cadastrado, nome padrão), (...), ...]
+    """
+    obj_os = TbOsProjeto.objects.filter(tb_os_p_num=ordem_servico).first()
+    qs_acess_name_os = TbAcessoriosNamesOs.objects.filter(tb_ac_name_os_id_os_p=obj_os)
+    list_check_acess = [(celula.tb_ac_name_os_id_acess.tb_acess_id, celula.tb_ac_name_os_id_acess.tb_acess_nome, celula.tb_ac_name_os_id_ac_name.tb_ac_name_id, celula.tb_ac_name_os_id_ac_name.tb_ac_name_std) for celula in qs_acess_name_os]
+    return list_check_acess
 
-
-
-
-
+def function_delete_acessorio_dwg(request_acessorio_os):
+    """
+    Função que deleta do db as
+    """
+    try:
+        qs_os_projeto = TbOsProjeto.objects.get(tb_os_p_num=request_acessorio_os.COOKIES['OS']).tb_os_p_id
+        name_os = request_acessorio_os.POST.get('name_os')
+        name_std = request_acessorio_os.POST.get('name_std')
+        qs_acess_names_os = TbAcessoriosNamesOs.objects.filter(tb_ac_name_os_id_acess=name_os,
+                                                               tb_ac_name_os_id_ac_name=name_std,
+                                                               tb_ac_name_os_id_os_p=qs_os_projeto)
+        qs_acess_names_os.delete()
+    except Exception as e:
+        print(e)

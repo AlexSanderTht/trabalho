@@ -1,12 +1,32 @@
-/* ------------------------------------------------ MODAL SETUP ------------------------------------------------ */
+/* ------------------------------------------------ PAINEL ACESSORIO ------------------------------------------------ */
 let formFileDin = new FormData();
 
-function PresetAcessorios(){
-    debugger;
-    $('#modal_tipo_material').on('shown.bs.modal', function (){
-        $('#modal_tipo_material').trigger('focus')
-    })
-}
+jQuery(document).ready(function($) {
+        debugger;
+        let params = { 'acessorio_dwg': {'id_input': 'uploaded-file', 'key_form_data': 'FileAcessorio', 'xlsx': false}}
+        for(let id_dropzone in params){
+            $('#'+id_dropzone).on('dragover', function(event_2) {
+              event_2.preventDefault();
+              event_2.stopPropagation();
+              $(this).addClass('upload-hover-blue');
+            })
+
+            $('#'+id_dropzone).on('drop', function(event_2) {
+              event_2.preventDefault();
+              event_2.stopPropagation();
+              $(this).removeClass('upload-hover-blue');
+              let file = event_2.originalEvent.dataTransfer;
+              // A função abaixo altera o conteudo do campo dropdown
+              DropRelatPdms(id_dropzone, params[id_dropzone]['id_input'], params[id_dropzone]['key_form_data'], params[id_dropzone]['xlsx'], file)
+            })
+
+            $('#'+id_dropzone).on('dragleave', function(event_2) {
+              event_2.preventDefault();
+              event_2.stopPropagation();
+              $(this).removeClass('upload-hover-blue');
+            })
+        }
+});
 
 function DropRelatPdms(id_dropzone, id_input_file, key_form_data, xlsx=false, file_event=null){
         debugger;
@@ -46,12 +66,51 @@ function DropRelatPdms(id_dropzone, id_input_file, key_form_data, xlsx=false, fi
         }
 }
 
-function DeleteFileSupBandGtDocs(btn_del, key_form_data){
-    btn_del.parentElement.parentElement.remove()
-    formFileDin.delete(key_form_data)
+function UpdateAndSendDwg(){
+        debugger;
+        formFileDin.append('OS', JSON.stringify(getCookie('OS')))
+        formFileDin.append('Area', JSON.stringify(getCookie('Area')))
+
+        formFileDin.append('X', JSON.stringify(document.getElementById('X').value));
+        formFileDin.append('Y', JSON.stringify(document.getElementById('Y').value));
+
+
+        formFileDin.append('acessorios_nome_padrao',JSON.stringify(document.getElementById('acessorios-nome-padrao').selectedOptions[0].innerHTML));
+        formFileDin.append('acessorios_nome_os', JSON.stringify(document.getElementById('acessorios-nome-os').selectedOptions[0].innerHTML));
+
+
+        const X = document.getElementById('X').value;
+        const Y = document.getElementById('Y').value;
+        const area = getCookie('Area');
+        const osnum = getCookie('OS');
+        const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+
+        $.ajax({
+                type: "POST",
+                url: "/app/eletrica/a1pro/PainelAcessorio/",
+
+                headers:{'X-CSRFToken':csrf},
+                dataType: "json",
+                data: formFileDin,
+                processData: false,
+                contentType: false,
+                success: function (data) {
+                        console.log(data);
+                        if(data['STATUS'].length === 0){
+                            swalAlert_DOC(false, 'Arquivo .DWG do acessório salvo com sucesso!', 'success', false)
+
+                        }
+                        else{
+                            swalAlert(false, `${data['STATUS']}`, 'warning', false)
+                        }
+
+
+
+                }
+            })
 }
 
-function DeleteAcessorioOs(btn_del, acess){
+function DeleteAcessorioOs(btn_del, name_os, name_std){
     debugger;
     const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
     btn_del.parentElement.parentElement.remove()
@@ -61,7 +120,7 @@ function DeleteAcessorioOs(btn_del, acess){
         url: "/app/eletrica/a1pro/DeleteAcessorioOs/",
         headers:{'X-CSRFToken': csrf},
         dataType: "json",
-        data: {'acessorio_os': acess},
+        data: {'name_os': name_os, 'name_std': name_std},
         success: function (){
             debugger;
             location.reload();
@@ -70,32 +129,35 @@ function DeleteAcessorioOs(btn_del, acess){
 }
 
 
-jQuery(document).ready(function($) {
-        debugger;
-        let params = { 'capa_dwg_1': {'id_input': 'uploaded-file-1', 'key_form_data': 'FileAcessorio', 'xlsx': false}}
-        for(let id_dropzone in params){
-            $('#'+id_dropzone).on('dragover', function(event_2) {
-              event_2.preventDefault();
-              event_2.stopPropagation();
-              $(this).addClass('upload-hover-blue');
-            })
+/* ------------------------------------------------ PAINEL ACESSORIO ------------------------------------------------ */
 
-            $('#'+id_dropzone).on('drop', function(event_2) {
-              event_2.preventDefault();
-              event_2.stopPropagation();
-              $(this).removeClass('upload-hover-blue');
-              let file = event_2.originalEvent.dataTransfer;
-              // A função abaixo altera o conteudo do campo dropdown
-              DropRelatPdms(id_dropzone, params[id_dropzone]['id_input'], params[id_dropzone]['key_form_data'], params[id_dropzone]['xlsx'], file)
-            })
 
-            $('#'+id_dropzone).on('dragleave', function(event_2) {
-              event_2.preventDefault();
-              event_2.stopPropagation();
-              $(this).removeClass('upload-hover-blue');
-            })
-        }
-    });
+
+
+
+
+
+
+
+function PresetAcessorios(){
+    debugger;
+    $('#modal_tipo_material').on('shown.bs.modal', function (){
+        $('#modal_tipo_material').trigger('focus')
+    })
+}
+
+
+
+function DeleteFileSupBandGtDocs(btn_del, key_form_data){
+    btn_del.parentElement.parentElement.remove()
+    formFileDin.delete(key_form_data)
+}
+
+
+
+
+
+
 
 
 function EnviarDwgAcessorio(){
