@@ -5268,4 +5268,10 @@ def create_or_update_file(path_area_file, file_path):
     return file_path + '\\' + str(path_area_file).split('\\')[-1]
 
 
+class TestDataListInOs(View):
+
+    def get(self, request):
+        return JsonResponse({'datasReturn': [{'name': str(os.tb_os_p_num), 'id': str(os.tb_os_p_num)} for os in TbOsProjeto.objects.all()]})
+
+
 
