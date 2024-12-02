@@ -308,6 +308,16 @@ ver_cad_2016 = 'AutoCAD.Application.20.1'
 ver_cad_2012 = 'AutoCAD.Application.18.2'
 ver_cad_2008 = 'AutoCAD.Application.17.1'
 
+file_cad_ver_15 = 'AC1015'  # AutoCAD 2000/2000i/2002
+file_cad_ver_18 = 'AC1018'  # AutoCAD 2004/2005/2006
+file_cad_ver_21 = 'AC1021'  # AutoCAD 2007/2008
+file_cad_ver_24 = 'AC1024'  # AutoCAD 2010/2011/2012
+file_cad_ver_27 = 'AC1027'  # AutoCAD 2013/2014/2015/2016
+file_cad_ver_32 = 'AC1032'  # AutoCAD 2018/2019/2020
+
+valid_cad_2008 = [file_cad_ver_15, file_cad_ver_18, file_cad_ver_21]
+valid_cad_2012 = [file_cad_ver_15, file_cad_ver_18, file_cad_ver_21, file_cad_ver_24]
+valid_cad_2016 = [file_cad_ver_15, file_cad_ver_18, file_cad_ver_21, file_cad_ver_24, file_cad_ver_27]
 
 name_bloco_tipico_item = 'ITEM'
 name_block_tipico_desc = 'DESCRICAO'
@@ -457,12 +467,12 @@ cols_lc_verify = [key_tensao_export_lc, key_potencia_export_lc, key_veia_export_
 max_col_excel_export_lc = 14
 line_start_fill_excel_export_lc = 13
 
-map_index_cols_export_lc = {key_circuito_export_lc: 1, key_potencia_export_lc: 2, key_tensao_export_lc: 3, key_bobina_export_lc: 4,
-                            key_tipo_export_lc: 5, key_class_isol_export_lc: 6, key_formacao_export_lc: 7, key_sec_export_lc: 8,
-                            key_veia_export_lc: 9, key_origem_export_lc: 10, key_gav_origem_export_lc: 11, key_regua_1: 12, key_borne_1: 13,
-                            key_destino_export_lc: 14, key_gav_dest_export_lc: 15, key_regua_2: 16, key_borne_2: 17,
-                            key_dist_export_lc: 18, key_percurso_export_lc: 19, key_notas_export_lc: 20,
-                            key_rev_export_lc: 21}
+map_index_cols_export_lc = {key_circuito_export_lc: 1, key_tensao_export_lc: 2, key_bobina_export_lc: 3,
+                            key_tipo_export_lc: 4, key_class_isol_export_lc: 5, key_formacao_export_lc: 6, key_sec_export_lc: 7,
+                            key_veia_export_lc: 8, key_origem_export_lc: 9, key_gav_origem_export_lc: 10, key_regua_1: 11, key_borne_1: 12,
+                            key_destino_export_lc: 13, key_gav_dest_export_lc: 14, key_regua_2: 15, key_borne_2: 16,
+                            key_dist_export_lc: 17, key_percurso_export_lc: 18, key_notas_export_lc: 19,
+                            key_rev_export_lc: 20}
 
 dir_template_export_lc = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'novo_template_lc.xlsx')
 dir_template_export_lc_abas = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'novo_template_lc_abas.xlsx')

@@ -30,6 +30,7 @@ from copy import deepcopy
 import traceback
 from a1hub.utils import copy_arq
 from engenharia.convertdocs import convert_pdf_jpeg
+from shutil import copy2
 
 base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 poppler_path = os.path.join(base_dir, 'poppler-0.68.0', 'bin')
@@ -72,11 +73,38 @@ class CadControl:
             self.win32.ActiveDocument.Close()
         sleep(2)
 
+    def detect_dwg_version(self, file_path):
+        """
+        Detects the DWG version using the header information.
+        """
+        tmp = create_path()
+        cad_aux = copy2(file_path, tmp)
+        try:
+            with open(cad_aux, 'rb') as dwg_file:
+                header = dwg_file.read(6)
+                version = header.decode('ascii', errors='ignore')
+                return version
+        except Exception as e:
+            raise(f"Error detecting DWG version: {e}")
+
     def modelspace(self, file_path):
+        ver_cad_file = self.detect_dwg_version(file_path)
+        name_file = str(file_path).split('\\')[-1]
         if self.versao_cad == ver_cad_2008:
-            acadModel = self.win32.Documents.open(file_path)  # Abre o Modelspace do .dwg
-            sleep(3)
+            if ver_cad_file in valid_cad_2008:
+                acadModel = self.win32.Documents.open(file_path)  # Abre o Modelspace do .dwg
+                sleep(3)
+            else:
+                raise f"Versão de CAD 2008, não é possivel abrir o arquivo {name_file}"
         else:
+            if self.versao_cad == valid_cad_2012:
+                if ver_cad_file not in valid_cad_2012:
+                    raise f"Versão de CAD 2012, não é possivel abrir o arquivo {name_file}"
+
+            if self.versao_cad == valid_cad_2016:
+                if ver_cad_file not in valid_cad_2016:
+                    raise f"Versão de CAD 2016, não é possivel abrir o arquivo {name_file}"
+
             acadModel = self.win32.Documents.Open(file_path)  # Abre o Modelspace do .dwg
             sleep(3)
         return acadModel.ModelSpace

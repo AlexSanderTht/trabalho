@@ -167,9 +167,9 @@ def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, list
                         add_value_into_dict(dict_materiais_dwgs, key, value)
                 else:
                     file_error_dwg.write(dict_or_string_error)
-            except:
+            except Exception as e:
                 file_name = str(path_file).split('\\')[-1]
-                file_error_dwg.write(f'Houve um problema ao processar o arquivo {file_name}\n')
+                file_error_dwg.write(f'Houve um problema ao processar o arquivo {file_name}, {e}\n')
                 continue
 
     #for para calcular os materiais de todas as tampas
