@@ -68,7 +68,7 @@
                             </td>
                             <td class="text-center">
                                 <button type="button" class="btn btn-success" title="Aprovar" style="color: white" onclick="SendAprToRobodoc('{{i.pk}}', true)" {% if  i.tb_req_d_status == 'APROVADO' or i.tb_req_d_status == 'REPROVADO' %} disabled {% endif %}><i class="fa fa-thumbs-up" ></i></button>
-                                <button type="button" class="btn btn-danger" title="Reprovar" style="color: white" onclick="SendAprToRobodoc('{{i.pk}}', true)" {% if  i.tb_req_d_status == 'APROVADO' or i.tb_req_d_status == 'REPROVADO' %} disabled {% endif %}><i class="fa fa-thumbs-down"></i></button>
+                                <button type="button" class="btn btn-danger" title="Reprovar" style="color: white" onclick="SendAprToRobodoc('{{i.pk}}', false)" {% if  i.tb_req_d_status == 'APROVADO' or i.tb_req_d_status == 'REPROVADO' %} disabled {% endif %}><i class="fa fa-thumbs-down"></i></button>
                             </td>
                             <td  class="text-center">
                                 <button type="button" class="btn btn-success" ><a href="/app/documentacao/tela_controle_docs_requested/{{i.pk}}/"><i class="far fa-edit"></i></a></button>

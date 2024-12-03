@@ -644,6 +644,7 @@ CREATE TABLE IF NOT EXISTS documentacao_tb_docs_in_request(
     tb_docs_in_req_name_file varchar(255) NOT NULL ,
     tb_docs_in_req_path_to_file text NOT NULL,
     tb_docs_in_req_obs text,
+    tb_docs_in_req_format varchar(50),
     tb_docs_in_req_path_to_file_pdf text,
     tb_docs_in_req_status ENUM('NÃO VERIFICADO', 'APROVADO', 'REPROVADO') not null DEFAULT 'NÃO VERIFICADO',
     tb_docs_in_req_datetime_update TIMESTAMP NOT NULL ON UPDATE CURRENT_TIMESTAMP,

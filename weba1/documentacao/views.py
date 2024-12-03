@@ -306,7 +306,7 @@ class SetAprovacaoRequisicao(View):
         task = aprovacao_requested_docs.delay(status_aprovacao, id_req_docs)
         save_task_user_id(task)
         #task = aprovacao_requested_docs(status_aprovacao, id_req_docs, debug=True)
-        return JsonResponse({'task_id': task.task_id})
+        return JsonResponse({'data': f"Documentos em {'Aprovaçao' if status_aprovacao else 'Reprovação'}"})
 
 
 class DownloadFiles(View):
