@@ -11,13 +11,7 @@
 </div>
 
 <div id="contentSelected" hidden>
-    <div class="col-12">
-        <div class="border rounded-3 text-center mt-2 text-truncate">
-            2023
-        </div>
 
-        <i class="fa-solid fa-circle-xmark muda_cursor_hover" title="Remover seleção" style="position: absolute;right: 19px;bottom: 5px;"></i>
-    </div>
 </div>
 
 <select class="form-select" hidden id="{{ id_select_get_value_selected }}">
@@ -66,7 +60,7 @@
 
     function selectValue(paramId, paramName) {
         inputFilter.value = paramName
-        contentSelected.innerHTML = `<div class="col-12">
+        contentSelected.innerHTML = `<div class="col-12 animate__animated animate__backInLeft">
                                         <div class="border rounded-3 text-center mt-2 text-truncate">
                                             ${paramName}
                                         </div>
@@ -92,7 +86,7 @@
         let contentOptions = `<option value="none">---</option>`
         for (let i = 0; i < arrayDatalist.length; i++){
             const objDatalist = arrayDatalist[i]
-            contentHtml += `<div data-value-fill="${objDatalist.id}" class="col-12 border rounded-3 text-center mt-2 custom-option-datalist text-truncate" onclick="funcExec(${objDatalist.id}, '${objDatalist.name}')">
+            contentHtml += `<div data-value-fill="${objDatalist.name}" class="col-12 border rounded-3 text-center mt-2 custom-option-datalist text-truncate" onclick="funcExec(${objDatalist.id}, '${objDatalist.name}')">
                                 ${objDatalist.name}
                             </div>`
             contentOptions += `<option value="${objDatalist.id}">${objDatalist.name}</option>`
