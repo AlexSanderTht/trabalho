@@ -1464,6 +1464,12 @@ class A1FerRobodoc(ProgressTask):
                     self.update_progress(index_f, f'Carregando arquivo {name_file}')
                 if obj_template.exists():
                     obj_template = obj_template[first_element_queryset]
+                    dict_config_printer = {'orientation': obj_template.template_id_sheet.tmp_sheet_land_prot,
+                                           'x_len': obj_template.template_id_sheet.tmp_sheet_x_pdf_len,
+                                           'y_len': obj_template.template_id_sheet.tmp_sheet_y_pdf_len,
+                                           'paper_siz': obj_template.template_id_sheet.tmp_sheet_name_printer,
+                                           'paper_name': obj_template.template_id_sheet.tmp_sheet_name,
+                                           }
                     tx_conv_x = float(obj_template.template_id_sheet.tmp_sheet_x_pdf_len)/ float(obj_template.template_id_sheet.tmp_sheet_x_img_len)
                     tx_conv_y = float(obj_template.template_id_sheet.tmp_sheet_y_pdf_len)/ float(obj_template.template_id_sheet.tmp_sheet_y_img_len)
                     filter_all_crops = TbCrops.objects.filter(id_template=obj_template)
@@ -1472,7 +1478,7 @@ class A1FerRobodoc(ProgressTask):
                         verification_body = list()
                         tmp_path = create_path()
                         temp_file = copy_temp_path(file)
-                        path_pdf_file = file_to_pdf(temp_file)
+                        path_pdf_file = file_to_pdf(temp_file, config_printer=dict_config_printer)
                         file_name_with_extention = str(file).split('\\')[-1]
                         if path_pdf_file != '':
                             file_pdf = open(path_pdf_file, 'rb')
