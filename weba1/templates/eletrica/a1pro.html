@@ -72,23 +72,24 @@
                             <div class="row">
                                 <div class="col-lg-4">
                                     <!-------------------- Inicio campo n_os -------------------->
-                                    <div class="form-group row">
-                                        <label class="objte col-lg-3 col-form-label" for="pro-os">N° OS</label>
-                                        <div class="col-lg-5 pl-0">
-                                            <select class="form-control" id="pro-os" onchange="list_options('pro-area', select=true); print_datas_index();cookies_os();"></select>
-                                        </div>
-                                        <div class="col-auto">
-                                            <!-------------------- Inicio Botão cadastro de n_os -------------------->
-                                            <button id="OS-dropdown" class="btn btn-warning rounded-pill shadow-sm"
+
+                                    <div class="container-fluid border p-2" style="border-radius: 10px;">
+                                        <span class="bg-warning px-3" style="border-radius: 10px;">N° OS</span>
+                                        {% with id_input='test_datalist' name_func_change='changeOsValues' url_get='datalist_in_os/' placeholder_input='Digite a OS que deseja' id_select_get_value_selected='pro-os' %}
+                                            {% include '../custom_datalist.html' %}
+                                        {% endwith %}
+                                        <div class="col-12 d-flex justify-content-end">
+                                            <button id="OS-dropdown" class="btn btn-warning rounded-pill shadow-sm mt-2"
                                                     data-toggle="modal" data-target="#cadastro"
                                                     onclick="list_options('os-type', select=true)"><i class="fa-solid fa-ellipsis"></i>
                                             </button>
-                                            <!-------------------- Fim Botão cadastro de n_os -------------------->
                                         </div>
-                                    </div><!-------------------- Fim campo n_os -------------------->
+
+                                    </div>
+
 
                                     <!-------------------- Inicio campo area -------------------->
-                                    <div class="form-group row">
+                                    <div class="form-group row mt-2">
                                         <label class="objte1 col-lg-3 col-form-label" for="pro-area">ÁREA</label>
                                         <div class="col-lg-5 pl-0">
                                             <select class="form-control" id="pro-area" onchange="cookies_area()">

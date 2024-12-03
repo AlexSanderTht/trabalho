@@ -18,7 +18,7 @@
     </div>
 
     <div class="row d-flex justify-content-center mt-2">
-        <h3>Cadastro de Acessórios</h3>
+        <h3>Configurações diagrama de interligação</h3>
     </div>
 
     <div class="row d-flex justify-content-center mt-2">
@@ -30,8 +30,27 @@
 
 
 
-<!-------------------- INICIO CORPO -------------------->
+    <!-------------------- INICIO ABAS -------------------->
     <div class="container-fluid d-flex justify-content-center">
+    <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
+    <div class="card-header border-bottom-0">
+        <nav>
+            <div class="nav nav-tabs" id="nav-tab" role="tablist">
+                <a class="nav-item nav-link" id="nav-acess-tab" data-toggle="tab" href="#nav-acess" role="tab" aria-controls="nav-acess" aria-selected="false"><i class="fa-solid fa-bolt pr-3"></i>Acessórios</a>
+                <a class="nav-item nav-link" id="nav-sinal-tab" data-toggle="tab" href="#nav-sinal" role="tab" aria-controls="nav-sinal" aria-selected="false"><i class="fa-solid fa-bolt pr-3"></i>Sinal</a>
+                <a class="nav-item nav-link" id="nav-equip-tab" data-toggle="tab" href="#nav-equip" role="tab" aria-controls="nav-equip" aria-selected="false"><i class="fa-solid fa-bolt pr-3"></i>Equipamento</a>
+            </div>
+        </nav>
+    </div>
+    </div>
+    </div>
+    <!-------------------- FIM ABAS -------------------->
+
+    <div class="tab-content" id="nav-tabContent">
+    <!-------------------- INICIO CORPO ABA ACESSORIO -------------------->
+    <div class="tab-pane fade" id="nav-acess" role="tabpanel" aria-labelledby="nav-acess-tab">
+    <div class="container-fluid d-flex justify-content-center">
+
         <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
             <!-------------------- INICIO DROPDOWN NOME CADASTRO -------------------->
             <div class="form-group row">
@@ -117,7 +136,6 @@
                         </button>
                     </li>
                 {% endfor %}
-
         </div>
     </div>
     <!-------------------- FIM CHECKLIST ACESSÓRIOS -------------------->
@@ -134,9 +152,27 @@
         </div>
     </div>
     <!-------------------- FIM BOTÃO ENVIAR -------------------->
-<!-------------------- FIM CORPO -------------------->
-</div>
+    </div>
+    <!-------------------- FIM CORPO ABA ACESSORIO-------------------->
 
+
+    <!-------------------- INICIO CORPO ABA SINAL -------------------->
+    <div class="tab-pane fade" id="nav-sinal" role="tabpanel" aria-labelledby="nav-sinal-tab">
+    <div class="container-fluid d-flex justify-content-center">
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
+                asdofiadsf
+        </div>
+    </div>
+    <!-------------------- FIM CORPO ABA SINAL -------------------->
+    </div>
+
+
+    <!-------------------- INICIO CORPO ABA EQUIPAMENTO -------------------->
+    <div class="tab-pane fade" id="nav-equip" role="tabpanel" aria-labelledby="nav-equip-tab">
+    </div>
+    <!-------------------- FIM CORPO ABA EQUIPAMENTO -------------------->
+    </div>
+</div>
 {% include './ModalDadosDocumento.html' %}
 {% include './ModalLoadCelery.html' %}
 {% include 'eletrica/ModalSetupAcessoriosInterligacao.html'%}

@@ -6,6 +6,7 @@ import win32com.client
 import pythoncom
 
 # ****** IMPORTS GERAIS
+from eletrica.defines_di import *
 from time import sleep
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
@@ -22,7 +23,7 @@ from .defines_tipicos import *
 #                                               PROCESSAMENTO DWG
 # **********************************************************************************************************************
 # @shared_task(bind=True, name='eletrica.funcao_dwg_diagram_inter')
-def funcao_dwg_diagram_inter(dict_diagrama, path_to_save, log_error_dict, file_capa, file_indice, file_logo_a1, file_logo_cliente, debug=False):
+def funcao_dwg_diagram_inter(os_str, dict_diagrama, path_to_save, log_error_dict, file_capa, file_indice, file_logo_a1, file_logo_cliente, debug=False):
     """
     Função que insere os dados do diagrama de interligação.
     Args:
@@ -44,7 +45,6 @@ def funcao_dwg_diagram_inter(dict_diagrama, path_to_save, log_error_dict, file_c
 
     erros_dwg = {}
     for destino in dict_diagrama:
-        destino ='4011-0-30-0046-MOT'
         for _ in range(3):
             try:
                 erros_dwg.update({destino: []})
@@ -52,14 +52,11 @@ def funcao_dwg_diagram_inter(dict_diagrama, path_to_save, log_error_dict, file_c
                 if not debug:
                     progress.set_progress(pagina_atual, quantidade_paginas, f'Gerando folha {pagina_atual} de {quantidade_paginas}')
 
-                # IGNORA PARTES DO DICIONÁRIO QUE NÃO VAI MAIS SER USADO.
-                if destino in ['TRAFO', 'TRAFO_NUPS', 'TRAFO_BR', 'TRAFO_NUPS_BR']:
-                    continue
                 for info_dict_dest in dict_diagrama[destino]:
                     try:
-                        if info_dict_dest not in ['ACESSORIO_RAQ', 'ACESSORIO_PTC']:
-                            way_template = fr'C:\A1fer\htdocs\GERENCIAR_TIPICOS\DIAGRAMA DE INTERLIGACAO\{info_dict_dest}'
-                            acad_obj.Documents.Open(way_template)
+                        if info_dict_dest:
+                            way_template_dwg = way_template_diagrama_interligacao + info_dict_dest
+                            acad_obj.Documents.Open(way_template_dwg)
                             sleep(2)
                             tipo = info_dict_dest
                             break
@@ -74,7 +71,7 @@ def funcao_dwg_diagram_inter(dict_diagrama, path_to_save, log_error_dict, file_c
                     erros_dwg[destino].append('Erro ao inserir dados no templete.')
                     pass
                 try:
-                    aux_cad_insere_blocos_acessorios_motores(modelspace, dict_diagrama[destino])
+                    aux_cad_insere_blocos_acessorios_motores(os_str, modelspace, dict_diagrama[destino])
                 except:
                     erros_dwg[destino].append('Erro ao inserir dados nos blocos acessórios de motores.')
                     pass
@@ -151,7 +148,7 @@ def funcao_aux_inserir_dados_autocad(modelspace, dados_blocos):
                     sleep(0.5)
 
 # Função que insere blocos de acessórios no diagrama de interligação.
-def aux_cad_insere_blocos_acessorios_motores(modelspace, dict_equip):
+def aux_cad_insere_blocos_acessorios_motores(os_str, modelspace, dict_equip):
     """
     Função que insere blocos de acessórios no diagrama de interligação.
     Args:
@@ -180,31 +177,31 @@ def aux_cad_insere_blocos_acessorios_motores(modelspace, dict_equip):
     for acess in dict_equip:
         y_borne = 0
         if acess.startswith("ACESSORIO_"):
+            y_delta = function_coordenada_acess(os_str, acess)
             if not y_coord:
                 y_coord = 222.0000
                 try:
-                    quadrado_path = fr'C:\A1fer\htdocs\GERENCIAR_TIPICOS\DIAGRAMA DE INTERLIGACAO\QUADRADO_REF.dwg'
                     insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (-18.0000, y_coord, 0))
-                    modelspace.InsertBlock(insertion_point, quadrado_path, 1.0, 1.0, 1.0, 0.0)
+                    modelspace.InsertBlock(insertion_point, way_bloco_quadrado_ref, 1.0, 1.0, 1.0, 0.0)
                     sleep(0.5)
                 except Exception as e:
                     dicionario_erros[destino_atual].append(f'Problema ao inserir o quadrado em torno do motor.\n Código erro: {e}')
                 sleep(0.5)
-                if 'ENCODER' in dict_equip[acess]:
+                if 'ENCODER' in dict_equip:
                     try:
-                        block_path = fr'C:\A1fer\htdocs\GERENCIAR_TIPICOS\DIAGRAMA DE INTERLIGACAO\ENCODER.dwg'
+                        path_os_bloco = way_dwg_templetes_acess + os_str + 'ENCODER'
                         insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (-18.0000, y_coord, 0))
-                        block_encoder = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
+                        block_encoder = modelspace.InsertBlock(insertion_point, path_os_bloco, 1.0, 1.0, 1.0, 0.0)
                         sleep(0.5)
                     except Exception as e:
                             dicionario_erros[destino_atual].append(f'Problema ao inserir bloco do ENCODER.\n Código erro: {e}')
                     aux_cad_preenche_campos_bloco(dict_equip[acess], block_encoder)
                     y_borne = y_coord
-                    y_coord -= 59.0000
+                    y_coord -= y_delta
 
-            if dict_equip[acess] != 'ENCODER':
+            if acess != 'ENCODER':
                 try:
-                    block_path = fr'C:\A1fer\htdocs\GERENCIAR_TIPICOS\DIAGRAMA DE INTERLIGACAO\{acess}.dwg'
+                    block_path = way_dwg_templetes_acess + os_str + '\\' + f'{acess}.dwg'
                     insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (-18.0000, y_coord, 0))
                     block_ref = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
                     sleep(0.5)
@@ -212,7 +209,7 @@ def aux_cad_insere_blocos_acessorios_motores(modelspace, dict_equip):
                     dicionario_erros[destino_atual].append(f'Problema ao inserir bloco do {acess}.\n Código erro: {e}')
                 aux_cad_preenche_campos_bloco(dict_equip[acess], block_ref)
                 y_borne = y_coord
-                y_coord -= dict_dist[acess]
+                y_coord -= y_delta
             aux_cad_verifica_bornes(modelspace, dict_equip, acess, y_borne)
 
 def aux_cad_verifica_bornes(modelspace, dict_equip, tipo, y_borne=0):
@@ -410,16 +407,14 @@ def exportar_erros_para_txt(path_to_save, erros_dwg, log_error_dict):
                             file.write("CHAVE: VALOR: (...);\n")
                         file.write("\n")  # Linha em branco entre as entradas
 
-"""def exportar_erros_para_txt(path_to_save, erros_dwg, log_error_dict):
+def function_coordenada_acess(os_str, acess):
+    try:
+        os_od = TbOsProjeto.objects.get(tb_os_p_num=os_str).pk
+        id_acess_name = TbAcessoriosNamesStandard.objects.get(tb_ac_name_std=acess).tb_ac_name_id
+        qs_acessorios_names_os = TbAcessoriosNamesOs.objects.get(tb_ac_name_os_id_ac_name=id_acess_name,
+                                                                 tb_ac_name_os_id_os_p=os_od)
 
-    erros = [erros_dwg, log_error_dict[0]]
-    path_to_save = path_to_save + r'\erros.txt'
-    with open(path_to_save, 'w') as file:
-        for item in erros:
-            for chave, lista_erros in item.items():
-                file.write(f"{chave}:\n")
-                for erro in lista_erros:
-                    file.write(f"{erro};\n")
-                file.write("\n")
-"""
-
+        y_delta = qs_acessorios_names_os.tb_ac_name_os_altura
+    except Exception as e:
+        print(e)
+    return y_delta

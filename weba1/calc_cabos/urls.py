@@ -2,6 +2,7 @@ from django.urls import path
 from .views import *
 urlpatterns = [
     path('a1calccabos/', A1CalcCabos.as_view(), name='A1ProCalc'),
+    path('a1calccabos/all_projects_datalist/', AllProjectsDataList.as_view(), name='AllProjectsDataList'),
     path('a1calccabosmt/', A1CalcCabosMT.as_view(), name='A1CalcCabosMT'),
     path('download_memoraial_bt/<int:id_file>', DownloadMemorialCalculo.as_view(), name='A1ProCalc'),
     path('load_img_bt/<int:id_modo_instalacao_br>', ImagemModoInstalacaoBt.as_view(), name='A1ProCalcImage'),

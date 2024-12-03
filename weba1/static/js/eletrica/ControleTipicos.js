@@ -1050,7 +1050,7 @@ function FillDatasGpsNormaisEBand(datas_grps, id_element_gp, tipo_gp, tipo_grupo
                                     </div>
                                     <div class="col-10 radius_10 bg-secondary">
                                       <div class="row">
-                                        <div class="col-8 text-truncate" title="${title_str}">
+                                        <div class="col-8" title="${title_str}">
                                           ${mats_in_gp[i]['nome']}
                                         </div>
                                         <div class="col-4 d-flex justify-content-end align-items-center">

@@ -243,7 +243,11 @@ function list_options(element_id, select=false) {
 }
 
 
-window.onload = list_options('pro-os', select=true)
+function changeInputFilter(inputFilter, idSelect){
+    const select = document.getElementById(idSelect)
+    select.focus()
+    select.click()
+}
 
 function selected_option(element_id, option_value) {  //Apresenta os dados cadastrados conforme seleção.
     var dict_dt = {'os-type': 'TbOsProjeto',
@@ -1644,4 +1648,10 @@ function ShowScreenCarregarAcessorios(){
         else{
             SwitchAlertA1Pro('Selecione uma OS antes de prosseguir.', true)
         }
+}
+
+function changeOsValues(paramId, paramName){
+    list_options('pro-area', select=true);
+    print_datas_index();
+    cookies_os();
 }

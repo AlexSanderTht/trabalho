@@ -4894,12 +4894,13 @@ class GerarDiagramaInterligacao(View):
         file_logo_a1 = upload(request.FILES.get('FileLogoA1'))
         file_logo_cliente = upload(request.FILES.get('FileLogoCliente'))
         dict_request = json.loads(request.POST.get('dicionario_cabecalho'))
+        os_str = request.COOKIES['OS']
         # dict_request['PAINEL ORIGEM'] = 'INSERTO'
         dicionario_diagrama_interligacao, log_error_dict = funcao_gera_diagram_interligacao(dict_request['OSA1PRO'], dict_request['AREA'], dict_request['PAINEL ORIGEM'], dict_request)
 
         path_to_save = create_path()
         #task = funcao_dwg_diagram_inter.delay(dicionario_diagrama_interligacao, path_to_save, log_error_dict, file_capa, file_indice, file_logo_a1, file_logo_cliente)
-        task = funcao_dwg_diagram_inter(dicionario_diagrama_interligacao, path_to_save, log_error_dict, file_capa, file_indice, file_logo_a1, file_logo_cliente, debug=True)
+        task = funcao_dwg_diagram_inter(os_str, dicionario_diagrama_interligacao, path_to_save, log_error_dict, file_capa, file_indice, file_logo_a1, file_logo_cliente, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 class PaineisOrigemDiagramaInterligacao(View):
@@ -5165,7 +5166,6 @@ class PresetAcessorios(View):
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-
 class GerenciamentoTemplatesExcel(View):
     def get(self, request):
         return render(request, 'eletrica/PainelAcessorio.html',)
@@ -5264,6 +5264,12 @@ def create_or_update_file(path_area_file, file_path):
 
     shutil.copy2(path_area_file, file_path)
     return file_path + '\\' + str(path_area_file).split('\\')[-1]
+
+
+class DataListInOs(View):
+
+    def get(self, request):
+        return JsonResponse({'datasReturn': [{'name': str(os.tb_os_p_num), 'id': str(os.tb_os_p_num)} for os in TbOsProjeto.objects.all()]})
 
 
 
