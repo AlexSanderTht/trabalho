@@ -447,6 +447,7 @@ function VerifyAndGetDatasOs(update){
     const initials_client = document.getElementById('os-client-initials').value
     const unid_fabril = document.getElementById('os-unid-fabril').value
     const path = document.getElementById('os-path').value
+    const finish = document.getElementById('check-proj-finish').checked
 
     if(num===""||project===""||client===""||path===""||num_proj===""){
         Errors.push("Os campos de Número, Projeto, Cliente e Pasta da OS são obrigatorios")
@@ -497,7 +498,8 @@ function VerifyAndGetDatasOs(update){
             'desc': desc,
             'initials_client': initials_client,
             'unid_fabril': unid_fabril,
-            'path': path
+            'path': path,
+            'finish': finish
         }
 
     }
@@ -558,6 +560,7 @@ function clean_forms() {
     document.getElementById('os-client-initials').value=""
     document.getElementById('os-unid-fabril').value=""
     document.getElementById('os-path').value=""
+    document.getElementById('check-proj-finish').checked = false
     $('#os-type').val("none")
 }
 
@@ -600,6 +603,7 @@ class Update_datas{
                       document.getElementById('os-client-initials').value = data['initials']
                       document.getElementById('os-unid-fabril').value = data['unid']
                       document.getElementById('os-path').value = data['path']
+                      document.getElementById('check-proj-finish').checked = data['finish']
                   }
               }
           });
@@ -1113,22 +1117,35 @@ function clean_forms_index(){
 
 }
 
-function on_load_a1pro(){
+function selectValueInDatalistOs(valueOs){
+    const itemsDatalist = document.getElementById('listCustomDatalist').children
+    for (let i = 0; i < itemsDatalist.length; i++){
+        const elementItem = itemsDatalist[i]
+        const idValue = elementItem.dataset.valueFill
+        if(String(valueOs) === String(idValue)){
+            elementItem.click()
+            break
+        }
+
+    }
+}
+
+async function on_load_a1pro(){
 
     clean_forms_index()
 
-    $.ajax({
+    await $.ajax({
         url: 'get_os_area/',
         method: 'GET',
         success: function(response) {
             // Check if there's a selected service order
             if (response.os) {
-                // Set the dropdown to the last selected service order
-                $('#pro-os').val(response.os);
-                $('#pro-os').trigger('change');
+                const osNumSelected = response.os
+                selectValueInDatalistOs(osNumSelected)
+                // percorrer os items da os e selecionar o que der igual
                 setTimeout(function() {
                     $('#pro-area').val(response.area);
-                    $('#pro-area').trigger('change');
+                    // $('#pro-area').trigger('change');
                 }, 2000);
             }
         },

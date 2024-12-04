@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS tb_os_projeto (
     tb_os_p_path VARCHAR(1024) NOT NULL,
     tb_os_p_caracter_tag VARCHAR(5),
     tb_os_p_cod_cliente VARCHAR(5),
+    tb_os_p_finish_proj TINYINT NOT NULL,
     PRIMARY KEY (tb_os_p_id),
     UNIQUE KEY(tb_os_p_num)
 );

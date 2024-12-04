@@ -387,7 +387,7 @@ class TbListTools(models.Model):
 
 class TbOsProjeto(models.Model):
     tb_os_p_id = models.AutoField(primary_key=True)
-    tb_os_p_id_os = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, blank=True, null=True, db_column='tb_os_p_id_os')
+    tb_os_p_id_os = models.IntegerField(blank=True, null=True)
     tb_os_p_num = models.IntegerField(unique=True)
     tb_os_p_desc = models.CharField(max_length=100)
     tb_os_p_projeto = models.CharField(max_length=100)
@@ -396,7 +396,7 @@ class TbOsProjeto(models.Model):
     tb_os_p_path = models.CharField(max_length=1024)
     tb_os_p_caracter_tag = models.CharField(max_length=5, blank=True, null=True)
     tb_os_p_cod_cliente = models.CharField(max_length=5, blank=True, null=True)
-    objects: models.Manager()
+    tb_os_p_finish_proj = models.IntegerField()
 
     class Meta:
         managed = False
