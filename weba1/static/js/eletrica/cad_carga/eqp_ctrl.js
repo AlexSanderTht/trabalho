@@ -629,6 +629,7 @@ function ClearCarga() {
     document.getElementById('CargaCorrente').value = ''
     document.getElementById('CargaTensao').value = ''
     document.getElementById('CargaProtecao').value = ''
+    document.getElementById('code_tipico').value = ''
     document.getElementById('CargaTagEqp').value = ''
     document.getElementById('CargaFornecedor').value = ''
     $('#CargaStatus').val("none")

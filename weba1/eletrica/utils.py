@@ -1405,7 +1405,7 @@ def export_plan(self, os_num, area, debug=False):
     map_to_fill.append({**map_plan_import_equipamentos[column_fluxograma].copy(),
                         **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fluxograma for i in QSetligList]}})
     map_to_fill.append(
-        {**map_plan_import_equipamentos[column_detalhe_tipico].copy(), **{key_value: [None for i in QSetligList]}})
+        {**map_plan_import_equipamentos[column_detalhe_tipico].copy(), **{key_value: [funcao_find_detalhe_tip_of_motor(i.tb_lig_id_orig_eq_ele) for i in QSetligList]}})
     map_to_fill.append(
         {**map_plan_import_equipamentos[column_localizacao].copy(),
          **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_local_planta for i in QSetligList]}})
@@ -6491,12 +6491,13 @@ def funcao_verifica_conectores_disponiveis_ph2(opcoes, rosca):
         opcoes[3]['invalido'] = True
     return opcoes
 
-def funcao_find_detalhe_tip_of_motor(id_eqp):
-    try:
-        qs_tipicos_forca_equip = TbTipicosForcaEquipamentos.objects.filter(tb_equipamento_tip_eq_id=id_eqp).first()
+def funcao_find_detalhe_tip_of_motor(id_eqp: TbEquipEletric):
+
+    code_tip = ''
+    qs_tipicos_forca_equip = TbTipicosForcaEquipamentos.objects.filter(tb_equipamento_tip_eq=id_eqp)
+    if qs_tipicos_forca_equip.exists():
+        qs_tipicos_forca_equip = qs_tipicos_forca_equip.first()
         code_tip = qs_tipicos_forca_equip.tb_equipamento_tip_cod
-    except:
-        code_tip = ''
 
     return code_tip
 
