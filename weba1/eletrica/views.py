@@ -128,7 +128,8 @@ class RegisterOs(View):
                              'num_proj': request.POST.get('num_proj'),
                              'initials': request.POST.get('initials_client'),
                              'unid': request.POST.get('unid_fabril'),
-                             'path': request.POST.get('path')}
+                             'path': request.POST.get('path'),
+                             'finish': request.POST.get('finish')}
             FKSO = None
             SearchFKSO = TbServiceOrder.objects.filter(tb_so_num=data_register['num'])  # pesquisa de chave estrangeira
             if SearchFKSO:
@@ -138,7 +139,8 @@ class RegisterOs(View):
                                     tb_os_p_uni_fabril=data_register['unid'],
                                     tb_os_p_cliente=data_register['client'],
                                     tb_os_p_desc=data_register['desc'],
-                                    tb_os_p_caracter_tag=data_register['sep'], tb_os_p_id_os=FKSO)
+                                    tb_os_p_caracter_tag=data_register['sep'], tb_os_p_id_os=FKSO,
+                                    tb_os_p_finish_proj=data_register['finish'])
             try:
                 cad_model.save()
                 msg_return = {'success': 'OS registrada com sucesso!'}
@@ -165,6 +167,7 @@ class SearchOs(View):
             'initials': ObjOs.tb_os_p_cod_cliente,
             'unid': ObjOs.tb_os_p_uni_fabril,
             'path': ObjOs.tb_os_p_path,
+            'finish': bool(ObjOs.tb_os_p_finish_proj)
         }
         return HttpResponse(json.dumps(datas), content_type='application/json')
 
@@ -184,7 +187,8 @@ class UpdateOs(View):
             'num_proj': request.POST.get('num_proj'),
             'initials': request.POST.get('initials_client'),
             'unid': request.POST.get('unid_fabril'),
-            'path': request.POST.get('path')}
+            'path': request.POST.get('path'),
+            'finish': request.POST.get('finish')}
 
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=datas['search'])  # pesquisa o objeto no banco
         if datas['sep']:
@@ -201,6 +205,7 @@ class UpdateOs(View):
             ObjOs.tb_os_p_uni_fabril = datas['unid']
         if datas['path']:
             ObjOs.tb_os_p_path = datas['path']
+        ObjOs.tb_os_p_finish_proj = datas['finish'] == 'true'
         ObjOs.save()
         return HttpResponse(json.dumps({'return': {'success': 'OS atualizada com sucesso!'}}), content_type='application/json')
 
@@ -5269,7 +5274,9 @@ def create_or_update_file(path_area_file, file_path):
 class DataListInOs(View):
 
     def get(self, request):
-        return JsonResponse({'datasReturn': [{'name': str(os.tb_os_p_num), 'id': str(os.tb_os_p_num)} for os in TbOsProjeto.objects.all()]})
+        return JsonResponse({'datasReturn': [{'name': str(os.tb_os_p_num), 'id': str(os.tb_os_p_num),
+                                              'proj_finish': bool(os.tb_os_p_finish_proj)}
+                                             for os in TbOsProjeto.objects.all()]})
 
 
 
