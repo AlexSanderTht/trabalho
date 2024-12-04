@@ -448,13 +448,13 @@ function VerifyAndGetDatasOs(update){
     const unid_fabril = document.getElementById('os-unid-fabril').value
     const path = document.getElementById('os-path').value
 
-    if(num===""||project===""||client===""||path===""||num_proj===""){
-        Errors.push("Os campos de Número, Projeto, Cliente e Pasta da OS são obrigatorios")
+    if(num===""||project===""||client===""||num_proj===""){
+        Errors.push("Os campos de Número, Projeto e Cliente  são obrigatorios")
     }
     else{
-        if (sep.length > 5){
-            Errors.push('Digite no maximo 5 caracteres no Separador!')
-        }
+        // if (sep.length > 5){
+        //     Errors.push('Digite no maximo 5 caracteres no Separador!')
+        // }
 
         if (isNaN(num)){
             Errors.push('Campo Número não é permitido letras ou caracteres especiais!')

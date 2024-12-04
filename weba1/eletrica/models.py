@@ -393,7 +393,7 @@ class TbOsProjeto(models.Model):
     tb_os_p_projeto = models.CharField(max_length=100)
     tb_os_p_cliente = models.CharField(max_length=100)
     tb_os_p_uni_fabril = models.CharField(max_length=100, blank=True, null=True)
-    tb_os_p_path = models.CharField(max_length=1024)
+    tb_os_p_path = models.CharField(max_length=1024, blank=True, null=True, default='-')
     tb_os_p_caracter_tag = models.CharField(max_length=5, blank=True, null=True)
     tb_os_p_cod_cliente = models.CharField(max_length=5, blank=True, null=True)
     objects: models.Manager()

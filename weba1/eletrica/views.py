@@ -136,7 +136,7 @@ class RegisterOs(View):
             cad_model = TbOsProjeto(tb_os_p_num=data_register['num'], tb_os_p_cod_cliente=data_register['initials'],
                                     tb_os_p_projeto=data_register['project'],
                                     tb_os_p_uni_fabril=data_register['unid'],
-                                    tb_os_p_path=data_register['path'], tb_os_p_cliente=data_register['client'],
+                                    tb_os_p_cliente=data_register['client'],
                                     tb_os_p_desc=data_register['desc'],
                                     tb_os_p_caracter_tag=data_register['sep'], tb_os_p_id_os=FKSO)
             try:
