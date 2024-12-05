@@ -86,7 +86,7 @@
         let contentOptions = `<option value="none">---</option>`
         for (let i = 0; i < arrayDatalist.length; i++){
             const objDatalist = arrayDatalist[i]
-            contentHtml += `<div data-value-fill="${objDatalist.name}" class="col-12 border rounded-3 text-center mt-2 custom-option-datalist text-truncate" onclick="funcExec(${objDatalist.id}, '${objDatalist.name}')">
+            contentHtml += `<div data-value-fill="${objDatalist.name}" data-json-obj='${JSON.stringify(objDatalist)}' class="col-12 border rounded-3 text-center mt-2 custom-option-datalist text-truncate" onclick="funcExec(${objDatalist.id}, '${objDatalist.name}')">
                                 ${objDatalist.name}
                             </div>`
             contentOptions += `<option value="${objDatalist.id}">${objDatalist.name}</option>`
