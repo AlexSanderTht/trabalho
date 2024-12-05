@@ -449,13 +449,13 @@ function VerifyAndGetDatasOs(update){
     const path = document.getElementById('os-path').value
     const finish = document.getElementById('check-proj-finish').checked
 
-    if(num===""||project===""||client===""||num_proj===""){
-        Errors.push("Os campos de Número, Projeto e Cliente  são obrigatorios")
+    if(num===""||project===""||client===""||path===""||num_proj===""){
+        Errors.push("Os campos de Número, Projeto, Cliente e Pasta da OS são obrigatorios")
     }
     else{
-        // if (sep.length > 5){
-        //     Errors.push('Digite no maximo 5 caracteres no Separador!')
-        // }
+        if (sep.length > 5){
+            Errors.push('Digite no maximo 5 caracteres no Separador!')
+        }
 
         if (isNaN(num)){
             Errors.push('Campo Número não é permitido letras ou caracteres especiais!')
@@ -1131,9 +1131,11 @@ function selectValueInDatalistOs(valueOs){
 }
 
 async function on_load_a1pro(){
-
     clean_forms_index()
+    setTimeout(getOsAndAreaInCookies, 3000)
+}
 
+async function getOsAndAreaInCookies(){
     await $.ajax({
         url: 'get_os_area/',
         method: 'GET',
@@ -1671,4 +1673,3 @@ function changeOsValues(paramId, paramName){
     list_options('pro-area', select=true);
     print_datas_index();
     cookies_os();
-}

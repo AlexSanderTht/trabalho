@@ -5277,6 +5277,3 @@ class DataListInOs(View):
         return JsonResponse({'datasReturn': [{'name': str(os.tb_os_p_num), 'id': str(os.tb_os_p_num),
                                               'proj_finish': bool(os.tb_os_p_finish_proj)}
                                              for os in TbOsProjeto.objects.all()]})
-
-
-

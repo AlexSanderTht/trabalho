@@ -74,15 +74,6 @@
                                     <!-------------------- Inicio campo n_os -------------------->
 
                                     <div class="container-fluid border p-2" style="border-radius: 10px;">
-                                        <div class="col-12 d-flex justify-content-center">
-                                            <div class="form-check">
-                                              <input class="form-check-input" checked type="checkbox" value="" id="check_view_all_projs" onchange="filterProjWhenChangeCheckbox(this.checked)">
-                                              <label class="form-check-label" for="check_view_all_projs">
-                                                Todos os Projetos
-                                              </label>
-                                            </div>
-
-                                        </div>
                                         <span class="bg-warning px-3 mt-2" style="border-radius: 10px;">N° OS</span>
                                         {% with id_input='test_datalist' name_func_change='changeOsValues' url_get='datalist_in_os/' placeholder_input='Digite a OS que deseja' id_select_get_value_selected='pro-os' %}
                                             {% include '../custom_datalist.html' %}
@@ -873,25 +864,6 @@
     <script src="{% static 'js/calc_cabos/a1calccabosjs.js' %}"></script>
     <script>
         window.onload = on_load_a1pro()
-
-        const checkboxAllProjs = document.getElementById('check_view_all_projs')
-
-        function filterProjWhenChangeCheckbox(checked){
-            const listItems = document.getElementById('listCustomDatalist').children
-            for (let i = 0; i < listItems.length; i++){
-                let item = listItems[i]
-                const convertedJsonInItem = JSON.parse(item.dataset.jsonObj)
-                if(checked){
-                    item.hidden = false
-                }
-                else{
-                    item.hidden = convertedJsonInItem.proj_finish
-                }
-
-            }
-        }
-
-        filterProjWhenChangeCheckbox(checkboxAllProjs.checked)
         // $('#cadastro').modal({backdrop: 'static', keyboard: false, show: false})
     </script>
 {% endblock %}
