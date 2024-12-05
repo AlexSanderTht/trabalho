@@ -285,8 +285,8 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
                     dict_rev_cabo = None
 
                 for col in map_index_cols_export_lc:
-                    if col in [key_regua_1, key_regua_2, key_borne_1, key_borne_2]:
-                        continue
+                    # if col in [key_regua_1, key_regua_2, key_borne_1, key_borne_2]:
+                    #     continue
                     if dict_actual_cabo and not dict_rev_cabo:
                         cell_content = sheet_working.cell(column=map_index_cols_export_lc[col], row=line_insert_values)
                         cell_content.value = dict_actual_cabo[col] if col in map_index_cols_export_lc.keys() else '-'
@@ -350,6 +350,11 @@ def transform_obj_rev_lista_cabos_in_dict(obj_rev_list_cabos: TbRevisaoListaCabo
     new_dict[key_potencia_export_lc] = obj_rev_list_cabos.tb_rev_lc_potencia
     new_dict[key_bobina_export_lc] = obj_rev_list_cabos.tb_rev_lc_bobina
     new_dict[key_veia_export_lc] = obj_rev_list_cabos.tb_rev_lc_veia
+
+    new_dict[key_borne_2] = '-'
+    new_dict[key_borne_1] = '-'
+    new_dict[key_regua_1] = '-'
+    new_dict[key_regua_2] = '-'
 
     return new_dict
 

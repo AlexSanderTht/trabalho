@@ -87,12 +87,14 @@ function fill_selects_crit_tag(datas, id_select){
 
 function SendFTagBack(TipoCabo){
     var TipoCaboParametro = ConvertTipoCaboPatternDBorFunc(TipoCabo, false)
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
     var DatasSend = GetDatasFTag(TipoCaboParametro)
     if(typeof DatasSend === "string"){
         return alert(DatasSend)
     }
     $.ajax({
         type: "POST",
+        headers: {'X-CSRFToken': csrftoken},
         url: "FormacaoTag/",
         dataType: 'json',
         data: {'AllDatas': JSON.stringify(DatasSend)},
@@ -360,12 +362,14 @@ function GetTipoAlimValues(){
 
 function SendTensionsFTagBack(){
     var DatasTensions = GetTensionsValues()
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
     if(typeof DatasTensions === "string"){
         return alert(DatasTensions)
     }
     $.ajax({
         type: "POST",
         url: "TensionsInFTag/",
+        headers: {'X-CSRFToken': csrftoken},
         dataType: 'json',
         data: {'DatasFront': JSON.stringify(DatasTensions)},
         success: function (data){
@@ -396,8 +400,10 @@ function FillTensionsAndShowModal(show){
 }
 
 function DelTensaoFTag(id_tensao_ftag){
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
     $.ajax({
         type: "DELETE",
+        headers: {'X-CSRFToken': csrftoken},
         url: "DelTensaoFTag/" + id_tensao_ftag + "/",
         dataType: 'json',
         data: {},
@@ -410,9 +416,11 @@ function DelTensaoFTag(id_tensao_ftag){
     })
 }
 function DelTipoAlimFTag(DatasSend){
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
     $.ajax({
         type: "DELETE",
         url: "TipoAlimInFTag/",
+        headers: {'X-CSRFToken': csrftoken},
         dataType: 'json',
         contentType: 'application/json',
         data: JSON.stringify({ DatasFront: DatasSend }),
@@ -547,12 +555,14 @@ function GetFasesValues(){
 
 function SendFasesBack(){
     var AllDatas = GetFasesValues()
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
     if (typeof AllDatas === "string"){
         return alert(AllDatas)
     }
     $.ajax({
         type: "POST",
         url: "FasesInFTag/",
+        headers: {'X-CSRFToken': csrftoken},
         dataType: 'json',
         data: {'DatasFront': JSON.stringify(AllDatas)},
         success: function (data){
@@ -583,10 +593,12 @@ function FillTipoAlimShowModal(show){
 }
 
 async function FindTipoAlim() {
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
     try {
         const data = await $.ajax({
             type: "PUT",
             url: "TipoAlimInFTag/",
+            headers: {'X-CSRFToken': csrftoken},
             dataType: 'json',
         });
 
@@ -600,12 +612,15 @@ async function FindTipoAlim() {
 
 function SendTipoAlimFTagBack(){
     var DatasTipoAlim = GetTipoAlimValues()
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
     if(typeof DatasTipoAlim === "string"){
+
         return alert(DatasTipoAlim)
     }
     $.ajax({
         type: "POST",
         url: "TipoAlimInFTag/",
+        headers: {'X-CSRFToken': csrftoken},
         dataType: 'json',
         data: {'DatasFront': JSON.stringify(DatasTipoAlim)},
         success: function (data){
@@ -658,6 +673,7 @@ function SendDatasCaractere(){
     var l_or_n = document.getElementById('crit-carac-l-or-n').value
     var apply = document.getElementById('crit-carac-valid').checked
     var Parametros = GetParametersForSearchAllTensions()
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
     if(apply){
         apply = 1
     }
@@ -668,6 +684,7 @@ function SendDatasCaractere(){
     $.ajax({
         type: "POST",
         url: "FTagCaractere/",
+        headers: {'X-CSRFToken': csrftoken},
         dataType: 'json',
         data: {'DatasFront': JSON.stringify({'DatasCaractere': DatasCaractere, 'parametros': Parametros})},
         success: function (data){

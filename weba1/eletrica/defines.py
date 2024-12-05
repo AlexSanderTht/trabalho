@@ -465,7 +465,7 @@ keys_not_use_in_cabo_not_generate = [key_circuito_export_lc, key_tipo_export_lc,
 cols_lc_verify = [key_tensao_export_lc, key_potencia_export_lc, key_veia_export_lc]
 
 max_col_excel_export_lc = 14
-line_start_fill_excel_export_lc = 13
+line_start_fill_excel_export_lc = 10
 
 map_index_cols_export_lc = {key_circuito_export_lc: 1, key_tensao_export_lc: 2, key_bobina_export_lc: 3,
                             key_tipo_export_lc: 4, key_class_isol_export_lc: 5, key_formacao_export_lc: 6, key_sec_export_lc: 7,
