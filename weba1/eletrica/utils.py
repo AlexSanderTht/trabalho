@@ -5132,6 +5132,10 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
                 dict_append[key_percurso_export_lc] = '-' if not TbRotaPdms.objects.filter(tb_r_pdms_id_lig=ObjLig) else TbRotaPdms.objects.get(tb_r_pdms_id_lig=ObjLig).tb_r_pdms_rota
                 dict_append[key_notas_export_lc] = notas
                 dict_append[key_rev_export_lc] = 0
+                dict_append[key_borne_2] = '-'
+                dict_append[key_borne_1] = '-'
+                dict_append[key_regua_1] = '-'
+                dict_append[key_regua_2] = '-'
                 all_alis_in_area[tipo_cabo_func][ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag].append(dict_append)
         else:
             dict_append = {}
@@ -5142,9 +5146,18 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
             dict_append[key_destino_export_lc] = dest
             dict_append[key_gav_dest_export_lc] = cub_gav_dest
             dict_append[key_notas_export_lc] = notas
+            dict_append[key_borne_2] = '-'
+            dict_append[key_borne_1] = '-'
+            dict_append[key_regua_1] = '-'
+            dict_append[key_regua_2] = '-'
+
+
             for key in keys_not_use_in_cabo_not_generate:
                 dict_append[key] = '-'
             all_alis_in_area[tipo_cabo_func][ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag].append(dict_append)
+
+
+
     return all_alis_in_area
 
 
