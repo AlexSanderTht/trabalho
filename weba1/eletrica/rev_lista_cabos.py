@@ -245,6 +245,7 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
                                            top=openpyxl.styles.Side(style='thin', color='000000'),
                                            bottom=openpyxl.styles.Side(style='thin', color='000000'))
     bg_color_origem = openpyxl.styles.PatternFill(start_color="FFFF00", end_color="FFFF00", fill_type='solid')
+    bg_color_rev = openpyxl.styles.PatternFill(start_color="FFFF99", end_color="FFFF99", fill_type='solid')
     bg_color_not_cabo = openpyxl.styles.PatternFill(start_color="FF9900", end_color="FF9900", fill_type='solid')
     file_xlsx = openpyxl.load_workbook(dir_template_empty_abas)
 
@@ -309,7 +310,7 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
                     if dict_actual_cabo and dict_rev_cabo:
                         cell_content = sheet_working.cell(column=map_index_cols_export_lc[col], row=line_insert_values)
                         if dict_actual_cabo[col] != dict_rev_cabo[col]:
-                            cell_content.fill = bg_color_origem
+                            cell_content.fill = bg_color_rev
                         cell_content.value = dict_actual_cabo[col] if col in map_index_cols_export_lc.keys() else '-'
                         cell_content.border = format_border
                         cell_content.font = format_str_content
