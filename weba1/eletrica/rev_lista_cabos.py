@@ -296,7 +296,7 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
                         cell_content.border = format_border
                         cell_content.font = format_str_content
                         cell_content.alignment = align_cells
-                        cell_content.fill = bg_color_origem
+                        cell_content.fill = bg_color_rev
 
                     if not dict_actual_cabo and dict_rev_cabo:
                         cell_content = sheet_working.cell(column=map_index_cols_export_lc[col], row=line_insert_values)
