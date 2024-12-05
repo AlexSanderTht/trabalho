@@ -177,7 +177,7 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
     ObjOs = return_tb_os(os_num)
     ObjArea = return_tb_area(ObjOs, area)
     revs_list_cabos = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_area=ObjArea, tb_rev_lc_id_os=ObjOs)
-
+    columns_to_hide = find_columns_to_hide(cols_selected)
     dict_itens_exists = dict()
     datas_for_excel_export = get_datas_for_export_lc(ObjArea, ObjOs)
     for sheet_names in datas_for_excel_export:
@@ -264,7 +264,7 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
             cell_origem.fill = bg_color_origem
             cell_origem.font = format_str_origem
             cell_origem.alignment = align_cells_origem
-            sheet_working.merge_cells(f'A{line_insert_values}:U{line_insert_values}')
+            sheet_working.merge_cells(f'A{line_insert_values}:T{line_insert_values}')
             for str_destino_circuito in list_str_destino_circuito:
                 print(str_destino_circuito)
                 line_insert_values += 1
@@ -316,7 +316,9 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
                         cell_content.alignment = align_cells
                         if dict_actual_cabo[key_circuito_export_lc] == '-':
                             cell_content.fill = bg_color_not_cabo
-            sheet_working.print_area = "A1:U" + str(sheet_working.max_row)
+            sheet_working.print_area = "A1:T" + str(sheet_working.max_row)
+        for col in columns_to_hide:
+            sheet_working.column_dimensions[col].hidden = True
 
     dir_file_export_lc = os.path.join(create_path(), f'lc_{os_num}_{area}.xlsx')
     file_xlsx.save(dir_file_export_lc)
@@ -361,3 +363,31 @@ def transform_obj_rev_lista_cabos_in_dict(obj_rev_list_cabos: TbRevisaoListaCabo
     return new_dict
 
 
+def find_columns_to_hide(columns_hide: list):
+    """
+    Função que, a partir dos dados do front, seleciona qual a coluna que oculta dentro do excel de lista de cabos
+    :param columns_hide: lista com colunas do front
+    'B' -> tensao
+    'H' -> veia
+    'K' -> regua_origem
+    'L' -> borne_origem
+    'O' -> regua_dest
+    'P' -> borne_dest
+    :return:
+    """
+    list_column_hide = ['B', 'H', 'K', 'L', 'O', 'P']
+    for col in columns_hide:
+        if col == 'tensao':
+            list_column_hide.remove('B')
+        elif col == 'veia':
+            list_column_hide.remove('H')
+        elif col == 'regua_origem':
+            list_column_hide.remove('K')
+        elif col == 'borne_origem':
+            list_column_hide.remove('L')
+        elif col == 'regua_dest':
+            list_column_hide.remove('O')
+        elif col == 'borne_dest':
+            list_column_hide.remove('P')
+
+    return list_column_hide
