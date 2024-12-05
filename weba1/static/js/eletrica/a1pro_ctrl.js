@@ -1673,3 +1673,5 @@ function changeOsValues(paramId, paramName){
     list_options('pro-area', select=true);
     print_datas_index();
     cookies_os();
+
+}
