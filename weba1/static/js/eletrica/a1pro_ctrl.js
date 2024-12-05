@@ -1131,9 +1131,11 @@ function selectValueInDatalistOs(valueOs){
 }
 
 async function on_load_a1pro(){
-
     clean_forms_index()
+    setTimeout(getOsAndAreaInCookies, 3000)
+}
 
+async function getOsAndAreaInCookies(){
     await $.ajax({
         url: 'get_os_area/',
         method: 'GET',

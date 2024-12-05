@@ -5276,9 +5276,8 @@ def create_or_update_file(path_area_file, file_path):
 class DataListInOs(View):
 
     def get(self, request):
-        return JsonResponse({'datasReturn': [{'name': str(os.tb_os_p_num), 'id': str(os.tb_os_p_num),
-                                              'proj_finish': bool(os.tb_os_p_finish_proj)}
-                                             for os in TbOsProjeto.objects.all()]})
+        return JsonResponse({'datasReturn': [{'name': str(os.tb_os_p_num), 'id': str(os.tb_os_p_num)}
+                                             for os in TbOsProjeto.objects.filter(tb_os_p_finish_proj=False)]})
 
 
 
