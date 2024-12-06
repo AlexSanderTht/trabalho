@@ -449,8 +449,8 @@ function VerifyAndGetDatasOs(update){
     const path = document.getElementById('os-path').value
     const finish = document.getElementById('check-proj-finish').checked
 
-    if(num===""||project===""||client===""||path===""||num_proj===""){
-        Errors.push("Os campos de Número, Projeto, Cliente e Pasta da OS são obrigatorios")
+    if(num===""||project===""||client===""||num_proj===""){
+        Errors.push("Os campos de Número, Projeto e Cliente são obrigatorios")
     }
     else{
         if (sep.length > 5){
