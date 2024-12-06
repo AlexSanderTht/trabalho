@@ -276,13 +276,13 @@ urlpatterns = [
     path('', include(route.urls)),
     path('a1pro/SalvarCabecalhoForca/', SalvarCabecalhoForca.as_view(), name='SalvarCabecalhoForca'),
     path('a1pro/GerarDiagramaInterligacao/PainelAcessorio/', PainelAcessorio.as_view(), name='PainelAcessorio'),
-    path('a1pro/PresetAcessorios/', PresetAcessorios.as_view(), name='PresetAcessorios'),
     path('a1pro/PainelAcessorio/', PainelAcessorio.as_view(), name='PainelAcessorio'),
     path('a1pro/DeleteAcessorioOs/', DeleteAcessorioOs.as_view(), name='DeleteAcessorioOs'),
     path('a1pro/DadosDocumentosListaCabos/', DadosDocumentosListaCabos.as_view(), name='DadosDocumentosListaCabos'),
-
+    path('a1pro/GerarDiagramaInterligacao/PainelEquipamento/', PainelEquipamento.as_view(), name='PainelEquipamento'),
+    path('a1pro/PainelEquipamento/', PainelEquipamento.as_view(), name='PainelEquipamento'),
 
 ]
-
+# PainelEquipamento
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_URL)

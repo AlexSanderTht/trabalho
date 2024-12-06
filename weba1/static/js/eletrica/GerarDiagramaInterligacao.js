@@ -176,7 +176,7 @@ function GerarDiagramaInterligacao(){
               $(this).removeClass('upload-hover-blue');
             })
         }
-    });
+   });
 
 function ClearDropsZonesBandEle(container){
     let dropzone_childrens = container.children
