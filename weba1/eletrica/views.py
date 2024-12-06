@@ -140,7 +140,7 @@ class RegisterOs(View):
                                     tb_os_p_cliente=data_register['client'],
                                     tb_os_p_desc=data_register['desc'],
                                     tb_os_p_caracter_tag=data_register['sep'], tb_os_p_id_os=FKSO,
-                                    tb_os_p_finish_proj=data_register['finish'])
+                                    tb_os_p_finish_proj=True if data_register['finish'] == 'true' else False)
             try:
                 cad_model.save()
                 msg_return = {'success': 'OS registrada com sucesso!'}
