@@ -53,7 +53,7 @@ from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessori
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, export_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev
 from eletrica.add_classificacao_dte import funcao_exibe_diametros_e_acessorios, funcao_pesquisa_infos_acessorios, funcao_exibe_cadastrados, funcao_exibe_acessorios, funcao_retorna_diametros_eletroduto, funcao_exibe_diacabo_carcada_desc, funcao_cria_info_area_motores, funcao_exibe_tag_acess, funcao_exibe_tipicos_motores, funcao_gerar_indice
-from eletrica.diagrama_interligacao import function_update_acess_dwg, function_delete_acessorio_dwg, function_context_painel_acess, funcao_salva_dwg_acessorio_os, funcao_puxa_acessorios_setup, funcao_update_info_acessorio, funcao_gera_diagram_interligacao, converter_lista_de_textos, ordenar_lista_e_mover_vd, funcao_confere_aplicacoes, funcao_update_cabecalho, funcao_mostra_campos
+from eletrica.diagrama_interligacao import function_equipamento_dia_inter, function_update_acess_dwg, function_delete_acessorio_dwg, function_context_painel_acess, funcao_salva_dwg_acessorio_os, funcao_puxa_acessorios_setup, funcao_update_info_acessorio, funcao_gera_diagram_interligacao, converter_lista_de_textos, ordenar_lista_e_mover_vd, funcao_confere_aplicacoes, funcao_update_cabecalho, funcao_mostra_campos
 from eletrica.integracao_comos import importa_devices_motor
 from .dwg_din import funcao_dwg_diagram_inter
 from .plano_de_corte import get_colors_cables_a1mat
@@ -5123,12 +5123,7 @@ def get_os_area(request):
     area_numb = request.COOKIES['Area']
     return JsonResponse({'os': f'{os_numb}', 'area': f'{area_numb}'})
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
 class SalvarCabecalhoForca(View):
-    """
-    Classe da rota /app/eletrica/a1pro/GerarDiagramaInterligacao/
-    Cadastra e informa nos campos os valores cadastrados.
-    """
     def post(self, request):
         # Cadastra o painel de origem no database.
         funcao_update_cabecalho(json.loads(request.body))
@@ -5148,7 +5143,8 @@ class PainelAcessorio(View):
             context = {'OS': request.COOKIES['OS'],
                        'list_names_access': lista_context[0],
                        'list_names_access_os': lista_context[1],
-                       'list_names_acess_check':lista_context[2]}
+                       'list_names_acess_check':lista_context[2],
+                       'lista_names_funcao_os': lista_context[3]}
             return render(request, template_name, context)
         except Exception as e:
             print(e)
@@ -5160,17 +5156,22 @@ class PainelAcessorio(View):
         except Exception as e:
             print(e)
 
-class PresetAcessorios(View):
-    """
-    Funcionalidade do modal ModalSetupAcessoriosInterligacao. Setup para geração do diagrama de interligação que pode
-    posteriormente ser usado em OS específicas.
-    """
-    def post(self, request):
-        funcao_update_info_acessorio(request)
-        return JsonResponse({'result': 'success'})
+class PainelEquipamento(View):
+    try:
+        def get(self, request):
+            sistema_tipo = function_equipamento_dia_inter(request)
+            return JsonResponse({'code_tip': sistema_tipo})
 
+        def post(self, request):
+            try:
+                name_std = json.loads(request.POST.get('funcao_nome_os'))
+                file_dwg = upload(request.FILES.get('FileEquip'))
+                print()
+            except Exception as e:
+                print(e)
+    except Exception as e:
+        print(e)
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
 class GerenciamentoTemplatesExcel(View):
     def get(self, request):
         return render(request, 'eletrica/PainelAcessorio.html',)
@@ -5184,7 +5185,6 @@ class DeleteAcessorioOs(View):
         function_delete_acessorio_dwg(request)
         return JsonResponse({"message": "Acessório atualizado com sucesso!"}, status=200)
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
 class DadosDocumentosListaCabos(View):
     def get(self, request):
         osNum = request.COOKIES['OS']

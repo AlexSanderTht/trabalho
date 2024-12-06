@@ -1,9 +1,130 @@
 /* ------------------------------------------------ PAINEL ACESSORIO ------------------------------------------------ */
 let formFileDin = new FormData();
 
+function UpdateAndSendDwgAcess(){
+        debugger;
+        formFileDin.append('OS', JSON.stringify(getCookie('OS')))
+        formFileDin.append('Area', JSON.stringify(getCookie('Area')))
+
+        formFileDin.append('X', JSON.stringify(document.getElementById('X').value));
+        formFileDin.append('Y', JSON.stringify(document.getElementById('Y').value));
+
+
+        formFileDin.append('acessorios_nome_padrao',JSON.stringify(document.getElementById('acessorios-nome-padrao').selectedOptions[0].innerHTML));
+        formFileDin.append('acessorios_nome_os', JSON.stringify(document.getElementById('acessorios-nome-os').selectedOptions[0].innerHTML));
+
+
+        const X = document.getElementById('X').value;
+        const Y = document.getElementById('Y').value;
+        const area = getCookie('Area');
+        const osnum = getCookie('OS');
+        const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+
+        $.ajax({
+                type: "POST",
+                url: "/app/eletrica/a1pro/PainelAcessorio/",
+                headers:{'X-CSRFToken':csrf},
+                dataType: "json",
+                data: formFileDin,
+                processData: false,
+                contentType: false,
+                success: function (data) {
+                        console.log(data);
+                        if(data['STATUS'].length === 0){
+                            swalAlert_DOC(false, 'Arquivo .DWG do acessório salvo com sucesso!', 'success', false)
+                        }
+                        else{
+                            swalAlert(false, `${data['STATUS']}`, 'warning', false)
+                        }
+                }
+            })
+}
+function DeleteAcessorioOs(btn_del, name_os, name_std){
+    debugger;
+    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+    btn_del.parentElement.parentElement.remove()
+
+    $.ajax({
+        type: "POST",
+        url: "/app/eletrica/a1pro/DeleteAcessorioOs/",
+        headers:{'X-CSRFToken': csrf},
+        dataType: "json",
+        data: {'name_os': name_os, 'name_std': name_std},
+        success: function (){
+            debugger;
+            location.reload();
+        }
+    });
+}
+/* ------------------------------------------------ PAINEL ACESSORIO ------------------------------------------------ */
+
+
+
+
+
+
+
+
+
+/* ------------------------------------------------ PAINEL EQUIPAMENTO ---------------------------------------------- */
+function IndicaSistemaFuncaoOs(id_pk){
+    debugger;
+    const painelSelecionado = '';
+    $.ajax({
+        type: "GET",
+        data: {'ID_FUNCAO_GERAL': id_pk},
+        dataType: "json",
+        url: "/app/eletrica/a1pro/PainelEquipamento/",
+        /*headers:{'X-CSRFToken': csrf},*/
+        success: function(data){
+        debugger;
+            document.getElementById('code_tipico').value = data["code_tip"];
+
+        }
+    })
+}
+function UpdateAndSendDwgEquip(){
+
+        debugger;
+        formFileDin.append('OS', JSON.stringify(getCookie('OS')))
+        formFileDin.append('ID_FUNCAO_OS', JSON.stringify())
+        formFileDin.append('Area', JSON.stringify(getCookie('Area')))
+        formFileDin.append('funcao_nome_os', JSON.stringify(document.getElementById('funcao-nome-os').selectedOptions[0].innerHTML));
+        const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+
+        $.ajax({
+            type: "POST",
+            url: "/app/eletrica/a1pro/PainelEquipamento/",
+
+            headers:{'X-CSRFToken':csrf},
+            dataType: "json",
+            data: formFileDin,
+            processData: false,
+            contentType: false,
+            success: function (data) {
+                console.log(data);
+                if(data['STATUS'].length === 0){
+                    swalAlert_DOC(false, 'Arquivo .DWG do acessório salvo com sucesso!', 'success', false)
+                }
+                else{
+                    swalAlert(false, `${data['STATUS']}`, 'warning', false)
+                }
+            }
+        })
+}
+/* ------------------------------------------------ PAINEL EQUIPAMENTO ---------------------------------------------- */
+
+
+
+
+
+
+
+/* ------------------------------------------------ GERAL ----------------------------------------------------------- */
 jQuery(document).ready(function($) {
         debugger;
-        let params = { 'acessorio_dwg': {'id_input': 'uploaded-file', 'key_form_data': 'FileAcessorio', 'xlsx': false}}
+        let params = ReturnParamsDropFilesInDropzoneInterligacaoPainel()
+        /*let params = { 'acessorio_dwg': {'id_input': 'uploaded-file', 'key_form_data': 'FileAcessorio', 'xlsx': false}}*/
         for(let id_dropzone in params){
             $('#'+id_dropzone).on('dragover', function(event_2) {
               event_2.preventDefault();
@@ -17,6 +138,7 @@ jQuery(document).ready(function($) {
               $(this).removeClass('upload-hover-blue');
               let file = event_2.originalEvent.dataTransfer;
               // A função abaixo altera o conteudo do campo dropdown
+              debugger;
               DropRelatPdms(id_dropzone, params[id_dropzone]['id_input'], params[id_dropzone]['key_form_data'], params[id_dropzone]['xlsx'], file)
             })
 
@@ -50,7 +172,7 @@ function DropRelatPdms(id_dropzone, id_input_file, key_form_data, xlsx=false, fi
             image = "{% static 'DWG.png' %}"
         }
         if(!error_file){
-            //ClearDropsZonesBandEle(container_drop_file)
+            ClearDropsZonesBandEle(container_drop_file)
             formFileDin.append(key_form_data, file)
             container_drop_file.innerHTML += `<div class="col mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown">
                                                 <span type="text" title="${file.name}" class="col border-0 input-group-text bg-white text-truncate">${file.name}</span>
@@ -66,68 +188,26 @@ function DropRelatPdms(id_dropzone, id_input_file, key_form_data, xlsx=false, fi
         }
 }
 
-function UpdateAndSendDwg(){
-        debugger;
-        formFileDin.append('OS', JSON.stringify(getCookie('OS')))
-        formFileDin.append('Area', JSON.stringify(getCookie('Area')))
-
-        formFileDin.append('X', JSON.stringify(document.getElementById('X').value));
-        formFileDin.append('Y', JSON.stringify(document.getElementById('Y').value));
-
-
-        formFileDin.append('acessorios_nome_padrao',JSON.stringify(document.getElementById('acessorios-nome-padrao').selectedOptions[0].innerHTML));
-        formFileDin.append('acessorios_nome_os', JSON.stringify(document.getElementById('acessorios-nome-os').selectedOptions[0].innerHTML));
-
-
-        const X = document.getElementById('X').value;
-        const Y = document.getElementById('Y').value;
-        const area = getCookie('Area');
-        const osnum = getCookie('OS');
-        const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
-
-        $.ajax({
-                type: "POST",
-                url: "/app/eletrica/a1pro/PainelAcessorio/",
-
-                headers:{'X-CSRFToken':csrf},
-                dataType: "json",
-                data: formFileDin,
-                processData: false,
-                contentType: false,
-                success: function (data) {
-                        console.log(data);
-                        if(data['STATUS'].length === 0){
-                            swalAlert_DOC(false, 'Arquivo .DWG do acessório salvo com sucesso!', 'success', false)
-
-                        }
-                        else{
-                            swalAlert(false, `${data['STATUS']}`, 'warning', false)
-                        }
-
-
-
-                }
-            })
-}
-
-function DeleteAcessorioOs(btn_del, name_os, name_std){
-    debugger;
-    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
-    btn_del.parentElement.parentElement.remove()
-
-    $.ajax({
-        type: "POST",
-        url: "/app/eletrica/a1pro/DeleteAcessorioOs/",
-        headers:{'X-CSRFToken': csrf},
-        dataType: "json",
-        data: {'name_os': name_os, 'name_std': name_std},
-        success: function (){
-            debugger;
-            location.reload();
+function ClearDropsZonesBandEle(container){
+    let dropzone_childrens = container.children
+    for(let i = 0; i <dropzone_childrens.length;i++){
+        if(dropzone_childrens[i].id === ""){
+            dropzone_childrens[i].remove()
         }
-    });
+    }
 }
-/* ------------------------------------------------ PAINEL ACESSORIO ------------------------------------------------ */
+
+function ReturnParamsDropFilesInDropzoneInterligacaoPainel(){
+    debugger;
+    return{
+        'acessorio_dwg': {'id_input': 'uploaded-file-1', 'key_form_data': 'FileAcessorio', 'xlsx': false},
+        'sistema_tipo_dwg': {'id_input': 'uploaded-file-2', 'key_form_data': 'FileEquip', 'xlsx':false}
+    }
+}
+/* ------------------------------------------------ GERAL ----------------------------------------------------------- */
+
+
+
 
 
 
@@ -172,7 +252,7 @@ function EnviarDwgAcessorio(){
     const Y = document.getElementById('Y').value;
     const area = getCookie('Area');
     const osnum = getCookie('OS');
-    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].vaFVlue;
     $.ajax({
         type: "POST",
         url: "/app/eletrica/a1pro/PresetAcessorios/",
