@@ -256,7 +256,7 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
         sheet_working = file_xlsx[sheet_name]
 
         for tag_origem, list_str_destino_circuito in internal_dict.items():
-            print(tag_origem)
+            # print(tag_origem)
             line_insert_values += 2
             cell_origem = sheet_working.cell(column=map_index_cols_export_lc[key_circuito_export_lc],
                                              row=line_insert_values)
@@ -267,7 +267,7 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
             cell_origem.alignment = align_cells_origem
             sheet_working.merge_cells(f'A{line_insert_values}:T{line_insert_values}')
             for str_destino_circuito in list_str_destino_circuito:
-                print(str_destino_circuito)
+                # print(str_destino_circuito)
                 line_insert_values += 1
                 tag_destino, tag_cabo = str(str_destino_circuito).split("%%")
                 dict_actual_cabo = None

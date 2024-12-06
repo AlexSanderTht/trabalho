@@ -4427,7 +4427,7 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao, dict_aux_lig={}):
                                 sistema = '3F'
                                 ObjClassIsol = cc_md.TbTensaoIsolMt.objects.get(
                                     pk=ObjConfigCCMt.tb_config_cc_mt_id_class_tensao)
-                                class_isol = f'{ObjClassIsol.tb_ten_imt_tensao_min / 1000}/{ObjClassIsol.tb_ten_imt_tensao_max / 100}kV'
+                                class_isol = f'{int(round(ObjClassIsol.tb_ten_imt_tensao_min / 1000, 0))}/{int(round(ObjClassIsol.tb_ten_imt_tensao_max / 1000, 0))} kV'
                                 isol = cc_md.TbBlindagem.objects.get(
                                     pk=ObjConfigCCMt.tb_config_cc_mt_id_blindagem).tb_blin_material
                             else:
@@ -5100,7 +5100,7 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
         all_alis_in_area[tipo_cabo_func][ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag] = []
     for ObjLig in queryset_ligs:
         potencia = str(ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_potencia_kw).replace(".", ",") if ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_potencia_kw else '-'
-        tensao =  str(ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tensao).replace(".", ",") if ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tensao else '-'
+        tensao = str(round(ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tensao, 0)).replace(".", ",") if ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tensao else '-'
         origem = ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag
         cub_gav_orig = return_cub_gav_in_lig(ObjLig)
         dest = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag
@@ -5120,7 +5120,7 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
                 dict_append[key_tensao_export_lc] = tensao
                 dict_append[key_bobina_export_lc] = return_bobiba_in_cabo(ObjArea, ObjLcTags.tb_lc_tags_tag_cabo)
                 dict_append[key_tipo_export_lc] = ObjLcTags.tb_lc_tags_isol
-                dict_append[key_class_isol_export_lc] = f'{str(ObjLcTags.tb_lc_tags_class_isol).replace("/1 ", "/1,0 ").replace(" KV", "").replace(" kV", "").replace(".", ",")} kV' #if 'kV' not in ObjLcTags.tb_lc_tags_class_isol or 'KV' not in ObjLcTags.tb_lc_tags_class_isol else ObjLcTags.tb_lc_tags_class_isol
+                dict_append[key_class_isol_export_lc] = f'{str(ObjLcTags.tb_lc_tags_class_isol).replace("/1 ", "/1,0 ").replace(" KV", "").replace(" kV", "").replace(".", ",")} kV' if ObjLcTags.tb_lc_tags_nivel_tensao == 'BT' else ObjLcTags.tb_lc_tags_class_isol
                 dict_append[key_formacao_export_lc] = ObjLcTags.tb_lc_tags_form_cabo #discover_formacao_cabo_exists(ObjLc.tb_lista_cabos_method_calc, ObjLig, pdms=True)
                 dict_append[key_sec_export_lc] = str(ObjLcTags.tb_lc_tags_sec_calc).replace(".", ",")
                 dict_append[key_veia_export_lc] = return_veia_in_cabo(ObjArea, ObjLcTags.tb_lc_tags_tag_cabo)
