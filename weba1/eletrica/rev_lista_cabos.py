@@ -7,7 +7,7 @@ from openpyxl.styles import Border, Side, Font, Alignment, PatternFill
 from openpyxl import load_workbook
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
-
+from openpyxl.worksheet.copier import WorksheetCopy
 
 @shared_task(bind=True, name='weba1.eletrica.create_ponto_consolidado_lista_cabos')
 def create_ponto_consolidado_lista_cabos(self, osnum, area, debug=False):
@@ -177,6 +177,30 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
     ObjOs = return_tb_os(os_num)
     ObjArea = return_tb_area(ObjOs, area)
     revs_list_cabos = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_area=ObjArea, tb_rev_lc_id_os=ObjOs)
+    obj_dados = TbDadosDocumentosListaCabos.objects.filter(tb_ddlc_id_area=ObjArea)
+    time_now = datetime.now().strftime('%H-%M-%S')
+    info_doc_num_a1 = None
+    info_doc_rev_a1 = None
+    info_doc_num_clt = None
+    info_doc_rev_clt = None
+    dados_doc_path_template = None
+    dados_doc_path_capa = None
+
+    if obj_dados.exists():
+        obj_dados = obj_dados.first()
+        info_doc_num_a1 = obj_dados.tb_ddlc_n_doc_a1
+        info_doc_rev_a1 = obj_dados.tb_ddlc_n_rev_a1
+        info_doc_num_clt = obj_dados.tb_ddlc_n_doc_cliente
+        info_doc_rev_clt = obj_dados.tb_ddlc_n_rev_cliente
+        dados_doc_path_template = obj_dados.tb_ddlc_path_templates if obj_dados.tb_ddlc_path_templates else dir_template_export_lc_abas
+        dados_doc_path_capa = obj_dados.tb_ddlc_path_capa
+    else:
+
+        dados_doc_path_template = dir_template_export_lc_abas
+    temp_path = create_path()
+    dir_template_empty_abas = os.path.join(temp_path, f'dir_template_export_lc_abas{time_now}.xlsx')
+    shutil.copy(dados_doc_path_template, dir_template_empty_abas)
+
     columns_to_hide = find_columns_to_hide(cols_selected)
     dict_itens_exists = dict()
     datas_for_excel_export = get_datas_for_export_lc(ObjArea, ObjOs)
@@ -213,18 +237,23 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
         else:
             origem_tag = revi.tb_rev_lc_origem
             dict_itens_exists[sheet_names] = {origem_tag: [f"{revi.tb_rev_lc_destino}%%{revi.tb_rev_lc_circuito}"]}
-    time_now = datetime.now().strftime('%H-%M-%S')
-    temp_path = create_path()
-    dir_template_empty_abas = os.path.join(temp_path, f'dir_template_export_lc_abas{time_now}.xlsx')
-    shutil.copy(dir_template_export_lc_abas, dir_template_empty_abas)
+
+    if dados_doc_path_capa:
+        try:
+            append_capa_to_template(dir_template_empty_abas, dados_doc_path_capa)
+        except Exception as e:
+            print(f'{e}')
+
     wb_base = xw.books.open(dir_template_empty_abas)
     sleep(2)
     # criar uma lista com o nome das planilhas que não são a CAPA
     list_name_sheets_not_capa = [sheet.name for sheet in wb_base.sheets if sheet.name != 'CAPA']
     list_sheets_delete = list()
+    list_sheets_for_delete = list(datas_for_excel_export.keys())
+    list_sheets_for_delete.append('CAPA')
 
     for sheet in wb_base.sheets:
-        if sheet.name not in list(datas_for_excel_export.keys()):
+        if sheet.name not in list_sheets_for_delete:
             sheet.delete()
 
     for name_sheet in list_name_sheets_not_capa:
@@ -254,7 +283,10 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
     for sheet_name, internal_dict in dict_itens_exists.items():
         line_insert_values = line_start_fill_excel_export_lc - 2
         sheet_working = file_xlsx[sheet_name]
-
+        sheet_working["S2"] = info_doc_num_a1
+        sheet_working["S4"] = info_doc_num_a1
+        sheet_working["T2"] = info_doc_num_clt
+        sheet_working["T4"] = info_doc_rev_clt
         for tag_origem, list_str_destino_circuito in internal_dict.items():
             # print(tag_origem)
             line_insert_values += 2
@@ -326,6 +358,23 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
     app.quit()
 
     return dir_file_export_lc
+
+
+def append_capa_to_template(path_file_template, path_file_capa):
+    # Load workbooks
+    source_workbook = xw.Book(path_file_capa)  # Open the source workbook
+    destination_workbook = xw.Book(path_file_template)  # Open the destination workbook
+
+    # Access the 'CAPA' sheet in the source workbook
+    capa_sheet = source_workbook.sheets['CAPA']
+
+    # Copy the 'CAPA' sheet to the destination workbook
+    capa_sheet.api.Copy(Before=destination_workbook.sheets[0].api)  # Copy after the last sheet
+
+    # Save and close the workbooks
+    destination_workbook.save(path_file_template)
+    source_workbook.close()
+    destination_workbook.close()
 
 
 def transform_obj_rev_lista_cabos_in_dict(obj_rev_list_cabos: TbRevisaoListaCabos):

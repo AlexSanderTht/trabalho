@@ -1839,7 +1839,6 @@ class TbDiagramaInterligacaoAcessorioOs(models.Model):
         unique_together = (('tb_di_int_ac_os_id_di_int_ac', 'tb_di_int_ac_os_id_os_p'),)
 
 
-
 class TbDadosDocumentosListaCabos(models.Model):
     tb_ddlc_id = models.AutoField(primary_key=True)
     tb_ddlc_id_area = models.ForeignKey(TbArea, models.DO_NOTHING, db_column='tb_ddlc_id_area', unique=True)
@@ -1868,6 +1867,7 @@ class TbAcessoriosNamesOs(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_acessorios_names_os'
+
 
 class TbAcessoriosNamesStandard(models.Model):
     tb_ac_name_id = models.AutoField(primary_key=True)
