@@ -284,8 +284,8 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
         line_insert_values = line_start_fill_excel_export_lc - 2
         sheet_working = file_xlsx[sheet_name]
         sheet_working["S2"] = info_doc_num_a1
-        sheet_working["S4"] = info_doc_num_a1
-        sheet_working["T2"] = info_doc_num_clt
+        sheet_working["S4"] = info_doc_num_clt
+        sheet_working["T2"] = info_doc_rev_a1
         sheet_working["T4"] = info_doc_rev_clt
         for tag_origem, list_str_destino_circuito in internal_dict.items():
             # print(tag_origem)
