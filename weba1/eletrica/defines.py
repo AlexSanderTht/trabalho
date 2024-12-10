@@ -181,6 +181,7 @@ status_equip_preliminar = 'PR'
 ############################################ nome arquivos de importação #############################################
 
 arq_import_equipamentos = 'import_carga.xlsx'
+name_file_export_table_errors = 'export_table.xlsx'
 arq_readme_importacao = 'readme_importacao.md'
 arq_import_funcao = 'export_funcs.xlsx'
 arq_lista_motores = 'lista_motores.xlsx'

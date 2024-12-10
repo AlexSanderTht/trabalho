@@ -194,6 +194,7 @@ urlpatterns = [
     path('GerenciarTipicosBandEletro/DeleteBandElet/', DeleteBandElet.as_view(), name='DeleteBandElet'),
     path('a1pro/ControleTipicos/', ControleTipicos.as_view(), name='ControleTipicos'),
     path('a1pro/TableResult/<slug:task_id>/', TableResult.as_view(), name='TableResult'),
+    path('a1pro/ExportTableResultLig/<slug:task_id>/', ExportTableResultLig.as_view(), name='ExportTableResultLig'),
     path('a1pro/ControleTipicosOs/', DatasFormsControleTipicosOs.as_view(), name='DatasFormsControleTipicosOs'),
     path('a1pro/ControleTipicosOs/DatasInSusControleTipicosOs/', DatasInSusControleTipicosOs.as_view(), name='DatasInSusControleTipicosOs'),
     path('a1pro/ControleTipicosOs/DatasInSusControleTipicosOs/<str:sus>/', DatasInSusControleTipicosOs.as_view(), name='DatasInSusControleTipicosOs'),
