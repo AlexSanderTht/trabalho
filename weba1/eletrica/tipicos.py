@@ -30,6 +30,8 @@ from copy import deepcopy
 import traceback
 from a1hub.utils import copy_arq
 from engenharia.convertdocs import convert_pdf_jpeg
+from openpyxl.worksheet.copier import WorksheetCopy
+import xlwings as xw
 from shutil import copy2
 
 base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
@@ -39,7 +41,7 @@ import string
 
 class CadControl:
     def __init__(self):
-        lista_applicatiom = [ver_cad_2008, ver_cad_2012, ver_cad_2023, ver_cad_2024, ver_cad_2021, ver_cad_2008]
+        lista_applicatiom = [ver_cad_2016, ver_cad_2012, ver_cad_2023, ver_cad_2024, ver_cad_2021, ver_cad_2008]
         error = True
         break_loop = False
         for i in lista_applicatiom:
@@ -415,6 +417,254 @@ def create_excel_rev0_lst_mat(df, dir_template, tmp, lst_files_errors=None):
     # acad_obj.Quit()
     # Faz um zip da pasta com os reports
     return tmp
+
+@shared_task(bind=True, name='eletrica.processa_dados_revit')
+def processa_dados_revit(self, file_revit, file_template, dir_dwgs, file_capa, dados_cabecalho, debug=False):
+    if not debug:
+        progress = ProgressRecorder(processa_dados_revit)
+        progress.set_progress(1, 3, 'Extraindo informações dos arquivos')
+    if file_capa is not None:
+        adicionar_aba(file_capa, file_template, dados_cabecalho)
+    tmp = create_path()
+    ################ PROCESSA ARQUIVOS DE AUTOCAD ##########################
+    dir_dwgs = processar_diretorio_dwg(dir_dwgs)
+    files_dwgs = [f for f in os.listdir(dir_dwgs) if f.lower().endswith('.dwg')]
+    dados_extrair = {}
+    if len(files_dwgs) != 0:
+        if not debug:
+            progress.set_progress(1, 3, 'Extraindo informações dos Autocad')
+        acad = CadControl().win32
+        sleep(3)
+        lista_dados = []
+        for file in files_dwgs:
+            acad.Documents.Open(dir_dwgs + '\\' + file)
+            sleep(2)
+            dados_extrair.update(funcao_aux_extrair_materiais(acad, {'Componente': ['CODA1', 'QUANT']}))
+            quantidade = funcao_aux_extrair_quantidade(acad, {'Formato': ['QUANT']})
+            dados_extrair = {chave: valor * quantidade for chave, valor in dados_extrair.items()}
+            acad.ActiveDocument.Close()
+            sleep(2)
+        os.system(f"C:\\a1fer\\kill_cad.bat")
+
+    if not debug:
+        progress.set_progress(1, 3, 'Extraindo informações do Excel')
+    workbook = load_workbook(file_revit)
+    sheet = workbook.active  # Ou use workbook['Nome_da_Planilha']
+    ################ EXTRAI DADOS DO EXCEL ##########################
+
+
+    # Obter os valores da primeira linha (cabeçalhos)
+    headers = {cell.value: idx for idx, cell in enumerate(sheet[1])}
+    # Dicionário acumulador para armazenar os dados processados
+    result = {}
+
+    # Percorrer as linhas da planilha
+    for row in sheet.iter_rows(min_row=1, max_row=sheet.max_row):
+        codigo = row[headers['A1_CÓDIGO']].value  # Substitua pelo nome correto do cabeçalho
+        cell_4 = row[headers['A1_UNIDADE']].value
+        comprimento = row[headers['Comprimento']].value
+        contagem = row[headers['Contagem']].value
+
+        # Ignorar linhas onde a célula da primeira coluna é vazia
+        if codigo is None or len(codigo) != 11:
+            continue
+
+
+
+        # Verificar se a coluna 7 contém um valor numérico
+        try:
+            if comprimento is not None:
+                comprimento_value = float(comprimento)
+
+                if cell_4 == "PÇ DE 3000MM":
+                    comprimento_value = arredonda_personalizado(comprimento_value, 3000, 1700)
+                    final_value = int((comprimento_value + 3000 - 1) // 6000)
+                elif cell_4 == "PÇ DE 6000MM":
+                    comprimento_value = arredonda_personalizado(comprimento_value, 6000, 4800)
+                    final_value = int((comprimento_value + 6000 - 1) // 6000)
+                else:
+                    final_value = int((comprimento_value + 1 - 1) // 1)
+            else:
+                contagem_value = float(contagem)
+                final_value = int((contagem_value + 1 - 1) // 1)
+        except:
+            continue
+
+        # Se a chave já existir, somar os valores
+        if codigo in result:
+            result[codigo] += final_value
+        else:
+            result[codigo] = final_value
+
+    # Fechar o workbook
+    workbook.close()
+
+    ############### MATERIAIS EXCEL + MATERIAIS AUTOCAD #########
+    result = juntar_e_somar(dados_extrair, result)
+
+    ##################### TRANSFORMA DICIONÁRIO #######################
+    estrutura_df = {'ITEM': [], 'CODA1': [], 'DESCRICAO': [], 'UNID': [], 'QUANT': [], 'TOTAL': [], 'COD_CLIENTE': []}
+    item = 0
+    for key in result.keys():
+        item = item + 1
+        descricao = TbMaterial.objects.get(material_code=key).material_long_desc
+        unit = TbMaterial.objects.get(material_code=key).material_unit
+        quant = result[key]
+        estrutura_df['ITEM'].append(str(item))
+        estrutura_df['CODA1'].append(key)
+        estrutura_df['DESCRICAO'].append(descricao)
+        estrutura_df['UNID'].append(unit)
+        estrutura_df['QUANT'].append(float(quant))
+        estrutura_df['TOTAL'].append(float(quant))
+        estrutura_df['COD_CLIENTE'].append('-')
+
+
+    if not debug:
+        progress.set_progress(2, 3, 'Gerando a lista de materiais')
+
+    ###################### GERA DOCUMENTO EXCEL #######################
+    # Retornar o resultado caso precise utilizá-lo em outro lugar
+    lista_df = []
+    df = pd.DataFrame(estrutura_df)
+    lista_df.append(df)
+    lista_todos_df = pd.concat(lista_df)
+    soma_quant_coda1 = lista_todos_df.groupby([key_coda1_estrutura_df, key_desc_estrutura_df,
+                                               key_unid_estrutura_df, key_cod_cliente_estrutura_df])[
+        [key_total_estrutura_df]].sum().reset_index()
+    soma_quant_coda1[key_total_estrutura_df] = [ceil(i) for i in soma_quant_coda1[key_total_estrutura_df]]
+    tmp = create_excel_rev0_lst_mat(soma_quant_coda1, file_template, tmp, lst_files_errors=[])
+
+    return zip_path(tmp)
+
+def processar_diretorio_dwg(diretorio_ou_arquivo):
+    # Verifica se termina com .dwg (ignora maiúsculas/minúsculas)
+    if diretorio_ou_arquivo.lower().endswith('.dwg'):
+        # Retorna apenas o diretório
+        return os.path.dirname(diretorio_ou_arquivo)
+    # Caso contrário, retorna como está
+    return diretorio_ou_arquivo
+
+
+def funcao_aux_extrair_materiais(acad_obj, dados_blocos):
+    model_space = acad_obj.ActiveDocument.ModelSpace
+    dados_extrair = {}
+    for nome_bloco, atributos in dados_blocos.items():
+        for obj in model_space:
+            if obj.EntityName == "AcDbBlockReference" and obj.Name in dados_blocos:
+                HasAttributes = obj.HasAttributes
+                if HasAttributes:
+                    for attrib in obj.GetAttributes():
+                        if attrib.TagString in ['CODA1']:
+                            chave = attrib.TextString
+                        if attrib.TagString in ['QUANT']:
+                            elemento = attrib.TextString
+                    dados_extrair.update({chave: int(elemento)})
+
+    return dados_extrair
+
+def funcao_aux_extrair_quantidade(acad_obj, dados_blocos):
+    model_space = acad_obj.ActiveDocument.ModelSpace
+    dados_extrair = {}
+    for nome_bloco, atributos in dados_blocos.items():
+        for obj in model_space:
+            if obj.EntityName == "AcDbBlockReference" and obj.Name in dados_blocos:
+                HasAttributes = obj.HasAttributes
+                if HasAttributes:
+                    for attrib in obj.GetAttributes():
+                        if attrib.TagString in ['QUANT']:
+                            return float(attrib.TextString)
+
+    return dados_extrair
+
+
+def arredonda_personalizado(valor, base, tolerancia):
+
+    # Passo 1: Determinar o múltiplo inferior mais próximo de 'valor'
+    multiplo_inferior = (valor // base) * base
+
+    # Passo 2: Verificar se o valor está dentro da tolerância
+    if valor - multiplo_inferior < tolerancia:
+        return valor
+    else:
+        return multiplo_inferior + base
+
+
+
+
+
+# Função para juntar os dicionários e somar as chaves repetidas entre os dicionários
+def juntar_e_somar(dict1, dict2):
+
+    # Agora vamos combinar os dicionários e somar as chaves repetidas entre eles
+    resultado = dict1.copy()  # Faz uma cópia do primeiro dicionário
+
+    # Iterar pelo segundo dicionário somado
+    for chave, valor in dict2.items():
+        if chave in resultado:
+            resultado[chave] += valor  # Soma os valores se a chave já existir
+        else:
+            resultado[chave] = valor  # Caso contrário, adiciona a chave
+
+    return resultado
+
+
+def adicionar_aba(arquivo_origem, arquivo_destino, dados_cabecalho):
+    # Inicialize a COM
+    pythoncom.CoInitialize()
+
+    # Obter os dados do banco de dados com base no número do fornecedor
+    QsetCabecalho = TbListaMateriaisRevit.objects.get(tb_lm_revit_num_fornecedor=dados_cabecalho['NUMERO FORNECEDOR'])
+
+    # Inicializar as variáveis com base nas condições (verificando os checkboxes)
+    if dados_cabecalho['CHECKBOX FORNECEDOR']:
+        numero_fornecedor = dados_cabecalho['NUMERO FORNECEDOR']
+        revisao_fornecedor = QsetCabecalho.tb_lm_revit_rev_fornecedor
+    else:
+        numero_fornecedor = None
+        revisao_fornecedor = None
+
+    if dados_cabecalho['CHECKBOX CLIENTE']:
+        numero_cliente = QsetCabecalho.tb_lm_revit_num_cliente
+        revisao_cliente = QsetCabecalho.tb_lm_revit_rev_cliente
+    else:
+        numero_cliente = None
+        revisao_cliente = None
+
+    try:
+        # Abrir o arquivo de origem e o arquivo de destino
+        app = xw.App(visible=False)  # Excel não será mostrado
+        wb_origem = app.books.open(arquivo_origem)
+        wb_destino = app.books.open(arquivo_destino)
+
+        # Copiar a primeira aba do arquivo de origem
+        aba_origem = wb_origem.sheets[0]  # A primeira aba do arquivo de origem
+
+        # Copiar a aba para o arquivo de destino
+        aba_origem.copy(after=wb_destino.sheets[0])  # Colocar a cópia após a primeira aba do destino
+
+        # Acessar a primeira aba do arquivo de destino (onde foi copiada a aba)
+        aba_destino = wb_destino.sheets[0]
+        aba_destino.api.Unprotect()
+        # Adicionar os valores nas células específicas, se as variáveis existirem
+        if numero_fornecedor and revisao_fornecedor:
+            aba_destino.range('E2').value = numero_fornecedor
+            aba_destino.range('I2').value = revisao_fornecedor
+
+        if numero_cliente and revisao_cliente:
+            aba_destino.range('E4').value = numero_cliente
+            aba_destino.range('I4').value = revisao_cliente
+
+        # Salvar o arquivo de destino com a nova aba e dados inseridos
+        wb_destino.save()
+
+        # Fechar os arquivos
+        wb_origem.close()
+        wb_destino.close()
+        app.quit()
+
+    finally:
+        # Desinicializar a COM ao final do processo
+        pythoncom.CoUninitialize()
 
 
 def fill_codes_status_in_ocult_sheet(status_sheet, df_codes_with_status):

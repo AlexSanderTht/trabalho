@@ -746,6 +746,18 @@ class TbListaCabosTags(models.Model):
         db_table = 'tb_lista_cabos_tags'
 
 
+class TbListaMateriaisRevit(models.Model):
+    tb_lm_revit_id = models.AutoField(primary_key=True)
+    tb_lm_revit_num_fornecedor = models.CharField(max_length=255)
+    tb_lm_revit_rev_fornecedor = models.CharField(max_length=10)
+    tb_lm_revit_num_cliente = models.CharField(max_length=255)
+    tb_lm_revit_rev_cliente = models.CharField(max_length=10)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_lista_materiais_revit'
+
+
 class TbStatusGeracaoCabo(models.Model):
     tb_st_gc_id = models.AutoField(primary_key=True)
     tb_st_gc_id_lig = models.OneToOneField(TbLigacao, models.DO_NOTHING, db_column='tb_st_gc_id_lig')

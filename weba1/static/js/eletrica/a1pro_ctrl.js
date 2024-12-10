@@ -1552,7 +1552,6 @@ function ShowScreenGerenciarTalasChumbs(){
     }
 }
 function ShowScreenGerarDiagramaInterligacao(){
-    debugger;
     let os_selected = $('#pro-os').val()
     if(os_selected !== 'none'){
         window.open('GerarDiagramaInterligacao/', '_self')
@@ -1560,6 +1559,11 @@ function ShowScreenGerarDiagramaInterligacao(){
     else{
         SwitchAlertA1Pro('Favor selecione uma OS!!', true)
     }
+}
+
+function ShowScreenGerarLMRevit() {
+debugger;
+    window.open('ListaMateriaisPeloRevit/', '_self')
 }
 
 function ShowScreenIntegracaoComos(){
