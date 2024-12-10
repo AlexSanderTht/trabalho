@@ -1908,6 +1908,65 @@ class TrataDocumento(View):
             return JsonResponse({'result': 'Houve um problema ao baixar o ZIP!'})
 
 
+class ListaMateriaisPeloRevit(View):
+    def get(self, request):
+        return render(request, 'eletrica/GeraListaRevit.html')
+    def post(self, request):
+        dados_cabecalho = loads(request.POST.get('dict_request'))
+        file_capa = upload(request.FILES.get('FileCapa'))
+        file_template = upload(request.FILES.get('FileTemplate'))
+        file_revit = upload(request.FILES.get('FileRevit'))
+        dir_dwg = upload(request.FILES.getlist('FilesDWG'))
+        #task = processa_dados_revit(file_revit, file_template, dir_dwg, file_capa, dados_cabecalho, debug=True)
+        task = processa_dados_revit.delay(file_revit, file_template, dir_dwg, file_capa, dados_cabecalho)
+        save_task_user_id(task)
+        return JsonResponse({'task_id': task.id})
+
+
+class CabecalhoListaRevit(View):
+    def post(self, request):
+        dados = json.loads(request.POST.get('dict_request'))
+        existente = TbListaMateriaisRevit.objects.filter(tb_lm_revit_num_fornecedor=dados['NUMERO FORNECEDOR']).first()
+        if existente:
+            existente.tb_lm_revit_num_cliente = dados['NUMERO CLIENTE']
+            existente.tb_lm_revit_rev_cliente = dados['REVISAO CLIENTE']
+            existente.tb_lm_revit_num_fornecedor = dados['NUMERO FORNECEDOR']
+            existente.tb_lm_revit_rev_fornecedor = dados['REVISAO FORNECEDOR']
+        else:
+            QsRevit = TbListaMateriaisRevit(tb_lm_revit_num_cliente=dados['NUMERO CLIENTE'], tb_lm_revit_rev_cliente=dados['REVISAO CLIENTE'], tb_lm_revit_num_fornecedor=dados['NUMERO FORNECEDOR'], tb_lm_revit_rev_fornecedor=dados['REVISAO FORNECEDOR'])
+            QsRevit.save()
+        return JsonResponse({'status': 'success', 'message': 'Cabeçalho salvo com sucesso!'})
+
+    def get(self, request):
+        cabecalho_salvos = [celula.tb_lm_revit_num_fornecedor for celula in TbListaMateriaisRevit.objects.all()]
+        return JsonResponse({'CABECALHO SALVOS': cabecalho_salvos})
+
+    def delete(self, request):
+        body = json.loads(request.body)
+        try:
+            QsetBusca = TbListaMateriaisRevit.objects.get(tb_lm_revit_num_fornecedor=body['NUMERO FORNECEDOR'])
+            QsetBusca.delete()
+            return JsonResponse({'status': 'success', 'message': 'Cabeçalho deletado com sucesso!'})
+        except:
+            return JsonResponse({'status': 'error', 'message': 'Erro ao deletar este cabeçalho!'})
+
+class PesquisaCadastroRevit(View):
+    def get(self, request):
+        numero_fornecedor = request.GET['NUMERO FORNECEDOR']
+        try:
+            QsetCabecalho = TbListaMateriaisRevit.objects.get(tb_lm_revit_num_fornecedor=numero_fornecedor)
+            revisao_fornecedor = QsetCabecalho.tb_lm_revit_rev_fornecedor
+            numero_cliente = QsetCabecalho.tb_lm_revit_num_cliente
+            revisao_cliente = QsetCabecalho.tb_lm_revit_rev_cliente
+            return JsonResponse({'REVISAO FORNECEDOR': revisao_fornecedor, 'NUMERO CLIENTE': numero_cliente,
+                                 'REVISAO CLIENTE': revisao_cliente})
+        except:
+            revisao_fornecedor = ''
+            numero_cliente = ''
+            revisao_cliente = ''
+
+
+
 class TemplateTipicos(View):
 
     def get(self, request):
