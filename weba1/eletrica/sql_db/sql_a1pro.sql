@@ -739,7 +739,8 @@ CREATE TABLE IF NOT EXISTS tb_importacao_terminais(
     tb_imp_term_tipo_curto FLOAT NOT NULL,
     tb_imp_term_tipo_longo FLOAT NOT NULL,
     PRIMARY KEY (tb_imp_term_id),
-    FOREIGN KEY (tb_imp_term_id_os) REFERENCES tb_os_projeto(tb_os_p_id)
+    FOREIGN KEY (tb_imp_term_id_os) REFERENCES tb_os_projeto(tb_os_p_id),
+    unique key(tb_imp_term_id_os)
 );
 
 CREATE TABLE IF NOT EXISTS tb_config_calc_cabos_mt(

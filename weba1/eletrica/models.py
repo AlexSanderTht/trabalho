@@ -1626,7 +1626,7 @@ class TbGtFilesTalasChumb(models.Model):
 
 class TbImportacaoTerminais(models.Model):
     tb_imp_term_id = models.AutoField(primary_key=True)
-    tb_imp_term_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_imp_term_id_os')
+    tb_imp_term_id_os = models.OneToOneField('TbOsProjeto', models.DO_NOTHING, db_column='tb_imp_term_id_os')
     tb_imp_term_sec = models.FloatField()
     tb_imp_term_tipo_curto = models.CharField(max_length=20)
     tb_imp_term_tipo_longo = models.CharField(max_length=20)

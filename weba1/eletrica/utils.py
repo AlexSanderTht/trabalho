@@ -4672,15 +4672,14 @@ def salva_codigos_terminais_tipo_curto_e_longo_a1mat(os_num, dados):
                     return {'error': f"Falha no cadastro dos terminais. Código({dados['tipo_longo']}) não encontrado!"}
 
         # Busca objeto de importação dos terminais
-        obj = TbImportacaoTerminais.objects.filter(tb_imp_term_id_os=os_num,
-                                                        tb_imp_term_sec=dict_secao_cod_a1mat[dados['secao']])
+        obj = TbImportacaoTerminais.objects.filter(tb_imp_term_id_os=os_num, tb_imp_term_sec=dados['secao'])
         # Verifica se o objeto existe
         if obj.exists():
             obj = obj[0]
             obj.tb_imp_term_id_os = os_num
-            obj.tb_imp_term_sec = dict_secao_cod_a1mat[dados['secao']]
-            obj.tb_imp_term_tipo_curto = dados['tipo_curto']
-            obj.tb_imp_term_tipo_longo = dados['tipo_longo']
+            obj.tb_imp_term_sec = dados['secao']
+            obj.tb_imp_term_tipo_curto = str(dados['tipo_curto'])[0:9]
+            obj.tb_imp_term_tipo_longo = str(dados['tipo_longo'])[0:9]
             obj.save()
             result = {'success': 'Código(s) atualizado(s)'}
 
@@ -4688,9 +4687,9 @@ def salva_codigos_terminais_tipo_curto_e_longo_a1mat(os_num, dados):
         else:
             obj = TbImportacaoTerminais(
                 tb_imp_term_id_os=os_num,
-                tb_imp_term_sec=dict_secao_cod_a1mat[dados['secao']],
-                tb_imp_term_tipo_curto=dados['tipo_curto'],
-                tb_imp_term_tipo_longo=dados['tipo_longo'])
+                tb_imp_term_sec=dados['secao'],
+                tb_imp_term_tipo_curto=str(dados['tipo_curto'])[0:9],
+                tb_imp_term_tipo_longo=str(dados['tipo_longo'])[0:9])
             obj.save()
             result = {'success': 'Código(s) cadastrado(s)'}
 
@@ -6351,7 +6350,7 @@ def convert_to_float(string):
 def verify_rule_in_code_a1mat(objetos_filtrados):
     # Crie uma lista de tuplas contendo (valor, material_code)
     furos_e_material_code = [
-        (float(i.material_dimension.split('Ø FURO ')[1].replace('MM.', '').replace(',', '.')), i.material_code) for i in
+        (float(i.material_dimension.split('Ø FURO ')[1].replace('MM.', '').replace(',', '.').replace('MM2.', '')), i.material_code) for i in
         objetos_filtrados]
 
     # Encontre o maior valor na lista de valores

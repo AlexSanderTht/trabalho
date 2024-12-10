@@ -1660,6 +1660,15 @@ class ConfigCodigosA1MAT(View):
         sin = TbSinaisOs.objects.filter(tb_sos_id_os_p=os_num)
         acess = TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p=os_num)
         obj_terra_neutro = TbImportacaoCabos.objects.filter(tb_imp_cabos_id_os=os_num)
+        dict_terminal = {'secao': '', 'cod_tipo_curto': '', 'cod_tipo_longo': ''}
+
+        obj_terminal = TbImportacaoTerminais.objects.filter(tb_imp_term_id_os=os_num)
+        if obj_terminal.exists():
+            obj_terminal = obj_terminal.first()
+            dict_terminal['secao'] = obj_terminal.tb_imp_term_sec
+            dict_terminal['cod_tipo_curto'] = str(obj_terminal.tb_imp_term_tipo_curto)[0:9]
+            dict_terminal['cod_tipo_longo'] = str(obj_terminal.tb_imp_term_tipo_longo)[0:9]
+
         if obj_terra_neutro.exists():
             obj_terra_neutro = obj_terra_neutro[first_element_queryset]
             cod_terra = obj_terra_neutro.tb_imp_cabos_cod_terra
@@ -1667,7 +1676,7 @@ class ConfigCodigosA1MAT(View):
         else:
             cod_terra = ''
             cod_neutro = ''
-        context = {'Funcao': func, 'Sinais': sin, 'Acessorios': acess, 'Secao': dict_secao_cod_a1mat, 'cod_terra': cod_terra, 'cod_neutro': cod_neutro}
+        context = {'Funcao': func, 'Sinais': sin, 'Acessorios': acess, 'Secao': dict_secao_cod_a1mat, 'cod_terra': cod_terra, 'cod_neutro': cod_neutro, 'Terminal': dict_terminal}
 
         return render(request, 'eletrica/codigos_a1mat.html', context=context)
 
