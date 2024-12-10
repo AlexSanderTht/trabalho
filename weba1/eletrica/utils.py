@@ -1343,10 +1343,13 @@ def show_problems(dataframe: DataFrame, tempate_eletrica=False):
     dataframe[column_aux_status_check] = list_status
     if not tempate_eletrica:
         dataframe.drop(columns=[column_aux_import_funcao_os], axis=axis_y)
-    path = create_path()
-    path = str(path) + '\\' + arq_import_equipamentos
+    new_temp = create_path()
+    path = str(new_temp) + '\\' + arq_import_equipamentos
+    path_not_styles = str(new_temp) + '\\' + name_file_export_table_errors
     dataframe.to_excel(path)
-    return path
+    df_not_col_styles = dataframe.drop([column_aux_style], axis=axis_y, inplace=False)
+    df_not_col_styles.to_excel(path_not_styles)
+    return {'path_styles': path, 'path_not_styles': path_not_styles}
 
 
 @shared_task(bind=True, name='weba1.eletrica.export_plan_cargas')

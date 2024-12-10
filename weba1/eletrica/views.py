@@ -511,7 +511,7 @@ class UploadExcelCargas(View):
             osNum = request.POST['OSNUM']
             file_in_memory = request.FILES['Arquivo']
             direct_temp = upload(file_in_memory)
-            #task = import_cargas(direct_temp, osNum, debug=True)
+            # task = import_cargas(direct_temp, osNum, debug=True)
             task = import_cargas.delay(direct_temp, osNum)
             save_task_user_id(task)
 
@@ -537,7 +537,7 @@ class TableResult(View):
 
     def get(self, request, task_id):
         ObjTaks = TaskResult.objects.get(task_id=task_id)
-        str_result = json.loads(str(ObjTaks.result))['path']
+        str_result = json.loads(str(ObjTaks.result))['path']['path_styles']
         df_import = pd.read_excel(str_result)
         df_import[column_aux_default_0] = df_import[column_aux_style]
         df_import = df_import.drop([column_aux_style], axis=axis_y, inplace=False)
@@ -545,7 +545,18 @@ class TableResult(View):
 
         result = render_to_string('eletrica/TableBase.html', {'dataframe': df_import})
 
-        return render(request, 'eletrica/ImportTableResult.html', {'table': result})
+        return render(request, 'eletrica/ImportTableResult.html', {'table': result, 'task_id': task_id})
+
+
+class ExportTableResultLig(View):
+
+    def get(self, request, task_id):
+        ObjTaks = TaskResult.objects.get(task_id=task_id)
+        path = json.loads(str(ObjTaks.result))['path']['path_not_styles']
+        file_excel = open(path, 'rb')
+        return FileResponse(file_excel, content_type='application/xlsx')
+
+
 
 class LoadCargas(View):
     @verify_acess_tool_a1pro('Ligações')
