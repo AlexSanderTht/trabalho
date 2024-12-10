@@ -427,80 +427,83 @@ def processa_dados_revit(self, file_revit, file_template, dir_dwgs, file_capa, d
         adicionar_aba(file_capa, file_template, dados_cabecalho)
     tmp = create_path()
     ################ PROCESSA ARQUIVOS DE AUTOCAD ##########################
-    dir_dwgs = processar_diretorio_dwg(dir_dwgs)
-    files_dwgs = [f for f in os.listdir(dir_dwgs) if f.lower().endswith('.dwg')]
-    dados_extrair = {}
-    if len(files_dwgs) != 0:
+    if dir_dwgs:
+        dir_dwgs = processar_diretorio_dwg(dir_dwgs)
+        files_dwgs = [f for f in os.listdir(dir_dwgs) if f.lower().endswith('.dwg')]
+        dados_extrair = {}
+        if len(files_dwgs) != 0:
+            if not debug:
+                progress.set_progress(1, 3, 'Extraindo informações dos Autocad')
+            acad = CadControl().win32
+            sleep(3)
+            lista_dados = []
+            for file in files_dwgs:
+                acad.Documents.Open(dir_dwgs + '\\' + file)
+                sleep(2)
+                dados_extrair.update(funcao_aux_extrair_materiais(acad, {'Componente': ['CODA1', 'QUANT']}))
+                quantidade = funcao_aux_extrair_quantidade(acad, {'Formato': ['QUANT']})
+                dados_extrair = {chave: valor * quantidade for chave, valor in dados_extrair.items()}
+                acad.ActiveDocument.Close()
+                sleep(2)
+            os.system(f"C:\\a1fer\\kill_cad.bat")
+
         if not debug:
-            progress.set_progress(1, 3, 'Extraindo informações dos Autocad')
-        acad = CadControl().win32
-        sleep(3)
-        lista_dados = []
-        for file in files_dwgs:
-            acad.Documents.Open(dir_dwgs + '\\' + file)
-            sleep(2)
-            dados_extrair.update(funcao_aux_extrair_materiais(acad, {'Componente': ['CODA1', 'QUANT']}))
-            quantidade = funcao_aux_extrair_quantidade(acad, {'Formato': ['QUANT']})
-            dados_extrair = {chave: valor * quantidade for chave, valor in dados_extrair.items()}
-            acad.ActiveDocument.Close()
-            sleep(2)
-        os.system(f"C:\\a1fer\\kill_cad.bat")
+            progress.set_progress(1, 3, 'Extraindo informações do Excel')
 
-    if not debug:
-        progress.set_progress(1, 3, 'Extraindo informações do Excel')
-    workbook = load_workbook(file_revit)
-    sheet = workbook.active  # Ou use workbook['Nome_da_Planilha']
     ################ EXTRAI DADOS DO EXCEL ##########################
+    if file_revit:
+        workbook = load_workbook(file_revit)
+        sheet = workbook.active  # Ou use workbook['Nome_da_Planilha']
+        # Obter os valores da primeira linha (cabeçalhos)
+        headers = {cell.value: idx for idx, cell in enumerate(sheet[1])}
+
+        # Dicionário acumulador para armazenar os dados processados
+        result = {}
+
+        # Percorrer as linhas da planilha
+        for row in sheet.iter_rows(min_row=1, max_row=sheet.max_row):
+            codigo = row[headers['A1_CÓDIGO']].value  # Substitua pelo nome correto do cabeçalho
+            cell_4 = row[headers['A1_UNIDADE']].value
+            comprimento = row[headers['Comprimento']].value
+            contagem = row[headers['Contagem']].value
+
+            # Ignorar linhas onde a célula da primeira coluna é vazia
+            if codigo is None or len(codigo) != 11:
+                continue
 
 
-    # Obter os valores da primeira linha (cabeçalhos)
-    headers = {cell.value: idx for idx, cell in enumerate(sheet[1])}
-    # Dicionário acumulador para armazenar os dados processados
-    result = {}
 
-    # Percorrer as linhas da planilha
-    for row in sheet.iter_rows(min_row=1, max_row=sheet.max_row):
-        codigo = row[headers['A1_CÓDIGO']].value  # Substitua pelo nome correto do cabeçalho
-        cell_4 = row[headers['A1_UNIDADE']].value
-        comprimento = row[headers['Comprimento']].value
-        contagem = row[headers['Contagem']].value
+            # Verificar se a coluna 7 contém um valor numérico
+            try:
+                if comprimento is not None:
+                    comprimento_value = float(comprimento)
 
-        # Ignorar linhas onde a célula da primeira coluna é vazia
-        if codigo is None or len(codigo) != 11:
-            continue
-
-
-
-        # Verificar se a coluna 7 contém um valor numérico
-        try:
-            if comprimento is not None:
-                comprimento_value = float(comprimento)
-
-                if cell_4 == "PÇ DE 3000MM":
-                    comprimento_value = arredonda_personalizado(comprimento_value, 3000, 1700)
-                    final_value = int((comprimento_value + 3000 - 1) // 6000)
-                elif cell_4 == "PÇ DE 6000MM":
-                    comprimento_value = arredonda_personalizado(comprimento_value, 6000, 4800)
-                    final_value = int((comprimento_value + 6000 - 1) // 6000)
+                    if cell_4 == "PÇ DE 3000MM":
+                        comprimento_value = arredonda_personalizado(comprimento_value, 3000, 1700)
+                        final_value = int((comprimento_value + 3000 - 1) // 6000)
+                    elif cell_4 == "PÇ DE 6000MM":
+                        comprimento_value = arredonda_personalizado(comprimento_value, 6000, 4800)
+                        final_value = int((comprimento_value + 6000 - 1) // 6000)
+                    else:
+                        final_value = int((comprimento_value + 1 - 1) // 1)
                 else:
-                    final_value = int((comprimento_value + 1 - 1) // 1)
+                    contagem_value = float(contagem)
+                    final_value = int((contagem_value + 1 - 1) // 1)
+            except:
+                continue
+
+            # Se a chave já existir, somar os valores
+            if codigo in result:
+                result[codigo] += final_value
             else:
-                contagem_value = float(contagem)
-                final_value = int((contagem_value + 1 - 1) // 1)
-        except:
-            continue
+                result[codigo] = final_value
 
-        # Se a chave já existir, somar os valores
-        if codigo in result:
-            result[codigo] += final_value
-        else:
-            result[codigo] = final_value
-
-    # Fechar o workbook
-    workbook.close()
+        # Fechar o workbook
+        workbook.close()
 
     ############### MATERIAIS EXCEL + MATERIAIS AUTOCAD #########
-    result = juntar_e_somar(dados_extrair, result)
+    if dir_dwgs and file_revit:
+        result = juntar_e_somar(dados_extrair, result)
 
     ##################### TRANSFORMA DICIONÁRIO #######################
     estrutura_df = {'ITEM': [], 'CODA1': [], 'DESCRICAO': [], 'UNID': [], 'QUANT': [], 'TOTAL': [], 'COD_CLIENTE': []}

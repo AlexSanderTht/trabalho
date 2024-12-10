@@ -127,6 +127,10 @@ function SendFileLstMatRevit() {
         swalAlert(false, 'Favor selecionar documento!', 'error', false);
         return
     }
+    if (!formFileLstMat.has('FileTemplate')) {
+        swalAlert(false, 'Selecionar template o antes de continuar!', 'error', false);
+        return
+    }
     dict_request = {'CHECKBOX CLIENTE': numClienteCheckbox, 'CHECKBOX FORNECEDOR': numFornecedorCheckbox, 'NUMERO FORNECEDOR': numero_fornecedor}
     formFileLstMat.append('dict_request', JSON.stringify(dict_request))
     $.ajax({

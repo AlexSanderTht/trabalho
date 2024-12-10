@@ -514,7 +514,7 @@ def funcao_gera_dwg_materiais_planta(self, dict_request, debug=False):
             y = y + altura_componente
         except Exception as e:
             print()
-    funcao_aux_inserir_dados_autocad(acad, {'Formato': {'QUANT': '-'},
+    funcao_aux_inserir_dados_autocad(acad, {'Formato': {'QUANT': 1},
                                             'Titulo_tipico': {'REVISAO': 0,
                                                               'DESCRICAO_2': 'ÍNDICE',
                                                               'FOLHA': 2, 'CODIGO': '-'}})
