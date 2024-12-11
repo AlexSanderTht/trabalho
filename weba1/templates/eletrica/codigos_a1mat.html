@@ -19,7 +19,7 @@
 <div class="text-justify m-3">
     <button type="button" style="z-index: 1" class="btn btn-primary btn-warning position-absolute" onclick="window.location.replace(window.location.origin + '/app/eletrica/a1pro')">Voltar</button>
 </div>
-
+{% include './ModalLoadCelery.html' %}
 <!-------------------- Início Container -------------------->
 <div class="container mt-5">
     <!------------------ Cabeçalho da ferramenta de Típicos Força e controle ------------------>
@@ -133,9 +133,9 @@
                                             <div class="form-group col-sm-12 col-lg-4">
                                                 <div class="d-flex flex-column border rounded p-3 bg-white h-100">
                                                     <h6 class="font-weight-bold text-center">Ações</h6>
-                                                    <a class="btn btn-success text-white mb-2" href="/app/eletrica/a1pro/download_template_cod_a1mat/">
+                                                    <button type="button" class="btn btn-success text-white mb-2" onclick="clickBtnExportTemplate()">
                                                        <i class="fa-regular fa-file-excel pr-2"></i>Template Excel
-                                                    </a>
+                                                    </button>
                                                     <label class="btn btn-info text-white">
                                                         <input accept=".xlsx" class="hidden" type="file" id="arquivo_import_xlsx" onchange="PercorreArquivoCod()"/>
                                                         <i class="fa-solid fa-file-import"></i>
@@ -449,7 +449,7 @@
         form.append('CodA1mat', file)
 
         $.ajax({
-            url: "/app/eletrica/a1pro/download_template_cod_a1mat/",
+            url: "/app/eletrica/a1pro/template_cod_a1mat/",
             type: "POST",
             headers:{'X-CSRFToken': csrftoken},
             dataType:"json",
@@ -841,6 +841,54 @@
         $('div.swal-footer').addClass('d-flex justify-content-center')
     }
 
+    function clickBtnExportTemplate(){
+        $.ajax({
+            url: "/app/eletrica/a1pro/template_cod_a1mat/",
+            type: "GET",
+            dataType:"json",
+            data:{},
+            success: function(data){
+                $('#modal_load_celery').modal('show')
+                InitProgressCodsA1Mat(data['task_id'])
+            },
+            failure: function () {
+                alert('Deu algum bololo')
+            }
+        });
+    }
+
+    function HideModalLoadCelery(){
+        $('#modal_load_celery').modal('hide')
+    }
+
+    function InitProgressCodsA1Mat(task_id){
+        var progressUrl = `/celery-progress/${task_id}/`
+        CeleryProgressBar.initProgressBar(progressUrl, {
+              onSuccess: customSucess,
+              onError: customError,
+              onProgress: customProgress,
+            })
+
+            function customSucess(progressBarElement, progressBarMessageElement, result){
+                progressBarElement.style.backgroundColor = '#76ce60';
+                HideModalLoadCelery()
+                window.open('/app/eletrica/a1pro/download_template_cod_a1mat/' + task_id + '/', '_self')
+            }
+
+            function customError(progressBarElement, progressBarMessageElement, excMessage){
+                progressBarElement.style.backgroundColor = '#dc4f63';
+                progressBarMessageElement.innerHTML = "Houve um erro inesperado. Entre em contato com o SEA e informe o número da tarefa: "
+                + progressUrl;
+                setTimeout(HideModalLoadCelery, 8000)
+            }
+
+            function customProgress(progressBarElement, progressBarMessageElement, progress){
+                progressBarElement.style.backgroundColor = '#68a9ef';
+                progressBarElement.style.width = progress.percent + "%";
+                var description = progress.description || "";
+                progressBarMessageElement.innerHTML = description
+            }
+    }
     // --------------------- Clase para receber respostas do celery ---------------------//
     let CeleryCustomProgressBar = (function () {
     function onSuccessDefault(progressBarElement, progressBarMessageElement, result) {

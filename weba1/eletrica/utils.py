@@ -1,3 +1,4 @@
+import os.path
 from datetime import timezone, timedelta
 
 import PyPDF2
@@ -6516,3 +6517,31 @@ def funcao_find_detalhe_tip_of_motor(id_eqp: TbEquipEletric):
 
     return code_tip
 
+@shared_task(bind=True, name='eletrica.utils.export_template_cod_a1_mat')
+def export_template_cod_a1_mat(self, os_num, debug=False):
+    if not debug:
+        progress = ProgressRecorder(export_template_cod_a1_mat)
+        progress.set_progress(1, 2, 'Organizando os dados para a exportação!')
+    ObjOs = TbOsProjeto.objects.get(tb_os_p_num=os_num)
+    all_funcs_in_os = [ObjFuncOs.tb_fos_id_fg.tb_fg_nome for ObjFuncOs in TbFuncaoOs.objects.filter(tb_fos_id_os=ObjOs)]
+    all_sinais_in_os = [ObjSinalOs.tb_sos_id_sinais.tb_sinais_nome for ObjSinalOs in TbSinaisOs.objects.filter(tb_sos_id_os_p=ObjOs)]
+    all_acessorios_in_os = [ObjAcessOs.tb_acess_os_id_acess.tb_acess_nome for ObjAcessOs in TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p=ObjOs)]
+    wb = load_workbook(dir_template_cods_a1_mat)
+    sheet = wb.active
+
+    if not debug:
+        progress.set_progress(2, 2, 'Preenchendo template')
+
+    fill_values_template_cod_a1_mat(sheet, all_funcs_in_os, col_func_export_template_cods_a1_mat)
+    fill_values_template_cod_a1_mat(sheet, all_sinais_in_os, col_sinal_export_template_cods_a1_mat)
+    fill_values_template_cod_a1_mat(sheet, all_acessorios_in_os, col_acess_export_template_cods_a1_mat)
+    tmp = create_path()
+    path_save = os.path.join(tmp, f"template_coda1mat_{os_num}.xlsx")
+    wb.save(path_save)
+    return path_save
+
+
+def fill_values_template_cod_a1_mat(sheet, list_values, col_use):
+    for index, valuezada in enumerate(list_values):
+        line_insert = line_start_export_template_cods_a1_mat + index
+        sheet[f'{col_use}{line_insert}'].value = valuezada
