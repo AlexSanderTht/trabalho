@@ -1770,9 +1770,8 @@ class TemplateCodA1mat(View):
     """Função retorna arquivo de template para download."""
 
     def get(self, request):
-        path = 'C:\\A1fer\\htdocs\\a1ferramentas\weba1\\templates\\eletrica\\Importacao codigos a1mat.xlsx'
-        temp_file_xlsx = open(path, 'rb')
-        return FileResponse(temp_file_xlsx, content_type='application/xlsx')
+        task = export_template_cod_a1_mat.delay(request.COOKIES.get('OS'))
+        return JsonResponse({'task_id': task.id})
 
     def post(self, request):
         file = upload(request.FILES.get('CodA1mat'))
@@ -1781,6 +1780,13 @@ class TemplateCodA1mat(View):
         # task = percorre_excel_e_trata_dados(os_num, file, True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.task_id})
+
+
+class DownloadTemplateCodA1MatFilled(View):
+
+    def get(self, request, task_id):
+        dir_file = loads(TaskResult.objects.get(task_id=task_id).result).replace(r'"', '')
+        return FileResponse(open(dir_file, 'rb'), content_type='application/zip')
 
 
 class CadastraTerraNeutro(View):

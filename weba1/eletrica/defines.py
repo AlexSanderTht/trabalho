@@ -720,3 +720,9 @@ column_lista_motores_observacao = 20
 column_lista_motores_rev = 21
 
 
+dir_template_cods_a1_mat = 'C:\\A1fer\\htdocs\\a1ferramentas\weba1\\templates\\eletrica\\Importacao codigos a1mat.xlsx'
+
+line_start_export_template_cods_a1_mat = 6
+col_func_export_template_cods_a1_mat = 'A'
+col_sinal_export_template_cods_a1_mat = 'H'
+col_acess_export_template_cods_a1_mat = 'J'
