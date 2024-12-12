@@ -87,10 +87,10 @@ function UpdateAndSendDwgEquip(){
 
         debugger;
         formFileDin.append('OS', JSON.stringify(getCookie('OS')))
-        formFileDin.append('ID_FUNCAO_OS', JSON.stringify())
         formFileDin.append('Area', JSON.stringify(getCookie('Area')))
-        formFileDin.append('funcao_nome_os', JSON.stringify(document.getElementById('funcao-nome-os').selectedOptions[0].innerHTML));
-        const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+        formFileDin.append('funcao_nome_os_id', JSON.stringify(document.getElementById('funcao-nome-os').value))
+        formFileDin.append('funcao_nome_os', JSON.stringify(document.getElementById('funcao-nome-os').selectedOptions[0].innerHTML))
+        const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value
 
         $.ajax({
             type: "POST",
@@ -112,6 +112,33 @@ function UpdateAndSendDwgEquip(){
             }
         })
 }
+
+function FiltroMotorPainel(){
+        debugger;
+        formFileDin.append('motor', JSON.stringify(document.getElementById('motor').value))
+        formFileDin.append('painel', JSON.stringify(getCookie('Area')))
+        const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value
+}
+
+function DeleteEquipOs(btn_del, id_fos, OS){
+    debugger;
+    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+    btn_del.parentElement.parentElement.remove()
+
+    $.ajax({
+        type: "POST",
+        url: "/app/eletrica/a1pro/DeleteEquipOs/",
+        headers:{'X-CSRFToken': csrf},
+        dataType: "json",
+        data: {'id_fos': id_fos, 'OS': OS},
+        success: function (){
+            debugger;
+            location.reload();
+        }
+    });
+}
+
+
 /* ------------------------------------------------ PAINEL EQUIPAMENTO ---------------------------------------------- */
 
 
