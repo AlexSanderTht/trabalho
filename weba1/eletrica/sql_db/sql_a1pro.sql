@@ -1476,3 +1476,17 @@ CREATE TABLE IF NOT EXISTS tb_acessorios_names_os(
     FOREIGN KEY(tb_ac_name_os_id_os_p) REFERENCES tb_os_projeto(tb_os_p_id) ON DELETE CASCADE
 
 );
+
+
+CREATE TABLE IF NOT EXISTS tb_equipamentos_names_os(
+    tb_equip_name_os_id INT not null auto_increment,
+    tb_equip_name_os_id_os_p  INT not NULL,
+    tb_equip_name_os_id_fg INT not NULL,
+    tb_equip_name_img TEXT NOT NULL,
+    tb_equip_name_os_path TEXT NOT NULL,
+
+    PRIMARY KEY(tb_equip_name_os_id),
+    UNIQUE KEY(tb_equip_name_os_id_os_p, tb_equip_name_os_id_fg),
+    FOREIGN KEY(tb_equip_name_os_id_os_p) REFERENCES tb_os_projeto(tb_os_p_id) ON DELETE CASCADE,
+    FOREIGN KEY(tb_equip_name_os_id_fg) REFERENCES tb_funcao_geral(tb_fg_id) ON DELETE CASCADE
+);

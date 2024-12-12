@@ -1889,3 +1889,15 @@ class TbAcessoriosNamesStandard(models.Model):
         managed = False
         db_table = 'tb_acessorios_names_standard'
 
+
+class TbEquipamentosNamesOs(models.Model):
+    tb_equip_name_os_id = models.AutoField(primary_key=True)
+    tb_equip_name_os_id_os_p = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_equip_name_os_id_os_p')
+    tb_equip_name_os_id_fg = models.ForeignKey('TbFuncaoGeral', models.DO_NOTHING, db_column='tb_equip_name_os_id_fg')
+    tb_equip_name_img = models.TextField()
+    tb_equip_name_os_path = models.TextField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_equipamentos_names_os'
+        unique_together = (('tb_equip_name_os_id_os_p', 'tb_equip_name_os_id_fg'),)

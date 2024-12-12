@@ -2,6 +2,7 @@ import pandas as pd
 
 from .models import *
 from calc_cabos.models import TbSistemaLigacao
+from django.db.models import Max
 
 # ****** IMPORTS PROCESSAMENTO DWG
 from .tipicos import CadControl
@@ -40,13 +41,13 @@ def funcao_gera_diagram_interligacao(os_p_num, sub_area_nome, rev_lc_origem, dic
     Função geral que coleta todas as informações do data base necessárias para o preenchimento do DWG do diagrama de
     interligação.
     Args:
-        os_p_num -> String do código da ordem de serviço. (String)
-        sub_area_nome -> String do código da área. (String)
-        rev_lc_origem -> String do código do painel de alimentação/origem ou CCM. (String)
-        dict_cabecalho -> ?
+        os_p_num → String do código da ordem de serviço. (String)
+        sub_area_nome → String do código da área. (String)
+        rev_lc_origem → String do código do painel de alimentação/origem ou CCM. (String)
+        dict_cabecalho → ?
 
     Returns:
-        dict_diagrama -> Dicionário geral para o processamento no AUTOCAD.
+        dict_diagrama → Dicionário geral para o processamento no AUTOCAD.
         ...
     """
     global log_error_motores, log_error_paineis
@@ -176,7 +177,7 @@ def funcao_gera_dicionario_paineis(os_p_num, sub_area_nome, rev_lc_origem, dict_
         os_p_num -> Código da ordem de serviço. (Inteiro)
         sub_area_nome -> Código de qual área. (String)
         rev_lc_origem -> Tag do motor associado a um painel de alimentação. (String)
-        dict_cabecalho -> Dicionário com as informação de cabelaçho. (Dicionário)
+        dict_cabecalho -> Dicionário com as informações de cabelaçho. (Dicionário)
     Returns:
         ...
     """
@@ -199,7 +200,6 @@ def funcao_gera_dicionario_paineis(os_p_num, sub_area_nome, rev_lc_origem, dict_
         erro = False
         try:
             dict_info[tag_painel] = {}
-
             # ****************************** DICIONÁRIO PAINEL INVERSOR DE DESTINO COM FORMAÇÃO:
             tipo_pn = encontra_tipo_pn(tag_painel, maior_rev, os_id)
             if tipo_pn == 'stand-alone':
@@ -535,7 +535,8 @@ def aux_gera_dicionario_tipo_partida(os_id, tag_motor, maior_rev):
         #tipos_destino = aux_tipo_destino_verificacao(os_id, tag_motor, '')
         #for tipo_dest in tipos_destino:
         dict_tipo_partida[equip_partida].update(aux_formacao_motor(os_id, tag_motor, maior_rev, 'ALIMENTAÇÃO MOTORES'))
-
+        ligacao_os = function_search_funcao_dest_os(tag_motor, os_id)
+        dict_tipo_partida[equip_partida].update({'LIGACAO_OS': ligacao_os})
         return dict_tipo_partida
     except Exception as e:
         pass
@@ -1963,7 +1964,6 @@ def function_context_painel_acess(request_acessorio):
     lista_context_acess_std = function_search_name_acess_standard()
     lista_context_acess_os = function_search_name_acess_os(ordem_servico)
     lista_context_match_acess = function_check_list_acess(ordem_servico)
-
     # ----------------------------- FIM ABA ACESSORIO -----------------------------------------
 
     # ----------------------------- INICIO ABA SINAL ------------------------------------------
@@ -1971,10 +1971,16 @@ def function_context_painel_acess(request_acessorio):
     # ----------------------------- FIM ABA SINAL ---------------------------------------------
 
     # ----------------------------- INICIO ABA EQUIPAMENTO ------------------------------------
-    lista_context_nome_funcao_os = function_search_funcao_os(ordem_servico)
+    lista_context_nome_funcao_os = function_search_funcao_os_painel_motor(ordem_servico)
+    lista_context_equip = function_check_list_equip(ordem_servico)
     # ----------------------------- FIM ABA EQUIPAMENTO ---------------------------------------
 
-    return lista_context_acess_std, lista_context_acess_os, lista_context_match_acess, lista_context_nome_funcao_os
+    return (lista_context_acess_std,
+            lista_context_acess_os,
+            lista_context_match_acess,
+            lista_context_nome_funcao_os[0],
+            lista_context_nome_funcao_os[1],
+            lista_context_equip)
 
 # Função que retorna os nomes padrão para inserção de acessórios funcionar.
 def function_search_name_acess_standard():
@@ -2010,7 +2016,7 @@ def function_search_name_acess_os(ordem_servico):
 # Função que lista a relação do nome do acessório cadastrado para ordem de serviço com qual o nome padrão.
 def function_check_list_acess(ordem_servico):
     """
-    Função que lista a relação do nome do acessório cadastrado para ordem de serviço com qual o nome padrão. Relação
+    Função que lista a relação do nome do acessório cadastrado para ordem de serviço com o nome padrão. Relação
     fundamental para que a geração do caderno funcione.
     Args:
         ordem_servico → String com o código ordem de serviço. (String)
@@ -2023,15 +2029,32 @@ def function_check_list_acess(ordem_servico):
     list_check_acess = [(celula.tb_ac_name_os_id_acess.tb_acess_id, celula.tb_ac_name_os_id_acess.tb_acess_nome, celula.tb_ac_name_os_id_ac_name.tb_ac_name_id, celula.tb_ac_name_os_id_ac_name.tb_ac_name_std) for celula in qs_acess_name_os]
     return list_check_acess
 
-
-def function_search_funcao_os(ordem_servico):
-
-    id_os = TbOsProjeto.objects.get(tb_os_p_num=ordem_servico).tb_os_p_id
-    list_nome_funcao_os = [(celula.tb_fos_id_fg.tb_fg_nome, celula.tb_fos_id_fg.pk) for celula in TbFuncaoOs.objects.filter(tb_fos_id_os=id_os)]
-    return list_nome_funcao_os
-
+# Função que gera a lista de função carregadas no dropdown da aba equipamento.
+def function_search_funcao_os_painel_motor(ordem_servico):
+    """
+    Função que gera a lista de função carregadas no dropdown da aba equipamento.
+    Args:
+        ordem_servico → String da ordem de serviço. (String)
+    Returns:
+        [lista_nomes_fos_mo, lista_nomes_fos_pn]
+    """
+    try:
+        id_os = TbOsProjeto.objects.get(tb_os_p_num=ordem_servico).tb_os_p_id
+        lista_equip_eletric_mo = [celula.tb_eq_ele_id for celula in TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=id_os, tb_eq_ele_tipo='MO')]
+        lista_equip_eletric_pn = [celula.tb_eq_ele_id for celula in TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=id_os, tb_eq_ele_tipo='PN')]
+        lista_ligacao_id_mo = [celula.tb_lig_id_orig_eq_ele for celula in TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__in=lista_equip_eletric_mo)]
+        lista_ligacao_id_pn = [celula.tb_lig_id_orig_eq_ele for celula in TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__in=lista_equip_eletric_pn)]
+        lista_ligacao_id_fos_mo = [celula.tb_lig_id_fos.pk for celula in TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__in=lista_ligacao_id_mo)]
+        lista_ligacao_id_fos_pn = [celula.tb_lig_id_fos.pk for celula in TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__in=lista_ligacao_id_pn)]
+        lista_fos_mo = [celula.tb_fos_id_fg.pk for celula in TbFuncaoOs.objects.filter(tb_fos_id__in=lista_ligacao_id_fos_mo, tb_fos_id_os=id_os)]
+        lista_fos_pn = [celula.tb_fos_id_fg.pk for celula in TbFuncaoOs.objects.filter(tb_fos_id__in=lista_ligacao_id_fos_pn)]
+        lista_nomes_fos_mo = [(celula.tb_fg_nome, celula.tb_fg_id) for celula in TbFuncaoGeral.objects.filter(tb_fg_id__in=lista_fos_mo)]
+        lista_nomes_fos_pn = [(celula.tb_fg_nome, celula.tb_fg_id) for celula in TbFuncaoGeral.objects.filter(tb_fg_id__in=lista_fos_pn)]
+        return [lista_nomes_fos_mo, lista_nomes_fos_pn]
+    except Exception as e:
+        print(e)
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Função que cadastra o DWG.
+# Função que cadastra o DWG acessório.
 def function_update_acess_dwg(request_acessorio):
     """
     Função que cadastra o DWG.
@@ -2043,7 +2066,6 @@ def function_update_acess_dwg(request_acessorio):
     Returns:
         Retorno para o front.
     """
-
     file_dwg = upload(request_acessorio.FILES.get('FileAcessorio'))
     os = json.loads(request_acessorio.POST.get('OS'))
     obj_os = TbOsProjeto.objects.filter(tb_os_p_num=os).first()
@@ -2056,7 +2078,7 @@ def function_update_acess_dwg(request_acessorio):
     y_delta = json.loads(request_acessorio.POST.get('Y'))
     x_delta = json.loads(request_acessorio.POST.get('X'))
 
-    list_fill_fields = function_warning_msg([file_dwg, obj_name_std, obj_name_os, y_delta, x_delta])
+    list_fill_fields = function_warning_msg([file_dwg, obj_name_std, obj_name_os, y_delta, x_delta], 'acessorio')
     if len(list_fill_fields) == 0:
         try:
             qs_verify = TbAcessoriosNamesOs.objects.get(tb_ac_name_os_id_ac_name=obj_name_std.tb_ac_name_id,
@@ -2064,7 +2086,7 @@ def function_update_acess_dwg(request_acessorio):
         except:
             qs_verify = 0
 
-        way_block_acess = f'{way_dwg_templetes_acess}{os}\\{name_std}'
+        way_block_acess = f'{way_dwg_block_acess_equip_sinal}{os}\\{name_std}'
         if qs_verify:
             qs_verify.tb_ac_name_os_id_ac_name = obj_name_std
             qs_verify.tb_ac_name_os_id_acess = obj_name_os
@@ -2089,10 +2111,8 @@ def function_update_acess_dwg(request_acessorio):
 
     return list_fill_fields
 
-
-
 # Função que retorna uma lista com as strings de quais campos faltou preencher.
-def function_warning_msg(list_info_fields):
+def function_warning_msg(list_info_fields, tipo):
     """
     Função que retorna uma lista com as strings de quais campos faltou preencher.
     Args:
@@ -2101,18 +2121,30 @@ def function_warning_msg(list_info_fields):
     Returns:
         list_warnings → Mensagens de erro ou de sucesso.
     """
-    list_warnings_std = ['Faltou inserir o arquivo do acessório;\n',
-                         'Faltou preencher o campo "Nome padrão";\n',
-                         'Faltou preencher o campo "Nome cadastrado";\n',
-                         'Faltou preencher o campo "Largura Y";\n',
-                         'Faltou preencher o campo "Largura X";\n']
     list_warnings = []
-    for i, obj in enumerate(list_info_fields):
-        if not obj:
-            list_warnings.append(list_warnings_std[i])
+    if tipo in ['acessorio']:
+        list_warnings_std_acess = ['Faltou inserir o arquivo do acessório;\n',
+                                   'Faltou preencher o campo "Nome padrão";\n',
+                                   'Faltou preencher o campo "Nome cadastrado";\n',
+                                   'Faltou preencher o campo "Largura Y";\n',
+                                   'Faltou preencher o campo "Largura X";\n']
+        for i, obj in enumerate(list_info_fields):
+            if not obj:
+                list_warnings.append(list_warnings_std_acess[i])
+
+    elif tipo in ['equipamento']:
+        list_warnings_std_equip = ['Faltou inserir o arquivo da ligação;\n',
+                                   'Faltou escolher a função;\n']
+        for i, obj in enumerate(list_info_fields):
+            if not obj:
+                list_warnings.append(list_warnings_std_equip[i])
+
+    else:
+        list_warnings = '0'
 
     return list_warnings
 
+# Função que salva o dwg do acessório em uma pasta específica da ordem de serviço.
 def function_save_dir_os_dwg(file_dwg, code_os, name_std):
     """
     Função que salva o dwg do acessório em uma pasta específica da ordem de serviço.
@@ -2121,20 +2153,16 @@ def function_save_dir_os_dwg(file_dwg, code_os, name_std):
         code_os → String da ordem de serviço. (STRING)
         name_std → Nome padrão do acessório. (STRING)
     """
-
-    way_template_setup_acessorio_os = way_dwg_templetes_acess + code_os
+    way_template_setup_acessorio_os = way_dwg_block_acess_equip_sinal + code_os
     if not os.path.exists(way_template_setup_acessorio_os):
         os.makedirs(way_template_setup_acessorio_os)
-    copy2(file_dwg, way_template_setup_acessorio_os + f'\\{name_std}.dwg')
+    copy2(file_dwg, way_template_setup_acessorio_os + f'\\{name_std.strip()}.dwg')
 
-
-
-
+# Função que deleta do db as informações do acessório e deleta o DWG da pasta.
 def function_delete_acessorio_dwg(request_acessorio_os):
     """
     Função que deleta do db as informações do acessório e deleta o DWG da pasta.
     """
-
     qs_os_projeto = TbOsProjeto.objects.get(tb_os_p_num=request_acessorio_os.COOKIES['OS']).tb_os_p_id
     name_os = request_acessorio_os.POST.get('name_os')
     name_std = request_acessorio_os.POST.get('name_std')
@@ -2147,7 +2175,7 @@ def function_delete_acessorio_dwg(request_acessorio_os):
         os.remove(way_block_acess)
     qs_acess_names_os.delete()
 
-
+# Função que busca tipo (3F, 3F + N, ...) relacionado a função.
 def function_equipamento_dia_inter(request_equipamento_os):
     """
     Função que busca tipo (3F, 3F + N, ...) relacionado a função.
@@ -2161,5 +2189,91 @@ def function_equipamento_dia_inter(request_equipamento_os):
         qs_config_calc_cabos_bt = TbConfigCalcCabosBt.objects.get(tb_c_cc_bt_id_func_os=qs_funcao_os).tb_c_cc_bt_id_sistema
         sistema_tipo = TbSistemaLigacao.objects.get(tb_sis_lig_id=qs_config_calc_cabos_bt).tb_sis_lig_tipo
     except:
-        sistema_tipo = 'MT'
+        sistema_tipo = '3F'
     return sistema_tipo
+
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Função que adiciona ao dicionário um elemento que tem numa lista as funções relacionadas a essa tag de motor.
+def function_search_funcao_dest_os(motor_tag, os):
+    """
+    Função que adiciona ao dicionário um elemento que tem numa lista as funções relacionadas a essa tag de motor ao
+    dicionário que contem as informações para geração automática.
+    Args:
+        motor_tag → String da tag do motor. (STRING)
+        os → Inteiro que é id da ordem de serviço. (INTEIRO)
+    Returns:
+        lista_funcao_geral → Lista com as funções. (LISTA)
+    """
+    qs_equip_eletric = TbEquipEletric.objects.get(tb_eq_ele_tag=motor_tag, tb_eq_ele_id_os_p=os).pk
+    qs_ligacao = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=qs_equip_eletric)
+    lista_ligacao = [celula.tb_lig_id_fos.pk for celula in qs_ligacao]
+    qs_funcao_os = TbFuncaoOs.objects.filter(tb_fos_id__in=lista_ligacao)
+    lista_funcao_os = [celula.tb_fos_id_fg.pk for celula in qs_funcao_os]
+    qs_funcao_geral = TbFuncaoGeral.objects.filter(tb_fg_id__in=lista_funcao_os)
+    lista_funcao_geral = [celula.tb_fg_nome for celula in qs_funcao_geral]
+
+    return lista_funcao_geral
+
+def function_update_equip_dwg(request_equip):
+
+    try:
+        os = json.loads(request_equip.POST.get('OS'))
+        id_os = TbOsProjeto.objects.get(tb_os_p_num=os)
+        name_std = json.loads(request_equip.POST.get('funcao_nome_os')).strip()
+        id_name_std = json.loads(request_equip.POST.get('funcao_nome_os_id'))
+        obj_name_std = TbFuncaoGeral.objects.filter(tb_fg_id=id_name_std).first()
+        file_dwg = upload(request_equip.FILES.get('FileEquip'))
+
+        list_fill_fields = function_warning_msg([file_dwg, obj_name_std], 'equipamento')
+        if len(list_fill_fields) == 0:
+            try:
+                qs_verify = TbEquipamentosNamesOs.objects.get(tb_equip_name_os_id_os_p=id_os,
+                                                              tb_equip_name_os_id_fg=obj_name_std)
+            except:
+                qs_verify = 0
+
+            way_block_acess = f'{way_dwg_block_acess_equip_sinal}{os}\\{name_std}'
+            if qs_verify:
+                qs_verify.tb_equip_name_os_id_os_p = id_os
+                qs_verify.tb_equip_name_os_id_fg = obj_name_std
+                qs_verify.tb_equip_name_img = '?'
+                qs_verify.tb_equip_name_os_path = way_block_acess
+                qs_verify.save()
+
+            else:
+                TbEquipamentosNamesOs(tb_equip_name_os_id_os_p=id_os,
+                                      tb_equip_name_os_id_fg=obj_name_std,
+                                      tb_equip_name_img='?',
+                                      tb_equip_name_os_path=way_block_acess
+                                     ).save()
+
+            function_save_dir_os_dwg(file_dwg, os, name_std)
+
+        return list_fill_fields
+    except Exception as e:
+        print(e)
+
+
+def function_check_list_equip(ordem_servico):
+    qs_equip_name_os = TbEquipamentosNamesOs.objects.filter(tb_equip_name_os_id_os_p=TbOsProjeto.objects.get(tb_os_p_num=ordem_servico).pk)
+    list_nome_fos = [(celula.tb_equip_name_os_id_fg.tb_fg_nome, celula.tb_equip_name_os_id_fg.tb_fg_id) for celula in qs_equip_name_os]
+    print()
+    return list_nome_fos
+
+def function_delete_equip_dwg(request_equip):
+    """
+    Função que deleta do db as informações do acessório e deleta o DWG da pasta.
+    """
+    qs_os_projeto = TbOsProjeto.objects.get(tb_os_p_num=request_equip.COOKIES['OS'])
+    id_fos = request_equip.POST.get('id_fos')
+    qs_aequip_names_os = TbEquipamentosNamesOs.objects.get(tb_equip_name_os_id_os_p=qs_os_projeto,
+                                                          tb_equip_name_os_id_fg=id_fos
+                                                          )
+    way_block_acess = f'{qs_aequip_names_os.tb_equip_name_os_path}.dwg'
+
+    if os.path.exists(way_block_acess):
+        os.remove(way_block_acess)
+    qs_aequip_names_os.delete()
+
+
+
