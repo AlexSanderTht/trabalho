@@ -1890,8 +1890,8 @@ class TrataDocumento(View):
             if ".xlsx" not in file_xlsx_next:
                 file_xlsx_next += f'\\{name_rev_next}'
 
-            task = rev_tipicos.delay(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']))
-            #task = rev_tipicos(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']), debug=True)
+            #task = rev_tipicos.delay(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']))
+            task = rev_tipicos(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']), debug=True)
             save_task_user_id(task)
         else:
             file_xlsx = upload(request.FILES.getlist('filesXLSX'))
@@ -3875,6 +3875,7 @@ class ImportXlsxLstMat(View):
 
     def post(self, request):
         num_os = request.COOKIES['OS']
+        num_area = request.COOKIES['Area']
 
         ################################ etapa de verificação tampa #############################################
         files_tampa_xlsx = upload(request.FILES.getlist('FilesComTampa'))
@@ -3952,9 +3953,9 @@ class ImportXlsxLstMat(View):
         ###########################################################################################################
         check_sapino = loads(request.POST.get('num_cliente'))
         check_fabricante = loads(request.POST.get('cod_forn'))
-        task = create_list_materials.delay(lst_files_tampas, lst_files_sem_tampas, lst_perfis, lst_files_dwg, num_os, id_tipo_tampa_eletrocalha, id_tipo_tampa_bandeja, filtro_trecho_reto_6m, check_sapino, check_fabricante)
-        save_task_user_id(task)
-        #task = create_list_materials(lst_files_tampas, lst_files_sem_tampas, lst_perfis, lst_files_dwg, num_os, id_tipo_tampa_eletrocalha, id_tipo_tampa_bandeja, filtro_trecho_reto_6m, check_sapino, check_fabricante, debug=True)
+        #task = create_list_materials.delay(lst_files_tampas, lst_files_sem_tampas, lst_perfis, lst_files_dwg, num_os, num_area, id_tipo_tampa_eletrocalha, id_tipo_tampa_bandeja, filtro_trecho_reto_6m, check_sapino, check_fabricante)
+        #save_task_user_id(task)
+        task = create_list_materials(lst_files_tampas, lst_files_sem_tampas, lst_perfis, lst_files_dwg, num_os, num_area, id_tipo_tampa_eletrocalha, id_tipo_tampa_bandeja, filtro_trecho_reto_6m, check_sapino, check_fabricante, debug=True)
         return JsonResponse({'task_id': task.id})
 
 
@@ -5285,6 +5286,8 @@ class DeleteEquipOs(View):
         return JsonResponse({"message": "Acessório atualizado com sucesso!"}, status=200)
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
 class DadosDocumentosListaCabos(View):
     def get(self, request):
         osNum = request.COOKIES['OS']
@@ -5354,6 +5357,89 @@ class DadosDocumentosListaCabos(View):
                 tb_ddlc_n_rev_cliente=n_rev_cliente,
                 tb_ddlc_path_capa=path_file_capa,
                 tb_ddlc_path_templates=path_file_template,
+            )
+            obj_doc_info.save()
+
+        return JsonResponse({"message": "Data saved successfully!"}, status=200)
+
+
+class DadosDocumentosListaMaterial(View):
+    def get(self, request):
+        osNum = request.COOKIES['OS']
+        Area = request.COOKIES['Area']
+        result = {
+            "num_doc_a1": '',
+            "num_doc_cliente": '',
+            "num_rev_a1": '',
+            "num_rev_cliente": '',
+            "tb_ddlc_path_capa": False,
+            "tb_ddlc_path_templates": False,
+            "tb_ddlc_path_templates_abas": False,
+        }
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=osNum)
+        ObjArea = TbArea.objects.get(tb_area_nome=Area, tb_area_id_os_p=ObjOs)
+        objdoc = TbDadosDocumentosListaMaterial.objects.filter(tb_ddlm_id_area=ObjArea)
+
+        if objdoc.exists():
+            objdoc = objdoc.first()
+            result["num_doc_a1"] = objdoc.tb_ddlm_n_doc_a1
+            result["num_doc_cliente"] = objdoc.tb_ddlm_n_doc_cliente
+            result["num_rev_a1"] = objdoc.tb_ddlm_n_rev_a1
+            result["num_rev_cliente"] = objdoc.tb_ddlm_n_rev_cliente
+            result["tb_ddlc_path_capa"] = True if objdoc.tb_ddlm_path_capa else False
+            result["tb_ddlc_path_templates"] = True if objdoc.tb_ddlm_path_templates else False
+            result["tb_ddlc_path_templates_abas"] = True if objdoc.tb_ddlm_path_templates_abas else False
+
+        return JsonResponse({'data': result})
+
+    def post(self, request):
+        n_doc_a1 = request.POST.get("n_doc_a1")
+        n_doc_cliente = request.POST.get("n_doc_cliente")
+        n_rev_a1 = request.POST.get("n_rev_a1")
+        n_rev_cliente = request.POST.get("n_rev_cliente")
+        capa_file = upload(request.FILES.get("capa_file"))
+        template_file = upload(request.FILES.get("template_file"))
+        template_file_abas = upload(request.FILES.get("template_file_abas"))
+        osNum = request.COOKIES['OS']
+        Area = request.COOKIES['Area']
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=osNum)
+        ObjArea = TbArea.objects.get(tb_area_nome=Area, tb_area_id_os_p=ObjOs)
+        path_file_capa = None
+        path_file_template = None
+        path_file_template_abas = None
+        if capa_file:
+            dir_templates_capa = dir_dados_documentos_lista_material + rf'\{Area}\template'
+            path_file_capa = create_or_update_file(capa_file, dir_templates_capa)
+        if template_file:
+            dir_templates = dir_dados_documentos_lista_material + rf'\{Area}\capa'
+            path_file_template = create_or_update_file(template_file, dir_templates)
+        if template_file_abas:
+            dir_templates_abas = dir_dados_documentos_lista_material + rf'\{Area}\template_abas'
+            path_file_template_abas = create_or_update_file(template_file, dir_templates_abas)
+
+        obj_doc_info = TbDadosDocumentosListaMaterial.objects.filter(tb_ddlm_id_area=ObjArea)
+        if obj_doc_info.exists():
+
+            obj_doc_info = obj_doc_info.first()
+            obj_doc_info.tb_ddlm_n_doc_a1 = n_doc_a1
+            obj_doc_info.tb_ddlm_n_doc_cliente = n_doc_cliente
+            obj_doc_info.tb_ddlm_n_rev_a1 = n_rev_a1
+            obj_doc_info.tb_ddlm_n_rev_cliente = n_rev_cliente
+            obj_doc_info.tb_ddlm_path_capa = path_file_capa
+            obj_doc_info.tb_ddlm_path_templates = path_file_template
+            obj_doc_info.tb_ddlm_path_templates_abas = path_file_template_abas
+            obj_doc_info.save()
+        else:
+            # Save data to the database
+            obj_doc_info = TbDadosDocumentosListaMaterial.objects.create(
+                tb_ddlm_n_doc_a1=n_doc_a1,
+                tb_ddlm_id_area=ObjArea,
+                tb_ddlm_n_doc_cliente=n_doc_cliente,
+                tb_ddlm_n_rev_a1=n_rev_a1,
+                tb_ddlm_n_rev_cliente=n_rev_cliente,
+                tb_ddlm_path_capa=path_file_capa,
+                tb_ddlm_path_templates=path_file_template,
+                tb_ddlm_path_templates_abas=path_file_template_abas,
             )
             obj_doc_info.save()
 

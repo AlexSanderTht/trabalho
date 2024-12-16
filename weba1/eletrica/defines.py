@@ -410,16 +410,28 @@ all_index_cols_rev = [5, 6, 7, 8, 9]
 key_status_cell_comp_rev = 'status_cell'
 key_value_cell_comp_rev = 'value_cell'
 
-line_start_fill_datas_capa = 4
+line_start_fill_datas_capa = 9
 index_col_num_rev_capa = 14
-index_col_data_capa = 15
+index_col_data_capa = 6
 
 num_cols_until_rev0 = 6
 
+num_line_numero_a1 = 2
+num_column_numero_a1 = 7
+num_line_rev_a1 = 2
+num_column_rev_a1 = 10
+num_line_numero_client = 4
+num_column_numero_client = 7
+num_line_rev_client = 4
+num_column_rev_client = 10
+num_col_titulo = 3
+num_line_titulo = 7
+
 
 index_cols_with_width = {1: 8, 2: 19, 3: 18, 4: 121, 5: 11}  # tamanho da coluna no excel por indexação
-
 dir_template_tipicos = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'template_lista_materiais.xlsx')
+dir_template_tipicos_abas = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'template_lista_materiais_abas.xlsx')
+dir_template_capa = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'capa.xlsx')
 
 key_cod_a1_in_sheet_status = key_coda1_estrutura_df
 ket_status_in_sheet_status = 'STATUS'
@@ -467,6 +479,7 @@ cols_lc_verify = [key_tensao_export_lc, key_potencia_export_lc, key_veia_export_
 
 max_col_excel_export_lc = 14
 line_start_fill_excel_export_lc = 10
+line_start_fill_excel_export_material = 10
 
 map_index_cols_export_lc = {key_circuito_export_lc: 1, key_tensao_export_lc: 2, key_bobina_export_lc: 3,
                             key_tipo_export_lc: 4, key_class_isol_export_lc: 5, key_formacao_export_lc: 6, key_sec_export_lc: 7,
@@ -482,6 +495,7 @@ dir_template_empty_file = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'te
 
 dir_template_eletrica = r'C:\A1Fer\htdocs\Templates_Eletricas'
 dir_dados_documentos_lista_cabos = dir_template_eletrica + r'\dados_documentos_lista_cabos'
+dir_dados_documentos_lista_material = dir_template_eletrica + r'\dados_documentos_lista_material'
 
 # LISTA CABOS PDMS
 key_circuito_export_lc_pdms = key_circuito_export_lc
@@ -676,7 +690,7 @@ column_material_qtd = 'QTD'
 column_material_compr = 'COMPR.'
 column_material_compr_total = 'COMPR.TOTAL'
 column_material_matcode = 'MATCODE'
-
+dict_revision_lista_materiais = {0: 'F9', 1: 'G9', 2: 'H9', 3: 'I9', 4: 'J9'}
 fixacao_perfil = 'PERFIL'
 fixacao_perfilado = 'PERFILADO'
 

@@ -17,7 +17,7 @@ from .tipicos import *
 from math import ceil
 
 @shared_task(bind=True, name='materiais_elet.create_list_materials')
-def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, list_files_perfil, list_files_dwg,  num_os, id_tipo_tampa_elet, id_tipo_tampa_band, filtro_trecho_reto_6m, check_sapino=False, check_fabricante=False, debug=False):
+def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, list_files_perfil, list_files_dwg, num_os, num_area, id_tipo_tampa_elet, id_tipo_tampa_band, filtro_trecho_reto_6m, check_sapino=False, check_fabricante=False, debug=False):
     """
     Função que recebe varias arquivos para listas de materiais ja separados para calcular materiais de tampa ou não, depois disso
     encontra a partir dos filtros cadastrados as grapas e cria a lista de materiais.
@@ -27,6 +27,7 @@ def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, list
     :param list_files_perfil: list() lista com todos os arquivos de perfis
     :param list_files_dwg:  list() lista com todos os arquivos dwgs
     :param num_os: str() número da os
+    :param num_area: str() número da area
     :param check_sapino: bool() True para contabilizar o sapno na descrição do material
     :param check_fabricante: bool() True para contabilizar o fabricante na descrição do material
     :param debug: bool() Booleano para debugar a função quando for necessário
@@ -53,6 +54,8 @@ def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, list
     file_error_com_sem_tampa = open(path_to_save + '\\' + arquivos_com_ou_sem_tampa_log_txt, 'w+')
     file_error_perfis = open(path_to_save + '\\' + perfis_log_txt, 'w+')
     file_error_dwg = open(path_to_save + '\\' + dwgs_log_txt, 'w+')
+    obj_os = TbOsProjeto.objects.get(tb_os_p_num=num_os)
+    obj_area = TbArea.objects.get(tb_area_id_os_p=obj_os, tb_area_nome=num_area)
 
     if not debug:
         progress = ProgressRecorder(create_list_materials)
@@ -248,7 +251,8 @@ def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, list
 
     df = pd.DataFrame(estrutura_df)
     df.drop([key_item_estrutura_df, key_quant_estrutura_df], axis=1, inplace=True)
-    create_excel_rev0_lst_mat(df, dir_template_tipicos, path_to_save)
+    info_docs = get_info_docs_lista_material(obj_area)
+    create_excel_rev0_lst_mat(df, info_docs, path_to_save)
     if not debug:
         progress.set_progress(1, 1, f'Salvando Arquivos')
     zip_path_file = zip_path(path_to_save)

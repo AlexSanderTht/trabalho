@@ -1452,7 +1452,21 @@ create table if not exists tb_dados_documentos_lista_cabos(
     primary key(tb_ddlc_id),
     foreign key(tb_ddlc_id_area) references tb_area(tb_area_id),
     unique key(tb_ddlc_id_area)
+);
 
+create table if not exists tb_dados_documentos_lista_material(
+    tb_ddlm_id int not null auto_increment,
+    tb_ddlm_id_area INT NOT NULL,
+    tb_ddlm_n_doc_a1 VARCHAR(200) NOT NULL,
+    tb_ddlm_n_doc_cliente VARCHAR(200),
+    tb_ddlm_n_rev_a1 varchar(10),
+    tb_ddlm_n_rev_cliente varchar(10),
+    tb_ddlm_path_capa text,
+    tb_ddlm_path_templates text,
+    primary key(tb_ddlm_id),
+    foreign key(tb_ddlm_id_area) references tb_area(tb_area_id),
+    unique key(tb_ddlm_id_area)
+);
 
 CREATE TABLE IF NOT EXISTS tb_acessorios_names_standard(
     tb_ac_name_id INT not null auto_increment,
@@ -1464,8 +1478,8 @@ CREATE TABLE IF NOT EXISTS tb_acessorios_names_standard(
 CREATE TABLE IF NOT EXISTS tb_acessorios_names_os(
     tb_ac_name_os_id INT not null auto_increment,
     tb_ac_name_os_id_ac_name INT NOT NULL,
-	 tb_ac_name_os_id_acess INT NOT NULL,
-	 tb_ac_name_os_id_os_p INT NOT NULL,
+    tb_ac_name_os_id_acess INT NOT NULL,
+    tb_ac_name_os_id_os_p INT NOT NULL,
     tb_ac_name_os_altura FLOAT NOT NULL,
     tb_ac_name_os_largura FLOAT NOT NULL,
     tb_ac_name_os_img VARCHAR(255) NOT NULL,

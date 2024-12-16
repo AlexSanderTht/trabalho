@@ -284,6 +284,7 @@ urlpatterns = [
     path('a1pro/PainelAcessorio/', PainelAcessorio.as_view(), name='PainelAcessorio'),
     path('a1pro/DeleteAcessorioOs/', DeleteAcessorioOs.as_view(), name='DeleteAcessorioOs'),
     path('a1pro/DadosDocumentosListaCabos/', DadosDocumentosListaCabos.as_view(), name='DadosDocumentosListaCabos'),
+    path('a1pro/DadosDocumentosListaMaterial/', DadosDocumentosListaMaterial.as_view(), name='DadosDocumentosListaMaterial'),
     path('a1pro/GerarDiagramaInterligacao/PainelEquipamento/', PainelEquipamento.as_view(), name='PainelEquipamento'),
     path('a1pro/PainelEquipamento/', PainelEquipamento.as_view(), name='PainelEquipamento'),
     path('a1pro/DeleteEquipOs/', DeleteEquipOs.as_view(), name='DeleteEquipOs'),
