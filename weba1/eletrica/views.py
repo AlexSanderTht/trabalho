@@ -53,7 +53,7 @@ from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessori
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, export_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev
 from eletrica.add_classificacao_dte import funcao_exibe_diametros_e_acessorios, funcao_pesquisa_infos_acessorios, funcao_exibe_cadastrados, funcao_exibe_acessorios, funcao_retorna_diametros_eletroduto, funcao_exibe_diacabo_carcada_desc, funcao_cria_info_area_motores, funcao_exibe_tag_acess, funcao_exibe_tipicos_motores, funcao_gerar_indice
-from eletrica.diagrama_interligacao import function_delete_equip_dwg, function_update_equip_dwg, function_equipamento_dia_inter, function_update_acess_dwg, function_delete_acessorio_dwg, function_context_painel_acess, funcao_salva_dwg_acessorio_os, funcao_puxa_acessorios_setup, funcao_update_info_acessorio, funcao_gera_diagram_interligacao, converter_lista_de_textos, ordenar_lista_e_mover_vd, funcao_confere_aplicacoes, funcao_update_cabecalho, funcao_mostra_campos
+from eletrica.diagrama_interligacao import function_delete_sig_dwg, function_update_sinal_dwg, function_delete_equip_dwg, function_update_equip_dwg, function_equipamento_dia_inter, function_update_acess_dwg, function_delete_acessorio_dwg, function_context_painel_acess, funcao_salva_dwg_acessorio_os, funcao_puxa_acessorios_setup, funcao_update_info_acessorio, funcao_gera_diagram_interligacao, converter_lista_de_textos, ordenar_lista_e_mover_vd, funcao_confere_aplicacoes, funcao_update_cabecalho, funcao_mostra_campos
 from eletrica.integracao_comos import importa_devices_motor
 from .dwg_din import funcao_dwg_diagram_inter
 from .plano_de_corte import get_colors_cables_a1mat
@@ -5227,15 +5227,19 @@ class PainelAcessorio(View):
         try:
             template_name = 'eletrica/PainelAcessorio.html'
             lista_context = function_context_painel_acess(request)
-            teste = lista_context[3]
-            teste2 = lista_context[5]
+            teste = lista_context[6][0]
+            teste2 = lista_context[6][1]
+            x = lista_context[7]
             context = {'OS': request.COOKIES['OS'],
                        'list_names_access': lista_context[0],
                        'list_names_access_os': lista_context[1],
                        'list_names_acess_check':lista_context[2],
                        'lista_names_funcao_os_mo': lista_context[3],
                        'lista_names_funcao_os_pn': lista_context[4],
-                       'lista_fos_name': lista_context[5]}
+                       'lista_fos_name': lista_context[5],
+                       'lista_names_funcao_os_sig_pn': lista_context[6][0],
+                       'lista_names_funcao_os_sig_mo': lista_context[6][1],
+                       'lista_names_sinal_check': lista_context[7]}
 
             return render(request, template_name, context)
         except Exception as e:
@@ -5262,6 +5266,18 @@ class PainelEquipamento(View):
                 print(e)
     except Exception as e:
         print(e)
+
+class PainelSinais(View):
+    try:
+        def get(self, request):
+            print()
+
+        def post(self, request):
+            list_msg_front = function_update_sinal_dwg(request)
+            return JsonResponse({'STATUS': list_msg_front})
+
+    except Exception as e:
+        print(e)
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class GerenciamentoTemplatesExcel(View):
     def get(self, request):
@@ -5285,6 +5301,13 @@ class DeleteEquipOs(View):
         function_delete_equip_dwg(request)
         return JsonResponse({"message": "Acessório atualizado com sucesso!"}, status=200)
 
+class DeleteSinaisOs(View):
+    """
+    Deleta o equipamento adicionado a ordem de serviço pelo botão 'x'
+    """
+    def post(self, request):
+        function_delete_sig_dwg(request)
+        return JsonResponse({"message": "Acessório atualizado com sucesso!"}, status=200)
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 

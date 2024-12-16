@@ -1,3 +1,5 @@
+from ezdxf.addons.iterdxf import modelspace
+
 from .models import *
 
 # ****** IMPORTS PROCESSAMENTO DWG
@@ -45,7 +47,7 @@ def funcao_dwg_diagram_inter(painel_origem, os_str, dict_diagrama, path_to_save,
 
     erros_dwg = {}
     for destino in dict_diagrama:
-        destino = '4011-0-30-0046-MOT'
+        # destino = '4011-0-30-0046-MOT'
         for _ in range(3):
             try:
                 erros_dwg.update({destino: []})
@@ -70,11 +72,10 @@ def funcao_dwg_diagram_inter(painel_origem, os_str, dict_diagrama, path_to_save,
 
                 # ---------------
                 try:
-                    function_insert_block_ligacao(dict_diagrama[destino], os_str)
+                    function_insert_block_ligacao(acad_obj, dict_diagrama[destino][tipo]['LIGACAO_OS'], os_str, tipo)
                 except Exception as e:
                     print(e)
                 # ---------------
-
 
                 try:
                     funcao_aux_inserir_dados_autocad(modelspace, dict_diagrama[destino])
@@ -91,9 +92,6 @@ def funcao_dwg_diagram_inter(painel_origem, os_str, dict_diagrama, path_to_save,
                 except:
                     erros_dwg[destino].append('Erro ao inserir dados nos blocos bornes.')
                     pass
-
-
-
 
                 sleep(0.5)
                 nome_final = dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE']
@@ -167,15 +165,15 @@ def aux_cad_insere_blocos_acessorios_motores(os_str, modelspace, dict_equip):
     """
     Função que insere blocos de acessórios no diagrama de interligação.
     Args:
-        acad_obj -> Instância do autocad. (Objeto)
-        dict_acessorio -> Dicionário com informações do acessório inserido. (Dicionário)
-        cord_y -> Inteiro que especifíca coordenada em Y. (INTEIRO)
+        acad_obj → Instância do autocad. (Objeto)
+        dict_acessorio → Dicionário com informações do acessório inserido. (Dicionário)
+        cord_y → Inteiro que especifíca coordenada em Y. (INTEIRO)
 
     Returns:
         cord_y → Inteiro com o valor da nova coordenada para nova inserção. (Inteiro)
 
     Observações:
-        ponto referência -> (18.000, 222.0000)
+        ponto referência → (18.000, 222.0000)
 
     Lista dea acessórios:
     ENCODER
@@ -184,11 +182,6 @@ def aux_cad_insere_blocos_acessorios_motores(os_str, modelspace, dict_equip):
     ...
     """
     y_coord = 0
-    dict_dist = {'ACESSORIO_PTC': 51.0000,
-                 'ACESSORIO_RAQ': 39.0000,
-                 'FREIO': 39.0000,
-                 'SINAL': 32.000}
-
     for acess in dict_equip:
         y_borne = 0
         if acess.startswith("ACESSORIO_"):
@@ -435,8 +428,28 @@ def function_coordenada_acess(os_str, acess):
     return y_delta
 
 
-def function_insert_block_ligacao(dict_info_destino, os_str):
+def function_insert_block_ligacao(acad_obj, lista_funcao_os, os_str, tipo):
 
-    lista_funcao_os = dict_info_destino['LIGACAO_OS']
+    try:
+        docs = acad_obj.ActiveDocument
+        modelspace = docs.ModelSpace
+        lista_dwg_names = [_ for _ in os.listdir(way_dwg_block_acess_equip_sinal + os_str) if os.path.isfile(os.path.join(way_dwg_block_acess_equip_sinal + os_str, _))]
+        for funcao_nome_os in lista_funcao_os:
+            if f'{funcao_nome_os}.dwg' in lista_dwg_names:
+                block_path = way_dwg_block_acess_equip_sinal + os_str + '\\' + f'{funcao_nome_os}.dwg'
+                insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (-18.0000, 0, 0))
+                block_ligacao = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
+                for block in docs.Blocks:
+                    if block.Name == funcao_nome_os:
+                        block.Name = tipo
 
-    pass
+
+
+
+
+
+        print()
+    except Exception as e:
+        print(e)
+
+    return '0'
