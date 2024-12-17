@@ -442,14 +442,5 @@ def function_insert_block_ligacao(acad_obj, lista_funcao_os, os_str, tipo):
                 for block in docs.Blocks:
                     if block.Name == funcao_nome_os:
                         block.Name = tipo
-
-
-
-
-
-
-        print()
     except Exception as e:
         print(e)
-
-    return '0'
