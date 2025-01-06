@@ -137,9 +137,64 @@ function DeleteEquipOs(btn_del, id_fos, OS){
         }
     });
 }
-
-
 /* ------------------------------------------------ PAINEL EQUIPAMENTO ---------------------------------------------- */
+
+
+
+
+
+
+
+/* ------------------------------------------------ PAINEL SINAIS --------------------------------------------------- */
+function UpdateAndSendDwgSinal(){
+
+        debugger;
+        formFileDin.append('OS', JSON.stringify(getCookie('OS')))
+        formFileDin.append('sinais_nome_os_id', JSON.stringify(document.getElementById('sinais-nome-os').value))
+        formFileDin.append('sinais_nome_os', JSON.stringify(document.getElementById('sinais-nome-os').selectedOptions[0].innerHTML))
+        const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value
+
+        $.ajax({
+            type: "POST",
+            url: "/app/eletrica/a1pro/PainelSinais/",
+
+            headers:{'X-CSRFToken':csrf},
+            dataType: "json",
+            data: formFileDin,
+            processData: false,
+            contentType: false,
+            success: function (data) {
+                console.log(data);
+                if(data['STATUS'].length === 0){
+                    swalAlert_DOC(false, 'Arquivo .DWG do acessório salvo com sucesso!', 'success', false)
+                }
+                else{
+                    swalAlert(false, `${data['STATUS']}`, 'warning', false)
+                }
+            }
+        })
+}
+function DeleteSinaisOs(btn_del, id_fos_sig, OS){
+
+    debugger;
+    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+    btn_del.parentElement.parentElement.remove()
+
+    $.ajax({
+        type: "POST",
+        url: "/app/eletrica/a1pro/DeleteSinaisOs/",
+        headers:{'X-CSRFToken': csrf},
+        dataType: "json",
+        data: {'id_fos_sig': id_fos_sig, 'OS': OS},
+        success: function (){
+            debugger;
+            location.reload();
+        }
+    });
+}
+/* ------------------------------------------------ PAINEL SINAIS --------------------------------------------------- */
+
+
 
 
 
@@ -228,7 +283,8 @@ function ReturnParamsDropFilesInDropzoneInterligacaoPainel(){
     debugger;
     return{
         'acessorio_dwg': {'id_input': 'uploaded-file-1', 'key_form_data': 'FileAcessorio', 'xlsx': false},
-        'sistema_tipo_dwg': {'id_input': 'uploaded-file-2', 'key_form_data': 'FileEquip', 'xlsx':false}
+        'sistema_tipo_dwg': {'id_input': 'uploaded-file-2', 'key_form_data': 'FileEquip', 'xlsx':false},
+        'sinal_dwg': {'id_input': 'uploaded-file-3', 'key_form_data': 'FileSinal', 'xlsx':false}
     }
 }
 /* ------------------------------------------------ GERAL ----------------------------------------------------------- */
@@ -298,7 +354,6 @@ function EnviarDwgAcessorio(){
         }
     })
 }
-
 function getCookie(name) {
         var cookies = document.cookie.split(';');
         for (var i = 0; i < cookies.length; i++){
@@ -310,6 +365,7 @@ function getCookie(name) {
         return null;
     }
 function AdicionarAcessorioOs(){
+
     debugger;
     const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
     const acessorio = document.getElementById('acessorios').value;

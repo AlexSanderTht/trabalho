@@ -102,7 +102,9 @@
                     </label>
                     <div id="uploaded-file-1" class="uploaded-file mt-10"></div>
                 </div>
+
             </div>
+
             <!-------------------- FIM DROPZONE DWG -------------------->
 
 
@@ -118,7 +120,13 @@
                     <label>Altura Y</label>
                     <input type="number" class="form-control" id="Y" step="0.0001" placeholder="0.0000" max="9999.9999" />
                 </div>
+
             </div>
+            <p>
+            <button type="button" class="btn btn-secondary btn-sm rounded-circle ms-50" data-toggle="tooltip" data-placement="top" title="Use EXPLODE e PURGE antes de importar.">
+            ?
+            </button>
+            </p>
             <!-------------------- FIM CAMPOS X Y -------------------->
         </div>
     </div>
@@ -159,31 +167,126 @@
     <!-------------------- FIM CORPO ABA ACESSORIO-------------------->
 
 
+
+
+
+
     <!-------------------- INICIO CORPO ABA SINAL -------------------->
     <div class="tab-pane fade" id="nav-sinal" role="tabpanel" aria-labelledby="nav-sinal-tab">
     <div class="container-fluid d-flex justify-content-center">
-        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
-                asdofiadsf
+
+
+
+
+    <!-------------------- INICIO DROPDOWN FUNÇÃO O.S SINAL-------------------->
+    <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center">
+        <div class="form-group row">
+            <div class="col-12 text-center">
+                <label class="objte col-lg-12 col-form-label" for="sinais-nome-os">
+                    <h5> Função </h5>
+                </label>
+
+
+
+
+                <!-------------------- IndicaSistemaFuncaoOs(this.selectedOptions[0].value) -------------------->
+                <select class="form-control" id="sinais-nome-os" style="width: 500px;">
+                    <option value="0">---</option>
+                    {% for name, id_pk in lista_names_funcao_os_sig_pn%}
+                        <option  value="{{id_pk}}">{{name}}</option>
+                    {% endfor %}
+                    {% for name, id_pk  in lista_names_funcao_os_sig_mo%}
+                        <option  value="{{id_pk}}">{{name}}</option>
+                    {% endfor %}
+                </select>
+            </div>
         </div>
     </div>
-    <!-------------------- FIM CORPO ABA SINAL -------------------->
     </div>
+    <!-------------------- INICIO DROPDOWN FUNÇÃO O.S SINAL-------------------->
+
+
+
+
+
+    <!-------------------- INICIO DROPZONE SINAIS -------------------->
+    <div class="container-fluid d-flex justify-content-center">
+    <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
+        <div class="col-7 card_dropzone_blue text-center" id="sinal_dwg">
+            <div class="file-dropzone">
+                <span class="font-italic text-primary">Arraste e solte um arquivo (*.DWG) por vez</span><br>
+                <span class="font-italic text-primary">ou clique em importar para fazer o upload.</span><br>
+                <label class="mt-2 btn btn-primary rounded-pill text-white w-100">
+                    <input accept=".dwg" class="hidden" type="file" id="arquivo_capa_sup_band_3" onchange="DropRelatPdms('uploaded-file-3', this.id, 'FileSinal', false, null)"/>
+                    Importar DWG
+                </label>
+                <div id="uploaded-file-3" class="uploaded-file mt-10"></div>
+            </div>
+        </div>
+        <p>
+        <button type="button" class="btn btn-secondary btn-sm rounded-circle ms-50" data-toggle="tooltip" data-placement="top" title="Use EXPLODE e PURGE antes de importar.">
+         ?
+        </button>
+        </p>
+    </div>
+    </div>
+
+    <!-------------------- FIM DROPZONE SINAIS -------------------->
+
+
+
+
+    <!-------------------- INICIO CHECKLIST SINAIS -------------------->
+    <div class="container-fluid d-flex justify-content-center">
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
+            <div class="row d-flex justify-content-center mt-2">
+                <h5>CHECK-LIST SINAIS</h5>
+            </div>
+                {% for name_fos_sig, id_fos_sig in lista_names_sinal_check%}
+                    <li class="list-group-item-hover rounded-4  bg-white border d-flex justify-content-between align-items-center p-2">
+                        {{name_fos_sig}}
+                        <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button" onclick="DeleteSinaisOs(this, '{{id_fos_sig}}', '{{OS}}')">
+                            <i class="fas fa-times-circle fa-lg"></i>
+                        </button>
+                    </li>
+                {% endfor %}
+        </div>
+    </div>
+    <!-------------------- FIM CHECKLIST SINAIS -------------------->
+
+
+
+
+    <!-------------------- INICIO BOTÃO SALVAR SINAIS-------------------->
+    <div class="container-fluid d-flex justify-content-center">
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
+            <div class="col-12 mt-2 d-flex justify-content-end my-2">
+                <button type="button" class="btn btn-success w-100" onclick="UpdateAndSendDwgSinal()" style="margin-top: 20px;">Salvar</button>
+            </div>
+        </div>
+    </div>
+    <!-------------------- FIM BOTÃO ENVIAR SINAIS -------------------->
+    </div>
+    <!-------------------- FIM CORPO ABA SINAL -------------------->
+
+
+
 
 
     <!-------------------- INICIO CORPO ABA EQUIPAMENTO -------------------->
     <div class="tab-pane fade" id="nav-equip" role="tabpanel" aria-labelledby="nav-equip-tab">
 
 
-
-
     <!-------------------- INICIO DROPDOWN FUNÇÃO O.S -------------------->
     <div class="container-fluid d-flex justify-content-center">
     <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center">
         <div class="form-group row">
+
             <div class="col-12 text-center">
                     <label class="objte col-lg-12 col-form-label" for="funcao-nome-os">
                         <h5> Função </h5>
                     </label>
+
 
                 <!-------------------- IndicaSistemaFuncaoOs(this.selectedOptions[0].value) -------------------->
                 <select class="form-control" id="funcao-nome-os" style="width: 500px;" >
@@ -198,9 +301,11 @@
                     {% endfor %}
                 </select>
             </div>
+
         </div>
     </div>
     </div>
+
     <!-------------------- FIM DROPDOWN FUNÇÃO O.S -------------------->
 
 
@@ -235,9 +340,18 @@
                 </label>
                 <div id="uploaded-file-2" class="uploaded-file mt-10"></div>
             </div>
+
         </div>
+        <p>
+        <button type="button" class="btn btn-secondary btn-sm rounded-circle ms-50" data-toggle="tooltip" data-placement="top" title="Use EXPLODE e PURGE antes de importar.">
+         ?
+        </button>
+        </p>
+
         </div>
+
     </div>
+
     <!-------------------- FIM DROPZONE EQUIPAMENTO DWG -------------------->
 
 
