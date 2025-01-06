@@ -94,6 +94,20 @@
                     </div>
                 {% endif %}
 
+                {% if user_info.A1SGQ %}
+                    <div class="nav__link collapse_nav" id="sgq">
+                        <img src="/static/js/ionicons_5_1_2/src/svg/logo-android.svg" class="nav__icon">
+                        <span class="nav__name">SGQ - </span>
+                        <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_sgq"></ion-icon>
+                        <ul class="collapse__menu" id="sgq1">
+                            <a class="collapse__sublink" href="/app/geral/a1sgq/">RNC</a>
+                            {% if user_info.A1SQGAdministrador %}
+                                <a class="collapse__sublink" href="/app/dashboards/a1sgqadm/">SGQ ADM</a>
+                            {% endif %}
+                        </ul>
+                    </div>
+                {% endif %}
+
                 {% if user_info.A1Histogramas %}
                     <div class="nav__link collapse_nav" id="PMO">
                         <img src="/static/js/ionicons_5_1_2/src/svg/calendar-outline.svg" class="nav__icon">
