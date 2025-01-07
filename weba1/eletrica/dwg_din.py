@@ -325,9 +325,8 @@ def aux_cad_insere_bloco_borne(modelspace, x, y):
     Returns:
     """
     try:
-        block_path = fr'C:\A1fer\htdocs\GERENCIAR_TIPICOS\DIAGRAMA DE INTERLIGACAO\NUM_BORNE.dwg'
         insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (x, y, 0))
-        block_borne = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
+        block_borne = modelspace.InsertBlock(insertion_point, way_bloco_num_borne_ref, 1.0, 1.0, 1.0, 0.0)
         sleep(0.5)
         return block_borne, y - 4.0000
     except Exception as e:
@@ -343,9 +342,8 @@ def aux_cad_insere_bloco_regua(modelspace, x, y):
     Returns:
      """
     try:
-        block_path = fr'C:\A1fer\htdocs\GERENCIAR_TIPICOS\DIAGRAMA DE INTERLIGACAO\REGUA.dwg'
         insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (x, y + 4, 0))
-        block = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
+        block = modelspace.InsertBlock(insertion_point, way_bloco_regua_ref, 1.0, 1.0, 1.0, 0.0)
         sleep(0.5)
         return block
     except Exception as e:
@@ -429,7 +427,19 @@ def function_coordenada_acess(os_str, acess):
 
 
 def function_insert_block_ligacao(acad_obj, lista_funcao_os, os_str, tipo):
+    """
+    Função que insere o bloco da ligação no template.
 
+    Args:
+        acad_obj → Objeto do cad para manipulação.
+        lista_funcao_os → Lista com as funções.
+        os_str → String da ordem de serviço.
+        tipo →
+
+    Returns
+    -------
+
+    """
     try:
         docs = acad_obj.ActiveDocument
         modelspace = docs.ModelSpace
@@ -437,10 +447,13 @@ def function_insert_block_ligacao(acad_obj, lista_funcao_os, os_str, tipo):
         for funcao_nome_os in lista_funcao_os:
             if f'{funcao_nome_os}.dwg' in lista_dwg_names:
                 block_path = way_dwg_block_acess_equip_sinal + os_str + '\\' + f'{funcao_nome_os}.dwg'
-                insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (-18.0000, 0, 0))
-                block_ligacao = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
+                insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (0, 0, 0))
+                modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
                 for block in docs.Blocks:
-                    if block.Name == funcao_nome_os:
-                        block.Name = tipo
+                    if block.Name not in ['*Model_Space', '*Paper_Space']:
+                        if block.Name == funcao_nome_os:
+                            block.Name = tipo
     except Exception as e:
         print(e)
+
+

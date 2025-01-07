@@ -293,6 +293,7 @@ urlpatterns = [
     path('a1pro/DeleteEquipOs/', DeleteEquipOs.as_view(), name='DeleteEquipOs'),
     path('a1pro/PainelSinais/', PainelSinais.as_view(), name='PainelSinais'),
     path('a1pro/DeleteSinaisOs/', DeleteSinaisOs.as_view(), name='DeleteSinaisOs'),
+    path('a1pro/ViewImgDwgDiagramInter/', ViewImgDwgDiagramInter.as_view(), name='ViewImgDwgDiagramInter'),
 
 ]
 # PainelEquipamento

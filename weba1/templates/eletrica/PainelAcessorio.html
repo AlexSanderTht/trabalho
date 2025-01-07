@@ -71,7 +71,7 @@
 
 
 
-            <!-------------------- INICIO DROPDOWN NOME CADASTRO PARÃO -------------------->
+            <!-------------------- INICIO DROPDOWN NOME CADASTRO PADRÃO -------------------->
             <div class="form-group row">
                 <label class="objte col-lg-12 col-form-label" for="acessorios-nome-padrao">Nome do bloco DWG:</label>
                 <div class="col-lg-5 pl-7">
@@ -138,11 +138,10 @@
             <div class="row d-flex justify-content-center mt-2">
                 <h5>CHECK-LIST ACESSÓRIOS</h5>
             </div>
-
-                {% for id_pk_os, name_os, id_pk_std, name_std in list_names_acess_check%}
-                    <li class="list-group-item-hover rounded-4  bg-white border d-flex justify-content-between align-items-center p-2">
+                {% for pk, id_pk_os, name_os, id_pk_std, name_std in list_names_acess_check%}
+                    <li onclick="PreencheImgDwg('{{pk}}', 'acess'); $('#exampleModal').modal('show');" class="list-group-item-hover rounded-4  bg-white border d-flex justify-content-between align-items-center p-2">
                         {{name_os}} → {{name_std}}
-                        <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button" onclick="DeleteAcessorioOs(this, '{{id_pk_os}}', '{{id_pk_std}}')">
+                        <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button" onclick="event.stopPropagation(); DeleteAcessorioOs(this, '{{id_pk_os}}', '{{id_pk_std}}')">
                             <i class="fas fa-times-circle fa-lg"></i>
                         </button>
                     </li>
@@ -154,7 +153,7 @@
 
 
 
-    <!-------------------- INICIO BOTÃO SALVAR ACESSORIO-------------------->
+    <!-------------------- INICIO BOTÃO SALVAR ACESSÓRIO-------------------->
     <div class="container-fluid d-flex justify-content-center">
         <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
             <div class="col-12 mt-2 d-flex justify-content-end my-2">
@@ -162,9 +161,9 @@
             </div>
         </div>
     </div>
-    <!-------------------- FIM BOTÃO ENVIAR ACESSORIO -------------------->
+    <!-------------------- FIM BOTÃO ENVIAR ACESSÓRIO -------------------->
     </div>
-    <!-------------------- FIM CORPO ABA ACESSORIO-------------------->
+    <!-------------------- FIM CORPO ABA ACESSÓRIO-------------------->
 
 
 
@@ -185,8 +184,6 @@
                 <label class="objte col-lg-12 col-form-label" for="sinais-nome-os">
                     <h5> Função </h5>
                 </label>
-
-
 
 
                 <!-------------------- IndicaSistemaFuncaoOs(this.selectedOptions[0].value) -------------------->
@@ -240,12 +237,12 @@
     <div class="container-fluid d-flex justify-content-center">
         <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
             <div class="row d-flex justify-content-center mt-2">
-                <h5>CHECK-LIST SINAIS</h5>
+                <h5 id="checklist-sinais">CHECK-LIST SINAIS</h5>
             </div>
-                {% for name_fos_sig, id_fos_sig in lista_names_sinal_check%}
-                    <li class="list-group-item-hover rounded-4  bg-white border d-flex justify-content-between align-items-center p-2">
+                {% for pk, name_fos_sig, id_fos_sig in lista_names_sinal_check%}
+                    <li onclick="PreencheImgDwg('{{pk}}', 'sinal'); $('#exampleModal').modal('show');" class="list-group-item-hover rounded-4  bg-white border d-flex justify-content-between align-items-center p-2">
                         {{name_fos_sig}}
-                        <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button" onclick="DeleteSinaisOs(this, '{{id_fos_sig}}', '{{OS}}')">
+                        <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button" onclick="event.stopPropagation(); DeleteSinaisOs(this, '{{id_fos_sig}}', '{{OS}}')">
                             <i class="fas fa-times-circle fa-lg"></i>
                         </button>
                     </li>
@@ -362,10 +359,10 @@
             <div class="row d-flex justify-content-center mt-2">
                 <h5>CHECK-LIST EQUIPAMENTOS</h5>
             </div>
-                {% for name_fos, id_fos in lista_fos_name%}
-                    <li class="list-group-item-hover rounded-4  bg-white border d-flex justify-content-between align-items-center p-2">
+                {% for pk, name_fos, id_fos in lista_fos_name%}
+                    <li onclick="PreencheImgDwg('{{pk}}', 'equip'); $('#exampleModal').modal('show');" class="list-group-item-hover rounded-4  bg-white border d-flex justify-content-between align-items-center p-2">
                         {{name_fos}}
-                        <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button" onclick="DeleteEquipOs(this, '{{id_fos}}', '{{OS}}')">
+                        <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button" onclick="event.stopPropagation(); DeleteEquipOs(this, '{{id_fos}}', '{{OS}}')">
                             <i class="fas fa-times-circle fa-lg"></i>
                         </button>
                     </li>
@@ -391,15 +388,13 @@
 </div>
 {% include './ModalDadosDocumento.html' %}
 {% include './ModalLoadCelery.html' %}
-{% include 'eletrica/ModalSetupAcessoriosInterligacao.html'%}
+{% include 'eletrica/ModalViewImgDI.html'%}
 
 <script type="text/javascript" src="{% static 'js/eletrica/PainelAcessorio.js' %}"></script>
 
 <script>
     debugger;
-    $('#exampleModal').on('hidden.bs.modal', function () {
-        location.reload();
-});
+    $('#exampleModal').on('hidden.bs.modal', function () {});
 </script>
 
 {% endblock %}

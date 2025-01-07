@@ -56,7 +56,24 @@ function DeleteAcessorioOs(btn_del, name_os, name_std){
         }
     });
 }
-/* ------------------------------------------------ PAINEL ACESSORIO ------------------------------------------------ */
+
+function PreencheImgDwg(pk, tipo){
+    debugger;
+    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+    $.ajax({
+        type: "GET",
+        url: "/app/eletrica/a1pro/ViewImgDwgDiagramInter/",
+        headers:{'X-CSRFToken': csrf},
+        dataType: "json",
+        data: {'pk': pk, 'tipo': tipo},
+        success: function (data){
+            debugger;
+            document.getElementById('img_dwg_template').src = `data:image/png;base64,${data['img']}`
+        }
+    });
+
+}
+/* ------------------------------------------------ PAINEL ACESSÓRIO ------------------------------------------------ */
 
 
 
@@ -166,6 +183,7 @@ function UpdateAndSendDwgSinal(){
             success: function (data) {
                 console.log(data);
                 if(data['STATUS'].length === 0){
+                    debugger;
                     swalAlert_DOC(false, 'Arquivo .DWG do acessório salvo com sucesso!', 'success', false)
                 }
                 else{
