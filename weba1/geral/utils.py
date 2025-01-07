@@ -33,7 +33,7 @@ import locale
 import base64
 import zipfile
 import pandas as pd
-from materials.models import TbMaterial, TbFamily, TbMaterialRevision
+from materials.models import TbMaterial, TbFamily, TbMaterialRevision, TbRule
 import numpy as np
 from dateutil.relativedelta import relativedelta
 from time import sleep
@@ -1253,4 +1253,34 @@ def return_message_update_data_aniv(dict_request):
         return {'error': f"Erro ao alterar dados de aniversariantes: {str(e)}"}
 
 
+def bring_matcode_desc(matcode:str):
+    str_desc = ''
+    obj_owner = None
+    compound_letter = ''
+    for index, letter in enumerate(matcode):
+
+        if index == 0:
+            obj_rule = TbRule.objects.filter(rule_owner=0, rule_code=letter)
+            if obj_rule.exists():
+                obj_rule = obj_rule.first()
+                str_desc = obj_rule.rule_name
+                obj_owner = obj_rule
+            else:
+                return str_desc
+        else:
+            compound_letter += letter
+            if compound_letter:
+                obj_rule = TbRule.objects.filter(rule_owner=obj_owner.pk, rule_code=compound_letter)
+            else:
+                obj_rule = TbRule.objects.filter(rule_owner=obj_owner.pk, rule_code=letter)
+
+            if obj_rule.exists():
+                obj_rule = obj_rule.first()
+                str_desc += f' {obj_rule.rule_name}'
+                obj_owner = obj_rule
+                compound_letter = ''
+            else:
+                continue
+
+    return str_desc
 
