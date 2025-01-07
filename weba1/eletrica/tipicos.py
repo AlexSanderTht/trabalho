@@ -1899,7 +1899,7 @@ def convert_dwg_for_img(dir_file):
 
 def controle_tipicos_materiais_os(ObjOs):
     """
-    Monta um dicionario todo modelado com os dados de controle de tipicos registrados
+    Monta um dicionario todo modelado com os dados de controle de típicos registrados
     Parameters
     ----------
     ObjOs: Os selecionada pelo usuario
@@ -1962,7 +1962,7 @@ def convert_empty_str_for_none(string):
 def register_files_templates_gerenciar_tipicos(self, list_file_dwg, medidas, id_chumb, quant_chumb, fix_perfil,
                                                datas_mats, vista_planta, debug=False):
     """
-    Registra o TEMPLATE no diretorio especifico e transforma ele em imagem para exibição no front
+    Registra o TEMPLATE no diretorio específico e transforma ele em imagem para exibição no front
     Parameters
 
     :param self: filha de shared task
