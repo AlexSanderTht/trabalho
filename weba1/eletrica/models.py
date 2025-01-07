@@ -1868,18 +1868,19 @@ class TbDadosDocumentosListaCabos(models.Model):
 
 class TbDadosDocumentosListaMaterial(models.Model):
     tb_ddlm_id = models.AutoField(primary_key=True)
-    tb_ddlm_id_area = models.ForeignKey(TbArea, models.DO_NOTHING, db_column='tb_ddlm_id_area', unique=True)
+    tb_ddlm_id_area = models.ForeignKey('TbArea', models.CASCADE, db_column='tb_ddlm_id_area')
     tb_ddlm_n_doc_a1 = models.CharField(max_length=200)
     tb_ddlm_n_doc_cliente = models.CharField(max_length=200, blank=True, null=True)
     tb_ddlm_n_rev_a1 = models.CharField(max_length=10, blank=True, null=True)
     tb_ddlm_n_rev_cliente = models.CharField(max_length=10, blank=True, null=True)
     tb_ddlm_path_capa = models.TextField(blank=True, null=True)
-    tb_ddlm_path_templates = models.TextField(blank=True, null=True)
     tb_ddlm_path_templates_abas = models.TextField(blank=True, null=True)
+    tb_ddlm_path_templates = models.TextField(blank=True, null=True)
 
     class Meta:
         managed = False
         db_table = 'tb_dados_documentos_lista_material'
+        unique_together = (('tb_ddlm_id_area', 'tb_ddlm_n_doc_a1'),)
 
 
 class TbAcessoriosNamesOs(models.Model):

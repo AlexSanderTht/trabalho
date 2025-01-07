@@ -381,8 +381,8 @@ def meterials_from_dwg(acad_obj: CadControl, path_dwg):
     return True, dict_materials
 
 
-def get_info_docs_lista_material(area_obj: TbArea = None):
-    obj_dados_doc = TbDadosDocumentosListaMaterial.objects.filter(tb_ddlm_id_area=area_obj)
+def get_info_docs_lista_material(area_obj: TbArea = None, num_doc=None):
+    obj_dados_doc = TbDadosDocumentosListaMaterial.objects.filter(tb_ddlm_id_area=area_obj, tb_ddlm_n_doc_a1=num_doc)
     dict_dados = {
         'numero_a1': '',
         'numero_cliente': '',

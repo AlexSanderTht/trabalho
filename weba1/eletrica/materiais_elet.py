@@ -17,7 +17,7 @@ from .tipicos import *
 from math import ceil
 
 @shared_task(bind=True, name='materiais_elet.create_list_materials')
-def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, list_files_perfil, list_files_dwg, num_os, num_area, id_tipo_tampa_elet, id_tipo_tampa_band, filtro_trecho_reto_6m, check_sapino=False, check_fabricante=False, debug=False):
+def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, list_files_perfil, list_files_dwg, num_os, num_area, id_tipo_tampa_elet, id_tipo_tampa_band, num_doc, filtro_trecho_reto_6m, check_sapino=False, check_fabricante=False, debug=False):
     """
     Função que recebe varias arquivos para listas de materiais ja separados para calcular materiais de tampa ou não, depois disso
     encontra a partir dos filtros cadastrados as grapas e cria a lista de materiais.
@@ -251,7 +251,7 @@ def create_list_materials(self, list_files_com_tampa, list_files_sem_tampa, list
 
     df = pd.DataFrame(estrutura_df)
     df.drop([key_item_estrutura_df, key_quant_estrutura_df], axis=1, inplace=True)
-    info_docs = get_info_docs_lista_material(obj_area)
+    info_docs = get_info_docs_lista_material(obj_area, num_doc)
     create_excel_rev0_lst_mat(df, info_docs, path_to_save)
     if not debug:
         progress.set_progress(1, 1, f'Salvando Arquivos')

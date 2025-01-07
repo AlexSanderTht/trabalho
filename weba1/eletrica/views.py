@@ -1992,11 +1992,29 @@ class PesquisaCadastroRevit(View):
             revisao_cliente = ''
 
 
-
 class TemplateTipicos(View):
 
     def get(self, request):
         return FileResponse(open(dir_template_tipicos, 'rb'), content_type='application/xlsx')
+
+
+class TemplateListaMaterialCapa(View):
+
+    def get(self, request):
+        return FileResponse(open(dir_template_capa, 'rb'), content_type='application/xlsx')
+
+
+class TemplateListaMaterialTemp(View):
+
+    def get(self, request):
+        return FileResponse(open(dir_template_tipicos, 'rb'), content_type='application/xlsx')
+
+
+class TemplateListaMaterialTempAbas(View):
+
+    def get(self, request):
+        return FileResponse(open(dir_template_tipicos_abas, 'rb'), content_type='application/xlsx')
+
 
 class TemplateFunc(View):
     """Função retorna arquivo de template para download."""
@@ -3815,8 +3833,16 @@ class AllTiposMaterialForcaControle(View):
 class ListaMateriaisDocTipicos(View):
 
     def get(self, request):
+        num_os = request.COOKIES['OS']
+        num_area = request.COOKIES['Area']
         list_os = TbOsProjeto.objects.all()
-        return render(request, 'eletrica/ListaMateriais.html', context={'OS': request.COOKIES['OS'], 'list_os': list_os})
+        obj_area = TbArea.objects.filter(tb_area_id_os_p__tb_os_p_num=num_os, tb_area_nome=num_area)
+        if obj_area.exists():
+            obj_area = obj_area.first()
+        else:
+            obj_area = None
+        lista_num_docs = [(i.pk, i.tb_ddlm_n_doc_a1) for i in TbDadosDocumentosListaMaterial.objects.filter(tb_ddlm_id_area=obj_area)]
+        return render(request, 'eletrica/ListaMateriais.html', context={'OS': num_os, 'list_os': list_os, 'list_num_docs':lista_num_docs})
 
 
 class DatasInTalaLstMat(View):
@@ -3938,6 +3964,7 @@ class ImportXlsxLstMat(View):
         id_tipo_tampa_eletrocalha = request.POST.get('id_tipo_tampa_eletrocalha')
         id_tipo_tampa_bandeja = request.POST.get('id_tipo_tampa_bandeja')
         filtro_trecho_reto_6m = request.POST.get('filtro_trecho_6m')
+        num_doc = request.POST.get('num_doc')
         if not isinstance(lst_dwg, list):
             lst_dwg = [lst_dwg]
 
@@ -3953,9 +3980,9 @@ class ImportXlsxLstMat(View):
         ###########################################################################################################
         check_sapino = loads(request.POST.get('num_cliente'))
         check_fabricante = loads(request.POST.get('cod_forn'))
-        task = create_list_materials.delay(lst_files_tampas, lst_files_sem_tampas, lst_perfis, lst_files_dwg, num_os, num_area, id_tipo_tampa_eletrocalha, id_tipo_tampa_bandeja, filtro_trecho_reto_6m, check_sapino, check_fabricante)
+        task = create_list_materials.delay(lst_files_tampas, lst_files_sem_tampas, lst_perfis, lst_files_dwg, num_os, num_area, id_tipo_tampa_eletrocalha, id_tipo_tampa_bandeja, num_doc, filtro_trecho_reto_6m, check_sapino, check_fabricante)
         save_task_user_id(task)
-        #task = create_list_materials(lst_files_tampas, lst_files_sem_tampas, lst_perfis, lst_files_dwg, num_os, num_area, id_tipo_tampa_eletrocalha, id_tipo_tampa_bandeja, filtro_trecho_reto_6m, check_sapino, check_fabricante, debug=True)
+        #task = create_list_materials(lst_files_tampas, lst_files_sem_tampas, lst_perfis, lst_files_dwg, num_os, num_area, id_tipo_tampa_eletrocalha, id_tipo_tampa_bandeja, num_doc, filtro_trecho_reto_6m, check_sapino, check_fabricante, debug=True)
         return JsonResponse({'task_id': task.id})
 
 
@@ -5390,6 +5417,7 @@ class DadosDocumentosListaMaterial(View):
     def get(self, request):
         osNum = request.COOKIES['OS']
         Area = request.COOKIES['Area']
+        doc_num = request.GET.get('num_doc')
         result = {
             "num_doc_a1": '',
             "num_doc_cliente": '',
@@ -5401,11 +5429,11 @@ class DadosDocumentosListaMaterial(View):
         }
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=osNum)
         ObjArea = TbArea.objects.get(tb_area_nome=Area, tb_area_id_os_p=ObjOs)
-        objdoc = TbDadosDocumentosListaMaterial.objects.filter(tb_ddlm_id_area=ObjArea)
+        objdoc = TbDadosDocumentosListaMaterial.objects.filter(tb_ddlm_id_area=ObjArea, tb_ddlm_n_doc_a1=doc_num)
 
         if objdoc.exists():
             objdoc = objdoc.first()
-            result["num_doc_a1"] = objdoc.tb_ddlm_n_doc_a1
+            result["num_doc_a1"] = objdoc.tb_ddlm_id
             result["num_doc_cliente"] = objdoc.tb_ddlm_n_doc_cliente
             result["num_rev_a1"] = objdoc.tb_ddlm_n_rev_a1
             result["num_rev_cliente"] = objdoc.tb_ddlm_n_rev_cliente
@@ -5440,7 +5468,7 @@ class DadosDocumentosListaMaterial(View):
             dir_templates_abas = dir_dados_documentos_lista_material + rf'\{Area}\template_abas'
             path_file_template_abas = create_or_update_file(template_file, dir_templates_abas)
 
-        obj_doc_info = TbDadosDocumentosListaMaterial.objects.filter(tb_ddlm_id_area=ObjArea)
+        obj_doc_info = TbDadosDocumentosListaMaterial.objects.filter(tb_ddlm_id_area=ObjArea, tb_ddlm_n_doc_a1=n_doc_a1)
         if obj_doc_info.exists():
 
             obj_doc_info = obj_doc_info.first()

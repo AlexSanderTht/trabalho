@@ -1465,7 +1465,7 @@ create table if not exists tb_dados_documentos_lista_material(
     tb_ddlm_path_templates text,
     primary key(tb_ddlm_id),
     foreign key(tb_ddlm_id_area) references tb_area(tb_area_id),
-    unique key(tb_ddlm_id_area)
+    unique key(tb_ddlm_id_area, tb_ddlm_n_doc_a1)
 );
 
 CREATE TABLE IF NOT EXISTS tb_acessorios_names_standard(

@@ -496,6 +496,7 @@ function SendFileXlsxLstMat(){
     let lst_files_sem_tampa = []
     let let_files_perfis = []
     let let_dwgs = []
+    let num_doc = document.getElementById('num_doc_id').innerHTML
     let items_dropzone_sem_tampa = document.getElementById('dropzone_xlsx_lst_mat').children
     let items_dropzone_com_tampa = document.getElementById('dropzone_xlsx_tampa_lst_mat').children
 
@@ -565,6 +566,7 @@ function SendFileXlsxLstMat(){
         formFileLstMat.append('id_tipo_tampa_eletrocalha', id_tipo_tampa_eletrocalha)
         formFileLstMat.append('id_tipo_tampa_bandeja', id_tipo_tampa_bandeja)
         formFileLstMat.append('filtro_trecho_6m', filtro_trecho_6m)
+        formFileLstMat.append('num_doc', num_doc)
         $.ajax({
             url: "ImportXlsxLstMat/", // Caminho do Ajax
             type: "POST", // http method
