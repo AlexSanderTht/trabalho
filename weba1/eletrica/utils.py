@@ -1249,7 +1249,7 @@ def return_gav_in_equip(Equip: TbEquipEletric, cub_gav):
     :param cub_gav: str() string no formato 'cub/gav'
     :return:
     """
-    split_cub_gav = str(cub_gav).split('/')
+    split_cub_gav = str(cub_gav).strip().split('/')
     Cub, Gav = None, None
     if len(split_cub_gav) == len_gav_plus_cub:
         CubOr = return_tb_cub(Equip, split_cub_gav[index_cub])
@@ -3285,18 +3285,19 @@ def get_caractere_the_time(ObjLig, selected_option, datas_caractere, seq_num, Ob
     elif selected_option == 'SEQ':
         caractere_return = seq_num
     elif selected_option == 'CUB':
-        if ObjFTag.tb_ft_first_caractere == 'CARGA':
+        if ObjFTag.tb_ft_tag_selected == 'ALIMENTADOR':
             caractere_return = ObjLig.tb_lig_id_dest_gav.tb_gav_id_cub.tb_cub_nome if ObjLig.tb_lig_id_dest_gav else ''
         else:
             caractere_return = ObjLig.tb_lig_id_orig_gav.tb_gav_id_cub.tb_cub_nome if ObjLig.tb_lig_id_orig_gav else ''
     elif selected_option == 'GAV':
-        if ObjFTag.tb_ft_first_caractere == 'CARGA':
+        if ObjFTag.tb_ft_tag_selected == 'ALIMENTADOR':
             caractere_return = ObjLig.tb_lig_id_dest_gav.tb_gav_nome if ObjLig.tb_lig_id_dest_gav else ''
         else:
             caractere_return = ObjLig.tb_lig_id_orig_gav.tb_gav_nome if ObjLig.tb_lig_id_orig_gav else ''
     else:
         if datas_caractere[key_letter_or_number_ftag_carac]:
             caractere_return = datas_caractere[key_letter_or_number_ftag_carac]
+    caractere_return = str(caractere_return).strip()
     return caractere_return
 
 
@@ -3401,7 +3402,7 @@ def create_tags_cabos_lig(ObjLig: TbLigacao, quant, formacao, sistema=None, dict
                                 if bool(ObjFTagC.tb_c_ft_apply):
                                     tag_cabo += str(get_caractere_the_time(ObjLig, ObjFTagC.tb_c_ft_selected_option,
                                                                            datas_carac, dict_sequencial_equips[tag_carga_tensao],
-                                                                           transform_fase_in_int_for_letter[quant_fase], ObjFTag,
+                                                                           ObjFTag,fase=transform_fase_in_int_for_letter[quant_fase],
                                                                            ObjFTagC=ObjFTagC))
                             AllCabos[f'{quant_cabos}-{transform_fase_in_int_for_letter[quant_fase]}'] = \
                                 {key_tag_cabo: tag_selected_name + first_caractere + tag_cabo,
