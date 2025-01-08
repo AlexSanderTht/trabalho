@@ -1287,13 +1287,15 @@ def bring_matcode_desc(matcode:str):
             else:
                 obj_rule = TbRule.objects.filter(Q(rule_owner=obj_owner.pk) & (Q(rule_code='-') | Q(rule_code='--')))
                 if obj_rule.exists():
-                    obj_rule = obj_rule.first()
-                    obj_rule_item = TbRuleItem.objects.filter(rule_id=obj_rule.pk, item_code=compound_letter)
-                    if obj_rule_item.exists():
-                        obj_rule_item = obj_rule_item.first()
-                        str_desc += f' {obj_rule_item.item_name}'
-                        compound_letter = ''
-                        obj_owner = obj_rule
+                    # obj_rule = obj_rule.first()
+                    for obj_rul in obj_rule:
+                        obj_rule_item = TbRuleItem.objects.filter(rule_id=obj_rul.pk, item_code=compound_letter)
+                        if obj_rule_item.exists():
+                            obj_rule_item = obj_rule_item.first()
+                            str_desc += f' {obj_rule_item.item_name}'
+                            compound_letter = ''
+                            obj_owner = obj_rul
+                            break
                 else:
                     continue
 
