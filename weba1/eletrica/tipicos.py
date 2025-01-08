@@ -415,8 +415,8 @@ def create_excel_rev0_lst_mat(df, info_docs: dict, tmp, lst_files_errors=None):
     df[key_item_estrutura_df] = [index + 1 for index, row in df.iterrows()]
     alignment_geral = Alignment(horizontal='center', vertical='center')
     alignment_desc = Alignment(horizontal='left', vertical='center', wrap_text=True)
-    format_str_cancel = openpyxl.styles.Font(name="Times New Roman", sz=10, bold=False, strikethrough=True)
-    format_str = openpyxl.styles.Font(name="Times New Roman", sz=10, bold=False)
+    format_str_cancel = openpyxl.styles.Font(name="Tahoma", sz=10, bold=False, strikethrough=True)
+    format_str = openpyxl.styles.Font(name="Tahoma", sz=10, bold=False)
     start_col = 6
     end_col = 10
     border_format = Border(top=Side(style="thin"),
@@ -1253,7 +1253,7 @@ def create_excel_comp_revs(df_comp_rev, dir_file_rev_ant, rev_num, info_docs=Non
         for index_col, col in enumerate(row.index):
             datas_cell = loads(str(row[col]))
             color_bg = "FFFFFF" if 'same' in datas_cell[key_status_cell_comp_rev] else "FFFF99"
-            font_cells = Font(name='Times New Roman', size=10,
+            font_cells = Font(name='Tahoma', size=10,
                               strikethrough=True if 'deleted' in datas_cell[key_status_cell_comp_rev] else False)
             index_col = index_col + 1
             align_center = -4108

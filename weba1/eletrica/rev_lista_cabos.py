@@ -264,9 +264,9 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
         progress.set_progress(2, 3, 'Organizando os dados para preencher o arquivo')
     wb_base.save(dir_template_empty_abas)
     wb_base.close()
-    format_str_origem = openpyxl.styles.Font(name="Times New Roman", sz=12, bold=True)
-    format_str_content = openpyxl.styles.Font(name="Times New Roman", sz=10, bold=False)
-    format_str_cancel = openpyxl.styles.Font(name="Times New Roman", sz=10, bold=False, strikethrough=True)
+    format_str_origem = openpyxl.styles.Font(name="Tahoma", sz=12, bold=True)
+    format_str_content = openpyxl.styles.Font(name="Tahoma", sz=10, bold=False)
+    format_str_cancel = openpyxl.styles.Font(name="Tahoma", sz=10, bold=False, strikethrough=True)
     align_cells = openpyxl.styles.Alignment(horizontal="center", vertical="center")
     align_cells_origem = openpyxl.styles.Alignment(horizontal="left", vertical="center")
     format_border = openpyxl.styles.Border(left=openpyxl.styles.Side(style='thin', color='000000'),
