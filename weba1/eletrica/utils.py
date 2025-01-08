@@ -5430,7 +5430,7 @@ def export_lista_cabos_pdms(self, osnum, area, debug=False):
                                            bottom=openpyxl.styles.Side(style='thin', color='000000'))
     bg_color_origem = openpyxl.styles.PatternFill(start_color="FFFF00", end_color="FFFF00", fill_type='solid')
     bg_color_not_cabo = openpyxl.styles.PatternFill(start_color="FF9900", end_color="FF9900", fill_type='solid')
-    line_insert_values = line_start_fill_excel_export_lc - 2
+    line_insert_values = line_start_fill_excel_export_lc_pdms - 2
     if not debug:
         progress.set_progress(3, 3, 'Preenchendo o arquivo')
     for origem in datas_for_excel:
