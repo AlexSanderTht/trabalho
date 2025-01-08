@@ -38,7 +38,7 @@ import numpy as np
 from dateutil.relativedelta import relativedelta
 from time import sleep
 from a1hub.models import TbPerson, TbAniverSchedule
-
+from django.db.models import Q
 
 versao = '2.2.2'
 base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
@@ -1285,7 +1285,7 @@ def bring_matcode_desc(matcode:str):
                 obj_owner = obj_rule
                 compound_letter = ''
             else:
-                obj_rule = TbRule.objects.filter(rule_owner=obj_owner.pk, rule_code='-')
+                obj_rule = TbRule.objects.filter(Q(rule_owner=obj_owner.pk) & (Q(rule_code='-') | Q(rule_code='--')))
                 if obj_rule.exists():
                     obj_rule = obj_rule.first()
                     obj_rule_item = TbRuleItem.objects.filter(rule_id=obj_rule.pk, item_code=compound_letter)
