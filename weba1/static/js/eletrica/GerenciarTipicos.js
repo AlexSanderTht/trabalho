@@ -705,6 +705,30 @@ function changeCheckboxSelectAllChecks(checked, classQuerySelector){
     }
 }
 
+function swal_deleta_templates(id_template){
+    swal({
+        title: "Você tem certeza?",
+        text: "Não é possivel recuperar esse arquivo após a ação!",
+        type: "warning",
+        buttons:{
+            yes:{
+                text: 'SIM',
+                value: 'SIM'
+            },
+            no:{
+                text: 'NÃO',
+                value: 'NÃO'
+            }
+        }
+     }).then((result)=>{
+         if(result === 'SIM'){
+             DeleteTemplateSaveGt(id_template)
+         }
+     }
+    );
+
+}
+
 async function deleteTemplatesSelecteds(){
     const allTemplatesSelecteds = Array.from(document.getElementsByClassName('check_in_templates_exists')).filter(check=>check.checked).map(check=>{return check.value})
     if(allTemplatesSelecteds.length > 0){
