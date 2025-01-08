@@ -519,6 +519,7 @@ class UploadExcelCargas(View):
         else:
             return Http404
 
+    @verify_user(tool='A1Pro')
     def get(self, request, id_task):
         task_id = id_task
         ObjTaks = TaskResult.objects.get(task_id=task_id)
@@ -534,7 +535,7 @@ class UploadExcelCargas(View):
 
 
 class TableResult(View):
-
+    @verify_user(tool='A1Pro')
     def get(self, request, task_id):
         ObjTaks = TaskResult.objects.get(task_id=task_id)
         str_result = json.loads(str(ObjTaks.result))['path']['path_styles']
@@ -1055,7 +1056,7 @@ class DownloadDebugFile(View):
 
 
 class A1Resumotbr(View):
-
+    @verify_user(tool='A1Pro')
     def get(self, request):
         OsNum = request.COOKIES['OS']
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=OsNum)
@@ -1089,6 +1090,7 @@ class DeleteTbr(View):
 
 
 class ListaCabos(View):
+    @verify_user(tool='A1Pro')
     def get(self, request):
         context = {}
         context['OS'] = request.COOKIES['OS']
@@ -1568,7 +1570,7 @@ class AllFuncOsInConfigCC(View):
 
 
 class NivelTensionFuncConfigCC(View):
-
+    @verify_user(tool='A1Pro')
     def get(self, request, id_func_os):
         ObjFuncOs = TbFuncaoOs.objects.get(pk=id_func_os)
         datas_forms = None
@@ -1653,7 +1655,7 @@ class GerarTipicos(View):
 
 
 class ConfigCodigosA1MAT(View):
-
+    @verify_user(tool='A1Pro')
     def get(self, request):
         os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
         func = TbFuncaoOs.objects.filter(tb_fos_id_os=os_num)
@@ -1935,6 +1937,7 @@ class TrataDocumento(View):
 
 
 class ListaMateriaisPeloRevit(View):
+    @verify_user(tool='A1Pro')
     def get(self, request):
         return render(request, 'eletrica/GeraListaRevit.html')
     def post(self, request):
@@ -2127,7 +2130,7 @@ class LogFuncoes(View):
 
 
 class Bobinas(View):
-
+    @verify_user(tool='A1Pro')
     def get(self, request):
         isol = {ObjIsol.pk: ObjIsol.tb_isol_material for ObjIsol in TbIsol.objects.all()}
         class_isol = {ObjClassIsol.pk: ObjClassIsol.tb_list_ci_desc.replace('.', ',') for ObjClassIsol in TbListClasseIsol.objects.all()}
@@ -2344,7 +2347,7 @@ class ConvertTemplates(View):
 
 
 class GerarTipicosDoc(View):
-
+    @verify_user(tool='A1Pro')
     def get(self, request):
         #print('haha')
         #eletrica.add_a1_pro.initialize_autocad()
@@ -2569,7 +2572,7 @@ class DeleteBandElet(View):
 
 
 class ControleTipicos(View):
-
+    @verify_user(tool='A1Pro')
     def get(self, request):
         return render(request, 'eletrica/ControleTipicos.html', context={'os': request.COOKIES['OS'], 'all_os': TbOsProjeto.objects.all()})
 
@@ -2760,7 +2763,7 @@ class VerifyMaterialCodeArea(View):
 
 
 class ControleTipicosForcaControle(View):
-
+    @verify_user(tool='A1Pro')
     def get(self, request):
         return render(request, 'eletrica/ControleTipicosForcaControle.html')
 
@@ -3701,6 +3704,7 @@ class GeraTipicosDocForcaControle(View):
 
 
 class ControleUser(View):
+    @verify_user(tool='A1Pro')
     def get(self, request):
 
         ferramentas = ['A1Pro', 'A1ProControl', 'A1CalcCabos', 'A1CalcCabosMT', 'ProjectControlCalcCabos',
@@ -3733,7 +3737,7 @@ class ControleUser(View):
 
 
 class ControleUserRedirect(View):
-
+    @verify_user(tool='A1Pro')
     def get(self, request):
         path = 'C:/A1Fer/htdocs/a1ferramentas/weba1/static/a1_eletrica_images/random_images/'
         files = os.listdir(path)
@@ -3741,9 +3745,8 @@ class ControleUserRedirect(View):
         return render(request, 'eletrica/ControleUserRedirect.html', context={'random_file':f'a1_eletrica_images/random_images/{random_file}'})
 
 
-
 class InfoCabos(View):
-
+    @verify_user(tool='A1Pro')
     def get(self, request):
         # Busca secções de cabos cadastradas
         secao = [ str(i.tb_sec_nc_mm2).replace('.0', '').replace('.', ',')
@@ -3831,7 +3834,7 @@ class AllTiposMaterialForcaControle(View):
 
 
 class ListaMateriaisDocTipicos(View):
-
+    @verify_user(tool='A1Pro')
     def get(self, request):
         num_os = request.COOKIES['OS']
         num_area = request.COOKIES['Area']
@@ -4273,6 +4276,7 @@ class MatInGrp(View):
 
 
 class GerenciarTagsTipicos(View):
+    @verify_user(tool='A1Pro')
     def get(self, request):
         dict_gt_tem = pd.DataFrame([(i.tb_gt_tem_id
                ,i.tb_gt_tem_tipico[0:12]
@@ -4401,6 +4405,7 @@ class PlanoDeCorte(View):
 
 
 class PlanoDeCorteRender(View):
+    @verify_user(tool='A1Pro')
     def get(self, request):
         area = request.COOKIES['Area']
         os_num = request.COOKIES['OS']
@@ -4834,7 +4839,7 @@ class ListaMateriaisPlanoDeCorte(View):
 
 
 class GerenciarTalasChumbsOs(View):
-
+    @verify_user(tool='A1Pro')
     def get(self, request):
         len_talas = len(TbGtFilesTalasChumb.objects.filter(tb_gt_ftc_tipo='TALAS'))
         len_chumbs = len(TbGtFilesTalasChumb.objects.filter(tb_gt_ftc_tipo='CHUMBADORES'))
@@ -5003,6 +5008,7 @@ class materiais_tipicos(View):
 
 
 class GerarDiagramaInterligacao(View):
+    @verify_user(tool='A1Pro')
     def get(self, request):
         return render(request, 'eletrica/GerarDiagramaInterligacao.html')
     def post(self, request):
@@ -5219,6 +5225,7 @@ class InfosBorneDiagramaInterligacao(View):
 
 
 class IntegracaoComos(View):
+    @verify_user(tool='A1Pro')
     def get(self, request):
         return render(request, 'eletrica/IntegracaoComos.html')
 
@@ -5250,6 +5257,7 @@ class SalvarCabecalhoForca(View):
         return JsonResponse(valores_campos)
 
 class PainelAcessorio(View):
+    @verify_user(tool='A1Pro')
     def get(self, request):
         try:
             template_name = 'eletrica/PainelAcessorio.html'
@@ -5304,6 +5312,7 @@ class PainelSinais(View):
         print(e)
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class GerenciamentoTemplatesExcel(View):
+    @verify_user(tool='A1Pro')
     def get(self, request):
         return render(request, 'eletrica/PainelAcessorio.html',)
 
