@@ -24,8 +24,8 @@ from .defines_tipicos import *
 # **********************************************************************************************************************
 #                                               PROCESSAMENTO DWG
 # **********************************************************************************************************************
-# @shared_task(bind=True, name='eletrica.funcao_dwg_diagram_inter')
-def funcao_dwg_diagram_inter(painel_origem, os_str, dict_diagrama, path_to_save, log_error_dict, file_capa, file_indice, file_logo_a1, file_logo_cliente, debug=False):
+@shared_task(bind=True, name='eletrica.funcao_dwg_diagram_inter')
+def funcao_dwg_diagram_inter(self, painel_origem, os_str, dict_diagrama, path_to_save, log_error_dict, file_capa, file_indice, file_logo_a1, file_logo_cliente, debug=False):
     """
     Função que insere os dados do diagrama de interligação.
     Args:
@@ -40,7 +40,7 @@ def funcao_dwg_diagram_inter(painel_origem, os_str, dict_diagrama, path_to_save,
         progress.set_progress(1, 3, 'Iniciando geração')
 
     pagina_atual = 2
-
+    sleep(1)
     # ***** ABERTURA DO CAD
     acad_obj = CadControl().win32
     sleep(3)
@@ -52,6 +52,7 @@ def funcao_dwg_diagram_inter(painel_origem, os_str, dict_diagrama, path_to_save,
             try:
                 erros_dwg.update({destino: []})
                 pagina_atual = pagina_atual + 1
+                sleep(1)
                 if not debug:
                     progress.set_progress(pagina_atual, quantidade_paginas, f'Gerando folha {pagina_atual} de {quantidade_paginas}')
 
@@ -142,7 +143,8 @@ def funcao_dwg_diagram_inter(painel_origem, os_str, dict_diagrama, path_to_save,
     sleep(1)
     os.system(f"C:\\a1fer\\kill_cad.bat")
     sleep(1)
-    return zip_path(path_to_save)
+    zip_tmp_path = zip_path(path_to_save)
+    return zip_tmp_path
 
 # Função para inserir dados em atributos de blocos gerais no AutoCAD do diagrama de interligação.
 def funcao_aux_inserir_dados_autocad(modelspace, dados_blocos):
@@ -380,11 +382,12 @@ def aux_cad_gera_coordenadas(tipo, y_borne=0):
 
 def inserir_nova_pagina(arquivo, path_to_copy, nome_arquivo, numero_pagina):
 
-    global dicionario_erros, destino_atual
+    # global dicionario_erros, destino_atual
     try:
-        copy_block(arquivo, f'{nome_arquivo} - F{numero_pagina}' + '.dwg', path_to_copy)
+        copy_block(arquivo, f'{nome_arquivo} - F00{numero_pagina}' + '.dwg', path_to_copy)
     except Exception as e:
-        dicionario_erros[destino_atual].append(f'Não foi inserido índice e/ou capa.\n Código erro: {e}')
+        print(e)
+        #dicionario_erros[destino_atual].append(f'Não foi inserido índice e/ou capa.\n Código erro: {e}')
 
 
 def exportar_erros_para_txt(path_to_save, erros_dwg, log_error_dict):
@@ -449,6 +452,7 @@ def function_insert_block_ligacao(acad_obj, lista_funcao_os, os_str, tipo):
                 block_path = way_dwg_block_acess_equip_sinal + os_str + '\\' + f'{funcao_nome_os}.dwg'
                 insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (0, 0, 0))
                 modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
+                sleep(1)
                 for block in docs.Blocks:
                     if block.Name not in ['*Model_Space', '*Paper_Space']:
                         if block.Name == funcao_nome_os:
