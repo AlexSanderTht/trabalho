@@ -729,6 +729,30 @@ function swal_deleta_templates(id_template){
 
 }
 
+function swal_deleta_all_templates(){
+    swal({
+        title: "Você tem certeza que quer deletar os arquivos selecionados?",
+        text: "Não é possivel recuperar esses arquivos após a ação!",
+        type: "warning",
+        buttons:{
+            yes:{
+                text: 'SIM',
+                value: 'SIM'
+            },
+            no:{
+                text: 'NÃO',
+                value: 'NÃO'
+            }
+        }
+     }).then((result)=>{
+         if(result === 'SIM'){
+             deleteTemplatesSelecteds()
+         }
+     }
+    );
+}
+
+
 async function deleteTemplatesSelecteds(){
     const allTemplatesSelecteds = Array.from(document.getElementsByClassName('check_in_templates_exists')).filter(check=>check.checked).map(check=>{return check.value})
     if(allTemplatesSelecteds.length > 0){
