@@ -1263,7 +1263,7 @@ def bring_matcode_desc(matcode:str):
             obj_rule = TbRule.objects.filter(rule_owner=0, rule_code=letter)
             if obj_rule.exists():
                 obj_rule = obj_rule.first()
-                str_desc = obj_rule.rule_name
+                #str_desc = obj_rule.rule_name
                 obj_owner = obj_rule
             else:
                 return str_desc
@@ -1276,7 +1276,8 @@ def bring_matcode_desc(matcode:str):
 
             if obj_rule.exists():
                 obj_rule = obj_rule.first()
-                str_desc += f' {obj_rule.rule_name}'
+                if index > 1:
+                    str_desc += f' {obj_rule.rule_name}'
                 obj_owner = obj_rule
                 compound_letter = ''
             else:
