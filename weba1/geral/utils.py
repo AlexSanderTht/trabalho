@@ -33,7 +33,7 @@ import locale
 import base64
 import zipfile
 import pandas as pd
-from materials.models import TbMaterial, TbFamily, TbMaterialRevision, TbRule
+from materials.models import TbMaterial, TbFamily, TbMaterialRevision, TbRule, TbRuleItem
 import numpy as np
 from dateutil.relativedelta import relativedelta
 from time import sleep
@@ -1257,6 +1257,10 @@ def bring_matcode_desc(matcode:str):
     str_desc = ''
     obj_owner = None
     compound_letter = ''
+    obj_material = TbMaterial.objects.filter(material_code=matcode)
+    if obj_material.exists():
+        obj_material = obj_material.first()
+        return obj_material.material_long_desc
     for index, letter in enumerate(matcode):
 
         if index == 0:
@@ -1276,12 +1280,22 @@ def bring_matcode_desc(matcode:str):
 
             if obj_rule.exists():
                 obj_rule = obj_rule.first()
-                if index > 1:
+                if index > 2:
                     str_desc += f' {obj_rule.rule_name}'
                 obj_owner = obj_rule
                 compound_letter = ''
             else:
-                continue
+                obj_rule = TbRule.objects.filter(rule_owner=obj_owner.pk, rule_code='-')
+                if obj_rule.exists():
+                    obj_rule = obj_rule.first()
+                    obj_rule_item = TbRuleItem.objects.filter(rule_id=obj_rule.pk, item_code=compound_letter)
+                    if obj_rule_item.exists():
+                        obj_rule_item = obj_rule_item.first()
+                        str_desc += f' {obj_rule_item.item_name}'
+                        compound_letter = ''
+                        obj_owner = obj_rule
+                else:
+                    continue
 
     return str_desc
 
