@@ -33,22 +33,52 @@
 
     <!-------------------- INICIO ABAS -------------------->
     <div class="container-fluid d-flex justify-content-center">
-    <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
-    <div class="card-header border-bottom-0">
-        <nav>
-            <div class="nav nav-tabs" id="nav-tab" role="tablist">
-                <a class="nav-item nav-link" id="nav-acess-tab" data-toggle="tab" href="#nav-acess" role="tab" aria-controls="nav-acess" aria-selected="false"><i class="fa-solid fa-bolt pr-3"></i>Acessórios</a>
-                <a class="nav-item nav-link" id="nav-sinal-tab" data-toggle="tab" href="#nav-sinal" role="tab" aria-controls="nav-sinal" aria-selected="false"><i class="fa-solid fa-bolt pr-3"></i>Sinal</a>
-                <a class="nav-item nav-link" id="nav-equip-tab" data-toggle="tab" href="#nav-equip" role="tab" aria-controls="nav-equip" aria-selected="false"><i class="fa-solid fa-bolt pr-3"></i>Equipamento</a>
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
+            <div class="card-header border-bottom-0 bg-white d-flex justify-content-center">
+                <nav>
+                    <div class="nav nav-tabs" id="nav-tab" role="tablist">
+                        <a class="nav-item nav-link" id="nav-acess-tab" data-toggle="tab" href="#nav-acess" role="tab" aria-controls="nav-acess" aria-selected="false">
+                            <i class="fa-solid fa-bolt pr-3"></i>Acessórios
+                        </a>
+                        <a class="nav-item nav-link" id="nav-sinal-tab" data-toggle="tab" href="#nav-sinal" role="tab" aria-controls="nav-sinal" aria-selected="false">
+                            <i class="fa-solid fa-bolt pr-3"></i>Sinal
+                        </a>
+                        <a class="nav-item nav-link" id="nav-equip-tab" data-toggle="tab" href="#nav-equip" role="tab" aria-controls="nav-equip" aria-selected="false">
+                            <i class="fa-solid fa-bolt pr-3"></i>Equipamento
+                        </a>
+                        <div class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" id="nav-templates-tab" data-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false" style="width: 163px;">
+                                <i class="fa-solid fa-layer-group pr-2"></i>Templates
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right shadow" aria-labelledby="nav-templates-tab">
+                                <a class="dropdown-item" href="#FOLHA" data-toggle="tab" tabindex="-1">
+                                    <i class="fa-solid fa-file pr-2"></i>FOLHA
+                                </a>
+                                <a class="dropdown-item" href="#CAPA" data-toggle="tab" tabindex="-1">
+                                    <i class="fa-solid fa-file pr-2"></i>CAPA
+                                </a>
+                                <a class="dropdown-item" href="#INDICE" data-toggle="tab" tabindex="-1">
+                                    <i class="fa-solid fa-file pr-2"></i>ÍNDICE
+                                </a>
+                                <a class="dropdown-item" href="#LOGOA1" data-toggle="tab" tabindex="-1">
+                                    <i class="fa-solid fa-file pr-2"></i>LOGO A1
+                                </a>
+                                <a class="dropdown-item" href="#LOGOCLIENTE" data-toggle="tab" tabindex="-1">
+                                    <i class="fa-solid fa-file pr-2"></i>LOGO CLIENTE
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </nav>
             </div>
-        </nav>
+        </div>
     </div>
-    </div>
-    </div>
+
     <!-------------------- FIM ABAS -------------------->
 
     <div class="tab-content" id="nav-tabContent">
-    <!-------------------- INICIO CORPO ABA ACESSORIO -------------------->
+
+    <!-------------------- INICIO CORPO ABA ACESSÓRIO -------------------->
     <div class="tab-pane fade" id="nav-acess" role="tabpanel" aria-labelledby="nav-acess-tab">
     <div class="container-fluid d-flex justify-content-center">
 
@@ -104,8 +134,8 @@
                 </div>
 
             </div>
-
             <!-------------------- FIM DROPZONE DWG -------------------->
+
 
 
 
@@ -227,7 +257,6 @@
         </p>
     </div>
     </div>
-
     <!-------------------- FIM DROPZONE SINAIS -------------------->
 
 
@@ -274,6 +303,7 @@
     <div class="tab-pane fade" id="nav-equip" role="tabpanel" aria-labelledby="nav-equip-tab">
 
 
+
     <!-------------------- INICIO DROPDOWN FUNÇÃO O.S -------------------->
     <div class="container-fluid d-flex justify-content-center">
     <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center">
@@ -283,8 +313,6 @@
                     <label class="objte col-lg-12 col-form-label" for="funcao-nome-os">
                         <h5> Função </h5>
                     </label>
-
-
                 <!-------------------- IndicaSistemaFuncaoOs(this.selectedOptions[0].value) -------------------->
                 <select class="form-control" id="funcao-nome-os" style="width: 500px;" >
                     <option value="0">---</option>
@@ -298,11 +326,9 @@
                     {% endfor %}
                 </select>
             </div>
-
         </div>
     </div>
     </div>
-
     <!-------------------- FIM DROPDOWN FUNÇÃO O.S -------------------->
 
 
@@ -385,6 +411,138 @@
     <!-------------------- FIM BOTÃO ENVIAR EQUIPAMENTO -------------------->
     </div>
     <!-------------------- FIM CORPO ABA EQUIPAMENTO -------------------->
+
+
+
+
+
+
+    <!-------------------- INICIO CORPO ABA DROPDOWN TEMPLATES -------------------->
+    <div class="tab-pane fade" id="FOLHA" role="tabpanel" aria-labelledby="nav-templates-tab">
+    <div class="container-fluid d-flex justify-content-center">
+
+    <!-------------------- INICIO DROPDOWN TEMPLATE -------------------->
+    <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center">
+        <div class="form-group row">
+            <div class="col-12 text-center">
+                <label class="objte col-lg-12 col-form-label" for="sinais-nome-os">
+                    <h5> Nome do template </h5>
+                </label>
+
+
+                <!-------------------- IndicaSistemaFuncaoOs(this.selectedOptions[0].value) -------------------->
+                <select class="form-control" id="template-nome-os" style="width: 500px;">
+                    <option value="0">---</option>
+                    {% for id_pk, name  in lista_names_templates_std%}
+                        <option  value="{{id_pk}}">{{name}}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+    </div>
+    </div>
+    <!-------------------- FIM DROPDOWN TEMPLATE -------------------->
+
+
+
+
+    <!-------------------- INICIO DROPZONE DWG TEMPLATE -------------------->
+    <div class="container-fluid d-flex justify-content-center">
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
+            <div class="col-12 text-center">
+            <div class="col-7 card_dropzone_blue text-center" id="templete_dwg">
+            <div class="file-dropzone">
+                <span class="font-italic text-primary">Arraste e solte um arquivo (*.DWG) por vez</span><br>
+                <span class="font-italic text-primary">ou clique em importar para fazer o upload.</span><br>
+                <label class="mt-2 btn btn-primary rounded-pill text-white w-100">
+                    <input accept=".dwg" class="hidden" type="file" id="arquivo_capa_sup_band_4" onchange="DropRelatPdms('uploaded-file-4', this.id, 'FileTemplate', false, null)"/>
+                    Importar DWG
+                </label>
+                <div id="uploaded-file-4" class="uploaded-file mt-10"></div>
+            </div>
+            </div>
+            </div>
+        </div>
+    </div>
+    <!-------------------- FIM DROPZONE DWG TEMPLATE -------------------->
+
+
+
+     <!-------------------- FIM CHECKLIST TEMPLATES -------------------->
+    <div class="container-fluid d-flex justify-content-center">
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
+            <div class="row d-flex justify-content-center mt-2">
+                <h5>CHECK-LIST TEMPLATES</h5>
+            </div>
+                {% for id_pk_os, name_templete in lista_names_templates%}
+                    <li onclick="PreencheImgDwg('{{id_pk_os}}', 'template'); $('#exampleModal').modal('show');" class="list-group-item-hover rounded-4  bg-white border d-flex justify-content-between align-items-center p-2">
+                        {{name_templete}}
+                        <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button" onclick="event.stopPropagation(); DeleteTempleteOs(this, '{{id_pk_os}}')">
+                            <i class="fas fa-times-circle fa-lg"></i>
+                        </button>
+                    </li>
+                {% endfor %}
+        </div>
+    </div>
+    <!-------------------- FIM CHECKLIST TEMPLATES -------------------->
+
+
+
+    <!-------------------- INICIO BOTÃO SALVAR TEMPLATES -------------------->
+    <div class="container-fluid d-flex justify-content-center">
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
+            <div class="col-12 mt-2 d-flex justify-content-end my-2">
+                <button type="button" class="btn btn-success w-100" onclick="UpdateAndSendDwgTemplate()" style="margin-top: 20px;">Salvar</button>
+            </div>
+        </div>
+    </div>
+    <!-------------------- FIM BOTÃO SALVAR TEMPLATES -------------------->
+    <!-------------------- FIM CORPO ABA DROPDOWN TEMPLATES------------------------>
+    </div>
+
+
+
+        <!-------------------- INICIO CORPO ABA CAPA------------------------>
+        <div class="tab-pane fade" id="CAPA" role="tabpanel" aria-labelledby="nav-templates-tab">
+        <div class="container-fluid d-flex justify-content-center">
+        <!-------------------- INICIO DROPDOWN CAPA -------------------->
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center">
+            CAPA
+        </div>
+        </div>
+        </div>
+
+
+        <!-------------------- INICIO CORPO ABA INDICE------------------------>
+        <div class="tab-pane fade" id="INDICE" role="tabpanel" aria-labelledby="nav-templates-tab">
+        <div class="container-fluid d-flex justify-content-center">
+        <!-------------------- INICIO DROPDOWN INDICE -------------------->
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center">
+            INDICE
+        </div>
+        </div>
+        </div>
+
+
+        <!-------------------- INICIO CORPO ABA INDICE------------------------>
+        <div class="tab-pane fade" id="LOGOA1" role="tabpanel" aria-labelledby="nav-templates-tab">
+        <div class="container-fluid d-flex justify-content-center">
+        <!-------------------- INICIO DROPDOWN INDICE -------------------->
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center">
+            LOGO A1
+        </div>
+        </div>
+        </div>
+
+        <!-------------------- INICIO CORPO ABA INDICE------------------------>
+        <div class="tab-pane fade" id="LOGOCLIENTE" role="tabpanel" aria-labelledby="nav-templates-tab">
+        <div class="container-fluid d-flex justify-content-center">
+        <!-------------------- INICIO DROPDOWN INDICE -------------------->
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center">
+            LOGO  CLIENTE
+        </div>
+        </div>
+        </div>
 </div>
 {% include './ModalDadosDocumento.html' %}
 {% include './ModalLoadCelery.html' %}
@@ -396,5 +554,13 @@
     debugger;
     $('#exampleModal').on('hidden.bs.modal', function () {});
 </script>
+
+<style>
+.dropdown-item.active,
+.dropdown-item:active {
+    background-color: transparent !important;
+    color: inherit !important;
+}
+</style>
 
 {% endblock %}

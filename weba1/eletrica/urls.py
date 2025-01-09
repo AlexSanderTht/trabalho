@@ -294,8 +294,10 @@ urlpatterns = [
     path('a1pro/PainelSinais/', PainelSinais.as_view(), name='PainelSinais'),
     path('a1pro/DeleteSinaisOs/', DeleteSinaisOs.as_view(), name='DeleteSinaisOs'),
     path('a1pro/ViewImgDwgDiagramInter/', ViewImgDwgDiagramInter.as_view(), name='ViewImgDwgDiagramInter'),
+    path('a1pro/PainelTemplate/', PainelTemplate.as_view(), name='PainelTemplate'),
+    path('a1pro/DeleteTemplateOs/', DeleteTemplateOs.as_view(), name='DeleteTemplateOs'),
+
+
 
 ]
-# PainelEquipamento
-
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_URL)
