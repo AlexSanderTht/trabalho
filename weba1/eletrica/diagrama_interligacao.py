@@ -1978,6 +1978,10 @@ def function_context_painel_acess(request_acessorio):
     lista_context_equip = function_check_list_equip(ordem_servico)
     # ----------------------------- FIM ABA EQUIPAMENTO ---------------------------------------
 
+    # ----------------------------- INICIO ABA TEMPLATES --------------------------------------
+    lista_context_templates = function_check_list_templates(ordem_servico)
+    lista_context_templates_nomes = function_search_name_templates_standard(ordem_servico)
+    # ----------------------------- FIM ABA TEMPLATES -----------------------------------------
     return (lista_context_acess_std,
             lista_context_acess_os,
             lista_context_match_acess,
@@ -1985,7 +1989,9 @@ def function_context_painel_acess(request_acessorio):
             lista_context_nome_funcao_os[1],
             lista_context_equip,
             lista_context_sinal_names,
-            lista_context_sinal)
+            lista_context_sinal,
+            lista_context_templates,
+            lista_context_templates_nomes)
 
 # Função que retorna os nomes padrão para inserção de acessórios funcionar.
 def function_search_name_acess_standard():
@@ -2017,8 +2023,6 @@ def function_search_name_acess_os(ordem_servico):
     lista_acessorios_os = [(celula.pk, celula.tb_acess_nome)  for celula in qs_acessorios]
 
     return lista_acessorios_os
-
-
 
 # Função que gera a lista de função carregadas no dropdown da aba equipamento.
 def function_search_funcao_os_painel_motor(ordem_servico):
@@ -2073,6 +2077,12 @@ def function_search_funcao_os_sinal(ordem_servico):
         return  [lista_nomes_fos_pn_sig, lista_nomes_fos_mo_sig]
     except Exception as e:
         print(e)
+
+
+def function_search_name_templates_standard(ordem_servico):
+    lista_template_padrao = [(celula.pk, celula.tb_template_name_std) for celula in TbTemplatesNamesDiStandard.objects.all()]
+    return lista_template_padrao
+
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Função que cadastra o DWG acessório.
@@ -2179,7 +2189,7 @@ def function_update_equip_dwg(request_equip):
                 qs_verify = TbEquipamentosNamesOs.objects.get(tb_equip_name_os_id_os_p=id_os,
                                                               tb_equip_name_os_id_fg=obj_name_std)
 
-            name_tipo_partida = function_find_tip_partida_nome(name_std, os)
+            # name_tipo_partida = function_find_tip_partida_nome(name_std, os)
             function_save_dir_os_dwg(file_dwg, os, name_std)
             convert_dwg_for_img([qs_verify.tb_equip_name_os_path + '.dwg'])
 
@@ -2238,6 +2248,55 @@ def function_update_sinal_dwg(request_sinal):
     except Exception as e:
         print(e)
 
+def function_update_template_dwg(request_template):
+    """
+       Função que cadastra o DWG.
+       Args:
+           request_template → Request do front. Informações pertinentes:
+               * Nome adicionado na os.
+               * Valor da os.
+       Returns:
+           Retorno para o front mensagem apropriada.
+       """
+    try:
+        os = json.loads(request_template.POST.get('OS'))
+        obj_id_os = TbOsProjeto.objects.get(tb_os_p_num=os)
+        id_name_std = json.loads(request_template.POST.get('template_nome_os_id'))
+        name_std = json.loads(request_template.POST.get('template_nome_os'))
+        file_dwg = upload(request_template.FILES.get('FileTemplate'))
+
+        obj_name_std = TbTemplatesNamesDiStandard.objects.filter(tb_template_name_id=id_name_std).first()
+
+        list_fill_fields = function_warning_msg([file_dwg, obj_name_std], 'template')
+        if not len(list_fill_fields):
+            try:
+                qs_verify = TbTempletesDiNamesOs.objects.get(tb_templete_name_id_os_p=obj_id_os,
+                                                             tb_template_name_id_templates_di_names_os=obj_name_std)
+            except:
+                qs_verify = 0
+
+            way_block_template = f'{way_dwg_template}{os}\\{name_std}'
+            if qs_verify:
+                qs_verify.tb_templete_name_id_os_p = obj_id_os
+                qs_verify.tb_template_name_id_templates_di_names_os = obj_name_std
+                qs_verify.tb_templete_name_os_path = way_block_template
+                qs_verify.save()
+
+            else:
+                TbTempletesDiNamesOs(tb_templete_name_id_os_p=obj_id_os,
+                                     tb_template_name_id_templates_di_names_os=obj_name_std,
+                                     tb_templete_name_os_path=way_block_template,
+                                     ).save()
+
+                qs_verify = TbTempletesDiNamesOs.objects.get(tb_templete_name_id_os_p=obj_id_os,
+                                                             tb_template_name_id_templates_di_names_os=obj_name_std)
+            way_dwg = way_dwg_template + os
+            function_save_dir_os_dwg(file_dwg, os, name_std, way_dwg)
+            convert_dwg_for_img([qs_verify.tb_templete_name_os_path + '.dwg'])
+        return list_fill_fields
+    except Exception as e:
+        print(e)
+
 
 # Função que retorna uma lista com as strings de quais campos faltou preencher.
 def function_warning_msg(list_info_fields, tipo):
@@ -2274,10 +2333,16 @@ def function_warning_msg(list_info_fields, tipo):
             if not obj:
                 list_warnings.append(list_warnings_std_sinal[i])
 
+    elif tipo in ['template']:
+        list_warnings_std_template = ['Faltou inserir o arquivo do template;\n',
+                                      'Faltou escolher o nome do template;\n']
+        for i, obj in enumerate(list_info_fields):
+            if not obj:
+                list_warnings.append(list_warnings_std_template[i])
     return list_warnings
 
 # Função que salva o dwg do acessório em uma pasta específica da ordem de serviço.
-def function_save_dir_os_dwg(file_dwg, code_os, name_std):
+def function_save_dir_os_dwg(file_dwg, code_os, name_std, way_dwg=0):
     """
     Função que salva o dwg do acessório em uma pasta específica da ordem de serviço.
     Args:
@@ -2285,10 +2350,13 @@ def function_save_dir_os_dwg(file_dwg, code_os, name_std):
         code_os → String da ordem de serviço. (STRING)
         name_std → Nome padrão do acessório. (STRING)
     """
-    way_template_setup_acessorio_os = way_dwg_block_acess_equip_sinal + code_os
-    if not os.path.exists(way_template_setup_acessorio_os):
-        os.makedirs(way_template_setup_acessorio_os)
-    copy2(file_dwg, way_template_setup_acessorio_os + f'\\{name_std.strip()}.dwg')
+    if not way_dwg:
+        way_dwg = way_dwg_block_acess_equip_sinal + code_os
+
+    if not os.path.exists(way_dwg):
+        os.makedirs(way_dwg)
+
+    copy2(file_dwg, way_dwg + f'\\{name_std.strip()}.dwg')
 
 # Função que deleta do db as informações do acessório e deleta o DWG da pasta.
 def function_delete_acessorio_dwg(request_acessorio_os):
@@ -2349,6 +2417,26 @@ def function_delete_sig_dwg(request_equip):
         os.remove(way_block_acess_jpg)
 
     qs_sinais_names_os.delete()
+
+def function_delete_template_dwg(request_template):
+    """
+    Função que deleta do db as informações do TEMPLATE e deleta o DWG da pasta.
+    """
+    qs_template = TbTempletesDiNamesOs.objects.get(tb_templete_name_os_id=request_template.POST.get('id_template'))
+
+    way_template_dwg = f'{qs_template.tb_templete_name_os_path}.dwg'
+    way_template_pdf = f'{qs_template.tb_templete_name_os_path}.pdf'
+    way_template_jpg = f'{qs_template.tb_templete_name_os_path}.jpg'
+    if os.path.exists(way_template_dwg):
+        os.remove(way_template_dwg)
+        os.remove(way_template_pdf)
+        os.remove(way_template_jpg)
+
+    qs_template.delete()
+
+
+
+
 
 # Função que busca tipo (3F, 3F + N, ...) relacionado a função.
 def function_equipamento_dia_inter(request_equipamento_os):
@@ -2433,6 +2521,15 @@ def function_check_list_sinais(ordem_servico):
     qs_sig_name_os = TbSinaisNamesOs.objects.filter(tb_sig_name_os_id_os_p=TbOsProjeto.objects.get(tb_os_p_num=ordem_servico).pk)
     list_nome_fos = [(celula.pk, celula.tb_sig_name_os_id_fg.tb_fg_nome, celula.tb_sig_name_os_id_fg.tb_fg_id) for celula in qs_sig_name_os]
     return list_nome_fos
+
+def function_check_list_templates(ordem_servico):
+    try:
+        obj_id_os = TbOsProjeto.objects.get(tb_os_p_num=ordem_servico)
+        qs_templetes_names_os = TbTempletesDiNamesOs.objects.filter(tb_templete_name_id_os_p=obj_id_os)
+        lista_nomes_templetes_os = [(celula.pk, celula.tb_template_name_id_templates_di_names_os.tb_template_name_std) for celula in qs_templetes_names_os]
+        return lista_nomes_templetes_os
+    except Exception as e:
+        print(e)
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 def function_call_img_dwg(request_img):
     """
@@ -2454,13 +2551,15 @@ def function_call_img_dwg(request_img):
             dir_img = TbEquipamentosNamesOs.objects.get(tb_equip_name_os_id=pk_img).tb_equip_name_img + '.jpg'
             file = open(dir_img, 'rb')
 
+        elif tipo == 'template':
+            dir_img = TbTempletesDiNamesOs.objects.get(tb_templete_name_os_id=pk_img).tb_templete_name_os_path + '.jpg'
+            file = open(dir_img, 'rb')
         dwg_acess_base64 = base64.b64encode(file.read()).decode()
         return  dwg_acess_base64
     except Exception as e:
         print(e)
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
 def function_find_tip_partida_nome(name_std, os):
     """
     Função que encontra o tipo de partida associada a um código de função.

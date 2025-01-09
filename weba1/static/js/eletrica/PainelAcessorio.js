@@ -56,23 +56,6 @@ function DeleteAcessorioOs(btn_del, name_os, name_std){
         }
     });
 }
-
-function PreencheImgDwg(pk, tipo){
-    debugger;
-    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
-    $.ajax({
-        type: "GET",
-        url: "/app/eletrica/a1pro/ViewImgDwgDiagramInter/",
-        headers:{'X-CSRFToken': csrf},
-        dataType: "json",
-        data: {'pk': pk, 'tipo': tipo},
-        success: function (data){
-            debugger;
-            document.getElementById('img_dwg_template').src = `data:image/png;base64,${data['img']}`
-        }
-    });
-
-}
 /* ------------------------------------------------ PAINEL ACESSÓRIO ------------------------------------------------ */
 
 
@@ -218,6 +201,67 @@ function DeleteSinaisOs(btn_del, id_fos_sig, OS){
 
 
 
+/* ------------------------------------------------ PAINEL TEMPLATES ------------------------------------------------ */
+function DeleteTempleteOs(btn_del, id_template, OS){
+
+    debugger;
+    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+    btn_del.parentElement.parentElement.remove()
+
+    $.ajax({
+        type: "POST",
+        url: "/app/eletrica/a1pro/DeleteTemplateOs/",
+        headers:{'X-CSRFToken': csrf},
+        dataType: "json",
+        data: {'id_template': id_template, 'OS': OS},
+        success: function (){
+            debugger;
+            location.reload();
+        }
+    });
+}
+
+function UpdateAndSendDwgTemplate(){
+
+        debugger;
+        formFileDin.append('OS', JSON.stringify(getCookie('OS')))
+        formFileDin.append('template_nome_os_id', JSON.stringify(document.getElementById('template-nome-os').value))
+        formFileDin.append('template_nome_os', JSON.stringify(document.getElementById('template-nome-os').selectedOptions[0].innerHTML))
+        const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value
+
+        $.ajax({
+            type: "POST",
+            url: "/app/eletrica/a1pro/PainelTemplate/",
+
+            headers:{'X-CSRFToken':csrf},
+            dataType: "json",
+            data: formFileDin,
+            processData: false,
+            contentType: false,
+            success: function (data) {
+                console.log(data);
+                if(data['STATUS'].length === 0){
+                    debugger;
+                    swalAlert_DOC(false, 'Arquivo .DWG do acessório salvo com sucesso!', 'success', false)
+                }
+                else{
+                    swalAlert(false, `${data['STATUS']}`, 'warning', false)
+                }
+            }
+        })
+}
+/* ------------------------------------------------ PAINEL TEMPLATES ------------------------------------------------ */
+
+
+
+
+
+
+
+
+
+
+
 
 
 /* ------------------------------------------------ GERAL ----------------------------------------------------------- */
@@ -302,9 +346,40 @@ function ReturnParamsDropFilesInDropzoneInterligacaoPainel(){
     return{
         'acessorio_dwg': {'id_input': 'uploaded-file-1', 'key_form_data': 'FileAcessorio', 'xlsx': false},
         'sistema_tipo_dwg': {'id_input': 'uploaded-file-2', 'key_form_data': 'FileEquip', 'xlsx':false},
-        'sinal_dwg': {'id_input': 'uploaded-file-3', 'key_form_data': 'FileSinal', 'xlsx':false}
+        'sinal_dwg': {'id_input': 'uploaded-file-3', 'key_form_data': 'FileSinal', 'xlsx':false},
+        'templete_dwg': {'id_input': 'uploaded-file-4', 'key_form_data': 'FileTemplate', 'xlsx':false}
     }
 }
+
+function PreencheImgDwg(pk, tipo){
+    debugger;
+    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+    $.ajax({
+        type: "GET",
+        url: "/app/eletrica/a1pro/ViewImgDwgDiagramInter/",
+        headers:{'X-CSRFToken': csrf},
+        dataType: "json",
+        data: {'pk': pk, 'tipo': tipo},
+        success: function (data){
+            debugger;
+            document.getElementById('img_dwg_template').src = `data:image/png;base64,${data['img']}`
+        }
+    });
+
+}
+
+$(document).on('click', '.dropdown-menu a', function (e) {
+    e.preventDefault();
+
+    // Remove a classe 'active' de todas as abas
+    $('.nav-link').removeClass('active');
+    $('.tab-pane').removeClass('active show');
+
+    // Adiciona a classe 'active' à aba clicada
+    var target = $(this).attr('href');
+    $(this).addClass('active');
+    $(target).addClass('active show');
+});
 /* ------------------------------------------------ GERAL ----------------------------------------------------------- */
 
 

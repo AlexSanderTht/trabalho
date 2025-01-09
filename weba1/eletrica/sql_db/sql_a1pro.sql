@@ -1517,3 +1517,21 @@ CREATE TABLE IF NOT EXISTS tb_sinais_names_os(
     FOREIGN KEY(tb_sig_name_os_id_os_p) REFERENCES tb_os_projeto(tb_os_p_id) ON DELETE CASCADE,
     FOREIGN KEY(tb_sig_name_os_id_fg) REFERENCES tb_funcao_geral(tb_fg_id) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS tb_templetes_di_names_os(
+    tb_templete_name_os_id INT not null auto_increment,
+    tb_templete_name_id_os_p  INT not NULL,
+    tb_template_name_id_templates_di_names_os INT NOT NULL,
+    tb_templete_name_os_path VARCHAR(255) NOT NULL,
+    PRIMARY KEY(tb_templete_name_os_id),
+    UNIQUE KEY(tb_templete_name_id_os_p, tb_template_name_id_templates_di_names_os),
+    FOREIGN KEY(tb_templete_name_id_os_p) REFERENCES tb_os_projeto(tb_os_p_id) ON DELETE CASCADE,
+    FOREIGN KEY(tb_template_name_id_templates_di_names_os) REFERENCES tb_templates_names_di_standard(tb_template_name_id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS tb_templates_names_di_standard(
+    tb_template_name_id INT not null auto_increment,
+    tb_template_name_std VARCHAR(255) NOT NULL,
+    PRIMARY KEY(tb_template_name_id),
+    UNIQUE KEY(tb_template_name_std)
+);
