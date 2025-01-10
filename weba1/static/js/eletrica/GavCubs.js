@@ -172,10 +172,15 @@ function fill_cubiculos(list_cubiculos){
 function fill_cargas_painel(list_cargas){
     clear_cargas()
     let cards = ''
+    let back_groud_color_card
     for (let id in list_cargas){
+        back_groud_color_card = '#F8F8F8'
+        if(!list_cargas[id][1]){
+            back_groud_color_card = '#ffbfbf'
+        }
         cards+=  `
-            <div class="card" style="background-color: #F8F8F8">
-                <div class="card-body">${list_cargas[id]}</div>
+            <div class="card" style="background-color: ${back_groud_color_card}">
+                <div class="card-body">${list_cargas[id][0]}</div>
             </div>`
     }
     document.getElementById('cargas_painel_cub_gav').innerHTML = cards

@@ -6562,7 +6562,13 @@ def find_equips_in_painel(id_painel, id_cub=None, id_gav=None):
     elif id_cub:
         list_lig = TbLigacao.objects.filter(tb_lig_id_dest_eq_ele=id_painel, tb_lig_id_dest_gav__tb_gav_id_cub=id_cub)
     else:
-        list_lig = TbLigacao.objects.filter(tb_lig_id_dest_eq_ele=id_painel,)
+        list_lig = TbLigacao.objects.filter(tb_lig_id_dest_eq_ele=id_painel)
+    list_equips_in_painel = list()
+    for equip in list_lig:
+        string_equipamento = f'{equip.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo} -- {equip.tb_lig_id_orig_eq_ele.tb_eq_ele_tag} -- {equip.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo}'
+        if get_sinal_or_acess_lig(equip):
+            string_equipamento += f'  --  {get_sinal_or_acess_lig(equip)}'
+        let_gav_in_ligacao = True if equip.tb_lig_id_dest_gav else False
+        list_equips_in_painel.append((string_equipamento, let_gav_in_ligacao))
 
-    list_equips_in_painel = [f'{equip.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo} -- {equip.tb_lig_id_orig_eq_ele.tb_eq_ele_tag}' for equip in list_lig]
     return list_equips_in_painel
