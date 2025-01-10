@@ -545,13 +545,13 @@ async function what_func(){
     if ($('#select-gav').val() == 'none'){
 
         await verif_cub_del()
-        clear_cub()
-        swalAlert('Cubiculo removido!', 'Cubiculo foi removido', 'success', false)
+        // clear_cub()
+        // swalAlert('Cubiculo removido!', 'Cubiculo foi removido', 'success', false)
     }
     else{
         await verif_gav_del()
-        clear_gav()
-        swalAlert('Gaveta removida!', 'Gaveta foi removida', 'success', false)
+        // clear_gav()
+        // swalAlert('Gaveta removida!', 'Gaveta foi removida', 'success', false)
     }
 }
 
