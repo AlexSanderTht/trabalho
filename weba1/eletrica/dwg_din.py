@@ -59,7 +59,7 @@ def funcao_dwg_diagram_inter(self, painel_origem, os_str, dict_diagrama, path_to
                 for info_dict_dest in dict_diagrama[destino]:
                     try:
                         if info_dict_dest:
-                            way_template_dwg = way_template_diagrama_interligacao + info_dict_dest
+                            way_template_dwg = way_template_diagrama_interligacao + os_str + '\\' + info_dict_dest
                             acad_obj.Documents.Open(way_template_dwg)
                             sleep(2)
                             tipo = info_dict_dest

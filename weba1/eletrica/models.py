@@ -1931,3 +1931,22 @@ class TbSinaisNamesOs(models.Model):
         managed = False
         db_table = 'tb_sinais_names_os'
         unique_together = (('tb_sig_name_os_id_os_p', 'tb_sig_name_os_id_fg'),)
+
+class TbTemplatesNamesDiStandard(models.Model):
+    tb_template_name_id = models.AutoField(primary_key=True)
+    tb_template_name_std = models.CharField(unique=True, max_length=255)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_templates_names_di_standard'
+
+class TbTempletesDiNamesOs(models.Model):
+    tb_templete_name_os_id = models.AutoField(primary_key=True)
+    tb_templete_name_id_os_p = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_templete_name_id_os_p')
+    tb_template_name_id_templates_di_names_os = models.ForeignKey(TbTemplatesNamesDiStandard, models.DO_NOTHING, db_column='tb_template_name_id_templates_di_names_os')
+    tb_templete_name_os_path = models.CharField(max_length=255)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_templetes_di_names_os'
+        unique_together = (('tb_templete_name_id_os_p', 'tb_template_name_id_templates_di_names_os'),)
