@@ -734,7 +734,7 @@ def return_tb_cub(Equip: TbEquipEletric, nome_cubiculo, register=True):
     return False
 
 
-def return_tb_gav(Cub: TbCub, nome_gaveta, register=True, tb_gav_reserve=None):
+def return_tb_gav(Cub: TbCub, nome_gaveta, register=True, tb_gav_reserve=0):
     """
     Função para retornar instancia de TbGav ou deletar esse registro no banco
     :param tb_gav_reserve: bool() variavel para setar a reserva da gaveta
@@ -753,6 +753,7 @@ def return_tb_gav(Cub: TbCub, nome_gaveta, register=True, tb_gav_reserve=None):
 
         if tb_gav_reserve is not None:
             tb_gav.tb_gav_reserve = tb_gav_reserve
+            tb_gav.save()
         return tb_gav
     else:
         if tb_gav:
@@ -6546,3 +6547,22 @@ def fill_values_template_cod_a1_mat(sheet, list_values, col_use):
     for index, valuezada in enumerate(list_values):
         line_insert = line_start_export_template_cods_a1_mat + index
         sheet[f'{col_use}{line_insert}'].value = valuezada
+
+
+def find_equips_in_painel(id_painel, id_cub=None, id_gav=None):
+    """
+    Função para encontrar paineis de um determinado alimentador, pode ser filtrado por cubiculos e gavetas
+    :param id_painel: int() id de TbEquipElet filtrado por painel
+    :param id_cub: int() id de TbCub
+    :param id_gav: int() id de TBGav
+    :return:
+    """
+    if id_gav:
+        list_lig = TbLigacao.objects.filter(tb_lig_id_dest_eq_ele=id_painel, tb_lig_id_dest_gav=id_gav)
+    elif id_cub:
+        list_lig = TbLigacao.objects.filter(tb_lig_id_dest_eq_ele=id_painel, tb_lig_id_dest_gav__tb_gav_id_cub=id_cub)
+    else:
+        list_lig = TbLigacao.objects.filter(tb_lig_id_dest_eq_ele=id_painel,)
+
+    list_equips_in_painel = [f'{equip.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo} -- {equip.tb_lig_id_orig_eq_ele.tb_eq_ele_tag}' for equip in list_lig]
+    return list_equips_in_painel

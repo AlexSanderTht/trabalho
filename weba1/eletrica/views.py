@@ -5528,4 +5528,67 @@ class DataListInOs(View):
                                              for os in TbOsProjeto.objects.filter(tb_os_p_finish_proj=False)]})
 
 
+class Paineis(View):
+    def get(self, request, os_num):
+        list_paineis = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p__tb_os_p_num=os_num, tb_eq_ele_tipo='PN')
+        list_paineis = [(i.tb_eq_ele_id, i.tb_eq_ele_tag) for i in list_paineis]
+        return JsonResponse({'data': list_paineis})
+
+
+class Gavetas(View):
+    def get(self, request, id_painel, id_cub):
+        all_datas_with_lig = {}
+        obj_gav = {}
+        index = 0  # index de cada objeto no dict
+        list_equips = find_equips_in_painel(id_painel, id_cub)
+        gavs = TbGav.objects.filter(tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_id=id_painel, tb_gav_id_cub=id_cub)  # pesq de todas gavetas do painel
+
+        for gav in gavs:
+            carga = 0  # inicia no 0
+            search_carga_orig = TbLigacao.objects.filter(tb_lig_id_orig_gav=gav)  # pesquisa primeiro em origem
+            if search_carga_orig:
+                carga = 1
+            else:
+                search_carga_dest = TbLigacao.objects.filter(tb_lig_id_dest_gav=gav)  # se n encontrou pega no destino
+                if search_carga_dest:
+                    carga = 1
+                else:   # se não achou continua 0
+                    carga = 0
+            obj_gav['tb_gav_id'] = gav.tb_gav_id
+            obj_gav['tb_gav_id_cub'] = gav.tb_gav_id_cub.tb_cub_nome
+            obj_gav['tb_gav_nome'] = gav.tb_gav_nome
+            obj_gav['tb_gav_reserve'] = gav.tb_gav_reserve
+            obj_gav['carga'] = carga
+            all_datas_with_lig[index] = obj_gav
+            obj_gav = {}
+            index += 1
+        return JsonResponse({'data': all_datas_with_lig, 'list_equips': list_equips})
+
+
+class Cubiculos(View):
+
+    def get(self, request, id_painel):
+        cubs = TbCub.objects.filter(tb_cub_id_eq_ele__pk=id_painel)
+        list_cubs = [(i.tb_cub_id, i.tb_cub_nome) for i in cubs]
+        list_equips = find_equips_in_painel(id_painel)
+        return JsonResponse({'data': list_cubs, 'list_equips': list_equips})
+
+
+class GavReserve(View):
+
+    def post(self, request, id_painel, id_gav):
+        gav = TbGav.objects.get(pk=id_gav)
+        list_equips = find_equips_in_painel(id_painel, id_gav=id_gav)
+        reserved = gav.tb_gav_reserve
+        return JsonResponse({'data': reserved, 'list_equips': list_equips})
+
+    def put(self, request, id_painel, id_gav):
+        gav = TbGav.objects.get(pk=id_gav)
+        bool_reserva = True if 'true' in str(request.body).split('=')[1] else False
+        gav.tb_gav_reserve = bool_reserva
+        gav.save()
+        string_reserva = 'RESERVADA' if bool_reserva else 'NÃO RESERVADA'
+        return JsonResponse({'sucess': f'Gaveta atualizada para {string_reserva}!!'})
+
+
 

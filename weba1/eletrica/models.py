@@ -285,7 +285,7 @@ class TbGav(models.Model):
     tb_gav_id = models.AutoField(primary_key=True)
     tb_gav_id_cub = models.ForeignKey(TbCub, models.DO_NOTHING, db_column='tb_gav_id_cub')
     tb_gav_nome = models.CharField(max_length=30, blank=True, null=True)
-    tb_gav_reserve = models.IntegerField(blank=True, null=True)
+    tb_gav_reserve = models.IntegerField(default=0)
     objects: models.Manager()
 
     class Meta:
