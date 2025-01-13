@@ -139,7 +139,7 @@ class RegisterOs(View):
                                     tb_os_p_uni_fabril=data_register['unid'],
                                     tb_os_p_cliente=data_register['client'],
                                     tb_os_p_desc=data_register['desc'],
-                                    tb_os_p_caracter_tag=data_register['sep'], tb_os_p_id_os=FKSO,
+                                    tb_os_p_caracter_tag=data_register['sep'], tb_os_p_id_os=FKSO.tb_so_num,
                                     tb_os_p_finish_proj=True if data_register['finish'] == 'true' else False)
             try:
                 cad_model.save()
@@ -511,7 +511,7 @@ class UploadExcelCargas(View):
             osNum = request.POST['OSNUM']
             file_in_memory = request.FILES['Arquivo']
             direct_temp = upload(file_in_memory)
-            # task = import_cargas(direct_temp, osNum, debug=True)
+            #task = import_cargas(direct_temp, osNum, debug=True)
             task = import_cargas.delay(direct_temp, osNum)
             save_task_user_id(task)
 

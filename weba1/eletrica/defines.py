@@ -133,6 +133,7 @@ code_status_sinal_value_is_invalid = 'SINALPROBLEM'
 code_status_acessorio_value_is_invalid = 'ACESSORIOPROBLEM'
 code_status_no_funcao = 'NOFUNC'
 code_status_invalid_value = 'INVALIDVALUE'
+code_status_invalid_ip_in = 'INVALIDIPIN'
 code_status_value_ok = 'VALIDVALUE'
 
 code_status_gav_modify = 'GAVMODIFY'

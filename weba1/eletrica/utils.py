@@ -1209,6 +1209,9 @@ def check_alimentacao(data_alim: DataFrame):
             status.append(result)
         result = check_columns_numeric(row)
         if result:
+            status.extend(result)
+        result = check_partida(row)
+        if result:
             status.append(result)
         result = check_duplicated(row)
         if result:
@@ -1731,15 +1734,37 @@ def check_columns_numeric(row):
     :param row: dict() linha do dataframe de importação
     :return: obj() Retorna uma instancia de TbProblemStatusPro
     """
+    list_errors = []
     for i in list_column_numeric:
         if not is_number(row[i]) and (row[i] is not None) and row[i] != '':
-            if i == key_tensao:
+            key = i
+            if key == key_tensao:
                 if convert_to_num(row[i], is_trafo=True):
                     continue
                 else:
-                    return TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_invalid_value)
+                    if key == column_ver:
+                        key = 'rev'
+                    obj_prob_stt = TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_invalid_value)
+                    obj_prob_stt.tb_psttp_desc = str(obj_prob_stt.tb_psttp_desc) % str(key).replace('_', ' ').upper()
+                    list_errors.append(obj_prob_stt)
             else:
-                return TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_invalid_value)
+                if key == column_ver:
+                    key = 'rev'
+                obj_prob_stt = TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_invalid_value)
+                obj_prob_stt.tb_psttp_desc = str(obj_prob_stt.tb_psttp_desc) % str(key).replace('_', ' ').upper()
+                list_errors.append(obj_prob_stt)
+
+    return list_errors
+
+
+def check_partida(row):
+    """
+    Função para verificar a coluna de IP/IN
+    :param row: dict() linha do dataframe de importação
+    :return: obj() Retorna uma instancia de TbProblemStatusPro
+    """
+    if (row[column_ip_in] == '' or not is_number(row[column_ip_in])) and row[column_tipo_carga] == type_equip_motor:
+        return TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_invalid_ip_in)
 
 
 def is_number(value: str):

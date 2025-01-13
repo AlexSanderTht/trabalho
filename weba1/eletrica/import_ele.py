@@ -126,7 +126,7 @@ def check_alimentacao_eletrica(data_alim: DataFrame):
             status.append(result)
         result = check_columns_numeric(row)
         if result:
-            status.append(result)
+            status.extend(result)
         result = check_tipo_alimentacao(row)
         if result:
             status.append(result)
