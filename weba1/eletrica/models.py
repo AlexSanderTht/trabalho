@@ -1932,6 +1932,7 @@ class TbSinaisNamesOs(models.Model):
         db_table = 'tb_sinais_names_os'
         unique_together = (('tb_sig_name_os_id_os_p', 'tb_sig_name_os_id_fg'),)
 
+
 class TbTemplatesNamesDiStandard(models.Model):
     tb_template_name_id = models.AutoField(primary_key=True)
     tb_template_name_std = models.CharField(unique=True, max_length=255)
@@ -1939,6 +1940,7 @@ class TbTemplatesNamesDiStandard(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_templates_names_di_standard'
+
 
 class TbTempletesDiNamesOs(models.Model):
     tb_templete_name_os_id = models.AutoField(primary_key=True)
@@ -1950,3 +1952,15 @@ class TbTempletesDiNamesOs(models.Model):
         managed = False
         db_table = 'tb_templetes_di_names_os'
         unique_together = (('tb_templete_name_id_os_p', 'tb_template_name_id_templates_di_names_os'),)
+
+
+class TbStatusGeracaoCaboFile(models.Model):
+    tb_sgcf_id = models.AutoField(primary_key=True)
+    tb_sgcf_id_os_p = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_sgcf_id_os_p')
+    tb_sgcf_id_area = models.ForeignKey(TbArea, models.DO_NOTHING, db_column='tb_sgcf_id_area')
+    tb_sgcf_path_file = models.TextField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_status_geracao_cabo_file'
+        unique_together = (('tb_sgcf_id_os_p', 'tb_sgcf_id_area'),)

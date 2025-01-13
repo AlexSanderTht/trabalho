@@ -180,12 +180,13 @@ trafo_output = 'OUT'
 status_equip_preliminar = 'PR'
 
 ############################################ nome arquivos de importação #############################################
-
+path_status_geracao_cabos = r"C:\A1Fer\htdocs\Templates_Eletricas\dados_geracao_lista_cabos\%s\%s"
 arq_import_equipamentos = 'import_carga.xlsx'
 name_file_export_table_errors = 'export_table.xlsx'
 arq_readme_importacao = 'readme_importacao.md'
 arq_import_funcao = 'export_funcs.xlsx'
 arq_lista_motores = 'lista_motores.xlsx'
+arq_status_geracao = 'arquivo_status_geracao_cabos_%s.xlsx'
 sheet_name_import_equipamentos = 'equip_ligacao'
 row_plan_carga_os = 1
 column_plan_carga_os = 2

@@ -3569,6 +3569,7 @@ def create_cabos_in_os(self, osnum, area, debug=False):
         return_status_geracao_cabo(ObjLig,
                                    {key_status_status_gcabos: status_gtag, key_desc_status_gcabos: desc_status})
     fill_formacao_in_lc_tags(AllLigs)
+    create_file_status_gecacao_cabos(AllLigs, ObjOs, ObjArea)
     return f'Tags Criadas na OS: {osnum}!'
 
 
@@ -3676,6 +3677,91 @@ def return_status_geracao_cabo(ObjLig, DatasStatusGCabos):
                                               tb_st_gc_desc=DatasStatusGCabos[key_desc_status_gcabos])
     ObjStatusGCabos.save()
     return ObjStatusGCabos
+
+
+def create_file_status_gecacao_cabos(all_ligs: [TbLigacao], os_p: TbOsProjeto, area: TbArea):
+    """
+    Função para criar o arquivo de status para a geração de cabos
+    :param all_ligs: list() -> lista com TbLigacoes
+    :param os_p: obj() -> TbOsProjeto
+    :param area: obj() -> TbArea
+    :return: None
+    """
+    obj_sgcf = TbStatusGeracaoCaboFile.objects.filter(tb_sgcf_id_os_p=os_p, tb_sgcf_id_area=area)
+    if obj_sgcf.exists():
+        obj_sgcf = obj_sgcf.first()
+    else:
+        obj_sgcf = TbStatusGeracaoCaboFile(tb_sgcf_id_os_p=os_p, tb_sgcf_id_area=area)
+        obj_sgcf.save()
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Sheet1"
+
+    # Define fill colors
+    green_fill = PatternFill(start_color="00FF00", end_color="00FF00", fill_type="solid")
+    orange_fill = PatternFill(start_color="FFA500", end_color="FFA500", fill_type="solid")
+
+    # Optionally, create a header row
+    header = ["Id_equipamento", "Tag_destino", "Tipo_Carga", "Tag_Origem", "Tipo_Origem", "Status_geracao"]
+
+    ws.append(header)  # Writes header to the first row
+    for lig in all_ligs:
+        status_geracao = TbStatusGeracaoCabo.objects.filter(tb_st_gc_id_lig=lig)
+        if status_geracao.exists():
+            status_geracao = status_geracao.first()
+            status_geracao = status_geracao.tb_st_gc_desc
+        else:
+            status_geracao = "Cabo não foi criado!"
+        list_lig = [lig.tb_lig_id_orig_eq_ele.tb_eq_ele_id,
+                    lig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag,
+                    lig.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo,
+                    lig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag,
+                    lig.tb_lig_id_dest_eq_ele.tb_eq_ele_tipo,
+                    status_geracao
+                    ]
+        ws.append(list_lig)  # This writes the row to the sheet
+
+        # Identify the row index we just wrote
+        current_row_index = ws.max_row
+
+        # Check the last column's value (row_data[-1])
+        last_value = str(list_lig[-1]).strip()
+
+        # Decide which fill to use
+        if last_value.lower() == "ok":
+            fill_to_use = green_fill
+        else:
+            fill_to_use = orange_fill
+
+        # Fill the entire row with the chosen color
+        # We assume the row length is the same as the number of columns in row_data
+        for col_index in range(1, len(list_lig) + 1):
+            cell = ws.cell(row=current_row_index, column=col_index)
+            cell.fill = fill_to_use
+    path_for_file = path_status_geracao_cabos % (os_p.tb_os_p_num, area.tb_area_nome)
+    os.makedirs(path_for_file)
+
+        # Save the workbook to the specified file
+    save_file_path = path_for_file + fr'\{arq_status_geracao % datetime.now().strftime("%d-%m-%Y_%H-%M")}'
+    wb.save(save_file_path)
+    obj_sgcf.tb_sgcf_path_file = save_file_path
+    obj_sgcf.save()
+
+
+def get_file_status_geracao(os_p: TbOsProjeto, area: TbArea):
+    """
+    Função para retornar arquivo gerado com status da lista de cabos
+    :param os_p: obj() -> TbOsProjeto
+    :param area: obj() -> TbArea
+    :return: str() path do arquivo
+    """
+    file_path = r'C:\A1Fer\htdocs\a1ferramentas\templates\eletrica\geracao_cabos_template.xlsx'
+    obj_sgcf = TbStatusGeracaoCaboFile.objects.filter(tb_sgcf_id_os_p=os_p, tb_sgcf_id_area=area)
+    if obj_sgcf.exists():
+        obj_sgcf = obj_sgcf.first()
+        file_path = obj_sgcf.tb_sgcf_path_file
+    return file_path
 
 
 def get_isol_and_class_isol(ObjLig: TbLigacao, nivel_tensao):
@@ -4370,8 +4456,22 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao, dict_aux_lig={}):
     tensao_funcao = float(ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tensao or 0)
     if (((tensao_carga + delta_float) < tensao_funcao) or ((tensao_carga - delta_float) > tensao_funcao)) and ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo == tipo_funcao_alimentacao:
         status_gtag = status_error_gcabos
-        desc_status = 'Há uma diferença entre as tensões da carga e da função da ligação'
+        desc_status = 'Há uma diferença entre as tensões da carga e da função da ligação!'
         return desc_status, status_gtag
+    if not ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao or not ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao:
+        status_gtag = status_error_gcabos
+        desc_status = 'Não há informações de tensão ou corrente na carga!'
+        return desc_status, status_gtag
+    if not ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo == type_equip_motor:
+        obj_info_motor = TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele)
+        if obj_info_motor.exists():
+            obj_info_motor = obj_info_motor.first()
+            if not obj_info_motor.tb_info_motor_ip_in or not obj_info_motor.tb_info_motor_fp_partida:
+                status_gtag = status_error_gcabos
+                desc_status = 'Não há informações de IP/IN ou Fator de potência no motor!'
+        else:
+            status_gtag = status_error_gcabos
+            desc_status = 'Há um problema na configuração do Motor!'
     if bool(ObjLig.tb_lig_gera_cabos):
         if not error_in_update_pot:
             FuncaoOs = ObjLig.tb_lig_id_fos
@@ -5502,9 +5602,16 @@ def export_lista_cabos_pdms(self, osnum, area, debug=False):
                         cell_content.fill = bg_color_not_cabo
                     sheet.merge_cells(f'{map_index_cols_export_lc_pdms[col][key_col_min_map_export_lc_pdms]}{line_insert_values}:{map_index_cols_export_lc_pdms[col][key_col_max_map_export_lc_pdms]}{line_insert_values}')
     sheet.print_area = "A1:AA" + str(sheet.max_row)
-    dir_file_export_lc_pdms = ospath.join(create_path(), f'lc_pdms_{osnum}_{area}.xlsx')
+
+    tmp_path = create_path()
+    dir_file_export_lc_pdms = ospath.join(tmp_path, f'lc_pdms_{osnum}_{area}.xlsx')
     wb_export_lc_pdms.save(dir_file_export_lc_pdms)
-    return dir_file_export_lc_pdms
+    
+    path_file_status_geracao = get_file_status_geracao(ObjOs, ObjArea)
+    shutil.copy2(path_file_status_geracao, tmp_path)
+    zip_path_ = zip_path(tmp_path)
+    return zip_path_
+
 
 
 def get_datas_for_export_lc_pdms(ObjArea, ObjOs, only_cabos=False):

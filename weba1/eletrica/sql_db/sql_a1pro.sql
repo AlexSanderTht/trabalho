@@ -1535,3 +1535,16 @@ CREATE TABLE IF NOT EXISTS tb_templates_names_di_standard(
     PRIMARY KEY(tb_template_name_id),
     UNIQUE KEY(tb_template_name_std)
 );
+
+
+CREATE TABLE IF NOT EXISTS tb_status_geracao_cabo_file(
+    tb_sgcf_id int not null auto_increment,
+    tb_sgcf_id_os_p INT NOT NULL,
+    tb_sgcf_id_area INT NOT NULL,
+    tb_sgcf_path_file text,
+    primary key(tb_sgcf_id),
+    foreign key(tb_sgcf_id_os_p) references tb_os_projeto(tb_os_p_id) on delete cascade,
+    foreign key(tb_sgcf_id_area) references tb_area(tb_area_id) on delete cascade,
+    unique key(tb_sgcf_id_os_p, tb_sgcf_id_area)
+
+);

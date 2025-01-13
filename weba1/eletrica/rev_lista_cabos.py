@@ -352,12 +352,17 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
             sheet_working.print_area = "A1:T" + str(sheet_working.max_row)
         for col in columns_to_hide:
             sheet_working.column_dimensions[col].hidden = True
+    tmp_path = create_path()
 
-    dir_file_export_lc = os.path.join(create_path(), f'lc_{os_num}_{area}.xlsx')
+    dir_file_export_lc = os.path.join(tmp_path, f'lc_{os_num}_{area}.xlsx')
     file_xlsx.save(dir_file_export_lc)
     app.quit()
+    path_file_status_geracao = get_file_status_geracao(ObjOs, ObjArea)
+    shutil.copy2(path_file_status_geracao, tmp_path)
+    zip_path_ = zip_path(tmp_path)
+    return zip_path_
 
-    return dir_file_export_lc
+
 
 
 def append_capa_to_template(path_file_template, path_file_capa):
