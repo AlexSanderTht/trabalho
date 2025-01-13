@@ -1342,7 +1342,7 @@ def show_problems(dataframe: DataFrame, tempate_eletrica=False):
         for j in list_value:
             if j.tb_psttp_status == error_status_import:  # se caso houver um dos objetos de status que são erro ele altera a cor da linha na no frontend
                 list_style[index] = class_bootstrap_danger
-            string_status += j.tb_psttp_desc + ','
+            string_status += j.tb_psttp_desc + ', '
         list_status[index] = string_status
     dataframe[column_aux_style] = list_style
     dataframe[column_aux_status_check] = list_status
