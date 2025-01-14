@@ -3740,7 +3740,7 @@ def create_file_status_gecacao_cabos(all_ligs: [TbLigacao], os_p: TbOsProjeto, a
             cell = ws.cell(row=current_row_index, column=col_index)
             cell.fill = fill_to_use
     path_for_file = path_status_geracao_cabos % (os_p.tb_os_p_num, area.tb_area_nome)
-    os.makedirs(path_for_file)
+    os.makedirs(path_for_file, exist_ok=True)
 
         # Save the workbook to the specified file
     save_file_path = path_for_file + fr'\{arq_status_geracao % datetime.now().strftime("%d-%m-%Y_%H-%M")}'
