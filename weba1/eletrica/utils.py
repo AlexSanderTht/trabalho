@@ -46,8 +46,8 @@ import re
 from calc_cabos.models import TbProjeto
 from .plano_de_corte import find_code_a1mat_registered, return_veia_in_cabo
 from materials.models import TbMaterial
-
-
+import calc_cabos.models as md_calccabos
+from calc_cabos.models import TbCalculos, TbMemorialCalculo
 
 def return_list(tb, info=None):
     """
@@ -5606,7 +5606,7 @@ def export_lista_cabos_pdms(self, osnum, area, debug=False):
     tmp_path = create_path()
     dir_file_export_lc_pdms = ospath.join(tmp_path, f'lc_pdms_{osnum}_{area}.xlsx')
     wb_export_lc_pdms.save(dir_file_export_lc_pdms)
-    
+
     path_file_status_geracao = get_file_status_geracao(ObjOs, ObjArea)
     shutil.copy2(path_file_status_geracao, tmp_path)
     zip_path_ = zip_path(tmp_path)
@@ -6325,20 +6325,41 @@ def esperando_excel(excel):
 
 
 @shared_task(bind=True, name='eletrica.utils.convert_excel_file_to_pdf_memorial')
-def convert_excel_file_to_pdf_memorial(self, list_files, os_proj, capa, debug=False):
+def convert_excel_file_to_pdf_memorial(self, os_num, area, capa, debug=False):
     """
     Função dedicada a exportar arquivos Microsoft excel para o formato PDF e mergealos
     """
+    list_files = []
+    ObjOs = return_tb_os(os_num)
+    ObjArea = return_tb_area(ObjOs, area)
+    if not debug:
+        progress = ProgressRecorder(convert_excel_file_to_pdf_memorial)
+        progress.set_progress(0, 5, 'Iniciando Tarefa')
+    TagInOs = TbEquipSubArea.objects.filter(
+        tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_nome=area,
+        tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=ObjOs)
+    TagInOs = [i.tb_eq_sub_area_tag for i in TagInOs]
+    equip = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=ObjOs.tb_os_p_id, tb_eq_ele_tag__in=TagInOs)
+    for i in equip:
+        id_equip = TbEquipEletric.objects.get(tb_eq_ele_id=i.pk)
+        lig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=id_equip.pk)
+        for sl in lig:
+            id_lig = sl.tb_lig_id
+            id_rs = TbLigRegistrosSaida.objects.filter(tb_lig_rs_id_lig=id_lig)
+            if id_rs:
+                id_lig_rs_id = id_rs[0].tb_lig_rs_id_rs
+                id_memor = md_calccabos.TbCalcCabosRegistroSaida.objects.get(tb_calc_rs_id=id_lig_rs_id)
+                id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_memor.tb_calc_rs_id_memorial_calc.pk)
+                path_memorial = id_memorial[0].tb_mem_calc_path_file
+                list_files.append(path_memorial)
 
     tmp = os.path.dirname(capa) # cria pasta temporaria
     if '.pdf' in capa:  # Adiciona capa a pasta temporária e renomeia
         if not os.path.exists(('\\').join(capa.split('\\')[:-1]) + '\\' + r'1a.pdf'):
             new_name = ('\\').join(capa.split('\\')[:-1]) + '\\' + r'1a.pdf'
             os.rename(capa, new_name)
-
     if not debug:
-        progress = ProgressRecorder(convert_excel_file_to_pdf_memorial)
-        progress.set_progress(1, 5, 'Abrindo aplicação Excel')
+        progress.set_progress(1, 5, 'Abrindo Excel!')
 
     # Abre a aplicação Microsoft Excel
     excel = client.Dispatch("Excel.Application", pythoncom.CoInitialize())
@@ -6374,22 +6395,49 @@ def convert_excel_file_to_pdf_memorial(self, list_files, os_proj, capa, debug=Fa
                 book.addPage(page)
     if not debug:
         progress.set_progress(4, 5, 'Salvando arquivo')
-    file_out = os.path.join(tmp, 'Book_projeto_' + os_proj + '.pdf')
+    file_out = os.path.join(tmp, 'Book_projeto_' + os_num + '.pdf')
     with open(file_out, 'wb') as fh:  # Cria o book na pasta
         book.write(fh)
         sleep(0.2)
     # settings_pdf(file_out)
-    return file_out
+    path_file_status_geracao = get_file_status_geracao(ObjOs, ObjArea)
+    shutil.copy2(path_file_status_geracao, tmp)
+    zip_file = zip_path(tmp)
+    return zip_file
 
 
 @shared_task(bind=True, name='eletrica.utils.book_memorial_excel')
-def gera_book_excel_memorial(self, list_files, debug=False):
+def gera_book_excel_memorial(self, os_num, area, debug=False):
     """
     Função gera um book Excel com todos os cálculos do projeto selecionado.
 
     os_num: id do projeto recebido do front
 
     """
+    list_files = []
+    if not debug:
+        progress = ProgressRecorder(gera_book_excel_memorial)
+        progress.set_progress(0, 3, 'Iniciando Criação de Books Excel')
+    ObjOs = return_tb_os(os_num)
+    ObjArea = return_tb_area(ObjOs, area)
+    TagInOs = TbEquipSubArea.objects.filter(
+        tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_nome=area,
+        tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=ObjOs)
+    TagInOs = [i.tb_eq_sub_area_tag for i in TagInOs]
+    equip = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=ObjOs, tb_eq_ele_tag__in=TagInOs)
+    for i in equip:
+        id_equip = TbEquipEletric.objects.get(tb_eq_ele_id=i.pk)
+        lig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=id_equip.pk)
+        for sl in lig:
+            id_lig = sl.tb_lig_id
+            id_rs = TbLigRegistrosSaida.objects.filter(tb_lig_rs_id_lig=id_lig)
+            if id_rs:
+                id_lig_rs_id = id_rs[0].tb_lig_rs_id_rs
+                id_memor = md_calccabos.TbCalcCabosRegistroSaida.objects.get(tb_calc_rs_id=id_lig_rs_id)
+                id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_memor.tb_calc_rs_id_memorial_calc.pk)
+                path_memorial = id_memorial[0].tb_mem_calc_path_file
+                list_files.append(path_memorial)
+
     tmp = create_path()
     lista_erro = []
     horario = str(datetime.now())
@@ -6401,8 +6449,7 @@ def gera_book_excel_memorial(self, list_files, debug=False):
     # print("Passou book excel")
     nome_arquivo = ''
     if not debug:
-        progress = ProgressRecorder(gera_book_excel_memorial)
-        progress.set_progress(1, 3, 'Iniciando Criação de Books Excel')
+        progress.set_progress(1, 3, 'Abrindo Exceis!')
 
     for index, calculo in enumerate(list_files):
         # if not debug:
@@ -6453,6 +6500,8 @@ def gera_book_excel_memorial(self, list_files, debug=False):
     except Exception as e:
         print(e)
         app.kill()
+    path_file_status_geracao = get_file_status_geracao(ObjOs, ObjArea)
+    shutil.copy2(path_file_status_geracao, tmp)
     zip_file = zip_path(tmp)
     return zip_file
 

@@ -363,8 +363,6 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
     return zip_path_
 
 
-
-
 def append_capa_to_template(path_file_template, path_file_capa):
     # Load workbooks
     source_workbook = xw.Book(path_file_capa)  # Open the source workbook

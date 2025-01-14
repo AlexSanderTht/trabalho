@@ -1892,8 +1892,8 @@ class TrataDocumento(View):
             if ".xlsx" not in file_xlsx_next:
                 file_xlsx_next += f'\\{name_rev_next}'
 
-            #task = rev_tipicos.delay(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']))
-            task = rev_tipicos(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']), debug=True)
+            task = rev_tipicos.delay(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']))
+            #task = rev_tipicos(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']), debug=True)
             save_task_user_id(task)
         else:
             file_xlsx = upload(request.FILES.getlist('filesXLSX'))
@@ -4574,24 +4574,10 @@ class MemorialCalculoPDF(View):
 
     def post(self, request):
         os_num = request.COOKIES['OS']
+        area = request.COOKIES['Area']
         capa = upload(request.FILES.get('Capa'))
-        list_files = []
-        ObjOS = TbOsProjeto.objects.get(tb_os_p_num=os_num)
-        equip = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=ObjOS.tb_os_p_id)
-        for i in equip:
-            id_equip = TbEquipEletric.objects.get(tb_eq_ele_id=i.pk)
-            lig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=id_equip.pk)
-            for sl in lig:
-                id_lig = sl.tb_lig_id
-                id_rs = TbLigRegistrosSaida.objects.filter(tb_lig_rs_id_lig=id_lig)
-                if id_rs:
-                    id_lig_rs_id = id_rs[0].tb_lig_rs_id_rs
-                    id_memor = md_calccabos.TbCalcCabosRegistroSaida.objects.get(tb_calc_rs_id=id_lig_rs_id)
-                    id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_memor.tb_calc_rs_id_memorial_calc.pk)
-                    path_memorial = id_memorial[0].tb_mem_calc_path_file
-                    list_files.append(path_memorial)
-        task = convert_excel_file_to_pdf_memorial.delay(list_files, os_num, capa)
-        #task = convert_excel_file_to_pdf_memorial(list_files, os_num, capa, debug=True)
+        task = convert_excel_file_to_pdf_memorial.delay(os_num, area, capa)
+        #task = convert_excel_file_to_pdf_memorial(os_num, area, capa, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -4927,23 +4913,10 @@ class MemorialCalculoExcel(View):
 
     def post(self, request):
         os_num = request.COOKIES['OS']
-        list_files = []
-        ObjOS = TbOsProjeto.objects.get(tb_os_p_num=os_num)
-        equip = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=ObjOS)
-        for i in equip:
-            id_equip = TbEquipEletric.objects.get(tb_eq_ele_id=i.pk)
-            lig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=id_equip.pk)
-            for sl in lig:
-                id_lig = sl.tb_lig_id
-                id_rs = TbLigRegistrosSaida.objects.filter(tb_lig_rs_id_lig=id_lig)
-                if id_rs:
-                    id_lig_rs_id = id_rs[0].tb_lig_rs_id_rs
-                    id_memor = md_calccabos.TbCalcCabosRegistroSaida.objects.get(tb_calc_rs_id=id_lig_rs_id)
-                    id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_memor.tb_calc_rs_id_memorial_calc.pk)
-                    path_memorial = id_memorial[0].tb_mem_calc_path_file
-                    list_files.append(path_memorial)
-        task = gera_book_excel_memorial.delay(list_files)
-        # task = gera_book_excel_memorial(list_files, debug=True)
+        area = request.COOKIES['Area']
+
+        task = gera_book_excel_memorial.delay(os_num, area)
+        # task = gera_book_excel_memorial(os_num, area, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
