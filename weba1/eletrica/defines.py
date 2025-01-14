@@ -47,6 +47,9 @@ column_ver = key_ver = 'ver'
 column_tem_alimentacao = key_tem_alimentacao = 'alimentacao'
 column_gerar_cabo = key_gerar_cabo = 'gerar_cabo'
 
+key_rev = 'REV'
+key_sta_ali = 'Status Ligacao'
+key_duplicado = 'Duplicado'
 
 key_desc = 'desc'
 key_tipo_cabo = 'tipo_cabo'

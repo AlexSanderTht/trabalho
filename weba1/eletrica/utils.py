@@ -1333,6 +1333,7 @@ def show_problems(dataframe: DataFrame, tempate_eletrica=False):
 
     dataframe[column_aux_import_tipo_alimentacao] = [i.tb_tali_nome if i else None for i in
                                                      dataframe[column_aux_import_tipo_alimentacao]]
+
     list_status = [None for i in dataframe[column_aux_status_check]]
     list_style = [None for i in dataframe[column_aux_status_check]]
 
@@ -1348,6 +1349,8 @@ def show_problems(dataframe: DataFrame, tempate_eletrica=False):
     dataframe[column_aux_status_check] = list_status
     if not tempate_eletrica:
         dataframe.drop(columns=[column_aux_import_funcao_os], axis=axis_y)
+
+    dataframe.rename(columns={column_aux_duplicated: key_duplicado, column_aux_status_check: key_sta_ali, key_ver: key_rev}, inplace=True)
     new_temp = create_path()
     path = str(new_temp) + '\\' + arq_import_equipamentos
     path_not_styles = str(new_temp) + '\\' + name_file_export_table_errors
