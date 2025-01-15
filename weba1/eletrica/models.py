@@ -1954,6 +1954,18 @@ class TbTempletesDiNamesOs(models.Model):
         unique_together = (('tb_templete_name_id_os_p', 'tb_template_name_id_templates_di_names_os'),)
 
 
+
+class TbTempletesGeralDiOs(models.Model):
+    tb_temp_geral_di_os_id = models.AutoField(primary_key=True)
+    tb_temp_geral_di_os_id_os_p = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_temp_geral_di_os_id_os_p')
+    tb_temp_geral_di_tipo = models.CharField(max_length=12)
+    tb_temp_geral_di_os_path = models.CharField(max_length=255)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_templetes_geral_di_os'
+        unique_together = (('tb_temp_geral_di_os_id_os_p', 'tb_temp_geral_di_tipo'),)
+
 class TbStatusGeracaoCaboFile(models.Model):
     tb_sgcf_id = models.AutoField(primary_key=True)
     tb_sgcf_id_os_p = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_sgcf_id_os_p')

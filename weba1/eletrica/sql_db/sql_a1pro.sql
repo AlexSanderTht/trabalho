@@ -1537,6 +1537,17 @@ CREATE TABLE IF NOT EXISTS tb_templates_names_di_standard(
 );
 
 
+CREATE TABLE IF NOT EXISTS tb_templetes_geral_di_os(
+
+    tb_temp_geral_di_os_id INT not null auto_increment,
+    tb_temp_geral_di_os_id_os_p  INT not NULL,
+    tb_temp_geral_di_tipo ENUM('CAPA', 'ÍNDICE', 'LOGO A1', 'LOGO CLIENTE') NOT NULL,
+    tb_temp_geral_di_os_path VARCHAR(255) NOT NULL,
+    PRIMARY KEY(tb_temp_geral_di_os_id),
+    UNIQUE KEY(tb_temp_geral_di_os_id_os_p, tb_temp_geral_di_tipo),
+    FOREIGN KEY(tb_temp_geral_di_os_id_os_p) REFERENCES tb_os_projeto(tb_os_p_id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS tb_status_geracao_cabo_file(
     tb_sgcf_id int not null auto_increment,
     tb_sgcf_id_os_p INT NOT NULL,
