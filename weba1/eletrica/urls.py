@@ -296,6 +296,7 @@ urlpatterns = [
     path('a1pro/ViewImgDwgDiagramInter/', ViewImgDwgDiagramInter.as_view(), name='ViewImgDwgDiagramInter'),
     path('a1pro/PainelTemplate/', PainelTemplate.as_view(), name='PainelTemplate'),
     path('a1pro/DeleteTemplateOs/', DeleteTemplateOs.as_view(), name='DeleteTemplateOs'),
+    path('a1pro/PainelTemplateGeral/', PainelTemplateGeral.as_view(), name='PainelTemplateGeral'),
 
 
 

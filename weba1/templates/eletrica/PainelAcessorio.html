@@ -6,11 +6,17 @@
 {% endblock %}
 
 {% block main %}
+<script type=text/javascript src="{% static 'js/eletrica/GerarTipicosDoc.js' %} "></script>
+<script type="text/javascript" src="{% static 'js/eletrica/GerarDiagramaInterligacao.js' %}"></script>
 <script type="text/javascript" src="{% static 'js/eletrica/PainelAcessorio.js' %}"></script>
 <script src="{% static 'js/documentacao/documentacao.js' %}"></script>
 
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 <div class="container-fluid h-100">
+
+
+
+
 
 <!-------------------- INICIO TÍTULO -------------------->
     <div class="text-justify m-3">
@@ -31,12 +37,18 @@
 
 
 
+
     <!-------------------- INICIO ABAS -------------------->
     <div class="container-fluid d-flex justify-content-center">
-        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4" style="width: 70%;">
             <div class="card-header border-bottom-0 bg-white d-flex justify-content-center">
                 <nav>
                     <div class="nav nav-tabs" id="nav-tab" role="tablist">
+
+                        <a class="nav-item nav-link" id="nav-cabecalho-tab" data-toggle="tab" href="#nav-cabecalho" role="tab" aria-controls="nav-cabecalho" aria-selected="false">
+                            <i class="fa-solid fa-bolt pr-3"></i>Cabeçalho
+                        </a>
+
                         <a class="nav-item nav-link" id="nav-acess-tab" data-toggle="tab" href="#nav-acess" role="tab" aria-controls="nav-acess" aria-selected="false">
                             <i class="fa-solid fa-bolt pr-3"></i>Acessórios
                         </a>
@@ -76,7 +88,94 @@
 
     <!-------------------- FIM ABAS -------------------->
 
+
+
+    <!-------------------- INICIO CORPOS -------------------->
     <div class="tab-content" id="nav-tabContent">
+
+
+
+
+    <!-------------------- INICIO CORPO ABA CABEÇALHO -------------------->
+    <div class="tab-pane fade" id="nav-cabecalho" role="tabpanel" aria-labelledby="nav-cabecalho-tab">
+    <div class="container-fluid d-flex justify-content-center">
+    <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-1 mx-2" style="width: 25%;">
+        <label for="painels_origem"><b style="font-weight: 640;">Selecione o painel:</b></label>
+        <select class="form-control" id="painels_origem" onchange="PreencherCamposPainel()"></select>
+    </div>
+
+    <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-1 mx-2 d-flex justify-content-center align-items-center" style="width: 25%; height: 80px;">
+        <button type="button" class="btn btn-success w-50" onclick="SalvarCabecalhoPainel()">Salvar</button>
+    </div>
+    </div>
+
+    <div class="container-fluid d-flex justify-content-center" >
+    <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4" style="width: 50%;">
+        <div class="row mt-4">
+            <div class="col-2 text-right p-2">
+                <label for="numero_a1">Número A1:</label>
+            </div>
+            <div class="col-6">
+                <input type="text" class="form-control" id="numero_a1">
+            </div>
+            <div class="col-2 text-right p-2">
+                <label for="revisao_a1">Revisão A1:</label>
+            </div>
+            <div class="col-2">
+                <input type="text" class="form-control" id="revisao_a1">
+            </div>
+            <div class="col-2 text-right p-2">
+                <label for="numero_cliente">Número Cliente:</label>
+            </div>
+            <div class="col-6">
+                <input type="text" class="form-control" id="numero_cliente">
+            </div>
+            <div class="col-2 text-right p-2">
+                <label for="revisao_cliente">Revisão cliente:</label>
+            </div>
+            <div class="col-2">
+                <input type="text" class="form-control" id="revisao_cliente">
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <div class="container-fluid d-flex justify-content-center">
+    <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4" style="width: 50%;">
+        <div class="row mt-4">
+            <div class="col-2 text-right p-0">
+                <label for="descricao_documento">Descrição do Doc.:</label>
+            </div>
+            <div class="col-10">
+                <input type="text" class="form-control" id="descricao_documento">
+            </div>
+        </div>
+        <div class="row mt-4">
+            <div class="col-2 text-right p-0">
+                <label for="descricao_area">Descrição da Área:</label>
+            </div>
+            <div class="col-10">
+                <input type="text" class="form-control" id="descricao_area">
+            </div>
+        </div>
+        <div class="row mt-4">
+            <div class="col-2 text-right p-0">
+                <label for="diagrama_funcional">Diagrama Func.:</label>
+            </div>
+            <div class="col-10">
+                <input type="text" class="form-control" id="diagrama_funcional">
+            </div>
+        </div>
+    </div>
+    </div>
+    </div>
+    <!-------------------- FIM CORPO ABA CABEÇALHO -------------------->
+
+
+
+
+
+
 
     <!-------------------- INICIO CORPO ABA ACESSÓRIO -------------------->
     <div class="tab-pane fade" id="nav-acess" role="tabpanel" aria-labelledby="nav-acess-tab">
@@ -194,6 +293,8 @@
     <!-------------------- FIM BOTÃO ENVIAR ACESSÓRIO -------------------->
     </div>
     <!-------------------- FIM CORPO ABA ACESSÓRIO-------------------->
+
+
 
 
 
@@ -374,7 +475,6 @@
         </div>
 
     </div>
-
     <!-------------------- FIM DROPZONE EQUIPAMENTO DWG -------------------->
 
 
@@ -400,7 +500,7 @@
 
 
 
-    <!-------------------- INICIO BOTÃO SALVAR EQUIPAMENTO-------------------->
+    <!-------------------- INICIO BOTÃO SALVAR EQUIPAMENTO -------------------->
     <div class="container-fluid d-flex justify-content-center">
         <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
             <div class="col-12 mt-2 d-flex justify-content-end my-2">
@@ -417,7 +517,7 @@
 
 
 
-    <!-------------------- INICIO CORPO ABA DROPDOWN TEMPLATES -------------------->
+    <!-------------------- INICIO CORPO ABA FOLHA -------------------->
     <div class="tab-pane fade" id="FOLHA" role="tabpanel" aria-labelledby="nav-templates-tab">
     <div class="container-fluid d-flex justify-content-center">
 
@@ -474,6 +574,7 @@
             <div class="row d-flex justify-content-center mt-2">
                 <h5>CHECK-LIST TEMPLATES</h5>
             </div>
+
                 {% for id_pk_os, name_templete in lista_names_templates%}
                     <li onclick="PreencheImgDwg('{{id_pk_os}}', 'template'); $('#exampleModal').modal('show');" class="list-group-item-hover rounded-4  bg-white border d-flex justify-content-between align-items-center p-2">
                         {{name_templete}}
@@ -497,52 +598,254 @@
         </div>
     </div>
     <!-------------------- FIM BOTÃO SALVAR TEMPLATES -------------------->
-    <!-------------------- FIM CORPO ABA DROPDOWN TEMPLATES------------------------>
     </div>
+     <!-------------------- FIM CORPO ABA FOLHA -------------------->
 
 
 
-        <!-------------------- INICIO CORPO ABA CAPA------------------------>
+
+
+        <!-------------------- INICIO CORPO ABA CAPA--------------------------------------------------------------------------------------------->
         <div class="tab-pane fade" id="CAPA" role="tabpanel" aria-labelledby="nav-templates-tab">
-        <div class="container-fluid d-flex justify-content-center">
-        <!-------------------- INICIO DROPDOWN CAPA -------------------->
+
+        <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO DROPZONE CAPA -------------------->
         <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center">
-            CAPA
+            <div class="col-12 text-center">
+                <label class="objte col-lg-12 col-form-label" for="sinais-nome-os">
+                    <h5> Capa </h5>
+                </label>
+            <div class="col-7 card_dropzone_blue text-center" id="capa_dwg">
+            <div class="file-dropzone">
+                <span class="font-italic text-primary">Arraste e solte um arquivo (*.DWG) por vez</span><br>
+                <span class="font-italic text-primary">ou clique em importar para fazer o upload.</span><br>
+                <label class="mt-2 btn btn-primary rounded-pill text-white w-100">
+                    <input accept=".dwg" class="hidden" type="file" id="arquivo_capa_sup_band_5" onchange="DropRelatPdms('uploaded-file-5', this.id, 'FileCapa', false, null)"/>
+                    Importar DWG
+                </label>
+                <div id="uploaded-file-5" class="uploaded-file mt-10"></div>
+            </div>
+            </div>
+            </div>
         </div>
-        </div>
-        </div>
+        </div> <!-------------------- FIM DROPZONE CAPA -------------------->
 
 
-        <!-------------------- INICIO CORPO ABA INDICE------------------------>
+        <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO POSIÇÃO CAPA -------------------->
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
+            <div class="col-12 mt-2 d-flex justify-content-end my-2">
+               posicao
+            </div>
+        </div>
+        </div> <!-------------------- FIM POSIÇÃO CAPA -------------------->
+
+
+        <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO CHECKLIST CAPA -------------------->
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
+
+            <div class="row d-flex justify-content-center mt-2">
+                <h5>CHECK-LIST CAPA</h5>
+            </div>
+                {% for id_pk_os, name_templete in lista_names_templates_geral%}
+                    {% if name_templete == 'CAPA'%}
+                    <li onclick="PreencheImgDwg('{{id_pk_os}}', 'capa'); $('#exampleModal').modal('show');" class="list-group-item-hover rounded-4  bg-white border d-flex justify-content-between align-items-center p-2">
+                        {{name_templete}}
+                        <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button" onclick="event.stopPropagation(); DeleteTempleteOs(this, '{{id_pk_os}}')">
+                            <i class="fas fa-times-circle fa-lg"></i>
+                        </button>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+        </div>
+        </div> <!-------------------- FIM CHECKLIST CAPA -------------------->
+
+
+        <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO BOTÃO CAPA -------------------->
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
+            <div class="col-12 mt-2 d-flex justify-content-end my-2">
+                <button type="button" class="btn btn-success w-100" onclick="UpdateTemplates('CAPA')" style="margin-top: 20px;">Salvar</button>
+            </div>
+        </div>
+        </div> <!-------------------- FIM BOTÃO CAPA -------------------->
+        </div>
+        <!-------------------- FIM CORPO ABA CAPA--------------------------------------------------------------------------------------------->
+
+
+
+
+
+        <!-------------------- INICIO CORPO ABA ÍNDICE ---------------------------------------------------------------------------------------->
         <div class="tab-pane fade" id="INDICE" role="tabpanel" aria-labelledby="nav-templates-tab">
-        <div class="container-fluid d-flex justify-content-center">
-        <!-------------------- INICIO DROPDOWN INDICE -------------------->
+
+        <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO DROPZONE ÍNDICE -------------------->
         <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center">
-            INDICE
+            <div class="col-12 text-center">
+                <label class="objte col-lg-12 col-form-label">
+                    <h5> Índice </h5>
+                </label>
+            <div class="col-7 card_dropzone_blue text-center" id="indice_dwg">
+            <div class="file-dropzone">
+                <span class="font-italic text-primary">Arraste e solte um arquivo (*.DWG) por vez</span><br>
+                <span class="font-italic text-primary">ou clique em importar para fazer o upload.</span><br>
+                <label class="mt-2 btn btn-primary rounded-pill text-white w-100">
+                    <input accept=".dwg" class="hidden" type="file" id="arquivo_capa_sup_band_6" onchange="DropRelatPdms('uploaded-file-6', this.id, 'FileIndice', false, null)"/>
+                    Importar DWG
+                </label>
+                <div id="uploaded-file-6" class="uploaded-file mt-10"></div>
+            </div>
+            </div>
+            </div>
         </div>
-        </div>
-        </div>
+        </div> <!-------------------- FIM DROPZONE ÍNDICE -------------------->
 
 
-        <!-------------------- INICIO CORPO ABA INDICE------------------------>
+        <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO CHECKLIST ÍNDICE -------------------->
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
+
+
+                <div class="row d-flex justify-content-center mt-2">
+                    <h5>CHECK-LIST ÍNDICE</h5>
+                </div>
+                {% for id_pk_os, name_templete in lista_names_templates_geral%}
+                    {% if name_templete == 'ÍNDICE'%}
+                    <li onclick="PreencheImgDwg('{{id_pk_os}}', 'indice'); $('#exampleModal').modal('show');" class="list-group-item-hover rounded-4  bg-white border d-flex justify-content-between align-items-center p-2">
+                        {{name_templete}}
+                        <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button" onclick="event.stopPropagation(); DeleteTempleteOs(this, '{{id_pk_os}}')">
+                            <i class="fas fa-times-circle fa-lg"></i>
+                        </button>
+                    </li>
+                    {% endif%}
+                {% endfor %}
+
+        </div>
+        </div> <!-------------------- FIM CHECKLIST ÍNDICE -------------------->
+
+
+        <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO BOTÃO SALVAR ÍNDICE -------------------->
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center">
+            <div class="col-12 mt-2 d-flex justify-content-end my-2">
+                <button type="button" class="btn btn-success w-100" onclick="UpdateTemplates('INDICE')" style="margin-top: 20px;">Salvar</button>
+            </div>
+        </div>
+        </div> <!-------------------- FIM BOTÃO SALVAR ÍNDICE -------------------->
+        </div>
+        <!-------------------- FIM CORPO ABA ÍNDICE---------------------------------------------------------------------------------------->
+
+
+
+
+
+        <!-------------------- INICIO CORPO ABA LOGO A1 ------------------------------------------------------------------------------------>
         <div class="tab-pane fade" id="LOGOA1" role="tabpanel" aria-labelledby="nav-templates-tab">
-        <div class="container-fluid d-flex justify-content-center">
-        <!-------------------- INICIO DROPDOWN INDICE -------------------->
-        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center">
-            LOGO A1
-        </div>
-        </div>
-        </div>
 
-        <!-------------------- INICIO CORPO ABA INDICE------------------------>
-        <div class="tab-pane fade" id="LOGOCLIENTE" role="tabpanel" aria-labelledby="nav-templates-tab">
-        <div class="container-fluid d-flex justify-content-center">
-        <!-------------------- INICIO DROPDOWN INDICE -------------------->
+        <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO DROPZONE LOGO A1 --------------------------->
         <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center">
-            LOGO  CLIENTE
+            <div class="col-12 text-center">
+                <label class="objte col-lg-12 col-form-label">
+                    <h5> Logo A1 </h5>
+                </label>
+            <div class="col-7 card_dropzone_blue text-center" id="logoa1_dwg">
+            <div class="file-dropzone">
+                <span class="font-italic text-primary">Arraste e solte um arquivo (*.DWG) por vez</span><br>
+                <span class="font-italic text-primary">ou clique em importar para fazer o upload.</span><br>
+                <label class="mt-2 btn btn-primary rounded-pill text-white w-100">
+                    <input accept=".dwg" class="hidden" type="file" id="arquivo_capa_sup_band_7" onchange="DropRelatPdms('uploaded-file-7', this.id, 'FileLogoa1', false, null)"/>
+                    Importar DWG
+                </label>
+                <div id="uploaded-file-7" class="uploaded-file mt-10"></div>
+            </div>
+            </div>
+            </div>
         </div>
+        </div> <!-------------------- FIM DROPZONE LOGO A1 --------------------------->
+
+        <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO CHECKLIST LOGO A1 -------------------->
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
+
+            <div class="row d-flex justify-content-center mt-2">
+                    <h5>CHECK-LIST ÍNDICE</h5>
+                </div>
+                {% for id_pk_os, name_templete in lista_names_templates_geral%}
+                    {% if name_templete == 'LOGO A1'%}
+                    <li onclick="PreencheImgDwg('{{id_pk_os}}', 'indice'); $('#exampleModal').modal('show');" class="list-group-item-hover rounded-4  bg-white border d-flex justify-content-between align-items-center p-2">
+                        {{name_templete}}
+                        <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button" onclick="event.stopPropagation(); DeleteTempleteOs(this, '{{id_pk_os}}')">
+                            <i class="fas fa-times-circle fa-lg"></i>
+                        </button>
+                    </li>
+                    {% endif%}
+                {% endfor %}
+
         </div>
+        </div> <!-------------------- FIM CHECKLIST LOGO A1 -------------------->
+
+        <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO BOTÃO SALVAR LOGO A1 -------------------->
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center">
+            <div class="col-12 mt-2 d-flex justify-content-end my-2">
+                <button type="button" class="btn btn-success w-100" onclick="UpdateTemplates('LOGO A1')" style="margin-top: 20px;">Salvar</button>
+            </div>
         </div>
+        </div> <!-------------------- FIM BOTÃO SALVAR LOGO A1 -------------------->
+        </div>
+        <!-------------------- FIM CORPO ABA LOGO A1 --------------------------------------------------------------------------------------->
+
+
+
+
+        <!-------------------- INICIO CORPO ABA LOGO CLIENTE --------------------------------------------------------------------------------------->
+        <div class="tab-pane fade" id="LOGOCLIENTE" role="tabpanel" aria-labelledby="nav-templates-tab">
+
+        <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO DROPZONE LOGO CLIENTE ----------------------------->
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center">
+            <div class="col-12 text-center">
+                <label class="objte col-lg-12 col-form-label">
+                    <h5> Logo Cliente </h5>
+                </label>
+            <div class="col-7 card_dropzone_blue text-center" id="logocliente_dwg">
+            <div class="file-dropzone">
+                <span class="font-italic text-primary">Arraste e solte um arquivo (*.DWG) por vez</span><br>
+                <span class="font-italic text-primary">ou clique em importar para fazer o upload.</span><br>
+                <label class="mt-2 btn btn-primary rounded-pill text-white w-100">
+                    <input accept=".dwg" class="hidden" type="file" id="arquivo_capa_sup_band_8" onchange="DropRelatPdms('uploaded-file-8', this.id, 'FileCliente', false, null)"/>
+                    Importar DWG
+                </label>
+                <div id="uploaded-file-8" class="uploaded-file mt-10"></div>
+            </div>
+            </div>
+            </div>
+        </div>
+        </div> <!-------------------- INICIO DROPZONE LOGO CLIENTE --------------------------------->
+
+
+        <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO CHECKLIST LOGO CLIENTE -------------------->
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
+
+            <div class="row d-flex justify-content-center mt-2">
+                    <h5>CHECK-LIST LOGO CLIENTE</h5>
+                </div>
+                {% for id_pk_os, name_templete in lista_names_templates_geral%}
+                    {% if name_templete == 'LOGO CLIENTE'%}
+                    <li onclick="PreencheImgDwg('{{id_pk_os}}', 'indice'); $('#exampleModal').modal('show');" class="list-group-item-hover rounded-4  bg-white border d-flex justify-content-between align-items-center p-2">
+                        {{name_templete}}
+                        <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button" onclick="event.stopPropagation(); DeleteTempleteOs(this, '{{id_pk_os}}')">
+                            <i class="fas fa-times-circle fa-lg"></i>
+                        </button>
+                    </li>
+                    {% endif%}
+                {% endfor %}
+
+        </div>
+        </div> <!-------------------- FIM CHECKLIST LOGO CLIENTE -------------------->
+
+        <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO BOTÃO SALVAR LOGO CLIENTE -------------------->
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center">
+            <div class="col-12 mt-2 d-flex justify-content-end my-2">
+                <button type="button" class="btn btn-success w-100" onclick="UpdateTemplates('LOGO CLIENTE')" style="margin-top: 20px;">Salvar</button>
+            </div>
+        </div>
+        </div> <!-------------------- FIM BOTÃO SALVAR LOGO CLIENTE -------------------->
+        </div>
+        <!-------------------- FIM CORPO ABA LOGO CLIENTE --------------------------------------------------------------------------------------->
+
 </div>
 {% include './ModalDadosDocumento.html' %}
 {% include './ModalLoadCelery.html' %}
