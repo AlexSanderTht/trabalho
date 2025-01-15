@@ -46,7 +46,7 @@ def funcao_gera_diagram_interligacao(os_p_num, sub_area_nome, rev_lc_origem, dic
         os_p_num → String do código da ordem de serviço. (String)
         sub_area_nome → String do código da área. (String)
         rev_lc_origem → String do código do painel de alimentação/origem ou CCM. (String)
-        dict_cabecalho → ?
+        dict_calbecalho → ?
 
     Returns:
         dict_diagrama → Dicionário geral para o processamento no AUTOCAD.
@@ -1506,8 +1506,17 @@ def funcao_paineis_tensao_diferente(os, sub_area_nome, rev_lc_origem, dict_cabec
             dict_aux[tag_painel_destino]['TRAFO_PAINEL'].update(aux_formacao_motor(os_id, tag_painel_destino, maior_rev, 'ALIMENTAÇÃO DE PAINÉIS'))
             dict_aux[tag_painel_destino]['TRAFO_PAINEL'].update(aux_formacao_motor(os_id, tag_trafo, maior_rev, 'ATERRAMENTO'))
             dict_aux[tag_painel_destino]['PAINEL_TRAFO_COMPARTILHADO'].update(aux_formacao_motor(os_id, tag_trafo, maior_rev, 'ALIMENTAÇÃO DE TRANSFORMADORES'))
-
+            TESTE = function_search_funcao_dest_os(tag_painel_destino, os_id)
             #dict_tipo_partida[equip_partida].update(aux_formacao_motor(os_id, tag_motor, maior_rev, 'ALIMENTAÇÃO MOTORES'))
+
+
+            ##########
+            dict_aux[tag_painel_destino]['TESTE'] = {}
+            dict_aux[tag_painel_destino]['TESTE'].update(aux_formacao_motor(os_id, tag_painel_destino, maior_rev, 'ALIMENTAÇÃO DE PAINÉIS'))
+            dict_aux[tag_painel_destino]['TESTE'].update(aux_formacao_motor(os_id, tag_trafo, maior_rev, 'ATERRAMENTO'))
+            dict_aux[tag_painel_destino]['TESTE'].update(aux_formacao_motor(os_id, tag_trafo, maior_rev, 'ALIMENTAÇÃO DE TRANSFORMADORES'))
+            ##########
+
 
             #dict_aux[tag_painel_destino].update(aux_gera_dicionario_painel_carga_e_alimentador(os_id, maior_rev, rev_lc_origem, tag_painel_destino,'ALIMENTAÇÃO DE PAINÉIS'))
             #dict_aux[tag_painel_destino].update(aux_gera_dicionario_legenda_diagrama(os_id, tag_painel_destino, rev_lc_origem, maior_rev, dict_cabecalho))
@@ -1982,6 +1991,13 @@ def function_context_painel_acess(request_acessorio):
     lista_context_templates = function_check_list_templates(ordem_servico)
     lista_context_templates_nomes = function_search_name_templates_standard(ordem_servico)
     # ----------------------------- FIM ABA TEMPLATES -----------------------------------------
+
+    # ----------------------------- INICIO ABA CAPA/ÍNDICE/LOGO A1/LOGO CLIENTE --------------
+    lista_context_templates_geral = function_check_list_templates_geral(ordem_servico)
+    # ----------------------------- FIM ABA CAPA/ÍNDICE/LOGO A1/LOGO CLIENTE -----------------
+
+
+
     return (lista_context_acess_std,
             lista_context_acess_os,
             lista_context_match_acess,
@@ -1991,7 +2007,8 @@ def function_context_painel_acess(request_acessorio):
             lista_context_sinal_names,
             lista_context_sinal,
             lista_context_templates,
-            lista_context_templates_nomes)
+            lista_context_templates_nomes,
+            lista_context_templates_geral)
 
 # Função que retorna os nomes padrão para inserção de acessórios funcionar.
 def function_search_name_acess_standard():
@@ -2082,6 +2099,10 @@ def function_search_funcao_os_sinal(ordem_servico):
 def function_search_name_templates_standard(ordem_servico):
     lista_template_padrao = [(celula.pk, celula.tb_template_name_std) for celula in TbTemplatesNamesDiStandard.objects.all()]
     return lista_template_padrao
+
+
+
+
 
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -2339,6 +2360,13 @@ def function_warning_msg(list_info_fields, tipo):
         for i, obj in enumerate(list_info_fields):
             if not obj:
                 list_warnings.append(list_warnings_std_template[i])
+
+    elif tipo in ['capa']:
+        list_warnings_std_template = ['Faltou inserir o arquivo capa;\n']
+        for i, obj in enumerate(list_info_fields):
+            if not obj:
+                list_warnings.append(list_warnings_std_template[i])
+
     return list_warnings
 
 # Função que salva o dwg do acessório em uma pasta específica da ordem de serviço.
@@ -2467,16 +2495,27 @@ def function_search_funcao_dest_os(motor_tag, os):
     Returns:
         lista_funcao_geral → Lista com as funções. (LISTA)
     """
-    qs_equip_eletric = TbEquipEletric.objects.get(tb_eq_ele_tag=motor_tag, tb_eq_ele_id_os_p=os).pk
-    qs_ligacao = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=qs_equip_eletric)
-    lista_ligacao = [celula.tb_lig_id_fos.pk for celula in qs_ligacao]
-    qs_funcao_os = TbFuncaoOs.objects.filter(tb_fos_id__in=lista_ligacao)
-    lista_funcao_os = [celula.tb_fos_id_fg.pk for celula in qs_funcao_os]
-    qs_funcao_geral = TbFuncaoGeral.objects.filter(tb_fg_id__in=lista_funcao_os)
-    lista_funcao_geral = [celula.tb_fg_nome for celula in qs_funcao_geral]
+    try:
+        qs_equip_eletric = TbEquipEletric.objects.get(tb_eq_ele_tag=motor_tag, tb_eq_ele_id_os_p=os).pk
+        qs_ligacao = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=qs_equip_eletric)
+        lista_ligacao = [celula.tb_lig_id_fos.pk for celula in qs_ligacao]
+        qs_funcao_os = TbFuncaoOs.objects.filter(tb_fos_id__in=lista_ligacao)
+        lista_funcao_os = [celula.tb_fos_id_fg.pk for celula in qs_funcao_os]
+        qs_funcao_geral = TbFuncaoGeral.objects.filter(tb_fg_id__in=lista_funcao_os)
+        lista_funcao_geral = [celula.tb_fg_nome for celula in qs_funcao_geral]
 
-    return lista_funcao_geral
 
+        # ~~~~~~~~ Verifica se há um trafo entre origem e destino.
+        qs_rev_lista_cabos = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino=motor_tag)
+        lista_rev_lc_origem = [celula.tb_rev_lc_origem for celula in qs_rev_lista_cabos]
+        qs_equip_eletric = TbEquipEletric.objects.filter(tb_eq_ele_tag__in=lista_rev_lc_origem)
+        lista_tipo = [celula.tb_eq_ele_tipo for celula in qs_equip_eletric]
+        lista_tipo = list(set(lista_tipo))
+        if lista_tipo[0] in ['TR']:
+            print('ok')
+        return lista_funcao_geral
+    except Exception as e:
+        print(e)
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 def function_check_list_acess(ordem_servico):
@@ -2530,6 +2569,17 @@ def function_check_list_templates(ordem_servico):
         return lista_nomes_templetes_os
     except Exception as e:
         print(e)
+
+def function_check_list_templates_geral(ordem_servico):
+    try:
+        id_os = TbOsProjeto.objects.get(tb_os_p_num=ordem_servico).tb_os_p_id
+        qs_temp_geral = TbTempletesGeralDiOs.objects.filter(tb_temp_geral_di_os_id_os_p=id_os)
+        lista_nomes_templetes_geral_os = [(celula.pk, celula.tb_temp_geral_di_tipo) for celula in qs_temp_geral]
+        return lista_nomes_templetes_geral_os
+
+    except Exception as e:
+        print(e)
+
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 def function_call_img_dwg(request_img):
     """
@@ -2554,6 +2604,10 @@ def function_call_img_dwg(request_img):
         elif tipo == 'template':
             dir_img = TbTempletesDiNamesOs.objects.get(tb_templete_name_os_id=pk_img).tb_templete_name_os_path + '.jpg'
             file = open(dir_img, 'rb')
+        else:
+            dir_img = TbTempletesGeralDiOs.objects.get(tb_temp_geral_di_os_id=pk_img).tb_temp_geral_di_os_path + '.jpg'
+            file = open(dir_img, 'rb')
+
         dwg_acess_base64 = base64.b64encode(file.read()).decode()
         return  dwg_acess_base64
     except Exception as e:
@@ -2590,3 +2644,66 @@ def function_find_tip_partida_nome(name_std, os):
         return chave_partida
     except Exception as e:
         print(e)
+
+
+def function_update_template_geral_dwg(request_temp_geral):
+    """
+           Função que cadastra o DWG.
+           Args:
+               request_template → Request do front. Informações pertinentes:
+                   * Nome adicionado na os.
+                   * Valor da os.
+           Returns:
+               Retorno para o front mensagem apropriada.
+           """
+    try:
+
+
+        os = json.loads(request_temp_geral.POST.get('OS'))
+        tipo_temp = json.loads(request_temp_geral.POST.get('TIPO_CAPA'))
+        tipo_file_geral = function_tipo_file_geral(tipo_temp)
+        obj_id_os = TbOsProjeto.objects.get(tb_os_p_num=os)
+        file_dwg = upload(request_temp_geral.FILES.get(tipo_file_geral))
+        list_fill_fields = function_warning_msg([file_dwg], 'capa')
+        if not len(list_fill_fields):
+            try:
+                qs_verify = TbTempletesGeralDiOs.objects.get(tb_temp_geral_di_os_id_os_p=obj_id_os,
+                                                             tb_temp_geral_di_tipo=tipo_temp)
+            except:
+                qs_verify = 0
+
+            way_block_template = f'{way_dwg_block_acess_equip_sinal}{os}\\{tipo_temp}'
+
+            if qs_verify:
+                qs_verify.tb_temp_geral_di_os_id_os_p = obj_id_os
+                qs_verify.tb_temp_geral_di_tipo = tipo_temp
+                qs_verify.tb_temp_geral_di_os_path = way_block_template
+                qs_verify.save()
+
+            else:
+                TbTempletesGeralDiOs(tb_temp_geral_di_os_id_os_p=obj_id_os,
+                                     tb_temp_geral_di_tipo=tipo_temp,
+                                     tb_temp_geral_di_os_path=way_block_template,
+                                     ).save()
+
+                qs_verify = TbTempletesGeralDiOs.objects.get(tb_temp_geral_di_os_id_os_p=obj_id_os,
+                                                             tb_temp_geral_di_tipo=tipo_temp)
+            way_dwg = way_dwg_block_acess_equip_sinal + os
+            function_save_dir_os_dwg(file_dwg, os, tipo_temp, way_dwg)
+            convert_dwg_for_img([qs_verify.tb_temp_geral_di_os_path + '.dwg'])
+        return list_fill_fields
+    except Exception as e:
+        print(e)
+
+def function_tipo_file_geral(tipo_file_geral):
+
+    if tipo_file_geral == 'CAPA':
+        nome_file = 'FileCapa'
+    elif tipo_file_geral == 'INDICE':
+        nome_file = 'FileIndice'
+    elif tipo_file_geral == 'LOGO A1':
+        nome_file = 'FileLogoa1'
+    elif tipo_file_geral == 'LOGO CLIENTE':
+        nome_file = 'FileCliente'
+
+    return nome_file

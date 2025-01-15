@@ -250,6 +250,45 @@ function UpdateAndSendDwgTemplate(){
             }
         })
 }
+
+function UpdateTemplates(tipo){
+
+        debugger;
+        formFileDin.append('OS', JSON.stringify(getCookie('OS')))
+        formFileDin.append('TIPO_CAPA', JSON.stringify(tipo))
+        const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value
+
+        $.ajax({
+            type: "POST",
+            url: "/app/eletrica/a1pro/PainelTemplateGeral/",
+
+            headers:{'X-CSRFToken':csrf},
+            dataType: "json",
+            data: formFileDin,
+            processData: false,
+            contentType: false,
+            success: function (data) {
+                console.log(data);
+                if(data['STATUS'].length === 0){
+                    debugger;
+                    swalAlert_DOC(false, 'Arquivo .DWG do acessório salvo com sucesso!', 'success', false)
+                }
+                else{
+                    swalAlert(false, `${data['STATUS']}`, 'warning', false)
+                }
+            }
+        })
+
+
+
+
+
+
+
+
+}
+
+
 /* ------------------------------------------------ PAINEL TEMPLATES ------------------------------------------------ */
 
 
@@ -347,7 +386,10 @@ function ReturnParamsDropFilesInDropzoneInterligacaoPainel(){
         'acessorio_dwg': {'id_input': 'uploaded-file-1', 'key_form_data': 'FileAcessorio', 'xlsx': false},
         'sistema_tipo_dwg': {'id_input': 'uploaded-file-2', 'key_form_data': 'FileEquip', 'xlsx':false},
         'sinal_dwg': {'id_input': 'uploaded-file-3', 'key_form_data': 'FileSinal', 'xlsx':false},
-        'templete_dwg': {'id_input': 'uploaded-file-4', 'key_form_data': 'FileTemplate', 'xlsx':false}
+        'templete_dwg': {'id_input': 'uploaded-file-4', 'key_form_data': 'FileTemplate', 'xlsx':false},
+        'capa_dwg': {'id_input': 'uploaded-file-5', 'key_form_data': 'FileCapa', 'xlsx':false},
+        'indice_dwg': {'id_input': 'uploaded-file-6', 'key_form_data': 'FileIndice', 'xlsx':false},
+        'logoa1_dwg': {'id_input': 'uploaded-file-7', 'key_form_data': 'FileLogoa1', 'xlsx':false}
     }
 }
 
@@ -365,7 +407,6 @@ function PreencheImgDwg(pk, tipo){
             document.getElementById('img_dwg_template').src = `data:image/png;base64,${data['img']}`
         }
     });
-
 }
 
 $(document).on('click', '.dropdown-menu a', function (e) {

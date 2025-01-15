@@ -25,7 +25,7 @@ from .defines_tipicos import *
 #                                               PROCESSAMENTO DWG
 # **********************************************************************************************************************
 @shared_task(bind=True, name='eletrica.funcao_dwg_diagram_inter')
-def funcao_dwg_diagram_inter(self, painel_origem, os_str, dict_diagrama, path_to_save, log_error_dict, file_capa, file_indice, file_logo_a1, file_logo_cliente, debug=False):
+def funcao_dwg_diagram_inter(self, os_str, dict_diagrama, path_to_save, log_error_dict, file_capa, file_indice, file_logo_a1, file_logo_cliente, debug=True):
     """
     Função que insere os dados do diagrama de interligação.
     Args:
@@ -195,7 +195,8 @@ def aux_cad_insere_blocos_acessorios_motores(os_str, modelspace, dict_equip):
                     modelspace.InsertBlock(insertion_point, way_bloco_quadrado_ref, 1.0, 1.0, 1.0, 0.0)
                     sleep(0.5)
                 except Exception as e:
-                    dicionario_erros[destino_atual].append(f'Problema ao inserir o quadrado em torno do motor.\n Código erro: {e}')
+                    #dicionario_erros[destino_atual].append(f'Problema ao inserir o quadrado em torno do motor.\n Código erro: {e}')
+                    print()
                 sleep(0.5)
                 if 'ENCODER' in dict_equip:
                     try:
@@ -204,7 +205,8 @@ def aux_cad_insere_blocos_acessorios_motores(os_str, modelspace, dict_equip):
                         block_encoder = modelspace.InsertBlock(insertion_point, path_os_bloco, 1.0, 1.0, 1.0, 0.0)
                         sleep(0.5)
                     except Exception as e:
-                            dicionario_erros[destino_atual].append(f'Problema ao inserir bloco do ENCODER.\n Código erro: {e}')
+                        #dicionario_erros[destino_atual].append(f'Problema ao inserir bloco do ENCODER.\n Código erro: {e}')
+                        print()
                     aux_cad_preenche_campos_bloco(dict_equip[acess], block_encoder)
                     y_borne = y_coord
                     y_coord -= y_delta
@@ -216,7 +218,8 @@ def aux_cad_insere_blocos_acessorios_motores(os_str, modelspace, dict_equip):
                     block_ref = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
                     sleep(0.5)
                 except Exception as e:
-                    dicionario_erros[destino_atual].append(f'Problema ao inserir bloco do {acess}.\n Código erro: {e}')
+                    #dicionario_erros[destino_atual].append(f'Problema ao inserir bloco do {acess}.\n Código erro: {e}')
+                    print()
                 aux_cad_preenche_campos_bloco(dict_equip[acess], block_ref)
                 y_borne = y_coord
                 y_coord -= y_delta
