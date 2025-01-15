@@ -75,8 +75,8 @@
 
                                                     <div class="form-group">
                                                         <div class="form-check mb-4 pl-0">
-                                                            <input type="checkbox" name="atribuir" value="True" id="atributo">
-                                                            <label class="form-check-label" for="atributo">Atribuir à todas funções</label>
+                                                            <input type="checkbox" name="atribuir" value="True" id="atribui_todas_funcoes">
+                                                            <label class="form-check-label" for="atribui_todas_funcoes">Atribuir à todas funções</label>
                                                         </div>
                                                     </div>
 
@@ -578,6 +578,7 @@
 
     // --------------------- Função trata input de códigos de cabos de alimentação ---------------------//
     function SalvaCodigoCabos(){
+        let atribui_funcs_check = document.getElementById("atribui_todas_funcoes").checked ? 1: 0
         let funcao = document.getElementById('funcao_os').selectedOptions[0].id
         let unipolar = document.getElementById('cabo_unipolar').value;
         let bipolar = document.getElementById('cabo_bipolar').value;
@@ -608,6 +609,7 @@
                 'cabo_tetrapolar': tetrapolar,
                 'cabo_pentapolar': pentapolar,
                 'cabo_shield': shield,
+                'atribui_funcs_check': atribui_funcs_check,
             }
              POSTCodAlimentacao(data_dict)
         }else {

@@ -4684,11 +4684,44 @@ def del_cabos_neutros_terras_not_use_in_cabos_lig(new_quant_neutro, neutro_or_te
     return news_tags_in_lig
 
 
+def salva_codigos_alimentacao_a1mat(num_os, funcao_OS, UNIPOLAR, BIPOLAR, TRIPOLAR, TETRAPOLAR, PENTAPOLAR, SHIELD, all_func=False):
+    """
+    Função para cadastrar codigos do a1mat a partir da FunçãoOs, a função pode cadastrar em apenas uma função ou em todas
+    a partir da variável all_funcs
+    :param num_os: str() -> número da string
+    :param funcao_OS: int() -> id
+    :param UNIPOLAR:
+    :param BIPOLAR:
+    :param TRIPOLAR:
+    :param TETRAPOLAR:
+    :param PENTAPOLAR:
+    :param SHIELD:
+    :param all_func:
+    :return:
+    """
+    if not all_func:
+        objfunc_a1 = TbFuncaoOs.objects.get(tb_fos_id_fg=funcao_OS,
+                                            tb_fos_id_os=num_os)
+        create_importacao_cabo_codigo(objfunc_a1, UNIPOLAR, BIPOLAR, TRIPOLAR, TETRAPOLAR, PENTAPOLAR, SHIELD)
+    else:
+        list_funcs_os = TbFuncaoOs.objects.filter(tb_fos_id_os=num_os)
+        for func_os in list_funcs_os:
+            create_importacao_cabo_codigo(func_os, UNIPOLAR, BIPOLAR, TRIPOLAR, TETRAPOLAR, PENTAPOLAR, SHIELD)
 
-def salva_codigos_alimentacao_a1mat(ctrl, num_os, funcao_OS, UNIPOLAR, BIPOLAR, TRIPOLAR, TETRAPOLAR, PENTAPOLAR, SHIELD):
-    objfunc_a1 = TbFuncaoOs.objects.get(tb_fos_id_fg=funcao_OS,
-                                        tb_fos_id_os=num_os)
-    obj = TbImportacaoCaboCodigo.objects.filter(tb_imp_cod_id_fos=objfunc_a1.tb_fos_id)
+
+def create_importacao_cabo_codigo(obj_func_os: TbFuncaoOs, UNIPOLAR, BIPOLAR, TRIPOLAR, TETRAPOLAR, PENTAPOLAR, SHIELD):
+    """
+    Função para cadastrar codigos do a1mat a partir da FunçãoOs
+    :param obj_func_os: obj() -> objeto de TbFuncaoOs
+    :param UNIPOLAR: str() -> código para cabos unipolares
+    :param BIPOLAR: str() -> código para cabos bipolar
+    :param TRIPOLAR: str() -> código para cabos tripolar
+    :param TETRAPOLAR: str() -> código para cabos tetrapolar
+    :param PENTAPOLAR: str() -> código para cabos pentapolar
+    :param SHIELD: str() -> código para cabos shield
+    :return: None
+    """
+    obj = TbImportacaoCaboCodigo.objects.filter(tb_imp_cod_id_fos=obj_func_os.tb_fos_id)
 
     if obj.exists():
         obj = obj[0]
@@ -4699,11 +4732,9 @@ def salva_codigos_alimentacao_a1mat(ctrl, num_os, funcao_OS, UNIPOLAR, BIPOLAR, 
         obj.tb_imp_cod_pentapolar = PENTAPOLAR
         obj.tb_imp_cod_shield = SHIELD
         obj.save()
-        if ctrl == 0:
-            return {'success': 'Códigos atualizados'}
     else:
         obj = TbImportacaoCaboCodigo(
-            tb_imp_cod_id_fos=objfunc_a1,
+            tb_imp_cod_id_fos=obj_func_os,
             tb_imp_cod_unipolar=UNIPOLAR,
             tb_imp_cod_bipolar=BIPOLAR,
             tb_imp_cod_tripolar=TRIPOLAR,
@@ -4711,8 +4742,6 @@ def salva_codigos_alimentacao_a1mat(ctrl, num_os, funcao_OS, UNIPOLAR, BIPOLAR, 
             tb_imp_cod_pentapolar=PENTAPOLAR,
             tb_imp_cod_shield=SHIELD)
         obj.save()
-        if ctrl == 0:
-            return {'success': 'Códigos cadastrados'}
 
 
 def salva_codigos_sinais_a1mat(ctrl, os_num, id_sinal, cod_sinal):
@@ -4896,7 +4925,7 @@ def percorre_excel_e_trata_dados(self, os_num, file, debug=False):
                                 else:
                                     list_material_not_exists = TbMaterial.objects.filter(material_code__istartswith=row[item])
                                     if not list_material_not_exists:
-                                        list_item += [row[item] + ' - Código não encontrados no banco de materiais']
+                                        list_item += ["'FUNCAO'->" + row[item] + ' - Código não encontrados no banco de materiais']
 
                 # Caso encontre erros retorna as respectivas linhas
                 if list_item:
@@ -4910,9 +4939,9 @@ def percorre_excel_e_trata_dados(self, os_num, file, debug=False):
 
                     # Cadastra dados no banco através da função abaixo
                     for index, row in df_alimentacao.iterrows():
-                        salva_codigos_alimentacao_a1mat(1, os_num, row['id_funcao'], row['UNIPOLAR'],
+                        salva_codigos_alimentacao_a1mat(os_num, row['id_funcao'], row['UNIPOLAR'],
                                                         row['BIPOLAR'],
-                                                        row['TRIPOLAR'], row['TETRAPOLAR'], row['PENTAPOLAR'])
+                                                        row['TRIPOLAR'], row['TETRAPOLAR'], row['PENTAPOLAR'], row['SHIELD'])
                     success_item += ['Alimentação cadastradas com sucesso!']
 
         if not df_sinais.empty:
@@ -4945,12 +4974,12 @@ def percorre_excel_e_trata_dados(self, os_num, file, debug=False):
                         if item != 'NOME SINAIS':
                             if item in define_dict_cod:
                                 if not len(row['CODIGO SINAIS']) == define_dict_cod['CODIGO SINAIS']:
-                                    list_item += [row[item] + ' - tamanho do código deve ser de ' + str(
+                                    list_item += ['CODIGO SINAIS->' + row[item] + ' - tamanho do código deve ser de ' + str(
                                         define_dict_cod[item]) + ' caracteres']
                                 else:
                                     list_material_not_exists = TbMaterial.objects.filter(material_code__istartswith=row[item])
                                     if not list_material_not_exists:
-                                        list_item += [row[item] + ' - Código não encontrados no banco de materiais']
+                                        list_item += ['CODIGO SINAIS->' + row[item] + ' - Código não encontrados no banco de materiais']
 
                 # Caso encontre erros retorna as respectivas linhas
                 if list_item:
@@ -5002,7 +5031,7 @@ def percorre_excel_e_trata_dados(self, os_num, file, debug=False):
                                 else:
                                     list_material_not_exists = TbMaterial.objects.filter(material_code__istartswith=row[item])
                                     if not list_material_not_exists:
-                                        list_item += [row[item] + ' - Código não encontrados no banco de materiais']
+                                        list_item += ['CÓDIGO ACESSORIOS->' + row[item] + ' - Código não encontrados no banco de materiais']
 
                 # Caso encontre erros retorna as respectivas linhas
                 if list_item:
@@ -5028,7 +5057,7 @@ def percorre_excel_e_trata_dados(self, os_num, file, debug=False):
             # Remove todas as linhas que contêm pelo menos um valor NaN
             df_terra_neutro = df_terra_neutro.dropna()
 
-            # Percorre dataframe de acessórios e verifica se a quantidade de caracteres esta de acordo
+            # Percorre dataframe de Terra e Neutro e verifica se a quantidade de caracteres esta de acordo
             for index, row in df_terra_neutro.iterrows():
                 for item in row.index.values:
                     if item in define_dict_cod:
@@ -5038,7 +5067,7 @@ def percorre_excel_e_trata_dados(self, os_num, file, debug=False):
                         else:
                             list_material_not_exists = TbMaterial.objects.filter(material_code__istartswith=row[item])
                             if not list_material_not_exists:
-                                list_item += [row[item] + ' - Código não encontrados no banco de materiais']
+                                list_item += ['Terra/Neutro->' + row[item] + ' - Código não encontrados no banco de materiais']
 
             # Caso encontre erros retorna as respectivas linhas
             if list_item:
@@ -5059,7 +5088,6 @@ def percorre_excel_e_trata_dados(self, os_num, file, debug=False):
         return {'success': str_list}
     except Exception as e:
         return {'error': f"Falha no cadastro de códigos dos materiais. Erro: {str(e)}"}
-
 
 
 def create_update_config_cc_mt(datas_config_cc):

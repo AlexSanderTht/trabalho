@@ -1701,15 +1701,25 @@ class CadastraAlimentacao(View):
         id_cadastro = json.loads(request.POST.get('CODcabos'))
         try:
             os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
-            list_material_not_exists = [valor
-                    for chave, valor in id_cadastro.items()
-                    if not TbMaterial.objects.filter(material_code__istartswith=valor) and chave != 'funcao_OS']
+            list_material_not_exists = list()
+            for chave, valor in id_cadastro.items():
+                if chave == 'funcao_OS' and chave == 'atribui_funcs_check':
+                    obj_material = TbMaterial.objects.filter(material_code__istartswith=valor)
+                    if obj_material.exists():
+                        continue
+                    else:
+                        list_material_not_exists.append(valor)
+            all_funcs_check = True if id_cadastro['atribui_funcs_check'] == 1 else False
             if not list_material_not_exists:
-                result = salva_codigos_alimentacao_a1mat(0, os_num, id_cadastro['funcao_OS'],
+                salva_codigos_alimentacao_a1mat(os_num, id_cadastro['funcao_OS'],
                                                          id_cadastro['cabo_unipolar'], id_cadastro['cabo_bipolar'],
                                                          id_cadastro['cabo_tripolar'], id_cadastro['cabo_tetrapolar'],
-                                                         id_cadastro['cabo_pentapolar'], id_cadastro['cabo_shield'])
-                return JsonResponse(result)
+                                                         id_cadastro['cabo_pentapolar'], id_cadastro['cabo_shield'], all_func=all_funcs_check)
+                if all_funcs_check:
+                    mensage_front = 'Códigos atribudos a todas as funções'
+                else:
+                    mensage_front = 'Códigos atribudos'
+                return JsonResponse({'success': mensage_front})
             else:
                 return JsonResponse({'error': f'Código(s) não encontrados no banco de materiais: {", ".join(list_material_not_exists)}'})
 
@@ -1751,7 +1761,6 @@ class CadastraAcessorios(View):
         cod_acess = [a.tb_imp_cod_acess for a in
                      TbImportacaoAcessorios.objects.filter(tb_imp_acess_id_os__pk=acessorio_os.tb_acess_os_id)]
         return JsonResponse({'cod_acessorio': cod_acess})
-
 
     def get(self, request):
         id_acessorio = json.loads(request.GET.get('SalvaAcessorios'))
