@@ -515,7 +515,7 @@ def processa_dados_revit(self, file_revit, file_template, dir_dwgs, file_capa, d
         headers = {cell.value: idx for idx, cell in enumerate(sheet[1])}
 
         # Dicionário acumulador para armazenar os dados processados
-        result = {}
+        result1 = {}
 
         # Percorrer as linhas da planilha
         for row in sheet.iter_rows(min_row=1, max_row=sheet.max_row):
@@ -534,26 +534,44 @@ def processa_dados_revit(self, file_revit, file_template, dir_dwgs, file_capa, d
             try:
                 if comprimento is not None:
                     comprimento_value = float(comprimento)
-
-                    if cell_4 == "PÇ DE 3000MM":
-                        comprimento_value = arredonda_personalizado(comprimento_value, 3000, 1700)
-                        final_value = int((comprimento_value + 3000 - 1) // 6000)
-                    elif cell_4 == "PÇ DE 6000MM":
-                        comprimento_value = arredonda_personalizado(comprimento_value, 6000, 4800)
-                        final_value = int((comprimento_value + 6000 - 1) // 6000)
-                    else:
-                        final_value = int((comprimento_value + 1 - 1) // 1)
+                    if cell_4 in ["PÇ DE 3000MM", "PÇ DE 6000MM"]:
+                        final_value = comprimento_value
+                        unidade = cell_4
+                    #if cell_4 == "PÇ DE 3000MM":
+                    #    comprimento_value = arredonda_personalizado(comprimento_value, 3000, 1700)
+                    #    final_value = int((comprimento_value + 3000 - 1) // 6000)
+                    #elif cell_4 == "PÇ DE 6000MM":
+                    #    comprimento_value = arredonda_personalizado(comprimento_value, 6000, 4800)
+                    #    final_value = int((comprimento_value + 6000 - 1) // 6000)
+                    #else:
+                    #    final_value = int((comprimento_value + 1 - 1) // 1)
                 else:
                     contagem_value = float(contagem)
                     final_value = int((contagem_value + 1 - 1) // 1)
+                    unidade = 'PÇ'
             except:
                 continue
 
             # Se a chave já existir, somar os valores
-            if codigo in result:
-                result[codigo] += final_value
+            if codigo in result1:
+                result1[codigo]['VALOR'] += final_value
             else:
-                result[codigo] = final_value
+                result1[codigo] = {}
+                result1[codigo]['VALOR'] = final_value
+                result1[codigo]['UNID'] = unidade
+        result = {}
+        for mat in result1:
+            if result1[mat]['UNID'] == "PÇ DE 3000MM":
+                comprimento_value = float(result1[mat]['VALOR'])
+                comprimento_value = arredonda_personalizado(comprimento_value, 3000, 1700)
+                final_value = int((comprimento_value + 3000 - 1) // 3000)
+            elif result1[mat]['UNID'] == "PÇ DE 6000MM":
+                comprimento_value = float(result1[mat]['VALOR'])
+                comprimento_value = arredonda_personalizado(comprimento_value, 6000, 4800)
+                final_value = int((comprimento_value + 6000 - 1) // 6000)
+            else:
+                final_value = result1[mat]['VALOR']
+            result[mat] = final_value
 
         # Fechar o workbook
         workbook.close()
@@ -567,8 +585,12 @@ def processa_dados_revit(self, file_revit, file_template, dir_dwgs, file_capa, d
     item = 0
     for key in result.keys():
         item = item + 1
-        descricao = TbMaterial.objects.get(material_code=key).material_long_desc
-        unit = TbMaterial.objects.get(material_code=key).material_unit
+        try:
+            descricao = TbMaterial.objects.get(material_code=key).material_long_desc
+            unit = TbMaterial.objects.get(material_code=key).material_unit
+        except:
+            descricao = "Material não encontrado"
+            unit = "-"
         quant = result[key]
         estrutura_df['ITEM'].append(str(item))
         estrutura_df['CODA1'].append(key)

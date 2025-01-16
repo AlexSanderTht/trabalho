@@ -290,7 +290,15 @@ DATABASES = {
             'use_unicode': True,
             'init_command': "SET NAMES utf8mb4;",
         }
-    }
+    },
+    'comos_a1pro_db': {
+        'ENGINE': 'mysql_server_has_gone_away',
+        'NAME': 'db_comos_a1pro',
+        'USER': user_hub,
+        'PASSWORD': password_hub,
+        'HOST': host_hub,
+        'PORT': '3306'
+    },
 }
 
 

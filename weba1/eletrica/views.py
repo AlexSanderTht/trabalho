@@ -54,7 +54,7 @@ from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, export_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev
 from eletrica.add_classificacao_dte import funcao_exibe_diametros_e_acessorios, funcao_pesquisa_infos_acessorios, funcao_exibe_cadastrados, funcao_exibe_acessorios, funcao_retorna_diametros_eletroduto, funcao_exibe_diacabo_carcada_desc, funcao_cria_info_area_motores, funcao_exibe_tag_acess, funcao_exibe_tipicos_motores, funcao_gerar_indice
 from eletrica.diagrama_interligacao import function_delete_sig_dwg, function_update_sinal_dwg, function_delete_equip_dwg, function_update_equip_dwg, function_equipamento_dia_inter, function_update_acess_dwg, function_delete_acessorio_dwg, function_context_painel_acess, funcao_salva_dwg_acessorio_os, funcao_puxa_acessorios_setup, funcao_update_info_acessorio, funcao_gera_diagram_interligacao, converter_lista_de_textos, ordenar_lista_e_mover_vd, funcao_confere_aplicacoes, funcao_update_cabecalho, funcao_mostra_campos
-from eletrica.integracao_comos import importa_devices_motor
+from eletrica.integracao_comos import importa_devices_motor, export_to_comos
 from .dwg_din import funcao_dwg_diagram_inter
 from .plano_de_corte import get_colors_cables_a1mat
 from django.core.files.storage import default_storage
@@ -1438,8 +1438,8 @@ class FTagCaractere(View):
 class CreateTagsInOs(View):
 
     def get(self, request):
-        task = create_cabos_in_os.delay(request.COOKIES['OS'], request.COOKIES['Area'])
-        # task = create_cabos_in_os(request.COOKIES['OS'], request.COOKIES['Area'], debug=True)
+        #task = create_cabos_in_os.delay(request.COOKIES['OS'], request.COOKIES['Area'])
+        task = create_cabos_in_os(request.COOKIES['OS'], request.COOKIES['Area'], debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -1943,8 +1943,8 @@ class ListaMateriaisPeloRevit(View):
         file_template = upload(request.FILES.get('FileTemplate'))
         file_revit = upload(request.FILES.get('FileRevit'))
         dir_dwg = upload(request.FILES.getlist('FilesDWG'))
-        #task = processa_dados_revit(file_revit, file_template, dir_dwg, file_capa, dados_cabecalho, debug=True)
-        task = processa_dados_revit.delay(file_revit, file_template, dir_dwg, file_capa, dados_cabecalho)
+        task = processa_dados_revit(file_revit, file_template, dir_dwg, file_capa, dados_cabecalho, debug=True)
+        #task = processa_dados_revit.delay(file_revit, file_template, dir_dwg, file_capa, dados_cabecalho)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -5195,6 +5195,11 @@ class IntegracaoComos(View):
     def get(self, request):
         return render(request, 'eletrica/IntegracaoComos.html')
 
+    def post(self, request):
+        dict_request = json.loads(request.POST.get('dict_request'))
+        export_to_comos(dict_request['OSA1PRO'], dict_request['AREA'])
+        return JsonResponse({'STATUS': 'success', 'MESSAGE': 'Dados enviados para o Comos!'})
+
 class ComparaClassesIntegracaoComos(View):
     def get(self, request):
         os = request.GET['OSA1PRO']
@@ -5204,6 +5209,57 @@ class ComparaClassesIntegracaoComos(View):
         #                '20-4300-521': {'STATUS COMOS': False, 'STATUS A1PRO': True, 'POTÊNCIA A1PRO': '30kW', 'VELOCIDADE A1PRO': '1800'},
         #                '20-4300-519': {'STATUS COMOS': True, 'POTÊNCIA COMOS': '30kW', 'VELOCIDADE COMOS': '1800', 'STATUS A1PRO': True, 'POTÊNCIA A1PRO': '40kW', 'VELOCIDADE A1PRO': '1800'}}
         return JsonResponse(dict_request)
+
+
+class IntegracaoCalcCabos(View):
+    def get(self, request):
+        return render(request, 'eletrica/IntegracaoCalcCabos.html')
+
+    def post(self, request):
+        dict_request = json.loads(request.POST.get('dict_request'))
+        dados = dict_request['WORKSHEET']
+        df = pd.DataFrame(dados[1:], columns=dados[0])
+        df = df.iloc[1:].reset_index(drop=True)
+        new_column_names = ['TAG MOTOR', 'STATUS CALC CABOS', 'CORRENTE CALC CABOS', 'DISTÂNCIA CALC CABOS', 'TIPO PARTIDA CALC CABOS', 'STATUS A1PRO', 'CORRENTE A1PRO', 'DISTÂNCIA A1PRO', 'TIPO PARTIDA A1PRO']
+        df.columns = new_column_names
+
+        os_id = TbOsProjeto.objects.get(tb_os_p_num=dict_request['OSA1PRO']).pk
+        for index, row in df.iterrows():
+            tag_motor = row['TAG MOTOR']  # Valor da primeira coluna
+            try:
+                id_eqp = TbEquipEletric.objects.get(tb_eq_ele_tag=tag_motor, tb_eq_ele_id_os_p=os_id)
+                ########## busca corrente A1PRO ##########
+                corrente_a1pro = id_eqp.tb_eq_ele_corrente
+                id_ligacao = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=id_eqp.pk).first().pk
+                QsRota = TbRotaPdms.objects.get(tb_r_pdms_id_lig=id_ligacao)
+                ########## busca distância A1PRO ##########
+                if QsRota.tb_r_pdms_dist_manual_checked == 1:
+                    distancia_a1pro = QsRota.tb_r_pdms_dist_manual
+                else:
+                    distancia_a1pro = QsRota.tb_r_pdms_dist_rota
+                ########## busca tipo de partida A1PRO ########
+                try:
+                    tipo_partida_a1pro = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=id_eqp.pk).tb_info_motor_id_tp.tb_tp_tipo
+                except:
+                    tipo_partida_a1pro = ''
+                if corrente_a1pro != row['CORRENTE A1PRO'] or distancia_a1pro != row['DISTÂNCIA A1PRO'] or tipo_partida_a1pro != row['TIPO PARTIDA A1PRO']:
+                    print()
+                    #create_tags_with_method_calc_cc(QsLigacao, {})
+            except:
+                continue
+            print()
+            #col2_value = row['NewCol2']  # Valor da segunda coluna
+
+class ComparaA1ProCalcCabos(View):
+    def get(self, request):
+        os = request.GET['OSA1PRO']
+        area = request.GET['AREAA1PRO']
+        try:
+            dicionario_mesclado = comparacao_calc_cabos_a1pro(os, area)
+        except Exception as e:
+            print()
+        return JsonResponse(dicionario_mesclado)
+
 
 def get_os_area(request):
     os_numb = request.COOKIES['OS']

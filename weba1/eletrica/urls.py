@@ -277,6 +277,8 @@ urlpatterns = [
     path('a1pro/InfosBorneDiagramaInterligacao/', InfosBorneDiagramaInterligacao.as_view(), name='InfosBorneDiagramaInterligacao'),
     path('a1pro/IntegracaoComos/', IntegracaoComos.as_view(), name='IntegracaoComos/'),
     path('a1pro/ComparaClassesIntegracaoComos/', ComparaClassesIntegracaoComos.as_view(), name='ComparaClassesIntegracaoComos/'),
+    path('a1pro/IntegracaoCalcCabos/', IntegracaoCalcCabos.as_view(), name='IntegracaoCalcCabos'),
+    path('a1pro/ComparaA1ProCalcCabos/', ComparaA1ProCalcCabos.as_view(), name='ComparaA1ProCalcCabos'),
     path('a1pro/get_os_area/', get_os_area, name='get_os_area'),
     path('', include(route.urls)),
     path('a1pro/SalvarCabecalhoForca/', SalvarCabecalhoForca.as_view(), name='SalvarCabecalhoForca'),
