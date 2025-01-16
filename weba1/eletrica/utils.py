@@ -2175,7 +2175,7 @@ def make_a_call_eqps(Destino, Origem, Func, SinalAcess, Osnum, IdLig, gera_cabo_
     # Vericando se vai ter que cadastrar cubiculos e gavetas
     CubDest = None
     GavDest = None
-    if EqpDest.tb_eq_ele_tipo == 'PN':
+    if 'PN' in EqpDest.tb_eq_ele_tipo:
         if len(Destino['Gav']) == 0 or len(Destino['Cub']) == 0:
             # se nao tiver cubiculo ou gaveta não cadastra, so cadastra se tiver os 2 digitados
             ...
@@ -2185,7 +2185,7 @@ def make_a_call_eqps(Destino, Origem, Func, SinalAcess, Osnum, IdLig, gera_cabo_
 
     CubOrigem = None
     GavOrigem = None
-    if EqpOrig.tb_eq_ele_tipo == 'PN':
+    if 'PN' in EqpOrig.tb_eq_ele_tipo:
         if len(Origem['Gav']) == 0 or len(Origem['Cub']) == 0:
             # se nao tiver cubiculo ou gaveta não cadastra, so cadastra se tiver os 2 digitados
             ...
@@ -2255,7 +2255,7 @@ def create_lig(Destino, Origem, Func, SinalAcess, Osnum, IdLig, gera_cabo_lig):
     # Vericando se vai ter que cadastrar cubiculos e gavetas
     CubDest = None
     GavDest = None
-    if EqpDest.tb_eq_ele_tipo == 'PN':
+    if 'PN' in EqpDest.tb_eq_ele_tipo :
         if len(Destino['Gav']) == 0 or len(Destino['Cub']) == 0:
             # se nao tiver cubiculo ou gaveta não cadastra, so cadastra se tiver os 2 digitados
             ...
@@ -2265,7 +2265,7 @@ def create_lig(Destino, Origem, Func, SinalAcess, Osnum, IdLig, gera_cabo_lig):
 
     CubOrigem = None
     GavOrigem = None
-    if EqpOrig.tb_eq_ele_tipo == 'PN':
+    if 'PN' in EqpOrig.tb_eq_ele_tipo:
         if len(Origem['Gav']) == 0 or len(Origem['Cub']) == 0:
             # se nao tiver cubiculo ou gaveta não cadastra, so cadastra se tiver os 2 digitados
             ...
@@ -2361,7 +2361,7 @@ def detect_color_bg_eqp(Equip: TbEquipEletric, only_colors=True):
     VerifyLig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=Equip)
     if VerifyLig:
         # verificar com tudo as regras la
-        if Equip.tb_eq_ele_tipo == 'PN' or Equip.tb_eq_ele_tipo == 'CA' or Equip.tb_eq_ele_tipo == 'TR':
+        if 'PN' in Equip.tb_eq_ele_tipo  or Equip.tb_eq_ele_tipo == 'CA' or Equip.tb_eq_ele_tipo == 'TR':
             # verificar se todos os auxiliares estão atrelados em uma ligação
             PrinInLig = False
             for obj_lig in VerifyLig:
@@ -3084,7 +3084,7 @@ def return_formacao_tag_fases(ObjFTC, ObjFTCAcess, ObjFTCSinal, fase, **kwargs):
 
 def return_type_eqp_in_format_tbr(ObjEqp: TbEquipEletric):
     tipo_eqp = ObjEqp.tb_eq_ele_tipo
-    if tipo_eqp == type_equip_painel or tipo_eqp == type_equip_trafo or tipo_eqp == type_equip_carga_auxiliar or tipo_eqp == type_equip_barramento:
+    if type_equip_painel in tipo_eqp or tipo_eqp == type_equip_trafo or tipo_eqp == type_equip_carga_auxiliar or tipo_eqp == type_equip_barramento:
         tipo_eqp_return = tipo_eqp
     else:
         SearchMotorInfo = TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=ObjEqp)

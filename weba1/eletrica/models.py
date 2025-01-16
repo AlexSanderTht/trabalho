@@ -159,7 +159,7 @@ class TbEquipEletric(models.Model):
     tb_eq_ele_id_stt = models.ForeignKey('TbStatus', models.DO_NOTHING, db_column='tb_eq_ele_id_stt', blank=True, null=True)
     tb_eq_ele_tag = models.CharField(max_length=100)
     tb_eq_ele_tag_cliente = models.CharField(max_length=100, blank=True, null=True)
-    tb_eq_ele_tipo = models.CharField(max_length=2)
+    tb_eq_ele_tipo = models.CharField(max_length=3)
     tb_eq_ele_desc_pt = models.TextField(blank=True, null=True)
     tb_eq_ele_desc_en = models.TextField(blank=True, null=True)
     tb_eq_ele_fluxograma = models.CharField(max_length=50, blank=True, null=True)

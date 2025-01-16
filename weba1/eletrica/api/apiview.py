@@ -354,7 +354,7 @@ class GavPerCub(APIView):
         all_datas_with_lig = {}
         obj_gav = {}
         index = 0  # index de cada objeto no dict
-        gavs = TbGav.objects.filter(tb_gav_id_cub__tb_cub_nome=cub, tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=painel, tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
+        gavs = TbGav.objects.filter(tb_gav_id_cub__tb_cub_nome=cub, tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=painel, tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tipo__startswith=type_equip_painel)
         for gav in gavs:
             carga = 0  # inicia no 0
             search_carga_orig = TbLigacao.objects.filter(tb_lig_id_orig_gav=gav)  # pesquisa primeiro em origem
@@ -382,7 +382,7 @@ class CubPerGav(APIView):
     @verify_acess_tool_a1pro('Gav-Cubs')
     def get(self, request, painel, gav):
         correct = []
-        cub = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_tag=painel, tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
+        cub = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_tag=painel, tb_cub_id_eq_ele__tb_eq_ele_tipo__startswith=type_equip_painel)
         for obj_cub in cub:
             gavs = TbGav.objects.filter(tb_gav_id_cub=obj_cub)
             for obj_gav in gavs:
@@ -810,7 +810,7 @@ class DatasEqpDest(APIView):
         AreaEqp, SubAreaEqp = find_area_sub_area_by_os_tag(ObjOs, Eqp.tb_eq_ele_tag)
         Status = Eqp.tb_eq_ele_id_stt.tb_stt_nome
         AuxNames = {}
-        if Eqp.tb_eq_ele_tipo == 'PN' or Eqp.tb_eq_ele_tipo == 'CA' or Eqp.tb_eq_ele_tipo == 'TR':
+        if type_equip_painel in Eqp.tb_eq_ele_tipo or Eqp.tb_eq_ele_tipo == type_equip_carga_auxiliar or Eqp.tb_eq_ele_tipo == type_equip_trafo:
             AuxNames = {obj_aux.tb_ali_aux_id_tali.tb_tali_nome: obj_aux.tb_ali_aux_tensao for obj_aux in TbAlimentacaoAux.objects.filter(tb_ali_aux_id_eq_ele=Eqp) if obj_aux.tb_ali_aux_id_tali.tb_tali_nome != 'PRIN'}
         return Response({'DatasEqp': {'tensao': Eqp.tb_eq_ele_tensao, 'area': AreaEqp, 'subarea': SubAreaEqp, 'status': Status, 'auxiliares': AuxNames}})
 

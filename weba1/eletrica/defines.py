@@ -152,6 +152,7 @@ code_status_tipo_alim = 'TIPOALIMINVALI'
 ########################################## tipo de equipamento #####################################################
 type_equip_motor = 'MO'
 type_equip_painel = 'PN'
+type_equip_painel_aux = 'PNA'
 type_equip_carga_auxiliar = 'CA'
 type_equip_trafo = 'TR'
 type_equip_barramento = 'BR'
@@ -159,8 +160,8 @@ type_equip_motor_direct = 'MD'
 type_equip_motor_invert = 'MI'
 type_equip_motor_softstarter = 'MS'
 
-list_type_equip = [type_equip_motor, type_equip_painel, type_equip_carga_auxiliar, type_equip_barramento, type_equip_trafo]
-list_type_equip_aliment = [type_equip_barramento, type_equip_painel, type_equip_trafo]
+list_type_equip = [type_equip_motor, type_equip_painel, type_equip_carga_auxiliar, type_equip_barramento, type_equip_trafo, type_equip_painel_aux]
+list_type_equip_aliment = [type_equip_barramento, type_equip_painel, type_equip_trafo, type_equip_painel_aux]
 type_ligacao_prin = 'PRIN'
 type_ligacao_aux = 'AUX'
 type_ligacao_com = 'COM'

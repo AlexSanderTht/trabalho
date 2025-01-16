@@ -597,7 +597,7 @@ class RetornaEquipOs(View):
         TagInOs = TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_nome=AreaA1Pro,
                                                 tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=TbOs)
         TagInOs = [i.tb_eq_sub_area_tag for i in TagInOs]
-        QsetEqps = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=TbOs, tb_eq_ele_tipo=TipoEquip,
+        QsetEqps = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=TbOs, tb_eq_ele_tipo__startswith=TipoEquip,
                                                  tb_eq_ele_tag__in=TagInOs)
         tagsequip = [{'tag': i.tb_eq_ele_tag,
                       'id': i.pk,
@@ -5546,7 +5546,7 @@ class DataListInOs(View):
 
 class Paineis(View):
     def get(self, request, os_num):
-        list_paineis = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p__tb_os_p_num=os_num, tb_eq_ele_tipo='PN')
+        list_paineis = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p__tb_os_p_num=os_num, tb_eq_ele_tipo__startswith='PN')
         list_paineis = [(i.tb_eq_ele_id, i.tb_eq_ele_tag) for i in list_paineis]
         return JsonResponse({'data': list_paineis})
 
