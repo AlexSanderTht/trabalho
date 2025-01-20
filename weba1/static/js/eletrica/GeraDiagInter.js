@@ -205,6 +205,7 @@ function VerifyFilesDiagramaInterligacao(){
 
 /* ----------------------------------------- BOTÃO SALVAR ----------------------------------------- */
 
+/*
 function SalvarCabecalhoPainel() {
     debugger;
     const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
@@ -232,12 +233,12 @@ function SalvarCabecalhoPainel() {
         type: "POST",
         url: "/app/eletrica/a1pro/SalvarCabecalhoForca/",
         headers:{'X-CSRFToken': csrf},
-        /*contentType: "application/json"*/
+
         dataType: "json",
         data: JSON.stringify(formData),
         success: function(data){
             swalAlert(false, 'Cabeçalho salvo com sucesso!', 'success', false);
-            /*$('#CatalogoCabos').modal('hide'); */
+
         }
     });
 }
@@ -245,17 +246,17 @@ function SalvarCabecalhoPainel() {
 function PreencherCamposPainel(){
     debugger;
     const painelSelecionado = document.getElementById('painels_origem').value;
-    /*const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;*/
+
     console.log("Painel selecionado:", painelSelecionado);
     $.ajax({
         type: "GET",
         data: {'TAG_PAINEL_ORIGEM': painelSelecionado},
         dataType: "json",
         url: "/app/eletrica/a1pro/SalvarCabecalhoForca/",
-        /*headers:{'X-CSRFToken': csrf},*/
+
         success: function(data) {
             debugger;
-            /*swalAlert(false, 'blabla sucesso!', 'success', false);*/
+
             if (data[painelSelecionado] !== '---') {
                 data = data[painelSelecionado];
                 document.getElementById('numero_a1').value = data['numero_a1'];
@@ -278,6 +279,8 @@ function PreencherCamposPainel(){
         }
     })
 }
+/*
+
 
 /* ----------------------------------------- DROPZONE ATUALIZAÇÃO ----------------------------------------- */
 
@@ -298,6 +301,13 @@ function ShowScreenPainelAcessorio(){
      window.open('PainelAcessorio/', '_self')
 }
 
+
+
+
+function ShowScreenPainelDiagInter(){
+    debugger;
+    window.open('PainelDiagInter/', '_self');
+}
 
 
 

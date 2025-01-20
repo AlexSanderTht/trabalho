@@ -1559,3 +1559,23 @@ CREATE TABLE IF NOT EXISTS tb_status_geracao_cabo_file(
     unique key(tb_sgcf_id_os_p, tb_sgcf_id_area)
 
 );
+
+
+CREATE TABLE IF NOT EXISTS tb_cabecalho_din(
+
+    tb_cabe_din_id INT not null auto_increment,
+    tb_cabe_din_id_os_p INT not NULL,
+    tb_cabe_din_id_eq_ele INT not NULL,
+	 tb_cabe_din_num_a1 VARCHAR(255) NOT NULL,
+	 tb_cabe_din_rev_a1 VARCHAR(255) NOT NULL,
+	 tb_cabe_din_num_cliente VARCHAR(255) NOT NULL,
+    tb_cabe_din_rev_cliente VARCHAR(255) NOT NULL,
+    tb_cabe_din_desc_doc VARCHAR(255) NOT NULL,
+    tb_cabe_din_desc_area VARCHAR(255) NOT NULL,
+    tb_cabe_din_diag_func VARCHAR(255) NOT NULL,
+
+    PRIMARY KEY(tb_cabe_din_id),
+    UNIQUE KEY(tb_cabe_din_id_os_p, tb_cabe_din_id_eq_ele),
+    FOREIGN KEY(tb_cabe_din_id_os_p) REFERENCES tb_os_projeto(tb_os_p_id) ON DELETE CASCADE,
+    FOREIGN KEY(tb_cabe_din_id_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id) ON DELETE CASCADE
+);

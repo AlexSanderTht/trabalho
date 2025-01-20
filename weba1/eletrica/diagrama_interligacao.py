@@ -20,8 +20,8 @@ from shutil import move, copy2
 from .tipicos import convert_dwg_for_img
 import base64
 
-from eletrica.defines_di import *
-
+from .defines_di import *
+from .defines import *
 # **********************************************************************************************************************
 #                                               PROCESSAMENTO DWG
 # **********************************************************************************************************************
@@ -1737,148 +1737,192 @@ def encontra_revisao_os_lc(os_id, area_id):
                                                    ).order_by('-tb_rev_lc_rev').values_list('tb_rev_lc_rev', flat=True).first()
     return maior_rev
 
-# **********************************************************************************************************************
-#                                                    PROTÓTIPOS
-# **********************************************************************************************************************
-# Função que gera dicionário com as informações para o preenchimento DWG para MOTORES.
-def funcao_gera_dicionario_motores_v2(os_p_num, sub_area_nome, rev_lc_origem, dict_cabecalho):
-    """
-    Função que constroi dicionário com informações dos motores associados aos paineis CCM de maior revisão.
-    Args:
-        os_p_num -> Código da ordem de serviço. (Inteiro)
-        sub_area_nome -> Código de qual área. (String)
-        rev_lc_origem -> Tag do motor associado a um painel de alimentação. (String)
-        dict_cabecalho -> Dicionário com as informação de cabeçalho. (Dicionário)
-    Returns:
-        ?
 
-    Observações:
-    -> tb_rev_lc_origem se trata do painel CCM que alimenta o motor. Tal motor é referenciada em tb_rev_lc_destino.
-    -> A referência do que é destino e origem depende do cabo.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# **********************************************************************************************************************
+#                                TELA DADOS DIAGRAMA DE INTERLIGAÇÃO
+# **********************************************************************************************************************
+def function_context_tela_dados_din(request_render):
     """
-    # **********************************************************
-    # MOTORES
-    # **********************************************************
-    global folha_cabecalho, log_error_motores
+    Função que dá o contexto da renderização do caminho → /app/eletrica/a1pro/GeraDiagInter/PainelDiagInter/
+    Tela de configuração para geração do diagrama de interligação.
+    """
+    ordem_servico = request_render.COOKIES['OS']
+    area = request_render.COOKIES['Area']
+    # ----------------------------- INICIO ABA CABEÇALHO --------------------------------------
+    dict_context_painel_origem = function_dropdown_aba_cabecalho(ordem_servico, area)
+    # ----------------------------- FIM ABA CABEÇALHO -----------------------------------------
+
+    # ----------------------------- INICIO ABA ACESSÓRIO --------------------------------------
+    lista_context_acess_std = function_search_name_acess_standard()
+    lista_context_acess_os = function_search_name_acess_os(ordem_servico)
+    lista_context_match_acess = function_check_list_acess(ordem_servico)
+    # ----------------------------- FIM ABA ACESSÓRIO -----------------------------------------
+
+    # ----------------------------- INICIO ABA SINAL ------------------------------------------
+    lista_context_sinal_names = function_search_funcao_os_sinal(ordem_servico)
+    lista_context_sinal = function_check_list_sinais(ordem_servico)
+    # ----------------------------- FIM ABA SINAL ---------------------------------------------
+
+    # ----------------------------- INICIO ABA EQUIPAMENTO ------------------------------------
+    lista_context_nome_funcao_os = function_search_funcao_os_painel_motor(ordem_servico)
+    lista_context_equip = function_check_list_equip(ordem_servico)
+    # ----------------------------- FIM ABA EQUIPAMENTO ---------------------------------------
+
+    # ----------------------------- INICIO ABA TEMPLATES --------------------------------------
+    lista_context_templates = function_check_list_templates(ordem_servico)
+    lista_context_templates_nomes = function_search_name_templates_standard(ordem_servico)
+    # ----------------------------- FIM ABA TEMPLATES -----------------------------------------
+
+    # ----------------------------- INICIO ABA CAPA/ÍNDICE/LOGO A1/LOGO CLIENTE --------------
+    lista_context_templates_geral = function_check_list_templates_geral(ordem_servico)
+    # ----------------------------- FIM ABA CAPA/ÍNDICE/LOGO A1/LOGO CLIENTE -----------------
+
+    return (lista_context_acess_std,
+            lista_context_acess_os,
+            lista_context_match_acess,
+            lista_context_nome_funcao_os[0],
+            lista_context_nome_funcao_os[1],
+            lista_context_equip,
+            lista_context_sinal_names,
+            lista_context_sinal,
+            lista_context_templates,
+            lista_context_templates_nomes,
+            lista_context_templates_geral,
+            dict_context_painel_origem['MO PN'],
+            dict_context_painel_origem['PNA'])
+
+def function_dropdown_aba_cabecalho(ordem_servico, area):
+    """
+    Função que gera a lista de origens adicionados a uma ordem de serviço, filtrada por área e maior revisão.
+    Carrega as opções de origens para i dropdown da aba do cabeçalho.
+    """
+    dict_tipo_origem = {}
+    os_id = TbOsProjeto.objects.get(tb_os_p_num=ordem_servico).tb_os_p_id
+    area_id = TbArea.objects.get(tb_area_nome=area, tb_area_id_os_p=os_id)
+    maior_rev = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_os=os_id, tb_rev_lc_id_area=area_id).order_by('-tb_rev_lc_rev').values_list('tb_rev_lc_rev', flat=True).first()
+    for tipo_destinos in [[type_equip_motor, type_equip_painel], [type_equip_painel_aux]]:
+        lista_tag_destinos = [celula.tb_eq_ele_tag for celula in TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os_id, tb_eq_ele_tipo__in=tipo_destinos)]
+        lista_tag_origem = [(celula.pk, celula.tb_rev_lc_origem) for celula in TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_os=os_id, tb_rev_lc_destino__in=lista_tag_destinos, tb_rev_lc_rev=maior_rev)]
+        count = 1
+        for origem in lista_tag_origem:
+            for prox_origem in lista_tag_origem[count:]:
+                if origem[1] == prox_origem[1]:
+                    lista_tag_origem.remove(prox_origem)
+            count += 1
+        chave_tipo_origem = ''
+        for tag_tipo_destinos in tipo_destinos:
+            chave_tipo_origem += f'{tag_tipo_destinos} '
+        dict_tipo_origem.update({chave_tipo_origem.strip(): lista_tag_origem})
+
+    return dict_tipo_origem
+
+
+
+
+
+
+
+
+
+
+
+
+# **********************************************************************************************************************
+def function_update_cabecalho(request_cabecalho):
+    """
+    Função que salva as informações da ABA CABEÇALHO na tabela tb_cabecalho_din.
+    """
     try:
+        request_cabecalho_loads = json.loads(request_cabecalho.body)
+        id_origem = request_cabecalho_loads['ID_EQUIP_ELETRIC']
+        ordem_servico = request_cabecalho.COOKIES['OS']
+        id_os = TbOsProjeto.objects.get(tb_os_p_num=ordem_servico)
+        id_equip = TbEquipEletric.objects.get(tb_eq_ele_id=id_origem)
 
-        os_id = funcao_puxa_id_os(os_p_num)
-        area_id = TbArea.objects.get(tb_area_id_os_p=os_id, tb_area_nome=sub_area_nome).pk
+        qs_verify = TbCabecalhoDin.objects.filter(tb_cabe_din_id_os_p=id_os, tb_cabe_din_id_eq_ele=id_equip).first()
 
-        num_folha = folha_cabecalho
-        maior_rev = encontra_revisao(rev_lc_origem, os_id, area_id)
+        if not qs_verify:
 
-        lista_func = [
-            lambda : aux_gera_dicionario_tipo_partida(os_id, tag_motor, maior_rev), # DICIONÁRIO TIPO PARTIDA.
-            lambda : aux_gera_dicionario_acessorios(os_id, tag_motor, area_id, maior_rev), # DICIONÁRIO ACESSÓRIOS.
-            lambda : aux_gera_dicionario_bornes(os_id, rev_lc_origem, tag_motor), # DICIONÁRIO BORNES.
-            lambda : aux_gera_dicionario_legenda_diagrama(os_id, tag_motor, rev_lc_origem, maior_rev, dict_cabecalho), # DICIONÁRIO LEGENDA DIAGRAMA.
-            lambda : aux_gera_dicionario_painel_alimentador(os_id, area_id, rev_lc_origem, tag_motor, ['ALIMENTAÇÃO MOTORES']) # DICIONÁRIO PAINEL ALIMENTADOR.
-        ]
+            TbCabecalhoDin(tb_cabe_din_id_os_p=id_os,
+                           tb_cabe_din_id_eq_ele=id_equip,
+                           tb_cabe_din_num_a1=request_cabecalho_loads['NUMERO A1'],
+                           tb_cabe_din_rev_a1=request_cabecalho_loads['REVISAO A1'],
+                           tb_cabe_din_num_cliente=request_cabecalho_loads['NUMERO CLIENTE'],
+                           tb_cabe_din_rev_cliente=request_cabecalho_loads['REVISAO CLIENTE'],
+                           tb_cabe_din_desc_doc=request_cabecalho_loads['DESCRICAO DO DOC'],
+                           tb_cabe_din_desc_area=request_cabecalho_loads['DESCRICAO AREA'],
+                           tb_cabe_din_diag_func=request_cabecalho_loads['DIAGRAMA FUNCIONAL']).save()
+        else:
 
-        # BUSCA INFO MOTORES E VERIFICA SE EXISTE ERRO:
-        dict_info = {}
-        lista_motores = aux_gera_lista_equip_destino(os_id, area_id, rev_lc_origem, True)
-        for tag_motor in lista_motores:
-            erro = False
-            dict_info[tag_motor] = {}
-
-            for func in lista_func:
-                try:
-                    response = func()
-                    if isinstance(response, tuple):
-                        # Se for a função do cabeçalho que retorna dois valores
-                        dict_cabecalho_resul, num_folha = response
-                        dict_info[tag_motor].update(dict_cabecalho_resul)
-                    elif response:
-                        dict_info[tag_motor].update(response)
-                except:
-                    erro = True
-                    continue
-
-            if erro:
-                log_error_motores['MOTORES'].append(f'Erro no dicionário do motor {tag_motor}')
-
-            atualiza_folha_cabecalho(num_folha)
-
-        return dict_info
+            qs_verify.tb_cabe_din_num_a1 = request_cabecalho_loads['NUMERO A1']
+            qs_verify.tb_cabe_din_rev_a1 = request_cabecalho_loads['REVISAO A1']
+            qs_verify.tb_cabe_din_num_cliente =request_cabecalho_loads['NUMERO CLIENTE']
+            qs_verify.tb_cabe_din_rev_cliente = request_cabecalho_loads['REVISAO CLIENTE']
+            qs_verify.tb_cabe_din_desc_doc = request_cabecalho_loads['DESCRICAO DO DOC']
+            qs_verify.tb_cabe_din_desc_area = request_cabecalho_loads['DESCRICAO AREA']
+            qs_verify.tb_cabe_din_diag_func = request_cabecalho_loads['DIAGRAMA FUNCIONAL']
+            qs_verify.save()
 
     except Exception as e:
         print(e)
 
-# **********************************************************************************************************************
-# **********************************************************************************************************************
-# Função que salva as informações do cabeçalho na tabela tb_cabecalho_din.
-def funcao_update_cabecalho(request_dict_cabecalho):
+def function_show_cabecalho(request_cabecalho):
     """
-    Função que salva as informações do cabeçalho na tabela tb_cabecalho_din.
-    Args:
-        dict_cabecalho → Dicionário da requisição POST. (Dicionário)
-    Returns:
-        Sem retorno. Salva as informações do cabeçalho no database.
+    Função que mostra os campos salvos ao clicar na TAG pelo dropdown.
     """
+    try:
+        id_origem = request_cabecalho.GET.get('ID_ORIGEM')
+        ordem_servico = request_cabecalho.COOKIES['OS']
+        id_os = TbOsProjeto.objects.get(tb_os_p_num=ordem_servico).pk
+        try:
+            qs_cabecalho_din = TbCabecalhoDin.objects.get(tb_cabe_din_id_os_p=id_os, tb_cabe_din_id_eq_ele=id_origem)
+        except:
+            qs_cabecalho_din = None
 
-    qs_equip_eletric = TbEquipEletric.objects.filter(tb_eq_ele_tag=request_dict_cabecalho['TAG_CCM']).first()
-    verificacao_cadastro = TbCabecalhoDin.objects.filter(tb_cd_painel_orig=qs_equip_eletric.tb_eq_ele_id).first()
+        if qs_cabecalho_din is not None:
+            valores_campos = {'numero_a1': qs_cabecalho_din.tb_cabe_din_num_a1,
+                              'revisao_a1': qs_cabecalho_din.tb_cabe_din_rev_a1,
+                              'numero_cliente': qs_cabecalho_din.tb_cabe_din_num_cliente,
+                              'revisao_cliente': qs_cabecalho_din.tb_cabe_din_rev_cliente,
+                              'descricao_documento': qs_cabecalho_din.tb_cabe_din_desc_doc,
+                              'descricao_area': qs_cabecalho_din.tb_cabe_din_desc_area,
+                              'diagrama_funcional': qs_cabecalho_din.tb_cabe_din_diag_func}
 
-    if not verificacao_cadastro:
+        else:
 
-        verificacao_cadastro = TbCabecalhoDin(tb_cd_painel_orig=qs_equip_eletric,
-                                              tb_cd_num_a1=request_dict_cabecalho.get('NUMERO A1'),
-                                              tb_cd_num_cliente=request_dict_cabecalho.get('NUMERO CLIENTE'),
-                                              tb_cd_desc_doc=request_dict_cabecalho.get('DESCRICAO DO DOC'),
-                                              tb_cd_desc_area=request_dict_cabecalho.get('DESCRICAO AREA'),
-                                              tb_cd_dia_func=request_dict_cabecalho.get('DIAGRAMA FUNCIONAL'),
-                                              tb_cd_rev_a1=request_dict_cabecalho.get('REVISAO A1'),
-                                              tb_cd_rev_cliente=request_dict_cabecalho.get('REVISAO CLIENTE'))
-    else:
+            valores_campos = {'numero_a1': '',
+                              'revisao_a1': '',
+                              'numero_cliente': '',
+                              'revisao_cliente': '',
+                              'descricao_documento': '',
+                              'descricao_area': '',
+                              'diagrama_funcional': ''}
 
-        verificacao_cadastro.tb_cd_num_a1 = request_dict_cabecalho.get('NUMERO A1')
-        verificacao_cadastro.tb_cd_num_cliente = request_dict_cabecalho.get('NUMERO CLIENTE')
-        verificacao_cadastro.tb_cd_desc_doc = request_dict_cabecalho.get('DESCRICAO DO DOC')
-        verificacao_cadastro.tb_cd_desc_area = request_dict_cabecalho.get('DESCRICAO AREA')
-        verificacao_cadastro.tb_cd_dia_func = request_dict_cabecalho.get('DIAGRAMA FUNCIONAL')
-        verificacao_cadastro.tb_cd_rev_a1 = request_dict_cabecalho.get('REVISAO A1')
-        verificacao_cadastro.tb_cd_rev_cliente = request_dict_cabecalho.get('REVISAO CLIENTE')
-
-    if verificacao_cadastro:
-        verificacao_cadastro.save()
-
-
-# Função para requisição GET da parte de geração do diagrama de interligação. Preenche os campos caso o painel tenha
-# sido cadastrado anteriormente.
-def funcao_mostra_campos(tag_painel):
-    """
-    Função para requisição GET da parte de geração do diagrama de interligação. Preenche os campos caso o painel tenha
-    sido cadastrado anteriormente.
-    Args:
-        tag_painel → String da requisição GET. (STRING)
-    Returns:
-        {tag_painel: valores_campos}
-    """
-
-
-    qs_equip_eletric = TbEquipEletric.objects.filter(tb_eq_ele_tag=tag_painel).first()
-    qs_cabecalho_din = TbCabecalhoDin.objects.filter(tb_cd_painel_orig=qs_equip_eletric.tb_eq_ele_id).first()
-
-    if qs_cabecalho_din is not None:
-        valores_campos = {'numero_a1': qs_cabecalho_din.tb_cd_num_a1,
-                          'numero_cliente': qs_cabecalho_din.tb_cd_num_cliente,
-                          'descricao_documento': qs_cabecalho_din.tb_cd_desc_doc,
-                          'descricao_area': qs_cabecalho_din.tb_cd_desc_area,
-                          'diagrama_funcional': qs_cabecalho_din.tb_cd_dia_func,
-                          'revisao_a1': qs_cabecalho_din.tb_cd_rev_a1,
-                          'revisao_cliente': qs_cabecalho_din.tb_cd_rev_cliente}
-    else:
-        valores_campos = {'numero_a1': '',
-                          'numero_cliente': '',
-                          'descricao_documento': '',
-                          'descricao_area': '',
-                          'diagrama_funcional': '',
-                          'revisao_a1': ''}
-
-    return {tag_painel: valores_campos}
-
+        return {id_origem: valores_campos}
+    except Exception as e:
+        print(e)
 
 
 # Função que atualiza a tabela tb_diagrama_interligacao_acessorios com as informações do SETUP de acessórios.
@@ -1924,10 +1968,6 @@ def funcao_salva_dwg_acessorio(dwg_acessorio, way_template_acessorio):
     """
     move(dwg_acessorio, way_template_acessorio)
 
-def funcao_puxa_acessorios_setup():
-
-    pass
-
 # Adiciona o acessório para uma OS em específico.
 def funcao_salva_dwg_acessorio_os(request_acessorio):
     """
@@ -1956,59 +1996,13 @@ def funcao_salva_dwg_acessorio_os(request_acessorio):
 
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Função que dá o contexto da renderização.
-def function_context_painel_acess(request_acessorio):
-    """
-    Função que dá o contexto da renderização do caminho:
-    /app/eletrica/a1pro/GerarDiagramaInterligacao/PainelAcessorio/
-    Args:
-        Request do front.
-    Returns:
-        Lista com o contexto → [lista_acess, lista_acess_os, lista_context_match_acess, lista_context_funcao_os]
-    Obs:
-        lista_acess → Contexto do dropdown; (acessórios do setup)
-        lista_acess_os → Contexto da ordem de serviço; (acessórios adicionados na o.s)
-    """
-
-    ordem_servico = request_acessorio.COOKIES['OS']
-    # ----------------------------- INICIO ABA ACESSÓRIO --------------------------------------
-    lista_context_acess_std = function_search_name_acess_standard()
-    lista_context_acess_os = function_search_name_acess_os(ordem_servico)
-    lista_context_match_acess = function_check_list_acess(ordem_servico)
-    # ----------------------------- FIM ABA ACESSÓRIO -----------------------------------------
-
-    # ----------------------------- INICIO ABA SINAL ------------------------------------------
-    lista_context_sinal_names = function_search_funcao_os_sinal(ordem_servico)
-    lista_context_sinal = function_check_list_sinais(ordem_servico)
-    # ----------------------------- FIM ABA SINAL ---------------------------------------------
-
-    # ----------------------------- INICIO ABA EQUIPAMENTO ------------------------------------
-    lista_context_nome_funcao_os = function_search_funcao_os_painel_motor(ordem_servico)
-    lista_context_equip = function_check_list_equip(ordem_servico)
-    # ----------------------------- FIM ABA EQUIPAMENTO ---------------------------------------
-
-    # ----------------------------- INICIO ABA TEMPLATES --------------------------------------
-    lista_context_templates = function_check_list_templates(ordem_servico)
-    lista_context_templates_nomes = function_search_name_templates_standard(ordem_servico)
-    # ----------------------------- FIM ABA TEMPLATES -----------------------------------------
-
-    # ----------------------------- INICIO ABA CAPA/ÍNDICE/LOGO A1/LOGO CLIENTE --------------
-    lista_context_templates_geral = function_check_list_templates_geral(ordem_servico)
-    # ----------------------------- FIM ABA CAPA/ÍNDICE/LOGO A1/LOGO CLIENTE -----------------
 
 
 
-    return (lista_context_acess_std,
-            lista_context_acess_os,
-            lista_context_match_acess,
-            lista_context_nome_funcao_os[0],
-            lista_context_nome_funcao_os[1],
-            lista_context_equip,
-            lista_context_sinal_names,
-            lista_context_sinal,
-            lista_context_templates,
-            lista_context_templates_nomes,
-            lista_context_templates_geral)
+
+
+
+
 
 # Função que retorna os nomes padrão para inserção de acessórios funcionar.
 def function_search_name_acess_standard():
@@ -2657,8 +2651,6 @@ def function_update_template_geral_dwg(request_temp_geral):
                Retorno para o front mensagem apropriada.
            """
     try:
-
-
         os = json.loads(request_temp_geral.POST.get('OS'))
         tipo_temp = json.loads(request_temp_geral.POST.get('TIPO_CAPA'))
         tipo_file_geral = function_tipo_file_geral(tipo_temp)
@@ -2707,3 +2699,85 @@ def function_tipo_file_geral(tipo_file_geral):
         nome_file = 'FileCliente'
 
     return nome_file
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# **********************************************************************************************************************
+#                                                    PROTÓTIPOS
+# **********************************************************************************************************************
+# Função que gera dicionário com as informações para o preenchimento DWG para MOTORES.
+def funcao_gera_dicionario_motores_v2(os_p_num, sub_area_nome, rev_lc_origem, dict_cabecalho):
+    """
+    Função que constroi dicionário com informações dos motores associados aos paineis CCM de maior revisão.
+    Args:
+        os_p_num -> Código da ordem de serviço. (Inteiro)
+        sub_area_nome -> Código de qual área. (String)
+        rev_lc_origem -> Tag do motor associado a um painel de alimentação. (String)
+        dict_cabecalho -> Dicionário com as informação de cabeçalho. (Dicionário)
+    Returns:
+        ?
+
+    Observações:
+    -> tb_rev_lc_origem se trata do painel CCM que alimenta o motor. Tal motor é referenciada em tb_rev_lc_destino.
+    -> A referência do que é destino e origem depende do cabo.
+    """
+    # **********************************************************
+    # MOTORES
+    # **********************************************************
+    global folha_cabecalho, log_error_motores
+    try:
+
+        os_id = funcao_puxa_id_os(os_p_num)
+        area_id = TbArea.objects.get(tb_area_id_os_p=os_id, tb_area_nome=sub_area_nome).pk
+
+        num_folha = folha_cabecalho
+        maior_rev = encontra_revisao(rev_lc_origem, os_id, area_id)
+
+        lista_func = [
+            lambda : aux_gera_dicionario_tipo_partida(os_id, tag_motor, maior_rev), # DICIONÁRIO TIPO PARTIDA.
+            lambda : aux_gera_dicionario_acessorios(os_id, tag_motor, area_id, maior_rev), # DICIONÁRIO ACESSÓRIOS.
+            lambda : aux_gera_dicionario_bornes(os_id, rev_lc_origem, tag_motor), # DICIONÁRIO BORNES.
+            lambda : aux_gera_dicionario_legenda_diagrama(os_id, tag_motor, rev_lc_origem, maior_rev, dict_cabecalho), # DICIONÁRIO LEGENDA DIAGRAMA.
+            lambda : aux_gera_dicionario_painel_alimentador(os_id, area_id, rev_lc_origem, tag_motor, ['ALIMENTAÇÃO MOTORES']) # DICIONÁRIO PAINEL ALIMENTADOR.
+        ]
+
+        # BUSCA INFO MOTORES E VERIFICA SE EXISTE ERRO:
+        dict_info = {}
+        lista_motores = aux_gera_lista_equip_destino(os_id, area_id, rev_lc_origem, True)
+        for tag_motor in lista_motores:
+            erro = False
+            dict_info[tag_motor] = {}
+
+            for func in lista_func:
+                try:
+                    response = func()
+                    if isinstance(response, tuple):
+                        # Se for a função do cabeçalho que retorna dois valores
+                        dict_cabecalho_resul, num_folha = response
+                        dict_info[tag_motor].update(dict_cabecalho_resul)
+                    elif response:
+                        dict_info[tag_motor].update(response)
+                except:
+                    erro = True
+                    continue
+
+            if erro:
+                log_error_motores['MOTORES'].append(f'Erro no dicionário do motor {tag_motor}')
+
+            atualiza_folha_cabecalho(num_folha)
+
+        return dict_info
+
+    except Exception as e:
+        print(e)

@@ -1551,18 +1551,19 @@ function ShowScreenGerenciarTalasChumbs(){
         SwitchAlertA1Pro('Favor selecione uma OS!!', true)
     }
 }
-function ShowScreenGerarDiagramaInterligacao(){
+function ShowScreenGeraDiagInter(){
+    debugger;
     let os_selected = $('#pro-os').val()
     if(os_selected !== 'none'){
-        window.open('GerarDiagramaInterligacao/', '_self')
+        window.open('GeraDiagInter/', '_self')
     }
     else{
-        SwitchAlertA1Pro('Favor selecione uma OS!!', true)
+        SwitchAlertA1Pro('Selecione uma ordem de serviço.', true)
     }
 }
 
 function ShowScreenGerarLMRevit() {
-debugger;
+    debugger;
     window.open('ListaMateriaisPeloRevit/', '_self')
 }
 
@@ -1589,6 +1590,7 @@ function SwitchAlertA1Pro(text, error=false){
 }
 
 function ListaDeCabos() {
+    debugger;
     $('#bookexcel').modal('show')
     let csrftoken = document.getElementsByName("csrfmiddlewaretoken")
 
