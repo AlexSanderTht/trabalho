@@ -53,7 +53,7 @@ from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessori
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, export_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev
 from eletrica.add_classificacao_dte import funcao_exibe_diametros_e_acessorios, funcao_pesquisa_infos_acessorios, funcao_exibe_cadastrados, funcao_exibe_acessorios, funcao_retorna_diametros_eletroduto, funcao_exibe_diacabo_carcada_desc, funcao_cria_info_area_motores, funcao_exibe_tag_acess, funcao_exibe_tipicos_motores, funcao_gerar_indice
-from eletrica.diagrama_interligacao import function_update_template_geral_dwg, function_update_template_dwg, function_delete_template_dwg, function_call_img_dwg, function_delete_sig_dwg, function_update_sinal_dwg, function_delete_equip_dwg, function_update_equip_dwg, function_equipamento_dia_inter, function_update_acess_dwg, function_delete_acessorio_dwg, function_context_painel_acess, funcao_salva_dwg_acessorio_os, funcao_puxa_acessorios_setup, funcao_update_info_acessorio, funcao_gera_diagram_interligacao, converter_lista_de_textos, ordenar_lista_e_mover_vd, funcao_confere_aplicacoes, funcao_update_cabecalho, funcao_mostra_campos
+from eletrica.diagrama_interligacao import function_update_template_geral_dwg, function_update_template_dwg, function_delete_template_dwg, function_call_img_dwg, function_delete_sig_dwg, function_update_sinal_dwg, function_delete_equip_dwg, function_update_equip_dwg, function_equipamento_dia_inter, function_update_acess_dwg, function_delete_acessorio_dwg, function_context_tela_dados_din, funcao_salva_dwg_acessorio_os, funcao_update_info_acessorio, funcao_gera_diagram_interligacao, converter_lista_de_textos, ordenar_lista_e_mover_vd, funcao_confere_aplicacoes, function_update_cabecalho, function_show_cabecalho
 from eletrica.integracao_comos import importa_devices_motor
 from .dwg_din import funcao_dwg_diagram_inter
 from .plano_de_corte import get_colors_cables_a1mat
@@ -4988,11 +4988,19 @@ class materiais_tipicos(View):
         return HttpResponse("A view materiais_tipicos foi acessada com sucesso!")
 
 
+class CaminhoTeste(View):
+
+    @verify_user(tool='A1Pro')
+    def get(self, request):
+        template = 'eletrica/HTMLTESTE.html'
+        return render(request, template)
 
 class GerarDiagramaInterligacao(View):
+
     @verify_user(tool='A1Pro')
     def get(self, request):
         return render(request, 'eletrica/GerarDiagramaInterligacao.html')
+
     def post(self, request):
         log_error_dict = []
         file_capa = upload(request.FILES.get('FileCapa'))
@@ -5001,8 +5009,14 @@ class GerarDiagramaInterligacao(View):
         file_logo_cliente = upload(request.FILES.get('FileLogoCliente'))
         dict_request = json.loads(request.POST.get('dicionario_cabecalho'))
         os_str = request.COOKIES['OS']
-        painel_origem = dict_request['PAINEL ORIGEM']
-        # dict_request['PAINEL ORIGEM'] = 'INSERTO'
+
+        # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+
+
+        # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
         dicionario_diagrama_interligacao, log_error_dict = funcao_gera_diagram_interligacao(dict_request['OSA1PRO'], dict_request['AREA'], dict_request['PAINEL ORIGEM'], dict_request)
         path_to_save = create_path()
         #task = funcao_dwg_diagram_inter.delay(os_str, dicionario_diagrama_interligacao, path_to_save, log_error_dict, file_capa, file_indice, file_logo_a1, file_logo_cliente, debug=False)
@@ -5224,25 +5238,42 @@ def get_os_area(request):
     os_numb = request.COOKIES['OS']
     area_numb = request.COOKIES['Area']
     return JsonResponse({'os': f'{os_numb}', 'area': f'{area_numb}'})
+
+
+
+
+
+
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class GeraDiagInter(View):
+
+    @verify_user(tool='A1Pro')
+    def get(self, request):
+        template_name = 'eletrica/GeraDiagInter.html'
+        context = 0
+        print()
+        return  render(request, template_name)
+
 class SalvarCabecalhoForca(View):
+    # Classe que salva e resgata os valores salvos para os campos.
+
     def post(self, request):
-        # Cadastra o painel de origem no database.
-        funcao_update_cabecalho(json.loads(request.body))
+        function_update_cabecalho(request)
         return JsonResponse({'STATUS': 'success', 'MESSAGE': 'Dados de cabeçalho salvos com sucesso!'})
 
     def get(self, request):
         # Função para carregar nos campos de cadastro.
-        data = request.GET.get('TAG_PAINEL_ORIGEM')
-        valores_campos = funcao_mostra_campos(data)
+        valores_campos = function_show_cabecalho(request)
         return JsonResponse(valores_campos)
 
-class PainelAcessorio(View):
+class PainelDiagInter(View):
+
     @verify_user(tool='A1Pro')
     def get(self, request):
         try:
-            template_name = 'eletrica/PainelAcessorio.html'
-            lista_context = function_context_painel_acess(request)
+            template_name = 'eletrica/PainelDiagInter.html'
+            lista_context = function_context_tela_dados_din(request)
             context = {'OS': request.COOKIES['OS'],
                        'list_names_access': lista_context[0],
                        'list_names_access_os': lista_context[1],
@@ -5255,13 +5286,17 @@ class PainelAcessorio(View):
                        'lista_names_sinal_check': lista_context[7],
                        'lista_names_templates': lista_context[8],
                        'lista_names_templates_std': lista_context[9],
-                       'lista_names_templates_geral': lista_context[10]}
+                       'lista_names_templates_geral': lista_context[10],
+                       'lista_painel_origem_pn': lista_context[11],
+                       'lista_painel_origem_pna': lista_context[12]
+                       }
 
             return render(request, template_name, context)
         except Exception as e:
             print(e)
 
     def post(self, request):
+
         try:
             list_msg_front = function_update_acess_dwg(request)
             return JsonResponse({'STATUS': list_msg_front})
@@ -5269,6 +5304,7 @@ class PainelAcessorio(View):
             print(e)
 
 class PainelEquipamento(View):
+
     try:
         def get(self, request):
             sistema_tipo = function_equipamento_dia_inter(request)
@@ -5278,6 +5314,7 @@ class PainelEquipamento(View):
             try:
                 list_msg_front = function_update_equip_dwg(request)
                 return JsonResponse({'STATUS': list_msg_front})
+
             except Exception as e:
                 print(e)
     except Exception as e:
@@ -5304,7 +5341,7 @@ class PainelTemplate(View):
 class GerenciamentoTemplatesExcel(View):
     @verify_user(tool='A1Pro')
     def get(self, request):
-        return render(request, 'eletrica/PainelAcessorio.html',)
+        return render(request, 'eletrica/PainelDiagInter.html',)
 
 
 class DeleteAcessorioOs(View):

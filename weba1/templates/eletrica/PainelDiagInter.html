@@ -7,18 +7,15 @@
 
 {% block main %}
 <script type=text/javascript src="{% static 'js/eletrica/GerarTipicosDoc.js' %} "></script>
-<script type="text/javascript" src="{% static 'js/eletrica/GerarDiagramaInterligacao.js' %}"></script>
-<script type="text/javascript" src="{% static 'js/eletrica/PainelAcessorio.js' %}"></script>
+<script type="text/javascript" src="{% static 'js/eletrica/PainelDiagInter.js' %}"></script>
 <script src="{% static 'js/documentacao/documentacao.js' %}"></script>
-
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
+
+
+
+
+<!-------------------- INICIO TÍTULO ------------------------------------------------------------------------------------>
 <div class="container-fluid h-100">
-
-
-
-
-
-<!-------------------- INICIO TÍTULO -------------------->
     <div class="text-justify m-3">
         <button class="btn btn-primary btn-warning" onclick="window.history.go(-1)">Voltar</button>
     </div>
@@ -32,13 +29,13 @@
         <div id="os_tela_diagram_interligacao" hidden>{{OS}}</div>
     </div>
 </div>
-<!-------------------- FIM TÍTULO -------------------->
+<!-------------------- FIM TÍTULO --------------------------------------------------------------------------------------->
 
 
 
 
 
-    <!-------------------- INICIO ABAS -------------------->
+    <!-------------------- INICIO ABAS ------------------------------------------------------------------------------------>
     <div class="container-fluid d-flex justify-content-center">
         <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4" style="width: 70%;">
             <div class="card-header border-bottom-0 bg-white d-flex justify-content-center">
@@ -46,17 +43,17 @@
                     <div class="nav nav-tabs" id="nav-tab" role="tablist">
 
                         <a class="nav-item nav-link" id="nav-cabecalho-tab" data-toggle="tab" href="#nav-cabecalho" role="tab" aria-controls="nav-cabecalho" aria-selected="false">
-                            <i class="fa-solid fa-bolt pr-3"></i>Cabeçalho
+                            <i class="fa-solid fa-bolt pr-3"></i>Cabeçalhos
                         </a>
 
                         <a class="nav-item nav-link" id="nav-acess-tab" data-toggle="tab" href="#nav-acess" role="tab" aria-controls="nav-acess" aria-selected="false">
                             <i class="fa-solid fa-bolt pr-3"></i>Acessórios
                         </a>
                         <a class="nav-item nav-link" id="nav-sinal-tab" data-toggle="tab" href="#nav-sinal" role="tab" aria-controls="nav-sinal" aria-selected="false">
-                            <i class="fa-solid fa-bolt pr-3"></i>Sinal
+                            <i class="fa-solid fa-bolt pr-3"></i>Sinais
                         </a>
                         <a class="nav-item nav-link" id="nav-equip-tab" data-toggle="tab" href="#nav-equip" role="tab" aria-controls="nav-equip" aria-selected="false">
-                            <i class="fa-solid fa-bolt pr-3"></i>Equipamento
+                            <i class="fa-solid fa-bolt pr-3"></i>Equipamentos
                         </a>
                         <div class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" id="nav-templates-tab" data-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false" style="width: 163px;">
@@ -85,32 +82,58 @@
             </div>
         </div>
     </div>
-
-    <!-------------------- FIM ABAS -------------------->
-
+    <!-------------------- FIM ABAS ------------------------------------------------------------------------------------------>
 
 
-    <!-------------------- INICIO CORPOS -------------------->
+
+
+    <!-------------------- INICIO CORPOS ABAS----------------------------------------------------------------------------------->
     <div class="tab-content" id="nav-tabContent">
 
 
 
 
-    <!-------------------- INICIO CORPO ABA CABEÇALHO -------------------->
-    <div class="tab-pane fade" id="nav-cabecalho" role="tabpanel" aria-labelledby="nav-cabecalho-tab">
-    <div class="container-fluid d-flex justify-content-center">
-    <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-1 mx-2" style="width: 25%;">
-        <label for="painels_origem"><b style="font-weight: 640;">Selecione o painel:</b></label>
-        <select class="form-control" id="painels_origem" onchange="PreencherCamposPainel()"></select>
-    </div>
 
+    <!-------------------- INICIO CORPO ABA CABEÇALHO --------------------------------------------------------------------------->
+    <div class="tab-pane fade" id="nav-cabecalho" role="tabpanel" aria-labelledby="nav-cabecalho-tab">
+
+
+
+
+    <div class="container-fluid d-flex justify-content-center"> <!-------------------- DROPDOWN E SALVAR CABEÇALHO -------------------->
+    <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-1 mx-2 d-flex justify-content-center align-items-center" style="width: 25%; height: 80px;">
+
+        <div class="form-group row">
+            <div class="col-12 text-center">
+                <label class="objte col-lg-12 col-form-label" for="painel-origem-os">
+                    <h5> Painel de Origem </h5>
+                </label>
+                <select class="form-control" id="painel-origem-os" style="width: 250px;"  onchange="PreencherCamposPainel()">
+                    <option value="0">---</option>
+                    <option disabled="true" class="bg-warning">PAINEL</option>
+                    {% for id_pk, name  in lista_painel_origem_pn%}
+                        <option class="bg-warning" value="{{id_pk}}" > {{name}}</option>
+                    {% endfor %}
+                    <option disabled="true" class="bg-info">PAINEL AUXÍLIAR</option>
+                    {% for id_pk, name in lista_painel_origem_pna%}
+                        <option class="bg-info"  value="{{id_pk}}" > {{name}}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+    </div>
     <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-1 mx-2 d-flex justify-content-center align-items-center" style="width: 25%; height: 80px;">
         <button type="button" class="btn btn-success w-50" onclick="SalvarCabecalhoPainel()">Salvar</button>
     </div>
-    </div>
+    </div> <!-------------------- DROPDOWN E SALVAR CABEÇALHO -------------------->
 
-    <div class="container-fluid d-flex justify-content-center" >
+
+
+
+
+    <div class="container-fluid d-flex justify-content-center" > <!-------------------- INICIO CABEÇALHO -------------------->
     <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4" style="width: 50%;">
+
         <div class="row mt-4">
             <div class="col-2 text-right p-2">
                 <label for="numero_a1">Número A1:</label>
@@ -168,21 +191,21 @@
         </div>
     </div>
     </div>
-    </div>
-    <!-------------------- FIM CORPO ABA CABEÇALHO -------------------->
+    </div> <!-------------------- FIM CABEÇALHO -------------------->
+    <!-------------------- INICIO CORPO ABA CABEÇALHO --------------------------------------------------------------------------->
 
 
 
 
 
 
-
-    <!-------------------- INICIO CORPO ABA ACESSÓRIO -------------------->
+    <!-------------------- INICIO CORPO ABA ACESSÓRIO --------------------------------------------------------------------------->
     <div class="tab-pane fade" id="nav-acess" role="tabpanel" aria-labelledby="nav-acess-tab">
-    <div class="container-fluid d-flex justify-content-center">
 
+
+    <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO DROPDOWN ACESSÓRIO -------------------->
         <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
-            <!-------------------- INICIO DROPDOWN NOME CADASTRO -------------------->
+
             <div class="justify-content-center">
             <div class="form-group row ">
                 <label class="objte col-lg-12 col-form-label" for="acessorios-nome-os">Acessório cadastrado:</label>
@@ -195,12 +218,6 @@
                     </select>
                 </div>
             </div>
-            <!-------------------- FIM DROPDOWN NOME CADASTRO OS-------------------->
-
-
-
-
-            <!-------------------- INICIO DROPDOWN NOME CADASTRO PADRÃO -------------------->
             <div class="form-group row">
                 <label class="objte col-lg-12 col-form-label" for="acessorios-nome-padrao">Nome do bloco DWG:</label>
                 <div class="col-lg-5 pl-7">
@@ -213,14 +230,16 @@
                 </div>
             </div>
             </div>
-            <!-------------------- FIM DROPDOWN NOME CADASTRO PARÃO -------------------->
         </div>
-    </div>
+    </div> <!-------------------- FIM DROPDOWN ACESSÓRIO -------------------->
 
-    <div class="container-fluid d-flex justify-content-center" style="height: 290px">
+
+
+
+
+    <div class="container-fluid d-flex justify-content-center" style="height: 290px"> <!-------------------- INICIO DROPZONE ACESSÓRIO -------------------->
         <div class="bg-white shadow content-diagrama-interligacao mt-4 p-4">
 
-            <!-------------------- INICIO DROPZONE DWG -------------------->
             <div class="col-7 card_dropzone_blue text-center" id="acessorio_dwg">
                 <div class="file-dropzone">
                     <span class="font-italic text-primary">Arraste e solte um arquivo (*.DWG) por vez</span><br>
@@ -231,15 +250,7 @@
                     </label>
                     <div id="uploaded-file-1" class="uploaded-file mt-10"></div>
                 </div>
-
             </div>
-            <!-------------------- FIM DROPZONE DWG -------------------->
-
-
-
-
-
-            <!-------------------- INICIO CAMPOS X Y -------------------->
             <div class="d-flex justify-content-center align-items-center" style="height: 10vh;">
                 <div class="col-3 mt-1 text-center">
                     <label>Largura X</label>
@@ -256,14 +267,16 @@
             ?
             </button>
             </p>
-            <!-------------------- FIM CAMPOS X Y -------------------->
         </div>
-    </div>
+    </div> <!-------------------- FIM DROPZONE ACESSÓRIO -------------------->
 
 
-    <!-------------------- INICIO CHECKLIST ACESSÓRIOS -------------------->
-    <div class="container-fluid d-flex justify-content-center">
+
+
+
+    <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO CHECKLIST ACESSÓRIOS -------------------->
         <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
+
             <div class="row d-flex justify-content-center mt-2">
                 <h5>CHECK-LIST ACESSÓRIOS</h5>
             </div>
@@ -276,23 +289,20 @@
                     </li>
                 {% endfor %}
         </div>
-    </div>
-    <!-------------------- FIM CHECKLIST ACESSÓRIOS -------------------->
+    </div> <!-------------------- FIM CHECKLIST ACESSÓRIOS -------------------->
 
 
 
-
-    <!-------------------- INICIO BOTÃO SALVAR ACESSÓRIO-------------------->
-    <div class="container-fluid d-flex justify-content-center">
+    <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO BOTÃO SALVAR ACESSÓRIO-------------------->
         <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
+
             <div class="col-12 mt-2 d-flex justify-content-end my-2">
                 <button type="button" class="btn btn-success w-100" onclick="UpdateAndSendDwgAcess()" style="margin-top: 20px;">Salvar</button>
             </div>
         </div>
+    </div> <!-------------------- FIM BOTÃO SALVAR ACESSÓRIO -------------------->
     </div>
-    <!-------------------- FIM BOTÃO ENVIAR ACESSÓRIO -------------------->
-    </div>
-    <!-------------------- FIM CORPO ABA ACESSÓRIO-------------------->
+    <!-------------------- FIM CORPO ABA ACESSÓRIO-------------------------------------------------------------------------------->
 
 
 
@@ -300,16 +310,12 @@
 
 
 
-
-    <!-------------------- INICIO CORPO ABA SINAL -------------------->
+    <!-------------------- INICIO CORPO ABA SINAL -------------------------------------------------------------------------------->
     <div class="tab-pane fade" id="nav-sinal" role="tabpanel" aria-labelledby="nav-sinal-tab">
-    <div class="container-fluid d-flex justify-content-center">
 
-
-
-
-    <!-------------------- INICIO DROPDOWN FUNÇÃO O.S SINAL-------------------->
+    <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO DROPDOWN FUNÇÃO O.S SINAL-------------------->
     <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center">
+
         <div class="form-group row">
             <div class="col-12 text-center">
                 <label class="objte col-lg-12 col-form-label" for="sinais-nome-os">
@@ -330,16 +336,14 @@
             </div>
         </div>
     </div>
-    </div>
-    <!-------------------- INICIO DROPDOWN FUNÇÃO O.S SINAL-------------------->
+    </div> <!-------------------- FIM DROPDOWN FUNÇÃO O.S SINAL-------------------->
 
 
 
 
-
-    <!-------------------- INICIO DROPZONE SINAIS -------------------->
-    <div class="container-fluid d-flex justify-content-center">
+    <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO DROPZONE SINAIS -------------------->
     <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
+
         <div class="col-7 card_dropzone_blue text-center" id="sinal_dwg">
             <div class="file-dropzone">
                 <span class="font-italic text-primary">Arraste e solte um arquivo (*.DWG) por vez</span><br>
@@ -357,15 +361,13 @@
         </button>
         </p>
     </div>
-    </div>
-    <!-------------------- FIM DROPZONE SINAIS -------------------->
+    </div> <!-------------------- FIM DROPZONE SINAIS -------------------->
 
 
 
-
-    <!-------------------- INICIO CHECKLIST SINAIS -------------------->
-    <div class="container-fluid d-flex justify-content-center">
+    <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO CHECKLIST SINAIS -------------------->
         <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
+
             <div class="row d-flex justify-content-center mt-2">
                 <h5 id="checklist-sinais">CHECK-LIST SINAIS</h5>
             </div>
@@ -378,38 +380,33 @@
                     </li>
                 {% endfor %}
         </div>
-    </div>
-    <!-------------------- FIM CHECKLIST SINAIS -------------------->
+    </div> <!-------------------- FIM CHECKLIST SINAIS -------------------->
 
 
 
 
-    <!-------------------- INICIO BOTÃO SALVAR SINAIS-------------------->
-    <div class="container-fluid d-flex justify-content-center">
+
+    <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO BOTÃO SALVAR SINAIS-------------------->
         <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
             <div class="col-12 mt-2 d-flex justify-content-end my-2">
                 <button type="button" class="btn btn-success w-100" onclick="UpdateAndSendDwgSinal()" style="margin-top: 20px;">Salvar</button>
             </div>
         </div>
+    </div> <!-------------------- FIM BOTÃO SALVAR SINAIS-------------------->
     </div>
-    <!-------------------- FIM BOTÃO ENVIAR SINAIS -------------------->
-    </div>
-    <!-------------------- FIM CORPO ABA SINAL -------------------->
+    <!-------------------- FIM CORPO ABA SINAL ---------------------------------------------------------------------------------------->
 
 
 
 
 
-    <!-------------------- INICIO CORPO ABA EQUIPAMENTO -------------------->
+    <!-------------------- INICIO CORPO ABA EQUIPAMENTO -------------------------------------------------------------------------------->
     <div class="tab-pane fade" id="nav-equip" role="tabpanel" aria-labelledby="nav-equip-tab">
 
-
-
-    <!-------------------- INICIO DROPDOWN FUNÇÃO O.S -------------------->
-    <div class="container-fluid d-flex justify-content-center">
+    <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO DROPDOWN FUNÇÃO O.S -------------------->
     <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center">
-        <div class="form-group row">
 
+        <div class="form-group row">
             <div class="col-12 text-center">
                     <label class="objte col-lg-12 col-form-label" for="funcao-nome-os">
                         <h5> Função </h5>
@@ -429,14 +426,12 @@
             </div>
         </div>
     </div>
-    </div>
-    <!-------------------- FIM DROPDOWN FUNÇÃO O.S -------------------->
+    </div> <!-------------------- FIM DROPDOWN FUNÇÃO O.S -------------------->
 
 
 
 
-    <!-------------------- INICIO BLOCO SISTEMA -------------------->
-    <div class="container-fluid d-flex justify-content-center">
+    <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO BLOCO SISTEMA -------------------->
     <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center">
     <div class="form-group row">
         <div class="col-12 text-center">
@@ -445,14 +440,11 @@
         </div>
     </div>
     </div>
-    </div>
-    <!-------------------- FIM BLOCO SISTEMA -------------------->
+    </div> <!-------------------- INICIO BLOCO SISTEMA -------------------->
 
 
 
-
-    <!-------------------- INICIO DROPZONE EQUIPAMENTO DWG -------------------->
-    <div class="container-fluid d-flex justify-content-center" style="height: 190px">
+    <div class="container-fluid d-flex justify-content-center" style="height: 190px"> <!-------------------- INICIO DROPZONE EQUIPAMENTO DWG -------------------->
         <div class="bg-white shadow content-diagrama-interligacao mt-4 p-4">
         <div class="col-7 card_dropzone_blue text-center" id="sistema_tipo_dwg">
             <div class="file-dropzone">
@@ -471,16 +463,12 @@
          ?
         </button>
         </p>
-
         </div>
-
-    </div>
-    <!-------------------- FIM DROPZONE EQUIPAMENTO DWG -------------------->
+    </div> <!-------------------- FIM DROPZONE EQUIPAMENTO DWG -------------------->
 
 
 
-    <!-------------------- INICIO CHECKLIST EQUIPAMENTOS -------------------->
-    <div class="container-fluid d-flex justify-content-center">
+    <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO CHECKLIST EQUIPAMENTOS -------------------->
         <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
             <div class="row d-flex justify-content-center mt-2">
                 <h5>CHECK-LIST EQUIPAMENTOS</h5>
@@ -494,35 +482,31 @@
                     </li>
                 {% endfor %}
         </div>
-    </div>
-    <!-------------------- FIM CHECKLIST EQUIPAMENTOS -------------------->
+    </div> <!-------------------- FIM CHECKLIST EQUIPAMENTOS -------------------->
 
 
 
 
-    <!-------------------- INICIO BOTÃO SALVAR EQUIPAMENTO -------------------->
-    <div class="container-fluid d-flex justify-content-center">
+    <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO BOTÃO SALVAR EQUIPAMENTO -------------------->
         <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
             <div class="col-12 mt-2 d-flex justify-content-end my-2">
                 <button type="button" class="btn btn-success w-100" onclick="UpdateAndSendDwgEquip()" style="margin-top: 20px;">Salvar</button>
             </div>
         </div>
+    </div> <!-------------------- FIM BOTÃO SALVAR EQUIPAMENTO -------------------->
     </div>
-    <!-------------------- FIM BOTÃO ENVIAR EQUIPAMENTO -------------------->
-    </div>
-    <!-------------------- FIM CORPO ABA EQUIPAMENTO -------------------->
+    <!-------------------- FIM CORPO ABA EQUIPAMENTO ---------------------------------------------------------------------------->
 
 
 
 
-
-
-    <!-------------------- INICIO CORPO ABA FOLHA -------------------->
+    <!-------------------- INICIO CORPO ABA FOLHA -------------------------------------------------------------------------------->
     <div class="tab-pane fade" id="FOLHA" role="tabpanel" aria-labelledby="nav-templates-tab">
-    <div class="container-fluid d-flex justify-content-center">
 
-    <!-------------------- INICIO DROPDOWN TEMPLATE -------------------->
-    <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center">
+
+    <div class="container-fluid d-flex justify-content-center">
+    <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center"> <!-------------------- INICIO DROPDOWN TEMPLATE -------------------->
+
         <div class="form-group row">
             <div class="col-12 text-center">
                 <label class="objte col-lg-12 col-form-label" for="sinais-nome-os">
@@ -540,15 +524,13 @@
             </div>
         </div>
     </div>
-    </div>
-    <!-------------------- FIM DROPDOWN TEMPLATE -------------------->
+    </div> <!-------------------- FIM DROPDOWN TEMPLATE -------------------->
 
 
 
-
-    <!-------------------- INICIO DROPZONE DWG TEMPLATE -------------------->
-    <div class="container-fluid d-flex justify-content-center">
+    <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO DROPZONE DWG TEMPLATE -------------------->
         <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
+
             <div class="col-12 text-center">
             <div class="col-7 card_dropzone_blue text-center" id="templete_dwg">
             <div class="file-dropzone">
@@ -563,14 +545,14 @@
             </div>
             </div>
         </div>
-    </div>
-    <!-------------------- FIM DROPZONE DWG TEMPLATE -------------------->
+    </div> <!-------------------- INICIO DROPZONE DWG TEMPLATE -------------------->
 
 
 
-     <!-------------------- FIM CHECKLIST TEMPLATES -------------------->
-    <div class="container-fluid d-flex justify-content-center">
+
+    <div class="container-fluid d-flex justify-content-center"> <!-------------------- FIM CHECKLIST TEMPLATES -------------------->
         <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
+
             <div class="row d-flex justify-content-center mt-2">
                 <h5>CHECK-LIST TEMPLATES</h5>
             </div>
@@ -584,23 +566,22 @@
                     </li>
                 {% endfor %}
         </div>
-    </div>
-    <!-------------------- FIM CHECKLIST TEMPLATES -------------------->
+    </div>  <!-------------------- FIM CHECKLIST TEMPLATES -------------------->
 
 
 
-    <!-------------------- INICIO BOTÃO SALVAR TEMPLATES -------------------->
-    <div class="container-fluid d-flex justify-content-center">
+
+
+    <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO BOTÃO SALVAR TEMPLATES -------------------->
         <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
             <div class="col-12 mt-2 d-flex justify-content-end my-2">
                 <button type="button" class="btn btn-success w-100" onclick="UpdateAndSendDwgTemplate()" style="margin-top: 20px;">Salvar</button>
             </div>
         </div>
-    </div>
-    <!-------------------- FIM BOTÃO SALVAR TEMPLATES -------------------->
-    </div>
-     <!-------------------- FIM CORPO ABA FOLHA -------------------->
+    </div> <!-------------------- FIM BOTÃO SALVAR TEMPLATES -------------------->
 
+    </div>
+    <!-------------------- FIM CORPO ABA FOLHA -------------------------------------------------------------------------------------->
 
 
 
@@ -610,6 +591,7 @@
 
         <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO DROPZONE CAPA -------------------->
         <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center">
+
             <div class="col-12 text-center">
                 <label class="objte col-lg-12 col-form-label" for="sinais-nome-os">
                     <h5> Capa </h5>

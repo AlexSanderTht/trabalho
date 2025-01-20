@@ -1815,19 +1815,21 @@ class TbCoordenadasInsercaoBornes(models.Model):
 
 
 class TbCabecalhoDin(models.Model):
-    tb_cd_id = models.AutoField(primary_key=True)
-    tb_cd_painel_orig = models.ForeignKey('TbEquipEletric', models.DO_NOTHING, db_column='tb_cd_painel_orig')
-    tb_cd_num_a1 = models.CharField(max_length=225)
-    tb_cd_num_cliente = models.CharField(max_length=225)
-    tb_cd_desc_doc = models.CharField(max_length=225)
-    tb_cd_desc_area = models.CharField(max_length=225)
-    tb_cd_dia_func = models.CharField(max_length=225)
-    tb_cd_rev_a1 = models.CharField(max_length=225)
-    tb_cd_rev_cliente = models.CharField(max_length=225)
+    tb_cabe_din_id = models.AutoField(primary_key=True)
+    tb_cabe_din_id_os_p = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_cabe_din_id_os_p')
+    tb_cabe_din_id_eq_ele = models.ForeignKey('TbEquipEletric', models.DO_NOTHING, db_column='tb_cabe_din_id_eq_ele')
+    tb_cabe_din_num_a1 = models.CharField(max_length=255)
+    tb_cabe_din_rev_a1 = models.CharField(max_length=255)
+    tb_cabe_din_num_cliente = models.CharField(max_length=255)
+    tb_cabe_din_rev_cliente = models.CharField(max_length=255)
+    tb_cabe_din_desc_doc = models.CharField(max_length=255)
+    tb_cabe_din_desc_area = models.CharField(max_length=255)
+    tb_cabe_din_diag_func = models.CharField(max_length=255)
 
     class Meta:
         managed = False
         db_table = 'tb_cabecalho_din'
+        unique_together = (('tb_cabe_din_id_os_p', 'tb_cabe_din_id_eq_ele'),)
 
 
 class TbDiagramaInterligacaoAcessorio(models.Model):
