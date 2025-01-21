@@ -300,5 +300,6 @@ urlpatterns = [
 
     path('a1pro/GeraDiagInter/', GeraDiagInter.as_view(), name='GeraDiagInter'),
     path('a1pro/GeraDiagInter/PainelDiagInter/', PainelDiagInter.as_view(), name='PainelDiagInter'),
+    path('a1pro/GeraDiagInter/ListaNaoConsolidada/', ListaNaoConsolidada.as_view(), name='ListaNaoConsolidada'),
 ]
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_URL)

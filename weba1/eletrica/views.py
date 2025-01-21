@@ -5252,14 +5252,21 @@ class GeraDiagInter(View):
     def get(self, request):
         try:
             template_name = 'eletrica/GeraDiagInter.html'
-            lista_context_paineis, lista_context_diferencas = function_context_tela_inicial_din(request)
-            context = {'lista_mo_pn': lista_context_paineis['MO PN'], 'lista_pna': lista_context_paineis['PNA'], 'lista_diferencas': lista_context_diferencas}
+            lista_context_paineis, lista_confere = function_context_tela_inicial_din(request)
+            context = {'lista_mo_pn': lista_context_paineis['MO PN'], 'lista_pna': lista_context_paineis['PNA'], 'lista_diferencas': lista_confere}
             return render(request, template_name, context)
         except Exception as e:
             print(e)
 
+class ListaNaoConsolidada(View):
+
+    def get(self, request):
+        os_id = request.COOKIES['OS']
+        area_id = request.COOKIES['Area']
+        lista_context_diferencas = funcao_confere_aplicacoes(os_id, area_id)
+        return JsonResponse({'LISTA': lista_context_diferencas})
+
 class SalvarCabecalhoForca(View):
-    # Classe que salva e resgata os valores salvos para os campos.
 
     def post(self, request):
         function_update_cabecalho(request)
