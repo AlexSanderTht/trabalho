@@ -480,8 +480,8 @@ def processa_dados_revit(self, file_revit, file_template, dir_dwgs, file_capa, d
     if not debug:
         progress = ProgressRecorder(processa_dados_revit)
         progress.set_progress(1, 3, 'Extraindo informações dos arquivos')
-    if file_capa is not None:
-        adicionar_aba(file_capa, file_template, dados_cabecalho)
+    #if file_capa is not None:
+    #    adicionar_aba(file_capa, file_template, dados_cabecalho)
     tmp = create_path()
     ################ PROCESSA ARQUIVOS DE AUTOCAD ##########################
     if dir_dwgs:
@@ -592,7 +592,19 @@ def processa_dados_revit(self, file_revit, file_template, dir_dwgs, file_capa, d
                                                key_unid_estrutura_df, key_cod_cliente_estrutura_df])[
         [key_total_estrutura_df]].sum().reset_index()
     soma_quant_coda1[key_total_estrutura_df] = [ceil(i) for i in soma_quant_coda1[key_total_estrutura_df]]
-    tmp = create_excel_rev0_lst_mat(soma_quant_coda1, file_template, tmp, lst_files_errors=[])
+    info_docs = get_info_docs_lista_material()
+    if file_capa is not None:
+        info_docs['path_capa'] = file_capa
+    if dados_cabecalho['CHECKBOX CLIENTE'] == True:
+        QsCabecalho = TbListaMateriaisRevit.objects.filter(tb_lm_revit_num_fornecedor=dados_cabecalho['NUMERO FORNECEDOR']).first()
+        info_docs['numero_cliente'] = QsCabecalho.tb_lm_revit_num_cliente
+        info_docs['revisao_cliente'] = QsCabecalho.tb_lm_revit_rev_cliente
+    if dados_cabecalho['CHECKBOX FORNECEDOR'] == True:
+        QsCabecalho = TbListaMateriaisRevit.objects.filter(tb_lm_revit_num_fornecedor=dados_cabecalho['NUMERO FORNECEDOR']).first()
+        info_docs['numero_a1'] = QsCabecalho.tb_lm_revit_num_fornecedor
+        info_docs['revisao_a1'] = QsCabecalho.tb_lm_revit_rev_fornecedor
+
+    tmp = create_excel_rev0_lst_mat(soma_quant_coda1, info_docs, tmp, lst_files_errors=[])
 
     return zip_path(tmp)
 

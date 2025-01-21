@@ -84,7 +84,7 @@
                             <span class="font-italic text-success">click em import para fazer o upload.</span><br>
                             <!------------------ Fim Message ------------------>
                             <label class="mt-2 btn btn-success rounded-pill text-white">
-                                <input multiple="multiple" accept=".xlsx,.csv" class="hidden" type="file" id="arquivo_xlsx_lst_mat" onchange="DropFileInLstMat('dropzone_xlsx_capa', this.id, 'FileCapa')"/>
+                                <input multiple="multiple" accept=".xlsx,.csv" class="hidden" type="file" id="arquivo_xlsx_lst_mat" onchange="DropFileInLstMatRevit('dropzone_xlsx_capa', this.id, 'FileCapa')"/>
                                 <i class="fa-solid fa-upload"></i> Import XLSX
                             </label>
                         </div>
@@ -100,9 +100,10 @@
                             <span class="font-italic text-success">click em import para fazer o upload.</span><br>
                             <!------------------ Fim Message ------------------>
                             <label class="mt-2 btn btn-success rounded-pill text-white">
-                                <input multiple="multiple" accept=".xlsx,.csv" class="hidden" type="file" id="arquivo_xlsx_tampa_lst_mat" onchange="DropFileInLstMat('dropzone_xlsx_template', this.id, 'FileTemplate')"/>
+                                <input multiple="multiple" accept=".xlsx,.csv" class="hidden" type="file" id="arquivo_xlsx_tampa_lst_mat" onchange="DropFileInLstMatRevit('dropzone_xlsx_template', this.id, 'FileTemplate')"/>
                                 <i class="fa-solid fa-upload"></i> Import XLSX
                             </label>
+                            <div id="uploaded-file-template" class="uploaded-file mt-3"></div>
                         </div>
                      </div>
 
@@ -116,7 +117,7 @@
                             <span class="font-italic text-success">click em import para fazer o upload.</span><br>
                             <!------------------ Fim Message ------------------>
                             <label class="mt-2 btn btn-success rounded-pill text-white">
-                                <input multiple="multiple" accept=".xlsx,.csv" class="hidden" type="file" id="arquivo_xlsx_perfis_lst_mat" onchange="DropFileInLstMat('dropzone_xlsx_revit', this.id, 'FileRevit', null, 1)"/>
+                                <input multiple="multiple" accept=".xlsx,.csv" class="hidden" type="file" id="arquivo_xlsx_perfis_lst_mat" onchange="DropFileInLstMatRevit('dropzone_xlsx_revit', this.id, 'FileRevit', null, 1)"/>
                                 <i class="fa-solid fa-upload"></i> Import XLSX
                             </label>
                         </div>
@@ -135,7 +136,7 @@
                             <span class="font-italic text-primary">click em import para fazer o upload.</span><br>
                             <!------------------ Fim Message ------------------>
                             <label class="mt-2 btn btn-primary rounded-pill text-white">
-                                <input multiple="multiple" accept=".dwg,.DWG" class="hidden" type="file" id="arquivo_dwg_lst_mat" onchange="DropFileInLstMat('dropzone_dwg_lst_mat', this.id, 'FilesDWG', null, 2)"/>
+                                <input multiple="multiple" accept=".dwg,.DWG" class="hidden" type="file" id="arquivo_dwg_lst_mat" onchange="DropFileInLstMatRevit('dropzone_dwg_lst_mat', this.id, 'FilesDWG', null, 2)"/>
                                 <i class="fa-solid fa-upload"></i> Import DWG
                             </label>
                         </div>
@@ -218,7 +219,8 @@
 
 <script src="{% static 'js/eletrica/ListaMateriaisRevit.js' %}"></script>
 <script>
-    function DropFileInLstMat(id_dropzone, id_input, key_form_data, files_event=null, dwg_or_xlsx=0){
+    function DropFileInLstMatRevit(id_dropzone, id_input, key_form_data, files_event=null, dwg_or_xlsx=0){
+        debugger;
         /// dwg_or_xlsx = 0 para cair na regra dos 3 ou 6 metros, 1 para cair na regra do xlsx simples e 2 para cair na regra do dwg
         let container_drop_file = document.getElementById(id_dropzone)
         let input_file = document.getElementById(id_input)

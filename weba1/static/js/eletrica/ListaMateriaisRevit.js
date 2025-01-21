@@ -36,10 +36,11 @@ jQuery(document).ready(function($) {
       event_2.preventDefault();
       event_2.stopPropagation();
       $(this).removeClass('upload-hover-blue');
-      let files = event_2.originalEvent.dataTransfer;
+      debugger;
+      let files = event_2.originalEvent.dataTransfer//.files;
       console.log(files)
       // A função abaixo altera o conteudo do campo dropdown
-      DropFileInLstMat('dropzone_xlsx_capa', 'arquivo_xlsx_lst_mat', 'FileCapa', files)
+      DropFileInLstMatRevit('dropzone_xlsx_capa', 'arquivo_xlsx_lst_mat', 'FileCapa', files, 0)
     })
 
     $('#dropzone_xlsx_capa').on('dragleave', function(event_2) {
@@ -62,7 +63,7 @@ jQuery(document).ready(function($) {
       $(this).removeClass('upload-hover-blue');
       let files = event_2.originalEvent.dataTransfer;
       // A função abaixo altera o conteudo do campo dropdown
-      DropFileInLstMat('dropzone_xlsx_template', 'arquivo_xlsx_tampa_lst_mat', 'FilesComTampa', files)
+      DropFileInLstMatRevit('dropzone_xlsx_template', 'uploaded-file-template', 'FileTemplate', files, 0)
     })
 
     $('#dropzone_xlsx_template').on('dragleave', function(event_2) {
@@ -84,7 +85,7 @@ jQuery(document).ready(function($) {
       $(this).removeClass('upload-hover-blue');
       let files = event_2.originalEvent.dataTransfer;
       // A função abaixo altera o conteudo do campo dropdown
-      DropFileInLstMat('dropzone_xlsx_revit', 'arquivo_xlsx_perfis_lst_mat', 'FilesPerfis', files,1)
+      DropFileInLstMatRevit('dropzone_xlsx_revit', files, 'FileRevit', files, 0)
     })
 
     $('#dropzone_xlsx_revit').on('dragleave', function(event_2) {
@@ -106,7 +107,7 @@ jQuery(document).ready(function($) {
       $(this).removeClass('upload-hover-blue');
       let files = event_2.originalEvent.dataTransfer;
       // A função abaixo altera o conteudo do campo dropdown
-      DropFileInLstMat('dropzone_dwg_lst_mat', 'arquivo_dwg_lst_mat', 'FilesDWG', files, 2)
+      DropFileInLstMatRevit('dropzone_dwg_lst_mat', 'arquivo_dwg_lst_mat', 'FilesDWG', files, 2)
     })
 
     $('#dropzone_dwg_lst_mat').on('dragleave', function(event_2) {
