@@ -1763,13 +1763,38 @@ def encontra_revisao_os_lc(os_id, area_id):
 # **********************************************************************************************************************
 #                                TELA DADOS DIAGRAMA DE INTERLIGAÇÃO
 # **********************************************************************************************************************
-def function_context_tela_dados_din(request_render):
+def function_context_tela_inicial_din(request_render_tela_inicial):
+    """
+    Parameters
+    ----------
+    request_render_tela_inicial
+
+    Returns
+    -------
+
+    """
+    ordem_servico = request_render_tela_inicial.COOKIES['OS']
+    area = request_render_tela_inicial.COOKIES['Area']
+    dict_tipo_origem = function_dropdown_aba_cabecalho(ordem_servico, area)
+    os_id = TbOsProjeto.objects.get(tb_os_p_num=ordem_servico).tb_os_p_id
+    area_id = TbArea.objects.get(tb_area_nome=area, tb_area_id_os_p=os_id)
+    lista_diferencas = funcao_confere_aplicacoes(os_id, area_id)
+
+    return dict_tipo_origem, lista_diferencas
+
+
+
+
+
+
+
+def function_context_tela_dados_din(request_render_dados):
     """
     Função que dá o contexto da renderização do caminho → /app/eletrica/a1pro/GeraDiagInter/PainelDiagInter/
     Tela de configuração para geração do diagrama de interligação.
     """
-    ordem_servico = request_render.COOKIES['OS']
-    area = request_render.COOKIES['Area']
+    ordem_servico = request_render_dados.COOKIES['OS']
+    area = request_render_dados.COOKIES['Area']
     # ----------------------------- INICIO ABA CABEÇALHO --------------------------------------
     dict_context_painel_origem = function_dropdown_aba_cabecalho(ordem_servico, area)
     # ----------------------------- FIM ABA CABEÇALHO -----------------------------------------
@@ -2484,7 +2509,7 @@ def function_search_funcao_dest_os(motor_tag, os):
     Função que adiciona ao dicionário um elemento que tem numa lista as funções relacionadas a essa tag de motor ao
     dicionário que contem as informações para geração automática.
     Args:
-        motor_tag → String da tag do motor. (STRING)
+        motor_tag → String da TAG do motor. (STRING)
         os → Inteiro que é id da ordem de serviço. (INTEIRO)
     Returns:
         lista_funcao_geral → Lista com as funções. (LISTA)

@@ -19,12 +19,22 @@
         <h3>Gerar Diagrama de Interligação - Documentos</h3>
     </div>
     <div class="container-fluid d-flex justify-content-center">
-    <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-3 mx-2 d-flex flex-column align-items-center" style="width: 40%; height: 115px;">
-    <div class="w-100 text-center">
-        <label for="painels_origem" class="mb-2"><b style="font-weight: 640;">SELECIONE O PAINEL</b></label>
-        <select class="form-control w-50 mx-auto" id="painels_origem" onchange="PreencherCamposPainel()"></select>
-    </div>
-    </div>
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-3 mx-2 d-flex flex-column align-items-center" style="width: 40%; height: 115px;">
+        <div class="w-100 text-center">
+            <label for="painels_origem" class="mb-2"><b style="font-weight: 640;">SELECIONE O PAINEL</b></label>
+            <select class="form-control w-50 mx-auto" id="painels_origem" onchange="PreencherCamposPainel()">
+                 <option value="0">---</option>
+                 <option disabled="true" class="bg-warning">PAINEL</option>
+                 {% for id_pk, name  in lista_mo_pn%}
+                    <option class="bg-warning" value="{{id_pk}}" > {{name}}</option>
+                 {% endfor %}
+                <option disabled="true" class="bg-info">PAINEL AUXÍLIAR</option>
+                {% for id_pk, name in lista_pna%}
+                    <option class="bg-info"  value="{{id_pk}}" > {{name}}</option>
+                {% endfor %}
+            </select>
+        </div>
+        </div>
 
 
         <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-3 mx-2 d-flex flex-column align-items-center" style="width: 20%; height: 10%;">
@@ -36,7 +46,21 @@
         </div>
         </div>
     </div>
+
+    <div class="container-fluid d-flex justify-content-center">
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-3 mx-2 d-flex flex-column align-items-center" style="width: 40%; height: 115px;">
+            {% for dif in lista_diferencas%}
+            <div class="alert alert-warning" role="alert">
+                {{dif}}
+            </div>
+            {% endfor%}
+        </div>
+    </div>
+
+
 </div>
+
+
 
 
 
