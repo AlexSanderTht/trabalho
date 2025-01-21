@@ -48,6 +48,25 @@ function GerarDiagramaInterligacao(){
     })
 }
 
+window.onload = async function() {
+
+    debugger;
+    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+
+    await $.ajax({
+        type: "GET",
+        url: "/app/eletrica/a1pro/GeraDiagInter/ListaNaoConsolidada/",
+        headers:{'X-CSRFToken': csrf},
+        dataType: "json",
+        success: function (data) {
+            console.log(data);
+            debugger;
+        }
+    });
+}
+
+
+
     function getCookie(name) {
         var cookies = document.cookie.split(';');
         for (var i = 0; i < cookies.length; i++) {
@@ -59,43 +78,6 @@ function GerarDiagramaInterligacao(){
         return null;
     }
 
-    function DropRelatPdms(id_dropzone, id_input_file, key_form_data, xlsx=false, file_event=null){
-        debugger;
-        let container_drop_file = document.getElementById(id_dropzone)
-        let input_file = document.getElementById(id_input_file)
-        let file = file_event === null ? input_file.files[0]:file_event.files[0]
-        let error_file = false
-        let name_file_splited = file.name.split('.')
-        let extension = name_file_splited[name_file_splited.length - 1]
-        let image
-        if(xlsx){
-            if(extension !== 'xlsx'){
-                error_file = true
-            }
-            image = "{% static 'XLS.png' %}"
-        }
-        else{
-            if(extension !== 'dwg'){
-                error_file = true
-            }
-            image = "{% static 'DWG.png' %}"
-        }
-        if(!error_file){
-            //ClearDropsZonesBandEle(container_drop_file)
-            formFileSupBand.append(key_form_data, file)
-            container_drop_file.innerHTML += `<div class="col mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown">
-                                                <span type="text" title="${file.name}" class="col border-0 input-group-text bg-white text-truncate">${file.name}</span>
-                                                <div class="input-group-append">
-                                                     <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button" onclick="DeleteFileSupBandGtDocs(this, '${key_form_data}')">
-                                                        <i class="fas fa-times-circle fa-lg"></i>
-                                                        </button>
-                                                    </div>
-                                                </div>`
-        }
-        else{
-            SwitchAlertGtDoc('Extensão de arquivo inválida!!', true)
-        }
-}
 
    jQuery(document).ready(function($) {
         debugger;
@@ -124,14 +106,7 @@ function GerarDiagramaInterligacao(){
         }
    });
 
-function ClearDropsZonesBandEle(container){
-    let dropzone_childrens = container.children
-    for(let i = 0; i <dropzone_childrens.length;i++){
-        if(dropzone_childrens[i].id === ""){
-            dropzone_childrens[i].remove()
-        }
-    }
-}
+
 
 function DeleteFileSupBandGtDocs(btn_del, key_form_data){
     btn_del.parentElement.parentElement.remove()
@@ -151,103 +126,11 @@ function VerifyFilesDiagramaInterligacao(){
 
 /* ----------------------------------------- BOTÃO SALVAR ----------------------------------------- */
 
-/*
-function SalvarCabecalhoPainel() {
-    debugger;
-    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
-    const numeroA1 = document.getElementById('numero_a1').value;
-    const numeroCliente = document.getElementById('numero_cliente').value;
-    const descricaoDocumento = document.getElementById('descricao_documento').value;
-    const descricaoArea = document.getElementById('descricao_area').value;
-    const diagramaFuncional = document.getElementById('diagrama_funcional').value;
-    const revisaoA1 = document.getElementById('revisao_a1').value;
-    const revisaoCliente = document.getElementById('revisao_cliente').value;
-    const painelSelecionado = document.getElementById('painels_origem').value;
-
-    const formData = {
-        'NUMERO A1': numeroA1,
-        'NUMERO CLIENTE': numeroCliente,
-        'DESCRICAO DO DOC': descricaoDocumento,
-        'DESCRICAO AREA': descricaoArea,
-        'DIAGRAMA FUNCIONAL': diagramaFuncional,
-        'REVISAO A1': revisaoA1,
-        'REVISAO CLIENTE': revisaoCliente,
-        'TAG_CCM': painelSelecionado
-    };
-
-    $.ajax({
-        type: "POST",
-        url: "/app/eletrica/a1pro/SalvarCabecalhoForca/",
-        headers:{'X-CSRFToken': csrf},
-
-        dataType: "json",
-        data: JSON.stringify(formData),
-        success: function(data){
-            swalAlert(false, 'Cabeçalho salvo com sucesso!', 'success', false);
-
-        }
-    });
-}
-
-function PreencherCamposPainel(){
-    debugger;
-    const painelSelecionado = document.getElementById('painels_origem').value;
-
-    console.log("Painel selecionado:", painelSelecionado);
-    $.ajax({
-        type: "GET",
-        data: {'TAG_PAINEL_ORIGEM': painelSelecionado},
-        dataType: "json",
-        url: "/app/eletrica/a1pro/SalvarCabecalhoForca/",
-
-        success: function(data) {
-            debugger;
-
-            if (data[painelSelecionado] !== '---') {
-                data = data[painelSelecionado];
-                document.getElementById('numero_a1').value = data['numero_a1'];
-                document.getElementById('numero_cliente').value = data['numero_cliente'];
-                document.getElementById('descricao_documento').value = data['descricao_documento'];
-                document.getElementById('descricao_area').value = data['descricao_area'];
-                document.getElementById('diagrama_funcional').value =  data['diagrama_funcional'];
-                document.getElementById('revisao_a1').value = data['revisao_a1'];
-                document.getElementById('revisao_cliente').value = data['revisao_cliente'];
-                }
-            else {
-                document.getElementById('numero_a1').value = '';
-                document.getElementById('numero_cliente').value = '';
-                document.getElementById('descricao_documento').value = '';
-                document.getElementById('descricao_area').value = '';
-                document.getElementById('diagrama_funcional').value = '';
-                document.getElementById('revisao_a1').value = '';
-                document.getElementById('revisao_cliente').value = '';
-                }
-        }
-    })
-}
-/*
-
 
 /* ----------------------------------------- DROPZONE ATUALIZAÇÃO ----------------------------------------- */
 
-function ReturnParamsDropFilesInDropzoneInterligacao(){
-    return{
-        'capa_dwg_1': {'id_input': 'uploaded-file-1', 'key_form_data': 'FileCapa', 'xlsx': false},
-        'capa_dwg_2': {'id_input': 'uploaded-file-2', 'key_form_data': 'FileIndice', 'xlsx':false},
-        'capa_dwg_3': {'id_input': 'uploaded-file-3', 'key_form_data': 'FileLogoA1', 'xlsx': false},
-        'capa_dwg_4': {'id_input': 'uploaded-file-4', 'key_form_data': 'FileLogoCliente', 'xlsx': false}
-    }
-}
 
 /* ----------------------------------------- PAINEL ACESSÓRIOS ----------------------------------------- */
-
-function ShowScreenPainelAcessorio(){
-    debugger;
-    /*let os_selected = $('#pro-os').val()*/
-     window.open('PainelAcessorio/', '_self')
-}
-
-
 
 
 function ShowScreenPainelDiagInter(){

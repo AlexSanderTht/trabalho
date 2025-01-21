@@ -5258,8 +5258,17 @@ class GeraDiagInter(View):
         except Exception as e:
             print(e)
 
+
+class ListaNaoConsolidada(View):
+
+    def get(self, request):
+        os_id = request.COOKIES['OS']
+        area_id = request.COOKIES['Area']
+        lista_context_diferencas = funcao_confere_aplicacoes(os_id, area_id)
+        return JsonResponse({'LISTA': lista_context_diferencas})
+
+
 class SalvarCabecalhoForca(View):
-    # Classe que salva e resgata os valores salvos para os campos.
 
     def post(self, request):
         function_update_cabecalho(request)

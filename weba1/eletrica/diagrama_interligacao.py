@@ -1783,11 +1783,6 @@ def function_context_tela_inicial_din(request_render_tela_inicial):
     return dict_tipo_origem, lista_diferencas
 
 
-
-
-
-
-
 def function_context_tela_dados_din(request_render_dados):
     """
     Função que dá o contexto da renderização do caminho → /app/eletrica/a1pro/GeraDiagInter/PainelDiagInter/
