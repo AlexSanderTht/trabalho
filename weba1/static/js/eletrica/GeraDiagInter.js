@@ -1,59 +1,5 @@
 let formFileSupBand = new FormData();
 
-$(document).ready(function() {
-    debugger;
-    const osnum = getCookie('OS');
-    const area = getCookie('Area');
-    $.ajax({
-        type: "GET",
-        data: {'OSA1PRO': osnum, 'AREA': area},
-        url: "/app/eletrica/a1pro/PaineisOrigemDiagramaInterligacao/",
-        success: function (data){
-            debugger;
-            document.getElementById('painels_origem').innerHTML = `<option class="px-2 rounded text-truncate">---</option>`;
-            for (let i = 0; i < data['PAINEIS ORIGEM'].length; i++) {
-                let novoItem = data['PAINEIS ORIGEM'][i];
-                let new_option = `<option class="px-2 rounded text-truncate">${novoItem}</option>`;
-                document.getElementById('painels_origem').innerHTML += new_option;
-            }
-            if (data['DIFERENCAS ENCONTRADAS'].length != 0){
-                let mensagem = 'Favor consolidar Lista ou corrigir diferenças para cabos indicados abaixo:<br><br>'; // Inicia a mensagem com quebras de linha
-                for (let i = 0; i < data['DIFERENCAS ENCONTRADAS'].length; i++){
-                    mensagem += '<strong>' + String(i + 1) + '. </strong>' + data['DIFERENCAS ENCONTRADAS'][i] + '<br>'; // Formata cada erro
-                }
-                BigBoxAlert('Diferenças entre Lista de Cabos Consolidada e Ligações Cadastradas', mensagem, 'warning', false);
-            }
-            },
-        });
-});
-
-function BigBoxAlert(titulo, texto, icone_img, btn) {
-    swal({
-        title: titulo,
-        content: {
-            element: "div",
-            attributes: {
-                innerHTML: `<div id="modal-content" style="max-height: 300px; overflow-y: scroll; overflow-x: hidden; scrollbar-width: thin; text-align: left;">${texto}</div>`
-            },
-        },
-        icon: icone_img,
-        buttons: btn,
-    });
-
-    // Estilizando o modal (opcional para posicionamento)
-    $('div.swal-modal').css({
-        'width': '40%',         // Aumenta a largura do modal
-        'max-height': '80vh',   // Limita a altura máxima do modal
-        'overflow': 'hidden',   // Garante que o modal não ultrapasse a tela
-        'left': '10%',          // Move o modal 10% para a esquerda
-        'transform': 'translateX(-10%)' // Ajusta a posição para que fique centralizado
-    });
-
-    // Ajusta o título e outros elementos, se necessário
-    $('div.swal-title').addClass('h4');
-    $('button.swal-button').addClass('btn btn-primary px-5 rounded-pill');
-    $('div.swal-footer').addClass('d-flex justify-content-center');
-}
 
 function GerarDiagramaInterligacao(){
     debugger;
