@@ -1055,6 +1055,7 @@ function exec_update_sub_area(){
 
 // Função que verifica se atualiza ou cadastra a sub area
 function verify_update_sub_area(){
+debugger;
     if ($('#sub-area-type').val() === "none"){
         return register_sub_area()
     }
@@ -1578,6 +1579,20 @@ function ShowScreenIntegracaoComos(){
         SwitchAlertA1Pro('Favor selecione uma OS!!', true)
     }
 }
+
+
+function ShowScreenIntegracaoCalcCabos(){
+    let os_selected = $('#pro-os').val()
+    if(os_selected !== 'none'){
+        window.open('IntegracaoCalcCabos/', '_self')
+
+
+    }
+    else{
+        SwitchAlertA1Pro('Favor selecione uma OS!!', true)
+    }
+}
+
 
 function SwitchAlertA1Pro(text, error=false){
     let icon = error?'error':'success'

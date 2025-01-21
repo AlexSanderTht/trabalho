@@ -43,7 +43,7 @@ from materials.models import TbMaterial, TbRule
 from calc_cabos.defines import DMPAPER_A4
 from engenharia.convertdocs import path_format, settings_pdf
 import re
-from calc_cabos.models import TbProjeto
+from calc_cabos.models import *
 from .plano_de_corte import find_code_a1mat_registered, return_veia_in_cabo
 from materials.models import TbMaterial
 import calc_cabos.models as md_calccabos
@@ -6784,3 +6784,216 @@ def find_equips_in_painel(id_painel, id_cub=None, id_gav=None):
         list_equips_in_painel.append((string_equipamento, let_gav_in_ligacao))
 
     return list_equips_in_painel
+
+
+def comparacao_calc_cabos_a1pro(os, area):
+    id_os = TbOsProjeto.objects.get(tb_os_p_num=os)
+    lista_cargas = [celula.pk for celula in TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=id_os)]
+    lista_funcoes = [celula.pk for celula in TbFuncaoGeral.objects.filter(tb_fg_tipo='ALIMENTACAO')]
+    lista_fos = [celula.pk for celula in TbFuncaoOs.objects.filter(tb_fos_id_os=id_os, tb_fos_id_fg__in=lista_funcoes)]
+    lista_lig = [celula.pk for celula in
+                 TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__in=lista_cargas, tb_lig_id_fos__in=lista_fos)]
+
+    ########### EXTRACAO DADOS A1PRO ############
+    dict_cabos_a1pro = {}
+    for id_lig in lista_lig:
+
+        ### busca tag ####
+        tag_mot = TbLigacao.objects.get(pk=id_lig).tb_lig_id_orig_eq_ele.tb_eq_ele_tag
+        ### corrente ###
+        try:
+            corrente_mot = TbLigacao.objects.get(pk=id_lig).tb_lig_id_orig_eq_ele.tb_eq_ele_corrente
+        except:
+            corrente_mot = ''
+        ### busca tipo de partida ####
+        try:
+            id_mot = TbLigacao.objects.get(pk=id_lig).tb_lig_id_orig_eq_ele.pk
+            tipo_partida = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=id_mot).tb_info_motor_id_tp.tb_tp_tipo
+        except:
+            tipo_partida = ''
+        ### distancia ####
+        try:
+            QsRotaPdms = TbRotaPdms.objects.get(tb_r_pdms_id_lig=id_lig)
+            if QsRotaPdms.tb_r_pdms_dist_manual_checked == 1:
+                distancia = QsRotaPdms.tb_r_pdms_dist_manual
+            else:
+                distancia = QsRotaPdms.tb_r_pdms_dist_rota
+        except:
+            distancia = ''
+
+        ### seção do cabo ###
+        try:
+            id_rs = TbLigRegistrosSaida.objects.get(tb_lig_rs_id_lig=id_lig).tb_lig_rs_id_rs
+            secao = TbCalcCabosRegistroSaida.objects.get(pk=id_rs).tb_calc_rs_sec_nom_cond
+            secao = str(secao)
+            quantidade_cond = TbCalcCabosRegistroSaida.objects.get(pk=id_rs).tb_calc_rs_numero_cond_calc
+            if quantidade_cond != 1:
+                secao = str(int(quantidade_cond)) + ' x ' + secao
+        except:
+            secao = ''
+        dict_cabos_a1pro[tag_mot] = {'STATUS A1PRO': True, 'CORRENTE A1PRO': corrente_mot, 'DISTÂNCIA A1PRO': distancia,
+                                     'TIPO PARTIDA A1PRO': tipo_partida, 'SECAO A1PRO': secao}
+
+    ########### EXTRACAO DADOS CALC CABOS ############
+    dict_calc_cabos = {}
+    id_os = TbProjeto.objects.get(tb_proj_nome=os).pk
+    QsListaCargas = [celula.tb_calculos_id_rs for celula in TbCalculos.objects.filter(tb_calculos_id_proj=id_os)]
+    for QsCarga in QsListaCargas:
+        tag_carga = QsCarga.tb_calc_rs_id_re.tb_calc_re_circuito
+        corrente = QsCarga.tb_calc_rs_id_re.tb_calc_re_corrente
+        distancia = QsCarga.tb_calc_rs_id_re.tb_calc_re_comprimento
+        tipo_partida = QsCarga.tb_calc_rs_id_re.tb_calc_re_tipo_partida
+        quantidade_cond = QsCarga.tb_calc_rs_numero_cond_calc
+        secao = QsCarga.tb_calc_rs_sec_nom_cond
+        secao = str(secao)
+        if quantidade_cond != 1:
+            secao = str(quantidade_cond) + ' x ' + secao
+        dict_calc_cabos[tag_carga] = {'STATUS CALC CABOS': True, 'CORRENTE CALC CABOS': corrente,
+                                      'DISTÂNCIA CALC CABOS': distancia, 'TIPO PARTIDA CALC CABOS': tipo_partida,
+                                      'SECAO CALC CABOS': secao}
+
+    ####### MESCLANDO OS 2 DICIONÁRIOS CONSTRÍDOS ########
+
+    dicionario_mesclado = {}
+
+    # Obtém todas as chaves únicas de ambos os dicionários
+    todas_chaves = set(dict_cabos_a1pro.keys()).union(dict_calc_cabos.keys())
+
+    for chave in todas_chaves:
+        # Valores de ambos os dicionários (ou vazio, caso não exista a chave)
+        valores_a1pro = dict_cabos_a1pro.get(chave, {'STATUS A1PRO': False, 'CORRENTE A1PRO': '', 'DISTÂNCIA A1PRO': '',
+                                                     'TIPO PARTIDA A1PRO': '', 'SECAO A1PRO': ''})
+        valores_calc_cabos = dict_calc_cabos.get(chave, {'STATUS CALC CABOS': False, 'CORRENTE CALC CABOS': '',
+                                                         'DISTÂNCIA CALC CABOS': '', 'TIPO PARTIDA CALC CABOS': '', 'SECAO CALC CABOS': ''})
+
+        # Inicializa o item combinado para a chave
+        dicionario_mesclado[chave] = {
+            **{'STATUS CALC CABOS': valores_calc_cabos.get('STATUS CALC CABOS', False),
+               'CORRENTE CALC CABOS': valores_calc_cabos.get('CORRENTE CALC CABOS', ''),
+               'DISTÂNCIA CALC CABOS': valores_calc_cabos.get('DISTÂNCIA CALC CABOS', ''),
+               'TIPO PARTIDA CALC CABOS': valores_calc_cabos.get('TIPO PARTIDA CALC CABOS', ''),
+               'SECAO CALC CABOS': valores_calc_cabos.get('SECAO CALC CABOS', '')},
+            **{'STATUS A1PRO': valores_a1pro.get('STATUS A1PRO', False),
+               'CORRENTE A1PRO': valores_a1pro.get('CORRENTE A1PRO', ''),
+               'DISTÂNCIA A1PRO': valores_a1pro.get('DISTÂNCIA A1PRO', ''),
+               'SECAO A1PRO': valores_a1pro.get('SECAO A1PRO', '')},
+        }
+    itens_ordenados = sorted(
+        dicionario_mesclado.items(),
+        key=lambda item: (
+            0 if item[1]['STATUS CALC CABOS'] and item[1]['STATUS A1PRO'] else
+            1 if item[1]['STATUS CALC CABOS'] and not item[1]['STATUS A1PRO'] else
+            2 if not item[1]['STATUS CALC CABOS'] and item[1]['STATUS A1PRO'] else
+            3
+        )
+    )
+
+    # Reconstrói o dicionário ordenado
+    dicionario_mesclado = dict(itens_ordenados)
+    ############################################
+
+    ###### COLUNA DAS DEMAIS DIFERENÇAS ########
+    id_os = TbOsProjeto.objects.get(tb_os_p_num=os).pk
+    for carga in dicionario_mesclado:
+        if dicionario_mesclado[carga]['STATUS A1PRO'] == True and dicionario_mesclado[carga][
+            'STATUS CALC CABOS'] == True:
+
+            # -------------------
+            lista_cargas = [celula.pk for celula in
+                            TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=id_os, tb_eq_ele_tag=carga)]
+            lista_funcoes = [celula.pk for celula in TbFuncaoGeral.objects.filter(tb_fg_tipo='ALIMENTACAO')]
+            lista_fos = [celula.pk for celula in
+                         TbFuncaoOs.objects.filter(tb_fos_id_os=id_os, tb_fos_id_fg__in=lista_funcoes)]
+            id_lig = TbLigacao.objects.get(tb_lig_id_orig_eq_ele__in=lista_cargas,
+                                           tb_lig_id_fos__in=lista_fos).pk
+            id_lig_rs = TbLigRegistrosSaida.objects.get(tb_lig_rs_id_lig=id_lig).tb_lig_rs_id_rs
+
+            QsA1Pro = TbCalcCabosRegistroSaida.objects.get(pk=id_lig_rs).tb_calc_rs_id_re
+            #QsA1Pro = TbCalcCabosRegistroEntrada.objects.get(pk=saida_a1_pro_calc_cabos)
+            QsCalcCabos = TbCalcCabosRegistroEntrada.objects.get(tb_calc_re_circuito=carga)
+
+
+            # -------------------
+            diferencas_add = []
+            ###### maneira de instalar #######
+            maneira_instalar_calc_cabos = QsCalcCabos.tb_calc_re_id_modo_inst
+            maneira_instalar_a1pro = QsA1Pro.tb_calc_re_id_modo_inst
+            if maneira_instalar_calc_cabos != maneira_instalar_a1pro:
+                diferencas_add.append('instalação')
+            ###### formacao #######
+            maneira_instalar_calc_cabos = QsCalcCabos.tb_calc_re_id_sistema
+            maneira_instalar_a1pro = QsA1Pro.tb_calc_re_id_sistema
+            if maneira_instalar_calc_cabos != maneira_instalar_a1pro:
+                diferencas_add.append('formação')
+            ###### material cabo ########
+            material_cabo_a1pro = QsA1Pro.tb_calc_re_material_condutor
+            material_cabo_calc_cabos = QsCalcCabos.tb_calc_re_material_condutor
+            if material_cabo_calc_cabos != material_cabo_a1pro:
+                diferencas_add.append('mat. cabo')
+            ###### temperatura ambiente #####
+            temperatura_a1pro = QsA1Pro.tb_calc_re_id_temperatura
+            temperatura_calc_cabos = QsCalcCabos.tb_calc_re_id_temperatura
+            if temperatura_calc_cabos != temperatura_calc_cabos:
+                diferencas_add.append('temperatura')
+            # if fator_correcao_temperatura
+            ###### material do condutor ######
+
+            material_cabo_calc_cabos = QsCalcCabos.tb_calc_re_id_tipo_cabo
+            material_cabo_a1pro = QsA1Pro.tb_calc_re_id_tipo_cabo
+            if material_cabo_a1pro != material_cabo_calc_cabos:
+                diferencas_add.append('mat. condutor')
+            ###### tensão nominal ######
+            tensao_a1pro = QsA1Pro.tb_calc_re_tensao
+            tensao_calc_cabos = QsCalcCabos.tb_calc_re_tensao
+            if tensao_calc_cabos != tensao_a1pro:
+                diferencas_add.append('tensão')
+            ###### corrente fator de potência #######
+            fp_calc_cabos = QsA1Pro.tb_calc_re_fp
+            fp_a1pro = QsCalcCabos.tb_calc_re_fp
+            if fp_a1pro != fp_calc_cabos:
+                diferencas_add.append('fp')
+            ###### fator de agrupamento ########
+            fa_a1pro = QsA1Pro.tb_calc_re_fator_agrup
+            fa_calc_cabos = QsCalcCabos.tb_calc_re_fator_agrup
+            if fa_a1pro != fa_calc_cabos:
+                diferencas_add.append('fat. agrup.')
+            ###### curto-circuito ######
+            corrente_cc_a1pro = QsA1Pro.tb_calc_re_corrente_cc
+            corrente_cc_calc_cabos = QsCalcCabos.tb_calc_re_corrente_cc
+            if corrente_cc_a1pro != corrente_cc_calc_cabos:
+                diferencas_add.append('corrente cc')
+            ###### harmônicios ######
+            harmonicos_a1pro = QsA1Pro.tb_calc_re_harmonico
+            harmonicos_calc_cabos = QsCalcCabos.tb_calc_re_harmonico
+            if harmonicos_calc_cabos != harmonicos_a1pro:
+                diferencas_add.append('hormônicos')
+            ###### seção mínima ######
+            sec_min_a1pro = QsA1Pro.tb_calc_re_id_secao_minima
+            sec_min_calc_cabos = QsCalcCabos.tb_calc_re_id_secao_minima
+            if sec_min_calc_cabos != sec_min_a1pro:
+                diferencas_add.append('seção min.')
+            ###### seção máxima ######
+            sec_max_a1pro = QsA1Pro.tb_calc_re_id_secao_maxima
+            sec_max_calc_cabos = QsCalcCabos.tb_calc_re_id_secao_maxima
+            if sec_max_calc_cabos != sec_max_a1pro:
+                diferencas_add.append('seção max.')
+            ###### queda de tensao admitida #####
+            queda_tensao_orig_a1pro = QsA1Pro.tb_calc_re_queda_tensao_origem
+            queda_tensao_orig_calc_cabos = QsCalcCabos.tb_calc_re_queda_tensao_origem
+            queda_tensao_partida_a1pro = QsA1Pro.tb_calc_re_queda_tensao_partida
+            queda_tensao_partida_calc_cabos = QsCalcCabos.tb_calc_re_queda_tensao_partida
+            if queda_tensao_partida_calc_cabos != queda_tensao_partida_a1pro or queda_tensao_orig_calc_cabos != queda_tensao_orig_a1pro:
+                diferencas_add.append('% tensão')
+            #####################
+            if len(diferencas_add) != 0:
+
+                mensagem = ''
+                for dif in diferencas_add:
+                    mensagem = mensagem + dif + ', '
+                mensagem = mensagem[:-2]
+                diferencas_adicionais = '⚠️ - ' + mensagem
+            else:
+                diferencas_adicionais = ''
+            dicionario_mesclado[carga]['DIFERENCAS ADICIONAIS'] = diferencas_adicionais
+    return dicionario_mesclado
+

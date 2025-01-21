@@ -172,3 +172,35 @@ window.addEventListener('resize', function () {
     });
 });
 
+
+function ExportaParaComos() {
+    const osnum = getCookie('OS');
+    const area = getCookie('Area');
+    const dict_request = {'OSA1PRO': osnum, 'AREA': area}
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    $.ajax({
+        type: "POST",
+        headers: {'X-CSRFToken': csrftoken},
+        url: "/app/eletrica/a1pro/IntegracaoComos/",
+        dataType: 'json',
+        data: {'dict_request': JSON.stringify(dict_request)},
+        success: function (data) {
+                swalAlert(false, data['MESSAGE'], data['STATUS'], false)
+            },
+        });
+}
+
+    // --------------------- Alert para notificar usuario ---------------------//
+    function swalAlert(titulo, texto, icone_img, btn){
+        swal({
+            title: titulo,
+            text: texto,
+            icon: icone_img,
+            button: btn,
+        })
+        $('div.swal-modal').addClass('bordas')
+        $('div.swal-title').addClass('h4')
+        $('button.swal-button').addClass('btn btn-primary px-5 rounded-pill')
+        $('div.swal-text').addClass('text-center')
+        $('div.swal-footer').addClass('d-flex justify-content-center')
+    }
