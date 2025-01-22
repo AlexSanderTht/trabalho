@@ -1778,9 +1778,9 @@ def function_context_tela_inicial_din(request_render_tela_inicial):
     dict_tipo_origem = function_dropdown_aba_cabecalho(ordem_servico, area)
     os_id = TbOsProjeto.objects.get(tb_os_p_num=ordem_servico).tb_os_p_id
     area_id = TbArea.objects.get(tb_area_nome=area, tb_area_id_os_p=os_id)
-    lista_diferencas = funcao_confere_aplicacoes(os_id, area_id)
+    # lista_diferencas = funcao_confere_aplicacoes(os_id, area_id)
 
-    return dict_tipo_origem, lista_diferencas
+    return dict_tipo_origem
 
 
 def function_context_tela_dados_din(request_render_dados):
