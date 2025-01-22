@@ -13,6 +13,8 @@ from django.http import FileResponse, JsonResponse, HttpResponse
 from django.shortcuts import render
 from django.views import View
 from json import loads
+
+from .define_tables_class import tb_area
 # from .tables import Table
 from .models import *
 from weba1.utils import verify_user, upload
@@ -59,6 +61,8 @@ from .dwg_din import funcao_dwg_diagram_inter
 from .plano_de_corte import get_colors_cables_a1mat
 from django.core.files.storage import default_storage
 from django.core.files.base import ContentFile
+
+
 
 def a1pro_list_options(requests):
     """
@@ -5308,8 +5312,8 @@ class GeraDiagInter(View):
     def get(self, request):
         try:
             template_name = 'eletrica/GeraDiagInter.html'
-            lista_context_paineis, lista_context_diferencas = function_context_tela_inicial_din(request)
-            context = {'lista_mo_pn': lista_context_paineis['MO PN'], 'lista_pna': lista_context_paineis['PNA'], 'lista_diferencas': lista_context_diferencas}
+            lista_context_paineis = function_context_tela_inicial_din(request)
+            context = {'lista_mo_pn': lista_context_paineis['MO PN'], 'lista_pna': lista_context_paineis['PNA']}
             return render(request, template_name, context)
         except Exception as e:
             print(e)
@@ -5318,11 +5322,13 @@ class GeraDiagInter(View):
 class ListaNaoConsolidada(View):
 
     def get(self, request):
-        os_id = request.COOKIES['OS']
-        area_id = request.COOKIES['Area']
-        lista_context_diferencas = funcao_confere_aplicacoes(os_id, area_id)
-        return JsonResponse({'LISTA': lista_context_diferencas})
-
+        try:
+            os_id = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
+            area_id = TbArea.objects.get(tb_area_id_os_p=os_id, tb_area_nome=request.COOKIES['Area'])
+            lista_context_diferencas = funcao_confere_aplicacoes(os_id, area_id)
+            return JsonResponse({'LISTA': lista_context_diferencas})
+        except Exception as e:
+            print(e)
 
 class SalvarCabecalhoForca(View):
 

@@ -284,9 +284,7 @@ urlpatterns = [
     path('a1pro/ComparaA1ProCalcCabos/', ComparaA1ProCalcCabos.as_view(), name='ComparaA1ProCalcCabos'),
     path('a1pro/get_os_area/', get_os_area, name='get_os_area'),
     path('', include(route.urls)),
-
     path('a1pro/SalvarCabecalhoForca/', SalvarCabecalhoForca.as_view(), name='SalvarCabecalhoForca'),
-    # path('a1pro/PainelAcessorio/', PainelAcessorio.as_view(), name='PainelAcessorio'),
     path('a1pro/DeleteAcessorioOs/', DeleteAcessorioOs.as_view(), name='DeleteAcessorioOs'),
     path('a1pro/DadosDocumentosListaCabos/', DadosDocumentosListaCabos.as_view(), name='DadosDocumentosListaCabos'),
     path('a1pro/DadosDocumentosListaMaterial/', DadosDocumentosListaMaterial.as_view(), name='DadosDocumentosListaMaterial'),
@@ -299,7 +297,6 @@ urlpatterns = [
     path('a1pro/PainelTemplate/', PainelTemplate.as_view(), name='PainelTemplate'),
     path('a1pro/DeleteTemplateOs/', DeleteTemplateOs.as_view(), name='DeleteTemplateOs'),
     path('a1pro/PainelTemplateGeral/', PainelTemplateGeral.as_view(), name='PainelTemplateGeral'),
-
     path('a1pro/GeraDiagInter/', GeraDiagInter.as_view(), name='GeraDiagInter'),
     path('a1pro/GeraDiagInter/PainelDiagInter/', PainelDiagInter.as_view(), name='PainelDiagInter'),
     path('a1pro/GeraDiagInter/ListaNaoConsolidada/', ListaNaoConsolidada.as_view(), name='ListaNaoConsolidada'),

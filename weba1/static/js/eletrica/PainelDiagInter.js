@@ -1,6 +1,5 @@
 let formFileDin = new FormData();
 
-
 /* ------------------------------------------------ ABA CABEÇALHO --------------------------------------------------- */
 function SalvarCabecalhoPainel() {
     debugger;
@@ -502,88 +501,3 @@ $(document).on('click', '.dropdown-menu a', function (e) {
 
 
 
-
-
-
-
-/* ------------------------------------------------ MORTO ----------------------------------------------------------- */
-function PresetAcessorios(){
-    debugger;
-    $('#modal_tipo_material').on('shown.bs.modal', function (){
-        $('#modal_tipo_material').trigger('focus')
-    })
-}
-function DeleteFileSupBandGtDocs(btn_del, key_form_data){
-    btn_del.parentElement.parentElement.remove()
-    formFileDin.delete(key_form_data)
-}
-function SwitchAlertGt(text, error=false){
-    let icon = error?'error':'success'
-    swal({
-        text: text,
-        icon: icon,
-        button: 'Fechar'
-    })
-}
-function EnviarDwgAcessorio(){
-    // debugger;
-
-    formFileDin.append('OS', JSON.stringify(getCookie('OS')))
-    formFileDin.append('Area', JSON.stringify(getCookie('Area')))
-    formFileDin.append('X', JSON.stringify(document.getElementById('X').value));
-    formFileDin.append('Y', JSON.stringify(document.getElementById('Y').value));
-    formFileDin.append('nome', JSON.stringify(document.getElementById('nome-acessorio').value));
-
-    const X = document.getElementById('X').value;
-    const Y = document.getElementById('Y').value;
-    const area = getCookie('Area');
-    const osnum = getCookie('OS');
-    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].vaFVlue;
-    $.ajax({
-        type: "POST",
-        url: "/app/eletrica/a1pro/PresetAcessorios/",
-        headers:{'X-CSRFToken':csrf},
-        dataType: "json",
-        data: formFileDin,
-        processData: false,
-        contentType: false,
-        success: function (data) {
-            SwitchAlertGt("Cadastrado!", false)
-            // $('#modal_load_celery').modal('show')
-            // InitProgressGerarTipicos(data['task_id'])
-        },
-        failure: function () {
-                alert('Algo deu errado! verifique e tente novamente.')
-        }
-    })
-}
-function getCookie(name) {
-        var cookies = document.cookie.split(';');
-        for (var i = 0; i < cookies.length; i++){
-            var cookie = cookies[i].trim();
-            if (cookie.startsWith(name + '=')){
-                return cookie.substring(name.length + 1);
-            }
-        }
-        return null;
-    }
-function AdicionarAcessorioOs(){
-
-    debugger;
-    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
-    const acessorio = document.getElementById('acessorios').value;
-    const OS = JSON.stringify(getCookie('OS'))
-
-    $.ajax({
-        type: "POST",
-        url: "/app/eletrica/a1pro/PainelAcessorio/",
-        headers:{'X-CSRFToken': csrf},
-        /*contentType: "application/json"*/
-        dataType: "json",
-        data: {'OS': OS, 'acessorio': acessorio},
-        success: function(data) {
-            location.reload();
-        }
-    });
-}
-/* ------------------------------------------------ MORTO ----------------------------------------------------------- */
