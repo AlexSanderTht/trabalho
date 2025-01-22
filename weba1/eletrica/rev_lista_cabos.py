@@ -8,6 +8,7 @@ from openpyxl import load_workbook
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 from openpyxl.worksheet.copier import WorksheetCopy
+import re
 
 @shared_task(bind=True, name='weba1.eletrica.create_ponto_consolidado_lista_cabos')
 def create_ponto_consolidado_lista_cabos(self, osnum, area, debug=False):
@@ -54,23 +55,6 @@ def create_ponto_consolidado_lista_cabos(self, osnum, area, debug=False):
                                                                          tb_rev_lc_nome_aba=key,
                                                                          tb_rev_lc_datetime=datetime.now())
     return "Revisão criada conforme solicitação"
-
-
-def select_last_rev_lista_cabos(obj_os: TbOsProjeto, obj_area: TbArea):
-    """
-    Função para selecionar a ultima revisão da lisa de cabos de uma determinada area e OS
-    :param obj_area: TbArea -> objeto de area
-    :param obj_os: TbOsProjeto -> objeto informando a OS
-    :return: int() -> inteiro com a informação da ultima revisão
-    """
-    actual_rev = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_area=obj_area, tb_rev_lc_id_os=obj_os)
-
-    if actual_rev.exists():
-        actual_rev = actual_rev.order_by("-tb_rev_lc_rev")[first_element_queryset].tb_rev_lc_rev + 1
-    else:
-        actual_rev = 0
-
-    return actual_rev
 
 
 @shared_task(bind=True, name='weba1.eletrica.export_lista_cabos')
@@ -207,36 +191,38 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
     for sheet_names in datas_for_excel_export:
         for origem in datas_for_excel_export[sheet_names]:
             for dict_datas_cabo in datas_for_excel_export[sheet_names][origem]:
+                new_tag_reg = '_'.join(re.split(r'[^\w]+', dict_datas_cabo[key_circuito_export_lc]))
                 if sheet_names in dict_itens_exists:
                     internal_dict = dict_itens_exists[sheet_names]
                     origem_tag = dict_datas_cabo[key_origem_export_lc]
                     if origem_tag in internal_dict:
-                        internal_dict[origem_tag].append(f"{dict_datas_cabo[key_destino_export_lc]}%%{dict_datas_cabo[key_circuito_export_lc]}")
+                        internal_dict[origem_tag].append(f"{dict_datas_cabo[key_destino_export_lc]}%%{new_tag_reg}")
                     else:
-                        internal_dict[origem_tag] = [f"{dict_datas_cabo[key_destino_export_lc]}%%{dict_datas_cabo[key_circuito_export_lc]}"]
+                        internal_dict[origem_tag] = [f"{dict_datas_cabo[key_destino_export_lc]}%%{new_tag_reg}"]
                 else:
                     origem_tag = dict_datas_cabo[key_origem_export_lc]
-                    dict_itens_exists[sheet_names] = {origem_tag: [f"{dict_datas_cabo[key_destino_export_lc]}%%{dict_datas_cabo[key_circuito_export_lc]}"]}
+                    dict_itens_exists[sheet_names] = {origem_tag: [f"{dict_datas_cabo[key_destino_export_lc]}%%{new_tag_reg}"]}
 
     for revi in revs_list_cabos:
         sheet_names = revi.tb_rev_lc_nome_aba
+        new_tag_reg = replace_all_special_caracteres_for_underscor(revi.tb_rev_lc_circuito)
         if sheet_names in dict_itens_exists:
             internal_dict = dict_itens_exists[sheet_names]
             origem_tag = revi.tb_rev_lc_origem
             if origem_tag in internal_dict:
                 cabo_exists_in_actual_rev = False
                 for tag_cabo_destino in internal_dict[origem_tag]:
-                    if f"{revi.tb_rev_lc_destino}%%{revi.tb_rev_lc_circuito}" in tag_cabo_destino:
+                    if f"{revi.tb_rev_lc_destino}%%{new_tag_reg}" in tag_cabo_destino:
                         cabo_exists_in_actual_rev = True
                 if not cabo_exists_in_actual_rev:
                     internal_dict[origem_tag].append(
-                        f"{revi.tb_rev_lc_destino}%%{revi.tb_rev_lc_circuito}")
+                        f"{revi.tb_rev_lc_destino}%%{new_tag_reg}")
             else:
                 internal_dict[origem_tag] = [
-                    f"{revi.tb_rev_lc_destino}%%{revi.tb_rev_lc_circuito}"]
+                    f"{revi.tb_rev_lc_destino}%%{new_tag_reg}"]
         else:
             origem_tag = revi.tb_rev_lc_origem
-            dict_itens_exists[sheet_names] = {origem_tag: [f"{revi.tb_rev_lc_destino}%%{revi.tb_rev_lc_circuito}"]}
+            dict_itens_exists[sheet_names] = {origem_tag: [f"{revi.tb_rev_lc_destino}%%{new_tag_reg}"]}
 
     if dados_doc_path_capa:
         try:
@@ -306,10 +292,15 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
                 if sheet_name in datas_for_excel_export:
                     if tag_origem in datas_for_excel_export[sheet_name]:
                         for cabos in datas_for_excel_export[sheet_name][tag_origem]:
-                            if tag_cabo == cabos[key_circuito_export_lc]:
-                                dict_actual_cabo = cabos
+                            if key_circuito_alt_export_lc in cabos:
+                                if tag_cabo == cabos[key_circuito_alt_export_lc]:
+                                    dict_actual_cabo = cabos
+                            else:
+                                if tag_cabo == '_':
+                                    dict_actual_cabo = cabos
+                tag_cabo_regex = build_tag_regex(tag_cabo)
                 obj_rev_cabo = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_area=ObjArea, tb_rev_lc_id_os=ObjOs,
-                                                                  tb_rev_lc_circuito=tag_cabo,
+                                                                  tb_rev_lc_circuito__regex=tag_cabo_regex,
                                                                   tb_rev_lc_origem=tag_origem,
                                                                   tb_rev_lc_destino=tag_destino).order_by("-tb_rev_lc_rev")
                 dict_rev_cabo = dict()
@@ -318,18 +309,30 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
                     dict_rev_cabo = transform_obj_rev_lista_cabos_in_dict(obj_rev_cabo)
                 else:
                     dict_rev_cabo = None
+                # se entrar dentro desse if eu não sei o que aconteceu então só continua
+                if not dict_actual_cabo and not dict_rev_cabo:
+                    line_insert_values += -1
+                    continue
 
+                # esse caso aqui é quando ha cabos que foram gerados mas não ha revisão o que geraria linhas de cancelamento
+                if not dict_actual_cabo and dict_rev_cabo:
+                    line_insert_values += -1
+                    continue
+                cabo_alterado = False
+                # loop para ir coluna a coluna, verificando se houve alguma modificação e preenche o valor da celula do
+                # Excel
                 for col in map_index_cols_export_lc:
-                    # if col in [key_regua_1, key_regua_2, key_borne_1, key_borne_2]:
-                    #     continue
+
+                    # Condição 1: cabo existe na revisão atual mas não está contido em nenhuma revisão passada
                     if dict_actual_cabo and not dict_rev_cabo:
                         cell_content = sheet_working.cell(column=map_index_cols_export_lc[col], row=line_insert_values)
                         cell_content.value = dict_actual_cabo[col] if col in map_index_cols_export_lc.keys() else '-'
                         cell_content.border = format_border
                         cell_content.font = format_str_content
                         cell_content.alignment = align_cells
-                        # cell_content.fill = bg_color_rev
+                        cell_content.fill = bg_color_rev
 
+                    # Condição 2: Cabo não existe na revisão atual, pórem houve em algum momento uma revisão desse cabo
                     if not dict_actual_cabo and dict_rev_cabo:
                         cell_content = sheet_working.cell(column=map_index_cols_export_lc[col], row=line_insert_values)
                         cell_content.value = dict_rev_cabo[col] if col in map_index_cols_export_lc.keys() else '-'
@@ -339,11 +342,26 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
                         if dict_rev_cabo[key_circuito_export_lc] == '-':
                             cell_content.fill = bg_color_not_cabo
 
+                    # Condição 3: Cabo possui uma revisão, e nesse loop entra para verificar se algum campo mudou
                     if dict_actual_cabo and dict_rev_cabo:
                         cell_content = sheet_working.cell(column=map_index_cols_export_lc[col], row=line_insert_values)
+                        # Verifica campo a campo se os valores estão diferentes
                         if dict_actual_cabo[col] != dict_rev_cabo[col]:
-                            cell_content.fill = bg_color_rev
+                            if col != key_rev_export_lc:
+                                cabo_alterado = True
+                                cell_content.fill = bg_color_rev
+
+                        # condição especial para cabos que estão sofrendo revisão
                         cell_content.value = dict_actual_cabo[col] if col in map_index_cols_export_lc.keys() else '-'
+                        # Condição para alterar só a coluna de revisão
+                        if col == key_rev_export_lc:
+                            # Caso esteja na coluna de revisão e caso foi constatado que houve alteração atraves da
+                            # da variavel cabo_alterado então modifica a coluna e o valor
+                            if cabo_alterado:
+                                cell_content.value = dict_actual_cabo[col]
+                                cell_content.fill = bg_color_rev
+                            else:
+                                cell_content.value = dict_rev_cabo[col]
                         cell_content.border = format_border
                         cell_content.font = format_str_content
                         cell_content.alignment = align_cells
@@ -361,6 +379,18 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
     shutil.copy2(path_file_status_geracao, tmp_path)
     zip_path_ = zip_path(tmp_path)
     return zip_path_
+
+
+def multi_split(tag: str):
+    # separate on non-alphanumeric
+    parts = tag.split('_')
+    return [p for p in parts if p]
+
+
+def build_tag_regex(tag):
+    tag_parts = multi_split(tag)
+    pattern = '^' + r'\W*'.join(tag_parts) + '$'
+    return pattern
 
 
 def append_capa_to_template(path_file_template, path_file_capa):

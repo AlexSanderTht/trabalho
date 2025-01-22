@@ -49,6 +49,7 @@ from materials.models import TbMaterial
 import calc_cabos.models as md_calccabos
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 
+
 def return_list(tb, info=None):
     """
     Função que retorna as listas para completar os comboboxes com inputs no front-end.
@@ -5255,6 +5256,7 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
                   TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area=ObjArea)]
     queryset_ligs = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs,
                                              tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea)
+    rev_lista_cabos = select_last_rev_lista_cabos(ObjOs, ObjArea)
     all_alis_in_area = {ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_id_tc.tb_tc_f_nome: {} for ObjLig in queryset_ligs}
     for ObjLig in queryset_ligs:
         tipo_cabo_func = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_id_tc.tb_tc_f_nome
@@ -5277,13 +5279,14 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
             for ObjLcTags in TbListaCabosTags.objects.filter(tb_lc_tags_id_lc=ObjLc):
                 dict_append = {}
                 dict_append[key_circuito_export_lc] = ObjLcTags.tb_lc_tags_tag_cabo
+                dict_append[key_circuito_alt_export_lc] = replace_all_special_caracteres_for_underscor(ObjLcTags.tb_lc_tags_tag_cabo)
                 dict_append[key_potencia_export_lc] = potencia
                 dict_append[key_tensao_export_lc] = tensao
                 dict_append[key_bobina_export_lc] = return_bobiba_in_cabo(ObjArea, ObjLcTags.tb_lc_tags_tag_cabo)
                 dict_append[key_tipo_export_lc] = ObjLcTags.tb_lc_tags_isol
-                dict_append[key_class_isol_export_lc] = f'{str(ObjLcTags.tb_lc_tags_class_isol).replace("/1 ", "/1,0 ").replace(" KV", "").replace(" kV", "").replace(".", ",")} kV' if ObjLcTags.tb_lc_tags_nivel_tensao == 'BT' else ObjLcTags.tb_lc_tags_class_isol
+                dict_append[key_class_isol_export_lc] = format_classe_isolacao_padrao_eletrica(str(ObjLcTags.tb_lc_tags_class_isol)) if ObjLcTags.tb_lc_tags_nivel_tensao != 'MT' else ObjLcTags.tb_lc_tags_class_isol
                 dict_append[key_formacao_export_lc] = ObjLcTags.tb_lc_tags_form_cabo #discover_formacao_cabo_exists(ObjLc.tb_lista_cabos_method_calc, ObjLig, pdms=True)
-                dict_append[key_sec_export_lc] = str(ObjLcTags.tb_lc_tags_sec_calc).replace(".", ",")
+                dict_append[key_sec_export_lc] = format_secao_padrao_eletrica(ObjLcTags.tb_lc_tags_sec_calc)
                 dict_append[key_veia_export_lc] = return_veia_in_cabo(ObjArea, ObjLcTags.tb_lc_tags_tag_cabo)
                 dict_append[key_origem_export_lc] = origem
                 dict_append[key_gav_origem_export_lc] = cub_gav_orig
@@ -5292,7 +5295,7 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
                 dict_append[key_dist_export_lc] = get_distance_for_use_parameter(ObjLig)
                 dict_append[key_percurso_export_lc] = '-' if not TbRotaPdms.objects.filter(tb_r_pdms_id_lig=ObjLig) else TbRotaPdms.objects.get(tb_r_pdms_id_lig=ObjLig).tb_r_pdms_rota
                 dict_append[key_notas_export_lc] = notas
-                dict_append[key_rev_export_lc] = 0
+                dict_append[key_rev_export_lc] = rev_lista_cabos
                 dict_append[key_borne_2] = '-'
                 dict_append[key_borne_1] = '-'
                 dict_append[key_regua_1] = '-'
@@ -5312,15 +5315,60 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
             dict_append[key_regua_1] = '-'
             dict_append[key_regua_2] = '-'
 
-
             for key in keys_not_use_in_cabo_not_generate:
                 dict_append[key] = '-'
             all_alis_in_area[tipo_cabo_func][ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag].append(dict_append)
 
-
-
     return all_alis_in_area
 
+
+def format_secao_padrao_eletrica(sec: str):
+    """
+    Função para formatar a seção do cabo no padrão Elétrica
+    :param sec: str() -> valor da seção
+    :return:  str() -> valor formatado
+    """
+    sec = str(sec)
+    result = sec
+    sec = sec.replace(',', '.')
+    if is_float(sec):
+        sec_numb = float(sec)
+        #2.5 é a ultima seção de cabo com casa decimal que tem alguma importância
+        if sec_numb > 2.5:
+            result = str(int(sec_numb))
+        else:
+            result = str(sec_numb)
+    return result.replace('.', ',')
+
+
+def is_float(string):
+    try:
+        float(string)
+        return True
+    except ValueError:
+
+        return False
+
+
+def format_classe_isolacao_padrao_eletrica(class_isol: str):
+    """
+    Função para formatar a classe de isolação dos cabos que foi gerada anteriomente sem um padrão e agora
+    precisa padronizar
+    :param class_isol: str() ->string da classe de isolação Ex. 0.6/1.0 kV
+    :return: str() -> retorna string padronizada
+    """
+    string_result = f'{class_isol.replace("/1 ", "/1 ").replace(" KV", "").replace(" kV", "").replace(".", ",").replace("1,0", "1").replace("1.0", "1")} kV'
+    return string_result
+
+
+def replace_all_special_caracteres_for_underscor(tag: str):
+    """
+    Função para substituir todos os especiais caracteres por _, recebe uma tag de um equipamento ou cabo e transforma
+    para se padronizar e se conseguir fazer o track das revisões
+    :param tag: str() -> TAG do cabo ou equipamento
+    :return: str() -> string com os caracteres especiais substituidos.
+    """
+    return '_'.join(re.split(r'[^\w]+', tag))
 
 def return_bobiba_in_cabo(ObjArea, tag_cabo_gerado):
     plan_cortes_cabo = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_desc=tag_cabo_gerado, tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_area=ObjArea)
@@ -6997,3 +7045,19 @@ def comparacao_calc_cabos_a1pro(os, area):
             dicionario_mesclado[carga]['DIFERENCAS ADICIONAIS'] = diferencas_adicionais
     return dicionario_mesclado
 
+
+def select_last_rev_lista_cabos(obj_os: TbOsProjeto, obj_area: TbArea):
+    """
+    Função para selecionar a ultima revisão da lisa de cabos de uma determinada area e OS
+    :param obj_area: TbArea -> objeto de area
+    :param obj_os: TbOsProjeto -> objeto informando a OS
+    :return: int() -> inteiro com a informação da ultima revisão
+    """
+    actual_rev = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_area=obj_area, tb_rev_lc_id_os=obj_os)
+
+    if actual_rev.exists():
+        actual_rev = actual_rev.order_by("-tb_rev_lc_rev")[first_element_queryset].tb_rev_lc_rev + 1
+    else:
+        actual_rev = 0
+
+    return actual_rev

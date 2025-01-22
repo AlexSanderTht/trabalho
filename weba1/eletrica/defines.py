@@ -451,6 +451,7 @@ map_cols_in_sheet_status = {key_cod_a1_in_sheet_status: index_col_insert_codea1_
 
 # LISTA DE CABOS
 key_circuito_export_lc = 'circuito'
+key_circuito_alt_export_lc = 'circuito_alt'
 key_tipo_export_lc = 'tipo'
 key_class_isol_export_lc = 'class_isol'
 key_formacao_export_lc = 'formacao'
