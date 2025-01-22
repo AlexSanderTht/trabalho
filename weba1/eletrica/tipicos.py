@@ -631,6 +631,21 @@ def processa_dados_revit(self, file_revit, file_template, dir_dwgs, file_capa, d
     return zip_path(tmp)
 
 
+def parse_input(value):
+    """
+    Converte uma string numérica em um float, aceitando
+    formatos com '.' ou ',' como separadores decimais.
+    Também lida com números inteiros representados como strings.
+    """
+    try:
+        # Substitui ',' por '.' para padronizar o separador decimal
+        standardized_value = value.replace(',', '.')
+        return float(standardized_value)
+    except (ValueError, AttributeError):
+        raise ValueError(f"Entrada inválida: '{value}' não pode ser convertida para float.")
+
+
+
 def processar_diretorio_dwg(diretorio_ou_arquivo):
     # Verifica se termina com .dwg (ignora maiúsculas/minúsculas)
     if diretorio_ou_arquivo.lower().endswith('.dwg'):
@@ -648,12 +663,15 @@ def funcao_aux_extrair_materiais(acad_obj, dados_blocos):
             if obj.EntityName == "AcDbBlockReference" and obj.Name in dados_blocos:
                 HasAttributes = obj.HasAttributes
                 if HasAttributes:
+                    chave = None
+                    elemento = None
                     for attrib in obj.GetAttributes():
                         if attrib.TagString in ['CODA1']:
                             chave = attrib.TextString
                         if attrib.TagString in ['QUANT']:
                             elemento = attrib.TextString
-                    dados_extrair.update({chave: int(elemento)})
+                    if chave is not None and elemento is not None:
+                        dados_extrair.update({chave: parse_input(elemento)})
 
     return dados_extrair
 
