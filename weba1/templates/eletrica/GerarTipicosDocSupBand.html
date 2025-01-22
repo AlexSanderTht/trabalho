@@ -58,7 +58,6 @@
     let formFileSupBand = new FormData();
 
     function DropRelatE3D(id_dropzone, id_input_file, key_form_data, xlsx=false, file_event=null){
-        debugger;
         let container_drop_file = document.getElementById(id_dropzone)
         let input_file = document.getElementById(id_input_file)
         let file = file_event === null ? input_file.files[0]:file_event.files[0]
@@ -96,7 +95,6 @@
         else{
             SwitchAlertGtDoc('Extensão de arquivo inválida!!', true)
         }
-
     }
 
     jQuery(document).ready(function($) {
@@ -124,4 +122,5 @@
             })
         }
     });
+
 </script>
