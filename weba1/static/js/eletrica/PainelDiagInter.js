@@ -105,7 +105,7 @@ function UpdateAndSendDwgAcess(){
 
         $.ajax({
                 type: "POST",
-                url: "/app/eletrica/a1pro/PainelAcessorio/",
+                url: "/app/eletrica/a1pro/GeraDiagInter/PainelDiagInter/",
                 headers:{'X-CSRFToken':csrf},
                 dataType: "json",
                 data: formFileDin,
@@ -285,7 +285,7 @@ function DeleteSinaisOs(btn_del, id_fos_sig, OS){
 
 
 /* ------------------------------------------------ ABA TEMPLATES -------------------------------------------------- */
-function DeleteTempleteOs(btn_del, id_template, OS){
+function DeleteTempleteOs(btn_del, id_template){
 
     debugger;
     const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
@@ -296,7 +296,7 @@ function DeleteTempleteOs(btn_del, id_template, OS){
         url: "/app/eletrica/a1pro/DeleteTemplateOs/",
         headers:{'X-CSRFToken': csrf},
         dataType: "json",
-        data: {'id_template': id_template, 'OS': OS},
+        data: {'id_template': id_template},
         success: function (){
             debugger;
             location.reload();
@@ -361,6 +361,25 @@ function UpdateTemplates(tipo){
                 }
             }
         })
+}
+
+function DeleteTempleteGeralOs(btn_del, id_template){
+
+    debugger;
+    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+    btn_del.parentElement.parentElement.remove()
+
+    $.ajax({
+        type: "POST",
+        url: "/app/eletrica/a1pro/DeleteTemplateGeralOs/",
+        headers:{'X-CSRFToken': csrf},
+        dataType: "json",
+        data: {'id_template': id_template},
+        success: function (){
+            debugger;
+            location.reload();
+        }
+    });
 }
 /* ------------------------------------------------ ABA TEMPLATES --------------------------------------------------- */
 
@@ -489,6 +508,19 @@ $(document).on('click', '.dropdown-menu a', function (e) {
     $(this).addClass('active');
     $(target).addClass('active show');
 });
+
+
+function getCookie(name) {
+        var cookies = document.cookie.split(';');
+        for (var i = 0; i < cookies.length; i++){
+            var cookie = cookies[i].trim();
+            if (cookie.startsWith(name + '=')){
+                return cookie.substring(name.length + 1);
+            }
+        }
+        return null;
+    }
+
 /* ------------------------------------------------ GERAL ----------------------------------------------------------- */
 
 

@@ -1,11 +1,11 @@
 let formFileSupBand = new FormData();
 
-
 function GeraDiagInter(){
     debugger;
 }
 window.onload = async function () {
 
+    debugger;
     const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
     const button = document.querySelector('[data-target="#ListaNaoConsolidada"]');
 
@@ -21,11 +21,12 @@ window.onload = async function () {
             button.disabled = true;
         },
         success: function (data) {
+            debugger;
             // Seleciona o div onde os dados serão exibidos
             const infoConsolidadaDiv = document.getElementById('infoConsolidada');
-
+            console.log(data.LISTA.length > 0)
             // Insere os itens retornados pela resposta do backend
-            if (data && data.LISTA) {
+            if (data.LISTA.length > 0) {
                 data.LISTA.forEach(item => {
                     infoConsolidadaDiv.insertAdjacentHTML('beforeend', `
                         <div class="alert alert-info" role="alert">
@@ -33,12 +34,14 @@ window.onload = async function () {
                         </div>
                     `);
                 });
-            } else {
-                infoConsolidadaDiv.innerHTML = `
-                    <div class="alert alert-warning" role="alert">
-                        Nenhum item encontrado na lista.
-                    </div>
-                `;
+            }
+             else {
+                infoConsolidadaDiv.insertAdjacentHTML('beforeend', `
+
+                        <div class="alert alert-info" role="alert" >
+                            Nada encontrado.
+                        </div>
+                    `);
             }
         },
         error: function (xhr, status, error) {
