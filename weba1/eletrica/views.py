@@ -55,7 +55,7 @@ from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessori
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, export_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev
 from eletrica.add_classificacao_dte import funcao_exibe_diametros_e_acessorios, funcao_pesquisa_infos_acessorios, funcao_exibe_cadastrados, funcao_exibe_acessorios, funcao_retorna_diametros_eletroduto, funcao_exibe_diacabo_carcada_desc, funcao_cria_info_area_motores, funcao_exibe_tag_acess, funcao_exibe_tipicos_motores, funcao_gerar_indice
-from eletrica.diagrama_interligacao import function_update_template_geral_dwg, function_update_template_dwg, function_delete_template_dwg, function_call_img_dwg, function_delete_sig_dwg, function_update_sinal_dwg, function_delete_equip_dwg, function_update_equip_dwg, function_equipamento_dia_inter, function_update_acess_dwg, function_delete_acessorio_dwg, function_context_tela_dados_din, function_context_tela_inicial_din, funcao_salva_dwg_acessorio_os, funcao_update_info_acessorio, funcao_gera_diagram_interligacao, converter_lista_de_textos, ordenar_lista_e_mover_vd, funcao_confere_aplicacoes, function_update_cabecalho, function_show_cabecalho
+from eletrica.diagrama_interligacao import function_delete_template_geral_dwg, function_update_template_geral_dwg, function_update_template_dwg, function_delete_template_dwg, function_call_img_dwg, function_delete_sig_dwg, function_update_sinal_dwg, function_delete_equip_dwg, function_update_equip_dwg, function_equipamento_dia_inter, function_update_acess_dwg, function_delete_acessorio_dwg, function_context_tela_dados_din, function_context_tela_inicial_din, funcao_gera_diagram_interligacao, converter_lista_de_textos, ordenar_lista_e_mover_vd, funcao_confere_aplicacoes, function_update_cabecalho, function_show_cabecalho
 from eletrica.integracao_comos import importa_devices_motor, export_to_comos
 from .dwg_din import funcao_dwg_diagram_inter
 from .plano_de_corte import get_colors_cables_a1mat
@@ -5299,36 +5299,25 @@ def get_os_area(request):
     area_numb = request.COOKIES['Area']
     return JsonResponse({'os': f'{os_numb}', 'area': f'{area_numb}'})
 
-
-
-
-
-
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class GeraDiagInter(View):
 
     @verify_user(tool='A1Pro')
     def get(self, request):
-        try:
-            template_name = 'eletrica/GeraDiagInter.html'
-            lista_context_paineis = function_context_tela_inicial_din(request)
-            context = {'lista_mo_pn': lista_context_paineis['MO PN'], 'lista_pna': lista_context_paineis['PNA']}
-            return render(request, template_name, context)
-        except Exception as e:
-            print(e)
 
+        template_name = 'eletrica/GeraDiagInter.html'
+        lista_context_paineis = function_context_tela_inicial_din(request)
+        context = {'lista_mo_pn': lista_context_paineis['MO PN'], 'lista_pna': lista_context_paineis['PNA']}
+        return render(request, template_name, context)
 
 class ListaNaoConsolidada(View):
 
     def get(self, request):
-        try:
-            os_id = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
-            area_id = TbArea.objects.get(tb_area_id_os_p=os_id, tb_area_nome=request.COOKIES['Area'])
-            lista_context_diferencas = funcao_confere_aplicacoes(os_id, area_id)
-            return JsonResponse({'LISTA': lista_context_diferencas})
-        except Exception as e:
-            print(e)
+        os_id = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
+        area_id = TbArea.objects.get(tb_area_id_os_p=os_id, tb_area_nome=request.COOKIES['Area'])
+        lista_context_diferencas = funcao_confere_aplicacoes(os_id, area_id)
+        return JsonResponse({'LISTA': lista_context_diferencas})
 
 class SalvarCabecalhoForca(View):
 
@@ -5337,7 +5326,6 @@ class SalvarCabecalhoForca(View):
         return JsonResponse({'STATUS': 'success', 'MESSAGE': 'Dados de cabeçalho salvos com sucesso!'})
 
     def get(self, request):
-        # Função para carregar nos campos de cadastro.
         valores_campos = function_show_cabecalho(request)
         return JsonResponse(valores_campos)
 
@@ -5345,100 +5333,66 @@ class PainelDiagInter(View):
 
     @verify_user(tool='A1Pro')
     def get(self, request):
-        try:
-            template_name = 'eletrica/PainelDiagInter.html'
-            lista_context = function_context_tela_dados_din(request)
-            context = {'OS': request.COOKIES['OS'],
-                       'list_names_access': lista_context[0],
-                       'list_names_access_os': lista_context[1],
-                       'list_names_acess_check':lista_context[2],
-                       'lista_names_funcao_os_mo': lista_context[3],
-                       'lista_names_funcao_os_pn': lista_context[4],
-                       'lista_fos_name': lista_context[5],
-                       'lista_names_funcao_os_sig_pn': lista_context[6][0],
-                       'lista_names_funcao_os_sig_mo': lista_context[6][1],
-                       'lista_names_sinal_check': lista_context[7],
-                       'lista_names_templates': lista_context[8],
-                       'lista_names_templates_std': lista_context[9],
-                       'lista_names_templates_geral': lista_context[10],
-                       'lista_painel_origem_pn': lista_context[11],
-                       'lista_painel_origem_pna': lista_context[12]
-                       }
-
-            return render(request, template_name, context)
-        except Exception as e:
-            print(e)
+        template_name = 'eletrica/PainelDiagInter.html'
+        lista_context = function_context_tela_dados_din(request)
+        context = {'OS': request.COOKIES['OS'],
+                   'list_names_access': lista_context[0],
+                   'list_names_access_os': lista_context[1],
+                   'list_names_acess_check':lista_context[2],
+                   'lista_names_funcao_os_mo': lista_context[3],
+                   'lista_names_funcao_os_pn': lista_context[4],
+                   'lista_fos_name': lista_context[5],
+                   'lista_names_funcao_os_sig_pn': lista_context[6][0],
+                   'lista_names_funcao_os_sig_mo': lista_context[6][1],
+                   'lista_names_sinal_check': lista_context[7],
+                   'lista_names_templates': lista_context[8],
+                   'lista_names_templates_std': lista_context[9],
+                   'lista_names_templates_geral': lista_context[10],
+                   'lista_painel_origem_pn': lista_context[11],
+                   'lista_painel_origem_pna': lista_context[12]
+                   }
+        return render(request, template_name, context)
 
     def post(self, request):
-
-        try:
-            list_msg_front = function_update_acess_dwg(request)
-            return JsonResponse({'STATUS': list_msg_front})
-        except Exception as e:
-            print(e)
+        list_msg_front = function_update_acess_dwg(request)
+        return JsonResponse({'STATUS': list_msg_front})
 
 class PainelEquipamento(View):
 
-    try:
-        def get(self, request):
-            sistema_tipo = function_equipamento_dia_inter(request)
-            return JsonResponse({'code_tip': sistema_tipo})
+    def get(self, request):
+        sistema_tipo = function_equipamento_dia_inter(request)
+        return JsonResponse({'code_tip': sistema_tipo})
 
-        def post(self, request):
-            try:
-                list_msg_front = function_update_equip_dwg(request)
-                return JsonResponse({'STATUS': list_msg_front})
-
-            except Exception as e:
-                print(e)
-    except Exception as e:
-        print(e)
+    def post(self, request):
+        list_msg_front = function_update_equip_dwg(request)
+        return JsonResponse({'STATUS': list_msg_front})
 
 class PainelSinais(View):
-    try:
-        def post(self, request):
-            list_msg_front = function_update_sinal_dwg(request)
-            return JsonResponse({'STATUS': list_msg_front})
 
-    except Exception as e:
-        print(e)
+    def post(self, request):
+        list_msg_front = function_update_sinal_dwg(request)
+        return JsonResponse({'STATUS': list_msg_front})
 
 class PainelTemplate(View):
-    try:
-        def post(self, request):
-            list_msg_front = function_update_template_dwg(request)
-            return JsonResponse({'STATUS': list_msg_front})
 
-    except Exception as e:
-        print(e)
-# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class GerenciamentoTemplatesExcel(View):
-    @verify_user(tool='A1Pro')
-    def get(self, request):
-        return render(request, 'eletrica/PainelDiagInter.html',)
-
+    def post(self, request):
+        list_msg_front = function_update_template_dwg(request)
+        return JsonResponse({'STATUS': list_msg_front})
 
 class DeleteAcessorioOs(View):
-    """
-    Deleta o acessório adicionado a ordem de serviço pelo botão 'x'
-    """
+
     def post(self, request):
         function_delete_acessorio_dwg(request)
         return JsonResponse({"message": "Acessório atualizado com sucesso!"}, status=200)
 
 
 class DeleteEquipOs(View):
-    """
-    Deleta o equipamento adicionado a ordem de serviço pelo botão 'x'
-    """
     def post(self, request):
         function_delete_equip_dwg(request)
         return JsonResponse({"message": "Acessório atualizado com sucesso!"}, status=200)
 
 class DeleteSinaisOs(View):
-    """
-    Deleta o equipamento adicionado a ordem de serviço pelo botão 'x'
-    """
+
     def post(self, request):
         function_delete_sig_dwg(request)
         return JsonResponse({"message": "Acessório atualizado com sucesso!"}, status=200)
@@ -5446,38 +5400,34 @@ class DeleteSinaisOs(View):
 class DeleteTemplateOs(View):
 
     def post(self, request):
-        try:
-            function_delete_template_dwg(request)
-        except Exception as e:
-            print(e)
+        function_delete_template_dwg(request)
         return JsonResponse({"message": "Acessório atualizado com sucesso!"}, status=200)
 
+class DeleteTemplateGeralOs(View):
 
+    def post(self, request):
+        function_delete_template_geral_dwg(request)
+        return JsonResponse({"message": "Acessório atualizado com sucesso!"}, status=200)
 
 class ViewImgDwgDiagramInter(View):
 
     def get(self, request):
-        try:
-            dwg_acess_base64 = function_call_img_dwg(request)
-            return JsonResponse({'img': dwg_acess_base64})
-        except Exception as e:
-            print(e)
+        dwg_acess_base64 = function_call_img_dwg(request)
+        return JsonResponse({'img': dwg_acess_base64})
 
 class PainelTemplateGeral(View):
-
-    def get(self, request):
-        print()
-        pass
 
     def post(self, request):
         list_msg_front = function_update_template_geral_dwg(request)
         return JsonResponse({'STATUS': list_msg_front})
-
-
-
-
-
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+class GerenciamentoTemplatesExcel(View):
+    @verify_user(tool='A1Pro')
+    def get(self, request):
+        return render(request, 'eletrica/PainelDiagInter.html',)
+
 class DadosDocumentosListaCabos(View):
     def get(self, request):
         osNum = request.COOKIES['OS']
