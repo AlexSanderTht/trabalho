@@ -407,7 +407,10 @@ def calc_cabos_bt(rev_control=False, *args, **kwargs):
     id_sistema = kwargs['id_sistema']
     id_cabo = kwargs['id_cabo']
     id_conformacao = kwargs['id_conformacao']
-    comprimento = float(kwargs['comprimento'] or 0)
+    if kwargs['comprimento']:
+        comprimento = float(str(kwargs['comprimento']).replace(',', '.'))
+    else:
+        comprimento = 0
     id_uni_multi = kwargs['id_uni_multi']
     id_temperatura = kwargs['id_temperatura']
     tensao = float(kwargs['tensao'])
