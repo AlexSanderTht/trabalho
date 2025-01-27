@@ -3246,7 +3246,7 @@ def get_distance_for_use_parameter(ObjLig: TbLigacao):
                 distancia_return = distancia_media
     else:
         distancia_return = distancia_media
-    return distancia_return
+    return str(distancia_return).replace('.', ',')
 
 
 def create_dict_for_ftag_carac(apply, l_or_n):
@@ -5257,6 +5257,7 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
     queryset_ligs = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs,
                                              tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea)
     rev_lista_cabos = select_last_rev_lista_cabos(ObjOs, ObjArea)
+
     all_alis_in_area = {ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_id_tc.tb_tc_f_nome: {} for ObjLig in queryset_ligs}
     for ObjLig in queryset_ligs:
         tipo_cabo_func = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_id_tc.tb_tc_f_nome
@@ -5276,10 +5277,13 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
         notas = desc_func if ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo != 'ALIMENTACAO' else obs_eqp
         if search_cabos:
             ObjLc = search_cabos[first_element_queryset]
+
             for ObjLcTags in TbListaCabosTags.objects.filter(tb_lc_tags_id_lc=ObjLc):
+                tag_circuito_alt = replace_all_special_caracteres_for_underscor(ObjLcTags.tb_lc_tags_tag_cabo)
                 dict_append = {}
+                dict_append[key_id_ligacao_lc] = ObjLig.pk
                 dict_append[key_circuito_export_lc] = ObjLcTags.tb_lc_tags_tag_cabo
-                dict_append[key_circuito_alt_export_lc] = replace_all_special_caracteres_for_underscor(ObjLcTags.tb_lc_tags_tag_cabo)
+                dict_append[key_circuito_alt_export_lc] = tag_circuito_alt
                 dict_append[key_potencia_export_lc] = potencia
                 dict_append[key_tensao_export_lc] = tensao
                 dict_append[key_bobina_export_lc] = return_bobiba_in_cabo(ObjArea, ObjLcTags.tb_lc_tags_tag_cabo)
@@ -5296,13 +5300,14 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
                 dict_append[key_percurso_export_lc] = '-' if not TbRotaPdms.objects.filter(tb_r_pdms_id_lig=ObjLig) else TbRotaPdms.objects.get(tb_r_pdms_id_lig=ObjLig).tb_r_pdms_rota
                 dict_append[key_notas_export_lc] = notas
                 dict_append[key_rev_export_lc] = rev_lista_cabos
-                dict_append[key_borne_2] = '-'
-                dict_append[key_borne_1] = '-'
-                dict_append[key_regua_1] = '-'
-                dict_append[key_regua_2] = '-'
+                dict_append[key_borne_orig] = '-'
+                dict_append[key_borne_dest] = '-'
+                dict_append[key_regua_orig] = '-'
+                dict_append[key_regua_dest] = '-'
                 all_alis_in_area[tipo_cabo_func][ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag].append(dict_append)
         else:
             dict_append = {}
+            dict_append[key_id_ligacao_lc] = ObjLig.pk
             dict_append[key_tensao_export_lc] = tensao
             dict_append[key_potencia_export_lc] = potencia
             dict_append[key_origem_export_lc] = origem
@@ -5310,10 +5315,10 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
             dict_append[key_destino_export_lc] = dest
             dict_append[key_gav_dest_export_lc] = cub_gav_dest
             dict_append[key_notas_export_lc] = notas
-            dict_append[key_borne_2] = '-'
-            dict_append[key_borne_1] = '-'
-            dict_append[key_regua_1] = '-'
-            dict_append[key_regua_2] = '-'
+            dict_append[key_borne_orig] = '-'
+            dict_append[key_borne_dest] = '-'
+            dict_append[key_regua_orig] = '-'
+            dict_append[key_regua_dest] = '-'
 
             for key in keys_not_use_in_cabo_not_generate:
                 dict_append[key] = '-'
@@ -5690,7 +5695,6 @@ def export_lista_cabos_pdms(self, osnum, area, debug=False):
     shutil.copy2(path_file_status_geracao, tmp_path)
     zip_path_ = zip_path(tmp_path)
     return zip_path_
-
 
 
 def get_datas_for_export_lc_pdms(ObjArea, ObjOs, only_cabos=False):
@@ -7053,10 +7057,10 @@ def select_last_rev_lista_cabos(obj_os: TbOsProjeto, obj_area: TbArea):
     :param obj_os: TbOsProjeto -> objeto informando a OS
     :return: int() -> inteiro com a informação da ultima revisão
     """
-    actual_rev = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_area=obj_area, tb_rev_lc_id_os=obj_os)
+    actual_rev = TbRevListaCabos.objects.filter(tb_rev_lc_id_area=obj_area, tb_rev_lc_id_os=obj_os)
 
     if actual_rev.exists():
-        actual_rev = actual_rev.order_by("-tb_rev_lc_rev")[first_element_queryset].tb_rev_lc_rev + 1
+        actual_rev = actual_rev.order_by("-tb_rev_lc_rev_consolidado")[first_element_queryset].tb_rev_lc_rev_consolidado + 1
     else:
         actual_rev = 0
 

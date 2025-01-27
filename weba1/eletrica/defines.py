@@ -185,6 +185,7 @@ status_equip_preliminar = 'PR'
 
 ############################################ nome arquivos de importação #############################################
 path_status_geracao_cabos = r"C:\A1Fer\htdocs\Templates_Eletricas\dados_geracao_lista_cabos\%s\%s"
+path_geracao_cabos_consolidado = r"C:\A1Fer\htdocs\Templates_Eletricas\geracao_lista_cabos_consolidado\%s\%s\%s"
 arq_import_equipamentos = 'import_carga.xlsx'
 name_file_export_table_errors = 'export_table.xlsx'
 arq_readme_importacao = 'readme_importacao.md'
@@ -437,6 +438,7 @@ num_line_titulo = 7
 index_cols_with_width = {1: 8, 2: 19, 3: 18, 4: 121, 5: 11}  # tamanho da coluna no excel por indexação
 dir_template_tipicos = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'template_lista_materiais.xlsx')
 dir_template_tipicos_abas = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'template_lista_materiais_abas.xlsx')
+dir_template_lista_cabos_abas = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'novo_template_lc_abas.xlsx')
 dir_template_capa = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'capa.xlsx')
 
 key_cod_a1_in_sheet_status = key_coda1_estrutura_df
@@ -450,6 +452,7 @@ map_cols_in_sheet_status = {key_cod_a1_in_sheet_status: index_col_insert_codea1_
 
 
 # LISTA DE CABOS
+key_id_ligacao_lc = 'id_ligacao'
 key_circuito_export_lc = 'circuito'
 key_circuito_alt_export_lc = 'circuito_alt'
 key_tipo_export_lc = 'tipo'
@@ -472,13 +475,13 @@ key_veia_export_lc = 'veia'
 key_nome_aba = 'aba'
 
 ########### variavei que estão desocupadas e foram pensadas para quando tiver ativo a questão dos tipicos de força e controle
-key_regua_1 = 'regua_1'
-key_regua_2 = 'regua_2'
-key_borne_1 = 'borne_1'
-key_borne_2 = 'borne_2'
+key_regua_orig = 'regua_orig'
+key_regua_dest = 'regua_dest'
+key_borne_orig = 'borne_orig'
+key_borne_dest = 'borne_dest'
 ##############################################################################################################################
 
-keys_not_use_in_cabo_not_generate = [key_circuito_export_lc, key_tipo_export_lc, key_class_isol_export_lc,
+keys_not_use_in_cabo_not_generate = [key_circuito_export_lc, key_circuito_alt_export_lc, key_tipo_export_lc, key_class_isol_export_lc,
                                      key_formacao_export_lc, key_sec_export_lc, key_dist_export_lc, key_percurso_export_lc,
                                      key_rev_export_lc, key_bobina_export_lc, key_veia_export_lc]
 
@@ -491,8 +494,8 @@ line_start_fill_excel_export_material = 10
 
 map_index_cols_export_lc = {key_circuito_export_lc: 1, key_tensao_export_lc: 2, key_bobina_export_lc: 3,
                             key_tipo_export_lc: 4, key_class_isol_export_lc: 5, key_formacao_export_lc: 6, key_sec_export_lc: 7,
-                            key_veia_export_lc: 8, key_origem_export_lc: 9, key_gav_origem_export_lc: 10, key_regua_1: 11, key_borne_1: 12,
-                            key_destino_export_lc: 13, key_gav_dest_export_lc: 14, key_regua_2: 15, key_borne_2: 16,
+                            key_veia_export_lc: 8, key_origem_export_lc: 9, key_gav_origem_export_lc: 10, key_regua_orig: 11, key_borne_orig: 12,
+                            key_destino_export_lc: 13, key_gav_dest_export_lc: 14, key_regua_dest: 15, key_borne_dest: 16,
                             key_dist_export_lc: 17, key_percurso_export_lc: 18, key_notas_export_lc: 19,
                             key_rev_export_lc: 20}
 
@@ -748,3 +751,5 @@ line_start_export_template_cods_a1_mat = 6
 col_func_export_template_cods_a1_mat = 'A'
 col_sinal_export_template_cods_a1_mat = 'H'
 col_acess_export_template_cods_a1_mat = 'J'
+
+base_height_for_excel = 20

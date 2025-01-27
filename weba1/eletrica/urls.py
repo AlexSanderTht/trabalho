@@ -142,6 +142,7 @@ urlpatterns = [
     path('gerar_tipicos/TemplateTipicos/', TemplateTipicos.as_view(), name='TemplateTipicos'),
     path('gerar_tipicos/TemplateListaMaterialCapa/', TemplateListaMaterialCapa.as_view(), name='TemplateListaMaterialCapa'),
     path('gerar_tipicos/TemplateListaMaterialTemp/', TemplateListaMaterialTemp.as_view(), name='TemplateListaMaterialTemp'),
+    path('gerar_tipicos/TemplateListaCabosAbas/', TemplateListaCabosAbas.as_view(), name='TemplateListaCabosAbas'),
     path('gerar_tipicos/TemplateListaMaterialTempAbas/', TemplateListaMaterialTempAbas.as_view(), name='TemplateListaMaterialTempAbas'),
     path('a1pro/download_template_a1pro/', TemplateFunc.as_view(), name='TemplateFunc'),
     path('a1pro/import_export_a1pro/', ImportExportFuncao.as_view(), name='ImportExport'),

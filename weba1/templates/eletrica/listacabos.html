@@ -237,6 +237,16 @@
                 <br>
 
                 <div class="modal-footer">
+                    <div class="d-flex">
+                        <button type="button" class="btn btn-success" onclick="window.open('/app/eletrica/gerar_tipicos/TemplateListaMaterialCapa', '_self')">
+                            <i class="fa-solid fa-download pr-2"></i>Capa
+                        </button>
+                    </div>
+                    <div class="d-flex">
+                        <button type="button" class="btn btn-success" onclick="window.open('/app/eletrica/gerar_tipicos/TemplateListaCabosAbas', '_self')">
+                            <i class="fa-solid fa-download pr-2"></i>Temp. Abas
+                        </button>
+                    </div>
                     <button type="button" class="btn btn-warning" onclick="validateAndSendDadosDoc()">Salvar</button>
                     <button type="button" class="btn btn-warning" onclick="$('#modal_dados_documento_gerar_cabos').modal('hide');">Fechar</button>
                 </div>
@@ -514,7 +524,6 @@
             })
             .then((data) => {
                 // Call function to render data
-                debugger;
                 renderDadosDoc(data);
             })
             .catch((error) => {

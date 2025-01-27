@@ -53,7 +53,7 @@ from django.forms.models import model_to_dict
 from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisão_do_plano, consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte
 from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessorios, gera_caderno_tipicos, funcao_salva_materiais, cadastrar_tipicos_suportes, funcao_gera_dwg_materiais_planta
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
-from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, export_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev
+from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev
 from eletrica.add_classificacao_dte import funcao_exibe_diametros_e_acessorios, funcao_pesquisa_infos_acessorios, funcao_exibe_cadastrados, funcao_exibe_acessorios, funcao_retorna_diametros_eletroduto, funcao_exibe_diacabo_carcada_desc, funcao_cria_info_area_motores, funcao_exibe_tag_acess, funcao_exibe_tipicos_motores, funcao_gerar_indice
 from eletrica.diagrama_interligacao import function_delete_template_geral_dwg, function_update_template_geral_dwg, function_update_template_dwg, function_delete_template_dwg, function_call_img_dwg, function_delete_sig_dwg, function_update_sinal_dwg, function_delete_equip_dwg, function_update_equip_dwg, function_equipamento_dia_inter, function_update_acess_dwg, function_delete_acessorio_dwg, function_context_tela_dados_din, function_context_tela_inicial_din, funcao_gera_diagram_interligacao, converter_lista_de_textos, ordenar_lista_e_mover_vd, funcao_confere_aplicacoes, function_update_cabecalho, function_show_cabecalho
 from eletrica.integracao_comos import importa_devices_motor, export_to_comos
@@ -61,7 +61,6 @@ from .dwg_din import funcao_dwg_diagram_inter
 from .plano_de_corte import get_colors_cables_a1mat
 from django.core.files.storage import default_storage
 from django.core.files.base import ContentFile
-
 
 
 def a1pro_list_options(requests):
@@ -2024,6 +2023,12 @@ class TemplateListaMaterialTemp(View):
 
     def get(self, request):
         return FileResponse(open(dir_template_tipicos, 'rb'), content_type='application/xlsx')
+
+
+class TemplateListaCabosAbas(View):
+
+    def get(self, request):
+        return FileResponse(open(dir_template_lista_cabos_abas, 'rb'), content_type='application/xlsx')
 
 
 class TemplateListaMaterialTempAbas(View):
@@ -4960,8 +4965,8 @@ class ConsolidacaoListaCabos(View):
     def post(self, request):
         os_num = request.COOKIES['OS']
         area = request.COOKIES['Area']
-        task = create_ponto_consolidado_lista_cabos.delay(os_num, area)
-        # task = create_ponto_consolidado_lista_cabos(os_num, area, debug=True)
+        #task = create_ponto_consolidado_lista_cabos.delay(os_num, area)
+        task = create_ponto_consolidado_lista_cabos(os_num, area, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 

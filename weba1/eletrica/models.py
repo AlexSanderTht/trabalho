@@ -1765,6 +1765,71 @@ class TbRevisaoListaCabos(models.Model):
         unique_together = (('tb_rev_lc_id_area', 'tb_rev_lc_id_os', 'tb_rev_lc_circuito', 'tb_rev_lc_origem', 'tb_rev_lc_destino', 'tb_rev_lc_rev'),)
 
 
+class TbRevListaCabos(models.Model):
+    tb_rev_lc_id = models.AutoField(primary_key=True)
+    tb_rev_lc_id_lig = models.IntegerField()
+    tb_rev_lc_circuito = models.CharField(max_length=100)
+    tb_rev_lc_circuito_alt = models.CharField(max_length=100)
+    tb_rev_lc_potencia = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_tensao = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_bobina = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_classe_isolacao = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_tipo_isolacao_cabo = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_formacao = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_secao = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_veia = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_origem = models.CharField(max_length=100)
+    tb_rev_lc_destino = models.CharField(max_length=100)
+    tb_rev_lc_cub_gav_orig = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_cub_gav_dest = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_distancia = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_regua_origem = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_regua_destino = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_borne_origem = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_borne_destino = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_rota = models.TextField(blank=True, null=True)
+    tb_rev_lc_notas = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_nome_aba = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_rev_lista = models.IntegerField(blank=True, null=True)
+    tb_rev_lc_rev_consolidado = models.IntegerField()
+    tb_rev_lc_datetime = models.DateTimeField()
+    tb_rev_lc_id_area = models.ForeignKey(TbArea, models.DO_NOTHING, db_column='tb_rev_lc_id_area')
+    tb_rev_lc_id_os = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_rev_lc_id_os')
+
+    FIELDS_TO_COMPARE = ['tb_rev_lc_circuito_alt', 'tb_rev_lc_tensao', 'tb_rev_lc_bobina', 'tb_rev_lc_classe_isolacao',
+                         'tb_rev_lc_formacao', 'tb_rev_lc_secao', 'tb_rev_lc_veia', 'tb_rev_lc_origem',
+                         'tb_rev_lc_destino', 'tb_rev_lc_cub_gav_orig', 'tb_rev_lc_cub_gav_dest', 'tb_rev_lc_distancia',
+                         'tb_rev_lc_regua_origem', 'tb_rev_lc_regua_destino', 'tb_rev_lc_borne_destino',
+                         'tb_rev_lc_borne_origem', 'tb_rev_lc_rota', 'tb_rev_lc_notas', 'tb_rev_lc_nome_aba']
+
+    class Meta:
+        managed = False
+        db_table = 'tb_rev_lista_cabos'
+        unique_together = (('tb_rev_lc_id_area', 'tb_rev_lc_id_lig', 'tb_rev_lc_circuito_alt', 'tb_rev_lc_rev_consolidado'),)
+
+    def __eq__(self, other_object):
+        if not isinstance(other_object, TbRevListaCabos):
+            return False
+
+        for field_name in self.FIELDS_TO_COMPARE:
+            if str(getattr(self, field_name)) != str(getattr(other_object, field_name)):
+                return False
+        return True
+
+
+class TbArquivosPontoConsolidacaoListaCabos(models.Model):
+    tb_arq_con_lc_id = models.AutoField(primary_key=True)
+    tb_arq_con_lc_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_arq_con_lc_id_os')
+    tb_arq_con_lc_id_area = models.ForeignKey(TbArea, models.DO_NOTHING, db_column='tb_arq_con_lc_id_area')
+    tb_arq_con_lc_rev_consolidacao = models.IntegerField()
+    tb_arq_con_lc_path_file = models.TextField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_arquivos_ponto_consolidacao_lista_cabos'
+        unique_together = (('tb_arq_con_lc_rev_consolidacao', 'tb_arq_con_lc_id_area'),)
+
+
 class TbGpBandElet(models.Model):
     tb_gp_be_id = models.AutoField(primary_key=True)
     tb_gp_be_id_gt_ftc = models.OneToOneField(TbGtFilesTalasChumb, models.CASCADE, db_column='tb_gp_be_id_gt_ftc')

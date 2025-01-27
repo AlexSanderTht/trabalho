@@ -1411,9 +1411,59 @@ CREATE TABLE IF NOT EXISTS tb_revisao_lista_cabos(
     tb_rev_lc_id_os int NOT NULL
     primary key(tb_rev_lc_id),
     foreign key(tb_rev_lc_id_os) references tb_os_projeto(tb_os_p_id) on delete cascade,
-    foreign key(tb_rev_lc_id_area) references tb_area(tb_os_p_id) on delete cascade,
+    foreign key(tb_rev_lc_id_area) references tb_area(tb_area_id) on delete cascade,
     unique key(tb_rev_lc_id_area, tb_rev_lc_id_os, tb_rev_lc_circuito, tb_rev_lc_origem, tb_rev_lc_destino, tb_rev_lc_rev)
 
+);
+
+
+CREATE TABLE IF NOT EXISTS tb_arquivos_ponto_consolidacao_lista_cabos(
+    tb_arq_con_lc_id INT NOT NULL AUTO_INCREMENT,
+    tb_arq_con_lc_id_os INT NOT NULL,
+    tb_arq_con_lc_id_area INT NOT NULL,
+    tb_arq_con_lc_rev_consolidacao INT NOT NULL,
+    tb_arq_con_lc_path_file text,
+    primary key(tb_arq_con_lc_id),
+    foreign key(tb_arq_con_lc_id_os) references tb_os_projeto(tb_os_p_id) on delete cascade,
+    foreign key(tb_arq_con_lc_id_area) references tb_area(tb_area_id) on delete cascade,
+    unique key(tb_arq_con_lc_rev_consolidacao, tb_arq_con_lc_id_area)
+);
+
+
+CREATE TABLE IF NOT EXISTS tb_rev_lista_cabos(
+    tb_rev_lc_id int auto_increment,
+    tb_rev_lc_id_lig INT NOT NULL,
+    tb_rev_lc_circuito varchar(100) NOT NULL,
+    tb_rev_lc_circuito_alt varchar(100) NOT NULL,
+    tb_rev_lc_potencia varchar(100),
+    tb_rev_lc_tensao varchar(100),
+    tb_rev_lc_bobina varchar(100),
+    tb_rev_lc_classe_isolacao varchar(100),
+    tb_rev_lc_tipo_isolacao_cabo varchar(100),
+    tb_rev_lc_formacao varchar(100),
+    tb_rev_lc_secao varchar(100),
+    tb_rev_lc_veia varchar(100),
+    tb_rev_lc_origem varchar(100) NOT NULL,
+    tb_rev_lc_destino varchar(100) NOT NULL,
+    tb_rev_lc_cub_gav_orig varchar(100),
+    tb_rev_lc_cub_gav_dest varchar(100),
+    tb_rev_lc_distancia varchar(100),
+    tb_rev_lc_regua_origem varchar(100),
+    tb_rev_lc_regua_destino varchar(100),
+    tb_rev_lc_borne_origem varchar(100),
+    tb_rev_lc_borne_destino varchar(100),
+    tb_rev_lc_rota text,
+    tb_rev_lc_notas varchar(100),
+    tb_rev_lc_nome_aba varchar(100),
+    tb_rev_lc_rev_lista int,
+    tb_rev_lc_rev_consolidado int NOT NULL,
+    tb_rev_lc_datetime datetime NOT NULL,
+    tb_rev_lc_id_area int NOT NULL,
+    tb_rev_lc_id_os int NOT NULL,
+    primary key(tb_rev_lc_id),
+    foreign key(tb_rev_lc_id_os) references tb_os_projeto(tb_os_p_id) on delete cascade,
+    foreign key(tb_rev_lc_id_area) references tb_area(tb_area_id) on delete cascade,
+    unique key(tb_rev_lc_id_area, tb_rev_lc_id_lig, tb_rev_lc_circuito_alt, tb_rev_lc_rev_consolidado)
 );
 
 CREATE TABLE IF NOT EXISTS tb_diagrama_interligacao_acessorio(
