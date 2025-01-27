@@ -155,8 +155,6 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
     :return: None
     """
 
-    pythoncom.CoInitialize()
-    app = xw.App(visible=True, add_book=True)
     if not debug:
         progress = ProgressRecorder(export_lista_cabos_rev)
         progress.set_progress(1, 3, 'Gerando os cabos para iniciar a exportação')
@@ -232,6 +230,9 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
             append_capa_to_template(dir_template_empty_abas, dados_doc_path_capa)
         except Exception as e:
             print(f'{e}')
+
+    pythoncom.CoInitialize()
+    app = xw.App(visible=True, add_book=True)
 
     wb_base = xw.books.open(dir_template_empty_abas)
     sleep(2)
