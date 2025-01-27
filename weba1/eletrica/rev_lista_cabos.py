@@ -25,7 +25,7 @@ def create_ponto_consolidado_lista_cabos(self, osnum, area, debug=False):
     if not debug:
         progress = ProgressRecorder(create_ponto_consolidado_lista_cabos)
         progress.set_progress(1, 3, 'Coletando informações')
-    zip_file_path = export_lista_cabos_rev(osnum, area, [], export_lista_cabos_rev=False, debug=True)
+    zip_file_path = export_lista_cabos_rev(osnum, area, [], generate_all_origens=False, debug=True)
 
     ObjOs = return_tb_os(osnum)
     ObjArea = return_tb_area(ObjOs, area)
