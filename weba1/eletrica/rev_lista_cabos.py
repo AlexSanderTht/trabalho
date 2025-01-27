@@ -267,7 +267,8 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
     bg_color_rev = openpyxl.styles.PatternFill(start_color="FFFF99", end_color="FFFF99", fill_type='solid')
     bg_color_not_cabo = openpyxl.styles.PatternFill(start_color="FF9900", end_color="FF9900", fill_type='solid')
     file_xlsx = openpyxl.load_workbook(dir_template_empty_abas)
-    align_cells = openpyxl.styles.Alignment(horizontal="center", vertical="center", wrap_text=True)
+    align_cells = openpyxl.styles.Alignment(horizontal="center", vertical="center")
+    align_cells_with_wrap = openpyxl.styles.Alignment(horizontal="center", vertical="center", wrap_text=True)
     if not debug:
         progress.set_progress(3, 3, 'Preenchendo o arquivo')
     for sheet_name, internal_dict in dict_itens_exists.items():
@@ -335,7 +336,11 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
                         cell_content.value = dict_actual_cabo[col] if col in map_index_cols_export_lc.keys() else '-'
                         cell_content.border = format_border
                         cell_content.font = format_str_content
-                        cell_content.alignment = align_cells
+
+                        if col == key_dist_export_lc:
+                            cell_content.alignment = align_cells_with_wrap
+                        else:
+                            cell_content.alignment = align_cells
 
                         #se caso a revisão que esteja gerando seja a primeira então não pinta de amarelo
                         if actual_rev != 0:
@@ -347,7 +352,11 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
                         cell_content.value = dict_rev_cabo[col] if col in map_index_cols_export_lc.keys() else '-'
                         cell_content.border = format_border
                         cell_content.font = format_str_cancel
-                        cell_content.alignment = align_cells
+
+                        if col == key_dist_export_lc:
+                            cell_content.alignment = align_cells_with_wrap
+                        else:
+                            cell_content.alignment = align_cells
                         if dict_rev_cabo[key_circuito_export_lc] == '-':
                             cell_content.fill = bg_color_not_cabo
 
@@ -373,7 +382,10 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
                                 cell_content.value = str(dict_rev_cabo[col])
                         cell_content.border = format_border
                         cell_content.font = format_str_content
-                        cell_content.alignment = align_cells
+                        if col == key_dist_export_lc:
+                            cell_content.alignment = align_cells_with_wrap
+                        else:
+                            cell_content.alignment = align_cells
                         if dict_actual_cabo[key_circuito_export_lc] == '-':
                             cell_content.fill = bg_color_not_cabo
 
