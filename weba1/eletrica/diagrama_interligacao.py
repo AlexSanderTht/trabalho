@@ -362,15 +362,15 @@ def aux_gera_lista_equip_destino(os_id, area_id, rev_lc_origem, motores):
             print()
         QsetFiltroCargas = []
         if motores:
-            id_eqp_destino=[celula.pk for celula in TbEquipEletric.objects.filter(tb_eq_ele_tag__in=lista_motores, tb_eq_ele_id_os_p=os_id)] ##revisado
-            QsetFiltroCargas = TbLigacao.objects.filter(tb_lig_id_dest_eq_ele=id_origem, tb_lig_id_orig_eq_ele__in=id_eqp_destino) ##revisado
-            lista_destino = [celula.tb_lig_id_orig_eq_ele.tb_eq_ele_tag for celula in QsetFiltroCargas]  ##revisado
+            id_eqp_destino=[celula.pk for celula in TbEquipEletric.objects.filter(tb_eq_ele_tag__in=lista_motores, tb_eq_ele_id_os_p=os_id)]
+            QsetFiltroCargas = TbLigacao.objects.filter(tb_lig_id_dest_eq_ele=id_origem, tb_lig_id_orig_eq_ele__in=id_eqp_destino)
+            lista_destino = [celula.tb_lig_id_orig_eq_ele.tb_eq_ele_tag for celula in QsetFiltroCargas]
         else:
-            id_eqp_destino = [celula.pk for celula in TbEquipEletric.objects.filter(tb_eq_ele_tag__in=lista_motores, tb_eq_ele_id_os_p=os_id)]  ##revisado
-            lista_paineis = [celula.pk for celula in TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os_id, tb_eq_ele_tipo='PN')]  ##revisado
-            QsetFiltroCargas = TbLigacao.objects.exclude(tb_lig_id_orig_eq_ele__in=id_eqp_destino)  ##revisado
+            id_eqp_destino = [celula.pk for celula in TbEquipEletric.objects.filter(tb_eq_ele_tag__in=lista_motores, tb_eq_ele_id_os_p=os_id)]
+            lista_paineis = [celula.pk for celula in TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os_id, tb_eq_ele_tipo='PN')]
+            QsetFiltroCargas = TbLigacao.objects.exclude(tb_lig_id_orig_eq_ele__in=id_eqp_destino)
             QsetFiltroCargas = QsetFiltroCargas.filter(tb_lig_id_dest_eq_ele=id_origem, tb_lig_id_orig_eq_ele__in=lista_paineis)
-            lista_destino = [celula.tb_lig_id_orig_eq_ele.tb_eq_ele_tag for celula in QsetFiltroCargas] ##revisado
+            lista_destino = [celula.tb_lig_id_orig_eq_ele.tb_eq_ele_tag for celula in QsetFiltroCargas]
 
         lista_destino = list(set(lista_destino))
 
@@ -1737,28 +1737,19 @@ def encontra_revisao_os_lc(os_id, area_id):
                                                    ).order_by('-tb_rev_lc_rev').values_list('tb_rev_lc_rev', flat=True).first()
     return maior_rev
 
+def function_take_cabecalho(ordem_servico, id_painel_origem):
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    os_id = TbOsProjeto.objects.get(tb_os_p_num=ordem_servico).pk
+    qs_rev_lista_cabos = TbRevisaoListaCabos.objects.get(tb_rev_lc_id=id_painel_origem).tb_rev_lc_id
+    qs_cabecalho = TbCabecalhoDin.objects.get(tb_cabe_din_id_os_p=os_id, tb_cabe_din_id_eq_ele=qs_rev_lista_cabos)
+    dict_cabecalho = {'NUMERO A1': qs_cabecalho.tb_cabe_din_num_a1,
+                      'REVISAO A1': qs_cabecalho.tb_cabe_din_rev_a1,
+                      'NUMERO CLIENTE': qs_cabecalho.tb_cabe_din_num_cliente,
+                      'REVISAO CLIENTE':qs_cabecalho.tb_cabe_din_rev_cliente,
+                      'DESCRICAO DOCUMENTO': qs_cabecalho.tb_cabe_din_desc_doc,
+                      'TIPICO': qs_cabecalho.tb_cabe_din_desc_area,
+                      'DIAGRAMA FUNCIONAL':qs_cabecalho.tb_cabe_din_diag_func}
+    return dict_cabecalho
 
 # **********************************************************************************************************************
 #                                TELA DADOS DIAGRAMA DE INTERLIGAÇÃO
@@ -2390,7 +2381,9 @@ def function_update_template_geral_dwg(request_temp_geral):
     tipo_file_geral = function_tipo_file_geral(tipo_temp)
     obj_id_os = TbOsProjeto.objects.get(tb_os_p_num=os)
     file_dwg = upload(request_temp_geral.FILES.get(tipo_file_geral))
-    list_fill_fields = function_warning_msg([file_dwg], 'capa')
+    x_capa = request_temp_geral.POST.get('X')
+    y_capa = request_temp_geral.POST.get('Y')
+    list_fill_fields = function_warning_msg([file_dwg, x_capa, y_capa], 'capa_geral')
     if not len(list_fill_fields):
         try:
             qs_verify = TbTempletesGeralDiOs.objects.get(tb_temp_geral_di_os_id_os_p=obj_id_os,
@@ -2414,6 +2407,9 @@ def function_update_template_geral_dwg(request_temp_geral):
 
             qs_verify = TbTempletesGeralDiOs.objects.get(tb_temp_geral_di_os_id_os_p=obj_id_os,
                                                          tb_temp_geral_di_tipo=tipo_temp)
+
+
+        function_save_coord_din_geral(qs_verify, x_capa, y_capa)
         way_dwg = way_dwg_block_acess_equip_sinal + os
         function_save_dir_os_dwg(file_dwg, os, tipo_temp, way_dwg)
         convert_dwg_for_img([qs_verify.tb_temp_geral_di_os_path + '.dwg'])
@@ -2484,8 +2480,11 @@ def function_warning_msg(list_info_fields, tipo):
             if not obj:
                 list_warnings.append(list_warnings_std_template[i])
 
-    elif tipo in ['capa']:
-        list_warnings_std_template = ['Faltou inserir o arquivo capa;\n']
+    elif tipo in ['capa_geral']:
+        list_warnings_std_template = ['Faltou inserir o arquivo capa;\n',
+                                      'Faltou preencher o campo "Largura X";\n',
+                                      'Faltou preencher o campo "Largura Y";\n']
+
         for i, obj in enumerate(list_info_fields):
             if not obj:
                 list_warnings.append(list_warnings_std_template[i])
@@ -2567,6 +2566,16 @@ def function_call_img_dwg(request_img):
 
     dwg_acess_base64 = base64.b64encode(file.read()).decode()
     return  dwg_acess_base64
+
+
+def function_save_coord_din_geral(qs_verify, x_capa, y_capa):
+
+    TbTempletesGeralDiOsCoordenadas(tb_temp_geral_di_os_coord_di_temp_geral_di_os=qs_verify,
+                                    tb_temp_geral_di_os_coord_id_x=x_capa,
+                                    tb_temp_geral_di_os_coord_id_y=y_capa).save()
+
+
+
 
 
 # **********************************************************************************************************************

@@ -55,7 +55,7 @@ from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessori
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev
 from eletrica.add_classificacao_dte import funcao_exibe_diametros_e_acessorios, funcao_pesquisa_infos_acessorios, funcao_exibe_cadastrados, funcao_exibe_acessorios, funcao_retorna_diametros_eletroduto, funcao_exibe_diacabo_carcada_desc, funcao_cria_info_area_motores, funcao_exibe_tag_acess, funcao_exibe_tipicos_motores, funcao_gerar_indice
-from eletrica.diagrama_interligacao import function_delete_template_geral_dwg, function_update_template_geral_dwg, function_update_template_dwg, function_delete_template_dwg, function_call_img_dwg, function_delete_sig_dwg, function_update_sinal_dwg, function_delete_equip_dwg, function_update_equip_dwg, function_equipamento_dia_inter, function_update_acess_dwg, function_delete_acessorio_dwg, function_context_tela_dados_din, function_context_tela_inicial_din, funcao_gera_diagram_interligacao, converter_lista_de_textos, ordenar_lista_e_mover_vd, funcao_confere_aplicacoes, function_update_cabecalho, function_show_cabecalho
+from eletrica.diagrama_interligacao import function_take_cabecalho, function_delete_template_geral_dwg, function_update_template_geral_dwg, function_update_template_dwg, function_delete_template_dwg, function_call_img_dwg, function_delete_sig_dwg, function_update_sinal_dwg, function_delete_equip_dwg, function_update_equip_dwg, function_equipamento_dia_inter, function_update_acess_dwg, function_delete_acessorio_dwg, function_context_tela_dados_din, function_context_tela_inicial_din, funcao_gera_diagram_interligacao, converter_lista_de_textos, ordenar_lista_e_mover_vd, funcao_confere_aplicacoes, function_update_cabecalho, function_show_cabecalho
 from eletrica.integracao_comos import importa_devices_motor, export_to_comos
 from .dwg_din import funcao_dwg_diagram_inter
 from .plano_de_corte import get_colors_cables_a1mat
@@ -5029,27 +5029,31 @@ class GerarDiagramaInterligacao(View):
         return render(request, 'eletrica/GerarDiagramaInterligacao.html')
 
     def post(self, request):
-        log_error_dict = []
-        file_capa = upload(request.FILES.get('FileCapa'))
-        file_indice = upload(request.FILES.get('FileIndice'))
-        file_logo_a1 = upload(request.FILES.get('FileLogoA1'))
-        file_logo_cliente = upload(request.FILES.get('FileLogoCliente'))
-        dict_request = json.loads(request.POST.get('dicionario_cabecalho'))
-        os_str = request.COOKIES['OS']
+        try:
+            log_error_dict = []
+            file_capa = upload(request.FILES.get('FileCapa'))
+            file_indice = upload(request.FILES.get('FileIndice'))
+            file_logo_a1 = upload(request.FILES.get('FileLogoA1'))
+            file_logo_cliente = upload(request.FILES.get('FileLogoCliente'))
+            dict_request = json.loads(request.POST.get('dicionario_cabecalho'))
+            os_str = request.COOKIES['OS']
 
-        # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 
 
 
-        # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-        dicionario_diagrama_interligacao, log_error_dict = funcao_gera_diagram_interligacao(dict_request['OSA1PRO'], dict_request['AREA'], dict_request['PAINEL ORIGEM'], dict_request)
-        path_to_save = create_path()
-        #task = funcao_dwg_diagram_inter.delay(os_str, dicionario_diagrama_interligacao, path_to_save, log_error_dict, file_capa, file_indice, file_logo_a1, file_logo_cliente, debug=False)
-        task = funcao_dwg_diagram_inter(os_str, dicionario_diagrama_interligacao, path_to_save, log_error_dict, file_capa, file_indice, file_logo_a1, file_logo_cliente)
-        save_task_user_id(task)
-        return JsonResponse({'task_id': task.id})
+            dicionario_diagrama_interligacao, log_error_dict = funcao_gera_diagram_interligacao(dict_request['OSA1PRO'], dict_request['AREA'], dict_request['PAINEL ORIGEM'], dict_request)
+            path_to_save = create_path()
+            #task = funcao_dwg_diagram_inter.delay(os_str, dicionario_diagrama_interligacao, path_to_save, log_error_dict, file_capa, file_indice, file_logo_a1, file_logo_cliente, debug=False)
+            task = funcao_dwg_diagram_inter(os_str, dicionario_diagrama_interligacao, path_to_save, log_error_dict, file_capa, file_indice, file_logo_a1, file_logo_cliente)
+            save_task_user_id(task)
+            return JsonResponse({'task_id': task.id})
+        except Exception as e:
+            print(e)
+
 class PaineisOrigemDiagramaInterligacao(View):
     def get(self, request):
         OSA1Pro = request.GET['OSA1PRO']
@@ -5324,6 +5328,26 @@ def get_os_area(request):
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class GeraCadernoDiagInter(View):
+
+    def post(self, request):
+        try:
+            path_to_save = create_path()
+            id_painel_origem = request.POST.get('id_pk_painel')
+            tag_painel_origem = request.POST.get('tag_painel')
+            ordem_servico = request.COOKIES['OS']
+            area = request.COOKIES['Area']
+            dict_cabecalho = function_take_cabecalho(ordem_servico, id_painel_origem)
+            dict_dados_geracao, log_error_dict = funcao_gera_diagram_interligacao(ordem_servico, area, tag_painel_origem , dict_cabecalho)
+            file_capa = ''
+            file_indice = ''
+            file_logo_a1 = ''
+            file_logo_cliente = ''
+            task = funcao_dwg_diagram_inter(ordem_servico, dict_dados_geracao, path_to_save, log_error_dict, file_capa, file_indice, file_logo_a1, file_logo_cliente)
+            save_task_user_id(task)
+            return JsonResponse({'task_id': task.id})
+        except Exception as e:
+            print(e)
 class GeraDiagInter(View):
 
     @verify_user(tool='A1Pro')
@@ -5445,7 +5469,6 @@ class PainelTemplateGeral(View):
         return JsonResponse({'STATUS': list_msg_front})
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
 class GerenciamentoTemplatesExcel(View):
     @verify_user(tool='A1Pro')
     def get(self, request):
