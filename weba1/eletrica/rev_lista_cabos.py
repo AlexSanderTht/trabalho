@@ -280,9 +280,11 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, generate_all_orige
         sheet_working["T2"] = info_doc_rev_a1
         sheet_working["T4"] = info_doc_rev_clt
         for tag_origem, list_str_destino_circuito in internal_dict.items():
-            if not generate_all_origens:
-                if not list_str_destino_circuito:
-                    continue
+            if not generate_all_origens: # se estiver setado para não gerar as origens que não tem cabo entra no if
+                if len(list_str_destino_circuito) == 1: #se caso só tiver 1 circuito dentro da list_str_destino_circuito
+                    content_list = list_str_destino_circuito[0].split("%%")[1] # pega o campo relacionado ao nome do circuito
+                    if content_list == '_':
+                        continue
             # print(tag_origem)
             line_insert_values += 2
             cell_origem = sheet_working.cell(column=map_index_cols_export_lc[key_circuito_export_lc],
