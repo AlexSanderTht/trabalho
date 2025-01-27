@@ -1696,3 +1696,30 @@ function changeOsValues(paramId, paramName){
     cookies_os();
 
 }
+
+function list_all_consolidado_and_show_modal(){
+
+    document.getElementById('select_rev_lista_cabos').innerHTML = '<option selected value="0">---</option>'
+    $.ajax({
+        url: "/app/eletrica/lista_cabos_consolidado/", // Caminho do Ajax
+        type: "GET", // http method
+        headers:{'X-CSRFToken':csrf[0].value},
+        dataType: "json",
+        processData: false,
+        contentType: false,
+        success: function (data) {
+            const listPkConsolidacao = data.data;
+            const selectElement = document.getElementById('select_rev_lista_cabos');
+            listPkConsolidacao.forEach((pk, index) => {
+                const option = document.createElement('option');
+                option.value = pk;
+                option.textContent = `Rev: ${index}` ;
+                selectElement.appendChild(option);
+            });
+            $('#modal_lista_cabos_consolidado').modal('show')
+        },
+        failure: function () {
+            alert('Algo deu errado! verifique e tente novamente.')
+        }
+    })
+}

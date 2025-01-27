@@ -25,7 +25,7 @@ def create_ponto_consolidado_lista_cabos(self, osnum, area, debug=False):
     if not debug:
         progress = ProgressRecorder(create_ponto_consolidado_lista_cabos)
         progress.set_progress(1, 3, 'Coletando informações')
-    zip_file_path = export_lista_cabos_rev(osnum, area, [], debug=True)
+    zip_file_path = export_lista_cabos_rev(osnum, area, [], export_lista_cabos_rev=False, debug=True)
 
     ObjOs = return_tb_os(osnum)
     ObjArea = return_tb_area(ObjOs, area)
@@ -145,12 +145,13 @@ def gerar_ponto_consolidacao_lista_cabos(self, osnum, area, debug=False):
 
 
 @shared_task(bind=True, name='weba1.eletrica.export_lista_cabos_rev')
-def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
+def export_lista_cabos_rev(self, os_num, area, cols_selected, generate_all_origens=True, debug=False):
     """
     Função para exportar a lista de cabos com revisão
     :param os_num: str() -> numero da os
     :param area: str() -> numero da area
     :param cols_selected: dict() -> informação das colunas selecionada
+    :param generate_all_origens: bool() -> Booleano para gerar planilha excel com todas as origens
     :param debug: bool() -> variavel para debugar a função
     :return: None
     """
@@ -279,6 +280,9 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
         sheet_working["T2"] = info_doc_rev_a1
         sheet_working["T4"] = info_doc_rev_clt
         for tag_origem, list_str_destino_circuito in internal_dict.items():
+            if not generate_all_origens:
+                if not list_str_destino_circuito:
+                    continue
             # print(tag_origem)
             line_insert_values += 2
             cell_origem = sheet_working.cell(column=map_index_cols_export_lc[key_circuito_export_lc],

@@ -233,7 +233,7 @@
 <!--                                    <a class="dropdown-item" id="diagrama-trifilar-doc-dropdown" href="#">Diagrama Trifilar</a>-->
                                     <a class="dropdown-item" id="gerar-tipicos-doc-dropdown" onclick="ScreenGerarTipicosDoc()">Detalhes Tipicos</a>
                                     <a class="dropdown-item" id="list-mat-doc-dropdown" onclick="ShowScreenListaMateriais()">Lista de Materiais</a>
-                                    <a class="dropdown-item" id="list-cabos-doc-dropdown" onclick="ListaDeCabos()">Lista de Cabos</a>
+                                    <a class="dropdown-item" id="list-cabos-doc-dropdown" onclick="list_all_consolidado_and_show_modal()">Lista de Cabos</a>
                                     <a class="dropdown-item" id="cad-plano-corte-dropdown" onclick="ScreenCadastroPlanoDeCorte()">Plano de Corte de Cabos</a>
                                     <a class="dropdown-item" id="list-mat-plano-corte-dropdown" onclick="ExportacaoListaMateriaisPlanoDeCorte()">Lista de Materiais Cabos e Terminais</a>
                                     <a class="dropdown-item" id="gera-memorial" onclick="$('#modal_export_memorial').modal('show')">Memorial de Cálculo</a>
@@ -264,7 +264,7 @@
                     </div>
 
                     {% include './ModalTipoCaboFuncao.html' %}
-
+                    {% include './ModalListaCaboConsolidado.html' %}
                     <div class="modal" id="bookpdf" tabindex="-1" role="dialog" aria-labelledby="motoracessoriosLabel" aria-hidden="true">
                         <div class="modal-dialog" role="document">
                             <div class="modal-content" style="width: 700px; margin-top: 115px; ">

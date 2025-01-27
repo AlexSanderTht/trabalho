@@ -1657,6 +1657,24 @@ class GerarTipicos(View):
         return render(request, 'eletrica/GerarTipicos.html', context={'Rev_tipicos': list_rev})
 
 
+class GetListaCabosConsolidado(View):
+    def get(self, request):
+        osNum = request.COOKIES['OS']
+        Area = request.COOKIES['Area']
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=osNum)
+        ObjArea = TbArea.objects.get(tb_area_nome=Area, tb_area_id_os_p=ObjOs)
+        ObjConso = TbArquivosPontoConsolidacaoListaCabos.objects.filter(tb_arq_con_lc_id_os=ObjOs, tb_arq_con_lc_id_area=ObjArea).order_by('tb_arq_con_lc_rev_consolidacao')
+        list_pk_consolidacao = [i.tb_arq_con_lc_id for i in ObjConso]
+        return JsonResponse({'data': list_pk_consolidacao})
+
+
+class DownloadListaCabosConsolidado(View):
+    def get(self, request, pk_consolidado):
+        ObjConso = TbArquivosPontoConsolidacaoListaCabos.objects.get(pk=pk_consolidado)
+        path_file_download = ObjConso.tb_arq_con_lc_path_file
+        return FileResponse(open(path_file_download, 'rb'), content_type='application/zip')
+
+
 class ConfigCodigosA1MAT(View):
     @verify_user(tool='A1Pro')
     def get(self, request):
