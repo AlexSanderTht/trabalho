@@ -2043,3 +2043,13 @@ class TbStatusGeracaoCaboFile(models.Model):
         managed = False
         db_table = 'tb_status_geracao_cabo_file'
         unique_together = (('tb_sgcf_id_os_p', 'tb_sgcf_id_area'),)
+
+class TbTempletesGeralDiOsCoordenadas(models.Model):
+    tb_temp_geral_di_os_coord_id = models.AutoField(primary_key=True)
+    tb_temp_geral_di_os_coord_di_temp_geral_di_os = models.OneToOneField(TbTempletesGeralDiOs, models.DO_NOTHING, db_column='tb_temp_geral_di_os_coord_di_temp_geral_di_os')
+    tb_temp_geral_di_os_coord_id_x = models.FloatField()
+    tb_temp_geral_di_os_coord_id_y = models.FloatField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_templetes_geral_di_os_coordenadas'

@@ -1629,3 +1629,14 @@ CREATE TABLE IF NOT EXISTS tb_cabecalho_din(
     FOREIGN KEY(tb_cabe_din_id_os_p) REFERENCES tb_os_projeto(tb_os_p_id) ON DELETE CASCADE,
     FOREIGN KEY(tb_cabe_din_id_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS tb_templetes_geral_di_os_coordenadas(
+
+    tb_temp_geral_di_os_coord_id INT not null auto_increment,
+    tb_temp_geral_di_os_coord_di_temp_geral_di_os INT not NULL,
+    tb_temp_geral_di_os_coord_id_x FLOAT NOT NULL,
+    tb_temp_geral_di_os_coord_id_y FLOAT NOT NULL,
+    PRIMARY KEY(tb_temp_geral_di_os_coord_id),
+    UNIQUE KEY(tb_temp_geral_di_os_coord_di_temp_geral_di_os),
+    FOREIGN KEY(tb_temp_geral_di_os_coord_di_temp_geral_di_os) REFERENCES tb_templetes_geral_di_os(tb_temp_geral_di_os_id) ON DELETE CASCADE
+);

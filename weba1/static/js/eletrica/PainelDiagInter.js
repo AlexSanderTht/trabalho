@@ -339,8 +339,27 @@ function UpdateTemplates(tipo){
         debugger;
         formFileDin.append('OS', JSON.stringify(getCookie('OS')))
         formFileDin.append('TIPO_CAPA', JSON.stringify(tipo))
-        const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value
 
+        if (tipo === 'CAPA'){
+            formFileDin.append('X', document.getElementById('X_capa').value)
+            formFileDin.append('Y', document.getElementById('Y_capa').value)
+        }
+        else if (tipo === 'INDICE') {
+            formFileDin.append('X', document.getElementById('X_indice').value)
+            formFileDin.append('Y', document.getElementById('Y_indice').value)
+        }
+        else if (tipo === 'LOGO A1') {
+            formFileDin.append('X', document.getElementById('X_logoa1').value)
+            formFileDin.append('Y', document.getElementById('Y_logoa1').value)
+        }
+        else if (tipo === 'LOGO CLIENTE') {
+            formFileDin.append('X', document.getElementById('X_cliente').value)
+            formFileDin.append('Y', document.getElementById('Y_cliente').value)
+        }
+
+
+
+        const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value
         $.ajax({
             type: "POST",
             url: "/app/eletrica/a1pro/PainelTemplateGeral/",
@@ -509,17 +528,22 @@ $(document).on('click', '.dropdown-menu a', function (e) {
     $(target).addClass('active show');
 });
 
-
 function getCookie(name) {
-        var cookies = document.cookie.split(';');
-        for (var i = 0; i < cookies.length; i++){
-            var cookie = cookies[i].trim();
-            if (cookie.startsWith(name + '=')){
-                return cookie.substring(name.length + 1);
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            // Does this cookie string begin with the name we want?
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
             }
         }
-        return null;
     }
+    return cookieValue
+}
+
 
 /* ------------------------------------------------ GERAL ----------------------------------------------------------- */
 
