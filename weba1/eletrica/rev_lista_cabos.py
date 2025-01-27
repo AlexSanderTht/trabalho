@@ -332,7 +332,7 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
                     # Condição 1: cabo existe na revisão atual mas não está contido em nenhuma revisão passada
                     if dict_actual_cabo and not dict_rev_cabo:
                         cell_content = sheet_working.cell(column=map_index_cols_export_lc[col], row=line_insert_values)
-                        sheet_working.row_dimensions[line_insert_values].height = base_height_for_excel
+                        #sheet_working.row_dimensions[line_insert_values].height = base_height_for_excel
                         cell_content.value = dict_actual_cabo[col] if col in map_index_cols_export_lc.keys() else '-'
                         cell_content.border = format_border
                         cell_content.font = format_str_content
@@ -388,7 +388,6 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
                             cell_content.alignment = align_cells
                         if dict_actual_cabo[key_circuito_export_lc] == '-':
                             cell_content.fill = bg_color_not_cabo
-
             sheet_working.print_area = "A1:T" + str(sheet_working.max_row)
         for col in columns_to_hide:
             sheet_working.column_dimensions[col].hidden = True
