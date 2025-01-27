@@ -515,8 +515,8 @@ class UploadExcelCargas(View):
             osNum = request.POST['OSNUM']
             file_in_memory = request.FILES['Arquivo']
             direct_temp = upload(file_in_memory)
-            #task = import_cargas(direct_temp, osNum, debug=True)
-            task = import_cargas.delay(direct_temp, osNum)
+            task = import_cargas(direct_temp, osNum, debug=True)
+            #task = import_cargas.delay(direct_temp, osNum)
             save_task_user_id(task)
 
             return JsonResponse({'id': task.id})
@@ -1959,8 +1959,8 @@ class ListaMateriaisPeloRevit(View):
         file_template = upload(request.FILES.get('FileTemplate'))
         file_revit = upload(request.FILES.get('FileRevit'))
         dir_dwg = upload(request.FILES.getlist('FilesDWG'))
-        #task = processa_dados_revit(file_revit, file_template, dir_dwg, file_capa, dados_cabecalho, debug=True)
-        task = processa_dados_revit.delay(file_revit, file_template, dir_dwg, file_capa, dados_cabecalho)
+        task = processa_dados_revit(file_revit, file_template, dir_dwg, file_capa, dados_cabecalho, debug=True)
+        #task = processa_dados_revit.delay(file_revit, file_template, dir_dwg, file_capa, dados_cabecalho)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -2087,8 +2087,8 @@ class ExportLc(View):
         os = request.COOKIES['OS']
         area = request.COOKIES['Area']
         cols_selected = loads(request.GET.get('cols_selected'))
-        task = export_lista_cabos_rev.delay(os, area, cols_selected)
-        #task = export_lista_cabos_rev(os, area, cols_selected, debug=True)
+        #task = export_lista_cabos_rev.delay(os, area, cols_selected)
+        task = export_lista_cabos_rev(os, area, cols_selected, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -3696,8 +3696,8 @@ class GeraTipicosDocSupBand(View):
         file_capa = upload(request.FILES.get('FileCapa'))
         file_logo = upload(request.FILES.get('FileLogo'))
         id_doc = request.POST.get('id_num_doc')
-        task = lista_tipicos.delay(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo)
-        #task = lista_tipicos(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo, debug=True)
+        #task = lista_tipicos.delay(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo)
+        task = lista_tipicos(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 

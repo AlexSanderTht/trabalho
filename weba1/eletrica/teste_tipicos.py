@@ -1399,6 +1399,7 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
         progress.set_progress(3, 3, 'Iniciando criação dos tipicos!!')
 
     acad = CadControl().win32
+    sleep(3)
     acad.Visible = True
     eletrica.add_a1_pro2.reinicia_variaveis_globais()
     path_to_copy = create_path()
@@ -1411,9 +1412,11 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
                 bool_result, path_or_result = gerar_tipico(acad, num_os, dict_mapa, id_doc, path_to_copy, repeticao_marca, logo_dwg_path=logo_dwg)
                 #bool_result, path_or_result = False, ''
                 break
-            except Exception:
+            except Exception as e:
                 repeticao_marca = True
                 os.system(f"C:\\a1fer\\kill_cad.bat")
+                acad = CadControl().win32
+                sleep(3)
                 if _ == 2:
                     list_erros.append(f"{dict_mapa[key_tipico_nome]} houve um erro no CAD gerando o tipico -> \n{traceback.format_exc()}")
                     continue
