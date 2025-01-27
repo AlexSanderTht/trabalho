@@ -231,7 +231,6 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
             cad_problem_open_file = True
         if not cad_problem_open_file:
             acad_obj.close()
-    list_erros = list()
 
     for nome_tipico, dict_mat_tipico in dict_principal.items():
         list_material = list()
