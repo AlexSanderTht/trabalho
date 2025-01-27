@@ -268,7 +268,7 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
     bg_color_not_cabo = openpyxl.styles.PatternFill(start_color="FF9900", end_color="FF9900", fill_type='solid')
     file_xlsx = openpyxl.load_workbook(dir_template_empty_abas)
     align_cells = openpyxl.styles.Alignment(horizontal="center", vertical="center")
-    align_cells_with_wrap = openpyxl.styles.Alignment(horizontal="center", vertical="center", wrap_text=True)
+    align_cells_with_wrap = openpyxl.styles.Alignment(wrap_text=True)
     if not debug:
         progress.set_progress(3, 3, 'Preenchendo o arquivo')
     for sheet_name, internal_dict in dict_itens_exists.items():
@@ -332,12 +332,12 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
                     # Condição 1: cabo existe na revisão atual mas não está contido em nenhuma revisão passada
                     if dict_actual_cabo and not dict_rev_cabo:
                         cell_content = sheet_working.cell(column=map_index_cols_export_lc[col], row=line_insert_values)
-                        #sheet_working.row_dimensions[line_insert_values].height = base_height_for_excel
+                        # sheet_working.row_dimensions[line_insert_values].height = base_height_for_excel
                         cell_content.value = dict_actual_cabo[col] if col in map_index_cols_export_lc.keys() else '-'
                         cell_content.border = format_border
                         cell_content.font = format_str_content
 
-                        if col == key_dist_export_lc:
+                        if col == key_percurso_export_lc:
                             cell_content.alignment = align_cells_with_wrap
                         else:
                             cell_content.alignment = align_cells
@@ -353,7 +353,7 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
                         cell_content.border = format_border
                         cell_content.font = format_str_cancel
 
-                        if col == key_dist_export_lc:
+                        if col == key_percurso_export_lc:
                             cell_content.alignment = align_cells_with_wrap
                         else:
                             cell_content.alignment = align_cells
@@ -382,12 +382,13 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, debug=False):
                                 cell_content.value = str(dict_rev_cabo[col])
                         cell_content.border = format_border
                         cell_content.font = format_str_content
-                        if col == key_dist_export_lc:
+                        if col == key_percurso_export_lc:
                             cell_content.alignment = align_cells_with_wrap
                         else:
                             cell_content.alignment = align_cells
                         if dict_actual_cabo[key_circuito_export_lc] == '-':
                             cell_content.fill = bg_color_not_cabo
+
             sheet_working.print_area = "A1:T" + str(sheet_working.max_row)
         for col in columns_to_hide:
             sheet_working.column_dimensions[col].hidden = True
