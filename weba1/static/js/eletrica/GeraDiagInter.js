@@ -1,8 +1,24 @@
-let formFileSupBand = new FormData();
+let formFileDin = new FormData();
 
-function GeraDiagInter(){
+function GeraCadernoDiagInter(id_pk_painel, tag_painel){
+    console.log(id_pk_painel);
+    console.log(tag_painel);
+    console.log("amigo estou aqui");
+    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
     debugger;
+
+    $.ajax({
+        type: "POST",
+        url: "/app/eletrica/a1pro/GeraDiagInter/GeraCadernoDiagInter/",
+        headers:{'X-CSRFToken': csrf},
+        dataType: "json",
+        data: {'id_pk_painel': id_pk_painel, 'tag_painel': tag_painel},
+        success: function (){
+            debugger;
+        }
+    });
 }
+
 window.onload = async function () {
 
     debugger;
@@ -24,7 +40,6 @@ window.onload = async function () {
             debugger;
             // Seleciona o div onde os dados serão exibidos
             const infoConsolidadaDiv = document.getElementById('infoConsolidada');
-            console.log(data.LISTA.length > 0)
             // Insere os itens retornados pela resposta do backend
             if (data.LISTA.length > 0) {
                 data.LISTA.forEach(item => {
@@ -68,7 +83,6 @@ function ShowScreenPainelDiagInter(){
     debugger;
     window.open('PainelDiagInter/', '_self');
 }
-
 
 
 

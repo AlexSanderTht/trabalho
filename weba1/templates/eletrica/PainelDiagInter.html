@@ -266,7 +266,6 @@
                     <label>Altura Y</label>
                     <input type="number" class="form-control" id="Y" step="0.0001" placeholder="0.0000" max="9999.9999" />
                 </div>
-
             </div>
             <p>
             <button type="button" class="btn btn-secondary btn-sm rounded-circle ms-50" data-toggle="tooltip" data-placement="top" title="Use EXPLODE e PURGE antes de importar.">
@@ -299,6 +298,7 @@
 
 
 
+
     <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO BOTÃO SALVAR ACESSÓRIO-------------------->
         <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
 
@@ -309,7 +309,6 @@
     </div> <!-------------------- FIM BOTÃO SALVAR ACESSÓRIO -------------------->
     </div>
     <!-------------------- FIM CORPO ABA ACESSÓRIO-------------------------------------------------------------------------------->
-
 
 
 
@@ -343,6 +342,8 @@
         </div>
     </div>
     </div> <!-------------------- FIM DROPDOWN FUNÇÃO O.S SINAL-------------------->
+
+
 
 
 
@@ -437,6 +438,8 @@
 
 
 
+
+
     <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO BLOCO SISTEMA -------------------->
     <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center">
     <div class="form-group row">
@@ -447,6 +450,9 @@
     </div>
     </div>
     </div> <!-------------------- INICIO BLOCO SISTEMA -------------------->
+
+
+
 
 
 
@@ -474,6 +480,9 @@
 
 
 
+
+
+
     <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO CHECKLIST EQUIPAMENTOS -------------------->
         <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
             <div class="row d-flex justify-content-center mt-2">
@@ -489,6 +498,8 @@
                 {% endfor %}
         </div>
     </div> <!-------------------- FIM CHECKLIST EQUIPAMENTOS -------------------->
+
+
 
 
 
@@ -511,19 +522,11 @@
         <div class="container-fluid d-flex justify-content-center">
             <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
 
-                sdoiuhfgasdfophg
+                EM DESENVOLVIMENTO.
             </div>
         </div>
     </div>
     <!-------------------- FIM CORPO ABA BORNES ---------------------------------------------------------------------------->
-
-
-
-
-
-
-
-
 
 
 
@@ -618,39 +621,42 @@
 
 
 
+
         <!-------------------- INICIO CORPO ABA CAPA--------------------------------------------------------------------------------------------->
         <div class="tab-pane fade" id="CAPA" role="tabpanel" aria-labelledby="nav-templates-tab">
 
         <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO DROPZONE CAPA -------------------->
-        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center">
-
+        <div class="bg-white shadow content-diagrama-interligacao mt-4 p-4">
             <div class="col-12 text-center">
-                <label class="objte col-lg-12 col-form-label" for="sinais-nome-os">
-                    <h5> Capa </h5>
-                </label>
+             <label class="objte col-lg-12 col-form-label" for="sinais-nome-os">
+                <h5> Capa </h5>
+            </label>
+            </div>
             <div class="col-7 card_dropzone_blue text-center" id="capa_dwg">
-            <div class="file-dropzone">
-                <span class="font-italic text-primary">Arraste e solte um arquivo (*.DWG) por vez</span><br>
-                <span class="font-italic text-primary">ou clique em importar para fazer o upload.</span><br>
-                <label class="mt-2 btn btn-primary rounded-pill text-white w-100">
-                    <input accept=".dwg" class="hidden" type="file" id="arquivo_capa_sup_band_5" onchange="DropRelatPdms('uploaded-file-5', this.id, 'FileCapa', false, null)"/>
-                    Importar DWG
-                </label>
-                <div id="uploaded-file-5" class="uploaded-file mt-10"></div>
+                <div class="file-dropzone">
+                    <span class="font-italic text-primary">Arraste e solte um arquivo (*.DWG) por vez</span><br>
+                    <span class="font-italic text-primary">ou clique em importar para fazer o upload.</span><br>
+                    <label class="mt-2 btn btn-primary rounded-pill text-white w-100">
+                        <input accept=".dwg" class="hidden" type="file" id="arquivo_capa_sup_band_5" onchange="DropRelatPdms('uploaded-file-5', this.id, 'FileCapa', false, null)"/>
+                        Importar DWG
+                    </label>
+                    <div id="uploaded-file-5" class="uploaded-file mt-10"></div>
+                </div>
             </div>
-            </div>
+            <div class="d-flex justify-content-center align-items-center" style="height: 10vh;">
+                <div class="col-3 mt-1 text-center">
+                    <label>Largura X</label>
+                    <input type="number" class="form-control" id="X_capa" step="0.0001" placeholder="0.0000" max="9999.9999" />
+                </div>
+                <div class="col-3 mt-1 text-center">
+                    <label>Altura Y</label>
+                    <input type="number" class="form-control" id="Y_capa" step="0.0001" placeholder="0.0000" max="9999.9999" />
+                </div>
             </div>
         </div>
         </div> <!-------------------- FIM DROPZONE CAPA -------------------->
 
 
-        <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO POSIÇÃO CAPA -------------------->
-        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
-            <div class="col-12 mt-2 d-flex justify-content-end my-2">
-               posicao
-            </div>
-        </div>
-        </div> <!-------------------- FIM POSIÇÃO CAPA -------------------->
 
 
         <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO CHECKLIST CAPA -------------------->
@@ -691,22 +697,35 @@
         <div class="tab-pane fade" id="INDICE" role="tabpanel" aria-labelledby="nav-templates-tab">
 
         <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO DROPZONE ÍNDICE -------------------->
-        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center">
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
+
             <div class="col-12 text-center">
-                <label class="objte col-lg-12 col-form-label">
-                    <h5> Índice </h5>
-                </label>
+             <label class="objte col-lg-12 col-form-label" for="sinais-nome-os">
+                <h5> Índice </h5>
+            </label>
+            </div>
+
             <div class="col-7 card_dropzone_blue text-center" id="indice_dwg">
-            <div class="file-dropzone">
-                <span class="font-italic text-primary">Arraste e solte um arquivo (*.DWG) por vez</span><br>
-                <span class="font-italic text-primary">ou clique em importar para fazer o upload.</span><br>
-                <label class="mt-2 btn btn-primary rounded-pill text-white w-100">
-                    <input accept=".dwg" class="hidden" type="file" id="arquivo_capa_sup_band_6" onchange="DropRelatPdms('uploaded-file-6', this.id, 'FileIndice', false, null)"/>
-                    Importar DWG
-                </label>
-                <div id="uploaded-file-6" class="uploaded-file mt-10"></div>
+                <div class="file-dropzone">
+                    <span class="font-italic text-primary">Arraste e solte um arquivo (*.DWG) por vez</span><br>
+                    <span class="font-italic text-primary">ou clique em importar para fazer o upload.</span><br>
+                    <label class="mt-2 btn btn-primary rounded-pill text-white w-100">
+                        <input accept=".dwg" class="hidden" type="file" id="arquivo_capa_sup_band_6" onchange="DropRelatPdms('uploaded-file-6', this.id, 'FileIndice', false, null)"/>
+                        Importar DWG
+                    </label>
+                    <div id="uploaded-file-6" class="uploaded-file mt-10"></div>
+                </div>
             </div>
-            </div>
+
+            <div class="d-flex justify-content-center align-items-center" style="height: 10vh;">
+                <div class="col-3 mt-1 text-center">
+                    <label>Largura X</label>
+                    <input type="number" class="form-control" id="X_indice" step="0.0001" placeholder="0.0000" max="9999.9999" />
+                </div>
+                <div class="col-3 mt-1 text-center">
+                    <label>Altura Y</label>
+                    <input type="number" class="form-control" id="Y_indice" step="0.0001" placeholder="0.0000" max="9999.9999" />
+                </div>
             </div>
         </div>
         </div> <!-------------------- FIM DROPZONE ÍNDICE -------------------->
@@ -752,23 +771,35 @@
         <div class="tab-pane fade" id="LOGOA1" role="tabpanel" aria-labelledby="nav-templates-tab">
 
         <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO DROPZONE LOGO A1 --------------------------->
-        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center">
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
+
             <div class="col-12 text-center">
-                <label class="objte col-lg-12 col-form-label">
-                    <h5> Logo A1 </h5>
-                </label>
+             <label class="objte col-lg-12 col-form-label" for="sinais-nome-os">
+                <h5> Logo A1 </h5>
+            </label>
+            </div>
             <div class="col-7 card_dropzone_blue text-center" id="logoa1_dwg">
-            <div class="file-dropzone">
-                <span class="font-italic text-primary">Arraste e solte um arquivo (*.DWG) por vez</span><br>
-                <span class="font-italic text-primary">ou clique em importar para fazer o upload.</span><br>
-                <label class="mt-2 btn btn-primary rounded-pill text-white w-100">
-                    <input accept=".dwg" class="hidden" type="file" id="arquivo_capa_sup_band_7" onchange="DropRelatPdms('uploaded-file-7', this.id, 'FileLogoa1', false, null)"/>
-                    Importar DWG
-                </label>
-                <div id="uploaded-file-7" class="uploaded-file mt-10"></div>
+                <div class="file-dropzone">
+                    <span class="font-italic text-primary">Arraste e solte um arquivo (*.DWG) por vez</span><br>
+                    <span class="font-italic text-primary">ou clique em importar para fazer o upload.</span><br>
+                    <label class="mt-2 btn btn-primary rounded-pill text-white w-100">
+                        <input accept=".dwg" class="hidden" type="file" id="arquivo_capa_sup_band_7" onchange="DropRelatPdms('uploaded-file-7', this.id, 'FileLogoa1', false, null)"/>
+                        Importar DWG
+                    </label>
+                    <div id="uploaded-file-7" class="uploaded-file mt-10"></div>
+                </div>
             </div>
+            <div class="d-flex justify-content-center align-items-center" style="height: 10vh;">
+                <div class="col-3 mt-1 text-center">
+                    <label>Largura X</label>
+                    <input type="number" class="form-control" id="X_logoa1" step="0.0001" placeholder="0.0000" max="9999.9999" />
+                </div>
+                <div class="col-3 mt-1 text-center">
+                    <label>Altura Y</label>
+                    <input type="number" class="form-control" id="Y_logoa1" step="0.0001" placeholder="0.0000" max="9999.9999" />
+                </div>
             </div>
-            </div>
+
         </div>
         </div> <!-------------------- FIM DROPZONE LOGO A1 --------------------------->
 
@@ -780,8 +811,8 @@
         <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
 
             <div class="row d-flex justify-content-center mt-2">
-                    <h5>CHECK-LIST ÍNDICE</h5>
-                </div>
+                <h5>CHECK-LIST LOGO A1</h5>
+            </div>
                 {% for id_pk_os, name_templete in lista_names_templates_geral%}
                     {% if name_templete == 'LOGO A1'%}
                     <li onclick="PreencheImgDwg('{{id_pk_os}}', 'indice'); $('#exampleModal').modal('show');" class="list-group-item-hover rounded-4  bg-white border d-flex justify-content-between align-items-center p-2">
@@ -813,22 +844,34 @@
         <div class="tab-pane fade" id="LOGOCLIENTE" role="tabpanel" aria-labelledby="nav-templates-tab">
 
         <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO DROPZONE LOGO CLIENTE ----------------------------->
-        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center">
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
+
             <div class="col-12 text-center">
-                <label class="objte col-lg-12 col-form-label">
-                    <h5> Logo Cliente </h5>
-                </label>
+             <label class="objte col-lg-12 col-form-label" for="sinais-nome-os">
+                <h5> Capa </h5>
+            </label>
+            </div>
+
             <div class="col-7 card_dropzone_blue text-center" id="logocliente_dwg">
-            <div class="file-dropzone">
-                <span class="font-italic text-primary">Arraste e solte um arquivo (*.DWG) por vez</span><br>
-                <span class="font-italic text-primary">ou clique em importar para fazer o upload.</span><br>
-                <label class="mt-2 btn btn-primary rounded-pill text-white w-100">
-                    <input accept=".dwg" class="hidden" type="file" id="arquivo_capa_sup_band_8" onchange="DropRelatPdms('uploaded-file-8', this.id, 'FileCliente', false, null)"/>
-                    Importar DWG
-                </label>
-                <div id="uploaded-file-8" class="uploaded-file mt-10"></div>
+                <div class="file-dropzone">
+                    <span class="font-italic text-primary">Arraste e solte um arquivo (*.DWG) por vez</span><br>
+                    <span class="font-italic text-primary">ou clique em importar para fazer o upload.</span><br>
+                    <label class="mt-2 btn btn-primary rounded-pill text-white w-100">
+                        <input accept=".dwg" class="hidden" type="file" id="arquivo_capa_sup_band_8" onchange="DropRelatPdms('uploaded-file-8', this.id, 'FileCliente', false, null)"/>
+                        Importar DWG
+                    </label>
+                    <div id="uploaded-file-8" class="uploaded-file mt-10"></div>
+                </div>
             </div>
-            </div>
+            <div class="d-flex justify-content-center align-items-center" style="height: 10vh;">
+                <div class="col-3 mt-1 text-center">
+                    <label>Largura X</label>
+                    <input type="number" class="form-control" id="X_cliente" step="0.0001" placeholder="0.0000" max="9999.9999" />
+                </div>
+                <div class="col-3 mt-1 text-center">
+                    <label>Altura Y</label>
+                    <input type="number" class="form-control" id="Y_cliente" step="0.0001" placeholder="0.0000" max="9999.9999" />
+                </div>
             </div>
         </div>
         </div> <!-------------------- INICIO DROPZONE LOGO CLIENTE --------------------------------->

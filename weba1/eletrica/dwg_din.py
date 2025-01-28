@@ -47,7 +47,7 @@ def funcao_dwg_diagram_inter(self, os_str, dict_diagrama, path_to_save, log_erro
 
     erros_dwg = {}
     for destino in dict_diagrama:
-        # destino = '4011-0-30-0046-MOT'
+        destino = '4011-0-30-0049-MOT'
         for _ in range(3):
             try:
                 erros_dwg.update({destino: []})
@@ -435,16 +435,12 @@ def function_coordenada_acess(os_str, acess):
 def function_insert_block_ligacao(acad_obj, lista_funcao_os, os_str, tipo):
     """
     Função que insere o bloco da ligação no template.
-
     Args:
         acad_obj → Objeto do cad para manipulação.
         lista_funcao_os → Lista com as funções.
         os_str → String da ordem de serviço.
-        tipo →
-
-    Returns
+        tipo → String que define o tipo de ligação.
     -------
-
     """
     try:
         docs = acad_obj.ActiveDocument
