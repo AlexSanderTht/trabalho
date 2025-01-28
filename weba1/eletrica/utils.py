@@ -3246,7 +3246,7 @@ def get_distance_for_use_parameter(ObjLig: TbLigacao):
                 distancia_return = distancia_media
     else:
         distancia_return = distancia_media
-    return str(distancia_return).replace('.', ',')
+    return str(str(distancia_return).split('.')[0]).split(',')[0]
 
 
 def create_dict_for_ftag_carac(apply, l_or_n):
