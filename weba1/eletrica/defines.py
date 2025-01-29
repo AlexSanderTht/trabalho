@@ -434,9 +434,43 @@ num_column_rev_client = 10
 num_col_titulo = 3
 num_line_titulo = 7
 
+key_rota_id = 'ID:'
+key_rota_zona = 'Zona'
+key_rota_sinal = 'ID SINAL:'
+key_rota_acess = 'ID ACESS:'
+key_rota_tipo_cabo = 'Tipo:'
+key_rota_tipo_isol_a1pro = 'Tipo Isol:'
+key_rota_isolacao = 'Isol.:'
+key_rota_class_isolacao_a1pro = 'Class Isol.:'
+key_rota_origem = 'Origem:'
+key_rota_destino = 'Destino:'
+key_rota_nome = 'Nome:'
+key_rota_folga = 'Folga:'
+key_rota_formacao = 'Forma:'
+key_rota_secao = 'Seção:'
+key_rota_comprimeito_eletroduto_a1pro = 'Comp.Elet.:'
+key_rota_comprimeito_eletroduto = 'Comp.Destino:'
+key_rota_nome_cabo = 'Nome do Cabo:'
+key_rota_comp_total = 'Comprimento Total c/ Folga:'
+key_rota_rota = 'Rota'
+key_diam_cabo = 'Diam.Cabo:'
+key_diam_area = 'Area Cabo'
+
+col_rotas_padrao_a1pro = [key_rota_id, key_rota_nome_cabo, key_rota_tipo_isol_a1pro, key_rota_class_isolacao_a1pro,
+                          key_rota_formacao, key_rota_secao, key_rota_origem, key_rota_destino,
+                          key_rota_comprimeito_eletroduto_a1pro, key_rota_folga, key_rota_comp_total, key_rota_rota]
+
+col_rotas_padrao_e3d = [key_rota_zona, key_rota_id, key_rota_sinal, key_rota_acess, key_rota_tipo_cabo, key_rota_nome,
+                        key_rota_tipo_cabo, key_rota_isolacao, key_rota_formacao, key_rota_secao,
+                        key_diam_cabo, key_diam_area, '', key_rota_origem,
+                        'Status Origem', key_rota_destino, 'Status Destino', 'Status do Cabo:',
+                        'Comp.Destino:', 'Comp.Origem:', 'Comp.Gates', 'Comp.Total', 'Folga:',
+                        key_rota_comp_total, key_rota_rota, 'Comp.Extra']
 
 index_cols_with_width = {1: 8, 2: 19, 3: 18, 4: 121, 5: 11}  # tamanho da coluna no excel por indexação
 dir_template_tipicos = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'template_lista_materiais.xlsx')
+dir_template_rotas_padrao_a1pro = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'rotas_padrao_a1pro.xlsx')
+dir_template_rotas_padrao_e3d = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'rotas_padrao_e3d.xlsx')
 dir_template_tipicos_abas = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'template_lista_materiais_abas.xlsx')
 dir_template_lista_cabos_abas = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'novo_template_lc_abas.xlsx')
 dir_template_capa = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'capa.xlsx')

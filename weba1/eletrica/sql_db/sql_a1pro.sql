@@ -625,17 +625,30 @@ CREATE TABLE if NOT EXISTS tb_status_geracao_cabo(
 	UNIQUE KEY(tb_st_gc_id_lig)
 );
 
-CREATE TABLE if NOT EXISTS tb_rota_pdms(
-    tb_r_pdms_id int not null AUTO_INCREMENT,
-	tb_r_pdms_id_lig INT(11) NOT NULL,
-    tb_r_pdms_rota text DEFAULT NULL,
-    tb_r_pdms_bandeja text DEFAULT NULL,
-    tb_r_pdms_dist_manual FLOAT DEFAULT NULL,
-    tb_r_pdms_dist_rota FLOAT DEFAULT NULL,
-    tb_r_pdms_dist_manual_checked tinyint(4) NOT NULL,
-	PRIMARY KEY(tb_r_pdms_id),
-	FOREIGN KEY(tb_r_pdms_id_lig) REFERENCES tb_ligacao(tb_lig_id) ON DELETE CASCADE,
-	UNIQUE KEY(tb_r_pdms_id_lig)
+
+CREATE TABLE if NOT EXISTS tb_rota(
+    tb_rota_id int not null AUTO_INCREMENT,
+	tb_rota_id_lig INT NOT NULL,
+    tb_rota_circuito VARCHAR(200) NOT NULL,
+    tb_rota_comp_elet VARCHAR(50),
+    tb_rota_rota text DEFAULT NULL,
+    tb_rota_bandeja text DEFAULT NULL,
+    tb_rota_dist_manual FLOAT DEFAULT NULL,
+    tb_rota_dist_rota FLOAT DEFAULT NULL,
+    tb_rota_dist_manual_checked tinyint(4) NOT NULL,
+	PRIMARY KEY(tb_rota_id),
+	FOREIGN KEY(tb_rota_id_lig) REFERENCES tb_ligacao(tb_lig_id) ON DELETE CASCADE,
+	UNIQUE KEY(tb_rota_id_lig, tb_rota_circuito)
+);
+
+CREATE TABLE IF NOT EXISTS tb_rota_distancia_ligacao(
+    tb_rota_dl_id INT NOT NULL AUTO_INCREMENT,
+    tb_rota_dl_id_lig INT NOT NULL,
+    tb_rota_dl_dist_rota FLOAT DEFAULT NULL,
+    PRIMARY KEY(tb_rota_dl_id),
+	FOREIGN KEY(tb_rota_dl_id_lig) REFERENCES tb_ligacao(tb_lig_id) ON DELETE CASCADE,
+	UNIQUE KEY(tb_rota_dl_id_lig)
+
 );
 
 CREATE TABLE IF NOT EXISTS tb_config_calc_cabos_bt(

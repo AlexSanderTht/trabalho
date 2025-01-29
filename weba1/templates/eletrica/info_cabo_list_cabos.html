@@ -135,7 +135,7 @@
 
             // Adiciona o nome do arquivo a lista de nome
             for (let i = 0; i <xls.children.length;i++) {
-                if (xls.children[i].id !== 'xls'){
+                if (xls.children[i].id !== 'xlsx'){
                     list_name_file = xls.children[i].outerText
                 }
             }
@@ -216,7 +216,7 @@
             name_file = form[i].name
             name_title = name_file
             let extension = name_file.split('.').pop();
-            if (extension === campo || extension === 'xls'){
+            if (extension === campo || extension === 'xlsx'){
                 // Cria o id com base no nome do arquivo e no tamanho, após reescreve o ponto para JS não compreender como método.
                 let id = form[i].size
 
@@ -239,7 +239,7 @@
                     AlertError("Somente um arquivo é permitido neste campo!")
                 }
             } else {
-                AlertError("O arquivo deve ser no seguinte formato (.xls)!")
+                AlertError("O arquivo deve ser no seguinte formato (.xlsx)!")
             }
         }
     }

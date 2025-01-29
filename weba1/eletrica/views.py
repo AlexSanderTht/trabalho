@@ -53,7 +53,7 @@ from django.forms.models import model_to_dict
 from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisão_do_plano, consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte
 from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessorios, gera_caderno_tipicos, funcao_salva_materiais, cadastrar_tipicos_suportes, funcao_gera_dwg_materiais_planta
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
-from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev
+from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev, export_rotas_padrao_a1pro, export_rotas_padrao_e3d
 from eletrica.add_classificacao_dte import funcao_exibe_diametros_e_acessorios, funcao_pesquisa_infos_acessorios, funcao_exibe_cadastrados, funcao_exibe_acessorios, funcao_retorna_diametros_eletroduto, funcao_exibe_diacabo_carcada_desc, funcao_cria_info_area_motores, funcao_exibe_tag_acess, funcao_exibe_tipicos_motores, funcao_gerar_indice
 from eletrica.diagrama_interligacao import function_take_cabecalho, function_delete_template_geral_dwg, function_update_template_geral_dwg, function_update_template_dwg, function_delete_template_dwg, function_call_img_dwg, function_delete_sig_dwg, function_update_sinal_dwg, function_delete_equip_dwg, function_update_equip_dwg, function_equipamento_dia_inter, function_update_acess_dwg, function_delete_acessorio_dwg, function_context_tela_dados_din, function_context_tela_inicial_din, funcao_gera_diagram_interligacao, converter_lista_de_textos, ordenar_lista_e_mover_vd, funcao_confere_aplicacoes, function_update_cabecalho, function_show_cabecalho
 from eletrica.integracao_comos import importa_devices_motor, export_to_comos
@@ -1103,12 +1103,12 @@ class ListaCabos(View):
     def post(self, request):
         file = upload(request.FILES.getlist('filesRotaXlSX'))
         name_file = request.POST.get('listNameFile')
-        if '.xls' in file:
+        if '.xlsx' in file:
             file_rota = file
         else:
             file_rota = f'{file}\\{name_file}'
         try:
-            #function = file_import_rotas(file_rota, request.COOKIES['OS'], request.COOKIES['Area'], debug=True)
+            #  function = file_import_rotas(file_rota, request.COOKIES['OS'], request.COOKIES['Area'], debug=True)
             function = file_import_rotas.delay(file_rota, request.COOKIES['OS'], request.COOKIES['Area'])
             save_task_user_id(function)
             return JsonResponse({'task_id': function.id})
@@ -2112,6 +2112,27 @@ class ExportLc(View):
         cols_selected = loads(request.GET.get('cols_selected'))
         task = export_lista_cabos_rev.delay(os, area, cols_selected)
         #task = export_lista_cabos_rev(os, area, cols_selected, debug=True)
+        save_task_user_id(task)
+        return JsonResponse({'task_id': task.id})
+
+
+class ExportRotasE3d(View):
+
+    def get(self, request):
+        os_numb = request.COOKIES['OS']
+        area = request.COOKIES['Area']
+        task = export_rotas_padrao_e3d.delay(os_numb, area)
+        save_task_user_id(task)
+        return JsonResponse({'task_id': task.id})
+
+
+class ExportRotasA1Pro(View):
+
+    def get(self, request):
+        os_numb = request.COOKIES['OS']
+        area = request.COOKIES['Area']
+        task = export_rotas_padrao_a1pro.delay(os_numb, area)
+        #task = export_rotas_padrao_a1pro(os_numb, area, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 

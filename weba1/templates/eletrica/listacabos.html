@@ -141,12 +141,12 @@
                     <div class="col card_dropzone py-3 mr-0" id="drop-area-xls-rota">
                         <div class="text-center w-100" id="xls">
                             <!------------------ Inicio Message ------------------>
-                            <span class="font-italic text-success">Arraste e solte o template (*.xls) ou</span><br>
+                            <span class="font-italic text-success">Arraste e solte o template (*.xlsx) ou</span><br>
                             <span class="font-italic text-success">click em import para fazer o upload.</span><br>
                             <!------------------ Fim Message ------------------>
                             <label class="mt-2 btn btn-success rounded-pill text-white">
-                                <input multiple="multiple" accept=".xls, .xls" class="hidden" type="file" id="arquivo_xls" onchange="DropArquivoRotas('arquivo_xls','drop-area-xls-rota','xls',null)"/>
-                                <i class="fa-solid fa-upload"></i> Import xls
+                                <input multiple="multiple" accept=".xlsx" class="hidden" type="file" id="arquivo_xls" onchange="DropArquivoRotas('arquivo_xls','drop-area-xls-rota','xls',null)"/>
+                                <i class="fa-solid fa-upload"></i> Import xlsx
                             </label>
                         </div>
                     </div><!------------------ Fim Dropzone XLSX ------------------>
@@ -161,9 +161,8 @@
 
                 </div>
                 <div class="modal-footer">
-                    <a class="btn btn-secondary text-white shadow rounded-pill">
-                       Download Tabela
-                    </a>
+                    <button class="btn btn-secondary text-white shadow rounded-pill" onclick="ExportRotasE3d()">Download Temp. Ed3</button>
+                    <button class="btn btn-secondary text-white shadow rounded-pill" onclick="ExportRotasA1pro()">Download Temp. A1Pro</button>
                     <button type="submit" class="btn btn-warning shadow rounded-pill" onclick="SendFileImportRota()">Cadastrar</button>
                     <div class="loader" id="loaderUploadArquivo"></div>
                 </div>

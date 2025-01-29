@@ -769,12 +769,40 @@ class TbStatusGeracaoCabo(models.Model):
         db_table = 'tb_status_geracao_cabo'
 
 
+class TbRota(models.Model):
+    tb_rota_id = models.AutoField(primary_key=True)
+    tb_rota_id_lig = models.ForeignKey(TbLigacao, models.DO_NOTHING, db_column='tb_rota_id_lig')
+    tb_rota_circuito = models.CharField(max_length=200)
+    tb_rota_comp_elet = models.CharField(max_length=50)
+    tb_rota_rota = models.TextField(blank=True, null=True)
+    tb_rota_bandeja = models.TextField(blank=True, null=True)
+    tb_rota_dist_manual = models.FloatField(blank=True, null=True)
+    tb_rota_dist_rota = models.FloatField(blank=True, null=True)
+    tb_rota_dist_manual_checked = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_rota'
+        unique_together = (('tb_rota_id_lig', 'tb_rota_circuito'),)
+
+
+class TbRotaDistanciaLigacao(models.Model):
+    tb_rota_dl_id = models.AutoField(primary_key=True)
+    tb_rota_dl_id_lig = models.OneToOneField(TbLigacao, models.DO_NOTHING, db_column='tb_rota_dl_id_lig')
+    tb_rota_dl_dist_rota = models.FloatField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_rota_distancia_ligacao'
+
+
 class TbRotaPdms(models.Model):
     tb_r_pdms_id = models.AutoField(primary_key=True)
     tb_r_pdms_id_lig = models.OneToOneField(TbLigacao, models.DO_NOTHING, db_column='tb_r_pdms_id_lig')
     tb_r_pdms_rota = models.TextField(blank=True, null=True)
     tb_r_pdms_bandeja = models.TextField(blank=True, null=True)
     tb_r_pdms_dist_manual = models.FloatField(blank=True, null=True)
+    tb_r_pdms_comp_elet = models.CharField(max_length=10, blank=True, null=True)
     tb_r_pdms_dist_rota = models.FloatField(blank=True, null=True)
     tb_r_pdms_dist_manual_checked = models.IntegerField()
 

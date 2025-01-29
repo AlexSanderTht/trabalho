@@ -5476,11 +5476,8 @@ def file_import_rotas(self, file, OS, Area, debug=False):
     df = pd.DataFrame(data)
 
     # Lista que representa o cabeçalho do arquivo
-    list_header = ['Zona', 'ID:', 'ID SINAL:', 'ID ACESS:', 'Tipo:', 'Nome:', 'Tipo:',
-       'Isol.:', 'Forma:', 'Seção:', 'Diam.Cabo:', 'Area Cabo', '', 'Origem:',
-       'Status Origem', 'Destino:', 'Status Destino', 'Status do Cabo:',
-       'Comp.Destino:', 'Comp.Origem:', 'Comp.Gates', 'Comp.Total', 'Folga:',
-       'Comprimento Total c/ Folga:', 'Rota', 'Comp.Extra']
+    list_header_e3d = col_rotas_padrao_e3d.copy()
+    list_header_a1pro = col_rotas_padrao_a1pro.copy()
 
     # Cria lista de tags existentes na OS e Area
     list_tag_os_area = [k.tb_eq_sub_area_tag
@@ -5498,15 +5495,28 @@ def file_import_rotas(self, file, OS, Area, debug=False):
     df = df.rename(columns=df.iloc[0])
 
     # Verifica se o cabeçalho do arquivo esta conforme o esperado
-    if not df.columns.tolist() == list_header:
+    if (not df.columns.tolist() == list_header_e3d) and (not df.columns.tolist() == list_header_a1pro):
         return {'error': 'Não foi possível abrir o arquivo, pois o cabeçalho esta diferente do padrão!'}
 
+    if df.columns.tolist() == list_header_e3d:
+        cabecalho_reduzido = [key_rota_id, key_rota_nome, key_rota_comp_total, key_rota_comprimeito_eletroduto, key_rota_rota]
+        df = df.iloc[1:, :][cabecalho_reduzido]
+        df.rename(columns={key_rota_id: 'ID', key_rota_nome: 'Nome', key_rota_comp_total: 'Comprimento',
+                           key_rota_comprimeito_eletroduto: 'ComprimeitoEletroduto'}, inplace=True)
+    elif df.columns.tolist() == list_header_a1pro:
+        cabecalho_reduzido = [key_rota_id, key_rota_nome_cabo, key_rota_comp_total,
+                              key_rota_comprimeito_eletroduto_a1pro, key_rota_rota]
+        df = df.iloc[1:, :][cabecalho_reduzido]
+        df.rename(columns={key_rota_id: 'ID', key_rota_nome_cabo: 'Nome', key_rota_comp_total: 'Comprimento',
+                           key_rota_comprimeito_eletroduto_a1pro: 'ComprimeitoEletroduto'}, inplace=True)
+
     # Pega as linhas apartir da segunda linha e seleciona as colunas necessárias
-    df = df.iloc[1:, :][['ID:', 'Nome:', 'Comprimento Total c/ Folga:', 'Rota']]
+
 
     # Renomeia a coluna de comprimento total
-    df.rename(columns={'ID:': 'ID', 'Nome:': 'Nome', 'Comprimento Total c/ Folga:': 'Comprimento'}, inplace=True)
+    df.rename(columns={key_rota_id: 'ID', key_rota_nome: 'Nome', key_rota_comp_total: 'Comprimento', key_rota_comprimeito_eletroduto: 'ComprimeitoEletroduto'}, inplace=True)
 
+    df['Nome'] = [replace_all_special_caracteres_for_underscor(i) for i in df['Nome']]
     # Verifica se o Dataframe possui conteúdo
     if df.empty:
         return {'error': 'Planilha vazia, preencha corretamente!'}
@@ -5539,26 +5549,41 @@ def file_import_rotas(self, file, OS, Area, debug=False):
     if not debug:
         progress.set_progress(3, 4, 'Cadastrando dados no banco...')
     sleep(2)
-
+    dict_maior_distancia_rotas_por_ligacao = dict()
     try:
         for index, row in df.iterrows():
-            obj = TbRotaPdms.objects.filter(tb_r_pdms_id_lig=row['ID'])
+            distancia_rota_circuito = convert_to_float(row['Comprimento'])
+            if row['ID'] not in dict_maior_distancia_rotas_por_ligacao:
+                dict_maior_distancia_rotas_por_ligacao[row['ID']] = distancia_rota_circuito
+            else:
+                if dict_maior_distancia_rotas_por_ligacao[row['ID']] < distancia_rota_circuito:
+                    dict_maior_distancia_rotas_por_ligacao[row['ID']] = distancia_rota_circuito
+
+            obj = TbRota.objects.filter(tb_rota_id_lig__tb_lig_id=row['ID'], tb_rota_circuito=row['Nome'])
             rota_invertida = ','.join(str(row['Rota']).split(',')[::-1])
             if obj.exists():
                 obj = obj[0]
-                obj.tb_r_pdms_id_lig = TbLigacao.objects.get(tb_lig_id=row['ID'])
-                obj.tb_r_pdms_rota = rota_invertida
-                obj.tb_r_pdms_bandeja = row['Bandejas']
-                obj.tb_r_pdms_dist_rota = row['Comprimento']
+                obj.tb_rota_circuito = row['Nome']
+                obj.tb_rota_rota = rota_invertida
+                obj.tb_rota_bandeja = row['Bandejas']
+                obj.tb_rota_comp_elet = row['ComprimeitoEletroduto']
+                obj.tb_rota_dist_rota = row['Comprimento']
                 obj.save()
             else:
-                obj = TbRotaPdms(tb_r_pdms_id_lig=TbLigacao.objects.get(tb_lig_id=row['ID']),
-                                 tb_r_pdms_rota=rota_invertida,
-                                 tb_r_pdms_bandeja=row['Bandejas'],
-                                 tb_r_pdms_dist_rota=row['Comprimento'],
-                                 tb_r_pdms_dist_manual_checked=False)
+                obj = TbRota(tb_rota_id_lig=TbLigacao.objects.get(tb_lig_id=row['ID']),
+                             tb_rota_rota=rota_invertida,
+                             tb_rota_circuito=row['Nome'],
+                             tb_rota_bandeja=row['Bandejas'],
+                             tb_rota_comp_elet=row['ComprimeitoEletroduto'],
+                             tb_rota_dist_rota=row['Comprimento'],
+                             tb_rota_dist_manual_checked=False)
                 obj.save()
-
+        for key, value in dict_maior_distancia_rotas_por_ligacao.items():
+            obj, create = TbRotaDistanciaLigacao.objects.update_or_create(
+                tb_rota_dl_id_lig=TbLigacao.objects.get(tb_lig_id=key),
+            )
+            obj.tb_rota_dl_dist_rota = value
+            obj.save()
         return {'success': 'Dados cadastrados com sucesso!'}
     except:
         return {'error': 'Erro ao cadastrar dados no banco!'}

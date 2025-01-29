@@ -35,39 +35,40 @@ def create_ponto_consolidado_lista_cabos(self, osnum, area, debug=False):
         for tag_equip, list_info_cabo_equip in info_cabos.items():
             for info_cabo in list_info_cabo_equip:
                 obj = TbRevListaCabos(
-                                    tb_rev_lc_id_lig=info_cabo[key_id_ligacao_lc],
-                                    tb_rev_lc_id_area=ObjArea,
-                                    tb_rev_lc_id_os=ObjOs,
-                                    tb_rev_lc_circuito=info_cabo[key_circuito_export_lc],
-                                    tb_rev_lc_circuito_alt=info_cabo[key_circuito_alt_export_lc],
-                                    tb_rev_lc_potencia=info_cabo[key_potencia_export_lc],
-                                    tb_rev_lc_tensao=info_cabo[key_tensao_export_lc],
-                                    tb_rev_lc_bobina=info_cabo[key_bobina_export_lc],
-                                    tb_rev_lc_classe_isolacao=info_cabo[key_tipo_export_lc],
-                                    tb_rev_lc_tipo_isolacao_cabo=info_cabo[key_class_isol_export_lc],
-                                    tb_rev_lc_formacao=info_cabo[key_formacao_export_lc],
-                                    tb_rev_lc_secao=info_cabo[key_sec_export_lc],
-                                    tb_rev_lc_veia=info_cabo[key_veia_export_lc],
-                                    tb_rev_lc_origem=info_cabo[key_origem_export_lc],
-                                    tb_rev_lc_destino=info_cabo[key_destino_export_lc],
-                                    tb_rev_lc_cub_gav_orig=info_cabo[key_gav_origem_export_lc],
-                                    tb_rev_lc_cub_gav_dest=info_cabo[key_gav_dest_export_lc],
-                                    tb_rev_lc_distancia=info_cabo[key_dist_export_lc],
-                                    tb_rev_lc_regua_origem=info_cabo[key_regua_orig],
-                                    tb_rev_lc_regua_destino=info_cabo[key_regua_dest],
-                                    tb_rev_lc_borne_origem=info_cabo[key_borne_orig],
-                                    tb_rev_lc_borne_destino=info_cabo[key_borne_dest],
-                                    tb_rev_lc_rota=info_cabo[key_percurso_export_lc],
-                                    tb_rev_lc_notas=info_cabo[key_notas_export_lc],
-                                    tb_rev_lc_rev_consolidado=actual_rev,
-                                    tb_rev_lc_nome_aba=key,
-                                    tb_rev_lc_datetime=datetime.now())
+                    tb_rev_lc_id_lig=info_cabo[key_id_ligacao_lc],
+                    tb_rev_lc_id_area=ObjArea,
+                    tb_rev_lc_id_os=ObjOs,
+                    tb_rev_lc_circuito=info_cabo[key_circuito_export_lc],
+                    tb_rev_lc_circuito_alt=info_cabo[key_circuito_alt_export_lc],
+                    tb_rev_lc_potencia=info_cabo[key_potencia_export_lc],
+                    tb_rev_lc_tensao=info_cabo[key_tensao_export_lc],
+                    tb_rev_lc_bobina=info_cabo[key_bobina_export_lc],
+                    tb_rev_lc_classe_isolacao=info_cabo[key_tipo_export_lc],
+                    tb_rev_lc_tipo_isolacao_cabo=info_cabo[key_class_isol_export_lc],
+                    tb_rev_lc_formacao=info_cabo[key_formacao_export_lc],
+                    tb_rev_lc_secao=info_cabo[key_sec_export_lc],
+                    tb_rev_lc_veia=info_cabo[key_veia_export_lc],
+                    tb_rev_lc_origem=info_cabo[key_origem_export_lc],
+                    tb_rev_lc_destino=info_cabo[key_destino_export_lc],
+                    tb_rev_lc_cub_gav_orig=info_cabo[key_gav_origem_export_lc],
+                    tb_rev_lc_cub_gav_dest=info_cabo[key_gav_dest_export_lc],
+                    tb_rev_lc_distancia=info_cabo[key_dist_export_lc],
+                    tb_rev_lc_regua_origem=info_cabo[key_regua_orig],
+                    tb_rev_lc_regua_destino=info_cabo[key_regua_dest],
+                    tb_rev_lc_borne_origem=info_cabo[key_borne_orig],
+                    tb_rev_lc_borne_destino=info_cabo[key_borne_dest],
+                    tb_rev_lc_rota=info_cabo[key_percurso_export_lc],
+                    tb_rev_lc_notas=info_cabo[key_notas_export_lc],
+                    tb_rev_lc_rev_consolidado=actual_rev,
+                    tb_rev_lc_nome_aba=key,
+                    tb_rev_lc_datetime=datetime.now())
                 rev_cabo = actual_rev
                 # Esse if só serve para verificar se houve mudanças no cabo anterior para o atual
                 if actual_rev != 0:
                     obj_rev_lc = TbRevListaCabos.objects.filter(tb_rev_lc_id_area=ObjArea,
                                                                 tb_rev_lc_id_lig=info_cabo[key_id_ligacao_lc],
-                                                                tb_rev_lc_circuito_alt=info_cabo[key_circuito_alt_export_lc],
+                                                                tb_rev_lc_circuito_alt=info_cabo[
+                                                                    key_circuito_alt_export_lc],
                                                                 tb_rev_lc_rev_consolidado=actual_rev - 1)
                     if obj_rev_lc.exists():
                         obj_rev_lc = obj_rev_lc.first()
@@ -79,9 +80,9 @@ def create_ponto_consolidado_lista_cabos(self, osnum, area, debug=False):
 
     path_to_consolidate_file = create_path_new_new_consolidacao_lista_cabos(osnum, area, str(actual_rev), zip_file_path)
     obj_ponto_consoidacao = TbArquivosPontoConsolidacaoListaCabos(tb_arq_con_lc_id_os=ObjOs,
-                                                            tb_arq_con_lc_id_area=ObjArea,
-                                                            tb_arq_con_lc_rev_consolidacao=actual_rev,
-                                                            tb_arq_con_lc_path_file=path_to_consolidate_file)
+                                                                  tb_arq_con_lc_id_area=ObjArea,
+                                                                  tb_arq_con_lc_rev_consolidacao=actual_rev,
+                                                                  tb_arq_con_lc_path_file=path_to_consolidate_file)
     obj_ponto_consoidacao.save()
 
     return "Revisão criada conforme solicitação"
@@ -121,27 +122,99 @@ def gerar_ponto_consolidacao_lista_cabos(self, osnum, area, debug=False):
         for tag_equip, list_info_cabo_equip in info_cabos.items():
             for info_cabo in list_info_cabo_equip:
                 obj, created = TbRevisaoListaCabos.objects.update_or_create(tb_rev_lc_id_area=ObjArea,
-                                                                         tb_rev_lc_id_os=ObjOs,
-                                                                         tb_rev_lc_circuito=info_cabo[key_circuito_export_lc],
-                                                                         tb_rev_lc_potencia=info_cabo[key_potencia_export_lc],
-                                                                         tb_rev_lc_tensao=info_cabo[key_tensao_export_lc],
-                                                                         tb_rev_lc_bobina=info_cabo[key_bobina_export_lc],
-                                                                         tb_rev_lc_classe_isolacao= info_cabo[key_tipo_export_lc],
-                                                                         tb_rev_lc_tipo_isolacao_cabo=info_cabo[key_class_isol_export_lc],
-                                                                         tb_rev_lc_formacao=info_cabo[key_formacao_export_lc],
-                                                                         tb_rev_lc_secao=info_cabo[key_sec_export_lc],
-                                                                         tb_rev_lc_veia=info_cabo[key_veia_export_lc],
-                                                                         tb_rev_lc_origem=info_cabo[key_origem_export_lc],
-                                                                         tb_rev_lc_destino=info_cabo[key_destino_export_lc],
-                                                                         tb_rev_lc_cub_gav_orig=info_cabo[key_gav_origem_export_lc],
-                                                                         tb_rev_lc_cub_gav_dest=info_cabo[key_gav_dest_export_lc],
-                                                                         tb_rev_lc_cub_distancia=info_cabo[key_dist_export_lc],
-                                                                         tb_rev_lc_cub_rota=info_cabo[key_percurso_export_lc],
-                                                                         tb_rev_lc_notas=info_cabo[key_notas_export_lc],
-                                                                         tb_rev_lc_rev=actual_rev,
-                                                                         tb_rev_lc_nome_aba=key,
-                                                                         tb_rev_lc_datetime=datetime.now())
+                                                                            tb_rev_lc_id_os=ObjOs,
+                                                                            tb_rev_lc_circuito=info_cabo[key_circuito_export_lc],
+                                                                            tb_rev_lc_potencia=info_cabo[key_potencia_export_lc],
+                                                                            tb_rev_lc_tensao=info_cabo[key_tensao_export_lc],
+                                                                            tb_rev_lc_bobina=info_cabo[key_bobina_export_lc],
+                                                                            tb_rev_lc_classe_isolacao=info_cabo[key_tipo_export_lc],
+                                                                            tb_rev_lc_tipo_isolacao_cabo=info_cabo[key_class_isol_export_lc],
+                                                                            tb_rev_lc_formacao=info_cabo[key_formacao_export_lc],
+                                                                            tb_rev_lc_secao=info_cabo[key_sec_export_lc],
+                                                                            tb_rev_lc_veia=info_cabo[key_veia_export_lc],
+                                                                            tb_rev_lc_origem=info_cabo[key_origem_export_lc],
+                                                                            tb_rev_lc_destino=info_cabo[key_destino_export_lc],
+                                                                            tb_rev_lc_cub_gav_orig=info_cabo[key_gav_origem_export_lc],
+                                                                            tb_rev_lc_cub_gav_dest=info_cabo[key_gav_dest_export_lc],
+                                                                            tb_rev_lc_cub_distancia=info_cabo[key_dist_export_lc],
+                                                                            tb_rev_lc_cub_rota=info_cabo[key_percurso_export_lc],
+                                                                            tb_rev_lc_notas=info_cabo[key_notas_export_lc],
+                                                                            tb_rev_lc_rev=actual_rev,
+                                                                            tb_rev_lc_nome_aba=key,
+                                                                            tb_rev_lc_datetime=datetime.now())
     return "Revisão criada conforme solicitação"
+
+
+@shared_task(bind=True, name='weba1.eletrica.export_rotas_padrao_a1pro')
+def export_rotas_padrao_a1pro(self, os_num, area, debug=False):
+    ObjOs = return_tb_os(os_num)
+    ObjArea = return_tb_area(ObjOs, area)
+    temp_path = create_path()
+    shutil.copy2(dir_template_rotas_padrao_a1pro, temp_path)
+    direc = os.listdir(temp_path)
+    list_of_insert_rotas_arq_padrao_a1pro = list()  # lista que terá padrão para preenchimento no excel
+    # (ID:, Nome do Cabo:, Tipo Isol:, Class Isol.:, Forma:, Seção:, Origem:, Destino:,
+    # Comp.Elet.:, Folga:, Comprimento Total c/ Folga:, Rota)
+    if not debug:
+        progress = ProgressRecorder(export_rotas_padrao_a1pro)
+        progress.set_progress(1, 3, 'Iniciando geração')
+    for file in direc:
+        if os.path.isfile(temp_path + '\\' + file):
+            complete_path_excel = temp_path + '\\' + file
+            all_datas = get_datas_for_export_lc(ObjArea, ObjOs)
+            for key, info_cabos in all_datas.items():
+                for tag_equip, list_info_cabo_equip in info_cabos.items():
+                    if not debug:
+                        progress.set_progress(2, 3, f'Inserindo no arquivo equipamento: {tag_equip}')
+                    for info_cabo in list_info_cabo_equip:
+                        id_ligacao = info_cabo[key_id_ligacao_lc]
+                        nome_do_cabo = info_cabo[key_circuito_export_lc]
+                        tipo_isol = info_cabo[key_class_isol_export_lc]
+                        class_isol = info_cabo[key_tipo_export_lc]
+                        formacao = info_cabo[key_formacao_export_lc]
+                        sessao_cabo = info_cabo[key_sec_export_lc]
+                        origem = info_cabo[key_origem_export_lc]
+                        destino = info_cabo[key_destino_export_lc]
+                        comp_elet = ''  # valor a ser preenchido pelo usuário
+                        folga = ''  # valor a ser preenchido pelo usuário
+                        comp_total = ''  # valor a ser preenchido pelo usuário
+                        rota = ''  # valor a ser preenchido pelo usuário
+                        list_of_insert_rotas_arq_padrao_a1pro.append((id_ligacao, nome_do_cabo, tipo_isol, class_isol,
+                                                                      formacao, sessao_cabo, origem, destino, comp_elet,
+                                                                      folga, comp_total, rota))
+
+            wb = openpyxl.load_workbook(complete_path_excel)
+            ws = wb.active
+            num_colunas = ws.max_column
+            primeira_linha_vazia = ws.max_row + 1
+
+            # Preencher os dados no Excel linha a linha
+            for linha, tupla in enumerate(list_of_insert_rotas_arq_padrao_a1pro, start=primeira_linha_vazia):
+                if len(tupla) != num_colunas:
+                    raise ValueError(f"Cada tupla deve ter exatamente {num_colunas} valores, mas recebeu {len(tupla)}")
+                for col, valor in enumerate(tupla, start=1):
+                    ws.cell(row=linha, column=col, value=valor)
+
+            # Salvar o arquivo
+            wb.save(complete_path_excel)
+
+            pythoncom.CoInitialize()
+            app = xw.App(visible=True, add_book=True)
+            app.quit()
+            break
+
+    zip_path_ = zip_path(temp_path)
+    return zip_path_
+
+
+@shared_task(bind=True, name='weba1.eletrica.export_rotas_padrao_e3d')
+def export_rotas_padrao_e3d(self, os_num, area, debug=False):
+    ObjOs = return_tb_os(os_num)
+    ObjArea = return_tb_area(ObjOs, area)
+    temp_path = create_path()
+    shutil.copy2(dir_template_rotas_padrao_a1pro, temp_path)
+    zip_path_ = zip_path(temp_path)
+    return zip_path_
 
 
 @shared_task(bind=True, name='weba1.eletrica.export_lista_cabos_rev')
@@ -193,7 +266,7 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, generate_all_orige
     for sheet_names in datas_for_excel_export:
         for origem in datas_for_excel_export[sheet_names]:
             for dict_datas_cabo in datas_for_excel_export[sheet_names][origem]:
-                new_tag_reg = '_'.join(re.split(r'[^\w]+', dict_datas_cabo[key_circuito_export_lc]))
+                new_tag_reg = replace_all_special_caracteres_for_underscor(dict_datas_cabo[key_circuito_export_lc])
                 if sheet_names in dict_itens_exists:
                     internal_dict = dict_itens_exists[sheet_names]
                     origem_tag = dict_datas_cabo[key_origem_export_lc]
@@ -203,7 +276,8 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, generate_all_orige
                         internal_dict[origem_tag] = [f"{dict_datas_cabo[key_destino_export_lc]}%%{new_tag_reg}"]
                 else:
                     origem_tag = dict_datas_cabo[key_origem_export_lc]
-                    dict_itens_exists[sheet_names] = {origem_tag: [f"{dict_datas_cabo[key_destino_export_lc]}%%{new_tag_reg}"]}
+                    dict_itens_exists[sheet_names] = {
+                        origem_tag: [f"{dict_datas_cabo[key_destino_export_lc]}%%{new_tag_reg}"]}
 
     for revi in revs_list_cabos:
         sheet_names = revi.tb_rev_lc_nome_aba
@@ -280,9 +354,10 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, generate_all_orige
         sheet_working["T2"] = info_doc_rev_a1
         sheet_working["T4"] = info_doc_rev_clt
         for tag_origem, list_str_destino_circuito in internal_dict.items():
-            if not generate_all_origens: # se estiver setado para não gerar as origens que não tem cabo entra no if
-                if len(list_str_destino_circuito) == 1: #se caso só tiver 1 circuito dentro da list_str_destino_circuito
-                    content_list = list_str_destino_circuito[0].split("%%")[1] # pega o campo relacionado ao nome do circuito
+            if not generate_all_origens:  # se estiver setado para não gerar as origens que não tem cabo entra no if
+                if len(list_str_destino_circuito) == 1:  # se caso só tiver 1 circuito dentro da list_str_destino_circuito
+                    content_list = list_str_destino_circuito[0].split("%%")[
+                        1]  # pega o campo relacionado ao nome do circuito
                     if content_list == '_':
                         continue
             # print(tag_origem)
@@ -314,7 +389,8 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, generate_all_orige
                 obj_rev_cabo = TbRevListaCabos.objects.filter(tb_rev_lc_id_area=ObjArea, tb_rev_lc_id_os=ObjOs,
                                                               tb_rev_lc_circuito_alt=tag_cabo,
                                                               tb_rev_lc_origem=tag_origem,
-                                                              tb_rev_lc_destino=tag_destino).order_by("-tb_rev_lc_rev_consolidado")
+                                                              tb_rev_lc_destino=tag_destino).order_by(
+                    "-tb_rev_lc_rev_consolidado")
                 dict_rev_cabo = dict()
                 if obj_rev_cabo.exists():
                     obj_rev_cabo = obj_rev_cabo[first_element_queryset]
@@ -348,7 +424,7 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, generate_all_orige
                         else:
                             cell_content.alignment = align_cells
 
-                        #se caso a revisão que esteja gerando seja a primeira então não pinta de amarelo
+                        # se caso a revisão que esteja gerando seja a primeira então não pinta de amarelo
                         if actual_rev != 0:
                             cell_content.fill = bg_color_rev
 
@@ -376,7 +452,8 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, generate_all_orige
                                 cell_content.fill = bg_color_rev
 
                         # condição especial para cabos que estão sofrendo revisão
-                        cell_content.value = str(dict_actual_cabo[col]) if col in map_index_cols_export_lc.keys() else '-'
+                        cell_content.value = str(
+                            dict_actual_cabo[col]) if col in map_index_cols_export_lc.keys() else '-'
                         # Condição para alterar só a coluna de revisão
                         if col == key_rev_export_lc:
                             # Caso esteja na coluna de revisão e caso foi constatado que houve alteração atraves da

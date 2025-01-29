@@ -322,6 +322,38 @@ function ExportLc(){
     });
 }
 
+
+function ExportRotasA1pro(){
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    $.ajax({
+        type: "GET",
+        headers: {'X-CSRFToken': csrftoken},
+        url: "/app/eletrica/a1pro/ExportRotasA1Pro/",
+        dataType: 'json',
+        success: function (data) {
+            InitProgressBarLc(data['task_id'])
+        },
+        failure: function (error) {
+        },
+    });
+}
+
+function ExportRotasE3d(){
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    $.ajax({
+        type: "GET",
+        headers: {'X-CSRFToken': csrftoken},
+        url: "/app/eletrica/a1pro/ExportRotasE3d/",
+        dataType: 'json',
+        success: function (data) {
+            InitProgressBarLc(data['task_id'])
+        },
+        failure: function (error) {
+        },
+    });
+}
+
+
 function ExportLcPdms(){
     const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
     $.ajax({
