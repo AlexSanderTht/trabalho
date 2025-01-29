@@ -217,7 +217,7 @@ class A1FerRobodoc(ProgressTask):
         #zip vaziu em alguns casos.
         url = f'https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}'
         request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
-        log_documentacao_request(url, 'GET', DEVEL )
+        log_documentacao_request(url, 'GET', DEVEL)
         if request1.reason != 'OK':
             raise Exception(f'Erro 3')
         #Verificar possíveis erros.
@@ -1804,10 +1804,16 @@ class A1FerRobodoc(ProgressTask):
             if self.__task:
                 print("2 novo documento", num_os)
                 new_document(report_id, ext, nome_doc, file, num_os, status, reason, disciplina, tipo_doc, nome_atividade, num_rev, dtime, text_error)
+            report_text = f"""
+                                        <strong>Arquivo: {nome_doc}</strong><br>
+                                        <strong>Status:</strong> <strong style="color:green">Documento enviado!</strong> Agora ele passará por valiação da documentação<br>
+                                        """
+            report_list.append(report_text)
         # Manda o email para o usuário com o report dos documentos que não deram certo.
         if report_list:
-            report_list = 'Olá!<br><br>' 'Segue abaixo os documentos que acusaram <b>erro</b> na tentativa de envio, ' \
-                           'favor entrar em contato com a documentação para regularizar.<br><br>' + ''.join(report_list)
+            report_list = 'Olá!<br><br>' 'Segue abaixo os status de envio dos Documento para o Greendocs, ' \
+                           'favor entrar em contato com a documentação para regularizar os documentos que ' \
+                          ' <strong> não foram enviados</strong>.<br><br>' + ''.join(report_list)
             self.robodoc_emails(report_list, [f'{user["username"]}@a1.com.br', 'documentos@a1.com.br'],
                                 '[RoboDoc] Erro no envio de documentos')
         ratio_ok /= tam
