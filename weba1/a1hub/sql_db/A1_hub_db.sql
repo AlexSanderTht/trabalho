@@ -575,7 +575,7 @@ CREATE TABLE IF NOT EXISTS documentacao_tbosprojects(
     tb_osp_status_validador ENUM('ATIVO', 'INATIVO') NOT NULL,
     primary key(tb_osp_id),
     FOREIGN KEY(tb_osp_id_projeto) REFERENCES documentacao_tbprojects(id),
-    unique key(tb_osp_id_projeto, tb_osp_id_service_order)''
+    unique key(tb_osp_id_projeto, tb_osp_id_service_order)
 );
 
 CREATE TABLE IF NOT EXISTS documentacao_tb_templates_sheet(
