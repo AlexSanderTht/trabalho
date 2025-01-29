@@ -1617,6 +1617,7 @@ class A1FerRobodoc(ProgressTask):
 
         """
         observation = self.observacao
+        list_arqs_recebidos = list()
         if block_robodoc_verify():
             raise Exception("Não é possivel subir o documento, limite de requisições atingidoi")
         if self.__task:
@@ -1631,9 +1632,12 @@ class A1FerRobodoc(ProgressTask):
             dict_dir = {basename:[self.path]}
         else:
             dict_dir = {}
+
             for basename in listdir(self.path):
                 basename = ospath.splitext(basename)[0]
+                list_arqs_recebidos.append(basename)
                 if basename not in dict_dir.keys():
+
                     dict_dir.update({basename: [ospath.join(self.path, file) for file in listdir(self.path) if basename == ospath.splitext(file)[0]]})
         c = 0
         atividades = ('Upload Responsável', 'Upload Responsável EXT', 'Pendente Emissão [Aprovado COM Comentário]', 'Pendente Emissão [Reprovado pelo Cliente]', 'Disponível para informação',
@@ -1799,16 +1803,20 @@ class A1FerRobodoc(ProgressTask):
                 new_document(report_id, ext, nome_doc, file, num_os, status, reason, disciplina, tipo_doc, nome_atividade, num_rev, dtime, text_error)
             report_text = f"""
                                         <strong>Arquivo: {nome_doc}</strong><br>
-                                        <strong>Status:</strong> <strong style="color:green">Documento enviado!</strong> Agora ele passará por valiação da documentação<br>
+                                        <strong>Status:</strong> <strong style="color:green">Documento enviado!</strong> Agora ele passará por verificação da documentação<br>
                                         """
             report_list.append(report_text)
         # Manda o email para o usuário com o report dos documentos que não deram certo.
         if report_list:
-            report_list = 'Olá!<br><br>' 'Segue abaixo os status de envio dos Documento para o Greendocs, ' \
+            report_list += f"""<h6>Lista de documentos recebidos pelo Robodoc:</h6><br>
+                            {', '.join(list_arqs_recebidos)}
+                            <br><br>
+                            """
+            body_email = 'Olá!<br><br>' 'Segue abaixo os status de envio dos documentos para o Greendocs, ' \
                            'favor entrar em contato com a documentação para regularizar os documentos que ' \
                           ' <strong> não foram enviados</strong>.<br><br>' + ''.join(report_list)
-            self.robodoc_emails(report_list, [f'{user["username"]}@a1.com.br', 'documentos@a1.com.br'],
-                                '[RoboDoc] Erro no envio de documentos')
+            self.robodoc_emails(body_email, [f'{user["username"]}@a1.com.br', 'documentos@a1.com.br'],
+                                '[RoboDoc] Status do envio de documentos')
         ratio_ok /= tam
         ratio_error /= tam
         ratio_fail /= tam
