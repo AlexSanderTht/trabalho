@@ -1593,9 +1593,9 @@ def verify_pecas_quant_int(df, tmp):
     for index, row in df.iterrows():
         if 'P' in row['UNID']:
             if not float(row['QUANT']).is_integer():
-                list_pecas_error.append(row['TAG'])
+                list_pecas_error.append(f"Suporte: {row['TAG']}  |  Código do material: {row['CODA1']}")
     if len(list_pecas_error) > 0:
-        dir_file_txt = create_txt_file(tmp, ', \n'.join(list_pecas_error), 'PEÇAS COM QUANTIDADES NÃO INTEIRAS\n', 'pecas_com_erro.txt')
+        dir_file_txt = create_txt_file(tmp, ', \n'.join(list_pecas_error), 'CONTEM CÓDIGOS QUE TEM UNIDADE PEÇA MAS A QUANTIDADES NÃO É INTEIRA\n', 'pecas_com_erro.txt')
         return dir_file_txt
     else:
         return True

@@ -284,7 +284,6 @@ class TbIdGreendocs(models.Model):
     class Meta:
         managed = False
         db_table = 'documentacao_tbidgreendocs'
-        unique_together = (('tb_idgreen_nome_campo', 'tb_idgreen_id_projeto'),)
 
 
 class TbGreenDocs(models.Model):
