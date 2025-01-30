@@ -1794,12 +1794,18 @@ class A1FerRobodoc(ProgressTask):
                 for key_error in text_error:
                     error_desc += f'{self.gera_erro(text_error[key_error], atividades)} '
                 report_text = f'<strong> Data </strong>: {strftime("%H:%M:%S %d/%m/%Y")}<br>'\
-                               f'<strong> Arquivo </strong>: {ospath.basename(file)}<br>'\
+                               f'<strong> Arquivo </strong>: {nome_doc}<br>'\
                                f'<strong> Status Documento </strong>: {nome_atividade}<br>'\
                                f'<strong> OS </strong>: {num_os}<br>'\
                                f'<strong> Erro </strong> : {error_desc}<br>'\
                                f'<br>{"-" * 150}<br><br>'
                 report_list.append(report_text)
+            else:
+                report_text = f"""<strong>Arquivo: {nome_doc}</strong><br>
+                                  <strong>Status:</strong> <strong style="color:green">Documento enviado!</strong> Agora ele passará por verificação da documentação<br>
+                              """
+                list_arqs_enviados.append(report_text)
+
             c+=1
             if self.__task:
                 self.update_progress(c, 'Carregando arquivos')
@@ -1809,10 +1815,8 @@ class A1FerRobodoc(ProgressTask):
             if self.__task:
                 print("2 novo documento", num_os)
                 new_document(report_id, ext, nome_doc, file, num_os, status, reason, disciplina, tipo_doc, nome_atividade, num_rev, dtime, text_error)
-            report_text = f"""<strong>Arquivo: {nome_doc}</strong><br>
-                              <strong>Status:</strong> <strong style="color:green">Documento enviado!</strong> Agora ele passará por verificação da documentação<br>
-                          """
-            list_arqs_enviados.append(report_text)
+
+
         # Manda o email para o usuário com o report dos documentos que não deram certo.
         if report_list or list_arqs_enviados:
 
@@ -1823,13 +1827,14 @@ class A1FerRobodoc(ProgressTask):
                             <br>
                             """
             body_email = report_list_docs_enviados
-
-            body_email += 'Olá!<br><br>' 'Segue abaixo os status de envio dos documentos para o Greendocs, ' \
-                           'favor entrar em contato com a documentação para regularizar os documentos que ' \
-                          ' <strong> não foram enviados</strong>.<br><br>' + ''.join(report_list)
-            body_email += """
-                            Segue abaixo documentos que foram efetivamente enviados para o Greendocs: <br><br>
-                        """ + ''.join(list_arqs_enviados)
+            if report_list:
+                body_email += 'Olá!<br><br>' 'Segue abaixo os status de envio dos documentos para o Greendocs, ' \
+                               'favor entrar em contato com a documentação para regularizar os documentos que ' \
+                              ' <strong> não foram enviados</strong>.<br><br>' + ''.join(report_list)
+            if list_arqs_enviados:
+                body_email += """
+                                Segue abaixo documentos que foram efetivamente enviados para o Greendocs: <br><br>
+                            """ + ''.join(list_arqs_enviados)
 
             self.robodoc_emails(body_email, [f'{user["username"]}@a1.com.br', 'documentos@a1.com.br'],
                                 '[RoboDoc] Status do envio de documentos')
