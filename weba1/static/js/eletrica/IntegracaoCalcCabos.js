@@ -31,12 +31,11 @@ function getCookie(name) {
 
 
     function adicionarTabela(dados) {
-    debugger;
         const container = document.getElementById('tabela-container');
         //container.style.height = (window.innerHeight * 0.5) + 'px'; // Ajuste conforme necessário
         //container.style.overflow = 'auto'; // Habilita a barra de rolagem
 
-        container.style.height = '400px'; // Define uma altura fixa
+        container.style.height = '800px'; // Define uma altura fixa
         //container.style.overflow = 'hidden'; // Permite rolagem
 
         // Adicione a PerfectScrollbar após inicializar a tabela

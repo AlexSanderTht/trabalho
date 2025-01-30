@@ -61,6 +61,7 @@ from .dwg_din import funcao_dwg_diagram_inter
 from .plano_de_corte import get_colors_cables_a1mat
 from django.core.files.storage import default_storage
 from django.core.files.base import ContentFile
+from comos_a1pro.export_comos import rotina_exportacao_comos
 
 
 
@@ -3696,8 +3697,8 @@ class GeraTipicosDocSupBand(View):
         file_capa = upload(request.FILES.get('FileCapa'))
         file_logo = upload(request.FILES.get('FileLogo'))
         id_doc = request.POST.get('id_num_doc')
-        #task = lista_tipicos.delay(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo)
-        task = lista_tipicos(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo, debug=True)
+        task = lista_tipicos.delay(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo)
+        #task = lista_tipicos(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -5230,7 +5231,8 @@ class IntegracaoComos(View):
 
     def post(self, request):
         dict_request = json.loads(request.POST.get('dict_request'))
-        export_to_comos(dict_request['OSA1PRO'], dict_request['AREA'])
+        rotina_exportacao_comos()
+        export_to_comos(dict_request['OSA1PRO'])
         return JsonResponse({'STATUS': 'success', 'MESSAGE': 'Dados enviados para o Comos!'})
 
 class ComparaClassesIntegracaoComos(View):

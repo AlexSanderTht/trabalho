@@ -12,6 +12,11 @@
 <script type="text/javascript" src="{% static 'js/eletrica/IntegracaoComos.js' %}"></script>
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 
+<style>
+    .handsontable .wtHolder {
+        overflow: auto !important; /* Adiciona barras de rolagem se necessário */
+    }
+</style>
 
 <div class="container-fluid h-100">
     <div class="text-justify m-3">
@@ -31,8 +36,8 @@
         <div class="col-5">
         <select class="form-control" id="painels_origem">
             <option value="opcao1">Motor</option>
-            <option value="opcao1">Cabo</option>
-            <option value="opcao1">Painel</option>
+            <!--<option value="opcao1">Cabo</option>
+            <option value="opcao1">Painel</option>-->
         </select>
         </div>
     </div>

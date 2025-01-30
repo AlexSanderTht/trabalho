@@ -51,6 +51,7 @@ function adicionarTabela(dados) {
         data: [...headers, ...formattedData],
         rowHeaders: false,
         colHeaders: false,
+        fixedRowsTop: 1,
         mergeCells: [
             {row: 0, col: 1, rowspan: 1, colspan: 3},
             {row: 0, col: 4, rowspan: 1, colspan: 3},
@@ -204,3 +205,5 @@ function ExportaParaComos() {
         $('div.swal-text').addClass('text-center')
         $('div.swal-footer').addClass('d-flex justify-content-center')
     }
+
+
