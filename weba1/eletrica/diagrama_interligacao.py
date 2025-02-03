@@ -22,15 +22,14 @@ import base64
 
 from .defines_di import *
 from .defines import *
-# **********************************************************************************************************************
-#                                               PROCESSAMENTO DWG
-# **********************************************************************************************************************
+
 folha_cabecalho = 3
 
 def atualiza_folha_cabecalho(valor_recebido):
     global folha_cabecalho
     folha_cabecalho = valor_recebido
     pass
+
 # **********************************************************************************************************************
 #                      DIAGRAMA DE INTERLIGAÇÃO (BUSCAS NO DATABASE - db_a1_pro_2) - PRINCIPAIS
 # **********************************************************************************************************************
@@ -86,16 +85,16 @@ def funcao_gera_dicionario_motores(os_p_num, sub_area_nome, rev_lc_origem, dict_
     """
     Função que constroi dicionário com informações dos motores associados aos paineis CCM de maior revisão.
     Args:
-        os_p_num -> Código da ordem de serviço. (Inteiro)
-        sub_area_nome -> Código de qual área. (String)
-        rev_lc_origem -> Tag do motor associado a um painel de alimentação. (String)
-        dict_cabecalho → Dicionário com as informação de cabeçalho. (Dicionário)
+        os_p_num ⇾ Código da ordem de serviço. (Inteiro)
+        sub_area_nome ⇾ Código de qual área. (String)
+        rev_lc_origem ⇾ Tag do motor associado a um painel de alimentação. (String)
+        dict_cabecalho ⇾ Dicionário com as informações de cabeçalho. (Dicionário)
     Returns:
-        ?
+        dict_info ⇾ Dicionário com as informações de geração para motores (destinos).
 
     Observações:
-    -> tb_rev_lc_origem se trata do painel CCM que alimenta o motor. Tal motor é referenciada em tb_rev_lc_destino.
-    -> A referência do que é destino e origem depende do cabo.
+    ⇾ tb_rev_lc_origem se trata do painel CCM que alimenta o motor. Tal motor é referenciada em tb_rev_lc_destino.
+    ⇾ A referência do que é destino e origem depende do cabo.
     """
     # **********************************************************
     # MOTORES
@@ -1506,15 +1505,15 @@ def funcao_paineis_tensao_diferente(os, sub_area_nome, rev_lc_origem, dict_cabec
             dict_aux[tag_painel_destino]['TRAFO_PAINEL'].update(aux_formacao_motor(os_id, tag_painel_destino, maior_rev, 'ALIMENTAÇÃO DE PAINÉIS'))
             dict_aux[tag_painel_destino]['TRAFO_PAINEL'].update(aux_formacao_motor(os_id, tag_trafo, maior_rev, 'ATERRAMENTO'))
             dict_aux[tag_painel_destino]['PAINEL_TRAFO_COMPARTILHADO'].update(aux_formacao_motor(os_id, tag_trafo, maior_rev, 'ALIMENTAÇÃO DE TRANSFORMADORES'))
-            TESTE = function_search_funcao_dest_os(tag_painel_destino, os_id)
+            dict_aux[tag_painel_destino]['PAINEL_TRAFO_COMPARTILHADO'].update({'LIGACAO_OS': function_search_funcao_dest_os(tag_painel_destino, os_id, area_id)})
             #dict_tipo_partida[equip_partida].update(aux_formacao_motor(os_id, tag_motor, maior_rev, 'ALIMENTAÇÃO MOTORES'))
 
 
             ##########
-            dict_aux[tag_painel_destino]['TESTE'] = {}
-            dict_aux[tag_painel_destino]['TESTE'].update(aux_formacao_motor(os_id, tag_painel_destino, maior_rev, 'ALIMENTAÇÃO DE PAINÉIS'))
-            dict_aux[tag_painel_destino]['TESTE'].update(aux_formacao_motor(os_id, tag_trafo, maior_rev, 'ATERRAMENTO'))
-            dict_aux[tag_painel_destino]['TESTE'].update(aux_formacao_motor(os_id, tag_trafo, maior_rev, 'ALIMENTAÇÃO DE TRANSFORMADORES'))
+            #dict_aux[tag_painel_destino]['TESTE'] = {}
+            #dict_aux[tag_painel_destino]['TESTE'].update(aux_formacao_motor(os_id, tag_painel_destino, maior_rev, 'ALIMENTAÇÃO DE PAINÉIS'))
+            #dict_aux[tag_painel_destino]['TESTE'].update(aux_formacao_motor(os_id, tag_trafo, maior_rev, 'ATERRAMENTO'))
+            #dict_aux[tag_painel_destino]['TESTE'].update(aux_formacao_motor(os_id, tag_trafo, maior_rev, 'ALIMENTAÇÃO DE TRANSFORMADORES'))
             ##########
 
 
@@ -1788,7 +1787,7 @@ def function_context_tela_dados_din(request_render_dados):
     # ----------------------------- FIM ABA SINAL ---------------------------------------------
 
     # ----------------------------- INICIO ABA EQUIPAMENTO ------------------------------------
-    lista_context_nome_funcao_os = function_search_funcao_os_painel_motor(ordem_servico)
+    lista_context_nome_funcao_os = function_search_funcao_os_painel_motor(ordem_servico, area)
     lista_context_equip = function_check_list_equip(ordem_servico)
     # ----------------------------- FIM ABA EQUIPAMENTO ---------------------------------------
 
@@ -2148,7 +2147,7 @@ def function_delete_sig_dwg(request_equip):
 
 
 # ----------------------------- INICIO ABA EQUIPAMENTO -----------------------------------------------------------------
-def function_search_funcao_os_painel_motor(ordem_servico):
+def function_search_funcao_os_painel_motor(ordem_servico, sub_area_nome):
     """
     Função que gera a lista de função carregadas no dropdown da aba equipamento.
     Args:
@@ -2158,16 +2157,58 @@ def function_search_funcao_os_painel_motor(ordem_servico):
     """
     id_os = TbOsProjeto.objects.get(tb_os_p_num=ordem_servico).tb_os_p_id
     lista_equip_eletric_mo = [celula.tb_eq_ele_id for celula in TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=id_os, tb_eq_ele_tipo='MO')]
-    lista_equip_eletric_pn = [celula.tb_eq_ele_id for celula in TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=id_os, tb_eq_ele_tipo='PN')]
     lista_ligacao_id_mo = [celula.tb_lig_id_orig_eq_ele for celula in TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__in=lista_equip_eletric_mo)]
-    lista_ligacao_id_pn = [celula.tb_lig_id_orig_eq_ele for celula in TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__in=lista_equip_eletric_pn)]
     lista_ligacao_id_fos_mo = [celula.tb_lig_id_fos.pk for celula in TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__in=lista_ligacao_id_mo)]
-    lista_ligacao_id_fos_pn = [celula.tb_lig_id_fos.pk for celula in TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__in=lista_ligacao_id_pn)]
     lista_fos_mo = [celula.tb_fos_id_fg.pk for celula in TbFuncaoOs.objects.filter(tb_fos_id__in=lista_ligacao_id_fos_mo, tb_fos_id_os=id_os)]
-    lista_fos_pn = [celula.tb_fos_id_fg.pk for celula in TbFuncaoOs.objects.filter(tb_fos_id__in=lista_ligacao_id_fos_pn)]
     lista_nomes_fos_mo = [(celula.tb_fg_nome, celula.tb_fg_id) for celula in TbFuncaoGeral.objects.filter(tb_fg_id__in=lista_fos_mo, tb_fg_tipo='ALIMENTACAO')]
+
+    # --------------------------- LISTA QUE NÃO LEVA EM CONTA OS TRANSFORMADORES
+    lista_equip_eletric_pn = [celula.tb_eq_ele_id for celula in TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=id_os, tb_eq_ele_tipo__in=['PN', 'PNA'])]
+    lista_ligacao_id_pn = [celula.tb_lig_id_orig_eq_ele for celula in TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__in=lista_equip_eletric_pn)]
+    lista_ligacao_id_fos_pn = [celula.tb_lig_id_fos.pk for celula in TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__in=lista_ligacao_id_pn)]
+    lista_fos_pn = [celula.tb_fos_id_fg.pk for celula in TbFuncaoOs.objects.filter(tb_fos_id__in=lista_ligacao_id_fos_pn)]
     lista_nomes_fos_pn = [(celula.tb_fg_nome, celula.tb_fg_id) for celula in TbFuncaoGeral.objects.filter(tb_fg_id__in=lista_fos_pn, tb_fg_tipo='ALIMENTACAO')]
-    return [lista_nomes_fos_mo, lista_nomes_fos_pn]
+    # ---------------------------
+    try:
+        lista_nomes_fos_pn_tr_resul = []
+        lista_nomes_fos_pn_tr = []
+        # LEVANDO EM CONTA O TRAFO:
+        area_id = TbArea.objects.get(tb_area_nome=sub_area_nome, tb_area_id_os_p=id_os)
+        maior_rev = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_os=id_os, tb_rev_lc_id_area=area_id).order_by('-tb_rev_lc_rev').values_list('tb_rev_lc_rev', flat=True).first()
+        lista_equip = [(celula.pk, celula.tb_eq_ele_tag) for celula in TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=id_os, tb_eq_ele_tipo__in=['PN', 'PNA'])]
+        for id_equip, tag_equip in lista_equip:
+            try:
+                qs_equip_eletric = TbEquipEletric.objects.get(tb_eq_ele_tag=tag_equip, tb_eq_ele_id_os_p=id_os, tb_eq_ele_tipo__in=['PN', 'PNA']).pk
+                qs_ligacao = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=qs_equip_eletric)
+                lista_id_fos = [celula.tb_lig_id_fos.pk for celula in qs_ligacao]
+                qs_funcao_os = TbFuncaoOs.objects.filter(tb_fos_id__in=lista_id_fos)
+                lista_id_fg = [celula.tb_fos_id_fg.pk for celula in qs_funcao_os]
+                qs_funcao_geral = TbFuncaoGeral.objects.filter(tb_fg_id__in=lista_id_fg, tb_fg_tipo='ALIMENTACAO')
+                # POSSIVELMENTE TEM UM ERRO AQUI.
+                lista_nome_fg = [(celula.tb_fg_nome, celula.tb_fg_id) for celula in qs_funcao_geral]
+                for nome_fg in lista_nome_fg:
+                    lista_nomes_fos_pn_tr.append(nome_fg)
+                tag_origem = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino=tag_equip, tb_rev_lc_id_os=id_os, tb_rev_lc_rev=maior_rev).first().tb_rev_lc_origem
+                qs_equip_eletric_tr = TbEquipEletric.objects.get(tb_eq_ele_tag=tag_origem, tb_eq_ele_id_os_p=id_os)
+            except:
+                continue
+            if qs_equip_eletric_tr.tb_eq_ele_tipo == 'TR':
+                lista_ligacao = [celula.tb_lig_id_fos.pk for celula in TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=qs_equip_eletric_tr.pk)]
+                qs_funcao_os = TbFuncaoOs.objects.filter(tb_fos_id__in=lista_ligacao, tb_fos_id_os=id_os)
+                lista_nome_fg_tr = [celula.tb_fos_id_fg.pk for celula in qs_funcao_os]
+                qs_funcao_geral = TbFuncaoGeral.objects.filter(tb_fg_id__in=lista_nome_fg_tr, tb_fg_tipo__in=['ALIMENTACAO'])
+                lista_fg = [(celula.tb_fg_nome, celula.pk) for celula in qs_funcao_geral]
+                for i in range(len(lista_nome_fg)):
+                    lista_nomes_fos_pn_tr_resul.append((f'{lista_nome_fg[i][0]} + {lista_fg[0][0]}', lista_fg[0][1]))
+
+        for func_tr in lista_nomes_fos_pn_tr_resul:
+            lista_nomes_fos_pn_tr.append(func_tr)
+
+        lista_nomes_fos_pn_tr = set(lista_nomes_fos_pn_tr)
+        return [lista_nomes_fos_mo, lista_nomes_fos_pn_tr]
+    except Exception as e:
+        print(e)
+
 
 def function_equipamento_dia_inter(request_equipamento_os):
     """
@@ -2196,7 +2237,7 @@ def function_check_list_equip(ordem_servico):
             [(pk, nome cadastrado, nome padrão), (...), ...]
     """
     qs_equip_name_os = TbEquipamentosNamesOs.objects.filter(tb_equip_name_os_id_os_p=TbOsProjeto.objects.get(tb_os_p_num=ordem_servico).pk)
-    list_nome_fos = [(celula.pk, celula.tb_equip_name_os_id_fg.tb_fg_nome, celula.tb_equip_name_os_id_fg.tb_fg_id) for celula in qs_equip_name_os]
+    list_nome_fos = [(celula.pk, celula.tb_equip_name_fg_name_resul, celula.tb_equip_name_os_id_fg.tb_fg_id) for celula in qs_equip_name_os]
     return list_nome_fos
 
 def function_update_equip_dwg(request_equip):
@@ -2220,7 +2261,9 @@ def function_update_equip_dwg(request_equip):
     if len(list_fill_fields) == 0:
         try:
             qs_verify = TbEquipamentosNamesOs.objects.get(tb_equip_name_os_id_os_p=id_os,
-                                                          tb_equip_name_os_id_fg=obj_name_std)
+                                                          tb_equip_name_os_id_fg=obj_name_std,
+                                                          tb_equip_name_fg_name_resul=name_std,
+                                                          )
         except:
             qs_verify = 0
 
@@ -2228,6 +2271,7 @@ def function_update_equip_dwg(request_equip):
         if qs_verify:
             qs_verify.tb_equip_name_os_id_os_p = id_os
             qs_verify.tb_equip_name_os_id_fg = obj_name_std
+            qs_verify.tb_equip_name_fg_name_resul = name_std
             qs_verify.tb_equip_name_img = way_block_acess.replace('.dwg', '.jpg')
             qs_verify.tb_equip_name_os_path = way_block_acess
             qs_verify.save()
@@ -2235,11 +2279,14 @@ def function_update_equip_dwg(request_equip):
         else:
             TbEquipamentosNamesOs(tb_equip_name_os_id_os_p=id_os,
                                   tb_equip_name_os_id_fg=obj_name_std,
+                                  tb_equip_name_fg_name_resul=name_std,
                                   tb_equip_name_img=way_block_acess.replace('.dwg', '.jpg'),
                                   tb_equip_name_os_path=way_block_acess
                                   ).save()
+
             qs_verify = TbEquipamentosNamesOs.objects.get(tb_equip_name_os_id_os_p=id_os,
-                                                          tb_equip_name_os_id_fg=obj_name_std)
+                                                          tb_equip_name_os_id_fg=obj_name_std,
+                                                          tb_equip_name_fg_name_resul=name_std)
 
         # name_tipo_partida = function_find_tip_partida_nome(name_std, os)
         function_save_dir_os_dwg(file_dwg, os, name_std)
@@ -2250,20 +2297,25 @@ def function_delete_equip_dwg(request_equip):
     """
     Função que deleta do db as informações do EQUIPAMENTO e deleta o DWG da pasta.
     """
-    qs_os_projeto = TbOsProjeto.objects.get(tb_os_p_num=request_equip.COOKIES['OS'])
-    id_fos = request_equip.POST.get('id_fos')
-    qs_equip_names_os = TbEquipamentosNamesOs.objects.get(tb_equip_name_os_id_os_p=qs_os_projeto,
-                                                          tb_equip_name_os_id_fg=id_fos
-                                                          )
-    way_block_acess_dwg = f'{qs_equip_names_os.tb_equip_name_os_path}.dwg'
-    way_block_acess_pdf = f'{qs_equip_names_os.tb_equip_name_os_path}.pdf'
-    way_block_acess_jpg = f'{qs_equip_names_os.tb_equip_name_os_path}.jpg'
-    if os.path.exists(way_block_acess_dwg):
-        os.remove(way_block_acess_dwg)
-        os.remove(way_block_acess_pdf)
-        os.remove(way_block_acess_jpg)
+    try:
+        qs_os_projeto = TbOsProjeto.objects.get(tb_os_p_num=request_equip.COOKIES['OS'])
+        id_fos = request_equip.POST.get('id_fos')
+        name_std = request_equip.POST.get('nome_fg')
+        qs_equip_names_os = TbEquipamentosNamesOs.objects.get(tb_equip_name_os_id_os_p=qs_os_projeto,
+                                                              tb_equip_name_os_id_fg=id_fos,
+                                                              tb_equip_name_fg_name_resul=name_std,
+                                                              )
+        way_block_acess_dwg = f'{qs_equip_names_os.tb_equip_name_os_path}.dwg'
+        way_block_acess_pdf = f'{qs_equip_names_os.tb_equip_name_os_path}.pdf'
+        way_block_acess_jpg = f'{qs_equip_names_os.tb_equip_name_os_path}.jpg'
+        if os.path.exists(way_block_acess_dwg):
+            os.remove(way_block_acess_dwg)
+            os.remove(way_block_acess_pdf)
+            os.remove(way_block_acess_jpg)
 
-    qs_equip_names_os.delete()
+        qs_equip_names_os.delete()
+    except Exception as e:
+        print(e)
 # ----------------------------- FIM ABA EQUIPAMENTO --------------------------------------------------------------------
 
 
@@ -2507,7 +2559,7 @@ def function_save_dir_os_dwg(file_dwg, code_os, name_std, way_dwg=0):
 
     copy2(file_dwg, way_dwg + f'\\{name_std.strip()}.dwg')
 
-def function_search_funcao_dest_os(motor_tag, os):
+def function_search_funcao_dest_os(motor_tag, os, area_id=0):
     """
     Função que adiciona ao dicionário um elemento que tem numa lista as funções relacionadas a essa tag de motor ao
     dicionário que contem as informações para geração automática.
@@ -2526,15 +2578,18 @@ def function_search_funcao_dest_os(motor_tag, os):
         qs_funcao_geral = TbFuncaoGeral.objects.filter(tb_fg_id__in=lista_funcao_os)
         lista_funcao_geral = [celula.tb_fg_nome for celula in qs_funcao_geral]
 
-
         # ~~~~~~~~ Verifica se há um trafo entre origem e destino.
-        qs_rev_lista_cabos = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino=motor_tag)
+        rev = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino=motor_tag, tb_rev_lc_id_os=os,tb_rev_lc_id_area=area_id).order_by('-tb_rev_lc_rev').values_list('tb_rev_lc_rev', flat=True).first()
+        qs_rev_lista_cabos = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino=motor_tag, tb_rev_lc_id_os=os)
         lista_rev_lc_origem = [celula.tb_rev_lc_origem for celula in qs_rev_lista_cabos]
-        qs_equip_eletric = TbEquipEletric.objects.filter(tb_eq_ele_tag__in=lista_rev_lc_origem)
+        qs_equip_eletric = TbEquipEletric.objects.filter(tb_eq_ele_tag__in=lista_rev_lc_origem, tb_eq_ele_id_os_p=os)
         lista_tipo = [celula.tb_eq_ele_tipo for celula in qs_equip_eletric]
         lista_tipo = list(set(lista_tipo))
+
         if lista_tipo[0] in ['TR']:
-            print('ok')
+            lista_id_fos = [celula.tb_lig_id_fos.pk for celula in TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__in=qs_equip_eletric)]
+            lista_funcao_geral = [celula.tb_fos_id_fg.tb_fg_nome for celula in TbFuncaoOs.objects.filter(tb_fos_id__in=lista_id_fos)] + lista_funcao_geral
+
         return lista_funcao_geral
     except Exception as e:
         print(e)
@@ -2589,7 +2644,7 @@ def funcao_gera_dicionario_motores_v2(os_p_num, sub_area_nome, rev_lc_origem, di
         os_p_num -> Código da ordem de serviço. (Inteiro)
         sub_area_nome -> Código de qual área. (String)
         rev_lc_origem -> Tag do motor associado a um painel de alimentação. (String)
-        dict_cabecalho -> Dicionário com as informação de cabeçalho. (Dicionário)
+        dict_cabecalho -> Dicionário com as informações de cabeçalho. (Dicionário)
     Returns:
         ?
 
@@ -2738,9 +2793,6 @@ def function_find_tip_partida_nome(name_std, os):
         return chave_partida
     except Exception as e:
         print(e)
-
-
-
 
 def funcao_salva_dwg_acessorio(dwg_acessorio, way_template_acessorio):
     """

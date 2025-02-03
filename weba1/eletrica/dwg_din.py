@@ -47,7 +47,7 @@ def funcao_dwg_diagram_inter(self, os_str, dict_diagrama, path_to_save, log_erro
 
     erros_dwg = {}
     for destino in dict_diagrama:
-        destino = '4011-0-30-0049-MOT'
+        destino = '4011-0-68-0009'
         for _ in range(3):
             try:
                 erros_dwg.update({destino: []})

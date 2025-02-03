@@ -260,7 +260,7 @@
             <div class="d-flex justify-content-center align-items-center" style="height: 10vh;">
                 <div class="col-3 mt-1 text-center">
                     <label>Largura X</label>
-                    <input type="number" class="form-control" id="X" step="0.0001" placeholder="0.0000" max="9999.9999" />
+                    <input type="number" class="form-control" id="X" step="0.0001" placeholder="0.0000" max="9999.9999"/>
                 </div>
                 <div class="col-3 mt-1 text-center">
                     <label>Altura Y</label>
@@ -491,7 +491,7 @@
                 {% for pk, name_fos, id_fos in lista_fos_name%}
                     <li onclick="PreencheImgDwg('{{pk}}', 'equip'); $('#exampleModal').modal('show');" class="list-group-item-hover rounded-4  bg-white border d-flex justify-content-between align-items-center p-2">
                         {{name_fos}}
-                        <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button" onclick="event.stopPropagation(); DeleteEquipOs(this, '{{id_fos}}', '{{OS}}')">
+                        <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button" onclick="event.stopPropagation(); DeleteEquipOs(this, '{{id_fos}}', '{{OS}}', '{{name_fos}}')">
                             <i class="fas fa-times-circle fa-lg"></i>
                         </button>
                     </li>
