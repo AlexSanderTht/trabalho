@@ -540,13 +540,14 @@ class TbEquipamentosNamesOs(models.Model):
     tb_equip_name_os_id = models.AutoField(primary_key=True)
     tb_equip_name_os_id_os_p = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_equip_name_os_id_os_p')
     tb_equip_name_os_id_fg = models.ForeignKey('TbFuncaoGeral', models.DO_NOTHING, db_column='tb_equip_name_os_id_fg')
+    tb_equip_name_fg_name_resul = models.CharField(max_length=255)
     tb_equip_name_img = models.TextField()
     tb_equip_name_os_path = models.TextField()
 
     class Meta:
         managed = False
         db_table = 'tb_equipamentos_names_os'
-        unique_together = (('tb_equip_name_os_id_os_p', 'tb_equip_name_os_id_fg'),)
+        unique_together = (('tb_equip_name_os_id_os_p', 'tb_equip_name_os_id_fg', 'tb_equip_name_fg_name_resul'),)
 
 
 class TbFabricantesGeral(models.Model):
@@ -1203,6 +1204,9 @@ class TbListaCabosTags(models.Model):
     tb_lc_tags_nivel_tensao = models.CharField(max_length=6, blank=True, null=True)
     tb_lc_tags_form_cabo = models.CharField(max_length=30, blank=True, null=True)
     tb_lc_tags_sec_calc = models.FloatField(blank=True, null=True)
+    tb_lc_tags_tipo_instalacao = models.CharField(max_length=100, blank=True, null=True)
+    tb_lc_tags_tipo_instalacao_manual = models.CharField(max_length=100, blank=True, null=True)
+    tb_lc_tags_tipo_select = models.IntegerField(blank=True, null=True)
 
     class Meta:
         managed = False
@@ -1513,12 +1517,32 @@ class TbRevisaoListaCabos(models.Model):
         unique_together = (('tb_rev_lc_id_area', 'tb_rev_lc_id_os', 'tb_rev_lc_circuito', 'tb_rev_lc_origem', 'tb_rev_lc_destino', 'tb_rev_lc_rev'),)
 
 
+class TbRota(models.Model):
+    tb_rota_id = models.AutoField(primary_key=True)
+    tb_rota_id_lig = models.ForeignKey(TbLigacao, models.DO_NOTHING, db_column='tb_rota_id_lig')
+    tb_rota_circuito = models.CharField(max_length=200)
+    tb_rota_rota = models.TextField(blank=True, null=True)
+    tb_rota_bandeja = models.TextField(blank=True, null=True)
+    tb_rota_dist_manual = models.FloatField(blank=True, null=True)
+    tb_rota_dist_rota = models.FloatField(blank=True, null=True)
+    tb_rota_dist_manual_checked = models.IntegerField()
+    tb_rota_comp_elet = models.CharField(max_length=50, blank=True, null=True)
+    tb_rota_comp_elet_manual = models.CharField(max_length=50, blank=True, null=True)
+    tb_rota_comp_elet_check = models.IntegerField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_rota'
+        unique_together = (('tb_rota_id_lig', 'tb_rota_circuito'),)
+
+
 class TbRotaPdms(models.Model):
     tb_r_pdms_id = models.AutoField(primary_key=True)
     tb_r_pdms_id_lig = models.OneToOneField(TbLigacao, models.DO_NOTHING, db_column='tb_r_pdms_id_lig')
     tb_r_pdms_rota = models.TextField(blank=True, null=True)
     tb_r_pdms_bandeja = models.TextField(blank=True, null=True)
     tb_r_pdms_dist_manual = models.FloatField(blank=True, null=True)
+    tb_r_pdms_comp_elet = models.CharField(max_length=10, blank=True, null=True)
     tb_r_pdms_dist_rota = models.FloatField(blank=True, null=True)
     tb_r_pdms_dist_manual_checked = models.IntegerField()
 

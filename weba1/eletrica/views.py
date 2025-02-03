@@ -5488,6 +5488,7 @@ class DeleteAcessorioOs(View):
 
 
 class DeleteEquipOs(View):
+
     def post(self, request):
         function_delete_equip_dwg(request)
         return JsonResponse({"message": "Acessório atualizado com sucesso!"}, status=200)

@@ -2002,13 +2002,14 @@ class TbEquipamentosNamesOs(models.Model):
     tb_equip_name_os_id = models.AutoField(primary_key=True)
     tb_equip_name_os_id_os_p = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_equip_name_os_id_os_p')
     tb_equip_name_os_id_fg = models.ForeignKey('TbFuncaoGeral', models.DO_NOTHING, db_column='tb_equip_name_os_id_fg')
+    tb_equip_name_fg_name_resul = models.CharField(max_length=255)
     tb_equip_name_img = models.TextField()
     tb_equip_name_os_path = models.TextField()
 
     class Meta:
         managed = False
         db_table = 'tb_equipamentos_names_os'
-        unique_together = (('tb_equip_name_os_id_os_p', 'tb_equip_name_os_id_fg'),)
+        unique_together = (('tb_equip_name_os_id_os_p', 'tb_equip_name_os_id_fg', 'tb_equip_name_fg_name_resul'),)
 
 
 class TbSinaisNamesOs(models.Model):
@@ -2077,3 +2078,5 @@ class TbTempletesGeralDiOsCoordenadas(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_templetes_geral_di_os_coordenadas'
+
+

@@ -203,7 +203,7 @@ function FiltroMotorPainel(){
         const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value
 }
 
-function DeleteEquipOs(btn_del, id_fos, OS){
+function DeleteEquipOs(btn_del, id_fos, OS, nome_fg){
     debugger;
     const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
     btn_del.parentElement.parentElement.remove()
@@ -213,7 +213,7 @@ function DeleteEquipOs(btn_del, id_fos, OS){
         url: "/app/eletrica/a1pro/DeleteEquipOs/",
         headers:{'X-CSRFToken': csrf},
         dataType: "json",
-        data: {'id_fos': id_fos, 'OS': OS},
+        data: {'id_fos': id_fos, 'OS': OS, 'nome_fg': nome_fg},
         success: function (){
             debugger;
             location.reload();
@@ -528,22 +528,53 @@ $(document).on('click', '.dropdown-menu a', function (e) {
     $(target).addClass('active show');
 });
 
+document.addEventListener("DOMContentLoaded", function () {
+    const selectAcessorios = document.getElementById("acessorios-nome-padrao");
+    const inputX = document.getElementById("X");
+    const inputY = document.getElementById("Y");
+
+
+    // Dicionário de valores padrão para cada opção (exemplo)
+    const valoresPadraoX = {
+        "1": 60.0000, // ACESSORIO_PTC
+        "2": 60.0000, // ACESSORIO_RAQ
+        "3": 60.0000, // ENCODER
+        "4": 60.0000, // PT100
+        "5": 60.0000 // FREIO
+    };
+    const valoresPadraoY = {
+        "1": 51.0000, // ACESSORIO_PTC
+        "2": 39.0000, // ACESSORIO_RAQ
+        "3": 59.0000, // ENCODER
+        "4": 129.0000, // PT100
+        "5": 39.0000 // FREIO
+    };
+
+
+    selectAcessorios.addEventListener("change", function () {
+        const selectedValue = this.value;
+
+        if (valoresPadraoX[selectedValue]) {
+            inputX.value = valoresPadraoX[selectedValue];
+            inputY.value = valoresPadraoY[selectedValue];
+        } else {
+            inputX.value = ""; // Se não houver valor associado, limpa o campo
+        }
+    });
+});
+
+
+
 function getCookie(name) {
-    let cookieValue = null;
-    if (document.cookie && document.cookie !== '') {
-        const cookies = document.cookie.split(';');
-        for (let i = 0; i < cookies.length; i++) {
-            const cookie = cookies[i].trim();
-            // Does this cookie string begin with the name we want?
-            if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                break;
+        var cookies = document.cookie.split(';');
+        for (var i = 0; i < cookies.length; i++) {
+            var cookie = cookies[i].trim();
+            if (cookie.startsWith(name + '=')) {
+                return cookie.substring(name.length + 1);
             }
         }
+        return null;
     }
-    return cookieValue
-}
-
 
 /* ------------------------------------------------ GERAL ----------------------------------------------------------- */
 
