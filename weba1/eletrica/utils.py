@@ -4480,7 +4480,7 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao, dict_aux_lig={}):
             return desc_status, status_gtag
     if not ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_fp:
         status_gtag = status_error_gcabos
-        desc_status = 'Não há informações Fator de potência no equipamento!'
+        desc_status = 'Não há informação do fator de potência no equipamento!'
         return desc_status, status_gtag
     if bool(ObjLig.tb_lig_gera_cabos):
         if not error_in_update_pot:
