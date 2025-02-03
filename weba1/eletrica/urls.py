@@ -119,6 +119,7 @@ urlpatterns = [
     path('a1pro/LigsInListCabos/', LigsInListCabos.as_view(), name='LigsInListCabos'),
     path('a1pro/DatasCargaListCabos/<int:id_lig>/', DatasCargaListCabos.as_view(), name='DatasCargaListCabos'),
     path('a1pro/CabosInLigListCabos/<int:id_lig>/', CabosInLigListCabos.as_view(), name='CabosInLigListCabos'),
+    path('a1pro/InfoCabosInLigListCabos/<int:id_lig>/<int:id_cabo>/', InfoCabosInLigListCabos.as_view(), name='InfoCabosInLigListCabos'),
     path('a1pro/DatasCaboListCabos/<int:id_cabo>/', DatasCaboListCabos.as_view(), name='DatasCaboListCabos'),
     path('a1pro/AllFuncOsInConfigCC/', AllFuncOsInConfigCC.as_view(), name='AllFuncOsInConfigCC'),
     path('a1pro/NivelTensionFuncConfigCC/<int:id_func_os>/', NivelTensionFuncConfigCC.as_view(), name='NivelTensionFuncConfigCC'),

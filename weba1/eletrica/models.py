@@ -726,6 +726,7 @@ class TbListaCabos(models.Model):
     tb_lista_cabos_polaridade = models.CharField(max_length=50)
     tb_lista_cabos_method_calc = models.CharField(max_length=9)
 
+
     class Meta:
         managed = False
         db_table = 'tb_lista_cabos'
@@ -740,6 +741,9 @@ class TbListaCabosTags(models.Model):
     tb_lc_tags_nivel_tensao = models.CharField(max_length=6, blank=True, null=True)
     tb_lc_tags_form_cabo = models.CharField(max_length=30, blank=True, null=True)
     tb_lc_tags_sec_calc = models.FloatField(blank=True, null=True)
+    tb_lc_tags_tipo_instalacao = models.CharField(max_length=100)
+    tb_lc_tags_tipo_instalacao_manual = models.CharField(max_length=100)
+    tb_lc_tags_tipo_select = models.IntegerField()
 
     class Meta:
         managed = False
@@ -774,6 +778,8 @@ class TbRota(models.Model):
     tb_rota_id_lig = models.ForeignKey(TbLigacao, models.DO_NOTHING, db_column='tb_rota_id_lig')
     tb_rota_circuito = models.CharField(max_length=200)
     tb_rota_comp_elet = models.CharField(max_length=50)
+    tb_rota_comp_elet_manual = models.CharField(max_length=50)
+    tb_rota_comp_elet_check = models.IntegerField()
     tb_rota_rota = models.TextField(blank=True, null=True)
     tb_rota_bandeja = models.TextField(blank=True, null=True)
     tb_rota_dist_manual = models.FloatField(blank=True, null=True)
@@ -784,16 +790,6 @@ class TbRota(models.Model):
         managed = False
         db_table = 'tb_rota'
         unique_together = (('tb_rota_id_lig', 'tb_rota_circuito'),)
-
-
-class TbRotaDistanciaLigacao(models.Model):
-    tb_rota_dl_id = models.AutoField(primary_key=True)
-    tb_rota_dl_id_lig = models.OneToOneField(TbLigacao, models.DO_NOTHING, db_column='tb_rota_dl_id_lig')
-    tb_rota_dl_dist_rota = models.FloatField(blank=True, null=True)
-
-    class Meta:
-        managed = False
-        db_table = 'tb_rota_distancia_ligacao'
 
 
 class TbRotaPdms(models.Model):

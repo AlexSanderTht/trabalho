@@ -3231,22 +3231,60 @@ def get_distance_for_use_parameter(ObjLig: TbLigacao):
         raise "Ouve um problema para se achar A TAG do equipamento na Area"
     ObjArea = ObjEquipSA.tb_eq_sub_area_id_sub_area.tb_sub_area_id_area
     distancia_media = 100 if not TbDistMedia.objects.filter(tb_dm_id_os=ObjOs,tb_dm_id_area=ObjArea) else TbDistMedia.objects.get(tb_dm_id_os=ObjOs, tb_dm_id_area=ObjArea).tb_mc_dist
-    search_rota_pdms = TbRotaPdms.objects.filter(tb_r_pdms_id_lig=ObjLig)
-    if search_rota_pdms:
-        ObjRotaPdms = search_rota_pdms[first_element_queryset]
-        if ObjRotaPdms.tb_r_pdms_dist_manual_checked == 1:
-            if ObjRotaPdms.tb_r_pdms_dist_manual:
-                distancia_return = ObjRotaPdms.tb_r_pdms_dist_manual
+    ObjRotas = get_obj_rota_maior_distancia(ObjLig)
+    if ObjRotas:
+        ObjRotaPdms = ObjRotas
+        if ObjRotaPdms.tb_rota_dist_manual_checked == 1:
+            if ObjRotaPdms.tb_rota_dist_manual:
+                distancia_return = ObjRotaPdms.tb_rota_dist_manual
             else:
                 distancia_return = distancia_media
         else:
-            if ObjRotaPdms.tb_r_pdms_dist_rota:
-                distancia_return = ObjRotaPdms.tb_r_pdms_dist_rota
+            if ObjRotaPdms.tb_rota_dist_rota:
+                distancia_return = ObjRotaPdms.tb_rota_dist_rota
             else:
                 distancia_return = distancia_media
     else:
         distancia_return = distancia_media
     return str(str(distancia_return).split('.')[0]).split(',')[0]
+
+
+def get_obj_rota_maior_distancia(obj_ligacao: TbLigacao):
+    """
+    Função para se obter o objeto para rota com a maior distância, essa função compara 4 possiveis casos verificando
+    as possibilidades onde se tem setagens manuais para
+    :param obj_ligacao:
+    :return:obj() TbRota
+    """
+
+    search_rota_pdms = TbRota.objects.filter(tb_rota_id_lig=obj_ligacao)
+    obj_rota_maior_distancia_valida = None
+    for objrota in search_rota_pdms:
+        if not obj_rota_maior_distancia_valida:
+            obj_rota_maior_distancia_valida = objrota
+        else:
+            #  caso onde ambos os objetos de rota tem a setagem para distância manual
+            if objrota.tb_rota_dist_manual_checked == 1 and obj_rota_maior_distancia_valida.tb_rota_dist_manual_checked == 1:
+                if convert_to_float(obj_rota_maior_distancia_valida.tb_rota_dist_manual) < convert_to_float(objrota.tb_rota_dist_manual):
+                    obj_rota_maior_distancia_valida = objrota
+                    continue
+            # caso onde a rota manual esteja setada para o objeto que já está guardado
+            elif objrota.tb_rota_dist_manual_checked == 0 and obj_rota_maior_distancia_valida.tb_rota_dist_manual_checked == 1:
+                if convert_to_float(obj_rota_maior_distancia_valida.tb_rota_dist_rota) < convert_to_float(objrota.tb_rota_dist_manual):
+                    obj_rota_maior_distancia_valida = objrota
+                    continue
+            # caso onde a rota manual esteja setada para o objeto objrota que está sendo verificado
+            elif objrota.tb_rota_dist_manual_checked == 1 and obj_rota_maior_distancia_valida.tb_rota_dist_manual_checked == 0:
+                if convert_to_float(obj_rota_maior_distancia_valida.tb_rota_dist_manual) < convert_to_float(objrota.tb_rota_dist_rota):
+                    obj_rota_maior_distancia_valida = objrota
+                    continue
+            #  caso onde ambos os objetos não estejam setado para rota manual
+            else:
+                if convert_to_float(obj_rota_maior_distancia_valida.tb_rota_dist_rota) < convert_to_float(objrota.tb_rota_dist_rota):
+                    obj_rota_maior_distancia_valida = objrota
+                    continue
+
+    return obj_rota_maior_distancia_valida
 
 
 def create_dict_for_ftag_carac(apply, l_or_n):
@@ -3854,12 +3892,18 @@ def return_lista_cabos_tags(ObjListaCabos: TbListaCabos, TagCabo, DatasListaCabo
     @return: Objeto registrado de TbListaCabosTags
     @rtype: object
     """
+    if DatasListaCabosTags[key_sec_lst_cabos_tags] > 1:
+        tipo_instalacao = 'LEITO'
+    else:
+        tipo_instalacao = 'ELETROCALHA'
     ObjListaCabosTag = TbListaCabosTags(tb_lc_tags_id_lc=ObjListaCabos, tb_lc_tags_tag_cabo=TagCabo,
                                         tb_lc_tags_class_isol=DatasListaCabosTags[key_class_isol_cabo],
                                         tb_lc_tags_isol=DatasListaCabosTags[key_isol_cabo],
                                         tb_lc_tags_nivel_tensao=DatasListaCabosTags[key_nivel_cabo],
                                         tb_lc_tags_form_cabo=DatasListaCabosTags[key_formacao_cabo],
-                                        tb_lc_tags_sec_calc=DatasListaCabosTags[key_sec_lst_cabos_tags])
+                                        tb_lc_tags_sec_calc=DatasListaCabosTags[key_sec_lst_cabos_tags],
+                                        tb_lc_tags_tipo_instalacao=tipo_instalacao
+                                        )
     ObjListaCabosTag.save()
     return ObjListaCabosTag
 
@@ -4466,7 +4510,7 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao, dict_aux_lig={}):
         status_gtag = status_error_gcabos
         desc_status = 'Não há informações de tensão ou corrente na carga!'
         return desc_status, status_gtag
-    if not ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo == type_equip_motor:
+    if ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo == type_equip_motor:
         obj_info_motor = TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele)
         if obj_info_motor.exists():
             obj_info_motor = obj_info_motor.first()
@@ -5584,12 +5628,6 @@ def file_import_rotas(self, file, OS, Area, debug=False):
                              tb_rota_dist_rota=row['Comprimento'],
                              tb_rota_dist_manual_checked=False)
                 obj.save()
-        for key, value in dict_maior_distancia_rotas_por_ligacao.items():
-            obj, create = TbRotaDistanciaLigacao.objects.update_or_create(
-                tb_rota_dl_id_lig=TbLigacao.objects.get(tb_lig_id=key),
-            )
-            obj.tb_rota_dl_dist_rota = value
-            obj.save()
         return {'success': 'Dados cadastrados com sucesso!'}
     except:
         return {'error': 'Erro ao cadastrar dados no banco!'}
@@ -5756,6 +5794,13 @@ def get_datas_for_export_lc_pdms(ObjArea, ObjOs, only_cabos=False):
         if search_cabos:
             ObjLc = search_cabos[first_element_queryset]
             for ObjLcTags in TbListaCabosTags.objects.filter(tb_lc_tags_id_lc=ObjLc):
+                tag_cabo = replace_all_special_caracteres_for_underscor(ObjLcTags.tb_lc_tags_tag_cabo)
+                obj_rotas = TbRota.objects.filter(tb_rota_id_lig=ObjLig, tb_rota_circuito=tag_cabo)
+                if obj_rotas.exists():
+                    obj_rotas = obj_rotas.first()
+                    dist_rota = obj_rotas.tb_rota_rota
+                else:
+                    dist_rota = '-'
                 dict_append = {}
                 dict_append[key_circuito_export_lc_pdms] = ObjLcTags.tb_lc_tags_tag_cabo.replace(' ', '_')
                 dict_append[key_tipo_export_lc_pdms] = ObjLcTags.tb_lc_tags_isol
@@ -5765,8 +5810,7 @@ def get_datas_for_export_lc_pdms(ObjArea, ObjOs, only_cabos=False):
                 dict_append[key_origem_export_lc_pdms] = origem
                 dict_append[key_destino_export_lc_pdms] = destino
                 dict_append[key_dist_export_lc_pdms] = get_distance_for_use_parameter(ObjLig)
-                dict_append[key_percurso_export_lc_pdms] = '-' if not TbRotaPdms.objects.filter(
-                    tb_r_pdms_id_lig=ObjLig) else TbRotaPdms.objects.get(tb_r_pdms_id_lig=ObjLig).tb_r_pdms_rota
+                dict_append[key_percurso_export_lc_pdms] = dist_rota
                 dict_append[key_notas_export_lc_pdms] = '-'
                 dict_append[key_rev_export_lc_pdms] = 0
                 dict_append[key_id_sinal_export_lc_pdms] = '-'

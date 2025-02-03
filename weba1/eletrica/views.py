@@ -1504,21 +1504,39 @@ class CabosInLigListCabos(View):
                     tags_cabos[ObjListaCabosTags.pk] = ObjListaCabosTags.tb_lc_tags_tag_cabo
         return JsonResponse({'AllCabosInLig': tags_cabos})
 
-    def post(self, request, id_lig):
+
+class InfoCabosInLigListCabos(View):
+    def post(self, request, id_lig, id_cabo):
         ObjLig = TbLigacao.objects.get(pk=id_lig)
+        ObjListaCabosTags = TbListaCabosTags.objects.get(pk=id_cabo)
         datas_front = json.loads(request.POST.get(key_pattern_send_request))
         rota = datas_front['rota']
         dist_manual = datas_front['dist_manual']
         dist_manual_checked = datas_front['dist_manual_checkbox']
-        search_rota_pdms = TbRotaPdms.objects.filter(tb_r_pdms_id_lig=ObjLig)
+        dist_tipo_instalacao = datas_front['dist_tipo_instalacao']
+        dist_comp_elet_manual = datas_front['dist_comp_elet_manual']
+        checkbox_tipo_inst = datas_front['checkbox_tipo_inst']
+        checkbox_comp_elet = datas_front['checkbox_comp_elet']
+        tag_cabo = replace_all_special_caracteres_for_underscor(ObjListaCabosTags.tb_lc_tags_tag_cabo)
+        search_rota_pdms = TbRota.objects.filter(tb_rota_id_lig=ObjLig, tb_rota_circuito=tag_cabo)
+
+        ObjListaCabosTags.tb_lc_tags_tipo_instalacao_manual = dist_tipo_instalacao
+        ObjListaCabosTags.tb_lc_tags_tipo_select = checkbox_tipo_inst
+        ObjListaCabosTags.save()
+
         if search_rota_pdms:
             ObjRotaPdms = search_rota_pdms[first_element_queryset]
-            ObjRotaPdms.tb_r_pdms_rota = rota
-            ObjRotaPdms.tb_r_pdms_dist_manual = dist_manual
-            ObjRotaPdms.tb_r_pdms_dist_manual_checked = dist_manual_checked
+            ObjRotaPdms.tb_rota_rota = rota
+            ObjRotaPdms.tb_rota_dist_manual = dist_manual
+            ObjRotaPdms.tb_rota_comp_elet_manual = dist_comp_elet_manual
+            ObjRotaPdms.tb_rota_dist_manual_checked = dist_manual_checked
+            ObjRotaPdms.tb_rota_comp_elet_check = checkbox_comp_elet
         else:
-            ObjRotaPdms = TbRotaPdms(tb_r_pdms_id_lig=ObjLig, tb_r_pdms_rota=rota, tb_r_pdms_dist_manual=dist_manual,
-                                     tb_r_pdms_dist_manual_checked=dist_manual_checked)
+            ObjRotaPdms = TbRota(tb_rota_id_lig=ObjLig, tb_rota_rota=rota, tb_rota_dist_manual=dist_manual,
+                                 tb_rota_dist_manual_checked=dist_manual_checked,
+                                 tb_rota_comp_elet_manual=dist_comp_elet_manual,
+                                 tb_rota_comp_elet_check=checkbox_comp_elet,
+                                 )
         ObjRotaPdms.save()
         return JsonResponse({'return': 'Alterações feitas com sucesso!'})
 
@@ -1532,17 +1550,28 @@ class DatasCaboListCabos(View):
         ObjLig = ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_id_lig
         ObjCarga = ObjLig.tb_lig_id_orig_eq_ele
         ObjAlimentador = ObjLig.tb_lig_id_dest_eq_ele
+        tag_cabo = replace_all_special_caracteres_for_underscor(ObjListaCabosTags.tb_lc_tags_tag_cabo)
         gav_carga = ''
         gav_ali = ''
-        dist_rota = TbRotaPdms.objects.get(tb_r_pdms_id_lig=ObjLig).tb_r_pdms_dist_rota if TbRotaPdms.objects.filter(tb_r_pdms_id_lig=ObjLig) else ''
+        dist_rota = ''
+        dist_manual = ''
+        comp_elet = ''
+        comp_elet_check = 0
+        com_elet_manual = 0
+        dist_manual_checked = 0
         rota = ''
-        search_rota_pdms = TbRotaPdms.objects.filter(tb_r_pdms_id_lig=ObjLig)
+        obj_rotas = TbRota.objects.filter(tb_rota_id_lig=ObjLig, tb_rota_circuito=tag_cabo)
+        if obj_rotas.exists():
+            obj_rotas = obj_rotas.first()
+            dist_manual_checked = obj_rotas.tb_rota_dist_manual_checked if obj_rotas.tb_rota_dist_manual_checked else 0
+            dist_manual = obj_rotas.tb_rota_dist_manual if obj_rotas.tb_rota_dist_manual else ''
+            dist_rota = obj_rotas.tb_rota_dist_rota if obj_rotas.tb_rota_dist_rota else ''
+            comp_elet = obj_rotas.tb_rota_comp_elet if obj_rotas.tb_rota_comp_elet else ''
+            comp_elet_check = obj_rotas.tb_rota_comp_elet_check if obj_rotas.tb_rota_comp_elet_check else ''
+            com_elet_manual = obj_rotas.tb_rota_comp_elet_manual if obj_rotas.tb_rota_comp_elet_manual else ''
+            rota = obj_rotas.tb_rota_rota if obj_rotas.tb_rota_rota else ''
         ObArea = TbArea.objects.get(tb_area_nome=area, tb_area_id_os_p__tb_os_p_num=os_num)
         bobina = return_bobiba_in_cabo(ObArea, ObjListaCabosTags.tb_lc_tags_tag_cabo)
-        if search_rota_pdms:
-            ObjRota = search_rota_pdms[first_element_queryset]
-            dist_rota = ObjRota.tb_r_pdms_dist_rota if ObjRota.tb_r_pdms_dist_rota else ''
-            rota = ObjRota.tb_r_pdms_rota if ObjRota.tb_r_pdms_rota else ''
         if ObjLig.tb_lig_id_orig_gav:
             gav_carga = f'{ObjLig.tb_lig_id_orig_gav.tb_gav_id_cub.tb_cub_nome}/{ObjLig.tb_lig_id_orig_gav.tb_gav_nome}'
         if ObjLig.tb_lig_id_dest_gav:
@@ -1555,9 +1584,13 @@ class DatasCaboListCabos(View):
                         'quant': ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_quant_sec,
                         'formacao': ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_polaridade,
                         'form_lst_tag': ObjListaCabosTags.tb_lc_tags_form_cabo, 'dist_calc': get_distance_for_use_parameter(ObjLig),
-                        'dist_rota': dist_rota, 'rota': rota, 'form_f_tag': ObjListaCabosTags.tb_lc_tags_form_cabo,
-                        'bobina': bobina,
-                        }
+                        'tipo_instalacao': ObjListaCabosTags.tb_lc_tags_tipo_instalacao,
+                        'tipo_instalacao_man': ObjListaCabosTags.tb_lc_tags_tipo_instalacao_manual,
+                        'tipo_instalacao_check': ObjListaCabosTags.tb_lc_tags_tipo_select,
+                        'dist_rota': dist_rota, 'comp_elet': comp_elet, 'comp_elet_check': comp_elet_check,
+                        'dist_manual': dist_manual, 'dist_manual_checked': dist_manual_checked,
+                        'rota': rota, 'form_f_tag': ObjListaCabosTags.tb_lc_tags_form_cabo, 'com_elet_manual': com_elet_manual,
+                        'bobina': bobina}
 
         return JsonResponse({'DatasCabo': datas_return})
 
@@ -1890,7 +1923,7 @@ class DistanciasInLig(View):
 
     def get(self, request, id_lig):
         ObjLig = TbLigacao.objects.get(pk=id_lig)
-        search_rota_pdms = TbRotaPdms.objects.filter(tb_r_pdms_id_lig=ObjLig)
+        search_rota_pdms = TbRota.objects.filter(tb_r_pdms_id_lig=ObjLig)
         dict_return = {'dist_manual_checked': False, 'dist_manual': '', 'dist_rota': ''}
         if search_rota_pdms:
             ObjRotaPdms = search_rota_pdms[first_element_queryset]
