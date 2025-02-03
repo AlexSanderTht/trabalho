@@ -5329,6 +5329,13 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
             ObjLc = search_cabos[first_element_queryset]
 
             for ObjLcTags in TbListaCabosTags.objects.filter(tb_lc_tags_id_lc=ObjLc):
+                tag_cabo = replace_all_special_caracteres_for_underscor(ObjLcTags.tb_lc_tags_tag_cabo)
+                obj_rotas = TbRota.objects.filter(tb_rota_id_lig=ObjLig, tb_rota_circuito=tag_cabo)
+                if obj_rotas.exists():
+                    obj_rotas = obj_rotas.first()
+                    rota = obj_rotas.tb_rota_rota
+                else:
+                    rota = '-'
                 tag_circuito_alt = replace_all_special_caracteres_for_underscor(ObjLcTags.tb_lc_tags_tag_cabo)
                 dict_append = {}
                 dict_append[key_id_ligacao_lc] = ObjLig.pk
@@ -5347,7 +5354,7 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
                 dict_append[key_destino_export_lc] = dest
                 dict_append[key_gav_dest_export_lc] = cub_gav_dest
                 dict_append[key_dist_export_lc] = get_distance_for_use_parameter(ObjLig)
-                dict_append[key_percurso_export_lc] = '-' if not TbRotaPdms.objects.filter(tb_r_pdms_id_lig=ObjLig) else TbRotaPdms.objects.get(tb_r_pdms_id_lig=ObjLig).tb_r_pdms_rota
+                dict_append[key_percurso_export_lc] = rota
                 dict_append[key_notas_export_lc] = notas
                 dict_append[key_rev_export_lc] = rev_lista_cabos
                 dict_append[key_borne_orig] = '-'
