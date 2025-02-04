@@ -44,9 +44,40 @@ def importa_devices_motor(os, area):
             velocidade_a1pro=TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=id_motor).tb_info_motor_rotacao
         except:
             velocidade_a1pro = ''
+        #-------------- area A1Pro -----------------#
+        try:
+            area_a1pro = TbEquipSubArea.objects.get(tb_eq_sub_area_tag=motor, tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=id_os).tb_eq_sub_area_id_sub_area.tb_sub_area_id_area.tb_area_nome
+        except:
+            area_a1pro = ''
+        # -------------- area Comos -----------------#
+        try:
+            area_comos = TbDevicesComos.objects.filter(tb_dvc_projeto=os, tb_dvc_id_tag=motor).first().tb_dvc_area
+        except:
+            area_comos = ''
+        try:
+            id_comos_device = TbDevicesComos.objects.filter(tb_dvc_projeto=os, tb_dvc_id_valor_classe='Motor',
+                                                            tb_dvc_id_tag=motor).first().tb_dvc_id_comos
+            coordenadas_pdms_comos = TbAtributosComos.objects.filter(tb_atr_projeto=os, tb_atr_owner_device=id_comos_device,
+                                                             tb_atr_id_descricao='Posicao').first().tb_atr_id_valor_nominal
+        except:
+            coordenadas_pdms_comos = "nao encontradas"
 
 
-        dict_comparacao[motor] = {'STATUS COMOS': resposta_comos, 'POTÊNCIA COMOS': potencia_comos, 'VELOCIDADE COMOS': velocidade_comos, 'STATUS A1PRO': resposta_a1pro, 'POTÊNCIA A1PRO': potencia_a1pro, 'VELOCIDADE A1PRO': velocidade_a1pro}
+        try:
+            id_motor = TbEquipEletric.objects.get(tb_eq_ele_tag=motor, tb_eq_ele_id_os_p=id_os).pk
+            coordenadas_pdms_a1pro = TbPosicaoEqp.objects.get(tb_pos_eqp_id_eqp=id_motor).tb_coordenadas_pdms
+        except:
+            coordenadas_pdms_a1pro = ''
+        if coordenadas_pdms_a1pro != coordenadas_pdms_comos:
+            status_posicao = '⚠️ Diferentes'
+        else:
+            status_posicao = '✅ Iguais'
+        if coordenadas_pdms_comos == "nao encontradas":
+            status_posicao = "⚠️ Não encontradas"
+
+
+        # --------- compara posicao comos e a1pro --------#
+        dict_comparacao[motor] = {'STATUS COMOS': resposta_comos, 'AREA COMOS': area_comos, 'POTÊNCIA COMOS': potencia_comos, 'VELOCIDADE COMOS': velocidade_comos, 'STATUS A1PRO': resposta_a1pro, 'AREA A1PRO': area_a1pro, 'POTÊNCIA A1PRO': potencia_a1pro, 'VELOCIDADE A1PRO': velocidade_a1pro, 'STATUS POSICAO': status_posicao}
     itens_ordenados = sorted(
         dict_comparacao.items(),
         key=lambda item: (
@@ -140,3 +171,21 @@ def converter_potencia(potencia: str):
 
     # Retorna inteiro se não houver casas decimais, senão float com 2 casas
     return int(valor) if valor.is_integer() else round(valor, 2)
+
+
+def salva_novas_posicoes(os):
+    os_id = TbOsProjeto.objects.get(tb_os_p_num=os).pk
+    lista_tags = [celula.tb_eq_ele_tag for celula in TbEquipEletric.objects.get(tb_eq_ele_id_os_p=os_id, tb_eq_ele_tipo='MO')]
+    for tag in lista_tags:
+        try:
+            id_comos = TbDevicesComos.objects.get(tb_dvc_id_name=tag, tb_dvc_projeto=os, tb_dvc_id_descricao='Motor').tb_dvc_id_comos
+            coordenadas_pdms = TbAtributosComos.objects.get(tb_atr_owner_device=id_comos, tb_atr_projeto=os, tb_atr_id_descricao='Posicao').tb_atr_id_valor_nominal
+            id_eqp = TbEquipEletric.objects.get(tb_eq_ele_tag=tag, tb_eq_ele_id_os_p=os_id)
+            QsPosEqp = TbPosicaoEqp.objects.filter(tb_pos_eqp_id=id_eqp).first()
+            if QsPosEqp:
+                QsPosEqp.tb_coordenadas_pdms = coordenadas_pdms
+            else:
+                QsSavePosEqp = TbPosicaoEqp(tb_pos_eqp_id=id_eqp, tb_coordenadas_pdms=coordenadas_pdms)
+                QsSavePosEqp.save()
+        except:
+            continue

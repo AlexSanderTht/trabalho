@@ -557,6 +557,15 @@ class TbSecaoNominalCabos(models.Model):
         managed = False
         db_table = 'tb_secao_nominal_cabos'
 
+class TbPosicaoEqp(models.Model):
+    tb_pos_eqp_id = models.AutoField(primary_key=True)
+    tb_pos_eqp_id_eqp = models.OneToOneField(TbEquipEletric, models.DO_NOTHING, db_column='tb_pos_eqp_id_eqp')
+    tb_coordenadas_pdms = models.CharField(max_length=100)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_posicao_eqp'
+
 
 class TbPotenciasOs(models.Model):
     tb_pot_id = models.AutoField(primary_key=True)
