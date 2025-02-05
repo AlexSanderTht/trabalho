@@ -1,6 +1,7 @@
 from .models import *
 from comos_a1pro.models import *
 import re
+import math
 
 def importa_devices_motor(os, area):
     dict_comparacao={}
@@ -54,26 +55,48 @@ def importa_devices_motor(os, area):
             area_comos = TbDevicesComos.objects.filter(tb_dvc_projeto=os, tb_dvc_id_tag=motor).first().tb_dvc_area
         except:
             area_comos = ''
+        # ------------------ Status Posicao ----------- #
         try:
             id_comos_device = TbDevicesComos.objects.filter(tb_dvc_projeto=os, tb_dvc_id_valor_classe='Motor',
                                                             tb_dvc_id_tag=motor).first().tb_dvc_id_comos
             coordenadas_pdms_comos = TbAtributosComos.objects.filter(tb_atr_projeto=os, tb_atr_owner_device=id_comos_device,
                                                              tb_atr_id_descricao='Posicao').first().tb_atr_id_valor_nominal
         except:
-            coordenadas_pdms_comos = "nao encontradas"
+            QsMot = TbDevicesComos.objects.filter(tb_dvc_projeto=os, tb_dvc_id_valor_classe='Motor',
+                                                            tb_dvc_id_tag=motor)
+
+
+            if QsMot.exists():
+                coordenadas_pdms_comos = "nao encontradas"
+
+            else:
+                coordenadas_pdms_comos = "N/A"
 
 
         try:
             id_motor = TbEquipEletric.objects.get(tb_eq_ele_tag=motor, tb_eq_ele_id_os_p=id_os).pk
             coordenadas_pdms_a1pro = TbPosicaoEqp.objects.get(tb_pos_eqp_id_eqp=id_motor).tb_coordenadas_pdms
         except:
-            coordenadas_pdms_a1pro = ''
+            QsMot = TbEquipEletric.objects.filter(tb_eq_ele_tag=motor, tb_eq_ele_id_os_p=id_os)
+            if QsMot.exists():
+                coordenadas_pdms_a1pro = ""
+
+            else:
+                coordenadas_pdms_a1pro = "N/A"
         if coordenadas_pdms_a1pro != coordenadas_pdms_comos:
-            status_posicao = '⚠️ Diferentes'
+            try:
+                lista_coordenadas_comos = extrair_coordenadas(coordenadas_pdms_comos)
+                lista_coordenadas_a1pro = extrair_coordenadas(coordenadas_pdms_a1pro)
+                distancia = calcular_distancia(lista_coordenadas_comos, lista_coordenadas_a1pro)
+                status_posicao = f'⚠️ {distancia} m de diferença'
+            except:
+                status_posicao = '⚠️ Diferentes'
         else:
             status_posicao = '✅ Iguais'
         if coordenadas_pdms_comos == "nao encontradas":
             status_posicao = "⚠️ Não encontradas"
+        if coordenadas_pdms_comos == "N/A" or coordenadas_pdms_a1pro == "N/A":
+            status_posicao = "N/A"
 
 
         # --------- compara posicao comos e a1pro --------#
@@ -175,17 +198,44 @@ def converter_potencia(potencia: str):
 
 def salva_novas_posicoes(os):
     os_id = TbOsProjeto.objects.get(tb_os_p_num=os).pk
-    lista_tags = [celula.tb_eq_ele_tag for celula in TbEquipEletric.objects.get(tb_eq_ele_id_os_p=os_id, tb_eq_ele_tipo='MO')]
+    lista_tags = [celula.tb_eq_ele_tag for celula in TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os_id, tb_eq_ele_tipo='MO')]
     for tag in lista_tags:
         try:
-            id_comos = TbDevicesComos.objects.get(tb_dvc_id_name=tag, tb_dvc_projeto=os, tb_dvc_id_descricao='Motor').tb_dvc_id_comos
+            id_comos = TbDevicesComos.objects.get(tb_dvc_id_tag=tag, tb_dvc_projeto=os, tb_dvc_id_descricao='Motor').tb_dvc_id_comos
             coordenadas_pdms = TbAtributosComos.objects.get(tb_atr_owner_device=id_comos, tb_atr_projeto=os, tb_atr_id_descricao='Posicao').tb_atr_id_valor_nominal
-            id_eqp = TbEquipEletric.objects.get(tb_eq_ele_tag=tag, tb_eq_ele_id_os_p=os_id)
-            QsPosEqp = TbPosicaoEqp.objects.filter(tb_pos_eqp_id=id_eqp).first()
-            if QsPosEqp:
-                QsPosEqp.tb_coordenadas_pdms = coordenadas_pdms
+            id_eqp = TbEquipEletric.objects.get(tb_eq_ele_tag=tag, tb_eq_ele_id_os_p=os_id).pk
+            QsPosEqp = TbPosicaoEqp.objects.filter(tb_pos_eqp_id=id_eqp)
+            if QsPosEqp.exists():
+                QsPosEqp.first().tb_coordenadas_pdms = coordenadas_pdms
             else:
-                QsSavePosEqp = TbPosicaoEqp(tb_pos_eqp_id=id_eqp, tb_coordenadas_pdms=coordenadas_pdms)
+                QsEqp = TbEquipEletric.objects.get(tb_eq_ele_tag=tag, tb_eq_ele_id_os_p=os_id)
+                QsSavePosEqp = TbPosicaoEqp(tb_pos_eqp_id_eqp=QsEqp, tb_coordenadas_pdms=coordenadas_pdms)
                 QsSavePosEqp.save()
-        except:
+        except Exception as e:
             continue
+def extrair_coordenadas(string):
+    # Encontra todos os números na string, incluindo decimais
+    numeros = re.findall(r'[-+]?\d*\.\d+|\d+', string)
+    # Converte os números encontrados de string para float
+    coordenadas = [float(numero) for numero in numeros]
+    return coordenadas
+
+def calcular_distancia(p1, p2):
+    """
+    Calcula a distância euclidiana entre dois pontos no espaço 3D.
+
+    Parâmetros:
+    p1 (list): Coordenadas [x, y, z] do primeiro ponto.
+    p2 (list): Coordenadas [x, y, z] do segundo ponto.
+
+    Retorna:
+    float: A distância euclidiana entre os dois pontos.
+    """
+    # Calcula as diferenças entre as coordenadas correspondentes
+    dx = p2[0] - p1[0]
+    dy = p2[1] - p1[1]
+    dz = p2[2] - p1[2]
+
+    # Aplica a fórmula da distância euclidiana
+    distancia = math.sqrt(dx**2 + dy**2 + dz**2)
+    return distancia

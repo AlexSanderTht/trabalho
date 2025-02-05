@@ -45,8 +45,8 @@ function adicionarTabela(dados) {
 
     // Adiciona a primeira linha com os títulos "COMOS" e "A1PRO" mesclados
     const headers = [
-        ['', 'COMOS', '', '', '', 'A1PRO', '', '', '', ''],
-        ['TAG MOTOR', 'STATUS', 'AREA', 'POTÊNCIA', 'VELOCIDADE', 'STATUS', 'AREA', 'POTÊNCIA', 'VELOCIDADE', 'STATUS POSIÇÃO']
+        ['', 'COMOS', '', '', '', 'A1PRO', '', '', '', 'A1PRO x 3D'],
+        ['TAG MOTOR', 'STATUS', 'AREA', 'POTÊNCIA', 'VELOCIDADE', 'STATUS', 'AREA', 'POTÊNCIA', 'VELOCIDADE', 'COMPARAÇÃO POSIÇÕES']
     ];
 
     // Configura a tabela com Handsontable

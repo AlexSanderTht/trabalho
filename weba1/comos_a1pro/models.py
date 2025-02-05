@@ -12,13 +12,14 @@ class TbAtributosComos(models.Model):
     tb_atr_id_a1pro = models.CharField(max_length=100, blank=True, null=True)
     tb_atr_id_name = models.CharField(max_length=100)
     tb_atr_id_descricao = models.CharField(max_length=200, blank=True, null=True)
-    tb_atr_id_valor_min = models.CharField(max_length=10, blank=True, null=True)
-    tb_atr_id_valor_nominal = models.CharField(max_length=10, blank=True, null=True)
-    tb_atr_id_valor_max = models.CharField(max_length=10, blank=True, null=True)
+    tb_atr_id_valor_min = models.CharField(max_length=100, blank=True, null=True)
+    tb_atr_id_valor_nominal = models.CharField(max_length=100, blank=True, null=True)
+    tb_atr_id_valor_max = models.CharField(max_length=100, blank=True, null=True)
 
     class Meta:
         managed = False
         db_table = 'tb_atributos_comos'
+
 
 
 class TbDevicesComos(models.Model):

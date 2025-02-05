@@ -68,6 +68,7 @@ function getCookie(name) {
         rowHeaders: false,
         colHeaders: false,
         fixedRowsTop: 2, // Congela as 2 primeiras linhas
+        className: 'htCenter htMiddle',
         mergeCells: [
             {row: 0, col: 1, rowspan: 1, colspan: 5}, // Mescla B até F
             {row: 0, col: 6, rowspan: 1, colspan: 5}, // Mescla G até J
@@ -87,6 +88,7 @@ function getCookie(name) {
                 cellProperties.renderer = firstRowRenderer;
             } else if (row === 1) {
                 cellProperties.renderer = headerRenderer;
+                cellProperties.fontSize = '5px';
             } else if (col === 1 || col === 6) {
                 cellProperties.renderer = statusRenderer;
             } else if (col === 2 || col === 3 || col === 4 || col === 5 || col === 7 || col === 8 || col === 9|| col === 10) {
@@ -121,6 +123,7 @@ function getCookie(name) {
     function headerRenderer(instance, td, row, col, prop, value, cellProperties) {
         td.style.fontWeight = 'bold';
         td.style.textAlign = 'center';
+        td.style.fontSize = '12px'
         Handsontable.renderers.TextRenderer.apply(this, arguments);
     }
 

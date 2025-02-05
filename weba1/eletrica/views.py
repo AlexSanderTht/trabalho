@@ -5283,12 +5283,11 @@ class IntegracaoCalcCabos(View):
                     tipo_partida_a1pro = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=id_eqp.pk).tb_info_motor_id_tp.tb_tp_tipo
                 except:
                     tipo_partida_a1pro = ''
-                if corrente_a1pro != row['CORRENTE A1PRO'] or distancia_a1pro != row['DISTÂNCIA A1PRO'] or tipo_partida_a1pro != row['TIPO PARTIDA A1PRO']:
-                    print()
+                #if corrente_a1pro != row['CORRENTE A1PRO'] or distancia_a1pro != row['DISTÂNCIA A1PRO'] or tipo_partida_a1pro != row['TIPO PARTIDA A1PRO']:
+                #    print()
                     #create_tags_with_method_calc_cc(QsLigacao, {})
             except:
                 continue
-            print()
             #col2_value = row['NewCol2']  # Valor da segunda coluna
 
 class ComparaA1ProCalcCabos(View):

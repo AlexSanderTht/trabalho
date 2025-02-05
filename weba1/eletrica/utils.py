@@ -6893,6 +6893,7 @@ def comparacao_calc_cabos_a1pro(os, area):
         tipo_partida = QsCarga.tb_calc_rs_id_re.tb_calc_re_tipo_partida
         quantidade_cond = QsCarga.tb_calc_rs_numero_cond_calc
         secao = QsCarga.tb_calc_rs_sec_nom_cond
+        quantidade_cond = int(quantidade_cond)
         secao = str(secao)
         if quantidade_cond != 1:
             secao = str(quantidade_cond) + ' x ' + secao
