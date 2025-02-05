@@ -3895,7 +3895,7 @@ def return_lista_cabos_tags(ObjListaCabos: TbListaCabos, TagCabo, DatasListaCabo
     if ObjListaCabos.tb_lista_cabos_quant_sec > 1:
         tipo_instalacao = 'LEITO'
     else:
-        tipo_instalacao = 'ELETROCALHA'
+        tipo_instalacao = 'ELETRODUTO'
     ObjListaCabosTag = TbListaCabosTags(tb_lc_tags_id_lc=ObjListaCabos, tb_lc_tags_tag_cabo=TagCabo,
                                         tb_lc_tags_class_isol=DatasListaCabosTags[key_class_isol_cabo],
                                         tb_lc_tags_isol=DatasListaCabosTags[key_isol_cabo],
