@@ -3892,7 +3892,7 @@ def return_lista_cabos_tags(ObjListaCabos: TbListaCabos, TagCabo, DatasListaCabo
     @return: Objeto registrado de TbListaCabosTags
     @rtype: object
     """
-    if DatasListaCabosTags[key_sec_lst_cabos_tags] > 1:
+    if ObjListaCabos.tb_lista_cabos_quant_sec > 1:
         tipo_instalacao = 'LEITO'
     else:
         tipo_instalacao = 'ELETROCALHA'
