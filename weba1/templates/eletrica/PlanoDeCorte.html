@@ -25,7 +25,10 @@
 {% endblock %}
 
 {% block main %}
-<link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
+<link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>,
+<div class="text-justify border-bottom m-3">
+    <button class="btn btn-primary btn-warning position-absolute" onclick="window.history.go(-1)">Voltar</button>
+</div>
 <style>
     .form{
         position: relative;
@@ -94,7 +97,7 @@
 
 
 <div class="container mt-5">
-    <button class="btn btn-primary btn-secondary position-absolute rounded-pill" style="z-index: 1000" onclick="window.history.go(-1)">
+    <button hidden class="btn btn-primary btn-secondary position-absolute rounded-pill" style="z-index: 1000" onclick="window.history.go(-1)">
         <i class="fa-solid fa-circle-arrow-left pr-2"></i>Voltar</button>
     {% csrf_token %}
     <!------------------ Cabeçalho da ferramenta de converter PDF ------------------>
