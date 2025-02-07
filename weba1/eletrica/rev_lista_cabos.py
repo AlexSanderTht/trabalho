@@ -308,17 +308,17 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, generate_all_orige
 
     pythoncom.CoInitialize()
     app = xw.App(visible=True, add_book=True)
-
-    wb_base = xw.books.open(dir_template_empty_abas)
     sleep(2)
+    wb_base = xw.books.open(dir_template_empty_abas)
+
     # criar uma lista com o nome das planilhas que não são a CAPA
     list_name_sheets_not_capa = [sheet.name for sheet in wb_base.sheets if sheet.name != 'CAPA']
     list_sheets_delete = list()
-    list_sheets_for_delete = list(datas_for_excel_export.keys())
-    list_sheets_for_delete.append('CAPA')
+    list_sheets_exists_a1_pro = list(datas_for_excel_export.keys())
+    list_sheets_exists_a1_pro.append('CAPA')
 
     for sheet in wb_base.sheets:
-        if sheet.name not in list_sheets_for_delete:
+        if sheet.name not in list_sheets_exists_a1_pro:
             sheet.delete()
 
     for name_sheet in list_name_sheets_not_capa:
