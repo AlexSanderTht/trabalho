@@ -9,7 +9,7 @@ from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 from openpyxl.worksheet.copier import WorksheetCopy
 import re
-
+from math import ceil
 
 @shared_task(bind=True, name='weba1.eletrica.create_ponto_consolidado_lista_cabos')
 def create_ponto_consolidado_lista_cabos(self, osnum, area, debug=False):
@@ -533,7 +533,7 @@ def transform_obj_rev_lista_cabos_in_dict(obj_rev_list_cabos: TbRevListaCabos):
     new_dict[key_sec_export_lc] = str(obj_rev_list_cabos.tb_rev_lc_secao).replace('.', ",")
     new_dict[key_origem_export_lc] = obj_rev_list_cabos.tb_rev_lc_origem
     new_dict[key_destino_export_lc] = obj_rev_list_cabos.tb_rev_lc_destino
-    new_dict[key_dist_export_lc] = convert_to_float(obj_rev_list_cabos.tb_rev_lc_distancia)
+    new_dict[key_dist_export_lc] = ceil(convert_to_float(obj_rev_list_cabos.tb_rev_lc_distancia))
     new_dict[key_percurso_export_lc] = obj_rev_list_cabos.tb_rev_lc_rota
     new_dict[key_notas_export_lc] = obj_rev_list_cabos.tb_rev_lc_notas
     new_dict[key_rev_export_lc] = str(obj_rev_list_cabos.tb_rev_lc_rev_lista)

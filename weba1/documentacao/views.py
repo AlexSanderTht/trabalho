@@ -62,7 +62,7 @@ class RoboDoc(View):
             save_task_user_id(task)
         else:
             # rb = A1FerRobodoc(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path)
-            # ask = rb.upload_files(user_info, 'False')
+            # ask = rb.upload_files(user_info)
             task = task_upload_files.delay(user_info, tipo_item=tipo_item, projeto=projeto, path=path, observacao=observation)
             save_task_user_id(task)
         request.session['task_id'] = task.task_id

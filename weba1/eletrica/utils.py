@@ -48,7 +48,7 @@ from .plano_de_corte import find_code_a1mat_registered, return_veia_in_cabo
 from materials.models import TbMaterial
 import calc_cabos.models as md_calccabos
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
-
+from math import ceil
 
 def return_list(tb, info=None):
     """
@@ -3237,16 +3237,24 @@ def get_distance_for_use_parameter(ObjLig: TbLigacao):
         if ObjRotaPdms.tb_rota_dist_manual_checked == 1:
             if ObjRotaPdms.tb_rota_dist_manual:
                 distancia_return = ObjRotaPdms.tb_rota_dist_manual
+                if distancia_return:
+                    distancia_return = ceil(distancia_return)
+                else:
+                    distancia_return = 0
             else:
                 distancia_return = distancia_media
         else:
             if ObjRotaPdms.tb_rota_dist_rota:
                 distancia_return = ObjRotaPdms.tb_rota_dist_rota
+                if distancia_return:
+                    distancia_return = ceil(distancia_return)
+                else:
+                    distancia_return = 0
             else:
                 distancia_return = distancia_media
     else:
         distancia_return = distancia_media
-    return str(str(distancia_return).split('.')[0]).split(',')[0]
+    return distancia_return
 
 
 def get_obj_rota_maior_distancia(obj_ligacao: TbLigacao):
