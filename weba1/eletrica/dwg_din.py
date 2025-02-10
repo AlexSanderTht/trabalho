@@ -7,8 +7,11 @@ from .tipicos import CadControl
 import win32com.client
 import pythoncom
 
+# ****** DEFINES
+from .defines_tipicos import *
+from .defines_di import *
+
 # ****** IMPORTS GERAIS
-from eletrica.defines_di import *
 from time import sleep
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
@@ -18,19 +21,27 @@ from a1hub.utils import zip_path
 from .tipicos import copy_block
 from .add_a1_pro2 import funcao_aux_deletar_arquivos_bak
 import os
-from .defines_tipicos import *
 
 
 # **********************************************************************************************************************
-#                                               PROCESSAMENTO DWG
+#                                   PROCESSAMENTO DWG DIAGRAMA INTERLIGAÇÃO
 # **********************************************************************************************************************
 @shared_task(bind=True, name='eletrica.funcao_dwg_diagram_inter')
-def funcao_dwg_diagram_inter(self, os_str, dict_diagrama, path_to_save, log_error_dict, file_capa, file_indice, file_logo_a1, file_logo_cliente, debug=True):
+def funcao_dwg_diagram_inter(self, os_str, dict_diagrama, path_to_save, file_capa, file_indice, file_logo_a1, file_logo_cliente, debug=True):
     """
-    Função que insere os dados do diagrama de interligação.
+    Função que gera o caderno do diagrama de interligação dado uma origem.
     Args:
-        dict_diagrama → Dicionário com dados dos blocos. (Dicionário)
-        path_to_save → ‘String’ com o caminho onde deve ser salvo o DWG. (String)
+        os_str →
+        dict_diagrama → Dicionário com dados das origens. (Dicionário)
+        path_to_save → Caminho qual é salvo os DWGs do caderno para uma origem. (String)
+        log_error_dict → ...
+        file_capa → ...
+        file_indice → ...
+        file_logo_a1 → ...
+        file_logo_cliente → ...
+    Obs:
+        → A geração ocorre a partir de todos os destinos dos QDF, ou seja:
+        Concessionária ⇨ TRAFO ⇨ QDF ⇨ CCMS (A PARTIR DAQUI) ⇨ ...
     """
 
     quantidade_paginas = len(dict_diagrama) + numero_paginas_inciais_diag_interligacao
@@ -47,7 +58,6 @@ def funcao_dwg_diagram_inter(self, os_str, dict_diagrama, path_to_save, log_erro
 
     erros_dwg = {}
     for destino in dict_diagrama:
-        destino = '4011-0-68-0009'
         for _ in range(3):
             try:
                 erros_dwg.update({destino: []})
@@ -56,10 +66,12 @@ def funcao_dwg_diagram_inter(self, os_str, dict_diagrama, path_to_save, log_erro
                 if not debug:
                     progress.set_progress(pagina_atual, quantidade_paginas, f'Gerando folha {pagina_atual} de {quantidade_paginas}')
 
+                destino = '4011-0-30-0009-VVF'
                 for info_dict_dest in dict_diagrama[destino]:
+                    template_nome = function_adjustment_name_template(info_dict_dest, destino, os_str)
                     try:
                         if info_dict_dest:
-                            way_template_dwg = way_template_diagrama_interligacao + os_str + '\\' + info_dict_dest
+                            way_template_dwg = way_template_diagrama_interligacao + os_str + '\\' + template_nome
                             acad_obj.Documents.Open(way_template_dwg)
                             sleep(2)
                             tipo = info_dict_dest
@@ -128,9 +140,10 @@ def funcao_dwg_diagram_inter(self, os_str, dict_diagrama, path_to_save, log_erro
                 sleep(3)
                 continue
     try:
-        exportar_erros_para_txt(path_to_save, erros_dwg, log_error_dict)
+        pass
     except Exception as e:
         print(e)
+
     # ***** INCLUSÃO DE CAPA E INDICE
     inserir_nova_pagina(file_indice, path_to_save, dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE'], 2)
     inserir_nova_pagina(file_capa, path_to_save, dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE'], 1)
@@ -446,17 +459,70 @@ def function_insert_block_ligacao(acad_obj, lista_funcao_os, os_str, tipo):
         docs = acad_obj.ActiveDocument
         modelspace = docs.ModelSpace
         lista_dwg_names = [_ for _ in os.listdir(way_dwg_block_acess_equip_sinal + os_str) if os.path.isfile(os.path.join(way_dwg_block_acess_equip_sinal + os_str, _))]
-        for funcao_nome_os in lista_funcao_os:
-            if f'{funcao_nome_os}.dwg' in lista_dwg_names:
-                block_path = way_dwg_block_acess_equip_sinal + os_str + '\\' + f'{funcao_nome_os}.dwg'
-                insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (0, 0, 0))
-                modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
-                sleep(1)
-                for block in docs.Blocks:
-                    if block.Name not in ['*Model_Space', '*Paper_Space']:
-                        if block.Name == funcao_nome_os:
-                            block.Name = tipo
+
+        if f'{lista_funcao_os[0]}.dwg' in lista_dwg_names:
+            block_path = way_dwg_block_acess_equip_sinal + os_str + '\\' + f'{lista_funcao_os[0]}.dwg'
+            insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (0, 0, 0))
+            insert_block = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
+            insert_block.Explode()
+            for obj in modelspace:
+                if obj.EntityName == "AcDbBlockReference" and obj.Name == lista_funcao_os[0]:
+                    obj.Delete()
+                    break
     except Exception as e:
         print(e)
+
+
+def function_adjustment_name_template(info_template, tag_destino, os_str):
+    """
+    Função que ajusta o nome dos templates ...
+    """
+    name_adjustment = ''
+    type_equip = type_equip_eletric(tag_destino, os_str)
+
+    if type_equip in ['PN']:
+        if info_template == key_painel_stand_alone:
+            name_adjustment = tipo_retangulo_maior
+    else:
+        name_adjustment = ''
+
+    return  name_adjustment
+
+
+
+
+
+
+
+
+# **********************************************************************************************************************
+#                                           FUNÇÕES ATÓMICAS
+# **********************************************************************************************************************
+def type_equip_eletric(tag_equip, os_str):
+    """
+    Função atômica de pesquisa recorrente. Encontra o tipo de equipamento eletrico (origem ou destino)
+    tipos: MO, PN, CA, TR, BR ou PNA.
+    """
+    os_id = search_id_area_os(os_str)
+    return TbEquipEletric.objects.get(tb_eq_ele_tag=tag_equip, tb_eq_ele_id_os_p=os_id).tb_eq_ele_tipo
+
+def search_id_area_os(os_str, str_area=''):
+    """
+    Função atômica de pesquisa recorrente. Função que encontra o id da ordem de serviço e/ou da área.
+    """
+    id_os = TbOsProjeto.objects.get(tb_os_p_num=os_str).tb_os_p_id
+    if str_area:
+        return id_os, TbArea.objects.filter(tb_area_nome=str_area, tb_area_id_os_p=id_os).first().tb_area_id
+    else:
+        return id_os
+
+
+
+
+
+
+
+
+
 
 

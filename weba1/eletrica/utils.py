@@ -7142,7 +7142,7 @@ def comparacao_calc_cabos_a1pro(os, area):
 
 def select_last_rev_lista_cabos(obj_os: TbOsProjeto, obj_area: TbArea):
     """
-    Função para selecionar a ultima revisão da lisa de cabos de uma determinada area e OS
+    Função para selecionar a última revisão da lisa de cabos de uma determinada area e OS
     :param obj_area: TbArea -> objeto de area
     :param obj_os: TbOsProjeto -> objeto informando a OS
     :return: int() -> inteiro com a informação da ultima revisão

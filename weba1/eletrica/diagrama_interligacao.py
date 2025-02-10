@@ -10,6 +10,7 @@ import win32com.client
 import pythoncom
 
 # ****** IMPORTS GERAIS
+from .utils_general import *
 import json
 import os
 from weba1.utils import upload
@@ -33,351 +34,195 @@ def atualiza_folha_cabecalho(valor_recebido):
 # **********************************************************************************************************************
 #                      DIAGRAMA DE INTERLIGAÇÃO (BUSCAS NO DATABASE - db_a1_pro_2) - PRINCIPAIS
 # **********************************************************************************************************************
-# Função que gera dicionário com as informações para o preenchimento DWG dos STAND-ALONES.
-log_error_paineis = {'PAINEIS': []}
-log_error_motores = {'MOTORES': []}
-log_error_aux = {'PAINEL_AUX': []}
-def funcao_gera_diagram_interligacao(os_p_num, sub_area_nome, rev_lc_origem, dict_cabecalho):
+def function_generate_data_din(os_str, area_str, tag_painel_origem, dict_cabecalho):
     """
-    Função geral que coleta todas as informações do data base necessárias para o preenchimento do DWG do diagrama de
+    Função geral que coleta todas as informações do database necessárias para a geração do caderno do diagrama de
     interligação.
-    Args:
-        os_p_num → String do código da ordem de serviço. (String)
-        sub_area_nome → String do código da área. (String)
-        rev_lc_origem → String do código do painel de alimentação/origem ou CCM. (String)
-        dict_calbecalho → ?
 
-    Returns:
-        dict_diagrama → Dicionário geral para o processamento no AUTOCAD.
-        ...
+    Em função do código do painel origem, através das ligações, coleta todos os dados para todos os destinos de paineis,
+    paineis auxiliáres e motores.
     """
-    global log_error_motores, log_error_paineis
-    atualiza_folha_cabecalho(3)
-    dict_diagrama = {}
-    log_error_paineis_motores = []
-    atualiza_folha_cabecalho(3)
     try:
-        dict_info_paineis = funcao_gera_dicionario_paineis(os_p_num, sub_area_nome, rev_lc_origem, dict_cabecalho)
-        dict_diagrama.update(dict_info_paineis)
+        func = [
+            function_generate_dict_painel,
+            function_generate_dict_motor,
+            function_painel_with_trafo
+        ]
 
-        dict_info_motores = funcao_gera_dicionario_motores(os_p_num, sub_area_nome, rev_lc_origem, dict_cabecalho)
-        dict_diagrama.update(dict_info_motores)
+        dict_destinos_resul = {}
+        for dict_destinos in map(lambda f: f(os_str, area_str, tag_painel_origem, dict_cabecalho), func):
+            dict_destinos_resul.update(dict_destinos)
 
-        dict_info_paineis_tensao_diferente = funcao_paineis_tensao_diferente(os_p_num, sub_area_nome, rev_lc_origem, dict_cabecalho)
-        if dict_info_paineis_tensao_diferente:
-            dict_diagrama.update(dict_info_paineis_tensao_diferente)
+        dict_destinos_resul = dict(sorted(dict_destinos_resul.items(), key=get_gaveta))
+        dict_destinos_resul = renomear_folhas(dict_destinos_resul)
 
-        if log_error_motores['MOTORES']:
-            log_error_paineis_motores.append(log_error_motores)
-        if log_error_paineis['PAINEIS']:
-            log_error_paineis_motores.append(log_error_paineis)
-        dict_diagrama = dict(sorted(dict_diagrama.items(), key=get_gaveta))
-        dict_diagrama = renomear_folhas(dict_diagrama)
+        return dict_destinos_resul
     except Exception as e:
         print(e)
 
-    return dict_diagrama, log_error_paineis_motores
-# **********************************************************************************************************************
-#                    DIAGRAMA DE INTERLIGAÇÃO (BUSCAS NO DATABASE - db_a1_pro_2) - AUXILIARES
-# **********************************************************************************************************************
-# Função que gera dicionário com as informações para o preenchimento DWG para MOTORES.
-def funcao_gera_dicionario_motores(os_p_num, sub_area_nome, rev_lc_origem, dict_cabecalho):
+def function_generate_dict_painel(os_str, area_str, tag_painel_origem, dict_cabecalho):
     """
-    Função que constroi dicionário com informações dos motores associados aos paineis CCM de maior revisão.
+    Função que gera/procura os dados para geração de .dwg de paineis que são destinos.
+    Para paineis se subentende:
+        → paineis auxiliares, ou seja, que não possuem cargas;
+        → paineis padão, ou seja, CCMS que possuem todos os tipos de carga;
+        → stand-alone, ou seja, paineis que possuem apenas um único destino que é motor.
     Args:
-        os_p_num ⇾ Código da ordem de serviço. (Inteiro)
-        sub_area_nome ⇾ Código de qual área. (String)
-        rev_lc_origem ⇾ Tag do motor associado a um painel de alimentação. (String)
+        os_str ⇾ Código da ordem de serviço. (String)
+        area_str ⇾ Código de qual área. (String)
+        tag_painel_origem ⇾ Tag do motor associado a um painel de alimentação. (String)
         dict_cabecalho ⇾ Dicionário com as informações de cabeçalho. (Dicionário)
-    Returns:
-        dict_info ⇾ Dicionário com as informações de geração para motores (destinos).
-
-    Observações:
-    ⇾ tb_rev_lc_origem se trata do painel CCM que alimenta o motor. Tal motor é referenciada em tb_rev_lc_destino.
-    ⇾ A referência do que é destino e origem depende do cabo.
     """
-    # **********************************************************
-    # MOTORES
-    # **********************************************************
-    global folha_cabecalho, log_error_motores
-    try:
-        os_id = funcao_puxa_id_os(os_p_num)
-        area_id = TbArea.objects.get(tb_area_id_os_p=os_id, tb_area_nome=sub_area_nome).pk
-        lista_motores = aux_gera_lista_equip_destino(os_id, area_id, rev_lc_origem, True)
-
-        dict_info = {}
-        num_folha = folha_cabecalho
-        maior_rev = encontra_revisao(rev_lc_origem, os_id, area_id)
-
-        # BUSCA INFO MOTORES:
-        for tag_motor in lista_motores:
-            erro = False
-
-            dict_info[tag_motor] = {}
-
-            # ****************************** DICIONÁRIO TIPO PARTIDA:
-            try:
-                resposta = aux_gera_dicionario_tipo_partida(os_id, tag_motor, maior_rev)
-                if resposta is not None:
-                    dict_info[tag_motor].update(aux_gera_dicionario_tipo_partida(os_id, tag_motor, maior_rev))
-                else:
-                    continue
-            except:
-                continue
-            # ****************************** DICIONÁRIO ACESSÓRIOS:
-
-            try:
-                dict_acessorios = aux_gera_dicionario_acessorios(os_id, tag_motor, area_id, maior_rev)
-                if dict_acessorios:
-                    dict_info[tag_motor].update(dict_acessorios)
-            except:
-                erro = True
-                pass
-
-            # ****************************** DICIONÁRIO BORNES:
-            try:
-                dict_info[tag_motor].update(aux_gera_dicionario_bornes(os_id, rev_lc_origem, tag_motor))
-            except:
-                erro = True
-                pass
-            # ****************************** DICIONÁRIO LEGENDA DIAGRAMA:
-            try:
-                dict_info[tag_motor].update(aux_gera_dicionario_legenda_diagrama(os_id, tag_motor, rev_lc_origem, maior_rev, dict_cabecalho))
-            except:
-                erro = True
-                pass
-            # ****************************** DICIONÁRIO CABEÇALHO:
-            try:
-                dict_cabecalho_resul, num_folha = aux_gera_dicionario_cabecalho(dict_cabecalho, num_folha)
-                dict_info[tag_motor].update(dict_cabecalho_resul)
-            except:
-                erro = True
-                pass
-
-            # ****************************** DICIONÁRIO PAINEL ALIMENTADOR:
-            try:
-                dict_info[tag_motor].update(aux_gera_dicionario_painel_alimentador(os_id, area_id, rev_lc_origem, tag_motor, ['ALIMENTAÇÃO MOTORES']))
-            except:
-                erro = True
-                pass
-
-            if erro:
-                log_error_motores['MOTORES'].append(f'Erro ao gerar informações de {tag_motor}')
-
-        atualiza_folha_cabecalho(num_folha)
-        return dict_info
-
-    except Exception as e:
-        print(e)
-
-# Função que gera dicionário com as informações para o preenchimento DWG para STAND-ALONES.
-def funcao_gera_dicionario_paineis(os_p_num, sub_area_nome, rev_lc_origem, dict_cabecalho):
-    """
-    Função que constroi dicionário com as informações para o preenchimento DWG de paineis.
-    Args:
-        os_p_num -> Código da ordem de serviço. (Inteiro)
-        sub_area_nome -> Código de qual área. (String)
-        rev_lc_origem -> Tag do motor associado a um painel de alimentação. (String)
-        dict_cabecalho -> Dicionário com as informações de cabelaçho. (Dicionário)
-    Returns:
-        ...
-    """
-    # **********************************************************
-    # PAINEIS
-    # **********************************************************
     global folha_cabecalho
 
-    log_error_paineis = {'PAINEIS': []}
-    os_id = funcao_puxa_id_os(os_p_num)
-    area_id = TbArea.objects.get(tb_area_id_os_p=os_id, tb_area_nome=sub_area_nome).pk
-    lista_paineis = aux_gera_lista_equip_destino(os_id, area_id, rev_lc_origem, False)
-
-    maior_rev = encontra_revisao(rev_lc_origem, os_id, area_id)
-    dict_info = {}
     num_folha = folha_cabecalho
-    for tag_painel in lista_paineis:
-        # tag_painel = '4011-0-68-0009'
+    os_id, area_id = search_id_area_os(os_str, area_str)
+    major_rev = search_major_review(tag_painel_origem, os_id, area_id)
+    list_paineis_destiny = function_generate_load_destiny_with_filter(os_str, area_str, tag_painel_origem,[eq_ele_tipo_painel])
+    dict_info = {}
 
-        erro = False
-        try:
-            dict_info[tag_painel] = {}
-            # ****************************** DICIONÁRIO PAINEL INVERSOR DE DESTINO COM FORMAÇÃO:
-            tipo_pn = encontra_tipo_pn(tag_painel, maior_rev, os_id)
-            if tipo_pn == 'stand-alone':
-                lista_funcoes = funcao_busca_todas_funcoes_equipamento(rev_lc_origem, tag_painel, os_id)
-                for funcao in lista_funcoes:
-                    dict_info[tag_painel].update(aux_gera_dicionario_pinel_inversor(os_id, maior_rev, rev_lc_origem, tag_painel, funcao))
-            if tipo_pn == 'painel-padrao':
-                lista_funcoes = funcao_busca_todas_funcoes_equipamento(rev_lc_origem, tag_painel, os_id)
-                for funcao in lista_funcoes:
-                    dict_info[tag_painel].update(aux_gera_dicionario_painel(os_id, maior_rev, rev_lc_origem, tag_painel, funcao))
-            if tipo_pn == 'painel-aux':
-                lista_funcoes = funcao_busca_todas_funcoes_equipamento(rev_lc_origem, tag_painel, os_id)
-                for funcao in lista_funcoes:
-                    dict_info[tag_painel].update(aux_gera_dicionario_painel_aux(os_id, maior_rev, rev_lc_origem, tag_painel, funcao))
-        except:
-            erro = True
-            pass
+    for painel_destiny in list_paineis_destiny:
 
-        # ****************************** DICIONÁRIO BORNES:
-        try:
-            bornes = aux_gera_dicionario_bornes(os_id, rev_lc_origem, tag_painel)
-            dict_info[tag_painel].update(bornes)
-        except:
-            erro = True
-            pass
-
-        # ****************************** DICIONÁRIO DE CORRENTE, TENSÃO E CARGA DO PAINEL DE CARGA E ALIMENTADOR:
-        try:
-            dict_info[tag_painel].update(aux_gera_dicionario_painel_carga_e_alimentador(os_id, maior_rev, rev_lc_origem, tag_painel, 'ALIMENTAÇÃO DE PAINÉIS'))
-        except:
-            erro = True
-            pass
-
-        # ****************************** TÍTULO DO TÍPICO
-        try:
-            dict_cabecalho_resul, num_folha = aux_gera_dicionario_cabecalho(dict_cabecalho, num_folha)
-            dict_info[tag_painel].update(dict_cabecalho_resul)
-        except:
-            erro = True
-            pass
-
-        # ****************************** LEGENDA DIAGRAMA A3:
-        try:
-            dict_info[tag_painel].update(aux_gera_dicionario_legenda_diagrama(os_id, tag_painel, rev_lc_origem, maior_rev, dict_cabecalho))
-        except:
-            erro = True
-            pass
-
-        if erro:
-            log_error_paineis['PAINEIS'].append(f'Erro ao gerar informações de {tag_painel}')
-    atualiza_folha_cabecalho(num_folha)
+        tipo_pn = function_search_tipo_painel(painel_destiny, search_id_area_os(os_str))
+        dict_info.update({painel_destiny: function_info_cabos(tipo_pn, painel_destiny, tag_painel_origem, os_id, major_rev)})
+        dict_info[painel_destiny].update(aux_gera_dicionario_bornes(os_id, tag_painel_origem, painel_destiny))
+        dict_info[painel_destiny].update(aux_gera_dicionario_painel_carga_e_alimentador(os_id, major_rev, tag_painel_origem, painel_destiny, 'ALIMENTAÇÃO DE PAINÉIS'))
+        dict_cabecalho_resul, num_folha = aux_gera_dicionario_cabecalho(dict_cabecalho, num_folha)
+        dict_info[painel_destiny].update(dict_cabecalho_resul)
+        dict_info[painel_destiny].update(aux_gera_dicionario_legenda_diagrama(os_id, painel_destiny, tag_painel_origem, major_rev, dict_cabecalho))
 
     return dict_info
 
-# Função que gera dicionário com as informações para o preenchimento DWG para TRANSFORMADOR.
-"""def funcao_gera_dicionario_feeder_orig(os_p_num, sub_area_nome, rev_lc_origem, dict_cabecalho):
-    try:
-        lista_aux = []
-        existencia_barramento = False
-        os_id = funcao_puxa_id_os(os_p_num)
-        area_id = TbArea.objects.get(tb_area_id_os_p=os_id, tb_area_nome=sub_area_nome).pk
-        ############ BUSCAS DE INFORMAÇÕES ############
-        dict_info = {}
-        origem = encontra_origem(rev_lc_origem, os_id)
-        tipo_eqp_origem=encontra_tipo_origem(origem, os_id)
-
-        if tipo_eqp_origem == 'TR':
-            lista_aux=encontra_aux_trafo(rev_lc_origem, origem, os_id)
-            existencia_barramento=verifica_existencia_barramento(origem, rev_lc_origem, os_id)
-
-        ######## CONDIÇÕES ENTRE AS INFORMAÇÕES BUSCADAS ##############
-        #CONDIÇÃO 1
-        tipo_setup_orig = ''
-        if tipo_eqp_origem == 'TR':
-            tipo_setup_orig = 'TRAFO'
-        if tipo_eqp_origem == 'PN':
-            tipo_setup_orig = 'PAINEL'
-        # CONDIÇÃO 2
-        if len(lista_aux) != 0:
-            tipo_setup_orig = tipo_setup_orig + '_NUPS'
-        # CONDIÇÃO 3
-        if existencia_barramento == True:
-            tipo_setup_orig = tipo_setup_orig + '_BR'
-        dict_info = {tipo_setup_orig: {}}
-        tipo_destino = aux_tipo_destino_verificacao(os_id, rev_lc_origem, 'c')
-        #maior_rev, lista_paineis = aux_gera_lista_equip_destino(os_id, area_id, rev_lc_origem, False)
-        maior_rev=encontra_revisao(rev_lc_origem, os_id, area_id)
-        if tipo_eqp_origem == 'TR':
-            dict_info[tipo_setup_orig].update(aux_gera_dicionario_orig_feeder(tipo_setup_orig, origem, rev_lc_origem, maior_rev, os_id))
-            atualizacao_dicionario, lista_pns = aux_gera_dicionario_orig_pns_feeder(lista_aux, rev_lc_origem, maior_rev, os_id)
-            dict_info[tipo_setup_orig].update(atualizacao_dicionario)
-            try:
-                bornes={}
-                for tag_pn in lista_pns:
-                    if tag_pn == lista_pns[0]:
-                        bornes = aux_gera_dicionario_bornes(os_id, tag_pn, rev_lc_origem)
-                    else:
-                        bornes_add = aux_gera_dicionario_bornes(os_id, tag_pn, rev_lc_origem)
-                        for cabo in bornes_add['BORNES']:
-                            key = list(cabo.keys())[0]
-                            chaves_atuais = []
-                            for cabos_atuais in bornes['BORNES']:
-                                chaves_atuais.append(list(cabos_atuais.keys())[0])
-                            if key not in chaves_atuais:
-                                # Se a chave já existe, adicionar 'BORNES_DESTINO' no mesmo nível que 'BORNES_ORIGEM'
-                                bornes['BORNES'].append(bornes_add['BORNES'])
-                dict_info[tipo_setup_orig].update(bornes)
-            except Exception as e:
-                pass
-        #dict_info[tipo_setup_orig].update(aux_gera_dicionario_painel_carga_e_alimentador(os_id, maior_rev, rev_lc_origem, 'ALIMENTAÇÃO DE PAINÉIS'))
-
-        if tipo_eqp_origem == 'TR':
-            tipo_cabo = ['ALIMENTAÇÃO DE PAINÉIS']
-            dict_info[tipo_setup_orig][tipo_setup_orig].update(encontra_infos_trafo(origem, os_id))
-            dict_info[tipo_setup_orig].update(aux_gera_dicionario_painel_alimentador(os_id, area_id, rev_lc_origem, tipo_cabo))
-        if tipo_eqp_origem == 'PN':
-            #dict_info = {'PAINEL': {'PAINEL': {}}}
-            dict_info[tipo_setup_orig].update(encontra_infos_painel(rev_lc_origem, os_id, maior_rev))
-            dict_info[tipo_setup_orig].update(encontra_cabo_painel_painel(origem, rev_lc_origem, os_id, maior_rev))
-            tipo_cabo = ['ALIMENTAÇÃO MOTORES', 'ALIMENTAÇÃO DE PAINÉIS']
-            dict_info[tipo_setup_orig].update(aux_gera_dicionario_painel_alimentador(os_id, area_id, origem, tipo_cabo))
-        atualiza_folha_cabecalho(3)
-        global folha_cabecalho
-        num_folha = folha_cabecalho
-
-            # ****************************** TÍTULO DO TÍPICO:
-        dict_cabecalho_resul, num_folha = aux_gera_dicionario_cabecalho(dict_cabecalho, num_folha)
-        dict_info[tipo_setup_orig].update(dict_cabecalho_resul)
-
-        dict_info[tipo_setup_orig].update(aux_gera_dicionario_legenda_diagrama(os_id, rev_lc_origem, rev_lc_origem, maior_rev, dict_cabecalho))
-        atualiza_folha_cabecalho(num_folha)
-
-        return dict_info
-    except Exception as e:
-        #####"alertar de erro ao gerar origem"
-        pass"""
-# **********************************************************************************************************************
-#  Função auxiliar para geração de lista do equipamento destino.
-def aux_gera_lista_equip_destino(os_id, area_id, rev_lc_origem, motores):
+def function_generate_dict_motor(os_str, area_str, tag_painel_origem, dict_cabecalho):
     """
-    Função auxiliar para geração de lista do equipamento destino.
-    Equipamentos destino pode ser: motor, painel (stand-alone), transformador ...
+    Função que constroi dicionário com informações dos motores associados aos paineis CCM de maior revisão.
     Args:
-        os_id -> Inteiro e primary-key do código da ordem de serviço. (Int)
-        area_id -> Inteiro que representa tipo de área (sala elétrica, de maquinas, etc). (Inteiro)
-        rev_lc_origem -> String que é o código do painel que alimenta o equipamento de destino. (String)
-        tipo_destino -> String que é o código que representa o equipamento no destino. (String)
+        os_str ⇾ Código da ordem de serviço. (Inteiro)
+        area_str ⇾ Código de qual área. (String)
+        tag_painel_origem ⇾ Tag do motor associado a um painel de alimentação. (String)
+        dict_cabecalho ⇾ Dicionário com as informações de cabeçalho. (Dicionário)
     Returns:
-        lista_destino -> lista de equipamento de um único tipo. (Lista)
-        [ ..., equip n, equip n + 1, ..., equip n-ésimo]
+        dict_info ⇾ Dicionário com as informações de geração para motores (destinos).
+    Obs:
+    ⇾ tb_rev_lc_origem se trata do painel CCM que alimenta o motor. Tal motor é referenciada em tb_rev_lc_destino.
+    ⇾ A referência do que é destino e origem depende do cabo.
     """
+    global folha_cabecalho
+
     try:
-        #Busca todos os motores
-        try:
-            id_origem = TbEquipEletric.objects.get(tb_eq_ele_tag=rev_lc_origem, tb_eq_ele_id_os_p=os_id).pk
-            lista_motores = [celula.tb_eq_ele_tag for celula in TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os_id, tb_eq_ele_tipo='MO')]
-        except Exception as e:
-            print()
-        QsetFiltroCargas = []
-        if motores:
-            id_eqp_destino=[celula.pk for celula in TbEquipEletric.objects.filter(tb_eq_ele_tag__in=lista_motores, tb_eq_ele_id_os_p=os_id)]
-            QsetFiltroCargas = TbLigacao.objects.filter(tb_lig_id_dest_eq_ele=id_origem, tb_lig_id_orig_eq_ele__in=id_eqp_destino)
-            lista_destino = [celula.tb_lig_id_orig_eq_ele.tb_eq_ele_tag for celula in QsetFiltroCargas]
-        else:
-            id_eqp_destino = [celula.pk for celula in TbEquipEletric.objects.filter(tb_eq_ele_tag__in=lista_motores, tb_eq_ele_id_os_p=os_id)]
-            lista_paineis = [celula.pk for celula in TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os_id, tb_eq_ele_tipo='PN')]
-            QsetFiltroCargas = TbLigacao.objects.exclude(tb_lig_id_orig_eq_ele__in=id_eqp_destino)
-            QsetFiltroCargas = QsetFiltroCargas.filter(tb_lig_id_dest_eq_ele=id_origem, tb_lig_id_orig_eq_ele__in=lista_paineis)
-            lista_destino = [celula.tb_lig_id_orig_eq_ele.tb_eq_ele_tag for celula in QsetFiltroCargas]
+        num_folha = folha_cabecalho
+        os_id, area_id = search_id_area_os(os_str, area_str)
+        major_rev = search_major_review(tag_painel_origem, os_id, area_id)
+        list_motores_destiny = function_generate_load_destiny_with_filter(os_str, area_str, tag_painel_origem,[eq_ele_tipo_motor])
+        dict_info = {}
 
-        lista_destino = list(set(lista_destino))
+        for motores_destiny in list_motores_destiny:
+            dict_info[motores_destiny] = {}
+            resposta = aux_gera_dicionario_tipo_partida(os_id, motores_destiny, major_rev)
+            if resposta is not None:
+                dict_info[motores_destiny].update(aux_gera_dicionario_tipo_partida(os_id, motores_destiny, major_rev))
+            else:
+                continue
 
-        return lista_destino
+            dict_acessorios = aux_gera_dicionario_acessorios(os_id, motores_destiny, area_id, major_rev)
+            if dict_acessorios:
+                dict_info[motores_destiny].update(dict_acessorios)
+
+            dict_info[motores_destiny].update(aux_gera_dicionario_bornes(os_id, tag_painel_origem, motores_destiny))
+
+            dict_info[motores_destiny].update(aux_gera_dicionario_legenda_diagrama(os_id, motores_destiny, tag_painel_origem, major_rev, dict_cabecalho))
+
+            dict_cabecalho_resul, num_folha = aux_gera_dicionario_cabecalho(dict_cabecalho, num_folha)
+            dict_info[motores_destiny].update(dict_cabecalho_resul)
+
+            dict_info[motores_destiny].update(aux_gera_dicionario_painel_alimentador(os_id, area_id, tag_painel_origem, motores_destiny, ['ALIMENTAÇÃO MOTORES']))
+        return dict_info
+
     except Exception as e:
         print(e)
 
-# Função que gera dicionário de acessórios do tag_motor.
+def function_painel_with_trafo(os_str, area_str, tag_painel_origem, dict_cabecalho):
+    """
+    Função que processa os destinos que são paineis auxiliares, ou seja, paineis que são destino de transformadores.
+    """
+    global folha_cabecalho
+    num_folha = folha_cabecalho
+    os_id, area_id = search_id_area_os(os_str, area_str)
+    qs_equip_eletric = TbEquipEletric.objects.get(tb_eq_ele_tag=tag_painel_origem, tb_eq_ele_id_os_p=os_id)
+
+    # A query da proxima linha pode parecer confuso porque destino e origem estão nomeados ao contrário.
+    # Origem trata-se do destino: coluna tb_lig_id_orig_eq_ele contém os destinos; o antagônico também é verdade.
+    lista_ligacao_id = [celula.tb_lig_id_orig_eq_ele.pk for celula in TbLigacao.objects.filter(tb_lig_id_dest_eq_ele=qs_equip_eletric)]
+    lista_trafos_aux = [celula.pk for celula in TbEquipEletric.objects.filter(tb_eq_ele_tipo=eq_ele_tipo_trafo, pk__in=lista_ligacao_id)]
+    maior_rev = search_major_review(tag_painel_origem, os_id, area_id)
+    dict_aux = {}
+    for id_trafo_aux in lista_trafos_aux:
+        try:
+            tag_trafo = TbEquipEletric.objects.get(pk=id_trafo_aux).tb_eq_ele_tag
+            tag_painel_destino = TbLigacao.objects.get(tb_lig_id_dest_eq_ele=id_trafo_aux).tb_lig_id_orig_eq_ele.tb_eq_ele_tag
+            dict_aux[tag_painel_destino] = {}
+            dict_aux[tag_painel_destino]['PAINEL_AUX'] = {}
+            dict_aux[tag_painel_destino]['TRAFO_PAINEL'] = {}
+            dict_aux[tag_painel_destino]['TRAFO_PAINEL'].update(aux_formacao_motor(os_id, tag_painel_destino, maior_rev, 'ALIMENTAÇÃO DE PAINÉIS'))
+            dict_aux[tag_painel_destino]['TRAFO_PAINEL'].update(aux_formacao_motor(os_id, tag_trafo, maior_rev, 'ATERRAMENTO'))
+            dict_aux[tag_painel_destino]['PAINEL_AUX'].update(aux_formacao_motor(os_id, tag_trafo, maior_rev, 'ALIMENTAÇÃO DE TRANSFORMADORES'))
+            dict_aux[tag_painel_destino]['PAINEL_AUX'].update({'LIGACAO_OS': function_search_funcao_dest_os(tag_painel_destino, os_id, area_id)})
+
+            dict_aux[tag_painel_destino]['TRAFO_PAINEL'].update(aux_formacao_motor(os_id, tag_painel_destino, maior_rev, 'ATERRAMENTO'))
+            dict_aux[tag_painel_destino]['PAINEL_AUX'].update(aux_gera_dicionario_painel_trafo_aux(os_id, tag_trafo, tag_painel_destino))
+            dict_aux[tag_painel_destino].update(aux_gera_dicionario_painel_origem_tensao_rebaixada(os_id, tag_painel_origem, tag_trafo, 'ALIMENTAÇÃO DE TRANSFORMADORES', maior_rev))
+            dict_aux[tag_painel_destino].update(aux_gera_dicionario_painel_destino_tensao_rebaixada(os_id, tag_painel_destino))
+            dict_cabecalho_resul, num_folha = aux_gera_dicionario_cabecalho(dict_cabecalho, num_folha)
+            dict_aux[tag_painel_destino].update(dict_cabecalho_resul)
+            dict_aux[tag_painel_destino].update(aux_gera_dicionario_bornes(os_id, tag_painel_origem, tag_trafo))
+            dict_aux[tag_painel_destino].update(aux_gera_dicionario_bornes(os_id, tag_trafo, tag_painel_destino))
+
+            tag_do_id_trafo_aux = TbRevisaoListaCabos.objects.get(tb_rev_lc_id=id_trafo_aux).tb_rev_lc_destino
+            dict_aux[tag_painel_destino].update(aux_gera_dicionario_legenda_diagrama(os_id, tag_do_id_trafo_aux, tag_painel_origem, maior_rev, dict_cabecalho))
+        except:
+            continue
+
+    atualiza_folha_cabecalho(num_folha)
+    return dict_aux
+
+# **********************************************************************************************************************
+#                    DIAGRAMA DE INTERLIGAÇÃO (BUSCAS NO DATABASE - db_a1_pro_2) - AUXILIARES
+# **********************************************************************************************************************
+def function_generate_load_destiny_with_filter(os_str, area_str, tag_painel_origem, generate_filter):
+    """
+    Função que gera lista de destinos/cargas para uma origem filtrado por tipo.
+    Tipos → MO, PN, PNA, TR, ...
+    """
+    os_id, area_id = search_id_area_os(os_str, area_str)
+    list_destiny = aux_generate_all_load_destiny(os_id, area_id, tag_painel_origem, True)
+    list_paineis_destiny = filter_type_equip_eletric(os_id, list_destiny, generate_filter)
+    return list_paineis_destiny
+
+def function_info_cabos(tipo_pn, painel_destiny, tag_painel_origem, os_id, major_rev):
+    """
+    REVISAR ESSA FUNÇÃO NO FUTURO.
+    """
+    dict_info_cabos = {}
+    if tipo_pn == 'stand-alone':
+        lista_funcoes = funcao_busca_todas_funcoes_equipamento(tag_painel_origem, painel_destiny, os_id)
+
+        for funcao in lista_funcoes:
+            dict_info_cabos.update(aux_gera_dicionario_pinel_inversor(os_id, major_rev, tag_painel_origem, painel_destiny, funcao))
+
+    if tipo_pn == 'painel-padrao':
+        lista_funcoes = funcao_busca_todas_funcoes_equipamento(tag_painel_origem, painel_destiny, os_id)
+
+        for funcao in lista_funcoes:
+            dict_info_cabos.update(aux_gera_dicionario_painel(os_id, major_rev, tag_painel_origem, painel_destiny, funcao))
+
+    if tipo_pn == 'painel-aux':
+        lista_funcoes = funcao_busca_todas_funcoes_equipamento(tag_painel_origem, painel_destiny, os_id)
+
+        for funcao in lista_funcoes:
+            dict_info_cabos.update(aux_gera_dicionario_painel_aux(os_id, major_rev, tag_painel_origem, painel_destiny, funcao))
+
+    return dict_info_cabos
+
 def aux_gera_dicionario_acessorios(os_id, tag_motor, area_id, maior_rev):
     """
     Função que gera dicionário de acessórios do tag_motor.
@@ -434,7 +279,6 @@ def aux_gera_dicionario_acessorios(os_id, tag_motor, area_id, maior_rev):
         return None
 
 def aux_gera_dicionario_bornes(os_id, tag_origem, tag_destino):
-
 
     id_equip_eletric_origem = TbEquipEletric.objects.get(tb_eq_ele_tag=tag_origem, tb_eq_ele_id_os_p=os_id)
     qs_equip_eletric = TbEquipEletric.objects.filter(tb_eq_ele_tag=tag_destino, tb_eq_ele_id_os_p=os_id)
@@ -495,7 +339,6 @@ def aux_gera_dicionario_bornes(os_id, tag_origem, tag_destino):
         bornes.append(resultado)
     return {'BORNES': bornes}
 
-
 def aux_gera_dicionario_tipo_partida(os_id, tag_motor, maior_rev):
     """
     """
@@ -542,7 +385,6 @@ def aux_gera_dicionario_tipo_partida(os_id, tag_motor, maior_rev):
     except Exception as e:
         pass
 
-# Função que gera o dicionário com legendas do diagrama.
 def aux_gera_dicionario_legenda_diagrama(os_id, tag_destino, rev_lc_origem, maior_rev, cabecalho):
     """
     Função que gera o dicionário com legendas do diagrama.
@@ -638,10 +480,7 @@ def aux_gera_dicionario_pinel_inversor(os_id, maior_rev, tag_painel_origem, tag_
         print(e)
 
 def aux_gera_dicionario_painel_aux(os_id, maior_rev, tag_painel_origem, tag_painel, tipo_destino):
-    """
-    QUESTÃO EM ABERTO!!!!!!!!!!!!!!!!!!
-    Como as fases vão ficar guardadas?
-    """
+
     try:
         dict_painel_inversor = {'PAINEL_AUX': {}}
         qs_revisao_painel = TbRevisaoListaCabos.objects.filter(tb_rev_lc_origem=tag_painel_origem,
@@ -1102,9 +941,9 @@ def aux_acessorios_verificacao(tag_motor, os_id):
             lista_acessorios = [celula.tb_tc_f_nome for celula in qs_tipo_cabo_funcao]
             return lista_acessorios
         else:
-            return None
+            return []
     except:
-        return None
+        return []
 
 def aux_tipo_destino_verificacao(os_id, rev_lc_origem, mais_um_parametro):
     """
@@ -1257,26 +1096,46 @@ def funcao_busca_todas_funcoes_equipamento(tag_origem, tag_painel, id_os):
 
     return lista_funcoes_alim
 
-def encontra_tipo_pn(tag_painel, maior_rev, os_id):
+def function_search_tipo_painel(tag_painel, os_id):
+    """
+    Função que encontra o tipo de painel.
+
+    Tipos:
+        → PAINEL AUXILIAR.
+        → STAND-ALONE.
+        → PAINEL PADRÃO.
+
+    Returns:
+        tipo_painel: Strig que define o tipo de painel. Define a chafe do dicionário que contem os valores dos atributos
+        do bloco no dwg. (STRING)
+
+    Obs:
+        Se para a origem tiver apenas um destino → “Stand”-alone.
+        Se para a origem tiver multiplos destinos de diversos ou so um tipo → CCMs.
+        Se para a origem não tiver nenhum destino → Painel auxiliar (Auxiliar no sentido de que as cargas desse painel
+        nao é trabalho da A1 e sim do fabricante).
+
+    IMPORTANTE: FOI LEVADO EM CONTA QUE PARA OS CASOS QUE SO SE TEM UM DESTINO SEMPRE SERÁ UM MOTOR, OU SEJA, TRATA-SE
+    DE UMA LIGAÇÃO PARA STAND-ALONE. CASO SEJA POSSÍVEL TER APENAS UM CCM COMO DESTINO, A REGRA DEVE SER ATUALIZADA.
+    """
+
     try:
-        #antigo##lista_destinos = [celula.tb_rev_lc_destino for celula in TbRevisaoListaCabos.objects.filter(tb_rev_lc_origem=tag_painel, tb_rev_lc_rev=maior_rev)]
-        id_painel = TbEquipEletric.objects.get(tb_eq_ele_tag=tag_painel, tb_eq_ele_id_os_p=os_id).pk ##revisado
-        lista_destinos = [celula.tb_lig_id_dest_eq_ele.tb_eq_ele_tag for celula in TbLigacao.objects.filter(tb_lig_id_dest_eq_ele=id_painel)] ## revisado
+        qs_equip_eletric = set([celula for celula in TbLigacao.objects.filter(tb_lig_id_dest_eq_ele__tb_eq_ele_tag=tag_painel,
+                                                                              tb_lig_id_dest_eq_ele__tb_eq_ele_id_os_p=os_id,
+                                                                              tb_lig_id_fos__tb_fos_id_fg__tb_fg_tipo=tipo_funcao_alimentacao)])
+        tipo_painel = ''
+        if  len(qs_equip_eletric) == 0:
+            tipo_painel = painel_aux
+        elif len(qs_equip_eletric) == 1:
+            tipo_painel = painel_stand_alone
+        else:
+            tipo_painel = painel_padrao
 
-
-        destinos = list(set(lista_destinos))
-        lista_ids_destino = [celula.pk for celula in TbEquipEletric.objects.filter(tb_eq_ele_tag__in=lista_destinos, tb_eq_ele_id_os_p=os_id)]
-
-        lista_ids_tp = [celula.tb_info_motor_id_tp.pk for celula in TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele__in=lista_ids_destino)]
-        lista_ids_tp_vfd = [celula.tb_tp_tipo for celula in TbTipoPartida.objects.filter(tb_tp_tipo='INVERSOR', tb_tp_id__in=lista_ids_tp)]
-        if len(lista_ids_tp_vfd) == 0:
-            return 'painel-aux'
+        return tipo_painel
     except Exception as e:
-        return 'painel-padrao'
-    if len(lista_destinos) == 1:
-        return 'stand-alone'
-    else:
-        return 'painel-padrao'
+        print(e)
+
+
 
 def busca_eqp_alim(tag_ccm, id_os):
     id_eqp=TbEquipEletric.objects.get(tb_eq_ele_tag=tag_ccm, tb_eq_ele_id_os_p=id_os).pk
@@ -1500,12 +1359,12 @@ def funcao_paineis_tensao_diferente(os, sub_area_nome, rev_lc_origem, dict_cabec
             tag_trafo = TbEquipEletric.objects.get(pk=id_trafo_aux).tb_eq_ele_tag
             tag_painel_destino = TbLigacao.objects.get(tb_lig_id_dest_eq_ele=id_trafo_aux).tb_lig_id_orig_eq_ele.tb_eq_ele_tag
             dict_aux[tag_painel_destino] = {}
-            dict_aux[tag_painel_destino]['PAINEL_TRAFO_COMPARTILHADO'] = {}
+            dict_aux[tag_painel_destino]['PAINEL_AUX'] = {}
             dict_aux[tag_painel_destino]['TRAFO_PAINEL'] = {}
             dict_aux[tag_painel_destino]['TRAFO_PAINEL'].update(aux_formacao_motor(os_id, tag_painel_destino, maior_rev, 'ALIMENTAÇÃO DE PAINÉIS'))
             dict_aux[tag_painel_destino]['TRAFO_PAINEL'].update(aux_formacao_motor(os_id, tag_trafo, maior_rev, 'ATERRAMENTO'))
-            dict_aux[tag_painel_destino]['PAINEL_TRAFO_COMPARTILHADO'].update(aux_formacao_motor(os_id, tag_trafo, maior_rev, 'ALIMENTAÇÃO DE TRANSFORMADORES'))
-            dict_aux[tag_painel_destino]['PAINEL_TRAFO_COMPARTILHADO'].update({'LIGACAO_OS': function_search_funcao_dest_os(tag_painel_destino, os_id, area_id)})
+            dict_aux[tag_painel_destino]['PAINEL_AUX'].update(aux_formacao_motor(os_id, tag_trafo, maior_rev, 'ALIMENTAÇÃO DE TRANSFORMADORES'))
+            dict_aux[tag_painel_destino]['PAINEL_AUX'].update({'LIGACAO_OS': function_search_funcao_dest_os(tag_painel_destino, os_id, area_id)})
             #dict_tipo_partida[equip_partida].update(aux_formacao_motor(os_id, tag_motor, maior_rev, 'ALIMENTAÇÃO MOTORES'))
 
 
@@ -1521,7 +1380,7 @@ def funcao_paineis_tensao_diferente(os, sub_area_nome, rev_lc_origem, dict_cabec
             #dict_aux[tag_painel_destino].update(aux_gera_dicionario_legenda_diagrama(os_id, tag_painel_destino, rev_lc_origem, maior_rev, dict_cabecalho))
             #dict_aux[tag_painel_destino].update(aux_gera_dicionario_painel_alimentador(os_id, area_id, rev_lc_origem, tag_motor, ['ALIMENTAÇÃO MOTORES']))
             dict_aux[tag_painel_destino]['TRAFO_PAINEL'].update(aux_formacao_motor(os_id, tag_painel_destino, maior_rev, 'ATERRAMENTO'))
-            dict_aux[tag_painel_destino]['PAINEL_TRAFO_COMPARTILHADO'].update(aux_gera_dicionario_painel_trafo_aux(os_id, tag_trafo, tag_painel_destino))
+            dict_aux[tag_painel_destino]['PAINEL_AUX'].update(aux_gera_dicionario_painel_trafo_aux(os_id, tag_trafo, tag_painel_destino))
             dict_aux[tag_painel_destino].update(aux_gera_dicionario_painel_origem_tensao_rebaixada(os_id, rev_lc_origem, tag_trafo, 'ALIMENTAÇÃO DE TRANSFORMADORES', maior_rev))
             dict_aux[tag_painel_destino].update(aux_gera_dicionario_painel_destino_tensao_rebaixada(os_id, tag_painel_destino))
             dict_cabecalho_resul, num_folha = aux_gera_dicionario_cabecalho(dict_cabecalho, num_folha)
@@ -1737,18 +1596,26 @@ def encontra_revisao_os_lc(os_id, area_id):
     return maior_rev
 
 def function_take_cabecalho(ordem_servico, id_painel_origem):
-
+    """
+    Função que pega o cabeçalho cadastrado para geração do seu caderno respectivo.
+    """
     os_id = TbOsProjeto.objects.get(tb_os_p_num=ordem_servico).pk
     qs_rev_lista_cabos = TbRevisaoListaCabos.objects.get(tb_rev_lc_id=id_painel_origem).tb_rev_lc_id
     qs_cabecalho = TbCabecalhoDin.objects.get(tb_cabe_din_id_os_p=os_id, tb_cabe_din_id_eq_ele=qs_rev_lista_cabos)
-    dict_cabecalho = {'NUMERO A1': qs_cabecalho.tb_cabe_din_num_a1,
-                      'REVISAO A1': qs_cabecalho.tb_cabe_din_rev_a1,
-                      'NUMERO CLIENTE': qs_cabecalho.tb_cabe_din_num_cliente,
-                      'REVISAO CLIENTE':qs_cabecalho.tb_cabe_din_rev_cliente,
-                      'DESCRICAO DOCUMENTO': qs_cabecalho.tb_cabe_din_desc_doc,
-                      'TIPICO': qs_cabecalho.tb_cabe_din_desc_area,
-                      'DIAGRAMA FUNCIONAL':qs_cabecalho.tb_cabe_din_diag_func}
+
+    if qs_cabecalho:
+        dict_cabecalho = {'NUMERO A1': qs_cabecalho.tb_cabe_din_num_a1,
+                          'REVISAO A1': qs_cabecalho.tb_cabe_din_rev_a1,
+                          'NUMERO CLIENTE': qs_cabecalho.tb_cabe_din_num_cliente,
+                          'REVISAO CLIENTE':qs_cabecalho.tb_cabe_din_rev_cliente,
+                          'DESCRICAO DOCUMENTO': qs_cabecalho.tb_cabe_din_desc_doc,
+                          'TIPICO': qs_cabecalho.tb_cabe_din_desc_area,
+                          'DIAGRAMA FUNCIONAL':qs_cabecalho.tb_cabe_din_diag_func}
+    else:
+        dict_cabecalho = {}
+
     return dict_cabecalho
+
 
 # **********************************************************************************************************************
 #                                TELA DADOS DIAGRAMA DE INTERLIGAÇÃO
@@ -2575,8 +2442,8 @@ def function_search_funcao_dest_os(motor_tag, os, area_id=0):
         lista_ligacao = [celula.tb_lig_id_fos.pk for celula in qs_ligacao]
         qs_funcao_os = TbFuncaoOs.objects.filter(tb_fos_id__in=lista_ligacao)
         lista_funcao_os = [celula.tb_fos_id_fg.pk for celula in qs_funcao_os]
-        qs_funcao_geral = TbFuncaoGeral.objects.filter(tb_fg_id__in=lista_funcao_os)
-        lista_funcao_geral = [celula.tb_fg_nome for celula in qs_funcao_geral]
+        qs_funcao_geral = TbFuncaoGeral.objects.filter(tb_fg_id__in=lista_funcao_os, tb_fg_tipo='ALIMENTACAO')
+        lista_funcao_geral_ali = [celula.tb_fg_nome for celula in qs_funcao_geral]
 
         # ~~~~~~~~ Verifica se há um trafo entre origem e destino.
         rev = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino=motor_tag, tb_rev_lc_id_os=os,tb_rev_lc_id_area=area_id).order_by('-tb_rev_lc_rev').values_list('tb_rev_lc_rev', flat=True).first()
@@ -2587,10 +2454,13 @@ def function_search_funcao_dest_os(motor_tag, os, area_id=0):
         lista_tipo = list(set(lista_tipo))
 
         if lista_tipo[0] in ['TR']:
-            lista_id_fos = [celula.tb_lig_id_fos.pk for celula in TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__in=qs_equip_eletric)]
-            lista_funcao_geral = [celula.tb_fos_id_fg.tb_fg_nome for celula in TbFuncaoOs.objects.filter(tb_fos_id__in=lista_id_fos)] + lista_funcao_geral
 
-        return lista_funcao_geral
+            qs_equip_eletric = TbEquipEletric.objects.filter(tb_eq_ele_tag__in=lista_rev_lc_origem, tb_eq_ele_id_os_p=os, tb_eq_ele_tipo='TR')
+            lista_id_fos = [celula.tb_lig_id_fos.pk for celula in TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__in=qs_equip_eletric)]
+            lista_fos = [celula.tb_fos_id_fg.pk for celula in TbFuncaoOs.objects.filter(tb_fos_id__in=lista_id_fos)]
+            lista_funcao_geral_fg = [celula.tb_fg_nome for celula in TbFuncaoGeral.objects.filter(tb_fg_id__in=lista_fos, tb_fg_tipo='ALIMENTACAO')]
+            lista_funcao_geral_ali = [f'{lista_funcao_geral_ali[0]} + {lista_funcao_geral_fg[0]}']
+        return lista_funcao_geral_ali
     except Exception as e:
         print(e)
 
@@ -2628,80 +2498,6 @@ def function_save_coord_din_geral(qs_verify, x_capa, y_capa):
     TbTempletesGeralDiOsCoordenadas(tb_temp_geral_di_os_coord_di_temp_geral_di_os=qs_verify,
                                     tb_temp_geral_di_os_coord_id_x=x_capa,
                                     tb_temp_geral_di_os_coord_id_y=y_capa).save()
-
-
-
-
-
-# **********************************************************************************************************************
-#                                                    PROTÓTIPOS
-# **********************************************************************************************************************
-# Função que gera dicionário com as informações para o preenchimento DWG para MOTORES.
-def funcao_gera_dicionario_motores_v2(os_p_num, sub_area_nome, rev_lc_origem, dict_cabecalho):
-    """
-    Função que constroi dicionário com informações dos motores associados aos paineis CCM de maior revisão.
-    Args:
-        os_p_num -> Código da ordem de serviço. (Inteiro)
-        sub_area_nome -> Código de qual área. (String)
-        rev_lc_origem -> Tag do motor associado a um painel de alimentação. (String)
-        dict_cabecalho -> Dicionário com as informações de cabeçalho. (Dicionário)
-    Returns:
-        ?
-
-    Observações:
-    -> tb_rev_lc_origem se trata do painel CCM que alimenta o motor. Tal motor é referenciada em tb_rev_lc_destino.
-    -> A referência do que é destino e origem depende do cabo.
-    """
-    # **********************************************************
-    # MOTORES
-    # **********************************************************
-    global folha_cabecalho, log_error_motores
-    try:
-
-        os_id = funcao_puxa_id_os(os_p_num)
-        area_id = TbArea.objects.get(tb_area_id_os_p=os_id, tb_area_nome=sub_area_nome).pk
-
-        num_folha = folha_cabecalho
-        maior_rev = encontra_revisao(rev_lc_origem, os_id, area_id)
-
-        lista_func = [
-            lambda : aux_gera_dicionario_tipo_partida(os_id, tag_motor, maior_rev), # DICIONÁRIO TIPO PARTIDA.
-            lambda : aux_gera_dicionario_acessorios(os_id, tag_motor, area_id, maior_rev), # DICIONÁRIO ACESSÓRIOS.
-            lambda : aux_gera_dicionario_bornes(os_id, rev_lc_origem, tag_motor), # DICIONÁRIO BORNES.
-            lambda : aux_gera_dicionario_legenda_diagrama(os_id, tag_motor, rev_lc_origem, maior_rev, dict_cabecalho), # DICIONÁRIO LEGENDA DIAGRAMA.
-            lambda : aux_gera_dicionario_painel_alimentador(os_id, area_id, rev_lc_origem, tag_motor, ['ALIMENTAÇÃO MOTORES']) # DICIONÁRIO PAINEL ALIMENTADOR.
-        ]
-
-        # BUSCA INFO MOTORES E VERIFICA SE EXISTE ERRO:
-        dict_info = {}
-        lista_motores = aux_gera_lista_equip_destino(os_id, area_id, rev_lc_origem, True)
-        for tag_motor in lista_motores:
-            erro = False
-            dict_info[tag_motor] = {}
-
-            for func in lista_func:
-                try:
-                    response = func()
-                    if isinstance(response, tuple):
-                        # Se for a função do cabeçalho que retorna dois valores
-                        dict_cabecalho_resul, num_folha = response
-                        dict_info[tag_motor].update(dict_cabecalho_resul)
-                    elif response:
-                        dict_info[tag_motor].update(response)
-                except:
-                    erro = True
-                    continue
-
-            if erro:
-                log_error_motores['MOTORES'].append(f'Erro no dicionário do motor {tag_motor}')
-
-            atualiza_folha_cabecalho(num_folha)
-
-        return dict_info
-
-    except Exception as e:
-        print(e)
-
 
 # Função que atualiza a tabela tb_diagrama_interligacao_acessorios com as informações do SETUP de acessórios.
 def funcao_update_info_acessorio(request_update_acessorio):
@@ -2800,6 +2596,57 @@ def funcao_salva_dwg_acessorio(dwg_acessorio, way_template_acessorio):
     Posteriormente pode ser adicionado em qualquer OS para geração do diagrama de interligação.
     """
     move(dwg_acessorio, way_template_acessorio)
+
+
+
+
+def function_catch_dwg_capa_indice_logoa1_logocliente():
+
+    pass
+
+
+
+
+
+# **********************************************************************************************************************
+#                                              FUNÇÕES ATÔMICAS DO MÓDULO
+# **********************************************************************************************************************
+
+def aux_generate_all_load_destiny(os_id, area_id, tag_painel_origem, ligacao=False):
+    """
+    Função que gera lista de destinos/cargas com ou sem ligações.
+    """
+    list_tag_destiny = set([celula.tb_rev_lc_destino for celula in TbRevisaoListaCabos.objects.filter(tb_rev_lc_origem=tag_painel_origem, tb_rev_lc_id_area=area_id)])
+    list_tuple_equip_id = [(celula.pk, celula.tb_eq_ele_tag) for celula in TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os_id, tb_eq_ele_tag__in=list_tag_destiny)]
+
+    if ligacao:
+        list_tag_destiny = search_ligacao_os(list_tuple_equip_id)
+
+    return list_tag_destiny
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

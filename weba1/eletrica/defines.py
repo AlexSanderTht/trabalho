@@ -70,7 +70,7 @@ key_gav = 'gav'
 
 ######################################################################################################################
 
-############################### colunas criadas para auxilio na importação ##########################################
+############################### colunas criadas para auxílio na importação ##########################################
 column_aux_import_tipo_funcao = 'tipo_funcao'
 column_aux_import_tipo_alimentacao = 'tipo_alimentacao'
 column_aux_import_funcao_os = 'funcao_os'

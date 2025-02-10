@@ -42,10 +42,12 @@
                 <nav>
                     <div class="nav nav-tabs" id="nav-tab" role="tablist">
 
+                        <a class="nav-item nav-link" id="nav-inicio-tab" data-toggle="tab" href="#nav-inicio" role="tab" aria-controls="nav-inicio" aria-selected="false">
+                            <i class="fa-solid fa-bolt pr-3"></i>Início
+                        </a>
                         <a class="nav-item nav-link" id="nav-cabecalho-tab" data-toggle="tab" href="#nav-cabecalho" role="tab" aria-controls="nav-cabecalho" aria-selected="false">
                             <i class="fa-solid fa-bolt pr-3"></i>Cabeçalhos
                         </a>
-
                         <a class="nav-item nav-link" id="nav-acess-tab" data-toggle="tab" href="#nav-acess" role="tab" aria-controls="nav-acess" aria-selected="false">
                             <i class="fa-solid fa-bolt pr-3"></i>Acessórios
                         </a>
@@ -55,7 +57,6 @@
                         <a class="nav-item nav-link" id="nav-equip-tab" data-toggle="tab" href="#nav-equip" role="tab" aria-controls="nav-equip" aria-selected="false">
                             <i class="fa-solid fa-bolt pr-3"></i>Equipamentos
                         </a>
-
                         <a class="nav-item nav-link" id="nav-bornes-tab" data-toggle="tab" href="#nav-bornes" role="tab" aria-controls="nav-bornes" aria-selected="false">
                             <i class="fa-solid fa-bolt pr-3"></i>Bornes
                         </a>
@@ -96,6 +97,29 @@
     <div class="tab-content" id="nav-tabContent">
 
 
+    <!-------------------- INICIO CORPO ABA INICIO ----------------------------------------------------------------------------->
+    <div class="tab-pane fade" id="nav-inicio" role="tabpanel" aria-labelledby="nav-inicio-tab">
+
+
+        <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO CAMPO EDITAVEL -------------------->
+        <div class="container d-flex flex-column align-items-center mt-4">
+        <div class="card shadow p-3" style="width: 50%;">
+            <div class="card-body">
+                <h5 class="card-title text-center">Anotações</h5>
+                <div id="campo-anotacoes" class="border rounded p-2" contenteditable="false" style="min-height: 60px; width: 100%; outline: none;">
+                    Clique em "Editar" para adicionar suas anotações...
+                </div>
+                 <button id="btn-editar" class="btn btn-primary position-absolute" style="bottom: 6px; right: 10px; padding: 2px 14px; font-size: 11px;">Editar</button>
+            </div>
+        </div>
+        </div>
+       </div> <!-------------------- FIM CAMPO EDITAVEL -------------------->
+
+    </div>
+    <!-------------------- FIM CORPO ABA INICIO ------------------------------------------------------------------------------->
+
+
+
 
 
 
@@ -126,6 +150,7 @@
                 </select>
             </div>
         </div>
+
     </div>
     <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-1 mx-2 d-flex justify-content-center align-items-center" style="width: 25%; height: 80px;">
         <button type="button" class="btn btn-success w-50" onclick="SalvarCabecalhoPainel()">Salvar</button>
@@ -848,7 +873,7 @@
 
             <div class="col-12 text-center">
              <label class="objte col-lg-12 col-form-label" for="sinais-nome-os">
-                <h5> Capa </h5>
+                <h5> Logo Cliente </h5>
             </label>
             </div>
 
@@ -917,6 +942,24 @@
 <script>
     debugger;
     $('#exampleModal').on('hidden.bs.modal', function () {});
+</script>
+
+<script>
+    document.getElementById("btn-editar").addEventListener("click", function () {
+        let campo = document.getElementById("campo-anotacoes");
+        let botao = document.getElementById("btn-editar");
+
+        if (campo.contentEditable === "true") {
+            campo.contentEditable = "false";
+            botao.textContent = "Editar";
+            campo.classList.remove("border-primary");
+        } else {
+            campo.contentEditable = "true";
+            campo.focus();
+            botao.textContent = "Salvar";
+            campo.classList.add("border-primary");
+        }
+    });
 </script>
 
 <style>
