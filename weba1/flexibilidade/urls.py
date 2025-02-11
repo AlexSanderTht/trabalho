@@ -91,6 +91,7 @@ route3.register('IdentificadorAtividadeFlex', P2IdentificadorAtividadeFlex, 'Ide
 route3.register('StatusAtividadeFlex', P2StatusAtividadeFlex, 'StatusAtividadeFlex')
 route3.register('AtividadesFlex', P2AtividadesFlex, 'AtividadesFlex')
 route3.register('AtividadesFlexControlOS', P2AtividadesFlexControlOS, 'AtividadesFlexControlOS')
+route3.register('AtividadesFlexDash', P2AtividadesFlexDash, 'AtividadesFlexDash')
 route3.register('ArquivosAtividadeFlex', P2ArquivosAtividadeFlex, 'ArquivosAtividadeFlex')
 route3.register('AtividadeFlexHourPerson', P2AtividadeFlexHourPerson, 'AtividadeFlexHourPerson')
 route3.register('AtividadeFlexVinculoPorAtividade', P2AtividadeFlexVinculoPorAtividade, 'AtividadeFlexVinculoPorAtividade')
