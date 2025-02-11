@@ -13,7 +13,7 @@ from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 from .tipicos import copy_block
 
-def cadastrar_tipicos(dict_request):
+def cadastrar_tipicos(dict_request, osnum):
     lista_tipicos = []
     lista_completa_acessorios = []
     codigo_tipico = dict_request['codigo_tip']
@@ -43,6 +43,16 @@ def cadastrar_tipicos(dict_request):
             mensagem_erros.append(mensagem_erro)
     for motor in dict_request['motores']:
         try:
+            try:
+                infra = confere_tipo_infra_carga(osnum, motor)
+                if infra == 'LEITO' and codigo_tipico[3] in ['B', 'F', 'P']:
+                    mensagem_erros.append(f'{motor} não está configurado como leito na Lista de Cabos\n')
+                    continue
+                if infra == 'ELETRODUTO' and codigo_tipico[3] in ['S', 'L']:
+                    mensagem_erros.append(f'{motor} não está configurado como leito na Lista de Cabos\n')
+                    continue
+            except Exception as e:
+                pass
             lista_caracteres = []
 
             tipico_acessorios = []
@@ -296,7 +306,7 @@ def gera_caderno_tipicos(self, id_doc, file_capa, file_logo, debug=False):
     ####### CAPA ######
     try:
         nome_arquivo = TbDocumentosDetalhesTipicos.objects.get(pk=id_doc).tb_doc_dt_num_cliente
-        nome_capa = str(nome_arquivo) + ' - F1'
+        nome_capa = str(nome_arquivo) + ' - F01'
         new_path_capa = copy_block(file_capa, nome_capa + '.dwg', path_to_copy)
     except:
         pass
@@ -529,3 +539,81 @@ def funcao_gera_dwg_materiais_planta(self, dict_request, debug=False):
     if not debug:
         progress.set_progress(3, 3, 'Concluído!')
     return zip_path(path_to_copy)
+
+
+
+def confere_tipo_infra_carga(os, motor):
+    os_id = TbOsProjeto.objects.get(tb_os_p_num=os).pk
+    id_eqp = TbEquipEletric.objects.get(tb_eq_ele_tag=motor, tb_eq_ele_id_os_p=os_id).pk
+    lista_ids_fg = [celula.pk for celula in TbFuncaoGeral.objects.filter(tb_fg_tipo='ALIMENTACAO')]
+    lista_ids_fos = [celula.pk for celula in TbFuncaoOs.objects.filter(tb_fos_id_os=os_id, tb_fos_id_fg__in=lista_ids_fg)]
+    id_ligacao = TbLigacao.objects.get(tb_lig_id_orig_eq_ele=id_eqp, tb_lig_id_fos__in=lista_ids_fos).pk
+    id_lc = TbListaCabos.objects.get(tb_lista_cabos_id_lig=id_ligacao).pk
+    QsTipoInfra = TbListaCabosTags.objects.filter(tb_lc_tags_id_lc=id_lc).first()
+    if QsTipoInfra.tb_lc_tags_tipo_select == 1:
+        tipo_instalacao = QsTipoInfra.tb_lc_tags_tipo_instalacao_manual
+    else:
+        tipo_instalacao = QsTipoInfra.tb_lc_tags_tipo_instalacao
+    return tipo_instalacao
+
+
+
+def busca_comprimento(caractere_diametro, osnum):
+    os_id = TbOsProjeto.objects.get(tb_os_p_num=osnum).pk
+    lista_eqps = [celula.pk for celula in TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os_id)]
+    lista_erros = list()
+    ################### BUSCA DIAMETROS ELETRODUTOS EM EQUIPAMENTOS #########
+    QsCadastrados = TbTipicosForcaEquipamentos.objects.filter(tb_equipamento_tip_eq__in = lista_eqps)
+    soma_comprimento = 0
+
+    for cadastro in QsCadastrados:
+        codigo = cadastro.tb_equipamento_tip_cod
+        if codigo[6] == caractere_diametro:
+            eqp_tag = cadastro.tb_equipamento_tip_eq.tb_eq_ele_tag
+            id_eqp = cadastro.tb_equipamento_tip_eq.pk
+            soma_comprimento, lista_erros = atualiza_comprimento(os_id, id_eqp, eqp_tag, soma_comprimento, lista_erros, 'ALIMENTACAO')
+
+    ############# BUSCA COMPRIMENTO DE ELETRODUTOS EM ACESSORIOS ########
+    lista_acess_cadastrados = [celula.pk for celula in TbAcessorioEqp.objects.filter(tb_ace_eqp_id_eqp__in=lista_eqps)]
+    QsAcessCadastrados = TbTipicosForcaAcessequips.objects.filter(tb_acessequips_tip_acess__in = lista_acess_cadastrados)
+    for cadastro in QsAcessCadastrados:
+        codigo = cadastro.tb_acessequips_tip_cod
+        if codigo[6] == caractere_diametro:
+            eqp_tag = cadastro.tb_acessequips_tip_acess.tb_ace_eqp_id_eqp.tb_eq_ele_tag
+            id_eqp = cadastro.tb_acessequips_tip_acess.tb_ace_eqp_id_eqp.pk
+            soma_comprimento, lista_erros = atualiza_comprimento(os_id, id_eqp, eqp_tag, soma_comprimento, lista_erros, 'ACESSORIO')
+    return soma_comprimento, lista_erros
+
+
+def atualiza_comprimento(os_id, id_eqp, eqp_tag, soma_comprimento, lista_erros, tipo_funcao):
+    fg_ids = [celula.pk for celula in TbFuncaoGeral.objects.filter(tb_fg_tipo=tipo_funcao)]
+    fos_ids = [celula.pk for celula in TbFuncaoOs.objects.filter(tb_fos_id_fg__in=fg_ids, tb_fos_id_os=os_id)]
+    QsLigacao = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=id_eqp, tb_lig_id_fos__in=fos_ids)
+    for RegLig in QsLigacao:
+        id_ligacao = RegLig.pk
+        id_lc = TbListaCabos.objects.get(tb_lista_cabos_id_lig=id_ligacao).pk
+        QsTagsLc = TbListaCabosTags.objects.filter(tb_lc_tags_id_lc=id_lc).first()
+        if QsTagsLc.tb_lc_tags_tipo_select == 1:
+            tipo_instalacao = QsTagsLc.tb_lc_tags_tipo_instalacao_manual
+        else:
+            tipo_instalacao = QsTagsLc.tb_lc_tags_tipo_instalacao
+        if tipo_instalacao == 'ELETRODUTO':
+            QsRota = TbRota.objects.filter(tb_rota_id_lig=id_ligacao)
+            if QsRota.exists():
+                QsRota = QsRota.first()
+                check = QsRota.tb_rota_comp_elet_check
+                if QsRota.tb_rota_comp_elet_check == 1:
+                    comprimento_infra_cadastro = QsRota.tb_rota_comp_elet_manual
+                else:
+                    comprimento_infra_cadastro = QsRota.tb_rota_comp_elet
+                if comprimento_infra_cadastro == '':
+                    lista_erros.append(
+                        f'{eqp_tag} - Comprimento de eletroduto não cadastrado para este motor\n')
+                    return soma_comprimento, lista_erros
+                comprimento_infra_cadastro = float(comprimento_infra_cadastro)
+                soma_comprimento = soma_comprimento + comprimento_infra_cadastro
+            else:
+                lista_erros.append(
+                    f'{eqp_tag} - {tipo_funcao} - Comprimento de eletroduto não cadastrado para este motor\n')
+                return soma_comprimento, lista_erros
+    return soma_comprimento, lista_erros

@@ -1912,8 +1912,9 @@ def funcao_exibe_tipico_acessorio(tag_motores, ordem_servico, tipico):
     lista_resultante = []
     lista_pivo = []
     for i in range(len(lista_eletr_id)):
-        lista_pivo.append(lista_furacao_id[i])
         lista_pivo.append(lista_eletr_id[i])
+        lista_pivo.append(lista_furacao_id[i])
+
         lista_resultante.append(lista_pivo)
         lista_pivo = []
 
@@ -1930,11 +1931,11 @@ def funcao_exibe_tipico_acessorio(tag_motores, ordem_servico, tipico):
     lista_tipicos = []
     for item in lista_diams:
         tipico_set = tipico
-        tipico_set = tipico_set[:6] + item[0] + tipico_set[6 + 1:]
+        tipico_set = tipico_set[:6] + item[1] + tipico_set[6 + 1:]
         if tipico_set[8] == 'F':
             tipico_set = tipico_set[:9] + '0' + tipico_set[9 + 1:]
         else:
-            tipico_set = tipico_set[:9] + item[1] + tipico_set[9 + 1:]
+            tipico_set = tipico_set[:9] + item[0] + tipico_set[9 + 1:]
         lista_tipicos.append(tipico_set)
 
     dict = {}
@@ -3354,7 +3355,7 @@ def funcao_cad_processa_dwg_motor(id_doc, path_to_copy, file_logo, folha, indice
                     caminho = TbGtFilesForca.objects.filter(tb_gfsf_nome=file).first().tb_gfsf_dir_dwg
                     acad_obj.Documents.Open(caminho)
                     sleep(2)
-                    caminho_final = path_to_copy + '\\' + nome_arquivo + ' - F' + str(folha)
+                    caminho_final = path_to_copy + '\\' + nome_arquivo + ' - F0' + str(folha)
 
                     for i in range(len(lista_cabecalhos_motores)):
                         if codigo_motor in lista_cabecalhos_motores[i]['Titulo_tipico']['CODIGO']:
@@ -3444,7 +3445,7 @@ def funcao_cad_processa_dwg_acessorios(id_doc, path_to_copy, file_logo, folha, i
                     acad_obj.Documents.Open(caminho)
                     sleep(2)
                     #caminho_final = path_to_copy + '\\' + nome_arquivo + ' - F' + str(folhas_anteriores + nova_folha)
-                    caminho_final = path_to_copy + '\\' + nome_arquivo + ' - F' + str(folha)
+                    caminho_final = path_to_copy + '\\' + nome_arquivo + ' - F0' + str(folha)
                     funcao_insere_logos(acad_obj, file_logo, caminho)
                     for i in range(len(lista_cabecalhos)):
                         if codigo_acessorio in lista_cabecalhos[i]['Titulo_tipico']['CODIGO']:
@@ -3514,7 +3515,7 @@ def funcao_cad_processa_dwg_derivacoes(id_doc, path_to_copy, file_logo, folha, i
                 funcao_aux_inserir_dados_autocad(acad_obj, {'Formato': lista_cabecalho_tipicos[codigo]['Formato']})
 
                 funcao_insere_linha_tabela(acad_obj, caminho, dict_geracao_tabela[codigo])
-                caminho_final = path_to_copy + '\\' + nome_arquivo + ' - F' + str(folha)
+                caminho_final = path_to_copy + '\\' + nome_arquivo + ' - F0' + str(folha)
                 indice_lista = funcao_add_a1_armazenar_dados_indice(indice_lista, acad_obj)
 
                 acad_obj.ActiveDocument.SaveAs(caminho_final)
@@ -3572,7 +3573,7 @@ def funcao_cad_processa_dwg_pela_planta(id_doc, path_to_copy, file_logo, folha, 
                     funcao_aux_inserir_dados_autocad(acad,
                                                      {'Titulo_tipico': dict_geracao[sup]['Titulo_tipico']})
                     funcao_aux_inserir_dados_autocad(acad, {'Formato': dict_geracao[sup]['Formato']})
-                    caminho_final = path_to_copy + '\\' + nome_arquivo + ' - F' + str(dict_geracao[sup]['Titulo_tipico']['FOLHA'])
+                    caminho_final = path_to_copy + '\\' + nome_arquivo + ' - F0' + str(dict_geracao[sup]['Titulo_tipico']['FOLHA'])
                     indice_lista = funcao_add_a1_armazenar_dados_indice(indice_lista, acad)
                     acad.ActiveDocument.SaveAs(caminho_final)
                     sleep(1)
@@ -3646,7 +3647,7 @@ def funcao_cad_processa_dwg_indices(id_doc, path_to_copy, file_logo, indice_list
 
             indice_lista = funcao_add_a1_armazenar_dados_indice(indice_lista, acad)
             nome_arquivo = TbDocumentosDetalhesTipicos.objects.get(pk=id_doc).tb_doc_dt_num_cliente
-            caminho_final = path_to_copy + '\\' + nome_arquivo + ' - F3'
+            caminho_final = path_to_copy + '\\' + nome_arquivo + ' - F03'
             acad.ActiveDocument.SaveAs(caminho_final)
             sleep(1)
             acad.ActiveDocument.Close()
@@ -3708,7 +3709,7 @@ def funcao_cad_processa_dwg_indices(id_doc, path_to_copy, file_logo, indice_list
                                                     'Titulo_tipico': {'REVISAO': 0,
                                                                       'DESCRICAO_2': 'ÍNDICE',
                                                                       'FOLHA': 2, 'CODIGO': '-'}})
-            caminho_final = path_to_copy + '\\' + nome_arquivo + ' - F2'
+            caminho_final = path_to_copy + '\\' + nome_arquivo + ' - F02'
             acad.ActiveDocument.SaveAs(caminho_final)
             sleep(1)
             acad.ActiveDocument.Close()

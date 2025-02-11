@@ -51,7 +51,7 @@ from openpyxl.utils.dataframe import dataframe_to_rows
 from openpyxl.worksheet.datavalidation import DataValidation
 from django.forms.models import model_to_dict
 from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisão_do_plano, consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte
-from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessorios, gera_caderno_tipicos, funcao_salva_materiais, cadastrar_tipicos_suportes, funcao_gera_dwg_materiais_planta
+from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessorios, gera_caderno_tipicos, funcao_salva_materiais, cadastrar_tipicos_suportes, funcao_gera_dwg_materiais_planta, busca_comprimento
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev, export_rotas_padrao_a1pro, export_rotas_padrao_e3d
 from eletrica.add_classificacao_dte import funcao_exibe_diametros_e_acessorios, funcao_pesquisa_infos_acessorios, funcao_exibe_cadastrados, funcao_exibe_acessorios, funcao_retorna_diametros_eletroduto, funcao_exibe_diacabo_carcada_desc, funcao_cria_info_area_motores, funcao_exibe_tag_acess, funcao_exibe_tipicos_motores, funcao_gerar_indice
@@ -2952,9 +2952,10 @@ class CadastrarTipicosForca(View):
     def post(self, request):
         #import eletrica.tipicos_forca
         dict_request = json.loads(request.POST.get('new_item'))
+        osnum = request.POST.get('OSA1PRO')
         #message = eletrica.tipicos_forca.cadastrar_tipicos(dict_request)
         if dict_request['tipo_tip'] == 'equipamento':
-            message = cadastrar_tipicos(dict_request)
+            message = cadastrar_tipicos(dict_request, osnum)
         if dict_request['tipo_tip'] == 'acessorios':
             message = cadastrar_tipicos_acessorios(dict_request)
         if dict_request['tipo_tip'] == 'suportes':
@@ -3476,7 +3477,7 @@ class DwgsFixacaoInfraTipicosForca(View):
         fixacao_infra_forca = [{'id_template':celula.pk, 'nome_template': celula.tb_gfsf_nome} for celula in TbGtFilesForca.objects.filter(tb_gfsf_tipo='FIXACAO')]
         eqps_id = [celula.pk for celula in TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os_id)]
         codigos = [celula.tb_equipamento_tip_cod for celula in TbTipicosForcaEquipamentos.objects.filter(tb_equipamento_tip_eq__in=eqps_id)]
-        acessorios_id = [celula.pk for celula in TbAcessorioEqp.objects.filter(tb_ace_eqp_id_eqp__in=eqps_id, tb_ace_eqp_id_acess_os=os_id)]
+        acessorios_id = [celula.pk for celula in TbAcessorioEqp.objects.filter(tb_ace_eqp_id_eqp__in=eqps_id)]
         codigos_acessorios = [celula.tb_acessequips_tip_cod for celula in TbTipicosForcaAcessequips.objects.filter(tb_acessequips_tip_acess__in=acessorios_id)]
         codigos = codigos + codigos_acessorios
         lista_diametros = []
@@ -3494,6 +3495,7 @@ class DwgsFixacaoInfraTipicosForca(View):
 class CadastroFixacaoInfraTipicosForca(View):
     def get(self, request):
         diametro_selecionado = request.GET['DIAMETRO SELECIONADO']
+        osnum = request.GET['OSA1PRO']
         caractere_diametro = TbTipicosForcaDiameterEletroduct.objects.get(tb_diameter_tip_desc=diametro_selecionado).tb_diameter_tip_identify
         arquivos = [celula.tb_gfsf_nome for celula in TbGtFilesForca.objects.filter(tb_gfsf_tipo='FIXACAO')]
         lista_tipicos_fixacao = []
@@ -3501,7 +3503,10 @@ class CadastroFixacaoInfraTipicosForca(View):
             if file[8] == caractere_diametro:
                 id_file = TbGtFilesForca.objects.get(tb_gfsf_nome=file, tb_gfsf_tipo="FIXACAO").pk
                 lista_tipicos_fixacao.append({'id_template': id_file, 'nome_template': file})
-        return JsonResponse({'lista_tipicos_fixacao': lista_tipicos_fixacao})
+        comprimento, lista_erros = busca_comprimento(caractere_diametro, osnum)
+        if len(lista_erros) != 0:
+            return JsonResponse({'lista_tipicos_fixacao': lista_tipicos_fixacao, 'comprimento': '', 'erros': lista_erros})
+        return JsonResponse({'lista_tipicos_fixacao': lista_tipicos_fixacao, 'comprimento': comprimento, 'erros': []})
 
     def post(self, request):
         dict_request = loads(request.POST.get('dict_request'))
