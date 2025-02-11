@@ -1578,12 +1578,14 @@ def register_acess_in_eqp(list_id_acess, Equip: TbEquipEletric):
     param: Equip -> Objeto de TbEquipEletric
     return: None
     """
+    list_id_acess_alter = [int(i) for i in list_id_acess]
     search_acess_in_equip = TbAcessorioEqp.objects.filter(tb_ace_eqp_id_eqp=Equip)
     IdsAcessEqpDb = [obj_acess_eqp.tb_ace_eqp_id_acess_os.pk for obj_acess_eqp in search_acess_in_equip]
     for id_acess in IdsAcessEqpDb:
-        if id_acess in list_id_acess:
-            position_in_list_id_acess = list_id_acess.index(id_acess)
-            del list_id_acess[position_in_list_id_acess]
+        if id_acess not in list_id_acess_alter:
+            ListObjAcessEqp = TbAcessorioEqp.objects.filter(tb_ace_eqp_id_eqp=Equip, tb_ace_eqp_id_acess_os__tb_acess_os_id=id_acess)
+            for ObjAcessEqp in ListObjAcessEqp:
+                ObjAcessEqp.delete()
         else:
             # remove elemento da lista list_id_acess e tbm remove do banco
             continue
@@ -1599,8 +1601,8 @@ def register_acess_in_eqp(list_id_acess, Equip: TbEquipEletric):
         for id_acess_register in list_id_acess:
             ObjAcess = TbAcessoriosOs.objects.get(pk=id_acess_register)
 
-            RegisterAcessEquip = TbAcessorioEqp.objects.update_or_create(tb_ace_eqp_id_eqp=Equip, tb_ace_eqp_id_acess_os=ObjAcess)
-            RegisterAcessEquip.save()
+            RegisterAcessEquip, status = TbAcessorioEqp.objects.update_or_create(tb_ace_eqp_id_eqp=Equip, tb_ace_eqp_id_acess_os=ObjAcess)
+            # RegisterAcessEquip.save()
 
 
 def insert_or_update_equip(Equip, Motor, NumOs, tipo):
