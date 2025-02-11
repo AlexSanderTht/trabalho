@@ -1532,7 +1532,8 @@ class InfoCabosInLigListCabos(View):
             ObjRotaPdms.tb_rota_dist_manual_checked = dist_manual_checked
             ObjRotaPdms.tb_rota_comp_elet_check = checkbox_comp_elet
         else:
-            ObjRotaPdms = TbRota(tb_rota_id_lig=ObjLig, tb_rota_rota=rota, tb_rota_dist_manual=dist_manual,
+            ObjRotaPdms = TbRota(tb_rota_id_lig=ObjLig, tb_rota_circuito=tag_cabo,
+                                 tb_rota_rota=rota, tb_rota_dist_manual=dist_manual,
                                  tb_rota_dist_manual_checked=dist_manual_checked,
                                  tb_rota_comp_elet_manual=dist_comp_elet_manual,
                                  tb_rota_comp_elet_check=checkbox_comp_elet,
