@@ -1586,6 +1586,10 @@ def register_acess_in_eqp(list_id_acess, Equip: TbEquipEletric):
             ListObjAcessEqp = TbAcessorioEqp.objects.filter(tb_ace_eqp_id_eqp=Equip, tb_ace_eqp_id_acess_os__tb_acess_os_id=id_acess)
             for ObjAcessEqp in ListObjAcessEqp:
                 ObjAcessEqp.delete()
+
+            ListSearchAcessLig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=Equip, tb_lig_id_acess_os__tb_acess_os_id=id_acess)
+            for SearchAcessLig in ListSearchAcessLig:
+                SearchAcessLig.delete()
         else:
             # remove elemento da lista list_id_acess e tbm remove do banco
             continue

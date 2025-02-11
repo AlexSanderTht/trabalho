@@ -1388,7 +1388,7 @@ class TbTipicosForcaAcessdiams(models.Model):
 class TbTipicosForcaAcessequips(models.Model):
     tb_acessequips_tip_id = models.AutoField(primary_key=True)
     tb_acessequips_tip_cod = models.CharField(max_length=30)
-    tb_acessequips_tip_acess = models.ForeignKey(TbAcessorioEqp, models.DO_NOTHING)
+    tb_acessequips_tip_acess = models.ForeignKey(TbAcessorioEqp, models.CASCADE)
 
     class Meta:
         managed = False
