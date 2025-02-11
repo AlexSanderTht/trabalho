@@ -2,9 +2,149 @@
 {% load static %}
 {% block head %}
 <title>PDF ChatBot</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
 {% endblock %}
 {% block main %}
+<style>
+    .containerBot {
+        background-color: white;
+        box-shadow: #D5D5D5 0 0 17px 3px;
+        border-radius: 25px;
+        width: 1110px;
+    }
+
+    .divBot {
+        padding: 60px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .input {
+        display: flex;
+        justify-content: space-evenly;
+        align-content: center;
+    }
+
+    .areatexto {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .areatexto h2 {
+        text-align: center;
+    }
+
+    .searchAndResume {
+        display: flex;
+        align-items: center;
+        justify-content: space-evenly;
+    }
+
+    .resumo {
+        display: flex;
+        height: 50px;
+        width: 230px;
+        justify-content: space-between;
+        align-content: center;
+    }
+
+    .wave-container {
+        background-image: url('data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBzdGFuZGFsb25lPSJubyI/Pg0KPHN2ZyB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgaWQ9IndhdmUiIHN0eWxlPSJ0cmFuc2Zvcm06cm90YXRlKDBkZWcpOyB0cmFuc2l0aW9uOiAwLjNzIiB2aWV3Qm94PSIwIDAgMTQ0MCAxMzAiIHZlcnNpb249IjEuMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9InN3LWdyYWRpZW50LTAiIHgxPSIwIiB4Mj0iMCIgeTE9IjEiIHkyPSIwIj48c3RvcCBzdG9wLWNvbG9yPSJyZ2JhKDI0MywgMTA2LCA2MiwgMSkiIG9mZnNldD0iMCUiLz48c3RvcCBzdG9wLWNvbG9yPSJyZ2JhKDI1NSwgMTc5LCAxMSwgMSkiIG9mZnNldD0iMTAwJSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxwYXRoIHN0eWxlPSJ0cmFuc2Zvcm06dHJhbnNsYXRlKDAsIDBweCk7IG9wYWNpdHk6MSIgZmlsbD0idXJsKCNzdy1ncmFkaWVudC0wKSIgZD0iTTAsNzhMMjYuNyw3My43QzUzLjMsNjksMTA3LDYxLDE2MCw2MC43QzIxMy4zLDYxLDI2Nyw2OSwzMjAsNjkuM0MzNzMuMyw2OSw0MjcsNjEsNDgwLDU4LjVDNTMzLjMsNTYsNTg3LDYxLDY0MCw1Ni4zQzY5My4zLDUyLDc0NywzOSw4MDAsMzAuM0M4NTMuMywyMiw5MDcsMTcsOTYwLDIzLjhDMTAxMy4zLDMwLDEwNjcsNDgsMTEyMCw2MC43QzExNzMuMyw3NCwxMjI3LDgyLDEyODAsNzMuN0MxMzMzLjMsNjUsMTM4NywzOSwxNDQwLDM0LjdDMTQ5My4zLDMwLDE1NDcsNDgsMTYwMCw2Mi44QzE2NTMuMyw3OCwxNzA3LDkxLDE3NjAsODIuM0MxODEzLjMsNzQsMTg2Nyw0MywxOTIwLDQxLjJDMTk3My4zLDM5LDIwMjcsNjUsMjA4MCw4MC4yQzIxMzMuMyw5NSwyMTg3LDEwMCwyMjQwLDk1LjNDMjI5My4zLDkxLDIzNDcsNzgsMjQwMCw3My43QzI0NTMuMyw2OSwyNTA3LDc0LDI1NjAsNjIuOEMyNjEzLjMsNTIsMjY2NywyNiwyNzIwLDI2QzI3NzMuMywyNiwyODI3LDUyLDI4ODAsNTQuMkMyOTMzLjMsNTYsMjk4NywzNSwzMDQwLDM0LjdDMzA5My4zLDM1LDMxNDcsNTYsMzIwMCw2OS4zQzMyNTMuMyw4MiwzMzA3LDg3LDMzNjAsODQuNUMzNDEzLjMsODIsMzQ2Nyw3NCwzNTIwLDczLjdDMzU3My4zLDc0LDM2MjcsODIsMzY4MCw3My43QzM3MzMuMyw2NSwzNzg3LDM5LDM4MTMsMjZMMzg0MCwxM0wzODQwLDEzMEwzODEzLjMsMTMwQzM3ODYuNywxMzAsMzczMywxMzAsMzY4MCwxMzBDMzYyNi43LDEzMCwzNTczLDEzMCwzNTIwLDEzMEMzNDY2LjcsMTMwLDM0MTMsMTMwLDMzNjAsMTMwQzMzMDYuNywxMzAsMzI1MywxMzAsMzIwMCwxMzBDMzE0Ni43LDEzMCwzMDkzLDEzMCwzMDQwLDEzMEMyOTg2LjcsMTMwLDI5MzMsMTMwLDI4ODAsMTMwQzI4MjYuNywxMzAsMjc3MywxMzAsMjcyMCwxMzBDMjY2Ni43LDEzMCwyNjEzLDEzMCwyNTYwLDEzMEMyNTA2LjcsMTMwLDI0NTMsMTMwLDI0MDAsMTMwQzIzNDYuNywxMzAsMjI5MywxMzAsMjI0MCwxMzBDMjE4Ni43LDEzMCwyMTMzLDEzMCwyMDgwLDEzMEMyMDI2LjcsMTMwLDE5NzMsMTMwLDE5MjAsMTMwQzE4NjYuNywxMzAsMTgxMywxMzAsMTc2MCwxMzBDMTcwNi43LDEzMCwxNjUzLDEzMCwxNjAwLDEzMEMxNTQ2LjcsMTMwLDE0OTMsMTMwLDE0NDAsMTMwQzEzODYuNywxMzAsMTMzMywxMzAsMTI4MCwxMzBDMTIyNi43LDEzMCwxMTczLDEzMCwxMTIwLDEzMEMxMDY2LjcsMTMwLDEwMTMsMTMwLDk2MCwxMzBDOTA2LjcsMTMwLDg1MywxMzAsODAwLDEzMEM3NDYuNywxMzAsNjkzLDEzMCw2NDAsMTMwQzU4Ni43LDEzMCw1MzMsMTMwLDQ4MCwxMzBDNDI2LjcsMTMwLDM3MywxMzAsMzIwLDEzMEMyNjYuNywxMzAsMjEzLDEzMCwxNjAsMTMwQzEwNi43LDEzMCw1MywxMzAsMjcsMTMwTDAsMTMwWiIvPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ic3ctZ3JhZGllbnQtMSIgeDE9IjAiIHgyPSIwIiB5MT0iMSIgeTI9IjAiPjxzdG9wIHN0b3AtY29sb3I9InJnYmEoMjQzLCAxMDYsIDYyLCAxKSIgb2Zmc2V0PSIwJSIvPjxzdG9wIHN0b3AtY29sb3I9InJnYmEoMjU1LCAxNzksIDExLCAxKSIgb2Zmc2V0PSIxMDAlIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHBhdGggc3R5bGU9InRyYW5zZm9ybTp0cmFuc2xhdGUoMCwgNTBweCk7IG9wYWNpdHk6MC45IiBmaWxsPSJ1cmwoI3N3LWdyYWRpZW50LTEpIiBkPSJNMCwxM0wyNi43LDEzQzUzLjMsMTMsMTA3LDEzLDE2MCwyOC4yQzIxMy4zLDQzLDI2Nyw3NCwzMjAsNzUuOEMzNzMuMyw3OCw0MjcsNTIsNDgwLDQ1LjVDNTMzLjMsMzksNTg3LDUyLDY0MCw1Ni4zQzY5My4zLDYxLDc0Nyw1Niw4MDAsNjAuN0M4NTMuMyw2NSw5MDcsNzgsOTYwLDg0LjVDMTAxMy4zLDkxLDEwNjcsOTEsMTEyMCw4NC41QzExNzMuMyw3OCwxMjI3LDY1LDEyODAsNDkuOEMxMzMzLjMsMzUsMTM4NywxNywxNDQwLDIxLjdDMTQ5My4zLDI2LDE1NDcsNTIsMTYwMCw1Ni4zQzE2NTMuMyw2MSwxNzA3LDQzLDE3NjAsNDMuM0MxODEzLjMsNDMsMTg2Nyw2MSwxOTIwLDYyLjhDMTk3My4zLDY1LDIwMjcsNTIsMjA4MCw0OS44QzIxMzMuMyw0OCwyMTg3LDU2LDIyNDAsNjAuN0MyMjkzLjMsNjUsMjM0Nyw2NSwyNDAwLDYwLjdDMjQ1My4zLDU2LDI1MDcsNDgsMjU2MCw1NC4yQzI2MTMuMyw2MSwyNjY3LDgyLDI3MjAsODQuNUMyNzczLjMsODcsMjgyNyw2OSwyODgwLDcxLjVDMjkzMy4zLDc0LDI5ODcsOTUsMzA0MCwxMDRDMzA5My4zLDExMywzMTQ3LDEwOCwzMjAwLDg4LjhDMzI1My4zLDY5LDMzMDcsMzUsMzM2MCwyMy44QzM0MTMuMywxMywzNDY3LDI2LDM1MjAsNDMuM0MzNTczLjMsNjEsMzYyNyw4MiwzNjgwLDc4QzM3MzMuMyw3NCwzNzg3LDQzLDM4MTMsMjguMkwzODQwLDEzTDM4NDAsMTMwTDM4MTMuMywxMzBDMzc4Ni43LDEzMCwzNzMzLDEzMCwzNjgwLDEzMEMzNjI2LjcsMTMwLDM1NzMsMTMwLDM1MjAsMTMwQzM0NjYuNywxMzAsMzQxMywxMzAsMzM2MCwxMzBDMzMwNi43LDEzMCwzMjUzLDEzMCwzMjAwLDEzMEMzMTQ2LjcsMTMwLDMwOTMsMTMwLDMwNDAsMTMwQzI5ODYuNywxMzAsMjkzMywxMzAsMjg4MCwxMzBDMjgyNi43LDEzMCwyNzczLDEzMCwyNzIwLDEzMEMyNjY2LjcsMTMwLDI2MTMsMTMwLDI1NjAsMTMwQzI1MDYuNywxMzAsMjQ1MywxMzAsMjQwMCwxMzBDMjM0Ni43LDEzMCwyMjkzLDEzMCwyMjQwLDEzMEMyMTg2LjcsMTMwLDIxMzMsMTMwLDIwODAsMTMwQzIwMjYuNywxMzAsMTk3MywxMzAsMTkyMCwxMzBDMTg2Ni43LDEzMCwxODEzLDEzMCwxNzYwLDEzMEMxNzA2LjcsMTMwLDE2NTMsMTMwLDE2MDAsMTMwQzE1NDYuNywxMzAsMTQ5MywxMzAsMTQ0MCwxMzBDMTM4Ni43LDEzMCwxMzMzLDEzMCwxMjgwLDEzMEMxMjI2LjcsMTMwLDExNzMsMTMwLDExMjAsMTMwQzEwNjYuNywxMzAsMTAxMywxMzAsOTYwLDEzMEM5MDYuNywxMzAsODUzLDEzMCw4MDAsMTMwQzc0Ni43LDEzMCw2OTMsMTMwLDY0MCwxMzBDNTg2LjcsMTMwLDUzMywxMzAsNDgwLDEzMEM0MjYuNywxMzAsMzczLDEzMCwzMjAsMTMwQzI2Ni43LDEzMCwyMTMsMTMwLDE2MCwxMzBDMTA2LjcsMTMwLDUzLDEzMCwyNywxMzBMMCwxMzBaIi8+PC9zdmc+');
+        background-repeat: no-repeat;
+        object-fit: none;
+        width: 100%;
+        height: 100px;
+        position: relative;
+        bottom: -2px;
+        left: 0;
+        z-index: 1;
+        border-radius: 30px;
+    }
+
+    .btnPdf {
+        paddding: 10px;
+        background-color: #0b5ed7;
+        color: white;
+        width: 90px;
+        border-radius: 15px;
+    }
+
+    .textAreaPdf {
+        width: 100%;
+        height: 300px;
+        border: 2px solid #0b5ed7;
+        padding: 50px;
+        border-radius: 25px;
+        overflow: scroll;
+        background-color: white;
+    }
+
+    .search {
+        padding: 20px;
+    }
+
+    .searchBar {
+        padding: 5px;
+        border-radius: 15px;
+        width: 300px;
+        border: 1px solid #E7E7E7;
+     }
+
+    .summary {
+        padding: 20px;
+        font-weight: bold;
+    }
+
+    .modal {
+        display: none; /* Modal escondido por padrão */
+        position: fixed;
+        z-index: 1;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgb(0,0,0);
+        background-color: rgba(0,0,0,0.4); /* Cor de fundo escura */
+    }
+
+    .modal-content {
+        background-color: #fefefe;
+        margin: 15% auto;
+        padding: 20px;
+        border: 1px solid #888;
+        width: 80%;
+        border-radius: 10px;
+    }
+
+    .close {
+        color: #aaa;
+        float: right;
+        font-size: 28px;
+        font-weight: bold;
+    }
+
+    .close:hover,
+    .close:focus {
+        color: black;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    /* Estilo para o botão PDF */
+    #downloadPdfBtn {
+        margin-top: 20px;
+    }
+
+</style>
+
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
+
+
 
 <div class="container mt-5">
     <!------------------ Cabeçalho da ferramenta de gerar tipicos ------------------>
@@ -19,9 +159,165 @@
     <!------------------ Fim do cabeçalho ------------------>
 
     <div class="container row justify-content-center animate__animated animate__pulse">
-        <div class="col-sm-12 col-md-10 col-xl-12 bordas py-3 bg-white border shadow">
-            <iframe class="overflow_chrome overflow_firefox" src="https://askyourpdf.com/" title="ChatGPT" style="border: 0px; overflow: hidden; scrollbar-width: none; width: 100%; height: 100%;min-width: 700px; min-height: 700px;"></iframe>
+        <div class="containerBot">
+                <div class="divBot">
+                    <div class="input">
+                        <input type="file" id="pdfInput" accept="application/pdf">
+                        <button onclick="extractText()" class="btnPdf">Extrair Texto</button>
+                    </div>
+
+                    <div class="areatexto">
+                        <h2>Texto Extraído</h2>
+                        <div id="pdfText" class="textAreaPdf"></div>
+
+                    </div>
+
+                    <div class="searchAndResume">
+                        <div class="search">
+                            <h3>Buscar no PDF</h3>
+                            <input type="text" id="searchTerm" placeholder="Pesquisar Termo" class="searchBar">
+                            <button onclick="searchText()" class="btnPdf">Buscar</button>
+                            <p id="searchResult"></p>
+                        </div>
+
+                        <div class="resumo">
+                            <h2>Resumo</h2>
+                            <button onclick="summarizeText()" class="btnPdf">Gerar Resumo</button>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="wave-container"></div>
         </div>
+
+
+
     </div>
+
+    <div id="summaryModal" class="modal" style="display:none;">
+            <div class="modal-content">
+                <span id="closeModal" class="close">&times;</span>
+                <h2>Resumo</h2>
+                <div class="summary"><p id="summaryText"></p></div>
+                <button id="downloadPdfBtn" class="btnPdf" onclick="baixarPDF()">Baixar PDF</button>
+            </div>
+        </div>
 </div>
+
+
+<script>
+
+    // Função para extrair texto do PDF
+    // Função para extrair texto do PDF
+        async function extractText() {
+            const file = document.getElementById("pdfInput").files[0];
+            if (!file) return alert("Selecione um arquivo PDF");
+
+            const fileReader = new FileReader();
+            fileReader.onload = async function () {
+                try {
+                    const typedarray = new Uint8Array(this.result);
+                    const pdf = await pdfjsLib.getDocument(typedarray).promise;
+
+                    let text = "";
+                    for (let i = 1; i <= pdf.numPages; i++) {
+                        const page = await pdf.getPage(i);
+                        const content = await page.getTextContent();
+                        text += content.items.map(item => item.str).join(" ") + "\n";
+                    }
+
+                    extractedText = text;
+
+                    // Dividir o texto em parágrafos com base nas quebras de linha
+                    const paragraphs = extractedText.split("\n").filter(paragraph => paragraph.trim() !== "");
+
+                    // Criar blocos de parágrafos
+                    const groupedParagraphs = [];
+                    for (let i = 0; i < paragraphs.length; i += 1) {
+                        groupedParagraphs.push(paragraphs.slice(i, i + 1).join(" "));
+                    }
+
+                    // Formatando os blocos de parágrafos com a tag <p> para exibição
+                    const formattedText = groupedParagraphs.map(group => `<p>${group}</p>`).join("");
+
+                    // Exibir no container (div) com os blocos de parágrafos separados
+                    document.getElementById("pdfText").innerHTML = formattedText;
+                } catch (error) {
+                    alert("Erro ao processar o PDF: " + error.message);
+                }
+            };
+            fileReader.readAsArrayBuffer(file);
+        }
+
+
+
+
+
+        // Função de busca no PDF
+    function searchText() {
+        const term = document.getElementById("searchTerm").value.toLowerCase();
+        if (!term) return alert("Digite um termo para buscar!");
+
+        // Dividir o texto em linhas
+        const lines = extractedText.split("\n").filter(line => line.trim() !== "");
+
+        let result = "Termo não encontrado";
+
+        // Percorrer cada linha e verificar se o termo está presente
+        for (let lineNumber = 0; lineNumber < lines.length; lineNumber++) {
+            const line = lines[lineNumber].toLowerCase();
+            const index = line.indexOf(term);
+
+            if (index !== -1) {
+                result = `Termo encontrado na linha ${lineNumber + 1}, posição ${index + 1}`;
+                break;
+            }
+        }
+
+        document.getElementById("searchResult").textContent = result;
+    }
+
+
+        function summarizeText() {
+        if (!extractedText) return alert("Extraia o texto antes!");
+
+        const paragraphs = extractedText.split("\n").filter(paragraph => paragraph.trim() !== "");
+
+        const summarizedParagraphs = paragraphs.map(paragraph => {
+            const sentences = paragraph.split(". ");
+            const summary = sentences.slice(0, Math.ceil(sentences.length * 0.25)).join(". ") + ".";
+            return `<p>${summary}</p>`;
+        });
+
+        // Exibir o resumo no modal
+        document.getElementById("summaryText").innerHTML = summarizedParagraphs.join(""); // Usa innerHTML para renderizar as tags <p>
+
+        // Exibir o modal
+        document.getElementById("summaryModal").style.display = "block";
+    }
+
+    // Fechar o modal
+    document.getElementById("closeModal").onclick = function() {
+        document.getElementById("summaryModal").style.display = "none";
+    };
+
+    function baixarPDF() {
+        const summaryContent = document.getElementById("summaryText").innerText;
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+
+        doc.text(summaryContent, 10 ,10)
+
+        doc.save('resumo.pdf')
+    };
+
+    window.onclick = function(event) {
+        if (event.target == document.getElementById("summaryModal")) {
+            document.getElementById("summaryModal").style.display = "none";
+        }
+    };
+</script>
+
+
 {% endblock %}
