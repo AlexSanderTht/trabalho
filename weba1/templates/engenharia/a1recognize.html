@@ -7,6 +7,8 @@
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 <link rel="stylesheet" href="{% static 'css/cropper.css' %}">
 <link rel="stylesheet" href="{% static 'css/main_crop.css' %}" type="text/css"/>
+
+
 <style>
     .blur-layer {
         background-image: url({% static 'models/Layout - Piso inferior.jpg' %});
@@ -212,6 +214,58 @@
         width: 150px
     }
 
+    .menu-horizontalCard {
+            display: flex;
+            overflow-x: auto;
+            white-space: nowrap;
+            justify-content: space-between;
+        }
+
+        .hiddenDiv {
+            display: flex;
+            align-items: center;
+            padding-right: 10px;
+            padding-left: 30px;
+        }
+
+        .hiddenCard {
+            display: flex;
+            text-align: center;
+            line-height: 90px;
+            justify-content: space-evenly;
+            width: 860px;
+            height: 79px;
+            margin: 0;
+            left: 10px
+        }
+        .hidden {
+            display: none;
+        }
+
+        .buttonCards {
+            font-size: 10pt;
+            width: 156.95px;
+            height: 48px;
+            background-color: white;
+            color: black;
+            font-weight: bold;
+            border: 1px solid black;
+            padding: 2px;
+            border-radius: 5px;
+        }
+
+        .btnzin {
+            padding: 7px;
+            text-align: center;
+            height: 35px;
+            font-size: 10pt;
+            background-color: #00a9d4;
+            color: white;
+            font-weight: bold;
+            border: 1px solid deepskyblue;
+            border-radius: 5px;
+        }
+
 </style>
 <!--<link rel="stylesheet" href="https://unpkg.com/cropperjs/dist/cropper.min.css">-->
 
@@ -222,14 +276,9 @@
     <!------------------ Cabeçalho da ferramenta de gerar tipicos ------------------>
     <div class="row justify-content-center animate__animated animate__backInRight">
         <div class="col-lg-12 text-center">
-            <h1>A1 Layout</h1>
+            <h1>A1 Layout - Piso: {{piso}} </h1>
         </div>
-        <div class="col-lg-12 text-center">
-            <h5>Ferramenta útil para configurar o layout da A1.</h5>
-        </div>
-        <div class="col-lg-12 text-center">
-            <h3>Piso: {{piso}}</h3>
-        </div>
+
     </div>
     <!------------------ Fim do cabeçalho ------------------>
 
@@ -240,12 +289,214 @@
             <div>
                 <button type="button" class="btn {% if piso == 2 %} btn-secondary {% else %} btn-warning {% endif %} btn-primary col-2" onclick="ChangeNivel('1')">Piso 1</button>
                 <button type="button" class="btn  {% if piso == 1 %} btn-secondary {% else %} btn-warning {% endif %} col-2" onclick="ChangeNivel('2')">Piso 2</button>
+                <button type="button" class="btnzin" onclick="capturarDiv()">Baixar Layout</button>
             </div>
             <div class="card-header border-bottom-0">
                 <nav>
-                    <div class="nav nav-tabs" id="nav-tab" role="tablist">
+                    <div class="nav nav-tabs" id="nav-tab" role="tablist" style="align-items: center">
                         <a class="nav-item nav-link active" id="nav-position-tab" data-toggle="tab" href="#nav-position" role="tab" aria-controls="nav-position" aria-selected="true"><i class="fa-solid fa-folder-open pr-3"></i>Posicionamento de cards</a>
                         <a {% if type_acess != 'ADMIN' %} hidden {% endif %} class="nav-item nav-link" id="nav-profile-tab" onclick="this.click();" data-toggle="tab" href="#nav-profile" role="tab" aria-controls="nav-profile" aria-selected="false"><i class="fa-solid fa-gear pr-3"></i>Configurações</a>
+                        <div id="card_form" hidden class="nav-menu text-left d-flex flex-column" style=" align-items: center">
+                                    <ul class="nav nav-pills flex-nowrap mb-3" id="painel-level-tab" role="tablist">
+                                        <li hidden class="nav-item">
+                                            <a class="nav-link border active" data-level-plant-a1="1" onclick="updateImageAndCardPositions('1')" data-toggle="pill" href="#" role="tab" aria-selected="true">
+                                                <i class="fa-solid fa-layer-group fa-md pr-2"></i>Nível 01</a>
+                                        </li>
+                                        <li hidden class="nav-item ml-1">
+                                            <a class="nav-link border" data-level-plant-a1="2" onclick="updateImageAndCardPositions('2')" data-toggle="pill" href="#" role="tab" aria-selected="false">
+                                                <i class="fa-solid fa-layer-group fa-md pr-2"></i>Nível 02</a>
+                                        </li>
+                                    </ul>
+
+                            {% if type_acess == 'GESTOR' or type_acess == 'OPERACIONAL' %}
+
+                            <!---------- Hidden de Estatísticas de Registros ------------>
+                                                <div class="hiddenDiv">
+                                                    <button id="toggleButton" class="buttonCards">Estatisticas de Registros</button>
+                                                    <div id="statsMenu" class="menu-horizontalCard hidden" style="height: 79px">
+                                                        <div class="d-flex tab-content hiddenCard" >
+                                                           <div class=" card border-info mb-2"  style="width: 200px; height: 79px">
+                                                               <div class="card-statistic px-3 py-1">
+                                                                   <div class="my-1 text-info">
+                                                                       <h6 class="card-title mb-0">Preenchido</h6>
+                                                                   </div>
+                                                                   <div class="row align-items-center mb-2 d-flex">
+                                                                            <div class="col-8">
+                                                                                <h5 id="card_statistic_preenchido" class="d-flex align-items-center mb-0">{{ total_preenchido }}</h5>
+                                                                            </div>
+                                                                            <div class=" d-flex col-4 text-right">
+                                                                                <span id="card_statistic_percent_preenchido" style="line-height: 0">{{ percent_preenchido }}%</span>
+                                                                            </div>
+                                                                   </div>
+                                                                   <div class="progress my-1" data-height="8" style="height: 8px;">
+                                                                            <div id="progress_preenchido" class="progress-bar progress-bar-striped progress-bar-animated bg-info" role="progressbar" aria-valuemin="0" aria-valuemax="100" style="width: {{ int_preenchido }}%;"></div>
+                                                                   </div>
+                                                               </div>
+                                                           </div>
+                                                                <div class="card border-danger mb-2" style="width: 200px; height: 79px">
+                                                                    <div class="card-statistic px-3 py-1">
+                                                                        <div class="my-1 l-bg-pink">
+                                                                            <h6 class="card-title mb-0">Não preenchidos</h6>
+                                                                        </div>
+                                                                        <div class="row align-items-center mb-2 d-flex">
+                                                                            <div class="col-8">
+                                                                                <h5 id="card_statistic_sem_preencher" class="d-flex align-items-center mb-0">{{ total_sem_preencher }}</h5>
+                                                                            </div>
+                                                                            <div class="d-flex col-4 text-right">
+                                                                                <span id="card_statistic_percent_sem_preencher" style="line-height: 0">{{ percent_sem_preencher }}%</span>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="progress my-1" data-height="8" style="height: 8px;">
+                                                                            <div id="progress_sem_preencher" class="progress-bar progress-bar-striped progress-bar-animated bg-danger" role="progressbar" aria-valuemin="0" aria-valuemax="100" style="width: {{ int_sem_preencher }}%;"></div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="card border-info mb-2" style="width: 200px; height: 79px">
+                                                                    <div class="card-statistic px-3 py-1">
+                                                                        <div class="my-1 text-info">
+                                                                            <h6 class="card-title mb-0">Reservado</h6>
+                                                                        </div>
+                                                                        <div class="row align-items-center mb-2 d-flex">
+                                                                            <div class="col-8">
+                                                                                <h5 id="card_statistic_reservado" class="d-flex align-items-center mb-0">{{ total_reservado }}</h5>
+                                                                            </div>
+                                                                            <div class="d-flex col-4 text-right">
+                                                                                <span id="card_statistic_percent_reservado" style="line-height: 0">{{ percent_reservado }}%</span>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="progress my-1" data-height="8" style="height: 8px;">
+                                                                            <div id="progress_reservado" class="progress-bar progress-bar-striped progress-bar-animated bg-info" role="progressbar" aria-valuemin="0" aria-valuemax="100" style="width: {{ int_reservado }}%;"></div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="card border-info mb-2" style="width: 200px; height: 79px">
+                                                                    <div class="card-statistic px-3 py-1">
+                                                                        <div class="my-1 text-info">
+                                                                            <h6 class="card-title mb-0">Terceiro</h6>
+                                                                        </div>
+                                                                        <div class="row align-items-center mb-2 d-flex">
+                                                                            <div class="col-8">
+                                                                                <h5 id="card_statistic_terceiros" class="d-flex align-items-center mb-0">{{ total_terceiro }}</h5>
+                                                                            </div>
+                                                                            <div class="d-flex col-4 text-right">
+                                                                                <span id="card_statistic_percent_terceiros" style="line-height: 0">{{ percent_terceiro }}%</span>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="progress my-1" data-height="8" style="height: 8px;">
+                                                                            <div id="progress_terceiro" class="progress-bar progress-bar-striped progress-bar-animated bg-info" role="progressbar" aria-valuemin="0" aria-valuemax="100" style="width: {{ int_terceiro }}%;"></div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                    </div>
+                                    <!--------- Fim do Hidden ----------->
+
+                            {% endif %}
+
+                        {% if type_acess == 'ADMIN'  %}
+                                    <!---------- Hidden de Estatísticas de Registros ------------>
+                                                <div class="hiddenDiv">
+                                                    <button id="toggleButton" class="buttonCards">Estatisticas de Registros</button>
+                                                    <div id="statsMenu" class="menu-horizontalCard hidden" style="height: 79px">
+                                                        <div class="d-flex tab-content hiddenCard" >
+                                                           <div class=" card border-info mb-2"  style="width: 200px; height: 79px">
+                                                               <div class="card-statistic px-3 py-1">
+                                                                   <div class="my-1 text-info">
+                                                                       <h6 class="card-title mb-0">Preenchido</h6>
+                                                                   </div>
+                                                                   <div class="row align-items-center mb-2 d-flex">
+                                                                            <div class="col-8">
+                                                                                <h5 id="card_statistic_preenchido" class="d-flex align-items-center mb-0">{{ total_preenchido }}</h5>
+                                                                            </div>
+                                                                            <div class=" d-flex col-4 text-right">
+                                                                                <span id="card_statistic_percent_preenchido" style="line-height: 0">{{ percent_preenchido }}%</span>
+                                                                            </div>
+                                                                   </div>
+                                                                   <div class="progress my-1" data-height="8" style="height: 8px;">
+                                                                            <div id="progress_preenchido" class="progress-bar progress-bar-striped progress-bar-animated bg-info" role="progressbar" aria-valuemin="0" aria-valuemax="100" style="width: {{ int_preenchido }}%;"></div>
+                                                                   </div>
+                                                               </div>
+                                                           </div>
+                                                                <div class="card border-danger mb-2" style="width: 200px; height: 79px">
+                                                                    <div class="card-statistic px-3 py-1">
+                                                                        <div class="my-1 l-bg-pink">
+                                                                            <h6 class="card-title mb-0">Não preenchidos</h6>
+                                                                        </div>
+                                                                        <div class="row align-items-center mb-2 d-flex">
+                                                                            <div class="col-8">
+                                                                                <h5 id="card_statistic_sem_preencher" class="d-flex align-items-center mb-0">{{ total_sem_preencher }}</h5>
+                                                                            </div>
+                                                                            <div class="d-flex col-4 text-right">
+                                                                                <span id="card_statistic_percent_sem_preencher" style="line-height: 0">{{ percent_sem_preencher }}%</span>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="progress my-1" data-height="8" style="height: 8px;">
+                                                                            <div id="progress_sem_preencher" class="progress-bar progress-bar-striped progress-bar-animated bg-danger" role="progressbar" aria-valuemin="0" aria-valuemax="100" style="width: {{ int_sem_preencher }}%;"></div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="card border-info mb-2" style="width: 200px; height: 79px">
+                                                                    <div class="card-statistic px-3 py-1">
+                                                                        <div class="my-1 text-info">
+                                                                            <h6 class="card-title mb-0">Reservado</h6>
+                                                                        </div>
+                                                                        <div class="row align-items-center mb-2 d-flex">
+                                                                            <div class="col-8">
+                                                                                <h5 id="card_statistic_reservado" class="d-flex align-items-center mb-0">{{ total_reservado }}</h5>
+                                                                            </div>
+                                                                            <div class="d-flex col-4 text-right">
+                                                                                <span id="card_statistic_percent_reservado" style="line-height: 0">{{ percent_reservado }}%</span>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="progress my-1" data-height="8" style="height: 8px;">
+                                                                            <div id="progress_reservado" class="progress-bar progress-bar-striped progress-bar-animated bg-info" role="progressbar" aria-valuemin="0" aria-valuemax="100" style="width: {{ int_reservado }}%;"></div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="card border-info mb-2" style="width: 200px; height: 79px">
+                                                                    <div class="card-statistic px-3 py-1">
+                                                                        <div class="my-1 text-info">
+                                                                            <h6 class="card-title mb-0">Terceiro</h6>
+                                                                        </div>
+                                                                        <div class="row align-items-center mb-2 d-flex">
+                                                                            <div class="col-8">
+                                                                                <h5 id="card_statistic_terceiros" class="d-flex align-items-center mb-0">{{ total_terceiro }}</h5>
+                                                                            </div>
+                                                                            <div class="d-flex col-4 text-right">
+                                                                                <span id="card_statistic_percent_terceiros" style="line-height: 0">{{ percent_terceiro }}%</span>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="progress my-1" data-height="8" style="height: 8px;">
+                                                                            <div id="progress_terceiro" class="progress-bar progress-bar-striped progress-bar-animated bg-info" role="progressbar" aria-valuemin="0" aria-valuemax="100" style="width: {{ int_terceiro }}%;"></div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                    </div>
+                                    <!--------- Fim do Hidden ----------->
+
+                                    <button type="button" style="height: 40px" class="btn btn-primary rounded-pill mt-2 mr-2" onclick="createDraggableElement()">
+                                        <i class="fa-solid fa-plus"></i>
+                                    </button>
+                                    <div id="input_new_card_px">
+                                        <div class="input-group input-group-sm pb-1">
+                                            <span class="input-group-prepend">
+                                                <label class="input-group-text" for="labelNewCardX">X</label>
+                                            </span>
+                                            <input readonly type="text" class="form-control bg-white" id="labelNewCardX" placeholder="x">
+                                        </div>
+                                        <div class="input-group input-group-sm">
+                                            <span class="input-group-prepend">
+                                                <label class="input-group-text" for="labelNewCardY">Y</label>
+                                            </span>
+                                            <input readonly type="text" class="form-control bg-white" id="labelNewCardY" placeholder="y">
+                                        </div>
+                                    </div>
+                            {% endif %}
                     </div>
                 </nav>
                 <div class="tab-content border border-top-0 p-3 bg-white shadow">
@@ -259,16 +510,17 @@
                                                 style="right: 0px; top: 5px; z-index: 1;">
                                             <i class="fa-regular fa-circle-xmark fa-xl"></i>
                                         </button>
-                                        <button onclick="deleteElementOfPlant(this.parentNode.dataset.idNumberLoc, 'remove')" title="Desassociar"
-                                                class="btn btn-outline-info text-light rounded-pill px-2 border-0 position-absolute" type="button"
-                                                style="right: 40px; top: 5px; z-index: 1;">
-                                            <i class="fa-solid fa-ban fa-xl"></i>
-                                        </button>
-                                        <button {% if type_acess != 'ADMIN' %} hidden {% endif %} onclick="deleteElementOfPlant(this.parentNode.dataset.idNumberLoc, 'delete')" title="Deletar"
-                                                class="btn btn-outline-danger text-light rounded-pill px-2 border-0 position-absolute" type="button"
-                                                style="right: 80px; top: 5px; z-index: 1;">
-                                            <i class="fa-regular  fa fa-snowflake-o  fa-xl"></i>
-                                        </button>
+                                            <button onclick="deleteElementOfPlant(this.parentNode.dataset.idNumberLoc, 'remove')" title="Desassociar"
+                                                    class="btn btn-outline-info text-light rounded-pill px-2 border-0 position-absolute" type="button"
+                                                    style="right: 40px; top: 5px; z-index: 1;">
+                                                <i class="fa-solid fa-ban fa-xl"></i>
+                                            </button>
+
+                                            <button {% if type_acess != 'ADMIN' %} hidden {% endif %} onclick="deleteElementOfPlant(this.parentNode.dataset.idNumberLoc, 'delete')" title="Deletar"
+                                                    class="btn btn-outline-danger text-light rounded-pill px-2 border-0 position-absolute" type="button"
+                                                    style="right: 80px; top: 5px; z-index: 1;">
+                                                <i class="fa-regular  fa fa-snowflake-o  fa-xl"></i>
+                                            </button>
                                         <div class="background-block">
                                             <img src="{% static 'Espaço Inovação.jpg' %}" alt="profile-sample1" class="background"/>
                                         </div>
@@ -310,172 +562,127 @@
                         </div>
 
                         <div class="position-relative" id="locals_elements">
-                            <nav id="container_nav" class="position-absolute shadow-lg d-md-block d-flex align-items-end flex-column bg-white sidebar border bordas animate__animated animate__bounceInDown" style="z-index: 1000;">
-                                <div class="py-3 px-2 d-flex align-items-center border-bottom position-relative">
-                                    <i class="fa-solid fa-list-ul fa-lg text-secondary px-3"></i>
-                                    <span id="home_element" class="ml-2 text-nowrap font-poppins">Painel de controle</span>
-                                    <button type="button" class="btn bg-white text-secondary border-secondary position-absolute" style="right: 0.6rem;z-index: 1000;" onclick="toggleControlPainel()">
-                                        <i class="fa-solid fa-arrow-right-from-bracket fa-flip-horizontal animate__animated"></i>
-                                    </button>
-                                </div>
-
-                                <div id="card_form" hidden class="nav-menu text-left d-flex flex-column p-2">
-                                    <ul class="nav nav-pills flex-nowrap mb-3" id="painel-level-tab" role="tablist">
-                                        <li hidden class="nav-item">
-                                            <a class="nav-link border active" data-level-plant-a1="1" onclick="updateImageAndCardPositions('1')" data-toggle="pill" href="#" role="tab" aria-selected="true">
-                                                <i class="fa-solid fa-layer-group fa-md pr-2"></i>Nível 01</a>
-                                        </li>
-                                        <li hidden class="nav-item ml-1">
-                                            <a class="nav-link border" data-level-plant-a1="2" onclick="updateImageAndCardPositions('2')" data-toggle="pill" href="#" role="tab" aria-selected="false">
-                                                <i class="fa-solid fa-layer-group fa-md pr-2"></i>Nível 02</a>
-                                        </li>
-                                    </ul>
-                                    <div class="text-muted mb-2 pl-2 font-poppins"><i class="fa-solid fa-chart-simple pr-2"></i>Estatisticas de Registros</div>
-                                    <div class="tab-content">
-                                        <div class="tab-pane font-poppins fade show active" role="tabpanel">
-                                            <div class="card border-info mb-2">
-                                                <div class="card-statistic px-3 py-1">
-                                                    <div class="my-1 text-info">
-                                                        <h6 class="card-title mb-0">Preenchido</h6>
-                                                    </div>
-                                                    <div class="row align-items-center mb-2 d-flex">
-                                                        <div class="col-8">
-                                                            <h5 id="card_statistic_preenchido" class="d-flex align-items-center mb-0">{{ total_preenchido }}</h5>
-                                                        </div>
-                                                        <div class="col-4 text-right">
-                                                            <span id="card_statistic_percent_preenchido">{{ percent_preenchido }}%</span>
-                                                        </div>
-                                                    </div>
-                                                    <div class="progress my-1" data-height="8" style="height: 8px;">
-                                                        <div id="progress_preenchido" class="progress-bar progress-bar-striped progress-bar-animated bg-info" role="progressbar" aria-valuemin="0" aria-valuemax="100" style="width: {{ int_preenchido }}%;"></div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="card border-danger mb-2">
-                                                <div class="card-statistic px-3 py-1">
-                                                    <div class="my-1 l-bg-pink">
-                                                        <h6 class="card-title mb-0">Não preenchidos</h6>
-                                                    </div>
-                                                    <div class="row align-items-center mb-2 d-flex">
-                                                        <div class="col-8">
-                                                            <h5 id="card_statistic_sem_preencher" class="d-flex align-items-center mb-0">{{ total_sem_preencher }}</h5>
-                                                        </div>
-                                                        <div class="col-4 text-right">
-                                                            <span id="card_statistic_percent_sem_preencher">{{ percent_sem_preencher }}%</span>
-                                                        </div>
-                                                    </div>
-                                                    <div class="progress my-1" data-height="8" style="height: 8px;">
-                                                        <div id="progress_sem_preencher" class="progress-bar progress-bar-striped progress-bar-animated bg-danger" role="progressbar" aria-valuemin="0" aria-valuemax="100" style="width: {{ int_sem_preencher }}%;"></div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="card border-info mb-2">
-                                                <div class="card-statistic px-3 py-1">
-                                                    <div class="my-1 text-info">
-                                                        <h6 class="card-title mb-0">Reservado</h6>
-                                                    </div>
-                                                    <div class="row align-items-center mb-2 d-flex">
-                                                        <div class="col-8">
-                                                            <h5 id="card_statistic_reservado" class="d-flex align-items-center mb-0">{{ total_reservado }}</h5>
-                                                        </div>
-                                                        <div class="col-4 text-right">
-                                                            <span id="card_statistic_percent_reservado">{{ percent_reservado }}%</span>
-                                                        </div>
-                                                    </div>
-                                                    <div class="progress my-1" data-height="8" style="height: 8px;">
-                                                        <div id="progress_reservado" class="progress-bar progress-bar-striped progress-bar-animated bg-info" role="progressbar" aria-valuemin="0" aria-valuemax="100" style="width: {{ int_reservado }}%;"></div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="card border-info mb-2">
-                                                <div class="card-statistic px-3 py-1">
-                                                    <div class="my-1 text-info">
-                                                        <h6 class="card-title mb-0">Terceiro</h6>
-                                                    </div>
-                                                    <div class="row align-items-center mb-2 d-flex">
-                                                        <div class="col-8">
-                                                            <h5 id="card_statistic_terceiros" class="d-flex align-items-center mb-0">{{ total_terceiro }}</h5>
-                                                        </div>
-                                                        <div class="col-4 text-right">
-                                                            <span id="card_statistic_percent_terceiros">{{ percent_terceiro }}%</span>
-                                                        </div>
-                                                    </div>
-                                                    <div class="progress my-1" data-height="8" style="height: 8px;">
-                                                        <div id="progress_terceiro" class="progress-bar progress-bar-striped progress-bar-animated bg-info" role="progressbar" aria-valuemin="0" aria-valuemax="100" style="width: {{ int_terceiro }}%;"></div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div id="card_text_info" class="mt-auto mb-5">
-                                    <div class="fa-rotate-270">
-                                        <i class="fa-solid fa-circle-info fa-xl pr-2"></i><span style="font-family: 'Poppins', sans-serif;">Clique no botão para expandir.</span>
-                                    </div>
-                                </div>
-                            </nav>
-                            {% if type_acess == 'ADMIN' %}
-                                <div  id="info_new_card" class="d-flex bg-light bordas border shadow-lg p-2">
-                                    <button type="button" style="height: 40px" class="btn btn-primary rounded-pill mt-2 mr-2" onclick="createDraggableElement()">
-                                        <i class="fa-solid fa-plus"></i>
-                                    </button>
-                                    <div id="input_new_card_px">
-                                        <div class="input-group input-group-sm pb-1">
-                                            <span class="input-group-prepend">
-                                                <label class="input-group-text" for="labelNewCardX">X</label>
-                                            </span>
-                                            <input readonly type="text" class="form-control bg-white" id="labelNewCardX" placeholder="x">
-                                        </div>
-                                        <div class="input-group input-group-sm">
-                                            <span class="input-group-prepend">
-                                                <label class="input-group-text" for="labelNewCardY">Y</label>
-                                            </span>
-                                            <input readonly type="text" class="form-control bg-white" id="labelNewCardY" placeholder="y">
-                                        </div>
-                                    </div>
-                                </div>
-                            {% endif %}
                             {% if piso == 1 %}
                             <img id="view_plant_a1" class="filter-gray" src="{% static 'models/1.png' %}" style="width: 100%;height: auto;" alt="Card image cap">
                             {% else %}
                             <img id="view_plant_a1" class="filter-gray" src="{% static 'models/2.png' %}" style="width: 100%;height: auto;" alt="Card image cap">
                             {% endif %}
                             {% for loc in locais %}
-                                {% if loc.tb_local_map_type == 'new' %}
-                                <div data-size-card-user="{{ loc.tb_local_map_pos_x}};{{ loc.tb_local_map_pos_y }};{{loc.tb_local_map_main_width}};{{loc.tb_local_map_main_height}}"
-                                     style="width:  {{ loc.tb_local_map_width}}px; height: {{ loc.tb_local_map_height }}px;"
-                                     class="position-absolute bg-light text-primary border border-primary d-flex justify-content-center align-items-center grid-snap"
-                                     title="Vazio"
-                                     onclick="toggleCardUser({{ loc.tb_local_map_count}});ChageReservaTerceiro('NA')">
-                                    <i class="fa-solid fa-user px-1"></i>
-                                </div>
-                                {% elif loc.tb_local_map_type == 'reservado' %}
-                                <div data-size-card-user="{{ loc.tb_local_map_pos_x}};{{ loc.tb_local_map_pos_y }};{{loc.tb_local_map_main_width}};{{loc.tb_local_map_main_height}}"
-                                     style="width:  {{ loc.tb_local_map_width}}px; height: {{ loc.tb_local_map_height }}px;"
-                                     class="position-absolute bg-warning text-primary border border-primary d-flex justify-content-center align-items-center grid-snap"
-                                     title="Reservado"
-                                     onclick="toggleCardUser({{ loc.tb_local_map_count}}); ChageReservaTerceiro('RESERVADO')">
-                                    <i class="fa-solid fa-user px-1"></i>
-                                </div>
-                                {% elif loc.tb_local_map_type == 'terceiro' %}
-                                <div data-size-card-user="{{ loc.tb_local_map_pos_x}};{{ loc.tb_local_map_pos_y }};{{loc.tb_local_map_main_width}};{{loc.tb_local_map_main_height}}"
-                                     style="width:  {{ loc.tb_local_map_width}}px; height: {{ loc.tb_local_map_height }}px;"
-                                     class="position-absolute bg-success text-primary border border-primary d-flex justify-content-center align-items-center grid-snap"
-                                     title="Terceiro"
-                                     onclick="toggleCardUser({{ loc.tb_local_map_count}});ChageReservaTerceiro('TERCEIRO')">
-                                    <i class="fa-solid fa-user px-1"></i>
-                                </div>
-                                {% else %}
-                                <div data-size-card-user="{{ loc.tb_local_map_pos_x}};{{ loc.tb_local_map_pos_y }};{{loc.tb_local_map_main_width}};{{loc.tb_local_map_main_height}}"
-                                     style="width:  {{ loc.tb_local_map_width}}px; height: {{ loc.tb_local_map_height }}px;"
-                                     class="position-absolute bg-primary border border-light text-light d-flex justify-content-center align-items-center grid-snap"
-                                     title="{{ loc.tb_local_map_user_ldap}}"
-                                     onclick="toggleCardUser({{ loc.tb_local_map_count}});ChageReservaTerceiro('NA')">
-                                    <i class="fa-solid fa-user px-1"></i>
-                                    <span class="position-absolute bg-primary border border-light px-2 rounded-pill" style="top: -15px">{{ loc.last_name }}</span>
-                                    <span class="position-absolute bg-primary border border-light px-2 rounded-pill" style="top: -30px">{{ loc.first_name }}</span>
-                                </div>
+
+                                {% if type_acess == 'ADMIN' %}
+                                    {% if loc.tb_local_map_type == 'new' %}
+                                        <div data-size-card-user="{{ loc.tb_local_map_pos_x}};{{ loc.tb_local_map_pos_y }};{{loc.tb_local_map_main_width}};{{loc.tb_local_map_main_height}}"
+                                             style="width: {{ loc.tb_local_map_width}}px; height: {{ loc.tb_local_map_height }}px;"
+                                             class="position-absolute bg-light text-primary border border-primary d-flex justify-content-center align-items-center grid-snap _hoverPlus"
+                                             title="Vazio"
+                                            onclick="toggleCardUser({{ loc.tb_local_map_count}});ChageReservaTerceiro('NA')">
+                                            <i class="fa-solid fa-user px-1"></i>
+                                        </div>
+
+                                    {% elif loc.tb_local_map_type == 'reservado' %}
+                                        <div data-size-card-user="{{ loc.tb_local_map_pos_x}};{{ loc.tb_local_map_pos_y }};{{loc.tb_local_map_main_width}};{{loc.tb_local_map_main_height}}"
+                                             style="width:  {{ loc.tb_local_map_width}}px; height: {{ loc.tb_local_map_height }}px;"
+                                             class="position-absolute bg-warning text-primary border border-primary d-flex justify-content-center align-items-center grid-snap"
+                                             title="Reservado"
+                                             onclick="toggleCardUser({{ loc.tb_local_map_count}}); ChageReservaTerceiro('RESERVADO')">
+                                            <i class="fa-solid fa-user px-1"></i>
+                                        </div>
+                                    {% elif loc.tb_local_map_type == 'terceiro' %}
+                                        <div data-size-card-user="{{ loc.tb_local_map_pos_x}};{{ loc.tb_local_map_pos_y }};{{loc.tb_local_map_main_width}};{{loc.tb_local_map_main_height}}"
+                                             style="width:  {{ loc.tb_local_map_width}}px; height: {{ loc.tb_local_map_height }}px;"
+                                             class="position-absolute bg-success text-primary border border-primary d-flex justify-content-center align-items-center grid-snap"
+                                             title="Terceiro"
+                                             onclick="toggleCardUser({{ loc.tb_local_map_count}});ChageReservaTerceiro('TERCEIRO')">
+                                            <i class="fa-solid fa-user px-1"></i>
+                                        </div>
+                                    {% else %}
+                                        <div data-size-card-user="{{ loc.tb_local_map_pos_x}};{{ loc.tb_local_map_pos_y }};{{loc.tb_local_map_main_width}};{{loc.tb_local_map_main_height}}"
+                                             style="width:  {{ loc.tb_local_map_width}}px; height: {{ loc.tb_local_map_height }}px;"
+                                             class="position-absolute bg-primary border border-light text-light d-flex justify-content-center align-items-center grid-snap"
+                                             title="{{ loc.tb_local_map_user_ldap}}"
+                                             onclick="toggleCardUser({{ loc.tb_local_map_count}});ChageReservaTerceiro('NA')">
+                                            <i class="fa-solid fa-user px-1"></i>
+                                            <span class="position-absolute bg-primary border border-light px-2 rounded-pill" style="top: -15px">{{ loc.last_name }}</span>
+                                            <span class="position-absolute bg-primary border border-light px-2 rounded-pill" style="top: -30px">{{ loc.first_name }}</span>
+                                        </div>
+                                    {% endif %}
+                                {% endif %}
+
+                                {% if type_acess == 'GESTOR' or type_acess == 'OPERACIONAL' %}
+                                    {% if loc.tb_local_map_type == 'new' %}
+                                        <div data-size-card-user="{{ loc.tb_local_map_pos_x}};{{ loc.tb_local_map_pos_y }};{{loc.tb_local_map_main_width}};{{loc.tb_local_map_main_height}}"
+                                             style="width: {{ loc.tb_local_map_width}}px; height: {{ loc.tb_local_map_height }}px;"
+                                             class="position-absolute bg-light text-primary border border-primary d-flex justify-content-center align-items-center grid-snap _hoverPlus"
+                                             title="Vazio"
+                                            onclick="toggleCardUser({{ loc.tb_local_map_count}});ChageReservaTerceiro('NA')">
+                                            <i class="fa-solid fa-user px-1"></i>
+                                        </div>
+
+                                    {% elif loc.tb_local_map_type == 'reservado' %}
+                                        <div data-size-card-user="{{ loc.tb_local_map_pos_x}};{{ loc.tb_local_map_pos_y }};{{loc.tb_local_map_main_width}};{{loc.tb_local_map_main_height}}"
+                                             style="width:  {{ loc.tb_local_map_width}}px; height: {{ loc.tb_local_map_height }}px;"
+                                             class="position-absolute bg-warning text-primary border border-primary d-flex justify-content-center align-items-center grid-snap"
+                                             title="Reservado"
+                                             onclick="toggleCardUser({{ loc.tb_local_map_count}}); ChageReservaTerceiro('RESERVADO')">
+                                            <i class="fa-solid fa-user px-1"></i>
+                                        </div>
+                                    {% elif loc.tb_local_map_type == 'terceiro' %}
+                                        <div data-size-card-user="{{ loc.tb_local_map_pos_x}};{{ loc.tb_local_map_pos_y }};{{loc.tb_local_map_main_width}};{{loc.tb_local_map_main_height}}"
+                                             style="width:  {{ loc.tb_local_map_width}}px; height: {{ loc.tb_local_map_height }}px;"
+                                             class="position-absolute bg-success text-primary border border-primary d-flex justify-content-center align-items-center grid-snap"
+                                             title="Terceiro"
+                                             onclick="toggleCardUser({{ loc.tb_local_map_count}});ChageReservaTerceiro('TERCEIRO')">
+                                            <i class="fa-solid fa-user px-1"></i>
+                                        </div>
+                                    {% else %}
+                                        <div data-size-card-user="{{ loc.tb_local_map_pos_x}};{{ loc.tb_local_map_pos_y }};{{loc.tb_local_map_main_width}};{{loc.tb_local_map_main_height}}"
+                                             style="width:  {{ loc.tb_local_map_width}}px; height: {{ loc.tb_local_map_height }}px;"
+                                             class="position-absolute bg-primary border border-light text-light d-flex justify-content-center align-items-center grid-snap"
+                                             title="{{ loc.tb_local_map_user_ldap}}"
+                                             onclick="toggleCardUser({{ loc.tb_local_map_count}});ChageReservaTerceiro('NA')">
+                                            <i class="fa-solid fa-user px-1"></i>
+                                            <span class="position-absolute bg-primary border border-light px-2 rounded-pill" style="top: -15px">{{ loc.last_name }}</span>
+                                            <span class="position-absolute bg-primary border border-light px-2 rounded-pill" style="top: -30px">{{ loc.first_name }}</span>
+                                        </div>
+                                    {% endif %}
+                                {% endif %}
+
+                                {% if type_acess == 'GUEST' %}
+                                    {% if loc.tb_local_map_type == 'new' %}
+                                        <div data-size-card-user="{{ loc.tb_local_map_pos_x}};{{ loc.tb_local_map_pos_y }};{{loc.tb_local_map_main_width}};{{loc.tb_local_map_main_height}}"
+                                             style="width: {{ loc.tb_local_map_width}}px; height: {{ loc.tb_local_map_height }}px;"
+                                             class="position-absolute bg-light text-primary border border-primary d-flex justify-content-center align-items-center grid-snap _hoverPlus"
+                                             title="Vazio">
+                                            <i class="fa-solid fa-user px-1"></i>
+                                        </div>
+
+                                    {% elif loc.tb_local_map_type == 'reservado' %}
+                                        <div data-size-card-user="{{ loc.tb_local_map_pos_x}};{{ loc.tb_local_map_pos_y }};{{loc.tb_local_map_main_width}};{{loc.tb_local_map_main_height}}"
+                                             style="width:  {{ loc.tb_local_map_width}}px; height: {{ loc.tb_local_map_height }}px;"
+                                             class="position-absolute bg-warning text-primary border border-primary d-flex justify-content-center align-items-center grid-snap"
+                                             title="Reservado"
+                                             onclick="ChageReservaTerceiro('RESERVADO')">
+                                            <i class="fa-solid fa-user px-1"></i>
+                                        </div>
+                                    {% elif loc.tb_local_map_type == 'terceiro' %}
+                                        <div data-size-card-user="{{ loc.tb_local_map_pos_x}};{{ loc.tb_local_map_pos_y }};{{loc.tb_local_map_main_width}};{{loc.tb_local_map_main_height}}"
+                                             style="width:  {{ loc.tb_local_map_width}}px; height: {{ loc.tb_local_map_height }}px;"
+                                             class="position-absolute bg-success text-primary border border-primary d-flex justify-content-center align-items-center grid-snap"
+                                             title="Terceiro"
+                                             onclick="ChageReservaTerceiro('TERCEIRO')">
+                                            <i class="fa-solid fa-user px-1"></i>
+                                        </div>
+                                    {% else %}
+                                        <div data-size-card-user="{{ loc.tb_local_map_pos_x}};{{ loc.tb_local_map_pos_y }};{{loc.tb_local_map_main_width}};{{loc.tb_local_map_main_height}}"
+                                             style="width:  {{ loc.tb_local_map_width}}px; height: {{ loc.tb_local_map_height }}px;"
+                                             class="position-absolute bg-primary border border-light text-light d-flex justify-content-center align-items-center grid-snap"
+                                             title="{{ loc.tb_local_map_user_ldap}}"
+                                             onclick="ChageReservaTerceiro('NA')">
+                                            <i class="fa-solid fa-user px-1"></i>
+                                            <span class="position-absolute bg-primary border border-light px-2 rounded-pill" style="top: -15px">{{ loc.last_name }}</span>
+                                            <span class="position-absolute bg-primary border border-light px-2 rounded-pill" style="top: -30px">{{ loc.first_name }}</span>
+                                        </div>
+                                    {% endif %}
                                 {% endif %}
                             {% endfor %}
                         </div>
@@ -889,6 +1096,19 @@
     // Chama a função ao mudar o tamanho da janela (zoom)
     window.addEventListener('resize', atualizarPosicoes);
 
+    //Teste para Hidden Menu
+
+    document.getElementById('toggleButton').addEventListener('click', function() {
+            var statsMenu = document.getElementById('statsMenu');
+            if (statsMenu.classList.contains('hidden')) {
+                statsMenu.classList.remove('hidden');
+            } else {
+                statsMenu.classList.add('hidden');
+            }
+        });
+
+    //Fim do teste
+
 
     //----------- Função para aplicar o collapsed -----------//
     function toggleControlPainel() {
@@ -963,7 +1183,6 @@
             'main_height': image_container.naturalHeight,
         }
         console.log(dict_request)
-        return
 
         $.ajax({
             url: "/app/engenharia/a1recognize/save_locals_manual/{{piso}}", // Caminho do Ajax
@@ -1640,6 +1859,31 @@
         });
     }
 
-</script>
+    //----BAIXAR MAPA
+    function capturarDiv() {
+    // Selecionar a div que será capturada
+    const div = document.getElementById('locals_elements');
 
+    // Verificar se a div existe antes de tentar capturá-la
+    if (div) {
+      // Usar o html2canvas para capturar a div
+      html2canvas(div).then(function(canvas) {
+        // Converter o canvas para imagem em base64
+        const dataUrl = canvas.toDataURL('image/png');
+
+        // Criar um link para download
+        const link = document.createElement('a');
+        link.href = dataUrl;
+        link.download = 'captura-div.png'; // Nome do arquivo
+        link.click(); // Disparar o download
+      }).catch(function(error) {
+        console.error('Erro ao capturar a div:', error);
+      });
+    } else {
+      console.error('A div não foi encontrada!');
+    }
+  }
+
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 {% endblock %}

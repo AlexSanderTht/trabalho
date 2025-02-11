@@ -81,30 +81,30 @@ def export_to_comos(os, area):
 
     for mot in dict_motores_a1_pro:
         try:
-            device = TbDevicesA1Pro.objects.filter(tb_dva_projeto=os, tb_dva_area=area, tb_dva_id_tag=mot, tb_dva_id_descricao='Motor').first()
+            device = TbDevicesA1Pro.objects.filter(tb_dvc_projeto=os, tb_dvc_area=area, tb_dvc_id_tag=mot, tb_dvc_id_descricao='Motor').first()
             if device:
-                device.tb_dva_projeto=os
-                device.tb_dva_area=area
-                device.tb_dva_id_tag=mot
-                device.tb_dva_id_descricao='Motor'
+                device.tb_dvc_projeto=os
+                device.tb_dvc_area=area
+                device.tb_dvc_id_tag=mot
+                device.tb_dvc_id_descricao='Motor'
             else:
-                device_save = TbDevicesA1Pro(tb_dva_projeto=os, tb_dva_area=area, tb_dva_id_tag=mot, tb_dva_id_descricao='Motor')
+                device_save = TbDevicesA1Pro(tb_dvc_projeto=os, tb_dvc_area=area, tb_dvc_id_tag=mot, tb_dvc_id_descricao='Motor')
                 device_save.save()
-            id_device = TbDevicesA1Pro.objects.get(tb_dva_projeto=os, tb_dva_area=area, tb_dva_id_tag=mot, tb_dva_id_descricao='Motor').pk
-            atr_pot = TbAtributosA1Pro.objects.filter(tb_atra_projeto=os, tb_atra_area=area, tb_atra_id_descricao='Potencia', tb_atra_id_a1pro=id_device).first()
+            id_device = TbDevicesA1Pro.objects.get(tb_dvc_projeto=os, tb_dvc_area=area, tb_dvc_id_tag=mot, tb_dvc_id_descricao='Motor').pk
+            atr_pot = TbAtributosA1Pro.objects.filter(tb_atr_projeto=os, tb_atr_area=area, tb_atr_id_descricao='Potencia', tb_atr_owner_device=id_device).first()
             if atr_pot:
-                atr_pot.tb_atra_id_valor_nominal=dict_motores_a1_pro[mot]['POTÊNCIA A1PRO']
+                atr_pot.tb_atr_id_valor_nominal=dict_motores_a1_pro[mot]['POTÊNCIA A1PRO']
             else:
                 string_potencia = dict_motores_a1_pro[mot]['POTÊNCIA A1PRO']
                 QsDevice = TbDevicesA1Pro.objects.get(pk=id_device)
-                pot_save = TbAtributosA1Pro(tb_atra_projeto=os, tb_atra_area=area, tb_atra_id_descricao='Potencia', tb_atra_id_valor_nominal=string_potencia, tb_atra_id_a1pro=QsDevice)
+                pot_save = TbAtributosA1Pro(tb_atr_projeto=os, tb_atr_area=area, tb_atr_id_descricao='Potencia', tb_atr_id_valor_nominal=string_potencia, tb_atr_owner_device=QsDevice)
                 pot_save.save()
-            velocidade = TbAtributosA1Pro.objects.filter(tb_atra_projeto=os, tb_atra_area=area, tb_atra_id_descricao='RPM', tb_atra_id_a1pro=id_device).first()
+            velocidade = TbAtributosA1Pro.objects.filter(tb_atr_projeto=os, tb_atr_area=area, tb_atr_id_descricao='RPM', tb_atr_owner_device=id_device).first()
             if velocidade:
-                velocidade.tb_atra_id_valor_nominal=dict_motores_a1_pro[mot]['VELOCIDADE A1PRO']
+                velocidade.tb_atr_id_valor_nominal=dict_motores_a1_pro[mot]['VELOCIDADE A1PRO']
             else:
                 QsDevice = TbDevicesA1Pro.objects.get(pk=id_device)
-                velocidade_save = TbAtributosA1Pro(tb_atra_projeto=os, tb_atra_area=area, tb_atra_id_descricao='RPM', tb_atra_id_valor_nominal=dict_motores_a1_pro[mot]['VELOCIDADE A1PRO'], tb_atra_id_a1pro=QsDevice)
+                velocidade_save = TbAtributosA1Pro(tb_atr_projeto=os, tb_atr_area=area, tb_atr_id_descricao='RPM', tb_atr_id_valor_nominal=dict_motores_a1_pro[mot]['VELOCIDADE A1PRO'], tb_atr_owner_device=QsDevice)
                 velocidade_save.save()
         except Exception as e:
             print()

@@ -5,6 +5,90 @@
 {% endblock %}
 {% block main %}
 
+<style>
+    * {
+        scroll-behavior: smooth;
+    }
+
+    .container {
+        width: 780px;
+        overflow-x: auto;
+    }
+
+    .lista-rolavel {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        white-space: nowrap;
+    }
+
+    .lista-rolavel li {
+      display: inline-block;
+      margin-right: 10px;
+    }
+
+    .newCard  {
+        width: 25rem;
+        height: 20rem;
+        background-color: rgb(22, 21, 49);
+        padding: 50px 25px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .newCard:hover {
+        background: #c76413;
+    }
+
+    .newBox {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .newCard:hover .newBox {
+        transform: scale(1.05);
+    }
+
+
+    .newCard .newBox p {
+        text-align: center;
+        font-size: 10pt;
+    }
+
+    .newCard i {
+        font-size: 50px;
+        color: #ff9900;
+        transition: all 0.3s ease;
+    }
+
+    .newCard:hover i {
+        color: #fff;
+    }
+
+
+     .container::-webkit-scrollbar {
+        height: 5px;  /* Altura da barra de rolagem */
+    }
+
+    .container::-webkit-scrollbar-track {
+        background: transparent;  /* Cor de fundo da trilha da barra de rolagem */
+        border-radius: 10px;  /* Bordas arredondadas da trilha */
+    }
+
+    .container::-webkit-scrollbar-thumb {
+        background: #BB7A09;  /* Cor da "almofada" (parte que é arrastada) */
+        border-radius: 10px;  /* Bordas arredondadas da almofada */
+    }
+
+    .container::-webkit-scrollbar-thumb:hover {
+        background: #F9B43D;  /* Cor da almofada ao passar o mouse */
+        cursor: pointer;
+    }
+</style>
+
 <!--Início imagem fixa -->
 <div class="top">
     <div class="max-width">
@@ -20,31 +104,51 @@
 <section class="services" id="services">
     <div class="max-width">
         <h2 class="title">Ferramentas</h2>
+
         <div class="serv-content">
-            <div class="card">
-                <div class="box" >
-                        <i  class="fab fa-android" ></i>
-                        <div class="text" >RoboDoc</div>
-                        <p>Responsável pelo upload dos documentos no GreenDocs, ambiente A1 Engenharia e verificação dos documentos enviados conforme template. </p>
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="box" >
-                        <i class="fas fa-file"></i>
-                        <div class="text">ConvertDoc</div>
-                        <p>Responsável por realizar conversão de extensão. Ferramenta é responsável por realizar a conversão de documentos com extensão. DXF, DWG e PDF.  </p>
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="box">
-                        <i class="fas fa-list-alt"></i>
-                        <div class="text">A1MatList</div>
-                        <p>Gerador de listas de materiais e de listas de secundários. Responsável por gerar listas de materiais de secundários e listas de secundários. </p>
-                </div>
+            <div class="container">
+              <ul class="lista-rolavel">
+                   <li>
+                        <div class="newCard">
+                            <div class="newBox" >
+                                    <i  class="fab fa-android" ></i>
+                                    <h4 class="text" >RoboDoc</h4>
+                                    <p>Responsável pelo upload dos documentos no</p>
+                                    <p>GreenDocs e verificação dos documentos</p> 
+                                    <p>enviados conforme template. </p>
+                            </div>
+                        </div>
+                   </li>
+                   <li>
+                        <div class="newCard">
+                            <div class="newBox" >
+                                    <i class="fas fa-file"></i>
+                                    <h4 class="text">ConvertDoc</h4>
+                                    <p>Responsável por realizar conversão de extensão.</p>
+                                    <p>DXF, DWG e PDF.</p>
+                            </div>
+                        </div>
+                   </li>
+                   <li>
+                        <div class="newCard">
+                            <div class="newBox">
+                                    <i class="fas fa-list-alt"></i>
+                                    <h4 class="text">A1MatList</h4>
+                                    <p>Gerador de listas de materiais e</p>
+                                    <p>de listas de secundários.</p>
+                            </div>
+                        </div>
+                   </li>
+               </ul>
             </div>
         </div>
     </div>
+
+    <script>
+        function transfer() {
+            window.location.href = '/app/mytest'
+        }
+    </script>
+
 </section>
 {% endblock %}

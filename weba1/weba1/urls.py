@@ -5,7 +5,7 @@ The `urlpatterns` list routes URLs to views. For more information please see:
 Examples:
 Function views
     1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
+    2. Add a URL to urlpatterns:  path('', views. home, name='home')
 Class-based views
     1. Add an import:  from other_app.views import Home
     2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
@@ -19,7 +19,7 @@ from django.contrib import admin
 from django.conf.urls.static import static
 from django.views.generic import RedirectView
 from django.urls import re_path
-from .views import Home, Manual, AppPage, Test, handler_500, handler_400, handler_403, handler_404, check_session_active
+from .views import MyTest, Home, Manual, AppPage, Test, handler_500, handler_400, handler_403, handler_404, check_session_active
 from .views import TaskListView, TaskResultView
 
 urlpatterns = [
@@ -45,6 +45,7 @@ urlpatterns = [
     path('check-session/', check_session_active, name='check_session'),
     path('app/tasks/<int:person_id>/', TaskListView.as_view(), name='task_list'),
     path('app/task-results/', TaskResultView.as_view(), name='task_result'),
+    path('app/mytest', MyTest.as_view(), name='mytest')
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
