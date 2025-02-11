@@ -43,7 +43,7 @@ import string
 
 class CadControl:
     def __init__(self):
-        lista_applicatiom = [ver_cad_2008, ver_cad_2012, ver_cad_2023, ver_cad_2024, ver_cad_2021, ver_cad_2008]
+        lista_applicatiom = [ver_cad_2016, ver_cad_2012, ver_cad_2023, ver_cad_2024, ver_cad_2021, ver_cad_2008]
         error = True
         break_loop = False
         for i in lista_applicatiom:
@@ -496,9 +496,10 @@ def processa_dados_revit(self, file_revit, file_template, dir_dwgs, file_capa, d
             for file in files_dwgs:
                 acad.Documents.Open(dir_dwgs + '\\' + file)
                 sleep(2)
-                dados_extrair.update(funcao_aux_extrair_materiais(acad, {'Componente': ['CODA1', 'QUANT']}))
                 quantidade = funcao_aux_extrair_quantidade(acad, {'Formato': ['QUANT']})
-                dados_extrair = {chave: valor * quantidade for chave, valor in dados_extrair.items()}
+                dados_extrair.update(funcao_aux_extrair_materiais(acad, quantidade, {'Componente': ['CODA1', 'QUANT', 'UNID']}))
+
+                #dados_extrair = {chave: {'VALOR': (valor * quantidade), 'RESTO': 0, 'UNID':  for chave, valor in dados_extrair.items()}
                 acad.ActiveDocument.Close()
                 sleep(2)
             os.system(f"C:\\a1fer\\kill_cad.bat")
@@ -514,12 +515,12 @@ def processa_dados_revit(self, file_revit, file_template, dir_dwgs, file_capa, d
         headers = {cell.value: idx for idx, cell in enumerate(sheet[1])}
 
         # Dicionário acumulador para armazenar os dados processados
-        result1 = {}
+        result = {}
 
         # Percorrer as linhas da planilha
         for row in sheet.iter_rows(min_row=1, max_row=sheet.max_row):
             codigo = row[headers['A1_CÓDIGO']].value  # Substitua pelo nome correto do cabeçalho
-            cell_4 = row[headers['A1_UNIDADE']].value
+            unidade = row[headers['A1_UNIDADE']].value
             comprimento = row[headers['Comprimento']].value
             contagem = row[headers['Contagem']].value
 
@@ -531,66 +532,64 @@ def processa_dados_revit(self, file_revit, file_template, dir_dwgs, file_capa, d
 
             # Verificar se a coluna 7 contém um valor numérico
             try:
-                if comprimento is not None:
+                if comprimento is not None and comprimento != '' and unidade != 'PÇ':
                     comprimento_value = float(comprimento)
-                    if cell_4 in ["PÇ DE 3000MM", "PÇ DE 6000MM"]:
-                        final_value = comprimento_value
-                        unidade = cell_4
+                    if codigo == 'JEECPEAF03B':
+                        print()
+                    final_value, resto = arredondamento_eletroduto(comprimento_value, unidade)
+                    #if cell_4 in ["PÇ DE 3000MM", "PÇ DE 6000MM"]:
+                    #    final_value = comprimento_value
+                    #    unidade = cell_4
                     #if cell_4 == "PÇ DE 3000MM":
-                    #    comprimento_value = arredonda_personalizado(comprimento_value, 3000, 1700)
+                    #    comprimento_value, resto = arredonda_personalizado(comprimento_value, 3000, 1700)
                     #    final_value = int((comprimento_value + 3000 - 1) // 6000)
                     #elif cell_4 == "PÇ DE 6000MM":
-                    #    comprimento_value = arredonda_personalizado(comprimento_value, 6000, 4800)
+                    #    comprimento_value, resto = arredonda_personalizado(comprimento_value, 6000, 4800)
                     #    final_value = int((comprimento_value + 6000 - 1) // 6000)
                     #else:
                     #    final_value = int((comprimento_value + 1 - 1) // 1)
-                else:
+                    #    resto = 0
+                if unidade == 'PÇ':
                     contagem_value = float(contagem)
                     final_value = int((contagem_value + 1 - 1) // 1)
-                    unidade = 'PÇ'
+                    resto = 0
+                # Se a chave já existir, somar os valores
+                if codigo in result:
+                    result[codigo]['VALOR'] += final_value
+                    result[codigo]['RESTO'] += resto
+                else:
+                    result[codigo] = {}
+                    result[codigo]['VALOR'] = final_value
+                    result[codigo]['UNID'] = unidade
+                    result[codigo]['RESTO'] = resto
             except:
                 continue
 
-            # Se a chave já existir, somar os valores
-            if codigo in result1:
-                result1[codigo]['VALOR'] += final_value
-            else:
-                result1[codigo] = {}
-                result1[codigo]['VALOR'] = final_value
-                result1[codigo]['UNID'] = unidade
-        result = {}
-        for mat in result1:
-            if result1[mat]['UNID'] == "PÇ DE 3000MM":
-                comprimento_value = float(result1[mat]['VALOR'])
-                comprimento_value = arredonda_personalizado(comprimento_value, 3000, 1700)
-                final_value = int((comprimento_value + 3000 - 1) // 3000)
-            elif result1[mat]['UNID'] == "PÇ DE 6000MM":
-                comprimento_value = float(result1[mat]['VALOR'])
-                comprimento_value = arredonda_personalizado(comprimento_value, 6000, 4800)
-                final_value = int((comprimento_value + 6000 - 1) // 6000)
-            else:
-                final_value = result1[mat]['VALOR']
-            result[mat] = final_value
 
         # Fechar o workbook
         workbook.close()
 
     ############### MATERIAIS EXCEL + MATERIAIS AUTOCAD #########
     if dir_dwgs and file_revit:
-        result = juntar_e_somar(dados_extrair, result)
+        result = juntar_e_somar(result, dados_extrair)
 
     ##################### TRANSFORMA DICIONÁRIO #######################
+    lista_erros = list()
     estrutura_df = {'ITEM': [], 'CODA1': [], 'DESCRICAO': [], 'UNID': [], 'QUANT': [], 'TOTAL': [], 'COD_CLIENTE': []}
     item = 0
     for key in result.keys():
         item = item + 1
+        if result[key]['RESTO'] != 0:
+            final_value, resto = arredondamento_eletroduto(result[key]['RESTO'], result[key]['UNID'])
+            result[key]['VALOR'] = result[key]['VALOR'] + final_value
         try:
             descricao = TbMaterial.objects.get(material_code=key).material_long_desc
             unit = TbMaterial.objects.get(material_code=key).material_unit
         except:
             descricao = "Material não encontrado"
             unit = "-"
-        quant = result[key]
+            lista_erros.append(f'Material {key} não encontrado \n')
+        quant = result[key]['VALOR']
         estrutura_df['ITEM'].append(str(item))
         estrutura_df['CODA1'].append(key)
         estrutura_df['DESCRICAO'].append(descricao)
@@ -625,7 +624,7 @@ def processa_dados_revit(self, file_revit, file_template, dir_dwgs, file_capa, d
         info_docs['numero_a1'] = QsCabecalho.tb_lm_revit_num_fornecedor
         info_docs['revisao_a1'] = QsCabecalho.tb_lm_revit_rev_fornecedor
 
-    tmp = create_excel_rev0_lst_mat(soma_quant_coda1, info_docs, tmp, lst_files_errors=[])
+    tmp = create_excel_rev0_lst_mat(soma_quant_coda1, info_docs, tmp, lst_files_errors=lista_erros)
 
     return zip_path(tmp)
 
@@ -654,7 +653,7 @@ def processar_diretorio_dwg(diretorio_ou_arquivo):
     return diretorio_ou_arquivo
 
 
-def funcao_aux_extrair_materiais(acad_obj, dados_blocos):
+def funcao_aux_extrair_materiais(acad_obj, quantidade, dados_blocos):
     model_space = acad_obj.ActiveDocument.ModelSpace
     dados_extrair = {}
     for nome_bloco, atributos in dados_blocos.items():
@@ -669,8 +668,10 @@ def funcao_aux_extrair_materiais(acad_obj, dados_blocos):
                             chave = attrib.TextString
                         if attrib.TagString in ['QUANT']:
                             elemento = attrib.TextString
+                        if attrib.TagString in ['UNID']:
+                            unid = attrib.TextString
                     if chave is not None and elemento is not None:
-                        dados_extrair.update({chave: parse_input(elemento)})
+                        dados_extrair.update({chave: {'VALOR': parse_input(elemento) * quantidade, 'RESTO': 0, 'UNID': unid}})
 
     return dados_extrair
 
@@ -690,15 +691,26 @@ def funcao_aux_extrair_quantidade(acad_obj, dados_blocos):
     return dados_extrair
 
 
+def arredondamento_eletroduto(comprimento_value, unidade):
+    if unidade == "PÇ DE 3000MM":
+        final_value, resto = arredonda_personalizado(comprimento_value, 3000, 1700)
+        #final_value = int((comprimento_value + 3000 - 1) // 6000)
+    else:
+        # unidade == "PÇ DE 6000MM"
+        final_value, resto = arredonda_personalizado(comprimento_value, 6000, 4800)
+        #final_value = int((comprimento_value + 6000 - 1) // 6000)
+    return final_value, resto
+
+
 def arredonda_personalizado(valor, base, tolerancia):
     # Passo 1: Determinar o múltiplo inferior mais próximo de 'valor'
     multiplo_inferior = (valor // base) * base
-
+    resto = valor - multiplo_inferior
     # Passo 2: Verificar se o valor está dentro da tolerância
-    if valor - multiplo_inferior < tolerancia:
-        return valor
+    if resto < tolerancia:
+        return multiplo_inferior / base, resto
     else:
-        return multiplo_inferior + base
+        return (multiplo_inferior + base) / base, 0
 
 
 # Função para juntar os dicionários e somar as chaves repetidas entre os dicionários
@@ -709,7 +721,7 @@ def juntar_e_somar(dict1, dict2):
     # Iterar pelo segundo dicionário somado
     for chave, valor in dict2.items():
         if chave in resultado:
-            resultado[chave] += valor  # Soma os valores se a chave já existir
+            resultado[chave]['VALOR'] += valor['VALOR']  # Soma os valores se a chave já existir
         else:
             resultado[chave] = valor  # Caso contrário, adiciona a chave
 
