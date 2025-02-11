@@ -79,6 +79,20 @@ class AppPage(View):
     def get(self, request):
         return render(request, 'index.html')
 
+class MyTest(View):
+
+    @verify_user()
+
+    def get(self, request):
+        my_card_list = [
+            {'card_number': 1, 'content': 'Conteúdo do Card 1'},
+            {'card_number': 2, 'content': 'Conteúdo do Card 2'},
+            {'card_number': 3, 'content': 'Conteúdo do Card 3'},
+            {'card_number': 4, 'content': 'Conteúdo do Card 4'},
+        ]
+
+        return render(request, 'myTest.html', {'my_card_list': my_card_list})
+
 
 class Manual(View):
     @verify_user()

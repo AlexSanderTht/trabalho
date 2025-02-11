@@ -18,7 +18,7 @@ html{
 }
 
 .max-width{
-  max-width: 1300px;
+  max-width: 1200px;
   padding: 0 10px;
   margin: auto;
 
@@ -113,13 +113,13 @@ section{
 }
 
 .services .serv-content .card{
-  width: calc(33% - 20px);
   background-color: #1b202a;
   text-align: center;
   border-radius: 6px;
   padding: 50px 25px;
   cursor: pointer;
   transition: all 0.3s ease;
+  min-width: 200rem;
 }
 .services .serv-content .card:hover{
 
@@ -139,6 +139,10 @@ section{
 
 .services .serv-content .card .box{
   transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
 }
 
 .services .serv-content .card:hover .box{
@@ -454,7 +458,7 @@ color:white;
   border: 3px solid #6c757d;  /* creates padding around scroll thumb */
 }
 
- Just common table stuff. Really.
+ /*Just common table stuff. Really.*/
 table{
   border-collapse: collapse;
   width: 100%;
@@ -1269,7 +1273,7 @@ input:checked + .slider_switch:before {
 }
 .list-group-item{
     margin-top:10px ;
-    border-radius: none;
+    border-radius: 0;
     cursor: pointer;
     transition: all 0.3s ease-in-out;
 }
@@ -1280,7 +1284,7 @@ input:checked + .slider_switch:before {
 
 .list-group-item-hover{
     margin-top:10px ;
-    border-radius: none;
+    border-radius: 0;
     cursor: pointer;
     transition: all 0.3s ease-in-out;
 }
