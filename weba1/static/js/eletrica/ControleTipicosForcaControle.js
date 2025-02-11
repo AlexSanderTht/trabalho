@@ -553,12 +553,13 @@ function toggleInputBox(checkbox, inputBoxId) {
     //--------------------- Função ajax para cadastrar novos detalhes tipicos ---------------------//
     function sendDict(dict, options, tipo_tipico) {
         const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+        const osnum = getCookie('OS');
         $.ajax({
             url: "/app/eletrica/a1pro/CadastrarTipicosForca/", // Caminho do Ajax
             type: "POST", // http method
             headers:{'X-CSRFToken':csrf},
             dataType: "json",
-            data: {'new_item': JSON.stringify(dict)}, // Envia form pela solicitação do POST
+            data: {'OSA1PRO': osnum, 'new_item': JSON.stringify(dict)}, // Envia form pela solicitação do POST
             success: function (data) {
                 if ('success' in data['message']) {
                     debugger;
@@ -1803,13 +1804,19 @@ function removeItem(button) {
     }
 
 function SelecionarDiametroFixacaoInfra() {
-    debugger;
     const diametro_selecionado = document.getElementById('cargas_select_tipicos-fixacao_infra').selectedOptions[0].text;
+    const osnum = getCookie('OS');
     $.ajax({
         type: "GET",
         url: "/app/eletrica/a1pro/CadastroFixacaoInfraTipicosForca/",
-        data: {'DIAMETRO SELECIONADO': diametro_selecionado},
+        data: {'OSA1PRO': osnum, 'DIAMETRO SELECIONADO': diametro_selecionado},
         success: function(data) {
+            debugger;
+            document.getElementById('comprimento_total').value = data['comprimento']
+            if (data['erros'].length != 0) {
+                let mensagem_erro = data['erros'].join('');
+                swalAlert(false, mensagem_erro, 'error', false);
+            }
             document.getElementById('template_select_fixacao_infra').innerHTML='';
             for (var i = 0; i < data['lista_tipicos_fixacao'].length; i++) {
                 var id_template = data['lista_tipicos_fixacao'][i].id_template;
