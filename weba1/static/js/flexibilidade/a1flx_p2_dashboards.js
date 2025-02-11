@@ -14,7 +14,22 @@ var HourPersonAtividade
 
 var PipeFlexTime = []
 var StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4;
-var TotalLinhasFiltro = 0;
+var TotalAtividadesMetas = 0;
+var QtdCriteriosRealizados = QtdCriteriosMeta = QtdEstudosRealizados = QtdEstudosMeta = QtdListaMolasRealizados = QtdListaMolasMeta = QtdIndiceLinhasRealizados = QtIndiceLinhasMeta = QtdListaJuntasRealizados = QtdListaJuntasMeta = QtdMemoriaisRealizados = QtdMemoriaisMeta = 0
+var chartGraficoProgresso
+var chartStatusEavancos
+var QtdLinhasF0 = QtdLinhasF1 = QtdLinhasF1R = QtdLinhasF2 = QtdLinhasF3 = QtdLinhasF4 = 0
+var QtdLinhasF0SemFiltro = QtdLinhasF1SemFiltro = QtdLinhasF1RSemFiltro = QtdLinhasF2SemFiltro = QtdLinhasF3SemFiltro = QtdLinhasF4SemFiltro = 0
+var PesoAvancoCriterios = 0.04
+var PesoAvancoEstudos = 0.25
+var PesoAvancoListaMolas = 0.04
+var PesoAvancoListaLinhas = 0.04
+var PesoAvancoListaJuntas = 0.04
+var PesoAvancoMemoriais = 0.04
+var PesoAvancoSistemas = 0.55
+var ProgressoGlobal = 0
+var DadosProg
+
 var Cores = ["#00e676", "#689f38", "#00bfa5", "#00e5ff", "#0091ea",  "#0d47a1","#6200ea", "#d500f9", "#880e4f", "#d50000", "#ff6f00", "#3e2723", "#212121", "#c6ff00", "#4db6ac"]
 var CoresCrescentes = ["rgb(253, 244, 51)", "rgb(167, 252, 62)", "rgb(51, 183, 170)", "rgb(52, 169, 220)", "rgb(52, 117, 181)", "rgb(138, 106, 174)", "rgb(184, 104, 175)", "rgb(234, 101, 173)", "rgb(242, 71, 81)", "rgb(247, 140, 81)", "rgb(251, 164, 80)", "rgb(255, 205, 68)", "rgb(253, 244, 51)", "rgb(167, 252, 62)", "rgb(51, 183, 170)", "rgb(52, 169, 220)", "rgb(52, 117, 181)", "rgb(138, 106, 174)", "rgb(184, 104, 175)", "rgb(234, 101, 173)", "rgb(242, 71, 81)", "rgb(247, 140, 81)", "rgb(251, 164, 80)", "rgb(255, 205, 68)", "rgb(253, 244, 51)", "rgb(167, 252, 62)", "rgb(51, 183, 170)", "rgb(52, 169, 220)", "rgb(52, 117, 181)", "rgb(138, 106, 174)", "rgb(184, 104, 175)", "rgb(234, 101, 173)", "rgb(242, 71, 81)", "rgb(247, 140, 81)", "rgb(251, 164, 80)", "rgb(255, 205, 68)", "rgb(253, 244, 51)", "rgb(167, 252, 62)", "rgb(51, 183, 170)", "rgb(52, 169, 220)", "rgb(52, 117, 181)", "rgb(138, 106, 174)", "rgb(184, 104, 175)", "rgb(234, 101, 173)", "rgb(242, 71, 81)", "rgb(247, 140, 81)", "rgb(251, 164, 80)", "rgb(255, 205, 68)"]
 var ActiveOS;
@@ -42,7 +57,8 @@ window.onload = async function ()
     PendencyFlexLogsOS = await GetPendencyFlexLogsOS(OS)
     StatusPendFlex = await RetornaStatusPendencyFlex()
     HourPersonAtividade = await GetHourPersonAtividade()
-
+    AtividadesFlex = (await GetAtividadesDash(OS))[0]
+    
     AplicarFiltro();
     
     $("#loaderGERAL").hide();
@@ -347,12 +363,19 @@ function RetornaDatasMenosSeteDias(DataInicial, DataFinal)
 function PreencherDados()
 {
  $("#loaderFiltros").show();
-    var QtdLinhasF0 = 0;
-    var QtdLinhasF1 = 0;
-    var QtdLinhasF1R = 0;
-    var QtdLinhasF2 = 0;
-    var QtdLinhasF3 = 0;
-    var QtdLinhasF4 = 0;
+    QtdLinhasF0 = 0;
+    QtdLinhasF1 = 0;
+    QtdLinhasF1R = 0;
+    QtdLinhasF2 = 0;
+    QtdLinhasF3 = 0;
+    QtdLinhasF4 = 0;
+    QtdLinhasF0SemFiltro = 0;
+    QtdLinhasF1SemFiltro = 0;
+    QtdLinhasF1RSemFiltro = 0;
+    QtdLinhasF2SemFiltro = 0;
+    QtdLinhasF3SemFiltro = 0;
+    QtdLinhasF4SemFiltro = 0;
+
 
     var LinhasFiltradas = []
     for(var i = 0; i < Statuses.length; i++)
@@ -483,23 +506,170 @@ function PreencherDados()
             {
                 Sistema = RetornaSistema(LinhasOS[i])
                 LinhasSemFiltros.push(LinhasOS[i])
+                if(LinhasOS[i].tb_pf_id_st == StatusF0.tb_st_id) QtdLinhasF0SemFiltro++;
+                if(LinhasOS[i].tb_pf_id_st == StatusF1.tb_st_id) QtdLinhasF1SemFiltro++;
+                if(LinhasOS[i].tb_pf_id_st == StatusF1R.tb_st_id) QtdLinhasF1RSemFiltro++;
+                if(LinhasOS[i].tb_pf_id_st == StatusF2.tb_st_id) QtdLinhasF2SemFiltro++;
+                if(LinhasOS[i].tb_pf_id_st == StatusF3.tb_st_id) QtdLinhasF3SemFiltro++;
+                if (LinhasOS[i].tb_pf_id_st == StatusF4.tb_st_id) QtdLinhasF4SemFiltro++;
 
             }
         }
+    // Pegar quantidades de estudos realizados e meta
 
-    TotalLinhasFiltro = QtdLinhasF0 + QtdLinhasF1 + QtdLinhasF1R + QtdLinhasF2 +  QtdLinhasF3 + QtdLinhasF4;
-    PreencherTabelaStatusLinhas(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdLinhasF2, QtdLinhasF3, QtdLinhasF4, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4);
+    QtdCriteriosRealizados = AtividadesFlex.criterios
+    QtdEstudosRealizados = AtividadesFlex.estudos
+    QtdListaMolasRealizados = AtividadesFlex.lista_molas
+    QtdIndiceLinhasRealizados = AtividadesFlex.lista_linhas
+    QtdListaJuntasRealizados = AtividadesFlex.lista_juntas
+    QtdMemoriaisRealizados = AtividadesFlex.memoriais
+    QtdCriteriosMeta = ActiveOS.tb_faso_meta_criterios
+    QtdEstudosMeta = ActiveOS.tb_faso_meta_estudos
+    QtdListaMolasMeta = ActiveOS.tb_faso_meta_lista_molas
+    QtdIndiceLinhasMeta = ActiveOS.tb_faso_meta_lista_linhas
+    QtdListaJuntasMeta = ActiveOS.tb_faso_meta_lista_juntas
+    QtdMemoriaisMeta = ActiveOS.tb_faso_meta_memoriais
+
+    TotalAtividadesMetas = QtdLinhasF0 + QtdLinhasF1 + QtdLinhasF1R + QtdLinhasF2 +  QtdLinhasF3 + QtdLinhasF4;
+    PreencherTabelaStatusLinhas(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdLinhasF2, QtdLinhasF3, QtdLinhasF4, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4, LinhasSemFiltros.length);
     PreencherGraficoProgresso(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdLinhasF2, QtdLinhasF3, QtdLinhasF4);
     CriarTabelaDetalhesSistemas(SistemasFiltro, SistemasCancelados, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4)
     CriarGraficoHorasLinhaRev(SistemasFiltro, SistemasCancelados, StatusF3, StatusF4, LinhasFiltradas)
     CriarListaLinhas(LinhasFiltradas, LinhasCanceladas, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4)
     CriarIndicadorQualidade(LinhasFiltradas, StatusF3, StatusF4)
     CriarIndicadorQualidade(LinhasSemFiltros, StatusF3, StatusF4, global=true) // Cria o indicador de qualidade para todas as linhas calculadas independente do filtro aplicado
-    $("#LinhasCalculadasCard").html(QtdLinhasF3 + QtdLinhasF4)
-    $("#TotalLinhasCard").html(QtdLinhasF0 + QtdLinhasF1 + QtdLinhasF1R + QtdLinhasF2 + QtdLinhasF3 + QtdLinhasF4)
+    $("#AtividadeRealizada").html(QtdLinhasF3 + QtdLinhasF4)
+    $("#AtividadeRealizadaTexto").html('Linhas Calculadas')
+    $("#TotalAtividades").html(QtdLinhasF0 + QtdLinhasF1 + QtdLinhasF1R + QtdLinhasF2 + QtdLinhasF3 + QtdLinhasF4)
+    $("#TotalAtividadesTexto").html('Total de Linhas')
     $("#loaderFiltros").hide();
     CriarGraficoStatusSemana()
 }
+
+function AtualizarGraficos(botao) {
+
+    // TODO:
+    // [X] fazer o update do gráfico
+    // [X] Atualizar gráfico Staus e avanços
+     
+    // Loop pelos filhos (apenas elementos)
+    for (let filho of botao.parentElement.parentElement.children) {
+        filho.children[0].classList.remove('btn-light-mod-clicado')
+    }
+    botao.classList.add('btn-light-mod-clicado')
+    
+    let atividade = botao.title
+    let atividades_realizadas = 0
+    let atividades_meta = 0
+    let atividades_realizadas_texto = ''
+    let atividades_meta_texto = ''
+    let grafico_texto = ''
+    
+    switch (atividade){
+        // Atualizar gráficos com base nos botões apertados
+        case 'Critérios':   
+            atividades_realizadas = QtdCriteriosRealizados
+            atividades_meta = QtdCriteriosMeta
+            grafico_texto = "Critérios"
+            atividades_realizadas_texto = "Critérios Desenvolvidos"
+            atividades_meta_texto = "Total de Critérios"
+            break
+        case 'Estudos':
+            atividades_realizadas = QtdEstudosRealizados
+            atividades_meta = QtdEstudosMeta
+            grafico_texto = "Estudos"
+            atividades_realizadas_texto = "Estudos Realizados"
+            atividades_meta_texto = "Total de Estudos"
+                break
+        case 'Lista de Suporte de Mola':
+            atividades_realizadas = QtdListaMolasRealizados
+            atividades_meta = QtdListaMolasMeta
+            grafico_texto = "Lista de Sup. de Molas"
+            atividades_realizadas_texto = "Lista de Sup. de Molas Desenvolvidas"
+            atividades_meta_texto = "Total de Listas de Suporte de Molas"
+            break
+        case 'Índice de Linhas para Análise de Flexibilidade':
+            atividades_realizadas = QtdIndiceLinhasRealizados
+            atividades_meta = QtdIndiceLinhasMeta
+            atividades_realizadas_texto = "Índices de Linhas Desenvolvidos"
+            grafico_texto = "Índices de Linhas"
+            atividades_meta_texto = "Total de Índices de Linhas"
+            break
+        case 'Lista de Juntas de Expansão':
+            atividades_realizadas = QtdListaJuntasRealizados
+            atividades_meta = QtdListaJuntasMeta
+            grafico_texto = "Listas de Juntas"
+            atividades_realizadas_texto = "Listas de Juntas Desenvolvidas"
+            atividades_meta_texto = "Total de Listas de Juntas de Expansão"
+            break
+        case 'Memorial de Cálculo':
+            atividades_realizadas = QtdMemoriaisRealizados
+            atividades_meta = QtdMemoriaisMeta
+            grafico_texto = "Memoriais de Cálculo"
+            atividades_realizadas_texto = "Memoriais de Cálculo Desenvolvidos"
+            atividades_meta_texto = "Total de Memoriais de Cálculos"
+            break
+        case 'Análise de Flexibilidade':
+            document.getElementById('graficoProgressoTexto').innerHTML = "Análise de Flexibilidade"
+            PreencherDados()
+            return
+
+    }
+    
+    chartGraficoProgresso.reset('')
+
+    document.getElementById('AtividadeRealizada').innerHTML = atividades_realizadas
+    document.getElementById('TotalAtividades').innerHTML = atividades_meta
+    document.getElementById('graficoProgressoTexto').innerHTML = grafico_texto
+    document.getElementById('AtividadeRealizadaTexto').innerHTML = atividades_realizadas_texto
+    document.getElementById('TotalAtividadesTexto').innerHTML = atividades_meta_texto
+    chartGraficoProgresso.config.data.datasets[0].data = [atividades_realizadas, atividades_meta - atividades_realizadas]
+    chartGraficoProgresso.config.data.datasets[0].label = atividades_meta_texto
+    chartGraficoProgresso.config.data.labels = [atividades_realizadas_texto, grafico_texto + ' Faltantes']
+    TotalAtividadesMetas = atividades_meta
+    
+    chartGraficoProgresso.update('')
+
+    chartStatusEavancos.reset()
+
+    var CoresBackground = ["#e7eb9d", "#6e90fa", "#444e4a", "#f58c32"]
+
+    chartStatusEavancos.data.datasets[0].backgroundColor = CoresBackground
+    chartStatusEavancos.config.data.labels = [grafico_texto + ' Faltantes', atividades_realizadas_texto, 'Avanço ' + grafico_texto, 'Avanço Global']
+    DadosProg = [
+        // Verificar se os valores são nulo (0), caso positivo colocar um número bem pequeno para aparecer no gráfico.
+        (atividades_meta - atividades_realizadas) > 0 ? atividades_meta - atividades_realizadas : 0.0001, 
+        atividades_realizadas > 0 ? atividades_realizadas : 0.0001, 
+        (atividades_realizadas / atividades_meta) > 0 ? (atividades_realizadas / atividades_meta) * 100 : 0.0001, 
+        ProgressoGlobal > 0 ? ProgressoGlobal : 0.0001
+    ]
+
+
+    // O valor máximo para o eixo Y (100% é o máximo para a porcentagem)
+    var maxPercentageValue = 100;
+
+    // Max value de número absoluto (como "número de linhas")
+    var maxAbsoluteValue = Math.max(...DadosProg, maxPercentageValue);  // Pegando o maior valor absoluto
+
+    // Criando os dados normalizados para o gráfico (0-100)
+    var normalizedData = DadosProg.map(function(value) {
+        if (value <= 100) {
+            // Se for porcentagem (menor ou igual a 100), não precisa normalizar
+            return value;
+        } else {
+            // Se for valor absoluto maior que 100, normaliza para uma escala de 0 a 100
+            return (value / maxAbsoluteValue) * 100;
+        }
+    });
+    chartStatusEavancos.config.data.datasets[0].data = normalizedData    
+
+    chartStatusEavancos.config.data.datasets[0].barThickness = 20
+
+    chartStatusEavancos.update()
+
+
+}
+
 function CriarIndicadorQualidade(LinhasFiltradas, StatusF3, StatusF4, global=false)
 {
     var WorkSystems = [];
@@ -852,7 +1022,7 @@ function CriarGraficoStatusSemana()
             hoverBorderWidth : '5'
          }
          var SFProgresso = {
-            label: 'Avanço Geral',
+            label: 'Avanço Sistemas',
             data: ValoresProgresso,
             backgroundColor: "#444e4a",
             borderColor: "#444e4a",
@@ -898,7 +1068,7 @@ function CriarGraficoStatusSemana()
                                     if (isNaN(Porcentagem)){
                                         Porcentagem = 0
                                     }
-                                    return "Avanço Geral: " + Porcentagem + "%"
+                                    return SFProgresso.label + ": " + Porcentagem + "%"
                                 }
                                 else
                                 {
@@ -2311,7 +2481,7 @@ function CriarGraficoHorasLinhaRev(SistemasFiltro, SistemasCancelados, StatusF3,
 
     // Cálculo das Horas por Linhas considerando os sistemas filtrados
     var QtdHorasFiltro = 0
-    var QtdLinhasFiltro = TotalLinhasFiltro
+    var QtdLinhasFiltro = TotalAtividadesMetas
 
     var table = document.getElementById("TabelaSistemasT");
     for(var i = 1; i < table.rows.length; i++)
@@ -2485,7 +2655,7 @@ function CriarGraficoHorasLinhaRev(SistemasFiltro, SistemasCancelados, StatusF3,
     //                                    var meta = chartb.getDatasetMeta(0);
     //                                    // We get the value of the current label
     //                                    var value = chartb.config._config.data.datasets[0].data[i];
-    //                                    var Porcentagem = (Math.round((parseFloat(value)*10000/TotalLinhasFiltro))/100)
+    //                                    var Porcentagem = (Math.round((parseFloat(value)*10000/TotalAtividadesMetas))/100)
     //                                    return {
     //                                        // Instead of `text: label,`
     //                                        // We add the value to the string
@@ -2509,6 +2679,9 @@ function CriarGraficoHorasLinhaRev(SistemasFiltro, SistemasCancelados, StatusF3,
 }
 function PreencherGraficoProgresso(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdLinhasF2, QtdLinhasF3, QtdLinhasF4)
 {
+    // TODO:
+    // [X] Pegar dados de todas as atividades
+
     var QtdNaoCalculadas = QtdLinhasF0 + QtdLinhasF1 + QtdLinhasF1R + QtdLinhasF2;
     var QtdCalculadas = QtdLinhasF3 + QtdLinhasF4;
     var LabelsProg = ["Linhas Calculadas", "Linhas Não Calculadas"]
@@ -2531,7 +2704,8 @@ function PreencherGraficoProgresso(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdLin
          Canvas.style.height = "200px"
          Canvas.height = "200px"
          ContainerGrafico.append(Canvas)
-         var chart = new Chart(Canvas, {
+         
+         chartGraficoProgresso = new Chart(Canvas, {
             type: 'doughnut',
             data: data,
             options:{
@@ -2553,7 +2727,7 @@ function PreencherGraficoProgresso(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdLin
                            label: function (tooltipItems, data) {
 
                                var value = tooltipItems.formattedValue;
-                               var Porcentagem = (Math.round((parseFloat(value) * 10000 / TotalLinhasFiltro)) / 100)
+                               var Porcentagem = (Math.round((parseFloat(value) * 10000 / TotalAtividadesMetas)) / 100)
                                return (tooltipItems.label + ": " + tooltipItems.formattedValue + " (" + Porcentagem + "%)")
                            },
                          
@@ -2571,7 +2745,7 @@ function PreencherGraficoProgresso(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdLin
                                         var meta = chartb.getDatasetMeta(0);
                                         // We get the value of the current label
                                         var value = chartb.config._config.data.datasets[0].data[i];
-                                        var Porcentagem = (Math.round((parseFloat(value)*10000/TotalLinhasFiltro))/100)
+                                        var Porcentagem = (Math.round((parseFloat(value)*10000/TotalAtividadesMetas))/100)
                                         return {
                                             // Instead of `text: label,`
                                             // We add the value to the string
@@ -2617,7 +2791,64 @@ function PreencherGraficoProgresso(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdLin
    }
    );*/
 }
-function PreencherTabelaStatusLinhas(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdLinhasF2, QtdLinhasF3, QtdLinhasF4, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4)
+function calcularPesos(TotalLinhas){// Verificação dos pesos parciais (para o caso de alguma atividade não for vendida/executada no projeto)
+    // Como essa função é executada na abertura da página, o check de atividades sem metas será feito aqui (remover botões sem atividades)
+
+    // Filtragem de atividades a serem desnvolvidas (pelo meta de cada atividade, se for diferente de zero tem a atividade no projeto)
+    if (QtdCriteriosMeta == 0){
+        PesoAvancoCriterios = 0 
+        document.getElementById('btn-criterios').hidden = true
+
+    }
+    if(QtdEstudosMeta == 0){
+        PesoAvancoEstudos = 0
+        document.getElementById('btn-estudos').hidden = true
+
+    }
+    if(QtdListaMolasMeta == 0){
+        PesoAvancoListaMolas = 0
+        document.getElementById('btn-mola').hidden = true
+
+    }
+    if(QtdIndiceLinhasMeta == 0){
+        PesoAvancoListaLinhas = 0
+        document.getElementById('btn-lista-linhas').hidden = true
+
+    }
+    if(QtdListaJuntasMeta == 0){
+        PesoAvancoListaJuntas = 0
+        document.getElementById('btn-juntas').hidden = true
+
+    }
+    if(QtdMemoriaisMeta == 0){
+        PesoAvancoMemoriais = 0
+        document.getElementById('btn-memorial').hidden = true
+
+    }
+    if(TotalLinhas == 0){
+        PesoAvancoSistemas = 0
+        document.getElementById('btn-sistemas').hidden = true
+    }
+
+    // Calcular a soma dos pesos das atividades a serem desenvolvidas
+    let pesototal = (PesoAvancoCriterios) + 
+    (PesoAvancoEstudos) + 
+    (PesoAvancoListaMolas) + 
+    (PesoAvancoListaLinhas) + 
+    (PesoAvancoListaJuntas) + 
+    (PesoAvancoMemoriais) + 
+    (PesoAvancoSistemas)
+
+    // Redistribuição dos pesos proporcionalmente para que a soma dos pesos seja 100%
+    PesoAvancoCriterios = (PesoAvancoCriterios / pesototal)
+    PesoAvancoEstudos = (PesoAvancoEstudos / pesototal)
+    PesoAvancoListaMolas = (PesoAvancoListaMolas / pesototal)
+    PesoAvancoListaLinhas = (PesoAvancoListaLinhas / pesototal)
+    PesoAvancoListaJuntas = (PesoAvancoListaJuntas / pesototal)
+    PesoAvancoMemoriais = (PesoAvancoMemoriais / pesototal)
+    PesoAvancoSistemas = (PesoAvancoSistemas / pesototal)
+}
+function PreencherTabelaStatusLinhas(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdLinhasF2, QtdLinhasF3, QtdLinhasF4, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4, TotalLinhasSemFiltro)
 {
 
 
@@ -2634,27 +2865,74 @@ function PreencherTabelaStatusLinhas(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdL
     if (QtdLinhasF2 == 0) QtdLinhasF2 = 0.0001;
     if (QtdLinhasF3 == 0) QtdLinhasF3 = 0.0001;
     if (QtdLinhasF4 == 0) QtdLinhasF4 = 0.0001;
-    var ProgressoTotal = (QtdLinhasF0*StatusF0.tb_st_weitgh + QtdLinhasF1*StatusF1.tb_st_weitgh + QtdLinhasF1R*StatusF1R.tb_st_weitgh + QtdLinhasF2*StatusF2.tb_st_weitgh + QtdLinhasF3*StatusF3.tb_st_weitgh + QtdLinhasF4*StatusF4.tb_st_weitgh);
-    var DadosProg = [QtdLinhasF0, QtdLinhasF1, QtdLinhasF1R, QtdLinhasF2, QtdLinhasF3, QtdLinhasF4, ProgressoTotal]
-    var CoresBackground = ["#e7eb9d", "#f8b65e", "#cea774", "#ff6060", "#6efa75", "#6e90fa", "#444e4a"]
-    var LabelsProg = ["F0 (Ag. Tubulação)", "F1 (Lib. p/ cálculo)", "F1.1 (Para revisão)","F2 (Em análise)", "F3 (Calculado)","F4 (Tub. Ajustada)", "Avanço Geral"  ]
-     const data = {
-          labels: LabelsProg,
-          datasets: [{
-            label: 'Avanço Geral',
-            data: DadosProg,
-            backgroundColor: CoresBackground,
-            hoverOffset: 10,
-            hoverBorderWidth: 2
-          }]
-        };
-    var ContainerGrafico = document.getElementById("StatusLinhas")
+    if (QtdLinhasF0SemFiltro == 0) QtdLinhasF0SemFiltro = 0.0001;
+    if (QtdLinhasF1SemFiltro == 0) QtdLinhasF1SemFiltro = 0.0001;
+    if (QtdLinhasF1RSemFiltro == 0) QtdLinhasF1RSemFiltro = 0.0001;
+    if (QtdLinhasF2SemFiltro == 0) QtdLinhasF2SemFiltro = 0.0001;
+    if (QtdLinhasF3SemFiltro == 0) QtdLinhasF3SemFiltro = 0.0001;
+    if (QtdLinhasF4SemFiltro == 0) QtdLinhasF4SemFiltro = 0.0001;
+    var ProgressoSistemas = (QtdLinhasF0*StatusF0.tb_st_weitgh + QtdLinhasF1*StatusF1.tb_st_weitgh + QtdLinhasF1R*StatusF1R.tb_st_weitgh + QtdLinhasF2*StatusF2.tb_st_weitgh + QtdLinhasF3*StatusF3.tb_st_weitgh + QtdLinhasF4*StatusF4.tb_st_weitgh) * 100 / TotalLinhas
+
+    var ProgressoSistemasSemFiltro = (QtdLinhasF0SemFiltro*StatusF0.tb_st_weitgh + QtdLinhasF1SemFiltro*StatusF1.tb_st_weitgh + QtdLinhasF1RSemFiltro*StatusF1R.tb_st_weitgh + QtdLinhasF2SemFiltro*StatusF2.tb_st_weitgh + QtdLinhasF3SemFiltro*StatusF3.tb_st_weitgh + QtdLinhasF4SemFiltro*StatusF4.tb_st_weitgh) * 100 / TotalLinhasSemFiltro
+
+    console.log(QtdLinhasF0, QtdLinhasF0SemFiltro)
+    console.log(QtdLinhasF1, QtdLinhasF1SemFiltro)
+    console.log(QtdLinhasF1R, QtdLinhasF1RSemFiltro)
+    console.log(QtdLinhasF2, QtdLinhasF2SemFiltro)
+    console.log(QtdLinhasF3, QtdLinhasF3SemFiltro)
+    console.log(QtdLinhasF4, QtdLinhasF4SemFiltro)
+
+
+    calcularPesos(TotalLinhasSemFiltro)
+    ProgressoGlobal = (
+        ((QtdCriteriosMeta > 0 ? (QtdCriteriosRealizados / QtdCriteriosMeta) * 100 : 0) * PesoAvancoCriterios) + 
+        ((QtdEstudosMeta > 0 ? (QtdEstudosRealizados / QtdEstudosMeta) * 100 : 0) * PesoAvancoEstudos) +
+        ((QtdListaMolasMeta > 0 ? (QtdListaMolasRealizados / QtdListaMolasMeta) * 100 : 0) * PesoAvancoListaMolas) +
+        ((QtdIndiceLinhasMeta > 0 ? (QtdIndiceLinhasRealizados / QtdIndiceLinhasMeta) * 100 : 0) * PesoAvancoListaLinhas) +
+        ((QtdListaJuntasMeta > 0 ? (QtdListaJuntasRealizados / QtdListaJuntasMeta) * 100 : 0) * PesoAvancoListaJuntas) +
+        ((QtdMemoriaisMeta > 0 ? (QtdMemoriaisRealizados / QtdMemoriaisMeta) * 100 : 0) * PesoAvancoMemoriais) +
+        ((TotalLinhasSemFiltro > 0 ? (ProgressoSistemasSemFiltro) : 0) * PesoAvancoSistemas)
+    );    
+
+    DadosProg = [QtdLinhasF0, QtdLinhasF1, QtdLinhasF1R, QtdLinhasF2, QtdLinhasF3, QtdLinhasF4, ProgressoSistemas, ProgressoGlobal]
+    var CoresBackground = ["#e7eb9d", "#f8b65e", "#cea774", "#ff6060", "#6efa75", "#6e90fa", "#444e4a", "#f58c32"]
+    var LabelsProg = ["F0 (Ag. Tubulação)", "F1 (Lib. p/ cálculo)", "F1.1 (Para revisão)","F2 (Em análise)", "F3 (Calculado)","F4 (Tub. Ajustada)", "Avanço Sistemas", "Avanço Global"]
+
+    // O valor máximo para o eixo Y (100% é o máximo para a porcentagem)
+    var maxPercentageValue = 100;
+
+    // Max value de número absoluto (como "número de linhas")
+    var maxAbsoluteValue = Math.max(...DadosProg, maxPercentageValue);  // Pegando o maior valor absoluto
+
+    // Criando os dados normalizados para o gráfico (0-100)
+    var normalizedData = DadosProg.map(function(value) {
+        if (value <= 100) {
+            // Se for porcentagem (menor ou igual a 100), não precisa normalizar
+            return value;
+        } else {
+            // Se for valor absoluto maior que 100, normaliza para uma escala de 0 a 100
+            return (value / maxAbsoluteValue) * 100;
+        }
+    });
+    const data = {
+        labels: LabelsProg,
+        datasets: [{
+        data: normalizedData,
+        backgroundColor: CoresBackground,
+        hoverOffset: 10,
+        hoverBorderWidth: 2
+        }]
+    };
+    var ContainerGrafico = document.getElementById("StatusEavancos")
          ContainerGrafico.innerHTML = ""
          var Canvas = document.createElement('canvas');
          Canvas.style.height = "200px"
          Canvas.height = "200px"
          ContainerGrafico.append(Canvas)
-         var chart = new Chart(Canvas, {
+         var btn_sistemas = document.getElementById('btn-sistemas')
+         btn_sistemas.classList.add('btn-light-mod-clicado')
+         
+         chartStatusEavancos = new Chart(Canvas, {
             type: 'bar',
             data: data,
             options:
@@ -2665,8 +2943,8 @@ function PreencherTabelaStatusLinhas(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdL
                     padding: {
                         bottom: 10,
                         top: 10,
-                        right: 10,
-                        left: 10
+                        right: 30,
+                        left: 5,
                     }
                },
                 events: [],
@@ -2676,21 +2954,34 @@ function PreencherTabelaStatusLinhas(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdL
                         var ctx = chartInstance.chart.ctx;
                         ctx.textAlign = 'left';
                         ctx.textBaseline = 'middle';
-                         this.data.datasets.forEach(function(dataset, i) {
+                        this.data.datasets.forEach(function(dataset, i) {
                         var meta = chartInstance.chart._metasets[i];
                         meta.data.forEach(function(bar, index) {
                             if (dataset.data[index] > 0) {
-                               if(index == 6)
+                                // Dados para exibição nas barras
+                                var originalValue = DadosProg[index];  // Dados originais (não normalizados)
+                                // var data = dataset.data[index];
+                                var Porcentagem = 0;
+                               if(index == DadosProg.length - 2)
                                {
-                                    var data = dataset.data[index];
-                                    var Porcentagem = (Math.round((parseFloat(data)*10000/TotalLinhasFiltro))/100)
+                                    // Exibição de porcentagem no gráfico
+                                    // var data = dataset.data[index];
+                                    var Porcentagem = (Math.round((parseFloat(originalValue)*100))/100)
                                     ctx.fillText(Porcentagem + "%", meta.data[index].x + 4, meta.data[index].y + 1);
                                }
-                               else
+                               else if(index == DadosProg.length - 1)
+                                {
+                                    //  var data = dataset.data[index];
+                                    var Porcentagem = (Math.round((parseFloat(originalValue)*100))/100)
+                                    ctx.fillText(Porcentagem + "%", meta.data[index].x + 4, meta.data[index].y + 1);
+                                } 
+                                else
                                {
-                                   var data = Math.round(dataset.data[index]);
-                                    var Porcentagem = (Math.round((parseFloat(data)*10000/TotalLinhasFiltro))/100)
-                                    ctx.fillText(data + " (" + Porcentagem + "%)", meta.data[index].x + 4, meta.data[index].y + 1);
+                                    // Para dados absolutos, mostra o valor original (não normalizado) no gráfico   
+                                    // var data = Math.round(dataset.data[index]);
+                                    var Porcentagem = (Math.round((parseFloat(originalValue)*10000/TotalAtividadesMetas))/100)
+                                    // ctx.fillText(Math.round(originalValue) + " (" + Porcentagem + "%)", meta.data[index].x + 4, meta.data[index].y + 1);
+                                    ctx.fillText(Math.round(originalValue), meta.data[index].x + 4, meta.data[index].y + 1);
                                 }
                             }
                         });
@@ -2707,15 +2998,20 @@ function PreencherTabelaStatusLinhas(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdL
                         enabled: false,
                         callbacks: {
                           label: function(tooltipItems, data) {
-                                if(tooltipItems.label == "Avanço Geral")
+                                // Exibindo os dados originais no tooltip
+                                var originalValue = Math.round(DadosProg[tooltipItems.dataIndex]);  // Pegando o valor original
+                                var value = parseFloat(tooltipItems.formattedValue.replace(',', '.'));
+                                var Porcentagem = (Math.round((value * 10000 / TotalAtividadesMetas)) / 100);
+                                if(tooltipItems.label == "Avanço Sistemas")
                                 {
-                                    var Porcentagem = (Math.round((parseFloat(tooltipItems.formattedValue.replace(',','.'))*10000/TotalLinhasFiltro))/100)
+                                    // var Porcentagem = (Math.round((parseFloat(tooltipItems.formattedValue.replace(',','.'))*10000/TotalAtividadesMetas))/100)
                                     return Porcentagem + "%";
                                 }
                                 else
                                 {
-                                    var Porcentagem = (Math.round((parseFloat(tooltipItems.formattedValue.replace(',','.'))*10000/TotalLinhasFiltro))/100)
-                                   return(tooltipItems.formattedValue + " Linhas ("+Porcentagem+"%)")
+                                //     var Porcentagem = (Math.round((parseFloat(tooltipItems.formattedValue.replace(',','.'))*10000/TotalAtividadesMetas))/100)
+                                //    return(tooltipItems.formattedValue + " Linhas ("+Porcentagem+"%)")
+                                   return originalValue + " Linhas (" + Porcentagem + "%)";
                                 }
                             },
                         }
@@ -2725,7 +3021,7 @@ function PreencherTabelaStatusLinhas(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdL
                 },
                  scales: {
                   x: {
-                  suggestedMax: TotalLinhas,
+                  suggestedMax: maxAbsoluteValue,
                   display: false,
                     grid: {
                       display: false,
@@ -2852,6 +3148,12 @@ function PreencherFiltroArea(Pipes)
 }
 function AplicarFiltro()
 {
+
+    // Retirar classes botões status e avanços
+    let botoes = document.getElementsByClassName('btn-light-mod-clicado')
+    for (const botao of botoes) {
+        botao.classList.remove('btn-light-mod-clicado')
+    }
 
     AreasSelecionadas = []
     var Botoes = document.getElementsByClassName("BotoesAreas")
@@ -3375,6 +3677,17 @@ async function GetHourPersonAtividade() {
         url: "/app/flexibilidade/sistemas/api/AtividadeFlexHourPerson/",
         method: "GET",
         data: {"os": OS}
+    });
+
+    return request;
+}
+
+async function GetAtividadesDash(OS) {
+    let request;
+    request = await $.ajax({
+        url: "/app/flexibilidade/sistemas/api/AtividadesFlexDash/",
+        method: "GET",
+        data: { "os": OS}
     });
 
     return request;
