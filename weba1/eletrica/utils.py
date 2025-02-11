@@ -3598,12 +3598,12 @@ def create_cabos_in_os(self, osnum, area, debug=False):
                                        tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea)
     if not debug:
         progress.set_progress(2, 3, 'Limpando registros antigos')
-    search_cabos_exists = TbListaCabos.objects.filter(
-        tb_lista_cabos_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs,
-        tb_lista_cabos_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea)
-    if search_cabos_exists:
-        for ObjListaCabos in search_cabos_exists:
-            ObjListaCabos.delete()
+    # search_cabos_exists = TbListaCabos.objects.filter(
+    #     tb_lista_cabos_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs,
+    #     tb_lista_cabos_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea)
+    # if search_cabos_exists:
+    #     for ObjListaCabos in search_cabos_exists:
+    #         ObjListaCabos.delete()
     search_status_cabos_exists = TbStatusGeracaoCabo.objects.filter(
         tb_st_gc_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs,
         tb_st_gc_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea,
@@ -4667,6 +4667,7 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao, dict_aux_lig={}):
                     tags_in_lig = insert_sec_in_tags_multipolar(tags_in_lig, sec_calc)
                 datas_lista_cabos = {key_quant_sec_lista_cabos: quant_sec,
                                      key_formacao_lista_cabos: formacao, key_mc_lista_cabos: 'CALCCABOS'}
+                deleta_cabo_da_ligacao(ObjLig)
                 ObjListaCabos = return_lista_cabos(ObjLig, datas_lista_cabos)
                 for cabo in tags_in_lig:
                     datas_lista_cabos_tag = {key_nivel_cabo: tags_in_lig[cabo][key_nivel_cabo],
@@ -4684,6 +4685,12 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao, dict_aux_lig={}):
         status_gtag = status_error_gcabos
         desc_status = 'Ligação está setada para não gerar o cabo'
     return desc_status, status_gtag
+
+
+def deleta_cabo_da_ligacao(lig_equips: TbLigacao):
+    list_cabos = TbListaCabos.objects.filter(tb_lista_cabos_id_lig=lig_equips)
+    for cabo in list_cabos:
+        cabo.delete()
 
 
 def insert_sec_in_tags_multipolar(tags_in_lig, sec_calc):
