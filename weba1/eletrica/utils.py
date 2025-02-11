@@ -1586,18 +1586,20 @@ def register_acess_in_eqp(list_id_acess, Equip: TbEquipEletric):
             del list_id_acess[position_in_list_id_acess]
         else:
             # remove elemento da lista list_id_acess e tbm remove do banco
-            ObjAcess = TbAcessoriosOs.objects.get(pk=id_acess)
-            SearchAcessLig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=Equip, tb_lig_id_acess_os=ObjAcess)
-            if SearchAcessLig:
-                ObjLig = SearchAcessLig[0]
-                ObjLig.delete()
-            ObjAcessEqp = TbAcessorioEqp.objects.get(tb_ace_eqp_id_eqp=Equip, tb_ace_eqp_id_acess_os=ObjAcess)
-            ObjAcessEqp.delete()
+            continue
+            # ObjAcess = TbAcessoriosOs.objects.get(pk=id_acess)
+            # SearchAcessLig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=Equip, tb_lig_id_acess_os=ObjAcess)
+            # if SearchAcessLig:
+            #     ObjLig = SearchAcessLig[0]
+            #     ObjLig.delete()
+            # ObjAcessEqp = TbAcessorioEqp.objects.get(tb_ace_eqp_id_eqp=Equip, tb_ace_eqp_id_acess_os=ObjAcess)
+            # ObjAcessEqp.delete()
 
     if len(list_id_acess) > 0:
         for id_acess_register in list_id_acess:
             ObjAcess = TbAcessoriosOs.objects.get(pk=id_acess_register)
-            RegisterAcessEquip = TbAcessorioEqp(tb_ace_eqp_id_eqp=Equip, tb_ace_eqp_id_acess_os=ObjAcess)
+
+            RegisterAcessEquip = TbAcessorioEqp.objects.update_or_create(tb_ace_eqp_id_eqp=Equip, tb_ace_eqp_id_acess_os=ObjAcess)
             RegisterAcessEquip.save()
 
 
@@ -3265,7 +3267,9 @@ def get_obj_rota_maior_distancia(obj_ligacao: TbLigacao):
     :return:obj() TbRota
     """
 
-    search_rota_pdms = TbRota.objects.filter(tb_rota_id_lig=obj_ligacao)
+    list_tags_ligacao = TbListaCabosTags.objects.filter(tb_lc_tags_id_lc__tb_lista_cabos_id_lig=obj_ligacao)
+    list_tags_mod = [replace_all_special_caracteres_for_underscor(tag_cabo.tb_lc_tags_tag_cabo) for tag_cabo in list_tags_ligacao]
+    search_rota_pdms = TbRota.objects.filter(tb_rota_id_lig=obj_ligacao, tb_rota_circuito__in=list_tags_mod)
     obj_rota_maior_distancia_valida = None
     for objrota in search_rota_pdms:
         if not obj_rota_maior_distancia_valida:
@@ -5633,6 +5637,7 @@ def file_import_rotas(self, file, OS, Area, debug=False):
                 obj.tb_rota_bandeja = row['Bandejas']
                 obj.tb_rota_comp_elet = row['ComprimeitoEletroduto']
                 obj.tb_rota_dist_rota = row['Comprimento']
+                obj.tb_rota_dist_manual_checked = False
                 obj.save()
             else:
                 obj = TbRota(tb_rota_id_lig=TbLigacao.objects.get(tb_lig_id=row['ID']),
