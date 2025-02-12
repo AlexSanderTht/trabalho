@@ -526,7 +526,7 @@ cols_lc_verify = [key_tensao_export_lc, key_potencia_export_lc, key_veia_export_
 
 max_col_excel_export_lc = 14
 line_start_fill_excel_export_lc = 10
-line_start_fill_excel_export_lc_pdms = 12
+line_start_fill_excel_export_lc_pdms = 13
 line_start_fill_excel_export_material = 10
 
 map_index_cols_export_lc = {key_circuito_export_lc: 1, key_tensao_export_lc: 2, key_bobina_export_lc: 3,
