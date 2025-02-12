@@ -21,8 +21,8 @@ def busca_api(self, dias=1):
     data_fim = date.today()
     delta = data_fim - data_inicio
     lista_datas = []
-    if delta.days > 30:
-        raise "O período selecionado é maior que 30 dias."
+    if delta.days > 90:
+        raise "O período selecionado é maior que 90 dias."
     for days in range(delta.days + 1):  # cria uma lista de datas para pegar os logs dia a dia porque a quantidade limite é 10000
         day = data_inicio + timedelta(days=days)
         lista_datas.append(day)
