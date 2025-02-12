@@ -5364,6 +5364,8 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
                 tag_circuito_alt = replace_all_special_caracteres_for_underscor(ObjLcTags.tb_lc_tags_tag_cabo)
                 dict_append = {}
                 dict_append[key_id_ligacao_lc] = ObjLig.pk
+                dict_append[key_id_equip_orig_lc] = ObjLig.tb_lig_id_orig_eq_ele.pk
+                dict_append[key_id_equip_dest_lc] = ObjLig.tb_lig_id_dest_eq_ele.pk
                 dict_append[key_circuito_export_lc] = ObjLcTags.tb_lc_tags_tag_cabo
                 dict_append[key_circuito_alt_export_lc] = tag_circuito_alt
                 dict_append[key_potencia_export_lc] = potencia
@@ -5382,6 +5384,7 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
                 dict_append[key_percurso_export_lc] = rota
                 dict_append[key_notas_export_lc] = notas
                 dict_append[key_rev_export_lc] = rev_lista_cabos
+                dict_append[key_rev_consol_export_lc] = rev_lista_cabos
                 dict_append[key_borne_orig] = '-'
                 dict_append[key_borne_dest] = '-'
                 dict_append[key_regua_orig] = '-'

@@ -1792,6 +1792,8 @@ class TbRevisaoListaCabos(models.Model):
 class TbRevListaCabos(models.Model):
     tb_rev_lc_id = models.AutoField(primary_key=True)
     tb_rev_lc_id_lig = models.IntegerField()
+    tb_rev_lc_id_equip_orig = models.IntegerField(blank=True, null=True)
+    tb_rev_lc_id_equip_dest = models.IntegerField(blank=True, null=True)
     tb_rev_lc_circuito = models.CharField(max_length=100)
     tb_rev_lc_circuito_alt = models.CharField(max_length=100)
     tb_rev_lc_potencia = models.CharField(max_length=100, blank=True, null=True)

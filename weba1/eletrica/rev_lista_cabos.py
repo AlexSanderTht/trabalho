@@ -36,6 +36,8 @@ def create_ponto_consolidado_lista_cabos(self, osnum, area, debug=False):
             for info_cabo in list_info_cabo_equip:
                 obj = TbRevListaCabos(
                     tb_rev_lc_id_lig=info_cabo[key_id_ligacao_lc],
+                    tb_rev_lc_id_equip_orig=info_cabo[key_id_equip_orig_lc],
+                    tb_rev_lc_id_equip_dest=info_cabo[key_id_equip_dest_lc],
                     tb_rev_lc_id_area=ObjArea,
                     tb_rev_lc_id_os=ObjOs,
                     tb_rev_lc_circuito=info_cabo[key_circuito_export_lc],
@@ -373,6 +375,8 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, generate_all_orige
             sheet_working.merge_cells(f'A{line_insert_values}:T{line_insert_values}')
             for str_destino_circuito in list_str_destino_circuito:
                 # print(str_destino_circuito)
+                # variavel utilizada para não pintar cabos cancelados quando a diferença da revisão é maior do que 1
+                cabo_cancelado_rev_atual = True
                 line_insert_values += 1
                 tag_destino, tag_cabo = str(str_destino_circuito).split("%%")
                 dict_actual_cabo = None
@@ -404,13 +408,16 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, generate_all_orige
 
                 # esse caso aqui é quando ha cabos que foram gerados mas não ha revisão o que geraria linhas de cancelamento
                 if not dict_actual_cabo and dict_rev_cabo:
-                    id_ligacao = TbRevListaCabos.objects.get(pk=dict_rev_cabo[key_id_ligacao_lc]).tb_rev_lc_id_lig
-                    obj_ligacao = TbLigacao.objects.filter(pk=id_ligacao)
-                    if obj_ligacao.exists():
-                        obj_ligacao = obj_ligacao[first_element_queryset]
-                        if obj_ligacao.tb_lig_gera_cabos != 0:
+                    id_equip = TbRevListaCabos.objects.get(pk=dict_rev_cabo[key_id_ligacao_lc]).tb_rev_lc_id_equip_orig
+                    obj_equip = TbEquipEletric.objects.filter(pk=id_equip)
+                    if obj_equip.exists():
+                        obj_ligacao = obj_equip[first_element_queryset]
+                        if obj_ligacao.tb_lig_gera_cabos == 1:
                             line_insert_values += -1
                             continue
+                    dif_rev_cabo_cancelado = actual_rev - int(dict_rev_cabo[key_rev_consol_export_lc])
+                    if dif_rev_cabo_cancelado > 1:
+                        cabo_cancelado_rev_atual = False
 
                 cabo_alterado = False
                 # loop para ir coluna a coluna, verificando se houve alguma modificação e preenche o valor da celula do
@@ -445,7 +452,8 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, generate_all_orige
                                 cell_content.value = dict_rev_cabo[col]
                         else:
                             cell_content.value = '-'
-
+                        if cabo_cancelado_rev_atual:
+                            cell_content.fill = bg_color_rev
                         cell_content.border = format_border
                         cell_content.font = format_str_cancel
 
@@ -538,6 +546,8 @@ def transform_obj_rev_lista_cabos_in_dict(obj_rev_list_cabos: TbRevListaCabos):
     """
     new_dict = dict()
     new_dict[key_id_ligacao_lc] = obj_rev_list_cabos.pk
+    new_dict[key_id_equip_orig_lc] = obj_rev_list_cabos.tb_rev_lc_id_equip_orig
+    new_dict[key_id_equip_dest_lc] = obj_rev_list_cabos.tb_rev_lc_id_equip_dest
     new_dict[key_circuito_export_lc] = obj_rev_list_cabos.tb_rev_lc_circuito
     new_dict[key_circuito_alt_export_lc] = obj_rev_list_cabos.tb_rev_lc_circuito_alt
     new_dict[key_nome_aba] = obj_rev_list_cabos.tb_rev_lc_nome_aba
@@ -551,6 +561,7 @@ def transform_obj_rev_lista_cabos_in_dict(obj_rev_list_cabos: TbRevListaCabos):
     new_dict[key_percurso_export_lc] = obj_rev_list_cabos.tb_rev_lc_rota
     new_dict[key_notas_export_lc] = obj_rev_list_cabos.tb_rev_lc_notas
     new_dict[key_rev_export_lc] = str(obj_rev_list_cabos.tb_rev_lc_rev_lista)
+    new_dict[key_rev_consol_export_lc] = str(obj_rev_list_cabos.tb_rev_lc_rev_consolidado)
     new_dict[key_funcao_export_lc] = ''
     new_dict[key_gav_origem_export_lc] = obj_rev_list_cabos.tb_rev_lc_cub_gav_orig
     new_dict[key_gav_dest_export_lc] = obj_rev_list_cabos.tb_rev_lc_cub_gav_dest

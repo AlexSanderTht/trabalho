@@ -487,6 +487,8 @@ map_cols_in_sheet_status = {key_cod_a1_in_sheet_status: index_col_insert_codea1_
 
 # LISTA DE CABOS
 key_id_ligacao_lc = 'id_ligacao'
+key_id_equip_orig_lc = 'id_equip_orig'
+key_id_equip_dest_lc = 'id_equip_dest'
 key_circuito_export_lc = 'circuito'
 key_circuito_alt_export_lc = 'circuito_alt'
 key_tipo_export_lc = 'tipo'
@@ -499,6 +501,7 @@ key_dist_export_lc = 'dist'
 key_percurso_export_lc = 'percurso'
 key_notas_export_lc = 'notas'
 key_rev_export_lc = 'rev'
+key_rev_consol_export_lc = 'rev_consol'
 key_funcao_export_lc = 'funcao'
 key_gav_origem_export_lc = 'gav_orig'
 key_gav_dest_export_lc = 'gav_dest'
