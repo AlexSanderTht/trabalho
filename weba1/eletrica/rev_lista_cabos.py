@@ -404,8 +404,14 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, generate_all_orige
 
                 # esse caso aqui é quando ha cabos que foram gerados mas não ha revisão o que geraria linhas de cancelamento
                 if not dict_actual_cabo and dict_rev_cabo:
-                    line_insert_values += -1
-                    continue
+                    id_ligacao = TbRevListaCabos.objects.get(pk=dict_rev_cabo[key_id_ligacao_lc]).tb_rev_lc_id_lig
+                    obj_ligacao = TbLigacao.objects.filter(pk=id_ligacao)
+                    if obj_ligacao.exists():
+                        obj_ligacao = obj_ligacao[first_element_queryset]
+                        if obj_ligacao.tb_lig_gera_cabos != 0:
+                            line_insert_values += -1
+                            continue
+
                 cabo_alterado = False
                 # loop para ir coluna a coluna, verificando se houve alguma modificação e preenche o valor da celula do
                 # Excel
@@ -431,7 +437,15 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, generate_all_orige
                     # Condição 2: Cabo não existe na revisão atual, pórem houve em algum momento uma revisão desse cabo
                     if not dict_actual_cabo and dict_rev_cabo:
                         cell_content = sheet_working.cell(column=map_index_cols_export_lc[col], row=line_insert_values)
-                        cell_content.value = dict_rev_cabo[col] if col in map_index_cols_export_lc.keys() else '-'
+
+                        if col in map_index_cols_export_lc.keys():
+                            if col == key_dist_export_lc: #if para zerar a revisão de cabos cancelados
+                                cell_content.value = '0'
+                            else:
+                                cell_content.value = dict_rev_cabo[col]
+                        else:
+                            cell_content.value = '-'
+
                         cell_content.border = format_border
                         cell_content.font = format_str_cancel
 
