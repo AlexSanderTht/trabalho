@@ -146,41 +146,41 @@ class A1FerRobodoc(ProgressTask):
         action_contate_documentacao = 'Acessar o menu de Numerações Disponíveis e Reservar a Numeração'
         action_verifica_status = 'Sempre verificar se numeração no GED está em uma das seguintes atividades:' + ', '.join(atividades)
         erro_num = str(erro_num)
-        if "'Erro 1'" in erro_num:
+        if "Erro 1" == erro_num:
             text_error += ' O tipo de documento não foi informado'
             text_actions.append(action_inserir_tipo_item)
             text_actions.append(action_verificar_navegador)
-        elif "'Erro 2'" in erro_num:
+        elif "Erro 2" in erro_num:
             text_error += ' O ambiente não foi informado'
             text_actions.append(action_inserir_ambiente)
             text_actions.append(action_verificar_navegador)
-        elif ("'Erro 3'" in erro_num) or ("'Erro 6'" in erro_num) or ("'Erro 11'" in erro_num):
+        elif ("Erro 3" in erro_num) or ("Erro 6" in erro_num) or ("Erro 11" in erro_num):
             text_error += ' O Documento não foi encontrado no Ambiente selecionado'
             text_actions.append(action_verificar_tipo_item)
             text_actions.append(action_verificar_ambiente)
             text_actions.append(action_verificar_numeracao)
             text_actions.append(action_verificar_navegador)
-        elif "'Erro 4'" in erro_num:
+        elif "Erro 4" in erro_num:
             text_error += ' Falha na conexão com o greendocs'
             text_actions.append(action_verificar_aguardar)
-        elif "'Erro 5'" in erro_num:
+        elif "Erro 5" in erro_num:
             text_error += ' Problema interno -> A pasta informada não é um diretório válido'
             text_actions.append(action_contactar_setor_resposavel)
-        elif "'Erro 7'" in erro_num:
+        elif "Erro 7" in erro_num:
             text_error += ' O Documento não está em um Status que permita o Upload do documento'
             text_actions.append(action_contate_documentacao)
             text_actions.append(action_verifica_status)
-        elif "'Erro 8'" in erro_num:
+        elif "Erro 8" in erro_num:
             text_error += ' Formato do arquivo não encontrado'
             text_actions.append(action_ajustar_formato_arquivo)
-        elif "'Erro 9'" in erro_num:
+        elif "Erro 9" in erro_num:
             text_error += ' O status do documento não foi encontrado no ambiente'
             text_actions.append(action_contactar_setor_resposavel)
-        elif ("'Erro 10'" in erro_num) or ("'Erro 18'" in erro_num):
+        elif ("Erro 10" in erro_num) or ("Erro 18" in erro_num):
             text_error += ' Falha ao alterar documento, o arquivo não foi alterado'
             text_actions.append(action_verificar_aguardar)
             text_actions.append(action_eviar_o_arquivo_individual)
-        elif ("'Erro 12'" in erro_num) or ("'Erro 13'" in erro_num):
+        elif ("Erro 12" in erro_num) or ("Erro 13" in erro_num):
             text_error += ' Falha ao obter o número da revisão'
             text_actions.append(action_contactar_setor_resposavel)
         else:
@@ -1361,12 +1361,16 @@ class A1FerRobodoc(ProgressTask):
             Tipo do documento.
 
         """
+        str_requests = '=================================================================== NOVA REQUISIÇÃO DE DOCUMENTOS ===================================================================<BR>'
         # Verifica se o nome do documento está correto.
         url = f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}"
         request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
         log_documentacao_request(url, 'GET', DEVEL)
+        str_requests += 'GET -> '
+        str_requests += url
         # Verifica se o nome do documento não está no numero do cliente, na tag ou no Nome original.
         if not request1.ok:
+            str_requests += '<br>DOCUMENTO NÃO ENCONTRADO<br>'
             tipo_projeto = TbProjects.objects.filter(projeto_cod=self.projeto)
             list_proj = []
             if tipo_projeto.exists():
@@ -1384,6 +1388,8 @@ class A1FerRobodoc(ProgressTask):
                                 "camposPesquisa={" + campos + "}")
                 request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
                 log_documentacao_request(url, 'GET', DEVEL)
+                str_requests += 'GET -> '
+                str_requests += url
                 sleep(1)
                 if request1.ok:
                     if request1.json():
@@ -1391,37 +1397,64 @@ class A1FerRobodoc(ProgressTask):
                         if type(response_doc) == list:
                             response_doc = response_doc[0]
                         nome_doc = response_doc.get('Nome_Documento')
+                        str_requests += f'<br>REQUISICAO STATUS 200 Nome documento recebido {nome_doc}<br>'
+                        str_requests += f'CORPO REQUISIÇÃO: {response_doc}<br><br>'
                         break
+                    else:
+                        str_requests += f'<br>REQUISICAO STATUS 200 MAS JSON VAZIO<br>'
+                else:
+                    str_requests += f'<br>REQUISICAO STATUS: {request1.status_code}<br>'
+            str_requests += "AQUI TERMINOU AS REQUISIÇÕES COM OS IDS GREENDOCS<br>"
             url = f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}"
             request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
             log_documentacao_request(url, 'GET', DEVEL)
+            str_requests += 'GET -> '
+            str_requests += url
             print(request1.text)
+        else:
+            str_requests += '<br>DOCUMENTO ENCONTRADO<br>'
         # Falha na busca
         if not(request1.ok and request1.json()):
-            raise Exception('Erro 11')
+            str_requests += '<br>Requisição utilizando o nome documento foi feita porém não resultou em resultado -> ERRO 11!<br>'
+            return '', '', '', '', '', '', False, 'Erro 11', str_requests
+            # raise Exception('Erro 11')
+        else:
+            str_requests += f'<br>Body resposta: {request1.json()}<br>'
+            str_requests += '<br>Requisição utilizando o nome documento DEU CERTO<br>'
 
         response_doc = request1.json()
         # Obtem o número da revisão pelo ID.
         url = f"https://{self.ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}"
         request_id = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
         log_documentacao_request(url, 'GET', DEVEL)
+        str_requests += 'GET -> '
+        str_requests += url
         if not request_id.ok:
-            raise Exception('Erro 12')
+            str_requests += F'<br>STATUS DA REQUISIÇÃO {request1.status_code} -> ERRO 12<br> '
+            return '', '', '', '', '', '', False, 'Erro 12', str_requests
+            # raise Exception('Erro 12')
         else:
             if not request_id.json():
-                raise Exception('Erro 12')
+                str_requests += F'<br>JSON VAZIO -> ERRO 12<br> '
+                return '', '', '', '', '', '', False, 'Erro 12', str_requests
+                # raise Exception('Erro 12')
+        str_requests += '<br>Requisição utilizando ID REVISAO DEU CERTO<br>'
         num_rev = request_id.json()['Numero_Revisao']
         num_rev = str(num_rev).strip()
         if num_rev.isdigit():
             num_rev = int(num_rev)
+            str_requests += f'<br>verifica a revisão que é numeral e converte para inteiro resultado : {num_rev}<br>'
         else:
-            raise Exception('Erro 13')
+            str_requests += f'<br>A revisão não estava como inteiro o que é problemático na hora de subir revisão: {num_rev}<br>'
+            return '', '', '', '', '', '', False, 'Erro 13', str_requests
+            # raise Exception('Erro 13')
         nome_doc = response_doc.get('Nome_Documento')
         nome_atividade = response_doc.get('NomeAtividade')
         num_os = response_doc.get('Numero_da_OS')
         disciplina = response_doc.get('Disciplina', '-')
         tipo_doc = response_doc.get('Tipo_de_documento', '-')
-        return nome_doc, num_rev, nome_atividade, num_os, disciplina, tipo_doc
+        str_requests += f'<br>Resultado FInal da função: NOME_DOC:{nome_doc}, NUM_REV:{num_rev}, NOME_ATIVIDADE:{nome_atividade}, NUM_OS:{num_os}, DISCIPLINA:{disciplina}, TIPO_DOC:{tipo_doc}<br>'
+        return nome_doc, num_rev, nome_atividade, num_os, disciplina, tipo_doc, True, '-', str_requests
 
     def vefify_docs(self, user):
         obs = self.observacao
@@ -1630,6 +1663,7 @@ class A1FerRobodoc(ProgressTask):
             raise Exception('Erro 14')
         elif ospath.isfile(self.path):
             basename = ospath.splitext(self.path)[0]
+            list_arqs_recebidos.append(basename)
             dict_dir = {basename:[self.path]}
         else:
             dict_dir = {}
@@ -1649,6 +1683,8 @@ class A1FerRobodoc(ProgressTask):
             self.update_progress(c, 'Carregando arquivos')
         report_list = list()
         ratio_ok, ratio_error, ratio_fail = 0, 0, 0
+        string_requests = ''
+
         for key in dict_dir:
             file = dict_dir[key][0]  # primeiro arquivo
             nome_doc, ext = ospath.splitext(ospath.basename(file))
@@ -1656,13 +1692,19 @@ class A1FerRobodoc(ProgressTask):
             reason, status, text_error, error = '-', '-', {}, False
 
             # Obtem os dados do greendocs.
+            ERROR_NUMBER = ''
             try:
-                nome_doc, num_rev, nome_atividade, num_os, disciplina, tipo_doc = self.doc_info(nome_doc)
+                nome_doc, num_rev, nome_atividade, num_os, disciplina, tipo_doc, INTERNAL_STATUS, ERROR_NUMBER, STRING_ERRORS = self.doc_info(nome_doc)
+                string_requests += STRING_ERRORS
+                if not INTERNAL_STATUS:
+                    raise ERROR_NUMBER
+                else:
+                    string_requests += '=================================================================== ACHOU O DOCUMENTO E AGORA VAI ADIANTE  ===================================================================<br>'
             except Exception as err:
                 reason = 'sem sucesso'
                 status = 'Falhou'
                 ratio_fail += 1
-                text_error = {0: (err, '')}
+                text_error = {0: ERROR_NUMBER}
                 error = True
                 num_rev, nome_atividade, num_os, disciplina, tipo_doc = '-', '-', '-', '-', '-'
 
@@ -1736,7 +1778,10 @@ class A1FerRobodoc(ProgressTask):
                                f'&AtividadeDestino={flx}&RevisaoDocumento={num_rev}')
                         request1 = put(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
                         log_documentacao_request(url, 'PUT', DEVEL)
+                        string_requests += f'<br>PUT -> {url}<br>'
+                        string_requests += f'<br>ATUALIZA OS DADOS DE REVISÃO DO DOCUMENTO -> ATIVIDADE: {flx}, REVISAO: {num_rev}<br>'
                         if not request1.ok:
+                            string_requests += 'HOUVE UM PROBLEMA NA ATUALIZAÇÃO DAS INFORMAÇÕES DO DOCUMENTO -> Erro 15 <br>'
                             raise Exception('Erro 15')
                         # Verifica se o documento já foi finalizado para subir revisão
                         campos = f'"Usuario_elaborador":"{user["name"]}", "Entrega_realizada":"{strftime("%d/%m/%Y %H:%M:%S")}", "Observacao":"{observation}"'
@@ -1747,7 +1792,10 @@ class A1FerRobodoc(ProgressTask):
                                    '&campos={'+campos+'}')
                             request1 = put(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
                             log_documentacao_request(url, 'PUT', DEVEL)
+                            string_requests += f'<br>PUT -> {url}<br>'
+                            string_requests += f'<br>ATUALIZA OS DADOS DE REVISÃO DO DOCUMENTO -> ATIVIDADE: {flx}, REVISAO: {num_rev} plus 1, campos: {campos}<br>'
                             if not request1.ok:
+                                string_requests += f'HOUVE UM PROBLEMA AO ATUALIZAR O DOCUMENTO -> Erro 16<br>'
                                 raise Exception('Erro 16')
                             method = post
                         else:
@@ -1755,8 +1803,11 @@ class A1FerRobodoc(ProgressTask):
                             url = (f'https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}'
                                    f'&TipoItem={self.tipo_item}&RevisaoDocumento={num_rev}' '&campos={'+campos+'}')
                             request1 = put(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
+                            string_requests += f'<br>PUT -> {url}<br>'
+                            string_requests += f'<br>ATUALIZA OS DADOS DE REVISÃO DO DOCUMENTO -> ATIVIDADE: {flx}, REVISAO: {num_rev}, campos: {campos} NESSE LUGAR NÃO FAZ ATUALIZAÇÃO DO NUMERO DA REVISÃO<br>'
                             log_documentacao_request(url, 'PUT', DEVEL)
                             if not request1.ok:
+                                string_requests += 'ERRO NA ATUALIZAÇÃO -> Erro 17 <br>'
                                 raise Exception('Erro 17')
                             method = put
                         #Upload do arquivo.
@@ -1764,7 +1815,11 @@ class A1FerRobodoc(ProgressTask):
                         urlf = f'https://{self.ambiente}/api/v2/files?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}'
                         request1 = method(urlf,files=up,auth=HTTPBasicAuth(grendocs_user, grendocs_password))
                         log_documentacao_request(urlf, 'POST', DEVEL)
+                        string_requests += f'<br>POST -> {url}<br>'
+                        string_requests += f'<br>ENVIA OS ARQUIVOS PARA O ROBODOC: {dict_dir[key]}<br>'
+
                         if not request1.ok:
+                            string_requests += 'REQUISIÇÃO PROBLEMÁTICA, HOUVE UM ERRO ATUALIZANDO OS ARQUIVOS -> Erro 18'
                             raise Exception('Erro 18')
                         ratio_ok += 1
                         error = False
@@ -1808,6 +1863,8 @@ class A1FerRobodoc(ProgressTask):
             if self.__task:
                 print("2 novo documento", num_os)
                 new_document(report_id, ext, nome_doc, file, num_os, status, reason, disciplina, tipo_doc, nome_atividade, num_rev, dtime, text_error)
+            string_requests += '=================================================================== ++++++++++++++++++++++++++++++++++ ===================================================================<br>'
+            string_requests += '=================================================================== FIM REQUISIÇÃO PARA ESSE DOCUMENTO ===================================================================<br>'
 
 
         # Manda o email para o usuário com o report dos documentos que não deram certo.
@@ -1831,6 +1888,8 @@ class A1FerRobodoc(ProgressTask):
 
             self.robodoc_emails(body_email, [f'{user["username"]}@a1.com.br', 'documentos@a1.com.br'],
                                 '[RoboDoc] Status do envio de documentos')
+            self.robodoc_emails(string_requests, [f'doglas.anjos@a1.com.br', 'stefany.tortato@a1.com.br'],
+                                '[RoboDoc] STATUS DAS REQUISIÇÕES E FLUXO DO ROBODOC')
         ratio_ok /= tam
         ratio_error /= tam
         ratio_fail /= tam
