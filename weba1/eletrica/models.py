@@ -2074,8 +2074,8 @@ class TbStatusGeracaoCaboFile(models.Model):
 class TbTempletesGeralDiOsCoordenadas(models.Model):
     tb_temp_geral_di_os_coord_id = models.AutoField(primary_key=True)
     tb_temp_geral_di_os_coord_di_temp_geral_di_os = models.OneToOneField(TbTempletesGeralDiOs, models.DO_NOTHING, db_column='tb_temp_geral_di_os_coord_di_temp_geral_di_os')
-    tb_temp_geral_di_os_coord_id_x = models.FloatField()
-    tb_temp_geral_di_os_coord_id_y = models.FloatField()
+    tb_temp_geral_di_os_coord_id_x = models.FloatField(blank=True, null=True)
+    tb_temp_geral_di_os_coord_id_y = models.FloatField(blank=True, null=True)
 
     class Meta:
         managed = False

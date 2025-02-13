@@ -2,7 +2,7 @@
 
 # DIRETÓRIOS PARA OS CADASTROS POR OS:
 way_template_diagrama_interligacao = 'C:\\A1fer\\htdocs\\GERENCIAR_TIPICOS\\DIAGRAMA DE INTERLIGACAO\\TEMPLATES\\'
-way_dwg_block_acess_equip_sinal = 'C:\\A1fer\\htdocs\\GERENCIAR_TIPICOS\\DIAGRAMA DE INTERLIGACAO\\'
+way_dwg_block_geral = 'C:\\A1fer\\htdocs\\GERENCIAR_TIPICOS\\DIAGRAMA DE INTERLIGACAO\\'
 
 # DIRETÓRIOS PARA BLOCOS PADRÃO DIAGRAMA INTERLIGAÇÃO:
 way_bloco_quadrado_ref = 'C:\\A1Fer\\htdocs\\GERENCIAR_TIPICOS\\DIAGRAMA DE INTERLIGACAO\\BLOCOS_PADRAO\\QUADRADO_REF.dwg'
@@ -28,3 +28,8 @@ eq_ele_tipo_motor = 'MO'
 eq_ele_tipo_painel = 'PN'
 eq_ele_tipo_painel_aux = 'PNA'
 eq_ele_tipo_trafo = 'TR'
+
+# GERAL:
+numero_paginas_inciais_diag_interligacao = 2
+
+#

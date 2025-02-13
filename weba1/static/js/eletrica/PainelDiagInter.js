@@ -341,12 +341,12 @@ function UpdateTemplates(tipo){
         formFileDin.append('TIPO_CAPA', JSON.stringify(tipo))
 
         if (tipo === 'CAPA'){
-            formFileDin.append('X', document.getElementById('X_capa').value)
-            formFileDin.append('Y', document.getElementById('Y_capa').value)
+            formFileDin.append('X', 'CAPA')
+            formFileDin.append('Y', 'CAPA')
         }
         else if (tipo === 'INDICE') {
-            formFileDin.append('X', document.getElementById('X_indice').value)
-            formFileDin.append('Y', document.getElementById('Y_indice').value)
+            formFileDin.append('X', 'INDICE')
+            formFileDin.append('Y', 'INDICE')
         }
         else if (tipo === 'LOGO A1') {
             formFileDin.append('X', document.getElementById('X_logoa1').value)

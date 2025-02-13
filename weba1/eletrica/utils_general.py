@@ -44,7 +44,7 @@ def search_major_review(tag_equip, os_id, area_id):
 
 def searh_choice_review():
     """
-    Encontra a lista de equipamentos para um revisão em específico.
+    Encontra a lista de equipamentos para uma revisão em específica.
     """
     pass
 
