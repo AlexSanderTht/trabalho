@@ -371,13 +371,13 @@ CELERY_BEAT_SCHEDULE = {
         'schedule': crontab(minute=0, hour=0),
         'args': (30e10, 100)
     },
-    'robodoc-auto-check': {
-        'task': 'documentacao.a1ferramentas_a1robodoc.check_files',
-        'schedule': crontab(minute='*/20'),
-        'args': (('robodoc', 'A1 teste', 'sea'), True),
-        'kwargs': {'tipo_item': 30024, 'projeto': 30020},
-        'options': {'time_limit': 960, 'expires': 960}
-    },
+    # 'robodoc-auto-check': {
+    #     'task': 'documentacao.a1ferramentas_a1robodoc.check_files',
+    #     'schedule': crontab(minute='*/20'),
+    #     'args': (('robodoc', 'A1 teste', 'sea'), True),
+    #     'kwargs': {'tipo_item': 30024, 'projeto': 30020},
+    #     'options': {'time_limit': 960, 'expires': 960}
+    # },
     'backup_dbs': {
         'task': 'weba1.utils.backup_dbs',
         'schedule': crontab(minute=0, hour=4),
