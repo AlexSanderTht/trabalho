@@ -1336,7 +1336,7 @@ class A1FerRobodoc(ProgressTask):
         self.robodoc_emails(report_list, ['documentos@a1.com.br'], '[RoboDoc] Verificação de Documentos')
         return 'Done'
 
-    def doc_info(self, nome_doc):
+    def doc_info(self, nome_doc, projeto_, tipo_item_):
         """
         Faz uma busca no greendocs pelo nome_doc e tipo_item, ao final retorna o número da última revisão e o nome da atividade.
 
@@ -1363,7 +1363,7 @@ class A1FerRobodoc(ProgressTask):
         """
         str_requests = '=================================================================== NOVA REQUISIÇÃO DE DOCUMENTOS ===================================================================<BR>'
         # Verifica se o nome do documento está correto.
-        url = f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}"
+        url = f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item_}"
         request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
         log_documentacao_request(url, 'GET', DEVEL)
         str_requests += 'GET -> '
@@ -1371,7 +1371,7 @@ class A1FerRobodoc(ProgressTask):
         # Verifica se o nome do documento não está no numero do cliente, na tag ou no Nome original.
         if not request1.ok:
             str_requests += '<br>DOCUMENTO NÃO ENCONTRADO<br>'
-            tipo_projeto = TbProjects.objects.filter(projeto_cod=self.projeto)
+            tipo_projeto = TbProjects.objects.filter(projeto_cod=projeto_)
             list_proj = []
             if tipo_projeto.exists():
                 tipo_projeto = tipo_projeto[0]
@@ -1384,7 +1384,7 @@ class A1FerRobodoc(ProgressTask):
                     campos = f'"L{key}":"0|_|{nome_doc}"'
                 else:
                     campos = f'"{key}":"{nome_doc}"'
-                url = (f"https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}&"
+                url = (f"https://{self.ambiente}/api/v2/items?projeto={projeto_}&idTipoItem={tipo_item_}&"
                                 "camposPesquisa={" + campos + "}")
                 request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
                 log_documentacao_request(url, 'GET', DEVEL)
@@ -1405,7 +1405,7 @@ class A1FerRobodoc(ProgressTask):
                 else:
                     str_requests += f'<br>REQUISICAO STATUS: {request1.status_code}<br>'
             str_requests += "AQUI TERMINOU AS REQUISIÇÕES COM OS IDS GREENDOCS<br>"
-            url = f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}"
+            url = f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item_}"
             request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
             log_documentacao_request(url, 'GET', DEVEL)
             str_requests += 'GET -> '
@@ -1649,31 +1649,34 @@ class A1FerRobodoc(ProgressTask):
             Observação que será inserida no greendocs.
 
         """
+        tipo_item_ = self.tipo_item
+        projeto_ = self.projeto
         observation = self.observacao
+        path_files = self.path
         list_arqs_recebidos = list()
         list_arqs_enviados = list()
         if block_robodoc_verify():
             raise Exception("Não é possivel subir o documento, limite de requisições atingidoi")
         if self.__task:
             report_id = new_report(self.tool_name, self.tool_version, self.ambiente, self.request.id, user['username'],
-                                   f'upload {self.projeto} {self.tipo_item}')
+                                   f'upload {projeto_} {tipo_item_}')
         else:
             report_id = 0
-        if not self.path:
+        if not path_files:
             raise Exception('Erro 14')
-        elif ospath.isfile(self.path):
-            basename = ospath.splitext(self.path)[0]
+        elif ospath.isfile(path_files):
+            basename = ospath.splitext(path_files)[0]
             list_arqs_recebidos.append(basename)
-            dict_dir = {basename:[self.path]}
+            dict_dir = {basename:[path_files]}
         else:
             dict_dir = {}
 
-            for basename in listdir(self.path):
+            for basename in listdir(path_files):
                 list_arqs_recebidos.append(basename)
                 basename = ospath.splitext(basename)[0]
                 if basename not in dict_dir.keys():
 
-                    dict_dir.update({basename: [ospath.join(self.path, file) for file in listdir(self.path) if basename == ospath.splitext(file)[0]]})
+                    dict_dir.update({basename: [ospath.join(path_files, file) for file in listdir(path_files) if basename == ospath.splitext(file)[0]]})
         c = 0
         atividades = ('Upload Responsável', 'Upload Responsável EXT', 'Pendente Emissão [Aprovado COM Comentário]', 'Pendente Emissão [Reprovado pelo Cliente]', 'Disponível para informação',
                       'Finalizado', 'Finalizado EXT', 'Emitido Interno', 'Emitido Cliente', 'Cliente Aprovado SEM Comentário')
@@ -1694,7 +1697,7 @@ class A1FerRobodoc(ProgressTask):
             # Obtem os dados do greendocs.
             ERROR_NUMBER = ''
             try:
-                nome_doc, num_rev, nome_atividade, num_os, disciplina, tipo_doc, INTERNAL_STATUS, ERROR_NUMBER, STRING_ERRORS = self.doc_info(nome_doc)
+                nome_doc, num_rev, nome_atividade, num_os, disciplina, tipo_doc, INTERNAL_STATUS, ERROR_NUMBER, STRING_ERRORS = self.doc_info(nome_doc, projeto_, tipo_item_)
                 string_requests += STRING_ERRORS
                 if not INTERNAL_STATUS:
                     raise ERROR_NUMBER
@@ -1774,7 +1777,7 @@ class A1FerRobodoc(ProgressTask):
                         status = 'OK'
                         text_error = {}
                         reason = 'atualizados com sucesso.'
-                        url = (f'https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}'
+                        url = (f'https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item_}'
                                f'&AtividadeDestino={flx}&RevisaoDocumento={num_rev}')
                         request1 = put(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
                         log_documentacao_request(url, 'PUT', DEVEL)
@@ -1788,7 +1791,7 @@ class A1FerRobodoc(ProgressTask):
                         if nome_atividade in atividades[4:]:
                             #Cria nova revisão.
                             url = (f'https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}'
-                                   f'&TipoItem={self.tipo_item}&RevisaoDocumento={num_rev+1}&GerarRevisao=SIM'
+                                   f'&TipoItem={tipo_item_}&RevisaoDocumento={num_rev+1}&GerarRevisao=SIM'
                                    '&campos={'+campos+'}')
                             request1 = put(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
                             log_documentacao_request(url, 'PUT', DEVEL)
@@ -1801,7 +1804,7 @@ class A1FerRobodoc(ProgressTask):
                         else:
                             #Atualiza os campos.
                             url = (f'https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}'
-                                   f'&TipoItem={self.tipo_item}&RevisaoDocumento={num_rev}' '&campos={'+campos+'}')
+                                   f'&TipoItem={tipo_item_}&RevisaoDocumento={num_rev}' '&campos={'+campos+'}')
                             request1 = put(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
                             string_requests += f'<br>PUT -> {url}<br>'
                             string_requests += f'<br>ATUALIZA OS DADOS DE REVISÃO DO DOCUMENTO -> ATIVIDADE: {flx}, REVISAO: {num_rev}, campos: {campos} NESSE LUGAR NÃO FAZ ATUALIZAÇÃO DO NUMERO DA REVISÃO<br>'
@@ -1812,7 +1815,7 @@ class A1FerRobodoc(ProgressTask):
                             method = put
                         #Upload do arquivo.
                         up = {ospath.basename(files): open(files, 'rb') for files in dict_dir[key]}  # upload de multiplos arquivos
-                        urlf = f'https://{self.ambiente}/api/v2/files?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}'
+                        urlf = f'https://{self.ambiente}/api/v2/files?NomeDocumento={nome_doc}&TipoItem={tipo_item_}'
                         request1 = method(urlf,files=up,auth=HTTPBasicAuth(grendocs_user, grendocs_password))
                         log_documentacao_request(urlf, 'POST', DEVEL)
                         string_requests += f'<br>POST -> {urlf}<br>'
