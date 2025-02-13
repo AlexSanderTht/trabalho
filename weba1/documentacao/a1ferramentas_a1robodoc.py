@@ -1822,7 +1822,7 @@ class A1FerRobodoc(ProgressTask):
                         urlf = f'https://{self.ambiente}/api/v2/files?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}'
                         request1 = method(urlf,files=up,auth=HTTPBasicAuth(grendocs_user, grendocs_password))
                         log_documentacao_request(urlf, 'POST', DEVEL)
-                        string_requests += f'<br>POST -> {url}<br>'
+                        string_requests += f'<br>POST -> {urlf}<br>'
                         string_requests += f'<br>ENVIA OS ARQUIVOS PARA O ROBODOC: {dict_dir[key]}<br>'
 
                         if not request1.ok:
