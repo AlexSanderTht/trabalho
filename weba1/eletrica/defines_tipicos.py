@@ -1,1 +1,0 @@
-numero_paginas_inciais_diag_interligacao = 2

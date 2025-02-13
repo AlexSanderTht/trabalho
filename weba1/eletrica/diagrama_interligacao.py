@@ -1336,70 +1336,6 @@ def ordenar_lista_e_mover_vd(lista_textos):
 
     return nova_lista
 
-def funcao_paineis_tensao_diferente(os, sub_area_nome, rev_lc_origem, dict_cabecalho):
-    try:
-        os_id = TbOsProjeto.objects.get(tb_os_p_num=os).pk
-        area_id = TbArea.objects.get(tb_area_id_os_p=os_id, tb_area_nome=sub_area_nome).pk
-        eqp_origem_id = TbEquipEletric.objects.get(tb_eq_ele_tag=rev_lc_origem, tb_eq_ele_id_os_p=os_id)
-        ids_destino = [celula.tb_lig_id_orig_eq_ele.pk for celula in TbLigacao.objects.filter(tb_lig_id_dest_eq_ele=eqp_origem_id)]
-        trafos_aux = [celula.pk for celula in TbEquipEletric.objects.filter(tb_eq_ele_tipo='TR', pk__in=ids_destino)]
-        maior_rev = encontra_revisao(rev_lc_origem, os_id, area_id)
-        dict_aux = {}
-        global folha_cabecalho
-        num_folha = folha_cabecalho
-    except Exception as e:
-        print(e)
-
-    for id_trafo_aux in trafos_aux:
-
-        try:
-            ids_ligacoes_painel_trafo = [celula.pk for celula in TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=id_trafo_aux, tb_lig_id_dest_eq_ele=eqp_origem_id)]
-            ids_lista_cabos = [celula.pk for celula in TbListaCabos.objects.filter(tb_lista_cabos_id_lig__in=ids_ligacoes_painel_trafo)]
-            tag_cabo = [celula.tb_lc_tags_tag_cabo for celula in TbListaCabosTags.objects.filter(tb_lc_tags_id_lc__in=ids_lista_cabos)]
-            tag_trafo = TbEquipEletric.objects.get(pk=id_trafo_aux).tb_eq_ele_tag
-            tag_painel_destino = TbLigacao.objects.get(tb_lig_id_dest_eq_ele=id_trafo_aux).tb_lig_id_orig_eq_ele.tb_eq_ele_tag
-            dict_aux[tag_painel_destino] = {}
-            dict_aux[tag_painel_destino]['PAINEL_AUX'] = {}
-            dict_aux[tag_painel_destino]['TRAFO_PAINEL'] = {}
-            dict_aux[tag_painel_destino]['TRAFO_PAINEL'].update(aux_formacao_motor(os_id, tag_painel_destino, maior_rev, 'ALIMENTAÇÃO DE PAINÉIS'))
-            dict_aux[tag_painel_destino]['TRAFO_PAINEL'].update(aux_formacao_motor(os_id, tag_trafo, maior_rev, 'ATERRAMENTO'))
-            dict_aux[tag_painel_destino]['PAINEL_AUX'].update(aux_formacao_motor(os_id, tag_trafo, maior_rev, 'ALIMENTAÇÃO DE TRANSFORMADORES'))
-            dict_aux[tag_painel_destino]['PAINEL_AUX'].update({'LIGACAO_OS': function_search_funcao_dest_os(tag_painel_destino, os_id, area_id)})
-            #dict_tipo_partida[equip_partida].update(aux_formacao_motor(os_id, tag_motor, maior_rev, 'ALIMENTAÇÃO MOTORES'))
-
-
-            ##########
-            #dict_aux[tag_painel_destino]['TESTE'] = {}
-            #dict_aux[tag_painel_destino]['TESTE'].update(aux_formacao_motor(os_id, tag_painel_destino, maior_rev, 'ALIMENTAÇÃO DE PAINÉIS'))
-            #dict_aux[tag_painel_destino]['TESTE'].update(aux_formacao_motor(os_id, tag_trafo, maior_rev, 'ATERRAMENTO'))
-            #dict_aux[tag_painel_destino]['TESTE'].update(aux_formacao_motor(os_id, tag_trafo, maior_rev, 'ALIMENTAÇÃO DE TRANSFORMADORES'))
-            ##########
-
-
-            #dict_aux[tag_painel_destino].update(aux_gera_dicionario_painel_carga_e_alimentador(os_id, maior_rev, rev_lc_origem, tag_painel_destino,'ALIMENTAÇÃO DE PAINÉIS'))
-            #dict_aux[tag_painel_destino].update(aux_gera_dicionario_legenda_diagrama(os_id, tag_painel_destino, rev_lc_origem, maior_rev, dict_cabecalho))
-            #dict_aux[tag_painel_destino].update(aux_gera_dicionario_painel_alimentador(os_id, area_id, rev_lc_origem, tag_motor, ['ALIMENTAÇÃO MOTORES']))
-            dict_aux[tag_painel_destino]['TRAFO_PAINEL'].update(aux_formacao_motor(os_id, tag_painel_destino, maior_rev, 'ATERRAMENTO'))
-            dict_aux[tag_painel_destino]['PAINEL_AUX'].update(aux_gera_dicionario_painel_trafo_aux(os_id, tag_trafo, tag_painel_destino))
-            dict_aux[tag_painel_destino].update(aux_gera_dicionario_painel_origem_tensao_rebaixada(os_id, rev_lc_origem, tag_trafo, 'ALIMENTAÇÃO DE TRANSFORMADORES', maior_rev))
-            dict_aux[tag_painel_destino].update(aux_gera_dicionario_painel_destino_tensao_rebaixada(os_id, tag_painel_destino))
-            dict_cabecalho_resul, num_folha = aux_gera_dicionario_cabecalho(dict_cabecalho, num_folha)
-            dict_aux[tag_painel_destino].update(dict_cabecalho_resul)
-            dict_aux[tag_painel_destino].update(aux_gera_dicionario_bornes(os_id, rev_lc_origem, tag_trafo))
-            dict_aux[tag_painel_destino].update(aux_gera_dicionario_bornes(os_id, tag_trafo, tag_painel_destino))
-
-            tag_do_id_trafo_aux = TbRevisaoListaCabos.objects.get(tb_rev_lc_id=id_trafo_aux).tb_rev_lc_destino
-            dict_aux[tag_painel_destino].update(aux_gera_dicionario_legenda_diagrama(os_id, tag_do_id_trafo_aux, rev_lc_origem, maior_rev, dict_cabecalho))
-        except:
-            log_error_aux['PAINEL_AUX'].append(f'Erro ao gerar dicionário de "PAINEL TENSÃO DIFERENTE". -> {id_trafo_aux}')
-
-    atualiza_folha_cabecalho(num_folha)
-    return dict_aux
-
-def funcao_tag_aterramento():
-
-    pass
-
 
 def tag_interligacao_equipamentos(os_id, tag_origem, tag_destino, maior_rev, tipo_destino):
     """
@@ -1597,7 +1533,7 @@ def encontra_revisao_os_lc(os_id, area_id):
 
 def function_take_cabecalho(ordem_servico, id_painel_origem):
     """
-    Função que pega o cabeçalho cadastrado para geração do seu caderno respectivo.
+    Função que pega o cabeçalho cadastrado para geração do seu caderno respetivo.
     """
     os_id = TbOsProjeto.objects.get(tb_os_p_num=ordem_servico).pk
     qs_rev_lista_cabos = TbRevisaoListaCabos.objects.get(tb_rev_lc_id=id_painel_origem).tb_rev_lc_id
@@ -1855,7 +1791,7 @@ def function_update_acess_dwg(request_acessorio):
         except:
             qs_verify = 0
 
-        way_block_acess = f'{way_dwg_block_acess_equip_sinal}{os}\\{name_std}'
+        way_block_acess = f'{way_dwg_block_geral}{os}\\{name_std}'
         if qs_verify:
             qs_verify.tb_ac_name_os_id_ac_name = obj_name_std
             qs_verify.tb_ac_name_os_id_acess = obj_name_os
@@ -1969,7 +1905,7 @@ def function_update_sinal_dwg(request_sinal):
         except:
             qs_verify = 0
 
-        way_block_acess = f'{way_dwg_block_acess_equip_sinal}{os}\\{name_std}'
+        way_block_acess = f'{way_dwg_block_geral}{os}\\{name_std}'
         if qs_verify:
             qs_verify.tb_sig_name_os_id_os_p = id_os
             qs_verify.tb_sig_name_os_id_fg = obj_name_std
@@ -2134,7 +2070,7 @@ def function_update_equip_dwg(request_equip):
         except:
             qs_verify = 0
 
-        way_block_acess = f'{way_dwg_block_acess_equip_sinal}{os}\\{name_std}'
+        way_block_acess = f'{way_dwg_block_geral}{os}\\{name_std}'
         if qs_verify:
             qs_verify.tb_equip_name_os_id_os_p = id_os
             qs_verify.tb_equip_name_os_id_fg = obj_name_std
@@ -2302,7 +2238,14 @@ def function_update_template_geral_dwg(request_temp_geral):
     file_dwg = upload(request_temp_geral.FILES.get(tipo_file_geral))
     x_capa = request_temp_geral.POST.get('X')
     y_capa = request_temp_geral.POST.get('Y')
-    list_fill_fields = function_warning_msg([file_dwg, x_capa, y_capa], 'capa_geral')
+    if x_capa and y_capa in ['CAPA', 'INDICE']:
+        list_info_fields = [file_dwg]
+        tipo = 'indice_capa'
+    else:
+        list_info_fields = [file_dwg, x_capa, y_capa]
+        tipo = 'capa_geral'
+
+    list_fill_fields = function_warning_msg(list_info_fields, tipo)
     if not len(list_fill_fields):
         try:
             qs_verify = TbTempletesGeralDiOs.objects.get(tb_temp_geral_di_os_id_os_p=obj_id_os,
@@ -2310,7 +2253,7 @@ def function_update_template_geral_dwg(request_temp_geral):
         except:
             qs_verify = 0
 
-        way_block_template = f'{way_dwg_block_acess_equip_sinal}{os}\\{tipo_temp}'
+        way_block_template = f'{way_dwg_block_geral}{os}\\{tipo_temp}'
 
         if qs_verify:
             qs_verify.tb_temp_geral_di_os_id_os_p = obj_id_os
@@ -2329,7 +2272,7 @@ def function_update_template_geral_dwg(request_temp_geral):
 
 
         function_save_coord_din_geral(qs_verify, x_capa, y_capa)
-        way_dwg = way_dwg_block_acess_equip_sinal + os
+        way_dwg = way_dwg_block_geral + os
         function_save_dir_os_dwg(file_dwg, os, tipo_temp, way_dwg)
         convert_dwg_for_img([qs_verify.tb_temp_geral_di_os_path + '.dwg'])
     return list_fill_fields
@@ -2367,49 +2310,58 @@ def function_warning_msg(list_info_fields, tipo):
     Returns:
         list_warnings → Mensagens de erro ou de sucesso.
     """
-    list_warnings = []
-    if tipo in ['acessorio']:
-        list_warnings_std_acess = ['Faltou inserir o arquivo do acessório;\n',
-                                   'Faltou preencher o campo "Nome padrão";\n',
-                                   'Faltou preencher o campo "Nome cadastrado";\n',
-                                   'Faltou preencher o campo "Largura Y";\n',
-                                   'Faltou preencher o campo "Largura X";\n']
-        for i, obj in enumerate(list_info_fields):
-            if not obj:
-                list_warnings.append(list_warnings_std_acess[i])
+    try:
+        list_warnings = []
+        if tipo in ['acessorio']:
+            list_warnings_std_acess = ['Faltou inserir o arquivo do acessório;\n',
+                                       'Faltou preencher o campo "Nome padrão";\n',
+                                       'Faltou preencher o campo "Nome cadastrado";\n',
+                                       'Faltou preencher o campo "Largura X";\n',
+                                       'Faltou preencher o campo "Largura y";\n']
+            for i, obj in enumerate(list_info_fields):
+                if not obj:
+                    list_warnings.append(list_warnings_std_acess[i])
 
-    elif tipo in ['equipamento']:
-        list_warnings_std_equip = ['Faltou inserir o arquivo da ligação;\n',
-                                   'Faltou escolher a função;\n']
-        for i, obj in enumerate(list_info_fields):
-            if not obj:
-                list_warnings.append(list_warnings_std_equip[i])
+        elif tipo in ['equipamento']:
+            list_warnings_std_equip = ['Faltou inserir o arquivo da ligação;\n',
+                                       'Faltou escolher a função;\n']
+            for i, obj in enumerate(list_info_fields):
+                if not obj:
+                    list_warnings.append(list_warnings_std_equip[i])
 
-    elif tipo in ['sinal']:
-        list_warnings_std_sinal = ['Faltou inserir o arquivo do sinal;\n',
-                                   'Faltou escolher a função";\n']
-        for i, obj in enumerate(list_info_fields):
-            if not obj:
-                list_warnings.append(list_warnings_std_sinal[i])
+        elif tipo in ['sinal']:
+            list_warnings_std_sinal = ['Faltou inserir o arquivo do sinal;\n',
+                                       'Faltou escolher a função";\n']
+            for i, obj in enumerate(list_info_fields):
+                if not obj:
+                    list_warnings.append(list_warnings_std_sinal[i])
 
-    elif tipo in ['template']:
-        list_warnings_std_template = ['Faltou inserir o arquivo do template;\n',
-                                      'Faltou escolher o nome do template;\n']
-        for i, obj in enumerate(list_info_fields):
-            if not obj:
-                list_warnings.append(list_warnings_std_template[i])
+        elif tipo in ['template']:
+            list_warnings_std_template = ['Faltou inserir o arquivo do template;\n',
+                                          'Faltou escolher o nome do template;\n']
+            for i, obj in enumerate(list_info_fields):
+                if not obj:
+                    list_warnings.append(list_warnings_std_template[i])
 
-    elif tipo in ['capa_geral']:
-        list_warnings_std_template = ['Faltou inserir o arquivo capa;\n',
-                                      'Faltou preencher o campo "Largura X";\n',
-                                      'Faltou preencher o campo "Largura Y";\n']
+        elif tipo in ['indice_capa']:
+            list_warnings_std_template = ['Faltou inserir o arquivo capa;\n']
 
-        for i, obj in enumerate(list_info_fields):
-            if not obj:
-                list_warnings.append(list_warnings_std_template[i])
+            for i, obj in enumerate(list_info_fields):
+                if not obj:
+                    list_warnings.append(list_warnings_std_template[i])
 
-    return list_warnings
+        elif tipo in ['capa_geral']:
+            list_warnings_std_template = ['Faltou inserir o arquivo capa;\n',
+                                          'Faltou preencher o campo "Coordenada X";\n',
+                                          'Faltou preencher o campo "Coordenada Y";\n']
 
+            for i, obj in enumerate(list_info_fields):
+                if not obj:
+                    list_warnings.append(list_warnings_std_template[i])
+
+        return list_warnings
+    except Exception as e:
+        print(e)
 def function_save_dir_os_dwg(file_dwg, code_os, name_std, way_dwg=0):
     """
     Função que salva o dwg do acessório em uma pasta específica da ordem de serviço.
@@ -2419,7 +2371,7 @@ def function_save_dir_os_dwg(file_dwg, code_os, name_std, way_dwg=0):
         name_std → Nome padrão do acessório. (STRING)
     """
     if not way_dwg:
-        way_dwg = way_dwg_block_acess_equip_sinal + code_os
+        way_dwg = way_dwg_block_geral + code_os
 
     if not os.path.exists(way_dwg):
         os.makedirs(way_dwg)
@@ -2495,11 +2447,24 @@ def function_call_img_dwg(request_img):
 
 def function_save_coord_din_geral(qs_verify, x_capa, y_capa):
 
-    TbTempletesGeralDiOsCoordenadas(tb_temp_geral_di_os_coord_di_temp_geral_di_os=qs_verify,
-                                    tb_temp_geral_di_os_coord_id_x=x_capa,
-                                    tb_temp_geral_di_os_coord_id_y=y_capa).save()
+    try:
+        qs_verify_coord = TbTempletesGeralDiOsCoordenadas.objects.filter(tb_temp_geral_di_os_coord_di_temp_geral_di_os=qs_verify).first()
 
-# Função que atualiza a tabela tb_diagrama_interligacao_acessorios com as informações do SETUP de acessórios.
+        if qs_verify.tb_temp_geral_di_tipo not in ['CAPA', 'INDICE']:
+            # x_capa, y_capa = None, None
+            if qs_verify_coord:
+                qs_verify_coord.tb_temp_geral_di_os_coord_id_x = x_capa
+                qs_verify_coord.tb_temp_geral_di_os_coord_id_y = y_capa
+                qs_verify_coord.save()
+            else:
+                TbTempletesGeralDiOsCoordenadas(tb_temp_geral_di_os_coord_di_temp_geral_di_os=qs_verify,
+                                                tb_temp_geral_di_os_coord_id_x=x_capa,
+                                                tb_temp_geral_di_os_coord_id_y=y_capa).save()
+
+    except Exception as e:
+        print(e)
+
+
 def funcao_update_info_acessorio(request_update_acessorio):
     """
     Função que atualiza a tabela tb_diagrama_interligacao_acessorios com as informações do SETUP de acessórios.
@@ -2597,15 +2562,33 @@ def funcao_salva_dwg_acessorio(dwg_acessorio, way_template_acessorio):
     """
     move(dwg_acessorio, way_template_acessorio)
 
+def function_catch_dwg_capa_indice_logoa1_logocliente(os_str):
+    """
+    Função que captura as informações dos .dwg padrão como capa, logo etc; associadas a uma ordem de serviço.
+    Args:
+        os_str ⇾ Código da ordem de serviço. (String)
+    Returns:
+        dict_dwg ⇾ Dicionário com relação: {"nome_dwg": (coordenadas)}
 
+    """
+    try:
+        qs_templates_geral_di_os = TbTempletesGeralDiOs.objects.filter(tb_temp_geral_di_os_id_os_p=search_id_area_os(os_str))
+        list_dwg_id = [celula.pk for celula in qs_templates_geral_di_os]
+        dict_dwg = {}
+        coord_z = 0 # A inserção acontece num desenho 2D.
+        for id_dwg in list_dwg_id:
 
+            qs_template_geral = TbTempletesGeralDiOs.objects.get(tb_temp_geral_di_os_id=id_dwg).tb_temp_geral_di_tipo
 
-def function_catch_dwg_capa_indice_logoa1_logocliente():
-
-    pass
-
-
-
+            if qs_template_geral not in ['ÍNDICE', 'CAPA']:
+                qs_coordenadas = TbTempletesGeralDiOsCoordenadas.objects.get(tb_temp_geral_di_os_coord_di_temp_geral_di_os=id_dwg)
+                dict_dwg.update({qs_templates_geral_di_os.get(tb_temp_geral_di_os_id=id_dwg).tb_temp_geral_di_tipo:
+                                     (qs_coordenadas.tb_temp_geral_di_os_coord_id_x,
+                                      qs_coordenadas.tb_temp_geral_di_os_coord_id_y,
+                                      coord_z)})
+        return dict_dwg
+    except Exception as e:
+        print(e)
 
 
 # **********************************************************************************************************************

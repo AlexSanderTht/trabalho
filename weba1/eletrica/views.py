@@ -5398,12 +5398,7 @@ class GeraCadernoDiagInter(View):
             ordem_servico = request.COOKIES['OS']
             area = request.COOKIES['Area']
             dict_dados_geracao = function_generate_data_din(ordem_servico, area, tag_painel_origem , function_take_cabecalho(ordem_servico, id_painel_origem))
-            #list_dwg = function_catch_dwg_capa_indice_logoa1_logocliente(ordem_servico, area)
-            file_capa = ''
-            file_indice = ''
-            file_logo_a1 = ''
-            file_logo_cliente = ''
-            task = funcao_dwg_diagram_inter(ordem_servico, dict_dados_geracao, path_to_save, file_capa, file_indice, file_logo_a1, file_logo_cliente)
+            task = funcao_dwg_diagram_inter(ordem_servico, dict_dados_geracao, path_to_save, debug=True)
             save_task_user_id(task)
             return JsonResponse({'task_id': task.id})
         except Exception as e:
