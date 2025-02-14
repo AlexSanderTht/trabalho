@@ -1,11 +1,13 @@
 # Importações do Django
-from django.http import HttpResponse, JsonResponse
+from django.http import HttpResponse, JsonResponse, Http404
 from django.shortcuts import render
 from django.views import View
 from pathlib import Path
 # Importações de bibliotecas back-end
 from datetime import datetime, timedelta
 from json import loads, dumps
+from celery.result import AsyncResult
+from celery import current_app
 import json
 from .models import *
 from intranet.models import *
@@ -634,3 +636,44 @@ class A1HubInsertOrUpdateNameTasks(View):
             dict_message['error'] = f"Falha ao criar ferramenta. Erro: {str(e)}"
 
         return JsonResponse({'message': dict_message})
+
+
+class DownloadTaskFileView(View):
+    def get(self, request, task_id):
+        try:
+            # Retrieve the task result
+            task = TaskResult.objects.get(task_id=task_id)
+            file_path = task.result  # The result field where the file path is stored
+            file_path = str(file_path).replace('\\\\', '\\').replace('"', '')
+            # Check if the result is a valid file path and exists
+            if os.path.isfile(file_path):
+                # Serve the file as a download
+                with open(file_path, 'rb') as f:
+                    response = HttpResponse(f.read(), content_type="application/octet-stream")
+                    response['Content-Disposition'] = f'attachment; filename="{os.path.basename(file_path)}"'
+                    return response
+            else:
+                return Http404("Arquivo não encotrado ou caminho inválido")
+
+        except TaskResult.DoesNotExist:
+            return Http404("Tarefa não encontrada.")
+
+
+class RevokeAnyTaskView(View):
+    def get(self, request, task_id):
+        try:
+            # Initialize the task result using task_id
+            task = AsyncResult(task_id)
+
+            # Check if task is in a revocable state
+            if task.state in ['PENDING', 'STARTED', 'PROGRESS']:
+                current_app.control.revoke(task_id, terminate=True)
+                # current_app.control.revoke(task_id, terminate=True)
+                TaskResult.objects.filter(task_id=task_id).update(status='REVOKED', result='REVOKED')
+                current_app.control.purge()
+                return JsonResponse({"status": "success", "message": "Task revoked."})
+            else:
+                return JsonResponse({"status": "error", "message": f"Task está finalizada, a Task não pode ser cancelada."}, status=400)
+
+        except Exception as e:
+            return JsonResponse({"status": "error", "message": str(e)}, status=500)

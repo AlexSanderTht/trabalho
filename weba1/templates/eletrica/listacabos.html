@@ -11,12 +11,20 @@
 <div class="text-justify border-bottom m-3">
     <button class="btn btn-primary btn-warning position-absolute" onclick="window.history.go(-1)">Voltar</button>
     <!--------------- Cabeçalho --------------->
-    <h3 class="text-center" id="cargasLabel">Lista de Cabos</h3>
+    <h3 class="text-center" id="cargasLabel">Geração de Cabos</h3>
     <h4 class="text-center" id="list_cabos_os" title="{{OS}}">Os: {{OS}}</h4>
     <h4 class="text-center" id="list_cabos_area" title="{{Area}}">Área: {{Area}}</h4>
     <!--------------- Fim do Cabeçalho --------------->
 </div>
 
+<script src="{% static 'js/documentacao/documentacao.js' %}"></script>
+
+<style>
+    .input-error {
+    border: 2px solid red;
+}
+</style>
+<input hidden  id="id_oculto_cabo" value="">
 <div class="container-fluid" data-keyboard="false">
     <div class="row justify-content-center">
         <!------------- Botões superiores ------------->
@@ -32,10 +40,11 @@
             </button>
             <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
                 <a class="dropdown-item" onclick="ShowModalSelectCols()">Padrão A1Pro</a>
-                <a class="dropdown-item" onclick="ExportLcPdms()">Padrão PDMS</a>
+                <a class="dropdown-item" onclick="ExportLcPdms()">Padrão E3D</a>
             </div>
             <button type="button" class="tablinks btn btn-warning mr-2" onclick="ModalImportarRotas()">Import Rotas</button>
             <button type="button" class="tablinks btn btn-warning mr-2" onclick="consolidacao()">Consolidação</button>
+            <button type="button" class="tablinks btn btn-warning mr-2" onclick="getDadosDoc();$('#modal_dados_documento_gerar_cabos').modal('show')">Dados Documentos</button>
             <button type="button" class="btn btn-outline-primary rounded-pill">Rev: <label id="show_rev"></label> </button>
         </div><!--------------- Fim Botões superiores --------------->
 
@@ -133,12 +142,12 @@
                     <div class="col card_dropzone py-3 mr-0" id="drop-area-xls-rota">
                         <div class="text-center w-100" id="xls">
                             <!------------------ Inicio Message ------------------>
-                            <span class="font-italic text-success">Arraste e solte o template (*.xls) ou</span><br>
+                            <span class="font-italic text-success">Arraste e solte o template (*.xlsx) ou</span><br>
                             <span class="font-italic text-success">click em import para fazer o upload.</span><br>
                             <!------------------ Fim Message ------------------>
                             <label class="mt-2 btn btn-success rounded-pill text-white">
-                                <input multiple="multiple" accept=".xls, .xls" class="hidden" type="file" id="arquivo_xls" onchange="DropArquivoRotas('arquivo_xls','drop-area-xls-rota','xls',null)"/>
-                                <i class="fa-solid fa-upload"></i> Import xls
+                                <input multiple="multiple" accept=".xlsx" class="hidden" type="file" id="arquivo_xls" onchange="DropArquivoRotas('arquivo_xls','drop-area-xls-rota','xls',null)"/>
+                                <i class="fa-solid fa-upload"></i> Import xlsx
                             </label>
                         </div>
                     </div><!------------------ Fim Dropzone XLSX ------------------>
@@ -153,15 +162,99 @@
 
                 </div>
                 <div class="modal-footer">
-                    <a class="btn btn-secondary text-white shadow rounded-pill">
-                       Download Tabela
-                    </a>
+                    <button class="btn btn-secondary text-white shadow rounded-pill" onclick="ExportRotasE3d()">Download Temp. Ed3</button>
+                    <button class="btn btn-secondary text-white shadow rounded-pill" onclick="ExportRotasA1pro()">Download Temp. A1Pro</button>
                     <button type="submit" class="btn btn-warning shadow rounded-pill" onclick="SendFileImportRota()">Cadastrar</button>
                     <div class="loader" id="loaderUploadArquivo"></div>
                 </div>
             </div>
         </div>
     </div><!------------------ Fim Modal Import rotas ------------------>
+
+
+    <div class="modal fade bd-example-modal-lg" id="modal_dados_documento_gerar_cabos" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" data-backdrop="static">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Dados do Documento</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    </button>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-3 text-right p-0">
+                        <label for="n_doc_dados_doc_a1_lista_cabos">N° Documento A1:</label>
+                    </div>
+                    <div class="col-8">
+                        <input type="text" class="form-control" id="n_doc_dados_doc_a1_lista_cabos">
+                    </div>
+                </div>
+                <div class="row mt-1">
+                    <div class="col-3 text-right p-0">
+                        <label for="n_doc_dados_doc_cliente_lista_cabos">N° Documento Cliente:</label>
+                    </div>
+                    <div class="col-8">
+                        <input type="text" class="form-control" id="n_doc_dados_doc_cliente_lista_cabos">
+                    </div>
+                </div>
+                <div class="row mt-1">
+                    <div class="col-3 text-right p-0">
+                        <label for="n_rev_dados_doc_a1_lista_cabos">Rev. A1:</label>
+                    </div>
+                    <div class="col-3">
+                        <input type="number" class="form-control" id="n_rev_dados_doc_a1_lista_cabos">
+                    </div>
+                </div>
+                <div class="row mt-1">
+                    <div class="col-3 text-right p-0">
+                        <label for="n_rev_dados_doc_cliente_lista_cabos">Rev. Cliente:</label>
+                    </div>
+                    <div class="col-3">
+                        <input type="number" class="form-control" id="n_rev_dados_doc_cliente_lista_cabos">
+                    </div>
+                </div>
+                <div class="row mt-1">
+                    <div class="col-3 text-right p-0">
+                        <label for="file_dados_doc_lista_cabos_capa">Capa:</label>
+                    </div>
+                    <div class="col-7">
+                        <input class="form-control form-control-lg" id="file_dados_doc_lista_cabos_capa" type="file" accept=".xlsx">
+                        <!-- File Status -->
+                        <small id="status_capa" class="text-muted">Sem Arquivos.</small>
+                    </div>
+                </div>
+                <div class="row mt-1">
+                    <div class="col-3 text-right p-0">
+                        <label for="file_dados_doc_lista_cabos_template">Template:</label>
+                    </div>
+                    <div class="col-8">
+                        <input class="form-control form-control-lg" id="file_dados_doc_lista_cabos_template" type="file" accept=".xlsx">
+                        <!-- File Status -->
+                        <small id="status_template" class="text-muted">Sem Arquivos.</small>
+                    </div>
+                </div>
+                <br>
+                <br>
+
+                <div class="modal-footer">
+                    <div class="d-flex">
+                        <button type="button" class="btn btn-success" onclick="window.open('/app/eletrica/gerar_tipicos/TemplateListaMaterialCapa', '_self')">
+                            <i class="fa-solid fa-download pr-2"></i>Capa
+                        </button>
+                    </div>
+                    <div class="d-flex">
+                        <button type="button" class="btn btn-success" onclick="window.open('/app/eletrica/gerar_tipicos/TemplateListaCabosAbas', '_self')">
+                            <i class="fa-solid fa-download pr-2"></i>Temp. Abas
+                        </button>
+                    </div>
+                    <button type="button" class="btn btn-warning" onclick="validateAndSendDadosDoc()">Salvar</button>
+                    <button type="button" class="btn btn-warning" onclick="$('#modal_dados_documento_gerar_cabos').modal('hide');">Fechar</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
 
 </div>
 
@@ -171,6 +264,10 @@
 <script type=text/javascript src="{% static 'js/eletrica/ListaCabos.js' %} "></script>
 <script type=text/javascript src="{% static 'js/eletrica/DefinesA1Pro.js' %} "></script>
 <script>
+    function SendDadosDoc(){
+
+
+    }
 
     document.addEventListener("DOMContentLoaded", function() {
         const csrf = document.getElementsByName("csrfmiddlewaretoken")
@@ -321,8 +418,142 @@
         onProgressDefault: onProgressDefault,
         initProgressBar: updateProgress,  // just for api cleanliness
     };
+
 })();
 
+    function validateAndSendDadosDoc() {
+        // Get the input fields
+        const nDocA1 = document.getElementById("n_doc_dados_doc_a1_lista_cabos").value.trim();
+        const nDocCliente = document.getElementById("n_doc_dados_doc_cliente_lista_cabos").value.trim();
+        const nRevA1 = document.getElementById("n_rev_dados_doc_a1_lista_cabos").value.trim();
+        const nRevCliente = document.getElementById("n_rev_dados_doc_cliente_lista_cabos").value.trim();
+        const capaFile = document.getElementById("file_dados_doc_lista_cabos_capa").files.length;
+        const templateFile = document.getElementById("file_dados_doc_lista_cabos_template").files.length;
+
+        // Flag to track validation
+        let isValid = true;
+
+        // Clear previous error messages
+        document.querySelectorAll(".input-error").forEach(element => {
+            element.classList.remove("input-error");
+        });
+
+        // Validate inputs
+        if (!nDocA1) {
+            document.getElementById("n_doc_dados_doc_a1_lista_cabos").classList.add("input-error");
+            isValid = false;
+        }
+
+        // If all fields are valid, send data to the backend
+        if (isValid) {
+            SendDadosDocListaCabos(); // Call your existing function to send the data
+        } else {
+            swalAlert_DOC_without_reload('Warning', 'Por favor, campos estão faltando', 'warning', false)
+            alert("Por favor, campos estão faltando.");
+        }
+    }
+
+    function SendDadosDocListaCabos() {
+        const formData = new FormData();
+        const csrf = document.getElementsByName("csrfmiddlewaretoken")[0].value
+        // Collect inputs
+        const nDocA1 = document.getElementById("n_doc_dados_doc_a1_lista_cabos").value.trim();
+        const nDocCliente = document.getElementById("n_doc_dados_doc_cliente_lista_cabos").value.trim();
+        const nRevA1 = document.getElementById("n_rev_dados_doc_a1_lista_cabos").value.trim();
+        const nRevCliente = document.getElementById("n_rev_dados_doc_cliente_lista_cabos").value.trim();
+        let capaFile
+        let templateFile
+        if (document.getElementById("file_dados_doc_lista_cabos_capa").files){
+            capaFile =  document.getElementById("file_dados_doc_lista_cabos_capa").files[0];
+        }else{
+            capaFile = []
+        }
+        if(document.getElementById("file_dados_doc_lista_cabos_template").files){
+            templateFile = document.getElementById("file_dados_doc_lista_cabos_template").files[0]
+        }else{
+            templateFile = []
+        }
+
+        // Add inputs to FormData
+        formData.append("n_doc_a1", nDocA1);
+        formData.append("n_doc_cliente", nDocCliente);
+        formData.append("n_rev_a1", nRevA1);
+        formData.append("n_rev_cliente", nRevCliente);
+        formData.append("capa_file", capaFile);
+        formData.append("template_file", templateFile);
+
+        // Send AJAX POST request
+        fetch("/app/eletrica/a1pro/DadosDocumentosListaCabos/", {
+            method: "POST",
+            body: formData,
+            headers: {
+                "X-CSRFToken": csrf, // Include CSRF token
+            },
+        }).then((response) => {
+                if (response.ok) {
+                    return response.json();
+                } else {
+                    throw new Error("Failed to save data.");
+                }
+            })
+            .then((data) => {
+                swalAlert_DOC('Sucesso', 'Dados do documento salvo com sucesso.', 'success', false)
+                // alert("Data saved successfully!");
+                // Optionally refresh or clear the form
+            })
+            .catch((error) => {
+                swalAlert_DOC_without_reload('Error', 'Dados do documento salvo com sucesso.', 'error', false)
+                // alert("Error: " + error.message);
+            });
+    }
+
+    function getDadosDoc() {
+
+        fetch("/app/eletrica/a1pro/DadosDocumentosListaCabos/", {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json",
+            },
+        })
+            .then((response) => {
+                if (response.ok) {
+                    return response.json();
+                } else {
+                    throw new Error("Failed to fetch data.");
+                }
+            })
+            .then((data) => {
+                // Call function to render data
+                renderDadosDoc(data);
+            })
+            .catch((error) => {
+                console.error("Error:", error.message);
+            });
+    }
+
+    function renderDadosDoc(data) {
+        console.log(data['data'])
+        document.getElementById("n_doc_dados_doc_a1_lista_cabos").value = data['data']['num_doc_a1'];
+        document.getElementById("n_doc_dados_doc_cliente_lista_cabos").value  = data['data']['num_doc_cliente'];
+        document.getElementById("n_rev_dados_doc_a1_lista_cabos").value = data['data']['num_rev_a1'];
+        document.getElementById("n_rev_dados_doc_cliente_lista_cabos").value = data['data']['num_rev_cliente'];
+        document.getElementById("status_capa").innerText = data['data']['tb_ddlc_path_capa'] ? 'capa.xlsx': 'Sem Arquivos.';
+        document.getElementById("status_template").innerText = data['data']['tb_ddlc_path_templates'] ? 'Template_os.xlsx': 'Sem Arquivos.';
+        if (data['data']['tb_ddlc_path_capa'] === true){
+            document.getElementById("status_capa").classList.remove('text-muted')
+            document.getElementById("status_capa").classList.add("text-success", "font-weight-bold")
+        }else{
+            document.getElementById("status_capa").classList.remove('text-success', 'font-weight-bold')
+            document.getElementById("status_capa").classList.add('text-muted')
+        }
+        if (data['data']['tb_ddlc_path_templates'] === true){
+            document.getElementById("status_template").classList.remove('text-muted')
+            document.getElementById("status_template").classList.add('text-success', 'font-weight-bold')
+        }else{
+            document.getElementById("status_template").classList.remove('text-success', 'font-weight-bold')
+            document.getElementById("status_template").classList.add('text-muted')
+        }
+    }
 </script>
 
 {% include "eletrica/LoadWheelModal.html"%}

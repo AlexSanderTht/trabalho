@@ -288,3 +288,26 @@ class AnivUpdateImage(View):
         message_returned = return_message_update_image(file, nome_arquivo, user)
 
         return JsonResponse(message_returned)
+
+
+class FindMaterialGroup(View):
+    def post(self, request):
+        data = json.loads(request.body)
+        excel_data = data.get('data', '')
+
+        lines_processed = []
+        for line in excel_data.split('\n'):
+            # Strip whitespace from the line
+            stripped_line = line.strip()
+            if stripped_line:
+                # Split line into columns
+                columns = stripped_line.split('\t')
+                # Remove the second column if it exists
+                if len(columns) >= 2:
+                    # columns[1] is the second column
+                    columns.pop(1)
+                    # Rejoin the remaining columns (if any)
+                lines_processed.append(('\t'.join(columns), bring_matcode_desc(columns[0])))
+
+        # For demonstration, just send the lines back
+        return JsonResponse({'lines_received': lines_processed}, status=200)

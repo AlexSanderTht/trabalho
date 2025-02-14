@@ -36,21 +36,26 @@ class A1CalcCabos(View):
         fator_temperatura_ambiente = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in TbFatorCorrecaoTemperatura.objects.filter(tb_fat_cort_ambiente='AMBIENTE')]
         fator_temperatura_solo = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in TbFatorCorrecaoTemperatura.objects.filter(tb_fat_cort_ambiente='SOLO')]
         secao_cabos = [(i.pk, i.tb_sec_nc_mm2 if not float.is_integer(i.tb_sec_nc_mm2) else int(i.tb_sec_nc_mm2))for i in TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gte=minima_secao_cabos)]
-        all_projs = [(obj_proj.pk, obj_proj.tb_proj_nome, obj_proj.tb_proj_ocultar) for obj_proj in TbProjeto.objects.filter(tb_proj_status='ATIVO')]
+        # all_projs = [(obj_proj.pk, obj_proj.tb_proj_nome, obj_proj.tb_proj_ocultar) for obj_proj in TbProjeto.objects.filter(tb_proj_status='ATIVO')]
         return render(request, 'calc_cabos/a1calccabosbt.html', context={'cabos': cabos,
                                                                          'maneira_instalar': maneira_de_instalar,
                                                                          'conformacao_unipolar': unipolar_conformacao,
                                                                          'espacamento_unipolar': unipolar_espacameno,
                                                                          'secao_cabos': secao_cabos,
                                                                          'fator_temperatura_ambiente': fator_temperatura_ambiente,
-                                                                         'fator_temperatura_solo': fator_temperatura_solo,
-                                                                         'all_projs': all_projs})
+                                                                         'fator_temperatura_solo': fator_temperatura_solo})
 
     @verify_user(tool='A1CalcCabos')
     def post(self, request):
         data = loads(request.POST['data'])
         result = calc_cabos_bt(**data)
         return JsonResponse(result)
+
+
+class AllProjectsDataList(View):
+
+    def get(self, request):
+        return JsonResponse({'datasReturn': [{'id': obj_proj.pk, 'name': obj_proj.tb_proj_nome} for obj_proj in TbProjeto.objects.filter(tb_proj_status='ATIVO', tb_proj_ocultar='NÃO')]})
 
 
 class A1CalcCabosMT(View):
@@ -62,12 +67,11 @@ class A1CalcCabosMT(View):
         tipo_cabo = TbTipoCabosMt.objects.all()
         blindagem = TbBlindagem.objects.all()
         secao_nominal = TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gte=minima_secao_cabos_mt)
-        projetos = [(ObjProj.pk, ObjProj.tb_proj_nome, ObjProj.tb_proj_ocultar) for ObjProj in TbProjeto.objects.filter(tb_proj_status='ATIVO').order_by('tb_proj_nome')]
         conformacao = TbConformacaoCabosUnipolar.objects.all()
         context = {'ModoInstalacao': modo_instalacao,
                    'TipoCabo': tipo_cabo, 'Tensao': tensao,
                    'SecaoNominal': secao_nominal,
-                   'Conformacao': conformacao, 'Blindagem': blindagem, 'Projetos': projetos}
+                   'Conformacao': conformacao, 'Blindagem': blindagem}
         return render(request, 'calc_cabos/a1calccabosmt.html', context=context)
 
 
@@ -130,7 +134,9 @@ class ProjectControlCalcCabos(View):
                                                                           'cols_mt': columns_config_mt})
 
     def post(self, request):
-        return_func = new_proj_project_control(request.POST.get('nome_projeto'))
+        datas_front = loads(request.POST.get('datasFront'))
+        return_func = new_proj_project_control(datas_front['nome_projeto'], datas_front['checkbox_config'],
+                                               datas_front['cols_use_bt'], datas_front['cols_use_mt'])
         if return_func['Obj']:
             register_logs_project_control(return_func['Obj'], 'CRIADO', request.session.get('user_info')['id_user'])
         return JsonResponse({'return': return_func['msg']})
@@ -508,7 +514,7 @@ class ExportCargasMt(View):
     def get(self, request, id_proj):
         #task = export_cargas_mt(id_proj=id_proj, debug=True)
         task = export_cargas_mt.delay(id_proj=id_proj)
-        #save_task_user_id(task)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
 

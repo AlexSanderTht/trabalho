@@ -1497,6 +1497,13 @@ class A1FerRobodoc(ProgressTask):
                     self.update_progress(index_f, f'Carregando arquivo {name_file}')
                 if obj_template.exists():
                     obj_template = obj_template[first_element_queryset]
+                    format_paper = obj_template.template_id_sheet.tmp_sheet_name
+                    dict_config_printer = {'orientation': obj_template.template_id_sheet.tmp_sheet_land_prot,
+                                           'x_len': obj_template.template_id_sheet.tmp_sheet_x_pdf_len,
+                                           'y_len': obj_template.template_id_sheet.tmp_sheet_y_pdf_len,
+                                           'paper_siz': obj_template.template_id_sheet.tmp_sheet_name_printer,
+                                           'paper_name': obj_template.template_id_sheet.tmp_sheet_name,
+                                           }
                     tx_conv_x = float(obj_template.template_id_sheet.tmp_sheet_x_pdf_len)/ float(obj_template.template_id_sheet.tmp_sheet_x_img_len)
                     tx_conv_y = float(obj_template.template_id_sheet.tmp_sheet_y_pdf_len)/ float(obj_template.template_id_sheet.tmp_sheet_y_img_len)
                     filter_all_crops = TbCrops.objects.filter(id_template=obj_template)
@@ -1505,11 +1512,11 @@ class A1FerRobodoc(ProgressTask):
                         verification_body = list()
                         tmp_path = create_path()
                         temp_file = copy_temp_path(file)
-                        path_pdf_file = file_to_pdf(temp_file)
+                        path_pdf_file = file_to_pdf(temp_file, config_printer=dict_config_printer)
                         file_name_with_extention = str(file).split('\\')[-1]
                         if path_pdf_file != '':
                             file_pdf = open(path_pdf_file, 'rb')
-                            input_pdf = PdfFileReader(file_pdf)
+                            input_pdf = PdfFileReader(file_pdf, strict=False)
                             input_pdf_x, input_pdf_y = input_pdf.getPage(0).cropBox.getUpperLeft()
                             verification_body = list()
                             img_file = path_for_error_img
@@ -1562,7 +1569,7 @@ class A1FerRobodoc(ProgressTask):
                                                     <strong>Valor Lido da imagem </strong>: ''<br>
                                                     <strong>Valor do Greendocs </strong>: ''<br>
                                                     """, img_file, obj_crop.id_campos_gren.tb_cmt_alias))
-                        create_new_doc_in_request(obj_req, file, file_name_with_extention, verification_body, pdf_file=path_pdf_file)
+                        create_new_doc_in_request(obj_req, file, file_name_with_extention, verification_body, pdf_file=path_pdf_file, format=format_paper)
                         email_body += f"""
                                         <strong>Arquivo: {file_name_with_extention}</strong><br>
                                         <strong>Status:</strong> <strong style="color:green">Documento enviado!</strong> Agora ele passará por valiação da documentação<br>
@@ -1934,6 +1941,7 @@ def create_new_doc_in_request(obj_req: TbRequestDoc, path_file, file_name, body_
 
     obj_req_doc.tb_docs_in_req_path_to_file = file_dest
     obj_req_doc.tb_docs_in_req_path_to_file_pdf = pdf_file
+    obj_req_doc.tb_docs_in_req_format = format
     obj_req_doc.save()
 
     for content_tuple in body_content:

@@ -117,6 +117,41 @@
                     </div>
                 </div>
 
+                <div class="row mt-1">
+
+                    <div class="col-lg-5 pr-0 mr-4">
+                        <label for="DistTipoInstalacao">Tipo instalacao</label>
+                        <input readonly type="text" id="DistTipoInstalacao" class="form-control">
+                    </div>
+
+                    <div class="col-lg-5">
+                        <label for="DistCompElet">Comp. Eletr.</label>
+                        <input type="text" id="DistCompElet" class="form-control" readonly>
+                    </div>
+
+                    <div class="col-lg-5 pr-0">
+                        <label for="DistTipoInstalacaoManual">Tipo Instalacao (Manual)</label>
+                        <input type="text" id="DistTipoInstalacaoManual" class="form-control">
+                    </div>
+
+                    <div class="ml-1 d-flex align-items-center mt-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="" id="CheckBoxTipoInstalacao">
+                        </div>
+                    </div>
+
+                    <div class="col-lg-5 pr-0">
+                        <label for="CompoEletManual">Comp. Eletr. (Manual)</label>
+                        <input type="text" id="CompoEletManual" class="form-control" >
+                    </div>
+
+                    <div class="ml-1 d-flex align-items-center mt-4">
+                        <div class="form-check">
+                          <input class="form-check-input" type="checkbox" value="" id="CheckComElet">
+                        </div>
+                    </div>
+
+                </div>
             </div>
         </div>
     </div>
@@ -135,7 +170,7 @@
 
             // Adiciona o nome do arquivo a lista de nome
             for (let i = 0; i <xls.children.length;i++) {
-                if (xls.children[i].id !== 'xls'){
+                if (xls.children[i].id !== 'xlsx'){
                     list_name_file = xls.children[i].outerText
                 }
             }
@@ -216,7 +251,7 @@
             name_file = form[i].name
             name_title = name_file
             let extension = name_file.split('.').pop();
-            if (extension === campo || extension === 'xls'){
+            if (extension === campo || extension === 'xlsx'){
                 // Cria o id com base no nome do arquivo e no tamanho, após reescreve o ponto para JS não compreender como método.
                 let id = form[i].size
 
@@ -239,7 +274,7 @@
                     AlertError("Somente um arquivo é permitido neste campo!")
                 }
             } else {
-                AlertError("O arquivo deve ser no seguinte formato (.xls)!")
+                AlertError("O arquivo deve ser no seguinte formato (.xlsx)!")
             }
         }
     }

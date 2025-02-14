@@ -153,14 +153,13 @@ class TbDiametroExternoForca(models.Model):
         unique_together = (('tb_diam_fc_formacao', 'tb_diam_fc_secao', 'tb_diam_fc_fabricante'),)
 
 
-
 class TbEquipEletric(models.Model):
     tb_eq_ele_id = models.AutoField(primary_key=True)
     tb_eq_ele_id_os_p = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_eq_ele_id_os_p')
     tb_eq_ele_id_stt = models.ForeignKey('TbStatus', models.DO_NOTHING, db_column='tb_eq_ele_id_stt', blank=True, null=True)
     tb_eq_ele_tag = models.CharField(max_length=100)
     tb_eq_ele_tag_cliente = models.CharField(max_length=100, blank=True, null=True)
-    tb_eq_ele_tipo = models.CharField(max_length=2)
+    tb_eq_ele_tipo = models.CharField(max_length=3)
     tb_eq_ele_desc_pt = models.TextField(blank=True, null=True)
     tb_eq_ele_desc_en = models.TextField(blank=True, null=True)
     tb_eq_ele_fluxograma = models.CharField(max_length=50, blank=True, null=True)
@@ -286,7 +285,7 @@ class TbGav(models.Model):
     tb_gav_id = models.AutoField(primary_key=True)
     tb_gav_id_cub = models.ForeignKey(TbCub, models.DO_NOTHING, db_column='tb_gav_id_cub')
     tb_gav_nome = models.CharField(max_length=30, blank=True, null=True)
-    tb_gav_reserve = models.IntegerField(blank=True, null=True)
+    tb_gav_reserve = models.IntegerField(default=0)
     objects: models.Manager()
 
     class Meta:
@@ -388,16 +387,16 @@ class TbListTools(models.Model):
 
 class TbOsProjeto(models.Model):
     tb_os_p_id = models.AutoField(primary_key=True)
-    tb_os_p_id_os = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, blank=True, null=True, db_column='tb_os_p_id_os')
+    tb_os_p_id_os = models.IntegerField(blank=True, null=True)
     tb_os_p_num = models.IntegerField(unique=True)
     tb_os_p_desc = models.CharField(max_length=100)
     tb_os_p_projeto = models.CharField(max_length=100)
     tb_os_p_cliente = models.CharField(max_length=100)
     tb_os_p_uni_fabril = models.CharField(max_length=100, blank=True, null=True)
-    tb_os_p_path = models.CharField(max_length=1024)
+    tb_os_p_path = models.CharField(max_length=1024, blank=True, null=True, default='-')
     tb_os_p_caracter_tag = models.CharField(max_length=5, blank=True, null=True)
     tb_os_p_cod_cliente = models.CharField(max_length=5, blank=True, null=True)
-    objects: models.Manager()
+    tb_os_p_finish_proj = models.IntegerField()
 
     class Meta:
         managed = False
@@ -585,15 +584,39 @@ class TbTbrLoad(models.Model):
         db_table = 'tb_tbr_load'
         unique_together = (('tb_tbr_load_id_sec', 'tb_tbr_load_quant_sec', 'tb_tbr_load_id_pot', 'tb_tbr_load_id_tbr_info'),)
 
+class TbTipicoForcaSuportes(models.Model):
+    tb_tfs_id = models.AutoField(primary_key=True)
+    tb_tfs_codigo_tip = models.CharField(max_length=50)
+    tb_tfs_id_eqp = models.ForeignKey(TbEquipEletric, models.DO_NOTHING, db_column='tb_tfs_id_eqp')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tipico_forca_suportes'
+
+class TbTipicoForcaFixacaoPlanta(models.Model):
+    tb_tffp_id = models.AutoField(primary_key=True)
+    tb_tffp_id_os = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_tffp_id_os')
+    tb_tffp_diametro = models.ForeignKey('TbTipicosForcaDiameterEletroduct', models.DO_NOTHING, db_column='tb_tffp_diametro')
+    tb_tffp_tipico_cod = models.CharField(max_length=50)
+    tb_tffp_quant_sup = models.IntegerField()
+    tb_tffp_dist_sup = models.FloatField()
+    tb_tffp_comprimento = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tipico_forca_fixacao_planta'
+
 
 class TbDistMedia(models.Model):
     tb_dm_id = models.AutoField(primary_key=True)
-    tb_dm_id_os = models.OneToOneField('TbOsProjeto', models.DO_NOTHING, db_column='tb_dm_id_os')
+    tb_dm_id_os = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_dm_id_os')
+    tb_dm_id_area = models.ForeignKey(TbArea, models.DO_NOTHING, db_column='tb_dm_id_area')
     tb_mc_dist = models.FloatField()
 
     class Meta:
         managed = False
         db_table = 'tb_dist_media'
+        unique_together = (('tb_dm_id_os', 'tb_dm_id_area'),)
 
 
 class TbFormacaoTag(models.Model):
@@ -703,6 +726,7 @@ class TbListaCabos(models.Model):
     tb_lista_cabos_polaridade = models.CharField(max_length=50)
     tb_lista_cabos_method_calc = models.CharField(max_length=9)
 
+
     class Meta:
         managed = False
         db_table = 'tb_lista_cabos'
@@ -717,10 +741,25 @@ class TbListaCabosTags(models.Model):
     tb_lc_tags_nivel_tensao = models.CharField(max_length=6, blank=True, null=True)
     tb_lc_tags_form_cabo = models.CharField(max_length=30, blank=True, null=True)
     tb_lc_tags_sec_calc = models.FloatField(blank=True, null=True)
+    tb_lc_tags_tipo_instalacao = models.CharField(max_length=100)
+    tb_lc_tags_tipo_instalacao_manual = models.CharField(max_length=100)
+    tb_lc_tags_tipo_select = models.IntegerField()
 
     class Meta:
         managed = False
         db_table = 'tb_lista_cabos_tags'
+
+
+class TbListaMateriaisRevit(models.Model):
+    tb_lm_revit_id = models.AutoField(primary_key=True)
+    tb_lm_revit_num_fornecedor = models.CharField(max_length=255)
+    tb_lm_revit_rev_fornecedor = models.CharField(max_length=10)
+    tb_lm_revit_num_cliente = models.CharField(max_length=255)
+    tb_lm_revit_rev_cliente = models.CharField(max_length=10)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_lista_materiais_revit'
 
 
 class TbStatusGeracaoCabo(models.Model):
@@ -734,12 +773,32 @@ class TbStatusGeracaoCabo(models.Model):
         db_table = 'tb_status_geracao_cabo'
 
 
+class TbRota(models.Model):
+    tb_rota_id = models.AutoField(primary_key=True)
+    tb_rota_id_lig = models.ForeignKey(TbLigacao, models.DO_NOTHING, db_column='tb_rota_id_lig')
+    tb_rota_circuito = models.CharField(max_length=200)
+    tb_rota_comp_elet = models.CharField(max_length=50)
+    tb_rota_comp_elet_manual = models.CharField(max_length=50)
+    tb_rota_comp_elet_check = models.IntegerField()
+    tb_rota_rota = models.TextField(blank=True, null=True)
+    tb_rota_bandeja = models.TextField(blank=True, null=True)
+    tb_rota_dist_manual = models.FloatField(blank=True, null=True)
+    tb_rota_dist_rota = models.FloatField(blank=True, null=True)
+    tb_rota_dist_manual_checked = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_rota'
+        unique_together = (('tb_rota_id_lig', 'tb_rota_circuito'),)
+
+
 class TbRotaPdms(models.Model):
     tb_r_pdms_id = models.AutoField(primary_key=True)
     tb_r_pdms_id_lig = models.OneToOneField(TbLigacao, models.DO_NOTHING, db_column='tb_r_pdms_id_lig')
     tb_r_pdms_rota = models.TextField(blank=True, null=True)
     tb_r_pdms_bandeja = models.TextField(blank=True, null=True)
     tb_r_pdms_dist_manual = models.FloatField(blank=True, null=True)
+    tb_r_pdms_comp_elet = models.CharField(max_length=10, blank=True, null=True)
     tb_r_pdms_dist_rota = models.FloatField(blank=True, null=True)
     tb_r_pdms_dist_manual_checked = models.IntegerField()
 
@@ -1292,6 +1351,29 @@ class TbTipicosForcaEquipamentos(models.Model):
         unique_together = (('tb_equipamento_tip_cod', 'tb_equipamento_tip_eq'),)
 
 
+class TbTipicoForcaTipoDerivacao(models.Model):
+    tb_tftd_id = models.AutoField(primary_key=True)
+    tb_tftd_id_os = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_tftd_id_os')
+    tb_tftd_posicao = models.CharField(max_length=255)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tipico_forca_tipo_derivacao'
+
+
+class TbTipicosForcaAcessEletr(models.Model):
+    tb_tfae_id = models.AutoField(primary_key=True)
+    tb_tfae_os = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_tfae_os')
+    tb_tfae_nome = models.CharField(max_length=50)
+    tb_tfae_codigo = models.CharField(max_length=255)
+    tb_tfae_quantidade = models.IntegerField()
+    tb_tfae_pc_eletr = models.IntegerField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tipicos_forca_acess_eletr'
+
+
 class TbTipicosForcaAcessdiams(models.Model):
     tb_acessdiams_tip_id = models.AutoField(primary_key=True)
     tb_acessdiams_tip_tipoacessorio = models.OneToOneField(TbAcessoriosOs, models.DO_NOTHING, db_column='tb_acessdiams_tip_tipoacessorio')
@@ -1306,7 +1388,7 @@ class TbTipicosForcaAcessdiams(models.Model):
 class TbTipicosForcaAcessequips(models.Model):
     tb_acessequips_tip_id = models.AutoField(primary_key=True)
     tb_acessequips_tip_cod = models.CharField(max_length=30)
-    tb_acessequips_tip_acess = models.ForeignKey(TbAcessorioEqp, models.DO_NOTHING)
+    tb_acessequips_tip_acess = models.ForeignKey(TbAcessorioEqp, models.CASCADE)
 
     class Meta:
         managed = False
@@ -1568,7 +1650,7 @@ class TbGtFilesTalasChumb(models.Model):
 
 class TbImportacaoTerminais(models.Model):
     tb_imp_term_id = models.AutoField(primary_key=True)
-    tb_imp_term_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_imp_term_id_os')
+    tb_imp_term_id_os = models.OneToOneField('TbOsProjeto', models.DO_NOTHING, db_column='tb_imp_term_id_os')
     tb_imp_term_sec = models.FloatField()
     tb_imp_term_tipo_curto = models.CharField(max_length=20)
     tb_imp_term_tipo_longo = models.CharField(max_length=20)
@@ -1597,6 +1679,39 @@ class TbGtChumbsOs(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_gt_chumbs_os'
+
+
+class TbGtFilesBlocosTipicos(models.Model):
+    tb_gfbt_id = models.AutoField(primary_key=True)
+    tb_gfbt_tipo = models.CharField(max_length=255)
+    tb_gfbt_dir_dwg = models.CharField(max_length=255)
+    tb_gfbt_img_dwg = models.CharField(max_length=255)
+    tb_gfbt_dist_max_x = models.FloatField(blank=True, null=True)
+    tb_gfbt_dist_max_y = models.FloatField(blank=True, null=True)
+    tb_gfbt_posicao_insert_x = models.FloatField(blank=True, null=True)
+    tb_gfbt_posicao_insert_y = models.FloatField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_gt_files_blocos_tipicos'
+
+
+class TbGtFilesForca(models.Model):
+    tb_gfsf_id = models.AutoField(primary_key=True)
+    tb_gfsf_nome = models.CharField(max_length=255, blank=True, null=True)
+    tb_gfsf_tipo = models.CharField(max_length=100)
+    tb_gfsf_dir_dwg = models.CharField(max_length=255)
+    tb_gfsf_img_dwg = models.CharField(max_length=255)
+    tb_gfsf_rodape_x = models.FloatField()
+    tb_gfsf_rodape_y = models.FloatField()
+    tb_gfsf_tabela_x = models.FloatField()
+    tb_gfsf_tabela_y = models.FloatField()
+    tb_gfsf_logo_x = models.FloatField()
+    tb_gfsf_logo_y = models.FloatField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_gt_files_forca'
 
 
 class TbGtTemplates(models.Model):
@@ -1674,6 +1789,73 @@ class TbRevisaoListaCabos(models.Model):
         unique_together = (('tb_rev_lc_id_area', 'tb_rev_lc_id_os', 'tb_rev_lc_circuito', 'tb_rev_lc_origem', 'tb_rev_lc_destino', 'tb_rev_lc_rev'),)
 
 
+class TbRevListaCabos(models.Model):
+    tb_rev_lc_id = models.AutoField(primary_key=True)
+    tb_rev_lc_id_lig = models.IntegerField()
+    tb_rev_lc_id_equip_orig = models.IntegerField(blank=True, null=True)
+    tb_rev_lc_id_equip_dest = models.IntegerField(blank=True, null=True)
+    tb_rev_lc_circuito = models.CharField(max_length=100)
+    tb_rev_lc_circuito_alt = models.CharField(max_length=100)
+    tb_rev_lc_potencia = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_tensao = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_bobina = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_classe_isolacao = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_tipo_isolacao_cabo = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_formacao = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_secao = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_veia = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_origem = models.CharField(max_length=100)
+    tb_rev_lc_destino = models.CharField(max_length=100)
+    tb_rev_lc_cub_gav_orig = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_cub_gav_dest = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_distancia = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_regua_origem = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_regua_destino = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_borne_origem = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_borne_destino = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_rota = models.TextField(blank=True, null=True)
+    tb_rev_lc_notas = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_nome_aba = models.CharField(max_length=100, blank=True, null=True)
+    tb_rev_lc_rev_lista = models.IntegerField(blank=True, null=True)
+    tb_rev_lc_rev_consolidado = models.IntegerField()
+    tb_rev_lc_datetime = models.DateTimeField()
+    tb_rev_lc_id_area = models.ForeignKey(TbArea, models.DO_NOTHING, db_column='tb_rev_lc_id_area')
+    tb_rev_lc_id_os = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_rev_lc_id_os')
+
+    FIELDS_TO_COMPARE = ['tb_rev_lc_circuito_alt', 'tb_rev_lc_tensao', 'tb_rev_lc_bobina', 'tb_rev_lc_classe_isolacao',
+                         'tb_rev_lc_formacao', 'tb_rev_lc_secao', 'tb_rev_lc_veia', 'tb_rev_lc_origem',
+                         'tb_rev_lc_destino', 'tb_rev_lc_cub_gav_orig', 'tb_rev_lc_cub_gav_dest', 'tb_rev_lc_distancia',
+                         'tb_rev_lc_regua_origem', 'tb_rev_lc_regua_destino', 'tb_rev_lc_borne_destino',
+                         'tb_rev_lc_borne_origem', 'tb_rev_lc_rota', 'tb_rev_lc_notas', 'tb_rev_lc_nome_aba']
+
+    class Meta:
+        managed = False
+        db_table = 'tb_rev_lista_cabos'
+        unique_together = (('tb_rev_lc_id_area', 'tb_rev_lc_id_lig', 'tb_rev_lc_circuito_alt', 'tb_rev_lc_rev_consolidado'),)
+
+    def __eq__(self, other_object):
+        if not isinstance(other_object, TbRevListaCabos):
+            return False
+
+        for field_name in self.FIELDS_TO_COMPARE:
+            if str(getattr(self, field_name)) != str(getattr(other_object, field_name)):
+                return False
+        return True
+
+
+class TbArquivosPontoConsolidacaoListaCabos(models.Model):
+    tb_arq_con_lc_id = models.AutoField(primary_key=True)
+    tb_arq_con_lc_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_arq_con_lc_id_os')
+    tb_arq_con_lc_id_area = models.ForeignKey(TbArea, models.DO_NOTHING, db_column='tb_arq_con_lc_id_area')
+    tb_arq_con_lc_rev_consolidacao = models.IntegerField()
+    tb_arq_con_lc_path_file = models.TextField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_arquivos_ponto_consolidacao_lista_cabos'
+        unique_together = (('tb_arq_con_lc_rev_consolidacao', 'tb_arq_con_lc_id_area'),)
+
+
 class TbGpBandElet(models.Model):
     tb_gp_be_id = models.AutoField(primary_key=True)
     tb_gp_be_id_gt_ftc = models.OneToOneField(TbGtFilesTalasChumb, models.CASCADE, db_column='tb_gp_be_id_gt_ftc')
@@ -1721,3 +1903,182 @@ class TbCoordenadasInsercaoBornes(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_coordenadas_insercao_bornes'
+
+
+class TbCabecalhoDin(models.Model):
+    tb_cabe_din_id = models.AutoField(primary_key=True)
+    tb_cabe_din_id_os_p = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_cabe_din_id_os_p')
+    tb_cabe_din_id_eq_ele = models.ForeignKey('TbEquipEletric', models.DO_NOTHING, db_column='tb_cabe_din_id_eq_ele')
+    tb_cabe_din_num_a1 = models.CharField(max_length=255)
+    tb_cabe_din_rev_a1 = models.CharField(max_length=255)
+    tb_cabe_din_num_cliente = models.CharField(max_length=255)
+    tb_cabe_din_rev_cliente = models.CharField(max_length=255)
+    tb_cabe_din_desc_doc = models.CharField(max_length=255)
+    tb_cabe_din_desc_area = models.CharField(max_length=255)
+    tb_cabe_din_diag_func = models.CharField(max_length=255)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_cabecalho_din'
+        unique_together = (('tb_cabe_din_id_os_p', 'tb_cabe_din_id_eq_ele'),)
+
+
+class TbDiagramaInterligacaoAcessorio(models.Model):
+    tb_di_int_ac_id = models.AutoField(primary_key=True)
+    tb_di_int_ac_nome = models.CharField(unique=True, max_length=255, blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_diagrama_interligacao_acessorio'
+
+
+
+class TbDiagramaInterligacaoAcessorioOs(models.Model):
+    tb_di_int_ac_os_id = models.AutoField(primary_key=True)
+    tb_di_int_ac_os_id_di_int_ac = models.ForeignKey(TbDiagramaInterligacaoAcessorio, models.DO_NOTHING, db_column='tb_di_int_ac_os_id_di_int_ac')
+    tb_di_int_ac_os_id_os_p = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_di_int_ac_os_id_os_p')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_diagrama_interligacao_acessorio_os'
+        unique_together = (('tb_di_int_ac_os_id_di_int_ac', 'tb_di_int_ac_os_id_os_p'),)
+
+
+class TbDadosDocumentosListaCabos(models.Model):
+    tb_ddlc_id = models.AutoField(primary_key=True)
+    tb_ddlc_id_area = models.ForeignKey(TbArea, models.DO_NOTHING, db_column='tb_ddlc_id_area', unique=True)
+    tb_ddlc_n_doc_a1 = models.CharField(max_length=200)
+    tb_ddlc_n_doc_cliente = models.CharField(max_length=200, blank=True, null=True)
+    tb_ddlc_n_rev_a1 = models.CharField(max_length=10, blank=True, null=True)
+    tb_ddlc_n_rev_cliente = models.CharField(max_length=10, blank=True, null=True)
+    tb_ddlc_path_capa = models.TextField(blank=True, null=True)
+    tb_ddlc_path_templates = models.TextField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_dados_documentos_lista_cabos'
+
+
+class TbDadosDocumentosListaMaterial(models.Model):
+    tb_ddlm_id = models.AutoField(primary_key=True)
+    tb_ddlm_id_area = models.ForeignKey('TbArea', models.CASCADE, db_column='tb_ddlm_id_area')
+    tb_ddlm_n_doc_a1 = models.CharField(max_length=200)
+    tb_ddlm_n_doc_cliente = models.CharField(max_length=200, blank=True, null=True)
+    tb_ddlm_n_rev_a1 = models.CharField(max_length=10, blank=True, null=True)
+    tb_ddlm_n_rev_cliente = models.CharField(max_length=10, blank=True, null=True)
+    tb_ddlm_path_capa = models.TextField(blank=True, null=True)
+    tb_ddlm_path_templates_abas = models.TextField(blank=True, null=True)
+    tb_ddlm_path_templates = models.TextField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_dados_documentos_lista_material'
+        unique_together = (('tb_ddlm_id_area', 'tb_ddlm_n_doc_a1'),)
+
+
+class TbAcessoriosNamesOs(models.Model):
+    tb_ac_name_os_id = models.AutoField(primary_key=True)
+    tb_ac_name_os_id_ac_name = models.ForeignKey('TbAcessoriosNamesStandard', models.DO_NOTHING, db_column='tb_ac_name_os_id_ac_name')
+    tb_ac_name_os_id_acess = models.ForeignKey(TbAcessorios, models.DO_NOTHING, db_column='tb_ac_name_os_id_acess')
+    tb_ac_name_os_id_os_p = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_ac_name_os_id_os_p')
+    tb_ac_name_os_altura = models.FloatField()
+    tb_ac_name_os_largura = models.FloatField()
+    tb_ac_name_os_img = models.CharField(max_length=255)
+    tb_ac_name_os_path = models.CharField(max_length=255)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_acessorios_names_os'
+
+
+class TbAcessoriosNamesStandard(models.Model):
+    tb_ac_name_id = models.AutoField(primary_key=True)
+    tb_ac_name_std = models.CharField(unique=True, max_length=255)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_acessorios_names_standard'
+
+
+class TbEquipamentosNamesOs(models.Model):
+    tb_equip_name_os_id = models.AutoField(primary_key=True)
+    tb_equip_name_os_id_os_p = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_equip_name_os_id_os_p')
+    tb_equip_name_os_id_fg = models.ForeignKey('TbFuncaoGeral', models.DO_NOTHING, db_column='tb_equip_name_os_id_fg')
+    tb_equip_name_fg_name_resul = models.CharField(max_length=255)
+    tb_equip_name_img = models.TextField()
+    tb_equip_name_os_path = models.TextField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_equipamentos_names_os'
+        unique_together = (('tb_equip_name_os_id_os_p', 'tb_equip_name_os_id_fg', 'tb_equip_name_fg_name_resul'),)
+
+
+class TbSinaisNamesOs(models.Model):
+    tb_sig_name_os_id = models.AutoField(primary_key=True)
+    tb_sig_name_os_id_os_p = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_sig_name_os_id_os_p')
+    tb_sig_name_os_id_fg = models.ForeignKey(TbFuncaoGeral, models.DO_NOTHING, db_column='tb_sig_name_os_id_fg')
+    tb_sig_name_img = models.TextField()
+    tb_sig_name_os_path = models.TextField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_sinais_names_os'
+        unique_together = (('tb_sig_name_os_id_os_p', 'tb_sig_name_os_id_fg'),)
+
+
+class TbTemplatesNamesDiStandard(models.Model):
+    tb_template_name_id = models.AutoField(primary_key=True)
+    tb_template_name_std = models.CharField(unique=True, max_length=255)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_templates_names_di_standard'
+
+
+class TbTempletesDiNamesOs(models.Model):
+    tb_templete_name_os_id = models.AutoField(primary_key=True)
+    tb_templete_name_id_os_p = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_templete_name_id_os_p')
+    tb_template_name_id_templates_di_names_os = models.ForeignKey(TbTemplatesNamesDiStandard, models.DO_NOTHING, db_column='tb_template_name_id_templates_di_names_os')
+    tb_templete_name_os_path = models.CharField(max_length=255)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_templetes_di_names_os'
+        unique_together = (('tb_templete_name_id_os_p', 'tb_template_name_id_templates_di_names_os'),)
+
+
+
+class TbTempletesGeralDiOs(models.Model):
+    tb_temp_geral_di_os_id = models.AutoField(primary_key=True)
+    tb_temp_geral_di_os_id_os_p = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_temp_geral_di_os_id_os_p')
+    tb_temp_geral_di_tipo = models.CharField(max_length=12)
+    tb_temp_geral_di_os_path = models.CharField(max_length=255)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_templetes_geral_di_os'
+        unique_together = (('tb_temp_geral_di_os_id_os_p', 'tb_temp_geral_di_tipo'),)
+
+class TbStatusGeracaoCaboFile(models.Model):
+    tb_sgcf_id = models.AutoField(primary_key=True)
+    tb_sgcf_id_os_p = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_sgcf_id_os_p')
+    tb_sgcf_id_area = models.ForeignKey(TbArea, models.DO_NOTHING, db_column='tb_sgcf_id_area')
+    tb_sgcf_path_file = models.TextField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_status_geracao_cabo_file'
+        unique_together = (('tb_sgcf_id_os_p', 'tb_sgcf_id_area'),)
+
+class TbTempletesGeralDiOsCoordenadas(models.Model):
+    tb_temp_geral_di_os_coord_id = models.AutoField(primary_key=True)
+    tb_temp_geral_di_os_coord_di_temp_geral_di_os = models.OneToOneField(TbTempletesGeralDiOs, models.DO_NOTHING, db_column='tb_temp_geral_di_os_coord_di_temp_geral_di_os')
+    tb_temp_geral_di_os_coord_id_x = models.FloatField(blank=True, null=True)
+    tb_temp_geral_di_os_coord_id_y = models.FloatField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_templetes_geral_di_os_coordenadas'
+
+

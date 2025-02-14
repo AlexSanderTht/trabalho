@@ -311,6 +311,14 @@ class P2AtividadeFlexControlOSSerializer(serializers.ModelSerializer):
         model = TbAtividadesFlex
         fields = ['tb_atvflex_identificador', 'tb_atvflex_idr0']
 
+class P2AtividadeFlexDashSerializer(serializers.Serializer):
+    criterios =  serializers.IntegerField()
+    estudos =  serializers.IntegerField()
+    lista_molas =  serializers.IntegerField()
+    lista_linhas =  serializers.IntegerField()
+    lista_juntas =  serializers.IntegerField()
+    memoriais =  serializers.IntegerField()
+
 class P2AtividadeFlexHourPersonSerializer(serializers.ModelSerializer):
     class Meta:
         model = TbAtivFlexHourPerson

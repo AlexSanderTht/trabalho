@@ -169,6 +169,7 @@ function check_os_and_area(tela){
      * @id_modal {String} Nome do id que vai ser chamado o modal
      * @return {Boolean} false para falha e true para funcionou
      */
+    debugger;
     const os_value = $('#pro-os').val();
     const area_value = $('#pro-area').val();
     var url = ''
@@ -242,7 +243,11 @@ function list_options(element_id, select=false) {
 }
 
 
-window.onload = list_options('pro-os', select=true)
+function changeInputFilter(inputFilter, idSelect){
+    const select = document.getElementById(idSelect)
+    select.focus()
+    select.click()
+}
 
 function selected_option(element_id, option_value) {  //Apresenta os dados cadastrados conforme seleção.
     var dict_dt = {'os-type': 'TbOsProjeto',
@@ -442,9 +447,10 @@ function VerifyAndGetDatasOs(update){
     const initials_client = document.getElementById('os-client-initials').value
     const unid_fabril = document.getElementById('os-unid-fabril').value
     const path = document.getElementById('os-path').value
+    const finish = document.getElementById('check-proj-finish').checked
 
-    if(num===""||project===""||client===""||path===""||num_proj===""){
-        Errors.push("Os campos de Número, Projeto, Cliente e Pasta da OS são obrigatorios")
+    if(num===""||project===""||client===""||num_proj===""){
+        Errors.push("Os campos de Número, Projeto e Cliente são obrigatorios")
     }
     else{
         if (sep.length > 5){
@@ -492,7 +498,8 @@ function VerifyAndGetDatasOs(update){
             'desc': desc,
             'initials_client': initials_client,
             'unid_fabril': unid_fabril,
-            'path': path
+            'path': path,
+            'finish': finish
         }
 
     }
@@ -553,6 +560,7 @@ function clean_forms() {
     document.getElementById('os-client-initials').value=""
     document.getElementById('os-unid-fabril').value=""
     document.getElementById('os-path').value=""
+    document.getElementById('check-proj-finish').checked = false
     $('#os-type').val("none")
 }
 
@@ -595,6 +603,7 @@ class Update_datas{
                       document.getElementById('os-client-initials').value = data['initials']
                       document.getElementById('os-unid-fabril').value = data['unid']
                       document.getElementById('os-path').value = data['path']
+                      document.getElementById('check-proj-finish').checked = data['finish']
                   }
               }
           });
@@ -1046,6 +1055,7 @@ function exec_update_sub_area(){
 
 // Função que verifica se atualiza ou cadastra a sub area
 function verify_update_sub_area(){
+debugger;
     if ($('#sub-area-type').val() === "none"){
         return register_sub_area()
     }
@@ -1102,6 +1112,50 @@ function clean_forms_index(){
     document.getElementById('pro-os-unid-fabril').value = ""
     document.getElementById('pro-os-desc').value = ""
     document.getElementById('pro-os-client').value = ""
+
+
+
+
+}
+
+function selectValueInDatalistOs(valueOs){
+    const itemsDatalist = document.getElementById('listCustomDatalist').children
+    for (let i = 0; i < itemsDatalist.length; i++){
+        const elementItem = itemsDatalist[i]
+        const idValue = elementItem.dataset.valueFill
+        if(String(valueOs) === String(idValue)){
+            elementItem.click()
+            break
+        }
+
+    }
+}
+
+async function on_load_a1pro(){
+    clean_forms_index()
+    setTimeout(getOsAndAreaInCookies, 3000)
+}
+
+async function getOsAndAreaInCookies(){
+    await $.ajax({
+        url: 'get_os_area/',
+        method: 'GET',
+        success: function(response) {
+            // Check if there's a selected service order
+            if (response.os) {
+                const osNumSelected = response.os
+                selectValueInDatalistOs(osNumSelected)
+                // percorrer os items da os e selecionar o que der igual
+                setTimeout(function() {
+                    $('#pro-area').val(response.area);
+                    // $('#pro-area').trigger('change');
+                }, 2000);
+            }
+        },
+        error: function(xhr, status, error) {
+            console.error("Error fetching selected OS:", error);
+        }
+    });
 }
 
 function verify_os_scr_index(){
@@ -1498,16 +1552,20 @@ function ShowScreenGerenciarTalasChumbs(){
         SwitchAlertA1Pro('Favor selecione uma OS!!', true)
     }
 }
-function ShowScreenGerarDiagramaInterligacao(){
+function ShowScreenGeraDiagInter(){
+    debugger;
     let os_selected = $('#pro-os').val()
     if(os_selected !== 'none'){
-        window.open('GerarDiagramaInterligacao/', '_self')
-
-
+        window.open('GeraDiagInter/', '_self')
     }
     else{
-        SwitchAlertA1Pro('Favor selecione uma OS!!', true)
+        SwitchAlertA1Pro('Selecione uma ordem de serviço.', true)
     }
+}
+
+function ShowScreenGerarLMRevit() {
+    debugger;
+    window.open('ListaMateriaisPeloRevit/', '_self')
 }
 
 function ShowScreenIntegracaoComos(){
@@ -1522,6 +1580,20 @@ function ShowScreenIntegracaoComos(){
     }
 }
 
+
+function ShowScreenIntegracaoCalcCabos(){
+    let os_selected = $('#pro-os').val()
+    if(os_selected !== 'none'){
+        window.open('IntegracaoCalcCabos/', '_self')
+
+
+    }
+    else{
+        SwitchAlertA1Pro('Favor selecione uma OS!!', true)
+    }
+}
+
+
 function SwitchAlertA1Pro(text, error=false){
     let icon = error?'error':'success'
     swal({
@@ -1530,4 +1602,124 @@ function SwitchAlertA1Pro(text, error=false){
         button: 'Fechar'
     })
 
+}
+
+function ListaDeCabos() {
+    debugger;
+    $('#bookexcel').modal('show')
+    let csrftoken = document.getElementsByName("csrfmiddlewaretoken")
+
+    $.ajax({
+        url: "/app/eletrica/a1pro/ExportLc/", // Caminho do Ajax
+        type: "GET", // http method
+        headers: {'X-CSRFToken': csrftoken[0].value},
+        dataType: "json",
+        cache: false,
+        processData: false,
+        contentType: false,// Envia dados pela solicitação do POST
+        beforeSend: function () {
+            document.getElementById("div_bar_task_book_excel").hidden = false;
+        },
+        success: function (data) {
+            var progressUrl = `/celery-progress/${data["task_id"]}/`
+            CeleryProgressBarCalcCabos.initProgressBar(progressUrl, {
+                progressBarId: 'progress-bar-book-excel',
+                progressBarMessageId: 'progress-bar-message-book-excel',
+                onSuccess: customSucess,
+                onError: customError,
+                onProgress: onProgressCustom
+            })
+
+
+            function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
+                progressBarElement.style.backgroundColor = '#68a9ef';
+                progressBarMessageElement.innerHTML = progress.description || "";
+                progressBarElement.style.width = progress.percent + "%";
+            }
+
+            function customSucess(progressBarElement, progressBarMessageElement, result) {
+                progressBarElement.style.backgroundColor = '#76ce60';
+                progressBarMessageElement.innerHTML = "Sucesso";
+                let hamster = document.getElementById('hamstein')
+                let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["task_id"] + '/'
+                document.getElementById('download_file_memorial_excel').action = url_download
+                document.getElementById('download_file_memorial_excel').submit()
+                hamster.classList.add('animate__backOutLeft')
+                hamster.addEventListener('animationend', function () {
+                    hamster.classList.remove('animate__backOutLeft');
+                    progressBarElement.style.backgroundColor = '#68a9ef';
+                    progressBarMessageElement.innerHTML = "Aguardando Inicialização da tarefa..."
+                    progressBarElement.style.width = '0%'
+                });
+                // Pausa o cronômetro
+                setTimeout(() => {
+                    document.getElementById("div_bar_task_book_excel").hidden = true
+                    $('#bookexcel').modal('hide')
+                    swalAlert(false, 'Book gerado com sucesso!', 'success', false)
+                }, 1000)
+
+            }
+
+            function customError(progressBarElement, progressBarMessageElement, excMessage) {
+                progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + excMessage;
+                progressBarElement.style.backgroundColor = '#dc4f63';
+                // Pausa o cronômetro
+
+                setTimeout(() => {
+                    document.getElementById("div_bar_task_book_excel").hidden = true
+                }, 1000)
+            }
+        }
+        ,
+        failure: function () {
+            swalAlert(false, 'Algo deu errado ao fazer o Download! verifique e tente novamente.', 'error', false)
+        }
+    });
+
+}
+
+
+function ShowScreenCarregarAcessorios(){
+    debugger;
+    let os_selected = $('#pro-os').val()
+        if(os_selected !== 'none'){
+            window.open('CarregarAcessorios/', '_self')
+        }
+        else{
+            SwitchAlertA1Pro('Selecione uma OS antes de prosseguir.', true)
+        }
+}
+
+function changeOsValues(paramId, paramName){
+    list_options('pro-area', select=true);
+    print_datas_index();
+    cookies_os();
+
+}
+
+function list_all_consolidado_and_show_modal(){
+
+    document.getElementById('select_rev_lista_cabos').innerHTML = '<option selected value="0">---</option>'
+    $.ajax({
+        url: "/app/eletrica/lista_cabos_consolidado/", // Caminho do Ajax
+        type: "GET", // http method
+        headers:{'X-CSRFToken':csrf[0].value},
+        dataType: "json",
+        processData: false,
+        contentType: false,
+        success: function (data) {
+            const listPkConsolidacao = data.data;
+            const selectElement = document.getElementById('select_rev_lista_cabos');
+            listPkConsolidacao.forEach((pk, index) => {
+                const option = document.createElement('option');
+                option.value = pk;
+                option.textContent = `Rev: ${index}` ;
+                selectElement.appendChild(option);
+            });
+            $('#modal_lista_cabos_consolidado').modal('show')
+        },
+        failure: function () {
+            alert('Algo deu errado! verifique e tente novamente.')
+        }
+    })
 }

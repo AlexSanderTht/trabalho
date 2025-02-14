@@ -2,8 +2,6 @@ from rest_framework import viewsets, generics
 from ..models import *
 from .serializers import *
 from ..validarUser import *
-from rest_framework.response import Response
-from rest_framework.views import APIView
 import openpyxl
 
 

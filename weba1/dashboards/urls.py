@@ -1,5 +1,4 @@
 from django.urls import path
-from django.conf.urls import url
 from .views import A1Gateway, A1GatewayPortaria, GetDataInfo, A1DashLicanca, GetDataInfoE3D, ValueLic
 
 urlpatterns = [

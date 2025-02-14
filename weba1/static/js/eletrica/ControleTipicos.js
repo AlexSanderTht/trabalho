@@ -1030,11 +1030,16 @@ function FillDatasGpsNormaisEBand(datas_grps, id_element_gp, tipo_gp, tipo_grupo
     let title_str = ''
     let style_tipo_gp = ''
     let tipo_group_gp = ``
+    let string_grupo = ''
     for(let gp in datas_grps){
         style_tipo_gp = 'bg-warning'
 
         if (tipo_grupo !== null){
-            tipo_group_gp = `  -  (Tipo: ${tipo_grupo[gp]})`
+            string_grupo = tipo_grupo[gp]
+            if(string_grupo === 'NORMAL'){
+                string_grupo = 'MULTIPLICADOR'
+            }
+            tipo_group_gp = `  -  (Tipo: ${string_grupo})`
             style_tipo_gp = ReturnClassBgGpTemplates(tipo_grupo[gp])
         }
         let mats_in_gp = datas_grps[gp]
@@ -1050,7 +1055,7 @@ function FillDatasGpsNormaisEBand(datas_grps, id_element_gp, tipo_gp, tipo_grupo
                                     </div>
                                     <div class="col-10 radius_10 bg-secondary">
                                       <div class="row">
-                                        <div class="col-8 text-truncate" title="${title_str}">
+                                        <div class="col-8" title="${title_str}">
                                           ${mats_in_gp[i]['nome']}
                                         </div>
                                         <div class="col-4 d-flex justify-content-end align-items-center">

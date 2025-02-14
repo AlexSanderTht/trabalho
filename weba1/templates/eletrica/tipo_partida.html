@@ -1,5 +1,5 @@
 {% load static %}
-
+{% block tipo_partida %}
 <div class="modal-header">
     <h5 class="modal-title" id="tipopartidaLabel">Tipo de Partida</h5>
     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -69,3 +69,5 @@
 
 </div>
 <script src="{% static 'js/eletrica/TipoPartida.js' %}"></script>
+
+{% endblock %}

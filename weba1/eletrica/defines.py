@@ -47,6 +47,9 @@ column_ver = key_ver = 'ver'
 column_tem_alimentacao = key_tem_alimentacao = 'alimentacao'
 column_gerar_cabo = key_gerar_cabo = 'gerar_cabo'
 
+key_rev = 'REV'
+key_sta_ali = 'Status Ligacao'
+key_duplicado = 'Duplicado'
 
 key_desc = 'desc'
 key_tipo_cabo = 'tipo_cabo'
@@ -67,7 +70,7 @@ key_gav = 'gav'
 
 ######################################################################################################################
 
-############################### colunas criadas para auxilio na importação ##########################################
+############################### colunas criadas para auxílio na importação ##########################################
 column_aux_import_tipo_funcao = 'tipo_funcao'
 column_aux_import_tipo_alimentacao = 'tipo_alimentacao'
 column_aux_import_funcao_os = 'funcao_os'
@@ -133,6 +136,7 @@ code_status_sinal_value_is_invalid = 'SINALPROBLEM'
 code_status_acessorio_value_is_invalid = 'ACESSORIOPROBLEM'
 code_status_no_funcao = 'NOFUNC'
 code_status_invalid_value = 'INVALIDVALUE'
+code_status_invalid_ip_in = 'INVALIDIPIN'
 code_status_value_ok = 'VALIDVALUE'
 
 code_status_gav_modify = 'GAVMODIFY'
@@ -148,6 +152,7 @@ code_status_tipo_alim = 'TIPOALIMINVALI'
 ########################################## tipo de equipamento #####################################################
 type_equip_motor = 'MO'
 type_equip_painel = 'PN'
+type_equip_painel_aux = 'PNA'
 type_equip_carga_auxiliar = 'CA'
 type_equip_trafo = 'TR'
 type_equip_barramento = 'BR'
@@ -155,8 +160,8 @@ type_equip_motor_direct = 'MD'
 type_equip_motor_invert = 'MI'
 type_equip_motor_softstarter = 'MS'
 
-list_type_equip = [type_equip_motor, type_equip_painel, type_equip_carga_auxiliar, type_equip_barramento, type_equip_trafo]
-list_type_equip_aliment = [type_equip_barramento, type_equip_painel, type_equip_trafo]
+list_type_equip = [type_equip_motor, type_equip_painel, type_equip_carga_auxiliar, type_equip_barramento, type_equip_trafo, type_equip_painel_aux]
+list_type_equip_aliment = [type_equip_barramento, type_equip_painel, type_equip_trafo, type_equip_painel_aux]
 type_ligacao_prin = 'PRIN'
 type_ligacao_aux = 'AUX'
 type_ligacao_com = 'COM'
@@ -179,11 +184,14 @@ trafo_output = 'OUT'
 status_equip_preliminar = 'PR'
 
 ############################################ nome arquivos de importação #############################################
-
+path_status_geracao_cabos = r"C:\A1Fer\htdocs\Templates_Eletricas\dados_geracao_lista_cabos\%s\%s"
+path_geracao_cabos_consolidado = r"C:\A1Fer\htdocs\Templates_Eletricas\geracao_lista_cabos_consolidado\%s\%s\%s"
 arq_import_equipamentos = 'import_carga.xlsx'
+name_file_export_table_errors = 'export_table.xlsx'
 arq_readme_importacao = 'readme_importacao.md'
 arq_import_funcao = 'export_funcs.xlsx'
 arq_lista_motores = 'lista_motores.xlsx'
+arq_status_geracao = 'arquivo_status_geracao_cabos_%s.xlsx'
 sheet_name_import_equipamentos = 'equip_ligacao'
 row_plan_carga_os = 1
 column_plan_carga_os = 2
@@ -308,6 +316,16 @@ ver_cad_2016 = 'AutoCAD.Application.20.1'
 ver_cad_2012 = 'AutoCAD.Application.18.2'
 ver_cad_2008 = 'AutoCAD.Application.17.1'
 
+file_cad_ver_15 = 'AC1015'  # AutoCAD 2000/2000i/2002
+file_cad_ver_18 = 'AC1018'  # AutoCAD 2004/2005/2006
+file_cad_ver_21 = 'AC1021'  # AutoCAD 2007/2008
+file_cad_ver_24 = 'AC1024'  # AutoCAD 2010/2011/2012
+file_cad_ver_27 = 'AC1027'  # AutoCAD 2013/2014/2015/2016
+file_cad_ver_32 = 'AC1032'  # AutoCAD 2018/2019/2020
+
+valid_cad_2008 = [file_cad_ver_15, file_cad_ver_18, file_cad_ver_21]
+valid_cad_2012 = [file_cad_ver_15, file_cad_ver_18, file_cad_ver_21, file_cad_ver_24]
+valid_cad_2016 = [file_cad_ver_15, file_cad_ver_18, file_cad_ver_21, file_cad_ver_24, file_cad_ver_27]
 
 name_bloco_tipico_item = 'ITEM'
 name_block_tipico_desc = 'DESCRICAO'
@@ -399,16 +417,63 @@ all_index_cols_rev = [5, 6, 7, 8, 9]
 key_status_cell_comp_rev = 'status_cell'
 key_value_cell_comp_rev = 'value_cell'
 
-line_start_fill_datas_capa = 4
+line_start_fill_datas_capa = 9
 index_col_num_rev_capa = 14
-index_col_data_capa = 15
+index_col_data_capa = 6
 
 num_cols_until_rev0 = 6
 
+num_line_numero_a1 = 2
+num_column_numero_a1 = 7
+num_line_rev_a1 = 2
+num_column_rev_a1 = 10
+num_line_numero_client = 4
+num_column_numero_client = 7
+num_line_rev_client = 4
+num_column_rev_client = 10
+num_col_titulo = 3
+num_line_titulo = 7
+
+key_rota_id = 'ID:'
+key_rota_zona = 'Zona'
+key_rota_sinal = 'ID SINAL:'
+key_rota_acess = 'ID ACESS:'
+key_rota_tipo_cabo = 'Tipo:'
+key_rota_tipo_isol_a1pro = 'Tipo Isol:'
+key_rota_isolacao = 'Isol.:'
+key_rota_class_isolacao_a1pro = 'Class Isol.:'
+key_rota_origem = 'Origem:'
+key_rota_destino = 'Destino:'
+key_rota_nome = 'Nome:'
+key_rota_folga = 'Folga:'
+key_rota_formacao = 'Forma:'
+key_rota_secao = 'Seção:'
+key_rota_comprimeito_eletroduto_a1pro = 'Comp.Elet.:'
+key_rota_comprimeito_eletroduto = 'Comp.Destino:'
+key_rota_nome_cabo = 'Nome do Cabo:'
+key_rota_comp_total = 'Comprimento Total c/ Folga:'
+key_rota_rota = 'Rota'
+key_diam_cabo = 'Diam.Cabo:'
+key_diam_area = 'Area Cabo'
+
+col_rotas_padrao_a1pro = [key_rota_id, key_rota_nome_cabo, key_rota_tipo_isol_a1pro, key_rota_class_isolacao_a1pro,
+                          key_rota_formacao, key_rota_secao, key_rota_origem, key_rota_destino,
+                          key_rota_comprimeito_eletroduto_a1pro, key_rota_folga, key_rota_comp_total, key_rota_rota]
+
+col_rotas_padrao_e3d = [key_rota_zona, key_rota_id, key_rota_sinal, key_rota_acess, key_rota_tipo_cabo, key_rota_nome,
+                        key_rota_tipo_cabo, key_rota_isolacao, key_rota_formacao, key_rota_secao,
+                        key_diam_cabo, key_diam_area, '', key_rota_origem,
+                        'Status Origem', key_rota_destino, 'Status Destino', 'Status do Cabo:',
+                        'Comp.Destino:', 'Comp.Origem:', 'Comp.Gates', 'Comp.Total', 'Folga:',
+                        key_rota_comp_total, key_rota_rota, 'Comp.Extra']
 
 index_cols_with_width = {1: 8, 2: 19, 3: 18, 4: 121, 5: 11}  # tamanho da coluna no excel por indexação
-
 dir_template_tipicos = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'template_lista_materiais.xlsx')
+dir_template_rotas_padrao_a1pro = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'rotas_padrao_a1pro.xlsx')
+dir_template_rotas_padrao_e3d = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'rotas_padrao_e3d.xlsx')
+dir_template_tipicos_abas = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'template_lista_materiais_abas.xlsx')
+dir_template_lista_cabos_abas = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'novo_template_lc_abas.xlsx')
+dir_template_capa = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'capa.xlsx')
 
 key_cod_a1_in_sheet_status = key_coda1_estrutura_df
 ket_status_in_sheet_status = 'STATUS'
@@ -421,7 +486,11 @@ map_cols_in_sheet_status = {key_cod_a1_in_sheet_status: index_col_insert_codea1_
 
 
 # LISTA DE CABOS
+key_id_ligacao_lc = 'id_ligacao'
+key_id_equip_orig_lc = 'id_equip_orig'
+key_id_equip_dest_lc = 'id_equip_dest'
 key_circuito_export_lc = 'circuito'
+key_circuito_alt_export_lc = 'circuito_alt'
 key_tipo_export_lc = 'tipo'
 key_class_isol_export_lc = 'class_isol'
 key_formacao_export_lc = 'formacao'
@@ -432,6 +501,7 @@ key_dist_export_lc = 'dist'
 key_percurso_export_lc = 'percurso'
 key_notas_export_lc = 'notas'
 key_rev_export_lc = 'rev'
+key_rev_consol_export_lc = 'rev_consol'
 key_funcao_export_lc = 'funcao'
 key_gav_origem_export_lc = 'gav_orig'
 key_gav_dest_export_lc = 'gav_dest'
@@ -442,32 +512,38 @@ key_veia_export_lc = 'veia'
 key_nome_aba = 'aba'
 
 ########### variavei que estão desocupadas e foram pensadas para quando tiver ativo a questão dos tipicos de força e controle
-key_regua_1 = 'regua_1'
-key_regua_2 = 'regua_2'
-key_borne_1 = 'borne_1'
-key_borne_2 = 'borne_2'
+key_regua_orig = 'regua_orig'
+key_regua_dest = 'regua_dest'
+key_borne_orig = 'borne_orig'
+key_borne_dest = 'borne_dest'
 ##############################################################################################################################
 
-keys_not_use_in_cabo_not_generate = [key_circuito_export_lc, key_tipo_export_lc, key_class_isol_export_lc,
+keys_not_use_in_cabo_not_generate = [key_circuito_export_lc, key_circuito_alt_export_lc, key_tipo_export_lc, key_class_isol_export_lc,
                                      key_formacao_export_lc, key_sec_export_lc, key_dist_export_lc, key_percurso_export_lc,
                                      key_rev_export_lc, key_bobina_export_lc, key_veia_export_lc]
 
 cols_lc_verify = [key_tensao_export_lc, key_potencia_export_lc, key_veia_export_lc]
 
 max_col_excel_export_lc = 14
-line_start_fill_excel_export_lc = 13
+line_start_fill_excel_export_lc = 10
+line_start_fill_excel_export_lc_pdms = 13
+line_start_fill_excel_export_material = 10
 
-map_index_cols_export_lc = {key_circuito_export_lc: 1, key_potencia_export_lc: 2, key_tensao_export_lc: 3, key_bobina_export_lc: 4,
-                            key_tipo_export_lc: 5, key_class_isol_export_lc: 6, key_formacao_export_lc: 7, key_sec_export_lc: 8,
-                            key_veia_export_lc: 9, key_origem_export_lc: 10, key_gav_origem_export_lc: 11, key_regua_1: 12, key_borne_1: 13,
-                            key_destino_export_lc: 14, key_gav_dest_export_lc: 15, key_regua_2: 16, key_borne_2: 17,
-                            key_dist_export_lc: 18, key_percurso_export_lc: 19, key_notas_export_lc: 20,
-                            key_rev_export_lc: 21}
+map_index_cols_export_lc = {key_circuito_export_lc: 1, key_tensao_export_lc: 2, key_bobina_export_lc: 3,
+                            key_tipo_export_lc: 4, key_class_isol_export_lc: 5, key_formacao_export_lc: 6, key_sec_export_lc: 7,
+                            key_veia_export_lc: 8, key_origem_export_lc: 9, key_gav_origem_export_lc: 10, key_regua_orig: 11, key_borne_orig: 12,
+                            key_destino_export_lc: 13, key_gav_dest_export_lc: 14, key_regua_dest: 15, key_borne_dest: 16,
+                            key_dist_export_lc: 17, key_percurso_export_lc: 18, key_notas_export_lc: 19,
+                            key_rev_export_lc: 20}
 
 dir_template_export_lc = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'novo_template_lc.xlsx')
 dir_template_export_lc_abas = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'novo_template_lc_abas.xlsx')
 dir_template_empty_file = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'empty_file.xlsx')
 # FIM LISTA DE CABOS
+
+dir_template_eletrica = r'C:\A1Fer\htdocs\Templates_Eletricas'
+dir_dados_documentos_lista_cabos = dir_template_eletrica + r'\dados_documentos_lista_cabos'
+dir_dados_documentos_lista_material = dir_template_eletrica + r'\dados_documentos_lista_material'
 
 # LISTA CABOS PDMS
 key_circuito_export_lc_pdms = key_circuito_export_lc
@@ -662,7 +738,7 @@ column_material_qtd = 'QTD'
 column_material_compr = 'COMPR.'
 column_material_compr_total = 'COMPR.TOTAL'
 column_material_matcode = 'MATCODE'
-
+dict_revision_lista_materiais = {0: 'F9', 1: 'G9', 2: 'H9', 3: 'I9', 4: 'J9'}
 fixacao_perfil = 'PERFIL'
 fixacao_perfilado = 'PERFILADO'
 
@@ -706,3 +782,11 @@ column_lista_motores_observacao = 20
 column_lista_motores_rev = 21
 
 
+dir_template_cods_a1_mat = 'C:\\A1fer\\htdocs\\a1ferramentas\weba1\\templates\\eletrica\\Importacao codigos a1mat.xlsx'
+
+line_start_export_template_cods_a1_mat = 6
+col_func_export_template_cods_a1_mat = 'A'
+col_sinal_export_template_cods_a1_mat = 'H'
+col_acess_export_template_cods_a1_mat = 'J'
+
+base_height_for_excel = 20

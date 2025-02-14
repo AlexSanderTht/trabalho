@@ -3,6 +3,39 @@
 
 
 
+    <div class="col-12 mt-2 text-center">
+        Capa:
+    </div>
+    <div class="row card_dropzone_blue px-0 mx-1 animate__animated animate__fadeIn mt-2 scroll_tipicos_doc" id="drop-area-capa_forca">
+        <div class="text-center w-100" id="capa_dwg_forca">
+            <!------------------ Inicio Message ------------------>
+            <span class="font-italic text-primary">Arraste e solte o arquivo (*.DWG) ou</span><br>
+            <span class="font-italic text-primary">click em import para fazer o upload.</span><br>
+            <!------------------ Fim Message ------------------>
+            <label class="mt-2 btn btn-primary rounded-pill text-white">
+                <input accept=".dwg" class="hidden" type="file" id="arquivo_capa_forca" onchange="DropRelatPdms('drop-area-capa_forca', this.id, 'FileCapaForca', false, null)"/>
+                <i class="fa-solid fa-upload"></i> Import DWG
+            </label>
+        </div>
+    </div>
+
+
+    <div class="col-12 mt-2 text-center">
+        Logo:
+    </div>
+    <div class="row card_dropzone_blue px-0 mx-1 animate__animated animate__fadeIn mt-2 scroll_tipicos_doc" id="drop-area-logo_forca">
+        <div class="text-center w-100" id="logo_forca">
+            <!------------------ Inicio Message ------------------>
+            <span class="font-italic text-primary">Arraste e solte o arquivo (*.DWG) ou</span><br>
+            <span class="font-italic text-primary">click em import para fazer o upload.</span><br>
+            <!------------------ Fim Message ------------------>
+            <label class="mt-2 btn btn-primary rounded-pill text-white">
+                <input accept=".dwg" class="hidden" type="file" id="arquivo_logo_forca" onchange="DropRelatPdms('drop-area-logo_forca', this.id, 'FileLogoForca', false, null)"/>
+                <i class="fa-solid fa-upload"></i> Import DWG
+            </label>
+        </div>
+    </div>
+
 
 
 
@@ -19,7 +52,7 @@
 <script>
     let formFileForcaControle = new FormData();
 
-    /*function DropRelatPdms(id_dropzone, id_input_file, key_form_data, xlsx=false, file_event=null){
+    function DropRelatPdms(id_dropzone, id_input_file, key_form_data, xlsx=false, file_event=null){
         let container_drop_file = document.getElementById(id_dropzone)
         let input_file = document.getElementById(id_input_file)
         let file = file_event === null ? input_file.files[0]:file_event.files[0]
@@ -86,5 +119,5 @@
               $(this).removeClass('upload-hover-blue');
             })
         }
-    });*/
+    });
 </script>

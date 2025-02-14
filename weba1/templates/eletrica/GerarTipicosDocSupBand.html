@@ -1,7 +1,7 @@
 {% load static %}
 <div class="container-fluid h-100" id="content_drop_tipicos_sup_band" hidden>
     <div class="col-12 mt-1 text-center">
-        Relatorio PDMS:
+        Relatorio E3D:
     </div>
     <div class="row card_dropzone_green px-0 mx-1 animate__animated animate__fadeIn mt-2 scroll_tipicos_doc" id="drop_area_relatorio_pdms">
         <div class="text-center w-100" id="xlsx">
@@ -10,7 +10,7 @@
             <span class="font-italic text-success">click em import para fazer o upload.</span><br>
             <!------------------ Fim Message ------------------>
             <label class="mt-2 btn btn-success rounded-pill text-white">
-                <input accept=".xlsx" class="hidden" type="file" id="arquivo_xlsx_sup_band" onchange="DropRelatPdms('drop_area_relatorio_pdms', this.id, 'FileRelatPDMS', true, null)"/>
+                <input accept=".xlsx" class="hidden" type="file" id="arquivo_xlsx_sup_band" onchange="DropRelatE3D('drop_area_relatorio_pdms', this.id, 'FileRelatPDMS', true, null)"/>
                 <i class="fa-solid fa-upload"></i> Import XLSX
             </label>
         </div>
@@ -26,7 +26,7 @@
             <span class="font-italic text-primary">click em import para fazer o upload.</span><br>
             <!------------------ Fim Message ------------------>
             <label class="mt-2 btn btn-primary rounded-pill text-white">
-                <input accept=".dwg" class="hidden" type="file" id="arquivo_capa_sup_band" onchange="DropRelatPdms('drop-area-capa_dwg', this.id, 'FileCapa', false, null)"/>
+                <input accept=".dwg" class="hidden" type="file" id="arquivo_capa_sup_band" onchange="DropRelatE3D('drop-area-capa_dwg', this.id, 'FileCapa', false, null)"/>
                 <i class="fa-solid fa-upload"></i> Import DWG
             </label>
         </div>
@@ -43,7 +43,7 @@
             <span class="font-italic text-primary">click em import para fazer o upload.</span><br>
             <!------------------ Fim Message ------------------>
             <label class="mt-2 btn btn-primary rounded-pill text-white">
-                <input accept=".dwg" class="hidden" type="file" id="arquivo_logo_sup_band" onchange="DropRelatPdms('drop-area-logo_dwg', this.id, 'FileLogo', false, null)"/>
+                <input accept=".dwg" class="hidden" type="file" id="arquivo_logo_sup_band" onchange="DropRelatE3D('drop-area-logo_dwg', this.id, 'FileLogo', false, null)"/>
                 <i class="fa-solid fa-upload"></i> Import DWG
             </label>
         </div>
@@ -57,7 +57,7 @@
 <script>
     let formFileSupBand = new FormData();
 
-    function DropRelatPdms(id_dropzone, id_input_file, key_form_data, xlsx=false, file_event=null){
+    function DropRelatE3D(id_dropzone, id_input_file, key_form_data, xlsx=false, file_event=null){
         let container_drop_file = document.getElementById(id_dropzone)
         let input_file = document.getElementById(id_input_file)
         let file = file_event === null ? input_file.files[0]:file_event.files[0]
@@ -95,9 +95,6 @@
         else{
             SwitchAlertGtDoc('Extensão de arquivo inválida!!', true)
         }
-
-
-
     }
 
     jQuery(document).ready(function($) {
@@ -115,7 +112,7 @@
               $(this).removeClass('upload-hover-blue');
               let file = event_2.originalEvent.dataTransfer;
               // A função abaixo altera o conteudo do campo dropdown
-              DropRelatPdms(id_dropzone, params[id_dropzone]['id_input'], params[id_dropzone]['key_form_data'], params[id_dropzone]['xlsx'], file)
+              DropRelatE3D(id_dropzone, params[id_dropzone]['id_input'], params[id_dropzone]['key_form_data'], params[id_dropzone]['xlsx'], file)
             })
 
             $('#'+id_dropzone).on('dragleave', function(event_2) {
@@ -125,4 +122,5 @@
             })
         }
     });
+
 </script>

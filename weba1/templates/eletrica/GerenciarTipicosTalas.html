@@ -21,7 +21,7 @@
                 <div class="container-fluid radius_10 animate__animated animate__zoomInDown" id="content_files_talas">
 
                 </div>
-                <div class="container-fluid radius_10 animate__animated animate__zoomInDown mb-2" id="forms_files_talas" hidden>
+                <div class="container-fluid radius_10 animate__animated animate__zoomInDown mb-2 bg-primary" id="forms_files_talas" hidden>
                     <br>
                     <div class="col-xs-9 col-sm-9 col-md-9 col-lg-9" hidden>
                             Grupo Talas:
@@ -36,110 +36,147 @@
                     <div class="row mt-1 d-flex justify-content-around">
                         <div class="col-3 bg-secondary radius_10 mb-1">
                             <div class="col-12 text-center">
-                                Medidas Rodapé
+                                Medidas Rodapé <i class="fa-solid fa-sort muda_cursor_hover" onclick="HideShowMedidas(['talas_medidas_rodape', 'talas_medidas_tabela', 'talas_medidas_logo'])"></i>
                             </div>
 
-                            <div class="row col-12">
-                                <div class="col-3">
-                                    <label>X:</label>
+                            <div class="container-fluid p-0" id="talas_medidas_rodape" hidden>
+                                <div class="row col-12">
+                                    <div class="col-3">
+                                        <label>X:</label>
+                                    </div>
+                                    <div class="col-9">
+                                        <input class="form-control form-control-sm" type="number" id="tala_x_footer" value="25">
+                                    </div>
                                 </div>
-                                <div class="col-9">
-                                    <input class="form-control form-control-sm" type="number" id="tala_x_footer" value="25">
+
+                                <div class="row col-12 mb-2">
+                                    <div class="col-3">
+                                        <label>Y:</label>
+                                    </div>
+                                    <div class="col-9">
+                                        <input class="form-control form-control-sm" type="number" id="tala_y_footer" value="12">
+                                    </div>
                                 </div>
                             </div>
 
-                            <div class="row col-12 mb-2">
-                                <div class="col-3">
-                                    <label>Y:</label>
-                                </div>
-                                <div class="col-9">
-                                    <input class="form-control form-control-sm" type="number" id="tala_y_footer" value="14">
-                                </div>
-                            </div>
 
                         </div>
 
                         <div class="col-3 bg-secondary radius_10 mb-1">
                             <div class="col-12 text-center">
-                                Medidas Tabela
-                            </div>
-                            <div class="row col-12">
-                                <div class="col-3">
-                                    <label>X:</label>
-                                </div>
-                                <div class="col-9">
-                                    <input class="form-control form-control-sm" type="number" id="tala_x_table" value="140">
-                                </div>
+                                Medidas Tabela <i class="fa-solid fa-sort muda_cursor_hover" onclick="HideShowMedidas(['talas_medidas_rodape', 'talas_medidas_tabela', 'talas_medidas_logo'])"></i>
                             </div>
 
-                            <div class="row col-12 mb-2">
-                                <div class="col-3">
-                                    <label>Y:</label>
+                            <div class="container-fluid p-0" id="talas_medidas_tabela" hidden>
+                                <div class="row col-12">
+                                    <div class="col-3">
+                                        <label>X:</label>
+                                    </div>
+                                    <div class="col-9">
+                                        <input class="form-control form-control-sm" type="number" id="tala_x_table" value="140">
+                                    </div>
                                 </div>
-                                <div class="col-9">
-                                    <input class="form-control form-control-sm" type="number" id="tala_y_table" value="250">
+
+                                <div class="row col-12 mb-2">
+                                    <div class="col-3">
+                                        <label>Y:</label>
+                                    </div>
+                                    <div class="col-9">
+                                        <input class="form-control form-control-sm" type="number" id="tala_y_table" value="250">
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
                         <div class="col-3 bg-secondary radius_10 mb-1">
                             <div class="col-12 text-center">
-                                Medidas Logo
-                            </div>
-                            <div class="row col-12">
-                                <div class="col-3">
-                                    <label>X:</label>
-                                </div>
-                                <div class="col-9">
-                                    <input class="form-control form-control-sm" type="number" id="tala_x_logo" value="25">
-                                </div>
+                                Medidas Logo <i class="fa-solid fa-sort muda_cursor_hover" onclick="HideShowMedidas(['talas_medidas_rodape', 'talas_medidas_tabela', 'talas_medidas_logo'])"></i>
                             </div>
 
-                            <div class="row col-12 mb-2">
-                                <div class="col-3">
-                                    <label>Y:</label>
+                            <div class="container-fluid p-0" id="talas_medidas_logo" hidden>
+                                <div class="row col-12">
+                                    <div class="col-3">
+                                        <label>X:</label>
+                                    </div>
+                                    <div class="col-9">
+                                        <input class="form-control form-control-sm" type="number" id="tala_x_logo" value="25">
+                                    </div>
                                 </div>
-                                <div class="col-9">
-                                    <input class="form-control form-control-sm" type="number" id="tala_y_logo" value="269.5">
+
+                                <div class="row col-12 mb-2">
+                                    <div class="col-3">
+                                        <label>Y:</label>
+                                    </div>
+                                    <div class="col-9">
+                                        <input class="form-control form-control-sm" type="number" id="tala_y_logo" value="269.5">
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="input-group  mb-4 mt-5">
-                <div class="search-box border border-secondary-subtle d-flex justify-content-end float-end">
-                   <input type="search"  class="search-text" placeholder="Pesquisar..." onkeyup="FilterFilesExistsTalasChumbs('cards_files_talas', this.value)" >
-                   <a id="" class="search-btn" >
-                     <img class="loupe-white" src="{% static 'search_FILL0_wght400_GRAD0_opsz48.svg' %}" >
-                   </a>
+
+            <div class="col-12 my-2 d-flex justify-content-end border-bottom py-2">
+                <button type="button" class="btn btn-outline-secondary me-md-2" onclick="ClearDropzoneTalasChumbs('TALAS')">Limpar</button>
+                <button type="button" class="btn btn-outline-primary" onclick="SendFilesDwgTalasChumbs('TALAS')">Salvar</button>
+                <input class="form-control form-control-sm" type="text" hidden id="tala_exists_selected">
+            </div>
+            <div class="row my-2">
+                <div class="col-auto">
+                    <div class="input-group">
+                        <div class="search-box border border-secondary-subtle d-flex justify-content-end float-end">
+                           <input type="search"  class="search-text" placeholder="Pesquisar..." onkeyup="FilterFilesExistsTalasChumbs('cards_files_talas', this.value)" >
+                           <a id="" class="search-btn">
+                             <img class="loupe-white" src="{% static 'search_FILL0_wght400_GRAD0_opsz48.svg' %}" >
+                           </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-auto d-inline-flex align-items-end">
+                    <div class="form-check">
+                      <input class="form-check-input border-primary" type="checkbox" id="selectAllTalas" onchange="changeCheckboxSelectAllChecks(this.checked, 'check_in_tala_exists')">
+                      <label class="form-check-label" for="selectAllTalas">
+                        Selecionar todos
+                      </label>
+                    </div>
+                </div>
+
+                <div class="col-auto d-inline-flex align-items-end">
+                    <button type="button" class="btn btn-danger" onclick="clickBtnDelTalasChumbsSelecteds('TALAS')">Remover Selecionados</button>
                 </div>
             </div>
-            <div class="row px-2 scrolim">
-                <div class="col-xs-12 col-sm-12  col-md-12 col-lg-12">
+            <div class="row px-2 overflow-y-auto py-2" style="height: 200px;">
+                <div class="col-12">
                     <div class="row" id="cards_files_talas">
                         {% for id_tala, nome_tala in TALAS.items %}
-                            <div class="col-6 name_filter_templ text-truncate" onclick="ClickTalasChumbsExists({{id_tala}}, '{% static 'DWG.png' %}')" title="{{nome_tala}}">
-                                <div class="list-group-item d-flex  justify-content-between align-content-center">
-                                    <img  src="{% static 'DWG.png' %}" alt="Image TXT"  width="30">
-                                    <span type="text" class="mb-0 text-truncate">{{nome_tala}}</span>
-                                    <div class="excluir">
-                                        <button title="Remover arquivo" id="buttomt" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" >
-                                            <i class="fas fa-times-circle fa-xl" onclick="DeleteFileTalasChumbsExists({{id_tala}})"></i>
-                                        </button>
+                            <div class="col-6 name_filter_templ px-4" title="{{nome_tala}}">
+                                <div class="row p-2 border rounded-4 my-2 bg-secondary">
+                                    <div class="col-8">
+                                        <div class="bg-white rounded-4 border p-2 d-inline-flex w-100 muda_cursor_hover" onclick="ClickTalasChumbsExists({{id_tala}}, '{% static 'DWG.png' %}')">
+                                            <img  src="{% static 'DWG.png' %}" alt="Image TXT"  width="40">
+                                            <div class="ms-2">
+                                                <span>{{nome_tala}}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-4">
+                                        <div class="rounded-4 bg-white border p-2 w-100 h-100 d-inline-flex justify-content-between align-items-center">
+                                            <button title="Remover arquivo" class="btn btn-outline-danger rounded-pill border-0" type="button">
+                                                <i class="fas fa-times-circle fa-xl" onclick="confirmDeleteTalasChumbs([{{id_tala}}], 'TALAS')"></i>
+                                            </button>
+
+                                            <div class="form-check">
+                                                <input class="form-check-input border border-primary check_in_tala_exists" value="{{id_tala}}" id="checkbox_select_tala_{{id_tala}}" type="checkbox">
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         {% endfor %}
                     </div>
-                </div>
-            </div>
-
-            <div class="col mt-5 ">
-                <div class="d-grid gap-2 float-right p-1">
-                    <button type="button" class="btn btn-outline-danger me-md-2" onclick="ClearDropzoneTalasChumbs('TALAS')">Limpar</button>
-                    <button type="button" class="btn btn-outline-success" onclick="SendFilesDwgTalasChumbs('TALAS')">Salvar</button>
-                    <input class="form-control form-control-sm" type="text" hidden id="tala_exists_selected">
                 </div>
             </div>
 

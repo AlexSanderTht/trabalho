@@ -10,6 +10,7 @@ from .settings import DEVEL
 from a1hub.log import env_logs
 from django.shortcuts import redirect
 from datetime import date, datetime
+from django.utils import timezone
 from celery import shared_task
 from .settings import DATABASES
 def upload(path):
@@ -93,7 +94,7 @@ def login(func):
                     conn.unbind()
                     user_info = get_tool_access(username=username, display_name=display_name,
                                                 initials=initials, uid=uid_number)
-
+                    request.session['last_login'] = str(timezone.now())
                     if user_info:
                         request.session['user_info'] = user_info
                         try:
@@ -113,9 +114,10 @@ def verify_user(tool='all'):
         def wrapper(*args, **kwargs):
             request = args[1]
             user_info = request.session.get('user_info')
+            # last_login = request.session.get('last_login', 'Not set')
             if user_info:
                 if tool == 'all' or user_info.get(tool):
-                    register_log_task.delay(tool=tool, **user_info)
+                    # register_log_task.delay(tool=tool, **user_info)
                     return func(*args, **kwargs)
             else:
                 return redirect('/')

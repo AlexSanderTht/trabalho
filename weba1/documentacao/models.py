@@ -375,6 +375,7 @@ class TbDocsInRequest(models.Model):
     tb_docs_in_req_name_file = models.CharField(max_length=255)
     tb_docs_in_req_path_to_file = models.TextField()
     tb_docs_in_req_obs = models.TextField(blank=True, null=True)
+    tb_docs_in_req_format = models.CharField(max_length=50, blank=True, null=True)
     tb_docs_in_req_path_to_file_pdf = models.TextField(blank=True, null=True)
     tb_docs_in_req_status = models.CharField(max_length=14, default='NÃO VERIFICADO')
     tb_docs_in_req_datetime_update = models.DateTimeField(auto_now=True)

@@ -6,7 +6,7 @@
 {% endblock %}
 {% block main %}
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
-
+<script src="{% static 'js/documentacao/documentacao.js' %}"></script>
 
 <div class="text-justify m-3">
     <button type="button" style="z-index: 1000" class="btn btn-primary btn-warning position-absolute" onclick="window.history.go(-1)">Voltar</button>
@@ -15,11 +15,15 @@
 
 <div class="container-fluid mt-3">
     <div class="row d-flex justify-content-center">
-        <h3>Lista de Materiais Suporte e Bandeja</h3>
+        <h3>Lista de Materiais - Suportes e Bandejas</h3>
     </div>
 
     <div class="row d-flex justify-content-center">
         <b class="mr-1">OS:</b> {{OS}}
+    </div>
+
+    <div class="row d-flex justify-content-center">
+        <b class="mr-1">N° Doc:</b> <div id="num_doc_id"></div>
     </div>
 
     <div class="container-fluid d-flex justify-content-center mt-2">
@@ -144,8 +148,8 @@
                      </div>
 
 
-                    <div class="col-12 mt-2">
-                        <button type="button" class="btn btn-secondary mb-2" onclick="SendFileXlsxLstMat()">Enviar</button>
+                    <div class="col-12 mt-2 mt-3 mb-3 justify-content-center"  style="display: flex">
+                        <button type="button" class="btn btn-warning mb-2" onclick="SendFileXlsxLstMat()">Enviar</button>
                     </div>
                 </div>
 
@@ -155,6 +159,9 @@
                 </div>
 
                 <div class="col-4">
+                    <div class="justify-content-center mt-3 mb-3"  style="display: flex">
+                        <button type="button" class="tablinks btn btn-warning mr-2" onclick="$('#modal_dados_documento_gerar_lista_material').modal('show')">Dados Documentos</button>
+                    </div>
                     <div class="mt-3 mb-3 justify-content-center" style="display: flex">
                         CADASTRO DE TALAS - PARA OS
                     </div>
@@ -298,25 +305,24 @@
                             <button type="button" class="btn btn-secondary" onclick="ShowModalDeParaLstMat('ELETROCALHA')">...</button>
                         </div>
 
-                    <div class="col-12 mt-3 d-flex justify-content-center font_size_headers_lst_mat">
-                        Copiar da Os
-                    </div>
-
-                    <div class="row mt-3 ml-3 mb-3 font_size_headers_lst_mat">
-                        <div class="col3">
-                            <select  class="form-control " id="copy_materiais">
-                                <option value="0">---</option>
-                                {% for i in list_os%}
-                                <option value="{{i.pk}}"> {{i.tb_os_p_num}}</option>
-                                {% endfor%}
-                            </select>
+                        <div class="col-12 mt-3 d-flex justify-content-center font_size_headers_lst_mat">
+                            Copiar da Os
                         </div>
 
-                        <div class="col-2 ">
-                            <button type="button" class="btn btn-secondary" onclick="copy_os_material()">Copiar</button>
-                        </div>
-                    </div>
+                        <div class="row mt-3 ml-3 mb-3 font_size_headers_lst_mat">
+                            <div class="col3">
+                                <select  class="form-control " id="copy_materiais">
+                                    <option value="0">---</option>
+                                    {% for i in list_os%}
+                                    <option value="{{i.pk}}"> {{i.tb_os_p_num}}</option>
+                                    {% endfor%}
+                                </select>
+                            </div>
 
+                            <div class="col-2 ">
+                                <button type="button" class="btn btn-secondary" onclick="copy_os_material()">Copiar</button>
+                            </div>
+                        </div>
 
                     </div>
                 </div>
@@ -324,6 +330,118 @@
 
         </div>
     </div>
+
+    <div class="modal fade bd-example-modal-lg" id="modal_dados_documento_gerar_lista_material" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" data-backdrop="static">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header justify-content-center">
+                    <h5 class="modal-title " id="exampleModalLabel"  style="display: flex">Dados do Documento p/ Lista Material</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    </button>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-3 text-right p-0">
+                        <label>N° Documento A1:</label>
+                    </div>
+                    <div class="col-8">
+                        <select  class="form-control" id="n_doc_dados_doc_a1_lista_material" onchange="getDadosDocListaMaterial()">
+                            <option disabled="true" selected>---</option>
+                            {% for pk, name_doc_a1 in list_num_docs %}
+                                <option value="{{pk}}">{{name_doc_a1}}</option>
+                            {% endfor %}
+                        </select>
+                        <input type="text" class="form-control" id="n_doc_dados_doc_a1_lista_material_input" hidden>
+                    </div>
+                    <div class="col-1">
+                        <button type="button" class="btn btn-warning" id="dados_doc_btn_adc_new_num" onclick="ShowFormNewDocNum(); clear_fields_lista_material()">+</button>
+                        <button type="button" class="btn btn-warning" id="dados_doc_btn_save_new_num" onclick="ClickBtnOkNewDocNum()" style="width: 37px;" hidden>-</button>
+                    </div>
+                </div>
+
+                <div class="row mt-1">
+                    <div class="col-3 text-right p-0">
+                        <label for="n_doc_dados_doc_cliente_lista_material">N° Documento Cliente:</label>
+                    </div>
+                    <div class="col-8">
+                        <input type="text" class="form-control" id="n_doc_dados_doc_cliente_lista_material">
+                    </div>
+                </div>
+                <div class="row mt-1">
+                    <div class="col-3 text-right p-0">
+                        <label for="n_rev_dados_doc_a1_lista_material">Rev. A1:</label>
+                    </div>
+                    <div class="col-3">
+                        <input type="number" class="form-control" id="n_rev_dados_doc_a1_lista_material">
+                    </div>
+                </div>
+                <div class="row mt-1">
+                    <div class="col-3 text-right p-0">
+                        <label for="n_rev_dados_doc_cliente_lista_material">Rev. Cliente:</label>
+                    </div>
+                    <div class="col-3">
+                        <input type="number" class="form-control" id="n_rev_dados_doc_cliente_lista_material">
+                    </div>
+                </div>
+                <div class="row mt-1">
+                    <div class="col-3 text-right p-0">
+                        <label for="file_dados_doc_lista_material_capa">Capa:</label>
+                    </div>
+                    <div class="col-7">
+                        <input class="form-control form-control-lg" id="file_dados_doc_lista_material_capa" type="file" accept=".xlsx">
+                        <!-- File Status -->
+                        <small id="status_capa" class="text-muted">Sem Arquivos.</small>
+                    </div>
+                </div>
+                <div class="row mt-1">
+                    <div class="col-3 text-right p-0">
+                        <label for="file_dados_doc_lista_material_template">Template:</label>
+                    </div>
+                    <div class="col-8">
+                        <input class="form-control form-control-lg" id="file_dados_doc_lista_material_template" type="file" accept=".xlsx">
+                        <!-- File Status -->
+                        <small id="status_template" class="text-muted">Sem Arquivos.</small>
+                    </div>
+                </div>
+
+                <div class="row mt-1">
+                    <div class="col-3 text-right p-0">
+                        <label for="file_dados_doc_lista_material_template_abas">Template C/ Abas:</label>
+                    </div>
+                    <div class="col-8">
+                        <input class="form-control form-control-lg" id="file_dados_doc_lista_material_template_abas" type="file" accept=".xlsx">
+                        <!-- File Status -->
+                        <small id="status_template_abas" class="text-muted">Sem Arquivos.</small>
+                    </div>
+                </div>
+
+                <br>
+                <br>
+
+                <div class="modal-footer">
+                    <div class="d-flex">
+                        <button type="button" class="btn btn-success" onclick="window.open('/app/eletrica/gerar_tipicos/TemplateListaMaterialCapa', '_self')">
+                            <i class="fa-solid fa-download pr-2"></i>Capa
+                        </button>
+                    </div>
+                    <div class="d-flex">
+                        <button type="button" class="btn btn-success" onclick="window.open('/app/eletrica/gerar_tipicos/TemplateListaMaterialTemp', '_self')">
+                            <i class="fa-solid fa-download pr-2"></i>Template
+                        </button>
+                    </div>
+                    <div class="d-flex">
+                        <button type="button" class="btn btn-success" onclick="window.open('/app/eletrica/gerar_tipicos/TemplateListaMaterialTempAbas', '_self')">
+                            <i class="fa-solid fa-download pr-2"></i>Abas
+                        </button>
+                    </div>
+                    <button type="button" class="btn btn-warning" onclick="validateAndSendDadosDoc()">Salvar</button>
+                    <button type="button" class="btn btn-warning" onclick="$('#modal_dados_documento_gerar_lista_material').modal('hide');">Fechar</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
 </div>
 
 {% include './ModalFilterCodeLstMat.html' %}
@@ -552,6 +670,201 @@
           $(this).removeClass('upload-hover-blue');
         })
     });
+
+    function getDadosDocListaMaterial() {
+        let num_doc = getNumDocumento()
+        document.getElementById('num_doc_id').innerHTML = num_doc
+        $.ajax({
+            url: "/app/eletrica/a1pro/DadosDocumentosListaMaterial/",
+            type: "GET",
+            data: {
+                'num_doc': num_doc
+            },
+            dataType: "json",
+            success: function (data) {
+                // Call function to render data
+                renderDadosDocListaMaterial(data);
+            },
+            error: function (xhr, status, error) {
+                console.error("Error:", error);
+            }
+        });
+        }
+
+    function getNumDocumento(){
+        let input = document.getElementById('dados_doc_btn_save_new_num').hidden
+        let selection_list = document.getElementById('dados_doc_btn_adc_new_num').hidden
+        let num_doc
+        if (selection_list === false){
+            num_doc = document.getElementById('n_doc_dados_doc_a1_lista_material').selectedOptions[0].innerText
+        }
+        if (input === false){
+            num_doc = document.getElementById('n_doc_dados_doc_a1_lista_material_input').value.trim()
+        }
+        return num_doc
+    }
+
+    function ShowFormNewDocNum(){
+        document.getElementById('dados_doc_btn_adc_new_num').hidden = true
+        document.getElementById('dados_doc_btn_save_new_num').hidden = false
+        document.getElementById('n_doc_dados_doc_a1_lista_material_input').hidden = false
+        document.getElementById('n_doc_dados_doc_a1_lista_material').hidden = true
+
+    }
+
+    function ClickBtnOkNewDocNum(){
+        document.getElementById('dados_doc_btn_adc_new_num').hidden = false
+        document.getElementById('dados_doc_btn_save_new_num').hidden = true
+        document.getElementById('n_doc_dados_doc_a1_lista_material_input').hidden = true
+        document.getElementById('n_doc_dados_doc_a1_lista_material').hidden = false
+    }
+
+    function clear_fields_lista_material(){
+        document.getElementById("status_template_abas").classList.remove('text-success', 'font-weight-bold')
+        document.getElementById("status_template_abas").classList.add('text-muted')
+        document.getElementById("status_capa").classList.remove('text-success', 'font-weight-bold')
+        document.getElementById("status_capa").classList.add('text-muted')
+        document.getElementById("status_template").classList.remove('text-success', 'font-weight-bold')
+        document.getElementById("status_template").classList.add('text-muted')
+
+        document.getElementById("n_doc_dados_doc_a1_lista_material").value = '';
+        document.getElementById("n_doc_dados_doc_cliente_lista_material").value  = '';
+        document.getElementById("n_rev_dados_doc_a1_lista_material").value = '';
+        document.getElementById("n_rev_dados_doc_cliente_lista_material").value = '';
+        document.getElementById("status_capa").innerText = 'Sem Arquivos.';
+        document.getElementById("status_template").innerText = 'Sem Arquivos.';
+        document.getElementById("status_template_abas").innerText = 'Sem Arquivos.';
+
+    }
+
+    function validateAndSendDadosDoc() {
+        // Get the input fields
+        const nDocA1 = getNumDocumento();
+
+        const nDocCliente = document.getElementById("n_doc_dados_doc_cliente_lista_material").value.trim();
+        const nRevA1 = document.getElementById("n_rev_dados_doc_a1_lista_material").value.trim();
+        const nRevCliente = document.getElementById("n_rev_dados_doc_cliente_lista_material").value.trim();
+        const capaFile = document.getElementById("file_dados_doc_lista_material_capa").files.length;
+        const templateFile = document.getElementById("file_dados_doc_lista_material_template").files.length;
+        const templateFileAbas = document.getElementById("file_dados_doc_lista_material_template_abas").files.length;
+
+        // Flag to track validation
+        let isValid = true;
+
+        // Clear previous error messages
+        document.querySelectorAll(".input-error").forEach(element => {
+            element.classList.remove("input-error");
+        });
+
+        // Validate inputs
+        if (!nDocA1) {
+            document.getElementById("n_doc_dados_doc_a1_lista_material").classList.add("input-error");
+            isValid = false;
+        }
+
+        // If all fields are valid, send data to the backend
+        if (isValid) {
+            SendDadosDocListaMaterial(); // Call your existing function to send the data
+        } else {
+            swalAlert_DOC_without_reload('Warning', 'Por favor, campos estão faltando', 'warning', false)
+            alert("Por favor, campos estão faltando.");
+        }
+    }
+
+    function SendDadosDocListaMaterial() {
+        const formData = new FormData();
+        const csrf = document.getElementsByName("csrfmiddlewaretoken")[0].value
+        // Collect inputs
+        const nDocA1 = getNumDocumento();
+        const nDocCliente = document.getElementById("n_doc_dados_doc_cliente_lista_material").value.trim();
+        const nRevA1 = document.getElementById("n_rev_dados_doc_a1_lista_material").value.trim();
+        const nRevCliente = document.getElementById("n_rev_dados_doc_cliente_lista_material").value.trim();
+        let capaFile
+        let templateFile
+        let templateFileAbas
+        if (document.getElementById("file_dados_doc_lista_material_capa").files){
+            capaFile =  document.getElementById("file_dados_doc_lista_material_capa").files[0];
+        }else{
+            capaFile = []
+        }
+        if(document.getElementById("file_dados_doc_lista_material_template").files){
+            templateFile = document.getElementById("file_dados_doc_lista_material_template").files[0]
+        }else{
+            templateFile = []
+        }
+        if(document.getElementById("file_dados_doc_lista_material_template_abas").files){
+            templateFileAbas = document.getElementById("file_dados_doc_lista_material_template_abas").files[0]
+        }else{
+            templateFileAbas = []
+        }
+
+
+        // Add inputs to FormData
+        formData.append("n_doc_a1", nDocA1);
+        formData.append("n_doc_cliente", nDocCliente);
+        formData.append("n_rev_a1", nRevA1);
+        formData.append("n_rev_cliente", nRevCliente);
+        formData.append("capa_file", capaFile);
+        formData.append("template_file", templateFile);
+        formData.append("template_file_abas", templateFileAbas);
+
+        // Send AJAX POST request
+        fetch("/app/eletrica/a1pro/DadosDocumentosListaMaterial/", {
+            method: "POST",
+            body: formData,
+            headers: {
+                "X-CSRFToken": csrf, // Include CSRF token
+            },
+        }).then((response) => {
+                if (response.ok) {
+                    return response.json();
+                } else {
+                    throw new Error("Failed to save data.");
+                }
+            })
+            .then((data) => {
+                swalAlert_DOC('Sucesso', 'Dados do documento salvo com sucesso.', 'success', false)
+                // alert("Data saved successfully!");
+                // Optionally refresh or clear the form
+            })
+            .catch((error) => {
+                swalAlert_DOC_without_reload('Error', 'Dados do documento salvo com sucesso.', 'error', false)
+                // alert("Error: " + error.message);
+            });
+    }
+
+    function renderDadosDocListaMaterial(data) {
+        document.getElementById("n_doc_dados_doc_a1_lista_material").value = data['data']['num_doc_a1'];
+        document.getElementById("n_doc_dados_doc_cliente_lista_material").value  = data['data']['num_doc_cliente'];
+        document.getElementById("n_rev_dados_doc_a1_lista_material").value = data['data']['num_rev_a1'];
+        document.getElementById("n_rev_dados_doc_cliente_lista_material").value = data['data']['num_rev_cliente'];
+        document.getElementById("status_capa").innerText = data['data']['tb_ddlc_path_capa'] ? 'capa.xlsx': 'Sem Arquivos.';
+        document.getElementById("status_template").innerText = data['data']['tb_ddlc_path_templates'] ? 'Template_os.xlsx': 'Sem Arquivos.';
+        document.getElementById("status_template_abas").innerText = data['data']['tb_ddlc_path_templates'] ? 'Template_abas_os.xlsx': 'Sem Arquivos.';
+        if (data['data']['tb_ddlc_path_capa'] === true){
+            document.getElementById("status_capa").classList.remove('text-muted')
+            document.getElementById("status_capa").classList.add("text-success", "font-weight-bold")
+        }else{
+            document.getElementById("status_capa").classList.remove('text-success', 'font-weight-bold')
+            document.getElementById("status_capa").classList.add('text-muted')
+        }
+        if (data['data']['tb_ddlc_path_templates'] === true){
+            document.getElementById("status_template").classList.remove('text-muted')
+            document.getElementById("status_template").classList.add('text-success', 'font-weight-bold')
+        }else{
+            document.getElementById("status_template").classList.remove('text-success', 'font-weight-bold')
+            document.getElementById("status_template").classList.add('text-muted')
+        }
+
+        if (data['data']['tb_ddlc_path_templates_abas'] === true){
+            document.getElementById("status_template_abas").classList.remove('text-muted')
+            document.getElementById("status_template_abas").classList.add('text-success', 'font-weight-bold')
+        }else{
+            document.getElementById("status_template_abas").classList.remove('text-success', 'font-weight-bold')
+            document.getElementById("status_template_abas").classList.add('text-muted')
+        }
+    }
+
 </script>
 
 {% endblock %}

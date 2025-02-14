@@ -98,12 +98,12 @@ class VerifiedRoboDoc(View):
             return JsonResponse({'task_id': '0'})
         observation = request.POST.get('obs')
 
-        # task = task_check_files.delay(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path, os_doc=os_doc,
-        #                               observacao=observation)
-        # save_task_user_id(task)
-        rb = A1FerRobodoc(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path, template_validation=True,
-                          os_doc=os_doc, observacao=observation)
-        task = rb.vefify_docs(user_info)
+        task = task_check_files.delay(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path, os_doc=os_doc,
+                                      observacao=observation)
+        save_task_user_id(task)
+        # rb = A1FerRobodoc(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path, template_validation=True,
+        #                   os_doc=os_doc, observacao=observation)
+        # task = rb.vefify_docs(user_info)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 
@@ -306,7 +306,7 @@ class SetAprovacaoRequisicao(View):
         task = aprovacao_requested_docs.delay(status_aprovacao, id_req_docs)
         save_task_user_id(task)
         #task = aprovacao_requested_docs(status_aprovacao, id_req_docs, debug=True)
-        return JsonResponse({'task_id': task.task_id})
+        return JsonResponse({'data': f"Documentos em {'Aprovaçao' if status_aprovacao else 'Reprovação'}"})
 
 
 class DownloadFiles(View):

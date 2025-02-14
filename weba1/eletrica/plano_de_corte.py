@@ -427,7 +427,13 @@ def get_distance_for_use_parameter(ObjLig: TbLigacao):
     return distancia_return -> Distancia que foi descoberta dentro da função
     """
     ObjOs = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p
-    distancia_media = 100 if not TbDistMedia.objects.filter(tb_dm_id_os=ObjOs) else TbDistMedia.objects.get(tb_dm_id_os=ObjOs).tb_mc_dist
+    ObjEquipSA = TbEquipSubArea.objects.filter(tb_eq_sub_area_tag= ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag,tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=ObjOs)
+    if ObjEquipSA.exists():
+        ObjEquipSA = ObjEquipSA[first_element_queryset]
+    else:
+        raise "Ouve um problema para se achar A TAG do equipamento na Area"
+    ObjArea = ObjEquipSA.tb_eq_sub_area_id_sub_area.tb_sub_area_id_area
+    distancia_media = 100 if not TbDistMedia.objects.filter(tb_dm_id_os=ObjOs, tb_dm_id_area=ObjArea) else TbDistMedia.objects.get(tb_dm_id_os=ObjOs, tb_dm_id_area=ObjArea).tb_mc_dist
     search_rota_pdms = TbRotaPdms.objects.filter(tb_r_pdms_id_lig=ObjLig)
     if search_rota_pdms:
         ObjRotaPdms = search_rota_pdms[first_element_queryset]

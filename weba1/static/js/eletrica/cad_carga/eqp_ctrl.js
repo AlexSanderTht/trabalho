@@ -248,6 +248,7 @@ async function FillFieldsEqp(InfoEqp, All){
     document.getElementById('CargaTensao').value = DadosEqp['tensao']
     document.getElementById('CargaProtecao').value = DadosEqp['grau_prot']
     document.getElementById('CargaFornecedor').value = DadosEqp['fornecedor']
+    document.getElementById('code_tipico').value = DadosEqp['code_tipico']
     if(All == true){
         $('#CargaStatus').val(DadosEqp['status'])
     }
@@ -258,6 +259,7 @@ async function FillFieldsEqp(InfoEqp, All){
     document.getElementById('CargaDescPT').value = DadosEqp['desc_pt']
     document.getElementById('CargaDescEN').value = DadosEqp['desc_en']
     document.getElementById('CargaObservacao').value = DadosEqp['obs']
+    document.getElementById('code_tipico').value = DadosEqp['code_tipico']
     if(All == true){
         $('#CargaArea').val(DadosEqp['area'])
         await change_area_eqps()
@@ -267,16 +269,19 @@ async function FillFieldsEqp(InfoEqp, All){
 
     ///////////////////////// MOTOR ///////////////////////////////////////////
     if (InfoEqp['Motor']){
+        let event = new Event('change')
         const DadosMotor = InfoEqp['Motor']
         document.getElementById('CargRPM').value = DadosMotor['rotacao']
         document.getElementById('CargaPolos').value = DadosMotor['npolos']
         document.getElementById('CargaTipoRotor').value = DadosMotor['tipo_rotor']
         document.getElementById('CargaTipoMotor').value = DadosMotor['tipo_motor']
         document.getElementById('CargaCarcaca').value = DadosMotor['carcaca']
-        document.getElementById('CargaIpIn').value = DadosMotor['ip_in']
+        document.getElementById('CargaIpIn').value = DadosMotor['ip_in'] ? DadosMotor['ip_in'].toString().replace(/\./g, ",") : DadosMotor['ip_in']
         document.getElementById('CargaFpPartida').value = DadosMotor['fp_partida']
+
         $('#CargaTipoPartida').val(DadosMotor['Partida'])
         change_tipo_partida()
+        document.getElementById('CargaIpIn').dispatchEvent(event);
     }
     else{
         ClearMotor();
@@ -326,7 +331,7 @@ async function SendDatasEqp(tipo) {
 function VerifyAndGetDatasMotor(){
     var datas_with_error = []
     var TPartida = $('#CargaTipoPartida').val()
-    var IpIn = document.getElementById('CargaIpIn').value
+    var IpIn = document.getElementById('CargaIpIn').value.replace(',', '.')
     var Carcaca = document.getElementById('CargaCarcaca').value
     var TMotor = document.getElementById('CargaTipoMotor').value
     var TRotor = document.getElementById('CargaTipoRotor').value
@@ -337,8 +342,8 @@ function VerifyAndGetDatasMotor(){
     if(TPartida=="none"){
         datas_with_error.push('Selecione um Tipo de partida')
     }
-    if(IpIn.length>30){
-        datas_with_error.push('IpIn atingiu a quantidade maxima de caracteres')
+    if(IpIn.length>30 || IpIn === ''){
+        datas_with_error.push('IP/IN está incorrente ou não foi cadastrado.')
     }
     if(Carcaca.length>100){
         datas_with_error.push('Carcaça atingiu a quantidade maxima de caracteres')
@@ -625,6 +630,7 @@ function ClearCarga() {
     document.getElementById('CargaCorrente').value = ''
     document.getElementById('CargaTensao').value = ''
     document.getElementById('CargaProtecao').value = ''
+    document.getElementById('code_tipico').value = ''
     document.getElementById('CargaTagEqp').value = ''
     document.getElementById('CargaFornecedor').value = ''
     $('#CargaStatus').val("none")
@@ -1201,4 +1207,53 @@ function DownloadTemplateConvert(){
     window.open('/app/eletrica/a1pro/DownloadTemplateConvert/', '_self')
 }
 
+function VerifyCorrentePartidaEquip(this_element){
+    let id_element = this_element.id
+    let value = this_element.value.replace(',', '.')
 
+    let title = ''
+    if(value!==null){
+        var tipo_partida = document.getElementById('CargaPartidaTipo').value
+        if(isNaN(Number(value))){
+            ClassIsInvalidEquip(id_element)
+        }
+        else{
+            RemoveClassIsInvalidEquip(id_element)
+            if(tipo_partida === 'DIRETA'){
+                if(Number(value) >= 6){
+                    this_element.classList.remove('bg-warning')
+                }
+                else{
+                    this_element.classList.add('bg-warning')
+                    title = 'O valor IP/IN bem aceito para esse tipo de partida é maior ou igual a 6'
+                }
+            }
+            else{
+                if(Number(value) <= 3){
+                    this_element.classList.remove('bg-warning')
+                }
+                else{
+                    this_element.classList.add('bg-warning')
+                    title = 'O valor IP/IN bem aceito para esse tipo de partida é menor ou igual a 3'
+                }
+            }
+        }
+        this_element.title=title
+    }
+}
+
+function ClassIsInvalidEquip(item){
+    let i = document.getElementById(item)
+    let class_list = Array.from(i.classList)
+    if(!class_list.includes('is-invalid')){
+        i.classList.add('is-invalid')
+    }
+}
+
+function RemoveClassIsInvalidEquip(item){
+    let i = document.getElementById(item)
+    let class_list = Array.from(i.classList)
+    if(class_list.includes('is-invalid')){
+        i.classList.remove('is-invalid')
+    }
+}

@@ -1092,7 +1092,7 @@ def gerar_bandejas_eletrocalhas(acad, num_os, id_doc, all_maps, path_to_copy, lo
                             material_dimension = return_data_field_in_tb_material('material_dimension', obj_cod_material.tb_gt_mt_cd_cod_mat)
                             desc = (desc_material[:120] + '..') if len(desc_material) > 120 else desc_material
                             desc += " - " + material_dimension
-                            dict_material = {name_block_tipico_quant: obj_mat.tb_gt_mt_gp_quant,
+                            dict_material = {name_block_tipico_quant: QsetFindMat.tb_gt_mt_gp_quant,
                                             name_bloco_tipico_item: index + 1,
                                             name_block_tipico_coda1: obj_cod_material.tb_gt_mt_cd_cod_mat,
                                             name_block_tipico_desc: desc, name_block_tipico_unid: material_unit
@@ -1414,7 +1414,6 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
             except Exception:
                 repeticao_marca = True
                 os.system(f"C:\\a1fer\\kill_cad.bat")
-                acad = CadControl().win32
                 if _ == 2:
                     list_erros.append(f"{dict_mapa[key_tipico_nome]} houve um erro no CAD gerando o tipico -> \n{traceback.format_exc()}")
                     continue
@@ -1431,7 +1430,7 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
         acad = CadControl().win32
         return_response_chumb, list_of_chumb = gerar_chumbadores(acad, num_os, id_doc, results, path_to_copy, logo_dwg_path=logo_dwg)
         os.system(f"C:\\a1fer\\kill_cad.bat")
-        #return_response_chumb, list_of_chumb = False, ''
+        return_response_chumb, list_of_chumb = False, ''
     except Exception:
         return_response_chumb, list_of_chumb = False, f"Houve um problema com o cad na tipicos de chumbadores -> \n{traceback.format_exc()}"
 

@@ -33,12 +33,12 @@ import locale
 import base64
 import zipfile
 import pandas as pd
-from materials.models import TbMaterial, TbFamily, TbMaterialRevision
+from materials.models import TbMaterial, TbFamily, TbMaterialRevision, TbRule, TbRuleItem
 import numpy as np
 from dateutil.relativedelta import relativedelta
 from time import sleep
 from a1hub.models import TbPerson, TbAniverSchedule
-
+from django.db.models import Q
 
 versao = '2.2.2'
 base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
@@ -1253,4 +1253,51 @@ def return_message_update_data_aniv(dict_request):
         return {'error': f"Erro ao alterar dados de aniversariantes: {str(e)}"}
 
 
+def bring_matcode_desc(matcode:str):
+    str_desc = ''
+    obj_owner = None
+    compound_letter = ''
+    obj_material = TbMaterial.objects.filter(material_code=matcode)
+    if obj_material.exists():
+        obj_material = obj_material.first()
+        return obj_material.material_long_desc
+    for index, letter in enumerate(matcode):
+
+        if index == 0:
+            obj_rule = TbRule.objects.filter(rule_owner=0, rule_code=letter)
+            if obj_rule.exists():
+                obj_rule = obj_rule.first()
+                #str_desc = obj_rule.rule_name
+                obj_owner = obj_rule
+            else:
+                return str_desc
+        else:
+            compound_letter += letter
+            if compound_letter:
+                obj_rule = TbRule.objects.filter(rule_owner=obj_owner.pk, rule_code=compound_letter)
+            else:
+                obj_rule = TbRule.objects.filter(rule_owner=obj_owner.pk, rule_code=letter)
+
+            if obj_rule.exists():
+                obj_rule = obj_rule.first()
+                if index > 2:
+                    str_desc += f' {obj_rule.rule_name}'
+                obj_owner = obj_rule
+                compound_letter = ''
+            else:
+                obj_rule = TbRule.objects.filter(Q(rule_owner=obj_owner.pk) & (Q(rule_code='-') | Q(rule_code='--')))
+                if obj_rule.exists():
+                    # obj_rule = obj_rule.first()
+                    for obj_rul in obj_rule:
+                        obj_rule_item = TbRuleItem.objects.filter(rule_id=obj_rul.pk, item_code=compound_letter)
+                        if obj_rule_item.exists():
+                            obj_rule_item = obj_rule_item.first()
+                            str_desc += f' {obj_rule_item.item_name}'
+                            compound_letter = ''
+                            obj_owner = obj_rul
+                            break
+                else:
+                    continue
+
+    return str_desc
 

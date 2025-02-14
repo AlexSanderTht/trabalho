@@ -1,3 +1,5 @@
+from ezdxf.addons.iterdxf import modelspace
+
 from .models import *
 
 # ****** IMPORTS PROCESSAMENTO DWG
@@ -5,89 +7,95 @@ from .tipicos import CadControl
 import win32com.client
 import pythoncom
 
+# ****** DEFINES
+from .defines_di import *
+
 # ****** IMPORTS GERAIS
 from time import sleep
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
-from difflib import get_close_matches
-from eletrica.utils import create_path
 from a1hub.utils import zip_path
 from .tipicos import copy_block
 from .add_a1_pro2 import funcao_aux_deletar_arquivos_bak
 import os
-# ***** VARIÁVEIS GLOBAIS
-dicionario_erros = {}
-destino_atual = ''
-# **********************************************************************************************************************
-#                                               PROCESSAMENTO DWG
-# **********************************************************************************************************************
+from .diagrama_interligacao import function_catch_dwg_capa_indice_logoa1_logocliente
 
+
+# **********************************************************************************************************************
+#                                   PROCESSAMENTO DWG DIAGRAMA INTERLIGAÇÃO
+# **********************************************************************************************************************
 @shared_task(bind=True, name='eletrica.funcao_dwg_diagram_inter')
-def funcao_dwg_diagram_inter(self, dict_diagrama, path_to_save, log_error_dict, file_capa, file_indice, file_logo_a1, file_logo_cliente, debug=False):
+def funcao_dwg_diagram_inter(self, os_str, dict_diagrama, path_to_save, debug=False):
     """
-    Função que insere os dados do diagrama de interligação.
+    Função que gera o caderno do diagrama de interligação dado uma origem.
     Args:
-        dict_diagrama -> Dicionário com dados dos blocos. (Dicionário)
-        path_to_save -> String com o caminho onde deve ser salvo o DWG. (String)
+        os_str →
+        dict_diagrama → Dicionário com dados das origens. (Dicionário)
+        path_to_save → Caminho qual é salvo os DWGs do caderno para uma origem. (String)
+        log_error_dict → ...
+        file_capa → ...
+        file_indice → ...
+        file_logo_a1 → ...
+        file_logo_cliente → ...
+    Obs:
+        → A geração ocorre a partir de todos os destinos dos QDF, ou seja:
+        Concessionária ⇨ TRAFO ⇨ QDF ⇨ CCMS (A PARTIR DAQUI) ⇨ ...
     """
-    global destino_atual, dicionario_erros
-    quantidade_paginas = len(dict_diagrama) + 2
+
+    quantidade_paginas = len(dict_diagrama) + numero_paginas_inciais_diag_interligacao
 
     if not debug:
         progress = ProgressRecorder(funcao_dwg_diagram_inter)
         progress.set_progress(1, 3, 'Iniciando geração')
 
     pagina_atual = 2
-
+    sleep(1)
     # ***** ABERTURA DO CAD
     acad_obj = CadControl().win32
     sleep(3)
-
-
     for destino in dict_diagrama:
         for _ in range(3):
             try:
-                destino_atual = destino
-                dicionario_erros[destino_atual] = []
                 pagina_atual = pagina_atual + 1
+                sleep(1)
                 if not debug:
                     progress.set_progress(pagina_atual, quantidade_paginas, f'Gerando folha {pagina_atual} de {quantidade_paginas}')
 
-                # IGNORA PARTES DO DICIONARIO QUE NÃO VAI MAIS SER USADO.
-                if destino in ['TRAFO', 'TRAFO_NUPS', 'TRAFO_BR', 'TRAFO_NUPS_BR']:
-                    continue
                 for info_dict_dest in dict_diagrama[destino]:
+                    # template_nome = function_adjustment_name_template(info_dict_dest, destino, os_str)
                     try:
-                        if info_dict_dest not in ['ACESSORIO_RAQ', 'ACESSORIO_PTC']:
-                            way_template = fr'C:\A1fer\htdocs\GERENCIAR_TIPICOS\DIAGRAMA DE INTERLIGACAO\{info_dict_dest}'
-                            acad_obj.Documents.Open(way_template)
+                        if info_dict_dest:
+                            way_template_dwg = way_template_diagrama_interligacao + os_str + '\\' + info_dict_dest
+                            acad_obj.Documents.Open(way_template_dwg)
                             sleep(2)
                             tipo = info_dict_dest
                             break
                     except:
                         continue
 
-                modelspace = acad_obj.ActiveDocument.ModelSpace
-                # ***** INSERIR DADOS DO CAD
-                funcao_aux_inserir_dados_autocad(modelspace, dict_diagrama[destino])
-                aux_cad_insere_blocos_acessorios_motores(modelspace, dict_diagrama[destino])
-                aux_cad_verifica_bornes(modelspace, dict_diagrama[destino], tipo)
+                try:
+                    model_space = acad_obj.ActiveDocument.ModelSpace
+                    dict_dwg = function_catch_dwg_capa_indice_logoa1_logocliente(os_str)
+                    function_insert_block_general(model_space, dict_dwg ,os_str, ['LOGO A1', 'LOGO CLIENTE'])
+                    function_insert_block_ligacao(acad_obj, dict_diagrama[destino][tipo]['LIGACAO_OS'], os_str, tipo)
+                    funcao_aux_inserir_dados_autocad(model_space, dict_diagrama[destino])
+                    aux_cad_insere_blocos_acessorios_motores(os_str, model_space, dict_diagrama[destino])
+                    aux_cad_verifica_bornes(model_space, dict_diagrama[destino], tipo)
+                except Exception as e:
+                    print(e)
+
                 sleep(0.5)
                 nome_final = dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE']
                 num_folha = dict_diagrama[destino]['Titulo_tipico']['FOLHA']
-                caminho_final = fr'{path_to_save}\{nome_final} - F{num_folha}'
+                if num_folha < 10:
+                    caminho_final = fr'{path_to_save}\{nome_final}_F00{num_folha}'
+                if num_folha >= 10:
+                    caminho_final = fr'{path_to_save}\{nome_final}_F0{num_folha}'
+                if num_folha >= 100:
+                    caminho_final = fr'{path_to_save}\{nome_final}_F{num_folha}'
 
-                # ***** INSERIR LOGO A1
-                aux_cad_insere_bloco_logo(-184.9999, 10.0000, file_logo_a1, modelspace, 'A1')
-
-                # ***** INSERIR LOGO CLIENTE
-                aux_cad_insere_bloco_logo(-162.7500, 10.0000, file_logo_cliente, modelspace, 'CLIENTE')
-
-                # ***** SALVAR ARQUIVO
                 acad_obj.ActiveDocument.SaveAs(caminho_final)
                 sleep(2)
-
-                # ***** FECHAR ARQUIVO
                 acad_obj.ActiveDocument.Close()
                 sleep(2)
                 break
@@ -95,53 +103,90 @@ def funcao_dwg_diagram_inter(self, dict_diagrama, path_to_save, log_error_dict, 
                 acad_obj = CadControl().win32
                 sleep(3)
                 continue
-
+    try:
+        pass
+    except Exception as e:
+        print(e)
 
     # ***** INCLUSÃO DE CAPA E INDICE
-    inserir_nova_pagina(file_indice, path_to_save, dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE'], 2)
-    inserir_nova_pagina(file_capa, path_to_save, dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE'], 1)
+    #inserir_nova_pagina(file_indice, path_to_save, dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE'], 2)
+    #inserir_nova_pagina(file_capa, path_to_save, dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE'], 1)
     funcao_aux_deletar_arquivos_bak(path_to_save)
-    if log_error_dict:
-        dicionario_erros.update(log_error_dict)
-    exportar_erros_para_txt(path_to_save)
-    clean_global_var()
-
 
     sleep(1)
     os.system(f"C:\\a1fer\\kill_cad.bat")
     sleep(1)
-    return zip_path(path_to_save)
+    zip_tmp_path = zip_path(path_to_save)
+    return zip_tmp_path
 
-# Função para inserir dados em atributos de blocos gerais no AutoCAD do diagrama de interligação.
-def funcao_aux_inserir_dados_autocad(modelspace, dados_blocos):
+def function_insert_block_general(model_space, dict_dwg, os_str, insert_filter):
+    """
+    Função que insere blocos listados por uma lista de tuplas.
+    Args:
+        dict_dwg ⇾ Dicionário com estrutura tipo: {'nome_dwg': (coordenadas)};
+        os_str ⇾ String da ordem de serviço. (String);
+        insert_filter ⇾ Filtro do que vai ser gerado de dict_dwg. (Lista)
+    """
+    for nome_dwg, coord in dict_dwg.items():
+        if nome_dwg in insert_filter:
+            path_dwg = TbTempletesGeralDiOs.objects.get(tb_temp_geral_di_tipo=nome_dwg, tb_temp_geral_di_os_id_os_p=search_id_area_os(os_str)).tb_temp_geral_di_os_path
+            insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, coord)
+            model_space.InsertBlock(insertion_point, path_dwg + '.dwg', 1.0, 1.0, 1.0, 0.0)
+
+
+def function_insert_block_ligacao(acad_obj, lista_funcao_os, os_str, tipo):
+    """
+    Função que insere o bloco da ligação no template.
+    Args:
+        acad_obj → Objeto do cad para manipulação.
+        lista_funcao_os → Lista com as funções.
+        os_str → String da ordem de serviço.
+        tipo → String que define o tipo de ligação.
+    -------
+    """
+    docs = acad_obj.ActiveDocument
+    model_space = docs.ModelSpace
+    lista_dwg_names = [_ for _ in os.listdir(way_dwg_block_geral + os_str) if os.path.isfile(os.path.join(way_dwg_block_geral + os_str, _))]
+    if f'{lista_funcao_os[0]}.dwg' in lista_dwg_names:
+        block_path = way_dwg_block_geral + os_str + '\\' + f'{lista_funcao_os[0]}.dwg'
+        insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (0, 0, 0))
+        insert_block = model_space.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
+        insert_block.Explode()
+        for obj in model_space:
+            if obj.EntityName == "AcDbBlockReference" and obj.Name == lista_funcao_os[0]:
+                obj.Delete()
+                break
+
+def funcao_aux_inserir_dados_autocad(model_space, dados_blocos):
     """
     Função para inserir dados em atributos de blocos gerais no AutoCAD do diagrama de interligação.
     Args:
-        modelspace -> Objeto do AutoCAD para manipulação. (Objeto)
-        dados_blocos -> Dicionário contendo informações sobre os blocos e seus atributos.
+        modelspace → Objeto do AutoCAD para manipulação. (Objeto)
+        dados_blocos → Dicionário contendo informações sobre os blocos e os seus atributos.
     """
-    for obj in modelspace:
+   # Esses sleeps podem ser necessário mudar a depender de qual CAD é instânciado.
+    sleep(0.5)
+    for obj in model_space:
         if obj.EntityName == "AcDbBlockReference" and obj.Name in dados_blocos.keys() and obj.Name != 'BORNES':
-
+            sleep(0.5)
             for attrib in obj.GetAttributes():
                 if attrib.TagString in dados_blocos[obj.Name].keys():
                     attrib.TextString = dados_blocos[obj.Name][attrib.TagString]
                     sleep(0.5)
 
-# Função que insere blocos de acessórios no diagrama de interligação.
-def aux_cad_insere_blocos_acessorios_motores(modelspace, dict_equip):
+def aux_cad_insere_blocos_acessorios_motores(os_str, model_space, dict_equip):
     """
     Função que insere blocos de acessórios no diagrama de interligação.
     Args:
-        acad_obj -> Instância do autocad. (Objeto)
-        dict_acessorio -> Dicionário com informações do acessório inserido. (Dicionário)
-        cord_y -> Inteiro que especifíca coordenada em Y. (INTEIRO)
+        acad_obj → Instância do autocad. (Objeto)
+        dict_acessorio → Dicionário com informações do acessório inserido. (Dicionário)
+        cord_y → Inteiro que especifíca coordenada em Y. (INTEIRO)
 
     Returns:
-        cord_y -> Inteiro com o valor da nova coordenada para nova inserção. (Inteiro)
+        cord_y → Inteiro com o valor da nova coordenada para nova inserção. (Inteiro)
 
     Observações:
-        ponto referência -> (18.000, 222.0000)
+        ponto referência → (18.000, 222.0000)
 
     Lista dea acessórios:
     ENCODER
@@ -149,60 +194,61 @@ def aux_cad_insere_blocos_acessorios_motores(modelspace, dict_equip):
     ACESSORIO_RAQ
     ...
     """
-    y_coord = 0
-    dict_dist = {'ACESSORIO_PTC': 51.0000,
-                 'ACESSORIO_RAQ': 39.0000,
-                 'FREIO': 39.0000,
-                 'SINAL': 32.000}
-
-    for acess in dict_equip:
-        y_borne = 0
-        if acess.startswith("ACESSORIO_"):
-            if not y_coord:
-                y_coord = 222.0000
-                try:
-                    quadrado_path = fr'C:\A1fer\htdocs\GERENCIAR_TIPICOS\DIAGRAMA DE INTERLIGACAO\QUADRADO_REF.dwg'
-                    insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (-18.0000, y_coord, 0))
-                    modelspace.InsertBlock(insertion_point, quadrado_path, 1.0, 1.0, 1.0, 0.0)
-                    sleep(0.5)
-                except Exception as e:
-                    dicionario_erros[destino_atual].append(f'Problema ao inserir o quadrado em torno do motor.\n Código erro: {e}')
-                sleep(0.5)
-                if 'ENCODER' in dict_equip[acess]:
+    try:
+        y_coord = 0
+        for acess in dict_equip:
+            y_borne = 0
+            if acess.startswith("ACESSORIO_"):
+                y_delta = function_coordenada_acess(os_str, acess)
+                if not y_coord:
+                    y_coord = 222.0000
                     try:
-                        block_path = fr'C:\A1fer\htdocs\GERENCIAR_TIPICOS\DIAGRAMA DE INTERLIGACAO\ENCODER.dwg'
                         insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (-18.0000, y_coord, 0))
-                        block_encoder = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
+                        model_space.InsertBlock(insertion_point, way_bloco_quadrado_ref, 1.0, 1.0, 1.0, 0.0)
                         sleep(0.5)
                     except Exception as e:
-                            dicionario_erros[destino_atual].append(f'Problema ao inserir bloco do ENCODER.\n Código erro: {e}')
-                    aux_cad_preenche_campos_bloco(dict_equip[acess], block_encoder)
-                    y_borne = y_coord
-                    y_coord -= 59.0000
-
-            if dict_equip[acess] != 'ENCODER':
-                try:
-                    block_path = fr'C:\A1fer\htdocs\GERENCIAR_TIPICOS\DIAGRAMA DE INTERLIGACAO\{acess}.dwg'
-                    insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (-18.0000, y_coord, 0))
-                    block_ref = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
+                        #dicionario_erros[destino_atual].append(f'Problema ao inserir o quadrado em torno do motor.\n Código erro: {e}')
+                        print()
                     sleep(0.5)
-                except Exception as e:
-                    dicionario_erros[destino_atual].append(f'Problema ao inserir bloco do {acess}.\n Código erro: {e}')
-                aux_cad_preenche_campos_bloco(dict_equip[acess], block_ref)
-                y_borne = y_coord
-                y_coord -= dict_dist[acess]
-            aux_cad_verifica_bornes(modelspace, dict_equip, acess, y_borne)
+                    if 'ENCODER' in dict_equip:
+                        try:
+                            path_os_bloco = way_dwg_block_geral + os_str + 'ENCODER'
+                            insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (-18.0000, y_coord, 0))
+                            block_encoder = model_space.InsertBlock(insertion_point, path_os_bloco, 1.0, 1.0, 1.0, 0.0)
+                            sleep(0.5)
+                        except Exception as e:
+                            #dicionario_erros[destino_atual].append(f'Problema ao inserir bloco do ENCODER.\n Código erro: {e}')
+                            print()
+                        aux_cad_preenche_campos_bloco(dict_equip[acess], block_encoder)
+                        y_borne = y_coord
+                        y_coord -= y_delta
 
-def aux_cad_verifica_bornes(modelspace, dict_equip, tipo, y_borne=0):
+                if acess != 'ENCODER':
+                    try:
+                        block_path = way_dwg_block_geral + os_str + '\\' + f'{acess}.dwg'
+                        insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (-18.0000, y_coord, 0))
+                        block_ref = model_space.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
+                        sleep(0.5)
+                    except Exception as e:
+                        #dicionario_erros[destino_atual].append(f'Problema ao inserir bloco do {acess}.\n Código erro: {e}')
+                        print()
+                    aux_cad_preenche_campos_bloco(dict_equip[acess], block_ref)
+                    y_borne = y_coord
+                    y_coord -= y_delta
+                aux_cad_verifica_bornes(model_space, dict_equip, acess, y_borne)
+    except Exception as e:
+        print(e)
+
+def aux_cad_verifica_bornes(model_space, dict_equip, tipo, y_borne=0):
     """
     Função que verifica se existe bornes comparando os TAGS dos cabos dos acessórios/paineis dentro do dicionário dos
      bornes. Caso existe valor na chave regua, conta os dicionários NUM_BORNE e insere a quantidade de bornes
      correspondente a NUM_BORNE.
     Args:
-        modelspace ->
-        dict_equip ->
-        tipo ->
-        y_borne ->
+        modelspace →
+        dict_equip →
+        tipo →
+        y_borne →
     Returns:
         Funcão sem retorno.
     """
@@ -232,18 +278,17 @@ def aux_cad_verifica_bornes(modelspace, dict_equip, tipo, y_borne=0):
                             except:
                                 continue
                         if tag_cabo == tag_cabo_borne and existe_regua:
-                            aux_cad_insere_bornes(modelspace, y_borne, tipo, dict_equip['BORNES'][i_tag])
+                            aux_cad_insere_bornes(model_space, y_borne, tipo, dict_equip['BORNES'][i_tag])
 
     except Exception as e:
         print(e)
 
-# Função que preenche os campos de cada bloco de acessórios.
 def aux_cad_preenche_campos_bloco(dict_acessorio, block):
     """
     Função que preenche os campos de um bloco qualquer.
     Args:
-        dict_acessorio -> Dicionário com os valores de preenchimento do bloco. (Dicionário)
-        block -> Instância do bloco de acessório a ser preenchido. (Objeto)
+        dict_acessorio → Dicionário com os valores de preenchimento do bloco. (Dicionário)
+        block → Instância do bloco de acessório a ser preenchido. (Objeto)
     Returns:
         Sem retorno.
     """
@@ -252,14 +297,14 @@ def aux_cad_preenche_campos_bloco(dict_acessorio, block):
             attrib.TextString = dict_acessorio[attrib.TagString]
             sleep(0.5)
 
-def aux_cad_insere_bornes(modelspace, y_borne, acess, dict_orig_dest):
+def aux_cad_insere_bornes(model_space, y_borne, acess, dict_orig_dest):
     """
     Função que verifica se o bloco inserido possui bornes.
     Args:
-        modelspace ->
-        y_borne ->  Float que representa a coordenada de referência do bloco do acessório inserido. (Float)
-        acess -> String que representa o bloco inserido. (String)
-        dict_orig_dest ->
+        modelspace →
+        y_borne → Float que representa a coordenada de referência do bloco do acessório inserido. (Float)
+        acess → String que representa o bloco inserido. (String)
+        dict_orig_dest →
     Returns:
         Função sem retorno.
     """
@@ -273,16 +318,16 @@ def aux_cad_insere_bornes(modelspace, y_borne, acess, dict_orig_dest):
         for n in range(len(list(dict_orig_dest.values()))):
             for orig_dest in list(dict_orig_dest.values())[n]:
                 if list(orig_dest.keys())[0] == 'REGUA' and list(dict_orig_dest.keys())[n] == 'ORIGEM':
-                    block = aux_cad_insere_bloco_regua(modelspace, orig_x, orig_y)
+                    block = aux_cad_insere_bloco_regua(model_space, orig_x, orig_y)
                     key = 'REGUA'
                 if list(orig_dest.keys())[0] == 'REGUA' and list(dict_orig_dest.keys())[n] == 'DESTINO':
-                    block = aux_cad_insere_bloco_regua(modelspace, dest_x + 3.0000, dest_y)
+                    block = aux_cad_insere_bloco_regua(model_space, dest_x + 3.0000, dest_y)
                     key = 'REGUA'
                 if list(orig_dest.keys())[0] == 'NUM_BORNE' and list(dict_orig_dest.keys())[n] == 'ORIGEM':
-                    block, orig_y = aux_cad_insere_bloco_borne(modelspace, orig_x, orig_y)
+                    block, orig_y = aux_cad_insere_bloco_borne(model_space, orig_x, orig_y)
                     key = 'NUM_BORNE'
                 if list(orig_dest.keys())[0] == 'NUM_BORNE' and list(dict_orig_dest.keys())[n] == 'DESTINO':
-                    block, dest_y = aux_cad_insere_bloco_borne(modelspace, dest_x, dest_y)
+                    block, dest_y = aux_cad_insere_bloco_borne(model_space, dest_x, dest_y)
                     key = 'NUM_BORNE'
                 aux_cad_preenche_campos_bloco(orig_dest[key], block)
     except Exception as e:
@@ -297,14 +342,11 @@ def aux_cad_insere_bloco_borne(modelspace, x, y):
         y -> Float que representa a coordenada y. (Float)
     Returns:
     """
-    try:
-        block_path = fr'C:\A1fer\htdocs\GERENCIAR_TIPICOS\DIAGRAMA DE INTERLIGACAO\NUM_BORNE.dwg'
-        insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (x, y, 0))
-        block_borne = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
-        sleep(0.5)
-        return block_borne, y - 4.0000
-    except Exception as e:
-        dicionario_erros[destino_atual].append(f'Problema ao inserir bloco do borne.\n Código erro: {e}')
+    insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (x, y, 0))
+    block_borne = modelspace.InsertBlock(insertion_point, way_bloco_num_borne_ref, 1.0, 1.0, 1.0, 0.0)
+    sleep(0.5)
+    return block_borne, y - 4.0000
+
 
 def aux_cad_insere_bloco_regua(modelspace, x, y):
     """
@@ -316,9 +358,8 @@ def aux_cad_insere_bloco_regua(modelspace, x, y):
     Returns:
      """
     try:
-        block_path = fr'C:\A1fer\htdocs\GERENCIAR_TIPICOS\DIAGRAMA DE INTERLIGACAO\REGUA.dwg'
         insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (x, y + 4, 0))
-        block = modelspace.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
+        block = modelspace.InsertBlock(insertion_point, way_bloco_regua_ref, 1.0, 1.0, 1.0, 0.0)
         sleep(0.5)
         return block
     except Exception as e:
@@ -326,13 +367,10 @@ def aux_cad_insere_bloco_regua(modelspace, x, y):
 
 def aux_cad_insere_bloco_logo(coordenada_x, coordenada_y, arquivo, modelspace, logo):
 
-    global dicionario_erros, destino_atual
-    try:
-        insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (coordenada_x, coordenada_y, 0.0))
-        modelspace.InsertBlock(insertion_point, arquivo, 1.0, 1.0, 1.0, 0.0)
-        sleep(0.5)
-    except Exception as e:
-        dicionario_erros[destino_atual].append(f'Problema ao inserir bloco da logo {logo}.\n Código erro: {e}')
+    insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (coordenada_x, coordenada_y, 0.0))
+    modelspace.InsertBlock(insertion_point, arquivo, 1.0, 1.0, 1.0, 0.0)
+    sleep(0.5)
+
 
 def aux_cad_gera_coordenadas(tipo, y_borne=0):
     """
@@ -358,32 +396,108 @@ def aux_cad_gera_coordenadas(tipo, y_borne=0):
 
 def inserir_nova_pagina(arquivo, path_to_copy, nome_arquivo, numero_pagina):
 
-    global dicionario_erros, destino_atual
+    # global dicionario_erros, destino_atual
     try:
-        copy_block(arquivo, f'{nome_arquivo} - F{numero_pagina}' + '.dwg', path_to_copy)
-    except Exception as e:
-        dicionario_erros[destino_atual].append(f'Não foi inserido índice e/ou capa.\n Código erro: {e}')
-
-def exportar_erros_para_txt(path):
-
-    global dicionario_erros
-
-    try:
-        with open(fr'{path}\ERROR.txt', 'w') as arquivo:
-            for chave, erros in dicionario_erros.items():
-                if erros:
-                    arquivo.write(f"*************** {chave} ***************\n")
-                    for i, erro in enumerate(erros):
-                        arquivo.write(f"{i+1}) {erro};\n")
-
-                    arquivo.write("\n")
+        copy_block(arquivo, f'{nome_arquivo} - F00{numero_pagina}' + '.dwg', path_to_copy)
     except Exception as e:
         print(e)
+        #dicionario_erros[destino_atual].append(f'Não foi inserido índice e/ou capa.\n Código erro: {e}')
 
-def clean_global_var():
 
-    global dicionario_erros, destino_atual
-    dicionario_erros = {}
-    destino_atual = ''
+def exportar_erros_para_txt(path_to_save, erros_dwg, log_error_dict):
+    path_to_save = path_to_save + r'\erros.txt'
+    if erros_dwg:
+        with open(path_to_save, 'w') as file:
+            # Seção 1: Erros de geração DWG
+            file.write("*** ERROS DE GERAÇÃO DWG ***\n\n")
+            for chave, lista_erros in erros_dwg.items():
+                file.write(f"{chave}:\n")
+                for erro in lista_erros:
+                    file.write(f"{erro}\n")
+                file.write("\n")
+
+        # Seção 2: Erros nos dicionários
+        if log_error_dict:
+            with open(path_to_save, 'a') as file:
+                file.write("\n*** ERROS NA COLETA DE DADOS ***\n\n")
+                for dicionario in log_error_dict:
+                    for chave, lista_erros in dicionario.items():
+                        file.write(f"{chave}:\n")
+                        if lista_erros:  # Caso existam erros na lista
+                            for erro in lista_erros:
+                                file.write(f"{erro}\n")
+                        else:
+                            file.write("CHAVE: VALOR: (...);\n")
+                        file.write("\n")  # Linha em branco entre as entradas
+
+def function_coordenada_acess(os_str, acess):
+    try:
+        os_od = TbOsProjeto.objects.get(tb_os_p_num=os_str).pk
+        id_acess_name = TbAcessoriosNamesStandard.objects.get(tb_ac_name_std=acess).tb_ac_name_id
+        qs_acessorios_names_os = TbAcessoriosNamesOs.objects.get(tb_ac_name_os_id_ac_name=id_acess_name,
+                                                                 tb_ac_name_os_id_os_p=os_od)
+
+        y_delta = qs_acessorios_names_os.tb_ac_name_os_altura
+    except Exception as e:
+        print(e)
+    return y_delta
+
+
+
+
+
+def function_adjustment_name_template(info_template, tag_destino, os_str):
+    """
+    Função que ajusta o nome dos templates...
+    """
+    name_adjustment = ''
+    type_equip = type_equip_eletric(tag_destino, os_str)
+
+    if type_equip in ['PN']:
+        if info_template == key_painel_stand_alone:
+            name_adjustment = tipo_retangulo_maior
+    else:
+        name_adjustment = ''
+
+    return  name_adjustment
+
+
+
+
+
+
+
+
+
+
+# **********************************************************************************************************************
+#                                           FUNÇÕES ATÓMICAS
+# **********************************************************************************************************************
+def type_equip_eletric(tag_equip, os_str):
+    """
+    Função atômica de pesquisa recorrente. Encontra o tipo de equipamento eletrico (origem ou destino)
+    tipos: MO, PN, CA, TR, BR ou PNA.
+    """
+    os_id = search_id_area_os(os_str)
+    return TbEquipEletric.objects.get(tb_eq_ele_tag=tag_equip, tb_eq_ele_id_os_p=os_id).tb_eq_ele_tipo
+
+def search_id_area_os(os_str, str_area=''):
+    """
+    Função atômica de pesquisa recorrente. Função que encontra o id da ordem de serviço e/ou da área.
+    """
+    id_os = TbOsProjeto.objects.get(tb_os_p_num=os_str).tb_os_p_id
+    if str_area:
+        return id_os, TbArea.objects.filter(tb_area_nome=str_area, tb_area_id_os_p=id_os).first().tb_area_id
+    else:
+        return id_os
+
+
+
+
+
+
+
+
+
 
 

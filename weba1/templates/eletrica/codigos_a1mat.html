@@ -19,7 +19,7 @@
 <div class="text-justify m-3">
     <button type="button" style="z-index: 1" class="btn btn-primary btn-warning position-absolute" onclick="window.location.replace(window.location.origin + '/app/eletrica/a1pro')">Voltar</button>
 </div>
-
+{% include './ModalLoadCelery.html' %}
 <!-------------------- Início Container -------------------->
 <div class="container mt-5">
     <!------------------ Cabeçalho da ferramenta de Típicos Força e controle ------------------>
@@ -75,8 +75,8 @@
 
                                                     <div class="form-group">
                                                         <div class="form-check mb-4 pl-0">
-                                                            <input type="checkbox" name="atribuir" value="True" id="atributo">
-                                                            <label class="form-check-label" for="atributo">Atribuir à todas funções</label>
+                                                            <input type="checkbox" name="atribuir" value="True" id="atribui_todas_funcoes">
+                                                            <label class="form-check-label" for="atribui_todas_funcoes">Atribuir à todas funções</label>
                                                         </div>
                                                     </div>
 
@@ -133,9 +133,9 @@
                                             <div class="form-group col-sm-12 col-lg-4">
                                                 <div class="d-flex flex-column border rounded p-3 bg-white h-100">
                                                     <h6 class="font-weight-bold text-center">Ações</h6>
-                                                    <a class="btn btn-success text-white mb-2" href="/app/eletrica/a1pro/download_template_cod_a1mat/">
+                                                    <button type="button" class="btn btn-success text-white mb-2" onclick="clickBtnExportTemplate()">
                                                        <i class="fa-regular fa-file-excel pr-2"></i>Template Excel
-                                                    </a>
+                                                    </button>
                                                     <label class="btn btn-info text-white">
                                                         <input accept=".xlsx" class="hidden" type="file" id="arquivo_import_xlsx" onchange="PercorreArquivoCod()"/>
                                                         <i class="fa-solid fa-file-import"></i>
@@ -222,18 +222,19 @@
                                                 <div class="border rounded p-3 h-100 bg-white">
                                                     <div class="form-inline">
                                                         <div class="form-group mb-2 w-100">
-                                                            <label><b>TIPO CURTO</b>-- Para seção <=</label>
-                                                            <select onclick="fillCodeTerminal(this)" class="form-control text-center flex-grow-1 ml-2" id="tipo_curto_secao">
-                                                                <option id="0">--</option>
-                                                                {% for key, value in Secao.items %}
-                                                                    <option id="{{ key }}">{{ value }}</option>
-                                                                {% endfor %}
-                                                            </select>
+                                                            <label for="tipo_curto_secao"><b>TIPO CURTO</b>-- Para seção <=</label>
+                                                            <input  class="form-control flex-grow-1 ml-2 col-4" id="tipo_curto_secao" value="{{Terminal.secao}}">
+<!--                                                            <select onclick="fillCodeTerminal(this)">-->
+<!--                                                                <option id="0">&#45;&#45;</option>-->
+<!--                                                                {% for key, value in Secao.items %}-->
+<!--                                                                    <option id="{{ key }}">{{ value }}</option>-->
+<!--                                                                {% endfor %}-->
+<!--                                                            </select>-->
                                                             <div class="invalid-feedback text-right">
                                                                 Selecione a seção!
                                                             </div>
                                                         </div>
-                                                        <input placeholder="9 caracteres" type="text" maxlength="9" onkeyup="ValidLenght(this.id, 9)" class="form-control flex-grow-1" id="tipo_curto">
+                                                        <input placeholder="9 caracteres" type="text" maxlength="9" onkeyup="ValidLenght(this.id, 9)" class="form-control flex-grow-1" id="tipo_curto" value="{{Terminal.cod_tipo_curto}}">
                                                         <div class="invalid-feedback">
                                                             Insira 9 caracteres!
                                                         </div>
@@ -241,7 +242,7 @@
 
                                                     <div class="form-group">
                                                         <label class="font-weight-bold">TIPO LONGO</label>
-                                                        <input placeholder="9 caracteres" type="text" maxlength="9" onkeyup="ValidLenght(this.id, 9)" class="form-control" id="tipo_longo">
+                                                        <input placeholder="9 caracteres" type="text" maxlength="9" onkeyup="ValidLenght(this.id, 9)" class="form-control" id="tipo_longo" value="{{Terminal.cod_tipo_longo}}">
                                                         <div class="invalid-feedback">
                                                             Insira 9 caracteres!
                                                         </div>
@@ -382,24 +383,22 @@
 
     // --------------------- Função valida código com base na seção ---------------------//
     function adjustCodeTerminal() {
-        let item = document.getElementById('tipo_curto_secao');
+        let item = document.getElementById('tipo_curto_secao').value;
         let tipo_curto = document.getElementById('tipo_curto');
         let tipo_longo = document.getElementById('tipo_longo');
 
-        if (item.selectedOptions[0].id === "0") {
-            item.classList.add('is-invalid');
-        } else {
-            tipo_curto = validaInput(tipo_curto);
-            tipo_longo = validaInput(tipo_longo);
-            item.classList.remove('is-invalid');
+        tipo_curto = validaInput(tipo_curto);
+        tipo_longo = validaInput(tipo_longo);
 
-            if (tipo_curto && tipo_longo) {
-                SalvaTerminais()
-            } else {
-                // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
-                swalAlert(false, 'Preencha todos campos para continuar!', 'error', false);
-            }
+        if (tipo_curto && tipo_longo) {
+            tipo_curto = document.getElementById('tipo_curto').value;
+            tipo_longo = document.getElementById('tipo_longo').value;
+            SalvaTerminais(item, tipo_curto, tipo_longo)
+        } else {
+            // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+            swalAlert(false, 'Preencha todos campos para continuar!', 'error', false);
         }
+
     }
 
     function validaInput(inputElement) {
@@ -450,7 +449,7 @@
         form.append('CodA1mat', file)
 
         $.ajax({
-            url: "/app/eletrica/a1pro/download_template_cod_a1mat/",
+            url: "/app/eletrica/a1pro/template_cod_a1mat/",
             type: "POST",
             headers:{'X-CSRFToken': csrftoken},
             dataType:"json",
@@ -579,6 +578,7 @@
 
     // --------------------- Função trata input de códigos de cabos de alimentação ---------------------//
     function SalvaCodigoCabos(){
+        let atribui_funcs_check = document.getElementById("atribui_todas_funcoes").checked ? 1: 0
         let funcao = document.getElementById('funcao_os').selectedOptions[0].id
         let unipolar = document.getElementById('cabo_unipolar').value;
         let bipolar = document.getElementById('cabo_bipolar').value;
@@ -609,6 +609,7 @@
                 'cabo_tetrapolar': tetrapolar,
                 'cabo_pentapolar': pentapolar,
                 'cabo_shield': shield,
+                'atribui_funcs_check': atribui_funcs_check,
             }
              POSTCodAlimentacao(data_dict)
         }else {
@@ -802,41 +803,28 @@
         }
     }
 
-    function SalvaTerminais(){
-        let tipo_curto_sec = document.getElementById('tipo_curto_secao')
-        let list_inputs = ['tipo_curto','tipo_longo']
+    function SalvaTerminais(value, code_tipo_curto, code_tipo_longo){
+        let list_inputs = {'secao': value, 'tipo_curto': code_tipo_curto,'tipo_longo': code_tipo_longo}
         let data_dict = {}
-        for (let i in list_inputs){
-            let item = document.getElementById(list_inputs[i])
-            data_dict[list_inputs[i]] = item.value
-        }
-        if (tipo_curto_sec.selectedOptions[0].value === '--'){
-            tipo_curto_sec.classList.add('is-invalid')
-        } else {
-            if (tipo_curto_sec.classList.contains('is-invalid')) {
-                tipo_curto_sec.classList.remove('is-invalid')
-            }
-            data_dict['secao'] = tipo_curto_sec.selectedOptions[0].id
-            if (Object.keys(data_dict).length > 1){
-                 $.ajax({
-                    url:"/app/eletrica/a1pro/CadastraTerminais/",
-                    type: "POST",
-                    headers: {'X-CSRFToken': csrftoken},
-                    dataType:"json",
-                    data:{ 'SalvaTerminais': JSON.stringify(data_dict)},
-                    success: function(data){
-                        let chave = Object.keys(data)[0];
-                        let valor = data[chave];
+        console.log(list_inputs)
+         $.ajax({
+            url:"/app/eletrica/a1pro/CadastraTerminais/",
+            type: "POST",
+            headers: {'X-CSRFToken': csrftoken},
+            dataType:"json",
+            data:{ 'SalvaTerminais': JSON.stringify(list_inputs)},
+            success: function(data){
+                let chave = Object.keys(data)[0];
+                let valor = data[chave];
 
-                        // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
-                        swalAlert(false, valor, chave, false);
-                    },
-                    failure: function (){
-                        alert('Algo deu errado ao cadastrar cabos de sinais e acessórios.')
-                    }
-                });
+                // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                swalAlert(false, valor, chave, false);
+            },
+            failure: function (){
+                alert('Algo deu errado ao cadastrar cabos de sinais e acessórios.')
             }
-        }
+        });
+
 
     }
 
@@ -855,6 +843,54 @@
         $('div.swal-footer').addClass('d-flex justify-content-center')
     }
 
+    function clickBtnExportTemplate(){
+        $.ajax({
+            url: "/app/eletrica/a1pro/template_cod_a1mat/",
+            type: "GET",
+            dataType:"json",
+            data:{},
+            success: function(data){
+                $('#modal_load_celery').modal('show')
+                InitProgressCodsA1Mat(data['task_id'])
+            },
+            failure: function () {
+                alert('Deu algum bololo')
+            }
+        });
+    }
+
+    function HideModalLoadCelery(){
+        $('#modal_load_celery').modal('hide')
+    }
+
+    function InitProgressCodsA1Mat(task_id){
+        var progressUrl = `/celery-progress/${task_id}/`
+        CeleryProgressBar.initProgressBar(progressUrl, {
+              onSuccess: customSucess,
+              onError: customError,
+              onProgress: customProgress,
+            })
+
+            function customSucess(progressBarElement, progressBarMessageElement, result){
+                progressBarElement.style.backgroundColor = '#76ce60';
+                HideModalLoadCelery()
+                window.open('/app/eletrica/a1pro/download_template_cod_a1mat/' + task_id + '/', '_self')
+            }
+
+            function customError(progressBarElement, progressBarMessageElement, excMessage){
+                progressBarElement.style.backgroundColor = '#dc4f63';
+                progressBarMessageElement.innerHTML = "Houve um erro inesperado. Entre em contato com o SEA e informe o número da tarefa: "
+                + progressUrl;
+                setTimeout(HideModalLoadCelery, 8000)
+            }
+
+            function customProgress(progressBarElement, progressBarMessageElement, progress){
+                progressBarElement.style.backgroundColor = '#68a9ef';
+                progressBarElement.style.width = progress.percent + "%";
+                var description = progress.description || "";
+                progressBarMessageElement.innerHTML = description
+            }
+    }
     // --------------------- Clase para receber respostas do celery ---------------------//
     let CeleryCustomProgressBar = (function () {
     function onSuccessDefault(progressBarElement, progressBarMessageElement, result) {
