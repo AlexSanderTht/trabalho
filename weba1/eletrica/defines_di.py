@@ -12,8 +12,11 @@ way_dwg_template = 'C:\\A1Fer\\htdocs\\GERENCIAR_TIPICOS\\DIAGRAMA DE INTERLIGAC
 
 # NOMES TEMPLATES:
 # — > Tipos templates. Deve ser ajustado conforme a necessidade.
-tipo_retangulo_menor = 'PAINEL_AUX'
-tipo_retangulo_maior = 'PAINEL'
+tipo_temp_retangulo_menor = 'PAINEL_AUX'
+tipo_temp_retangulo_maior = 'PAINEL'
+tipo_temp_motor_dol = 'MOTOR_DOL'
+tipo_temp_motor_vfd = 'MOTOR_VFD'
+
 # — > Chaves definidas na geração.
 key_painel_stand_alone = 'PAINEL_INVERSOR'
 key_motor_dol = 'MOTOR_DOL'

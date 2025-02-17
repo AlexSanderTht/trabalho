@@ -84,7 +84,7 @@ def function_generate_dict_painel(os_str, area_str, tag_painel_origem, dict_cabe
     for painel_destiny in list_paineis_destiny:
 
         tipo_pn = function_search_tipo_painel(painel_destiny, search_id_area_os(os_str))
-        dict_info.update({painel_destiny: function_info_cabos(tipo_pn, painel_destiny, tag_painel_origem, os_id, major_rev)})
+        dict_info.update({painel_destiny: function_info_cabos(tipo_pn, painel_destiny, tag_painel_origem, os_id, major_rev, area_id)})
         dict_info[painel_destiny].update(aux_gera_dicionario_bornes(os_id, tag_painel_origem, painel_destiny))
         dict_info[painel_destiny].update(aux_gera_dicionario_painel_carga_e_alimentador(os_id, major_rev, tag_painel_origem, painel_destiny, 'ALIMENTAÇÃO DE PAINÉIS'))
         dict_cabecalho_resul, num_folha = aux_gera_dicionario_cabecalho(dict_cabecalho, num_folha)
@@ -118,9 +118,9 @@ def function_generate_dict_motor(os_str, area_str, tag_painel_origem, dict_cabec
 
         for motores_destiny in list_motores_destiny:
             dict_info[motores_destiny] = {}
-            resposta = aux_gera_dicionario_tipo_partida(os_id, motores_destiny, major_rev)
+            resposta = aux_gera_dicionario_tipo_partida(os_id, motores_destiny, major_rev, tag_painel_origem, area_id)
             if resposta is not None:
-                dict_info[motores_destiny].update(aux_gera_dicionario_tipo_partida(os_id, motores_destiny, major_rev))
+                dict_info[motores_destiny].update(aux_gera_dicionario_tipo_partida(os_id, motores_destiny, major_rev, tag_painel_origem, area_id))
             else:
                 continue
 
@@ -166,8 +166,7 @@ def function_painel_with_trafo(os_str, area_str, tag_painel_origem, dict_cabecal
             dict_aux[tag_painel_destino]['TRAFO_PAINEL'].update(aux_formacao_motor(os_id, tag_painel_destino, maior_rev, 'ALIMENTAÇÃO DE PAINÉIS'))
             dict_aux[tag_painel_destino]['TRAFO_PAINEL'].update(aux_formacao_motor(os_id, tag_trafo, maior_rev, 'ATERRAMENTO'))
             dict_aux[tag_painel_destino]['PAINEL_AUX'].update(aux_formacao_motor(os_id, tag_trafo, maior_rev, 'ALIMENTAÇÃO DE TRANSFORMADORES'))
-            dict_aux[tag_painel_destino]['PAINEL_AUX'].update({'LIGACAO_OS': function_search_funcao_dest_os(tag_painel_destino, os_id, area_id)})
-
+            dict_aux[tag_painel_destino]['PAINEL_AUX'].update({'LIGACAO_OS': function_search_funcao_dest_os(tag_painel_origem, tag_painel_destino, os_id, area_id)})
             dict_aux[tag_painel_destino]['TRAFO_PAINEL'].update(aux_formacao_motor(os_id, tag_painel_destino, maior_rev, 'ATERRAMENTO'))
             dict_aux[tag_painel_destino]['PAINEL_AUX'].update(aux_gera_dicionario_painel_trafo_aux(os_id, tag_trafo, tag_painel_destino))
             dict_aux[tag_painel_destino].update(aux_gera_dicionario_painel_origem_tensao_rebaixada(os_id, tag_painel_origem, tag_trafo, 'ALIMENTAÇÃO DE TRANSFORMADORES', maior_rev))
@@ -198,7 +197,7 @@ def function_generate_load_destiny_with_filter(os_str, area_str, tag_painel_orig
     list_paineis_destiny = filter_type_equip_eletric(os_id, list_destiny, generate_filter)
     return list_paineis_destiny
 
-def function_info_cabos(tipo_pn, painel_destiny, tag_painel_origem, os_id, major_rev):
+def function_info_cabos(tipo_pn, painel_destiny, tag_painel_origem, os_id, major_rev, area_id):
     """
     REVISAR ESSA FUNÇÃO NO FUTURO.
     """
@@ -207,19 +206,19 @@ def function_info_cabos(tipo_pn, painel_destiny, tag_painel_origem, os_id, major
         lista_funcoes = funcao_busca_todas_funcoes_equipamento(tag_painel_origem, painel_destiny, os_id)
 
         for funcao in lista_funcoes:
-            dict_info_cabos.update(aux_gera_dicionario_pinel_inversor(os_id, major_rev, tag_painel_origem, painel_destiny, funcao))
+            dict_info_cabos.update(aux_gera_dicionario_pinel_inversor(os_id, major_rev, tag_painel_origem, painel_destiny, funcao, area_id))
 
     if tipo_pn == 'painel-padrao':
         lista_funcoes = funcao_busca_todas_funcoes_equipamento(tag_painel_origem, painel_destiny, os_id)
 
         for funcao in lista_funcoes:
-            dict_info_cabos.update(aux_gera_dicionario_painel(os_id, major_rev, tag_painel_origem, painel_destiny, funcao))
+            dict_info_cabos.update(aux_gera_dicionario_painel(os_id, major_rev, tag_painel_origem, painel_destiny, funcao, area_id))
 
     if tipo_pn == 'painel-aux':
         lista_funcoes = funcao_busca_todas_funcoes_equipamento(tag_painel_origem, painel_destiny, os_id)
 
         for funcao in lista_funcoes:
-            dict_info_cabos.update(aux_gera_dicionario_painel_aux(os_id, major_rev, tag_painel_origem, painel_destiny, funcao))
+            dict_info_cabos.update(aux_gera_dicionario_painel_aux(os_id, major_rev, tag_painel_origem, painel_destiny, funcao, area_id))
 
     return dict_info_cabos
 
@@ -227,8 +226,8 @@ def aux_gera_dicionario_acessorios(os_id, tag_motor, area_id, maior_rev):
     """
     Função que gera dicionário de acessórios do tag_motor.
     Args:
-          os_id -> Inteiro/primary_key da ordem de serviço. (Int)
-          tag_motor -> String do código do motor. (String)
+          os_id → Inteiro/primary_key da ordem de serviço. (Int)
+          tag_motor → String do código do motor. (String)
           Inteiro que representa tipo de área (sala elétrica, de maquinas, etc). (Inteiro)
     Returns:
         dict_acessorios -> Dicionário com todos os acessórios e suas especificações. (Dicionário)
@@ -339,7 +338,7 @@ def aux_gera_dicionario_bornes(os_id, tag_origem, tag_destino):
         bornes.append(resultado)
     return {'BORNES': bornes}
 
-def aux_gera_dicionario_tipo_partida(os_id, tag_motor, maior_rev):
+def aux_gera_dicionario_tipo_partida(os_id, tag_motor, maior_rev, tag_painel_origem, area_id):
     """
     """
     try:
@@ -379,7 +378,7 @@ def aux_gera_dicionario_tipo_partida(os_id, tag_motor, maior_rev):
         #tipos_destino = aux_tipo_destino_verificacao(os_id, tag_motor, '')
         #for tipo_dest in tipos_destino:
         dict_tipo_partida[equip_partida].update(aux_formacao_motor(os_id, tag_motor, maior_rev, 'ALIMENTAÇÃO MOTORES'))
-        ligacao_os = function_search_funcao_dest_os(tag_motor, os_id)
+        ligacao_os = function_search_funcao_dest_os(tag_painel_origem, tag_motor, os_id, area_id)  # tag_painel_origem, motor_tag, os, area_id=0)
         dict_tipo_partida[equip_partida].update({'LIGACAO_OS': ligacao_os})
         return dict_tipo_partida
     except Exception as e:
@@ -453,7 +452,7 @@ def aux_gera_dicionario_painel_alimentador(os_id, area_id, rev_lc_origem, tag_de
                                                       'COL&GAV': qs_rev_lc.tb_rev_lc_cub_gav_orig}}
     return dict_painel_alimentador
 
-def aux_gera_dicionario_pinel_inversor(os_id, maior_rev, tag_painel_origem, tag_painel, tipo_destino):
+def aux_gera_dicionario_pinel_inversor(os_id, maior_rev, tag_painel_origem, tag_painel, tipo_destino, area_id):
     try:
         if tipo_destino == 'ALIMENTAÇÃO SIST. AUXILIARES':
             tipo_cabo = 'SINAL_PAINEL_INVERSOR'
@@ -475,11 +474,13 @@ def aux_gera_dicionario_pinel_inversor(os_id, maior_rev, tag_painel_origem, tag_
 
         dict_painel_inversor[tipo_cabo].update(aux_formacao_painel(os_id, tag_painel_origem, tag_painel, maior_rev, tipo_destino))
 
+        dict_painel_inversor[tipo_cabo].update({'LIGACAO_OS': function_search_funcao_dest_os(tag_painel_origem, tag_painel, os_id, area_id)})
+
         return dict_painel_inversor
     except Exception as e:
         print(e)
 
-def aux_gera_dicionario_painel_aux(os_id, maior_rev, tag_painel_origem, tag_painel, tipo_destino):
+def aux_gera_dicionario_painel_aux(os_id, maior_rev, tag_painel_origem, tag_painel, tipo_destino, area_id):
 
     try:
         dict_painel_inversor = {'PAINEL_AUX': {}}
@@ -494,7 +495,7 @@ def aux_gera_dicionario_painel_aux(os_id, maior_rev, tag_painel_origem, tag_pain
             dict_painel_inversor['PAINEL_AUX'].update({f'FASE_{i + 1}': fase})
 
         dict_painel_inversor['PAINEL_AUX'].update(aux_formacao_painel(os_id, tag_painel_origem, tag_painel, maior_rev, tipo_destino))
-
+        dict_painel_inversor['PAINEL_AUX'].update({'LIGACAO_OS': function_search_funcao_dest_os(tag_painel_origem, tag_painel, os_id, area_id)})
         return dict_painel_inversor
     except Exception as e:
         print(e)
@@ -618,7 +619,7 @@ def aux_gera_dicionario_orig_pns_feeder(lista_aux, ccm, maior_rev, os_id):
 
     return dict_feeder_orig, lista_aux
 
-def aux_gera_dicionario_painel(os_id, maior_rev, tag_painel_origem, tag_painel, tipo_destino):
+def aux_gera_dicionario_painel(os_id, maior_rev, tag_painel_origem, tag_painel, tipo_destino, area_id):
     """
     QUESTÃO EM ABERTO!!!!!!!!!!!!!!!!!!
     Como as fases vão ficar guardadas?
@@ -643,6 +644,7 @@ def aux_gera_dicionario_painel(os_id, maior_rev, tag_painel_origem, tag_painel, 
 
         dict_painel_inversor[tipo_cabo].update(aux_formacao_painel(os_id, tag_painel_origem, tag_painel, maior_rev, tipo_destino))
 
+        dict_painel_inversor[tipo_cabo].update({'LIGACAO_OS': function_search_funcao_dest_os(tag_painel_origem, tag_painel, os_id, area_id)})
         return dict_painel_inversor
     except Exception as e:
         print(e)
@@ -1106,7 +1108,7 @@ def function_search_tipo_painel(tag_painel, os_id):
         → PAINEL PADRÃO.
 
     Returns:
-        tipo_painel: Strig que define o tipo de painel. Define a chafe do dicionário que contem os valores dos atributos
+        tipo_painel: Strig que define o tipo de painel. Define a chave do dicionário que contem os valores dos atributos
         do bloco no dwg. (STRING)
 
     Obs:
@@ -1134,64 +1136,6 @@ def function_search_tipo_painel(tag_painel, os_id):
         return tipo_painel
     except Exception as e:
         print(e)
-
-
-
-def busca_eqp_alim(tag_ccm, id_os):
-    id_eqp=TbEquipEletric.objects.get(tb_eq_ele_tag=tag_ccm, tb_eq_ele_id_os_p=id_os).pk
-    lista_alimentadores = [celula.pk for celula in TbFuncaoGeral.objects.filter(tb_fg_tipo='ALIMENTACAO')]
-    lista_alimentadores = [celula.pk for celula in TbFuncaoOs.objects.filter(tb_fos_id_fg__in=lista_alimentadores, tb_fos_id_os=id_os)]
-    lista_origem = [celula.tb_lig_id_dest_eq_ele.tb_eq_ele_tag for celula in TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=id_eqp, tb_lig_id_fos__in=lista_alimentadores)]
-    lista_origem = list(set(lista_origem))
-    for origem in lista_origem:
-        tipo_eqp = TbEquipEletric.objects.get(tb_eq_ele_id_os_p=id_os, tb_eq_ele_tag=origem).tb_eq_ele_tipo
-        if tipo_eqp == 'TR':
-            resultado = origem
-            break
-        origem2 = origem
-        for _ in range(3):
-            id_eqp = TbEquipEletric.objects.get(tb_eq_ele_id_os_p=id_os, tb_eq_ele_tag=origem2).pk
-
-            lista_origem2 = [celula.tb_lig_id_dest_eq_ele.tb_eq_ele_tag for celula in TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=id_eqp)]
-            lista_origem2 = list(set(lista_origem2))
-
-            for origem2 in lista_origem2:
-                tipo_eqp = TbEquipEletric.objects.get(tb_eq_ele_id_os_p=id_os, tb_eq_ele_tag=origem2).tb_eq_ele_tipo
-                if tipo_eqp == 'TR':
-                    resultado = origem
-                    break
-
-
-
-
-
-        ###################################################################################################
-        ###################################################################################################
-        ###################################################################################################
-        #id_eqp = TbEquipEletric.objects.get(tb_eq_ele_id_os_p=id_os, tb_eq_ele_tag=origem2).pk
-
-        #lista_origem2 = [celula.tb_lig_id_dest_eq_ele.tb_eq_ele_tag for celula in TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=id_eqp)]
-        #lista_origem2 = list(set(lista_origem2))
-
-        #for origem2 in lista_origem2:
-        #    tipo_eqp = TbEquipEletric.objects.get(tb_eq_ele_id_os_p=id_os, tb_eq_ele_tag=origem2).tb_eq_ele_tipo
-        #    if tipo_eqp == 'TR':
-        #        resultado = origem
-        #        break
-        ###################################################################################################
-        ###################################################################################################
-        ###################################################################################################
-        #id_eqp = TbEquipEletric.objects.get(tb_eq_ele_id_os_p=id_os, tb_eq_ele_tag=origem).pk
-
-        #lista_origem2 = [celula.tb_lig_id_dest_eq_ele.tb_eq_ele_tag for celula in TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=id_eqp)]
-        #lista_origem2 = list(set(lista_origem2))
-
-        #for origem2 in lista_origem2:
-        #    tipo_eqp = TbEquipEletric.objects.get(tb_eq_ele_id_os_p=id_os, tb_eq_ele_tag=origem2).tb_eq_ele_tipo
-       #     if tipo_eqp == 'TR':
-       #         resultado = origem
-       #         break
-    return resultado
 
 def encontra_aux_trafo(ccm, origem, id_os):
     id_eqp_ccm = TbEquipEletric.objects.get(tb_eq_ele_tag=ccm, tb_eq_ele_id_os_p=id_os).pk
@@ -1227,72 +1171,6 @@ def encontra_aux_trafo_lista_cabos(ccm, origem, id_os):
     destinos_ccm = [celula.tb_eq_ele_tag for celula in QsetAuxTrafo]
     return destinos_ccm
 
-def encontra_origem(tag_ccm, id_os):
-    id_eqp = TbEquipEletric.objects.get(tb_eq_ele_tag=tag_ccm, tb_eq_ele_id_os_p=id_os).pk
-    id_tipo_cabo = TbTipoCaboFuncao.objects.get(tb_tc_f_sigla='PNN').pk
-    lista_alimentadores = [celula.pk for celula in TbFuncaoGeral.objects.filter(tb_fg_tipo='ALIMENTACAO', tb_fg_id_tc=id_tipo_cabo)]
-
-    lista_alimentadores = [celula.pk for celula in
-                           TbFuncaoOs.objects.filter(tb_fos_id_fg__in=lista_alimentadores, tb_fos_id_os=id_os)]
-    lista_origem = [celula.tb_lig_id_dest_eq_ele.tb_eq_ele_tag for celula in
-                    TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=id_eqp, tb_lig_id_fos__in=lista_alimentadores)]
-    lista_origem = list(set(lista_origem))
-    if len(lista_origem) == 1:
-        origem = lista_origem[0]
-    else:
-        return
-    tipo=TbEquipEletric.objects.get(tb_eq_ele_tag=origem, tb_eq_ele_id_os_p=id_os).tb_eq_ele_tipo
-    if tipo == 'PN' or tipo == 'TR':
-        return origem
-    else:
-        id_eqp=TbEquipEletric.objects.get(tb_eq_ele_tag=origem).pk
-        lista_origem = [celula.tb_lig_id_dest_eq_ele.tb_eq_ele_tag for celula in
-                        TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=id_eqp, tb_lig_id_fos__in=lista_alimentadores)]
-        if len(lista_origem) == 1:
-            origem = lista_origem[0]
-            return origem
-        else:
-            return
-
-def encontra_destino(tag_eqp, id_os):
-    id_eqp = TbEquipEletric.objects.get(tb_eq_ele_tag=tag_eqp, tb_eq_ele_id_os_p=id_os).pk
-    lista_destino = [celula.tb_lig_id_orig_eq_ele.tb_eq_ele_tag for celula in
-                    TbLigacao.objects.filter(tb_lig_id_dest_eq_ele=id_eqp)]
-    lista_destino = list(set(lista_destino))
-    if len(lista_destino) == 1:
-        destino = lista_destino[0]
-    else:
-        return
-    tipo = TbEquipEletric.objects.get(tb_eq_ele_tag=destino).tb_eq_ele_tipo
-    if tipo == 'PN':
-        return destino
-    else:
-        id_eqp = TbEquipEletric.objects.get(tb_eq_ele_tag=destino).pk
-        lista_destino = [celula.tb_lig_id_dest_eq_ele.tb_eq_ele_tag for celula in
-                        TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=id_eqp, tb_lig_id_fos__in=lista_alimentadores)]
-        if len(lista_destino) == 1:
-            origem = lista_destino[0]
-            return origem
-        else:
-            return
-
-def verifica_existencia_barramento(origem, rev_lc_origem, os_id):
-    id_origem=TbEquipEletric.objects.get(tb_eq_ele_tag=origem, tb_eq_ele_id_os_p=os_id).pk
-    lista_destino = [celula.tb_lig_id_orig_eq_ele.tb_eq_ele_tag for celula in TbLigacao.objects.filter(tb_lig_id_dest_eq_ele=id_origem)]
-    for tag in lista_destino:
-        if tag == rev_lc_origem:
-            return False
-        try:
-            tipo_device=TbEquipEletric.objects.get(tb_eq_ele_tag=tag).tb_eq_ele_tipo
-        except:
-            pass
-        if tipo_device == 'BR':
-            return True
-    return False
-
-def encontra_tipo_origem(origem, os_id):
-    tipo_origem = TbEquipEletric.objects.get(tb_eq_ele_tag=origem, tb_eq_ele_id_os_p=os_id).tb_eq_ele_tipo
-    return tipo_origem
 
 def encontra_revisao(rev_lc_origem, os_id, area_id):
     maior_rev = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_os=os_id, tb_rev_lc_id_area=area_id, tb_rev_lc_destino=rev_lc_origem
@@ -1337,49 +1215,6 @@ def ordenar_lista_e_mover_vd(lista_textos):
     return nova_lista
 
 
-def tag_interligacao_equipamentos(os_id, tag_origem, tag_destino, maior_rev, tipo_destino):
-    """
-    """
-
-    id_eqp_origem = TbEquipEletric.objects.get(tb_eq_ele_tag=tag_origem, tb_eq_ele_id_os_p=os_id).pk
-    id_eqp_destino = TbEquipEletric.objects.get(tb_eq_ele_tag=tag_destino, tb_eq_ele_id_os_p=os_id).pk
-    ids_ligacoes = [celula.pk for celula in TbLigacao.objects.filter(tb_lig_id_dest_eq_ele = id_eqp_origem, tb_lig_id_orig_eq_ele = id_eqp_destino)]
-    ids_lista_cabo = [celula.pk for celula in TbListaCabos.objects.filter(tb_lista_cabos_id_lig__in=ids_ligacoes)]
-    QsetInfosCabo = TbListaCabosTags.objects.filter(tb_lc_tags_id_lc__in=ids_lista_cabo)
-    dict_formacao = {}
-    for i, RegistroCabo in enumerate(QsetInfosCabo):
-        tag_cabo = RegistroCabo.tb_lc_tags_tag_cabo
-        formacao = RegistroCabo.tb_lc_tags_form_cabo
-        secao = str(RegistroCabo.tb_lc_tags_sec_calc)
-
-
-
-        if secao[-2:] == ',0':
-            secao = secao[:-2]
-
-        if formacao[-2:] == 'sh':
-            info = f'{tag_cabo} - {formacao[:3]} ({formacao[4]} x {secao}) {formacao[-4:]} mm²'
-        else:
-            info = f'{tag_cabo} - {formacao[:3]} ({formacao[-1:]} x {secao}) mm²'
-
-        dict_formacao.update({f'TAG_CABO_FORMACAO_{i + 1}': info})
-    id_eqp = TbEquipEletric.objects.get(tb_eq_ele_tag=tag_destino, tb_eq_ele_id_os_p=os_id).pk
-    id_tipo_funcao_cabo = TbTipoCaboFuncao.objects.get(tb_tc_f_nome=tipo_destino).pk
-    ids_funcao_geral = [celula.pk for celula in TbFuncaoGeral.objects.filter(tb_fg_id_tc=id_tipo_funcao_cabo)]
-    ids_funcao_os = [celula.pk for celula in
-                     TbFuncaoOs.objects.filter(tb_fos_id_fg__in=ids_funcao_geral, tb_fos_id_os=os_id)]
-    lista_funcao_os = [celula.tb_lig_id_fos.pk for celula in
-                       TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=id_eqp, tb_lig_id_fos__in=ids_funcao_os)]
-    lista_cabo_cor = [[celula.tb_dim_borne_cor, celula.tb_dim_borne_nome] for celula in
-                      TbDiagramaInterligacaoBorne.objects.filter(tb_dim_borne_funcao__in=lista_funcao_os, tb_dim_borne_tipo='ORIGEM')]
-    for i, cor_cabo in enumerate(lista_cabo_cor):
-        # COR DOS CABOS:
-        dict_formacao.update({f'CARGA_VEIA{i + 1}': cor_cabo[0]})
-        dict_formacao.update({f'ALIM_VEIA{i + 1}': cor_cabo[0]})
-        dict_formacao.update({f'FASE{i + 1}': cor_cabo[1]})
-        dict_formacao.update({f'FASE{i + 1}{i + 1}': cor_cabo[1]})
-    return dict_formacao
-
 def aux_gera_dicionario_painel_origem_tensao_rebaixada(os_id, tag_ccm, tag_trafo, tipo_destino, maior_rev):
     qs_rev_lc = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino=tag_trafo,
                                                    tb_rev_lc_origem=tag_ccm,
@@ -1414,35 +1249,6 @@ def aux_gera_dicionario_painel_trafo_aux(os_id, tag_trafo, tag_painel_destino):
 
     dict_trafo = {'TAG_CARGA': tag_trafo, 'POTENCIA_CARGA': tensao_primario, 'TENSAO_CARGA': tensao_carga, 'CORRENTE_CARGA': corrente_carga}
     return dict_trafo
-
-def aux_gera_cabo_aterramento_trafo(os_id, tag_trafo, tipo_destino, maior_rev):
-    qs_revisao_lista_cabos_info = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino=tag_trafo,
-                                                                     tb_rev_lc_nome_aba=tipo_destino,
-                                                                     tb_rev_lc_id_os=os_id,
-                                                                     tb_rev_lc_rev=maior_rev
-                                                                     )
-    dict_formacao = {}
-    lista_tag_cabo = [celula.tb_rev_lc_circuito for celula in qs_revisao_lista_cabos_info]
-    for i, tag_cabo in enumerate(lista_tag_cabo):
-
-        # FORMAÇÃO, TAG CABO E SEÇÃO:
-        formacao = TbRevisaoListaCabos.objects.get(tb_rev_lc_destino=tag_motor,
-                                                   tb_rev_lc_circuito=tag_cabo,
-                                                   tb_rev_lc_rev=maior_rev).tb_rev_lc_formacao
-
-        secao = TbRevisaoListaCabos.objects.get(tb_rev_lc_destino=tag_motor,
-                                                tb_rev_lc_circuito=tag_cabo,
-                                                tb_rev_lc_rev=maior_rev).tb_rev_lc_secao
-
-        if secao[-2:] == ',0':
-            secao = secao[:-2]
-
-        if formacao[-2:] == 'sh':
-            info = f'{tag_cabo} - {formacao[:3]} ({formacao[4]} x {secao}) {formacao[-4:]} mm²'
-        else:
-            info = f'{tag_cabo} - {formacao[:3]} ({formacao[-1:]} x {secao}) mm²'
-
-        dict_formacao.update({f'TAG_CABO_FORMACAO_{i + 1}': info})
 
 def funcao_confere_aplicacoes(os_id, area_id):
     ##### REVISAO LISTA CABOS
@@ -2378,7 +2184,7 @@ def function_save_dir_os_dwg(file_dwg, code_os, name_std, way_dwg=0):
 
     copy2(file_dwg, way_dwg + f'\\{name_std.strip()}.dwg')
 
-def function_search_funcao_dest_os(motor_tag, os, area_id=0):
+def function_search_funcao_dest_os(tag_painel_origem, motor_tag, os, area_id=0):
     """
     Função que adiciona ao dicionário um elemento que tem numa lista as funções relacionadas a essa tag de motor ao
     dicionário que contem as informações para geração automática.
@@ -2389,8 +2195,9 @@ def function_search_funcao_dest_os(motor_tag, os, area_id=0):
         lista_funcao_geral → Lista com as funções. (LISTA)
     """
     try:
-        qs_equip_eletric = TbEquipEletric.objects.get(tb_eq_ele_tag=motor_tag, tb_eq_ele_id_os_p=os).pk
-        qs_ligacao = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=qs_equip_eletric)
+        qs_equip_eletric_dest = TbEquipEletric.objects.get(tb_eq_ele_tag=motor_tag, tb_eq_ele_id_os_p=os).pk
+        qs_equip_eletric_orig = TbEquipEletric.objects.get(tb_eq_ele_tag=tag_painel_origem, tb_eq_ele_id_os_p=os).pk
+        qs_ligacao = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=qs_equip_eletric_dest, tb_lig_id_dest_eq_ele=qs_equip_eletric_orig)
         lista_ligacao = [celula.tb_lig_id_fos.pk for celula in qs_ligacao]
         qs_funcao_os = TbFuncaoOs.objects.filter(tb_fos_id__in=lista_ligacao)
         lista_funcao_os = [celula.tb_fos_id_fg.pk for celula in qs_funcao_os]
@@ -2402,10 +2209,20 @@ def function_search_funcao_dest_os(motor_tag, os, area_id=0):
         qs_rev_lista_cabos = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino=motor_tag, tb_rev_lc_id_os=os)
         lista_rev_lc_origem = [celula.tb_rev_lc_origem for celula in qs_rev_lista_cabos]
         qs_equip_eletric = TbEquipEletric.objects.filter(tb_eq_ele_tag__in=lista_rev_lc_origem, tb_eq_ele_id_os_p=os)
+        lista_tag_tipo = [celula.tb_eq_ele_tag for celula in qs_equip_eletric]
         lista_tipo = [celula.tb_eq_ele_tipo for celula in qs_equip_eletric]
         lista_tipo = list(set(lista_tipo))
 
         if lista_tipo[0] in ['TR']:
+            qs_equip_eletric_dest = TbEquipEletric.objects.get(tb_eq_ele_tag=motor_tag, tb_eq_ele_id_os_p=os).pk
+            qs_equip_eletric_orig = TbEquipEletric.objects.get(tb_eq_ele_tag__in=lista_tag_tipo, tb_eq_ele_id_os_p=os).pk
+
+            qs_ligacao = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=qs_equip_eletric_dest, tb_lig_id_dest_eq_ele=qs_equip_eletric_orig)
+            lista_ligacao = [celula.tb_lig_id_fos.pk for celula in qs_ligacao]
+            qs_funcao_os = TbFuncaoOs.objects.filter(tb_fos_id__in=lista_ligacao)
+            lista_funcao_os = [celula.tb_fos_id_fg.pk for celula in qs_funcao_os]
+            qs_funcao_geral = TbFuncaoGeral.objects.filter(tb_fg_id__in=lista_funcao_os, tb_fg_tipo='ALIMENTACAO')
+            lista_funcao_geral_ali = [celula.tb_fg_nome for celula in qs_funcao_geral]
 
             qs_equip_eletric = TbEquipEletric.objects.filter(tb_eq_ele_tag__in=lista_rev_lc_origem, tb_eq_ele_id_os_p=os, tb_eq_ele_tipo='TR')
             lista_id_fos = [celula.tb_lig_id_fos.pk for celula in TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__in=qs_equip_eletric)]
@@ -2571,24 +2388,22 @@ def function_catch_dwg_capa_indice_logoa1_logocliente(os_str):
         dict_dwg ⇾ Dicionário com relação: {"nome_dwg": (coordenadas)}
 
     """
-    try:
-        qs_templates_geral_di_os = TbTempletesGeralDiOs.objects.filter(tb_temp_geral_di_os_id_os_p=search_id_area_os(os_str))
-        list_dwg_id = [celula.pk for celula in qs_templates_geral_di_os]
-        dict_dwg = {}
-        coord_z = 0 # A inserção acontece num desenho 2D.
-        for id_dwg in list_dwg_id:
+    qs_templates_geral_di_os = TbTempletesGeralDiOs.objects.filter(tb_temp_geral_di_os_id_os_p=search_id_area_os(os_str))
+    list_dwg_id = [celula.pk for celula in qs_templates_geral_di_os]
+    dict_dwg = {}
+    coord_z = 0 # A inserção acontece num desenho 2D.
+    for id_dwg in list_dwg_id:
 
-            qs_template_geral = TbTempletesGeralDiOs.objects.get(tb_temp_geral_di_os_id=id_dwg).tb_temp_geral_di_tipo
+        qs_template_geral = TbTempletesGeralDiOs.objects.get(tb_temp_geral_di_os_id=id_dwg).tb_temp_geral_di_tipo
 
-            if qs_template_geral not in ['ÍNDICE', 'CAPA']:
-                qs_coordenadas = TbTempletesGeralDiOsCoordenadas.objects.get(tb_temp_geral_di_os_coord_di_temp_geral_di_os=id_dwg)
-                dict_dwg.update({qs_templates_geral_di_os.get(tb_temp_geral_di_os_id=id_dwg).tb_temp_geral_di_tipo:
-                                     (qs_coordenadas.tb_temp_geral_di_os_coord_id_x,
-                                      qs_coordenadas.tb_temp_geral_di_os_coord_id_y,
-                                      coord_z)})
-        return dict_dwg
-    except Exception as e:
-        print(e)
+        if qs_template_geral not in ['ÍNDICE', 'CAPA']:
+            qs_coordenadas = TbTempletesGeralDiOsCoordenadas.objects.get(tb_temp_geral_di_os_coord_di_temp_geral_di_os=id_dwg)
+            dict_dwg.update({qs_templates_geral_di_os.get(tb_temp_geral_di_os_id=id_dwg).tb_temp_geral_di_tipo:
+                                 (qs_coordenadas.tb_temp_geral_di_os_coord_id_x,
+                                  qs_coordenadas.tb_temp_geral_di_os_coord_id_y,
+                                  coord_z)})
+    return dict_dwg
+
 
 
 # **********************************************************************************************************************

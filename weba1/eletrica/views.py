@@ -5391,18 +5391,20 @@ def get_os_area(request):
 class GeraCadernoDiagInter(View):
 
     def post(self, request):
-        try:
-            path_to_save = create_path()
-            id_painel_origem = request.POST.get('id_pk_painel')
-            tag_painel_origem = request.POST.get('tag_painel')
-            ordem_servico = request.COOKIES['OS']
-            area = request.COOKIES['Area']
+
+        path_to_save = create_path()
+        id_painel_origem = request.POST.get('id_pk_painel')
+        tag_painel_origem = request.POST.get('tag_painel')
+        ordem_servico = request.COOKIES['OS']
+        area = request.COOKIES['Area']
+        if tag_painel_origem != '---':
             dict_dados_geracao = function_generate_data_din(ordem_servico, area, tag_painel_origem , function_take_cabecalho(ordem_servico, id_painel_origem))
             task = funcao_dwg_diagram_inter(ordem_servico, dict_dados_geracao, path_to_save, debug=True)
             save_task_user_id(task)
             return JsonResponse({'task_id': task.id})
-        except Exception as e:
-            print(e)
+        else:
+           return JsonResponse({'STATUS': 'Escolha um painel de origem.', 'MESSAGE': 'Escolha um painel de origem!'})
+
 class GeraDiagInter(View):
 
     @verify_user(tool='A1Pro')
