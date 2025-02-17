@@ -1,9 +1,8 @@
 let formFileDin = new FormData();
 
 function GeraCadernoDiagInter(id_pk_painel, tag_painel){
-    console.log(id_pk_painel);
-    console.log(tag_painel);
-    console.log("amigo estou aqui");
+
+
     const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
     debugger;
 
@@ -13,11 +12,17 @@ function GeraCadernoDiagInter(id_pk_painel, tag_painel){
         headers:{'X-CSRFToken': csrf},
         dataType: "json",
         data: {'id_pk_painel': id_pk_painel, 'tag_painel': tag_painel},
-        success: function (){
-            debugger;
-        }
+        success: function (data) {
+
+            if (tag_painel === '---'){
+
+            }
+            else{
+                InitProgressBarLc(data['task_id'])
+            }}
     });
 }
+
 
 window.onload = async function () {
 
@@ -86,3 +91,33 @@ function ShowScreenPainelDiagInter(){
 
 
 
+
+function InitProgressBarLc(id_task){
+    var progressUrl = `/celery-progress/${id_task}/`
+    CeleryProgressBar.initProgressBar(progressUrl, {
+      progressBarId: 'progress-bar-list-cabos',
+      progressBarMessageId: 'progress-bar-message-list-cabos',
+      onSuccess: customSucess,
+      onError: customError,
+      onProgress: customProgress,
+    })
+
+    function customSucess(progressBarElement, progressBarMessageElement, result){
+        progressBarElement.style.backgroundColor = '#76ce60';
+        progressBarMessageElement.innerHTML = 'Exportado!!'
+        window.open('/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + id_task + '/', '_self')
+    }
+
+    function customError(progressBarElement, progressBarMessageElement, excMessage){
+        progressBarElement.style.backgroundColor = '#dc4f63';
+        progressBarMessageElement.innerHTML = "Houve um erro inesperado. Entre em contato com o SEA e informe o número da tarefa: "
+        + progressUrl;
+    }
+
+    function customProgress(progressBarElement, progressBarMessageElement, progress){
+        progressBarElement.style.backgroundColor = '#68a9ef';
+        progressBarElement.style.width = progress.percent + "%";
+        var description = progress.description || "";
+        progressBarMessageElement.innerHTML = description
+    }
+}
