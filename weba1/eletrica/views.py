@@ -5399,7 +5399,7 @@ class GeraCadernoDiagInter(View):
         area = request.COOKIES['Area']
         if tag_painel_origem != '---':
             dict_dados_geracao = function_generate_data_din(ordem_servico, area, tag_painel_origem , function_take_cabecalho(ordem_servico, id_painel_origem))
-            task = funcao_dwg_diagram_inter(ordem_servico, dict_dados_geracao, path_to_save, debug=True)
+            task = funcao_dwg_diagram_inter.delay(ordem_servico, dict_dados_geracao, path_to_save)
             save_task_user_id(task)
             return JsonResponse({'task_id': task.id})
         else:

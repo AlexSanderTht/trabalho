@@ -1479,30 +1479,6 @@ CREATE TABLE IF NOT EXISTS tb_rev_lista_cabos(
     unique key(tb_rev_lc_id_area, tb_rev_lc_id_lig, tb_rev_lc_circuito_alt, tb_rev_lc_rev_consolidado)
 );
 
-CREATE TABLE IF NOT EXISTS tb_diagrama_interligacao_acessorio(
-    tb_di_int_ac_id INT not null auto_increment,
-    tb_di_int_ac_nome VARCHAR(255) NOT NULL,
-    tb_di_int_ac_altura FLOAT NOT NULL,
-    tb_di_int_ac_largura FLOAT NOT NULL,
-    tb_di_int_ac_path_dwg TEXT NOT NULL,
-    tb_di_int_ac_path_img TEXT NOT NULL,
-    PRIMARY KEY(tb_di_int_ac_id),
-    UNIQUE KEY(tb_di_int_ac_nome)
-);
-
-
-CREATE TABLE IF NOT EXISTS tb_diagrama_interligacao_acessorio_os(
-	tb_di_int_ac_os_id INT not null auto_increment,
-	tb_di_int_ac_os_id_di_int_ac INT NOT NULL,
-	tb_di_int_ac_os_id_os_p INT NOT NULL,
-	PRIMARY KEY (tb_di_int_ac_os_id),
-	FOREIGN KEY(tb_di_int_ac_os_id_di_int_ac) REFERENCES tb_diagrama_interligacao_acessorio(tb_di_int_ac_id),
-	FOREIGN KEY(tb_di_int_ac_os_id_os_p) REFERENCES tb_os_projeto(tb_os_p_id),
-	UNIQUE KEY(tb_di_int_ac_os_id_os_p)
-
-);
-
-
 create table if not exists tb_dados_documentos_lista_cabos(
     tb_ddlc_id int not null auto_increment,
     tb_ddlc_id_area INT NOT NULL,

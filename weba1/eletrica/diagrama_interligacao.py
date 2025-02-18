@@ -925,10 +925,10 @@ def aux_acessorios_verificacao(tag_motor, os_id):
     """
     Função que verifica se o motor tem acessorios por um caminho robusto no database.
     Args:
-        tag_motor -> String a tag do motor. (String)
-        id_os -> Inteiro/primary-key da ordem de serviço. (Int)
+        tag_motor → String a tag do motor. (String)
+        id_os → Inteiro/primary-key da ordem de serviço. (Int)
     Returns:
-        lista_acessorios -> Lista com os acessórios do tag_motor. (Lista)
+        lista_acessorios → Lista com os acessórios do tag_motor. (Lista)
     """
     try:
         qs_equip_eletric = TbEquipEletric.objects.get(tb_eq_ele_id_os_p=os_id, tb_eq_ele_tag=tag_motor).tb_eq_ele_id
@@ -2281,65 +2281,6 @@ def function_save_coord_din_geral(qs_verify, x_capa, y_capa):
     except Exception as e:
         print(e)
 
-
-def funcao_update_info_acessorio(request_update_acessorio):
-    """
-    Função que atualiza a tabela tb_diagrama_interligacao_acessorios com as informações do SETUP de acessórios.
-    Este SETUP de acessórios podem ser adicionados posteriormente em ordem de serviço especificas para geração
-    do cardeno do diagrama de interligação.
-    """
-    X, Y, nome = (json.loads(request_update_acessorio.POST.get('X')),
-                  json.loads(request_update_acessorio.POST.get('Y')),
-                  json.loads(request_update_acessorio.POST.get('nome')))
-    file = upload(request_update_acessorio.FILES.get('FileAcessorio'))
-    nome = nome.replace(" ", "_")
-    way_template_acessorio = way_template_setup_acessorio + f'{nome}.dwg'
-
-    verificacao_cadastro = TbDiagramaInterligacaoAcessorio.objects.filter(tb_di_int_ac_nome=nome).first()
-
-    if verificacao_cadastro:
-        verificacao_cadastro.tb_di_int_ac_nome = nome
-        verificacao_cadastro.tb_di_int_ac_altura = Y
-        verificacao_cadastro.tb_di_int_ac_largura = X
-        verificacao_cadastro.tb_di_int_ac_path_dwg = way_template_acessorio
-        verificacao_cadastro.tb_di_int_ac_path_img = '?'
-        verificacao_cadastro.save()
-
-    else:
-        TbDiagramaInterligacaoAcessorio(tb_di_int_ac_nome=nome,
-                                        tb_di_int_ac_altura=Y,
-                                        tb_di_int_ac_largura=X,
-                                        tb_di_int_ac_path_dwg=way_template_acessorio,
-                                        tb_di_int_ac_path_img='?',
-                                        ).save()
-
-    funcao_salva_dwg_acessorio(file, way_template_acessorio)
-
-
-
-# Adiciona o acessório para uma OS em específico.
-def funcao_salva_dwg_acessorio_os(request_acessorio):
-    """
-    Adiciona o acessório para uma OS em específico.
-    Args:
-        request_acessorio → Parâmetro de requisição do front que contem as informações para cadastro de acessório para
-                            uma ordem de serviço em específico.
-    Returns:
-          Retorna os valores dos parâmetros para função swartAlert do javascript para o modal de confirmação se foi ou
-          não adicionado o acessório a ordem de serviço.
-    """
-    id_acessorio = json.loads(request_acessorio.POST.get('acessorio'))
-    id_os = json.loads(request_acessorio.POST.get('OS'))
-    os_instance = TbOsProjeto.objects.get(tb_os_p_num=id_os)
-    acessorio_instance = TbDiagramaInterligacaoAcessorio.objects.get(tb_di_int_ac_id=id_acessorio)
-    verificacao_acessorio = TbDiagramaInterligacaoAcessorioOs.objects.filter(tb_di_int_ac_os_id_di_int_ac=id_acessorio,
-                                                                             tb_di_int_ac_os_id_os_p=os_instance).first()
-    if not verificacao_acessorio:
-        TbDiagramaInterligacaoAcessorioOs(tb_di_int_ac_os_id_di_int_ac=acessorio_instance,
-                                          tb_di_int_ac_os_id_os_p=os_instance).save()
-        return 'success', 'Acessório foi adicionado com sucesso.'
-    else:
-        return 'error', 'Acessório já foi adicionado.'
 
 def function_find_tip_partida_nome(name_std, os):
     """
