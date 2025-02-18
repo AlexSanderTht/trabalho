@@ -22,6 +22,7 @@ from .diagrama_interligacao import function_catch_dwg_capa_indice_logoa1_logocli
 from .utils_general import *
 
 
+
 # **********************************************************************************************************************
 #                                   PROCESSAMENTO DWG DIAGRAMA INTERLIGAÇÃO
 # **********************************************************************************************************************
@@ -30,89 +31,78 @@ def funcao_dwg_diagram_inter(self, os_str, dict_diagrama, path_to_save, debug=Fa
     """
     Função que gera o caderno do diagrama de interligação dado uma origem.
     Args:
-        os_str →
+        os_str → String do código da ordem de serviço. (String)
         dict_diagrama → Dicionário com dados das origens. (Dicionário)
         path_to_save → Caminho qual é salvo os DWGs do caderno para uma origem. (String)
-        log_error_dict → ...
-        file_capa → ...
-        file_indice → ...
-        file_logo_a1 → ...
-        file_logo_cliente → ...
+
     Obs:
-        → A geração ocorre a partir de todos os destinos dos QDF, ou seja:
+        → A geração do din ocorre a partir de todos os destinos dos QDF, ou seja:
         Concessionária ⇨ TRAFO ⇨ QDF ⇨ CCMS (A PARTIR DAQUI) ⇨ ...
     """
-
     quantidade_paginas = len(dict_diagrama) + numero_paginas_inciais_diag_interligacao
-
     if not debug:
         progress = ProgressRecorder(funcao_dwg_diagram_inter)
         progress.set_progress(1, 3, 'Iniciando geração')
-
     pagina_atual = 2
     sleep(1)
-    # ***** ABERTURA DO CAD
+
+
     acad_obj = CadControl().win32
     sleep(3)
     for destino in dict_diagrama:
-        destino = '4011-0-30-0046-MOT'
-        for _ in range(2):
+        # destino = '4011-0-30-0013-MOT'
+        off_set_sleep = 0.5
+        for _ in range(3):
+            pagina_atual = pagina_atual + 1
+            sleep(1)
+            if not debug:
+                progress.set_progress(pagina_atual, quantidade_paginas, f'Gerando folha {pagina_atual} de {quantidade_paginas}')
             try:
-
-                pagina_atual = pagina_atual + 1
-                sleep(1)
-
-                if not debug:
-                    progress.set_progress(pagina_atual, quantidade_paginas, f'Gerando folha {pagina_atual} de {quantidade_paginas}')
-
-                try:
-                    template_nome = function_adjustment_name_template(dict_diagrama[destino], destino, os_str)
-                    tipo = function_open_template(acad_obj, os_str, template_nome, dict_diagrama[destino])
-                except:
-                    continue
-
-                try:
-                    model_space = acad_obj.ActiveDocument.ModelSpace
-                    dict_dwg = function_catch_dwg_capa_indice_logoa1_logocliente(os_str)
-                    function_insert_block_general(model_space, dict_dwg ,os_str, ['LOGO A1', 'LOGO CLIENTE'])
-                    function_insert_block_ligacao(acad_obj, dict_diagrama[destino][tipo]['LIGACAO_OS'], os_str, tipo)
-                    funcao_aux_inserir_dados_autocad(model_space, dict_diagrama[destino])
-                    aux_cad_insere_blocos_acessorios_motores(os_str, model_space, dict_diagrama[destino])
-                    aux_cad_verifica_bornes(model_space, dict_diagrama[destino], tipo, 10)
-                except Exception as e:
-                    print(e)
-
-
-                sleep(0.5)
-                nome_final = dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE']
-                num_folha = dict_diagrama[destino]['Titulo_tipico']['FOLHA']
-                if num_folha < 10:
-                    caminho_final = fr'{path_to_save}\{nome_final}_F00{num_folha}'
-                if num_folha >= 10:
-                    caminho_final = fr'{path_to_save}\{nome_final}_F0{num_folha}'
-                if num_folha >= 100:
-                    caminho_final = fr'{path_to_save}\{nome_final}_F{num_folha}'
-
-                acad_obj.ActiveDocument.SaveAs(caminho_final)
-                sleep(2)
-                acad_obj.ActiveDocument.Close()
-                sleep(2)
-                break
-            except:
-                acad_obj = CadControl().win32
-                sleep(3)
+                template_nome = function_adjustment_name_template(dict_diagrama[destino], destino, os_str)
+                tipo = function_open_template(acad_obj, os_str, template_nome, dict_diagrama[destino])
+            except Exception as e:
+                print(e)
+                acad_obj.ActiveDocument.Close(False)
                 continue
-    try:
-        pass
-    except Exception as e:
-        print(e)
+
+            # **************************** INICIO REGIÃO CRÍTICA ****************************
+            try:
+                model_space = acad_obj.ActiveDocument.ModelSpace
+                dict_dwg = function_catch_dwg_capa_indice_logoa1_logocliente(os_str)
+                sleep(off_set_sleep)
+                function_insert_block_general(model_space, dict_dwg ,os_str, ['LOGO A1', 'LOGO CLIENTE'])
+                sleep(off_set_sleep)
+                function_insert_block_ligacao(acad_obj, dict_diagrama[destino][tipo]['LIGACAO_OS'], os_str, tipo)
+                sleep(off_set_sleep)
+                funcao_aux_inserir_dados_autocad(model_space, dict_diagrama[destino])
+                sleep(off_set_sleep)
+                aux_cad_insere_blocos_acessorios_motores(os_str, model_space, dict_diagrama[destino])
+                sleep(off_set_sleep)
+                aux_cad_verifica_bornes(model_space, dict_diagrama[destino], tipo)
+            except Exception as e:
+                print(e)
+                acad_obj.ActiveDocument.Close(False)
+                off_set_sleep += off_set_sleep + 0.2
+                continue
+            # **************************** FIM REGIÃO CRÍTICA ******************************
+
+
+            sleep(0.5)
+            acad_obj.ActiveDocument.SaveAs(function_begin_doc(dict_diagrama[destino], path_to_save))
+            sleep(2)
+            acad_obj.ActiveDocument.Close()
+            sleep(2)
+            break
 
     # ***** INCLUSÃO DE CAPA E INDICE
-    #inserir_nova_pagina(file_indice, path_to_save, dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE'], 2)
-    #inserir_nova_pagina(file_capa, path_to_save, dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE'], 1)
-    funcao_aux_deletar_arquivos_bak(path_to_save)
-
-    sleep(1)
+    try:
+        path_indice, path_capa = function_take_indice_capa(os_str)
+        inserir_nova_pagina(path_indice + '.dwg', path_to_save, dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE'], 2)
+        inserir_nova_pagina(path_capa + '.dwg', path_to_save, dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE'], 1)
+        funcao_aux_deletar_arquivos_bak(path_to_save)
+    except Exception as e:
+        print(e)
+        sleep(1)
     os.system(f"C:\\a1fer\\kill_cad.bat")
     sleep(1)
     zip_tmp_path = zip_path(path_to_save)
@@ -151,8 +141,9 @@ def function_insert_block_ligacao(acad_obj, lista_funcao_os, os_str, tipo):
         insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (0, 0, 0))
         insert_block = model_space.InsertBlock(insertion_point, block_path, 1.0, 1.0, 1.0, 0.0)
         insert_block.Explode()
+        sleep(0.5)
         for obj in model_space:
-            if obj.EntityName == "AcDbBlockReference" and obj.Name == lista_funcao_os[0]:
+            if (obj.EntityName == "AcDbBlockReference") and (obj.Name == lista_funcao_os[0]):
                 obj.Delete()
                 break
 
@@ -264,9 +255,12 @@ def aux_cad_verifica_bornes(model_space, dict_equip, tipo, y_borne=0):
                 for info in dict_equip[tipo]:
                     if info.startswith('TAG_CABO_FORMACAO'):
                         lista_tag_cabo.append(dict_equip[tipo][info][:dict_equip[tipo][info].find(' ')])
-
+                # A PRINCÍPIO, CONDIÇÃO NECESSÁRIA PARA PEGAR ~~ TODOS OS BORNES ~~ RESTANTES.
+                if 'TRAFO_PAINEL' in dict_equip:
+                    for info in dict_equip['TRAFO_PAINEL']:
+                        if info.startswith('TAG_CABO_FORMACAO'):
+                            lista_tag_cabo.append(dict_equip['TRAFO_PAINEL'][info][:dict_equip['TRAFO_PAINEL'][info].find(' ')])
         if lista_tag_cabo:
-            # lista_tag_cabo = ['4011-0-30-0022-MOT-901/S', '4011-0-30-0022-MOT-201/F']
             for tag_cabo in lista_tag_cabo:
                 for i_tag, dict_tag_cabo_borne in enumerate(dict_equip['BORNES']):
                     for tag_cabo_borne in dict_tag_cabo_borne:
@@ -358,13 +352,11 @@ def aux_cad_insere_bloco_regua(modelspace, x, y):
         y -> Float que representa a coordenada y. (Float)
     Returns:
      """
-    try:
-        insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (x, y + 4, 0))
-        block = modelspace.InsertBlock(insertion_point, way_bloco_regua_ref, 1.0, 1.0, 1.0, 0.0)
-        sleep(0.5)
-        return block
-    except Exception as e:
-        dicionario_erros[destino_atual].append(f'Problema ao inserir bloco da regua.\n Código erro: {e}')
+    insertion_point = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (x, y + 4, 0))
+    block = modelspace.InsertBlock(insertion_point, way_bloco_regua_ref, 1.0, 1.0, 1.0, 0.0)
+    sleep(0.5)
+    return block
+
 
 def aux_cad_insere_bloco_logo(coordenada_x, coordenada_y, arquivo, modelspace, logo):
 
@@ -374,15 +366,6 @@ def aux_cad_insere_bloco_logo(coordenada_x, coordenada_y, arquivo, modelspace, l
 
 
 def aux_cad_gera_coordenadas(tipo, y_borne=0):
-    """
-    Função que calcula as coordenadas da inserção de bornes.
-    Args:
-        tipo ->
-        y_borne ->
-    Returns:
-        orig_x, orig_y -> Coordenadas da origem. (Float)
-        dest_x, dest_y -> Coordenadas do destino. (Float)
-    """
     try:
         orig_x = float(TbCoordenadasInsercaoBornes.objects.get(tb_cib_eqp=tipo).tb_cib_origem_x)
         orig_y = float(TbCoordenadasInsercaoBornes.objects.get(tb_cib_eqp=tipo).tb_cib_origem_y)
@@ -397,13 +380,7 @@ def aux_cad_gera_coordenadas(tipo, y_borne=0):
 
 def inserir_nova_pagina(arquivo, path_to_copy, nome_arquivo, numero_pagina):
 
-    # global dicionario_erros, destino_atual
-    try:
-        copy_block(arquivo, f'{nome_arquivo} - F00{numero_pagina}' + '.dwg', path_to_copy)
-    except Exception as e:
-        print(e)
-        #dicionario_erros[destino_atual].append(f'Não foi inserido índice e/ou capa.\n Código erro: {e}')
-
+    copy_block(arquivo, f'{nome_arquivo}_F00{numero_pagina}' + '.dwg', path_to_copy)
 
 def exportar_erros_para_txt(path_to_save, erros_dwg, log_error_dict):
     path_to_save = path_to_save + r'\erros.txt'
@@ -443,10 +420,6 @@ def function_coordenada_acess(os_str, acess):
         print(e)
     return y_delta
 
-
-
-
-
 def function_adjustment_name_template(dict_destiny, tag_destino, os_str):
     """
     Função provisória para pegar o template certo.
@@ -467,8 +440,6 @@ def function_adjustment_name_template(dict_destiny, tag_destino, os_str):
 
     return  name_adjustment
 
-
-
 def function_open_template(acad_obj, os_str, template_nome,  dict_diagrama):
 
     way_template_dwg = way_template_diagrama_interligacao + os_str + '\\' + template_nome
@@ -481,15 +452,26 @@ def function_open_template(acad_obj, os_str, template_nome,  dict_diagrama):
 
     return tipo
 
+def function_begin_doc(dict_diagrama, path_to_save):
+    nome_final = dict_diagrama['Titulo_tipico']['NÚMERO_CLIENTE']
+    num_folha = dict_diagrama['Titulo_tipico']['FOLHA']
+    if num_folha < 10:
+        caminho_final = fr'{path_to_save}\{nome_final}_F00{num_folha}'
+    elif (num_folha >= 10) and (num_folha <= 100):
+        caminho_final = fr'{path_to_save}\{nome_final}_F0{num_folha}'
+    else:
+        caminho_final = fr'{path_to_save}\{nome_final}_F{num_folha}'
+    return caminho_final
 
 
+def function_take_indice_capa(os_str):
+
+    path_indice = TbTempletesGeralDiOs.objects.get(tb_temp_geral_di_os_id_os_p=search_id_area_os(os_str), tb_temp_geral_di_tipo='ÍNDICE').tb_temp_geral_di_os_path
+    path_capa = TbTempletesGeralDiOs.objects.get(tb_temp_geral_di_os_id_os_p=search_id_area_os(os_str), tb_temp_geral_di_tipo='CAPA').tb_temp_geral_di_os_path
+
+    return path_indice, path_capa
 
 
-
-
-# **********************************************************************************************************************
-#                                           FUNÇÕES ATÓMICAS
-# **********************************************************************************************************************
 def type_equip_eletric(tag_equip, os_str):
     """
     Função atômica de pesquisa recorrente. Encontra o tipo de equipamento eletrico (origem ou destino)
