@@ -19,6 +19,7 @@ from .tipicos import copy_block
 from .add_a1_pro2 import funcao_aux_deletar_arquivos_bak
 import os
 from .diagrama_interligacao import function_catch_dwg_capa_indice_logoa1_logocliente
+from .utils_general import *
 
 
 # **********************************************************************************************************************
@@ -54,24 +55,21 @@ def funcao_dwg_diagram_inter(self, os_str, dict_diagrama, path_to_save, debug=Fa
     acad_obj = CadControl().win32
     sleep(3)
     for destino in dict_diagrama:
-        for _ in range(3):
+        destino = '4011-0-30-0046-MOT'
+        for _ in range(2):
             try:
+
                 pagina_atual = pagina_atual + 1
                 sleep(1)
+
                 if not debug:
                     progress.set_progress(pagina_atual, quantidade_paginas, f'Gerando folha {pagina_atual} de {quantidade_paginas}')
 
-                for info_dict_dest in dict_diagrama[destino]:
-                    # template_nome = function_adjustment_name_template(info_dict_dest, destino, os_str)
-                    try:
-                        if info_dict_dest:
-                            way_template_dwg = way_template_diagrama_interligacao + os_str + '\\' + info_dict_dest
-                            acad_obj.Documents.Open(way_template_dwg)
-                            sleep(2)
-                            tipo = info_dict_dest
-                            break
-                    except:
-                        continue
+                try:
+                    template_nome = function_adjustment_name_template(dict_diagrama[destino], destino, os_str)
+                    tipo = function_open_template(acad_obj, os_str, template_nome, dict_diagrama[destino])
+                except:
+                    continue
 
                 try:
                     model_space = acad_obj.ActiveDocument.ModelSpace
@@ -80,9 +78,10 @@ def funcao_dwg_diagram_inter(self, os_str, dict_diagrama, path_to_save, debug=Fa
                     function_insert_block_ligacao(acad_obj, dict_diagrama[destino][tipo]['LIGACAO_OS'], os_str, tipo)
                     funcao_aux_inserir_dados_autocad(model_space, dict_diagrama[destino])
                     aux_cad_insere_blocos_acessorios_motores(os_str, model_space, dict_diagrama[destino])
-                    aux_cad_verifica_bornes(model_space, dict_diagrama[destino], tipo)
+                    aux_cad_verifica_bornes(model_space, dict_diagrama[destino], tipo, 10)
                 except Exception as e:
                     print(e)
+
 
                 sleep(0.5)
                 nome_final = dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE']
@@ -165,14 +164,16 @@ def funcao_aux_inserir_dados_autocad(model_space, dados_blocos):
         dados_blocos → Dicionário contendo informações sobre os blocos e os seus atributos.
     """
    # Esses sleeps podem ser necessário mudar a depender de qual CAD é instânciado.
-    sleep(0.5)
     for obj in model_space:
-        if obj.EntityName == "AcDbBlockReference" and obj.Name in dados_blocos.keys() and obj.Name != 'BORNES':
-            sleep(0.5)
+        sleep(0.1)
+        if (obj.EntityName == "AcDbBlockReference") and (obj.Name in list(dados_blocos.keys())) and obj.Name != 'BORNES':
+            sleep(1)
             for attrib in obj.GetAttributes():
                 if attrib.TagString in dados_blocos[obj.Name].keys():
-                    attrib.TextString = dados_blocos[obj.Name][attrib.TagString]
-                    sleep(0.5)
+                    x = attrib.TagString
+                    sleep(1)
+                    attrib.TextString = dados_blocos[obj.Name][x]
+
 
 def aux_cad_insere_blocos_acessorios_motores(os_str, model_space, dict_equip):
     """
@@ -446,23 +447,39 @@ def function_coordenada_acess(os_str, acess):
 
 
 
-def function_adjustment_name_template(info_template, tag_destino, os_str):
+def function_adjustment_name_template(dict_destiny, tag_destino, os_str):
     """
-    Função que ajusta o nome dos templates...
+    Função provisória para pegar o template certo.
     """
-    name_adjustment = ''
-    type_equip = type_equip_eletric(tag_destino, os_str)
-
-    if type_equip in ['PN']:
-        if info_template == key_painel_stand_alone:
-            name_adjustment = tipo_retangulo_maior
+    for key in list(dict_destiny.keys()):
+        if key in ['PAINEL_CARGA', 'PAINEL_INVERSOR']:
+            name_adjustment = tipo_temp_retangulo_maior
+            break
+        elif key in ['MOTOR_DOL', 'MOTOR_VFD']:
+            if key == 'MOTOR_DOL':
+                name_adjustment = tipo_temp_motor_dol
+                break
+            else:
+                name_adjustment = tipo_temp_motor_vfd
+                break
     else:
-        name_adjustment = ''
+        name_adjustment = tipo_temp_retangulo_menor
 
     return  name_adjustment
 
 
 
+def function_open_template(acad_obj, os_str, template_nome,  dict_diagrama):
+
+    way_template_dwg = way_template_diagrama_interligacao + os_str + '\\' + template_nome
+    acad_obj.Documents.Open(way_template_dwg)
+    sleep(2)
+
+    for key in list(dict_diagrama.keys()):
+        if key in ['MOTOR_DOL', 'MOTOR_VFD', 'PAINEL', 'PAINEL_AUX', 'PAINEL_INVERSOR', 'SINAL_PAINEL_INVERSOR', 'SINAL_PAINEL']:
+            tipo = key
+
+    return tipo
 
 
 
@@ -481,15 +498,7 @@ def type_equip_eletric(tag_equip, os_str):
     os_id = search_id_area_os(os_str)
     return TbEquipEletric.objects.get(tb_eq_ele_tag=tag_equip, tb_eq_ele_id_os_p=os_id).tb_eq_ele_tipo
 
-def search_id_area_os(os_str, str_area=''):
-    """
-    Função atômica de pesquisa recorrente. Função que encontra o id da ordem de serviço e/ou da área.
-    """
-    id_os = TbOsProjeto.objects.get(tb_os_p_num=os_str).tb_os_p_id
-    if str_area:
-        return id_os, TbArea.objects.filter(tb_area_nome=str_area, tb_area_id_os_p=id_os).first().tb_area_id
-    else:
-        return id_os
+
 
 
 
