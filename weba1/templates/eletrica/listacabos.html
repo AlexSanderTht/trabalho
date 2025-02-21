@@ -285,7 +285,7 @@
     function ModalImportarRotas() {
         $('#modal_import_rotas').modal('show')
     }
-
+    let a;
     function consolidacao() {
         swal({
             title: "Tem certeza de que deseja consolidar?",
@@ -325,19 +325,39 @@
                         function customSucess(progressBarElement, progressBarMessageElement, result) {
                             progressBarMessageElement.innerHTML = "Sucesso";
                             progressBarElement.style.backgroundColor = '#76ce60';
-                            // Pausa o cronômetro
-                            setTimeout(() => {
-                                swal({
-                                    text: "Revisão criada conforme solicitação!",
-                                    icon: "success",
-                                    button: false,
-                                    timer: 3000
-                                })
-                                progressBarElement.style.backgroundColor = '#68a9ef';
-                                progressBarMessageElement.innerHTML = "Aguardando Inicialização da tarefa..."
-                                progressBarElement.style.width = '0%'
-                                document.getElementById("progress-box-consolida").hidden = true
-                            }, 2000)
+                            console.log(result.includes("C:\\A1Fer"))
+                            a = result;
+                            if (result.includes("C:\\A1Fer")){
+
+                                setTimeout(() => {
+                                    swal({
+                                        text: "Houve um problema com a consolidação de cabos (Há cabos duplicado)!",
+                                        icon: "error",
+                                        button: false,
+                                        timer: 3000
+                                    })
+
+                                }, 2000)
+                                window.open('/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["task_id"] + '/', '_self')
+                            }else{
+                                                            // Pausa o cronômetro
+                                setTimeout(() => {
+                                    swal({
+                                        text: "Revisão criada conforme solicitação!",
+                                        icon: "success",
+                                        button: false,
+                                        timer: 3000
+                                    })
+
+                                }, 2000)
+
+                            }
+                            progressBarElement.style.backgroundColor = '#68a9ef';
+                            progressBarMessageElement.innerHTML = "Aguardando Inicialização da tarefa..."
+                            progressBarElement.style.width = '0%'
+                            document.getElementById("progress-box-consolida").hidden = true
+
+                            // window.open('/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + id_task + '/', '_self')
 
                         }
 

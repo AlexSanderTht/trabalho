@@ -22,6 +22,11 @@ def create_ponto_consolidado_lista_cabos(self, osnum, area, debug=False):
     :return: str() -> resultado da task
     """
 
+    status_duplicados, path_zip_txt = verify_duplicated_cable(osnum, area)
+
+    if status_duplicados:
+        return path_zip_txt
+
     if not debug:
         progress = ProgressRecorder(create_ponto_consolidado_lista_cabos)
         progress.set_progress(1, 3, 'Coletando informações')
@@ -88,6 +93,56 @@ def create_ponto_consolidado_lista_cabos(self, osnum, area, debug=False):
     obj_ponto_consoidacao.save()
 
     return "Revisão criada conforme solicitação"
+
+
+def verify_duplicated_cable(num_os: str, area: str):
+    """
+    Função que verifica se há cabos duplicados, retorna tupla de verificação
+    :param num_os: str() -> numero da os
+    :param area: str() -> numero da area
+    :return: tuple() (bool_verificador, path_txt)
+    """
+    ObjOs = return_tb_os(num_os)
+    ObjArea = return_tb_area(ObjOs, area)
+    TagsInArea = [ObjEqpSubArea.tb_eq_sub_area_tag for ObjEqpSubArea in
+                  TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area=ObjArea)]
+    queryset_ligs = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs,
+                                             tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea)
+    revs_list_cabos = [obj_rev.tb_lc_tags_tag_cabo for obj_rev in
+                       TbListaCabosTags.objects.filter(tb_lc_tags_id_lc__tb_lista_cabos_id_lig__in=queryset_ligs)]
+
+    set_rev_list_cabos = set(revs_list_cabos)
+    path_file = ''
+    dict_cabo_count = dict()
+    temp_path = create_path()
+    file_txt = temp_path + r'\log_txt_tags_duplicadas.txt'
+    list_of_duplicated = list()
+    if len(revs_list_cabos) != len(set_rev_list_cabos):
+        dict_cabo_count = get_stats(revs_list_cabos)
+        for key, value in dict_cabo_count.items():
+            if value > 1:
+                list_of_duplicated.append(key)
+        with open(file_txt, 'w+') as file:
+            s = "\n".join(list_of_duplicated)
+            file.write(s)
+        path_file = zip_path(temp_path)
+        return True, path_file
+    else:
+        return False, ''
+
+
+def get_stats(list_of_ids: list):
+    """
+    Dada uma lista de tag de cabos, retona um dicionário que conta as aparições
+    :param list_of_ids: list() -> lista com a tag dos cabos
+    :return: dict()-> dicionário com contágens
+    Example: [1, 2, 3, 1, 2] -> {1: 2, 2: 1, 3: 1}
+    Optionally allows to update an existing dictionary of counts
+    """
+    counts = {}
+    for tag_cabo in list_of_ids:
+        counts[tag_cabo] = counts.get(tag_cabo, 0) + 1
+    return counts
 
 
 def create_path_new_new_consolidacao_lista_cabos(num_os, num_area, num_rev, temp_path):
@@ -237,7 +292,7 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, generate_all_orige
 
     ObjOs = return_tb_os(os_num)
     ObjArea = return_tb_area(ObjOs, area)
-    revs_list_cabos = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_area=ObjArea, tb_rev_lc_id_os=ObjOs)
+    revs_list_cabos = TbRevListaCabos.objects.filter(tb_rev_lc_id_area=ObjArea, tb_rev_lc_id_os=ObjOs)
     obj_dados = TbDadosDocumentosListaCabos.objects.filter(tb_ddlc_id_area=ObjArea)
     time_now = datetime.now().strftime('%H-%M-%S')
     info_doc_num_a1 = None
