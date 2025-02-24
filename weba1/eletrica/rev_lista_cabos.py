@@ -464,7 +464,7 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, generate_all_orige
                 # esse caso aqui é quando ha cabos que foram gerados mas não ha revisão o que geraria linhas de cancelamento
                 if not dict_actual_cabo and dict_rev_cabo:
                     id_equip = TbRevListaCabos.objects.get(pk=dict_rev_cabo[key_id_ligacao_lc]).tb_rev_lc_id_equip_orig
-                    obj_equip = TbEquipEletric.objects.filter(pk=id_equip)
+                    obj_equip = TbLigacao.objects.filter(pk=id_equip.tb_rev_lc_id_lig)
                     if obj_equip.exists():
                         obj_ligacao = obj_equip[first_element_queryset]
                         if obj_ligacao.tb_lig_gera_cabos == 1:
