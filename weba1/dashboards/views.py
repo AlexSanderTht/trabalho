@@ -69,7 +69,7 @@ class A1GatewayPortaria(View):
 
 
 class A1DashLicanca(View):
-    @verify_user(tool='A1DashGateway')
+    @verify_user(tool='A1DashLicenca')
     def get(self, request):
         """
         Método GET quando a página é aberta pela primeira vez,

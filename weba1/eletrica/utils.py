@@ -5392,6 +5392,8 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
                 all_alis_in_area[tipo_cabo_func][ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag].append(dict_append)
         else:
             dict_append = {}
+            dict_append[key_id_equip_orig_lc] = ObjLig.tb_lig_id_orig_eq_ele.pk
+            dict_append[key_id_equip_dest_lc] = ObjLig.tb_lig_id_dest_eq_ele.pk
             dict_append[key_id_ligacao_lc] = ObjLig.pk
             dict_append[key_tensao_export_lc] = tensao
             dict_append[key_potencia_export_lc] = potencia
