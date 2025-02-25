@@ -47,7 +47,7 @@ function PreencherSelectOS()
 {
     for (var i = 0; i < TodasOS.length; i++)
     {
-        if (TodasOS[i].tb_so_type == "OS" && PesquisarSeActiveOSExiste(TodasOS[i])==false)
+        if (PesquisarSeActiveOSExiste(TodasOS[i])==false)
         {
             var o = new Option(TodasOS[i].tb_so_type + TodasOS[i].tb_so_num, TodasOS[i].tb_so_id);
             $(o).html(TodasOS[i].tb_so_type + TodasOS[i].tb_so_num);
