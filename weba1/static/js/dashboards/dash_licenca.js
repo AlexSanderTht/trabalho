@@ -201,16 +201,15 @@ function pick_persons_and_catracas(){
     var persons_cat = {'persons': [], 'cat': [], 'ev': []}
     var all_elements_html = document.querySelectorAll('.fs-option.g0.selected')
     for (let i = 0; i < all_elements_html.length; i++){
-        if (all_elements_html[i].parentElement.textContent.length > 90){
+        console.log(all_elements_html[i].parentElement.textContent)
+        if(all_elements_html[i].parentElement.textContent.startsWith('OS')){
+            persons_cat['cat'].push(all_elements_html[i].dataset.value)
+        }else{
             persons_cat['persons'].push(all_elements_html[i].dataset.value)
         }
-        else if (all_elements_html[i].parentElement.textContent.length == 37){
-            persons_cat['ev'].push(all_elements_html[i].dataset.value)
-        }
-        else {
-            persons_cat['cat'].push(all_elements_html[i].dataset.value)
-        }
+
     }
+
     return persons_cat
 
 }
