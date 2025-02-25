@@ -14,6 +14,48 @@ from .defines import *
 from openpyxl.styles import Border, Side, Font, Alignment, PatternFill
 from materials.models import TbMaterial
 from django.db.models import Q
+from collections import Counter
+
+@shared_task(bind=True, name='eletrica.plano_de_cortes.gerar_plano_cortes')
+def gerar_plano_cortes(self, os_num, area, dict_request, debug=False):
+    dict_error = {}
+    return False, dict_error
+    pass
+
+
+def verificador_plano_cortes(os_num, area):
+
+    dict_errors = {}
+    list_error = []
+    os_obj = TbOsProjeto.objects.get(tb_os_p_num=os_num)
+    tb_area = TbArea.objects.filter(tb_area_nome=area, tb_area_id_os_p__tb_os_p_num=os_num)
+    tb_equip_sub_area = TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area=tb_area)
+    tb_equipamento = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p__tb_os_p_num=os_num,
+                                                   tb_eq_ele_tag__in=[i.tb_eq_sub_area_tag for i in tb_equip_sub_area])
+    tb_ligacao = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__in=tb_equipamento)
+    tb_lista_tag = TbListaCabos.objects.filter(tb_lista_cabos_id_lig__tb_lig_id_orig_eq_ele=tb_ligacao)
+
+    # Verifica se não existe os cabos
+    if not tb_lista_tag.exists():
+        list_error.append("Cabos não encontrados.")
+        dict_errors['error'] = list_error
+        return dict_errors
+    objs_list_cabos_tags = TbListaCabosTags.objects.filter(tb_lc_tags_id_lc__in=tb_lista_tag)
+    list_tags = [ObjTag.tb_lc_tags_tag_cabo for ObjTag in
+                 objs_list_cabos_tags]
+
+    tag_counts = Counter(list_tags)
+
+    duplicates = [tag for tag, count in tag_counts.items() if count > 1]
+
+    if duplicates:
+        list_tags_duplicated = [f'TAG (<b>{item}</b>)' for item in duplicates]
+        list_error.append(' - duplicada na lista de cabos, \n'.join(list_tags_duplicated))
+        dict_errors['error'] = list_error
+        return dict_errors
+
+    for obj_lis_cabos_tag in objs_list_cabos_tags:
+        error, str_error = verifica_se_bobina_e_compativel(os_obj, obj_lis_cabos_tag.tb_lc_tags_tag_cabo)
 
 
 @shared_task(bind=True, name='eletrica.utils.cadastro_de_bobinas_plano_de_corte')
@@ -1250,6 +1292,67 @@ def compare_info_plan_corte_with_list_cable(tb_area, status, list_error):
     except Exception as e:
         list_error.append(f"Falha na verificação de informações de cabos alterados. Erro: {str(e)}")
         return False, list_error
+
+
+def verifica_se_bobina_e_compativel(os_obj: TbOsProjeto, tag_lista_cabo):
+
+    list_error = list()
+    obj_lista_cabos_tag = TbListaCabosTags.objects.filter(tb_lc_tags_tag_cabo=tag_lista_cabo,
+                                                          tb_lc_tags_id_lc__tb_lista_cabos_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=os_obj)
+    if not obj_lista_cabos_tag.exists():
+        return False, f'Não foi encontrado TAG para o cabo {tag_lista_cabo}'
+    else:
+        obj_lista_cabos_tag = obj_lista_cabos_tag.first()
+
+    func_os = obj_lista_cabos_tag.tb_lc_tags_id_lc.tb_lista_cabos_id_lig.tb_lig_id_fos
+    tipo_alim = func_os.tb_fos_id_fg.tb_fg_tipo
+    class_isolacao = obj_lista_cabos_tag.tb_lc_tags_isol
+    formacao_cabo = obj_lista_cabos_tag.tb_lc_tags_form_cabo
+    isolacao = obj_lista_cabos_tag.tb_lc_tags_class_isol
+    signal_obj = obj_lista_cabos_tag.tb_lc_tags_id_lc.tb_lista_cabos_id_lig.tb_lig_id_sos
+    acces_obj = obj_lista_cabos_tag.tb_lc_tags_id_lc.tb_lista_cabos_id_lig.tb_lig_id_acess_os
+    seccao_cabo = obj_lista_cabos_tag.tb_lc_tags_sec_calc
+    folga_cabo = get_folga_cabo(obj_lista_cabos_tag.tb_lc_tags_id_lc, os_obj)
+    dist_ligacao_rota = get_distance_for_use_parameter(obj_lista_cabos_tag.tb_lc_tags_id_lc.tb_lista_cabos_id_lig)
+    sig_name = ''
+    acces_name = ''
+    if signal_obj:
+        sig_name = f' Nome Sinal: {signal_obj.tb_sos_id_sinais.tb_sinais_nome} | '
+    if acces_obj:
+        acces_name = f' Nome Acessório: {acces_obj.tb_acess_os_id_acess.tb_acess_nome} | '
+
+    # Busca código do material com base na OS, objeto_cabo, seção e tipo da pesquisa
+    code_material = find_code_a1mat_registered(os_obj, obj_lista_cabos_tag, seccao_cabo, 'BOBINA')
+    if code_material == '-':
+        erro = f"Código da bobina para configuração (Nome Func: {func_os.tb_fos_id_fg.tb_fg_nome} | {sig_name}{acces_name} | Isol.: '{isolacao}' | Cl. Isol.:'{class_isolacao}' | Form.:'{formacao_cabo}' | Tipo ALIM/SINAL -> {tipo_alim} | Seção:'{seccao_cabo}') no cabo ('{tag_lista_cabo}') não encontrado. \n"
+        return False, erro
+
+    # Filtra bobina pelas características elétricas e fabricante na OS
+    list_fabricantes_os = TbFabricantesOs.objects.filter(tb_fab_os_id_os__tb_os_p_num=os_obj)
+    list_fab_in_os = [fab.tb_fab_os_id_fabg for fab in list_fabricantes_os]
+    td_bobina = TbBobinas.objects.filter(tb_bobinas_coda1=code_material, tb_bobinas_id_fabg__in=list_fab_in_os)
+
+    if not td_bobina.exists():
+        erro = f"Configuração de bobina (Isol.: '{isolacao}' | Cl. Isol.:'{class_isolacao}' | Form.:'{formacao_cabo}' | Seção:'{seccao_cabo}') para o cabo ('{tag_lista_cabo}') não encontrada. \n"
+        return False, erro
+    else:
+        td_bobina = td_bobina.first()
+
+    if (dist_ligacao_rota + (dist_ligacao_rota * folga_cabo)) > td_bobina.first().tb_bobinas_comprimento:
+        erro = f"Comprimento do cabo ('{tag_lista_cabo} - {dist_ligacao_rota}'m) maior que o máximo da bobina ({td_bobina.first().tb_bobinas_comprimento}m). \n"
+        return False, erro
+
+
+def get_folga_cabo(obj_lista_cabos: TbListaCabos, os_obj: TbOsProjeto):
+    obj_folga = TbTipoCaboFolga.objects.filter(tb_tc_f_id_tc=obj_lista_cabos.tb_lista_cabos_id_lig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_id_tc,
+                                   tb_tc_f_id_os=os_obj)
+    if obj_folga.exists():
+        obj_folga = obj_folga.first()
+        folga_cabo = obj_folga.tb_tc_f_folga / 100
+    else:
+        folga_cabo = 0
+
+    return folga_cabo
 
 
 def adiciona_bobina_compativel(df_plano_corte, list_error, Os):
