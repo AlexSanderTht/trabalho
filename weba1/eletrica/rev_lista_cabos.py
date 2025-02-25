@@ -503,7 +503,10 @@ def export_lista_cabos_rev(self, os_num, area, cols_selected, generate_all_orige
     file_xlsx.save(dir_file_export_lc)
     app.quit()
     path_file_status_geracao = get_file_status_geracao(ObjOs, ObjArea)
-    shutil.copy2(path_file_status_geracao, tmp_path)
+    try:
+        shutil.copy2(path_file_status_geracao, tmp_path)
+    except Exception as e:
+        print()
     zip_path_ = zip_path(tmp_path)
     return zip_path_
 

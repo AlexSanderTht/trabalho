@@ -1696,9 +1696,10 @@ function CadastraSuporte() {
     function ajax_pesquisa_suporte(valorSelecionado) {
             const osnum = getCookie('OS');
             const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+            const area = getCookie('Area');
 
 
-             dicionario = {'OSA1PRO': osnum ,'SUPORTE': valorSelecionado}
+             dicionario = {'OSA1PRO': osnum , 'AREAA1PRO': area ,'SUPORTE': valorSelecionado}
 
             $.ajax({
                 type: "POST",
@@ -1806,10 +1807,11 @@ function removeItem(button) {
 function SelecionarDiametroFixacaoInfra() {
     const diametro_selecionado = document.getElementById('cargas_select_tipicos-fixacao_infra').selectedOptions[0].text;
     const osnum = getCookie('OS');
+    const areanum = getCookie('Area');
     $.ajax({
         type: "GET",
         url: "/app/eletrica/a1pro/CadastroFixacaoInfraTipicosForca/",
-        data: {'OSA1PRO': osnum, 'DIAMETRO SELECIONADO': diametro_selecionado},
+        data: {'OSA1PRO': osnum, 'AREAA1PRO': areanum, 'DIAMETRO SELECIONADO': diametro_selecionado},
         success: function(data) {
             debugger;
             document.getElementById('comprimento_total').value = data['comprimento']
@@ -1962,10 +1964,12 @@ function ajax_pesquisa_fixacao_infra(valorSelecionado) {
                 for (var i = 0; i < data['lista_motores'].length; i++) {
                     new_option += `<option class="px-2 rounded text-truncate">${data['lista_motores'][i]}</option>`
                 }
+
                 document.getElementById('cargas_tipicos-fixacao_infra').innerHTML = new_option;
                 document.getElementById('comprimento_total').value = data['comprimento_total'];
                 document.getElementById('distancia_suportes').value = data['distancia_suportes'];
                 document.getElementById('quantidade_pecas').value = data['quantidade_pecas'];
+                document.getElementById('tipicos_selecionados_fixacao_infra').innerHTML = '';
                 AddFixacao([data['tipico']])
                 debugger;
                 let tipico = data['tipico']
