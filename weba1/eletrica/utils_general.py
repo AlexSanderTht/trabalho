@@ -1,7 +1,7 @@
 from time import sleep
 
 from .models import *
-from pyautogui import *
+# from pyautogui import *
 import os
 
 from celery import shared_task
