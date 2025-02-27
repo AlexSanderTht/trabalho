@@ -31,5 +31,5 @@ Auxilia nos projetos da elétrica.
     (def) eletrica.utils.import_cargas()
     * Função para inserir as cargas dentro do banco de dados
     
-    
+
     

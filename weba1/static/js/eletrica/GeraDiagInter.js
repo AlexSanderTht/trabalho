@@ -13,9 +13,8 @@ function GeraCadernoDiagInter(id_pk_painel, tag_painel){
         dataType: "json",
         data: {'id_pk_painel': id_pk_painel, 'tag_painel': tag_painel},
         success: function (data) {
-
             if (tag_painel === '---'){
-
+                swalAlert(false, `${data['STATUS']}`, 'warning', false)
             }
             else{
                 InitProgressBarLc(data['task_id'])
@@ -46,7 +45,7 @@ window.onload = async function () {
             // Seleciona o div onde os dados serão exibidos
             const infoConsolidadaDiv = document.getElementById('infoConsolidada');
             // Insere os itens retornados pela resposta do backend
-            if (data.LISTA.length > 0) {
+            if (data.LISTA.length > 0){
                 data.LISTA.forEach(item => {
                     infoConsolidadaDiv.insertAdjacentHTML('beforeend', `
                         <div class="alert alert-info" role="alert">

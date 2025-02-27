@@ -97,11 +97,20 @@ function UpdateAndSendDwgAcess(){
         formFileDin.append('acessorios_nome_os', JSON.stringify(document.getElementById('acessorios-nome-os').selectedOptions[0].innerHTML));
 
 
+        let fileAcessorio = formFileDin.get('FileAcessorio')
+        const nome_padrao = document.getElementById('acessorios-nome-padrao').selectedOptions[0].innerHTML;
+        const nome = document.getElementById('acessorios-nome-os').selectedOptions[0].innerHTML;
         const X = document.getElementById('X').value;
         const Y = document.getElementById('Y').value;
         const area = getCookie('Area');
         const osnum = getCookie('OS');
         const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+
+        if (!(nome_padrao === '---' || nome === '---' || fileAcessorio == null || X === "" || Y === "")) {
+            $('#modalLoading').modal('show');
+        }
+
+        console.log(formFileDin)
 
         $.ajax({
                 type: "POST",
@@ -112,9 +121,15 @@ function UpdateAndSendDwgAcess(){
                 processData: false,
                 contentType: false,
                 success: function (data) {
+                        $('#modalLoading').modal('hide');
                         console.log(data);
                         if(data['STATUS'].length === 0){
-                            swalAlert_DOC(false, 'Arquivo .DWG do acessório salvo com sucesso!', 'success', false)
+
+                            swalAlert_DOC(false, 'Arquivo .DWG do acessório salvo com sucesso!', 'success', false).then(() => {
+                            // 3. Quando o alerta for fechado (clicar fora ou fechar manualmente), exibir o modal de renderização
+                            $('#modalRender').modal('show');
+                            $('#overlay').show();
+                        });
                         }
                         else{
                             swalAlert(false, `${data['STATUS']}`, 'warning', false)
@@ -122,10 +137,11 @@ function UpdateAndSendDwgAcess(){
                 }
             })
 }
+
 function DeleteAcessorioOs(btn_del, name_os, name_std){
     debugger;
     const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
-    btn_del.parentElement.parentElement.remove()
+    btn_del.parentElement.remove()
 
     $.ajax({
         type: "POST",
@@ -134,6 +150,8 @@ function DeleteAcessorioOs(btn_del, name_os, name_std){
         dataType: "json",
         data: {'name_os': name_os, 'name_std': name_std},
         success: function (){
+            $('#modalRender').modal('show');
+            $('#overlay').show();
             debugger;
             location.reload();
         }
@@ -175,6 +193,13 @@ function UpdateAndSendDwgEquip(){
         formFileDin.append('funcao_nome_os', JSON.stringify(document.getElementById('funcao-nome-os').selectedOptions[0].innerHTML))
         const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value
 
+        let FileEquip = formFileDin.get('FileEquip')
+        const FuncaoNomeOs = document.getElementById('funcao-nome-os').selectedOptions[0].innerHTML
+
+        if (!(FileEquip === null  || FuncaoNomeOs === '---' )) {
+            $('#modalLoading').modal('show');
+        }
+
         $.ajax({
             type: "POST",
             url: "/app/eletrica/a1pro/PainelEquipamento/",
@@ -185,9 +210,14 @@ function UpdateAndSendDwgEquip(){
             processData: false,
             contentType: false,
             success: function (data) {
+                $('#modalLoading').modal('hide');
                 console.log(data);
                 if(data['STATUS'].length === 0){
-                    swalAlert_DOC(false, 'Arquivo .DWG do acessório salvo com sucesso!', 'success', false)
+                    swalAlert_DOC(false, 'Arquivo .DWG do acessório salvo com sucesso!', 'success', false).then(() => {
+                            // 3. Quando o alerta for fechado (clicar fora ou fechar manualmente), exibir o modal de renderização
+                            $('#modalRender').modal('show');
+                            $('#overlay').show();
+                        });
                 }
                 else{
                     swalAlert(false, `${data['STATUS']}`, 'warning', false)
@@ -215,12 +245,15 @@ function DeleteEquipOs(btn_del, id_fos, OS, nome_fg){
         dataType: "json",
         data: {'id_fos': id_fos, 'OS': OS, 'nome_fg': nome_fg},
         success: function (){
+            $('#modalRender').modal('show');
+            $('#overlay').show();
             debugger;
             location.reload();
         }
     });
 }
 /* ------------------------------------------------ ABA EQUIPAMENTO ------------------------------------------------- */
+
 
 
 
@@ -237,6 +270,13 @@ function UpdateAndSendDwgSinal(){
         formFileDin.append('sinais_nome_os', JSON.stringify(document.getElementById('sinais-nome-os').selectedOptions[0].innerHTML))
         const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value
 
+        let FileSinal = formFileDin.get('FileSinal')
+        const SinalNomeOs = document.getElementById('sinais-nome-os').selectedOptions[0].innerHTML
+
+        if (!(FileSinal === null  || SinalNomeOs === '---' )) {
+            $('#modalLoading').modal('show');
+        }
+
         $.ajax({
             type: "POST",
             url: "/app/eletrica/a1pro/PainelSinais/",
@@ -247,14 +287,21 @@ function UpdateAndSendDwgSinal(){
             processData: false,
             contentType: false,
             success: function (data) {
+
                 console.log(data);
+                $('#modalLoading').modal('hide');
                 if(data['STATUS'].length === 0){
                     debugger;
-                    swalAlert_DOC(false, 'Arquivo .DWG do acessório salvo com sucesso!', 'success', false)
+                    swalAlert_DOC(false, 'Arquivo .DWG do acessório salvo com sucesso!', 'success', false).then(() => {
+                            // 3. Quando o alerta for fechado (clicar fora ou fechar manualmente), exibir o modal de renderização
+                            $('#modalRender').modal('show');
+                            $('#overlay').show();
+                        });
                 }
                 else{
                     swalAlert(false, `${data['STATUS']}`, 'warning', false)
                 }
+
             }
         })
 }
@@ -271,6 +318,8 @@ function DeleteSinaisOs(btn_del, id_fos_sig, OS){
         dataType: "json",
         data: {'id_fos_sig': id_fos_sig, 'OS': OS},
         success: function (){
+            $('#modalRender').modal('show');
+            $('#overlay').show();
             debugger;
             location.reload();
         }
@@ -298,6 +347,8 @@ function DeleteTempleteOs(btn_del, id_template){
         dataType: "json",
         data: {'id_template': id_template},
         success: function (){
+            $('#modalRender').modal('show');
+            $('#overlay').show();
             debugger;
             location.reload();
         }
@@ -312,6 +363,12 @@ function UpdateAndSendDwgTemplate(){
         formFileDin.append('template_nome_os', JSON.stringify(document.getElementById('template-nome-os').selectedOptions[0].innerHTML))
         const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value
 
+        let FileTemplate = formFileDin.get('FileTemplate')
+        const TempNomeOs = document.getElementById('template-nome-os').selectedOptions[0].innerHTML
+
+        if (!(FileTemplate === null  || TempNomeOs === '---' )) {
+            $('#modalLoading').modal('show');
+        }
         $.ajax({
             type: "POST",
             url: "/app/eletrica/a1pro/PainelTemplate/",
@@ -323,9 +380,14 @@ function UpdateAndSendDwgTemplate(){
             contentType: false,
             success: function (data) {
                 console.log(data);
+                $('#modalLoading').modal('hide');
                 if(data['STATUS'].length === 0){
                     debugger;
-                    swalAlert_DOC(false, 'Arquivo .DWG do acessório salvo com sucesso!', 'success', false)
+                    swalAlert_DOC(false, 'Arquivo .DWG do acessório salvo com sucesso!', 'success', false).then(() => {
+                            // 3. Quando o alerta for fechado (clicar fora ou fechar manualmente), exibir o modal de renderização
+                            $('#modalRender').modal('show');
+                            $('#overlay').show();
+                        });
                 }
                 else{
                     swalAlert(false, `${data['STATUS']}`, 'warning', false)
@@ -356,9 +418,38 @@ function UpdateTemplates(tipo){
             formFileDin.append('X', document.getElementById('X_cliente').value)
             formFileDin.append('Y', document.getElementById('Y_cliente').value)
         }
+        if (tipo === 'LOGO A1' || tipo === 'LOGO CLIENTE'){
 
+            let X  = formFileDin.get('X')
+            let Y  = formFileDin.get('Y')
+            let FileTemplateGeral = null;
 
-
+            if (tipo === 'LOGO A1'){
+                FileTemplateGeral = formFileDin.get('FileLogoa1')
+            }
+            else{
+                FileTemplateGeral = formFileDin.get('FileCliente')
+            }
+            if (FileTemplateGeral !== null){
+                if (!(FileTemplateGeral === null || X === "" || Y === "")) {
+                $('#modalLoading').modal('show');
+                }
+            }
+        }
+        if (tipo === 'INDICE' || tipo === 'CAPA'){
+            let FileTemplateGeral = null;
+            if (tipo === 'INDICE'){
+                FileTemplateGeral = formFileDin.get('FileIndice')
+            }
+            if (tipo === 'CAPA'){
+                FileTemplateGeral = formFileDin.get('FileCapa')
+            }
+            if (FileTemplateGeral !== null){
+                if (!(FileTemplateGeral === null)) {
+                $('#modalLoading').modal('show');
+                }
+            }
+        }
         const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value
         $.ajax({
             type: "POST",
@@ -370,14 +461,22 @@ function UpdateTemplates(tipo){
             processData: false,
             contentType: false,
             success: function (data) {
+
+
                 console.log(data);
+                $('#modalLoading').modal('hide');
                 if(data['STATUS'].length === 0){
                     debugger;
-                    swalAlert_DOC(false, 'Arquivo .DWG do acessório salvo com sucesso!', 'success', false)
+                    swalAlert_DOC(false, 'Arquivo .DWG do acessório salvo com sucesso!', 'success', false).then(() => {
+                            // 3. Quando o alerta for fechado (clicar fora ou fechar manualmente), exibir o modal de renderização
+                            $('#modalRender').modal('show');
+                            $('#overlay').show();
+                        });
                 }
                 else{
                     swalAlert(false, `${data['STATUS']}`, 'warning', false)
                 }
+
             }
         })
 }
@@ -395,6 +494,8 @@ function DeleteTempleteGeralOs(btn_del, id_template){
         dataType: "json",
         data: {'id_template': id_template},
         success: function (){
+            $('#modalRender').modal('show');
+            $('#overlay').show();
             debugger;
             location.reload();
         }
@@ -463,6 +564,9 @@ function DropRelatPdms(id_dropzone, id_input_file, key_form_data, xlsx=false, fi
         if(!error_file){
             ClearDropsZonesBandEle(container_drop_file)
             formFileDin.append(key_form_data, file)
+            debugger;
+            console.log(formFileDin.get(key_form_data));
+
             container_drop_file.innerHTML += `<div class="col mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown">
                                                 <span type="text" title="${file.name}" class="col border-0 input-group-text bg-white text-truncate">${file.name}</span>
                                                 <div class="input-group-append">
@@ -576,6 +680,37 @@ function getCookie(name) {
         return null;
     }
 
+
+    function InitProgressBarLcDin(id_task){
+    var progressUrl = `/celery-progress/${id_task}/`
+    CeleryProgressBar.initProgressBar(progressUrl, {
+      progressBarId: 'progress-bar-list-cabos',
+      progressBarMessageId: 'progress-bar-message-list-cabos',
+      onSuccess: customSucess,
+      onError: customError,
+      onProgress: customProgress,
+    })
+
+    function customSucess(progressBarElement, progressBarMessageElement, result){
+        result = ''
+        progressBarElement.style.backgroundColor = '#76ce60';
+        progressBarMessageElement.innerHTML = 'Exportado!!'
+        window.open('/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + id_task + '/', '_self')
+    }
+
+    function customError(progressBarElement, progressBarMessageElement, excMessage){
+        progressBarElement.style.backgroundColor = '#dc4f63';
+        progressBarMessageElement.innerHTML = "Houve um erro inesperado. Entre em contato com o SEA e informe o número da tarefa: "
+        + progressUrl;
+    }
+
+    function customProgress(progressBarElement, progressBarMessageElement, progress){
+        progressBarElement.style.backgroundColor = '#68a9ef';
+        progressBarElement.style.width = progress.percent + "%";
+        var description = progress.description || "";
+        progressBarMessageElement.innerHTML = description
+    }
+}
 /* ------------------------------------------------ GERAL ----------------------------------------------------------- */
 
 
