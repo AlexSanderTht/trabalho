@@ -1,4 +1,5 @@
 import pandas as pd
+from celery import shared_task
 
 from .models import *
 from calc_cabos.models import TbSistemaLigacao
@@ -1565,7 +1566,8 @@ def function_check_list_acess(ordem_servico):
     list_check_acess = [(celula.pk, celula.tb_ac_name_os_id_acess.tb_acess_id, celula.tb_ac_name_os_id_acess.tb_acess_nome, celula.tb_ac_name_os_id_ac_name.tb_ac_name_id, celula.tb_ac_name_os_id_ac_name.tb_ac_name_std) for celula in qs_acess_name_os]
     return list_check_acess
 
-def function_update_acess_dwg(request_acessorio):
+
+def function_update_acess_dwg(file_dwg, os, obj_os, name_std, obj_name_std, obj_name_os, y_delta, x_delta):
     """
     Função que cadastra o DWG.
     Args:
@@ -1576,18 +1578,6 @@ def function_update_acess_dwg(request_acessorio):
     Returns:
         Retorno para o front mensagem apropriada.
     """
-    file_dwg = upload(request_acessorio.FILES.get('FileAcessorio'))
-
-    os = json.loads(request_acessorio.POST.get('OS'))
-    obj_os = TbOsProjeto.objects.filter(tb_os_p_num=os).first()
-    name_std = json.loads(request_acessorio.POST.get('acessorios_nome_padrao'))
-    obj_name_std = TbAcessoriosNamesStandard.objects.filter(tb_ac_name_std=name_std).first()
-
-    name_os = json.loads(request_acessorio.POST.get('acessorios_nome_os'))
-    obj_name_os = TbAcessorios.objects.filter(tb_acess_nome=name_os).first()
-
-    y_delta = json.loads(request_acessorio.POST.get('Y'))
-    x_delta = json.loads(request_acessorio.POST.get('X'))
 
     list_fill_fields = function_warning_msg([file_dwg, obj_name_std, obj_name_os, y_delta, x_delta], 'acessorio')
     if len(list_fill_fields) == 0:
@@ -1617,6 +1607,7 @@ def function_update_acess_dwg(request_acessorio):
                                 tb_ac_name_os_img= way_block_acess.replace('.dwg', '.jpg'),
                                 tb_ac_name_os_path=way_block_acess,
                                 ).save()
+
             qs_verify = TbAcessoriosNamesOs.objects.get(tb_ac_name_os_id_ac_name=obj_name_std.tb_ac_name_id,
                                                         tb_ac_name_os_id_os_p=obj_os.tb_os_p_id)
 
@@ -1629,21 +1620,24 @@ def function_delete_acessorio_dwg(request_acessorio_os):
     """
     Função que deleta do db as informações do acessório e deleta o DWG da pasta.
     """
-    qs_os_projeto = TbOsProjeto.objects.get(tb_os_p_num=request_acessorio_os.COOKIES['OS']).tb_os_p_id
-    name_os = request_acessorio_os.POST.get('name_os')
-    name_std = request_acessorio_os.POST.get('name_std')
-    qs_acess_names_os = TbAcessoriosNamesOs.objects.get(tb_ac_name_os_id_acess=name_os,
-                                                        tb_ac_name_os_id_ac_name=name_std,
-                                                        tb_ac_name_os_id_os_p=qs_os_projeto)
-    way_block_acess_dwg = f'{qs_acess_names_os.tb_ac_name_os_path}.dwg'
-    way_block_acess_pdf = f'{qs_acess_names_os.tb_ac_name_os_path}.pdf'
-    way_block_acess_jpg = f'{qs_acess_names_os.tb_ac_name_os_path}.jpg'
-    if os.path.exists(way_block_acess_dwg):
-        os.remove(way_block_acess_dwg)
-        os.remove(way_block_acess_pdf)
-        os.remove(way_block_acess_jpg)
+    try:
+        qs_os_projeto = TbOsProjeto.objects.get(tb_os_p_num=request_acessorio_os.COOKIES['OS']).tb_os_p_id
+        name_os = request_acessorio_os.POST.get('name_os')
+        name_std = request_acessorio_os.POST.get('name_std')
+        qs_acess_names_os = TbAcessoriosNamesOs.objects.get(tb_ac_name_os_id_acess=name_os,
+                                                            tb_ac_name_os_id_ac_name=name_std,
+                                                            tb_ac_name_os_id_os_p=qs_os_projeto)
+        way_block_acess_dwg = f'{qs_acess_names_os.tb_ac_name_os_path}.dwg'
+        way_block_acess_pdf = f'{qs_acess_names_os.tb_ac_name_os_path}.pdf'
+        way_block_acess_jpg = f'{qs_acess_names_os.tb_ac_name_os_path}.jpg'
+        if os.path.exists(way_block_acess_dwg):
+            os.remove(way_block_acess_dwg)
+            os.remove(way_block_acess_pdf)
+            os.remove(way_block_acess_jpg)
 
-    qs_acess_names_os.delete()
+        qs_acess_names_os.delete()
+    except Exception as e:
+        print(e)
 # ----------------------------- FIM ABA ACESSÓRIO ----------------------------------------------------------------------
 
 
@@ -2168,12 +2162,14 @@ def function_warning_msg(list_info_fields, tipo):
         return list_warnings
     except Exception as e:
         print(e)
+
+
 def function_save_dir_os_dwg(file_dwg, code_os, name_std, way_dwg=0):
     """
     Função que salva o dwg do acessório em uma pasta específica da ordem de serviço.
     Args:
         file_dwg → Arquivo do front importado.
-        code_os → String da ordem de serviço. (STRING)
+        Code_os → String da ordem de serviço. (STRING)
         name_std → Nome padrão do acessório. (STRING)
     """
     if not way_dwg:
@@ -2183,6 +2179,8 @@ def function_save_dir_os_dwg(file_dwg, code_os, name_std, way_dwg=0):
         os.makedirs(way_dwg)
 
     copy2(file_dwg, way_dwg + f'\\{name_std.strip()}.dwg')
+
+
 
 def function_search_funcao_dest_os(tag_painel_origem, motor_tag, os, area_id=0):
     """
@@ -2327,7 +2325,6 @@ def function_catch_dwg_capa_indice_logoa1_logocliente(os_str):
         os_str ⇾ Código da ordem de serviço. (String)
     Returns:
         dict_dwg ⇾ Dicionário com relação: {"nome_dwg": (coordenadas)}
-
     """
     qs_templates_geral_di_os = TbTempletesGeralDiOs.objects.filter(tb_temp_geral_di_os_id_os_p=search_id_area_os(os_str))
     list_dwg_id = [celula.pk for celula in qs_templates_geral_di_os]

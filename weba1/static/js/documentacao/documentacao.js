@@ -1,6 +1,5 @@
-
 function swalAlert_DOC(titulo, texto, icone_img, btn){
-    swal(
+    return swal(
         {
         title: titulo,
         text: texto,
@@ -35,7 +34,6 @@ function swalAlert_DOC_without_reload(titulo, texto, icone_img, btn){
     $('div.swal-text').addClass('text-center')
     $('div.swal-footer').addClass('d-flex justify-content-center')
 }
-
 function sleepFor(sleepDuration){
     var now = new Date().getTime();
     while(new Date().getTime() < now + sleepDuration){
