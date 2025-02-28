@@ -19,6 +19,8 @@ class CheckerRouter:
             return 'msys_db'
         elif model._meta.app_label == 'a1hub':
             return 'a1hub_db'
+        elif model._meta.app_label == 'sgq':
+            return 'a1sgq_db'
         elif model._meta.app_label == 'flexibilidade':
             return 'a1flx_db'
         elif model._meta.app_label == 'civil':
@@ -50,6 +52,8 @@ class CheckerRouter:
             return 'msys_db'
         elif model._meta.app_label == 'a1hub':
             return 'a1hub_db'
+        elif model._meta.app_label == 'sgq':
+            return 'a1sgq_db'
         elif model._meta.app_label == 'flexibilidade':
             return 'a1flx_db'
         elif model._meta.app_label == 'civil':
@@ -76,6 +80,8 @@ class CheckerRouter:
         elif 'a1hub' not in [obj1._meta.app_label, obj2._meta.app_label]:
             return True
         elif obj1._meta.app_label == 'eletrica' or obj2._meta.app_label == 'eletrica':
+            return True
+        elif obj1._meta.app_label == 'sgq' or obj2._meta.app_label == 'sgq':
             return True
         elif 'a1pro' not in [obj1._meta.app_label, obj2._meta.app_label]:
             return True
@@ -120,6 +126,8 @@ class CheckerRouter:
             return db == 'a1flx_db'
         elif app_label == 'civil':
             return db == 'a1civ_db'
+        elif app_label == 'sgq':
+            return db == 'a1sgq_db'
         elif app_label == 'materials':
             return db == 'materials_db'
         elif app_label == 'comos_a1pro':
