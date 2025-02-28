@@ -1,0 +1,615 @@
+{% extends '../base.html' %}
+{% load static %}
+{% block head %}
+<html>
+<head>
+    <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
+    <link rel="stylesheet" href="{% static 'bootstrap-5.3.3-dist/css/bootstrap.css' %}"/>
+    <link rel="stylesheet" href="{% static 'bootstrap-5.3.3-dist/css/bootstrap.min.css' %}"/>
+    <script src="{% static 'bootstrap-5.3.3-dist/js/bootstrap.bundle.js' %}"></script>
+    <script src="{% static 'bootstrap-5.3.3-dist/js/bootstrap.js' %}"></script>
+</head>
+
+<style>
+    * {
+        font-family: -apple-system, system-ui, BlinkMacSystemFont;
+    }
+
+    .pageContainer {
+        display: flex;
+        justify-content: space-evenly;
+        width: 100%;
+    }
+
+    .listContainer {
+        width: 100%;
+        max-width: 1400px;
+    }
+
+    .buttonsContainer {
+        padding: 20px 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .userInfo {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        background-color: #f8f9fa;
+        padding: 10px 15px;
+        border-radius: 15px;
+        box-shadow: rgba(128, 128, 128, 0.15) 0 0 15px 1px;
+    }
+
+    .userInfo h5 {
+        margin: 0;
+        font-weight: 600;
+    }
+
+    .listRel {
+        box-shadow: rgba(128, 128, 128, 0.2) 0 0 20px 1px;
+        width: 100%;
+        height: 750px;
+        border-radius: 20px;
+        padding: 30px;
+        overflow-y: auto;
+        background-color: #ffffff;
+        transition: all 0.3s ease;
+    }
+
+    .relatoriosPen {
+        box-shadow: rgba(128, 128, 128, 0.2) 0 0 20px 1px;
+        width: 600px;
+        height: 750px;
+        border-radius: 20px;
+        padding: 30px;
+        background-color: #ffffff;
+    }
+
+    button {
+        background-color: #98fcc7;
+        color: black;
+        padding: 8px 16px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        box-shadow: rgba(128, 128, 128, 0.2) 0 0 15px 1px;
+        height: auto;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+
+    button:hover {
+        transform: translateY(-2px);
+        box-shadow: rgba(128, 128, 128, 0.3) 0 0 20px 2px;
+    }
+
+    .btn-criar {
+        background-color: #98fcc7;
+        font-weight: bold;
+        padding: 10px 20px;
+    }
+
+    .btn-visualizar {
+        background-color: #64a7ff;
+    }
+
+    .btn-finalizar {
+        background-color: #ffce64;
+    }
+
+    .btn-bo {
+        background-color: #fcc298;
+    }
+
+    input {
+        box-shadow: rgba(128, 128, 128, 0.2) 0 0 15px 1px;
+        border-radius: 10px;
+        border: 1px solid #e0e0e0;
+        padding: 10px 15px;
+        transition: all 0.3s ease;
+    }
+
+    input:focus {
+        outline: none;
+        box-shadow: rgba(128, 128, 128, 0.3) 0 0 20px 2px;
+        border-color: #98fcc7;
+    }
+
+    .inputCheck {
+        box-shadow: none;
+        cursor: pointer;
+    }
+
+    .checkDiv {
+        padding: 20px;
+    }
+
+    label {
+        font-weight: bold;
+    }
+
+    .list-item {
+        box-shadow: rgba(128, 128, 128, 0.15) 0 5px 15px 1px;
+        border-radius: 12px;
+        padding: 15px 20px;
+        margin-bottom: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.3s ease;
+        background-color: #fafafa;
+    }
+
+    .list-item:hover {
+        transform: translateY(-3px);
+        box-shadow: rgba(128, 128, 128, 0.25) 0 8px 20px 2px;
+    }
+
+    .list-item p {
+        margin-bottom: 8px;
+    }
+
+    .list-item p:last-child {
+        margin-bottom: 0;
+    }
+
+    .options {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .status {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        box-shadow: rgba(128, 128, 128, 0.3) 0 0 7px 2px;
+        transition: all 0.3s ease;
+    }
+
+    .yellow {
+        background-color: #FFD700;
+    }
+
+    .green {
+        background-color: #6dfd6d;
+    }
+
+    .default {
+        background-color: #ff6c6c;
+    }
+
+    .orange {
+        background-color: #FFA500;
+    }
+
+    .tabs-container {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .tab {
+        padding: 12px 25px;
+        background-color: white;
+        box-shadow: rgba(128, 128, 128, 0.15) 0 5px 15px 1px;
+        border-radius: 10px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .tab:hover {
+        background-color: #e8fbf2;
+        transform: translateY(-2px);
+    }
+
+    .tab.active {
+        background-color: #98fcc7;
+        font-weight: bold;
+        color: #333;
+        transform: translateY(-3px);
+        box-shadow: rgba(128, 128, 128, 0.25) 0 8px 20px 2px;
+    }
+
+    .pagination {
+        width: 100%;
+        padding: 20px;
+        display: flex;
+        justify-content: center;
+    }
+
+    /* Estilos para o switch */
+    .switch-container {
+        margin: 25px 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .form-switch {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 12px 25px;
+        border-radius: 15px;
+        box-shadow: rgba(128, 128, 128, 0.2) 0 0 15px 1px;
+        background-color: #f8f9fa;
+        transition: all 0.3s ease;
+    }
+
+    .form-switch:hover {
+        box-shadow: rgba(128, 128, 128, 0.3) 0 0 20px 2px;
+    }
+
+    .form-check-input {
+        height: 25px;
+        width: 50px;
+        cursor: pointer;
+    }
+
+    .form-check-label {
+        font-weight: bold;
+        font-size: 16px;
+    }
+
+    .form-check-input:checked {
+        background-color: #fcc298;
+        border-color: #fcc298;
+    }
+
+    .bo-color {
+        color: #ff8c42;
+        font-weight: bold;
+        padding: 5px 10px;
+        border-radius: 8px;
+        background-color: rgba(255, 140, 66, 0.1);
+    }
+
+    .rnc-color {
+        color: #42c58a;
+        font-weight: bold;
+        padding: 5px 10px;
+        border-radius: 8px;
+        background-color: rgba(66, 197, 138, 0.1);
+    }
+
+    /* Título e subtítulos */
+    .report-type-title {
+        text-align: center;
+        margin-bottom: 20px;
+        font-weight: 600;
+        color: #555;
+    }
+
+    /* Estilo para mensagem vazia */
+    .empty-message {
+        text-align: center;
+        padding: 40px;
+        color: #777;
+        background-color: #f9f9f9;
+        border-radius: 15px;
+        margin: 20px 0;
+    }
+
+    /* Melhorias para o modal */
+    .modal-content {
+        border-radius: 15px;
+        border: none;
+        box-shadow: rgba(0, 0, 0, 0.2) 0 10px 30px -5px;
+    }
+
+    .modal-header {
+        background-color: #f8f9fa;
+        border-bottom: 1px solid #eee;
+        border-radius: 15px 15px 0 0;
+    }
+
+    .modal-body {
+        padding: 25px;
+    }
+
+    .modal-title {
+        font-weight: 600;
+        color: #444;
+    }
+
+    .btn-modal {
+        padding: 12px;
+        font-size: 16px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-modal:hover {
+        transform: translateY(-3px);
+        box-shadow: rgba(0, 0, 0, 0.1) 0 10px 15px -3px;
+    }
+
+    .btn-notification {
+        background-color: #f8f9fa;
+        color: #333;
+        border-radius: 50%;
+        width: 45px;
+        height: 45px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+        box-shadow: rgba(128, 128, 128, 0.2) 0 0 15px 1px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-notification:hover {
+        background-color: #e9ecef;
+        transform: translateY(-2px);
+    }
+
+    .btn-notification i {
+        font-size: 1.2rem;
+    }
+</style>
+{% endblock %}
+
+{% block main %}
+{% csrf_token %}
+<div class="d-flex justify-content-center row p-4">
+    <div class="pageContainer">
+        <div class="listContainer">
+            <div class="buttonsContainer">
+                <div class="userInfo">
+                    <img src="/static/user.png" alt="Logo" style="height: 40px;">
+                    <h5>{{ person }}</h5>
+                </div>
+                <div class="d-flex gap-3 align-items-center">
+                    <input type="text" id="filtrarLista" class="filtrarRel" style="width: 280px;"
+                           placeholder="Filtrar por responsável ou solicitante...">
+                    <!-- Botão de notificação - Modificado para contar apenas solicitações ABERTAS -->
+                    <div class="position-relative me-3">
+                        <button onclick="showNotifications()" class="btn-notification">
+                            <i class="fas fa-bell"></i>
+                            {% if solicitacoes_abertas_count > 0 %}
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                {{ solicitacoes_abertas_count }}
+                            </span>
+                            {% endif %}
+                        </button>
+                    </div>
+                    <button onclick="transferCriar()" class="btn-criar">
+                        <i class="fas fa-plus-circle me-2"></i> Criar Relatório
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal de notificações -->
+            <div class="modal fade" id="notificacoesModal" tabindex="-1" aria-labelledby="notificacoesModalLabel"
+                 aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="notificacoesModalLabel">Solicitações Pendentes</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            {% if solicitacoes %}
+                            <div class="list-group">
+                                {% for sol in solicitacoes %}
+                                <div class="list-group-item list-group-item-action" aria-current="true">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h5 class="mb-1">Solicitação #{{ sol.tb_sol_id }}</h5>
+                                        <small>Requisito: {{ sol.tb_sol_id_req.tb_req_nome }}</small>
+                                    </div>
+                                    <p class="mb-1"><strong>Fato:</strong> {{ sol.tb_sol_fato }}</p>
+                                    <small><strong>Solicitante:</strong> {{ sol.tb_sol_solicitante_id_per.tb_per_name }}</small><br>
+                                    <small><strong>Responsável:</strong> {{ sol.tb_sol_responsavel_id_per.tb_per_name }}</small>
+                                    <div class="d-flex justify-content-end mt-2">
+                                        <button type="button" onclick="fecharSolicitacao({{ sol.tb_sol_id }})"
+                                                class="btn btn-sm" style="...">
+                                            Fechar
+                                        </button><button type="button" onclick="responderSolicitacao({{ sol.tb_sol_id }})"
+                                                class="btn btn-sm" style="...">
+                                            Visualizar
+                                        </button>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <div class="text-center p-4">
+                                <i class="fas fa-check-circle fa-3x mb-3 text-success"></i>
+                                <h5>Não há solicitações pendentes</h5>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Switch para alternar entre RNC e BO -->
+            <div class="switch-container">
+                <div class="form-switch">
+                    <span class="rnc-color">RNC</span>
+                    <input class="form-check-input" type="checkbox" id="report-type-switch" {% if report_type == 'BO'%}checked{% endif %}>
+                    <span class="bo-color">B.O.</span>
+                </div>
+            </div>
+
+            <h4 class="report-type-title">
+                {% if report_type == 'BO'%}Boletins de Ocorrência{% else %}Relatórios de Não Conformidade{% endif %}
+            </h4>
+
+            <div class="tabs-container">
+                <div class="tab {% if status == 'TODOS' %}active{% endif %}" onclick="filterStatus('TODOS')">TODOS</div>
+                <div class="tab {% if status == 'PENDENTE' %}active{% endif %}" onclick="filterStatus('PENDENTE')">
+                    PENDENTES
+                </div>
+                <div class="tab {% if status == 'ABERTO' %}active{% endif %}" onclick="filterStatus('ABERTO')">ABERTOS
+                </div>
+                <div class="tab {% if status == 'FECHADO' %}active{% endif %}" onclick="filterStatus('FECHADO')">
+                    FECHADOS
+                </div>
+            </div>
+            <div class="listRel" id="listaRel">
+                {% if report_type == 'RNC' %}
+                {% for item in lista_relatorios %}
+                <div class="list-item" data-status="{{ item.status_class }}" id="list-item-{{ item.rnc_num }}">
+                    <div class="items">
+                        <p><strong>ID da RNC:</strong> {{ item.rnc_num }} / {{ item.rnc_ano }}</p>
+                        <p><strong>Responsável:</strong> {{ item.responsavel }}</p>
+                        <p><strong>Solicitante:</strong> {{ item.solicitante }}</p>
+                    </div>
+                    <div class="options">
+                        {% if item.status == 'ABERTO' %}
+                        <button onclick="window.location.href='{% url 'relatorio_aberto' rnc_num=item.rnc_num %}'"
+                                class="btn-visualizar">
+                            <i class="fas fa-eye me-1"></i> Visualizar
+                        </button>
+                        {% elif item.status == 'PENDENTE' %}
+                        <button
+                                onclick="window.location.href='{% url 'finalizar_rnc' rnc_num=item.rnc_num %}'"
+                                class="btn-finalizar"
+                        ><i class="fas fa-check-circle me-1"></i> Finalizar
+                        </button>
+
+                        <button onclick="window.location.href='{% url 'relatorio_pendente' rnc_num=item.rnc_num %}'"
+                                class="btn-visualizar">
+                            <i class="fas fa-eye me-1"></i> Visualizar
+                        </button>
+                        {% else %}
+                        <button
+                                onclick="window.location.href='{% url 'relatorio_finalizado' rnc_num=item.rnc_num %}'"
+                                class="btn-visualizar"
+                        ><i class="fas fa-file-alt me-1"></i> Visualizar
+                        </button>
+                        {% endif %}
+                        <div class="status {{ item.status_class }}" title="{{ item.status }}"></div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="empty-message">
+                    <i class="fas fa-file-alt fa-3x mb-3"></i>
+                    <h5>Nenhum relatório RNC encontrado.</h5>
+                </div>
+                {% endfor %}
+                {% else %}
+                {% for item in lista_relatorios %}
+                <div class="list-item" data-status="{{ item.status_class }}" id="list-item-{{ item.bo_num }}">
+                    <div class="items">
+                        <p><strong>ID do B.O.:</strong> {{ item.bo_num }} / {{ item.bo_ano }}</p>
+                        <p><strong>Responsável:</strong> {{ item.responsavel }}</p>
+                        <p><strong>Solicitante:</strong> {{ item.solicitante }}</p>
+                    </div>
+                    <div class="options">
+                        <button onclick="window.location.href='{% url 'bo_visualizar' bo_num=item.bo_num %}'"
+                                class="btn-bo">
+                            <i class="fas fa-eye me-1"></i> Visualizar
+                        </button>
+                        <div class="status {{ item.status_class }}" title="{{ item.status }}"></div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="empty-message">
+                    <i class="fas fa-clipboard-list fa-3x mb-3"></i>
+                    <h5>Nenhum B.O. encontrado.</h5>
+                </div>
+                {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="createReportModal" tabindex="-1" aria-labelledby="createReportModalLabel"
+     aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createReportModalLabel">Selecione o Tipo de Relatório</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-grid gap-3">
+                    <button class="btn btn-modal" style="background-color: #fcc298; font-weight: bold"
+                            onclick="createReport('BO')">
+                        <i class="fas fa-clipboard-list me-2"></i> B.O.
+                    </button>
+                    <button class="btn btn-modal" style="background-color: #98fcc7; font-weight: bold"
+                            onclick="createReport('RNC')">
+                        <i class="fas fa-file-alt me-2"></i> RNC
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    function transferCriar() {
+        const modal = new bootstrap.Modal(document.getElementById('createReportModal'));
+        modal.show();
+    }
+
+    function createReport(type) {
+        if (type === 'BO') {
+            window.location.href = '/app/sgq/bo/'; // Update this URL to your BO creation page
+        } else if (type === 'RNC') {
+            window.location.href = '/app/sgq/index/'; // Your existing RNC creation page
+        }
+    }
+
+    // Filtrar relatórios pelo status
+    function filterStatus(status) {
+        // Obtém o tipo de relatório atual diretamente da checkbox
+        const reportType = document.getElementById('report-type-switch').checked ? 'BO' : 'RNC';
+        window.location.href = `?status=${status}&report_type=${reportType}`;
+    }
+
+    // Alterna entre RNC e BO quando o switch é clicado
+    document.getElementById('report-type-switch').addEventListener('change', function () {
+        const status = '{{ status }}';
+        const reportType = this.checked ? 'BO' : 'RNC';
+        window.location.href = `?status=${status}&report_type=${reportType}`;
+    });
+
+    // Função para filtrar os relatórios pelo texto digitado
+    function filterReports() {
+        let input = document.getElementById('filtrarLista').value.toLowerCase();
+        let reports = document.querySelectorAll('.list-item');
+
+        reports.forEach(function (report) {
+            let responsavel = report.querySelector('p:nth-child(2)').textContent.toLowerCase();
+            let solicitante = report.querySelector('p:nth-child(3)').textContent.toLowerCase();
+
+            // Verifica se o texto digitado corresponde ao Responsável ou Solicitante
+            if (responsavel.includes(input) || solicitante.includes(input)) {
+                report.style.display = '';  // Exibe o item
+            } else {
+                report.style.display = 'none';  // Oculta o item
+            }
+        });
+    }
+
+    // Adiciona o evento de digitação para filtrar
+    document.getElementById('filtrarLista').addEventListener('input', filterReports);
+
+
+    function showNotifications() {
+        const modal = new bootstrap.Modal(document.getElementById('notificacoesModal'));
+        modal.show();
+    }
+
+    function responderSolicitacao(solicitacaoId) {
+        // Redirecionar para a página de resposta ou mostrar outro modal
+        window.location.href = '/app/sgq/responder_solicitacao/' + solicitacaoId + '/';
+    }
+
+    function fecharSolicitacao(solicitacaoId) {
+        window.location.href = `/app/sgq/fechar-solicitacao/${solicitacaoId}/`;
+    }
+</script>
+{% endblock %}
