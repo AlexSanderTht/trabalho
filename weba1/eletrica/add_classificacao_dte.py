@@ -53,7 +53,7 @@ def funcao_retorna_diametros_eletroduto():
     return lista_valores
 
 # Retorna os acessórios da tabela acessórios (tb_acessorios) relacionado a ordem de serviço.
-def funcao_retorna_acessorios(ordem_servico):
+def funcao_retorna_acessorios(ordem_servico, area):
 
     """
      Retorna os acessórios da tabela acessórios (tb_acessorios) relacionado a ordem de serviço.
@@ -73,7 +73,15 @@ def funcao_retorna_acessorios(ordem_servico):
           ]
      """
     query_tb_os_projeto = funcao_puxa_objeto_os(ordem_servico)
-    query_tb_acessorio_os = TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p=query_tb_os_projeto)
+    id_os = query_tb_os_projeto.pk
+    TbOs = TbOsProjeto.objects.get(tb_os_p_num=ordem_servico)
+    BuscaTagInOs = TbEquipSubArea.objects.filter(
+        tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_nome=area,
+        tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=TbOs)
+    TagInOs = [i.tb_eq_sub_area_tag for i in BuscaTagInOs]
+    lista_tags = [celula.pk for celula in TbEquipEletric.objects.filter(tb_eq_ele_tag__in=TagInOs)]
+    ids_acessorio_eqp = [celula.pk for celula in TbAcessorioEqp.objects.filter(tb_ace_eqp_id_eqp__in=lista_tags, tb_ace_eqp_id_acess_os=id_os)]
+    query_tb_acessorio_os = TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p=query_tb_os_projeto, tb_acess_os_id_acess__in=ids_acessorio_eqp)
     pkAcessorios_in_tb_acessorio_os = [celula.tb_acess_os_id_acess.pk for celula in query_tb_acessorio_os]
     nomeAessorios_tb_acessorios = [i.tb_acess_nome for i in
                                    TbAcessorios.objects.filter(tb_acess_id__in=pkAcessorios_in_tb_acessorio_os)]
@@ -82,7 +90,7 @@ def funcao_retorna_acessorios(ordem_servico):
 
 # Retorna os acessórios da tabela acessórios (tb_acessorios) relacionado com a ordem de serviço e os diametros dos
 # eletrodutos da tabela (tp_tipicos_forca_diameter_eletroduct).
-def funcao_exibe_diametros_e_acessorios(ordem_servico):
+def funcao_exibe_diametros_e_acessorios(ordem_servico, area):
     """
     Retorna os acessórios da tabela acessórios (tb_acessorios) relacionado com a ordem de serviço e os diametros dos
     eletrodutos da tabela (tp_tipicos_forca_diameter_eletroduct).
@@ -103,9 +111,9 @@ def funcao_exibe_diametros_e_acessorios(ordem_servico):
          lista_acessorios_cadastrados: lista de acessórios cadastrados;
     """
 
-    lista_acessorios = funcao_retorna_acessorios(ordem_servico)
+    lista_acessorios = funcao_retorna_acessorios(ordem_servico, area)
     lista_diametros = funcao_retorna_diametros_eletroduto()
-    lista_acessorios_cadastrados = funcao_exibe_cadastrados(ordem_servico)
+    lista_acessorios_cadastrados = funcao_exibe_cadastrados(ordem_servico, area)
 
     dict_acess_diams_cadstros = {"DIAMETROS": lista_diametros,
                                  "LISTA_ACESSORIOS": lista_acessorios,
@@ -169,7 +177,7 @@ def funcao_pesquisa_infos_acessorios(ordem_servico, acessorios):
     return dicionario_infos
 
 # Retorna os acessórios que já foram cadastrados em tb_tipios_forca_acessdiams.
-def funcao_exibe_cadastrados(ordem_servico):
+def funcao_exibe_cadastrados(ordem_servico, area):
     """
     Retorna os acessórios que já foram cadastrados em tb_tipios_forca_acessdiams.
 
@@ -192,11 +200,16 @@ def funcao_exibe_cadastrados(ordem_servico):
     query_tb_os_projeto = funcao_puxa_objeto_os(ordem_servico)
     query_tb_acessorios_os = TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p=query_tb_os_projeto)
     pkacessorio = [celula.pk for celula in query_tb_acessorios_os]
-
+    TbOs = TbOsProjeto.objects.get(tb_os_p_num=ordem_servico)
+    BuscaTagInOs = TbEquipSubArea.objects.filter(
+        tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_nome=area,
+        tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=TbOs)
+    TagInOs = [i.tb_eq_sub_area_tag for i in BuscaTagInOs]
+    lista_tags = [celula.pk for celula in TbEquipEletric.objects.filter(tb_eq_ele_tag__in=TagInOs)]
     # Etapas de verificação:
     query_verificacao_cadastro_1 = TbTipicosForcaAcessdiams.objects.filter(tb_acessdiams_tip_tipoacessorio__in=pkacessorio)
     verificacao_cadastro_2 = [celula.tb_acessdiams_tip_tipoacessorio.pk for celula in query_verificacao_cadastro_1]
-    query_verificacao_cadastro_3 = TbAcessoriosOs.objects.filter(tb_acess_os_id__in=verificacao_cadastro_2)
+    query_verificacao_cadastro_3 = TbAcessoriosOs.objects.filter(tb_acess_os_id_acess__in=lista_tags, tb_acess_os_id__in=verificacao_cadastro_2)
     verificacao_cadastro_4 = [celula.tb_acess_os_id_acess.pk for celula in query_verificacao_cadastro_3]
     query_tb_acessorios = TbAcessorios.objects.filter(tb_acess_id__in=verificacao_cadastro_4)
     nomes_tb_acessorios = [celula.tb_acess_nome for celula in query_tb_acessorios]
@@ -621,6 +634,9 @@ def motor_aux_lado_motor(codigo, os, area, item):
                 quantidade_prensa_cadastrado = TbTiposMateriaisForca.objects.get(tb_tm_fc_nome='PRENSA CABO',
                                                                                  tb_tm_fc_area=id_area,
                                                                                  tb_tm_fc_os=os).tb_tm_fc_quant
+            if codigo[3] in ['L']:
+                multiplicador = int(codigo[11])
+                quantidade_prensa_cadastrado = quantidade_prensa_cadastrado * multiplicador
             BuscaMat2 = BuscaMats1.filter(material_short_desc__icontains=descricao_tipo_material,
                                           material_code__startswith=codigo_prensa_cadastrado)
 
@@ -1610,8 +1626,8 @@ def funcao_maior_diam_motor(detalhe_tipico, os, area):
                                                                   tb_rev_lc_id_os=os
                                                                   ).order_by('-tb_rev_lc_rev_consolidado').first().tb_rev_lc_secao)
 
-    lista_formatada = [float(valor.replace(',', '.')) for valor in lista_diametros]
-    maior_valor_float = max(lista_formatada)
+    #lista_formatada = [int(valor.replace(',', '.')) for valor in lista_diametros]
+    maior_valor_float = max(lista_diametros)
     maior_valor_string = str(maior_valor_float).replace('.', ',')
 
     total_formacao = []
@@ -3361,16 +3377,19 @@ def funcao_cad_processa_dwg_motor(id_doc, area, path_to_copy, file_logo, folha, 
             log_erros_materiais_txt(lista_cabecalhos_motores, path_to_copy)
         except Exception as e:
             print(e)
-
+        os.system(f"C:\\a1fer\\kill_cad.bat")
         acad_obj = CadControl().win32
         sleep(3)
         #esperar_autocad_estiver_pronto()
+
         nova_folha = folha
+        progresso = 0
         for codigo_motor in lista_codigo_tipicos_motores:
             nova_folha = nova_folha + 1
             folha = folha + 1
+            progresso = progresso + 1
             if progress:
-                progress.set_progress(nova_folha, len(lista_cabecalhos_motores), f'Gerando folha {nova_folha - 3} / {len(lista_cabecalhos_motores)} da alimentação de equipamentos')
+                progress.set_progress(progresso, len(lista_cabecalhos_motores), f'Gerando folha {folha - 3} / {len(lista_cabecalhos_motores)} da alimentação de equipamentos')
             for tentativas in range(3):
                 try:
                     #file = funcao_find_best_match('C:\A1FER\htdocs\GERENCIAR_TIPICOS\FORCA E CONTROLE', codigo_motor)

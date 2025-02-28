@@ -629,7 +629,7 @@ class RetornaEquipOsCadastroForcaControle(View):
         lista_tipicos_forca = list(set(lista_tipicos_forca))
         QsetEqpsFinal = QsetEqps.exclude(tb_eq_ele_id__in=lista_eq_forca)
         AcessoriosOs=TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p=TbOs)
-        EqpComAcessorios=TbAcessorioEqp.objects.filter(tb_ace_eqp_id_acess_os__in=AcessoriosOs)
+        EqpComAcessorios=TbAcessorioEqp.objects.filter(tb_ace_eqp_id_acess_os__in=AcessoriosOs, tb_ace_eqp_id_eqp__in=QsetEqps)
         AcessoriosEquipamentos=TbTipicosForcaAcessequips.objects.filter(tb_acessequips_tip_acess__in=EqpComAcessorios)
         lista_tipicos_acessorios = [i.tb_acessequips_tip_cod for i in AcessoriosEquipamentos]
         lista_tipicos_acessorios = list(set(lista_tipicos_acessorios))
@@ -2899,14 +2899,15 @@ class NextLevelControleTipicosForca(View):
 class OpcoesIniciaisConfigsAcessorios(View):
     def get(self, request):
         OSA1Pro = request.GET['OSA1PRO']
+        area = request.GET['AREAA1PRO']
 
-
-        dicionario = funcao_exibe_diametros_e_acessorios(OSA1Pro)
+        dicionario = funcao_exibe_diametros_e_acessorios(OSA1Pro, area)
         return JsonResponse(dicionario)
 
     def post(self, request):
         dict_request = json.loads(request.POST.get('cadastro_diametros'))
         IdOs=TbOsProjeto.objects.get(tb_os_p_num=dict_request['OS']).pk
+        area = dict_request['AREA']
         IdAcessorios = TbAcessorios.objects.get(tb_acess_nome=dict_request['ACESSORIO']).pk
         IdAcessoriosOs = TbAcessoriosOs.objects.get(tb_acess_os_id_os_p=IdOs, tb_acess_os_id_acess=IdAcessorios)
         IdDiamEletroduto = TbTipicosForcaDiameterEletroduct.objects.get(tb_diameter_tip_desc=dict_request['DIAMETRO ELETRODUTO'])
@@ -2974,7 +2975,7 @@ class CadastrarTipicosForca(View):
 
         #list_request = json.loads(request.GET.get('new_item'))
         OSA1Pro = request.GET['OSA1PRO']
-        AreaA1Pro = request.GET['AREAA1PRO']
+        area = request.GET['AREAA1PRO']
         TipoDetalheTipicos = request.GET['TIPOTIPICO']
         DetalheTipico = request.GET['TIPICO']
         caractere_area = DetalheTipico[1]
@@ -3042,8 +3043,12 @@ class CadastrarTipicosForca(View):
             id_forca = TbTipicosForcaAcessequips.objects.filter(tb_acessequips_tip_cod=DetalheTipico).values_list('tb_acessequips_tip_acess__tb_ace_eqp_id_eqp', flat=True)
             valor_dia_cabo = dicionario_acessorio['DIACABO']
             valor_carcaca = dicionario_acessorio['CARCACA']
-
-        tag_motores = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=id_os, tb_eq_ele_id__in=id_forca)
+        TbOs = TbOsProjeto.objects.get(tb_os_p_num=OSA1Pro)
+        BuscaTagInOs = TbEquipSubArea.objects.filter(
+            tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_nome=area,
+            tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=TbOs)
+        TagInOs = [i.tb_eq_sub_area_tag for i in BuscaTagInOs]
+        tag_motores = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=id_os, tb_eq_ele_id__in=id_forca, tb_eq_ele_tag__in=TagInOs)
         lista_tag_motores = [motor.tb_eq_ele_tag for motor in tag_motores]
 
         return JsonResponse({'AREA': desc_area,
@@ -3819,8 +3824,8 @@ class GeraTipicosDocForcaControle(View):
         file_logo = upload(request.FILES.get('FileLogoForca'))
         area = request.POST.get('area')
         id_doc = request.POST.get('id_num_doc')
-        task = gera_caderno_tipicos.delay(id_doc, area, file_capa, file_logo)
-        #task = gera_caderno_tipicos(id_doc, file_capa, file_logo, debug=True)
+        #task = gera_caderno_tipicos.delay(id_doc, area, file_capa, file_logo)
+        task = gera_caderno_tipicos(id_doc, area, file_capa, file_logo, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 

@@ -1325,7 +1325,7 @@ function toggleInputBox(checkbox, inputBoxId) {
         const codigo_fixacao_eletroduto = document.getElementById('codigo_fixacao_eletroduto').value;
         const quantidade_fixacao_eletroduto = document.getElementById('quantidade_fixacao_eletroduto').value;
         //const selectElement = document.getElementById('materiais_fixacao_leito');
-        const materiaisFixacaoLeito = Array.from(selectElement.options).map(option => option.text);
+        //const materiaisFixacaoLeito = Array.from(selectElement.options).map(option => option.text);
         //const materiais_fixacao_leito = materiaisFixacaoLeito.map((item, index) => FormacaoDicionarioMateriais(item, index)).filter(item => item !== null);
         const codigo_bucha_acabamento = document.getElementById('codigo_bucha_acabamento').value;
         const quantidade_bucha_acabamento = document.getElementById('quantidade_bucha_acabamento').value;
