@@ -27,7 +27,7 @@ from .utils_general import *
 #                                   PROCESSAMENTO DWG DIAGRAMA INTERLIGAÇÃO
 # **********************************************************************************************************************
 @shared_task(bind=True, name='eletrica.funcao_dwg_diagram_inter')
-def funcao_dwg_diagram_inter(self, os_str, dict_diagrama, path_to_save, all_jornal, debug=False):
+def funcao_dwg_diagram_inter(self, os_str, dict_diagrama, path_to_save, all_journal, debug=False):
     """
     Função que gera o caderno do diagrama de interligação dado uma origem.
     Args:
@@ -93,7 +93,7 @@ def funcao_dwg_diagram_inter(self, os_str, dict_diagrama, path_to_save, all_jorn
 
     # ***** INCLUSÃO DE CAPA E INDICE
     try:
-        if all_jornal:
+        if all_journal:
             path_indice, path_capa = function_take_indice_capa(os_str)
             inserir_nova_pagina(path_indice + '.dwg', path_to_save, dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE'], 2)
             inserir_nova_pagina(path_capa + '.dwg', path_to_save, dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE'], 1)
