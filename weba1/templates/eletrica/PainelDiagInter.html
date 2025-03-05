@@ -269,7 +269,7 @@
 
 
 
-    <div class="container-fluid d-flex justify-content-center" style="height: 290px"> <!-------------------- INICIO DROPZONE ACESSÓRIO -------------------->
+    <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO DROPZONE ACESSÓRIO -------------------->
         <div class="bg-white shadow content-diagrama-interligacao mt-4 p-4">
 
             <div class="col-7 card_dropzone_blue text-center" id="acessorio_dwg">
@@ -293,6 +293,11 @@
                     <input type="number" class="form-control" id="Y" step="0.0001" placeholder="0.0000" max="9999.9999" />
                 </div>
             </div>
+            <p>
+            <button type="button" class="btn btn-danger btn-sm rounded-circle ms-50" data-toggle="tooltip" data-placement="top" title="Atualmente, para acessório, antes de importar, é necessário executar purge all e explode no bloco inteiro. (Condição temporária)">
+             ?
+            </button>
+            </p>
         </div>
     </div> <!-------------------- FIM DROPZONE ACESSÓRIO -------------------->
 
@@ -438,7 +443,7 @@
             </div>
         </div>
         <p>
-        <button type="button" class="btn btn-secondary btn-sm rounded-circle ms-50" data-toggle="tooltip" data-placement="top" title="Use EXPLODE e PURGE antes de importar.">
+        <button type="button" class="btn btn-danger btn-sm rounded-circle ms-50" data-toggle="tooltip" data-placement="top" title="Atualmente, a importação das funções de SINAIS deve ser feito SEM executar os comandos purge all e explode. (Condição temporária)">
          ?
         </button>
         </p>
@@ -531,8 +536,9 @@
 
 
 
-    <div class="container-fluid d-flex justify-content-center" style="height: 190px"> <!-------------------- INICIO DROPZONE EQUIPAMENTO DWG -------------------->
-        <div class="bg-white shadow content-diagrama-interligacao mt-4 p-4">
+    <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO DROPZONE EQUIPAMENTO DWG -------------------->
+    <div class="bg-white shadow content-diagrama-interligacao mt-4 p-4">
+
         <div class="col-7 card_dropzone_blue text-center" id="sistema_tipo_dwg">
             <div class="file-dropzone">
                 <span class="font-italic text-primary">Arraste e solte um arquivo (*.DWG) por vez</span><br>
@@ -543,14 +549,13 @@
                 </label>
                 <div id="uploaded-file-2" class="uploaded-file mt-10"></div>
             </div>
-
         </div>
         <p>
-        <button type="button" class="btn btn-secondary btn-sm rounded-circle ms-50" data-toggle="tooltip" data-placement="top" title="Use EXPLODE e PURGE antes de importar.">
+        <button type="button" class="btn btn-danger btn-sm rounded-circle ms-50" data-toggle="tooltip" data-placement="top" title="Atualmente, a importação das funções de equipamento deve ser feito SEM executar os comandos purge all e explode. (Condição temporária)">
          ?
         </button>
         </p>
-        </div>
+    </div>
     </div> <!-------------------- FIM DROPZONE EQUIPAMENTO DWG -------------------->
 
 
