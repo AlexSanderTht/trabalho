@@ -13,11 +13,12 @@ https://docs.djangoproject.com/en/3.0/ref/settings/
 import os
 from celery.schedules import crontab
 from pytz import timezone
-from .password import PassDevelA1Hub, PassDevelIntranet, PassMasterA1Hub, PassMasterIntranet, PassMasterDMPAcesso, PassMasterGLPI
+from .password import PassDevelA1Hub, PassDevelIntranet, PassMasterA1Hub, PassMasterIntranet, PassMasterDMPAcesso, \
+    PassMasterGLPI
 from kombu import Queue, Exchange
+
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/3.0/howto/deployment/checklist/
@@ -66,19 +67,19 @@ else:
     user_glpi = PassMasterGLPI.user
 
 ALLOWED_HOSTS = ['a1fer-devel.a1.ind.br', '10.9.8.71', '10.9.8.91', 'localhost', '127.0.0.1', 'ferramentas.a1.ind.br',
-                 'a1fer-devel.a1.com.br', 'ferramentas.a1.com.br', 'a1fer-devel-2.a1.ind.br', 'a1fer-devel-2.ad.a1.ind.br',
+                 'a1fer-devel.a1.com.br', 'ferramentas.a1.com.br', 'a1fer-devel-2.a1.ind.br',
+                 'a1fer-devel-2.ad.a1.ind.br',
                  '10.9.8.74']
 
-
 #  CORS_ORIGIN_ALLOW_ALL = False
-CORS_ORIGIN_WHITELIST = tuple([f'http://{item}:8000' if not('fer' in item) else f'http://{item}:8443' for item in
+CORS_ORIGIN_WHITELIST = tuple([f'http://{item}:8000' if not ('fer' in item) else f'http://{item}:8443' for item in
                                ALLOWED_HOSTS])
 
 # Application definition
 INSTALLED_APPS = [
-    # 'media.apps.MediaConfig'
+    # 'media.apps.MediaConfig',
     # 'civil.apps.MediaConfig',
-    #"daphne",
+    # "daphne",
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -110,10 +111,8 @@ INSTALLED_APPS = [
     'materials',
     'comos_a1pro',
     'e3d_info',
+    'sgq'
 ]
-
-
-
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -125,9 +124,10 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'threadlocals.middleware.ThreadLocalMiddleware',
+    'django.middleware.common.CommonMiddleware',
 ]
 
-
+CORS_ALLOW_CREDENTIALS = True
 
 ROOT_URLCONF = 'weba1.urls'
 
@@ -159,7 +159,7 @@ WSGI_APPLICATION = 'weba1.wsgi.application'
 #     },
 # }
 
-SESSION_COOKIE_AGE = 3 * 3600   # 3 horas a duração da session
+SESSION_COOKIE_AGE = 3 * 3600  # 3 horas a duração da session
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
 
@@ -219,6 +219,14 @@ DATABASES = {
     'calc_cabos_db': {
         'ENGINE': 'mysql_server_has_gone_away',
         'NAME': 'db_calc_cabos',
+        'USER': user_hub,
+        'PASSWORD': password_hub,
+        'HOST': host_hub,
+        'PORT': '3306'
+    },
+    'a1sgq_db': {
+        'ENGINE': 'mysql_server_has_gone_away',
+        'NAME': 'db_a1sgq',
         'USER': user_hub,
         'PASSWORD': password_hub,
         'HOST': host_hub,
@@ -301,7 +309,6 @@ DATABASES = {
     },
 }
 
-
 # Password validation
 # https://docs.djangoproject.com/en/3.0/ref/settings/#auth-password-validators
 
@@ -320,7 +327,6 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-
 # Internationalization
 # https://docs.djangoproject.com/en/3.0/topics/i18n/
 
@@ -333,7 +339,6 @@ USE_I18N = True
 USE_L10N = True
 
 USE_TZ = True
-
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/3.0/howto/static-files/
@@ -377,15 +382,14 @@ CELERY_TASK_ROUTES = {
     'eletrica.rev_tipicos': queue_files_dwg,
 }
 
-
 CELERY_ALWAYS_EAGER = False
 CELERY_ACKS_LATE = True
 CELERY_TASK_PUBLISH_RETRY = True
 CELERY_DISABLE_RATE_LIMITS = False
 
-#CELERY_TIMEZONE = 'UTC'
-#CELERY_ENABLE_UTC = True
-CELERY_RESULT_EXPIRES = None #celery.backend_cleanup por padrão limpa as tarefas todos os dias 4 da manhã
+# CELERY_TIMEZONE = 'UTC'
+# CELERY_ENABLE_UTC = True
+CELERY_RESULT_EXPIRES = None  # celery.backend_cleanup por padrão limpa as tarefas todos os dias 4 da manhã
 # CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers.DatabaseScheduler'  # NÃO USAR
 
 CELERY_BEAT_SCHEDULE = {
@@ -409,7 +413,7 @@ CELERY_BEAT_SCHEDULE = {
     },
     'atualiza_user_civil': {
         'task': 'A1Flex.update_users',
-        'schedule':crontab(minute=0, hour=2)
+        'schedule': crontab(minute=0, hour=2)
     },
     'exec_pdms_pnc': {
         'task': 'engenharia.exec_pdms_pnc',
@@ -421,7 +425,7 @@ CELERY_BEAT_SCHEDULE = {
     },
     'os_to_so': {
         'task': 'a1hub.intranet_to_hub_os',
-        'schedule':  crontab(minute=30, hour=3),
+        'schedule': crontab(minute=30, hour=3),
     },
     'test-auto-bar': {
         'task': 'a1hub.task_test.go_to_sleep',
@@ -453,17 +457,17 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'eletrica.utils.register_tags_default_in_db_a1pro',
         'schedule': crontab(minute=0, hour=23),
     },
-    #'update-history': {
+    # 'update-history': {
     #    'task': 'documentacao.utils.update_history',
     #    'schedule': crontab(minute=0, hour=19)
-    #},
-    #'listdoc-weekly-report': {
+    # },
+    # 'listdoc-weekly-report': {
     #    'task': 'documentacao.a1ferramentas_a1listdoc.week_report',
     #    'schedule': crontab(minute=00, hour=7, day_of_week=1),  # Toda segunda-feira às 07h00 da manhã
-    #}
+    # }
 }
 
-DATABASE_ROUTERS = ['routers.db_routers.CheckerRouter',]
+DATABASE_ROUTERS = ['routers.db_routers.CheckerRouter', ]
 
 CORS_ORIGIN_ALLOW_ALL = True  # configuração cors para aceitar requisições REST
 CORS_ALLOW_CREDENTIALS = True

@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 
 
+<div class="col-lg-12"> <div id='progress-bar-list-cabos' class='progress-bar h-50'>&nbsp;</div> <div id="progress-bar-message-list-cabos"></div></div>
 
 
 <!-------------------- INICIO TÍTULO ------------------------------------------------------------------------------------>
@@ -268,7 +269,7 @@
 
 
 
-    <div class="container-fluid d-flex justify-content-center" style="height: 290px"> <!-------------------- INICIO DROPZONE ACESSÓRIO -------------------->
+    <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO DROPZONE ACESSÓRIO -------------------->
         <div class="bg-white shadow content-diagrama-interligacao mt-4 p-4">
 
             <div class="col-7 card_dropzone_blue text-center" id="acessorio_dwg">
@@ -293,8 +294,8 @@
                 </div>
             </div>
             <p>
-            <button type="button" class="btn btn-secondary btn-sm rounded-circle ms-50" data-toggle="tooltip" data-placement="top" title="Use EXPLODE e PURGE antes de importar.">
-            ?
+            <button type="button" class="btn btn-danger btn-sm rounded-circle ms-50" data-toggle="tooltip" data-placement="top" title="Atualmente, para acessório, antes de importar, é necessário executar purge all e explode no bloco inteiro. (Condição temporária)">
+             ?
             </button>
             </p>
         </div>
@@ -326,13 +327,67 @@
 
     <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO BOTÃO SALVAR ACESSÓRIO-------------------->
         <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
-
             <div class="col-12 mt-2 d-flex justify-content-end my-2">
                 <button type="button" class="btn btn-success w-100" onclick="UpdateAndSendDwgAcess()" style="margin-top: 20px;">Salvar</button>
             </div>
+            <!-- Backend para validar essa mensagem ainda não está funcionando. Procure pela função dwg_explode_purge_save_cad
+            <div class="mt-2 fw-bold text-muted" style="font-size: 0.9rem; padding-left: 20px;">
+                Observação: Ao salvar, os comandos 'explode' e 'purge all' são executados automaticamente.
+            </div>
+            -->
         </div>
+
     </div> <!-------------------- FIM BOTÃO SALVAR ACESSÓRIO -------------------->
     </div>
+
+    <div class="modal" id="modalLoading" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 500px; border-radius: 20px;">
+        <div class="modal-content" style="border-radius: 20px;">
+            <div class="modal-body text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="sr-only">Salvando...</span>
+                </div>
+                <p id="salvando-text" style="font-size: 24px; margin-top: 15px;">Salvando<span id="dots">...</span></p>
+            </div>
+        </div>
+    </div>
+    </div>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            let dots = document.getElementById("dots");
+            let count = 0;
+            setInterval(function () {
+                count = (count + 1) % 4;
+                dots.textContent = ".".repeat(count);
+            }, 500);
+        });
+    </script>
+
+    <div id="overlay" class="overlay" style="display: none;"></div>
+
+<!-- Modal Render -->
+<div class="modal" id="modalRender" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 500px; border-radius: 20px;">
+        <div class="modal-content" style="border-radius: 20px;">
+            <div class="modal-body text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="sr-only">Aguarda a pagina recarregar...</span>
+                </div>
+                <p id="salvando-text-render" style="font-size: 24px; margin-top: 15px;">Aguarde a página recarregar<span id="dots-render">...</span></p>
+            </div>
+        </div>
+    </div>
+</div>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            let dots = document.getElementById("dots-render");
+            let count = 0;
+            setInterval(function () {
+                count = (count + 1) % 4;
+                dots.textContent = ".".repeat(count);
+            }, 500);
+        });
+    </script>
     <!-------------------- FIM CORPO ABA ACESSÓRIO-------------------------------------------------------------------------------->
 
 
@@ -388,7 +443,7 @@
             </div>
         </div>
         <p>
-        <button type="button" class="btn btn-secondary btn-sm rounded-circle ms-50" data-toggle="tooltip" data-placement="top" title="Use EXPLODE e PURGE antes de importar.">
+        <button type="button" class="btn btn-danger btn-sm rounded-circle ms-50" data-toggle="tooltip" data-placement="top" title="Atualmente, a importação das funções de SINAIS deve ser feito SEM executar os comandos purge all e explode. (Condição temporária)">
          ?
         </button>
         </p>
@@ -481,8 +536,9 @@
 
 
 
-    <div class="container-fluid d-flex justify-content-center" style="height: 190px"> <!-------------------- INICIO DROPZONE EQUIPAMENTO DWG -------------------->
-        <div class="bg-white shadow content-diagrama-interligacao mt-4 p-4">
+    <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO DROPZONE EQUIPAMENTO DWG -------------------->
+    <div class="bg-white shadow content-diagrama-interligacao mt-4 p-4">
+
         <div class="col-7 card_dropzone_blue text-center" id="sistema_tipo_dwg">
             <div class="file-dropzone">
                 <span class="font-italic text-primary">Arraste e solte um arquivo (*.DWG) por vez</span><br>
@@ -493,14 +549,13 @@
                 </label>
                 <div id="uploaded-file-2" class="uploaded-file mt-10"></div>
             </div>
-
         </div>
         <p>
-        <button type="button" class="btn btn-secondary btn-sm rounded-circle ms-50" data-toggle="tooltip" data-placement="top" title="Use EXPLODE e PURGE antes de importar.">
+        <button type="button" class="btn btn-danger btn-sm rounded-circle ms-50" data-toggle="tooltip" data-placement="top" title="Atualmente, a importação das funções de equipamento deve ser feito SEM executar os comandos purge all e explode. (Condição temporária)">
          ?
         </button>
         </p>
-        </div>
+    </div>
     </div> <!-------------------- FIM DROPZONE EQUIPAMENTO DWG -------------------->
 
 
@@ -511,7 +566,7 @@
     <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO CHECKLIST EQUIPAMENTOS -------------------->
         <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
             <div class="row d-flex justify-content-center mt-2">
-                <h5>CHECK-LIST EQUIPAMENTOS</h5>
+                <h5>CHECK-LIST LIGAÇÕES</h5>
             </div>
                 {% for pk, name_fos, id_fos in lista_fos_name%}
                     <li onclick="PreencheImgDwg('{{pk}}', 'equip'); $('#exampleModal').modal('show');" class="list-group-item-hover rounded-4  bg-white border d-flex justify-content-between align-items-center p-2">
@@ -610,7 +665,7 @@
 
 
 
-    <div class="container-fluid d-flex justify-content-center"> <!-------------------- FIM CHECKLIST TEMPLATES -------------------->
+    <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO CHECKLIST TEMPLATES -------------------->
         <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
 
             <div class="row d-flex justify-content-center mt-2">
@@ -947,6 +1002,19 @@
     background-color: transparent !important;
     color: inherit !important;
 }
+
+.overlay{
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+background-color: rgba(0, 0, 0, 0.5); /* Transparente com fundo escuro */
+z-index: 999; /* Garantir que a camada de sobrecarga fique sobre outros elementos */
+}
 </style>
+
+
+
 
 {% endblock %}

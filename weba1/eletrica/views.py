@@ -55,10 +55,13 @@ from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessori
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev, export_rotas_padrao_a1pro, export_rotas_padrao_e3d
 from eletrica.add_classificacao_dte import funcao_exibe_diametros_e_acessorios, funcao_pesquisa_infos_acessorios, funcao_exibe_cadastrados, funcao_exibe_acessorios, funcao_retorna_diametros_eletroduto, funcao_exibe_diacabo_carcada_desc, funcao_cria_info_area_motores, funcao_exibe_tag_acess, funcao_exibe_tipicos_motores, funcao_gerar_indice
-from eletrica.diagrama_interligacao import function_catch_dwg_capa_indice_logoa1_logocliente, function_generate_data_din, function_take_cabecalho, function_delete_template_geral_dwg, function_update_template_geral_dwg, function_update_template_dwg, function_delete_template_dwg, function_call_img_dwg, function_delete_sig_dwg, function_update_sinal_dwg, function_delete_equip_dwg, function_update_equip_dwg, function_equipamento_dia_inter, function_update_acess_dwg, function_delete_acessorio_dwg, function_context_tela_dados_din, function_context_tela_inicial_din, converter_lista_de_textos, ordenar_lista_e_mover_vd, funcao_confere_aplicacoes, function_update_cabecalho, function_show_cabecalho
+#from eletrica.diagrama_interligacao import function_save_dir_os_dwg, function_catch_dwg_capa_indice_logoa1_logocliente, function_generate_data_din, function_take_cabecalho, function_delete_template_geral_dwg, function_update_template_geral_dwg, function_update_template_dwg, function_delete_template_dwg, function_call_img_dwg, function_delete_sig_dwg, function_update_sinal_dwg, function_delete_equip_dwg, function_update_equip_dwg, function_equipamento_dia_inter, function_update_acess_dwg, function_delete_acessorio_dwg, function_context_tela_dados_din, function_context_tela_inicial_din, converter_lista_de_textos, ordenar_lista_e_mover_vd, funcao_confere_aplicacoes, function_update_cabecalho, function_show_cabecalho
+from .diagrama_interligacao import *
 from eletrica.integracao_comos import importa_devices_motor, export_to_comos
 from .dwg_din import funcao_dwg_diagram_inter
+from .utils_general import *
 from .plano_de_corte import get_colors_cables_a1mat
+from .defines_di import *
 from django.core.files.storage import default_storage
 from django.core.files.base import ContentFile
 
@@ -1443,8 +1446,8 @@ class FTagCaractere(View):
 class CreateTagsInOs(View):
 
     def get(self, request):
-        #task = create_cabos_in_os.delay(request.COOKIES['OS'], request.COOKIES['Area'])
-        task = create_cabos_in_os(request.COOKIES['OS'], request.COOKIES['Area'], debug=True)
+        task = create_cabos_in_os.delay(request.COOKIES['OS'], request.COOKIES['Area'])
+        #task = create_cabos_in_os(request.COOKIES['OS'], request.COOKIES['Area'], debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -5089,30 +5092,7 @@ class GerarDiagramaInterligacao(View):
         return render(request, 'eletrica/GerarDiagramaInterligacao.html')
 
     def post(self, request):
-        try:
-            log_error_dict = []
-            file_capa = upload(request.FILES.get('FileCapa'))
-            file_indice = upload(request.FILES.get('FileIndice'))
-            file_logo_a1 = upload(request.FILES.get('FileLogoA1'))
-            file_logo_cliente = upload(request.FILES.get('FileLogoCliente'))
-            dict_request = json.loads(request.POST.get('dicionario_cabecalho'))
-            os_str = request.COOKIES['OS']
-
-            # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-
-
-
-            # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-            dicionario_diagrama_interligacao, log_error_dict = funcao_gera_diagram_interligacao(dict_request['OSA1PRO'], dict_request['AREA'], dict_request['PAINEL ORIGEM'], dict_request)
-            path_to_save = create_path()
-            #task = funcao_dwg_diagram_inter.delay(os_str, dicionario_diagrama_interligacao, path_to_save, log_error_dict, file_capa, file_indice, file_logo_a1, file_logo_cliente, debug=False)
-            task = funcao_dwg_diagram_inter(os_str, dicionario_diagrama_interligacao, path_to_save, log_error_dict, file_capa, file_indice, file_logo_a1, file_logo_cliente)
-            save_task_user_id(task)
-            return JsonResponse({'task_id': task.id})
-        except Exception as e:
-            print(e)
+        pass
 
 class PaineisOrigemDiagramaInterligacao(View):
     def get(self, request):
@@ -5397,9 +5377,15 @@ class GeraCadernoDiagInter(View):
         tag_painel_origem = request.POST.get('tag_painel')
         ordem_servico = request.COOKIES['OS']
         area = request.COOKIES['Area']
-        if tag_painel_origem != '---':
-            dict_dados_geracao = function_generate_data_din(ordem_servico, area, tag_painel_origem , function_take_cabecalho(ordem_servico, id_painel_origem))
-            task = funcao_dwg_diagram_inter.delay(ordem_servico, dict_dados_geracao, path_to_save)
+        list_checkbox = json.loads(request.POST.get('filter_checkbox'))
+        if tag_painel_origem != '---' and len(list_checkbox) != 0:
+            dict_dados_geracao = function_generate_data_din(ordem_servico, area, tag_painel_origem, function_take_cabecalho(ordem_servico, id_painel_origem))
+            dict_dados_geracao_filter = function_filter_destiny(dict_dados_geracao, list_checkbox)
+            if len(dict_dados_geracao) == len(dict_dados_geracao_filter):
+                all_journal = True
+            else:
+                all_journal = False
+            task = funcao_dwg_diagram_inter.delay(ordem_servico, dict_dados_geracao_filter, path_to_save, all_journal)
             save_task_user_id(task)
             return JsonResponse({'task_id': task.id})
         else:
@@ -5422,6 +5408,14 @@ class ListaNaoConsolidada(View):
         area_id = TbArea.objects.get(tb_area_id_os_p=os_id, tb_area_nome=request.COOKIES['Area'])
         lista_context_diferencas = funcao_confere_aplicacoes(os_id, area_id)
         return JsonResponse({'LISTA': lista_context_diferencas})
+
+
+class ShowDestinos(View):
+
+    def get(self, request):
+        list_paineis_destiny = viewfunc_show_destiny(request)
+        print()
+        return JsonResponse({'list_destiny': list_paineis_destiny})
 
 class SalvarCabecalhoForca(View):
 
@@ -5458,8 +5452,27 @@ class PainelDiagInter(View):
         return render(request, template_name, context)
 
     def post(self, request):
-        list_msg_front = function_update_acess_dwg(request)
-        return JsonResponse({'STATUS': list_msg_front})
+
+        # Hint: Desencapsular request dentro da view quando o proposito da classe é enfileirar via celery.
+        file_dwg = upload(request.FILES.get('FileAcessorio'))
+        os = json.loads(request.POST.get('OS'))
+        obj_os = TbOsProjeto.objects.filter(tb_os_p_num=os).first()
+        name_std = json.loads(request.POST.get('acessorios_nome_padrao'))
+        obj_name_std = TbAcessoriosNamesStandard.objects.filter(tb_ac_name_std=name_std).first()
+        name_os = json.loads(request.POST.get('acessorios_nome_os'))
+        obj_name_os = TbAcessorios.objects.filter(tb_acess_nome=name_os).first()
+        y_delta = json.loads(request.POST.get('Y'))
+        x_delta = json.loads(request.POST.get('X'))
+
+        list_msg_front = function_update_acess_dwg(file_dwg, os, obj_os, name_std, obj_name_std, obj_name_os, y_delta, x_delta)
+        if not list_msg_front:
+            # Feature que da liberdade de que o import seja feito de qualquer forma.
+            #task = dwg_explode_purge_save_cad(way_dwg_block_geral + os + '\\' + name_std, debug=True)
+            #save_task_user_id(task)
+            #return JsonResponse({'STATUS': list_msg_front, 'task_id': task.id})
+            return JsonResponse({'STATUS': list_msg_front})
+        else:
+            return JsonResponse({'STATUS': list_msg_front})
 
 class PainelEquipamento(View):
 

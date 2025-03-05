@@ -371,6 +371,9 @@ aprovador_dwg = 'APROVADOR'
 data_desenho_dwg = 'DATA_DO_DESENHO'
 area_dwg = 'PROJETO_AREA'
 
+nivel_tensao_bt = 'BT'
+nivel_tensao_mt = 'MT'
+
 
 all_attribs_capa = [f'T{i}'for i in range(1, 20 + 1)]
 all_attribs_capa_a1 = [area_dwg, tipo_doc_dwg, desc_doc_dwg, num_client_capa_a1_dwg, rev_client_dwg, num_doc_capa_a1_dwg, rev_a1_capa_a1_dwg, folha_dwg, desenhista_dwg, verificador_dwg, aprovador_dwg, data_desenho_dwg, 'ESCALA_DO_DESENHO']

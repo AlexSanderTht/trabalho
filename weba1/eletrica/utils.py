@@ -5345,7 +5345,7 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
         dest = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag
         cub_gav_dest = return_cub_gav_in_lig(ObjLig, True)
         tipo_cabo_func = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_id_tc.tb_tc_f_nome
-        search_cabos = TbListaCabos.objects.filter(tb_lista_cabos_id_lig=ObjLig)
+        search_cabos = TbListaCabos.objects.filter(tb_lista_cabos_id_lig=ObjLig, tb_lista_cabos_id_lig__tb_lig_gera_cabos=True)
         desc_func = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_desc if ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_desc else '-'
         obs_eqp = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_obs if ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_obs else '-'
 
@@ -6520,34 +6520,58 @@ def esperando_excel(excel):
         sleep(0.1)
 
 
+def return_all_path_excel_calc_in_area(os_num, area) -> list:
+    """
+    Função para encontrar todos os excel que foram gerados no cálculo da area e retornar os caminhos em uma lista
+    :param os_num: número da os
+    :param area: número da area
+    :return: Lista com caminhos de excel
+    """
+    list_files = []
+    ObjOs = return_tb_os(os_num)
+    ObjArea = return_tb_area(ObjOs, area)
+    TagInOs = TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area=ObjArea)
+    TagInOs = [i.tb_eq_sub_area_tag for i in TagInOs]
+
+    obj_lista_cabos = TbListaCabos.objects.filter(tb_lista_cabos_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagInOs,
+                                                  tb_lista_cabos_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs,
+                                                  tb_lista_cabos_id_lig__tb_lig_gera_cabos=True)
+    lig = [ob_tag_cabos.tb_lista_cabos_id_lig for ob_tag_cabos in obj_lista_cabos]
+    for sl in lig:
+        id_lig = sl.tb_lig_id
+        id_rs = TbLigRegistrosSaida.objects.filter(tb_lig_rs_id_lig=id_lig)
+        if id_rs:
+            obj_reg_saida = id_rs.first()
+            id_lig_rs_id = obj_reg_saida.tb_lig_rs_id_rs
+            # TbCalcCabosMtRegistroSaida.objects.f
+            if obj_reg_saida.tb_lig_rs_nivel_tensao == nivel_tensao_bt:
+                id_memor = md_calccabos.TbCalcCabosRegistroSaida.objects.get(tb_calc_rs_id=id_lig_rs_id)
+                id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_memor.tb_calc_rs_id_memorial_calc.pk)
+                path_memorial = id_memorial.first().tb_mem_calc_path_file
+                list_files.append(path_memorial)
+            elif obj_reg_saida.tb_lig_rs_nivel_tensao == nivel_tensao_mt:
+                id_memor = md_calccabos.TbCalcCabosMtRegistroSaida.objects.get(tb_calc_rs_mt_id=id_lig_rs_id)
+                id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_memor.tb_calc_rs_mt_id_memorial.pk)
+                path_memorial = id_memorial.first().tb_mem_calc_path_file
+                list_files.append(path_memorial)
+
+    return list_files
+
+
 @shared_task(bind=True, name='eletrica.utils.convert_excel_file_to_pdf_memorial')
 def convert_excel_file_to_pdf_memorial(self, os_num, area, capa, debug=False):
     """
     Função dedicada a exportar arquivos Microsoft excel para o formato PDF e mergealos
     """
-    list_files = []
-    ObjOs = return_tb_os(os_num)
-    ObjArea = return_tb_area(ObjOs, area)
+
     if not debug:
         progress = ProgressRecorder(convert_excel_file_to_pdf_memorial)
         progress.set_progress(0, 5, 'Iniciando Tarefa')
-    TagInOs = TbEquipSubArea.objects.filter(
-        tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_nome=area,
-        tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=ObjOs)
-    TagInOs = [i.tb_eq_sub_area_tag for i in TagInOs]
-    equip = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=ObjOs.tb_os_p_id, tb_eq_ele_tag__in=TagInOs)
-    for i in equip:
-        id_equip = TbEquipEletric.objects.get(tb_eq_ele_id=i.pk)
-        lig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=id_equip.pk)
-        for sl in lig:
-            id_lig = sl.tb_lig_id
-            id_rs = TbLigRegistrosSaida.objects.filter(tb_lig_rs_id_lig=id_lig)
-            if id_rs:
-                id_lig_rs_id = id_rs[0].tb_lig_rs_id_rs
-                id_memor = md_calccabos.TbCalcCabosRegistroSaida.objects.get(tb_calc_rs_id=id_lig_rs_id)
-                id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_memor.tb_calc_rs_id_memorial_calc.pk)
-                path_memorial = id_memorial[0].tb_mem_calc_path_file
-                list_files.append(path_memorial)
+    list_files = []
+    ObjOs = return_tb_os(os_num)
+    ObjArea = return_tb_area(ObjOs, area)
+
+    list_files = return_all_path_excel_calc_in_area(os_num, area)
 
     tmp = os.path.dirname(capa) # cria pasta temporaria
     if '.pdf' in capa:  # Adiciona capa a pasta temporária e renomeia
@@ -6610,29 +6634,15 @@ def gera_book_excel_memorial(self, os_num, area, debug=False):
     os_num: id do projeto recebido do front
 
     """
-    list_files = []
+
     if not debug:
         progress = ProgressRecorder(gera_book_excel_memorial)
         progress.set_progress(0, 3, 'Iniciando Criação de Books Excel')
+    list_files = []
     ObjOs = return_tb_os(os_num)
     ObjArea = return_tb_area(ObjOs, area)
-    TagInOs = TbEquipSubArea.objects.filter(
-        tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_nome=area,
-        tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=ObjOs)
-    TagInOs = [i.tb_eq_sub_area_tag for i in TagInOs]
-    equip = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=ObjOs, tb_eq_ele_tag__in=TagInOs)
-    for i in equip:
-        id_equip = TbEquipEletric.objects.get(tb_eq_ele_id=i.pk)
-        lig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=id_equip.pk)
-        for sl in lig:
-            id_lig = sl.tb_lig_id
-            id_rs = TbLigRegistrosSaida.objects.filter(tb_lig_rs_id_lig=id_lig)
-            if id_rs:
-                id_lig_rs_id = id_rs[0].tb_lig_rs_id_rs
-                id_memor = md_calccabos.TbCalcCabosRegistroSaida.objects.get(tb_calc_rs_id=id_lig_rs_id)
-                id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_memor.tb_calc_rs_id_memorial_calc.pk)
-                path_memorial = id_memorial[0].tb_mem_calc_path_file
-                list_files.append(path_memorial)
+
+    list_files = return_all_path_excel_calc_in_area(os_num, area)
 
     tmp = create_path()
     lista_erro = []
