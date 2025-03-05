@@ -13,8 +13,9 @@ function GeraCadernoDiagInter(id_pk_painel, tag_painel){
         headers:{'X-CSRFToken': csrf},
         dataType: "json",
         data: {'id_pk_painel': id_pk_painel, 'tag_painel': tag_painel, 'filter_checkbox': JSON.stringify(opcoesMarcadas)},
-        success: function (data) {
-            if (tag_painel === '---'){
+        success: function (data){
+            debugger;
+            if ((tag_painel === '---') || (opcoesMarcadas.length === 0)){
                 swalAlert(false, `${data['STATUS']}`, 'warning', false)
             }
             else{
@@ -91,7 +92,7 @@ function ShowScreenPainelDiagInter(){
 function InitProgressBarLc(id_task){
     var progressUrl = `/celery-progress/${id_task}/`
     CeleryProgressBar.initProgressBar(progressUrl, {
-      progressBarId: 'progress-bar-list-cabos',
+      progressBarId: 'progress-bar-list-cabos',  // Barra de progresso, pode ser removido caso não seja necessário
       progressBarMessageId: 'progress-bar-message-list-cabos',
       onSuccess: customSucess,
       onError: customError,
@@ -99,22 +100,28 @@ function InitProgressBarLc(id_task){
     })
 
     function customSucess(progressBarElement, progressBarMessageElement, result){
-        progressBarElement.style.backgroundColor = '#76ce60';
-        progressBarMessageElement.innerHTML = 'Exportado!!'
+        progressBarMessageElement.innerHTML = 'Concluído!';
+        progressBarMessageElement.style.color = '#007bff'; // Azul quando concluído
         window.open('/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + id_task + '/', '_self')
     }
 
     function customError(progressBarElement, progressBarMessageElement, excMessage){
-        progressBarElement.style.backgroundColor = '#dc4f63';
         progressBarMessageElement.innerHTML = "Houve um erro inesperado. Entre em contato com o SEA e informe o número da tarefa: "
         + progressUrl;
+        progressBarMessageElement.style.color = '#dc4f63'; // Vermelho em caso de erro
     }
 
     function customProgress(progressBarElement, progressBarMessageElement, progress){
-        progressBarElement.style.backgroundColor = '#68a9ef';
-        progressBarElement.style.width = progress.percent + "%";
-        var description = progress.description || "";
-        progressBarMessageElement.innerHTML = description
+        // Ajusta o conteúdo de progresso dentro da div, alinhando verticalmente
+        progressBarMessageElement.innerHTML = `
+            <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; width: 100%;">
+                <span>PROGRESSO</span>
+                <span style="font-size: 1.5em;">${progress.percent}%</span>
+            </div>
+        `;
+        progressBarMessageElement.style.color = '#007bff'; // Azul para a numeração da porcentagem
+        progressBarMessageElement.style.textAlign = 'center'; // Centraliza o texto horizontalmente
+        progressBarMessageElement.style.width = '100%'; // Garante que a mensagem ocupe toda a largura da div
     }
 }
 
@@ -155,7 +162,7 @@ function ShowDestinos(tag_orig){
 }
 
 function marcarTodos() {
-debugger;
+    debugger;
     const checkboxes = document.querySelectorAll("#checklist-container input[type='checkbox']");
     const todosMarcados = Array.from(checkboxes).every(checkbox => checkbox.checked);
 

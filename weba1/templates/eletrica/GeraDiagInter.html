@@ -11,8 +11,6 @@
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 
 
-<div class="col-lg-12"> <div id='progress-bar-list-cabos' class='progress-bar h-50'>&nbsp;</div> <div id="progress-bar-message-list-cabos"></div></div>
-
 <div class="container-fluid h-100">
     <div class="text-justify m-3">
         <button class="btn btn-primary btn-warning" onclick="window.history.go(-1)">Voltar</button>
@@ -48,9 +46,20 @@
             <button type="button" class="btn btn-primary w-75" onclick="GeraCadernoDiagInter(document.getElementById('painels_origem').value, document.getElementById('painels_origem').selectedOptions[0].text);">Gerar Caderno</button>
         </div>
         </div>
+
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-3 mx-2 d-flex flex-column align-items-center" style="width: 10%; min-height: 15%;">
+            <div class="col-lg-12 mt-3">
+            <!-- Barra de progresso -->
+            <div id='progress-bar-list-cabos' class='progress-bar h-50' role="progressbar" style="width: 0%;">&nbsp;</div>
+            <!-- Mensagem do progresso -->
+            <div id="progress-bar-message-list-cabos">
+                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; width: 100%;">
+                <span style="font-size: 0.8em;">PROGRESSO N/A</span>
+                </div>
+            </div>
+            </div>
+        </div>
     </div>
-
-
 
     <div class="container-fluid d-flex justify-content-center">
         <div class="d-flex flex-column align-items-center" style="width: 40%; max-height: 700px;">
@@ -69,6 +78,7 @@
             <div id="checklist-container" class="w-30 text-left align-items-center">
             </div>
         </div>
+
         </div>
         </div>
 
@@ -88,7 +98,6 @@
             </div>
         </div>
     </div>
-
 
 </div>
 

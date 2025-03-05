@@ -5377,15 +5377,15 @@ class GeraCadernoDiagInter(View):
         tag_painel_origem = request.POST.get('tag_painel')
         ordem_servico = request.COOKIES['OS']
         area = request.COOKIES['Area']
-        list_checkbox = request.POST.get('filter_checkbox')
-        if tag_painel_origem != '---':
+        list_checkbox = json.loads(request.POST.get('filter_checkbox'))
+        if tag_painel_origem != '---' and len(list_checkbox) != 0:
             dict_dados_geracao = function_generate_data_din(ordem_servico, area, tag_painel_origem, function_take_cabecalho(ordem_servico, id_painel_origem))
             dict_dados_geracao_filter = function_filter_destiny(dict_dados_geracao, list_checkbox)
             if len(dict_dados_geracao) == len(dict_dados_geracao_filter):
-                all_jornal = True
+                all_journal = True
             else:
-                all_jornal = False
-            task = funcao_dwg_diagram_inter(ordem_servico, dict_dados_geracao_filter, path_to_save, all_jornal, debug=True)
+                all_journal = False
+            task = funcao_dwg_diagram_inter.delay(ordem_servico, dict_dados_geracao_filter, path_to_save, all_journal)
             save_task_user_id(task)
             return JsonResponse({'task_id': task.id})
         else:
