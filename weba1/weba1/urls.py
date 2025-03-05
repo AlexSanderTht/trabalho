@@ -40,12 +40,14 @@ urlpatterns = [
     path('app/a1hub/', include('a1hub.urls')),
     path('app/a1hist/', include('a1hist.urls')),
     path('app/pmo/', include('pmo.urls')),
+    path('app/sgq/', include('sgq.urls')),
     path('app/calc_cabos/', include('calc_cabos.urls')),
     re_path(r'^favicon\.ico$', RedirectView.as_view(url='/static/favicon.ico')),
     path('check-session/', check_session_active, name='check_session'),
     path('app/tasks/<int:person_id>/', TaskListView.as_view(), name='task_list'),
     path('app/task-results/', TaskResultView.as_view(), name='task_result'),
-    path('app/mytest', MyTest.as_view(), name='mytest')
+    path('app/mytest', MyTest.as_view(), name='mytest'),
+    path('app/task-results/', TaskResultView.as_view(), name='task_result')
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
