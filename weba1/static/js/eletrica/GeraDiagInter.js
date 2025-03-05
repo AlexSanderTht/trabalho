@@ -2,16 +2,17 @@ let formFileDin = new FormData();
 
 function GeraCadernoDiagInter(id_pk_painel, tag_painel){
 
-
     const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
     debugger;
-
+    const checkboxes = document.querySelectorAll("#checklist-container input[type='checkbox']:checked");
+    const opcoesMarcadas = Array.from(checkboxes).map(checkbox => checkbox.value);
+    console.log(opcoesMarcadas);
     $.ajax({
         type: "POST",
         url: "/app/eletrica/a1pro/GeraDiagInter/GeraCadernoDiagInter/",
         headers:{'X-CSRFToken': csrf},
         dataType: "json",
-        data: {'id_pk_painel': id_pk_painel, 'tag_painel': tag_painel},
+        data: {'id_pk_painel': id_pk_painel, 'tag_painel': tag_painel, 'filter_checkbox': JSON.stringify(opcoesMarcadas)},
         success: function (data) {
             if (tag_painel === '---'){
                 swalAlert(false, `${data['STATUS']}`, 'warning', false)
@@ -21,7 +22,6 @@ function GeraCadernoDiagInter(id_pk_painel, tag_painel){
             }}
     });
 }
-
 
 window.onload = async function () {
 
@@ -88,9 +88,6 @@ function ShowScreenPainelDiagInter(){
     window.open('PainelDiagInter/', '_self');
 }
 
-
-
-
 function InitProgressBarLc(id_task){
     var progressUrl = `/celery-progress/${id_task}/`
     CeleryProgressBar.initProgressBar(progressUrl, {
@@ -119,4 +116,51 @@ function InitProgressBarLc(id_task){
         var description = progress.description || "";
         progressBarMessageElement.innerHTML = description
     }
+}
+
+function ShowDestinos(tag_orig){
+    debugger;
+    console.log(tag_orig)
+    $.ajax({
+        type: "GET",
+        data: {'TAG_PAINEL_ORIGEM': tag_orig},
+        dataType: "json",
+        url: "/app/eletrica/a1pro/ShowDestinos/",
+        success: function(data){
+        console.log(data['list_destiny']);
+        let container = document.getElementById("checklist-container");
+        container.innerHTML = ""; // Limpa o conteúdo anterior
+
+        data['list_destiny'].forEach(function(destino, index){
+        let div = document.createElement("div");
+        div.className = "form-check mt-2";
+
+        let checkbox = document.createElement("input");
+        checkbox.className = "form-check-input";
+        checkbox.type = "checkbox";
+        checkbox.id = `checkbox-${index}`;
+        checkbox.value = destino;
+
+        let label = document.createElement("label");
+        label.className = "form-check-label";
+        label.htmlFor = `checkbox-${index}`;
+        label.innerText = destino;
+
+        div.appendChild(checkbox);
+        div.appendChild(label);
+        container.appendChild(div);
+    });
+    }
+    })
+}
+
+function marcarTodos() {
+debugger;
+    const checkboxes = document.querySelectorAll("#checklist-container input[type='checkbox']");
+    const todosMarcados = Array.from(checkboxes).every(checkbox => checkbox.checked);
+
+    // Alterna entre marcar e desmarcar todos
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = !todosMarcados; // Marca se todos não estão marcados, ou desmarca se todos estão marcados
+    });
 }
