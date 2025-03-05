@@ -27,7 +27,7 @@ from .utils_general import *
 #                                   PROCESSAMENTO DWG DIAGRAMA INTERLIGAÇÃO
 # **********************************************************************************************************************
 @shared_task(bind=True, name='eletrica.funcao_dwg_diagram_inter')
-def funcao_dwg_diagram_inter(self, os_str, dict_diagrama, path_to_save, debug=False):
+def funcao_dwg_diagram_inter(self, os_str, dict_diagrama, path_to_save, all_jornal, debug=False):
     """
     Função que gera o caderno do diagrama de interligação dado uma origem.
     Args:
@@ -49,7 +49,6 @@ def funcao_dwg_diagram_inter(self, os_str, dict_diagrama, path_to_save, debug=Fa
     acad_obj = CadControl().win32
     sleep(3)
     for destino in dict_diagrama:
-        destino = '4011-0-30-0046-MOT'
         off_set_sleep = 0.5
         for _ in range(3):
             pagina_atual = pagina_atual + 1
@@ -94,10 +93,13 @@ def funcao_dwg_diagram_inter(self, os_str, dict_diagrama, path_to_save, debug=Fa
 
     # ***** INCLUSÃO DE CAPA E INDICE
     try:
-        path_indice, path_capa = function_take_indice_capa(os_str)
-        inserir_nova_pagina(path_indice + '.dwg', path_to_save, dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE'], 2)
-        inserir_nova_pagina(path_capa + '.dwg', path_to_save, dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE'], 1)
+        if all_jornal:
+            path_indice, path_capa = function_take_indice_capa(os_str)
+            inserir_nova_pagina(path_indice + '.dwg', path_to_save, dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE'], 2)
+            inserir_nova_pagina(path_capa + '.dwg', path_to_save, dict_diagrama[destino]['Titulo_tipico']['NÚMERO_CLIENTE'], 1)
+
         funcao_aux_deletar_arquivos_bak(path_to_save)
+
     except Exception as e:
         print(e)
         sleep(1)
@@ -476,12 +478,13 @@ def function_begin_doc(dict_diagrama, path_to_save):
 
 def function_take_indice_capa(os_str):
 
-    path_indice = TbTempletesGeralDiOs.objects.get(tb_temp_geral_di_os_id_os_p=search_id_area_os(os_str), tb_temp_geral_di_tipo='ÍNDICE').tb_temp_geral_di_os_path
-    path_capa = TbTempletesGeralDiOs.objects.get(tb_temp_geral_di_os_id_os_p=search_id_area_os(os_str), tb_temp_geral_di_tipo='CAPA').tb_temp_geral_di_os_path
+    try:
+        path_indice = TbTempletesGeralDiOs.objects.get(tb_temp_geral_di_os_id_os_p=search_id_area_os(os_str), tb_temp_geral_di_tipo='ÍNDICE').tb_temp_geral_di_os_path
+        path_capa = TbTempletesGeralDiOs.objects.get(tb_temp_geral_di_os_id_os_p=search_id_area_os(os_str), tb_temp_geral_di_tipo='CAPA').tb_temp_geral_di_os_path
 
-    return path_indice, path_capa
-
-
+        return path_indice, path_capa
+    except Exception as e:
+        print(e)
 def type_equip_eletric(tag_equip, os_str):
     """
     Função atômica de pesquisa recorrente. Encontra o tipo de equipamento eletrico (origem ou destino)

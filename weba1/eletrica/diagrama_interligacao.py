@@ -2361,14 +2361,42 @@ def aux_generate_all_load_destiny(os_id, area_id, tag_painel_origem, ligacao=Fal
     return list_tag_destiny
 
 
+def function_generate_load_destiny_trafo(tag_painel_origem, os_id):
+    try:
+        qs_equip_eletric = TbEquipEletric.objects.get(tb_eq_ele_tag=tag_painel_origem, tb_eq_ele_id_os_p=os_id)
+        lista_ligacao_id = [celula.tb_lig_id_orig_eq_ele.pk for celula in TbLigacao.objects.filter(tb_lig_id_dest_eq_ele=qs_equip_eletric)]
+        lista_trafos_aux = [celula.tb_eq_ele_tag for celula in TbEquipEletric.objects.filter(tb_eq_ele_tipo=eq_ele_tipo_trafo, pk__in=lista_ligacao_id)]
+        return lista_trafos_aux
+    except Exception as e:
+        print(e)
+def viewfunc_show_destiny(request_show_destiny):
+
+    try:
+        os_str = request_show_destiny.COOKIES['OS']
+        area_str = request_show_destiny.COOKIES['Area']
+        os_id = search_id_area_os(os_str)
+        tag_painel_origem = TbRevisaoListaCabos.objects.get(tb_rev_lc_id=request_show_destiny.GET.get('TAG_PAINEL_ORIGEM')).tb_rev_lc_origem
+        list_paineis_destiny_mo = function_generate_load_destiny_with_filter(os_str, area_str, tag_painel_origem,[eq_ele_tipo_motor])
+        list_paineis_destiny_pn = function_generate_load_destiny_with_filter(os_str, area_str, tag_painel_origem,[eq_ele_tipo_painel])
+        list_paineis_destiny_with_trafo = function_generate_load_destiny_trafo(tag_painel_origem, os_id)
+        list_paineis_destiny = list_paineis_destiny_mo + list_paineis_destiny_pn + list_paineis_destiny_with_trafo
+        return list_paineis_destiny
+    except Exception as e:
+        print(e)
 
 
+def function_filter_destiny(dict_dados_geracao, list_checkbox):
 
+    try:
+        dict_dados_geracao_filter = {}
+        for keys in dict_dados_geracao:
+            if keys in list_checkbox:
+                dict_dados_geracao_filter.update({keys:dict_dados_geracao[keys]})
 
+        return dict_dados_geracao_filter
 
-
-
-
+    except Exception as e:
+        print(e)
 
 
 
