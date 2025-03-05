@@ -6541,11 +6541,19 @@ def return_all_path_excel_calc_in_area(os_num, area) -> list:
         id_lig = sl.tb_lig_id
         id_rs = TbLigRegistrosSaida.objects.filter(tb_lig_rs_id_lig=id_lig)
         if id_rs:
-            id_lig_rs_id = id_rs.first().tb_lig_rs_id_rs
-            id_memor = md_calccabos.TbCalcCabosRegistroSaida.objects.get(tb_calc_rs_id=id_lig_rs_id)
-            id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_memor.tb_calc_rs_id_memorial_calc.pk)
-            path_memorial = id_memorial.first().tb_mem_calc_path_file
-            list_files.append(path_memorial)
+            obj_reg_saida = id_rs.first()
+            id_lig_rs_id = obj_reg_saida.tb_lig_rs_id_rs
+            # TbCalcCabosMtRegistroSaida.objects.f
+            if obj_reg_saida.tb_lig_rs_nivel_tensao == nivel_tensao_bt:
+                id_memor = md_calccabos.TbCalcCabosRegistroSaida.objects.get(tb_calc_rs_id=id_lig_rs_id)
+                id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_memor.tb_calc_rs_id_memorial_calc.pk)
+                path_memorial = id_memorial.first().tb_mem_calc_path_file
+                list_files.append(path_memorial)
+            elif obj_reg_saida.tb_lig_rs_nivel_tensao == nivel_tensao_mt:
+                id_memor = md_calccabos.TbCalcCabosMtRegistroSaida.objects.get(tb_calc_rs_mt_id=id_lig_rs_id)
+                id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_memor.tb_calc_rs_mt_id_memorial.pk)
+                path_memorial = id_memorial.first().tb_mem_calc_path_file
+                list_files.append(path_memorial)
 
     return list_files
 
