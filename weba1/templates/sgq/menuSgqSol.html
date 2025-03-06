@@ -11,10 +11,100 @@
 </head>
 
 <style>
-    * {
-        font-family: -apple-system, system-ui, BlinkMacSystemFont;
+     :root {
+        /* Light Mode Colors */
+        --bg-primary: #ffffff;
+        --bg-secondary: #f8f9fa;
+        --bg-tertiary: #fafafa;
+        --text-primary: #333;
+        --text-secondary: #555;
+        --text-muted: #777;
+        --border-color: #e0e0e0;
+        --shadow-light: rgba(128, 128, 128, 0.15);
+        --shadow-medium: rgba(128, 128, 128, 0.2);
+        --shadow-dark: rgba(128, 128, 128, 0.3);
+
+        /* Color Palette */
+        --color-green-light: #98fcc7;
+        --color-blue-light: #64a7ff;
+        --color-yellow-light: #ffce64;
+        --color-orange-light: #fcc298;
+
+        /* Status Colors */
+        --status-yellow: #FFD700;
+        --status-green: #6dfd6d;
+        --status-red: #ff6c6c;
+        --status-orange: #FFA500;
     }
 
+    /* Dark Mode Variables */
+    body.dark-mode {
+        /* Dark Mode Colors */
+        --bg-primary: #3a3a3a;
+        --bg-secondary: #282828;
+        --bg-tertiary: #2a2a2a;
+        --text-primary: #e0e0e0;
+        --text-secondary: #b0b0b0;
+        --text-muted: #888;
+        --border-color: #444;
+        --shadow-light: rgba(0, 0, 0, 0.2);
+        --shadow-medium: rgba(0, 0, 0, 0.3);
+        --shadow-dark: rgba(0, 0, 0, 0.4);
+
+        /* Dark Mode Color Adjustments */
+        --color-green-light: #4CAF50;
+        --color-blue-light: #2196F3;
+        --color-yellow-light: #FFC107;
+        --color-orange-light: #FF9800;
+
+        /* Dark Mode Status Colors */
+        --status-yellow: #FFC107;
+        --status-green: #4CAF50;
+        --status-red: #F44336;
+        --status-orange: #FF5722;
+    }
+
+    /* Global Styles */
+    * {
+        font-family: -apple-system, system-ui, BlinkMacSystemFont;
+        transition: background-color 0.3s, color 0.3s, box-shadow 0.3s;
+    }
+
+    body {
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
+    }
+
+    /* Theme Toggle Button */
+    .theme-toggle {
+        position: fixed;
+        top: 20px;
+        left: 120px;
+        background-color: var(--bg-secondary);
+        border: none;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        box-shadow: var(--shadow-light) 0 0 15px 1px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        z-index: 1000;
+    }
+
+    .theme-toggle:hover {
+        transform: rotate(180deg);
+        box-shadow: var(--shadow-dark) 0 0 20px 2px;
+    }
+
+    .theme-toggle i {
+        font-size: 1.5rem;
+        color: var(--text-secondary);
+    }
+
+    /* Page Container */
     .pageContainer {
         display: flex;
         justify-content: space-evenly;
@@ -33,49 +123,53 @@
         align-items: center;
     }
 
+    /* User Info */
     .userInfo {
         display: flex;
         align-items: center;
         gap: 15px;
-        background-color: #f8f9fa;
+        background-color: var(--bg-secondary);
         padding: 10px 15px;
         border-radius: 15px;
-        box-shadow: rgba(128, 128, 128, 0.15) 0 0 15px 1px;
+        box-shadow: var(--shadow-light) 0 0 15px 1px;
     }
 
     .userInfo h5 {
         margin: 0;
         font-weight: 600;
+        color: var(--text-primary);
     }
 
+    /* List and Reports */
     .listRel {
-        box-shadow: rgba(128, 128, 128, 0.2) 0 0 20px 1px;
+        box-shadow: var(--shadow-medium) 0 0 20px 1px;
         width: 100%;
         height: 750px;
         border-radius: 20px;
         padding: 30px;
         overflow-y: auto;
-        background-color: #ffffff;
+        background-color: var(--bg-primary);
         transition: all 0.3s ease;
     }
 
     .relatoriosPen {
-        box-shadow: rgba(128, 128, 128, 0.2) 0 0 20px 1px;
+        box-shadow: var(--shadow-medium) 0 0 20px 1px;
         width: 600px;
         height: 750px;
         border-radius: 20px;
         padding: 30px;
-        background-color: #ffffff;
+        background-color: var(--bg-primary);
     }
 
+    /* Buttons */
     button {
-        background-color: #98fcc7;
-        color: black;
+        background-color: var(--color-green-light);
+        color: var(--text-primary);
         padding: 8px 16px;
         border: none;
         border-radius: 10px;
         cursor: pointer;
-        box-shadow: rgba(128, 128, 128, 0.2) 0 0 15px 1px;
+        box-shadow: var(--shadow-medium) 0 0 15px 1px;
         height: auto;
         font-weight: 600;
         transition: all 0.2s ease;
@@ -83,56 +177,47 @@
 
     button:hover {
         transform: translateY(-2px);
-        box-shadow: rgba(128, 128, 128, 0.3) 0 0 20px 2px;
+        box-shadow: var(--shadow-dark) 0 0 20px 2px;
     }
 
     .btn-criar {
-        background-color: #98fcc7;
+        background-color: var(--color-green-light);
         font-weight: bold;
         padding: 10px 20px;
     }
 
     .btn-visualizar {
-        background-color: #64a7ff;
+        background-color: var(--color-blue-light);
     }
 
     .btn-finalizar {
-        background-color: #ffce64;
+        background-color: var(--color-yellow-light);
     }
 
     .btn-bo {
-        background-color: #fcc298;
+        background-color: var(--color-orange-light);
     }
 
+    /* Input Fields */
     input {
-        box-shadow: rgba(128, 128, 128, 0.2) 0 0 15px 1px;
+        box-shadow: var(--shadow-medium) 0 0 15px 1px;
         border-radius: 10px;
-        border: 1px solid #e0e0e0;
+        border: 1px solid var(--border-color);
         padding: 10px 15px;
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
         transition: all 0.3s ease;
     }
 
     input:focus {
         outline: none;
-        box-shadow: rgba(128, 128, 128, 0.3) 0 0 20px 2px;
-        border-color: #98fcc7;
+        box-shadow: var(--shadow-dark) 0 0 20px 2px;
+        border-color: var(--color-green-light);
     }
 
-    .inputCheck {
-        box-shadow: none;
-        cursor: pointer;
-    }
-
-    .checkDiv {
-        padding: 20px;
-    }
-
-    label {
-        font-weight: bold;
-    }
-
+    /* List Item */
     .list-item {
-        box-shadow: rgba(128, 128, 128, 0.15) 0 5px 15px 1px;
+        box-shadow: var(--shadow-light) 0 5px 15px 1px;
         border-radius: 12px;
         padding: 15px 20px;
         margin-bottom: 15px;
@@ -140,52 +225,34 @@
         justify-content: space-between;
         align-items: center;
         transition: all 0.3s ease;
-        background-color: #fafafa;
+        background-color: var(--bg-secondary);
     }
 
     .list-item:hover {
         transform: translateY(-3px);
-        box-shadow: rgba(128, 128, 128, 0.25) 0 8px 20px 2px;
+        box-shadow: var(--shadow-dark) 0 8px 20px 2px;
     }
 
     .list-item p {
         margin-bottom: 8px;
+        color: var(--text-primary);
     }
 
-    .list-item p:last-child {
-        margin-bottom: 0;
-    }
-
-    .options {
-        display: flex;
-        align-items: center;
-        gap: 15px;
-    }
-
+    /* Status Colors */
     .status {
         width: 20px;
         height: 20px;
         border-radius: 50%;
-        box-shadow: rgba(128, 128, 128, 0.3) 0 0 7px 2px;
+        box-shadow: var(--shadow-medium) 0 0 7px 2px;
         transition: all 0.3s ease;
     }
 
-    .yellow {
-        background-color: #FFD700;
-    }
+    .yellow { background-color: var(--status-yellow); }
+    .green { background-color: var(--status-green); }
+    .default { background-color: var(--status-red); }
+    .orange { background-color: var(--status-orange); }
 
-    .green {
-        background-color: #6dfd6d;
-    }
-
-    .default {
-        background-color: #ff6c6c;
-    }
-
-    .orange {
-        background-color: #FFA500;
-    }
-
+    /* Tabs and Switches */
     .tabs-container {
         display: flex;
         justify-content: center;
@@ -195,25 +262,27 @@
 
     .tab {
         padding: 12px 25px;
-        background-color: white;
-        box-shadow: rgba(128, 128, 128, 0.15) 0 5px 15px 1px;
+        background-color: var(--bg-primary);
+        box-shadow: var(--shadow-light) 0 5px 15px 1px;
         border-radius: 10px;
         font-weight: 500;
         transition: all 0.3s ease;
         cursor: pointer;
+        color: var(--text-secondary);
     }
 
     .tab:hover {
-        background-color: #e8fbf2;
+        background-color: var(--color-green-light);
         transform: translateY(-2px);
+        color: var(--text-primary);
     }
 
     .tab.active {
-        background-color: #98fcc7;
+        background-color: var(--color-green-light);
         font-weight: bold;
-        color: #333;
+        color: var(--text-primary);
         transform: translateY(-3px);
-        box-shadow: rgba(128, 128, 128, 0.25) 0 8px 20px 2px;
+        box-shadow: var(--shadow-dark) 0 8px 20px 2px;
     }
 
     .pagination {
@@ -352,6 +421,58 @@
     .btn-notification i {
         font-size: 1.2rem;
     }
+
+    .options {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    ::-webkit-scrollbar {
+        width: 12px; /* Width of the scrollbar */
+    }
+
+    /* Track (the area behind the scrollbar) */
+    ::-webkit-scrollbar-track {
+        background: var(--bg-secondary);
+        border-radius: 10px;
+    }
+
+    /* Handle (the draggable scrolling element) */
+    ::-webkit-scrollbar-thumb {
+        background: var(--color-green-light);
+        border-radius: 10px;
+        transition: background 0.3s ease;
+    }
+
+    /* Handle on hover */
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--color-blue-light);
+    }
+
+    /* Dark mode adjustments (though these variables should already be in place) */
+    body.dark-mode ::-webkit-scrollbar-track {
+        background: var(--bg-tertiary);
+    }
+
+    body.dark-mode ::-webkit-scrollbar-thumb {
+        background: var(--color-green-light);
+        border: 3px solid var(--bg-tertiary);
+    }
+
+    body.dark-mode ::-webkit-scrollbar-thumb:hover {
+        background: var(--color-blue-light);
+    }
+
+    /* Firefox scrollbar styles */
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--color-green-light) var(--bg-secondary);
+    }
+
+    body.dark-mode * {
+        scrollbar-color: var(--color-green-light) var(--bg-tertiary);
+    }
 </style>
 {% endblock %}
 
@@ -362,9 +483,14 @@
         <div class="listContainer">
             <div class="buttonsContainer">
                 <div class="userInfo">
-                    <img src="/static/user.png" alt="Logo" style="height: 40px;">
+                    <img src="/static/user_2.png" alt="Logo" style="height: 40px;">
                     <h5>{{ person }}</h5>
                 </div>
+                <!--
+                <button class="theme-toggle" onclick="toggleTheme()">
+                    <i id="theme-icon" class="fas fa-sun"></i>
+                </button>
+                -->
                 <div class="d-flex gap-3 align-items-center">
                     <input type="text" id="filtrarLista" class="filtrarRel" style="width: 280px;"
                            placeholder="Filtrar por responsável ou solicitante...">
@@ -410,7 +536,8 @@
                                         <button type="button" onclick="fecharSolicitacao({{ sol.tb_sol_id }})"
                                                 class="btn btn-sm" style="...">
                                             Fechar
-                                        </button><button type="button" onclick="responderSolicitacao({{ sol.tb_sol_id }})"
+                                        </button>
+                                        <button type="button" onclick="responderSolicitacao({{ sol.tb_sol_id }})"
                                                 class="btn btn-sm" style="...">
                                             Visualizar
                                         </button>
@@ -611,5 +738,36 @@
     function fecharSolicitacao(solicitacaoId) {
         window.location.href = `/app/sgq/fechar-solicitacao/${solicitacaoId}/`;
     }
+
+    function toggleTheme() {
+        const body = document.body;
+        const themeIcon = document.getElementById('theme-icon');
+
+        body.classList.toggle('dark-mode');
+
+        // Update icon based on current theme
+        if (body.classList.contains('dark-mode')) {
+            themeIcon.classList.remove('fa-sun');
+            themeIcon.classList.add('fa-moon');
+            localStorage.setItem('theme', 'dark');
+        } else {
+            themeIcon.classList.remove('fa-moon');
+            themeIcon.classList.add('fa-sun');
+            localStorage.setItem('theme', 'light');
+        }
+    }
+
+    // Check and apply saved theme on page load
+    document.addEventListener('DOMContentLoaded', () => {
+        const savedTheme = localStorage.getItem('theme');
+        const body = document.body;
+        const themeIcon = document.getElementById('theme-icon');
+
+        if (savedTheme === 'dark') {
+            body.classList.add('dark-mode');
+            themeIcon.classList.remove('fa-sun');
+            themeIcon.classList.add('fa-moon');
+        }
+    });
 </script>
 {% endblock %}

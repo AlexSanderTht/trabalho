@@ -745,11 +745,11 @@
             });
 
             // Get file information if uploaded
-            const immediateActionFile = document.getElementById('fileEvid').value ?
-                document.getElementById('fileEvid').value : null;
+            const immediateActionFile = document.getElementById('fileEvid').files?.[0]?.name ?? null;
+            const correctiveActionFile = document.getElementById('fileEvidB').files?.[0]?.name ?? null;
 
-            const correctiveActionFile = document.getElementById('fileEvidB').value ?
-                document.getElementById('fileEvidB').value : null;
+            console.log('Arquivo Imediato:', immediateActionFile);
+            console.log('Arquivo Corretivo:', correctiveActionFile);
 
             const formData = {
                 analise_causa: causeAnalysis,
@@ -766,14 +766,17 @@
                 rncId: window.rnc_id
             };
 
-            // Only add file paths if files were uploaded
+// Ajuste no caminho do arquivo
             if (immediateActionFile) {
-                formData.evidencia_arq = `C:/A1Fer/htdocs/sgq_documentos/${immediateActionFile}`;
+                formData.evidencia_arq = immediateActionFile; // Apenas o nome do arquivo
             }
 
             if (correctiveActionFile) {
-                formData.evidencia_arqB = `C:/A1Fer/htdocs/sgq_documentos/${correctiveActionFile}`;
+                formData.evidencia_arqB = correctiveActionFile; // Apenas o nome do arquivo
             }
+
+            console.log('Dados do Formulário:', formData);
+
 
             return formData;
         }
@@ -825,6 +828,7 @@
                         data = {status: 'success'};
                     } else {
                         swalAlert('Formato de resposta inválido do servidor');
+                        window.location.href = '/app/sgq/index/menu-responsavel/'
                     }
                 }
 
@@ -836,6 +840,7 @@
                     }, 2000);
                 } else {
                     swalAlert(data.message || 'Erro ao salvar o relatório');
+                    window.location.href = '/app/sgq/index/menu-responsavel/'
                 }
             } catch (error) {
                 console.error('Erro ao enviar o formulário:', error);
