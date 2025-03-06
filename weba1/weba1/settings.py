@@ -131,6 +131,9 @@ CORS_ALLOW_CREDENTIALS = True
 
 ROOT_URLCONF = 'weba1.urls'
 
+# Em settings.py para ambiente de desenvolvimento
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',

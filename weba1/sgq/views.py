@@ -1,9 +1,12 @@
 import logging
+import mimetypes
 import os
 from datetime import datetime, date
+from time import strftime
 
 from django.core.files.storage import FileSystemStorage
 from django.core.serializers import serialize
+from django.db import transaction
 from django.db.models import Max
 from django.views import View
 from django.shortcuts import render, redirect, get_object_or_404
@@ -12,10 +15,12 @@ from weba1.utils import login, verify_user
 from . import apps
 from .models import TbArea, TbUnidadeNegocio, TbAnaliseCausa, TbAcoesCorretivas, TbAcoesImediatas, TbCausaRaiz, TbBo, \
     TbBoAcaoCorretiva, TbBoCaracteristica, TbSolicitacao
-from django.http import JsonResponse, FileResponse, HttpResponse
+from django.http import JsonResponse, FileResponse, HttpResponse, Http404
 import json
 from .models import TbCaracterizacaoProblema, TbDescRnc, TbRequisitos, TbEvidencias, TbOrigem, TbSubArea, TbRnc, \
     TbPerson
+from weba1 import settings
+from weba1.password import email_documentacao, password_email_documentacao
 
 
 class sgqIndex(View):
@@ -164,8 +169,6 @@ def salvar_requisito(request):
             return JsonResponse({'status': 'error', 'message': 'Dados inválidos.'}, status=400)
         except Exception as e:
             return JsonResponse({'status': 'error', 'message': str(e)}, status=500)
-    else:
-        return JsonResponse({'status': 'error', 'message': 'Método inválido.'}, status=405)
 
 
 def salvar_rnc(request):
@@ -283,12 +286,131 @@ def salvar_rnc(request):
                 except (TbRnc.DoesNotExist, ValueError, TypeError) as e:
                     print(f"Error associating origin RNC: {e}")
 
+            email_enviado = False
+            email_erro = None
+            try:
+                # Obter nomes do solicitante e responsável para o e-mail
+                nome_solicitante = solicitante.tb_per_name
+                nome_responsavel = responsavel.tb_per_name
+
+                email_responsavel = responsavel.tb_per_id_ldap
+
+                email_enviar = email_responsavel + "@a1.com.br"
+
+                fatoText = "Foi solicitado um novo RNC em nome de " + nome_solicitante + " para o responsável " + nome_responsavel + ". Favor verificar a aba de RNC no A1Ferrmantas. \n Atenciosamente, Grupo A1"
+
+                enviar_email_rnc(rnc.tb_rnc_num, fatoText, fato, nome_solicitante, nome_responsavel, email_enviar)
+                print(f"E-mail enviado com sucesso para RNC: {rnc.tb_rnc_num}")
+                email_enviado = True
+            except ConnectionRefusedError as e:
+                print(f"Erro de conexão ao servidor de e-mail: {e}")
+                email_erro = "Conexão com o servidor de e-mail recusada. RNC salvo, mas o e-mail não foi enviado."
+            except Exception as e:
+                print(f"Erro ao enviar e-mail: {e}")
+                email_erro = f"Erro ao enviar e-mail: {str(e)}. RNC salvo com sucesso."
+
+            # Resposta com informações sobre o e-mail
+            response_data = {'status': 'success', 'message': 'RNC salvo com sucesso'}
+            if not email_enviado:
+                response_data['email_status'] = 'error'
+                response_data['email_message'] = email_erro
+            else:
+                response_data['email_status'] = 'success'
+                response_data['email_message'] = 'E-mail enviado com sucesso'
+
+            return JsonResponse(response_data, status=200)
+
         except Exception as e:
             import traceback
             print(traceback.format_exc())
             return JsonResponse({'status': 'error', 'message': str(e)}, status=500)
 
     return JsonResponse({'status': 'error', 'message': 'Método inválido.'}, status=405)
+
+
+def enviar_email_rnc(numero_rnc, fatoText, fato, solicitante, responsavel, email_to):
+    import smtplib
+    from email.mime.text import MIMEText
+    from email.mime.multipart import MIMEMultipart
+    from email.header import Header
+    from django.conf import settings
+    import socket
+    from time import strftime
+
+    send_email = ('send_email', True)
+
+    # Configurações de e-mail
+    print(f'Está enviando email: \n\n"RNC Solicitado ({numero_rnc})" \n\n {fato}')
+
+    message = MIMEMultipart()
+    env_email = email_documentacao  # You need to ensure this variable is defined
+
+    # Ensure email_to is a list of valid email addresses
+    if isinstance(email_to, str):
+        # If it's a string, split by commas and strip whitespace
+        recipient_list = [email.strip() for email in email_to.split(',') if '@' in email.strip()]
+    elif isinstance(email_to, list):
+        # If it's already a list, ensure each item is a valid email
+        recipient_list = [email.strip() for email in email_to if '@' in email.strip()]
+    else:
+        recipient_list = ["plsmartins10@gmail.com"]  # Fallback to default
+
+    if send_email and recipient_list:
+        message["To"] = ', '.join(recipient_list)
+        emails = recipient_list
+    else:
+        emails = ["plsmartins10@gmail.com"]
+
+    # Utilize Header para campos com caracteres não-ASCII
+    message["From"] = env_email
+    message["Subject"] = Header("RNC Solicitado", 'utf-8')
+    message['CC'] = env_email
+    message['Organization'] = Header('A1 Engenharia', 'utf-8')
+
+    # Codificação correta para caracteres especiais
+    message['X-Responsavel'] = Header(responsavel, 'utf-8')
+    message['X-Solicitante'] = Header(solicitante, 'utf-8')
+
+    message['Date'] = strftime("%a, %d %b %Y %H:%M:%S %z")
+
+    resume = "Fato:"
+
+    # Especifique explicitamente a codificação UTF-8 para o corpo do e-mail
+    html_part = MIMEText(fatoText.encode('utf-8'), "html", "utf-8")
+    html_fato = MIMEText(resume.encode('utf-8'), "html", "utf-8")
+    html = MIMEText(fato.encode('utf-8'), "html", "utf-8")
+    message.attach(html_part)
+    message.attach(html_fato)
+    message.attach(html)
+
+    try:
+        s = smtplib.SMTP('smtp.office365.com', 587)
+        s.ehlo()
+        s.starttls()
+        s.ehlo()
+        s.login(email_documentacao, password_email_documentacao)
+
+        try:
+            if isinstance(emails, list):
+                # When sending to multiple recipients
+                s.sendmail(env_email, emails, message.as_string())
+            else:
+                # This branch should generally not be reached with the fixes above
+                s.sendmail(env_email, emails, message.as_string())
+            print("E-mail enviado com sucesso!")
+            s.close()
+            return True
+        except smtplib.SMTPRecipientsRefused as e:
+            print(f"Destinatários recusados: {e}")
+            s.close()
+            return False
+        except Exception as e:
+            print(f"Erro ao enviar e-mail: {e}")
+            s.close()
+            return False
+    except Exception as e:
+        print(f"Erro na conexão SMTP: {e}")
+        return False
 
 
 def obter_id(request):
@@ -618,15 +740,10 @@ class CriarSolicitacao(View):
                 messages.error(request, "Preencha o requisito ou especifique 'Outro'.")
                 return redirect('menuSgqRel')
 
-
-
             # Verificar se todos os campos necessários foram fornecidos
             if not all([solicitante_id, responsavel_id, fato, requisito_id]):
                 messages.error(request, "Todos os campos são obrigatórios.")
                 return redirect('menuSgqRel')
-
-
-
 
             # Criar a solicitação com status ABERTO por padrão
             solicitacao = TbSolicitacao(
@@ -839,48 +956,52 @@ def responder_relatorio(request, rnc_num, rnc_id):
             )
 
             # 2. Salvar Ações Corretivas
-            TbAcoesCorretivas.objects.create(
+            # Criar instâncias de Ações Corretivas e Imediatas
+            tbCorretiva = TbAcoesCorretivas(
                 tb_ac_co_id_rnc=rnc,
                 tb_ac_co_acao=acoes_corretivas_data['acao'],
-                tb_ac_co_responsavel_id_per_id=acoes_corretivas_data['responsavel_id'],  # Responsável selecionado
+                tb_ac_co_responsavel_id_per_id=acoes_corretivas_data['responsavel_id'],
                 tb_ac_co_prazo=acoes_corretivas_data['prazo']
             )
 
-            # 3. Salvar Ações Imediatas
-            TbAcoesImediatas.objects.create(
+            tbImediata = TbAcoesImediatas(
                 tb_ac_im_id_rnc=rnc,
                 tb_ac_im_acao=acoes_imediatas_data['acao'],
-                tb_ac_im_responsavel_id_per_id=acoes_imediatas_data['responsavel_id'],  # Responsável selecionado
+                tb_ac_im_responsavel_id_per_id=acoes_imediatas_data['responsavel_id'],
                 tb_ac_im_prazo=acoes_imediatas_data['prazo']
             )
 
-            rnc.tb_rnc_status = 'PENDENTE'
-            rnc.save()
-
+            # Recuperar nomes dos arquivos
             evidencia_arq = data.get('evidencia_arq')
-
-            if (evidencia_arq):
-                evidencia = TbAcoesImediatas(
-                    tb_ac_im_evidencia_path=evidencia_arq
-                )
-
-                evidencia.save()
-
             evidencia_arqB = data.get('evidencia_arqB')
 
-            if (evidencia_arqB):
-                evidenciaB = TbAcoesCorretivas(
-                    tb_ac_co_evidencia_path=evidencia_arqB
-                )
+            # Adicionar nome dos arquivos se existirem
+            BASE_DIR = 'C:/A1Fer/htdocs/sgq_documentos/'
 
-                evidenciaB.save()
+            # Ao salvar as ações
+            if (evidencia_arq):
+                tbImediata.tb_ac_im_evidencia_path = os.path.join(BASE_DIR, evidencia_arq)
+
+            if (evidencia_arqB):
+                tbCorretiva.tb_ac_co_evidencia_path = os.path.join(BASE_DIR, evidencia_arqB)
+
+            try:
+                # Salvar as ações em uma transação para garantir consistência
+                with transaction.atomic():
+                    tbImediata.save()
+                    tbCorretiva.save()
+            except Exception as e:
+                # Tratamento de erro detalhado
+                logger.error(f"Erro ao salvar ações: {str(e)}")
+                raise
+
+            rnc.tb_rnc_status = 'PENDENTE'
+            rnc.save()
 
             return JsonResponse({'status': 'success', 'message': 'Relatório salvo com sucesso'})
 
         except json.JSONDecodeError:
             return JsonResponse({'status': 'error', 'message': 'Invalid JSON data'}, status=400)
-        except Exception as e:
-            return JsonResponse({'status': 'error', 'message': str(e)}, status=500)
     else:
         return JsonResponse({'status': 'error', 'message': 'Invalid request method'}, status=405)
 
@@ -1203,12 +1324,14 @@ class relatorio_finalizado(View):
         acoes_imediatas_db = TbAcoesImediatas.objects.filter(tb_ac_im_id_rnc=rnc)
         acoes_imediatas = []
 
+        evidencias_path = evidencias.tb_evid_arq  # Assuming this is the full path to the file
+
         for acao in acoes_imediatas_db:
             acoes_imediatas.append({
                 'acao': acao.tb_ac_im_acao,
-                'responsavel': acao.tb_ac_im_responsavel_id_per.tb_per_name,  # Access name directly
+                'responsavel': acao.tb_ac_im_responsavel_id_per.tb_per_name,
                 'prazo': acao.tb_ac_im_prazo.strftime('%d/%m/%Y'),
-                'evidencia_path': acao.tb_ac_im_evidencia_path
+                'evidencia_path': acao.tb_ac_im_evidencia_path or evidencias_path  # Fallback to RNC evidence path
             })
 
         acoes_corretivas_db = TbAcoesCorretivas.objects.filter(tb_ac_co_id_rnc=rnc)
@@ -1217,9 +1340,9 @@ class relatorio_finalizado(View):
         for acao in acoes_corretivas_db:
             acoes_corretivas.append({
                 'acao': acao.tb_ac_co_acao,
-                'responsavel': acao.tb_ac_co_responsavel_id_per.tb_per_name,  # Access name directly
+                'responsavel': acao.tb_ac_co_responsavel_id_per.tb_per_name,
                 'prazo': acao.tb_ac_co_prazo.strftime('%d/%m/%Y'),
-                'evidencia_path': acao.tb_ac_co_evidencia_path
+                'evidencia_path': acao.tb_ac_co_evidencia_path or evidencias_path  # Fallback to RNC evidence path
             })
 
         analises_causa_db = TbAnaliseCausa.objects.filter(tb_an_ca_id_rnc=rnc)
@@ -1265,79 +1388,47 @@ class relatorio_finalizado(View):
         return render(request, 'sgq/relatorio_finalizado.html', context)
 
 
-def check_file_exists(request):
+def download_evidence(request, file_path):
     """
-    Verifica se um arquivo existe no caminho especificado.
+    View para servir arquivos de evidência para download
     """
-    file_path = request.GET.get('file_path', '')
+    # Normalizar o caminho do arquivo (primeira letra maiúscula)
+    if file_path and len(file_path) > 0:
+        # Separar o caminho em partes (diretório e nome do arquivo)
+        directory, filename = os.path.split(file_path)
+        # Reconstruir o caminho com a primeira letra maiúscula
+        file_path = os.path.join(directory[0].upper() + directory[1:] if directory else '', filename)
 
-    if not file_path:
-        return JsonResponse({'exists': False, 'error': 'Caminho do arquivo não fornecido'})
+    # Caminho completo para o arquivo
+    # Assumindo que o caminho armazenado no banco de dados é relativo à raiz do seu projeto
+    # ou a algum diretório base configurado
+    full_path = file_path
 
-    # Correção do caminho base - utilizando barras normais e garantindo que termine com uma barra
-    base_dir = 'C:/A1Fer/htdocs/sgq_documentos/'  # Use barras normais em vez de invertidas
+    # Se o caminho não for absoluto, considere que é relativo a alguma pasta base
+    if not os.path.isabs(file_path):
+        # Você pode configurar um MEDIA_ROOT ou usar a pasta do projeto como base
+        base_dir = getattr(settings, 'MEDIA_ROOT', settings.BASE_DIR)
+        full_path = os.path.join(base_dir, file_path)
 
-    # Remover qualquer referência ao caminho base que possa estar no file_path
-    if file_path.startswith(base_dir):
-        file_path = file_path[len(base_dir):]
-
-    # Normaliza o caminho para evitar directory traversal
-    normalized_path = os.path.normpath(file_path)
-
-    # Construa o caminho completo com os separadores corretos
-    full_path = os.path.join(base_dir.rstrip('/\\'), normalized_path)
-
-    # Verificar se o caminho está dentro do diretório base permitido
-    if not os.path.abspath(full_path).startswith(os.path.abspath(base_dir)):
-        return JsonResponse({'exists': False, 'error': 'Caminho de arquivo não permitido'})
-
-    exists = os.path.isfile(full_path)
-    return JsonResponse({'exists': exists})
-
-
-def download_file(request):
-    """
-    Faz o download de um arquivo no caminho especificado.
-    """
-    file_path = request.GET.get('file_path', '')
-
-    if not file_path:
-        return HttpResponse('Caminho do arquivo não fornecido', status=400)
-
-    # Correção do caminho base - utilizando barras normais
-    base_dir = 'C:/A1Fer/htdocs/sgq_documentos/'  # Use barras normais em vez de invertidas
-
-    # Remover qualquer referência ao caminho base que possa estar no file_path
-    if file_path.startswith(base_dir):
-        file_path = file_path[len(base_dir):]
-
-    # Normaliza o caminho para evitar directory traversal
-    normalized_path = os.path.normpath(file_path)
-
-    # Construa o caminho completo com os separadores corretos
-    full_path = os.path.join(base_dir.rstrip('/\\'), normalized_path)
-
-    # Verificar se o caminho está dentro do diretório base permitido
-    if not os.path.abspath(full_path).startswith(os.path.abspath(base_dir)):
-        return HttpResponse('Caminho de arquivo não permitido', status=403)
-
+    # Verificar se o arquivo existe
     if not os.path.exists(full_path):
-        return HttpResponse('Arquivo não encontrado', status=404)
+        raise Http404("Arquivo não encontrado")
 
-    # Obtém o nome do arquivo para o cabeçalho Content-Disposition
-    file_name = os.path.basename(full_path)
+    # Abrir o arquivo e preparar a resposta
+    with open(full_path, 'rb') as file:
+        # Determinar o tipo MIME do arquivo
+        content_type, encoding = mimetypes.guess_type(full_path)
+        if content_type is None:
+            content_type = 'application/octet-stream'
 
-    try:
-        # Abre o arquivo em modo binário
-        with open(full_path, 'rb') as f:
-            response = FileResponse(f)
-            # Define o tipo de conteúdo como octet-stream para download genérico
-            response['Content-Type'] = 'application/octet-stream'
-            # Define o cabeçalho Content-Disposition para sugerir um nome de arquivo para download
-            response['Content-Disposition'] = f'attachment; filename="{file_name}"'
-            return response
-    except Exception as e:
-        return HttpResponse(f'Erro ao abrir arquivo: {e}', status=500)
+        # Preparar a resposta
+        response = HttpResponse(file.read(), content_type=content_type)
+
+        # Definir o cabeçalho para download
+        filename = os.path.basename(file_path)
+        response['Content-Disposition'] = f'inline; filename="{filename}"'
+
+        return response
 
 
 def rnc_list_detail(request):

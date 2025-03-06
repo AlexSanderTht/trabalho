@@ -191,7 +191,7 @@
     }
 
     .pdf-button:hover {
-        background-color: #bb2d3b;
+        background-color: #ff8c2f;
     }
 
     .pdf-button i {
@@ -393,7 +393,7 @@
                         </div>
                         <div class="col-6">Solicitante:
                             <span class="text-danger">
-                                <h5>{{solicitante_nome}}</h5>
+                                <h5 class="text-danger">{{solicitante_nome}}</h5>
                             </span>
                         </div>
                     </div>
@@ -406,7 +406,7 @@
                         </div>
 
                         <div class="col-6">Responsável pela análise do RNC: <span class="text-danger">
-                                <h5>{{responsavel_nome}}</h5>
+                                <h5 class="text-danger">{{responsavel_nome}}</h5>
                         </span></div>
                     </div>
                 </div>
@@ -420,7 +420,8 @@
                     <p>{{evid_text}}</p>
                     {% if evid_arq %}
                     <div class="mt-2 no-print">
-                        <button class="download-button" data-file-path="{{ evid_arq }}" onclick="downloadEvidence(this)">
+                        <button class="download-button"
+                                onclick="window.open('{% url 'download_evidence' evid_arq %}', '_blank')">
                             <i class="fas fa-download"></i> Baixar Evidência
                         </button>
                     </div>
@@ -471,12 +472,10 @@
                                 {% for acao in acoes_imediatas %}
                                 {% if acao.evidencia_path %}
                                 <div class="mt-2 no-print">
-                                    <button class="download-button" data-file-path="{{ acao.evidencia_path }}" onclick="downloadEvidence(this)">
+                                    <button class="download-button"
+                                            onclick="window.open('{% url 'download_evidence' acao.evidencia_path %}', '_blank')">
                                         <i class="fas fa-download"></i> Baixar Evidência
                                     </button>
-                                </div>
-                                <div class="mt-2 print-only" style="display: none;">
-                                    <p><em>Evidência disponível para download no sistema</em></p>
                                 </div>
                                 {% else %}
                                 <p>Não há evidências anexadas</p>
@@ -557,7 +556,8 @@
                                 {% for acao in acoes_corretivas %}
                                 {% if acao.evidencia_path %}
                                 <div class="mt-2 no-print">
-                                    <button class="download-button" data-file-path="{{ acao.evidencia_path }}" onclick="downloadEvidence(this)">
+                                    <button class="download-button"
+                                            onclick="window.open('{% url 'download_evidence' acao.evidencia_path %}', '_blank')">
                                         <i class="fas fa-download"></i> Baixar Evidência
                                     </button>
                                 </div>
@@ -585,61 +585,48 @@
         document.getElementById('dataAtual').innerText = dataAtual;
     });
 
-    // Função revisada para download de evidências
-    function downloadEvidence(buttonElement) {
-        const filePath = buttonElement.getAttribute('data-file-path');
+    function downloadEvidence(button) {
+        // Obter o caminho do arquivo do atributo de dados
+        let filePath = button.getAttribute('data-file-path');
 
-        if (!filePath || filePath.trim() === '') {
-            alert('Não há arquivo disponível para download.');
+        // Registrar o caminho original para diagnóstico
+        console.log('Caminho original:', filePath);
+
+        if (!filePath) {
+            alert('Nenhum arquivo de evidência encontrado.');
             return;
         }
 
-        // Adicionar feedback visual
-        const originalHTML = buttonElement.innerHTML;
-        buttonElement.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Baixando...';
-        buttonElement.disabled = true;
+        // Correção do primeiro caractere para maiúsculo
+        filePath = filePath.charAt(0).toUpperCase() + filePath.slice(1);
+        console.log('Caminho corrigido:', filePath);
 
-        // Verifica se o arquivo existe antes de tentar abrir
-        fetch(`/check-file-exists/?file_path=${encodeURIComponent(filePath)}`)
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error('Erro na verificação do arquivo');
-                }
-                return response.json();
-            })
-            .then(data => {
-                if (data.exists) {
-                    // Se o arquivo existe, prepara o download
-                    const downloadUrl = `/download-file/?file_path=${encodeURIComponent(filePath)}`;
+        // Verificar se o caminho começa com uma barra
+        if (!filePath.startsWith('/') && !filePath.match(/^[A-Z]:/i)) {
+            // Adicionar barra se for um caminho relativo
+            filePath = '/' + filePath;
+            console.log('Caminho com barra adicionada:', filePath);
+        }
 
-                    // Criar um iframe temporário para download
-                    const iframe = document.createElement('iframe');
-                    iframe.style.display = 'none';
-                    iframe.src = downloadUrl;
-                    document.body.appendChild(iframe);
+        // Para arquivos locais no sistema de arquivos, podemos precisar do protocolo file://
+        if (filePath.match(/^[A-Z]:/i)) {
+            filePath = 'file://' + filePath;
+            console.log('Caminho com protocolo file:', filePath);
+        }
 
-                    // Limpar o iframe após um tempo
-                    setTimeout(() => {
-                        document.body.removeChild(iframe);
-                        // Restaurar o botão
-                        buttonElement.innerHTML = originalHTML;
-                        buttonElement.disabled = false;
-                    }, 2000);
-                } else {
-                    // Se o arquivo não existe, mostra um alerta
-                    alert('O arquivo solicitado não foi encontrado.');
-                    // Restaurar o botão
-                    buttonElement.innerHTML = originalHTML;
-                    buttonElement.disabled = false;
-                }
-            })
-            .catch(error => {
-                console.error('Erro ao verificar arquivo:', error);
-                alert('Ocorreu um erro ao tentar acessar o arquivo.');
-                // Restaurar o botão
-                buttonElement.innerHTML = originalHTML;
-                buttonElement.disabled = false;
-            });
+        try {
+            // Tentar abrir o arquivo em uma nova aba
+            const newWindow = window.open(filePath, '_blank');
+
+            // Verificar se a janela foi bloqueada
+            if (!newWindow || newWindow.closed || typeof newWindow.closed === 'undefined') {
+                alert('O navegador bloqueou a abertura da janela. Verifique as configurações de pop-up ou use o link:\n' + filePath);
+                console.error('Falha ao abrir janela');
+            }
+        } catch (error) {
+            console.error('Erro ao abrir o arquivo:', error);
+            alert('Não foi possível abrir o arquivo. Erro: ' + error.message);
+        }
     }
 
     // Script para gerar PDF
@@ -672,7 +659,7 @@
                     useCORS: true,
                     logging: false,
                     allowTaint: true,
-                    onclone: function(clonedDoc) {
+                    onclone: function (clonedDoc) {
                         // Ajustes no clone antes de renderizar para o PDF
                         clonedDoc.querySelectorAll('.no-print').forEach(el => {
                             el.style.display = 'none';
