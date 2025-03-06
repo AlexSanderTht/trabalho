@@ -74,7 +74,7 @@ def funcao_dwg_diagram_inter(self, os_str, dict_diagrama, path_to_save, all_jour
                 sleep(off_set_sleep)
                 function_insert_block_ligacao(acad_obj, dict_diagrama[destino], os_str, tipo)
                 sleep(off_set_sleep)
-                #funcao_aux_inserir_dados_autocad_din(model_space, dict_diagrama[destino])
+                funcao_aux_inserir_dados_autocad_din(model_space, dict_diagrama[destino])
                 sleep(off_set_sleep)
                 aux_cad_insere_blocos_acessorios_motores(os_str, acad_obj, dict_diagrama[destino])
                 sleep(off_set_sleep)
