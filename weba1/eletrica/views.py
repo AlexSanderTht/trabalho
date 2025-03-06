@@ -5385,7 +5385,8 @@ class GeraCadernoDiagInter(View):
                 all_journal = True
             else:
                 all_journal = False
-            task = funcao_dwg_diagram_inter(ordem_servico, dict_dados_geracao_filter, path_to_save, all_journal, debug=True)
+            #task = funcao_dwg_diagram_inter(ordem_servico, dict_dados_geracao_filter, path_to_save, all_journal, debug=True)
+            task = funcao_dwg_diagram_inter.delay(ordem_servico, dict_dados_geracao_filter, path_to_save, all_journal)
             save_task_user_id(task)
             return JsonResponse({'task_id': task.id})
         else:
