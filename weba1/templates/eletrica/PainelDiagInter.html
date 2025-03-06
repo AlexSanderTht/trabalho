@@ -236,12 +236,12 @@
 
 
     <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO DROPDOWN ACESSÓRIO -------------------->
-        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
-
-            <div class="justify-content-center">
-            <div class="form-group row ">
-                <label class="objte col-lg-12 col-form-label" for="acessorios-nome-os">Acessório cadastrado:</label>
-                <div class="col-lg-5 pl-7">
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-1 mx-2 d-flex justify-content-center align-items-center" style="width: 19.5%; height: 80px;">
+            <div class="form-group row">
+                <div class="col-12 text-center">
+                <label class="objte col-lg-12 col-form-label" for="acessorios-nome-os">
+                    <h5> Acessório cadastrado</h5>
+                </label>
                     <select class="form-control" id="acessorios-nome-os">
                         <option value="0">---</option>
                         {% for id_pk, name in list_names_access_os%}
@@ -250,23 +250,24 @@
                     </select>
                 </div>
             </div>
+        </div>
+
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-1 mx-2 d-flex justify-content-center align-items-center" style="width: 19.5%; height: 80px;">
             <div class="form-group row">
-                <label class="objte col-lg-12 col-form-label" for="acessorios-nome-padrao">Nome do bloco DWG:</label>
-                <div class="col-lg-5 pl-7">
-                    <select class="form-control" id="acessorios-nome-padrao">
-                        <option value="0">---</option>
-                        {% for id_pk, name in list_names_access %}
-                            <option  value="{{id_pk}}">{{name}}</option>
-                        {% endfor %}
-                    </select>
+                <div class="col-12 text-center">
+                <label class="objte col-lg-12 col-form-label" for="acessorios-nome-padrao">
+                     <h5>Nome do bloco .dwg</h5>
+                </label>
+                <select class="form-control" id="acessorios-nome-padrao">
+                    <option value="0">---</option>
+                    {% for id_pk, name in list_names_access %}
+                        <option  value="{{id_pk}}">{{name}}</option>
+                    {% endfor %}
+                </select>
                 </div>
-            </div>
             </div>
         </div>
     </div> <!-------------------- FIM DROPDOWN ACESSÓRIO -------------------->
-
-
-
 
 
     <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO DROPZONE ACESSÓRIO -------------------->
@@ -294,9 +295,15 @@
                 </div>
             </div>
             <p>
-            <button type="button" class="btn btn-danger btn-sm rounded-circle ms-50" data-toggle="tooltip" data-placement="top" title="Atualmente, para acessório, antes de importar, é necessário executar purge all e explode no bloco inteiro. (Condição temporária)">
-             ?
-            </button>
+            <button type="button" class="btn btn-danger btn-sm rounded-circle ms-50"
+                data-toggle="tooltip"
+                data-placement="top"
+                title="<div>Atualmente, para acessório, antes de importar, é necessário executar purge all e explode no bloco inteiro. (Condição temporária)<br>
+                <img src='{% static 'img_din/acess_01.png' %}'  style='width: 400px; display: block; margin-top: 30px;'>
+                <div>"
+                data-html="true">
+                ?
+             </button>
             </p>
         </div>
     </div> <!-------------------- FIM DROPZONE ACESSÓRIO -------------------->
@@ -1015,6 +1022,12 @@ z-index: 999; /* Garantir que a camada de sobrecarga fique sobre outros elemento
 </style>
 
 
-
+<script>
+    $(document).ready(function(){
+        $('[data-toggle="tooltip"]').tooltip({
+            html: true
+        });
+    });
+</script>
 
 {% endblock %}

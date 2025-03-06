@@ -2365,8 +2365,9 @@ def function_generate_load_destiny_trafo(tag_painel_origem, os_id):
     try:
         qs_equip_eletric = TbEquipEletric.objects.get(tb_eq_ele_tag=tag_painel_origem, tb_eq_ele_id_os_p=os_id)
         lista_ligacao_id = [celula.tb_lig_id_orig_eq_ele.pk for celula in TbLigacao.objects.filter(tb_lig_id_dest_eq_ele=qs_equip_eletric)]
-        lista_trafos_aux = [celula.tb_eq_ele_tag for celula in TbEquipEletric.objects.filter(tb_eq_ele_tipo=eq_ele_tipo_trafo, pk__in=lista_ligacao_id)]
-        return lista_trafos_aux
+        lista_trafos_aux = [celula.pk for celula in TbEquipEletric.objects.filter(tb_eq_ele_tipo=eq_ele_tipo_trafo, pk__in=lista_ligacao_id)]
+        lista_painel_destino = [celula.tb_lig_id_orig_eq_ele.tb_eq_ele_tag for celula in TbLigacao.objects.filter(tb_lig_id_dest_eq_ele__in=lista_trafos_aux)]
+        return lista_painel_destino
     except Exception as e:
         print(e)
 def viewfunc_show_destiny(request_show_destiny):
