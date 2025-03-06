@@ -5587,10 +5587,10 @@ class DadosDocumentosListaCabos(View):
         path_file_capa = None
         path_file_template = None
         if capa_file:
-            dir_templates_capa = dir_dados_documentos_lista_cabos + rf'\{Area}\template'
+            dir_templates_capa = dir_dados_documentos_lista_cabos + rf'\{osNum}\template'
             path_file_capa = create_or_update_file(capa_file, dir_templates_capa)
         if template_file:
-            dir_templates = dir_dados_documentos_lista_cabos + rf'\{Area}\capa'
+            dir_templates = dir_dados_documentos_lista_cabos + rf'\{osNum}\capa'
             path_file_template = create_or_update_file(template_file, dir_templates)
 
         obj_doc_info = TbDadosDocumentosListaCabos.objects.filter(tb_ddlc_id_area=ObjArea)
@@ -5666,13 +5666,13 @@ class DadosDocumentosListaMaterial(View):
         path_file_template = None
         path_file_template_abas = None
         if capa_file:
-            dir_templates_capa = dir_dados_documentos_lista_material + rf'\{Area}\template'
+            dir_templates_capa = dir_dados_documentos_lista_material + rf'\{osNum}\capa'
             path_file_capa = create_or_update_file(capa_file, dir_templates_capa)
         if template_file:
-            dir_templates = dir_dados_documentos_lista_material + rf'\{Area}\capa'
+            dir_templates = dir_dados_documentos_lista_material + rf'\{osNum}\template'
             path_file_template = create_or_update_file(template_file, dir_templates)
         if template_file_abas:
-            dir_templates_abas = dir_dados_documentos_lista_material + rf'\{Area}\template_abas'
+            dir_templates_abas = dir_dados_documentos_lista_material + rf'\{osNum}\template_abas'
             path_file_template_abas = create_or_update_file(template_file, dir_templates_abas)
 
         obj_doc_info = TbDadosDocumentosListaMaterial.objects.filter(tb_ddlm_id_area=ObjArea, tb_ddlm_n_doc_a1=n_doc_a1)
