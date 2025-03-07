@@ -482,7 +482,7 @@ def create_dict_row_for_calc_bt(row, id_proj):
         'e_motor': True if row[import_bt_col_tipo_carga] == 'MOTOR' else False,
         'fator_potencia': str(row[import_bt_col_fp_nominal]).replace(',', '.'),
         'fator_potencia_partida': str(row[import_bt_col_fp_partida]).replace(',', '.') if row[import_bt_col_tipo_carga] == 'MOTOR' else None,
-        'tempo_disp_protecao': str(row[import_bt_col_tempo_disp_prot]).replace(',', '.'),
+        'tempo_disp_protecao': str(row[import_bt_col_tempo_disp_prot]).replace(',', '.') if row[import_bt_col_tempo_disp_prot] else None,
         'disjuntor': row[import_bt_col_disp_prot],
         'e_desequilibrado': convert_sim_nao_for_true_false(row[import_bt_col_circuito_desequilibrado]),
         'corrente_disjutor': str(row[import_bt_col_corrente_disp_prot]).replace(',', '.') if row[import_bt_col_corrente_disp_prot] else 0,
