@@ -57,11 +57,12 @@ def funcao_dwg_diagram_inter(self, os_str, dict_diagrama, path_to_save, all_jour
             if not debug:
                 progress.set_progress(pagina_atual, quantidade_paginas, f'Gerando folha {pagina_atual} de {quantidade_paginas}')
             try:
+                tipo = ''
                 template_nome = function_adjustment_name_template(dict_diagrama[destino], destino, os_str)
                 tipo = function_open_template(acad_obj, os_str, template_nome, dict_diagrama[destino])
                 acad_obj.ActiveDocument.PurgeALL()
             except Exception as e:
-                print(e)
+                print(f'\n\n\n\n{e}\n\n\n\n')
                 acad_obj.ActiveDocument.Close(False)
                 continue
 
@@ -74,13 +75,13 @@ def funcao_dwg_diagram_inter(self, os_str, dict_diagrama, path_to_save, all_jour
                 sleep(off_set_sleep)
                 function_insert_block_ligacao(acad_obj, dict_diagrama[destino], os_str, tipo)
                 sleep(off_set_sleep)
-                #funcao_aux_inserir_dados_autocad_din(model_space, dict_diagrama[destino])
+                funcao_aux_inserir_dados_autocad_din(acad_obj, model_space, dict_diagrama[destino])
                 sleep(off_set_sleep)
                 aux_cad_insere_blocos_acessorios_motores(os_str, acad_obj, dict_diagrama[destino])
                 sleep(off_set_sleep)
                 aux_cad_verifica_bornes(model_space, dict_diagrama[destino], tipo)
             except Exception as e:
-                print(e)
+                print(f'\n\n\n\n{e}\n\n\n\n')
                 acad_obj.ActiveDocument.Close(False)
                 off_set_sleep += off_set_sleep + 0.2
                 continue
@@ -154,7 +155,7 @@ def function_insert_block_ligacao(acad_obj, dict_dest, os_str, tipo):
 
 
 
-def funcao_aux_inserir_dados_autocad_din(model_space, dados_blocos):
+def funcao_aux_inserir_dados_autocad_din(acad_obj, model_space, dados_blocos):
     """
     Função para inserir dados em atributos de blocos gerais no AutoCAD do diagrama de interligação.
     Args:
@@ -176,7 +177,8 @@ def funcao_aux_inserir_dados_autocad_din(model_space, dados_blocos):
                     sleep(sleep_off_set)
                     attrib.TextString = dados_blocos[obj.Name][x]
                     sleep(sleep_off_set)
-
+            docs = acad_obj.ActiveDocument
+            docs.SendCommand( f'_ATTSYNC N {obj.Name} \n')
 
 def aux_cad_insere_blocos_acessorios_motores(os_str, acad_obj, dict_equip):
     """
@@ -462,6 +464,10 @@ def function_open_template(acad_obj, os_str, template_nome,  dict_diagrama):
     for key in list(dict_diagrama.keys()):
         if key in ['MOTOR_DOL', 'MOTOR_VFD', 'PAINEL', 'PAINEL_AUX', 'PAINEL_INVERSOR', 'SINAL_PAINEL_INVERSOR', 'SINAL_PAINEL']:
             tipo = key
+
+    if tipo == 'PAINEL_AUX' and 'PAINEL_CARGA_AUXILIAR' in list(dict_diagrama.keys()):
+        dict_diagrama['PAINEL_TRAFO_COMPARTILHADO'] = dict_diagrama.pop(tipo)
+        tipo = 'PAINEL_TRAFO_COMPARTILHADO'
 
     return tipo
 
