@@ -309,5 +309,6 @@ urlpatterns = [
     path('a1pro/DeleteTemplateGeralOs/', DeleteTemplateGeralOs.as_view(), name='DeleteTemplateGeralOs'),
     path('a1pro/GeraDiagInter/GeraCadernoDiagInter/', GeraCadernoDiagInter.as_view(), name='GeraCadernoDiagInter'),
     path('a1pro/ShowDestinos/', ShowDestinos.as_view(), name='ShowDestinos'),
+    path('a1pro/SaveOrDeleteNotesCards/', SaveOrDeleteNotesCards.as_view(), name='SaveOrDeleteNotesCards'),
 ]
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_URL)

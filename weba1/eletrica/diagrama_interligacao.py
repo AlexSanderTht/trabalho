@@ -1381,6 +1381,11 @@ def function_context_tela_dados_din(request_render_dados):
     """
     ordem_servico = request_render_dados.COOKIES['OS']
     area = request_render_dados.COOKIES['Area']
+    # ----------------------------- INICIO ABA INICIO ----------------------------------------
+    list_context_notes = function_context_din_notes(ordem_servico)
+    text_context_notes_os = TbDinNotesCards.objects.get(tb_din_notes_cards_general=0).tb_din_notes_cards_text
+    # ----------------------------- FIM ABA INICIO --------------------------------------------
+
     # ----------------------------- INICIO ABA CABEÇALHO --------------------------------------
     dict_context_painel_origem = function_dropdown_aba_cabecalho(ordem_servico, area)
     # ----------------------------- FIM ABA CABEÇALHO -----------------------------------------
@@ -1406,9 +1411,9 @@ def function_context_tela_dados_din(request_render_dados):
     lista_context_templates_nomes = function_search_name_templates_standard()
     # ----------------------------- FIM ABA TEMPLATES -----------------------------------------
 
-    # ----------------------------- INICIO ABA CAPA/ÍNDICE/LOGO A1/LOGO CLIENTE --------------
+    # ----------------------------- INICIO ABA CAPA/ÍNDICE/LOGO A1/LOGO CLIENTE ---------------
     lista_context_templates_geral = function_check_list_templates_geral(ordem_servico)
-    # ----------------------------- FIM ABA CAPA/ÍNDICE/LOGO A1/LOGO CLIENTE -----------------
+    # ----------------------------- FIM ABA CAPA/ÍNDICE/LOGO A1/LOGO CLIENTE ------------------
 
     return (lista_context_acess_std,
             lista_context_acess_os,
@@ -1422,9 +1427,18 @@ def function_context_tela_dados_din(request_render_dados):
             lista_context_templates_nomes,
             lista_context_templates_geral,
             dict_context_painel_origem['MO PN'],
-            dict_context_painel_origem['PNA'])
+            dict_context_painel_origem['PNA'],
+            list_context_notes,
+            text_context_notes_os)
 
 # ----------------------------- INICIO ABA CABEÇALHO -------------------------------------------------------------------
+def function_context_din_notes(ordem_servico):
+    """
+    Função que gera as anotações da aba inicio.
+    """
+    list_notes = [(celula.pk, celula.tb_din_notes_cards_text, celula.tb_din_notes_cards_general) for celula in TbDinNotesCards.objects.filter(tb_din_notes_cards_id_os_p=search_id_area_os(ordem_servico))]
+    return list_notes
+
 def function_dropdown_aba_cabecalho(ordem_servico, area):
     """
     Função que gera a lista de origens adicionados a uma ordem de serviço, filtrada por área e maior revisão.
@@ -2400,13 +2414,42 @@ def function_filter_destiny(dict_dados_geracao, list_checkbox):
         print(e)
 
 
+def viewfunc_update_cards(request_notes_cards):
+    try:
+        id_notes = request_notes_cards.POST.get('id_notes')
+        qs_os_projeto = TbOsProjeto.objects.get(tb_os_p_id=search_id_area_os(request_notes_cards.COOKIES['OS']))
+
+        if request_notes_cards.POST.get('save_delete') == 'SALVAR':
+            if id_notes == '':
+                qs_din_note_cards = 0
+            else:
+                qs_din_note_cards = TbDinNotesCards.objects.filter(tb_din_notes_cards_id=id_notes).first()
+
+            if qs_din_note_cards:
+                qs_din_note_cards.tb_din_notes_cards_text = request_notes_cards.POST.get('notes')
+                qs_din_note_cards.save()
+            else:
+                TbDinNotesCards(tb_din_notes_cards_id_os_p=qs_os_projeto,
+                                tb_din_notes_cards_text=request_notes_cards.POST.get('notes'),
+                                tb_din_notes_cards_general=1).save()
+            return 'Nota atualizada/salva com sucesso.'
+
+        else:
+            TbDinNotesCards(tb_din_notes_cards_id=request_notes_cards.POST.get('id_notes'),
+                            tb_din_notes_cards_general=1).delete()
+            return 'Nota excluida com sucesso.'
+    except Exception as e:
+        print(e)
 
 
-
-
-
-
-
+def viewfunc_update_cards_os(request_notes_cards):
+    try:
+        qs_din_notes_cards = TbDinNotesCards.objects.get(tb_din_notes_cards_general=0)
+        qs_din_notes_cards.tb_din_notes_cards_text = request_notes_cards.POST.get('notes')
+        qs_din_notes_cards.save()
+        return 'Nota atualizada/salva com sucesso.'
+    except Exception as e:
+        print(e)
 
 
 
