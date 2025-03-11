@@ -2061,3 +2061,12 @@ class TbTempletesGeralDiOsCoordenadas(models.Model):
         db_table = 'tb_templetes_geral_di_os_coordenadas'
 
 
+class TbDinNotesCards(models.Model):
+    tb_din_notes_cards_id = models.AutoField(primary_key=True)
+    tb_din_notes_cards_id_os_p = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_din_notes_cards_id_os_p', blank=True, null=True)
+    tb_din_notes_cards_text = models.TextField(blank=True, null=True)
+    tb_din_notes_cards_general = models.IntegerField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_din_notes_cards'
