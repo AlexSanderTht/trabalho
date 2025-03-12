@@ -5448,8 +5448,9 @@ class PainelDiagInter(View):
                    'lista_names_templates_std': lista_context[9],
                    'lista_names_templates_geral': lista_context[10],
                    'lista_painel_origem_pn': lista_context[11],
-                   'lista_painel_origem_pna': lista_context[12]
-                   }
+                   'lista_painel_origem_pna': lista_context[12],
+                   'list_notes': lista_context[13],
+                   'list_note_os': lista_context[14]}
         return render(request, template_name, context)
 
     def post(self, request):
@@ -5474,6 +5475,23 @@ class PainelDiagInter(View):
             return JsonResponse({'STATUS': list_msg_front})
         else:
             return JsonResponse({'STATUS': list_msg_front})
+
+
+class SaveOrDeleteNotesCards(View):
+
+    def post(self, request):
+        x = request.POST.get('type')
+        if request.POST.get('type') == 'geral_os':
+            msg = viewfunc_update_cards(request)
+        elif  request.POST.get('type') == 'standard':
+            msg = viewfunc_update_cards_os(request)
+        return JsonResponse({"message": msg}, status=200)
+
+class SaveOrDeleteNotesCardsStandard(View):
+
+    def post(self, request):
+        msg = viewfunc_update_cards(request)
+        return JsonResponse({"message": msg}, status=200)
 
 class PainelEquipamento(View):
 

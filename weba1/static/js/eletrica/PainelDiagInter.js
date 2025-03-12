@@ -1,5 +1,90 @@
 let formFileDin = new FormData();
 
+/* ------------------------------------------------ ABA INICIO ------------------------------------------------------ */
+function SaveOrDeleteNotesCards(id_note, save_delete, button) {
+        debugger;
+        const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+        const cardBody = button.closest(".card-body");
+        const campoAnotacao = cardBody.querySelector(".campo-anotacao");
+
+        // Captura o texto da anotação
+        const anotacaoText = campoAnotacao.innerText.trim();
+
+        // Verifica a ação (Salvar ou Excluir)
+        if (save_delete === 'SALVAR' && anotacaoText === '') {
+            alert('Não é possível salvar uma anotação vazia.');
+            return;
+        }
+
+        // Dados para enviar
+        const data = {
+            'type': 'geral_os',
+            'save_delete': save_delete,
+            'notes': anotacaoText,
+            'id_notes': id_note
+        };
+
+        $.ajax({
+            type: "POST",
+            url: "/app/eletrica/a1pro/SaveOrDeleteNotesCards/",
+            headers: { 'X-CSRFToken': csrf },
+            dataType: "json",
+            data: data,
+
+            success: function (data) {
+                    swalAlert_DOC(false, data['message'], 'success', false).then(() => {
+                    // 3. Quando o alerta for fechado (clicar fora ou fechar manualmente), exibir o modal de renderização
+                    $('#modalRender').modal('show');
+                    $('#overlay').show();
+                    });
+            }
+        });
+}
+
+
+function SaveOrDeleteNotesCardsStandard(button) {
+        debugger;
+        const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+        const cardBody = button.closest(".card-body");
+        const campoAnotacao = cardBody.querySelector(".campo-anotacao");
+
+        // Captura o texto da anotação
+        const anotacaoText = campoAnotacao.innerText.trim();
+
+        // Verifica a ação (Salvar ou Excluir)
+        if (anotacaoText === '') {
+            alert('Não é possível salvar uma anotação vazia.');
+            return;
+        }
+
+        // Dados para enviar
+        const data = {
+            'type': 'standard',
+            'notes': anotacaoText
+        };
+
+        $.ajax({
+            type: "POST",
+            url: "/app/eletrica/a1pro/SaveOrDeleteNotesCards/",
+            headers: { 'X-CSRFToken': csrf },
+            dataType: "json",
+            data: data,
+
+            success: function (data) {
+                    swalAlert_DOC(false, data['message'], 'success', false).then(() => {
+                    $('#modalRender').modal('show');
+                    $('#overlay').show();
+                    });
+            }
+        });
+}
+/* ------------------------------------------------ ABA FIM --------------------------------------------------------- */
+
+
+
+
+
+
 /* ------------------------------------------------ ABA CABEÇALHO --------------------------------------------------- */
 function SalvarCabecalhoPainel() {
     debugger;
