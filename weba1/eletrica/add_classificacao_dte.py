@@ -1839,7 +1839,8 @@ def funcao_exibe_tipicos_acessorios(os, area):
         tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_nome=area,
         tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=TbOs)
     TagInOs = [i.tb_eq_sub_area_tag for i in BuscaTagInOs]
-    query_equip_eletric = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os, tb_eq_ele_tag__in=TagInOs)
+    os_id = TbOs.pk
+    query_equip_eletric = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os_id, tb_eq_ele_tag__in=TagInOs)
     id_equip_eletric = [celula.pk for celula in query_equip_eletric]
 
     query_acess_eqp = TbAcessorioEqp.objects.filter(tb_ace_eqp_id_eqp__in=id_equip_eletric)
@@ -1848,7 +1849,7 @@ def funcao_exibe_tipicos_acessorios(os, area):
     query_tipicos_acessequips = TbTipicosForcaAcessequips.objects.filter(tb_acessequips_tip_acess_id__in=id_acess_eqp)
     pk_tipicos_acessequips = [celula.tb_acessequips_tip_cod for celula in query_tipicos_acessequips]
 
-    pk_tipicos_acessequips_set = set(pk_tipicos_acessequips)
+    pk_tipicos_acessequips_set = list(set(pk_tipicos_acessequips))
 
     return pk_tipicos_acessequips_set
 
@@ -2059,7 +2060,7 @@ def funcao_exibe_tipicos_acessorios_motores(ordem_servico, area):
 
     dict_tipico_acess_tag = {}
     os = funcao_puxa_objeto_os(ordem_servico)
-    lista_tipicos_acessorios = funcao_exibe_tipicos_acessorios(os, area)
+    lista_tipicos_acessorios = funcao_exibe_tipicos_acessorios(ordem_servico, area)
 
     for tipico_acess in lista_tipicos_acessorios:
 
@@ -2123,10 +2124,15 @@ def funcao_exibe_tag_acess(ordem_servico, area, tipicos_acess):
 
         pk_equip_eletric = [celula.tb_eq_ele_tag for celula in qs_equip_eletric]
 
-        for acess in pk_acessorios:
-            for tag in pk_equip_eletric:
+        #for acess in pk_acessorios:
+        #    for tag in pk_equip_eletric:
+        #        dict_tipico_acess[tipico].append({'ACESSORIOS': acess, 'TAG': tag})
+        for tag in pk_equip_eletric:
+            id_eqp = TbEquipEletric.objects.get(tb_eq_ele_tag=tag, tb_eq_ele_id_os_p=TbOs)
+            acess_eqps = TbAcessorioEqp.objects.filter(tb_ace_eqp_id_eqp=id_eqp)
+            for aeqp in acess_eqps:
+                acess = aeqp.tb_ace_eqp_id_acess_os.tb_acess_os_id_acess.tb_acess_nome
                 dict_tipico_acess[tipico].append({'ACESSORIOS': acess, 'TAG': tag})
-
     return dict_tipico_acess
 # **********************************************************************************************************************
 #                             GERAÇÃO DE DADOS MATERIAIS PARA INSERÇÃO NO DWG DE ~~ACESSÓRIOS~~
@@ -3453,7 +3459,7 @@ def funcao_cad_processa_dwg_acessorios(id_doc, area, path_to_copy, file_logo, fo
         os = TbDocumentosDetalhesTipicos.objects.get(tb_doc_dt_id=id_doc).tb_doc_dt_id_os.tb_os_p_num
         folhas_anteriores = len(funcao_exibe_tipicos_motores(os, area)) + 3
         nome_arquivo = TbDocumentosDetalhesTipicos.objects.get(pk=id_doc).tb_doc_dt_num_cliente
-        lista_codigo_tipicos_acessorios = funcao_exibe_tipicos_acessorios(funcao_puxa_pk_os(os), area)
+        lista_codigo_tipicos_acessorios = funcao_exibe_tipicos_acessorios(os, area)
         lista_cabecalhos = funcao_exibe_tipicos_docs(id_doc, os, area, folha)
         lista_tipico_tags_acess = funcao_exibe_tipicos_acessorios_motores(os, area)
         dict_tipico_tag_acess = funcao_exibe_tag_acess(os, area, lista_codigo_tipicos_acessorios)

@@ -1997,7 +1997,7 @@ function SalvarTipoDerivacao() {
                 dataType: "json",
                 data: {'dict_request': JSON.stringify(dict_request)},
                 success: function(data) {
-                    swalAlert(false, data['message'], 'success', false)
+                    swalAlert(false, data['message'], data['status'], false)
 
                 }
 

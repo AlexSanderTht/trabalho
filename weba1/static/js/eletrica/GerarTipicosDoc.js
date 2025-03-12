@@ -566,12 +566,19 @@ function SendFilesForcaControleGtDoc(){
             processData: false,
             contentType: false,
             success: function (data) {
-                $('#modal_load_celery').modal('show')
-                InitProgressGerarTipicos(data['task_id'])
-            },
-            failure: function () {
-                alert('Algo deu errado! verifique e tente novamente.')
-            }
+                if (data.status === "aviso") {
+
+                    return swal({
+                    title: "Atenção!",
+                    text: 'Antes de continuar, configurar derivação Leito/Eletroduto',
+                    icon: "warning",
+                    button: 'Fechar'
+                    })
+                } else {
+                    $('#modal_load_celery').modal('show');
+                    InitProgressGerarTipicos(data['task_id']);
+                }
+                }
         })
 }
 

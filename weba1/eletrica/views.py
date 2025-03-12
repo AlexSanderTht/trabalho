@@ -2867,17 +2867,20 @@ class ControleTipicosDerivacao(View):
     def post(self, request):
         dict_request = json.loads(request.POST.get('dict_request'))
         QsetOs = TbOsProjeto.objects.get(tb_os_p_num=dict_request['OSA1PRO'])
-        adaptacao_rev_lista_cabos(dict_request['OSA1PRO'])
+        try:
+            adaptacao_rev_lista_cabos(dict_request['OSA1PRO'])
+        except:
+            return JsonResponse({'status': 'error', 'message': 'Favor consolidar lista de cabos!'})
         os_id = QsetOs.pk
         BuscaDerivacao = TbTipicoForcaTipoDerivacao.objects.filter(tb_tftd_id_os=os_id).first()
         if BuscaDerivacao:
             BuscaDerivacao.tb_tftd_posicao = dict_request['TIPO DERIVACAO']
             BuscaDerivacao.save()
-            return JsonResponse({'message': 'Tipo de derivação alterada com sucesso!'})
+            return JsonResponse({'status': 'success', 'message': 'Tipo de derivação alterada com sucesso!'})
         else:
             add_derivacao = TbTipicoForcaTipoDerivacao(tb_tftd_id_os=QsetOs, tb_tftd_posicao=dict_request['TIPO DERIVACAO'])
             add_derivacao.save()
-            return JsonResponse({'message': 'Tipo de derivação salva com sucesso!'})
+            return JsonResponse({'status': 'success', 'message': 'Tipo de derivação salva com sucesso!'})
 
     def get(self, request):
         os = request.GET['OSA1PRO']
@@ -3824,10 +3827,15 @@ class GeraTipicosDocForcaControle(View):
         file_logo = upload(request.FILES.get('FileLogoForca'))
         area = request.POST.get('area')
         id_doc = request.POST.get('id_num_doc')
-        #task = gera_caderno_tipicos.delay(id_doc, area, file_capa, file_logo)
-        task = gera_caderno_tipicos(id_doc, area, file_capa, file_logo, debug=True)
+        ##### verifica se derivacao for configurada #####
+        id_os = TbDocumentosDetalhesTipicos.objects.get(pk=id_doc).tb_doc_dt_id_os.pk
+        tipico_derivacao = TbTipicoForcaTipoDerivacao.objects.filter(tb_tftd_id_os=id_os).first()
+        if tipico_derivacao is None:
+            return JsonResponse({"mensagem": "Típico de derivação não configurado.", "status": "aviso"})
+        task = gera_caderno_tipicos.delay(id_doc, area, file_capa, file_logo)
+        #task = gera_caderno_tipicos(id_doc, area, file_capa, file_logo, debug=True)
         save_task_user_id(task)
-        return JsonResponse({'task_id': task.id})
+        return JsonResponse({'task_id': task.id, "status": "sucesso"})
 
 
 class ControleUser(View):
