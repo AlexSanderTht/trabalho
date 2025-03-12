@@ -1325,7 +1325,7 @@ function toggleInputBox(checkbox, inputBoxId) {
         const codigo_fixacao_eletroduto = document.getElementById('codigo_fixacao_eletroduto').value;
         const quantidade_fixacao_eletroduto = document.getElementById('quantidade_fixacao_eletroduto').value;
         //const selectElement = document.getElementById('materiais_fixacao_leito');
-        const materiaisFixacaoLeito = Array.from(selectElement.options).map(option => option.text);
+        //const materiaisFixacaoLeito = Array.from(selectElement.options).map(option => option.text);
         //const materiais_fixacao_leito = materiaisFixacaoLeito.map((item, index) => FormacaoDicionarioMateriais(item, index)).filter(item => item !== null);
         const codigo_bucha_acabamento = document.getElementById('codigo_bucha_acabamento').value;
         const quantidade_bucha_acabamento = document.getElementById('quantidade_bucha_acabamento').value;
@@ -1696,9 +1696,10 @@ function CadastraSuporte() {
     function ajax_pesquisa_suporte(valorSelecionado) {
             const osnum = getCookie('OS');
             const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+            const area = getCookie('Area');
 
 
-             dicionario = {'OSA1PRO': osnum ,'SUPORTE': valorSelecionado}
+             dicionario = {'OSA1PRO': osnum , 'AREAA1PRO': area ,'SUPORTE': valorSelecionado}
 
             $.ajax({
                 type: "POST",
@@ -1806,10 +1807,11 @@ function removeItem(button) {
 function SelecionarDiametroFixacaoInfra() {
     const diametro_selecionado = document.getElementById('cargas_select_tipicos-fixacao_infra').selectedOptions[0].text;
     const osnum = getCookie('OS');
+    const areanum = getCookie('Area');
     $.ajax({
         type: "GET",
         url: "/app/eletrica/a1pro/CadastroFixacaoInfraTipicosForca/",
-        data: {'OSA1PRO': osnum, 'DIAMETRO SELECIONADO': diametro_selecionado},
+        data: {'OSA1PRO': osnum, 'AREAA1PRO': areanum, 'DIAMETRO SELECIONADO': diametro_selecionado},
         success: function(data) {
             debugger;
             document.getElementById('comprimento_total').value = data['comprimento']
@@ -1962,10 +1964,12 @@ function ajax_pesquisa_fixacao_infra(valorSelecionado) {
                 for (var i = 0; i < data['lista_motores'].length; i++) {
                     new_option += `<option class="px-2 rounded text-truncate">${data['lista_motores'][i]}</option>`
                 }
+
                 document.getElementById('cargas_tipicos-fixacao_infra').innerHTML = new_option;
                 document.getElementById('comprimento_total').value = data['comprimento_total'];
                 document.getElementById('distancia_suportes').value = data['distancia_suportes'];
                 document.getElementById('quantidade_pecas').value = data['quantidade_pecas'];
+                document.getElementById('tipicos_selecionados_fixacao_infra').innerHTML = '';
                 AddFixacao([data['tipico']])
                 debugger;
                 let tipico = data['tipico']
@@ -1993,7 +1997,7 @@ function SalvarTipoDerivacao() {
                 dataType: "json",
                 data: {'dict_request': JSON.stringify(dict_request)},
                 success: function(data) {
-                    swalAlert(false, data['message'], 'success', false)
+                    swalAlert(false, data['message'], data['status'], false)
 
                 }
 

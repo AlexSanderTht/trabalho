@@ -20,10 +20,10 @@ def cadastrar_tipicos(dict_request, osnum):
     os_projeto = TbOsProjeto.objects.get(tb_os_p_num=dict_request['os']).pk
     area_projeto = TbArea.objects.get(tb_area_id_os_p=os_projeto,
                                       tb_area_nome=dict_request['area']).pk
-    teste_lista_cabos = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_os=os_projeto,
+    teste_lista_cabos = TbRevListaCabos.objects.filter(tb_rev_lc_id_os=os_projeto,
                                                             tb_rev_lc_id_area=area_projeto,
                                                             tb_rev_lc_destino=dict_request['motores'][0],
-                                                            tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES').order_by('-tb_rev_lc_rev').first()
+                                                            tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES').order_by('-tb_rev_lc_rev_consolidado').first()
     if teste_lista_cabos is None:
         return {'status': 'error',
                 'desc_status': 'Favor consolidar lista de cabos antes de continuar!',
@@ -57,10 +57,10 @@ def cadastrar_tipicos(dict_request, osnum):
 
             tipico_acessorios = []
             # BUSCA PELO CARACTERE DO DIAMENTRO DO ELETRODUTO
-            cabo_equip = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_os=os_projeto,
+            cabo_equip = TbRevListaCabos.objects.filter(tb_rev_lc_id_os=os_projeto,
                                                             tb_rev_lc_id_area=area_projeto,
                                                             tb_rev_lc_destino=motor,
-                                                            tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES').order_by('-tb_rev_lc_rev').first()
+                                                            tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES').order_by('-tb_rev_lc_rev_consolidado').first()
             formacao_cabo = cabo_equip.tb_rev_lc_formacao
             str_secao_cabo = cabo_equip.tb_rev_lc_secao
             if "," in str_secao_cabo:
@@ -109,18 +109,18 @@ def cadastrar_tipicos(dict_request, osnum):
 
             # BUSCA PELO CARACTERE DA QUANTIDADE DE CABOS
 
-            maior_valor_rev = TbRevisaoListaCabos.objects.filter(
+            maior_valor_rev = TbRevListaCabos.objects.filter(
                 tb_rev_lc_id_os=os_projeto,
                 tb_rev_lc_id_area=area_projeto,
                 tb_rev_lc_destino=motor,
                 tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES'
-            ).order_by('-tb_rev_lc_rev').values_list('tb_rev_lc_rev', flat=True).first()
+            ).order_by('-tb_rev_lc_rev_consolidado').values_list('tb_rev_lc_rev_consolidado', flat=True).first()
 
-            quant_cabo_equip = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_os=os_projeto,
+            quant_cabo_equip = TbRevListaCabos.objects.filter(tb_rev_lc_id_os=os_projeto,
                                                         tb_rev_lc_id_area=area_projeto,
                                                         tb_rev_lc_destino=motor,
                                                         tb_rev_lc_nome_aba='ALIMENTAÇÃO MOTORES',
-                                                        tb_rev_lc_rev=maior_valor_rev).count()
+                                                        tb_rev_lc_rev_consolidado=maior_valor_rev).count()
             lista_caracteres.append(str(quant_cabo_equip))
             if ((codigo_tipico[3] == 'B' or codigo_tipico[3] == 'F' or codigo_tipico[3] == 'P') and quant_cabo_equip > 1):
                 mensagem_erros.append(f'{motor}: instalação por eletroduto só aceita um cabo por fase\n\n\n')
@@ -138,7 +138,7 @@ def cadastrar_tipicos(dict_request, osnum):
                     codigo_completo += caractere  # Manter o caractere original se não for 'X'
             adress_equipamento = equipamento_id
             equipamento_existente = TbTipicosForcaEquipamentos.objects.filter(tb_equipamento_tip_eq=adress_equipamento).first()
-            codigo_completo = codigo_motor_ajuste_cabos(codigo_completo, [motor], os_projeto, area_projeto)
+            codigo_completo = codigo_motor_ajuste_cabos(codigo_completo, [motor], os_projeto, dict_request['area'], area_projeto)
             if equipamento_existente:
                 equipamento_existente.tb_equipamento_tip_cod = codigo_completo
                 equipamento_existente.save()
@@ -291,7 +291,7 @@ def cadastrar_tipicos_acessorios(dict_request):
             'lista_equipamentos_acessorios': []}
 
 @shared_task(bind=True, name='eletrica.gera_caderno_tipicos')
-def gera_caderno_tipicos(self, id_doc, file_capa, file_logo, debug=False):
+def gera_caderno_tipicos(self, id_doc, area, file_capa, file_logo, debug=False):
     indice_lista = []
     folha = 4
     ####### GERA EQUIPAMENTOS DE ALIMENTAÇÃO DE CARGAS ######
@@ -301,7 +301,7 @@ def gera_caderno_tipicos(self, id_doc, file_capa, file_logo, debug=False):
     else:
         progress = False
     path_to_copy = create_path()
-    folha, indice_lista = funcao_cad_processa_dwg_motor(id_doc, path_to_copy, file_logo, folha, indice_lista, progress)
+    #folha, indice_lista = funcao_cad_processa_dwg_motor(id_doc, area, path_to_copy, file_logo, folha, indice_lista, progress)
 
     ####### CAPA ######
     try:
@@ -315,25 +315,25 @@ def gera_caderno_tipicos(self, id_doc, file_capa, file_logo, debug=False):
     if not debug:
         progress.set_progress(2, 6, 'Gerando típicos para alimentação de acessórios')
 
-    folha, indice_lista = funcao_cad_processa_dwg_acessorios(id_doc, path_to_copy, file_logo, folha, indice_lista, progress)
+    folha, indice_lista = funcao_cad_processa_dwg_acessorios(id_doc, area, path_to_copy, file_logo, folha, indice_lista, progress)
 
 
     ####### GERA ACESSORIOS DE ALIMENTAÇÃO DE CARGAS ######
     if not debug:
         progress.set_progress(3, 6, 'Gerando típicos para alimentação de acessórios')
 
-    folha, indice_lista = funcao_cad_processa_dwg_derivacoes(id_doc, path_to_copy, file_logo, folha, indice_lista, progress)
+    folha, indice_lista = funcao_cad_processa_dwg_derivacoes(id_doc, area, path_to_copy, file_logo, folha, indice_lista, progress)
 
 
     ####### GERA FIXACOES E SUPORTES PELA PLANTA ######
     if not debug:
         progress.set_progress(4, 6, 'Gerando típicos para fixações e suportes')
-    folha, indice_lista = funcao_cad_processa_dwg_pela_planta(id_doc, path_to_copy, file_logo, folha, indice_lista, progress)
+    folha, indice_lista = funcao_cad_processa_dwg_pela_planta(id_doc, area, path_to_copy, file_logo, folha, indice_lista, progress)
 
     ####### GERA INDICES ######
     if not debug:
         progress.set_progress(5, 6, 'Gerando típicos para os índices')
-    funcao_cad_processa_dwg_indices(id_doc, path_to_copy, file_logo, indice_lista, progress)
+    funcao_cad_processa_dwg_indices(id_doc, area, path_to_copy, file_logo, indice_lista, progress)
 
     funcao_aux_deletar_arquivos_bak(path_to_copy)
 
@@ -558,9 +558,14 @@ def confere_tipo_infra_carga(os, motor):
 
 
 
-def busca_comprimento(caractere_diametro, osnum):
+def busca_comprimento(caractere_diametro, osnum, area):
     os_id = TbOsProjeto.objects.get(tb_os_p_num=osnum).pk
-    lista_eqps = [celula.pk for celula in TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os_id)]
+    TbOs = TbOsProjeto.objects.get(tb_os_p_num=osnum)
+    BuscaTagInOs = TbEquipSubArea.objects.filter(
+        tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_nome=area,
+        tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=TbOs)
+    TagInOs = [i.tb_eq_sub_area_tag for i in BuscaTagInOs]
+    lista_eqps = [celula.pk for celula in TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os_id, tb_eq_ele_tag__in=TagInOs)]
     lista_erros = list()
     ################### BUSCA DIAMETROS ELETRODUTOS EM EQUIPAMENTOS #########
     QsCadastrados = TbTipicosForcaEquipamentos.objects.filter(tb_equipamento_tip_eq__in = lista_eqps)
