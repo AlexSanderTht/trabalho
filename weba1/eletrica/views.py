@@ -58,12 +58,14 @@ from eletrica.add_classificacao_dte import funcao_exibe_diametros_e_acessorios, 
 #from eletrica.diagrama_interligacao import function_save_dir_os_dwg, function_catch_dwg_capa_indice_logoa1_logocliente, function_generate_data_din, function_take_cabecalho, function_delete_template_geral_dwg, function_update_template_geral_dwg, function_update_template_dwg, function_delete_template_dwg, function_call_img_dwg, function_delete_sig_dwg, function_update_sinal_dwg, function_delete_equip_dwg, function_update_equip_dwg, function_equipamento_dia_inter, function_update_acess_dwg, function_delete_acessorio_dwg, function_context_tela_dados_din, function_context_tela_inicial_din, converter_lista_de_textos, ordenar_lista_e_mover_vd, funcao_confere_aplicacoes, function_update_cabecalho, function_show_cabecalho
 from .diagrama_interligacao import *
 from eletrica.integracao_comos import importa_devices_motor, export_to_comos
+from eletrica.integracao_comos import importa_devices_motor, export_to_comos, salva_novas_posicoes
 from .dwg_din import funcao_dwg_diagram_inter
 from .utils_general import *
 from .plano_de_corte import get_colors_cables_a1mat
 from .defines_di import *
 from django.core.files.storage import default_storage
 from django.core.files.base import ContentFile
+from comos_a1pro.export_comos import rotina_exportacao_comos
 
 
 def a1pro_list_options(requests):
@@ -517,8 +519,8 @@ class UploadExcelCargas(View):
             osNum = request.POST['OSNUM']
             file_in_memory = request.FILES['Arquivo']
             direct_temp = upload(file_in_memory)
-            #task = import_cargas(direct_temp, osNum, debug=True)
-            task = import_cargas.delay(direct_temp, osNum)
+            task = import_cargas(direct_temp, osNum, debug=True)
+            #task = import_cargas.delay(direct_temp, osNum)
             save_task_user_id(task)
 
             return JsonResponse({'id': task.id})
@@ -2013,8 +2015,8 @@ class ListaMateriaisPeloRevit(View):
         file_template = upload(request.FILES.get('FileTemplate'))
         file_revit = upload(request.FILES.get('FileRevit'))
         dir_dwg = upload(request.FILES.getlist('FilesDWG'))
-        #task = processa_dados_revit(file_revit, file_template, dir_dwg, file_capa, dados_cabecalho, debug=True)
-        task = processa_dados_revit.delay(file_revit, file_template, dir_dwg, file_capa, dados_cabecalho)
+        task = processa_dados_revit(file_revit, file_template, dir_dwg, file_capa, dados_cabecalho, debug=True)
+        #task = processa_dados_revit.delay(file_revit, file_template, dir_dwg, file_capa, dados_cabecalho)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -2147,8 +2149,8 @@ class ExportLc(View):
         os = request.COOKIES['OS']
         area = request.COOKIES['Area']
         cols_selected = loads(request.GET.get('cols_selected'))
-        task = export_lista_cabos_rev.delay(os, area, cols_selected)
-        #task = export_lista_cabos_rev(os, area, cols_selected, debug=True)
+        #task = export_lista_cabos_rev.delay(os, area, cols_selected)
+        task = export_lista_cabos_rev(os, area, cols_selected, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -5297,7 +5299,8 @@ class IntegracaoComos(View):
 
     def post(self, request):
         dict_request = json.loads(request.POST.get('dict_request'))
-        export_to_comos(dict_request['OSA1PRO'], dict_request['AREA'])
+        rotina_exportacao_comos()
+        export_to_comos(dict_request['OSA1PRO'])
         return JsonResponse({'STATUS': 'success', 'MESSAGE': 'Dados enviados para o Comos!'})
 
 class ComparaClassesIntegracaoComos(View):
@@ -5309,6 +5312,12 @@ class ComparaClassesIntegracaoComos(View):
         #                '20-4300-521': {'STATUS COMOS': False, 'STATUS A1PRO': True, 'POTÊNCIA A1PRO': '30kW', 'VELOCIDADE A1PRO': '1800'},
         #                '20-4300-519': {'STATUS COMOS': True, 'POTÊNCIA COMOS': '30kW', 'VELOCIDADE COMOS': '1800', 'STATUS A1PRO': True, 'POTÊNCIA A1PRO': '40kW', 'VELOCIDADE A1PRO': '1800'}}
         return JsonResponse(dict_request)
+
+class AtualizaPosicoesA1ProComos(View):
+    def post(self, request):
+        dict_request = json.loads(request.POST.get('dict_request'))
+        salva_novas_posicoes(dict_request['OSA1PRO'])
+        return JsonResponse({'STATUS': 'success', 'MESSAGE': 'Posições do Comos inseridas no A1Pro'})
 
 
 class IntegracaoCalcCabos(View):
@@ -5342,12 +5351,11 @@ class IntegracaoCalcCabos(View):
                     tipo_partida_a1pro = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=id_eqp.pk).tb_info_motor_id_tp.tb_tp_tipo
                 except:
                     tipo_partida_a1pro = ''
-                if corrente_a1pro != row['CORRENTE A1PRO'] or distancia_a1pro != row['DISTÂNCIA A1PRO'] or tipo_partida_a1pro != row['TIPO PARTIDA A1PRO']:
-                    print()
+                #if corrente_a1pro != row['CORRENTE A1PRO'] or distancia_a1pro != row['DISTÂNCIA A1PRO'] or tipo_partida_a1pro != row['TIPO PARTIDA A1PRO']:
+                #    print()
                     #create_tags_with_method_calc_cc(QsLigacao, {})
             except:
                 continue
-            print()
             #col2_value = row['NewCol2']  # Valor da segunda coluna
 
 class ComparaA1ProCalcCabos(View):
