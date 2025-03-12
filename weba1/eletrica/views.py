@@ -50,7 +50,7 @@ from a1hub.utils import save_task_user_id
 from openpyxl.utils.dataframe import dataframe_to_rows
 from openpyxl.worksheet.datavalidation import DataValidation
 from django.forms.models import model_to_dict
-from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisão_do_plano, consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte
+from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisão_do_plano, consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte, gerar_plano_cortes
 from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessorios, gera_caderno_tipicos, funcao_salva_materiais, cadastrar_tipicos_suportes, funcao_gera_dwg_materiais_planta, busca_comprimento
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev, export_rotas_padrao_a1pro, export_rotas_padrao_e3d
@@ -4508,6 +4508,7 @@ class PlanoDeCorteRender(View):
     def get(self, request):
         area = request.COOKIES['Area']
         os_num = request.COOKIES['OS']
+        gerar_plano_cortes(os_num, area, {}, debug=True)
         bobinas = TbBobinas.objects.all()
 
         # Busca a area e verifica se a TAG existe
@@ -4654,7 +4655,6 @@ class PlanoDeCorteRender(View):
         Os = request.COOKIES['OS']
         area = request.COOKIES['Area']
         status = True
-
         list_fabricantes_os = TbFabricantesOs.objects.filter(tb_fab_os_id_os__tb_os_p_num=Os)
         if not list_fabricantes_os.exists():
             return JsonResponse({'task_id': '', 'status': False, 'mensage': 'Não há fabricantes de bobinas cadastrados na OS'})
