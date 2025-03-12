@@ -301,7 +301,7 @@ def gera_caderno_tipicos(self, id_doc, area, file_capa, file_logo, debug=False):
     else:
         progress = False
     path_to_copy = create_path()
-    #folha, indice_lista = funcao_cad_processa_dwg_motor(id_doc, area, path_to_copy, file_logo, folha, indice_lista, progress)
+    folha, indice_lista = funcao_cad_processa_dwg_motor(id_doc, area, path_to_copy, file_logo, folha, indice_lista, progress)
 
     ####### CAPA ######
     try:
