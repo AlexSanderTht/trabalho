@@ -1837,6 +1837,7 @@ function SelecionarDiametroFixacaoInfra() {
         }
         }
     });
+    CalculaQteTotalPecas();
 }
 
 function CalculaQteTotalPecas() {

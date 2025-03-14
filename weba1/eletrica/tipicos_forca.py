@@ -318,9 +318,9 @@ def gera_caderno_tipicos(self, id_doc, area, file_capa, file_logo, debug=False):
     folha, indice_lista = funcao_cad_processa_dwg_acessorios(id_doc, area, path_to_copy, file_logo, folha, indice_lista, progress)
 
 
-    ####### GERA ACESSORIOS DE ALIMENTAÇÃO DE CARGAS ######
+    ####### GERA TIPICOS DE DERIVAÇÃO ######
     if not debug:
-        progress.set_progress(3, 6, 'Gerando típicos para alimentação de acessórios')
+        progress.set_progress(3, 6, 'Gerando típicos de derivação')
 
     folha, indice_lista = funcao_cad_processa_dwg_derivacoes(id_doc, area, path_to_copy, file_logo, folha, indice_lista, progress)
 
