@@ -3395,7 +3395,7 @@ def funcao_cad_processa_dwg_motor(id_doc, area, path_to_copy, file_logo, folha, 
             folha = folha + 1
             progresso = progresso + 1
             if progress:
-                progress.set_progress(progresso, len(lista_cabecalhos_motores), f'Gerando folha {folha - 3} / {len(lista_cabecalhos_motores)} da alimentação de equipamentos')
+                progress.set_progress(progresso, len(lista_cabecalhos_motores), f'Gerando folha {folha - 4} / {len(lista_cabecalhos_motores)} da alimentação de equipamentos')
             for tentativas in range(3):
                 try:
                     #file = funcao_find_best_match('C:\A1FER\htdocs\GERENCIAR_TIPICOS\FORCA E CONTROLE', codigo_motor)
@@ -3481,7 +3481,7 @@ def funcao_cad_processa_dwg_acessorios(id_doc, area, path_to_copy, file_logo, fo
             nova_folha = nova_folha + 1
             folha = folha + 1
             if progress:
-                progress.set_progress(nova_folha, len(lista_cabecalhos), f'Gerando folha {nova_folha} / {len(lista_cabecalhos)} da alimentação de equipamentos')
+                progress.set_progress(nova_folha, len(lista_cabecalhos), f'Gerando folha {nova_folha} / {len(lista_cabecalhos)} da alimentação de acessórios')
             for tentativas in range(3):
                 try:
                     #file_acessorio = funcao_find_best_match('C:\A1FER\htdocs\GERENCIAR_TIPICOS\FORCA E CONTROLE', codigo_acessorio)
@@ -3659,7 +3659,7 @@ def funcao_cad_processa_dwg_indices(id_doc, area, path_to_copy, file_logo, indic
                 progress.set_progress(1, 2, 'Gerando folha 2 / 2 dos índices')
             acad.Documents.Open(folha_simples)
             sleep(2)
-
+            funcao_insere_logos(acad, file_logo, folha_simples)
             #---------------- DADOS CABEÇALHO INDICE COMPLEMENTAR ---------------#
             cabecalho_indice_complementar = 'C:\\A1FER\\htdocs\\GERENCIAR_TIPICOS\\ALIMENTACAO CARGAS\\BLOCOS\\CABECALHO - INDICE_COMPLEMENTAR.dwg'
             QsetCabecIndiceComp = TbGtFilesBlocosTipicos.objects.get(tb_gfbt_tipo='cabecalho_indice_complementar')
@@ -3723,7 +3723,7 @@ def funcao_cad_processa_dwg_indices(id_doc, area, path_to_copy, file_logo, indic
             if progress:
                 progress.set_progress(1, 2, f'Gerando folha 2 / 2 dos índices')
             acad.Documents.Open(folha_simples)
-
+            funcao_insere_logos(acad, file_logo, folha_simples)
             #---------- DADOS CABEÇALHO INDICE GERAL -----------#
             QsetCabecIndiceGeral = TbGtFilesBlocosTipicos.objects.get(tb_gfbt_tipo='cabecalho_indice_geral')
             cabecalho_indice_geral = QsetCabecIndiceGeral.tb_gfbt_dir_dwg

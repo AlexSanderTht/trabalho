@@ -107,6 +107,8 @@ def gerar_tipico(acad, num_os, tipico_dict, id_doc, path_to_copy, repeticao_marc
         return False, 'Não foi possivel encontrar a OS'
 
     tipico = str(tipico_dict[key_tipico_area]) + '-' + str(tipico_dict[key_tipico_nome])
+    if tipico_dict[key_tipico_nome] == 'PC20211DP':
+        print()
     tipico_name = str() #Tratamento para subistituir o X nas posições do nome do tipico para pegar o dwg correto
     for index, letter in enumerate(tipico):
         if index in name_tipico_position_with_X:
