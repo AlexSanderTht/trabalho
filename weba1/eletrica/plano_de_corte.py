@@ -15,7 +15,7 @@ from openpyxl.styles import Border, Side, Font, Alignment, PatternFill
 from materials.models import TbMaterial
 from django.db.models import Q
 from collections import Counter
-from .utils import return_all_ligs_in_area
+# from .utils import return_all_ligs_in_area
 
 
 @shared_task(bind=True, name='eletrica.plano_de_cortes.gerar_plano_cortes')
@@ -34,7 +34,7 @@ def criar_bobinas_plano_corte(os_num, area):
     tb_area = TbArea.objects.filter(tb_area_nome=area, tb_area_id_os_p__tb_os_p_num=os_num).first()
 
     last_rev = select_last_rev_plano_cortes(os_obj, tb_area)
-    AllLigsArea = return_all_ligs_in_area(tb_area, os_obj)
+    # AllLigsArea = return_all_ligs_in_area(tb_area, os_obj)
     lista_cabos = TbListaCabosTags.objcts.filter(
         tb_lc_tags_id_lc__tb_lista_cabos_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=os_obj,
         tb_lc_tags_id_lc__tb_lista_cabos_id_lig__in=AllLigsArea)
