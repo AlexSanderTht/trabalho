@@ -2876,7 +2876,7 @@ class ControleTipicosDerivacao(View):
         try:
             adaptacao_rev_lista_cabos(dict_request['OSA1PRO'])
         except:
-            return JsonResponse({'status': 'error', 'message': 'Favor consolidar lista de cabos!'})
+            return JsonResponse({'status': 'error', 'message': 'Favor consolidar lista de cabos de todas as áreas!'})
         os_id = QsetOs.pk
         BuscaDerivacao = TbTipicoForcaTipoDerivacao.objects.filter(tb_tftd_id_os=os_id).first()
         if BuscaDerivacao:

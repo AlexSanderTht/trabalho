@@ -81,7 +81,7 @@ def funcao_retorna_acessorios(ordem_servico, area):
     TagInOs = [i.tb_eq_sub_area_tag for i in BuscaTagInOs]
     lista_tags = [celula.pk for celula in TbEquipEletric.objects.filter(tb_eq_ele_tag__in=TagInOs)]
     ids_acessorio_eqp = [celula.pk for celula in TbAcessorioEqp.objects.filter(tb_ace_eqp_id_eqp__in=lista_tags, tb_ace_eqp_id_acess_os=id_os)]
-    query_tb_acessorio_os = TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p=query_tb_os_projeto, tb_acess_os_id_acess__in=ids_acessorio_eqp)
+    query_tb_acessorio_os = TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p=query_tb_os_projeto)
     pkAcessorios_in_tb_acessorio_os = [celula.tb_acess_os_id_acess.pk for celula in query_tb_acessorio_os]
     nomeAessorios_tb_acessorios = [i.tb_acess_nome for i in
                                    TbAcessorios.objects.filter(tb_acess_id__in=pkAcessorios_in_tb_acessorio_os)]
