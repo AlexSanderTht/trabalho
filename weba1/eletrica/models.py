@@ -2070,3 +2070,15 @@ class TbDinNotesCards(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_din_notes_cards'
+
+class TbDinInfoBornes(models.Model):
+    tb_din_inf_bor_id = models.AutoField(primary_key=True)
+    tb_din_inf_bor_id_funcao_os = models.ForeignKey('TbFuncaoOs', models.DO_NOTHING, db_column='tb_din_inf_bor_id_funcao_os')
+    tb_din_inf_bor_orig_dest = models.CharField(max_length=7)
+    tb_din_inf_bor_veia_cor = models.CharField(max_length=255)
+    tb_din_inf_bor_indice_borne = models.CharField(max_length=255)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_din_info_bornes'
+

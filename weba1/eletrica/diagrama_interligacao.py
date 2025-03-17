@@ -1833,6 +1833,7 @@ def function_equipamento_dia_inter(request_equipamento_os):
     Args:
         request_equipamento_os → Request do front. (ID_FUNCAO_GERAL)
     """
+    os_id = search_id_area_os(request_equipamento_os.COOKIES['OS'])
     qs_os_projeto = TbOsProjeto.objects.get(tb_os_p_num=request_equipamento_os.COOKIES['OS']).tb_os_p_id
     id_funcao_geral = request_equipamento_os.GET.get('ID_FUNCAO_GERAL')
     qs_funcao_os = TbFuncaoOs.objects.get(tb_fos_id_fg=id_funcao_geral, tb_fos_id_os=qs_os_projeto).pk
@@ -1841,7 +1842,24 @@ def function_equipamento_dia_inter(request_equipamento_os):
         sistema_tipo = TbSistemaLigacao.objects.get(tb_sis_lig_id=qs_config_calc_cabos_bt).tb_sis_lig_tipo
     except:
         sistema_tipo = '3F'
+
+    if request_equipamento_os.GET.get('aba') == 'borne':
+        try:
+            qs_funcao_geral = TbFuncaoGeral.objects.get(tb_fg_id=id_funcao_geral)
+            tipo_funcao = qs_funcao_geral.tb_fg_nome
+            id_funcao_geral = qs_funcao_geral.tb_fg_id
+            qs_funcao_os = TbFuncaoOs.objects.get(tb_fos_id_fg=id_funcao_geral, tb_fos_id_os=os_id)
+            id_list_ligacao = [celula.pk for celula in TbLigacao.objects.filter(tb_lig_id_fos=qs_funcao_os)]
+            id_list_rev_lista_cabos = [celula.pk for celula in TbListaCabos.objects.filter(tb_lista_cabos_id_lig__in=id_list_ligacao)]
+
+            form_list_tags_form_cabo = set([celula.tb_lc_tags_form_cabo for celula in TbListaCabosTags.objects.filter(tb_lc_tags_id_lc__in=id_list_rev_lista_cabos)])
+            #for form in form_list_tags_form_cabo:
+
+        except Exception as e:
+            print(e)
     return sistema_tipo
+
+
 
 def function_check_list_equip(ordem_servico):
     """
@@ -1935,6 +1953,13 @@ def function_delete_equip_dwg(request_equip):
         print(e)
 # ----------------------------- FIM ABA EQUIPAMENTO --------------------------------------------------------------------
 
+
+
+# ----------------------------- INICIO ABA BORNE -----------------------------------------------------------------------
+
+
+
+# ----------------------------- FIM ABA BORNE --------------------------------------------------------------------------
 
 
 

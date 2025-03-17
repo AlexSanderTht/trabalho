@@ -5172,6 +5172,7 @@ class ExibeFuncoesDiagramaInterligacao(View):
 
 class InfosBorneDiagramaInterligacao(View):
     def get(self, request):
+
         OSA1Pro = request.GET['OSA1PRO']
         fg_nome = request.GET['FUNCAO']
         formacao_selecionada = request.GET['FORMACAO SELECIONADA']
