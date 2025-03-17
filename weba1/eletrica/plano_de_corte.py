@@ -15,6 +15,7 @@ from openpyxl.styles import Border, Side, Font, Alignment, PatternFill
 from materials.models import TbMaterial
 from django.db.models import Q
 from collections import Counter
+from utils import return_all_ligs_in_area
 
 
 @shared_task(bind=True, name='eletrica.plano_de_cortes.gerar_plano_cortes')
@@ -27,7 +28,38 @@ def gerar_plano_cortes(self, os_num, area, dict_request, debug=False):
 
 
 def criar_bobinas_plano_corte(os_num, area):
+
+    primeira_revisao_sem_consolidacao = 0
+    os_obj = TbOsProjeto.objects.get(tb_os_p_num=os_num)
+    tb_area = TbArea.objects.filter(tb_area_nome=area, tb_area_id_os_p__tb_os_p_num=os_num).first()
+
+    last_rev = select_last_rev_plano_cortes(os_obj, tb_area)
+    AllLigsArea = return_all_ligs_in_area(tb_area, os_obj)
+    lista_cabos = TbListaCabosTags.objcts.filter(
+        tb_lc_tags_id_lc__tb_lista_cabos_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=os_obj,
+        tb_lc_tags_id_lc__tb_lista_cabos_id_lig__in=AllLigsArea)
+    if last_rev == primeira_revisao_sem_consolidacao:
+        pass
+
     pass
+
+
+def select_last_rev_plano_cortes(obj_os: TbOsProjeto, obj_area: TbArea):
+    """
+    Função para selecionar a última revisão do plano de cortes de uma determinada area e OS
+    :param obj_area: TbArea -> objeto de area
+    :param obj_os: TbOsProjeto -> objeto informando a OS
+    :return: int() -> inteiro com a informação da ultima revisão
+    """
+    actual_rev = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=obj_area,
+                                                   tb_plano_corte_status=status_consolidado)
+
+    if actual_rev.exists():
+        actual_rev = actual_rev.order_by("-tb_plano_corte_rev_consolidado")[first_element_queryset].tb_plano_corte_rev_consolidado + 1
+    else:
+        actual_rev = 0
+
+    return actual_rev
 
 
 def verificador_plano_cortes(os_num, area):

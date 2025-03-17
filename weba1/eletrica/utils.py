@@ -3580,6 +3580,14 @@ def find_polaridade_funcao(ObjLig: TbLigacao, secao):
     return polaridade
 
 
+def return_all_ligs_in_area(ObjArea: TbArea, ObjOs: TbOsProjeto):
+    TagsInArea = [ObjEqpSubArea.tb_eq_sub_area_tag for ObjEqpSubArea in
+                  TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area=ObjArea)]
+    AllLigs = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs,
+                                       tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea)
+    return AllLigs
+
+
 @shared_task(bind=True, name='weba1.eletrica.create_cabos_in_os')
 def create_cabos_in_os(self, osnum, area, debug=False):
     """
@@ -3592,10 +3600,7 @@ def create_cabos_in_os(self, osnum, area, debug=False):
         progress.set_progress(1, 2, 'Coletando informações')
     ObjOs = return_tb_os(osnum)
     ObjArea = return_tb_area(ObjOs, area)
-    TagsInArea = [ObjEqpSubArea.tb_eq_sub_area_tag for ObjEqpSubArea in
-                  TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area=ObjArea)]
-    AllLigs = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs,
-                                       tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea)
+    AllLigs = return_all_ligs_in_area(ObjArea, ObjOs)
     if not debug:
         progress.set_progress(2, 3, 'Limpando registros antigos')
     # search_cabos_exists = TbListaCabos.objects.filter(
@@ -3604,10 +3609,11 @@ def create_cabos_in_os(self, osnum, area, debug=False):
     # if search_cabos_exists:
     #     for ObjListaCabos in search_cabos_exists:
     #         ObjListaCabos.delete()
+    TagsInArea = [ObjEqpSubArea.tb_eq_sub_area_tag for ObjEqpSubArea in
+                  TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area=ObjArea)]
     search_status_cabos_exists = TbStatusGeracaoCabo.objects.filter(
         tb_st_gc_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs,
-        tb_st_gc_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea,
-    )
+        tb_st_gc_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea)
     if search_status_cabos_exists:
         for ObjStatusGCabos in search_status_cabos_exists:
             ObjStatusGCabos.delete()
