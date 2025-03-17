@@ -1642,6 +1642,20 @@ CREATE TABLE IF NOT EXISTS tb_din_notes_cards(
     FOREIGN KEY(tb_din_notes_cards_id_os_p) REFERENCES tb_os_projeto(tb_os_p_id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS tb_din_info_bornes(
+
+    tb_din_inf_bor_id INT not null auto_increment,
+    tb_din_inf_bor_id_funcao_os INT not NULL,
+    tb_din_inf_bor_orig_dest  ENUM('DESTINO', 'ORIGEM') NOT NULL,
+    tb_din_inf_bor_veia_cor VARCHAR(255) NOT NULL,
+    tb_din_inf_bor_indice_borne VARCHAR(255) NOT NULL,
+    PRIMARY KEY(tb_din_inf_bor_id),
+    FOREIGN KEY(tb_din_inf_bor_id_funcao_os) REFERENCES tb_funcao_os(tb_fos_id) ON DELETE CASCADE
+
+);
+
+
+
 
 
 

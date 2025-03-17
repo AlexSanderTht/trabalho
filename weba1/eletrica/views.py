@@ -50,7 +50,7 @@ from a1hub.utils import save_task_user_id
 from openpyxl.utils.dataframe import dataframe_to_rows
 from openpyxl.worksheet.datavalidation import DataValidation
 from django.forms.models import model_to_dict
-from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisão_do_plano, consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte, gerar_plano_cortes
+from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisao_do_plano, consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte, gerar_plano_cortes
 from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessorios, gera_caderno_tipicos, funcao_salva_materiais, cadastrar_tipicos_suportes, funcao_gera_dwg_materiais_planta, busca_comprimento
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev, export_rotas_padrao_a1pro, export_rotas_padrao_e3d
@@ -4632,7 +4632,7 @@ class PlanoDeCorteRender(View):
         #                                 item['config_bobina'] = f'|{data_id_class_isol}|{data_id_isol}|{data_id_sec}|{data_form_text}|'
         #
         #         # Busca e compara a ultima revsão para verificar se houve mudanças
-        #         status_current = busca_ultima_revisão_do_plano(tb_area)
+        #         status_current = busca_ultima_revisao_do_plano(tb_area)
         #
         #         plan_corte = [
         #             [i.pk,
@@ -4780,12 +4780,12 @@ class UpdatePlanoDeCorte(View):
                     obj_cabo.delete()
 
                     # Compara revisões
-                    last_status = busca_ultima_revisão_do_plano(tb_area)
+                    last_status = busca_ultima_revisao_do_plano(tb_area)
 
                     return JsonResponse({'status': last_status, 'success': f"({element_request['tag_cabo']}) - removido e revisão do plano atualizada com sucesso!"})
                 else:
                     # Compara revisões
-                    last_status = busca_ultima_revisão_do_plano(tb_area)
+                    last_status = busca_ultima_revisao_do_plano(tb_area)
                     return JsonResponse({'status': last_status, 'error': f"({element_request['tag_cabo']}) - não encontrado no banco!"})
 
             elif element_request['item'] == 'all':
@@ -4796,7 +4796,7 @@ class UpdatePlanoDeCorte(View):
                 obj_bobina.delete()
 
                 # Compara revisões
-                last_status = busca_ultima_revisão_do_plano(tb_area)
+                last_status = busca_ultima_revisao_do_plano(tb_area)
 
                 return JsonResponse({'status': last_status, 'success': f"({element_request['tag_cabo']}) - removida e revisão do plano atualizada com sucesso!"})
 
@@ -5223,6 +5223,7 @@ class ExibeFuncoesDiagramaInterligacao(View):
 
 class InfosBorneDiagramaInterligacao(View):
     def get(self, request):
+
         OSA1Pro = request.GET['OSA1PRO']
         fg_nome = request.GET['FUNCAO']
         formacao_selecionada = request.GET['FORMACAO SELECIONADA']

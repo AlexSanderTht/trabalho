@@ -15,7 +15,7 @@ from openpyxl.styles import Border, Side, Font, Alignment, PatternFill
 from materials.models import TbMaterial
 from django.db.models import Q
 from collections import Counter
-from utils import return_all_ligs_in_area
+from .utils import return_all_ligs_in_area
 
 
 @shared_task(bind=True, name='eletrica.plano_de_cortes.gerar_plano_cortes')
@@ -541,7 +541,7 @@ def get_distance_for_use_parameter(ObjLig: TbLigacao):
     return distancia_return
 
 
-def busca_ultima_revisão_do_plano(tb_area):
+def busca_ultima_revisao_do_plano(tb_area):
     plano_current = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area.first().pk)
     obj_rev_plan = plano_current.values('tb_plano_corte_rev').distinct().order_by('-tb_plano_corte_rev')[:2]
     status_current = 'Rev 0 - LIVRE'

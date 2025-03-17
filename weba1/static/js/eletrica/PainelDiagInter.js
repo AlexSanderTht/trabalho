@@ -253,19 +253,25 @@ function DeleteAcessorioOs(btn_del, name_os, name_std){
 
 
 /* ------------------------------------------------ ABA EQUIPAMENTO ------------------------------------------------- */
-function IndicaSistemaFuncaoOs(id_pk){
+function IndicaSistemaFuncaoOs(id_pk, aba){
     debugger;
     const painelSelecionado = '';
     $.ajax({
         type: "GET",
-        data: {'ID_FUNCAO_GERAL': id_pk},
+        data: {'ID_FUNCAO_GERAL': id_pk, 'aba': aba},
         dataType: "json",
         url: "/app/eletrica/a1pro/PainelEquipamento/",
         /*headers:{'X-CSRFToken': csrf},*/
         success: function(data){
         debugger;
-            document.getElementById('code_tipico').value = data["code_tip"];
-
+            if (aba === 'equip'){
+                document.getElementById('code_tipico').value = data["code_tip"];
+            }
+            if (aba === 'borne'){
+                document.getElementById('sistema').value = data["code_tip"];
+                document.getElementById('tipo-funcao').value = data["tipo_funcao"];
+                document.getElementById('formacao-cabo').value = data["formacao_cabo"];
+            }
         }
     })
 }
