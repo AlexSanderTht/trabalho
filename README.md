@@ -131,6 +131,8 @@ pip install -r requirements.txt
 
 * Copiar o conteúdo da pasta ``` nao copiar -  pasta de bat``` no mesmo nível do diretório `htdocs`.
 
+* Para rodar o servidor, no diretório `C:\A1Fer\htdocs\a1ferramentas\weba1\` com a venv ativada execute o comando `python manage.py runserver`.
+
 # Configuração para o Servidor ( se caso precise criar do zero )
 
 1. Decompacte o Apache no C:\ e entrar na pasta.
