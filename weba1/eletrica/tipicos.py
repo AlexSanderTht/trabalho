@@ -462,7 +462,7 @@ def create_excel_rev0_lst_mat(df, info_docs: dict, tmp, lst_files_errors=None):
     path_capa = copy2(dir_template_capa, tmp)
     append_capa_to_template(dir_wb_base, path_capa)
 
-    #create_excel_sheets_separated(dir_wb_base, max_row_sheet_rev, tmp, info_docs)
+    create_excel_sheets_separated(dir_wb_base, max_row_sheet_rev, tmp, info_docs)
     if lst_files_errors:
         f = open(tmp + r'\report_erros.txt', 'a')
         list_file = [i for i in lst_files_errors]  # apenda lista de erros
