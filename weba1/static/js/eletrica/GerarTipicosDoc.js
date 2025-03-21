@@ -551,7 +551,10 @@ function SendFilesBandEleGtDoc(){
 function SendFilesForcaControleGtDoc(){
     //teste = document.getElementById('#num_doc').value;
     //console.log(teste)
+    debugger;
     formFileForcaControle.append('id_num_doc', $('#num_doc').val())
+    const area = getCookie('Area');
+    formFileForcaControle.append('area', area)
     console.log(formFileForcaControle)
 
     $.ajax({
@@ -563,12 +566,19 @@ function SendFilesForcaControleGtDoc(){
             processData: false,
             contentType: false,
             success: function (data) {
-                $('#modal_load_celery').modal('show')
-                InitProgressGerarTipicos(data['task_id'])
-            },
-            failure: function () {
-                alert('Algo deu errado! verifique e tente novamente.')
-            }
+                if (data.status === "aviso") {
+
+                    return swal({
+                    title: "Atenção!",
+                    text: 'Antes de continuar, configurar derivação Leito/Eletroduto',
+                    icon: "warning",
+                    button: 'Fechar'
+                    })
+                } else {
+                    $('#modal_load_celery').modal('show');
+                    InitProgressGerarTipicos(data['task_id']);
+                }
+                }
         })
 }
 
@@ -579,3 +589,15 @@ function DeleteFileSupBandGtDocs(btn_del, key_form_data){
 }
 
 FillSelectAllNumDocs('num_doc')
+
+
+    function getCookie(name) {
+        var cookies = document.cookie.split(';');
+        for (var i = 0; i < cookies.length; i++) {
+            var cookie = cookies[i].trim();
+            if (cookie.startsWith(name + '=')) {
+                return cookie.substring(name.length + 1);
+            }
+        }
+        return null;
+    }

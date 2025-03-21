@@ -177,7 +177,7 @@ def function_painel_with_trafo(os_str, area_str, tag_painel_origem, dict_cabecal
             dict_aux[tag_painel_destino].update(aux_gera_dicionario_bornes(os_id, tag_painel_origem, tag_trafo))
             dict_aux[tag_painel_destino].update(aux_gera_dicionario_bornes(os_id, tag_trafo, tag_painel_destino))
 
-            tag_do_id_trafo_aux = TbRevisaoListaCabos.objects.get(tb_rev_lc_id=id_trafo_aux).tb_rev_lc_destino
+            tag_do_id_trafo_aux = TbRevListaCabos.objects.get(tb_rev_lc_id=id_trafo_aux).tb_rev_lc_destino
             dict_aux[tag_painel_destino].update(aux_gera_dicionario_legenda_diagrama(os_id, tag_do_id_trafo_aux, tag_painel_origem, maior_rev, dict_cabecalho))
         except:
             continue
@@ -292,8 +292,8 @@ def aux_gera_dicionario_bornes(os_id, tag_origem, tag_destino):
     bornes = []
     for tipo_cabo in lista_tipo_cabo:## antigo
 
-        circuito= TbRevisaoListaCabos.objects.filter(tb_rev_lc_origem=tag_origem, tb_rev_lc_destino=tag_destino, tb_rev_lc_nome_aba=tipo_cabo, tb_rev_lc_id_os=os_id).first().tb_rev_lc_circuito
-        formacao = TbRevisaoListaCabos.objects.filter(tb_rev_lc_origem=tag_origem, tb_rev_lc_destino=tag_destino, tb_rev_lc_nome_aba=tipo_cabo, tb_rev_lc_id_os=os_id).first().tb_rev_lc_formacao
+        circuito= TbRevListaCabos.objects.filter(tb_rev_lc_origem=tag_origem, tb_rev_lc_destino=tag_destino, tb_rev_lc_nome_aba=tipo_cabo, tb_rev_lc_id_os=os_id).first().tb_rev_lc_circuito
+        formacao = TbRevListaCabos.objects.filter(tb_rev_lc_origem=tag_origem, tb_rev_lc_destino=tag_destino, tb_rev_lc_nome_aba=tipo_cabo, tb_rev_lc_id_os=os_id).first().tb_rev_lc_formacao
 
         qs_diagrama_borne = TbDiagramaInterligacaoBorne.objects.filter(tb_dim_borne_funcao__in=fos_id, tb_dim_borne_formacao=formacao)
         dim_borne_id = [celula.pk for celula in qs_diagrama_borne]
@@ -355,10 +355,10 @@ def aux_gera_dicionario_tipo_partida(os_id, tag_motor, maior_rev, tag_painel_ori
             equip_partida = 'MOTOR_DOL'
 
         # POTÊNCIA, TENSÃO:
-        qs_revisao_lista_cabos_pot_tens = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino=tag_motor,
-                                                                             tb_rev_lc_id_os=os_id,
-                                                                             tb_rev_lc_rev=maior_rev
-                                                                             ).first()
+        qs_revisao_lista_cabos_pot_tens = TbRevListaCabos.objects.filter(tb_rev_lc_destino=tag_motor,
+                                                                         tb_rev_lc_id_os=os_id,
+                                                                         tb_rev_lc_rev_consolidado=maior_rev
+                                                                         ).first()
         # ROTACÃO:
         qs_info_motor_rotacao = TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=eq_ele_id.tb_eq_ele_id).first()
         potencia = eq_ele_id.tb_eq_ele_potencia_kw
@@ -404,9 +404,9 @@ def aux_gera_dicionario_legenda_diagrama(os_id, tag_destino, rev_lc_origem, maio
                                                        tb_eq_ele_id_os_p=os_id).tb_eq_ele_desc_pt
     qs_equip_eletric_orig = TbEquipEletric.objects.get(tb_eq_ele_tag=rev_lc_origem,
                                                        tb_eq_ele_id_os_p=os_id).tb_eq_ele_desc_pt
-    qs_rev_lc = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino=tag_destino,
-                                                   tb_rev_lc_rev=maior_rev,
-                                                   tb_rev_lc_id_os=os_id).first()
+    qs_rev_lc = TbRevListaCabos.objects.filter(tb_rev_lc_destino=tag_destino,
+                                               tb_rev_lc_rev_consolidado=maior_rev,
+                                               tb_rev_lc_id_os=os_id).first()
 
     dict_legenda_diagrama = {'LEGENDA_DIAGRAMA_A3': {'TAG_MOTOR': tag_destino,
                                                      'DESCRICAO_MOTOR': qs_equip_eletric_dest,
@@ -444,11 +444,11 @@ def aux_gera_dicionario_painel_alimentador(os_id, area_id, rev_lc_origem, tag_de
 
 
     #id_origem=TbEquipEletric.objects.get(tb_eq_ele_tag=)
-    qs_rev_lc = TbRevisaoListaCabos.objects.filter(tb_rev_lc_nome_aba__in=tipo_destino,
-                                                   tb_rev_lc_origem=rev_lc_origem,
-                                                   tb_rev_lc_destino=tag_destino,
-                                                   tb_rev_lc_id_os=os_id,
-                                                   tb_rev_lc_id_area=area_id).first()
+    qs_rev_lc = TbRevListaCabos.objects.filter(tb_rev_lc_nome_aba__in=tipo_destino,
+                                               tb_rev_lc_origem=rev_lc_origem,
+                                               tb_rev_lc_destino=tag_destino,
+                                               tb_rev_lc_id_os=os_id,
+                                               tb_rev_lc_id_area=area_id).first()
     dict_painel_alimentador = {'PAINEL_ALIMENTADOR': {'TAG_PAINEL': rev_lc_origem,
                                                       'COL&GAV': qs_rev_lc.tb_rev_lc_cub_gav_orig}}
     return dict_painel_alimentador
@@ -460,11 +460,11 @@ def aux_gera_dicionario_pinel_inversor(os_id, maior_rev, tag_painel_origem, tag_
         if tipo_destino == 'ALIMENTAÇÃO DE PAINÉIS':
             tipo_cabo = 'PAINEL_INVERSOR'
         dict_painel_inversor = {tipo_cabo: {}}
-        qs_revisao_painel = TbRevisaoListaCabos.objects.filter(tb_rev_lc_origem=tag_painel_origem,
-                                                               tb_rev_lc_destino=tag_painel,
-                                                               tb_rev_lc_nome_aba=tipo_destino,
-                                                               tb_rev_lc_rev=maior_rev,
-                                                               tb_rev_lc_id_os=os_id)
+        qs_revisao_painel = TbRevListaCabos.objects.filter(tb_rev_lc_origem=tag_painel_origem,
+                                                           tb_rev_lc_destino=tag_painel,
+                                                           tb_rev_lc_nome_aba=tipo_destino,
+                                                           tb_rev_lc_rev_consolidado=maior_rev,
+                                                           tb_rev_lc_id_os=os_id)
         # ****************************** DICIONÁRIO BORNES:
         if len(qs_revisao_painel) == 0:
             return
@@ -485,11 +485,11 @@ def aux_gera_dicionario_painel_aux(os_id, maior_rev, tag_painel_origem, tag_pain
 
     try:
         dict_painel_inversor = {'PAINEL_AUX': {}}
-        qs_revisao_painel = TbRevisaoListaCabos.objects.filter(tb_rev_lc_origem=tag_painel_origem,
-                                                               tb_rev_lc_destino=tag_painel,
-                                                               tb_rev_lc_nome_aba=tipo_destino,
-                                                               tb_rev_lc_rev=maior_rev,
-                                                               tb_rev_lc_id_os=os_id)
+        qs_revisao_painel = TbRevListaCabos.objects.filter(tb_rev_lc_origem=tag_painel_origem,
+                                                           tb_rev_lc_destino=tag_painel,
+                                                           tb_rev_lc_nome_aba=tipo_destino,
+                                                           tb_rev_lc_rev_consolidado=maior_rev,
+                                                           tb_rev_lc_id_os=os_id)
         lista_fases = [celula.tb_rev_lc_circuito[celula.tb_rev_lc_circuito.find('/') + 1:] for celula in qs_revisao_painel]
 
         for i, fase in enumerate(lista_fases):
@@ -510,7 +510,6 @@ def aux_gera_dicionario_orig_feeder(chave_dict, eqp_org, eqp_alimentado, maior_r
             lista_tag1 = [celula.tb_lig_id_orig_eq_ele.tb_eq_ele_tag for celula in TbLigacao.objects.filter(tb_lig_id_dest_eq_ele=id_eqp_orig)]
             lista_tag2 = [celula.tb_lig_id_dest_eq_ele.tb_eq_ele_tag for celula in TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=id_eqp_dest)]
             tag_barramento = [item for item in lista_tag1 if item in lista_tag2]
-            #corrente_barramento=TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_os=os_id, tb_rev_lc_origem=tag_barramento, tb_rev_lc_destino=eqp_alimentado)
             corrente_barramento=TbEquipEletric.objects.get(tb_eq_ele_tag__in=tag_barramento, tb_eq_ele_id_os_p=os_id).tb_eq_ele_corrente
             dict_feeder_orig[chave_dict]['TAG_DUTO-DE-BARRAS'] = tag_barramento[0]
             dict_feeder_orig[chave_dict]['CORRENTE_DUTO-DE-BARRAS'] = corrente_barramento
@@ -518,10 +517,10 @@ def aux_gera_dicionario_orig_feeder(chave_dict, eqp_org, eqp_alimentado, maior_r
             dict_feeder_orig[chave_dict].update(aux_busca_infos_bornes(os_id, eqp_alimentado, 'ALIMENTAÇÃO DE PAINÉIS'))
 
         else:
-            qs_revisao_painel = TbRevisaoListaCabos.objects.filter(tb_rev_lc_nome_aba='ALIMENTAÇÃO DE PAINÉIS',
-                                                                   tb_rev_lc_destino=eqp_alimentado,
-                                                                   tb_rev_lc_rev=maior_rev,
-                                                                   tb_rev_lc_id_os=os_id)
+            qs_revisao_painel = TbRevListaCabos.objects.filter(tb_rev_lc_nome_aba='ALIMENTAÇÃO DE PAINÉIS',
+                                                               tb_rev_lc_destino=eqp_alimentado,
+                                                               tb_rev_lc_rev_consolidado=maior_rev,
+                                                               tb_rev_lc_id_os=os_id)
             lista_fases = [celula.tb_rev_lc_circuito[celula.tb_rev_lc_circuito.find('/') + 1:] for celula in qs_revisao_painel]
 
             for i, fase in enumerate(lista_fases):
@@ -540,7 +539,7 @@ def aux_gera_dicionario_orig_pns_feeder(lista_aux, ccm, maior_rev, os_id):
     for aux in lista_aux:
         lista_ids_ups = []
         lista_ids_aux = []
-        QsetCabos=TbRevisaoListaCabos.objects.filter(tb_rev_lc_origem=aux, tb_rev_lc_destino=ccm, tb_rev_lc_rev=maior_rev, tb_rev_lc_id_os=os_id)
+        QsetCabos=TbRevListaCabos.objects.filter(tb_rev_lc_origem=aux, tb_rev_lc_destino=ccm, tb_rev_lc_rev_consolidado=maior_rev, tb_rev_lc_id_os=os_id)
         id_aux = TbEquipEletric.objects.get(tb_eq_ele_tag=aux, tb_eq_ele_id_os_p=os_id).pk
         id_ccm=TbEquipEletric.objects.get(tb_eq_ele_tag=ccm, tb_eq_ele_id_os_p=os_id).pk
         QsetLigacao=TbLigacao.objects.filter(tb_lig_id_dest_eq_ele=id_aux, tb_lig_id_orig_eq_ele=id_ccm)
@@ -568,7 +567,7 @@ def aux_gera_dicionario_orig_pns_feeder(lista_aux, ccm, maior_rev, os_id):
 
         #for i in fase in enumerate(lista_fases_ups):
         #    dict_feeder_orig['PN_UPS'].update({f'FASE_{i + 1}': fase})
-            #TbRevisaoListaCabos.get()
+
         #for i, fase in enumerate(lista_fases_aux):
         #    dict_feeder_orig['PN_AUX'].update({f'FASE_{i + 1}': fase})
         dict_formacao_painel = {}
@@ -577,8 +576,8 @@ def aux_gera_dicionario_orig_pns_feeder(lista_aux, ccm, maior_rev, os_id):
         lista_tag_cabo = [celula.tb_rev_lc_circuito for celula in QsetCabos]
         for i, tag_cabo in enumerate(lista_tag_cabo):
             # FORMAÇÃO, TAG CABO E SEÇÃO:
-            formacao = TbRevisaoListaCabos.objects.get(tb_rev_lc_circuito=tag_cabo, tb_rev_lc_rev=maior_rev).tb_rev_lc_formacao
-            secao = TbRevisaoListaCabos.objects.get(tb_rev_lc_circuito=tag_cabo, tb_rev_lc_rev=maior_rev).tb_rev_lc_secao
+            formacao = TbRevListaCabos.objects.get(tb_rev_lc_circuito=tag_cabo, tb_rev_lc_rev_consolidado=maior_rev).tb_rev_lc_formacao
+            secao = TbRevListaCabos.objects.get(tb_rev_lc_circuito=tag_cabo, tb_rev_lc_rev_consolidado=maior_rev).tb_rev_lc_secao
             if secao[-2:] == ',0':
                 secao = secao[:-2]
             if formacao[-2:] == 'sh':
@@ -586,7 +585,7 @@ def aux_gera_dicionario_orig_pns_feeder(lista_aux, ccm, maior_rev, os_id):
             else:
                 info = f'{tag_cabo} - {formacao[:3]} ({formacao[-1:]} x {secao}) mm²'
 
-            tag_destino=TbRevisaoListaCabos.objects.get(tb_rev_lc_circuito=tag_cabo).tb_rev_lc_origem
+            tag_destino=TbRevListaCabos.objects.get(tb_rev_lc_circuito=tag_cabo).tb_rev_lc_origem
             descricao=TbEquipEletric.objects.get(tb_eq_ele_id_os_p=os_id, tb_eq_ele_tag=tag_destino).tb_eq_ele_desc_pt
             tensao=TbEquipEletric.objects.get(tb_eq_ele_id_os_p=os_id, tb_eq_ele_tag=tag_destino).tb_eq_ele_tensao
             dict_formacao_painel.update({f'TAG_CABO_FORMACAO_{i + 1}': info, 'TENSÃO_CARGA': tensao, 'DESCRIÇÃO_CARGA': descricao, 'TAG_CARGA': tag_destino})
@@ -631,11 +630,11 @@ def aux_gera_dicionario_painel(os_id, maior_rev, tag_painel_origem, tag_painel, 
         if tipo_destino == 'ALIMENTAÇÃO DE PAINÉIS':
             tipo_cabo = 'PAINEL'
         dict_painel_inversor = {tipo_cabo: {}}
-        qs_revisao_painel = TbRevisaoListaCabos.objects.filter(tb_rev_lc_origem=tag_painel_origem,
-                                                               tb_rev_lc_destino=tag_painel,
-                                                               tb_rev_lc_nome_aba=tipo_destino,
-                                                               tb_rev_lc_rev=maior_rev,
-                                                               tb_rev_lc_id_os=os_id)
+        qs_revisao_painel = TbRevListaCabos.objects.filter(tb_rev_lc_origem=tag_painel_origem,
+                                                           tb_rev_lc_destino=tag_painel,
+                                                           tb_rev_lc_nome_aba=tipo_destino,
+                                                           tb_rev_lc_rev_consolidado=maior_rev,
+                                                           tb_rev_lc_id_os=os_id)
         if len(qs_revisao_painel) == 0:
             return
         lista_fases = [celula.tb_rev_lc_circuito[celula.tb_rev_lc_circuito.find('/') + 1:] for celula in qs_revisao_painel]
@@ -651,12 +650,12 @@ def aux_gera_dicionario_painel(os_id, maior_rev, tag_painel_origem, tag_painel, 
         print(e)
 
 def aux_gera_dicionario_painel_carga_e_alimentador(os_id, maior_rev, tag_painel_origem, tag_painel_destino, tipo_destino):
-    qs_rev_lc = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino=tag_painel_destino,
-                                                   tb_rev_lc_origem=tag_painel_origem,
-                                                   tb_rev_lc_nome_aba=tipo_destino,
-                                                   tb_rev_lc_id_os=os_id,
-                                                   tb_rev_lc_rev=maior_rev
-                                                   ).first()
+    qs_rev_lc = TbRevListaCabos.objects.filter(tb_rev_lc_destino=tag_painel_destino,
+                                               tb_rev_lc_origem=tag_painel_origem,
+                                               tb_rev_lc_nome_aba=tipo_destino,
+                                               tb_rev_lc_id_os=os_id,
+                                               tb_rev_lc_rev_consolidado=maior_rev
+                                               ).first()
 
     qs_equip_eletric_origem = TbEquipEletric.objects.get(tb_eq_ele_tag=tag_painel_origem, tb_eq_ele_id_os_p=os_id)
     qs_equip_eletric_destino = TbEquipEletric.objects.get(tb_eq_ele_tag=tag_painel_destino, tb_eq_ele_id_os_p=os_id)
@@ -686,23 +685,23 @@ def aux_gera_dicionario_painel_carga_e_alimentador(os_id, maior_rev, tag_painel_
 # **********************************************************************************************************************
 def aux_formacao_motor(os_id, tag_motor, maior_rev, tipo_destino):
 
-    qs_revisao_lista_cabos_info = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino=tag_motor,
-                                                                     tb_rev_lc_nome_aba=tipo_destino,
-                                                                     tb_rev_lc_id_os=os_id,
-                                                                     tb_rev_lc_rev=maior_rev
-                                                                     )
+    qs_revisao_lista_cabos_info = TbRevListaCabos.objects.filter(tb_rev_lc_destino=tag_motor,
+                                                                 tb_rev_lc_nome_aba=tipo_destino,
+                                                                 tb_rev_lc_id_os=os_id,
+                                                                 tb_rev_lc_rev_consolidado=maior_rev
+                                                                 )
     dict_formacao = {}
     lista_tag_cabo = [celula.tb_rev_lc_circuito for celula in qs_revisao_lista_cabos_info]
     flag = False
     for i, tag_cabo in enumerate(lista_tag_cabo):
         # FORMAÇÃO, TAG CABO E SEÇÃO:
-        formacao = TbRevisaoListaCabos.objects.get(tb_rev_lc_destino=tag_motor,
-                                                   tb_rev_lc_circuito=tag_cabo,
-                                                   tb_rev_lc_rev=maior_rev).tb_rev_lc_formacao
+        formacao = TbRevListaCabos.objects.get(tb_rev_lc_destino=tag_motor,
+                                               tb_rev_lc_circuito=tag_cabo,
+                                               tb_rev_lc_rev_consolidado=maior_rev).tb_rev_lc_formacao
 
-        secao = TbRevisaoListaCabos.objects.get(tb_rev_lc_destino=tag_motor,
-                                                tb_rev_lc_circuito=tag_cabo,
-                                                tb_rev_lc_rev=maior_rev).tb_rev_lc_secao
+        secao = TbRevListaCabos.objects.get(tb_rev_lc_destino=tag_motor,
+                                            tb_rev_lc_circuito=tag_cabo,
+                                            tb_rev_lc_rev_consolidado=maior_rev).tb_rev_lc_secao
 
         if secao[-2:] == ',0':
             secao = secao[:-2]
@@ -778,21 +777,21 @@ def aux_formacao_motor_acessorio(os_id, tag_motor, maior_rev, tipo_destino):
         ...
     """
     try:
-        qs_revisao_lista_cabos_info = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino=tag_motor,
-                                                                         tb_rev_lc_nome_aba=tipo_destino,
-                                                                         tb_rev_lc_id_os=os_id,
-                                                                         tb_rev_lc_rev=maior_rev
-                                                                         )
+        qs_revisao_lista_cabos_info = TbRevListaCabos.objects.filter(tb_rev_lc_destino=tag_motor,
+                                                                     tb_rev_lc_nome_aba=tipo_destino,
+                                                                     tb_rev_lc_id_os=os_id,
+                                                                     tb_rev_lc_rev_consolidado=maior_rev
+                                                                     )
         dict_formacao = {}
         lista_tag_cabo = [celula.tb_rev_lc_circuito for celula in qs_revisao_lista_cabos_info]
         for i, tag_cabo in enumerate(lista_tag_cabo):
 
             # FORMAÇÃO, TAG CABO E SEÇÃO:
-            formacao = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino=tag_motor,
-                                                          tb_rev_lc_circuito=tag_cabo).first().tb_rev_lc_formacao
+            formacao = TbRevListaCabos.objects.filter(tb_rev_lc_destino=tag_motor,
+                                                      tb_rev_lc_circuito=tag_cabo).first().tb_rev_lc_formacao
 
-            secao = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino=tag_motor,
-                                                       tb_rev_lc_circuito=tag_cabo).first().tb_rev_lc_secao
+            secao = TbRevListaCabos.objects.filter(tb_rev_lc_destino=tag_motor,
+                                                   tb_rev_lc_circuito=tag_cabo).first().tb_rev_lc_secao
 
             if secao[-2:] == ',0' and secao != '1,0':
                 secao = secao[:-2]
@@ -839,27 +838,27 @@ def aux_formacao_painel(os_id, tag_painel_origem, tag_painel, maior_rev, tipo_de
     """
     """
     try:
-        qs_revisao_lc_info_painel = TbRevisaoListaCabos.objects.filter(tb_rev_lc_origem=tag_painel_origem,
-                                                                       tb_rev_lc_destino=tag_painel,
-                                                                       tb_rev_lc_nome_aba=tipo_destino,
-                                                                       tb_rev_lc_id_os=os_id,
-                                                                       tb_rev_lc_rev=maior_rev
-                                                                       )
+        qs_revisao_lc_info_painel = TbRevListaCabos.objects.filter(tb_rev_lc_origem=tag_painel_origem,
+                                                                   tb_rev_lc_destino=tag_painel,
+                                                                   tb_rev_lc_nome_aba=tipo_destino,
+                                                                   tb_rev_lc_id_os=os_id,
+                                                                   tb_rev_lc_rev_consolidado=maior_rev
+                                                                   )
         dict_formacao_painel = {}
         lista_tag_cabo = [celula.tb_rev_lc_circuito for celula in qs_revisao_lc_info_painel]
         for i, tag_cabo in enumerate(lista_tag_cabo):
             # FORMAÇÃO, TAG CABO E SEÇÃO:
 
-            formacao = TbRevisaoListaCabos.objects.get(tb_rev_lc_destino=tag_painel,
-                                                       tb_rev_lc_circuito=tag_cabo,
-                                                       tb_rev_lc_id_os=os_id,
-                                                       tb_rev_lc_rev=maior_rev).tb_rev_lc_formacao
+            formacao = TbRevListaCabos.objects.get(tb_rev_lc_destino=tag_painel,
+                                                   tb_rev_lc_circuito=tag_cabo,
+                                                   tb_rev_lc_id_os=os_id,
+                                                   tb_rev_lc_rev_consolidado=maior_rev).tb_rev_lc_formacao
 
-            secao = TbRevisaoListaCabos.objects.get(tb_rev_lc_destino=tag_painel,
-                                                    tb_rev_lc_circuito=tag_cabo,
-                                                    tb_rev_lc_id_os=os_id,
-                                                    tb_rev_lc_rev=maior_rev
-                                                    ).tb_rev_lc_secao
+            secao = TbRevListaCabos.objects.get(tb_rev_lc_destino=tag_painel,
+                                                tb_rev_lc_circuito=tag_cabo,
+                                                tb_rev_lc_id_os=os_id,
+                                                tb_rev_lc_rev_consolidado=maior_rev
+                                                ).tb_rev_lc_secao
 
             if secao[-2:] == ',0':
                 secao = secao[:-2]
@@ -998,7 +997,7 @@ def encontra_infos_trafo(origem, os_id):
     return dict_infos_trafo
 
 def encontra_infos_painel(ccm, os_id, maior_rev):
-    tag_destino=TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_os=os_id, tb_rev_lc_origem=ccm, tb_rev_lc_rev=maior_rev).first().tb_rev_lc_origem
+    tag_destino=TbRevListaCabos.objects.filter(tb_rev_lc_id_os=os_id, tb_rev_lc_origem=ccm, tb_rev_lc_rev_consolidado=maior_rev).first().tb_rev_lc_origem
     QsDestino = TbEquipEletric.objects.get(tb_eq_ele_tag=tag_destino, tb_eq_ele_id_os_p=os_id)
     tensao = str(int(QsDestino.tb_eq_ele_tensao)) + ' V'
     corrente = str(int(QsDestino.tb_eq_ele_corrente)) + 'A'
@@ -1152,8 +1151,6 @@ def encontra_aux_trafo(ccm, origem, id_os):
     return destinos_ccm
 
 def encontra_aux_trafo_lista_cabos(ccm, origem, id_os):
-    ##revisao##QsetListaCabo=TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_os=id_os, tb_rev_lc_destino=ccm, tb_rev_lc_nome_aba__in=['ALIMENTAÇÃO SIST. AUXILIARES', 'ALIMENTAÇÃO DE PAINÉIS'])
-    ##revisao##destinos_ccm_f1 = list(set([celula.tb_rev_lc_origem for celula in QsetListaCabo]))
     #################revisado##################
     id_eqp_origem = TbEquipEletric.objects.get(tb_eq_ele_id_os_p=id_os, tb_eq_ele_tag=origem).pk
     id_eqp_destino = TbEquipEletric.objects.get(tb_eq_ele_id_os_p=id_os, tb_eq_ele_tag=ccm).pk
@@ -1174,7 +1171,7 @@ def encontra_aux_trafo_lista_cabos(ccm, origem, id_os):
 
 
 def encontra_revisao(rev_lc_origem, os_id, area_id):
-    maior_rev = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_os=os_id, tb_rev_lc_id_area=area_id, tb_rev_lc_destino=rev_lc_origem
+    maior_rev = TbRevListaCabos.objects.filter(tb_rev_lc_id_os=os_id, tb_rev_lc_id_area=area_id, tb_rev_lc_destino=rev_lc_origem
                                                    ).order_by('-tb_rev_lc_rev').values_list('tb_rev_lc_rev', flat=True).first()
     return maior_rev
 
@@ -1217,12 +1214,12 @@ def ordenar_lista_e_mover_vd(lista_textos):
 
 
 def aux_gera_dicionario_painel_origem_tensao_rebaixada(os_id, tag_ccm, tag_trafo, tipo_destino, maior_rev):
-    qs_rev_lc = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino=tag_trafo,
-                                                   tb_rev_lc_origem=tag_ccm,
-                                                   tb_rev_lc_nome_aba=tipo_destino,
-                                                   tb_rev_lc_id_os=os_id,
-                                                   tb_rev_lc_rev=maior_rev
-                                                   ).first()
+    qs_rev_lc = TbRevListaCabos.objects.filter(tb_rev_lc_destino=tag_trafo,
+                                               tb_rev_lc_origem=tag_ccm,
+                                               tb_rev_lc_nome_aba=tipo_destino,
+                                               tb_rev_lc_id_os=os_id,
+                                               tb_rev_lc_rev_consolidado=maior_rev
+                                               ).first()
     dict_alim = {'PAINEL_ALIMENTADOR': {'TAG_PAINEL': tag_ccm,
                                         'COL&GAV': qs_rev_lc.tb_rev_lc_cub_gav_orig}}
     return dict_alim
@@ -1254,7 +1251,7 @@ def aux_gera_dicionario_painel_trafo_aux(os_id, tag_trafo, tag_painel_destino):
 def funcao_confere_aplicacoes(os_id, area_id):
     ##### REVISAO LISTA CABOS
     maior_rev = encontra_revisao_os_lc(os_id, area_id)
-    QsetRevListaCabos = TbRevisaoListaCabos.objects.filter(tb_rev_lc_rev=maior_rev, tb_rev_lc_id_os=os_id, tb_rev_lc_id_area=area_id)
+    QsetRevListaCabos = TbRevListaCabos.objects.filter(tb_rev_lc_rev_consolidado=maior_rev, tb_rev_lc_id_os=os_id, tb_rev_lc_id_area=area_id)
     lista_rev_cabos = []
     lista_infos_detalhadas_rev = []
     for rev_cabo in QsetRevListaCabos:
@@ -1334,8 +1331,8 @@ def funcao_confere_aplicacoes(os_id, area_id):
     return lista_erros
 
 def encontra_revisao_os_lc(os_id, area_id):
-    maior_rev = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_os=os_id, tb_rev_lc_id_area=area_id
-                                                   ).order_by('-tb_rev_lc_rev').values_list('tb_rev_lc_rev', flat=True).first()
+    maior_rev = TbRevListaCabos.objects.filter(tb_rev_lc_id_os=os_id, tb_rev_lc_id_area=area_id
+                                               ).order_by('-tb_rev_lc_rev').values_list('tb_rev_lc_rev', flat=True).first()
     return maior_rev
 
 def function_take_cabecalho(ordem_servico, id_painel_origem):
@@ -1343,7 +1340,7 @@ def function_take_cabecalho(ordem_servico, id_painel_origem):
     Função que pega o cabeçalho cadastrado para geração do seu caderno respetivo.
     """
     os_id = TbOsProjeto.objects.get(tb_os_p_num=ordem_servico).pk
-    qs_rev_lista_cabos = TbRevisaoListaCabos.objects.get(tb_rev_lc_id=id_painel_origem).tb_rev_lc_id
+    qs_rev_lista_cabos = TbRevListaCabos.objects.get(tb_rev_lc_id=id_painel_origem).tb_rev_lc_id
     qs_cabecalho = TbCabecalhoDin.objects.get(tb_cabe_din_id_os_p=os_id, tb_cabe_din_id_eq_ele=qs_rev_lista_cabos)
 
     if qs_cabecalho:
@@ -1381,6 +1378,11 @@ def function_context_tela_dados_din(request_render_dados):
     """
     ordem_servico = request_render_dados.COOKIES['OS']
     area = request_render_dados.COOKIES['Area']
+    # ----------------------------- INICIO ABA INICIO ----------------------------------------
+    list_context_notes = function_context_din_notes(ordem_servico)
+    text_context_notes_os = TbDinNotesCards.objects.get(tb_din_notes_cards_general=0).tb_din_notes_cards_text
+    # ----------------------------- FIM ABA INICIO --------------------------------------------
+
     # ----------------------------- INICIO ABA CABEÇALHO --------------------------------------
     dict_context_painel_origem = function_dropdown_aba_cabecalho(ordem_servico, area)
     # ----------------------------- FIM ABA CABEÇALHO -----------------------------------------
@@ -1406,9 +1408,9 @@ def function_context_tela_dados_din(request_render_dados):
     lista_context_templates_nomes = function_search_name_templates_standard()
     # ----------------------------- FIM ABA TEMPLATES -----------------------------------------
 
-    # ----------------------------- INICIO ABA CAPA/ÍNDICE/LOGO A1/LOGO CLIENTE --------------
+    # ----------------------------- INICIO ABA CAPA/ÍNDICE/LOGO A1/LOGO CLIENTE ---------------
     lista_context_templates_geral = function_check_list_templates_geral(ordem_servico)
-    # ----------------------------- FIM ABA CAPA/ÍNDICE/LOGO A1/LOGO CLIENTE -----------------
+    # ----------------------------- FIM ABA CAPA/ÍNDICE/LOGO A1/LOGO CLIENTE ------------------
 
     return (lista_context_acess_std,
             lista_context_acess_os,
@@ -1422,9 +1424,18 @@ def function_context_tela_dados_din(request_render_dados):
             lista_context_templates_nomes,
             lista_context_templates_geral,
             dict_context_painel_origem['MO PN'],
-            dict_context_painel_origem['PNA'])
+            dict_context_painel_origem['PNA'],
+            list_context_notes,
+            text_context_notes_os)
 
 # ----------------------------- INICIO ABA CABEÇALHO -------------------------------------------------------------------
+def function_context_din_notes(ordem_servico):
+    """
+    Função que gera as anotações da aba inicio.
+    """
+    list_notes = [(celula.pk, celula.tb_din_notes_cards_text, celula.tb_din_notes_cards_general) for celula in TbDinNotesCards.objects.filter(tb_din_notes_cards_id_os_p=search_id_area_os(ordem_servico))]
+    return list_notes
+
 def function_dropdown_aba_cabecalho(ordem_servico, area):
     """
     Função que gera a lista de origens adicionados a uma ordem de serviço, filtrada por área e maior revisão.
@@ -1433,10 +1444,10 @@ def function_dropdown_aba_cabecalho(ordem_servico, area):
     dict_tipo_origem = {}
     os_id = TbOsProjeto.objects.get(tb_os_p_num=ordem_servico).tb_os_p_id
     area_id = TbArea.objects.get(tb_area_nome=area, tb_area_id_os_p=os_id)
-    maior_rev = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_os=os_id, tb_rev_lc_id_area=area_id).order_by('-tb_rev_lc_rev').values_list('tb_rev_lc_rev', flat=True).first()
+    maior_rev = TbRevListaCabos.objects.filter(tb_rev_lc_id_os=os_id, tb_rev_lc_id_area=area_id).order_by('-tb_rev_lc_rev_consolidado').values_list('tb_rev_lc_rev_consolidado', flat=True).first()
     for tipo_destinos in [[type_equip_motor, type_equip_painel], [type_equip_painel_aux]]:
         lista_tag_destinos = [celula.tb_eq_ele_tag for celula in TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os_id, tb_eq_ele_tipo__in=tipo_destinos)]
-        lista_tag_origem = [(celula.pk, celula.tb_rev_lc_origem) for celula in TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_os=os_id, tb_rev_lc_destino__in=lista_tag_destinos, tb_rev_lc_rev=maior_rev)]
+        lista_tag_origem = [(celula.pk, celula.tb_rev_lc_origem) for celula in TbRevListaCabos.objects.filter(tb_rev_lc_id_os=os_id, tb_rev_lc_destino__in=lista_tag_destinos, tb_rev_lc_rev_consolidado=maior_rev)]
         count = 1
         for origem in lista_tag_origem:
             for prox_origem in lista_tag_origem[count:]:
@@ -1777,7 +1788,7 @@ def function_search_funcao_os_painel_motor(ordem_servico, sub_area_nome):
         lista_nomes_fos_pn_tr = []
         # LEVANDO EM CONTA O TRAFO:
         area_id = TbArea.objects.get(tb_area_nome=sub_area_nome, tb_area_id_os_p=id_os)
-        maior_rev = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_os=id_os, tb_rev_lc_id_area=area_id).order_by('-tb_rev_lc_rev').values_list('tb_rev_lc_rev', flat=True).first()
+        maior_rev = TbRevListaCabos.objects.filter(tb_rev_lc_id_os=id_os, tb_rev_lc_id_area=area_id).order_by('-tb_rev_lc_rev_consolidado').values_list('tb_rev_lc_rev_consolidado', flat=True).first()
         lista_equip = [(celula.pk, celula.tb_eq_ele_tag) for celula in TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=id_os, tb_eq_ele_tipo__in=['PN', 'PNA'])]
         for id_equip, tag_equip in lista_equip:
             try:
@@ -1791,7 +1802,7 @@ def function_search_funcao_os_painel_motor(ordem_servico, sub_area_nome):
                 lista_nome_fg = [(celula.tb_fg_nome, celula.tb_fg_id) for celula in qs_funcao_geral]
                 for nome_fg in lista_nome_fg:
                     lista_nomes_fos_pn_tr.append(nome_fg)
-                tag_origem = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino=tag_equip, tb_rev_lc_id_os=id_os, tb_rev_lc_rev=maior_rev).first().tb_rev_lc_origem
+                tag_origem = TbRevListaCabos.objects.filter(tb_rev_lc_destino=tag_equip, tb_rev_lc_id_os=id_os, tb_rev_lc_rev_consolidado=maior_rev).first().tb_rev_lc_origem
                 qs_equip_eletric_tr = TbEquipEletric.objects.get(tb_eq_ele_tag=tag_origem, tb_eq_ele_id_os_p=id_os)
             except:
                 continue
@@ -1815,10 +1826,13 @@ def function_search_funcao_os_painel_motor(ordem_servico, sub_area_nome):
 
 def function_equipamento_dia_inter(request_equipamento_os):
     """
-    Função que busca tipo (3F, 3F + N, ...) relacionado a função.
+    Função que busca tipo (3F, 3F + N, ...) relacionado a função, quando está na aba equipamentos; se está na aba borne,
+    puxa sistema, tipo função e formação do cabo.
     Args:
         request_equipamento_os → Request do front. (ID_FUNCAO_GERAL)
     """
+    dict_info_func = {}
+    os_id = search_id_area_os(request_equipamento_os.COOKIES['OS'])
     qs_os_projeto = TbOsProjeto.objects.get(tb_os_p_num=request_equipamento_os.COOKIES['OS']).tb_os_p_id
     id_funcao_geral = request_equipamento_os.GET.get('ID_FUNCAO_GERAL')
     qs_funcao_os = TbFuncaoOs.objects.get(tb_fos_id_fg=id_funcao_geral, tb_fos_id_os=qs_os_projeto).pk
@@ -1827,7 +1841,23 @@ def function_equipamento_dia_inter(request_equipamento_os):
         sistema_tipo = TbSistemaLigacao.objects.get(tb_sis_lig_id=qs_config_calc_cabos_bt).tb_sis_lig_tipo
     except:
         sistema_tipo = '3F'
-    return sistema_tipo
+    dict_info_func.update({'sistema': sistema_tipo})
+
+    if request_equipamento_os.GET.get('aba') == 'borne':
+        try:
+            qs_funcao_geral = TbFuncaoGeral.objects.get(tb_fg_id=id_funcao_geral)
+            tipo_funcao = qs_funcao_geral.tb_fg_tipo
+            id_funcao_geral = qs_funcao_geral.tb_fg_id
+            qs_funcao_os = TbFuncaoOs.objects.get(tb_fos_id_fg=id_funcao_geral, tb_fos_id_os=os_id)
+            id_list_ligacao = [celula.pk for celula in TbLigacao.objects.filter(tb_lig_id_fos=qs_funcao_os)]
+            id_list_rev_lista_cabos = [celula.pk for celula in TbListaCabos.objects.filter(tb_lista_cabos_id_lig__in=id_list_ligacao)]
+            form_list_tags_form_cabo = " ".join(set([f'({celula.tb_lc_tags_form_cabo})' for celula in TbListaCabosTags.objects.filter(tb_lc_tags_id_lc__in=id_list_rev_lista_cabos)]))
+            dict_info_func.update({'tipo_funcao': tipo_funcao, 'tipo_formacao': form_list_tags_form_cabo})
+        except Exception as e:
+            print(e)
+    return dict_info_func
+
+
 
 def function_check_list_equip(ordem_servico):
     """
@@ -1921,6 +1951,13 @@ def function_delete_equip_dwg(request_equip):
         print(e)
 # ----------------------------- FIM ABA EQUIPAMENTO --------------------------------------------------------------------
 
+
+
+# ----------------------------- INICIO ABA BORNE -----------------------------------------------------------------------
+
+
+
+# ----------------------------- FIM ABA BORNE --------------------------------------------------------------------------
 
 
 
@@ -2203,8 +2240,8 @@ def function_search_funcao_dest_os(tag_painel_origem, motor_tag, os, area_id=0):
         lista_funcao_geral_ali = [celula.tb_fg_nome for celula in qs_funcao_geral]
 
         # ~~~~~~~~ Verifica se há um trafo entre origem e destino.
-        rev = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino=motor_tag, tb_rev_lc_id_os=os,tb_rev_lc_id_area=area_id).order_by('-tb_rev_lc_rev').values_list('tb_rev_lc_rev', flat=True).first()
-        qs_rev_lista_cabos = TbRevisaoListaCabos.objects.filter(tb_rev_lc_destino=motor_tag, tb_rev_lc_id_os=os)
+        rev = TbRevListaCabos.objects.filter(tb_rev_lc_destino=motor_tag, tb_rev_lc_id_os=os,tb_rev_lc_id_area=area_id).order_by('-tb_rev_lc_rev_consolidado').values_list('tb_rev_lc_rev_consolidado', flat=True).first()
+        qs_rev_lista_cabos = TbRevListaCabos.objects.filter(tb_rev_lc_destino=motor_tag, tb_rev_lc_id_os=os)
         lista_rev_lc_origem = [celula.tb_rev_lc_origem for celula in qs_rev_lista_cabos]
         qs_equip_eletric = TbEquipEletric.objects.filter(tb_eq_ele_tag__in=lista_rev_lc_origem, tb_eq_ele_id_os_p=os)
         lista_tag_tipo = [celula.tb_eq_ele_tag for celula in qs_equip_eletric]
@@ -2352,7 +2389,7 @@ def aux_generate_all_load_destiny(os_id, area_id, tag_painel_origem, ligacao=Fal
     """
     Função que gera lista de destinos/cargas com ou sem ligações.
     """
-    list_tag_destiny = set([celula.tb_rev_lc_destino for celula in TbRevisaoListaCabos.objects.filter(tb_rev_lc_origem=tag_painel_origem, tb_rev_lc_id_area=area_id)])
+    list_tag_destiny = set([celula.tb_rev_lc_destino for celula in TbRevListaCabos.objects.filter(tb_rev_lc_origem=tag_painel_origem, tb_rev_lc_id_area=area_id)])
     list_tuple_equip_id = [(celula.pk, celula.tb_eq_ele_tag) for celula in TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os_id, tb_eq_ele_tag__in=list_tag_destiny)]
 
     if ligacao:
@@ -2376,7 +2413,7 @@ def viewfunc_show_destiny(request_show_destiny):
         os_str = request_show_destiny.COOKIES['OS']
         area_str = request_show_destiny.COOKIES['Area']
         os_id = search_id_area_os(os_str)
-        tag_painel_origem = TbRevisaoListaCabos.objects.get(tb_rev_lc_id=request_show_destiny.GET.get('TAG_PAINEL_ORIGEM')).tb_rev_lc_origem
+        tag_painel_origem = TbRevListaCabos.objects.get(tb_rev_lc_id=request_show_destiny.GET.get('TAG_PAINEL_ORIGEM')).tb_rev_lc_origem
         list_paineis_destiny_mo = function_generate_load_destiny_with_filter(os_str, area_str, tag_painel_origem,[eq_ele_tipo_motor])
         list_paineis_destiny_pn = function_generate_load_destiny_with_filter(os_str, area_str, tag_painel_origem,[eq_ele_tipo_painel])
         list_paineis_destiny_with_trafo = function_generate_load_destiny_trafo(tag_painel_origem, os_id)
@@ -2400,13 +2437,42 @@ def function_filter_destiny(dict_dados_geracao, list_checkbox):
         print(e)
 
 
+def viewfunc_update_cards(request_notes_cards):
+    try:
+        id_notes = request_notes_cards.POST.get('id_notes')
+        qs_os_projeto = TbOsProjeto.objects.get(tb_os_p_id=search_id_area_os(request_notes_cards.COOKIES['OS']))
+
+        if request_notes_cards.POST.get('save_delete') == 'SALVAR':
+            if id_notes == '':
+                qs_din_note_cards = 0
+            else:
+                qs_din_note_cards = TbDinNotesCards.objects.filter(tb_din_notes_cards_id=id_notes).first()
+
+            if qs_din_note_cards:
+                qs_din_note_cards.tb_din_notes_cards_text = request_notes_cards.POST.get('notes')
+                qs_din_note_cards.save()
+            else:
+                TbDinNotesCards(tb_din_notes_cards_id_os_p=qs_os_projeto,
+                                tb_din_notes_cards_text=request_notes_cards.POST.get('notes'),
+                                tb_din_notes_cards_general=1).save()
+            return 'Nota atualizada/salva com sucesso.'
+
+        else:
+            TbDinNotesCards(tb_din_notes_cards_id=request_notes_cards.POST.get('id_notes'),
+                            tb_din_notes_cards_general=1).delete()
+            return 'Nota excluida com sucesso.'
+    except Exception as e:
+        print(e)
 
 
-
-
-
-
-
+def viewfunc_update_cards_os(request_notes_cards):
+    try:
+        qs_din_notes_cards = TbDinNotesCards.objects.get(tb_din_notes_cards_general=0)
+        qs_din_notes_cards.tb_din_notes_cards_text = request_notes_cards.POST.get('notes')
+        qs_din_notes_cards.save()
+        return 'Nota atualizada/salva com sucesso.'
+    except Exception as e:
+        print(e)
 
 
 

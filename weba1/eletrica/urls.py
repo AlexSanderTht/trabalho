@@ -282,10 +282,10 @@ urlpatterns = [
     path('a1pro/LastRev/', LastRev.as_view(), name='LastRev'),
     path('a1pro/GerarDiagramaInterligacao/', GerarDiagramaInterligacao.as_view(), name='GerarDiagramaInterligacao'),
     path('a1pro/ExibeFuncoesDiagramaInterligacao/', ExibeFuncoesDiagramaInterligacao.as_view(), name='ExibeFuncoesDiagramaInterligacao'),
-    path('a1pro/PaineisOrigemDiagramaInterligacao/', PaineisOrigemDiagramaInterligacao.as_view(), name='PaineisOrigemDiagramaInterligacao'),
     path('a1pro/InfosBorneDiagramaInterligacao/', InfosBorneDiagramaInterligacao.as_view(), name='InfosBorneDiagramaInterligacao'),
     path('a1pro/IntegracaoComos/', IntegracaoComos.as_view(), name='IntegracaoComos/'),
     path('a1pro/ComparaClassesIntegracaoComos/', ComparaClassesIntegracaoComos.as_view(), name='ComparaClassesIntegracaoComos/'),
+    path('a1pro/AtualizaPosicoesA1ProComos/', AtualizaPosicoesA1ProComos.as_view(), name='AtualizaPosicoesA1ProComos/'),
     path('a1pro/IntegracaoCalcCabos/', IntegracaoCalcCabos.as_view(), name='IntegracaoCalcCabos'),
     path('a1pro/ComparaA1ProCalcCabos/', ComparaA1ProCalcCabos.as_view(), name='ComparaA1ProCalcCabos'),
     path('a1pro/get_os_area/', get_os_area, name='get_os_area'),
@@ -309,5 +309,6 @@ urlpatterns = [
     path('a1pro/DeleteTemplateGeralOs/', DeleteTemplateGeralOs.as_view(), name='DeleteTemplateGeralOs'),
     path('a1pro/GeraDiagInter/GeraCadernoDiagInter/', GeraCadernoDiagInter.as_view(), name='GeraCadernoDiagInter'),
     path('a1pro/ShowDestinos/', ShowDestinos.as_view(), name='ShowDestinos'),
+    path('a1pro/SaveOrDeleteNotesCards/', SaveOrDeleteNotesCards.as_view(), name='SaveOrDeleteNotesCards'),
 ]
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_URL)

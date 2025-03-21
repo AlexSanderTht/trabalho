@@ -107,6 +107,8 @@ def gerar_tipico(acad, num_os, tipico_dict, id_doc, path_to_copy, repeticao_marc
         return False, 'Não foi possivel encontrar a OS'
 
     tipico = str(tipico_dict[key_tipico_area]) + '-' + str(tipico_dict[key_tipico_nome])
+    if tipico_dict[key_tipico_nome] == 'PC20211DP':
+        print()
     tipico_name = str() #Tratamento para subistituir o X nas posições do nome do tipico para pegar o dwg correto
     for index, letter in enumerate(tipico):
         if index in name_tipico_position_with_X:
@@ -1399,6 +1401,7 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
         progress.set_progress(3, 3, 'Iniciando criação dos tipicos!!')
 
     acad = CadControl().win32
+    sleep(3)
     acad.Visible = True
     eletrica.add_a1_pro2.reinicia_variaveis_globais()
     path_to_copy = create_path()
@@ -1411,9 +1414,11 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
                 bool_result, path_or_result = gerar_tipico(acad, num_os, dict_mapa, id_doc, path_to_copy, repeticao_marca, logo_dwg_path=logo_dwg)
                 #bool_result, path_or_result = False, ''
                 break
-            except Exception:
+            except Exception as e:
                 repeticao_marca = True
                 os.system(f"C:\\a1fer\\kill_cad.bat")
+                acad = CadControl().win32
+                sleep(3)
                 if _ == 2:
                     list_erros.append(f"{dict_mapa[key_tipico_nome]} houve um erro no CAD gerando o tipico -> \n{traceback.format_exc()}")
                     continue
@@ -1430,7 +1435,7 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
         acad = CadControl().win32
         return_response_chumb, list_of_chumb = gerar_chumbadores(acad, num_os, id_doc, results, path_to_copy, logo_dwg_path=logo_dwg)
         os.system(f"C:\\a1fer\\kill_cad.bat")
-        return_response_chumb, list_of_chumb = False, ''
+        #return_response_chumb, list_of_chumb = False, ''
     except Exception:
         return_response_chumb, list_of_chumb = False, f"Houve um problema com o cad na tipicos de chumbadores -> \n{traceback.format_exc()}"
 

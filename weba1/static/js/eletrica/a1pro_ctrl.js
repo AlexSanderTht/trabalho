@@ -1319,17 +1319,25 @@ function IconAndHeaderSwal(value_bool){
 
 function ScreenGerarTipicosDoc(){
     const os_value = $('#pro-os').val();
-    if(os_value !== 'none'){
-        window.open('/app/eletrica/a1pro/GerarTipicosDoc/', '_self')
-    }
-    else{
+    const area_value = $('#pro-area').val();
+    if (os_value === 'none' || os_value === '') {
         swal({
             title: "Atenção!",
             text: 'Favor selecionar uma OS!!',
             icon: "warning",
             button: 'Fechar'
         })
+        return
+    } else if (area_value === 'none' || area_value === '') {
+        swal({
+            title: "Atenção!",
+            text: 'Favor selecionar uma Area!!',
+            icon: "warning",
+            button: 'Fechar'
+        })
+        return
     }
+    window.open('/app/eletrica/a1pro/GerarTipicosDoc/', '_self')
 }
 
 function screenGerenciarTagsTipicos(){

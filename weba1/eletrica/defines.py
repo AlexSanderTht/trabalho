@@ -793,3 +793,6 @@ col_sinal_export_template_cods_a1_mat = 'H'
 col_acess_export_template_cods_a1_mat = 'J'
 
 base_height_for_excel = 20
+
+status_consolidado = 'CONSOLIDADO'
+status_livre = 'LIVRE'

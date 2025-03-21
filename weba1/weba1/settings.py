@@ -162,9 +162,9 @@ WSGI_APPLICATION = 'weba1.wsgi.application'
 #     },
 # }
 
-SESSION_COOKIE_AGE = 3 * 3600  # 3 horas a duração da session
-SESSION_EXPIRE_AT_BROWSER_CLOSE = True
-SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
+#SESSION_COOKIE_AGE = 3 * 3600  # 3 horas a duração da session
+#SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+#SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
 
 # Database
 # https://docs.djangoproject.com/en/3.0/ref/settings/#databases
@@ -460,7 +460,13 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'eletrica.utils.register_tags_default_in_db_a1pro',
         'schedule': crontab(minute=0, hour=23),
     },
-    # 'update-history': {
+    ####### verificar implementacao rotina comos ##########
+    #'cadastra_tags': {
+    #    'task': 'comos_a1pro.export_comos.py.rotina_exportacao_comos',
+    #    'schedule': crontab(minute=0, hour=5),
+    #},
+    #######################################################
+    #'update-history': {
     #    'task': 'documentacao.utils.update_history',
     #    'schedule': crontab(minute=0, hour=19)
     # },

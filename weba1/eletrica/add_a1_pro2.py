@@ -235,6 +235,8 @@ def funcao_aux_dicionario_indice_complementar(os_id):
     for linha in dicionario_relatorioPDMS:
         dicionario_indice_complementar={}
         tipico_suporte = str(linha['TIPO']) + '-' + str(linha['TIPICO'])
+        if tipico_suporte == 'SO-WC10311UU' or tipico_suporte == 'SO-WC10502UU':
+            print()
         meio_tipico = str(linha['TIPICO'])
         queryset = TbGtTemplates.objects.filter(tb_gt_tem_tipico__contains=meio_tipico[:4], tb_gt_tem_tipico__endswith=meio_tipico[-2:]).first()
         try:
@@ -242,7 +244,7 @@ def funcao_aux_dicionario_indice_complementar(os_id):
             #antigo#tipico_chumbador = queryset.tb_gt_tem_chumbs
             endereco_chumbador = encontra_endereco_chumbador(meio_tipico, os_id)
             tipico_chumbador = encontra_codigo_chumbador_endereco(endereco_chumbador)
-        except:
+        except Exception as e:
             tipico_chumbador = 'N/A'
         if (tipico_chumbador == '' or tipico_chumbador == None or tipico_chumbador == 'N/A'):
             tipico_chumbador = 'N/A'
@@ -300,7 +302,7 @@ def verifica_tipo_fixacao_bandeja(bandeja, suporte):
 
 
 def encontra_endereco_chumbador(codigo_suporte, os_id):
-    pasta_origem = TbGtTemplates.objects.get(tb_gt_tem_tipico__contains=codigo_suporte[:4], tb_gt_tem_tipico__endswith=codigo_suporte[-2:]).tb_gt_tem_chumbs
+    pasta_origem = TbGtTemplates.objects.get(tb_gt_tem_tipico__contains=codigo_suporte[:5], tb_gt_tem_tipico__endswith=codigo_suporte[-2:]).tb_gt_tem_chumbs
     ids_pastas = [celula.pk for celula in TbGtFilesTalasChumb.objects.filter(tb_gt_ftc_tipo='CHUMBADORES', tb_gt_ftc_dir_dwg__icontains=pasta_origem)]
     try:
         endereco = TbGtChumbsOs.objects.get(tb_gt_c_os_id_os=os_id, tb_gt_c_os_id_chumb__in=ids_pastas).tb_gt_c_os_id_chumb.tb_gt_ftc_dir_dwg

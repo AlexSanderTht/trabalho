@@ -49,9 +49,9 @@ def search_major_review(tag_equip, os_id, area_id):
     Returns:
         Retorna um inteiro que representa a maior revisão.
     """
-    return TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_os=os_id, tb_rev_lc_id_area=area_id,
-                                              tb_rev_lc_destino=tag_equip
-                                              ).order_by('-tb_rev_lc_rev').values_list('tb_rev_lc_rev', flat=True).first()
+    return TbRevListaCabos.objects.filter(tb_rev_lc_id_os=os_id, tb_rev_lc_id_area=area_id,
+                                          tb_rev_lc_destino=tag_equip
+                                          ).order_by('-tb_rev_lc_rev').values_list('tb_rev_lc_rev', flat=True).first()
 
 def searh_choice_review():
     """
@@ -74,15 +74,6 @@ def search_ligacao_os(list_tuple_equip_id):
             if equip_tag not in list_equip_connected:
                 list_equip_connected.append(equip_tag)
     return list_equip_connected
-
-
-
-
-
-
-
-
-
 
 # **********************************************************************************************************************
 #                          FUNÇÕES ATÓMICAS MANIPULAÇÃO AUTOCAD - Função atômica de uso recorrente.

@@ -102,6 +102,7 @@
 
 <script>
     // Cria o Shadow DOM
+    debugger;
     const wrapper = document.getElementById('spinner-wrapper');
     const shadowRoot = wrapper.attachShadow({ mode: 'open' });
 
@@ -124,7 +125,8 @@
 </script>
 
 <script>
-   document.getElementById('painels_origem').addEventListener('change', function () {
+    document.getElementById('painels_origem').addEventListener('change', function () {
+    debugger;
     const dropdown = this;
     const textoSelecionado = dropdown.options[dropdown.selectedIndex].text;
     const label = document.getElementById('destino-label');

@@ -557,6 +557,15 @@ class TbSecaoNominalCabos(models.Model):
         managed = False
         db_table = 'tb_secao_nominal_cabos'
 
+class TbPosicaoEqp(models.Model):
+    tb_pos_eqp_id = models.AutoField(primary_key=True)
+    tb_pos_eqp_id_eqp = models.OneToOneField(TbEquipEletric, models.DO_NOTHING, db_column='tb_pos_eqp_id_eqp')
+    tb_coordenadas_pdms = models.CharField(max_length=100)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_posicao_eqp'
+
 
 class TbPotenciasOs(models.Model):
     tb_pot_id = models.AutoField(primary_key=True)
@@ -1597,6 +1606,7 @@ class TbPlanoDeCorteArea(models.Model):
     tb_plano_corte_formacao = models.CharField(max_length=30)
     tb_plano_corte_id_bobina = models.ForeignKey(TbBobinas, models.DO_NOTHING, db_column='tb_plano_corte_id_bobina')
     tb_plano_corte_rev = models.IntegerField(blank=True, null=True)
+    tb_plano_corte_rev_consolidado = models.IntegerField(blank=True, null=True)
     tb_plano_corte_status = models.CharField(max_length=11, blank=True, null=True)
 
     class Meta:
@@ -1612,6 +1622,7 @@ class TbPlanoDeCorteCabos(models.Model):
     tb_plano_corte_cabos_comp = models.FloatField()
     tb_plano_corte_cabos_status = models.CharField(max_length=11)
     tb_plano_corte_cabos_rev = models.IntegerField()
+    tb_plano_corte_cabos_rev_consolidado = models.IntegerField(blank=True, null=True)
 
     class Meta:
         managed = False
@@ -1757,36 +1768,6 @@ class TbGtTalasGroup(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_gt_talas_group'
-
-
-class TbRevisaoListaCabos(models.Model):
-    tb_rev_lc_id = models.AutoField(primary_key=True)
-    tb_rev_lc_circuito = models.CharField(max_length=100)
-    tb_rev_lc_potencia = models.CharField(max_length=100, blank=True, null=True)
-    tb_rev_lc_tensao = models.CharField(max_length=100, blank=True, null=True)
-    tb_rev_lc_bobina = models.CharField(max_length=100, blank=True, null=True)
-    tb_rev_lc_classe_isolacao = models.CharField(max_length=100, blank=True, null=True)
-    tb_rev_lc_tipo_isolacao_cabo = models.CharField(max_length=100, blank=True, null=True)
-    tb_rev_lc_formacao = models.CharField(max_length=100, blank=True, null=True)
-    tb_rev_lc_secao = models.CharField(max_length=100, blank=True, null=True)
-    tb_rev_lc_veia = models.CharField(max_length=100, blank=True, null=True)
-    tb_rev_lc_origem = models.CharField(max_length=100)
-    tb_rev_lc_destino = models.CharField(max_length=100)
-    tb_rev_lc_cub_gav_orig = models.CharField(max_length=100, blank=True, null=True)
-    tb_rev_lc_cub_gav_dest = models.CharField(max_length=100, blank=True, null=True)
-    tb_rev_lc_cub_distancia = models.CharField(max_length=100, blank=True, null=True)
-    tb_rev_lc_nome_aba = models.CharField(max_length=100, blank=True, null=True)
-    tb_rev_lc_cub_rota = models.TextField(blank=True, null=True)
-    tb_rev_lc_notas = models.CharField(max_length=100, blank=True, null=True)
-    tb_rev_lc_rev = models.IntegerField()
-    tb_rev_lc_datetime = models.DateTimeField()
-    tb_rev_lc_id_area = models.ForeignKey(TbArea, models.DO_NOTHING, db_column='tb_rev_lc_id_area')
-    tb_rev_lc_id_os = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_rev_lc_id_os')
-
-    class Meta:
-        managed = False
-        db_table = 'tb_revisao_lista_cabos'
-        unique_together = (('tb_rev_lc_id_area', 'tb_rev_lc_id_os', 'tb_rev_lc_circuito', 'tb_rev_lc_origem', 'tb_rev_lc_destino', 'tb_rev_lc_rev'),)
 
 
 class TbRevListaCabos(models.Model):
@@ -2060,4 +2041,25 @@ class TbTempletesGeralDiOsCoordenadas(models.Model):
         managed = False
         db_table = 'tb_templetes_geral_di_os_coordenadas'
 
+
+class TbDinNotesCards(models.Model):
+    tb_din_notes_cards_id = models.AutoField(primary_key=True)
+    tb_din_notes_cards_id_os_p = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_din_notes_cards_id_os_p', blank=True, null=True)
+    tb_din_notes_cards_text = models.TextField(blank=True, null=True)
+    tb_din_notes_cards_general = models.IntegerField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_din_notes_cards'
+
+class TbDinInfoBornes(models.Model):
+    tb_din_inf_bor_id = models.AutoField(primary_key=True)
+    tb_din_inf_bor_id_funcao_os = models.ForeignKey('TbFuncaoOs', models.DO_NOTHING, db_column='tb_din_inf_bor_id_funcao_os')
+    tb_din_inf_bor_orig_dest = models.CharField(max_length=7)
+    tb_din_inf_bor_veia_cor = models.CharField(max_length=255)
+    tb_din_inf_bor_indice_borne = models.CharField(max_length=255)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_din_info_bornes'
 
