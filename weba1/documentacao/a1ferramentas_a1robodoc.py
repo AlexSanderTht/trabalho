@@ -52,7 +52,7 @@ Image.MAX_IMAGE_PIXELS = None
 import PIL, sys
 from PyPDF2 import PdfFileWriter, PdfFileReader
 import base64
-
+from weba1.settings import EMAIL_DEBUG
 
 #ambiente = 'a1.hom.greendocs.net'
 #ambiente = 'greendocs.a1.ind.br'
@@ -1898,7 +1898,8 @@ class A1FerRobodoc(ProgressTask):
 
             self.robodoc_emails(body_email, [f'{user["username"]}@a1.com.br', 'documentos@a1.com.br'],
                                 '[RoboDoc] Status do envio de documentos')
-            self.robodoc_emails(string_requests, [f'doglas.anjos@a1.com.br', 'stefany.tortato@a1.com.br'],
+
+            self.robodoc_emails(string_requests, [EMAIL_DEBUG],
                                 '[RoboDoc] STATUS DAS REQUISIÇÕES E FLUXO DO ROBODOC')
         ratio_ok /= tam
         ratio_error /= tam
