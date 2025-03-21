@@ -4912,7 +4912,7 @@ def adaptacao_rev_lista_cabos(osnum):
             circuito = RegRevLc.tb_rev_lc_circuito
             if circuito == '034-AGM-004/F1':
                 print()
-            existente = TbRevisaoListaCabos.objects.filter(tb_rev_lc_circuito=circuito, tb_rev_lc_rev=revisao).first()
+            existente = TbRevListaCabos.objects.filter(tb_rev_lc_circuito=circuito, tb_rev_lc_rev_consolidado=revisao).first()
             secao = RegRevLc.tb_rev_lc_secao
             try:
                 secao = secao.replace(',', '.')  # Substitui ',' por '.'

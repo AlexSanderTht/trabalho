@@ -265,13 +265,30 @@ function IndicaSistemaFuncaoOs(id_pk, aba){
         success: function(data){
         debugger;
             if (aba === 'equip'){
-                document.getElementById('code_tipico').value = data["code_tip"];
+                document.getElementById('code_tipico').value = data["sistema"];
             }
             if (aba === 'borne'){
-                document.getElementById('sistema').value = data["code_tip"];
+                document.getElementById('sistema').value = data["sistema"];
                 document.getElementById('tipo-funcao').value = data["tipo_funcao"];
-                document.getElementById('formacao-cabo').value = data["formacao_cabo"];
+                document.getElementById('formacao-cabo').value = data["tipo_formacao"];
+
+                let tbody = document.querySelector("table tbody");
+                let newRow = document.createElement("tr");
+                newRow.innerHTML = `
+                    <td class="border"><input type="text" class="form-control"></td>
+                    <td class="border"><input type="text" class="form-control"></td>
+                    <td class="border"><input type="text" class="form-control"></td>
+                    <td class="border"><input type="text" class="form-control"></td>
+                    `;
+                tbody.appendChild(newRow);
             }
+
+
+
+
+
+
+
         }
     })
 }

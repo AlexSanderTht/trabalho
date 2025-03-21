@@ -5145,22 +5145,6 @@ class GerarDiagramaInterligacao(View):
     def post(self, request):
         pass
 
-class PaineisOrigemDiagramaInterligacao(View):
-    def get(self, request):
-        OSA1Pro = request.GET['OSA1PRO']
-        AreaA1Pro = request.GET['AREA']
-        id_os = TbOsProjeto.objects.get(tb_os_p_num=OSA1Pro).tb_os_p_id
-        id_area = TbArea.objects.get(tb_area_id_os_p=id_os, tb_area_nome=AreaA1Pro).pk
-        lista_motores_ids = [celula.tb_eq_ele_tag for celula in TbEquipEletric.objects.filter(tb_eq_ele_tipo__in=['MO', 'PN'], tb_eq_ele_id_os_p=id_os)]
-        qs_revisao_lc = TbRevisaoListaCabos.objects.filter(tb_rev_lc_id_os=id_os, tb_rev_lc_destino__in=lista_motores_ids)
-        lista_origens = [celula.tb_rev_lc_origem for celula in qs_revisao_lc]
-        lista_origens = list(set(lista_origens))
-        #lista_origens = sorted(lista_origens, reverse=True)
-        lista_origens.sort()
-        resultado_comparacao = funcao_confere_aplicacoes(id_os, id_area)
-        return JsonResponse({'PAINEIS ORIGEM': lista_origens, 'DIFERENCAS ENCONTRADAS': resultado_comparacao})
-
-
 class ExibeFuncoesDiagramaInterligacao(View):
     def get(self, request):
         OSA1Pro = request.GET['OSA1PRO']
@@ -5554,8 +5538,8 @@ class SaveOrDeleteNotesCardsStandard(View):
 class PainelEquipamento(View):
 
     def get(self, request):
-        sistema_tipo = function_equipamento_dia_inter(request)
-        return JsonResponse({'code_tip': sistema_tipo})
+        dict_info_func = function_equipamento_dia_inter(request)
+        return JsonResponse(dict_info_func)
 
     def post(self, request):
         list_msg_front = function_update_equip_dwg(request)
