@@ -1770,36 +1770,6 @@ class TbGtTalasGroup(models.Model):
         db_table = 'tb_gt_talas_group'
 
 
-class TbRevisaoListaCabos(models.Model):
-    tb_rev_lc_id = models.AutoField(primary_key=True)
-    tb_rev_lc_circuito = models.CharField(max_length=100)
-    tb_rev_lc_potencia = models.CharField(max_length=100, blank=True, null=True)
-    tb_rev_lc_tensao = models.CharField(max_length=100, blank=True, null=True)
-    tb_rev_lc_bobina = models.CharField(max_length=100, blank=True, null=True)
-    tb_rev_lc_classe_isolacao = models.CharField(max_length=100, blank=True, null=True)
-    tb_rev_lc_tipo_isolacao_cabo = models.CharField(max_length=100, blank=True, null=True)
-    tb_rev_lc_formacao = models.CharField(max_length=100, blank=True, null=True)
-    tb_rev_lc_secao = models.CharField(max_length=100, blank=True, null=True)
-    tb_rev_lc_veia = models.CharField(max_length=100, blank=True, null=True)
-    tb_rev_lc_origem = models.CharField(max_length=100)
-    tb_rev_lc_destino = models.CharField(max_length=100)
-    tb_rev_lc_cub_gav_orig = models.CharField(max_length=100, blank=True, null=True)
-    tb_rev_lc_cub_gav_dest = models.CharField(max_length=100, blank=True, null=True)
-    tb_rev_lc_cub_distancia = models.CharField(max_length=100, blank=True, null=True)
-    tb_rev_lc_nome_aba = models.CharField(max_length=100, blank=True, null=True)
-    tb_rev_lc_cub_rota = models.TextField(blank=True, null=True)
-    tb_rev_lc_notas = models.CharField(max_length=100, blank=True, null=True)
-    tb_rev_lc_rev = models.IntegerField()
-    tb_rev_lc_datetime = models.DateTimeField()
-    tb_rev_lc_id_area = models.ForeignKey(TbArea, models.DO_NOTHING, db_column='tb_rev_lc_id_area')
-    tb_rev_lc_id_os = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_rev_lc_id_os')
-
-    class Meta:
-        managed = False
-        db_table = 'tb_revisao_lista_cabos'
-        unique_together = (('tb_rev_lc_id_area', 'tb_rev_lc_id_os', 'tb_rev_lc_circuito', 'tb_rev_lc_origem', 'tb_rev_lc_destino', 'tb_rev_lc_rev'),)
-
-
 class TbRevListaCabos(models.Model):
     tb_rev_lc_id = models.AutoField(primary_key=True)
     tb_rev_lc_id_lig = models.IntegerField()

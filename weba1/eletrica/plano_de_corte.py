@@ -38,6 +38,7 @@ def criar_bobinas_plano_corte(os_num, area):
     lista_cabos = TbListaCabosTags.objcts.filter(
         tb_lc_tags_id_lc__tb_lista_cabos_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=os_obj,
         tb_lc_tags_id_lc__tb_lista_cabos_id_lig__in=AllLigsArea)
+
     if last_rev == primeira_revisao_sem_consolidacao:
         pass
 
