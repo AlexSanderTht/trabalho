@@ -364,6 +364,7 @@ function GetAndVerifyDatasBobinas(){
     let class_isol = $('#class_isol_bobina').val()
     let formacao = document.getElementById('formacao_bobina').selectedOptions[0]
     let secao = $('#secao_bobina').val()
+    let tipo_formacao = $('#tipo_formacao_bobina').val()
     let fabricante = $('#fabricante_bobina').val()
     let comprimento = document.getElementById('comprimento_bobina').value
     let cod_a1 = document.getElementById('coda1_bobina').value
@@ -407,7 +408,7 @@ function GetAndVerifyDatasBobinas(){
             'isol': isol,
             'class_isol': class_isol,
             'formacao': formacao.value,
-            'tipo_formacao': formacao.title,
+            'tipo_formacao': tipo_formacao,
             'secao': secao,
             'fabricante': fabricante,
             'cod_a1': cod_a1,
