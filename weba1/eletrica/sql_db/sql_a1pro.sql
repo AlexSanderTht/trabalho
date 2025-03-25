@@ -1654,6 +1654,22 @@ CREATE TABLE IF NOT EXISTS tb_din_info_bornes(
 
 );
 
+CREATE TABLE IF NOT EXISTS tb_dados_documentos_plano_de_corte(
+
+    tb_ddpc_id int not null auto_increment,
+    tb_ddpc_id_area INT NOT NULL,
+    tb_ddpc_n_doc_a1 VARCHAR(200) NOT NULL,
+    tb_ddpc_n_doc_cliente VARCHAR(200),
+    tb_ddpc_n_rev_a1 varchar(10),
+    tb_ddpc_n_rev_cliente varchar(10),
+    tb_ddpc_path_capa text,
+    tb_ddpc_path_templates text,
+    primary key(tb_ddpc_id),
+    foreign key(tb_ddpc_id_area) references tb_area(tb_area_id),
+    unique key(tb_ddpc_id_area)
+);
+
+
 
 
 

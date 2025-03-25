@@ -146,6 +146,9 @@ urlpatterns = [
     path('gerar_tipicos/TemplateListaMaterialCapa/', TemplateListaMaterialCapa.as_view(), name='TemplateListaMaterialCapa'),
     path('gerar_tipicos/TemplateListaMaterialTemp/', TemplateListaMaterialTemp.as_view(), name='TemplateListaMaterialTemp'),
     path('gerar_tipicos/TemplateListaCabosAbas/', TemplateListaCabosAbas.as_view(), name='TemplateListaCabosAbas'),
+
+    path('gerar_tipicos/TemplatePlanoDeCorteAbas/', TemplatePlanoDeCorteAbas.as_view(), name='TemplatePlanoDeCorteAbas'),
+
     path('gerar_tipicos/TemplateListaMaterialTempAbas/', TemplateListaMaterialTempAbas.as_view(), name='TemplateListaMaterialTempAbas'),
     path('a1pro/download_template_a1pro/', TemplateFunc.as_view(), name='TemplateFunc'),
     path('a1pro/import_export_a1pro/', ImportExportFuncao.as_view(), name='ImportExport'),
@@ -294,6 +297,9 @@ urlpatterns = [
     path('a1pro/DeleteAcessorioOs/', DeleteAcessorioOs.as_view(), name='DeleteAcessorioOs'),
     path('a1pro/DadosDocumentosListaCabos/', DadosDocumentosListaCabos.as_view(), name='DadosDocumentosListaCabos'),
     path('a1pro/DadosDocumentosListaMaterial/', DadosDocumentosListaMaterial.as_view(), name='DadosDocumentosListaMaterial'),
+
+    path('a1pro/DadosDocumentosPlanoDeCorte/', DadosDocumentosPlanoDeCorte.as_view(), name='DadosDocumentosPlanoDeCorte'),
+
     path('a1pro/GerarDiagramaInterligacao/PainelEquipamento/', PainelEquipamento.as_view(), name='PainelEquipamento'),
     path('a1pro/PainelEquipamento/', PainelEquipamento.as_view(), name='PainelEquipamento'),
     path('a1pro/DeleteEquipOs/', DeleteEquipOs.as_view(), name='DeleteEquipOs'),
