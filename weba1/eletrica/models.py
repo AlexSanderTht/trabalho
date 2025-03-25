@@ -2064,3 +2064,16 @@ class TbDinInfoBornes(models.Model):
         managed = False
         db_table = 'tb_din_info_bornes'
 
+class TbDadosDocumentosPlanoDeCorte(models.Model):
+    tb_ddpc_id = models.AutoField(primary_key=True)
+    tb_ddpc_id_area = models.OneToOneField(TbArea, models.DO_NOTHING, db_column='tb_ddpc_id_area')
+    tb_ddpc_n_doc_a1 = models.CharField(max_length=200)
+    tb_ddpc_n_doc_cliente = models.CharField(max_length=200, blank=True, null=True)
+    tb_ddpc_n_rev_a1 = models.CharField(max_length=10, blank=True, null=True)
+    tb_ddpc_n_rev_cliente = models.CharField(max_length=10, blank=True, null=True)
+    tb_ddpc_path_capa = models.TextField(blank=True, null=True)
+    tb_ddpc_path_templates = models.TextField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_dados_documentos_plano_de_corte'

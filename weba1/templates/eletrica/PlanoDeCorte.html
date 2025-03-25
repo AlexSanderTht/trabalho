@@ -25,7 +25,8 @@
 {% endblock %}
 
 {% block main %}
-<link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>,
+<link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
+<script src="{% static 'js/documentacao/documentacao.js' %}"></script>
 <div class="text-justify border-bottom m-3">
     <button class="btn btn-primary btn-warning position-absolute" onclick="window.history.go(-1)">Voltar</button>
 </div>
@@ -116,7 +117,8 @@
         <div class="col-sm-12 col-md-10 col-xl-12 bordas py-3 bg-white border shadow">
             <nav>
                 <div class="nav nav-tabs" id="nav-tab" role="tablist">
-                    <a class="nav-item nav-link active" id="nav-home-tab" data-toggle="tab" href="#nav-home" role="tab" aria-controls="nav-home" aria-selected="true"><i class="fa-solid fa-list-check pr-3"></i>Gerenciamento</a>
+                    <a class="nav-item nav-link active" id="nav-home-tab" data-toggle="tab" href="#nav-home" role="tab" aria-controls="nav-home" aria-selected="false"><i class="fa-solid fa-list-check pr-3"></i>Gerenciamento</a>
+                    <a class="nav-item nav-link" id="nav-dados-docs-tab" data-toggle="tab" href="#nav-tab-dados-docs" role="tab" aria-controls="nav-tab-dados-docs" aria-selected="false"><i class="fa-solid fa-layer-group pr-2"></i>Dados documentos</a>
                 </div>
             </nav>
 
@@ -455,6 +457,88 @@
                             </div>
                         </div>
                     </form>
+                </div>
+
+                <div class="tab-pane fade" id="nav-tab-dados-docs" role="tabpanel" aria-labelledby="nav-dados-docs-tab">
+                    <div class="modal-dialog modal-lg" role="document">
+                        <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="exampleModalLabel">Dados do Documento</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"></button>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-3 text-right p-0">
+                                <label for="n_doc_dados_doc_a1_lista_cabos">N° Documento A1:</label>
+                            </div>
+                            <div class="col-8">
+                                <input type="text" class="form-control" id="n_doc_dados_doc_a1_lista_cabos">
+                            </div>
+                        </div>
+                        <div class="row mt-1">
+                            <div class="col-3 text-right p-0">
+                                <label for="n_doc_dados_doc_cliente_lista_cabos">N° Documento Cliente:</label>
+                            </div>
+                            <div class="col-8">
+                                <input type="text" class="form-control" id="n_doc_dados_doc_cliente_lista_cabos">
+                            </div>
+                        </div>
+                        <div class="row mt-1">
+                            <div class="col-3 text-right p-0">
+                                <label for="n_rev_dados_doc_a1_lista_cabos">Rev. A1:</label>
+                            </div>
+                            <div class="col-3">
+                                <input type="number" class="form-control" id="n_rev_dados_doc_a1_lista_cabos">
+                            </div>
+                        </div>
+                        <div class="row mt-1">
+                            <div class="col-3 text-right p-0">
+                                <label for="n_rev_dados_doc_cliente_lista_cabos">Rev. Cliente:</label>
+                            </div>
+                            <div class="col-3">
+                                <input type="number" class="form-control" id="n_rev_dados_doc_cliente_lista_cabos">
+                            </div>
+                        </div>
+                        <div class="row mt-1">
+                            <div class="col-3 text-right p-0">
+                                <label for="file_dados_doc_lista_cabos_capa">Capa:</label>
+                            </div>
+                            <div class="col-7">
+                                <input class="form-control form-control-lg" id="file_dados_doc_lista_cabos_capa" type="file" accept=".xlsx">
+                                <!-- File Status -->
+                                <small id="status_capa" class="text-muted">Sem Arquivos.</small>
+                            </div>
+                        </div>
+                        <div class="row mt-1">
+                            <div class="col-3 text-right p-0">
+                                <label for="file_dados_doc_lista_cabos_template">Template:</label>
+                            </div>
+                            <div class="col-8">
+                                <input class="form-control form-control-lg" id="file_dados_doc_lista_cabos_template" type="file" accept=".xlsx">
+                                <!-- File Status -->
+                                <small id="status_template" class="text-muted">Sem Arquivos.</small>
+                            </div>
+                        </div>
+                        <br>
+                        <br>
+
+                        <div class="modal-footer">
+                            <div class="d-flex">
+                                <button type="button" class="btn btn-success" onclick="window.open('/app/eletrica/gerar_tipicos/TemplateListaMaterialCapa', '_self')">
+                                    <i class="fa-solid fa-download pr-2"></i>Capa
+                                </button>
+                            </div>
+                            <div class="d-flex">
+                                <button type="button" class="btn btn-success" onclick="window.open('/app/eletrica/gerar_tipicos/TemplatePlanoDeCorteAbas', '_self')">
+                                    <i class="fa-solid fa-download pr-2"></i>Esqueci o nome q vinha aqui
+                                </button>
+                            </div>
+                            <button type="button" class="btn btn-warning" onclick="validateAndSendDadosDocPlanoCorte()">Salvar</button>
+                            <button type="button" class="btn btn-warning" onclick="$('#modal_dados_documento_gerar_cabos').modal('hide');">Fechar</button>
+                        </div>
+                        </div>
+                    </div>
+                </div>
                 </div>
             </div>
         </div>
@@ -1469,6 +1553,97 @@
         }
         toastr[tipo](message)
     }
+
+
+    // ---------------------------- ABA DADOS DOCUMENTOS -------------------------------------------------------------//
+
+    function validateAndSendDadosDocPlanoCorte() {
+        debugger;
+        // Get the input fields
+        const nDocA1 = document.getElementById("n_doc_dados_doc_a1_lista_cabos").value.trim();
+        const nDocCliente = document.getElementById("n_doc_dados_doc_cliente_lista_cabos").value.trim();
+        const nRevA1 = document.getElementById("n_rev_dados_doc_a1_lista_cabos").value.trim();
+        const nRevCliente = document.getElementById("n_rev_dados_doc_cliente_lista_cabos").value.trim();
+        const capaFile = document.getElementById("file_dados_doc_lista_cabos_capa").files.length;
+        const templateFile = document.getElementById("file_dados_doc_lista_cabos_template").files.length;
+
+        // Flag to track validation
+        let isValid = true;
+
+        // Clear previous error messages
+        document.querySelectorAll(".input-error").forEach(element => {
+            element.classList.remove("input-error");
+        });
+
+        // Validate inputs
+        if (!nDocA1) {
+            document.getElementById("n_doc_dados_doc_a1_lista_cabos").classList.add("input-error");
+            isValid = false;
+        }
+
+        // If all fields are valid, send data to the backend
+        if (isValid) {
+            SendDadosDocPlanoCorte(); // Call your existing function to send the data
+        } else {
+            swalAlert_DOC_without_reload('Warning', 'Por favor, campos estão faltando', 'warning', false)
+            alert("Por favor, campos estão faltando.");
+        }
+    }
+
+    function SendDadosDocPlanoCorte() {
+        const formData = new FormData();
+        const csrf = document.getElementsByName("csrfmiddlewaretoken")[0].value
+        // Collect inputs
+        const nDocA1 = document.getElementById("n_doc_dados_doc_a1_lista_cabos").value.trim();
+        const nDocCliente = document.getElementById("n_doc_dados_doc_cliente_lista_cabos").value.trim();
+        const nRevA1 = document.getElementById("n_rev_dados_doc_a1_lista_cabos").value.trim();
+        const nRevCliente = document.getElementById("n_rev_dados_doc_cliente_lista_cabos").value.trim();
+        let capaFile
+        let templateFile
+        if (document.getElementById("file_dados_doc_lista_cabos_capa").files){
+            capaFile =  document.getElementById("file_dados_doc_lista_cabos_capa").files[0];
+        }else{
+            capaFile = []
+        }
+        if(document.getElementById("file_dados_doc_lista_cabos_template").files){
+            templateFile = document.getElementById("file_dados_doc_lista_cabos_template").files[0]
+        }else{
+            templateFile = []
+        }
+
+        // Add inputs to FormData
+        formData.append("n_doc_a1", nDocA1);
+        formData.append("n_doc_cliente", nDocCliente);
+        formData.append("n_rev_a1", nRevA1);
+        formData.append("n_rev_cliente", nRevCliente);
+        formData.append("capa_file", capaFile);
+        formData.append("template_file", templateFile);
+
+        // Send AJAX POST request
+        fetch("/app/eletrica/a1pro/DadosDocumentosPlanoDeCorte/", {
+            method: "POST",
+            body: formData,
+            headers: {
+                "X-CSRFToken": csrf, // Include CSRF token
+            },
+        }).then((response) => {
+                if (response.ok) {
+                    return response.json();
+                } else {
+                    throw new Error("Failed to save data.");
+                }
+            })
+            .then((data) => {
+                swalAlert_DOC('Sucesso', 'Dados do documento salvo com sucesso.', 'success', false)
+                // alert("Data saved successfully!");
+                // Optionally refresh or clear the form
+            })
+            .catch((error) => {
+                swalAlert_DOC_without_reload('Error', 'Dados do documento salvo com sucesso.', 'error', false)
+                // alert("Error: " + error.message);
+            });
+    }
+
 
 </script>
 {% endblock %}

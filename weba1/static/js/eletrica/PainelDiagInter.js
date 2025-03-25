@@ -253,34 +253,40 @@ function DeleteAcessorioOs(btn_del, name_os, name_std){
 
 
 /* ------------------------------------------------ ABA EQUIPAMENTO ------------------------------------------------- */
-function IndicaSistemaFuncaoOs(id_pk, aba){
+function IndicaSistemaFuncaoOs(id_pk, aba) {
     debugger;
-    const painelSelecionado = '';
+    const k = 3; // Define o número de linhas a serem adicionadas
     $.ajax({
         type: "GET",
-        data: {'ID_FUNCAO_GERAL': id_pk, 'aba': aba},
+        data: { 'ID_FUNCAO_GERAL': id_pk, 'aba': aba },
         dataType: "json",
         url: "/app/eletrica/a1pro/PainelEquipamento/",
-        /*headers:{'X-CSRFToken': csrf},*/
-        success: function(data){
-        debugger;
-            if (aba === 'equip'){
+        success: function (data) {
+            debugger;
+            if (aba === 'equip') {
                 document.getElementById('code_tipico').value = data["sistema"];
             }
-            if (aba === 'borne'){
+            if (aba === 'borne') {
                 document.getElementById('sistema').value = data["sistema"];
                 document.getElementById('tipo-funcao').value = data["tipo_funcao"];
                 document.getElementById('formacao-cabo').value = data["tipo_formacao"];
 
                 let tbody = document.querySelector("table tbody");
-                let newRow = document.createElement("tr");
-                newRow.innerHTML = `
-                    <td class="border"><input type="text" class="form-control"></td>
-                    <td class="border"><input type="text" class="form-control"></td>
-                    <td class="border"><input type="text" class="form-control"></td>
-                    <td class="border"><input type="text" class="form-control"></td>
+
+                // Limpa todas as linhas existentes antes de adicionar novas
+                tbody.innerHTML = '';
+
+                // Adiciona `k` novas linhas
+                for (let i = 0; i < k; i++) {
+                    let newRow = document.createElement("tr");
+                    newRow.innerHTML = `
+                        <td class="border"><input type="text" class="form-control"></td>
+                        <td class="border"><input type="text" class="form-control"></td>
+                        <td class="border"><input type="text" class="form-control"></td>
+                        <td class="border"><input type="text" class="form-control"></td>
                     `;
-                tbody.appendChild(newRow);
+                    tbody.appendChild(newRow);
+                }
             }
 
 
@@ -290,8 +296,11 @@ function IndicaSistemaFuncaoOs(id_pk, aba){
 
 
         }
-    })
+    });
 }
+
+
+
 function UpdateAndSendDwgEquip(){
 
         debugger;
