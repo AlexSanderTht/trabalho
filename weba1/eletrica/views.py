@@ -4550,8 +4550,8 @@ class PlanoDeCorteRender(View):
     def get(self, request):
         area = request.COOKIES['Area']
         os_num = request.COOKIES['OS']
-        gerar_plano_cortes(os_num, area, {}, debug=True)
-        bobinas = TbBobinas.objects.all()
+        # gerar_plano_cortes(os_num, area, {}, debug=True)
+        # bobinas = TbBobinas.objects.all()
 
         # # Busca a area e verifica se a TAG existe
         # tb_area = TbArea.objects.filter(tb_area_nome=area, tb_area_id_os_p__tb_os_p_num=os_num)
@@ -4714,7 +4714,9 @@ class PlanoDeCorteRender(View):
                 tb_area = TbArea.objects.filter(tb_area_nome=area, tb_area_id_os_p__tb_os_p_num=Os)
                 obj_area_plan = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area[0].pk)
                 obj_area_plan.delete()
-            task = cadastro_de_bobinas_plano_de_corte.delay(Os, area, dict_request)
+            task = gerar_plano_cortes.delay(Os, area, {})
+            #task = gerar_plano_cortes(Os, area, {}, debug=True)
+            #task = cadastro_de_bobinas_plano_de_corte.delay(Os, area, dict_request)
             #task = cadastro_de_bobinas_plano_de_corte(Os, area, dict_request, debug=True)
             save_task_user_id(task)
             return JsonResponse({'task_id': task.id, 'status': True, 'mensage': 'OK'})
