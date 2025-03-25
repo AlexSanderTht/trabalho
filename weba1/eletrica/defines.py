@@ -477,7 +477,7 @@ dir_template_rotas_padrao_e3d = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]
 dir_template_tipicos_abas = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'template_lista_materiais_abas.xlsx')
 dir_template_lista_cabos_abas = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'novo_template_lc_abas.xlsx')
 dir_template_capa = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'capa.xlsx')
-
+dir_template_plano_de_corte = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'template_plano_de_corte.xlsx')
 key_cod_a1_in_sheet_status = key_coda1_estrutura_df
 ket_status_in_sheet_status = 'STATUS'
 
@@ -547,7 +547,7 @@ dir_template_empty_file = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'te
 dir_template_eletrica = r'C:\A1Fer\htdocs\Templates_Eletricas'
 dir_dados_documentos_lista_cabos = dir_template_eletrica + r'\dados_documentos_lista_cabos'
 dir_dados_documentos_lista_material = dir_template_eletrica + r'\dados_documentos_lista_material'
-
+dir_dados_documentos_plano_de_corte = dir_template_eletrica + r'\dados_documentos_plano_de_cortes'
 # LISTA CABOS PDMS
 key_circuito_export_lc_pdms = key_circuito_export_lc
 key_tipo_export_lc_pdms = key_tipo_export_lc

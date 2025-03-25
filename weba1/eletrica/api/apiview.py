@@ -147,6 +147,7 @@ class ManipulingFunc(APIView):
         Método de requisição delete exclui o acessorio do banco
         """
         funcao = self.get_object(pk)
+        # aqui dará pau se for criado um novo tipo de cabo e depois tentar excluir a funcao que usa esse tipo de cabo!!!!!!!!!! verificar um dia.
         funcao.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
