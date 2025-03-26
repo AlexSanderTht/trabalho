@@ -2880,7 +2880,8 @@ class ControleTipicosDerivacao(View):
         dict_request = json.loads(request.POST.get('dict_request'))
         QsetOs = TbOsProjeto.objects.get(tb_os_p_num=dict_request['OSA1PRO'])
         try:
-            adaptacao_rev_lista_cabos(dict_request['OSA1PRO'])
+            # adaptacao_rev_lista_cabos(dict_request['OSA1PRO'])
+            ...
         except:
             return JsonResponse({'status': 'error', 'message': 'Favor consolidar lista de cabos de todas as áreas!'})
         os_id = QsetOs.pk
