@@ -4867,25 +4867,22 @@ def salva_codigos_acessorio_a1mat(ctrl, os_num, id_acesorio, cod_acessorio):
 
 
 def salva_codigos_terra_neutro_a1mat(ctrl, num_os, terra, neutro):
-    obj_cabo = TbImportacaoCabos.objects.filter(tb_imp_cabos_id_os=num_os,
-                                                tb_imp_cabos_cod_terra=terra,
-                                                tb_imp_cabos_cod_neutro=neutro)
+    obj_cabo = TbImportacaoCabos.objects.filter(tb_imp_cabos_id_os=num_os)
     if obj_cabo.exists():
-        obj = obj_cabo[0]
-        obj.tb_imp_cabos_id_os = num_os
-        obj.tb_imp_cabos_cod_terra = terra
-        obj.tb_imp_cabos_cod_neutro = neutro
-        obj.save()
-        if ctrl == 0:
-            return {'success': 'Códigos atualizados'}
+
+        for i in obj_cabo:
+            i.delete()
+
+        mensagem = {'success': 'Códigos atualizados'}
     else:
-        obj = TbImportacaoCabos(
-            tb_imp_cabos_id_os=num_os,
-            tb_imp_cabos_cod_terra=terra,
-            tb_imp_cabos_cod_neutro=neutro)
-        obj.save()
-        if ctrl == 0:
-            return {'success': 'Códigos cadastrados'}
+        mensagem = {'success': 'Códigos cadastrados'}
+
+    obj = TbImportacaoCabos(
+        tb_imp_cabos_id_os=num_os,
+        tb_imp_cabos_cod_terra=terra,
+        tb_imp_cabos_cod_neutro=neutro)
+    obj.save()
+    return mensagem
 
 
 def salva_codigos_terminais_tipo_curto_e_longo_a1mat(os_num, dados):
