@@ -131,7 +131,9 @@ pip install -r requirements.txt
 
 * Copiar o conteúdo da pasta ``` nao copiar -  pasta de bat``` no mesmo nível do diretório `htdocs`.
 
-* Setar as variáveis de ambiente `A1_HUB_BLOCK_ROBODOC`, `A1_HUB_DEBUG_EMAIL`, `A1_HUB_ENV`, `A1_HUB_HOST`, `A1_SECRET_KEY` e `ALLOWED_HOSTS`.
+* Setar as variáveis de ambiente `A1_HUB_BLOCK_ROBODOC`, `A1_HUB_ROBODOC_MAX_REQUEST`, `A1_HUB_DEBUG_EMAIL`, `A1_HUB_ENV`, `A1_HUB_HOST`, `A1_SECRET_KEY` e `ALLOWED_HOSTS`.
+
+* Criar pasta `logs` dentro de `C:\A1Fer\htdocs\a1ferramentas\weba1\`
 
 * Para rodar o servidor, no diretório `C:\A1Fer\htdocs\a1ferramentas\weba1\` com a venv ativada execute o comando `python manage.py runserver`.
 

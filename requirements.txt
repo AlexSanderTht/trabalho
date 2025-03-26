@@ -68,4 +68,4 @@ matplotlib==3.6.3
 django-threadlocals==0.10
 opencv-python==4.10.0.84
 pypdfium2==4.30.0
-aioredis
+aioredis==2.0.1

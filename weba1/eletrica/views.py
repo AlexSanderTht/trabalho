@@ -2089,6 +2089,12 @@ class TemplateListaCabosAbas(View):
         return FileResponse(open(dir_template_lista_cabos_abas, 'rb'), content_type='application/xlsx')
 
 
+class TemplatePlanoDeCorteAbas(View):
+
+    def get(self, request):
+        return FileResponse(open(dir_template_plano_de_corte, 'rb'), content_type='application/xlsx')
+
+
 class TemplateListaMaterialTempAbas(View):
 
     def get(self, request):
@@ -4550,8 +4556,8 @@ class PlanoDeCorteRender(View):
     def get(self, request):
         area = request.COOKIES['Area']
         os_num = request.COOKIES['OS']
-        gerar_plano_cortes(os_num, area, {}, debug=True)
-        bobinas = TbBobinas.objects.all()
+        # gerar_plano_cortes(os_num, area, {}, debug=True)
+        # bobinas = TbBobinas.objects.all()
 
         # # Busca a area e verifica se a TAG existe
         # tb_area = TbArea.objects.filter(tb_area_nome=area, tb_area_id_os_p__tb_os_p_num=os_num)
@@ -4714,7 +4720,9 @@ class PlanoDeCorteRender(View):
                 tb_area = TbArea.objects.filter(tb_area_nome=area, tb_area_id_os_p__tb_os_p_num=Os)
                 obj_area_plan = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area[0].pk)
                 obj_area_plan.delete()
-            task = cadastro_de_bobinas_plano_de_corte.delay(Os, area, dict_request)
+            task = gerar_plano_cortes.delay(Os, area, {})
+            #task = gerar_plano_cortes(Os, area, {}, debug=True)
+            #task = cadastro_de_bobinas_plano_de_corte.delay(Os, area, dict_request)
             #task = cadastro_de_bobinas_plano_de_corte(Os, area, dict_request, debug=True)
             save_task_user_id(task)
             return JsonResponse({'task_id': task.id, 'status': True, 'mensage': 'OK'})
@@ -5847,3 +5855,50 @@ class GavReserve(View):
 
 
 
+class DadosDocumentosPlanoDeCorte(View):
+
+    def post(self, request):
+        n_doc_a1 = request.POST.get("n_doc_a1")
+        n_doc_cliente = request.POST.get("n_doc_cliente")
+        n_rev_a1 = request.POST.get("n_rev_a1")
+        n_rev_cliente = request.POST.get("n_rev_cliente")
+        capa_file = upload(request.FILES.get("capa_file"))
+        template_file = upload(request.FILES.get("template_file"))
+        osNum = request.COOKIES['OS']
+        Area = request.COOKIES['Area']
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=osNum)
+        ObjArea = TbArea.objects.get(tb_area_nome=Area, tb_area_id_os_p=ObjOs)
+        path_file_capa = None
+        path_file_template = None
+        if capa_file:
+            dir_templates_capa = dir_dados_documentos_plano_de_corte + rf'\{osNum}\template'
+            path_file_capa = create_or_update_file(capa_file, dir_templates_capa)
+        if template_file:
+            dir_templates = dir_dados_documentos_plano_de_corte + rf'\{osNum}\capa'
+            path_file_template = create_or_update_file(template_file, dir_templates)
+
+        obj_doc_info = TbDadosDocumentosPlanoDeCorte.objects.filter(tb_ddpc_id_area=ObjArea)
+        if obj_doc_info.exists():
+
+            obj_doc_info = obj_doc_info.first()
+            obj_doc_info.tb_ddpc_n_doc_a1 = n_doc_a1
+            obj_doc_info.tb_ddpc_n_doc_cliente = n_doc_cliente
+            obj_doc_info.tb_ddpc_n_rev_a1 = n_rev_a1
+            obj_doc_info.tb_ddpc_n_rev_cliente = n_rev_cliente
+            obj_doc_info.tb_ddpc_path_capa = path_file_capa
+            obj_doc_info.tb_ddpc_path_templates = path_file_template
+            obj_doc_info.save()
+        else:
+            # Save data to the database
+            obj_doc_info = TbDadosDocumentosPlanoDeCorte.objects.create(
+                tb_ddpc_n_doc_a1=n_doc_a1,
+                tb_ddpc_id_area=ObjArea,
+                tb_ddpc_n_doc_cliente=n_doc_cliente,
+                tb_ddpc_n_rev_a1=n_rev_a1,
+                tb_ddpc_n_rev_cliente=n_rev_cliente,
+                tb_ddpc_path_capa=path_file_capa,
+                tb_ddpc_path_templates=path_file_template,
+            )
+            obj_doc_info.save()
+
+        return JsonResponse({"message": "Data saved successfully!"}, status=200)

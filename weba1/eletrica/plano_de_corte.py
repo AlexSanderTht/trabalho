@@ -20,9 +20,14 @@ from collections import Counter
 
 @shared_task(bind=True, name='eletrica.plano_de_cortes.gerar_plano_cortes')
 def gerar_plano_cortes(self, os_num, area, dict_request, debug=False):
+    # Cria o celery recorder
+    if not debug:
+        progress = ProgressRecorder(gerar_plano_cortes)
+        progress.set_progress(1, 5, 'Verificando requisitos de geração...')
+        sleep(1)
     error, dict_error = verificador_plano_cortes(os_num, area)
     if error:
-        return False, dict_error
+        return dict_error
     else:
         criar_bobinas_plano_corte(os_num, area)
 
@@ -879,7 +884,7 @@ def find_code_a1mat_registered(Os, obj_list_cabos: TbListaCabosTags, obj_tag, ty
                         continue
                 return code
             else:
-                for cabos_alim in TbImportacaoAcessorios.objects.filter(tb_imp_acess_id_os=sig_os):
+                for cabos_alim in TbImportacaoAcessorios.objects.filter(tb_imp_acess_id_os=acess_os):
 
                     # Caso a alimentação exista filtra a coluna para obter o valor
                     if cabos_alim:

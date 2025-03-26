@@ -3647,17 +3647,19 @@ def fill_formacao_in_lc_tags(AllLigs):
                 if search_lista_cabos:
                     ObjLc = search_lista_cabos[first_element_queryset]
                     if ObjLc.tb_lista_cabos_polaridade != 'UNIPOLAR':
-                        ObjConfigCC = TbConfigCalcCabosBt.objects.get(tb_c_cc_bt_id_func_os=ObjLig.tb_lig_id_fos)
-                        if ObjConfigCC.tb_c_cc_bt_uni_impares:
-                            tags_in_lc = TbListaCabosTags.objects.filter(tb_lc_tags_id_lc=ObjLc)
-                            if len(tags_in_lc) > 1:
-                                for index, ObjLcTag in enumerate(tags_in_lc):
-                                    index = index + 1
-                                    mod_2 = index % 2
-                                    if ObjLcTag.tb_lc_tags_form_cabo == '1 x 4' or ObjLcTag.tb_lc_tags_form_cabo == '1 x 5':
-                                        field_value_to_form = 'tb_c_cc_bt_uni_impares' if mod_2 != 0 else 'tb_c_cc_bt_uni_pares'
-                                        ObjLcTag.tb_lc_tags_form_cabo = convert_upper_to_lower_formacao(ObjConfigCC.__dict__[field_value_to_form])
-                                    ObjLcTag.save()
+                        ObjConfigCC = TbConfigCalcCabosBt.objects.filter(tb_c_cc_bt_id_func_os=ObjLig.tb_lig_id_fos)
+                        if ObjConfigCC.exists():
+                            ObjConfigCC = ObjConfigCC.first()
+                            if ObjConfigCC.tb_c_cc_bt_uni_impares:
+                                tags_in_lc = TbListaCabosTags.objects.filter(tb_lc_tags_id_lc=ObjLc)
+                                if len(tags_in_lc) > 1:
+                                    for index, ObjLcTag in enumerate(tags_in_lc):
+                                        index = index + 1
+                                        mod_2 = index % 2
+                                        if ObjLcTag.tb_lc_tags_form_cabo == '1 x 4' or ObjLcTag.tb_lc_tags_form_cabo == '1 x 5':
+                                            field_value_to_form = 'tb_c_cc_bt_uni_impares' if mod_2 != 0 else 'tb_c_cc_bt_uni_pares'
+                                            ObjLcTag.tb_lc_tags_form_cabo = convert_upper_to_lower_formacao(ObjConfigCC.__dict__[field_value_to_form])
+                                        ObjLcTag.save()
 
 
 def convert_upper_to_lower_formacao(formacao):
@@ -4865,25 +4867,22 @@ def salva_codigos_acessorio_a1mat(ctrl, os_num, id_acesorio, cod_acessorio):
 
 
 def salva_codigos_terra_neutro_a1mat(ctrl, num_os, terra, neutro):
-    obj_cabo = TbImportacaoCabos.objects.filter(tb_imp_cabos_id_os=num_os,
-                                                tb_imp_cabos_cod_terra=terra,
-                                                tb_imp_cabos_cod_neutro=neutro)
+    obj_cabo = TbImportacaoCabos.objects.filter(tb_imp_cabos_id_os=num_os)
     if obj_cabo.exists():
-        obj = obj_cabo[0]
-        obj.tb_imp_cabos_id_os = num_os
-        obj.tb_imp_cabos_cod_terra = terra
-        obj.tb_imp_cabos_cod_neutro = neutro
-        obj.save()
-        if ctrl == 0:
-            return {'success': 'Códigos atualizados'}
+
+        for i in obj_cabo:
+            i.delete()
+
+        mensagem = {'success': 'Códigos atualizados'}
     else:
-        obj = TbImportacaoCabos(
-            tb_imp_cabos_id_os=num_os,
-            tb_imp_cabos_cod_terra=terra,
-            tb_imp_cabos_cod_neutro=neutro)
-        obj.save()
-        if ctrl == 0:
-            return {'success': 'Códigos cadastrados'}
+        mensagem = {'success': 'Códigos cadastrados'}
+
+    obj = TbImportacaoCabos(
+        tb_imp_cabos_id_os=num_os,
+        tb_imp_cabos_cod_terra=terra,
+        tb_imp_cabos_cod_neutro=neutro)
+    obj.save()
+    return mensagem
 
 
 def salva_codigos_terminais_tipo_curto_e_longo_a1mat(os_num, dados):

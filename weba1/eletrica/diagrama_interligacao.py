@@ -1853,6 +1853,9 @@ def function_equipamento_dia_inter(request_equipamento_os):
             id_list_rev_lista_cabos = [celula.pk for celula in TbListaCabos.objects.filter(tb_lista_cabos_id_lig__in=id_list_ligacao)]
             form_list_tags_form_cabo = " ".join(set([f'({celula.tb_lc_tags_form_cabo})' for celula in TbListaCabosTags.objects.filter(tb_lc_tags_id_lc__in=id_list_rev_lista_cabos)]))
             dict_info_func.update({'tipo_funcao': tipo_funcao, 'tipo_formacao': form_list_tags_form_cabo})
+            num_borne = len([num for num in TbListaCabosTags.objects.filter(tb_lc_tags_id_lc__in=id_list_rev_lista_cabos)])
+
+
         except Exception as e:
             print(e)
     return dict_info_func
