@@ -147,7 +147,7 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
     if not debug:
         progress = ProgressRecorder(percorre_dwg)
         progress.set_progress(1, 4, 'Abrindo AutoCAD ')
-    acad_obj = CadControl()
+    acad_obj = CadControl(ver_cad_2008)
     all_datas = {}
     multiplicador_quant = []  # Lista com os valores de QUANT para pegar o multiplicador
     lista_df = []  # Lista com os DataFrames
