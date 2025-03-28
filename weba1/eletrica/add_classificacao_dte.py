@@ -4892,6 +4892,10 @@ def funcao_gerar_indice(diretorio='U:\\GERAR FOLHA INDICE\\DETALHES TIPICOS', ar
 
 
 def adaptacao_rev_lista_cabos(osnum):
+    """
+    POR FAVOR, APÓS ENTENDER O QUE USA ESSA FUNÇÃO EXCLUIR, TEM QUE MORRER, SEM EXCEÇÃO ! SOMENTE A CONSOLIDAÇÃO QUE MEXE
+    NOS VALORES DE REVLISTACABOS, NÃO MEXER EM NADA ATÉ ENTENDER O CONCEITO DE ENCAPSULAMENTO
+    """
     os_id = TbOsProjeto.objects.get(tb_os_p_num=osnum).pk
     lista_areas = [celula.pk for celula in TbArea.objects.filter(tb_area_id_os_p=os_id)]
     revisao = 0

@@ -1,12 +1,4 @@
-import pandas as pd
-
-dados = [
-    ["Ana", 25, "São Paulo"],
-    ["Bruno", 30, "Rio de Janeiro"],
-    ["Carlos", 35, "Belo Horizonte"]
-]
-
-colunas = ["tes", "Idade", "Cidade"]
-
-df = pd.DataFrame(dados, columns=colunas)
-print(df)
+a = [1, 4, 2]
+b = [4, 1, 2]
+print(set(a) == set(b))
+print( a is b)

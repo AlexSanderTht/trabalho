@@ -2880,7 +2880,8 @@ class ControleTipicosDerivacao(View):
         dict_request = json.loads(request.POST.get('dict_request'))
         QsetOs = TbOsProjeto.objects.get(tb_os_p_num=dict_request['OSA1PRO'])
         try:
-            adaptacao_rev_lista_cabos(dict_request['OSA1PRO'])
+            # adaptacao_rev_lista_cabos(dict_request['OSA1PRO'])
+            ...
         except:
             return JsonResponse({'status': 'error', 'message': 'Favor consolidar lista de cabos de todas as áreas!'})
         os_id = QsetOs.pk
@@ -4720,8 +4721,8 @@ class PlanoDeCorteRender(View):
                 tb_area = TbArea.objects.filter(tb_area_nome=area, tb_area_id_os_p__tb_os_p_num=Os)
                 obj_area_plan = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area[0].pk)
                 obj_area_plan.delete()
-            task = gerar_plano_cortes.delay(Os, area, {})
-            #task = gerar_plano_cortes(Os, area, {}, debug=True)
+            #task = gerar_plano_cortes.delay(Os, area, {})
+            task = gerar_plano_cortes(Os, area, {}, debug=True)
             #task = cadastro_de_bobinas_plano_de_corte.delay(Os, area, dict_request)
             #task = cadastro_de_bobinas_plano_de_corte(Os, area, dict_request, debug=True)
             save_task_user_id(task)
