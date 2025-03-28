@@ -3581,10 +3581,8 @@ def find_polaridade_funcao(ObjLig: TbLigacao, secao):
 
 
 def return_all_ligs_in_area(ObjArea: TbArea, ObjOs: TbOsProjeto):
-    TagsInArea = [ObjEqpSubArea.tb_eq_sub_area_tag for ObjEqpSubArea in
-                  TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area=ObjArea)]
-    AllLigs = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs,
-                                       tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea)
+    TagsInArea = [ObjEqpSubArea.tb_eq_sub_area_tag for ObjEqpSubArea in TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area=ObjArea)]
+    AllLigs = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs, tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea)
     return AllLigs
 
 
