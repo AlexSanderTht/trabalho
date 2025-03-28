@@ -42,8 +42,11 @@ import string
 
 
 class CadControl:
-    def __init__(self):
-        lista_applicatiom = [ver_cad_2016, ver_cad_2012, ver_cad_2023, ver_cad_2024, ver_cad_2021, ver_cad_2008]
+    def __init__(self, ver_cad=None):
+        if not ver_cad:
+            lista_applicatiom = [ver_cad_2008, ver_cad_2016, ver_cad_2012, ver_cad_2023, ver_cad_2024, ver_cad_2021]
+        else:
+            lista_applicatiom = [ver_cad]
         error = True
         break_loop = False
         for i in lista_applicatiom:
@@ -144,7 +147,7 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
     if not debug:
         progress = ProgressRecorder(percorre_dwg)
         progress.set_progress(1, 4, 'Abrindo AutoCAD ')
-    acad_obj = CadControl()
+    acad_obj = CadControl(ver_cad_2008)
     all_datas = {}
     multiplicador_quant = []  # Lista com os valores de QUANT para pegar o multiplicador
     lista_df = []  # Lista com os DataFrames
@@ -233,9 +236,11 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
             acad_obj.close()
 
     for nome_tipico, dict_mat_tipico in dict_principal.items():
+
         list_material = list()
         list_itens = list()
         list_quant = list()
+        print(nome_tipico)
         for nome_material, itens_materiais in dict_principal[nome_tipico].items():
             list_material.append(str(nome_material).split("__")[0])
             list_itens.append(itens_materiais[name_bloco_tipico_item])
