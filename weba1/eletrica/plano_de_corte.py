@@ -516,6 +516,8 @@ def find_size_circuit(tag_cabo, list_obj_cabos_tags):
         list_lista_cabos = [celula.tb_lista_cabos_id_lig.pk for celula in qs_lista_cabos]
         qs_ligacao = TbLigacao.objects.filter(tb_lig_id__in=list_lista_cabos)
         list_ligacao = [celula.pk for celula in qs_ligacao]
+
+        #get_obj_rota_maior_distancia()
         rota_circuito = TbRota.objects.get(tb_rota_id_lig__in=list_ligacao, tb_rota_circuito=replace_all_special_caracteres_for_underscor(tag_cabo)).pk
 
 
