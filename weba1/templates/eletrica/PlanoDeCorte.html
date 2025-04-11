@@ -164,6 +164,11 @@
                                                     <i class="fa-solid fa-circle-check"></i> Gerar Plano
                                                 </button>
                                             </div>
+                                            <div class="w-auto">
+                                                <button type="button" class="btn btn-primary btn-sm rounded-pill py-0 ml-1" onclick="ConsolidarPlanoDeCorte()">
+                                                    <i class="fa-solid fa-circle-check"></i> Consolidar Plano
+                                                </button>
+                                            </div>
                                             {% endif %}
                                         </div><!---------------- Fim Conteiner para salvar ---------------->
 
@@ -633,6 +638,41 @@
     </div><!------------------ Fim Modal Notificação ------------------>
 </div>
 <script>
+    function ConsolidarPlanoDeCorte(){
+        debugger;
+        const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+        $.ajax({
+            type: "POST",
+            url: "/app/eletrica/a1pro/ConsolidarLivres/",
+            headers:{'X-CSRFToken': csrf},
+            dataType: "json",
+
+        });
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // Cria paginação nas TAG's' dos cabos e Drag and Drop
     paginationTagsListCabos()
     createDragAndDrop()
@@ -1301,6 +1341,7 @@
 
     // --------------------- Função envia os dados para função de cadastro no backend ---------------------//
     function SendValuesToRegistration(action) {
+        debugger;
         const csrf = document.getElementsByName("csrfmiddlewaretoken")
         var text_swal = action !== 'update' ? `Deseja gerar o plano de corte?` +
             '<br> ao confirmar a <b>revisão 0</b> será <b>emitida</b>!' : `Deseja realmente <b>atualizar</b> o plano de corte?!`;
@@ -1517,6 +1558,10 @@
         }
     }
 
+
+
+
+
     // --------------------- Alert para notificar usuario ---------------------//
     function swalAlert(titulo, texto, icone_img, btn){
         swal({
@@ -1643,6 +1688,7 @@
                 // alert("Error: " + error.message);
             });
     }
+
 
 
 </script>

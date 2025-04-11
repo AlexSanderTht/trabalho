@@ -67,7 +67,7 @@ from .defines_di import *
 from django.core.files.storage import default_storage
 from django.core.files.base import ContentFile
 from comos_a1pro.export_comos import rotina_exportacao_comos
-
+from .plano_de_corte import func_consolida_livres
 
 def a1pro_list_options(requests):
     """
@@ -2016,8 +2016,8 @@ class ListaMateriaisPeloRevit(View):
         file_template = upload(request.FILES.get('FileTemplate'))
         file_revit = upload(request.FILES.get('FileRevit'))
         dir_dwg = upload(request.FILES.getlist('FilesDWG'))
-        #task = processa_dados_revit(file_revit, file_template, dir_dwg, file_capa, dados_cabecalho, debug=True)
-        task = processa_dados_revit.delay(file_revit, file_template, dir_dwg, file_capa, dados_cabecalho)
+        task = processa_dados_revit(file_revit, file_template, dir_dwg, file_capa, dados_cabecalho, debug=True)
+        #task = processa_dados_revit.delay(file_revit, file_template, dir_dwg, file_capa, dados_cabecalho)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -4551,6 +4551,16 @@ class PlanoDeCorte(View):
                                 else:
                                     return JsonResponse({'success': ""})
 
+class ConsolidarLivres(View):
+
+    def post(self, request):
+        func_consolida_livres(request)
+        print()
+
+
+
+
+
 
 class PlanoDeCorteRender(View):
     @verify_user(tool='A1Pro')
@@ -4697,9 +4707,10 @@ class PlanoDeCorteRender(View):
         #                                                               'ListaDeTags': list_tags,
         #                                                               'LenghtItens': len(list_tags),
         #                                                               'LenghtItensLixeira': len(plan_corte_exclude),
+        #
         #                                                               'BobinasGerais': bobinas})
-
-        return render(request, 'eletrica/PlanoDeCorte.html', context={'PlanoDeCorte': [],
+        list_plano_de_corte = []
+        return render(request, 'eletrica/PlanoDeCorte.html', context={'PlanoDeCorte': list_plano_de_corte,
                                                                       'RevPlanoDeCorte': [],
                                                                       'last_status': '',
                                                                       'ItensLixeira': [],
@@ -4717,15 +4728,16 @@ class PlanoDeCorteRender(View):
         if not list_fabricantes_os.exists():
             return JsonResponse({'task_id': '', 'status': False, 'mensage': 'Não há fabricantes de bobinas cadastrados na OS'})
         else:
-            if dict_request == 'generate':
-                tb_area = TbArea.objects.filter(tb_area_nome=area, tb_area_id_os_p__tb_os_p_num=Os)
-                obj_area_plan = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area[0].pk)
-                obj_area_plan.delete()
+            #if dict_request == 'generate':
+            #    tb_area = TbArea.objects.filter(tb_area_nome=area, tb_area_id_os_p__tb_os_p_num=Os)
+            #    obj_area_plan = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area[0].pk)
+            #    obj_area_plan.delete()
             #task = gerar_plano_cortes.delay(Os, area, {})
             task = gerar_plano_cortes(Os, area, {}, debug=True)
             #task = cadastro_de_bobinas_plano_de_corte.delay(Os, area, dict_request)
             #task = cadastro_de_bobinas_plano_de_corte(Os, area, dict_request, debug=True)
             save_task_user_id(task)
+            print(task)
             return JsonResponse({'task_id': task.id, 'status': True, 'mensage': 'OK'})
 
 
@@ -5422,27 +5434,29 @@ def get_os_area(request):
 class GeraCadernoDiagInter(View):
 
     def post(self, request):
+        try:
+            path_to_save = create_path()
+            id_painel_origem = request.POST.get('id_pk_painel')
+            tag_painel_origem = request.POST.get('tag_painel')
+            ordem_servico = request.COOKIES['OS']
+            area = request.COOKIES['Area']
+            list_checkbox = json.loads(request.POST.get('filter_checkbox'))
+            if tag_painel_origem != '---' and len(list_checkbox) != 0:
 
-        path_to_save = create_path()
-        id_painel_origem = request.POST.get('id_pk_painel')
-        tag_painel_origem = request.POST.get('tag_painel')
-        ordem_servico = request.COOKIES['OS']
-        area = request.COOKIES['Area']
-        list_checkbox = json.loads(request.POST.get('filter_checkbox'))
-        if tag_painel_origem != '---' and len(list_checkbox) != 0:
-            dict_dados_geracao = function_generate_data_din(ordem_servico, area, tag_painel_origem, function_take_cabecalho(ordem_servico, id_painel_origem))
-            dict_dados_geracao_filter = function_filter_destiny(dict_dados_geracao, list_checkbox)
-            if len(dict_dados_geracao) == len(dict_dados_geracao_filter):
-                all_journal = True
+                dict_dados_geracao = function_generate_data_din(ordem_servico, area, tag_painel_origem, function_take_cabecalho(ordem_servico, id_painel_origem))
+                dict_dados_geracao_filter = function_filter_destiny(dict_dados_geracao, list_checkbox)
+                if len(dict_dados_geracao) == len(dict_dados_geracao_filter):
+                    all_journal = True
+                else:
+                    all_journal = False
+                #task = funcao_dwg_diagram_inter(ordem_servico, dict_dados_geracao_filter, path_to_save, all_journal, debug=True)
+                task = funcao_dwg_diagram_inter.delay(ordem_servico, dict_dados_geracao_filter, path_to_save, all_journal)
+                save_task_user_id(task)
+                return JsonResponse({'task_id': task.id})
             else:
-                all_journal = False
-            #task = funcao_dwg_diagram_inter(ordem_servico, dict_dados_geracao_filter, path_to_save, all_journal, debug=True)
-            task = funcao_dwg_diagram_inter.delay(ordem_servico, dict_dados_geracao_filter, path_to_save, all_journal)
-            save_task_user_id(task)
-            return JsonResponse({'task_id': task.id})
-        else:
-           return JsonResponse({'STATUS': 'Escolha um painel de origem.', 'MESSAGE': 'Escolha um painel de origem!'})
-
+               return JsonResponse({'STATUS': 'Escolha um painel de origem.', 'MESSAGE': 'Escolha um painel de origem!'})
+        except Exception as e:
+            print(e)
 class GeraDiagInter(View):
 
     @verify_user(tool='A1Pro')

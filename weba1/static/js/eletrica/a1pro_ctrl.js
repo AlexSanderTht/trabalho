@@ -1373,6 +1373,7 @@ function ScreenControleTipicos(){
 
 
 function ScreenCadastroPlanoDeCorte(){
+    debugger;
     let os_selected = $('#pro-os').val()
     let area_selected = $('#pro-area').val()
     if(os_selected !== 'none' && area_selected !== 'none'){
@@ -1382,6 +1383,7 @@ function ScreenCadastroPlanoDeCorte(){
             dataType: 'json',
             data: {},
             success: function (data){
+                debugger;
                 let chave = Object.keys(data)[0]
                 let valor = data[chave]
 
@@ -1458,6 +1460,7 @@ function ExportacaoListaMateriaisPlanoDeCorte(){
 
                         // Faz download do arquivo
                         let diretorioURL = valor[0].split('\\');
+                        debugger;
                         window.open("/app/eletrica/a1pro/PlanoDeCorte/Render/DownloadPlanoDeCorte/" + diretorioURL[diretorioURL.length-1], '_self');
 
                     } else {
