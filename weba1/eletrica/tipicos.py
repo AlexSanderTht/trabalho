@@ -549,9 +549,9 @@ def processa_dados_revit(self, file_revit, file_template, dir_dwgs, file_capa, d
                 try:
                     if comprimento is not None and comprimento != '' and unidade != 'PÇ':
                         comprimento_value = float(comprimento)
-                        if codigo == 'JEECPEAF03B':
-                            print()
+
                         final_value, resto = arredondamento_eletroduto(comprimento_value, unidade)
+
                         #if cell_4 in ["PÇ DE 3000MM", "PÇ DE 6000MM"]:
                         #    final_value = comprimento_value
                         #    unidade = cell_4
@@ -564,6 +564,7 @@ def processa_dados_revit(self, file_revit, file_template, dir_dwgs, file_capa, d
                         #else:
                         #    final_value = int((comprimento_value + 1 - 1) // 1)
                         #    resto = 0
+
                     if unidade == 'PÇ':
                         contagem_value = float(contagem)
                         final_value = int((contagem_value + 1 - 1) // 1)
@@ -597,6 +598,9 @@ def processa_dados_revit(self, file_revit, file_template, dir_dwgs, file_capa, d
             if result[key]['RESTO'] != 0:
                 final_value, resto = arredondamento_eletroduto(result[key]['RESTO'], result[key]['UNID'])
                 result[key]['VALOR'] = result[key]['VALOR'] + final_value
+                if resto:
+                    result[key]['VALOR'] = result[key]['VALOR'] + 1
+
             try:
                 descricao = TbMaterial.objects.get(material_code=key).material_long_desc
                 unit = TbMaterial.objects.get(material_code=key).material_unit
@@ -628,11 +632,11 @@ def processa_dados_revit(self, file_revit, file_template, dir_dwgs, file_capa, d
         info_docs = get_info_docs_lista_material()
         if file_capa is not None:
             info_docs['path_capa'] = file_capa
-        if dados_cabecalho['CHECKBOX CLIENTE'] == True:
+        if dados_cabecalho['CHECKBOX CLIENTE'] is True:
             QsCabecalho = TbListaMateriaisRevit.objects.filter(tb_lm_revit_num_fornecedor=dados_cabecalho['NUMERO FORNECEDOR']).first()
             info_docs['numero_cliente'] = QsCabecalho.tb_lm_revit_num_cliente
             info_docs['revisao_cliente'] = QsCabecalho.tb_lm_revit_rev_cliente
-        if dados_cabecalho['CHECKBOX FORNECEDOR'] == True:
+        if dados_cabecalho['CHECKBOX FORNECEDOR'] is True:
             QsCabecalho = TbListaMateriaisRevit.objects.filter(tb_lm_revit_num_fornecedor=dados_cabecalho['NUMERO FORNECEDOR']).first()
             info_docs['numero_a1'] = QsCabecalho.tb_lm_revit_num_fornecedor
             info_docs['revisao_a1'] = QsCabecalho.tb_lm_revit_rev_fornecedor
