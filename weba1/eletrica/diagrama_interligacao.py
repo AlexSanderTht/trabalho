@@ -1339,23 +1339,25 @@ def function_take_cabecalho(ordem_servico, id_painel_origem):
     """
     Função que pega o cabeçalho cadastrado para geração do seu caderno respetivo.
     """
-    os_id = TbOsProjeto.objects.get(tb_os_p_num=ordem_servico).pk
-    qs_rev_lista_cabos = TbRevListaCabos.objects.get(tb_rev_lc_id=id_painel_origem).tb_rev_lc_id
-    qs_cabecalho = TbCabecalhoDin.objects.get(tb_cabe_din_id_os_p=os_id, tb_cabe_din_id_eq_ele=qs_rev_lista_cabos)
+    try:
+        os_id = TbOsProjeto.objects.get(tb_os_p_num=ordem_servico).pk
+        qs_rev_lista_cabos = TbRevListaCabos.objects.get(tb_rev_lc_id=id_painel_origem).tb_rev_lc_id
+        qs_cabecalho = TbCabecalhoDin.objects.filter(tb_cabe_din_id_os_p=os_id, tb_cabe_din_id_eq_ele=qs_rev_lista_cabos).first()
 
-    if qs_cabecalho:
-        dict_cabecalho = {'NUMERO A1': qs_cabecalho.tb_cabe_din_num_a1,
-                          'REVISAO A1': qs_cabecalho.tb_cabe_din_rev_a1,
-                          'NUMERO CLIENTE': qs_cabecalho.tb_cabe_din_num_cliente,
-                          'REVISAO CLIENTE':qs_cabecalho.tb_cabe_din_rev_cliente,
-                          'DESCRICAO DOCUMENTO': qs_cabecalho.tb_cabe_din_desc_doc,
-                          'TIPICO': qs_cabecalho.tb_cabe_din_desc_area,
-                          'DIAGRAMA FUNCIONAL':qs_cabecalho.tb_cabe_din_diag_func}
-    else:
-        dict_cabecalho = {}
+        if qs_cabecalho:
+            dict_cabecalho = {'NUMERO A1': qs_cabecalho.tb_cabe_din_num_a1,
+                              'REVISAO A1': qs_cabecalho.tb_cabe_din_rev_a1,
+                              'NUMERO CLIENTE': qs_cabecalho.tb_cabe_din_num_cliente,
+                              'REVISAO CLIENTE':qs_cabecalho.tb_cabe_din_rev_cliente,
+                              'DESCRICAO DOCUMENTO': qs_cabecalho.tb_cabe_din_desc_doc,
+                              'TIPICO': qs_cabecalho.tb_cabe_din_desc_area,
+                              'DIAGRAMA FUNCIONAL':qs_cabecalho.tb_cabe_din_diag_func}
+        else:
+            dict_cabecalho = {}
 
-    return dict_cabecalho
-
+        return dict_cabecalho
+    except Exception as e:
+        print(e)
 
 # **********************************************************************************************************************
 #                                TELA DADOS DIAGRAMA DE INTERLIGAÇÃO
@@ -1465,13 +1467,16 @@ def function_update_cabecalho(request_cabecalho):
     """
     Função que salva as informações da ABA CABEÇALHO na tabela tb_cabecalho_din.
     """
-    request_cabecalho_loads = json.loads(request_cabecalho.body)
-    id_origem = request_cabecalho_loads['ID_EQUIP_ELETRIC']
-    ordem_servico = request_cabecalho.COOKIES['OS']
-    id_os = TbOsProjeto.objects.get(tb_os_p_num=ordem_servico)
-    id_equip = TbEquipEletric.objects.get(tb_eq_ele_id=id_origem)
+    try:
+        request_cabecalho_loads = json.loads(request_cabecalho.body)
+        id_origem = request_cabecalho_loads['ID_EQUIP_ELETRIC']
+        ordem_servico = request_cabecalho.COOKIES['OS']
+        id_os = TbOsProjeto.objects.get(tb_os_p_num=ordem_servico)
+        id_equip = TbEquipEletric.objects.get(tb_eq_ele_id=id_origem)
 
-    qs_verify = TbCabecalhoDin.objects.filter(tb_cabe_din_id_os_p=id_os, tb_cabe_din_id_eq_ele=id_equip).first()
+        qs_verify = TbCabecalhoDin.objects.filter(tb_cabe_din_id_os_p=id_os, tb_cabe_din_id_eq_ele=id_equip).first()
+    except Exception as e:
+        print(e)
 
     if not qs_verify:
 

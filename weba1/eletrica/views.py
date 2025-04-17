@@ -5442,7 +5442,7 @@ class GeraCadernoDiagInter(View):
             area = request.COOKIES['Area']
             list_checkbox = json.loads(request.POST.get('filter_checkbox'))
             if tag_painel_origem != '---' and len(list_checkbox) != 0:
-
+                x =  function_take_cabecalho(ordem_servico, id_painel_origem)
                 dict_dados_geracao = function_generate_data_din(ordem_servico, area, tag_painel_origem, function_take_cabecalho(ordem_servico, id_painel_origem))
                 dict_dados_geracao_filter = function_filter_destiny(dict_dados_geracao, list_checkbox)
                 if len(dict_dados_geracao) == len(dict_dados_geracao_filter):

@@ -5,9 +5,9 @@ from .models import *
 import os
 
 from celery import shared_task
-from .add_a1_pro2 import *
+#from .add_a1_pro2 import *
 # ****** IMPORTS PROCESSAMENTO DWG
-from .tipicos import CadControl
+#from .tipicos import CadControl
 import win32com.client
 import pythoncom
 # **********************************************************************************************************************
@@ -51,7 +51,7 @@ def search_major_review(tag_equip, os_id, area_id):
     """
     return TbRevListaCabos.objects.filter(tb_rev_lc_id_os=os_id, tb_rev_lc_id_area=area_id,
                                           tb_rev_lc_destino=tag_equip
-                                          ).order_by('-tb_rev_lc_rev').values_list('tb_rev_lc_rev', flat=True).first()
+                                          ).order_by('-tb_rev_lc_rev_consolidado').values_list('tb_rev_lc_rev_consolidado', flat=True).first()
 
 def searh_choice_review():
     """
@@ -78,8 +78,7 @@ def search_ligacao_os(list_tuple_equip_id):
 # **********************************************************************************************************************
 #                          FUNÇÕES ATÓMICAS MANIPULAÇÃO AUTOCAD - Função atômica de uso recorrente.
 # **********************************************************************************************************************
-
-@shared_task(bind=True, name='eletrica.dwg_explode_purge_save_cad')
+'''@shared_task(bind=True, name='eletrica.dwg_explode_purge_save_cad')
 def dwg_explode_purge_save_cad(self, way_temp, debug=False):
     """
     Função que abre e atualiza o arquivo explodindo-o e 'purgeando' o mesmo. Essa função também desloca o bloco do
@@ -144,12 +143,11 @@ def dwg_explode_purge_save_cad(self, way_temp, debug=False):
         print(e)
 
 
-
+'''
 # **********************************************************************************************************************
 #                                       FUNÇÕES ATÓMICAS AUXILIÁRES
 # **********************************************************************************************************************
-
-def aux_atomic_delete(way_temp):
+'''def aux_atomic_delete(way_temp):
     pass
 
 
@@ -211,4 +209,4 @@ def aux_atomic_move_exploded_2(model_space, coord_pick_point):
             except Exception as e:
                 print(e)
     except Exception as e:
-        print(e)
+        print(e)'''
