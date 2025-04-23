@@ -1341,7 +1341,7 @@ def function_take_cabecalho(ordem_servico, id_painel_origem):
     """
     os_id = TbOsProjeto.objects.get(tb_os_p_num=ordem_servico).pk
     qs_rev_lista_cabos = TbRevListaCabos.objects.get(tb_rev_lc_id=id_painel_origem).tb_rev_lc_id
-    qs_cabecalho = TbCabecalhoDin.objects.get(tb_cabe_din_id_os_p=os_id, tb_cabe_din_id_eq_ele=qs_rev_lista_cabos)
+    qs_cabecalho = TbCabecalhoDin.objects.filter(tb_cabe_din_id_os_p=os_id, tb_cabe_din_id_eq_ele=qs_rev_lista_cabos).first()
 
     if qs_cabecalho:
         dict_cabecalho = {'NUMERO A1': qs_cabecalho.tb_cabe_din_num_a1,
@@ -1367,7 +1367,7 @@ def function_context_tela_inicial_din(request_render_tela_inicial):
     """
     ordem_servico = request_render_tela_inicial.COOKIES['OS']
     area = request_render_tela_inicial.COOKIES['Area']
-    dict_tipo_origem = function_dropdown_aba_cabecalho(ordem_servico, area)
+    dict_tipo_origem = function_dropdown_aba_cabecalho(ordem_servico, area, 'TELA_INICIAL')
 
     return dict_tipo_origem
 
@@ -1436,7 +1436,7 @@ def function_context_din_notes(ordem_servico):
     list_notes = [(celula.pk, celula.tb_din_notes_cards_text, celula.tb_din_notes_cards_general) for celula in TbDinNotesCards.objects.filter(tb_din_notes_cards_id_os_p=search_id_area_os(ordem_servico))]
     return list_notes
 
-def function_dropdown_aba_cabecalho(ordem_servico, area):
+def function_dropdown_aba_cabecalho(ordem_servico, area, etapa='CABECALHO'):
     """
     Função que gera a lista de origens adicionados a uma ordem de serviço, filtrada por área e maior revisão.
     Carrega as opções de origens para o dropdown da aba do cabeçalho.
@@ -1458,7 +1458,25 @@ def function_dropdown_aba_cabecalho(ordem_servico, area):
         for tag_tipo_destinos in tipo_destinos:
             chave_tipo_origem += f'{tag_tipo_destinos} '
         dict_tipo_origem.update({chave_tipo_origem.strip(): lista_tag_origem})
+
+    if etapa == 'CABECALHO':
+        dict_tipo_origem = func_ajuste_pk_equip(dict_tipo_origem, os_id)
+
     return dict_tipo_origem
+
+def func_ajuste_pk_equip(dict_tipo_origem, os_id):
+
+    try:
+        new_dict_tipo_origem = {}
+        for type_equip, list_tuple_id_tag in dict_tipo_origem.items():
+            new_dict_tipo_origem[type_equip] = []
+            for tuple_id_tag in list_tuple_id_tag:
+                id_equip = TbEquipEletric.objects.get(tb_eq_ele_tag=tuple_id_tag[1], tb_eq_ele_id_os_p=os_id).pk
+                new_dict_tipo_origem[type_equip].append((id_equip, tuple_id_tag[1]))
+
+        return new_dict_tipo_origem
+    except Exception as e:
+        print(e)
 
 
 def function_update_cabecalho(request_cabecalho):
