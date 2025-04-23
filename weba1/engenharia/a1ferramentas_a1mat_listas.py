@@ -1969,18 +1969,18 @@ from pathlib import Path
 
 def read_txt_list_mont_to_df(file_path: str, tmp_dir: str) -> Union[pd.DataFrame, str]:
     """
-    LÃª um arquivo TXT de lista de montagem e converte para DataFrame.
+    LÃƒÂª um arquivo TXT de lista de montagem e converte para DataFrame.
     
     Args:
         file_path: Caminho do arquivo TXT de entrada
-        tmp_dir: DiretÃ³rio temporÃ¡rio para salvar arquivos de erro
+        tmp_dir: DiretÃƒÂ³rio temporÃƒÂ¡rio para salvar arquivos de erro
         
     Returns:
         DataFrame com os dados formatados ou caminho para arquivo de erro
     """
-    # VerificaÃ§Ãµes iniciais
+    # VerificaÃƒÂ§ÃƒÂµes iniciais
     if not os.path.exists(file_path):
-        return _create_error_file(tmp_dir, "Arquivo nÃ£o encontrado", "ERRO:", "error_file_not_found.txt")
+        return _create_error_file(tmp_dir, "Arquivo não encontrado", "ERRO:", "error_file_not_found.txt")
     
     if os.path.getsize(file_path) == 0:
         return _create_error_file(tmp_dir, "Arquivo vazio", "ERRO:", "error_empty_file.txt")
@@ -1998,27 +1998,27 @@ def read_txt_list_mont_to_df(file_path: str, tmp_dir: str) -> Union[pd.DataFrame
             continue
     
     if rows is None:
-        return _create_error_file(tmp_dir, "NÃ£o foi possÃ­vel ler o arquivo com os encodings testados", 
-                                "ERRO DE CODIFICAÃ‡ÃƒO:", "error_encoding.txt")
+        return _create_error_file(tmp_dir, "Não foi possível ler o arquivo com os encodings testados",
+                                "ERRO DE CODIFICAÇÃO:", "error_encoding.txt")
 
-    # ValidaÃ§Ã£o do cabeÃ§alho
+    # Validação do cabeçalho
     header = [col.strip() for col in rows[0]]
-    expected_cols = ['Tag do Secundario', 'Numero Doc', 'Tipo', 'DC', 'DescriÃ§Ã£o',
+    expected_cols = ['Tag do Secundario', 'Numero Doc', 'Tipo', 'DC', 'Descrição',
                     'L(mm)', 'H(mm)', 'DESP(mm)', 'Diam. Suporte', 'Tag Pipe',
                     'Isometrico', 'X', 'Y', 'Z', '-']
     
     if len(header) != len(expected_cols) or not all(col in header for col in expected_cols):
         return _create_error_file(tmp_dir, 
-                                f"CabeÃ§alho incorreto. Esperado: {expected_cols}\nEncontrado: {header}",
-                                "ERRO DE CABEÃ‡ALHO:", "error_header.txt")
+                                f"Cabeçalho incorreto. Esperado: {expected_cols}\nEncontrado: {header}",
+                                "ERRO DE CABEÇALHO:", "error_header.txt")
 
     # Processamento dos dados
     processed_data = []
     errors = []
     
-    for i, row in enumerate(rows[1:], start=2):  # Linha 2 Ã© o primeiro dado
+    for i, row in enumerate(rows[1:], start=2):  # Linha 2 ÃƒÂ© o primeiro dado
         if len(row) != len(header):
-            errors.append(f"Linha {i}: NÃºmero de colunas incorreto (esperado: {len(header)}, encontrado: {len(row)})")
+            errors.append(f"Linha {i}: Número de colunas incorreto (esperado: {len(header)}, encontrado: {len(row)})")
             continue
             
         try:
@@ -2031,13 +2031,13 @@ def read_txt_list_mont_to_df(file_path: str, tmp_dir: str) -> Union[pd.DataFrame
         error_content = "\n".join(errors)
         return _create_error_file(tmp_dir, error_content, "ERROS NO PROCESSAMENTO:", "processing_errors.txt")
 
-    # CriaÃ§Ã£o do DataFrame
-    # CriaÃ§Ã£o do DataFrame
+    # Criação do DataFrame
+    # Criação do DataFrame
     try:
-        # ValidaÃ§Ã£o extra de estrutura
+        # ValidaÃƒÂ§ÃƒÂ£o extra de estrutura
         if any(len(row) != len(header) for row in processed_data):
             return _create_error_file(tmp_dir,
-                                      "DiferenÃ§a de colunas entre header e dados. Verifique se o arquivo estÃ¡ formatado corretamente.",
+                                      "Diferença de colunas entre header e dados. Verifique se o arquivo está formatado corretamente.",
                                       "ERRO DE ESTRUTURA:", "structure_mismatch.txt")
 
         df = pd.DataFrame(processed_data)
@@ -2056,10 +2056,10 @@ def _process_row(row: list, header: list) -> dict:
     """Processa uma linha individual do arquivo, mantendo todos os valores como strings."""
     row_dict = dict(zip(header, [cell.strip() for cell in row]))
 
-    # Remove apenas espaços extras, mantendo valores originais (incluindo unidades e formatos)
+    # Remove apenas espaÃ§os extras, mantendo valores originais (incluindo unidades e formatos)
     for field in ['X', 'Y', 'Z', 'L(mm)', 'H(mm)', 'DESP(mm)', 'Diam. Suporte']:
         if field in row_dict:
-            row_dict[field] = row_dict[field].strip()  # Apenas limpa espaços
+            row_dict[field] = row_dict[field].strip()  # Apenas limpa espaÃ§os
 
     # Campos adicionais
     row_dict['-'] = row_dict.get('-', '-') or '-'
@@ -2068,13 +2068,13 @@ def _process_row(row: list, header: list) -> dict:
     return row_dict
 
 def _generate_unique_key(row: pd.Series) -> str:
-    """Gera uma chave única usando os valores originais (sem conversões)."""
+    """Gera uma chave Ãºnica usando os valores originais (sem conversÃµes)."""
     return (f"{row[col_tag_secundario]}-{row[col_tipo]}-{row[col_dc]}-"
-            f"{row[col_l]}-{row[col_h]}-"  # Mantém "mm" se existir
+            f"{row[col_l]}-{row[col_h]}-"  # MantÃ©m "mm" se existir
             f"{row[col_diam_sup]}-{row[col_isometrico]}")
 
 def _create_error_file(tmp_dir: str, content: str, header: str, filename: str) -> str:
-    """Cria um arquivo de erro na pasta temporÃ¡ria."""
+    """Cria um arquivo de erro na pasta temporÃƒÂ¡ria."""
     error_path = os.path.join(tmp_dir, filename)
     with open(error_path, 'w', encoding='utf-8') as f:
         f.write(f"{header}\n{content}")
