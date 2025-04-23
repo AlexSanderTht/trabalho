@@ -58,7 +58,6 @@ class A1MatList(View):
         return JsonResponse({'task_id': task.task_id})
 
 
-
 class DownloadTemplates(View):
     def get(self, request, name_file):
         dir_file = os.path.join(dir_templates_eng, f'{name_file}.xlsx')

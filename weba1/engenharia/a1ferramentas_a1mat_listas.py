@@ -23,42 +23,40 @@ from a1hub.utils import (create_path, zip_path, env_mail)
 from .defines import *
 from geral.utils import revisar_excel, verificar_valores, format_dim, reformat_dim, f_float_string, verifica_valor
 from pandas import concat
-import pandas as pd
-import traceback
 version = '2.0.11'
 email_err = ''
 
 
 def new_revision(template, rev, tipo_lista, two_rev_col=False, error_pd=False):
     """
-    Prepara o template para receber a nova revisÔøΩo.
-    Seleciona as abas, cria a coluna da nova revisÔøΩo e insere o cÔøΩdigo da linha
-    caso nÔøΩo exista.
+    Prepara o template para receber a nova revis„o.
+    Seleciona as abas, cria a coluna da nova revis„o e insere o cÛdigo da linha
+    caso n„o exista.
 
     Parameters
     ----------
     template : str
         caminho completo do template, arquivo xlsx.
     rev : int
-        valor da nova revisÔøΩo.
+        valor da nova revis„o.
     tipo_lista : str
-        tipo da lista que serÔøΩ preparada.
+        tipo da lista que ser· preparada.
 
     Raises
     ------
     Exception
-        Caso o template nÔøΩo possa ser lido.
+        Caso o template n„o possa ser lido.
 
     Returns
     -------
     pyxl_wb : openpyxl.workbook.workbook.Workbook
-        Arquivo ajustado com revisÔøΩo atual.
+        Arquivo ajustado com revis„o atual.
     pd_wb : pandas.io.excel._base.ExcelFile
         Arquivo anterior.
     title_list : list
         Lista de abas.
     rev_column : int
-        Coluna da nova revisÔøΩo.
+        Coluna da nova revis„o.
 
     """
     # tenta abrir o template excel
@@ -73,15 +71,15 @@ def new_revision(template, rev, tipo_lista, two_rev_col=False, error_pd=False):
         title_list.remove("COVER A1")
     if "COVER ARAUCO" in title_list:
         title_list.remove("COVER ARAUCO")
-    #Cria a aba DC para lista de primÔøΩrios caso nÔøΩo exista
+    #Cria a aba DC para lista de prim·rios caso n„o exista
     if tipo_lista == 'lst_pri' and len(title_list) == 3:
         #pyxl_wb.create_sheet(title='DC')
         #title_list.append('DC')
         pass
-    #Encontra a coluna onde os novos valores serÔøΩo inseridos na planilha Anexo I Relat RevisÔøΩes.
+    #Encontra a coluna onde os novos valores ser„o inseridos na planilha Anexo I Relat Revisıes.
     rev_column = 0
     rev_column_s2 = 0
-    # a mÔøΩgica da revisÔøΩo acontece aqui ################################################
+    # a m·gica da revis„o acontece aqui ################################################
     if tipo_lista == 'new_lst_sec':
         pyxl_sheet2 = pyxl_wb[title_list[1]]
         for j in range(1, pyxl_sheet2.max_column + 1):  # percorre todos os nomes de coluna para verificar as revisoes
@@ -100,11 +98,11 @@ def new_revision(template, rev, tipo_lista, two_rev_col=False, error_pd=False):
             value = str(pyxl_sheet.cell(row=11, column=j).value)
             if "REV" in value:  # se tiver rev no nome da coluna
                 rev_column = j + 1  # guarda o index da coluna somando 1 a mais
-        # Cria a coluna revisÔøΩo atual.
+        # Cria a coluna revis„o atual.
         rev_column = create_column_revision(pyxl_sheet, rev, rev_column)
-    #Cria a coluna dos IDS nas listas  de primÔøΩrios e de isolamento.
+    #Cria a coluna dos IDS nas listas  de prim·rios e de isolamento.
     bk_template = template.replace('.xlsx', '_bk.xlsx')
-    # a mÔøΩgica da inserÔøΩÔøΩo acontece aqui ##########################################################################
+    # a m·gica da inserÁ„o acontece aqui ##########################################################################
     pd_writer = ExcelWriter(bk_template, engine='openpyxl')  # arquivo excel existente
     for title in title_list:
         pyxl_sheet = pyxl_wb[title]  # abrindo arquivo excel por folha
@@ -115,7 +113,7 @@ def new_revision(template, rev, tipo_lista, two_rev_col=False, error_pd=False):
                 old_code = {}
                 index_column = 1
                 if tipo_lista == 'lst_pri':
-                    #Insere o ID para lista de primÔøΩrios.
+                    #Insere o ID para lista de prim·rios.
                     sep = '-'
                     if title == title_list[0]:
                         index_column = 37
@@ -146,7 +144,7 @@ def new_revision(template, rev, tipo_lista, two_rev_col=False, error_pd=False):
                     for key, ttype in old_code.items():
                         code += f'{sep}{ttype(pyxl_sheet.cell(row=i,column=key).value)}'
                     pyxl_sheet.cell(row=i, column=index_column).value = code[len(sep):]
-        else:  # quando a revisÔøΩo for 0 entra aqui
+        else:  # quando a revis„o for 0 entra aqui
             for j in range(1, 38):  # Maior coluna entre todas as listas.
                 try:
                     pyxl_sheet.cell(row=12,column=j).value = '-'
@@ -186,12 +184,12 @@ def new_revision(template, rev, tipo_lista, two_rev_col=False, error_pd=False):
 
 def get_ind(pd_sheet, ref_column, ref_id):
     """
-    Pega o ÔøΩndice no pandas com base em um valor ÔøΩnico para a linha.
+    Pega o Ìndice no pandas com base em um valor ˙nico para a linha.
 
     Parameters
     ----------
     pd_sheet : DataFrame
-        Aba do arquivo da revisÔøΩo anterior.
+        Aba do arquivo da revis„o anterior.
     ref_column : int
         indice da coluna para busca.
     ref_id : 
@@ -212,13 +210,13 @@ def get_ind(pd_sheet, ref_column, ref_id):
 
 def get_max_value(pd_sheet, ref_column, ref_id, column1, column2):
     """
-    Pega o valor mÔøΩximo entro duas colunas, a linha ÔøΩ encontrada com base
-    na funÔøΩÔøΩo get_id
+    Pega o valor m·ximo entro duas colunas, a linha È encontrada com base
+    na funÁ„o get_id
 
     Parameters
     ----------
     pd_sheet : DataFrame
-       Aba do arquivo da revisÔøΩo anterior.
+       Aba do arquivo da revis„o anterior.
     ref_column : int
         indice da coluna para busca.
     ref_id : 
@@ -244,12 +242,12 @@ def get_max_value(pd_sheet, ref_column, ref_id, column1, column2):
 
 def get_rev_value(pd_sheet, ref_column, ref_id, column1, column2):
     """
-    Pega o histÔøΩrico de revisÔøΩes. [column1, column2)
+    Pega o histÛrico de revisıes. [column1, column2)
 
     Parameters
     ----------
     pd_sheet : DataFrame
-        Aba do arquivo da revisÔøΩo anterior.
+        Aba do arquivo da revis„o anterior.
     ref_column : int
         indice da coluna para busca.
     ref_id : 
@@ -262,9 +260,9 @@ def get_rev_value(pd_sheet, ref_column, ref_id, column1, column2):
     Returns
     -------
     rev_value : float
-        soma do histÔøΩrico de revisÔøΩes.
+        soma do histÛrico de revisıes.
     old_values : dict
-        histÔøΩrico de revisÔøΩes.
+        histÛrico de revisıes.
 
     """
     global email_err
@@ -278,9 +276,9 @@ def get_rev_value(pd_sheet, ref_column, ref_id, column1, column2):
     else:
         old_values = {j: 0 for j in range(column1, column2)}
 
-    if email_err:  # Se nÔøΩo for vazio, envia email de erro
-        subject = f'Email de erros da ferramenta A1MatListas, versÔøΩo: {version}'
-        email_err += f'\n\nEvento ocorrido em: {datetime.strftime(datetime.now(), "%d/%m/%Y ÔøΩs %H:%M:%S")}\n\n'
+    if email_err:  # Se n„o for vazio, envia email de erro
+        subject = f'Email de erros da ferramenta A1MatListas, vers„o: {version}'
+        email_err += f'\n\nEvento ocorrido em: {datetime.strftime(datetime.now(), "%d/%m/%Y ‡s %H:%M:%S")}\n\n'
         email_err += 'Verificar mais detalhes em: https://ferramentas.a1.ind.br/admin/django_celery_results/taskresult/'
         env_mail(['sea@a1.com.br'], subject, email_err)
 
@@ -289,12 +287,12 @@ def get_rev_value(pd_sheet, ref_column, ref_id, column1, column2):
 
 def form_val(val, j):
     """
-    Essa funÔøΩÔøΩo formata o valor recebido, caso seja necessÔøΩrio
+    Essa funÁ„o formata o valor recebido, caso seja necess·rio
     @input val: (str, int, float, None)
         Valor a ser formatado para float com duas casas.
     @input j: (int)
-        NÔøΩmero da linha da=o valor em questÔøΩo
-    @output: valor formatado ou nota de reformataÔøΩÔøΩo para retrabalho
+        N˙mero da linha da=o valor em quest„o
+    @output: valor formatado ou nota de reformataÁ„o para retrabalho
     """
     global email_err
     try:
@@ -308,14 +306,14 @@ def form_val(val, j):
 
 def get_status(value, list_status):
     """
-    Seleciona um status com base no valor de referÔøΩncia.
+    Seleciona um status com base no valor de referÍncia.
 
     Parameters
     ----------
     value : float
-        Valor de referÔøΩncia.
+        Valor de referÍncia.
     list_status : list
-        Lista com os trÔøΩs status possÔøΩveis.
+        Lista com os trÍs status possÌveis.
 
     Returns
     -------
@@ -334,16 +332,16 @@ def get_status(value, list_status):
 
 def update_cells(pyxl_sheet, loc, dict_values):
     """
-    Atualiza o valor da cÔøΩlula.
+    Atualiza o valor da cÈlula.
 
     Parameters
     ----------
     pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
-        Aba do arquivo da revisÔøΩo atual.
+        Aba do arquivo da revis„o atual.
     loc : int
-        Linha que serÔøΩ atualizada.
+        Linha que ser· atualizada.
     dict_values : dict
-        DicionÔøΩrio contendo a coluna e o valor.
+        Dicion·rio contendo a coluna e o valor.
 
     """
     for j, value in dict_values.items():
@@ -352,18 +350,18 @@ def update_cells(pyxl_sheet, loc, dict_values):
 
 def format_cells(pyxl_sheet, loc, max_column, cell_height, left_list):
     """
-    Formata as cÔøΩlulas no padrÔøΩo. [1, max_column]
+    Formata as cÈlulas no padr„o. [1, max_column]
 
     Parameters
     ----------
     pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
-        Aba do arquivo da revisÔøΩo atual.
+        Aba do arquivo da revis„o atual.
     loc : int
-        Linha que serÔøΩ atualizada.
+        Linha que ser· atualizada.
     max_column : int
         Coluna final.
     cell_height : int
-        Altura da cÔøΩlula.
+        Altura da cÈlula.
     left_list : list
         Lista de colunas que o alinhamento deve ser a esquerda.
     """
@@ -382,7 +380,7 @@ def format_cells(pyxl_sheet, loc, max_column, cell_height, left_list):
 
 def input_mat_sec(file, tmp, df=DataFrame({}), eng=False):
     """
-    Arquivo de entrada para gerar materiais secundÔøΩrios.
+    Arquivo de entrada para gerar materiais secund·rios.
 
     Parameters
     ----------
@@ -391,12 +389,12 @@ def input_mat_sec(file, tmp, df=DataFrame({}), eng=False):
     df : DataFrame, optional
         Dados de arquivos anteriores. The default is DataFrame({}).
     eng : bool, optional
-        OpÔøΩÔøΩo para gerar os dados em inglÔøΩs. The default is False.
+        OpÁ„o para gerar os dados em inglÍs. The default is False.
 
     Raises
     ------
     Exception
-        Caso o arquivo nÔøΩo possa ser lido.
+        Caso o arquivo n„o possa ser lido.
 
     Returns
     -------
@@ -412,33 +410,33 @@ def input_mat_sec(file, tmp, df=DataFrame({}), eng=False):
         rows = [[y.replace('\ufeff', '') for y in x.split(";") if y != "\n"] for x in arq_rows]
         arq_rows = DataFrame(rows)
     except:
-        raise Exception(f"Arquivo {file} nÔøΩo pode ser lido!")
+        raise Exception(f"Arquivo {file} n„o pode ser lido!")
     #Coleta dos dados
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_materials;USER="+user_intra+";PASSWORD="+password_intra+";CHARSET=latin1", ansi=True)
     cursor = con.cursor()
     if not df.empty:
         if list(df.columns) != ['TAG', 'CODA1', 'QUANT', 'UNID', 'DESC', 'DIM', 'FAM', 'PESO']:
-            raise Exception("CabeÔøΩalho errado, o esperado seria ['TAG', 'CODA1', 'QUANT', 'UNID', 'DESC', 'DIM', 'FAM', 'PESO']")
+            raise Exception("CabeÁalho errado, o esperado seria ['TAG', 'CODA1', 'QUANT', 'UNID', 'DESC', 'DIM', 'FAM', 'PESO']")
     else:
         df = DataFrame({"TAG": [nan], "CODA1": [nan], "QUANT": [nan], "UNID": [nan], "DESC": [nan], "DIM": [nan],
                         "FAM": [nan], "PESO": [nan]})
-    verificator = verify_tags_to_proced(cursor, arq_rows, tmp)  # executa a funÔøΩÔøΩo que verifica todas as tags
-    if type(verificator) == str:  # se retornar uma string sabemos que o retorno ÔøΩ o diretorio do arquivo txt
+    verificator = verify_tags_to_proced(cursor, arq_rows, tmp)  # executa a funÁ„o que verifica todas as tags
+    if type(verificator) == str:  # se retornar uma string sabemos que o retorno È o diretorio do arquivo txt
         return verificator  # retorna o diretorio
     for index, values in arq_rows.iterrows():
-        #Seleciona as trÔøΩs primeiras colunas e remove os espaÔøΩos da string.
+        #Seleciona as trÍs primeiras colunas e remove os espaÁos da string.
         values = values[:3]
         values[0] = values[0].replace(" ", "").replace('"', "")
         values[1] = values[1].replace(" ", "")
         values[2] = values[2].replace(" ", "")
-        #Verifica se ÔøΩ um cÔøΩdigo.
+        #Verifica se È um cÛdigo.
         cursor.execute("select material_id from tb_material where material_code=?", values[1])
         if not cursor.fetchone():
             cursor.execute("select group_id from tb_group where group_code=?", values[1])
             key = cursor.fetchone()
-            #Verifica se ÔøΩ um conjunto.
+            #Verifica se È um conjunto.
             if not key:
-                raise Exception(f"CÔøΩdigo {values} nÔøΩo estÔøΩ cadastrado no banco!")
+                raise Exception(f"CÛdigo {values} n„o est· cadastrado no banco!")
             else:
                 #Adiciona os ids enquanto o indice i for menor que o tamanho da lista.
                 id_list = [(key[0], float(values[2]))]
@@ -464,21 +462,21 @@ def input_mat_sec(file, tmp, df=DataFrame({}), eng=False):
         #Pega os descritivos dos ids encontrados.
         for values in new_values:
             key = False
-            #Descritivos em inglÔøΩs.
+            #Descritivos em inglÍs.
             cursor.execute("""select material_unit, tb_material_eng_long_desc, tb_material_eng_dimension, tb_material_eng_family, material_weight 
             from tb_material inner join tb_material_eng on tb_material.material_id = tb_material_eng.tb_material_eng_tb_material_fk
             where material_code=?""", values[1])
             key1 = cursor.fetchone()
-            #Descritivos em portuguÔøΩs.
+            #Descritivos em portuguÍs.
             cursor.execute("""select material_unit, material_long_desc, material_dimension, family_name, material_weight 
             from tb_material inner join tb_family on tb_material.family_id = tb_family.family_id
             where material_code=?""", values[1])
             key2 = cursor.fetchone()
             if key1 and eng:
-                #Lista em inglÔøΩs e tem o descritivo.
+                #Lista em inglÍs e tem o descritivo.
                 key = key1
             elif key2:
-                #Caso nÔøΩo tenha descritivo em inglÔøΩs ou a opÔøΩÔøΩo em inglÔøΩs nÔøΩo foi marcada.
+                #Caso n„o tenha descritivo em inglÍs ou a opÁ„o em inglÍs n„o foi marcada.
                 key = key2
             else:
                 key = key1
@@ -504,10 +502,10 @@ def input_mat_sec(file, tmp, df=DataFrame({}), eng=False):
 
 def verify_tags_to_proced(cursor, df, tmp):
     """
-    FunÔøΩÔøΩo que verifica se todas as tags se encontram no banco de dados, se nÔøΩo encontrar cria adiciona a uma lista a tag, para depois criar um arquivo de texto.
-    param cursor: Conexao com o banco que vem de fora da funÔøΩÔøΩo
+    FunÁ„o que verifica se todas as tags se encontram no banco de dados, se n„o encontrar cria adiciona a uma lista a tag, para depois criar um arquivo de texto.
+    param cursor: Conexao com o banco que vem de fora da funÁ„o
     param df: Todos os dados do arquivo txt de lista de materiais
-    param tmp: Pasta temp criada no comeÔøΩo do codigo
+    param tmp: Pasta temp criada no comeÁo do codigo
     return: Retorna uma string com o diretorio do arquivo txt criado
     """
     tags_not_db = []
@@ -516,19 +514,19 @@ def verify_tags_to_proced(cursor, df, tmp):
         row[0] = row[0].replace(" ", "").replace('"', "")
         row[1] = row[1].replace(" ", "")
         row[2] = row[2].replace(" ", "")
-        # Verifica se ÔøΩ um cÔøΩdigo.
+        # Verifica se È um cÛdigo.
         cursor.execute("select material_id from tb_material where material_code=?", row[1])
         if not cursor.fetchone():
             cursor.execute("select group_id from tb_group where group_code=?", row[1])
             key = cursor.fetchone()
-            # Verifica se ÔøΩ um conjunto.
+            # Verifica se È um conjunto.
             if not key:
                 if not row[1] + '\n' in tags_not_db:
                     tags_not_db.append(row[1] + '\n')
     if tags_not_db:
         file_dir = ospath.join(tmp, 'codigos_nao_cadastrados.txt')
         arq = open(file_dir, mode="a", encoding="UTF-8")
-        arq.write("CÔøΩDIGOS NÔøΩO CADASTRADOS NO BANCO: \n")
+        arq.write("C”DIGOS N√O CADASTRADOS NO BANCO: \n")
         arq.writelines(tags_not_db)
         arq.close()
         return file_dir
@@ -538,18 +536,18 @@ def verify_tags_to_proced(cursor, df, tmp):
 
 def output_mat_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
     """
-    Primeira aba de materiais secundÔøΩrios. (General Report, RelatÔøΩrio Geral)
+    Primeira aba de materiais secund·rios. (General Report, RelatÛrio Geral)
 
     Parameters
     ----------
     df : DataFrame
         Dados de entrada.
     pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
-        Aba do arquivo da revisÔøΩo atual.
+        Aba do arquivo da revis„o atual.
     pd_sheet : DataFrame
-        Aba do arquivo da revisÔøΩo anterior.
+        Aba do arquivo da revis„o anterior.
     eng : bool, optional
-        OpÔøΩÔøΩo para gerar a lista em inglÔøΩs. The default is False.
+        OpÁ„o para gerar a lista em inglÍs. The default is False.
     return: None
     """
     max_column = 11
@@ -566,24 +564,24 @@ def output_mat_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
                        7: round(row["QUANT"], 2), 8: dif_value, 9: status, 10: round(row["PESO"], 2),
                        11: round(row["QUANT"]*row["PESO"], 2)}
         update_cells(pyxl_sheet, loc, dict_values)
-        format_cells(pyxl_sheet, loc, max_column, 30, [2])  #FormataÔøΩÔøΩo da planÔøΩlhe e retorna none
+        format_cells(pyxl_sheet, loc, max_column, 30, [2])  #FormataÁ„o da planÌlhe e retorna none
 
 
 def output_mat_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column):
     """
-    Segunda aba de materiais secundÔøΩrios.
-    (Appendix I Review Report, Anexo I Relat RevisÔøΩes)
+    Segunda aba de materiais secund·rios.
+    (Appendix I Review Report, Anexo I Relat Revisıes)
 
     Parameters
     ----------
     df : DataFrame
         Dados de entrada.
     pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
-        Aba do arquivo da revisÔøΩo atual.
+        Aba do arquivo da revis„o atual.
     pd_sheet : DataFrame
-        Aba do arquivo da revisÔøΩo anterior.
+        Aba do arquivo da revis„o anterior.
     rev_column : int
-        Coluna da revisÔøΩo atual.
+        Coluna da revis„o atual.
 
     """
     max_column = rev_column+2
@@ -595,12 +593,12 @@ def output_mat_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column):
                        rev_column+2: round(float(row["QUANT"])*float(row["PESO"]), 2)}
         dict_values.update(old_values)
         update_cells(pyxl_sheet, loc, dict_values)
-        format_cells(pyxl_sheet, loc, max_column, 30, [2]) #FormataÔøΩÔøΩo das cÔøΩlulas.
+        format_cells(pyxl_sheet, loc, max_column, 30, [2]) #FormataÁ„o das cÈlulas.
 
 
 def output_mat_sec_sheet2(df, pyxl_sheet):
     """
-    Terceira aba de materiais secundÔøΩrios.
+    Terceira aba de materiais secund·rios.
     (Appendix II Total Support Report, Anexo II Relat Total Suporte)
 
     Parameters
@@ -608,7 +606,7 @@ def output_mat_sec_sheet2(df, pyxl_sheet):
     df : DataFrame
         Dados de entrada.
     pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
-        Aba do arquivo da revisÔøΩo atual.
+        Aba do arquivo da revis„o atual.
 
     """
     df.sort_values(by=["TAG"], inplace=True)
@@ -618,13 +616,13 @@ def output_mat_sec_sheet2(df, pyxl_sheet):
         dict_values = {1: row["TAG"], 2: row["CODA1"], 3: row["DESC"], 4: row["UNID"], 5: row["DIM"],
                        6: round(row["QUANT"], 2), 7: round(row["QUANT"]*row["PESO"], 2), 8: '-'}
         update_cells(pyxl_sheet, loc, dict_values)
-        format_cells(pyxl_sheet, loc, max_column, 30, [5])  # FormataÔøΩÔøΩo das cÔøΩlulas.
+        format_cells(pyxl_sheet, loc, max_column, 30, [5])  # FormataÁ„o das cÈlulas.
 
 
 
 def input_lst_prim_linhas(file, tmp):
     """
-    Arquivo de entrada para gerar lista de primÔøΩrios.
+    Arquivo de entrada para gerar lista de prim·rios.
     LISTA-PRIM-LINHAS
 
     Parameters
@@ -635,7 +633,7 @@ def input_lst_prim_linhas(file, tmp):
     Raises
     ------
     Exception
-        Caso o arquivo nÔøΩo possa ser lido.
+        Caso o arquivo n„o possa ser lido.
 
     Returns
     -------
@@ -651,7 +649,7 @@ def input_lst_prim_linhas(file, tmp):
         rows = [[y.replace('"', '').replace('\ufeff', '').strip() for y in x.split(";")[:10] if y != "\n"] for x in arq_rows if x != arq_rows[0]]
         df2 = DataFrame(rows[:], columns=["NAME","ID","DESC","NOTAS","","TIPO","DIM","L","H","DESP"])
     except:
-        raise Exception(f"Arquivo {file} nÔøΩo pode ser lido!")
+        raise Exception(f"Arquivo {file} n„o pode ser lido!")
     verify_h = verify_column_H(df2)
     if verify_h != True:
         file_txt_dir = create_txt_file(tmp, verify_h, 'ENCONTRAMOS ERROS DE ARREDONDAMENTO:\n', 'error_rounding.txt')
@@ -667,7 +665,7 @@ def input_lst_prim_linhas(file, tmp):
 
 def input_lst_prim(file, tmp, eng=False):
     """
-    Arquivo de entrada para gerar lista de primÔøΩrios.
+    Arquivo de entrada para gerar lista de prim·rios.
     LISTA-PRIM
 
     Parameters
@@ -675,19 +673,19 @@ def input_lst_prim(file, tmp, eng=False):
     file : str
         Local do arquivo.
     eng : bool, optional
-        OpÔøΩÔøΩo para gerar os dados em inglÔøΩs. The default is False.
+        OpÁ„o para gerar os dados em inglÍs. The default is False.
 
     Raises
     ------
     Exception
-        Caso o arquivo nÔøΩo possa ser lido.
+        Caso o arquivo n„o possa ser lido.
 
     Returns
     -------
     df : DataFrame
         Dados do arquivo.
     new_code : list
-        Lista com cÔøΩdigos nÔøΩo cadastrados se houver.
+        Lista com cÛdigos n„o cadastrados se houver.
 
     """
     try:
@@ -698,10 +696,10 @@ def input_lst_prim(file, tmp, eng=False):
         rows = [[y.replace(" ", "").replace('"', '') for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
         fix_header = ['CODE', 'Tipo', 'SpecFRP', 'Diam.', 'H(mm)', 'L(mm)', 'DESP3', 'QTD', 'PesoUnit.(Kg)', 'PesoTotal(kg)']
         header = [y.replace(" ", "").replace('"', '').replace('\ufeff', '').replace('\n','')  for y in arq_rows[0].split(";") if y != "\n"]
-        if header != fix_header:  # verifica se os headers sÔøΩo diferentes
+        if header != fix_header:  # verifica se os headers s„o diferentes
             str_header_error = ', '.join(header)
             str_header_correct = ', '.join(fix_header)
-            file_error_dir = create_txt_file(tmp, f'Header errado: {str_header_error}', f'HEADER ERRADO:\nO modelo de header correto ÔøΩ: {str_header_correct}\n', 'header_errado.txt')
+            file_error_dir = create_txt_file(tmp, f'Header errado: {str_header_error}', f'HEADER ERRADO:\nO modelo de header correto È: {str_header_correct}\n', 'header_errado.txt')
             return file_error_dir
         arq_rows = DataFrame(rows[:], columns=header)
         arq_rows.replace('mm', '', regex=True, inplace=True)
@@ -710,7 +708,7 @@ def input_lst_prim(file, tmp, eng=False):
         print(arq_rows.keys())
         arq_rows = arq_rows.groupby('CODE', as_index=False).agg(agg_dict)
     except Exception as ex:
-        raise Exception(f"Arquivo {file} nÔøΩo pode ser lido! Devido ao erro: {ex}")
+        raise Exception(f"Arquivo {file} n„o pode ser lido! Devido ao erro: {ex}")
     #Coleta dos dados
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_materials;USER="+user_intra+";PASSWORD="+password_intra+"")
     cursor = con.cursor()
@@ -718,7 +716,7 @@ def input_lst_prim(file, tmp, eng=False):
                      "DIM":[nan], "FAM":[nan], "QUANT":[nan], "PESOU":[nan], "PESOT":[nan]})
     new_code = ['tb_psup_code;tb_psup_pt_desc;tb_psup_eng_desc;tb_psup_h;tb_psup_l;tb_psup_weight;tb_psup_dimension\n']
     for index, values in arq_rows.iterrows():
-        #Verifica se tem a descriÔøΩÔøΩo em inglÔøΩs e se ela foi habilitada.
+        #Verifica se tem a descriÁ„o em inglÍs e se ela foi habilitada.
         values["QTD"] = verifica_valor(values["QTD"], float)
         values["PesoTotal(kg)"] = verifica_valor(values["PesoTotal(kg)"], float)
         values["H(mm)"] = str(int(values["H(mm)"].replace('mm', '')))
@@ -738,7 +736,7 @@ def input_lst_prim(file, tmp, eng=False):
             else:
                 string_new_codes = f'{values["CODE"]};-;-;{values["H(mm)"]};{values["L(mm)"]};-;{values["Diam."]}\n'
 
-            #CÔøΩdigo nÔøΩo cadastrado deve ser incluido no log.
+            #CÛdigo n„o cadastrado deve ser incluido no log.
             new_code.append(string_new_codes)
         else:
             #Insere os dados no dataframe
@@ -746,14 +744,14 @@ def input_lst_prim(file, tmp, eng=False):
             values["CODE"] += "-"+values["SpecFRP"]+"-"+values["DESP3"]
             description, weight = key[0], verifica_valor(key[2], float)
             if key[0] and eng:
-                #Lista em inglÔøΩs e tem o descritivo.
+                #Lista em inglÍs e tem o descritivo.
                 description = key[0]
             elif key[1]:
-                #Caso nÔøΩo tenha descritivo em inglÔøΩs ou a opÔøΩÔøΩo em inglÔøΩs nÔøΩo foi marcada.
+                #Caso n„o tenha descritivo em inglÍs ou a opÁ„o em inglÍs n„o foi marcada.
                 description = key[1]
             mat = DataFrame({"CODE":[values["CODE"]], "TIPO":[values["Tipo"]], "SFRP":[values["SpecFRP"]],
                              "L":[values["L(mm)"]], "H":[values["H(mm)"]], "DESP":[values["DESP3"]],
-                             "DESC":[description], "UNID":["PÔøΩ"], "DIM":[values["Diam."]], "FAM":["SUPORTE"],
+                             "DESC":[description], "UNID":["P«"], "DIM":[values["Diam."]], "FAM":["SUPORTE"],
                              "QUANT":[values["QTD"]], "PESOU":[weight], "PESOT":[values["QTD"]*weight]})
             df = df.append(mat, ignore_index=True)
     con.close()
@@ -764,16 +762,16 @@ def input_lst_prim(file, tmp, eng=False):
 
 def verify_column_H(df):
     """
-    FunÔøΩÔøΩo que verifica todos os itens da coluna H para garantir que nÔøΩo teremos nenhum erro
+    FunÁ„o que verifica todos os itens da coluna H para garantir que n„o teremos nenhum erro
     param df: Todas as linhas do arquivo txt em forma de dataframe
-    return: Se tiver algum com erro retorna uma string com os codigos e o valores que estÔøΩo com erro, se nÔøΩo tiver sÔøΩ retorna True
+    return: Se tiver algum com erro retorna uma string com os codigos e o valores que est„o com erro, se n„o tiver sÛ retorna True
     """
     codes_with_errors = []
     for index, values in df.iterrows():
         try:
             values["H"] = str(int(values["H"].replace('mm', '')))
         except ValueError:
-            codes_with_errors.append(f'TAG DO SECUNDARIO: {values["NAME"]}, TAG DA LINHA: {values["ID"]}, CÔøΩDIGO A1: {values["TIPO"]}, DIMENSÔøΩO: {values["DIM"]}, L: {values["L"]}, H: {values["H"]}, DESP: {values["DESP"]}')
+            codes_with_errors.append(f'TAG DO SECUNDARIO: {values["NAME"]}, TAG DA LINHA: {values["ID"]}, C”DIGO A1: {values["TIPO"]}, DIMENS√O: {values["DIM"]}, L: {values["L"]}, H: {values["H"]}, DESP: {values["DESP"]}')
     if codes_with_errors:
         return ';\n'.join(codes_with_errors)
 
@@ -783,19 +781,19 @@ def verify_column_H(df):
 
 def output_lst_pri_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
     """
-    Primeira aba da lista de primÔøΩrios.
-    (General Report, RelatÔøΩrio Geral)
+    Primeira aba da lista de prim·rios.
+    (General Report, RelatÛrio Geral)
 
     Parameters
     ----------
     df : DataFrame
         Dados de entrada.
     pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
-        Aba do arquivo da revisÔøΩo atual.
+        Aba do arquivo da revis„o atual.
     pd_sheet : DataFrame
-        Aba do arquivo da revisÔøΩo anterior.
+        Aba do arquivo da revis„o anterior.
     eng : bool, optional
-        OpÔøΩÔøΩo para gerar a lista em inglÔøΩs. The default is False.
+        OpÁ„o para gerar a lista em inglÍs. The default is False.
 
     Returns
     -------
@@ -823,7 +821,7 @@ def output_lst_pri_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
                        12:dif_value, 13:status, 14:round(row["PESOU"],2),
                        15:round(row["PESOT"],2), 37:row["CODE"]}
         update_cells(pyxl_sheet, loc, dict_values)
-        #Contabiliza os DCs no relatÔøΩrio geral.
+        #Contabiliza os DCs no relatÛrio geral.
         cursor.execute(f"""
         select tb_supdc_supplied, tb_supdc_code, tb_rel_psup_supdc_size, tb_rel_psup_supdc_quantity, tb_supdc_pt_desc, tb_supdc_eng_desc 
         from tb_primary_suports inner join (tb_rel_primary_suports_dc inner join tb_suports_dc 
@@ -841,10 +839,10 @@ def output_lst_pri_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
             dc_code = values[1]+"-"+row["H"]+"-"+row["L"]+'-'+str(values[2])
             qnt = values[3]*row["QUANT"]
             if values[5] and eng:
-                #Lista em inglÔøΩs e tem o descritivo.
+                #Lista em inglÍs e tem o descritivo.
                 desc = values[5]
             elif values[4]:
-                #Caso nÔøΩo tenha descritivo em inglÔøΩs ou a opÔøΩÔøΩo em inglÔøΩs nÔøΩo foi marcada.
+                #Caso n„o tenha descritivo em inglÍs ou a opÁ„o em inglÍs n„o foi marcada.
                 desc = values[4]
             else:
                 desc = values[5]
@@ -855,7 +853,7 @@ def output_lst_pri_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
                 mat = DataFrame({"CODE":[dc_code], "DESC":[desc], "UNID":["UN."], "TAM":[values[2]], "QNT":[qnt],
                                  "SUP":[values[0]], "L":[row["L"]], "H":[row["H"]]})
                 df3 = df3.append(mat, ignore_index=True)
-        #FormataÔøΩÔøΩo.
+        #FormataÁ„o.
         format_cells(pyxl_sheet, loc, max_column, 30, [6])
     con.close()
     df3.dropna(subset=["CODE"], inplace=True)
@@ -866,19 +864,19 @@ def output_lst_pri_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
 
 def output_lst_pri_sheet1(df, pyxl_sheet, pd_sheet, rev_column):
     """
-    Segunda aba da lista de primÔøΩrios.
-    (Appendix I Revision Report, Anexo I Relat RevisÔøΩes)
+    Segunda aba da lista de prim·rios.
+    (Appendix I Revision Report, Anexo I Relat Revisıes)
 
     Parameters
     ----------
     df : DataFrame
         Dados de entrada.
     pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
-        Aba do arquivo da revisÔøΩo atual.
+        Aba do arquivo da revis„o atual.
     pd_sheet : DataFrame
-        Aba do arquivo da revisÔøΩo anterior.
+        Aba do arquivo da revis„o anterior.
     rev_column : int
-        Coluna da revisÔøΩo atual.
+        Coluna da revis„o atual.
 
     """
     max_column = rev_column+2
@@ -892,14 +890,14 @@ def output_lst_pri_sheet1(df, pyxl_sheet, pd_sheet, rev_column):
                        30:row["CODE"]}
         dict_values.update(old_values)
         update_cells(pyxl_sheet, loc, dict_values)
-        #FormataÔøΩÔøΩo.
+        #FormataÁ„o.
         format_cells(pyxl_sheet, loc, max_column, 30, [6])
 
 
 def output_lst_pri_sheet2(df2, pyxl_sheet):
     """
-    Terceira aba da lista de primÔøΩrios.
-    (Appendix II Primary per line, Anexo II PrimÔøΩrios por linha)
+    Terceira aba da lista de prim·rios.
+    (Appendix II Primary per line, Anexo II Prim·rios por linha)
 
 
     Parameters
@@ -907,23 +905,23 @@ def output_lst_pri_sheet2(df2, pyxl_sheet):
     df2 : DataFrame
         Dados de entrada.
     pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
-        Aba do arquivo da revisÔøΩo atual.
+        Aba do arquivo da revis„o atual.
 
     """
     max_column = 11
     for index, row in df2.iterrows():
-        #AtualizaÔøΩÔøΩo dos campos.
+        #AtualizaÁ„o dos campos.
         loc = pyxl_sheet.max_row+1
         dict_values = {1: row["NAME"], 2: row["ID"], 3: row["DESC"], 6: row["TIPO"], 7: row["DIM"], 8: row["L"],
                        9: row["H"], 10: row["DESP"], 11: row["NOTAS"] if row["NOTAS"] else '-', 12: row["CODE"]}
-        update_cells(pyxl_sheet, loc, dict_values)  #FormataÔøΩÔøΩo das cÔøΩlulas.
+        update_cells(pyxl_sheet, loc, dict_values)  #FormataÁ„o das cÈlulas.
         pyxl_sheet.merge_cells("C"+str(loc)+":E"+str(loc))
         format_cells(pyxl_sheet, loc, max_column, 30, [2])
 
 
 def output_lst_pri_sheet3(df3, pyxl_sheet):
     """
-    Quarta aba da lista de primÔøΩrios.
+    Quarta aba da lista de prim·rios.
     (Support CD, DC)
 
     Parameters
@@ -931,7 +929,7 @@ def output_lst_pri_sheet3(df3, pyxl_sheet):
     df3 : DataFrame
         Dados de entrada.
     pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
-        Aba do arquivo da revisÔøΩo atual.
+        Aba do arquivo da revis„o atual.
 
     """
     max_column = 8
@@ -939,27 +937,27 @@ def output_lst_pri_sheet3(df3, pyxl_sheet):
         loc = pyxl_sheet.max_row+1
         dict_values = {j: row[j-1].split("-")[0] if j == 1 else row[j-1] for j in range(1, 9)}
         dict_values.update({9: row[0]})
-        update_cells(pyxl_sheet, loc, dict_values)  # FormataÔøΩÔøΩo das cÔøΩlulas.
+        update_cells(pyxl_sheet, loc, dict_values)  # FormataÁ„o das cÈlulas.
         format_cells(pyxl_sheet, loc, max_column, 30, [2])
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
 def lst_pri(self, path, template, rev, eng=False, debug=False):
     """
-    Gera a nova revisÔøΩo da lista de primÔøΩrios.
+    Gera a nova revis„o da lista de prim·rios.
 
     Parameters
     ----------
     self: shared_task
-        Acompanha o processo de modo assÔøΩncrono.
+        Acompanha o processo de modo assÌncrono.
     path : str
         Caminho da pasta com os arquivos de entrada.
     template : str
         Caminho do arquivo de template.
     rev : int
-        Valor da revisÔøΩo atual.
+        Valor da revis„o atual.
     eng : bool, optional
-        OpÔøΩÔøΩo para gerar em inglÔøΩs. The default is False.
+        OpÁ„o para gerar em inglÍs. The default is False.
 
 
     """
@@ -984,7 +982,7 @@ def lst_pri(self, path, template, rev, eng=False, debug=False):
         position_file_prim += 1
     list_dir.pop(position_file_prim)
     list_dir.insert(0, file_prim)
-    # Fim da ordenaÔøΩÔøΩo
+    # Fim da ordenaÁ„o
     for file in list_dir:
         if 'LISTA-PRIM-LINHAS' in file:
             df2 = input_lst_prim_linhas(file, tmp)
@@ -1001,7 +999,7 @@ def lst_pri(self, path, template, rev, eng=False, debug=False):
     if len(new_code) > 1:
         with open(ospath.join(tmp, 'new_codes.txt'), 'w') as new_file:
             new_file.writelines(new_code)
-        # Faz um zip da pasta com os cÔøΩdigos novos.
+        # Faz um zip da pasta com os cÛdigos novos.
         zip_file = zip_path(tmp)
         return zip_file
     pyxl_wb, pd_wb, title_list, rev_column = new_revision(template, rev, 'lst_pri')
@@ -1043,7 +1041,7 @@ def lst_pri(self, path, template, rev, eng=False, debug=False):
 
 def cad_new_code(file):
     """
-    FunÔøΩÔøΩo que cadastra novos cÔøΩdigos para o a1matlistas
+    FunÁ„o que cadastra novos cÛdigos para o a1matlistas
     @input file: str
         Caminho do arquivo new_codes.txt ou .xlsx
     """
@@ -1060,14 +1058,14 @@ def cad_new_code(file):
             pd_wb = ExcelFile(file)
             pd_sheet = pd_wb.parse(sheet_name=0,skiprows=1, header=None)
         else:
-            return 'Arquivo invÔøΩlido'
+            return 'Arquivo inv·lido'
     except Exception as ex:
         return ex
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=" + host_intra + ";DATABASE=db_materials;USER=" +
                   user_intra + ";PASSWORD=" + password_intra + "")
     cursor = con.cursor()
 
-    # Lista de suportes primÔøΩrios faltantes.
+    # Lista de suportes prim·rios faltantes.
     for index, row in pd_sheet.iterrows():
         cursor.execute("select tb_psup_pk from tb_primary_suports where tb_psup_code =?", row[0])
         key = cursor.fetchone()
@@ -1088,8 +1086,8 @@ def cad_new_code(file):
 
 def input_lst_sec_esp(file, tmp, df=DataFrame({}), eng=False):
     """
-    Arquivo de entrada para gerar a lista de secundÔøΩrios
-    LISTA-SECUNDÔøΩRIOS_ESPECIAIS
+    Arquivo de entrada para gerar a lista de secund·rios
+    LISTA-SECUND¡RIOS_ESPECIAIS
 
     Parameters
     ----------
@@ -1098,12 +1096,12 @@ def input_lst_sec_esp(file, tmp, df=DataFrame({}), eng=False):
     df : DataFrame, optional
         Dados de arquivos anteriores. The default is DataFrame({}).
     eng : bool, optional
-        OpÔøΩÔøΩo para gerar os dados em inglÔøΩs. The default is False.
+        OpÁ„o para gerar os dados em inglÍs. The default is False.
 
     Raises
     ------
     Exception
-        Caso o arquivo nÔøΩo possa ser lido.
+        Caso o arquivo n„o possa ser lido.
 
     Returns
     -------
@@ -1119,10 +1117,10 @@ def input_lst_sec_esp(file, tmp, df=DataFrame({}), eng=False):
         rows = [[y.replace('\ufeff', '') for y in x.split(";") if y != "\n"] for x in arq_rows]
         arq_rows = DataFrame(rows[1:], columns=rows[0])
     except Exception as Ex:
-        raise Exception("Aviso", f"Arquivo {file} nÔøΩo pode ser lido! Por conta do erro: {Ex}")
+        raise Exception("Aviso", f"Arquivo {file} n„o pode ser lido! Por conta do erro: {Ex}")
     if not df.empty:
         if list(df.columns) != ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'E', 'F', 'ELEV', 'NOTA', 'QUANT']:
-            cab = "CabeÔøΩalho padrÔøΩo: ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'E', 'F', 'ELEV', 'NOTA', 'QUANT']"
+            cab = "CabeÁalho padr„o: ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'E', 'F', 'ELEV', 'NOTA', 'QUANT']"
             raise Exception(cab)
     else:
         df = DataFrame({"TAG": [nan], "STS": [nan], "TIPI": [nan], "TIPO": [nan], "REV": [nan], "A": [nan], "B": [nan],
@@ -1141,16 +1139,16 @@ def input_lst_sec_esp(file, tmp, df=DataFrame({}), eng=False):
             df = df.append(mat, ignore_index=True)
         except KeyError:
             try:
-                values["NÔøΩmero do Suporte"] = values["NÔøΩmero do Suporte"].replace("/", "")
+                values["N˙mero do Suporte"] = values["N˙mero do Suporte"].replace("/", "")
                 values["DESENHO"] = values["DESENHO"].replace("\n", "").replace('/', '')
                 mat = DataFrame(
-                    {"TAG": [values["NÔøΩmero do Suporte"]], "STS": [values["Status"]], "TIPI": [values["DESENHO"]],
+                    {"TAG": [values["N˙mero do Suporte"]], "STS": [values["Status"]], "TIPI": [values["DESENHO"]],
                      "TIPO": [values["TIPO"]], "REV": ["-"], "A": ["-"], "B": ["-"], "C": ["-"], "D": ["-"], "E": ["-"],
                      "F": ["-"],
                      "ELEV": [desc], "NOTA": ["-"], "QUANT": [1]})
                 df = df.append(mat, ignore_index=True)
             except KeyError:
-                dir_file_txt = create_txt_file(tmp, ';'.join(list(arq_rows.columns)), 'CABEÔøΩALHO DO ARQUIVO ESTÔøΩ ERRADO: O correto ÔøΩ NÔøΩmero do Suporte;TIPO;Status;DESENHO;\nE vocÔøΩ enviou:', 'header_errado.txt')
+                dir_file_txt = create_txt_file(tmp, ';'.join(list(arq_rows.columns)), 'CABE«ALHO DO ARQUIVO EST¡ ERRADO: O correto È N˙mero do Suporte;TIPO;Status;DESENHO;\nE vocÍ enviou:', 'header_errado.txt')
                 return dir_file_txt
     df.dropna(subset=["TAG"], inplace=True)
     df.sort_values(by=["TIPO", "TAG"], inplace=True)
@@ -1160,11 +1158,11 @@ def input_lst_sec_esp(file, tmp, df=DataFrame({}), eng=False):
 def create_txt_file(tmp, content_file, file_header, name_file):
     """
     Cria um arquivo txt na pasta temp e retorna o diretorio do mesmo
-    param tmp: Pasta tmp criado no comeÔøΩo do codigo
+    param tmp: Pasta tmp criado no comeÁo do codigo
     param content_file: Os dados que quer mandar no corpo do arquivo txt
-    param file_header: Um cabeÔøΩalho para o arquivo txt
+    param file_header: Um cabeÁalho para o arquivo txt
     param name_file: nome que quer dar para o arquivo txt, sempre colocar .txt no final do nome do arquivo
-    return: Retorna o diretÔøΩrio do arquivo criado
+    return: Retorna o diretÛrio do arquivo criado
     """
     dir_file = ospath.join(tmp, name_file)
     arq = open(dir_file, mode="a", encoding="UTF-8")
@@ -1175,8 +1173,8 @@ def create_txt_file(tmp, content_file, file_header, name_file):
 
 def input_lst_sec(file, tmp, df=DataFrame({})):
     """
-    Arquivo de entrada para gerar a lista de secundÔøΩrios
-    LISTA-SECUNDÔøΩRIOS
+    Arquivo de entrada para gerar a lista de secund·rios
+    LISTA-SECUND¡RIOS
 
     Parameters
     ----------
@@ -1196,7 +1194,7 @@ def input_lst_sec(file, tmp, df=DataFrame({})):
         Dados do arquivo.
 
     """
-    # abre o arquivo e pega as linhas, se nÔøΩo abrir gera erro
+    # abre o arquivo e pega as linhas, se n„o abrir gera erro
     try:
         # tenta abrir o arquivo de 2 formas para pegar seus dados
         try:
@@ -1206,12 +1204,12 @@ def input_lst_sec(file, tmp, df=DataFrame({})):
         rows = [[y for y in x.replace(';=', '=').replace('\ufeff', '').split(";") if y != "\n"] for x in arq_rows]  # tira todos
         # os bugs q vieram ao abrir o arquivo e deixa tudo organizado em listas cada linha
         fix_header = ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'E', 'F', 'ELEV', 'NOTA', 'QUANT']
-        arq_rows = DataFrame(rows[1:], columns=rows[0])  # separa o cabeÔøΩalho do conteudo e deixa no formato de DataFrame
+        arq_rows = DataFrame(rows[1:], columns=rows[0])  # separa o cabeÁalho do conteudo e deixa no formato de DataFrame
     except:
-        raise Exception("Aviso", f"Arquivo {file} nÔøΩo pode ser lido!")
-    if not df.empty:  # se o dataframe nÔøΩo estiver vazio
-        if list(df.columns) != fix_header:  # vai verificar se as colunas estÔøΩo corretas
-            raise Exception("CabeÔøΩalho errado, o esperado seria ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'E', 'F', ELEV', 'NOTA', 'QUANT']")
+        raise Exception("Aviso", f"Arquivo {file} n„o pode ser lido!")
+    if not df.empty:  # se o dataframe n„o estiver vazio
+        if list(df.columns) != fix_header:  # vai verificar se as colunas est„o corretas
+            raise Exception("CabeÁalho errado, o esperado seria ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'E', 'F', ELEV', 'NOTA', 'QUANT']")
     else:  # entra aqui se o dataframe vir como vazio
         # prepara o dataframe com o nome das colunas
         df = DataFrame({"TAG":[nan], "STS":[nan], "TIPI":[nan], "TIPO":[nan], "REV":[nan], "A":[nan], "B":[nan],
@@ -1220,9 +1218,9 @@ def input_lst_sec(file, tmp, df=DataFrame({})):
         if values["NOTAS"] == " ":
             values["NOTAS"] = "-"
         try:
-            mat = DataFrame({"TAG":[values["NÔøΩmero do Suporte"]], "STS":[values["Status"]], "TIPI":[values["TÔøΩpico"]],
-                             "TIPO":[values["Tipo"]], "REV":[values["REVISÔøΩO DO SUPORTE"]], "A":[values["A"]],
-                             "B":[values["B"]], "C":[values["C"]], "D": [values["D"]], "E": [values["E"]], "F": [values["F"]], "ELEV":[values["ElevaÔøΩÔøΩo"]],
+            mat = DataFrame({"TAG":[values["N˙mero do Suporte"]], "STS":[values["Status"]], "TIPI":[values["TÌpico"]],
+                             "TIPO":[values["Tipo"]], "REV":[values["REVIS√O DO SUPORTE"]], "A":[values["A"]],
+                             "B":[values["B"]], "C":[values["C"]], "D": [values["D"]], "E": [values["E"]], "F": [values["F"]], "ELEV":[values["ElevaÁ„o"]],
                             "NOTA":[values["NOTAS"]], "QUANT":[1]})
         except KeyError:
             try:
@@ -1233,10 +1231,10 @@ def input_lst_sec(file, tmp, df=DataFrame({})):
                      "ELEV": [values["Elevacao"]],
                      "NOTA": [values["NOTAS"]], "QUANT": [1]})
             except KeyError:
-                dir_file_txt = create_txt_file(tmp, ';'.join(list(arq_rows.columns)), 'CORRIJA O CABEÔøΩALHO DO SEU ARQUIVO\nO correto ÔøΩ: ITEM;NÔøΩmero do Suporte;Status;TÔøΩpico;Tipo;REVISÔøΩO DO SUPORTE;A;B;C;D;E;F;ElevaÔøΩÔøΩo;NOTAS;\ne vocÔøΩ enviou: ', 'header_errado.txt')
+                dir_file_txt = create_txt_file(tmp, ';'.join(list(arq_rows.columns)), 'CORRIJA O CABE«ALHO DO SEU ARQUIVO\nO correto È: ITEM;N˙mero do Suporte;Status;TÌpico;Tipo;REVIS√O DO SUPORTE;A;B;C;D;E;F;ElevaÁ„o;NOTAS;\ne vocÍ enviou: ', 'header_errado.txt')
                 return dir_file_txt
         df = df.append(mat, ignore_index=True)  # vai jogando os dados pro dataframe
-    # ORGANIZAÔøΩÔøΩO DE DATAFRAME
+    # ORGANIZA«√O DE DATAFRAME
     df.dropna(subset=["TAG"], inplace=True)
     df.sort_values(by=["TIPO", "TAG"], inplace=True)
     df.reset_index(inplace=True, drop=True)
@@ -1245,21 +1243,21 @@ def input_lst_sec(file, tmp, df=DataFrame({})):
 
 def verify_rev_sup(rev_sup, pd_series, dict_check):
     """
-    Atualiza o numero da revisÔøΩo do suporte.
+    Atualiza o numero da revis„o do suporte.
 
     Parameters
     ----------
     rev_sup : int, str
-        Int para revisÔøΩo atual, str para suporte especial.
+        Int para revis„o atual, str para suporte especial.
     pd_series : Series
-        Linha da revisÔøΩo anterior.
+        Linha da revis„o anterior.
     dict_check : dict
-        DicionÔøΩrios com a coluna e o valor que devem ser verificados.
+        Dicion·rios com a coluna e o valor que devem ser verificados.
 
     Returns
     -------
     rev_sup : int, str
-        RevisÔøΩo atualizada.
+        Revis„o atualizada.
     check : int
         DESCRIPTION.
 
@@ -1276,18 +1274,18 @@ def verify_rev_sup(rev_sup, pd_series, dict_check):
 
 def output_lst_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=False, only_dif=False, **kwargs):
     """
-    Primeira aba da lista de secundÔøΩrios. (General Report, RelatÔøΩrio Geral)
+    Primeira aba da lista de secund·rios. (General Report, RelatÛrio Geral)
 
     Parameters
     ----------
     df : DataFrame
         Dados de entrada.
     pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
-        Aba do arquivo da revisÔøΩo atual.
+        Aba do arquivo da revis„o atual.
     pd_sheet : DataFrame
-        Aba do arquivo da revisÔøΩo anterior.
+        Aba do arquivo da revis„o anterior.
     eng : bool, optional
-        OpÔøΩÔøΩo para gerar a lista em inglÔøΩs. The default is False.
+        OpÁ„o para gerar a lista em inglÍs. The default is False.
 
     """
     max_column = 17
@@ -1302,7 +1300,7 @@ def output_lst_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=False, only_dif=False, *
             df_weigth = kwargs['df_weigth']  # dicionario com que tem todos os dados relacionado a peso por tag
             for i, row in df_weigth.iterrows():  # cria uma lista por cada tag
                 dict_all_weigth[row['TAG']] = []
-            if df_weigth.size:  # sÔøΩ verificando se o dicionario ÔøΩ existente mesmo
+            if df_weigth.size:  # sÛ verificando se o dicionario È existente mesmo
                 for i, row in df_weigth.iterrows():  # se for guarda os pesos por tag para depois somar
                     dict_all_weigth[row['TAG']].append(round(row["QUANT"]*row["PESO"], 2))  # adiciona o peso de acordo com a tag do dicionario
     except AttributeError:
@@ -1349,7 +1347,7 @@ def output_lst_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=False, only_dif=False, *
                        17:row['NOTA']}
         update_cells(pyxl_sheet, loc, dict_values)
         update_cells(pyxl_sheet, loc, dict_values)
-        #FormataÔøΩÔøΩo das cÔøΩlulas.
+        #FormataÁ„o das cÈlulas.
         format_cells(pyxl_sheet, loc, max_column, 30, [])
     if only_dif:
         return changes
@@ -1357,8 +1355,8 @@ def output_lst_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=False, only_dif=False, *
 
 def output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, revision, changes, eng=False):
     """
-    Segunda aba da lista secundÔøΩrios.
-    (Appendix I Review Report, Anexo I Relat RevisÔøΩes)
+    Segunda aba da lista secund·rios.
+    (Appendix I Review Report, Anexo I Relat Revisıes)
 
     Parameters
     ----------
@@ -1367,13 +1365,13 @@ def output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, revision, change
     df : DataFrame
         Dados de entrada.
     pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
-        Aba do arquivo da revisÔøΩo atual.
+        Aba do arquivo da revis„o atual.
     pd_sheet : DataFrame
-        Aba do arquivo da revisÔøΩo anterior.
+        Aba do arquivo da revis„o anterior.
     rev_column : int
-        Coluna da revisÔøΩo atual.
+        Coluna da revis„o atual.
     eng : bool, optional
-        OpÔøΩÔøΩo para gerar a lista em inglÔøΩs. The default is False.
+        OpÁ„o para gerar a lista em inglÍs. The default is False.
 
     """
     max_column = rev_column+1
@@ -1382,46 +1380,46 @@ def output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, revision, change
     else:
         status = 'VER DESENHO'
     for index, row in df.iterrows():
-        loc = pyxl_sheet.max_row+1  # linha que estÔøΩ sendo preenchida no template
+        loc = pyxl_sheet.max_row+1  # linha que est· sendo preenchida no template
         ind = get_ind(pd_sheet, 0, row["TAG"])  # indice do df do template antigo
         rev_value, old_values = discover_rev(pd_sheet, row['TAG'], rev_column, row, 11, revision=revision)
         if old_values:
             if old_values[rev_column - 1] != '-':
-                if int(rev_value) == int(old_values[rev_column - 1]):  # se a revisÔøΩo foi a mesma que a ultima verifica se mudou peso e elevaÔøΩÔøΩo
+                if int(rev_value) == int(old_values[rev_column - 1]):  # se a revis„o foi a mesma que a ultima verifica se mudou peso e elevaÁ„o
                     for types in changes:
                         if row['TAG'] in changes[types]:
                             rev_value = rev_value + 1
         if 'SPECIAL' in row['TIPO']:
             rev_sup = status
         else:
-            if ind != None:  # se tiver indice do df do template antigo pega a revisÔøΩo do suporte que vem dele
+            if ind != None:  # se tiver indice do df do template antigo pega a revis„o do suporte que vem dele
                 try:
                     rev_sup = int(pd_sheet.iloc[ind][3])
                     if int(rev_value) != int(old_values[rev_column - 1]):
                         rev_sup = rev_sup + 1
                 except ValueError:
                     rev_sup = pd_sheet.iloc[ind][3]
-            else:  # se nÔøΩo tiver indÔøΩce no antigo, pega a revisÔøΩo que veio do arquivo txt mesmo
+            else:  # se n„o tiver indÌce no antigo, pega a revis„o que veio do arquivo txt mesmo
                 rev_sup = row['REV']
         dict_values = {1:row['TAG'], 2:row['TIPI'], 3:row['TIPO'], 4:rev_sup,
                        5:row['A'], 6:row['B'], 7:row['C'], 8:row['D'], 9:row['E'], 10:row['F'],
                        rev_column: rev_value, rev_column+1:row['NOTA']}
         dict_values.update(old_values)
         update_cells(pyxl_sheet, loc, dict_values)
-        #FormataÔøΩÔøΩo das cÔøΩlulas.
+        #FormataÁ„o das cÈlulas.
         format_cells(pyxl_sheet, loc, max_column, 30, [])
 
 
 def differences_weigth_or_elev(sheet_old, tag_current, element, type_element):
     """
-    FunÔøΩÔøΩo de comparaÔøΩÔøΩo de elevaÔøΩÔøΩo, antiga/nova.
+    FunÁ„o de comparaÁ„o de elevaÁ„o, antiga/nova.
 
     Parameters
     ---------
 
-    sheet_old: df da revisÔøΩo anterior
-    tag_current: tag usada para pesquisa no df de revisÔøΩo anterior para comparaÔøΩÔøΩo
-    elev: dado usado para comparar a elevaÔøΩÔøΩo
+    sheet_old: df da revis„o anterior
+    tag_current: tag usada para pesquisa no df de revis„o anterior para comparaÁ„o
+    elev: dado usado para comparar a elevaÁ„o
     """
     if type_element == 'elev':
         index = 3
@@ -1439,16 +1437,16 @@ def differences_weigth_or_elev(sheet_old, tag_current, element, type_element):
 
 def discover_rev(sheet_old, tag, column_rev_finish, line, column_rev_initial, revision):
     """
-    Nova funÔøΩÔøΩo que descobre o nÔøΩmero da revisÔøΩo atual e entrega os valores das revisÔøΩes passadas para
-    colocar no template de revisÔøΩo atualizado.
+    Nova funÁ„o que descobre o n˙mero da revis„o atual e entrega os valores das revisıes passadas para
+    colocar no template de revis„o atualizado.
 
     Parameters
     ---------
-    sheet_old: dataframe com os dados da revisÔøΩo anterior
-    tag: tag atual que estÔøΩ sendo percorrido para efetuar a pesquisa no df de rev anterior
-    column_rev_finish: coluna da nova revisÔøΩo
-    column_rev_initial: coluna padrÔøΩo que estÔøΩ a primeira revisÔøΩo
-    revision: nÔøΩmero de revisÔøΩo que foi selecionado no front
+    sheet_old: dataframe com os dados da revis„o anterior
+    tag: tag atual que est· sendo percorrido para efetuar a pesquisa no df de rev anterior
+    column_rev_finish: coluna da nova revis„o
+    column_rev_initial: coluna padr„o que est· a primeira revis„o
+    revision: n˙mero de revis„o que foi selecionado no front
     """
     rev = 0
     old_values = {}
@@ -1488,20 +1486,20 @@ def discover_rev(sheet_old, tag, column_rev_finish, line, column_rev_initial, re
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
 def new_lst_sec(self, path, template, rev, eng=False, celery=False):
     """
-        Gera a nova revisÔøΩo de materiais secundÔøΩrios + lista de secundÔøΩrios com coluna de Peso
+        Gera a nova revis„o de materiais secund·rios + lista de secund·rios com coluna de Peso
 
         Parameters
         ----------
         self: shared_task
-            Acompanha o processo de modo assÔøΩncrono.
+            Acompanha o processo de modo assÌncrono.
         path : str
             Caminho da pasta com os arquivos de entrada.
         template : str
             Caminho do arquivo de template.
         rev : int
-            Valor da revisÔøΩo atual.
+            Valor da revis„o atual.
         eng : bool, optional
-            OpÔøΩÔøΩo para gerar em inglÔøΩs. The default is False.
+            OpÁ„o para gerar em inglÍs. The default is False.
 
     """
     df = DataFrame({})
@@ -1521,14 +1519,14 @@ def new_lst_sec(self, path, template, rev, eng=False, celery=False):
             if type(df2) == str:
                 return zip_path(tmp)
         elif 'LISTA-SECUNDARIOS' in file:
-            # entra na funÔøΩÔøΩo que transforma os dados do arquivo txt em um dataframe organizado
+            # entra na funÁ„o que transforma os dados do arquivo txt em um dataframe organizado
             df2 = input_lst_sec(file, tmp, df=df2)
             if type(df2) == str:
                 return zip_path(tmp)
         elif '.txt' in file:
-            # entra na funÔøΩÔøΩo que faz um dataframe dos materiais
+            # entra na funÁ„o que faz um dataframe dos materiais
             df = input_mat_sec(file, df=df, eng=eng, tmp=tmp)
-            if type(df) == str:  # se o retorno for uma string ÔøΩ pq ÔøΩ o diretorio de um arquivo txt
+            if type(df) == str:  # se o retorno for uma string È pq È o diretorio de um arquivo txt
                 return zip_path(tmp)  # retorna o arquivao zipado
         if celery:
             progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')
@@ -1557,16 +1555,16 @@ def new_lst_sec(self, path, template, rev, eng=False, celery=False):
             # preenche a folha general report sec
             changes_p_e = output_lst_sec_sheet0(df2, pyxl_sheet, pd_sheet, eng=eng, only_dif=True, df_weigth=df1_2)
         elif title == title_list[1]:
-            # preenche a folha Anexo I Relat RevisÔøΩes sec
+            # preenche a folha Anexo I Relat Revisıes sec
             output_lst_sec_sheet1(df2, pyxl_sheet, pd_sheet, rev_column_sec, revision=rev, changes=changes_p_e, eng=eng)
         elif title == title_list[2]:
             # preenche a folha de general report mat
             output_mat_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=eng)
         elif title == title_list[3]:
-            # preenche a folha Anexo I Relat RevisÔøΩes mat
+            # preenche a folha Anexo I Relat Revisıes mat
             output_mat_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column_mat)
         elif title == title_list[4]:
-            # preenche a folha Anexo II Relat RevisÔøΩes mat
+            # preenche a folha Anexo II Relat Revisıes mat
             output_mat_sec_sheet2(df1_2, pyxl_sheet)
         if celery:
             progress_recorder.set_progress(c, tam, 'Atualizando as abas do documento')
@@ -1587,17 +1585,17 @@ def new_lst_sec(self, path, template, rev, eng=False, celery=False):
 
 def verify_pecas_quant_int(df, tmp):
     """
-    Verifica se a quantidade de peÔøΩas estÔøΩ em numeros inteiros
+    Verifica se a quantidade de peÁas est· em numeros inteiros
     @param df: pandas.DataFrame
-    @return: True se conseguiu converter, False se deu erro na conversÔøΩo
+    @return: True se conseguiu converter, False se deu erro na convers„o
     """
     list_pecas_error = []
     for index, row in df.iterrows():
         if 'P' in row['UNID']:
             if not float(row['QUANT']).is_integer():
-                list_pecas_error.append(f"Suporte: {row['TAG']}  |  CÔøΩdigo do material: {row['CODA1']}")
+                list_pecas_error.append(f"Suporte: {row['TAG']}  |  CÛdigo do material: {row['CODA1']}")
     if len(list_pecas_error) > 0:
-        dir_file_txt = create_txt_file(tmp, ', \n'.join(list_pecas_error), 'CONTEM CÔøΩDIGOS QUE TEM UNIDADE PEÔøΩA MAS A QUANTIDADES NÔøΩO ÔøΩ INTEIRA\n', 'pecas_com_erro.txt')
+        dir_file_txt = create_txt_file(tmp, ', \n'.join(list_pecas_error), 'CONTEM C”DIGOS QUE TEM UNIDADE PE«A MAS A QUANTIDADES N√O … INTEIRA\n', 'pecas_com_erro.txt')
         return dir_file_txt
     else:
         return True
@@ -1615,7 +1613,7 @@ def input_lst_iso(file):
     Raises
     ------
     Exception
-        Caso o arquivo fornecido nÔøΩo seja xlsx.
+        Caso o arquivo fornecido n„o seja xlsx.
 
     Returns
     -------
@@ -1643,18 +1641,18 @@ def input_lst_iso(file):
 def output_lst_iso_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
     """
     Primeira aba da lista de isolamento.
-    (General Report, RelatÔøΩrio Geral)
+    (General Report, RelatÛrio Geral)
 
     Parameters
     ----------
     df : DataFrame
         Dados de entrada.
     pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
-        Aba do arquivo da revisÔøΩo atual.
+        Aba do arquivo da revis„o atual.
     pd_sheet : DataFrame
-        Aba do arquivo da revisÔøΩo anterior.
+        Aba do arquivo da revis„o anterior.
     eng : bool, optional
-        OpÔøΩÔøΩo para gerar a lista em inglÔøΩs. The default is False.
+        OpÁ„o para gerar a lista em inglÍs. The default is False.
 
     """
     max_column = 12
@@ -1676,13 +1674,13 @@ def output_lst_iso_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
         if "Tub" in row[5]:
             unid = 'm'
         else:
-            unid = 'pÔøΩ'
+            unid = 'pÁ'
         status = get_status(dif_value, status_list)
         dict_values = {1:'-', 2:row[5], 3:row[4], 4:unid, 5:'-', 6:row[6],
                        7:round(max_value, 2), 8:round(row[7],2), 9:dif_value,
                        10:status, 11:'-', 12:'-', 13:row[8]}
         update_cells(pyxl_sheet, loc, dict_values) 
-        #FormataÔøΩÔøΩo das cÔøΩlulas.        
+        #FormataÁ„o das cÈlulas.        
         format_cells(pyxl_sheet, loc, max_column, 30, [2])
 
 
@@ -1696,7 +1694,7 @@ def output_lst_iso_sheet1(df, pyxl_sheet):
     df : DataFrame
         Dados de entrada.
     pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
-        Aba do arquivo da revisÔøΩo atual.
+        Aba do arquivo da revis„o atual.
 
     """
     max_column = 8
@@ -1712,11 +1710,11 @@ def output_lst_iso_sheet1(df, pyxl_sheet):
         if "Tub" in row[5]:
             unid = 'm'
         else:
-            unid = 'pÔøΩ'
+            unid = 'pÁ'
         dict_values = {1:row[1], 2:'-', 3:row[5], 4:row[4], 5:unid, 6:row[7],
                        7:'-', 8:row[6], 9:row[9]}
         update_cells(pyxl_sheet, loc, dict_values) 
-        #FormataÔøΩÔøΩo das cÔøΩlulas.        
+        #FormataÁ„o das cÈlulas.        
         format_cells(pyxl_sheet, loc, max_column, 30, [3])
 
 
@@ -1730,7 +1728,7 @@ def output_lst_iso_sheet2(df, pyxl_sheet):
     df : DataFrame
         Dados de entrada.
     pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
-        Aba do arquivo da revisÔøΩo atual.
+        Aba do arquivo da revis„o atual.
 
     """
     max_column = 4
@@ -1745,27 +1743,27 @@ def output_lst_iso_sheet2(df, pyxl_sheet):
         loc = pyxl_sheet.max_row+1
         dict_values = {1:index+1, 2:row[1], 3:row[3], 5:row[10]}
         update_cells(pyxl_sheet, loc, dict_values) 
-        #FormataÔøΩÔøΩo das cÔøΩlulas.        
+        #FormataÁ„o das cÈlulas.        
         format_cells(pyxl_sheet, loc, max_column, 30, [])
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
 def lst_iso(self, in_file, template, rev, eng=False):
     """
-    Gera a nova revisÔøΩo da lista de isolamento.
+    Gera a nova revis„o da lista de isolamento.
 
     Parameters
     ----------
     self: shared_task
-        Acompanha o processo de modo assÔøΩncrono.
+        Acompanha o processo de modo assÌncrono.
     in_file : str
-        Caminho do arquivo .xlsx que serÔøΩ utilizado como entrada.
+        Caminho do arquivo .xlsx que ser· utilizado como entrada.
     template : str
-        Caminho do arquivo serÔøΩ utilizado como template.
+        Caminho do arquivo ser· utilizado como template.
     rev : int
-        Valor da revisÔøΩo atual.
+        Valor da revis„o atual.
     eng : bool, optional
-        OpÔøΩÔøΩo para gerar em inglÔøΩs. The default is False.
+        OpÁ„o para gerar em inglÍs. The default is False.
 
     """
     tmp = create_path()
@@ -1802,13 +1800,13 @@ def lst_iso(self, in_file, template, rev, eng=False):
 
 def create_column_revision(sheet, rev, rev_column):
     """
-    FunÔøΩÔøΩozinha que cria a coluna da revisÔøΩo atual ou so arruma a data da mesma
-    sheet = Folha do template que estÔøΩ sendo verificada a revisÔøΩo
-    rev = NÔøΩmero da revisÔøΩo que o usuario alertou no front end da ferramenta
-    rev_column = NÔøΩmero da coluna que esta localizada a de revisÔøΩo
+    FunÁ„ozinha que cria a coluna da revis„o atual ou so arruma a data da mesma
+    sheet = Folha do template que est· sendo verificada a revis„o
+    rev = N˙mero da revis„o que o usuario alertou no front end da ferramenta
+    rev_column = N˙mero da coluna que esta localizada a de revis„o
     """
     if rev > 0:
-        # FormataÔøΩÔøΩo da coluna de revisÔøΩo.
+        # FormataÁ„o da coluna de revis„o.
         if rev_column != 0:
             sheet.insert_cols(rev_column, 1)
             sheet.column_dimensions[gcl(rev_column)].width = 13
@@ -1844,14 +1842,14 @@ def lst_mont(self, path, template, rev, debug=False):
     """
     if not debug:
         progress = ProgressRecorder(lst_mont)
-        progress.set_progress(1, 4, 'Iniciando a geraÔøΩÔøΩo da lista')
+        progress.set_progress(1, 4, 'Iniciando a geraÁ„o da lista')
     tmp = create_path()
     if not debug:
         progress.set_progress(2, 4, 'Organizando os dados do arquivo txt')
     df = read_txt_list_mont_to_df(path, tmp)
     if not type(df) == str:
         if not debug:
-            progress.set_progress(3, 4, 'Fazendo comparaÔøΩÔøΩo dos dados')
+            progress.set_progress(3, 4, 'Fazendo comparaÁ„o dos dados')
         df_compare = compare_lst_mont(template, df, rev, tmp)
         if not type(df_compare) == str:
             if not debug:
@@ -1862,17 +1860,17 @@ def lst_mont(self, path, template, rev, debug=False):
 
 def compare_lst_mont(template, df, rev, tmp):
     """
-    Faz a comparaÔøΩÔøΩo dos dados atuais com os dados do excel da revisÔøΩo anterior
+    Faz a comparaÁ„o dos dados atuais com os dados do excel da revis„o anterior
     Parameters
     ----------
-    template: template excel com os dados da revisÔøΩo anterior
+    template: template excel com os dados da revis„o anterior
     df: DataFrame com os dados do arquivo txt atual
-    rev: numero de revisÔøΩo selecionada
+    rev: numero de revis„o selecionada
     tmp: pasta temp para guardar arquivo de erro caso tenha
 
     Returns
     -------
-    DataFrame com as comparaÔøΩÔøΩes feitas ou diretorio de um arquivo txt que estÔøΩ avisando os erros
+    DataFrame com as comparaÁıes feitas ou diretorio de um arquivo txt que est· avisando os erros
     """
     df_rev_ant = read_excel(template, sheet_name='Horizontal', header=9, usecols='A:P').replace({nan: None})
     if len(df_rev_ant.columns) == len(all_cols_in_df):
@@ -1918,16 +1916,16 @@ def compare_lst_mont(template, df, rev, tmp):
             new_df = concat([new_rows, new_df], ignore_index=False)
         return new_df
     else:
-        return create_txt_file(tmp, f'REVEJA SEU TEMPLATE POIS O NÔøΩMERO DE COLUNAS NÔøΩO BATE COM O PADRÔøΩO\n', 'ERRO DE TEMPLATE:\n',
+        return create_txt_file(tmp, f'REVEJA SEU TEMPLATE POIS O N⁄MERO DE COLUNAS N√O BATE COM O PADR√O\n', 'ERRO DE TEMPLATE:\n',
                                'error_template.txt')
 
 
 def fill_excel_new_revision(df_comp, tmp):
     """
-    Preenche o excel com os dados do dataframe de comparaÔøΩÔøΩo
+    Preenche o excel com os dados do dataframe de comparaÁ„o
     Parameters
     ----------
-    df_comp: DataFrame com a comparaÔøΩÔøΩo dos dados ja feita
+    df_comp: DataFrame com a comparaÁ„o dos dados ja feita
 
     Returns
     -------
@@ -1962,120 +1960,48 @@ def fill_excel_new_revision(df_comp, tmp):
     wb_template.save(dir_file)
 
 
-from typing import Union, Tuple
-import json
-import os
-from pathlib import Path
-
-def read_txt_list_mont_to_df(file_path: str, tmp_dir: str) -> Union[pd.DataFrame, str]:
+def read_txt_list_mont_to_df(file, tmp):
     """
-    L√™ um arquivo TXT de lista de montagem e converte para DataFrame.
-    
-    Args:
-        file_path: Caminho do arquivo TXT de entrada
-        tmp_dir: Diret√≥rio tempor√°rio para salvar arquivos de erro
-        
-    Returns:
-        DataFrame com os dados formatados ou caminho para arquivo de erro
+    Le o arquivo txt e cria um Dataframe com seus dados
+    Parameters
+    ----------
+    file: diretorio do arquivo txt
+    tmp: pasta temp criada para guardar arquivos
+
+    Returns
+    -------
+    DataFrame montado de estiver tudo certo caso contrario retorna diretorio de um arquivo txt descrito o erro
     """
-    # Verifica√ß√µes iniciais
-    if not os.path.exists(file_path):
-        return _create_error_file(tmp_dir, "Arquivo n√£o encontrado", "ERRO:", "error_file_not_found.txt")
-    
-    if os.path.getsize(file_path) == 0:
-        return _create_error_file(tmp_dir, "Arquivo vazio", "ERRO:", "error_empty_file.txt")
+    arq_rows = open(file).readlines()
+    list_index_replace_mm = [11, 12, 13]
+    rows = [[cell.replace('\n', '') if index_row == 0 or not index_cell in list_index_replace_mm else
+             cell.replace('\n', '').replace('mm', '') for index_cell, cell in enumerate(row.split(';'))]
+            for index_row, row in enumerate(arq_rows)]
+    df_pre_formated = DataFrame(rows[1:], columns=rows[0]).replace({nan: None})
+    if len(df_pre_formated.columns) == len(cols_verify_update):
+        df_formated = DataFrame({col: [] for col in all_cols_in_df + [col_unique]})
+        for index, row in df_pre_formated.iterrows():
+            try:
+                if row['-'] == '':
+                    row['-'] = '-'
+                new_row_df_formated = DataFrame({col_tag_secundario: [row['Tag do Secundario']], col_num_doc: [row['Numero Doc']],
+                                                 col_tipo: [row['Tipo']], col_dc: [row['DC']], col_desc: [row['DescriÁ„o']],
+                                                 col_l: [row['L(mm)']], col_h: [row['H(mm)']], col_desp: [row['DESP(mm)']],
+                                                 col_diam_sup: [row['Diam. Suporte']], col_tag_pipe: [row['Tag Pipe']],
+                                                 col_isometrico: [row['Isometrico']], col_x: [int(round(float(row['X'].replace(',', '.')), 0))],
+                                                 col_y: [int(round(float(row['Y'].replace(',', '.')), 0))],
+                                                 col_z: [int(round(float(row['Z'].replace(',', '.')), 0))], col_notas: [row['-']],
+                                                 col_status: ['COMPRA'], col_unique:
+                                                 [f"{row['Tag do Secundario']}-{row['Tipo']}-{row['DC']}-{int(round(float(row['L(mm)']), 0))}-"
+                                                  f"{int(round(float(row['H(mm)']), 0))}-{row['Diam. Suporte']}-{row['Isometrico']}"]})
+                df_formated = df_formated.append(new_row_df_formated, ignore_index=True)
+            except KeyError:
+                return create_txt_file(tmp, f'AS COLUNAS S√O {names_cols_correct}\n',
+                                       'NOME DE COLUNAS FORA DO PADR√O:\n', 'error_name_cols.txt')
+        return df_formated
+    else:
+        return create_txt_file(tmp, f'AS COLUNAS S√O {names_cols_correct}\n', 'N⁄MERO DE COLUNAS FORA DO PADR√O:\n',
+                               'error_num_cols.txt')
 
-    # Tentativas de leitura com diferentes encodings
-    encodings = ['utf-8', 'latin-1', 'cp1252']
-    rows = None
-    
-    for encoding in encodings:
-        try:
-            with open(file_path, 'r', encoding=encoding) as f:
-                rows = [line.strip().split(';') for line in f if line.strip()]
-            break
-        except UnicodeDecodeError:
-            continue
-    
-    if rows is None:
-        return _create_error_file(tmp_dir, "N√£o foi poss√≠vel ler o arquivo com os encodings testados", 
-                                "ERRO DE CODIFICA√á√ÉO:", "error_encoding.txt")
 
-    # Valida√ß√£o do cabe√ßalho
-    header = [col.strip() for col in rows[0]]
-    expected_cols = ['Tag do Secundario', 'Numero Doc', 'Tipo', 'DC', 'Descri√ß√£o',
-                    'L(mm)', 'H(mm)', 'DESP(mm)', 'Diam. Suporte', 'Tag Pipe',
-                    'Isometrico', 'X', 'Y', 'Z', '-']
-    
-    if len(header) != len(expected_cols) or not all(col in header for col in expected_cols):
-        return _create_error_file(tmp_dir, 
-                                f"Cabe√ßalho incorreto. Esperado: {expected_cols}\nEncontrado: {header}",
-                                "ERRO DE CABE√áALHO:", "error_header.txt")
-
-    # Processamento dos dados
-    processed_data = []
-    errors = []
-    
-    for i, row in enumerate(rows[1:], start=2):  # Linha 2 √© o primeiro dado
-        if len(row) != len(header):
-            errors.append(f"Linha {i}: N√∫mero de colunas incorreto (esperado: {len(header)}, encontrado: {len(row)})")
-            continue
-            
-        try:
-            processed_row = _process_row(row, header)
-            processed_data.append(processed_row)
-        except Exception as e:
-            errors.append(f"Linha {i}: Erro ao processar - {str(e)}")
-
-    if errors:
-        error_content = "\n".join(errors)
-        return _create_error_file(tmp_dir, error_content, "ERROS NO PROCESSAMENTO:", "processing_errors.txt")
-
-    # Cria√ß√£o do DataFrame
-    try:
-        # Valida√ß√£o extra de estrutura
-        if any(len(row) != len(header) for row in processed_data):
-            return _create_error_file(tmp_dir,
-                                      "Diferen√ßa de colunas entre header e dados. Verifique se o arquivo est√° formatado corretamente.",
-                                      "ERRO DE ESTRUTURA:", "structure_mismatch.txt")
-
-        df = pd.DataFrame(processed_data)
-        df[col_unique] = df.apply(_generate_unique_key, axis=1)
-
-        # Salva backup dos dados processados
-        output_path = os.path.join(tmp_dir, 'processed_data.csv')
-        df.to_csv(output_path, index=False)
-        return df
-    except Exception as e:
-        return _create_error_file(tmp_dir, f"Erro ao criar DataFrame: {str(e)}", 
-                                "ERRO DE DATAFRAME:", "dataframe_error.txt")
-
-def _process_row(row: list, header: list) -> dict:
-    """Processa uma linha individual do arquivo."""
-    row_dict = dict(zip(header, [cell.strip() for cell in row]))
-    
-    # Convers√£o de valores num√©ricos
-    for coord in ['X', 'Y', 'Z']:
-        row_dict[coord] = int(round(float(row_dict[coord].replace(',', '.')), 0))
-    
-    for dim in ['L(mm)', 'H(mm)']:
-        row_dict[dim] = row_dict[dim].replace('mm', '')
-    
-    row_dict['-'] = row_dict.get('-', '-') or '-'
-    row_dict['Status'] = 'COMPRA'
-    
-    return row_dict
-
-def _generate_unique_key(row: pd.Series) -> str:
-    """Gera uma chave √∫nica para cada linha."""
-    return (f"{row[col_tag_secundario]}-{row[col_tipo]}-{row[col_dc]}-"
-            f"{int(round(float(row[col_l]), 0))}-{int(round(float(row[col_h]), 0))}-"
-            f"{row[col_diam_sup]}-{row[col_isometrico]}")
-
-def _create_error_file(tmp_dir: str, content: str, header: str, filename: str) -> str:
-    """Cria um arquivo de erro na pasta tempor√°ria."""
-    error_path = os.path.join(tmp_dir, filename)
-    with open(error_path, 'w', encoding='utf-8') as f:
-        f.write(f"{header}\n{content}")
-    return error_path
 
