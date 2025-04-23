@@ -2060,7 +2060,9 @@ def _process_row(row: list, header: list) -> dict:
         row_dict[coord] = int(round(float(row_dict[coord].replace(',', '.')), 0))
     
     for dim in ['L(mm)', 'H(mm)']:
-        row_dict[dim] = row_dict[dim].replace('mm', '')
+        val = row_dict[dim].replace('mm', '').replace(',', '.').strip()
+        row_dict[dim] = val
+
     
     row_dict['-'] = row_dict.get('-', '-') or '-'
     row_dict['Status'] = 'COMPRA'
@@ -2070,8 +2072,9 @@ def _process_row(row: list, header: list) -> dict:
 def _generate_unique_key(row: pd.Series) -> str:
     """Gera uma chave única para cada linha."""
     return (f"{row[col_tag_secundario]}-{row[col_tipo]}-{row[col_dc]}-"
-            f"{int(round(float(row[col_l]), 0))}-{int(round(float(row[col_h]), 0))}-"
-            f"{row[col_diam_sup]}-{row[col_isometrico]}")
+        f"{int(round(float(row[col_l].replace('mm', '').replace(',', '.').strip()), 0))}-"
+        f"{int(round(float(row[col_h].replace('mm', '').replace(',', '.').strip()), 0))}-"
+        f"{row[col_diam_sup]}-{row[col_isometrico]}")
 
 def _create_error_file(tmp_dir: str, content: str, header: str, filename: str) -> str:
     """Cria um arquivo de erro na pasta temporária."""
