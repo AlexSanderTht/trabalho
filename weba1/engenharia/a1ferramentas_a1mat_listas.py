@@ -2052,14 +2052,32 @@ def read_txt_list_mont_to_df(file_path: str, tmp_dir: str) -> Union[pd.DataFrame
                                 "ERRO DE DATAFRAME:", "dataframe_error.txt")
 
 
+def _extract_numeric_value(value_str: str) -> float:
+    """Extract numeric value from a string that may contain units like 'mm'."""
+    if not value_str or value_str == '-':
+        return 0.0
+    
+    # Extract numeric part using regex
+    import re
+    match = re.search(r'([-+]?\d*\.?\d+)', value_str)
+    if match:
+        return float(match.group(1))
+    return 0.0
+
 def _process_row(row: list, header: list) -> dict:
     """Processa uma linha individual do arquivo, mantendo todos os valores como strings."""
     row_dict = dict(zip(header, [cell.strip() for cell in row]))
 
-    # Remove apenas espaÃ§os extras, mantendo valores originais (incluindo unidades e formatos)
+    # Remove apenas espaços extras, mantendo valores originais (incluindo unidades e formatos)
     for field in ['X', 'Y', 'Z', 'L(mm)', 'H(mm)', 'DESP(mm)', 'Diam. Suporte']:
         if field in row_dict:
-            row_dict[field] = row_dict[field].strip()  # Apenas limpa espaÃ§os
+            row_dict[field] = row_dict[field].strip()  # Apenas limpa espaços
+            
+            # Adicione propriedades numéricas para uso em cálculos
+            if row_dict[field] and row_dict[field] != '-':
+                row_dict[f"{field}_value"] = _extract_numeric_value(row_dict[field])
+            else:
+                row_dict[f"{field}_value"] = 0.0
 
     # Campos adicionais
     row_dict['-'] = row_dict.get('-', '-') or '-'
