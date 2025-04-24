@@ -1967,18 +1967,27 @@ import json
 import os
 from pathlib import Path
 
+col_tag_secundario = 'Tag do Secundario'
+col_tipo = 'Tipo'
+col_dc = 'DC'
+col_l = 'L(mm)'
+col_h = 'H(mm)'
+col_diam_sup = 'Diam. Suporte'
+col_isometrico = 'Isometrico'
+col_unique = 'Unique_ID'
+
 def read_txt_list_mont_to_df(file_path: str, tmp_dir: str) -> Union[pd.DataFrame, str]:
     """
-    LÃƒÂª um arquivo TXT de lista de montagem e converte para DataFrame.
+    Lê um arquivo TXT de lista de montagem e converte para DataFrame.
     
     Args:
         file_path: Caminho do arquivo TXT de entrada
-        tmp_dir: DiretÃƒÂ³rio temporÃƒÂ¡rio para salvar arquivos de erro
+        tmp_dir: Diretario temporário para salvar arquivos de erro
         
     Returns:
         DataFrame com os dados formatados ou caminho para arquivo de erro
     """
-    # VerificaÃƒÂ§ÃƒÂµes iniciais
+    # Verificações iniciais
     if not os.path.exists(file_path):
         return _create_error_file(tmp_dir, "Arquivo não encontrado", "ERRO:", "error_file_not_found.txt")
     
@@ -2016,7 +2025,7 @@ def read_txt_list_mont_to_df(file_path: str, tmp_dir: str) -> Union[pd.DataFrame
     processed_data = []
     errors = []
     
-    for i, row in enumerate(rows[1:], start=2):  # Linha 2 ÃƒÂ© o primeiro dado
+    for i, row in enumerate(rows[1:], start=2):  # Linha 2 é o primeiro dado
         if len(row) != len(header):
             errors.append(f"Linha {i}: Número de colunas incorreto (esperado: {len(header)}, encontrado: {len(row)})")
             continue
@@ -2032,15 +2041,17 @@ def read_txt_list_mont_to_df(file_path: str, tmp_dir: str) -> Union[pd.DataFrame
         return _create_error_file(tmp_dir, error_content, "ERROS NO PROCESSAMENTO:", "processing_errors.txt")
 
     # Criação do DataFrame
-    # Criação do DataFrame
     try:
-        # ValidaÃƒÂ§ÃƒÂ£o extra de estrutura
-        if any(len(row) != len(header) for row in processed_data):
+        # Validação extra de estrutura
+        if any(len(row) != len(processed_data[0]) for row in processed_data):
             return _create_error_file(tmp_dir,
-                                      "Diferença de colunas entre header e dados. Verifique se o arquivo está formatado corretamente.",
-                                      "ERRO DE ESTRUTURA:", "structure_mismatch.txt")
+                                    "Diferença de colunas entre os dados. Verifique se o arquivo está formatado corretamente.",
+                                    "ERRO DE ESTRUTURA:", "structure_mismatch.txt")
 
-        df = pd.DataFrame(processed_data)
+        # IMPORTANTE: Usar dtype='object' para garantir que todos os dados permaneçam como strings
+        df = pd.DataFrame(processed_data, dtype='object')
+        
+        # Adicionar chave única sem tentar fazer conversões numéricas
         df[col_unique] = df.apply(_generate_unique_key, axis=1)
 
         # Salva backup dos dados processados
@@ -2061,22 +2072,30 @@ def _process_row(row: list, header: list) -> dict:
         if field in row_dict:
             row_dict[field] = row_dict[field].strip()  # Apenas limpa espaços
 
-    # Campos adicionais
+    # Campos adicionais - todos como strings
     row_dict['-'] = row_dict.get('-', '-') or '-'
     row_dict['Status'] = 'COMPRA'
 
     return row_dict
 
+
 def _generate_unique_key(row: pd.Series) -> str:
-    """Gera uma chave Ãºnica usando os valores originais (sem conversÃµes)."""
-    return (f"{row[col_tag_secundario]}-{row[col_tipo]}-{row[col_dc]}-"
-            f"{row[col_l]}-{row[col_h]}-"  # MantÃ©m "mm" se existir
-            f"{row[col_diam_sup]}-{row[col_isometrico]}")
+    """Gera uma chave única usando os valores originais (sem conversões)."""
+    # Trate possíveis valores nulos/vazios para evitar erros
+    tag_sec = str(row.get(col_tag_secundario, '')) or ''
+    tipo = str(row.get(col_tipo, '')) or ''
+    dc = str(row.get(col_dc, '')) or ''
+    l_mm = str(row.get(col_l, '')) or ''
+    h_mm = str(row.get(col_h, '')) or ''
+    diam_sup = str(row.get(col_diam_sup, '')) or ''
+    isometrico = str(row.get(col_isometrico, '')) or ''
+    
+    return f"{tag_sec}-{tipo}-{dc}-{l_mm}-{h_mm}-{diam_sup}-{isometrico}"
+
 
 def _create_error_file(tmp_dir: str, content: str, header: str, filename: str) -> str:
-    """Cria um arquivo de erro na pasta temporÃƒÂ¡ria."""
+    """Cria um arquivo de erro na pasta temporária."""
     error_path = os.path.join(tmp_dir, filename)
     with open(error_path, 'w', encoding='utf-8') as f:
         f.write(f"{header}\n{content}")
     return error_path
-
