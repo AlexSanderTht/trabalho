@@ -764,16 +764,16 @@ def input_lst_prim(file, tmp, eng=False):
 
 def verify_column_H(df):
     """
-    FunÃƒÂ¯Ã‚Â¿Ã‚Â½ÃƒÂ¯Ã‚Â¿Ã‚Â½o que verifica todos os itens da coluna H para garantir que nÃƒÂ¯Ã‚Â¿Ã‚Â½o teremos nenhum erro
+    Função que verifica todos os itens da coluna H para garantir que não teremos nenhum erro
     param df: Todas as linhas do arquivo txt em forma de dataframe
-    return: Se tiver algum com erro retorna uma string com os codigos e o valores que estÃƒÂ¯Ã‚Â¿Ã‚Â½o com erro, se nÃƒÂ¯Ã‚Â¿Ã‚Â½o tiver sÃƒÂ¯Ã‚Â¿Ã‚Â½ retorna True
+    return: Se tiver algum com erro retorna uma string com os codigos e o valores que estão com erro, se não tiver só retorna True
     """
     codes_with_errors = []
     for index, values in df.iterrows():
         try:
             values["H"] = str(int(values["H"].replace('mm', '')))
         except ValueError:
-            codes_with_errors.append(f'TAG DO SECUNDARIO: {values["NAME"]}, TAG DA LINHA: {values["ID"]}, CÃƒÂ¯Ã‚Â¿Ã‚Â½DIGO A1: {values["TIPO"]}, DIMENSÃƒÂ¯Ã‚Â¿Ã‚Â½O: {values["DIM"]}, L: {values["L"]}, H: {values["H"]}, DESP: {values["DESP"]}')
+            codes_with_errors.append(f'TAG DO SECUNDARIO: {values["NAME"]}, TAG DA LINHA: {values["ID"]}, CÓDIGO A1: {values["TIPO"]}, DIMENSÃO: {values["DIM"]}, L: {values["L"]}, H: {values["H"]}, DESP: {values["DESP"]}')
     if codes_with_errors:
         return ';\n'.join(codes_with_errors)
 
@@ -1988,7 +1988,7 @@ def read_txt_list_mont_to_df(file_path: str, tmp_dir: str) -> Union[pd.DataFrame
     """
     # Verificações iniciais
     if not os.path.exists(file_path):
-        return _create_error_file(tmp_dir, "Arquivo nÃ£o encontrado", "ERRO:", "error_file_not_found.txt")
+        return _create_error_file(tmp_dir, "Arquivo não encontrado", "ERRO:", "error_file_not_found.txt")
     
     if os.path.getsize(file_path) == 0:
         return _create_error_file(tmp_dir, "Arquivo vazio", "ERRO:", "error_empty_file.txt")
@@ -2006,8 +2006,8 @@ def read_txt_list_mont_to_df(file_path: str, tmp_dir: str) -> Union[pd.DataFrame
             continue
     
     if rows is None:
-        return _create_error_file(tmp_dir, "NÃ£o foi possível ler o arquivo com os encodings testados",
-                                "ERRO DE CODIFICAÃ‡ÃƒO:", "error_encoding.txt")
+        return _create_error_file(tmp_dir, "Não foi possível ler o arquivo com os encodings testados",
+                                "ERRO DE CODIFICAÇÃO:", "error_encoding.txt")
 
     # Validação do cabeçalho
     header = [col.strip() for col in rows[0]]
@@ -2018,7 +2018,7 @@ def read_txt_list_mont_to_df(file_path: str, tmp_dir: str) -> Union[pd.DataFrame
     if len(header) != len(expected_cols) or not all(col in header for col in expected_cols):
         return _create_error_file(tmp_dir, 
                                 f"Cabeçalho incorreto. Esperado: {expected_cols}\nEncontrado: {header}",
-                                "ERRO DE CABEÃ‡ALHO:", "error_header.txt")
+                                "ERRO DE CABEÇALHO:", "error_header.txt")
 
     # Processamento dos dados
     processed_data = []
@@ -2026,7 +2026,7 @@ def read_txt_list_mont_to_df(file_path: str, tmp_dir: str) -> Union[pd.DataFrame
     
     for i, row in enumerate(rows[1:], start=2):  # Linha 2 Ã© o primeiro dado
         if len(row) != len(header):
-            errors.append(f"Linha {i}: NÃºmero de colunas incorreto (esperado: {len(header)}, encontrado: {len(row)})")
+            errors.append(f"Linha {i}: Número de colunas incorreto (esperado: {len(header)}, encontrado: {len(row)})")
             continue
             
         try:
@@ -2044,7 +2044,7 @@ def read_txt_list_mont_to_df(file_path: str, tmp_dir: str) -> Union[pd.DataFrame
         # Validação extra de estrutura
         if any(len(row) != len(processed_data[0]) for row in processed_data):
             return _create_error_file(tmp_dir,
-                                    "Diferença de colunas entre os dados. Verifique se o arquivo estÃ¡ formatado corretamente.",
+                                    "Diferença de colunas entre os dados. Verifique se o arquivo está formatado corretamente.",
                                     "ERRO DE ESTRUTURA:", "structure_mismatch.txt")
 
         # IMPORTANTE: Usar dtype='object' para garantir que todos os dados permaneçam como strings
