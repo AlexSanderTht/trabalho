@@ -1861,8 +1861,8 @@ def compare_lst_mont(template, df, rev, tmp):
         df_rev_ant.columns = all_cols_in_df
         new_df = DataFrame(columns=all_cols_in_df + [col_unique])
         new_rows = DataFrame(columns=all_cols_in_df + [col_unique])
-        df_rev_ant[col_unique] = [f'{row[col_tag_secundario]}-{row[col_tipo]}-{row[col_dc]}-{int(round(float(row[col_l]), 0))}-' \
-                                  f'{int(round(float(row[col_h]), 0))}-{row[col_diam_sup]}-{row[col_isometrico]}'
+        df_rev_ant[col_unique] = [f'{row[col_tag_secundario]}-{row[col_tipo]}-{row[col_dc]}-{int(round(float(clean_numeric_value(row[col_l])), 0))}-' \
+                                  f'{int(round(float(clean_numeric_value(row[col_h])), 0))}-{row[col_diam_sup]}-{row[col_isometrico]}'
                                   for index, row in df_rev_ant.iterrows()]
         for index, row in df.iterrows():
             if rev == 0:
@@ -2059,14 +2059,25 @@ def read_txt_list_mont_to_df(file_path: str, tmp_dir: str) -> Union[pd.DataFrame
 
 
 def clean_numeric_value(value: str) -> str:
-    """Limpa o valor mantendo-o como string, removendo apenas espacos e caracteres indesejados."""
-    if not isinstance(value, str):
-        value = str(value)
+    """
+    Cleans a numeric value by removing units and converting to float
+    Parameters
+    ----------
+    value: string value that may contain units
 
-    # Remove espa�os extras e mant�m o valor como string
-    cleaned = value.strip()
-
-    return cleaned
+    Returns
+    -------
+    Cleaned numeric value as string
+    """
+    if pd.isna(value):
+        return '0'
+    value = str(value).strip()
+    # Remove common units
+    value = value.replace('mm', '').replace('kg', '').replace('m', '').strip()
+    try:
+        return str(float(value))
+    except ValueError:
+        return '0'
 
 
 def _process_row(row: list, header: list) -> dict:
