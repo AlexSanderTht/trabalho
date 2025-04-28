@@ -1833,7 +1833,7 @@ def lst_mont(self, path, template, rev, debug=False):
     df = read_txt_list_mont_to_df(path, tmp)
     if not type(df) == str:
         if not debug:
-            progress.set_progress(3, 4, 'Fazendo comparaÃ¯Â¿Â½Ã¯Â¿Â½o dos dados')
+            progress.set_progress(3, 4, 'Fazendo comparacao dos dados')
         df_compare = compare_lst_mont(template, df, rev, tmp)
         if not type(df_compare) == str:
             if not debug:
@@ -1989,7 +1989,7 @@ def read_txt_list_mont_to_df(file_path: str, tmp_dir: str) -> Union[pd.DataFrame
     
     if rows is None:
         return _create_error_file(tmp_dir, "Não foi possível ler o arquivo com os encodings testados",
-                                "ERRO DE CODIFICAÇÃO:", "error_encoding.txt")
+                                "ERRO DE CODIFICACAO:", "error_encoding.txt")
 
     # Valida��o do cabe�alho
     header = [col.strip() for col in rows[0]]
