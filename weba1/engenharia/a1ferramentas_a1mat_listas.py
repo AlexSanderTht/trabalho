@@ -1993,7 +1993,7 @@ def read_txt_list_mont_to_df(file_path: str, tmp_dir: str) -> Union[pd.DataFrame
 
     # Valida��o do cabe�alho
     header = [col.strip() for col in rows[0]]
-    expected_cols = ['Tag do Secundario', 'Numero Doc', 'Tipo', 'DC', 'Descrição', 'L(mm)', 'H(mm)', 'DESP(mm)', 'Diam. Suporte', 'Tag Pipe', 'Isometrico', 'X', 'Y', 'Z', '-']
+    expected_cols = ['Tag do Secundario', 'Numero Doc', 'Tipo', 'DC', 'Descricao', 'L(mm)', 'H(mm)', 'DESP(mm)', 'Diam. Suporte', 'Tag Pipe', 'Isometrico', 'X', 'Y', 'Z', '-']
     
     if len(header) != len(expected_cols) or not all(col in header for col in expected_cols):
         return _create_error_file(tmp_dir, 
