@@ -1,4 +1,4 @@
-# -*- coding: cp1252 -*-
+# -*- coding: utf-8 -*-
 """
 Created on Wed Oct  9 18:05:58 2019
 
@@ -1826,7 +1826,7 @@ def lst_mont(self, path, template, rev, debug=False):
     """
     if not debug:
         progress = ProgressRecorder(lst_mont)
-        progress.set_progress(1, 4, 'Iniciando a geraÃ¯Â¿Â½Ã¯Â¿Â½o da lista')
+        progress.set_progress(1, 4, 'Iniciando a geracao da lista')
     tmp = create_path()
     if not debug:
         progress.set_progress(2, 4, 'Organizando os dados do arquivo txt')
@@ -1844,17 +1844,17 @@ def lst_mont(self, path, template, rev, debug=False):
 
 def compare_lst_mont(template, df, rev, tmp):
     """
-    Faz a comparaÃ¯Â¿Â½Ã¯Â¿Â½o dos dados atuais com os dados do excel da revisÃ¯Â¿Â½o anterior
+    Faz a comparacao dos dados atuais com os dados do excel da revisao anterior
     Parameters
     ----------
-    template: template excel com os dados da revisÃ¯Â¿Â½o anterior
+    template: template excel com os dados da revisao anterior
     df: DataFrame com os dados do arquivo txt atual
-    rev: numero de revisÃ¯Â¿Â½o selecionada
+    rev: numero de revisao selecionada
     tmp: pasta temp para guardar arquivo de erro caso tenha
 
     Returns
     -------
-    DataFrame com as comparaÃ¯Â¿Â½Ã¯Â¿Â½es feitas ou diretorio de um arquivo txt que estÃ¯Â¿Â½ avisando os erros
+    DataFrame com as comparacoes feitas ou diretorio de um arquivo txt que esta avisando os erros
     """
     df_rev_ant = read_excel(template, sheet_name='Horizontal', header=9, usecols='A:P').replace({nan: None})
     if len(df_rev_ant.columns) == len(all_cols_in_df):
@@ -1899,16 +1899,16 @@ def compare_lst_mont(template, df, rev, tmp):
             new_df = concat([new_rows, new_df], ignore_index=False)
         return new_df
     else:
-        return create_txt_file(tmp, f'REVEJA SEU TEMPLATE POIS O N�MERO DE COLUNAS N�O BATE COM O PADR�O\n', 'ERRO DE TEMPLATE:\n',
+        return create_txt_file(tmp, f'REVEJA SEU TEMPLATE POIS O NUMERO DE COLUNAS NÃO BATE COM O PADRÃO\n', 'ERRO DE TEMPLATE:\n',
                                'error_template.txt')
 
 
 def fill_excel_new_revision(df_comp, tmp):
     """
-    Preenche o excel com os dados do dataframe de comparaÃ¯Â¿Â½Ã¯Â¿Â½o
+    Preenche o excel com os dados do dataframe de comparacao
     Parameters
     ----------
-    df_comp: DataFrame com a comparaÃ¯Â¿Â½Ã¯Â¿Â½o dos dados ja feita
+    df_comp: DataFrame com a comparacao dos dados ja feita
 
     Returns
     -------
@@ -1970,7 +1970,7 @@ def read_txt_list_mont_to_df(file_path: str, tmp_dir: str) -> Union[pd.DataFrame
     """
     # Verifica��es iniciais
     if not os.path.exists(file_path):
-        return _create_error_file(tmp_dir, "Arquivo n�o encontrado", "ERRO:", "error_file_not_found.txt")
+        return _create_error_file(tmp_dir, "Arquivo não encontrado", "ERRO:", "error_file_not_found.txt")
     
     if os.path.getsize(file_path) == 0:
         return _create_error_file(tmp_dir, "Arquivo vazio", "ERRO:", "error_empty_file.txt")
@@ -1988,17 +1988,33 @@ def read_txt_list_mont_to_df(file_path: str, tmp_dir: str) -> Union[pd.DataFrame
             continue
     
     if rows is None:
-        return _create_error_file(tmp_dir, "N�o foi poss�vel ler o arquivo com os encodings testados",
-                                "ERRO DE CODIFICA��O:", "error_encoding.txt")
+        return _create_error_file(tmp_dir, "Não foi possível ler o arquivo com os encodings testados",
+                                "ERRO DE CODIFICAÇÃO:", "error_encoding.txt")
 
     # Valida��o do cabe�alho
     header = [col.strip() for col in rows[0]]
-    expected_cols = ['Tag do Secundario', 'Numero Doc', 'Tipo', 'DC', 'Descricao', 'L(mm)', 'H(mm)', 'DESP(mm)', 'Diam. Suporte', 'Tag Pipe', 'Isometrico', 'X', 'Y', 'Z', '-']
+    expected_cols = [
+        'Tag do Secundario', 
+        'Numero Doc', 
+        'Tipo', 
+        'DC', 
+        'Descricao',
+        'L(mm)', 
+        'H(mm)', 
+        'DESP(mm)', 
+        'Diam. Suporte', 
+        'Tag Pipe', 
+        'Isometrico', 
+        'X', 
+        'Y', 
+        'Z', 
+        '-'
+        ]
     
     if len(header) != len(expected_cols) or not all(col in header for col in expected_cols):
         return _create_error_file(tmp_dir, 
-                                f"Cabe�alho incorreto. Esperado: {expected_cols}\nEncontrado: {header}",
-                                "ERRO DE CABE�ALHO:", "error_header.txt")
+                                f"Cabeçalho incorreto. Esperado: {expected_cols}\nEncontrado: {header}",
+                                "ERRO DE CABEÇALHO:", "error_header.txt")
 
     # Processamento dos dados
     processed_data = []
@@ -2006,7 +2022,7 @@ def read_txt_list_mont_to_df(file_path: str, tmp_dir: str) -> Union[pd.DataFrame
     
     for i, row in enumerate(rows[1:], start=2):  # Linha 2 é o primeiro dado
         if len(row) != len(header):
-            errors.append(f"Linha {i}: N�mero de colunas incorreto (esperado: {len(header)}, encontrado: {len(row)})")
+            errors.append(f"Linha {i}: Numero de colunas incorreto (esperado: {len(header)}, encontrado: {len(row)})")
             continue
             
         try:
@@ -2024,7 +2040,7 @@ def read_txt_list_mont_to_df(file_path: str, tmp_dir: str) -> Union[pd.DataFrame
         # Valida��o extra de estrutura
         if any(len(row) != len(processed_data[0]) for row in processed_data):
             return _create_error_file(tmp_dir,
-                                    "Diferen�a de colunas entre os dados. Verifique se o arquivo est� formatado corretamente.",
+                                    "Diferenca de colunas entre os dados. Verifique se o arquivo esta formatado corretamente.",
                                     "ERRO DE ESTRUTURA:", "structure_mismatch.txt")
 
         # IMPORTANTE: Usar dtype='object' para garantir que todos os dados permane�am como strings
@@ -2043,7 +2059,7 @@ def read_txt_list_mont_to_df(file_path: str, tmp_dir: str) -> Union[pd.DataFrame
 
 
 def clean_numeric_value(value: str) -> str:
-    """Limpa o valor mantendo-o como string, removendo apenas espa�os e caracteres indesejados."""
+    """Limpa o valor mantendo-o como string, removendo apenas espacos e caracteres indesejados."""
     if not isinstance(value, str):
         value = str(value)
 
@@ -2071,7 +2087,7 @@ def _process_row(row: list, header: list) -> dict:
 
 
 def _generate_unique_key(row: pd.Series) -> str:
-    """Gera uma chave �nica usando os valores originais como strings."""
+    """Gera uma chave unica usando os valores originais como strings."""
     # Trate poss�ves valores nulos/vazios para evitar erros
     tag_sec = str(row.get(col_tag_secundario, '')) or ''
     tipo = str(row.get(col_tipo, '')) or ''
