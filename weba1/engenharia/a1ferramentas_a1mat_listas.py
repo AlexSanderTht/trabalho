@@ -1861,7 +1861,7 @@ def compare_lst_mont(template, df, rev, tmp):
         df_rev_ant.columns = all_cols_in_df
         new_df = DataFrame(columns=all_cols_in_df + [col_unique])
         new_rows = DataFrame(columns=all_cols_in_df + [col_unique])
-        df_rev_ant[col_unique] = [f'{row[col_tag_secundario]}-{row[col_tipo]}-{row[col_dc]}-{int(round(float(row[col_l]), 0))}-' \
+        df_rev_ant[col_unique] = [f'{row[Tag do Secundario]}-{row[col_tipo]}-{row[col_dc]}-{int(round(float(row[col_l]), 0))}-' \
                                   f'{int(round(float(row[col_h]), 0))}-{row[col_diam_sup]}-{row[col_isometrico]}'
                                   for index, row in df_rev_ant.iterrows()]
         for index, row in df.iterrows():
