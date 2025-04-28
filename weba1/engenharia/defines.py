@@ -1,7 +1,7 @@
 from weba1.settings import BASE_DIR
 import os
 
-col_tag_secundario = 'TAG_SECUNDARIO'
+col_tag_secundario = 'Tag do secundario'
 col_num_doc = 'NUMERO_DOC'
 col_tipo = 'TIPO'
 col_dc = 'DC'
