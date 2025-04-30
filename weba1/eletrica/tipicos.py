@@ -297,7 +297,7 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
                 progress = ProgressRecorder(percorre_dwg)
                 progress.set_progress(3, 4, 'Preenchendo Excel')
             info_docs = get_info_docs_lista_material()
-            tmp = create_excel_rev0_lst_mat(soma_quant_coda1, info_docs, tmp, lst_files_errors=list_erros)
+            tmp = create_excel_rev0_lst_mat(soma_quant_coda1, info_docs, tmp,  'DOGLAS', lst_files_errors=list_erros)
         else:
             for item in list_erros:
                 file.write(item + '\n')
@@ -412,7 +412,7 @@ def get_info_docs_lista_material(area_obj: TbArea = None, num_doc=None):
     return dict_dados
 
 
-def create_excel_rev0_lst_mat(df, info_docs: dict, tmp, lst_files_errors=None):
+def create_excel_rev0_lst_mat(df, info_docs: dict, tmp, rev_mat='', lst_files_errors=None):
     try:
         tmp_aux = create_path()
         dir_template = shutil.copy2(info_docs['path_template'], tmp_aux)
@@ -469,7 +469,7 @@ def create_excel_rev0_lst_mat(df, info_docs: dict, tmp, lst_files_errors=None):
         path_capa = copy2(dir_template_capa, tmp)
         append_capa_to_template(dir_wb_base, path_capa)
 
-        create_excel_sheets_separated(dir_wb_base, max_row_sheet_rev, tmp, info_docs)
+        create_excel_sheets_separated(dir_wb_base, max_row_sheet_rev, tmp, info_docs, rev_mat)
         if lst_files_errors:
             f = open(tmp + r'\report_erros.txt', 'a')
             list_file = [i for i in lst_files_errors]  # apenda lista de erros
@@ -874,7 +874,7 @@ def fill_datas_xlwings(rev_num, sheet_capa):
     # sheet_capa.range((line_insert, index_col_data_capa)).number_format = 'dd/mm/YYYY'
 
 
-def create_excel_sheets_separated(dir_base, max_row, temp_path, info_docs):
+def create_excel_sheets_separated(dir_base, max_row, temp_path, info_docs, rev_mat=''):
     """
     Cria outro arquivo excel separando os codigos por abas
     Parameters
@@ -903,7 +903,8 @@ def create_excel_sheets_separated(dir_base, max_row, temp_path, info_docs):
         all_codes = [sheet_rev.range((row, index_col_cod_a1_tipicos)).value for row in range(10, max_row)]
         map_sheet_cols = cods_in_sheets(all_codes)
         count_sheets = {sheet_name: 0 for sheet_name in map_sheet_cols}
-        count_sheets['MANGUEIRAS'] = count_sheets.pop('MANGUEIRA')
+        if 'MANGUEIRAS' in count_sheets and rev_mat == 'DOGLAS':
+            count_sheets['MANGUEIRAS'] = count_sheets.pop('MANGUEIRA')
 
         max_col_base = load_workbook(dir_workbook_base).worksheets[1].max_column
         wb_abas.close()
@@ -922,7 +923,7 @@ def create_excel_sheets_separated(dir_base, max_row, temp_path, info_docs):
                 cod_a1 = sheet_rev.range((row, index_col_cod_a1_tipicos)).value
                 for sheet_name in map_sheet_cols:
 
-                    if sheet_name == 'MANGUEIRA':
+                    if rev_mat == 'DOGLAS' and sheet_name == 'MANGUEIRA':
                         sheet_name_correct = 'MANGUEIRAS'
                     else:
                         sheet_name_correct = sheet_name
