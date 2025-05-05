@@ -1,13 +1,14 @@
 from time import sleep
-
 from .models import *
 # from pyautogui import *
 import os
-
+import re
+from .defines import *
+from django.db.models import Q
 from celery import shared_task
-from .add_a1_pro2 import *
+#from .add_a1_pro2 import *
 # ****** IMPORTS PROCESSAMENTO DWG
-from .tipicos import CadControl
+#from .tipicos import CadControl
 import win32com.client
 import pythoncom
 # **********************************************************************************************************************
@@ -20,6 +21,7 @@ def search_type_equip_eletric(tag_equip, os_str):
     """
     return TbEquipEletric.objects.get(tb_eq_ele_tag=tag_equip, tb_eq_ele_id_os_p=search_id_area_os(os_str)).tb_eq_ele_tipo
 
+
 def filter_type_equip_eletric(os_id, list_equip, filter_equip):
     """
     Função que filtra uma lista de destinos em termos de que tipo.
@@ -27,6 +29,7 @@ def filter_type_equip_eletric(os_id, list_equip, filter_equip):
     return [celula.tb_eq_ele_tag for celula in TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os_id,
                                                                              tb_eq_ele_tag__in=list_equip,
                                                                              tb_eq_ele_tipo__in=filter_equip)]
+
 
 def search_id_area_os(os_str, str_area=''):
     """
@@ -37,6 +40,7 @@ def search_id_area_os(os_str, str_area=''):
         return os_id, TbArea.objects.filter(tb_area_nome=str_area, tb_area_id_os_p=os_id).first().tb_area_id
     else:
         return os_id
+
 
 def search_major_review(tag_equip, os_id, area_id):
     """
@@ -53,11 +57,13 @@ def search_major_review(tag_equip, os_id, area_id):
                                           tb_rev_lc_destino=tag_equip
                                           ).order_by('-tb_rev_lc_rev_consolidado').values_list('tb_rev_lc_rev_consolidado', flat=True).first()
 
+
 def searh_choice_review():
     """
     Encontra a lista de equipamentos para uma revisão em específica.
     """
-    pass
+    ...
+
 
 def search_ligacao_os(list_tuple_equip_id):
     """
@@ -75,11 +81,116 @@ def search_ligacao_os(list_tuple_equip_id):
                 list_equip_connected.append(equip_tag)
     return list_equip_connected
 
+
+def search_ligacao_with_id_equip(id_equip, os_id, tipo_alimentacao=None):
+    """
+    Função que retorna as ligações de um id de equipamento.
+    Args:
+        id_equip ⇾ Int do id do equipamento de tb_equip_eletric. (Inteiro)
+        os_id ⇾ Int do id da ordem de serviço. (Inteiro)
+        tipo_alimentacao ⇾ Tipo de alimentação. Alimentação de carga, acessório, etc. (String)
+
+    Returns:
+        id_orig_lig, id_dest_lig ⇾ Id's da ligação. (Inteiro)
+    """
+    if tipo_alimentacao is None:
+        tipo_alimentacao = [tipo_cabo_ali_ftag]
+
+    id_orig_lig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=id_equip,
+                                           tb_lig_id_fos__tb_fos_id_os=os_id,
+                                           tb_lig_id_fos__tb_fos_id_fg__tb_fg_tipo__in=tipo_alimentacao)
+
+    #id_dest_lig = TbLigacao.objects.filter(tb_lig_id_dest_eq_ele=id_equip,
+    #                                       tb_lig_id_fos__tb_fos_id_os=os_id,
+    #                                       tb_lig_id_fos__tb_fos_id_fg__tb_fg_tipo=tipo_alimentacao)
+    return id_orig_lig #, id_dest_lig
+
+
+def search_tags_equip_in_area(os_str, area_str):
+    """
+    Função que encontra as tags de uma área.
+    Args:
+        os_str ⇾ Código da ordem de serviço. (String)
+        area_str ⇾ Código de qual área. (String)
+    Returns:
+        list_equip_sub_area ⇾ Lista com as tags da área.
+    Obs:
+        ⇾ Manteve-se a tabela de subarea, porém, o conceito deixou de ser usado na prática.
+    """
+    os_id, area_id = search_id_area_os(os_str, area_str)
+    list_obj_sub_area = TbSubArea.objects.filter(tb_sub_area_id_area=area_id)
+    return [cel.tb_eq_sub_area_tag for cel in TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__in=list_obj_sub_area)]
+
+
+def searh_id_equip(list_equip, os_str):
+    """
+    Função que constrói um dicionário de tags dos equipamentos versus os id's dos mesmos.
+    Args:
+        list_equip ⇾ Lista com as tags de interesse. (Lista)
+        os_str ⇾ Código da ordem de serviço. (String)
+    Returns:
+        Lista de dicionários ⇾ {tag, equipamento: id equipamento, ... }
+    """
+    return {cel.tb_eq_ele_tag: cel.pk for cel in TbEquipEletric.objects.filter(tb_eq_ele_tag__in=list_equip, tb_eq_ele_id_os_p=search_id_area_os(os_str))}
+
+
+def search_route_cabo(os_id, area_id, id_orig_lig, tag_cabo, standard=True):
+    """
+    Encontra a rota do circuito considerando critério de prioridade padrão ou setado uma ordem específica no parametro
+    “standard”.
+    Ordem de prioridade: Se checkbox marcado, pegar o campo "Dist. manual"; (Considerações posteriores ao E3D)
+                         Se checkbox desmarcado, pegar o campo "Dist. rota"; (Valor E3D)
+                         Se "Dist. rota" vazio, considerar, considerar a média setada.
+    Args:
+        id_orig_lig ⇾ Inteiro da primary key da ligação.
+        tag_cabo ⇾ String tag cabo do circuito.
+
+    Returns:
+        rota ⇾ Float do valor da distância do circuito.
+    """
+    try:
+        if standard:
+            qs_rota = TbRota.objects.filter(tb_rota_id_lig=id_orig_lig, tb_rota_circuito='_'.join(re.split(r'[^\w]+', tag_cabo))).first()
+            rota_media = TbDistMedia.objects.filter(tb_dm_id_os=os_id,tb_dm_id_area=area_id).first().tb_mc_dist
+            if qs_rota:
+                if qs_rota.tb_rota_dist_manual_checked and qs_rota.tb_rota_dist_manual:
+                    rota = qs_rota.tb_rota_dist_manual
+                else:
+                    if qs_rota.tb_rota_dist_rota: # Valor E3D.
+                        rota = qs_rota.tb_rota_dist_rota
+                    else:
+                        rota = rota_media
+            else:
+                rota = rota_media
+        else:
+            rota = 'indefinido'
+            ... # A definir.
+
+        return {tag_cabo: rota}
+
+    except Exception as e:
+        print(e)
+
+
+def format_type_cabo(tipo_cabo):
+    """
+    Adequa a ‘string’ no formato corretado para query ser possível. Função necessária no plano de corte.
+    Args:
+        tipo_cabo ⇾ String do tipo de cabo.
+    Returns:
+        tipo_cabo ⇾ String formatada.
+    """
+    if  tipo_cabo == 'ALIMENTACAO':
+        tipo_cabo = 'ALIMENTAÇÃO'
+    elif tipo_cabo in ['ACESSORIO', 'SINAL']:
+        tipo_cabo = 'SINAL/ACESSORIO'
+    return tipo_cabo
+
+
 # **********************************************************************************************************************
 #                          FUNÇÕES ATÓMICAS MANIPULAÇÃO AUTOCAD - Função atômica de uso recorrente.
 # **********************************************************************************************************************
-
-@shared_task(bind=True, name='eletrica.dwg_explode_purge_save_cad')
+'''@shared_task(bind=True, name='eletrica.dwg_explode_purge_save_cad')
 def dwg_explode_purge_save_cad(self, way_temp, debug=False):
     """
     Função que abre e atualiza o arquivo explodindo-o e 'purgeando' o mesmo. Essa função também desloca o bloco do
@@ -144,12 +255,11 @@ def dwg_explode_purge_save_cad(self, way_temp, debug=False):
         print(e)
 
 
-
+'''
 # **********************************************************************************************************************
 #                                       FUNÇÕES ATÓMICAS AUXILIÁRES
 # **********************************************************************************************************************
-
-def aux_atomic_delete(way_temp):
+'''def aux_atomic_delete(way_temp):
     pass
 
 
@@ -211,4 +321,107 @@ def aux_atomic_move_exploded_2(model_space, coord_pick_point):
             except Exception as e:
                 print(e)
     except Exception as e:
-        print(e)
+        print(e)'''
+
+
+def find_code_a1mat_registered_in_general(Os, obj_list_cabos: TbListaCabosTags, obj_tag, type_sec):
+    # Busca objeto OS, Objeto Função e a string Tipo do cabo
+    tb_os = TbOsProjeto.objects.get(tb_os_p_num=Os)
+    funcao_os = obj_list_cabos.tb_lc_tags_id_lc.tb_lista_cabos_id_lig.tb_lig_id_fos
+    func_geral = funcao_os.tb_fos_id_fg
+    tipo_cabo = obj_list_cabos.tb_lc_tags_nivel_tensao
+    sig_os = obj_list_cabos.tb_lc_tags_id_lc.tb_lista_cabos_id_lig.tb_lig_id_sos
+    acess_os = obj_list_cabos.tb_lc_tags_id_lc.tb_lista_cabos_id_lig.tb_lig_id_acess_os
+    list_form = ['1 x 1', '1 x 2', '1 x 3', '1 x 3 + sh', '1 x 4', '1 x 5']
+    name_col_tb_import = ['tb_imp_cod_unipolar', 'tb_imp_cod_bipolar', 'tb_imp_cod_tripolar',
+                          'tb_imp_cod_shield', 'tb_imp_cod_tetrapolar', 'tb_imp_cod_pentapolar']
+    form_cabo = obj_list_cabos.tb_lc_tags_form_cabo
+    sec_nc_mm2 = obj_tag.tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_sec.tb_sec_nc_mm2 if type_sec == 'PLANO CORTE' else obj_tag
+    dict_filtered = obter_chave_por_valor_in_general(dict_secao_cod_a1mat, sec_nc_mm2)
+    code = '-'
+    try:
+        # Verifica se o tipo do cabo é terra e se o código possui 10 caracteres.
+        if tipo_cabo == 'TERRA':
+            cabos_terra = TbImportacaoCabos.objects.filter(tb_imp_cabos_id_os=tb_os.pk).first().tb_imp_cabos_cod_terra
+            if len(cabos_terra) == 10:
+                code = cabos_terra + dict_filtered
+                return code
+            else:
+                return '-'
+
+        # Verifica se o tipo do cabo é neutro e se o código possui 10 caracteres.
+        elif tipo_cabo == 'NEUTRO':
+            cabos_neutro = TbImportacaoCabos.objects.filter(tb_imp_cabos_id_os=tb_os.pk).first().tb_imp_cabos_cod_neutro
+            if len(cabos_neutro) == 10:
+                code = cabos_neutro + dict_filtered
+                return code
+            else:
+                return '-'
+
+        # Se diferente de terra e neutro resta apenas cabos de alimentação.
+        else:
+            # Verifica se a formação do cabo esta no padrão correto
+            if form_cabo in list_form and (func_geral.tb_fg_tipo == 'ALIMENTACAO'):
+                # Obtém o índice da formação que atende ao filtro
+                index_filtered = next((i for i, item in enumerate(list_form) if item == form_cabo), None)
+
+                # Se encontrar o índice filtrado
+                if index_filtered is not None:
+                    col_formacao = name_col_tb_import[index_filtered]
+                else:
+                    return '-'
+
+            code = '-'
+            if func_geral.tb_fg_tipo == 'ALIMENTACAO':
+                for cabos_alim in TbImportacaoCaboCodigo.objects.filter(tb_imp_cod_id_fos=funcao_os):
+
+                    # Caso a alimentação exista filtra a coluna para obter o valor
+                    if cabos_alim:
+                        code = getattr(cabos_alim, col_formacao, None)
+                        if len(code) == 10:
+                            code = code + dict_filtered
+                            return code
+                        else:
+                            continue
+                    else:
+                        continue
+
+            elif func_geral.tb_fg_tipo == 'SINAL':
+                for cabos_alim in TbImportacaoSinais.objects.filter(tb_imp_sin_id_os=sig_os):
+
+                    # Caso a alimentação exista filtra a coluna para obter o valor
+                    if cabos_alim:
+                        code = cabos_alim.tb_imp_cod_sinais
+                        if len(code) == 11:
+                            return code
+                        else:
+                            continue
+                    else:
+                        continue
+                return code
+            else:
+                for cabos_alim in TbImportacaoAcessorios.objects.filter(tb_imp_acess_id_os=acess_os):
+
+                    # Caso a alimentação exista filtra a coluna para obter o valor
+                    if cabos_alim:
+                        code = cabos_alim.tb_imp_cod_acess
+                        if len(code) == 11:
+                            return code
+                        else:
+                            continue
+                    else:
+                        continue
+                return code
+
+    except Exception as e:
+        print(f"Erro ao buscar código: {str(e)}")
+        return '-'
+    return code
+
+
+def obter_chave_por_valor_in_general(dicionario, valor_procurado):
+    for chave, valor in dicionario.items():
+        if valor == valor_procurado:
+            return chave
+    return None
+

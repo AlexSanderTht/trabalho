@@ -1987,8 +1987,8 @@ class TrataDocumento(View):
                 list_file_dwg.append(dir_dwg)
 
             # percorre arquivo para encontrar lista de materiais
-            task = percorre_dwg.delay(list_file_dwg, file_xlsx, checkbox['num_cliente'], checkbox['cod_fornecedor'], debug=False)
-            #task = percorre_dwg(list_file_dwg, file_xlsx, False, False, debug=True)
+            #task = percorre_dwg.delay(list_file_dwg, file_xlsx, checkbox['num_cliente'], checkbox['cod_fornecedor'], debug=False)
+            task = percorre_dwg(list_file_dwg, file_xlsx, False, False, debug=True)
             save_task_user_id(task)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
@@ -5442,7 +5442,6 @@ class GeraCadernoDiagInter(View):
             area = request.COOKIES['Area']
             list_checkbox = json.loads(request.POST.get('filter_checkbox'))
             if tag_painel_origem != '---' and len(list_checkbox) != 0:
-
                 dict_dados_geracao = function_generate_data_din(ordem_servico, area, tag_painel_origem, function_take_cabecalho(ordem_servico, tag_painel_origem))
                 dict_dados_geracao_filter = function_filter_destiny(dict_dados_geracao, list_checkbox)
                 if len(dict_dados_geracao) == len(dict_dados_geracao_filter):
