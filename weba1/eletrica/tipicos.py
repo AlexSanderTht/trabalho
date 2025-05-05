@@ -1149,7 +1149,7 @@ def rev_tipicos(self, dir_file_rev_ant, dir_file_rev_sup, rev_num, debug=False):
     if not debug:
         progress = ProgressRecorder(rev_tipicos)
         progress.set_progress(1, 3, 'Verificando arquivos')
-    datas_df_ant = pd.DataFrame(load_workbook(dir_file_rev_ant).worksheets[1].values)
+    datas_df_ant = pd.DataFrame(load_workbook(dir_file_rev_ant).worksheets[0].values)
     df_file_ant = datas_df_ant.loc[9:]
     df_file_ant.columns = list(datas_df_ant.loc[7].values)
     df_file_ant.dropna(how='all', inplace=True)
@@ -1157,7 +1157,7 @@ def rev_tipicos(self, dir_file_rev_ant, dir_file_rev_sup, rev_num, debug=False):
     df_file_ant = df_file_ant.sort_values(by='DESCRIÇÃO COMPLETA')
     if None in list(df_file_ant.columns):
         df_file_ant.drop([None], axis=1, inplace=True)
-    datas_df_sup = pd.DataFrame(load_workbook(dir_file_rev_sup).worksheets[1].values)
+    datas_df_sup = pd.DataFrame(load_workbook(dir_file_rev_sup).worksheets[0].values)
     df_file_sup = datas_df_sup.loc[9:]
     df_file_sup.columns = list(datas_df_sup.loc[7].values)
     df_file_sup.dropna(how='all', inplace=True)
