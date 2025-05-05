@@ -106,7 +106,6 @@ def search_ligacao_with_id_equip(id_equip, os_id, tipo_alimentacao=None):
     return id_orig_lig #, id_dest_lig
 
 
-
 def search_tags_equip_in_area(os_str, area_str):
     """
     Função que encontra as tags de uma área.
@@ -186,6 +185,7 @@ def format_type_cabo(tipo_cabo):
     elif tipo_cabo in ['ACESSORIO', 'SINAL']:
         tipo_cabo = 'SINAL/ACESSORIO'
     return tipo_cabo
+
 
 # **********************************************************************************************************************
 #                          FUNÇÕES ATÓMICAS MANIPULAÇÃO AUTOCAD - Função atômica de uso recorrente.

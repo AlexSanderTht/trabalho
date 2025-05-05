@@ -812,4 +812,4 @@ info_erro_miss_bob = 'NENHUM FABRICANTE POSSUI BOBINAS NESSAS ESPECIFICAÇÕES.'
 index_pc_espec = 0 # Neste contexto, pouco importa qual a linha do dataframe porque as especificações são iguais.
 index_spec_bob_tipo_formacao = 4
 
-
+INT_ID_LIGACAO = 'ID_LIGACAO'
