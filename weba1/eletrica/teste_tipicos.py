@@ -1314,190 +1314,193 @@ def lista_tipicos(self, num_os, id_doc, xlsx_pdms, capa_dwg, logo_dwg, debug=Fal
     if not debug:
         progress = ProgressRecorder(lista_tipicos)
         progress.set_progress(1, 3, 'Lendo Excel')
-    excel = pd.read_excel(xlsx_pdms, sheet_name=[0], usecols=columns_excel_tipicos_usable)
-    eletrica.add_a1_pro2.atualiza_endereco_relatorioPDMS(xlsx_pdms)
 
-    df = pd.DataFrame(excel[0])
-    df.rename(columns={column_excel_tipico_dist_l: key_tipico_L1,
-                       column_excel_tipico_dist_h: key_tipico_H1,
-                       column_excel_tipico_dim_entr_niveis: key_tipico_D,
-                       column_excel_tipico_h2: key_tipico_H2,
-                       column_excel_tipico_l2: key_tipico_L2,
-                       column_excel_tipico_quant: key_tipico_quant,
-                       column_excel_tipico_band_eletro: key_band_eletro}, inplace=True)
+    try:
+        excel = pd.read_excel(xlsx_pdms, sheet_name=[0], usecols=columns_excel_tipicos_usable)
+        eletrica.add_a1_pro2.atualiza_endereco_relatorioPDMS(xlsx_pdms)
 
-    # Agrupe os dados pela coluna 'TIPICO'
-    #grouped = df.groupby(column_excel_tipico_tipico)
-    grouped = df.groupby([column_excel_tipico_tipico, column_excel_tipico_tipo])
+        df = pd.DataFrame(excel[0])
+        df.rename(columns={column_excel_tipico_dist_l: key_tipico_L1,
+                           column_excel_tipico_dist_h: key_tipico_H1,
+                           column_excel_tipico_dim_entr_niveis: key_tipico_D,
+                           column_excel_tipico_h2: key_tipico_H2,
+                           column_excel_tipico_l2: key_tipico_L2,
+                           column_excel_tipico_quant: key_tipico_quant,
+                           column_excel_tipico_band_eletro: key_band_eletro}, inplace=True)
 
-    # Crie uma lista vazia para armazenar os resultados
-    results = []
-    if not debug:
-        progress.set_progress(2, 3, 'Organizando dados do Excel')
-    area_tipicos = 'SC'
-    dict_band_elet = dict()
-    for name, group in grouped:
-        dict_table = dict()
-        name = name[0]
-        mapa = dict()
-        first_tipico = 0
-        list_niveis = set()
-        tipo = str()
-        list_niveis_tables = list()
-        quantidade = group['QUANT'].iloc[0]
-        quantidade_gates = 0
-    #for dicionario in group.iterrows():
-        #a = dicionario['TIPICO']
-        #dicionario['TIPICO'] = dicionario['TIPICO'][0]
-        for index, row in group.iterrows():
-            tipo = row[column_excel_tipico_tipo]
-            gate = row[column_excel_tipico_gate]
-            if 'GATE_' in gate:
-                first_tipico += 1
-                quantidade_gates = quantidade_gates + 1
-                quantidade = row['QUANT']
-                list_niveis_tables.append({key_tipico_gate: gate.replace('GATE_', ""),
-                              key_tipico_L1: row[key_tipico_L1] if (row[key_tipico_L1] != 0 and row[key_tipico_L1] != '0') else "-",
-                              key_tipico_L2: row[key_tipico_L2] if (row[key_tipico_L2] != 0 and row[key_tipico_L2] != '0') else "-",
-                              key_tipico_H1: row[key_tipico_H1] if (row[key_tipico_H1] != 0 and row[key_tipico_H1] != '0') else "-",
-                              key_tipico_H2: row[key_tipico_H2] if (row[key_tipico_H2] != 0 and row[key_tipico_H2] != '0') else "-",
-                              key_qtde: row[key_tipico_quant] if (row[key_tipico_quant] != 0 and row[key_tipico_quant] != '0') else "-",
-                              key_tipico_D: row[key_tipico_D] if (row[key_tipico_D] != 0 and row[key_tipico_D] != '0') else "-",
-                              })
-            else:
+        # Agrupe os dados pela coluna 'TIPICO'
+        #grouped = df.groupby(column_excel_tipico_tipico)
+        grouped = df.groupby([column_excel_tipico_tipico, column_excel_tipico_tipo])
 
-                if row[key_tipico_L1]=='-':
-                    if str(tipo + '-' + name) in dict_band_elet:
-                        if row[key_band_eletro] == 'B':
-                            #dict_band_elet[name]['B'] += 1
-                            dict_band_elet[tipo + '-' + name]['B'] += quantidade
-                        else:
-                            #dict_band_elet[name]['E'] += 1
-                            dict_band_elet[tipo + '-' + name]['E'] += quantidade
-                    else:
-                        if row[key_band_eletro] == 'B':
-                            #dict_band_elet[name] = {'E': 0, 'B': 1}
-                            dict_band_elet[tipo + '-' + name] = {'E': 0, 'B': quantidade}
-                        else:
-                            #dict_band_elet[name] = {'E': 1, 'B': 0}
-                            dict_band_elet[tipo + '-' + name] = {'E': quantidade, 'B': 0}
-                if first_tipico == 1:
-                    if row[key_tipico_D] in list_niveis:
-                        mapa[row[key_tipico_D]].append(row[key_band_eletro])
-                    else:
-                        mapa[int(row[key_tipico_D])] = list(row[key_band_eletro])
-                    list_niveis.add(row[key_tipico_D])
-        results.append(
-            {key_tipico_nome: name, key_tipico_area: tipo, key_table_tipicos: list_niveis_tables, key_tipico_mapa: mapa})
-        #area_tipicos = tipo
-    #dict_band_elet['AREA'] = area_tipicos
-    list_results = list()
-    list_erros = list()
-    #dados_formatados = []
-    #for dicionario in results:
-    #    dicionario['TIPICO'] = dicionario['TIPICO'][0]
-
-    if not debug:
-        progress.set_progress(3, 3, 'Iniciando criação dos tipicos!!')
-
-    acad = CadControl().win32
-    sleep(3)
-    acad.Visible = True
-    eletrica.add_a1_pro2.reinicia_variaveis_globais()
-    path_to_copy = create_path()
-    for index, dict_mapa in enumerate(results):
+        # Crie uma lista vazia para armazenar os resultados
+        results = []
         if not debug:
-            progress.set_progress(index + 1, len(results), f'Tipico {index + 1}/{len(results)}')
-        repeticao_marca = False
-        for _ in range(3):
-            try:
-                bool_result, path_or_result = gerar_tipico(acad, num_os, dict_mapa, id_doc, path_to_copy, repeticao_marca, logo_dwg_path=logo_dwg)
-                #bool_result, path_or_result = False, ''
-                break
-            except Exception as e:
-                repeticao_marca = True
-                os.system(f"C:\\a1fer\\kill_cad.bat")
-                acad = CadControl().win32
-                sleep(3)
-                if _ == 2:
-                    list_erros.append(f"{dict_mapa[key_tipico_nome]} houve um erro no CAD gerando o tipico -> \n{traceback.format_exc()}")
-                    continue
+            progress.set_progress(2, 3, 'Organizando dados do Excel')
+        area_tipicos = 'SC'
+        dict_band_elet = dict()
+        for name, group in grouped:
+            dict_table = dict()
+            name = name[0]
+            mapa = dict()
+            first_tipico = 0
+            list_niveis = set()
+            tipo = str()
+            list_niveis_tables = list()
+            quantidade = group['QUANT'].iloc[0]
+            quantidade_gates = 0
+        #for dicionario in group.iterrows():
+            #a = dicionario['TIPICO']
+            #dicionario['TIPICO'] = dicionario['TIPICO'][0]
+            for index, row in group.iterrows():
+                tipo = row[column_excel_tipico_tipo]
+                gate = row[column_excel_tipico_gate]
+                if 'GATE_' in gate:
+                    first_tipico += 1
+                    quantidade_gates = quantidade_gates + 1
+                    quantidade = row['QUANT']
+                    list_niveis_tables.append({key_tipico_gate: gate.replace('GATE_', ""),
+                                  key_tipico_L1: row[key_tipico_L1] if (row[key_tipico_L1] != 0 and row[key_tipico_L1] != '0') else "-",
+                                  key_tipico_L2: row[key_tipico_L2] if (row[key_tipico_L2] != 0 and row[key_tipico_L2] != '0') else "-",
+                                  key_tipico_H1: row[key_tipico_H1] if (row[key_tipico_H1] != 0 and row[key_tipico_H1] != '0') else "-",
+                                  key_tipico_H2: row[key_tipico_H2] if (row[key_tipico_H2] != 0 and row[key_tipico_H2] != '0') else "-",
+                                  key_qtde: row[key_tipico_quant] if (row[key_tipico_quant] != 0 and row[key_tipico_quant] != '0') else "-",
+                                  key_tipico_D: row[key_tipico_D] if (row[key_tipico_D] != 0 and row[key_tipico_D] != '0') else "-",
+                                  })
+                else:
 
-        if bool_result:
-            list_results.append(path_or_result)
-        else:
-            list_erros.append(path_or_result)
-    os.system(f"C:\\a1fer\\kill_cad.bat")
-    #path_to_copy = create_path()
-    if not debug:
-        progress.set_progress(4, 7, f'Gerando Tipicos de chumbadores')
-    try:
+                    if row[key_tipico_L1]=='-':
+                        if str(tipo + '-' + name) in dict_band_elet:
+                            if row[key_band_eletro] == 'B':
+                                #dict_band_elet[name]['B'] += 1
+                                dict_band_elet[tipo + '-' + name]['B'] += quantidade
+                            else:
+                                #dict_band_elet[name]['E'] += 1
+                                dict_band_elet[tipo + '-' + name]['E'] += quantidade
+                        else:
+                            if row[key_band_eletro] == 'B':
+                                #dict_band_elet[name] = {'E': 0, 'B': 1}
+                                dict_band_elet[tipo + '-' + name] = {'E': 0, 'B': quantidade}
+                            else:
+                                #dict_band_elet[name] = {'E': 1, 'B': 0}
+                                dict_band_elet[tipo + '-' + name] = {'E': quantidade, 'B': 0}
+                    if first_tipico == 1:
+                        if row[key_tipico_D] in list_niveis:
+                            mapa[row[key_tipico_D]].append(row[key_band_eletro])
+                        else:
+                            mapa[int(row[key_tipico_D])] = list(row[key_band_eletro])
+                        list_niveis.add(row[key_tipico_D])
+            results.append(
+                {key_tipico_nome: name, key_tipico_area: tipo, key_table_tipicos: list_niveis_tables, key_tipico_mapa: mapa})
+            #area_tipicos = tipo
+        #dict_band_elet['AREA'] = area_tipicos
+        list_results = list()
+        list_erros = list()
+        #dados_formatados = []
+        #for dicionario in results:
+        #    dicionario['TIPICO'] = dicionario['TIPICO'][0]
+
+        if not debug:
+            progress.set_progress(3, 3, 'Iniciando criação dos tipicos!!')
+
         acad = CadControl().win32
-        return_response_chumb, list_of_chumb = gerar_chumbadores(acad, num_os, id_doc, results, path_to_copy, logo_dwg_path=logo_dwg)
-        os.system(f"C:\\a1fer\\kill_cad.bat")
-        #return_response_chumb, list_of_chumb = False, ''
-    except Exception:
-        return_response_chumb, list_of_chumb = False, f"Houve um problema com o cad na tipicos de chumbadores -> \n{traceback.format_exc()}"
+        sleep(3)
+        acad.Visible = True
+        eletrica.add_a1_pro2.reinicia_variaveis_globais()
+        path_to_copy = create_path()
+        for index, dict_mapa in enumerate(results):
+            if not debug:
+                progress.set_progress(index + 1, len(results), f'Tipico {index + 1}/{len(results)}')
+            repeticao_marca = False
+            for _ in range(3):
+                try:
+                    bool_result, path_or_result = gerar_tipico(acad, num_os, dict_mapa, id_doc, path_to_copy, repeticao_marca, logo_dwg_path=logo_dwg)
+                    #bool_result, path_or_result = False, ''
+                    break
+                except Exception as e:
+                    repeticao_marca = True
+                    os.system(f"C:\\a1fer\\kill_cad.bat")
+                    acad = CadControl().win32
+                    sleep(3)
+                    if _ == 2:
+                        list_erros.append(f"{dict_mapa[key_tipico_nome]} houve um erro no CAD gerando o tipico -> \n{traceback.format_exc()}")
+                        continue
 
-    if not debug:
-        progress.set_progress(5, 7, f'Gerando Tipicos de eletrocalhas e bandejas')
-    try:
+            if bool_result:
+                list_results.append(path_or_result)
+            else:
+                list_erros.append(path_or_result)
+        os.system(f"C:\\a1fer\\kill_cad.bat")
+        #path_to_copy = create_path()
+        if not debug:
+            progress.set_progress(4, 7, f'Gerando Tipicos de chumbadores')
+        try:
+            acad = CadControl().win32
+            return_response_chumb, list_of_chumb = gerar_chumbadores(acad, num_os, id_doc, results, path_to_copy, logo_dwg_path=logo_dwg)
+            os.system(f"C:\\a1fer\\kill_cad.bat")
+            #return_response_chumb, list_of_chumb = False, ''
+        except Exception:
+            return_response_chumb, list_of_chumb = False, f"Houve um problema com o cad na tipicos de chumbadores -> \n{traceback.format_exc()}"
+
+        if not debug:
+            progress.set_progress(5, 7, f'Gerando Tipicos de eletrocalhas e bandejas')
+        try:
+            acad = CadControl().win32
+            return_response_band, list_of_band_elet = gerar_bandejas_eletrocalhas(acad, num_os, id_doc, dict_band_elet, path_to_copy, logo_dwg_path=logo_dwg)
+            os.system(f"C:\\a1fer\\kill_cad.bat")
+            #return_response_band, list_of_band_elet = False, ''
+        except Exception:
+            return_response_band, list_of_band_elet = False, "Houve um problema com o cad na tipicos de bandeja e eletrocalha -> \n{traceback.format_exc()}"
+        if not debug:
+            progress.set_progress(6, 7, f'Gerando Tipicos de talas')
+        try:
+            acad = CadControl().win32
+            return_response_talas, list_of_talas = gerar_talas(acad, num_os, id_doc, area_tipicos, path_to_copy, logo_dwg_path=logo_dwg)
+            os.system(f"C:\\a1fer\\kill_cad.bat")
+            #return_response_talas, list_of_talas = False, ''
+        except Exception :
+            return_response_talas, list_of_talas = False, f"Houve um problema com o cad na geração de talas -> \n{traceback.format_exc()}"
+
+        file_error = open(path_to_copy + '\\' + 'falha_de_tipicos.txt', 'w+')
+        for error in list_erros:
+            file_error.write(f'{error}\n')
+        if not return_response_talas:
+            file_error.write(f'\n\nTALAS:\n\n')
+            file_error.write(f'{list_of_talas}\n')
+        #else:
+        #    copy_all_files_to_one_directory(list_of_talas, path_to_copy)
+        if not return_response_band:
+            file_error.write(f'\n\nBANDEJAS E ELETROCALHAS:\n\n')
+            file_error.write(f'{list_of_band_elet}\n')
+        #else:
+        #    copy_all_files_to_one_directory(list_of_band_elet, path_to_copy)
+        if not return_response_chumb:
+            file_error.write(f'\n\nCHUMBADORES:\n\n')
+            file_error.write(f'{list_of_chumb}\n')
+        #else:
+        #    copy_all_files_to_one_directory(list_of_chumb, path_to_copy)
+        file_error.close()
+        new_path_capa = copy_block(capa_dwg, '0001__capa_dwg' + '.dwg', path_to_copy)
+        #list_results.append(new_path_capa)
+        #copy_all_files_to_one_directory(list_results, path_to_copy)
+        list_files_path_pasted = [os.path.join(path_to_copy, file_name) for file_name in os.listdir(path_to_copy) if ('dwg' in file_name or 'DWG' in file_name)]
+        list_files_errors = [os.path.join(path_to_copy, file_name) for file_name in os.listdir(path_to_copy) if ('txt' in file_name or 'TXT' in file_name)]
+        if not debug:
+            progress.set_progress(1, 1, 'Preenchendo cabeçalhos dos tipicos')
+        eletrica.add_a1_pro2.atualiza_dicionarios_relatorioPDMS(results)
+        #path_files_attribs_insert = insert_datas_doc_in_dwgs(list_files_path_pasted,id_doc, 'num_doc', error_list=list_files_errors,debug=True)
         acad = CadControl().win32
-        return_response_band, list_of_band_elet = gerar_bandejas_eletrocalhas(acad, num_os, id_doc, dict_band_elet, path_to_copy, logo_dwg_path=logo_dwg)
+        path_files_attribs_insert = eletrica.add_a1_pro2.funcao_add_a1_gerar_indices(acad, path_to_copy, id_doc, 'num_doc', error_list=list_files_errors, debug=True)
+        #list_of_inputs = [xlsx_pdms, capa_dwg, logo_dwg]
+        #lista_temporarios_completa = list_results + list_of_inputs + list_of_band_elet + list_of_chumb + list_of_talas
+        #eletrica.add_a1_pro2.funcao_add_a1_trata_arquivos_temporarios(lista_temporarios_completa)
+        sleep(1)
         os.system(f"C:\\a1fer\\kill_cad.bat")
-        #return_response_band, list_of_band_elet = False, ''
-    except Exception:
-        return_response_band, list_of_band_elet = False, "Houve um problema com o cad na tipicos de bandeja e eletrocalha -> \n{traceback.format_exc()}"
-    if not debug:
-        progress.set_progress(6, 7, f'Gerando Tipicos de talas')
-    try:
-        acad = CadControl().win32
-        return_response_talas, list_of_talas = gerar_talas(acad, num_os, id_doc, area_tipicos, path_to_copy, logo_dwg_path=logo_dwg)
-        os.system(f"C:\\a1fer\\kill_cad.bat")
-        #return_response_talas, list_of_talas = False, ''
-    except Exception :
-        return_response_talas, list_of_talas = False, f"Houve um problema com o cad na geração de talas -> \n{traceback.format_exc()}"
+        sleep(1)
 
-    file_error = open(path_to_copy + '\\' + 'falha_de_tipicos.txt', 'w+')
-    for error in list_erros:
-        file_error.write(f'{error}\n')
-    if not return_response_talas:
-        file_error.write(f'\n\nTALAS:\n\n')
-        file_error.write(f'{list_of_talas}\n')
-    #else:
-    #    copy_all_files_to_one_directory(list_of_talas, path_to_copy)
-    if not return_response_band:
-        file_error.write(f'\n\nBANDEJAS E ELETROCALHAS:\n\n')
-        file_error.write(f'{list_of_band_elet}\n')
-    #else:
-    #    copy_all_files_to_one_directory(list_of_band_elet, path_to_copy)
-    if not return_response_chumb:
-        file_error.write(f'\n\nCHUMBADORES:\n\n')
-        file_error.write(f'{list_of_chumb}\n')
-    #else:
-    #    copy_all_files_to_one_directory(list_of_chumb, path_to_copy)
-    file_error.close()
-    new_path_capa = copy_block(capa_dwg, '0001__capa_dwg' + '.dwg', path_to_copy)
-    #list_results.append(new_path_capa)
-    #copy_all_files_to_one_directory(list_results, path_to_copy)
-    list_files_path_pasted = [os.path.join(path_to_copy, file_name) for file_name in os.listdir(path_to_copy) if ('dwg' in file_name or 'DWG' in file_name)]
-    list_files_errors = [os.path.join(path_to_copy, file_name) for file_name in os.listdir(path_to_copy) if ('txt' in file_name or 'TXT' in file_name)]
-    if not debug:
-        progress.set_progress(1, 1, 'Preenchendo cabeçalhos dos tipicos')
-    eletrica.add_a1_pro2.atualiza_dicionarios_relatorioPDMS(results)
-    #path_files_attribs_insert = insert_datas_doc_in_dwgs(list_files_path_pasted,id_doc, 'num_doc', error_list=list_files_errors,debug=True)
-    acad = CadControl().win32
-    path_files_attribs_insert = eletrica.add_a1_pro2.funcao_add_a1_gerar_indices(acad, path_to_copy, id_doc, 'num_doc', error_list=list_files_errors, debug=True)
-    #list_of_inputs = [xlsx_pdms, capa_dwg, logo_dwg]
-    #lista_temporarios_completa = list_results + list_of_inputs + list_of_band_elet + list_of_chumb + list_of_talas
-    #eletrica.add_a1_pro2.funcao_add_a1_trata_arquivos_temporarios(lista_temporarios_completa)
-    sleep(1)
-    os.system(f"C:\\a1fer\\kill_cad.bat")
-    sleep(1)
+        return path_files_attribs_insert
 
-    return path_files_attribs_insert
-
-
+    except Exception as e:
+        print(e)
 def copy_all_files_to_one_directory(list_of_directory: list, path_to_copy):
     """
     Função para copiar todos os arquivos em um determinado diretório para um determinado caminho

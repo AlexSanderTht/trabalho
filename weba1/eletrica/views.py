@@ -1962,8 +1962,8 @@ class TrataDocumento(View):
             if ".xlsx" not in file_xlsx_next:
                 file_xlsx_next += f'\\{name_rev_next}'
 
-            task = rev_tipicos.delay(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']))
-            #task = rev_tipicos(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']), debug=True)
+            #task = rev_tipicos.delay(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']))
+            task = rev_tipicos(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']), debug=True)
             save_task_user_id(task)
         else:
             file_xlsx = upload(request.FILES.getlist('filesXLSX'))
@@ -3826,8 +3826,8 @@ class GeraTipicosDocSupBand(View):
         file_capa = upload(request.FILES.get('FileCapa'))
         file_logo = upload(request.FILES.get('FileLogo'))
         id_doc = request.POST.get('id_num_doc')
-        task = lista_tipicos.delay(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo)
-        #task = lista_tipicos(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo, debug=True)
+        #task = lista_tipicos.delay(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo)
+        task = lista_tipicos(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -5916,3 +5916,20 @@ class DadosDocumentosPlanoDeCorte(View):
             obj_doc_info.save()
 
         return JsonResponse({"message": "Data saved successfully!"}, status=200)
+
+
+class DownloadBobinas(View):
+    def get(self,request):
+        temp = create_path()
+        data = []
+
+        bobinas = TbBobinas.objects.all()
+        for bobina in bobinas:
+            data.append(model_to_dict(bobina)) # Converte o objeto como dicionário.
+
+        data = pd.DataFrame(data)
+        data.to_excel(f'{temp}\\Download.xlsx')
+        file = open(os.path.normpath(f'{temp}\\Download.xlsx'), 'rb')
+        response = HttpResponse(file.read(), content_type="application/zip")
+        response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(temp)
+        return response

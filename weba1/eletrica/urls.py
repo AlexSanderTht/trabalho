@@ -320,6 +320,7 @@ urlpatterns = [
     path('a1pro/ShowDestinos/', ShowDestinos.as_view(), name='ShowDestinos'),
     path('a1pro/SaveOrDeleteNotesCards/', SaveOrDeleteNotesCards.as_view(), name='SaveOrDeleteNotesCards'),
 
+    path('a1pro/Bobinas/Download', DownloadBobinas.as_view(), name='Download'),
 
 ]
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_URL)

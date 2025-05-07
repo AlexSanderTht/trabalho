@@ -33,9 +33,12 @@ def gerar_plano_cortes(self, os_str, area_str, dict_request, debug=False):
         sleep(1)
 
 
-    error, dict_error = verificador_plano_cortes(os_str, area_str)
+    # error, dict_error = verificador_plano_cortes(os_str, area_str)
+    # dict_plano_de_corte_rev0, info_record = func_create_plano_de_corte_rev0(os_str, area_str)
+    error = False
     if error:
-        return dict_error
+        ...
+        # return dict_error
     else:
         obj_os = TbOsProjeto.objects.get(tb_os_p_num=os_str)
         obj_area = TbArea.objects.get(tb_area_id_os_p=obj_os, tb_area_nome=area_str)
@@ -43,12 +46,11 @@ def gerar_plano_cortes(self, os_str, area_str, dict_request, debug=False):
                                                                      tb_plano_corte_status='CONSOLIDADO'
                                                                      ).order_by('-tb_plano_corte_rev_consolidado')
         if not qs_maior_rev_consolidada:
-            dict_plano_de_corte, info_record = func_create_plano_de_corte_rev0(os_str, area_str)
-            func_update_bobinas_rev0(dict_plano_de_corte, area_str, os_str)
+            dict_plano_de_corte_rev0, info_record = func_create_plano_de_corte_rev0(os_str, area_str)
+            func_update_bobinas_rev0(dict_plano_de_corte_rev0, area_str, os_str)
         else:
-            ...
-            # maior_rev_consolidada = qs_maior_rev_consolidada.first().tb_plano_corte_rev_consolidado
-            # t = criar_bobinas_plano_corte_rev_plus_pandas(os_num, area, maior_rev_consolidada)
+            maior_rev_consolidada = qs_maior_rev_consolidada.first().tb_plano_corte_rev_consolidado
+            dict_plano_de_corte_rev_plus, info_record = func_create_plano_de_corte_rev_plus(os_str, area_str, maior_rev_consolidada)
             # t = criar_bobinas_plano_corte_rev_plus(os_num, area, maior_rev_consolidada) # versão sem lib
 
 def func_search_cabos_new_rev(os_str ,area_str, bobina_atual, list_group_tags, list_obj_bobinas_consolidadas, maior_rev_consolidada):
@@ -2541,11 +2543,11 @@ def func_create_plano_de_corte_rev0(os_str, area_str):
     """
     list_equip_sub_area = search_tags_equip_in_area(os_str, area_str)
     dict_equip_id = searh_id_equip(list_equip_sub_area, os_str)
-    dict_equip_cabos_specs, dict_route = func_searh_espec_cabos_equips_and_routes(dict_equip_id, os_str, area_str)
+    dict_equip_cabos_specs, dict_routes = func_searh_espec_cabos_equips_and_routes(dict_equip_id, os_str, area_str)
     list_df_cabos_specs = func_create_df_group_specs(dict_equip_cabos_specs)
     list_fab = func_search_fabricantes_bobinas_os(os_str)
     dict_bobinas_fab = func_search_bobinas_espec(list_fab)
-    dict_plano_de_corte, info_record = func_create_plano_de_corte(list_df_cabos_specs, dict_bobinas_fab, dict_route, area_str, os_str)
+    dict_plano_de_corte, info_record = func_create_plano_de_corte(list_df_cabos_specs, dict_bobinas_fab, dict_routes, area_str, os_str)
     return dict_plano_de_corte, info_record
 
 
@@ -2814,14 +2816,70 @@ def func_update_bobinas_rev0(dict_bobinas, area_str, os_str):
                                 ).save()
 
 
+# ----------------------------------------------------------------------------------------------------------------------
+#                                           FUNÇÕES REV MAIOR QUE ZERO
+# ----------------------------------------------------------------------------------------------------------------------
+def func_create_plano_de_corte_rev_plus(os_str, area_str, maior_rev_consolidada):
+    """
+    """
+    try:
+        obj_os = TbOsProjeto.objects.get(tb_os_p_num=os_str)
+        obj_area = TbArea.objects.get(tb_area_id_os_p=obj_os, tb_area_nome=area_str)
+
+        id_os, id_area = search_id_area_os(os_str, area_str)
+        list_df_rev_pass = func_create_df_group_specs_rev_pass(id_os, id_area, maior_rev_consolidada)
+        func_create_df_group_specs_rev_current()
+        dataframe_ordem_by_type_consolidado = func_organize_for_type_consolidado(os_str, area_str, maior_rev_consolidada)
+        dataframe_ordem_by_type_new_rev = func_organize_for_type_new_rev(os_str, area_str)
+
+        for i, group_tags in dataframe_ordem_by_type_new_rev.iterrows():
+
+            isol = group_tags['ISOLAÇÃO']
+            clas_isol = group_tags['CLASSE ISOLAÇÃO'].replace("/1 ", "/1 ").replace(" kV", "").replace("1,0", "1").replace("1.0", "1").replace(',', '.')+ ' KV'
+            form = group_tags['FORMAÇÃO']
+            tip_form = func_formata_texto(group_tags['TIPO FORMAÇÃO'])
+            sec = group_tags['SEÇÃO']
+            cod_mat = group_tags['CÓDIGO MATERIAL']
+            bobina_atual = [isol, clas_isol.upper(), form, tip_form, sec, cod_mat]
+
+            list_obj_bobinas_consolidadas = func_search_bobina_match(bobina_atual, os_str, area_str, maior_rev_consolidada)
+
+            if not list_obj_bobinas_consolidadas:
+                # Cria uma bobina nova na sequência do que ja existe.
+                ...
+            else:
+                bobina_cabos_consolidados = func_search_cabos_consolidado(list_obj_bobinas_consolidadas)
+                bobina_cabos_new_rev = func_search_cabos_new_rev(os_str, area_str, bobina_atual, group_tags['TAG CABO'], list_obj_bobinas_consolidadas, maior_rev_consolidada)
+                #bobina_cabos_new_rev = func_create_bobina_new_rev(os_str, bobina_atual, group_tags['TAG CABO'])
+                print()
+
+        return None, None
+    except Exception as e:
+        print(e)
+
+
+def func_create_df_group_specs_rev_pass(id_os, id_area, maior_rev_consolidada):
+
+    try:
+        list_obj_plano_de_corte_area = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=id_area, tb_plano_corte_rev_consolidado=maior_rev_consolidada)
+
+        dict_info_last_consolidada = {}
+        for obj_pc in list_obj_plano_de_corte_area:
+            nome_bobina = obj_pc.tb_plano_corte_bobina_name
+            dict_info_bob = {(nome_bobina, obj_pc.pk): []}
+            list_obj_pc_cabos = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=obj_pc)
+            for obj_pc_cabos in list_obj_pc_cabos:
+                dict_info_bob[(nome_bobina, obj_pc.pk)].append((obj_pc_cabos.tb_plano_corte_cabos_desc, obj_pc_cabos.pk))
+            dict_info_last_consolidada.update(dict_info_bob)
 
 
 
 
-
-
-
-
+        return '0'
+    except Exception as e:
+        print(e)
+def func_create_df_group_specs_rev_current():
+    ...
 
 
 
@@ -2936,68 +2994,3 @@ def save_rev0(os_str, area_str):
     dict_soma_bobinas.update(dict_bobina)
 
 
-def criar_bobinas_plano_corte_rev_plus_pandas(os_str, area_str, maior_rev_consolidada):
-
-    try:
-        obj_os = TbOsProjeto.objects.get(tb_os_p_num=os_str)
-        obj_area = TbArea.objects.get(tb_area_id_os_p=obj_os, tb_area_nome=area_str)
-
-        dataframe_ordem_by_type_consolidado = func_organize_for_type_consolidado(os_str, area_str, maior_rev_consolidada)
-        dataframe_ordem_by_type_new_rev = func_organize_for_type_new_rev(os_str, area_str)
-
-        for i, group_tags in dataframe_ordem_by_type_new_rev.iterrows():
-
-            isol = group_tags['ISOLAÇÃO']
-            clas_isol = group_tags['CLASSE ISOLAÇÃO'].replace("/1 ", "/1 ").replace(" kV", "").replace("1,0", "1").replace("1.0", "1").replace(',', '.')+ ' KV'
-            form = group_tags['FORMAÇÃO']
-            tip_form = func_formata_texto(group_tags['TIPO FORMAÇÃO'])
-            sec = group_tags['SEÇÃO']
-            cod_mat = group_tags['CÓDIGO MATERIAL']
-            bobina_atual = [isol, clas_isol.upper(), form, tip_form, sec, cod_mat]
-
-            list_obj_bobinas_consolidadas = func_search_bobina_match(bobina_atual, os_str, area_str, maior_rev_consolidada)
-
-            if not list_obj_bobinas_consolidadas:
-                # Cria uma bobina nova na sequência do que ja existe.
-                ...
-            else:
-                bobina_cabos_consolidados = func_search_cabos_consolidado(list_obj_bobinas_consolidadas)
-                bobina_cabos_new_rev = func_search_cabos_new_rev(os_str, area_str, bobina_atual, group_tags['TAG CABO'], list_obj_bobinas_consolidadas, maior_rev_consolidada)
-                #bobina_cabos_new_rev = func_create_bobina_new_rev(os_str, bobina_atual, group_tags['TAG CABO'])
-
-                print()
-
-
-            """if not existe_bobina:
-                bobinas_faltantes.append(bobina_fabricante_escolhida)
-                continue
-
-            metragem_bobina = list(bobina_fabricante_escolhida[bobina_fabricante_escolhida['indice_bobina']].keys())[0]
-            fab_bobina = bobina_fabricante_escolhida['indice_bobina'][bobina_fabricante_escolhida['indice_bobina'].find('-') + 1:].strip()"""
-
-
-        #colunas_comuns = ['CLASSE ISOLAÇÃO', 'ISOLAÇÃO', 'SEÇÃO', 'CÓDIGO MATERIAL',  'FORMAÇÃO', 'TIPO FORMAÇÃO', 'TAG CABO']
-        #for col in colunas_comuns:
-
-
-            #if dataframe_ordem_by_type_consolidado[col].apply(type).eq(list).any():
-            #    dataframe_ordem_by_type_consolidado[col] = dataframe_ordem_by_type_consolidado[col].apply(normaliza_valor)
-            #    dataframe_ordem_by_type_consolidado[col] = dataframe_ordem_by_type_consolidado[col].apply(tuple)
-            #if dataframe_ordem_by_type_new_rev[col].apply(type).eq(list).any():
-            #    dataframe_ordem_by_type_new_rev[col] = dataframe_ordem_by_type_new_rev[col].apply(normaliza_valor)
-            #    dataframe_ordem_by_type_new_rev[col] = dataframe_ordem_by_type_new_rev[col].apply(tuple)
-
-        #print(dataframe_ordem_by_type_consolidado[colunas_comuns].dtypes)
-        #print(dataframe_ordem_by_type_new_rev[colunas_comuns].dtypes)
-        #df_diff = dataframe_ordem_by_type_consolidado.merge(dataframe_ordem_by_type_new_rev,
-        #                                                    how='outer',
-        #                                                    on=colunas_comuns,
-        #                                                    indicator=True
-        #                                                    ).query('_merge != "both"').drop(columns=['_merge'])
-
-
-
-
-        return '0'
-    except Exception as e:
-        print(e)
