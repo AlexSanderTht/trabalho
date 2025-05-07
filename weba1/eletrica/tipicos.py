@@ -1149,43 +1149,46 @@ def rev_tipicos(self, dir_file_rev_ant, dir_file_rev_sup, rev_num, debug=False):
     if not debug:
         progress = ProgressRecorder(rev_tipicos)
         progress.set_progress(1, 3, 'Verificando arquivos')
-    datas_df_ant = pd.DataFrame(load_workbook(dir_file_rev_ant).worksheets[0].values)
-    df_file_ant = datas_df_ant.loc[9:]
-    df_file_ant.columns = list(datas_df_ant.loc[7].values)
-    df_file_ant.dropna(how='all', inplace=True)
-    df_file_ant = df_file_ant.dropna(subset=['CÓDIGO A1'])
-    df_file_ant = df_file_ant.sort_values(by='DESCRIÇÃO COMPLETA')
-    if None in list(df_file_ant.columns):
-        df_file_ant.drop([None], axis=1, inplace=True)
-    datas_df_sup = pd.DataFrame(load_workbook(dir_file_rev_sup).worksheets[0].values)
-    df_file_sup = datas_df_sup.loc[9:]
-    df_file_sup.columns = list(datas_df_sup.loc[7].values)
-    df_file_sup.dropna(how='all', inplace=True)
-    df_file_sup = df_file_sup.sort_values(by='DESCRIÇÃO COMPLETA')
-    if None in list(df_file_sup.columns):
-        df_file_sup.drop([None], axis=1, inplace=True)
-    error_in_cols = verify_num_cols_correct(df_file_ant, df_file_sup, rev_num)
-    if not error_in_cols['error']:
-        if not debug:
-            progress.set_progress(2, 3, 'Fazendo Comparação dos arquivos')
-        df_comp_rev = dataframe_comp_rev_with_status_in_cells(df_file_ant, df_file_sup, rev_num)
-        order_column_item_in_df_compare_revs(df_comp_rev)
-        max_row_comp_rev = df_comp_rev.shape[0]
-        info_docs = get_info_docs_lista_material()
-        tmp_path, dir_file_new_rev = create_excel_comp_revs(df_comp_rev, dir_file_rev_ant, rev_num, info_docs)
-        if not debug:
-            progress.set_progress(3, 3, 'Criando arquivo de abas separadas')
 
-        create_excel_sheets_separated(dir_file_new_rev, max_row_comp_rev + line_start_tipicos, tmp_path, info_docs)
-        data_return = zip_path(tmp_path)
-    else:
-        tmp_error = create_path()
-        create_txt_file(tmp_error, ',\n'.join(error_in_cols['msg_return']), 'TEM ALGO DE ERRADO COM SEUS ARQUIVOS\n',
-                        'error_report.txt')
-        data_return = zip_path(tmp_error)
-    return {'status': error_in_cols, 'data_return': data_return}
+    try:
+        datas_df_ant = pd.DataFrame(load_workbook(dir_file_rev_ant).worksheets[0].values)
+        df_file_ant = datas_df_ant.loc[9:]
+        df_file_ant.columns = list(datas_df_ant.loc[7].values)
+        df_file_ant.dropna(how='all', inplace=True)
+        df_file_ant = df_file_ant.dropna(subset=['CÓDIGO A1'])
+        df_file_ant = df_file_ant.sort_values(by='DESCRIÇÃO COMPLETA')
+        if None in list(df_file_ant.columns):
+            df_file_ant.drop([None], axis=1, inplace=True)
+        datas_df_sup = pd.DataFrame(load_workbook(dir_file_rev_sup).worksheets[0].values)
+        df_file_sup = datas_df_sup.loc[9:]
+        df_file_sup.columns = list(datas_df_sup.loc[7].values)
+        df_file_sup.dropna(how='all', inplace=True)
+        df_file_sup = df_file_sup.sort_values(by='DESCRIÇÃO COMPLETA')
+        if None in list(df_file_sup.columns):
+            df_file_sup.drop([None], axis=1, inplace=True)
+        error_in_cols = verify_num_cols_correct(df_file_ant, df_file_sup, rev_num)
+        if not error_in_cols['error']:
+            if not debug:
+                progress.set_progress(2, 3, 'Fazendo Comparação dos arquivos')
+            df_comp_rev = dataframe_comp_rev_with_status_in_cells(df_file_ant, df_file_sup, rev_num)
+            order_column_item_in_df_compare_revs(df_comp_rev)
+            max_row_comp_rev = df_comp_rev.shape[0]
+            info_docs = get_info_docs_lista_material()
+            tmp_path, dir_file_new_rev = create_excel_comp_revs(df_comp_rev, dir_file_rev_ant, rev_num, info_docs)
+            if not debug:
+                progress.set_progress(3, 3, 'Criando arquivo de abas separadas')
 
+            create_excel_sheets_separated(dir_file_new_rev, max_row_comp_rev + line_start_tipicos, tmp_path, info_docs)
+            data_return = zip_path(tmp_path)
+        else:
+            tmp_error = create_path()
+            create_txt_file(tmp_error, ',\n'.join(error_in_cols['msg_return']), 'TEM ALGO DE ERRADO COM SEUS ARQUIVOS\n',
+                            'error_report.txt')
+            data_return = zip_path(tmp_error)
+        return {'status': error_in_cols, 'data_return': data_return}
 
+    except Exception as e:
+        print(e)
 def order_column_item_in_df_compare_revs(df):
     count_rows = 0
     for index, row in df.iterrows():
