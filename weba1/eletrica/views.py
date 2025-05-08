@@ -5917,17 +5917,43 @@ class DadosDocumentosPlanoDeCorte(View):
 
         return JsonResponse({"message": "Data saved successfully!"}, status=200)
 
-
 class DownloadBobinas(View):
     def get(self,request):
         temp = create_path()
         data = []
-
-        bobinas = TbBobinas.objects.all()
-        for bobina in bobinas:
-            data.append(model_to_dict(bobina)) # Converte o objeto como dicionário.
-
-        data = pd.DataFrame(data)
+ 
+        try:
+            list_obj_bob = TbBobinas.objects.all()
+            list_specs_bob_all = []
+            for obj in list_obj_bob:
+                isol = obj.tb_bobinas_id_isol.tb_isol_material
+                clas_isol = obj.tb_bobinas_id_class_isol.tb_list_ci_desc
+                form = obj.tb_bobinas_formacao
+                tipo_form = obj.tb_bobinas_tipo_formacao
+                sec = obj.tb_bobinas_id_sec.tb_sec_nc_mm2
+                fab = obj.tb_bobinas_id_fabg.tb_fabg_nome
+                comp = obj.tb_bobinas_comprimento
+                cod_mat = obj.tb_bobinas_coda1
+                list_specs_bob = [isol, clas_isol, form, tipo_form, sec, fab, comp, cod_mat]
+                list_specs_bob_all.append(list_specs_bob)
+            data = pd.DataFrame(
+            list_specs_bob_all
+           
+            ,
+            columns=[
+                STRING_PC_ISOLACAO,
+                STRING_PC_CLASSE_ISOLACAO,
+                STRING_PC_FORMACAO,
+                STRING_PC_TIPO_FORMACAO,
+                STRING_PC_SECAO,
+                'FABRICANTE',
+                'COMPRIMENTO',
+                STRING_PC_MATERIAL,
+            ],
+            )
+        except Exception as e:
+            print(e)
+ 
         data.to_excel(f'{temp}\\Download.xlsx')
         file = open(os.path.normpath(f'{temp}\\Download.xlsx'), 'rb')
         response = HttpResponse(file.read(), content_type="application/zip")
