@@ -218,7 +218,6 @@ def func_find_bobina_rev_cosolidada_atual(bobina_atual, maior_rev_consolidada):
         print(e)
 
 
-
 def func_delete_livre(area_str, os_str):
 
     obj_os = TbOsProjeto.objects.get(tb_os_p_num=os_str)
@@ -2881,6 +2880,16 @@ def func_create_df_group_specs_rev_pass(id_os, id_area, maior_rev_consolidada):
 def func_create_df_group_specs_rev_current():
     ...
 
+
+
+
+
+
+
+
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#                                                     FUNÇÔES DE CRIA ÇÃO
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 
 

@@ -274,6 +274,7 @@ urlpatterns = [
     path('a1pro/PlanoDeCorte/Render/', PlanoDeCorteRender.as_view(), name='PlanoDeCorteRender'),
     path('a1pro/PlanoDeCorte/Render/DownloadPlanoDeCorte/<str:dir_file>', DownloadPlanoDeCorte.as_view(), name='DownloadPlanoDeCorte'),
     path('a1pro/PlanoDeCorte/Render/UpdatePlanoDeCorte/', UpdatePlanoDeCorte.as_view(), name='UpdatePlanoDeCorte'),
+    path('a1pro/PlanoDeCorte/Render/identifica_id',identifica_id.as_view(), name='identifica_id'),
 
     path('a1pro/ConsolidarLivres/', ConsolidarLivres.as_view(), name='ConsolidarLivres'),
 
@@ -300,6 +301,7 @@ urlpatterns = [
     path('a1pro/DeleteAcessorioOs/', DeleteAcessorioOs.as_view(), name='DeleteAcessorioOs'),
     path('a1pro/DadosDocumentosListaCabos/', DadosDocumentosListaCabos.as_view(), name='DadosDocumentosListaCabos'),
     path('a1pro/DadosDocumentosListaMaterial/', DadosDocumentosListaMaterial.as_view(), name='DadosDocumentosListaMaterial'),
+
 
     path('a1pro/DadosDocumentosPlanoDeCorte/', DadosDocumentosPlanoDeCorte.as_view(), name='DadosDocumentosPlanoDeCorte'),
 

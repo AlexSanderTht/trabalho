@@ -5959,3 +5959,30 @@ class DownloadBobinas(View):
         response = HttpResponse(file.read(), content_type="application/zip")
         response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(temp)
         return response
+
+
+class identifica_id(View):
+    def get(self, request):
+        
+        try:
+            list_os_area = TbArea.objects.all()
+            list_specs_b_all = []
+            for obj in list_os_area:
+                id_os = obj.tb_area_id
+                id_area_os_p = obj.tb_area_id_os_p
+                id_area = obj.tb_area_desc
+                id_area_nome = obj.tb_area_nome
+                list_specs = [id_os, id_area_os_p, id_area, id_area_nome]
+                list_specs_b_all.append(list_specs)
+            data = pd.DataFrame(
+            list_specs_b_all, columns=['ID OS','ID AREA OS P',
+                'ID AREA',
+                'NOME AREA',
+            ]
+            )
+            ultima_rev = data['ID OS'].max()
+
+        except Exception as e:
+            print(e)
+
+        return JsonResponse({'ultima_rev': ultima_rev})
