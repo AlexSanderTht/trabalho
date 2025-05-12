@@ -530,6 +530,41 @@ function PreencherDados()
     QtdListaJuntasMeta = ActiveOS.tb_faso_meta_lista_juntas
     QtdMemoriaisMeta = ActiveOS.tb_faso_meta_memoriais
 
+    // TODO:
+    // [X] Verificar se número de atividades é maior que meta. Caso positivo, atualizar a meta
+    let MetasAtualizar = false
+
+    if (QtdCriteriosRealizados > QtdCriteriosMeta){
+        QtdCriteriosMeta =  QtdCriteriosRealizados
+        MetasAtualizar = true
+    }
+    if (QtdEstudosRealizados > QtdEstudosMeta){
+        QtdEstudosMeta = QtdEstudosRealizados
+        MetasAtualizar = true
+    }
+    if (QtdListaMolasRealizados > QtdListaMolasMeta){
+        QtdListaMolasMeta = QtdListaMolasRealizados
+        MetasAtualizar = true
+    }
+    if (QtdIndiceLinhasRealizados > QtdIndiceLinhasMeta){
+        QtdIndiceLinhasMeta = QtdIndiceLinhasRealizados
+        MetasAtualizar = true
+    }
+    if (QtdListaJuntasRealizados > QtdListaJuntasMeta){
+        QtdListaJuntasMeta = QtdListaJuntasRealizados
+        MetasAtualizar = true
+    }
+    if (QtdMemoriaisRealizados > QtdMemoriaisMeta){
+        QtdMemoriaisMeta = QtdMemoriaisRealizados
+        MetasAtualizar = true
+    }
+
+    if (MetasAtualizar){
+        AtualizarMetas()
+
+    }
+
+
     TotalAtividadesMetas = QtdLinhasF0 + QtdLinhasF1 + QtdLinhasF1R + QtdLinhasF2 +  QtdLinhasF3 + QtdLinhasF4;
     PreencherTabelaStatusLinhas(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdLinhasF2, QtdLinhasF3, QtdLinhasF4, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4, LinhasSemFiltros.length);
     PreencherGraficoProgresso(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdLinhasF2, QtdLinhasF3, QtdLinhasF4);
@@ -544,6 +579,39 @@ function PreencherDados()
     $("#TotalAtividadesTexto").html('Total de Linhas')
     $("#loaderFiltros").hide();
     CriarGraficoStatusSemana()
+}
+function AtualizarMetas(){
+    // Função para atualizar o número de MetasAtualizar, caso o número de atividades realizadas for maior
+    const csrf = document.getElementsByName("csrfmiddlewaretoken")
+
+    $.ajax({
+        url: "/app/flexibilidade/ControleOS/", // the endpoint
+        type: "POST", // http method
+        dataType: "json",
+        data: { "Operacao": "AtualizarAtividades", "IDOSActive": ActiveOS.tb_faso_id, "metaCriterios": QtdCriteriosMeta, "metaEstudos": QtdEstudosMeta, "metaListaMolas": QtdListaMolasMeta, "metaListaLinhas": QtdIndiceLinhasMeta, "metaListaJuntas": QtdListaJuntasMeta, "metaMemoriais": QtdMemoriaisMeta, 'csrfmiddlewaretoken': csrf[0].value }, // data sent with the post request
+        // handle a successful response
+        success: async function (json) {
+            await RecarregarPagina()
+            $("#loaderAtividades").hide()
+        },
+
+        // handle a non-successful response
+        error: function (xhr, errmsg, err) {
+            erro = xhr.responseJSON.error
+            erro.forEach(item => {
+                $('#' + item).addClass('aviso_erro')
+            })
+
+            $("#ErrosAtividades").html(`<div class="alert alert-danger" role="alert">O número(s) de atividades informado(s) é(são) menor(es) que os já executados!</div>`)
+            setTimeout(() => {
+                $("#ErrosAtividades").html('')
+            }, 3000)
+
+            $("#loaderAtividades").hide()
+
+        }
+    });
+
 }
 
 function AtualizarGraficos(botao) {
@@ -2875,12 +2943,12 @@ function PreencherTabelaStatusLinhas(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdL
 
     var ProgressoSistemasSemFiltro = (QtdLinhasF0SemFiltro*StatusF0.tb_st_weitgh + QtdLinhasF1SemFiltro*StatusF1.tb_st_weitgh + QtdLinhasF1RSemFiltro*StatusF1R.tb_st_weitgh + QtdLinhasF2SemFiltro*StatusF2.tb_st_weitgh + QtdLinhasF3SemFiltro*StatusF3.tb_st_weitgh + QtdLinhasF4SemFiltro*StatusF4.tb_st_weitgh) * 100 / TotalLinhasSemFiltro
 
-    console.log(QtdLinhasF0, QtdLinhasF0SemFiltro)
-    console.log(QtdLinhasF1, QtdLinhasF1SemFiltro)
-    console.log(QtdLinhasF1R, QtdLinhasF1RSemFiltro)
-    console.log(QtdLinhasF2, QtdLinhasF2SemFiltro)
-    console.log(QtdLinhasF3, QtdLinhasF3SemFiltro)
-    console.log(QtdLinhasF4, QtdLinhasF4SemFiltro)
+    // console.log(QtdLinhasF0, QtdLinhasF0SemFiltro)
+    // console.log(QtdLinhasF1, QtdLinhasF1SemFiltro)
+    // console.log(QtdLinhasF1R, QtdLinhasF1RSemFiltro)
+    // console.log(QtdLinhasF2, QtdLinhasF2SemFiltro)
+    // console.log(QtdLinhasF3, QtdLinhasF3SemFiltro)
+    // console.log(QtdLinhasF4, QtdLinhasF4SemFiltro)
 
 
     calcularPesos(TotalLinhasSemFiltro)
