@@ -275,6 +275,8 @@ urlpatterns = [
     path('a1pro/PlanoDeCorte/Render/DownloadPlanoDeCorte/<str:dir_file>', DownloadPlanoDeCorte.as_view(), name='DownloadPlanoDeCorte'),
     path('a1pro/PlanoDeCorte/Render/UpdatePlanoDeCorte/', UpdatePlanoDeCorte.as_view(), name='UpdatePlanoDeCorte'),
     path('a1pro/PlanoDeCorte/Render/identifica_id',identifica_id.as_view(), name='identifica_id'),
+    path('a1pro/PlanoDeCorte/Render/bobinasPlanoC/', Exibir_bobinas.as_view(), name='bobinasE'),
+
 
     path('a1pro/ConsolidarLivres/', ConsolidarLivres.as_view(), name='ConsolidarLivres'),
 

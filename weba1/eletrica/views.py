@@ -4565,8 +4565,8 @@ class ConsolidarLivres(View):
 class PlanoDeCorteRender(View):
     @verify_user(tool='A1Pro')
     def get(self, request):
-        area = request.COOKIES['Area']
-        os_num = request.COOKIES['OS']
+           #area = request.COOKIES['Area']
+      #os_num = request.COOKIES['OS']
         # gerar_plano_cortes(os_num, area, {}, debug=True)
         # bobinas = TbBobinas.objects.all()
 
@@ -5960,29 +5960,48 @@ class DownloadBobinas(View):
         response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(temp)
         return response
 
+class Exibir_bobinas(View):
+    def get(self,request):
+        import pandas as pd
+        data = []
+ 
+        PlanoDeCorte = TbPlanoDeCorteArea.objects.all()
+        for Plano in PlanoDeCorte:
+            data.append(model_to_dict(Plano)) # Converte o objeto como dicionário.
+            
+        data = pd.DataFrame(data)
+        
+        return JsonResponse({'data': data.to_dict(orient='records')})
+
+
 
 class identifica_id(View):
-    def get(self, request):
+    def get(self,request):
         
-        try:
-            list_os_area = TbArea.objects.all()
-            list_specs_b_all = []
-            for obj in list_os_area:
-                id_os = obj.tb_area_id
-                id_area_os_p = obj.tb_area_id_os_p
-                id_area = obj.tb_area_desc
-                id_area_nome = obj.tb_area_nome
-                list_specs = [id_os, id_area_os_p, id_area, id_area_nome]
-                list_specs_b_all.append(list_specs)
-            data = pd.DataFrame(
-            list_specs_b_all, columns=['ID OS','ID AREA OS P',
-                'ID AREA',
-                'NOME AREA',
-            ]
-            )
-            ultima_rev = data['ID OS'].max()
+        list_os_area = TbPlanoDeCorteArea.objects.all()
+        list_specs_b_all = []
+        for obj in list_os_area:
+            rev = obj.tb_plano_corte_rev
+            rev_consolidado = obj.tb_plano_corte_rev_consolidado
+            id_plano_rev_consolidado_cliente = obj.tb_plano_corte_rev_consolidado_cliente
+            id_status = obj.tb_plano_corte_status
 
-        except Exception as e:
-            print(e)
+            list_specs = [rev, rev_consolidado, id_plano_rev_consolidado_cliente, id_status]
+            list_specs_b_all.append(list_specs)
+        data = pd.DataFrame(
+        list_specs_b_all, columns=['rev','rev_consolidado',
+            'id_plano_rev_consolidado_cliente',
+            'id_status',
+        ]
+        )
 
-        return JsonResponse({'ultima_rev': ultima_rev})
+        maxi = data['rev'].max()
+        linha_do_max = data[data['rev'] == maxi].index[0]
+        
+        if(data.loc[linha_do_max, 'rev_consolidado'] == 'CONSOLIDADO'):
+            ultima_rev = maxi
+
+        else: 
+            ultima_rev = data['rev'].max() + 1
+
+            return render(request, 'eletrica/identifica_id.html', {'ultima_rev': ultima_rev})

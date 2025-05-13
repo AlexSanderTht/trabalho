@@ -160,7 +160,7 @@
                         <div class="w-auto">
                             <button type="button" class="btn btn-primary btn-sm rounded-pill py-2 ml-1" onclick="SendValuesToRegistration('generate')">
                                 <i class="fa-solid fa-circle-check"></i> Gerar Plano 
-                                </i>Número de Revisão: {{ ultima_rev|length|add:"1" }}
+                                </i>Número de Revisão: {{ultima_rev}}
                             </button>
                         </div>
                         <div class="w-auto">
@@ -351,13 +351,13 @@
                                                 type="button">
                                             <i class="fa-solid fa-right-left pr-2"></i>Restaurar
                                         </button>
-
+                                        
                                         <!------------------ Início Revisao ------------------>
                                         <button id="download_rev" class="btn btn-sm btn-outline-primary dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                             <i class="fa-solid fa-file-arrow-down pr-2"></i>Revisao
                                         </button>
                                         <div class="dropdown-menu dropdown-menu-right" aria-labelledby="download_rev" style="min-width: 0">
-                                            {% for ultima_rev in identifica_id %}
+                                            {% for olhando in ultima_rev %}
                                             <a class="dropdown-item" onclick="downloadPlanCorte()" href="/app/eletrica/a1pro/PlanoDeCorte/Render/DownloadPlanoDeCorte/{{rev}}">Rev. {{rev}}</a>
                                             {% endfor %}
                                         </div><!------------------ Fim Revisao ------------------>
@@ -597,6 +597,15 @@
                         <div class="btn-group">
                             <button type="button" class="btn btn-secondary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                 Variáveis
+                                <div class="form-group">
+                                    <label for="dropdownVariables">Selecione uma variável:</label>
+                                    <select id="dropdownVariables" class="form-control" onchange="handleSelection(this.value)">
+                                        <option value="" disabled selected>Escolha uma opção</option>
+                                        <option value="1">Opção 1</option>
+                                        <option value="2">Opção 2</option>
+                                        <option value="3">Opção 3</option>
+                                    </select>
+                                </div>
                             </button>
                             <div class="dropdown-menu" id="dropdownVariables">
                                     <!---------------Preenchidas depois pelo .JS-->
@@ -693,11 +702,10 @@
         </div>
     </div><!------------------ Fim Modal Notificação ------------------>
 </div>
-<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
 
 <script src="{% static 'js\eletrica\PlanodeCorte.js' %} "></script>
-
 <script>
+
 
     function ConsolidarPlanoDeCorte(){
         debugger;

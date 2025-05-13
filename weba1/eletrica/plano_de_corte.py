@@ -3003,3 +3003,15 @@ def save_rev0(os_str, area_str):
     dict_soma_bobinas.update(dict_bobina)
 
 
+
+def olhando():
+    
+    
+    dados = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_rev=rev,
+                                                tb_planode_corte_status='CONSOLIDADO'
+                                                ).order_by('-tb_plano_corte_revisao')
+    rev_atual = dados.first().tb_plano_corte_rev
+
+    rev_consolidada = dados.first().tb_plano_corte_revisao
+   
+    
