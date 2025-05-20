@@ -50,7 +50,7 @@ from a1hub.utils import save_task_user_id
 from openpyxl.utils.dataframe import dataframe_to_rows
 from openpyxl.worksheet.datavalidation import DataValidation
 from django.forms.models import model_to_dict
-from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisao_do_plano, consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte, gerar_plano_cortes
+from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisao_do_plano, consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte, gerar_plano_cortes, func_consolida_livres, gerar_plano_de_corte_to_excel
 from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessorios, gera_caderno_tipicos, funcao_salva_materiais, cadastrar_tipicos_suportes, funcao_gera_dwg_materiais_planta, busca_comprimento
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev, export_rotas_padrao_a1pro, export_rotas_padrao_e3d
@@ -67,7 +67,6 @@ from .defines_di import *
 from django.core.files.storage import default_storage
 from django.core.files.base import ContentFile
 from comos_a1pro.export_comos import rotina_exportacao_comos
-from .plano_de_corte import func_consolida_livres
 
 def a1pro_list_options(requests):
     """
@@ -2016,8 +2015,8 @@ class ListaMateriaisPeloRevit(View):
         file_template = upload(request.FILES.get('FileTemplate'))
         file_revit = upload(request.FILES.get('FileRevit'))
         dir_dwg = upload(request.FILES.getlist('FilesDWG'))
-        #task = processa_dados_revit(file_revit, file_template, dir_dwg, file_capa, dados_cabecalho, debug=True)
-        task = processa_dados_revit.delay(file_revit, file_template, dir_dwg, file_capa, dados_cabecalho)
+        task = processa_dados_revit(file_revit, file_template, dir_dwg, file_capa, dados_cabecalho, debug=True)
+        #task = processa_dados_revit.delay(file_revit, file_template, dir_dwg, file_capa, dados_cabecalho)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -4551,13 +4550,22 @@ class PlanoDeCorte(View):
                                 else:
                                     return JsonResponse({'success': ""})
 
+
 class ConsolidarLivres(View):
 
     def post(self, request):
         func_consolida_livres(request)
-        print()
+        # ALEX: MODAL DE SUCESSO PARA O FRONT.
 
 
+class PlanoDeCorteToExcel(View):
+
+    def get(self, request):
+        area_str = request.COOKIES['Area']
+        os_str = request.COOKIES['OS']
+        current_rev = search_current_rev_pc(os_str, area_str)
+        # gerar_plano_de_corte_to_excel.delay(os_str, area_str, current_rev)
+        gerar_plano_de_corte_to_excel(os_str, area_str, current_rev, debug=True)
 
 
 
@@ -4709,6 +4717,7 @@ class PlanoDeCorteRender(View):
         #                                                               'LenghtItensLixeira': len(plan_corte_exclude),
         #
         #                                                               'BobinasGerais': bobinas})
+        rev_const = search_current_rev_pc(os_num, area) + 1 # PQ MAIS UM
         list_plano_de_corte = []
         return render(request, 'eletrica/PlanoDeCorte.html', context={'PlanoDeCorte': list_plano_de_corte,
                                                                       'RevPlanoDeCorte': [],
@@ -4733,6 +4742,7 @@ class PlanoDeCorteRender(View):
             #    obj_area_plan = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area[0].pk)
             #    obj_area_plan.delete()
             #task = gerar_plano_cortes.delay(Os, area, {})
+
             task = gerar_plano_cortes(Os, area, {}, debug=True)
             #task = cadastro_de_bobinas_plano_de_corte.delay(Os, area, dict_request)
             #task = cadastro_de_bobinas_plano_de_corte(Os, area, dict_request, debug=True)
@@ -5870,6 +5880,14 @@ class GavReserve(View):
 
 
 class DadosDocumentosPlanoDeCorte(View):
+
+
+    def get(self, request):
+        os_str_request = request.COOKIES['OS']
+        context = {'OS': os_str_request}
+        template_name = 'eletrica/PlanoDeCorte.html'
+        return render(request, template_name, context)
+
 
     def post(self, request):
         n_doc_a1 = request.POST.get("n_doc_a1")

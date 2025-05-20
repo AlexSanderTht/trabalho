@@ -574,6 +574,7 @@ function GetSaidasTrafo(){
 }
 
 function OpenModalAreYouSureExclude() {
+    debugger;
     const id_eqp = $('#CargasSearchSelect').val()
     if (id_eqp.length == 1) {
         const Title = 'Exclusão!'
