@@ -807,9 +807,16 @@ STRING_PC_SECAO = 'SEÇÃO'
 STRING_PC_MATERIAL = 'CÓDIGO MATERIAL'
 STRING_PC_EQUIPAMENTO = 'EQUIPAMENTO'
 
+
 info_erro_miss_bob = 'NENHUM FABRICANTE POSSUI BOBINAS NESSAS ESPECIFICAÇÕES.'
 
 index_pc_espec = 0 # Neste contexto, pouco importa qual a linha do dataframe porque as especificações são iguais.
 index_spec_bob_tipo_formacao = 4
 
 INT_ID_LIGACAO = 'ID_LIGACAO'
+
+index_tuple_id_bob = index_tuple_id_cabo = 1
+index_tuple_name_bob = index_tuple_name_cabo = 0
+
+index_pc_name_bob = 3
+index_pc_tag_cabo = 1

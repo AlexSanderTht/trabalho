@@ -42,6 +42,19 @@ def search_id_area_os(os_str, str_area=''):
         return os_id
 
 
+def search_obj_id_area_obj_os(os_str, str_area=''):
+    """
+    Função que encontra os objetos da ordem de serviço e/ou da área.
+    """
+    try:
+        obj_projeto = TbOsProjeto.objects.get(tb_os_p_num=os_str)
+        if str_area:
+            return obj_projeto, TbArea.objects.get(tb_area_nome=str_area, tb_area_id_os_p=obj_projeto)
+        else:
+            return obj_projeto
+    except Exception as e:
+        print(e)
+
 def search_major_review(tag_equip, os_id, area_id):
     """
     Função que encontra a maior revisão dado um equipamento elétrico.
@@ -89,7 +102,6 @@ def search_ligacao_with_id_equip(id_equip, os_id, tipo_alimentacao=None):
         id_equip ⇾ Int do id do equipamento de tb_equip_eletric. (Inteiro)
         os_id ⇾ Int do id da ordem de serviço. (Inteiro)
         tipo_alimentacao ⇾ Tipo de alimentação. Alimentação de carga, acessório, etc. (String)
-
     Returns:
         id_orig_lig, id_dest_lig ⇾ Id's da ligação. (Inteiro)
     """
@@ -108,7 +120,7 @@ def search_ligacao_with_id_equip(id_equip, os_id, tipo_alimentacao=None):
 
 def search_tags_equip_in_area(os_str, area_str):
     """
-    Função que encontra as tags de uma área.
+    Função que encontra as tags de equipamentos de uma área.
     Args:
         os_str ⇾ Código da ordem de serviço. (String)
         area_str ⇾ Código de qual área. (String)
@@ -129,7 +141,7 @@ def searh_id_equip(list_equip, os_str):
         list_equip ⇾ Lista com as tags de interesse. (Lista)
         os_str ⇾ Código da ordem de serviço. (String)
     Returns:
-        Lista de dicionários ⇾ {tag, equipamento: id equipamento, ... }
+        {tag equipamento: id equipamento, ... }
     """
     return {cel.tb_eq_ele_tag: cel.pk for cel in TbEquipEletric.objects.filter(tb_eq_ele_tag__in=list_equip, tb_eq_ele_id_os_p=search_id_area_os(os_str))}
 
@@ -187,6 +199,36 @@ def format_type_cabo(tipo_cabo):
     return tipo_cabo
 
 
+def search_id_lig_in_area(os_str, area_str):
+    """
+    Função que filtra todas as ligações de uma área.
+    Args:
+        os_str ⇾ Código da ordem de serviço. (String)
+        area_str ⇾ Código de qual área. (String)
+    Returns:
+        list_obj_lig ⇾ Lista com os objetos das ligações de equipamentos de uma área.
+    """
+    list_equip_in_area = search_tags_equip_in_area(os_str, area_str)
+    dict_equip_in_area = searh_id_equip(list_equip_in_area, os_str)
+    list_obj_lig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__in=list(dict_equip_in_area.values()))
+    return list_obj_lig
+
+
+def search_current_rev_pc(os_str, area_str):
+    """
+    Função que encontra a maior revisão consolidada do plano de corte.
+    Args:
+        os_str ⇾ Código da ordem de serviço. (String)
+        area_str ⇾ Código de qual área. (String)
+    Returns:
+        Inteiro com o valor da maior revisão consolidada.
+    """
+    obj_os = TbOsProjeto.objects.get(tb_os_p_num=os_str)
+    obj_area = TbArea.objects.get(tb_area_id_os_p=obj_os, tb_area_nome=area_str)
+    obj_maior_rev_consolidada = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=obj_area.pk,
+                                                                  tb_plano_corte_status='CONSOLIDADO'
+                                                                 ).order_by('-tb_plano_corte_rev_consolidado')
+    return obj_maior_rev_consolidada.first().tb_plano_corte_rev_consolidado
 # **********************************************************************************************************************
 #                          FUNÇÕES ATÓMICAS MANIPULAÇÃO AUTOCAD - Função atômica de uso recorrente.
 # **********************************************************************************************************************

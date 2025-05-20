@@ -21,325 +21,44 @@ from collections import Counter, defaultdict
 from .utils_general import *
 
 
-# from .utils import return_all_ligs_in_area
-
-
 @shared_task(bind=True, name='eletrica.plano_de_cortes.gerar_plano_cortes')
 def gerar_plano_cortes(self, os_str, area_str, dict_request, debug=False):
-    # Cria o celery recorder
+
     if not debug:
         progress = ProgressRecorder(gerar_plano_cortes)
         progress.set_progress(1, 5, 'Verificando requisitos de geração...')
         sleep(1)
 
-
     # error, dict_error = verificador_plano_cortes(os_str, area_str)
-    # dict_plano_de_corte_rev0, info_record = func_create_plano_de_corte_rev0(os_str, area_str)
     error = False
     if error:
         ...
-        # return dict_error
+        #return dict_error
     else:
-        obj_os = TbOsProjeto.objects.get(tb_os_p_num=os_str)
-        obj_area = TbArea.objects.get(tb_area_id_os_p=obj_os, tb_area_nome=area_str)
-        qs_maior_rev_consolidada = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=obj_area.pk,
-                                                                     tb_plano_corte_status='CONSOLIDADO'
-                                                                     ).order_by('-tb_plano_corte_rev_consolidado')
-        if not qs_maior_rev_consolidada:
+        maior_rev_consolidada = search_current_rev_pc(os_str, area_str)
+
+        if not maior_rev_consolidada:
             dict_plano_de_corte_rev0, info_record = func_create_plano_de_corte_rev0(os_str, area_str)
-            func_update_bobinas_rev0(dict_plano_de_corte_rev0, area_str, os_str)
+            func_update_plano_de_corte(dict_plano_de_corte_rev0, area_str, os_str)
         else:
-            maior_rev_consolidada = qs_maior_rev_consolidada.first().tb_plano_corte_rev_consolidado
             dict_plano_de_corte_rev_plus, info_record = func_create_plano_de_corte_rev_plus(os_str, area_str, maior_rev_consolidada)
-            # t = criar_bobinas_plano_corte_rev_plus(os_num, area, maior_rev_consolidada) # versão sem lib
+            # ALEX: GERAR TXT DE info_record
+    return ''
 
-def func_search_cabos_new_rev(os_str ,area_str, bobina_atual, list_group_tags, list_obj_bobinas_consolidadas, maior_rev_consolidada):
+@shared_task(bind=True, name='eletrica.plano_de_cortes.gerar_plano_de_corte_to_excel')
+def gerar_plano_de_corte_to_excel(self, os_str, area_str, current_rev,  debug=False):
 
+    if not debug:
+        progress = ProgressRecorder(gerar_plano_cortes)
+        progress.set_progress(1, 5, 'Verificando requisitos de geração...')
+        sleep(1)
 
-    try:
-        os_id = TbOsProjeto.objects.get(tb_os_p_num=os_str).pk
-        id_area = TbArea.objects.get(tb_area_id_os_p=os_id, tb_area_nome=area_str).pk
-        qs_sub_area = TbSubArea.objects.filter(tb_sub_area_id_area=id_area)
-        qs_equip_area = TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__in=qs_sub_area)
-        list_tag_equip_sub_area = [celula.tb_eq_sub_area_tag for celula in qs_equip_area]
-        list_id_equip = [celula.pk for celula in TbEquipEletric.objects.filter(tb_eq_ele_tag__in=list_tag_equip_sub_area, tb_eq_ele_id_os_p=os_id)]
+    df_pc_consolidado = func_create_df_pc(os_str, area_str, current_rev)
+    func_df_to_excel_pc(df_pc_consolidado)
 
-        folga = 0.2
-        id_bobinas_fab = []
-        for bobina_cons in list_obj_bobinas_consolidadas:
-            id_bobinas_fab.append(bobina_cons.tb_plano_corte_id_bobina.pk)
+    return ''
 
-        id_bobina_fab = list(set(id_bobinas_fab))[0]
-        tamanho_max_bobina = TbBobinas.objects.get(tb_bobinas_id=id_bobina_fab).tb_bobinas_comprimento
-        list_group_tags_set = list(set(list_group_tags))
-        incremento_bobina = 0
 
-        num_bob = 1
-        dict_bobina = {}
-        dict_bobina_resul = {}
-
-        for circuito in list_group_tags_set:
-
-            nome_circuito_modif = TbPlanoDeCorteCabos.objects.get(tb_plano_corte_cabos_desc=circuito,
-                                                                  tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_bobina=id_bobina_fab,
-                                                                  tb_plano_corte_cabos_rev_consolidado=maior_rev_consolidada).tb_plano_corte_cabos_desc_modif
-
-            qs_lista_cabos_tags = TbListaCabosTags.objects.filter(tb_lc_tags_tag_cabo=circuito)
-            list_cabos_tags = [celula.tb_lc_tags_id_lc.pk for celula in qs_lista_cabos_tags]
-            qs_lista_cabos = TbListaCabos.objects.filter(tb_lista_cabos_id__in=list_cabos_tags)
-            list_lista_cabos = [celula.tb_lista_cabos_id_lig.pk for celula in qs_lista_cabos]
-            qs_ligacao = TbLigacao.objects.filter(tb_lig_id__in=list_lista_cabos)
-            list_ligacao = [celula.pk for celula in qs_ligacao]
-            rota_circuito = TbRota.objects.get(tb_rota_id_lig__in=list_ligacao, tb_rota_circuito=nome_circuito_modif).pk
-
-            incremento_bobina += rota_circuito * (1 + folga)
-            if incremento_bobina < tamanho_max_bobina:
-                dict_bobina.update({circuito: rota_circuito})
-            else:
-                dict_bobina_resul.update({num_bob: dict_bobina})
-                num_bob += num_bob
-                incremento_bobina = 0
-                dict_bobina = {}
-
-        dict_bobina_resul.update({num_bob: dict_bobina})
-
-        return dict_bobina_resul
-    except Exception as e:
-        print(e)
-
-
-
-def func_search_cabos_consolidado(list_obj_bobinas_consolidadas):
-    try:
-        dict_cabos_consolidado = {}
-        for obj_bobina in list_obj_bobinas_consolidadas:
-            list_cabos_size = [(celula.tb_plano_corte_cabos_desc, celula.tb_plano_corte_cabos_comp) for celula in TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=obj_bobina)]
-            dict_cabos_consolidado[obj_bobina.pk] = list_cabos_size
-
-        return dict_cabos_consolidado
-    except Exception as e:
-        print(e)
-def func_search_bobina_match(bobina_atual, os_str, area_str, maior_rev_consolidada):
-
-    try:
-        obj_os = TbOsProjeto.objects.get(tb_os_p_num=os_str)
-        obj_area = TbArea.objects.get(tb_area_id_os_p=obj_os, tb_area_nome=area_str)
-
-        qs_plano_corte = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_rev_consolidado=maior_rev_consolidada,
-                                                           tb_plano_corte_id_area=obj_area,
-                                                           tb_plano_corte_id_class_isol__tb_list_ci_desc__in=bobina_atual,
-                                                           tb_plano_corte_id_isol__tb_isol_material__in=bobina_atual,
-                                                           tb_plano_corte_id_sec__tb_sec_nc_mm2=float(bobina_atual[4]),
-                                                           tb_plano_corte_id_bobina__tb_bobinas_coda1__in=bobina_atual,
-                                                           tb_plano_corte_id_bobina__tb_bobinas_tipo_formacao__in=bobina_atual)
-
-        # bobina_nomes = [celula.tb_plano_corte_bobina_name for celula in qs_plano_corte]
-
-        return qs_plano_corte
-    except Exception as e:
-        print(e)
-
-def normaliza_valor(v):
-    if isinstance(v, list):
-        return sorted(v)
-    return v
-
-def criar_bobinas_plano_corte_rev_plus(os_str, area_str, maior_rev_consolidada):
-
-    obj_os = TbOsProjeto.objects.get(tb_os_p_num=os_str)
-    obj_area = TbArea.objects.get(tb_area_id_os_p=obj_os, tb_area_nome=area_str)
-    func_delete_livre(area_str, os_str)
-
-    list_obj_cabos_tags = func_find_equips_in_area(os_str, area_str)
-    dataframe_ordem_by_type = func_organize_for_type(list_obj_cabos_tags, os_str, area_str)
-    list_fab = func_search_fabricantes_os(os_str)
-    dict_bobinas_fab = func_espec_and_size(list_fab)
-
-    bobinas_faltantes = []
-    dict_soma_bobinas = {}
-    num_bobina = 0
-    for i, group_tags in dataframe_ordem_by_type.iterrows():
-
-        isol = group_tags['ISOLAÇÃO']
-        clas_isol = group_tags['CLASSE ISOLAÇÃO']
-        form = group_tags['FORMAÇÃO']
-        tip_form = func_formata_texto(group_tags['TIPO FORMAÇÃO'])
-        sec = group_tags['SEÇÃO']
-        cod_mat = group_tags['CÓDIGO MATERIAL']
-        bobina_atual = [isol, clas_isol.replace(',', '.').upper(), form, tip_form, sec, cod_mat]
-
-        qs_bobinas = func_find_bobina_rev_cosolidada_atual(bobina_atual, maior_rev_consolidada)
-
-        if  qs_bobinas:
-            for bobina in qs_bobinas:
-                list_circuitos_in_bobina = [celula.tb_plano_corte_cabos_desc for celula in TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=bobina)]
-                for tag_cabo in list_circuitos_in_bobina:
-                    rota = find_size_circuit(tag_cabo, list_obj_cabos_tags)
-
-                if set(group_tags['TAG CABO']) in set(list_circuitos_in_bobina):
-                    print('ok')
-
-
-
-        existe_bobina, bobina_fabricante_escolhida = func_bobina_escolhida_fabricante(dict_bobinas_fab, bobina_atual)
-
-
-
-    qs_pc_area = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_status='CONSOLIDADO',
-                                                   tb_plano_corte_disponibilidade='DISPONIVEL',
-                                                   tb_plano_corte_rev_consolidado=maior_rev_consolidada)
-
-    nomes_bobinas = [celula.tb_plano_corte_bobina_name for celula in qs_pc_area]
-
-    return '0'
-
-
-def func_find_bobina_rev_cosolidada_atual(bobina_atual, maior_rev_consolidada):
-
-    try:
-        x = bobina_atual
-        qs_bobina = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_class_isol__tb_list_ci_desc__in=bobina_atual,
-                                                      tb_plano_corte_id_isol__tb_isol_material__in=bobina_atual,
-                                                      tb_plano_corte_id_sec__tb_sec_nc_mm2=float(bobina_atual[4]),
-                                                      tb_plano_corte_formacao__in=bobina_atual,
-                                                      tb_plano_corte_rev_consolidado=maior_rev_consolidada,
-                                                      tb_plano_corte_status='CONSOLIDADO'
-                                                      )
-        return qs_bobina
-
-
-
-
-
-        #resultado em dois elementos pq tem duas bobinas de mesma especificacao
-        return '0'
-
-    except Exception as e:
-        print(e)
-
-
-
-def func_delete_livre(area_str, os_str):
-
-    obj_os = TbOsProjeto.objects.get(tb_os_p_num=os_str)
-    obj_area = TbArea.objects.get(tb_area_id_os_p=obj_os, tb_area_nome=area_str)
-    qs_plano_de_corte_area = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=obj_area.pk, tb_plano_corte_status='LIVRE')
-    for bobina in qs_plano_de_corte_area:
-        bobina.delete()
-
-
-def func_formata_texto(tipo_cabo):
-
-    if  tipo_cabo == 'ALIMENTACAO':
-        tipo_cabo = 'ALIMENTAÇÃO'
-    elif tipo_cabo in ['ACESSORIO', 'SINAL']:
-        tipo_cabo = 'SINAL/ACESSORIO'
-    return tipo_cabo
-
-
-
-def find_size_circuit_2(circuito, maior_rev_consolidada):
-    nome_circuito_modif = TbPlanoDeCorteCabos.objects.get(tb_plano_corte_cabos_desc=circuito,
-                                                          tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_bobina=id_bobina_fab,
-                                                          tb_plano_corte_cabos_rev_consolidado=maior_rev_consolidada).tb_plano_corte_cabos_desc_modif
-
-    qs_lista_cabos_tags = TbListaCabosTags.objects.filter(tb_lc_tags_tag_cabo=circuito)
-    list_cabos_tags = [celula.tb_lc_tags_id_lc.pk for celula in qs_lista_cabos_tags]
-    qs_lista_cabos = TbListaCabos.objects.filter(tb_lista_cabos_id__in=list_cabos_tags)
-    list_lista_cabos = [celula.tb_lista_cabos_id_lig.pk for celula in qs_lista_cabos]
-    qs_ligacao = TbLigacao.objects.filter(tb_lig_id__in=list_lista_cabos)
-    list_ligacao = [celula.pk for celula in qs_ligacao]
-    rota_circuito = TbRota.objects.get(tb_rota_id_lig__in=list_ligacao, tb_rota_circuito=nome_circuito_modif).pk
-
-
-
-def find_size_circuit(tag_cabo, list_obj_cabos_tags):
-
-    try:
-
-        qs_lista_cabos_tags = TbListaCabosTags.objects.filter(tb_lc_tags_tag_cabo=tag_cabo)
-        list_cabos_tags = [celula.tb_lc_tags_id_lc.pk for celula in qs_lista_cabos_tags]
-        qs_lista_cabos = TbListaCabos.objects.filter(tb_lista_cabos_id__in=list_cabos_tags)
-        list_lista_cabos = [celula.tb_lista_cabos_id_lig.pk for celula in qs_lista_cabos]
-        qs_ligacao = TbLigacao.objects.filter(tb_lig_id__in=list_lista_cabos)
-        list_ligacao = [celula.pk for celula in qs_ligacao]
-
-        #get_obj_rota_maior_distancia()
-        rota_circuito = TbRota.objects.get(tb_rota_id_lig__in=list_ligacao, tb_rota_circuito=replace_all_special_caracteres_for_underscor(tag_cabo)).pk
-
-
-
-
-
-        qs_lista_cabos_tags = TbListaCabosTags.objects.filter(tb_lc_tags_tag_cabo=tag_cabo)
-        list_pk_cabos_tags = [celula.pk for celula in list_obj_cabos_tags]
-        for obj_cabos_tags in qs_lista_cabos_tags:
-            if obj_cabos_tags.pk in list_pk_cabos_tags:
-                obj_tag_correct = TbListaCabosTags.objects.get(tb_lc_tags_id=obj_cabos_tags.pk)
-                id_lista_cabos = obj_tag_correct.tb_lc_tags_id_lc.pk
-                break
-        else:
-            return None
-        id_ligacao = TbListaCabos.objects.get(tb_lista_cabos_id=id_lista_cabos).tb_lista_cabos_id_lig.pk
-        id_ligacao = TbLigacao.objects.get(tb_lig_id=id_ligacao).pk
-        rota = TbRota.objects.filter(tb_rota_id_lig=id_ligacao).first()
-
-        if rota:
-            maior_rota = max(rota)
-        else:
-            media_rota = 500 # !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-            maior_rota = media_rota
-
-        return maior_rota
-    except Exception as e:
-        print(e)
-def func_espec_and_size(list_fab):
-
-    id_fab = [celula.pk for celula in TbFabricantesGeral.objects.filter(tb_fabg_nome__in=list_fab)]
-    list_obj_bobinas = TbBobinas.objects.filter(tb_bobinas_id_fabg__in=id_fab)
-
-    dict_all_bobinas = {}
-    for i, spec_bobina in enumerate(list_obj_bobinas):
-        isol = spec_bobina.tb_bobinas_id_isol.tb_isol_material
-        clas_isol = spec_bobina.tb_bobinas_id_class_isol.tb_list_ci_desc
-        sec = spec_bobina.tb_bobinas_id_sec.tb_sec_nc_mm2
-        form = spec_bobina.tb_bobinas_formacao
-        tipo_form = spec_bobina.tb_bobinas_tipo_formacao
-        cod_mat = spec_bobina.tb_bobinas_coda1
-        dict_all_bobinas.update({f'{i} - {spec_bobina.tb_bobinas_id_fabg.tb_fabg_nome}': {spec_bobina.tb_bobinas_comprimento :[isol,  clas_isol, form,  tipo_form, sec, cod_mat]}})
-    return dict_all_bobinas
-
-def func_search_fabricantes_os(os_str):
-
-    os_id = TbOsProjeto.objects.get(tb_os_p_num=os_str).pk
-    list_fabricantes = [celula.tb_fab_os_id_fabg.tb_fabg_nome for celula in TbFabricantesOs.objects.filter(tb_fab_os_id_os=os_id)]
-    return list_fabricantes
-
-
-
-def func_organize_for_type(list_obj_cabos_tags, os_str, area_str):
-    try:
-        dict_cabos_specs = {}
-        list_cabos_specs = []
-        list_specs = []
-        for obj_cabo_tag in list_obj_cabos_tags:
-            list_specs.append(obj_cabo_tag.tb_lc_tags_tag_cabo)
-            list_specs.append(obj_cabo_tag.tb_lc_tags_isol)
-            tag_isol_format = f'{obj_cabo_tag.tb_lc_tags_class_isol.replace("/1 ", "/1 ").replace(" KV", "").replace(" kV", "").replace(".", ",").replace("1,0", "1").replace("1.0", "1")} kV'
-            list_specs.append(tag_isol_format)
-            list_specs.append(obj_cabo_tag.tb_lc_tags_form_cabo)
-            list_specs.append(func_formata_texto(obj_cabo_tag.tb_lc_tags_id_lc.tb_lista_cabos_id_lig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo))
-            list_specs.append(obj_cabo_tag.tb_lc_tags_sec_calc)
-            cod_mat = find_code_a1mat_registered(os_str, obj_cabo_tag, obj_cabo_tag.tb_lc_tags_sec_calc, 'BOBINA')
-            list_specs.append(cod_mat)
-            list_cabos_specs.append(list_specs)
-            list_specs = []
-            # dict_cabos_specs.update({obj_cabo_tag.tb_lc_tags_tag_cabo: list_specs})
-        df_cabos = pd.DataFrame(list_cabos_specs, columns=['TAG CABO', 'ISOLAÇÃO', 'CLASSE ISOLAÇÃO', 'FORMAÇÃO', 'TIPO FORMAÇÃO', 'SEÇÃO', 'CÓDIGO MATERIAL'])
-        df_cabos_grouped = df_cabos.groupby(['ISOLAÇÃO', 'CLASSE ISOLAÇÃO', 'FORMAÇÃO', 'TIPO FORMAÇÃO', 'SEÇÃO', 'CÓDIGO MATERIAL'])["TAG CABO"].apply(list).reset_index()
-        return df_cabos_grouped
-    except Exception as e:
-        print(e)
 def select_last_rev_plano_cortes(obj_os: TbOsProjeto, obj_area: TbArea):
     """
     Função para selecionar a última revisão do plano de cortes de uma determinada area e OS
@@ -2547,12 +2266,11 @@ def func_create_plano_de_corte_rev0(os_str, area_str):
     list_df_cabos_specs = func_create_df_group_specs(dict_equip_cabos_specs)
     list_fab = func_search_fabricantes_bobinas_os(os_str)
     dict_bobinas_fab = func_search_bobinas_espec(list_fab)
-    dict_plano_de_corte, info_record = func_create_plano_de_corte(list_df_cabos_specs, dict_bobinas_fab, dict_routes, area_str, os_str)
+    dict_plano_de_corte, info_record = func_create_bobinas_rev0(list_df_cabos_specs, dict_bobinas_fab, dict_routes, area_str, os_str)
     return dict_plano_de_corte, info_record
 
 
-
-def func_searh_espec_cabos_equips_and_routes(dict_equip_id, os_str, area_str):
+def func_searh_espec_cabos_equips_and_routes(dict_equip_id, os_str, area_str, map_lig=False):
     """
     Função que relaciona os cabos e ligação de um equipamento.
     Args:
@@ -2565,6 +2283,7 @@ def func_searh_espec_cabos_equips_and_routes(dict_equip_id, os_str, area_str):
     os_id, area_id = search_id_area_os(os_str, area_str)
     dict_equip_cabos_specs = {}
     dict_all_routes = {}
+    dict_map_id_lig = {}
     for tag_equip, id_equip in dict_equip_id.items():
         # Setado para encontrar ligação somente de alimentação e acessório.
         list_id_orig_lig = search_ligacao_with_id_equip(id_equip, os_id, [tipo_cabo_acess_ftag, tipo_cabo_ali_ftag]) # O atributo origem e destino em ligação está trocado.
@@ -2572,10 +2291,12 @@ def func_searh_espec_cabos_equips_and_routes(dict_equip_id, os_str, area_str):
         dict_equip_cabos_specs.update({tag_equip: {}})
         for id_orig_lig in list_id_orig_lig:
 
+            # Se os cabos não tiverem sido gerados, essas qs serão vazias.
             qs_lista_cabos_orig = TbListaCabos.objects.filter(tb_lista_cabos_id_lig=id_orig_lig)
             list_lista_cabos_tags = TbListaCabosTags.objects.filter(tb_lc_tags_id_lc__in=qs_lista_cabos_orig)
 
             for obj_tag_cabo in list_lista_cabos_tags:
+
 
                 tag_cabo = obj_tag_cabo.tb_lc_tags_tag_cabo
                 dict_route = search_route_cabo(os_id, area_id, id_orig_lig, tag_cabo)
@@ -2588,7 +2309,13 @@ def func_searh_espec_cabos_equips_and_routes(dict_equip_id, os_str, area_str):
                                                                     STRING_PC_MATERIAL: find_code_a1mat_registered_in_general(os_str, obj_tag_cabo, obj_tag_cabo.tb_lc_tags_sec_calc, 'BOBINA'),
                                                                     INT_ID_LIGACAO: id_orig_lig.pk})
                 dict_all_routes.update(dict_route)
-    return dict_equip_cabos_specs, dict_all_routes
+
+                if map_lig:
+                    dict_map_id_lig.update({tag_cabo: id_orig_lig})
+    if map_lig:
+        return dict_equip_cabos_specs, dict_all_routes, dict_map_id_lig
+    else:
+        return dict_equip_cabos_specs, dict_all_routes
 
 
 def func_create_df_group_specs(dict_equip_cabos_specs):
@@ -2599,27 +2326,29 @@ def func_create_df_group_specs(dict_equip_cabos_specs):
     Returns:
         list_df_especs ⇾ Lista de dicionário com todos os tipos de cabos agrupados for dicionário.
     """
-    list_df_especs = []
-    group_specs = defaultdict(list)
-    for tag_equip in dict_equip_cabos_specs:
-        for tag_cabo, especs in  dict_equip_cabos_specs[tag_equip].items():
-            specs_tuple = tuple(especs.items())
-            group_specs[specs_tuple].append(tag_cabo)
+    try:
+        list_df_especs = []
+        group_specs = defaultdict(list)
+        for tag_equip in dict_equip_cabos_specs:
+            for tag_cabo, especs in  dict_equip_cabos_specs[tag_equip].items():
+                specs_tuple = tuple(especs.items())
+                group_specs[specs_tuple].append(tag_cabo)
 
-    for especs, tag_cabos in group_specs.items():
-        df = pd.DataFrame([dict(especs)]*len(tag_cabos), index=tag_cabos)
-        list_df_especs.append(df)
+        for especs, tag_cabos in group_specs.items():
+            df = pd.DataFrame([dict(especs)]*len(tag_cabos), index=tag_cabos)
+            list_df_especs.append(df)
 
-    for df_specs in list_df_especs:
-        for tag_cabo in df_specs.itertuples():
-            for tag_equip in dict_equip_cabos_specs:
-                if tag_cabo.Index in list(dict_equip_cabos_specs[tag_equip].keys()):
-                    df_specs.at[tag_cabo.Index, STRING_PC_EQUIPAMENTO] = tag_equip
-                    break
-    return list_df_especs
+        for df_specs in list_df_especs:
+            for tag_cabo in df_specs.itertuples():
+                for tag_equip in dict_equip_cabos_specs:
+                    if tag_cabo.Index in list(dict_equip_cabos_specs[tag_equip].keys()):
+                        df_specs.at[tag_cabo.Index, STRING_PC_EQUIPAMENTO] = tag_equip
+                        break
+        return list_df_especs
 
-
-def func_search_bobinas_espec(list_fab):
+    except Exception as e:
+        print(e)
+def func_search_bobinas_espec(list_fab, new_rev=False):
     """
     Função que encontra todas as bobinas dos fabricantes desejados.
     Args:
@@ -2638,11 +2367,14 @@ def func_search_bobinas_espec(list_fab):
         form = spec_bobina.tb_bobinas_formacao
         tipo_form = spec_bobina.tb_bobinas_tipo_formacao
         cod_mat = spec_bobina.tb_bobinas_coda1
-        dict_all_bobinas.update({(isol, clas_isol, sec, form, tipo_form, cod_mat): {spec_bobina.tb_bobinas_id_fabg.tb_fabg_nome: spec_bobina.tb_bobinas_comprimento}})
+        if new_rev:
+            dict_all_bobinas.update({(isol, clas_isol, form, tipo_form, sec, cod_mat): {spec_bobina.tb_bobinas_id_fabg.tb_fabg_nome: spec_bobina.tb_bobinas_comprimento}})
+        else:
+            dict_all_bobinas.update({(isol, clas_isol, sec, form, tipo_form, cod_mat): {spec_bobina.tb_bobinas_id_fabg.tb_fabg_nome: spec_bobina.tb_bobinas_comprimento}})
     return dict_all_bobinas
 
 
-def func_create_plano_de_corte(list_df_cabos_specs, dict_bobinas_fab, dict_route, area_str, os_str):
+def func_create_bobinas_rev0(list_df_cabos_specs, dict_bobinas_fab, dict_route, area_str, os_str):
     """
     Função que cria o plano de corte.
     Args:
@@ -2661,11 +2393,13 @@ def func_create_plano_de_corte(list_df_cabos_specs, dict_bobinas_fab, dict_route
         bob_prop = tuple(df_cabos_specs.loc[df_cabos_specs.index[index_pc_espec], [STRING_PC_ISOLACAO, STRING_PC_CLASSE_ISOLACAO, STRING_PC_SECAO, STRING_PC_FORMACAO, STRING_PC_TIPO_FORMACAO, STRING_PC_MATERIAL]])
         bob_choose = dict_bobinas_fab.get(bob_prop, info_erro_miss_bob)
 
+        folga, id_folga = func_folga_tipo_cabo(os_str, df_cabos_specs.iloc[index_pc_espec]['ID_LIGACAO'])
+        folga_calc = folga / 100  # A entrada é um valor de 1 a 100, por isso dividimos por 100.
+
         if bob_choose == info_erro_miss_bob:
             list_equip = '\n'.join([f"{equip_str}" for equip_str in df_cabos_specs[STRING_PC_EQUIPAMENTO].tolist()])
             info_record.append(f'{info_erro_miss_bob}\nEspecificações requeridas: {bob_prop}\nEquipamento:\n{list_equip}')
             continue
-
 
         bob_fab = list(bob_choose.keys())[0]
         comp_max_bob = list(bob_choose.values())[0]
@@ -2675,18 +2409,20 @@ def func_create_plano_de_corte(list_df_cabos_specs, dict_bobinas_fab, dict_route
         dict_bob = {bobina_name: {'PROPRIEDADES': bob_prop,
                                   'FABRICANTE': bob_fab,
                                   'TAG_CABOS': [],
-                                  'CORTE_BOBINA': sum_comp_cabo}}
+                                  'CORTE_BOBINA': sum_comp_cabo,
+                                  'FOLGA': folga,
+                                  'ID_FOLGA': id_folga,
+                                  'ID_LIGACAO': {}}}
 
         for tag_cabo_espec in df_cabos_specs.itertuples():
 
-            folga = func_folga_tipo_cabo(os_str, tag_cabo_espec)/100
             comp_route = dict_route[tag_cabo_espec.Index]
-            sum_comp_cabo += comp_route*(1 + folga)
+            sum_comp_cabo += comp_route*(1 + folga_calc)
 
             if sum_comp_cabo < comp_max_bob:
                 dict_bob[bobina_name]['CORTE_BOBINA'] = sum_comp_cabo
                 dict_bob[bobina_name]['TAG_CABOS'].append({tag_cabo_espec.Index: comp_route})
-
+                dict_bob[bobina_name]['ID_LIGACAO'].update({tag_cabo_espec.Index: df_cabos_specs.iloc[index_pc_espec]['ID_LIGACAO']})
             else:
                 dict_all_plano_de_corte.update(dict_bob)
                 num_bob += 1
@@ -2695,7 +2431,10 @@ def func_create_plano_de_corte(list_df_cabos_specs, dict_bobinas_fab, dict_route
                 dict_bob = {bobina_name: {'PROPRIEDADES': bob_prop,
                                           'FABRICANTE': bob_fab,
                                           'TAG_CABOS': [{tag_cabo_espec.Index: comp_route}],
-                                          'CORTE_BOBINA':  comp_route*(1 + folga)}}
+                                          'CORTE_BOBINA':  comp_route*(1 + folga_calc),
+                                          'FOLGA': folga,
+                                          'ID_FOLGA': id_folga,
+                                          'ID_LIGACAO': {tag_cabo_espec.Index: df_cabos_specs.iloc[index_pc_espec]['ID_LIGACAO']}}}
         dict_all_plano_de_corte.update(dict_bob)
 
     return dict_all_plano_de_corte, info_record
@@ -2712,57 +2451,41 @@ def func_search_fabricantes_bobinas_os(os_str):
     return [celula.tb_fab_os_id_fabg.tb_fabg_nome for celula in TbFabricantesOs.objects.filter(tb_fab_os_id_os=search_id_area_os(os_str))]
 
 
-def func_bobina_escolhida_fabricante(dict_bobinas_fab, bobina_atual):
+def func_folga_tipo_cabo(os_str, id_ligacao):
     """
-    Função que busca no catálogo do fabricante anexado ao banco de dados qual a bobina apropriada para o conjunto
-    de circuitos.
-    """
-    for fab, bobina_fab in dict_bobinas_fab.items():
-        if list(bobina_fab.values())[0] == bobina_atual:
-            bobina_escolhida_fab = bobina_fab
-            qs_bobinas = TbBobinas.objects.filter(tb_bobinas_coda1__in=bobina_atual,
-                                                  tb_bobinas_id_fabg__tb_fabg_nome=fab[fab.find('-') + 1:].strip(),
-                                                  tb_bobinas_tipo_formacao__in=bobina_atual)
-
-            return True, {fab: bobina_escolhida_fab, 'obj_bobina': qs_bobinas, 'indice_bobina': fab}
-    else:
-        return False, bobina_atual
-
-
-def func_folga_tipo_cabo(os_str, tag_cabo_espec):
-    """
-    Função que pega a folga correta a partir do tipo de cabo.
+    Função que pega a folga correta a partir do tipo de cabo. Como todos os circuitos de uma bobina tem o mesmo tipo de
+    cabo, basta pegar o id da primeira linha.
     Args:
         os_str ⇾ Código da ordem de serviço. (String)
-        tag_cabo_espec ⇾ Especificações do cabo. (Linha dataframe)
+        id_ligacao ⇾ Int do id do primeiro cabo do dataframe de cabos. (int)
     Returns:
-        folga ⇾ Porcentagem da folga por tipo de cabo. (Float)
+        str_folga ⇾ Porcentagem da folga por tipo de cabo. (Float)
+        id_folga ⇾ Int id da folga. (Int)
     """
     id_os = search_id_area_os(os_str)
-    id_fos = TbLigacao.objects.filter(tb_lig_id=tag_cabo_espec.ID_LIGACAO).first().tb_lig_id_fos
+    id_fos = TbLigacao.objects.filter(tb_lig_id=id_ligacao).first().tb_lig_id_fos
     id_fg = TbFuncaoOs.objects.filter(tb_fos_id=id_fos.pk, tb_fos_id_os=id_os).first().tb_fos_id_fg
     id_tc = TbFuncaoGeral.objects.filter(tb_fg_id=id_fg.pk).first().tb_fg_id_tc
     folga = TbTipoCaboFolga.objects.filter(tb_tc_f_id_tc=id_tc, tb_tc_f_id_os=id_os).first()
-
     if not folga:
-        folga = 0
+        str_folga = 0
+        id_folga = None
     else:
-        folga = folga.tb_tc_f_folga
+        str_folga = folga.tb_tc_f_folga
+        id_folga = folga.pk
+    return str_folga, id_folga
 
-    return folga
 
-
-def func_update_bobinas_rev0(dict_bobinas, area_str, os_str):
+def func_update_plano_de_corte(dict_bobinas, area_str, os_str):
     """
     Função que grava as informações do dicionário do plano de corte no banco de dados.
     Args:
-        dict_bobinas ⇾ Dcionário com as informações do plano de corte.
+        dict_bobinas ⇾ Dicionário com as informações do plano de corte.
         area_str ⇾ Código de qual área. (String)
         os_str ⇾ Código da ordem de serviço. (String)
     """
     func_delete_livre(area_str, os_str)
-    obj_os = TbOsProjeto.objects.get(tb_os_p_num=os_str)
-    obj_area = TbArea.objects.get(tb_area_id_os_p=obj_os, tb_area_nome=area_str)
+    obj_os, obj_area = search_obj_id_area_obj_os(os_str, area_str)
 
     for bob_num, bobina in dict_bobinas.items():
 
@@ -2812,7 +2535,10 @@ def func_update_bobinas_rev0(dict_bobinas, area_str, os_str):
                                 tb_plano_corte_cabos_status='LIVRE',
                                 tb_plano_corte_cabos_rev=0,
                                 tb_plano_corte_cabos_rev_consolidado=None,
-                                tb_plano_corte_cabos_rev_consolidado_cliente=None
+                                tb_plano_corte_cabos_rev_consolidado_cliente=None,
+                                tb_plano_corte_cabos_id_tc_f=TbTipoCaboFolga.objects.get(tb_tc_f_id=bobina['ID_FOLGA']),
+                                tb_plano_corte_cabos_tc_f_folga=bobina['FOLGA'],
+                                tb_plano_corte_cabos_id_lig=bobina['ID_LIGACAO'][list(circuito_in_bobina.keys())[0]]
                                 ).save()
 
 
@@ -2821,70 +2547,396 @@ def func_update_bobinas_rev0(dict_bobinas, area_str, os_str):
 # ----------------------------------------------------------------------------------------------------------------------
 def func_create_plano_de_corte_rev_plus(os_str, area_str, maior_rev_consolidada):
     """
+    Função...
     """
     try:
-        obj_os = TbOsProjeto.objects.get(tb_os_p_num=os_str)
-        obj_area = TbArea.objects.get(tb_area_id_os_p=obj_os, tb_area_nome=area_str)
-
         id_os, id_area = search_id_area_os(os_str, area_str)
-        list_df_rev_pass = func_create_df_group_specs_rev_pass(id_os, id_area, maior_rev_consolidada)
-        func_create_df_group_specs_rev_current()
-        dataframe_ordem_by_type_consolidado = func_organize_for_type_consolidado(os_str, area_str, maior_rev_consolidada)
-        dataframe_ordem_by_type_new_rev = func_organize_for_type_new_rev(os_str, area_str)
-
-        for i, group_tags in dataframe_ordem_by_type_new_rev.iterrows():
-
-            isol = group_tags['ISOLAÇÃO']
-            clas_isol = group_tags['CLASSE ISOLAÇÃO'].replace("/1 ", "/1 ").replace(" kV", "").replace("1,0", "1").replace("1.0", "1").replace(',', '.')+ ' KV'
-            form = group_tags['FORMAÇÃO']
-            tip_form = func_formata_texto(group_tags['TIPO FORMAÇÃO'])
-            sec = group_tags['SEÇÃO']
-            cod_mat = group_tags['CÓDIGO MATERIAL']
-            bobina_atual = [isol, clas_isol.upper(), form, tip_form, sec, cod_mat]
-
-            list_obj_bobinas_consolidadas = func_search_bobina_match(bobina_atual, os_str, area_str, maior_rev_consolidada)
-
-            if not list_obj_bobinas_consolidadas:
-                # Cria uma bobina nova na sequência do que ja existe.
-                ...
-            else:
-                bobina_cabos_consolidados = func_search_cabos_consolidado(list_obj_bobinas_consolidadas)
-                bobina_cabos_new_rev = func_search_cabos_new_rev(os_str, area_str, bobina_atual, group_tags['TAG CABO'], list_obj_bobinas_consolidadas, maior_rev_consolidada)
-                #bobina_cabos_new_rev = func_create_bobina_new_rev(os_str, bobina_atual, group_tags['TAG CABO'])
-                print()
-
-        return None, None
+        dict_df_rev_current = func_create_df_group_specs_rev_current(id_area, maior_rev_consolidada)
+        dict_df_rev_new, dict_map_id_lig = func_create_df_group_specs_new_rev(os_str, area_str)
+        dict_df_rev_new_verify, dict_spec_not_found = func_verify_existence_in_fab(os_str, dict_df_rev_new)
+        new_coil = func_create_bobinas_rev_plus(dict_df_rev_current, dict_df_rev_new_verify, dict_map_id_lig, os_str)
+        return new_coil
     except Exception as e:
         print(e)
 
 
-def func_create_df_group_specs_rev_pass(id_os, id_area, maior_rev_consolidada):
+def func_create_df_group_specs_rev_current(id_area, maior_rev_consolidada):
+    """
+    Função que cria um dicionário de dataframes do plano de corte da maior revisão consolidada.
+    Args:
+        maior_rev_consolidada ⇾ Inteiro com o valor da maior revisão consolidada. (INT)
+        id_area ⇾ Primary key do código da área. (INT)
+    Returns:
+        dict_df_specs_current ⇾ Lista de dataframes separado. (Dict)
+        {(specs1): df1, ...}
+    """
+    dict_info_last_consolidada = func_searh_info_rev_current(id_area, maior_rev_consolidada)
+    dict_specs_current = {}
+    for bobina, list_cabos in dict_info_last_consolidada.items():
+        obj_specs_bob = TbPlanoDeCorteArea.objects.get(tb_plano_corte_id=bobina[index_tuple_id_bob])
+        isol = obj_specs_bob.tb_plano_corte_id_isol.tb_isol_material
+        class_isol = obj_specs_bob.tb_plano_corte_id_class_isol.tb_list_ci_desc
+        form = obj_specs_bob.tb_plano_corte_formacao
+        tipo_form = obj_specs_bob.tb_plano_corte_id_bobina.tb_bobinas_tipo_formacao
+        sec = obj_specs_bob.tb_plano_corte_id_sec.tb_sec_nc_mm2
+        material = obj_specs_bob.tb_plano_corte_id_bobina.tb_bobinas_coda1
+        specs = (isol, class_isol, form, tipo_form, sec, material)
+
+        if specs not in dict_specs_current:
+            dict_specs_current.update({specs:[]})
+
+        for cabos in list_cabos:
+            dict_specs_current[specs].append(cabos)
+
+    dict_df_specs_current = {}
+    for specs, list_cabos in dict_specs_current.items():
+        dict_spec_cabos = {specs: []}
+        list_tag_corte_cod = []
+        for tuple_cabo in list_cabos:
+            list_tag_corte_cod.append(tuple_cabo[index_tuple_id_cabo])
+            list_tag_corte_cod.append(tuple_cabo[index_tuple_name_cabo])
+            list_tag_corte_cod.append(TbPlanoDeCorteCabos.objects.get(tb_plano_corte_cabos_id=tuple_cabo[index_tuple_id_cabo]).tb_plano_corte_cabos_comp)
+            list_tag_corte_cod.append(TbPlanoDeCorteArea.objects.get(tb_plano_corte_id=TbPlanoDeCorteCabos.objects.get(tb_plano_corte_cabos_id=tuple_cabo[index_tuple_id_cabo]).tb_plano_corte_cabos_id_bobina.pk).tb_plano_corte_bobina_name)
+            dict_spec_cabos[specs].append(list_tag_corte_cod)
+            list_tag_corte_cod = []
+        dict_df_specs_current.update({specs: pd.DataFrame(dict_spec_cabos[specs], columns=['ID_CABO', 'TAG_CABO', 'CORTE', 'CODIGO_BOBINA'])})
+    return dict_df_specs_current
+
+
+def func_create_df_group_specs_new_rev(os_str, area_str):
+    """
+    Função que cria um dicionário de dataframes da próxima revisão.
+    Args:
+        os_str ⇾ Código da ordem de serviço. (String)
+        id_area ⇾ Primary key do código da área. (INT)
+    Returns:
+        dict_df_rev_new ⇾ Lista de dataframes. (Dict)
+        {(specs1): df1, ...}
+    """
+    list_equip_sub_area = search_tags_equip_in_area(os_str, area_str)
+    dict_equip_id = searh_id_equip(list_equip_sub_area, os_str)
+    dict_equip_cabos_specs, dict_routes, dict_map_id_lig = func_searh_espec_cabos_equips_and_routes(dict_equip_id, os_str, area_str, True)
+    list_df_cabos_specs = func_create_df_group_specs(dict_equip_cabos_specs)
+    dict_df_rev_new = func_adjustment_for_compare(list_df_cabos_specs, dict_routes)
+    return dict_df_rev_new, dict_map_id_lig
+
+
+def func_searh_info_rev_current(id_area, maior_rev_consolidada):
+    """
+    Função que acumula as informações do plano de corte da revisão atual.
+    Args:
+        id_area ⇾ Primary key do código da área. (INT)
+        maior_rev_consolidada ⇾ Inteiro da maior revisão consolidada. (INT)
+    Returns:
+        {(nome bobina, id bobina): [(cabo 1, id 1), ...]}
+    """
+    list_obj_plano_de_corte_area = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=id_area,
+                                                                     tb_plano_corte_rev_consolidado=maior_rev_consolidada,
+                                                                     tb_plano_corte_status='CONSOLIDADO')
+    dict_info_last_consolidada = {}
+    for obj_pc in list_obj_plano_de_corte_area:
+        nome_bobina = obj_pc.tb_plano_corte_bobina_name
+        dict_info_bob = {(nome_bobina, obj_pc.pk): []}
+        list_obj_pc_cabos = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=obj_pc)
+        for obj_pc_cabos in list_obj_pc_cabos:
+            dict_info_bob[(nome_bobina, obj_pc.pk)].append((obj_pc_cabos.tb_plano_corte_cabos_desc, obj_pc_cabos.pk))
+        dict_info_last_consolidada.update(dict_info_bob)
+    return dict_info_last_consolidada
+
+
+def func_create_df_group_specs_last_consolidada(dict_info_last_consolidada):
 
     try:
-        list_obj_plano_de_corte_area = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=id_area, tb_plano_corte_rev_consolidado=maior_rev_consolidada)
+        for bobina_num, list_cabos in dict_info_last_consolidada.items():
 
-        dict_info_last_consolidada = {}
-        for obj_pc in list_obj_plano_de_corte_area:
-            nome_bobina = obj_pc.tb_plano_corte_bobina_name
-            dict_info_bob = {(nome_bobina, obj_pc.pk): []}
-            list_obj_pc_cabos = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=obj_pc)
-            for obj_pc_cabos in list_obj_pc_cabos:
-                dict_info_bob[(nome_bobina, obj_pc.pk)].append((obj_pc_cabos.tb_plano_corte_cabos_desc, obj_pc_cabos.pk))
-            dict_info_last_consolidada.update(dict_info_bob)
-
-
+            obj_specs_bob = TbPlanoDeCorteArea.objects.get(tb_plano_corte_id=bobina_num[index_tuple_id_bob])
+            class_isol = obj_specs_bob.tb_plano_corte_id_class_isol.tb_list_ci_desc
+            isol =  obj_specs_bob.tb_plano_corte_id_isol.tb_isol_material
+            sec = obj_specs_bob.tb_plano_corte_id_sec.tb_sec_nc_mm2
+            material = obj_specs_bob.tb_plano_corte_id_bobina.tb_bobinas_coda1
+            specs = (class_isol, isol, sec, material)
+            print(bobina_num)
+            print(list_cabos)
 
 
         return '0'
     except Exception as e:
         print(e)
-def func_create_df_group_specs_rev_current():
-    ...
+
+
+def func_adjustment_for_compare(list_df_cabos_specs, dict_routes):
+    """
+    Função que adequa a lista de dataframes para a etapa de comparação.
+    Args:
+        list_df_cabos_specs ⇾ Lista com dataframes por especificação de cabo.
+
+    Returns:
+        dict_df_rev_new ⇾ Dicionario de dataframes onde a chave é a espec.
+    """
+    dict_df_adjustment_all = {}
+    dict_adjustment = {}
+    for df_cabo_spec in list_df_cabos_specs:
+        key_spec = tuple(df_cabo_spec.iloc[index_pc_espec])[:6] # Recorta o que interessa, que é o que define uma bobina.
+
+        if key_spec not in dict_adjustment:
+            dict_adjustment.update({key_spec: []})
+
+        for tag_cabo, _ in df_cabo_spec.iterrows():
+            dict_adjustment[key_spec].append([tag_cabo, dict_routes[tag_cabo]])
+
+        dict_df_adjustment_all.update({key_spec: pd.DataFrame(dict_adjustment[key_spec], columns=['TAG_CABO', 'CORTE'])})
+    return dict_df_adjustment_all
+
+
+def func_create_bobinas_rev_plus(dict_df_rev_current, dict_df_rev_new_verify, dict_map_id_lig, os_str):
+    """
+    """
+    try:
+        # dict_map_bob_tag = func_map_df_current(dict_df_rev_current)
+        dict_coil_new_rev = {}
+        for spec_key_new in dict_df_rev_new_verify:
+            if spec_key_new in dict_df_rev_current:
+                df_equals, df_new_includes_and_changes = func_compare_current_with_new(dict_df_rev_current[spec_key_new], dict_df_rev_new_verify[spec_key_new])
+                list_tag_equals, list_tag_dif = func_searh_dif_in_corte(df_equals)
+                folga_change = func_verify_change_in_folga(df_equals.iloc[index_pc_espec], dict_map_id_lig, os_str)
+
+                if not folga_change:
+                    # Se nao mudou a folga, basta repetir as bobinas com seus respectivos circuitos, e depois disso, tentar inserir o novo em algum já existente. Se não caber, criar uma nova bobina na sequência.
+                    for circ_tag in list_tag_equals:
+                        # x = df_equals[df_equals[TAG_CABO == circ_tag]]
+                        ...
+                else:
+                    ...
 
 
 
 
 
+
+                # dict_cabos_with_changes = func_verify_register_changes_in_coil(df_equals, dict_map_id_lig, os_str)
+                if len(df_equals) == len(dict_df_rev_current[spec_key_new]) and len(df_new_includes_and_changes) == 0: # Condição para quando não houve mudanças. Mesmo que não aja mudanças, temos que verificar a folga, se mudou, recalcular completamente.
+                    dict_cabos_with_changes = 0
+                    if not dict_cabos_with_changes:
+                        # Replica registros para nova revisão consolidada, porem, mantem to.do resto igual. Query direta no plano de corte.
+                        ...
+                        # x = func_calc_verify_coil(dict_df_rev_current[spec_key_new], df_equals)
+                    else:
+                        # recalcular bobina adicionando as mudanças e somando +1 a rev consolidada e a rev cabos, e a rev bobinas.
+                        # Aqui a ideia é retirar os circuitos em list_cabos_with_changes da bobina em questão e a partir dai, ir incluindo elas com a nova folga, se ultrapassar o tamanho maximo da bobina, cria uma nova na sequência.
+                        ...
+                else:
+
+                    ...
+
+                print()
+            else:
+                # Cria uma nova bobina no plano de corte.
+                # Verificar se o Tag do cabo dessa nova spec está em alguma bobina.
+                ...
+
+        print()
+        return 'em dev'
+    except Exception as e:
+        print(e)
+
+
+def func_verify_existence_in_fab(os_str, dict_df_rev_new):
+    """
+    Função que faz uma pre verificação se existe disponível no catálogo do fabricante se há as especificações desejadas.
+    Args:
+        os_str ⇾ Código da ordem de serviço. (Inteiro)
+        dict_df_rev_new ⇾ Dicionario com dataframes. Chave é a espec, valor é o dataframe com os cabos da espec.
+    """
+    dict_df_rev_new_verify = {}
+    dict_spec_not_found = {}
+    dict_bobinas_fab = func_search_bobinas_espec(func_search_fabricantes_bobinas_os(os_str), True)
+    for key_spec in dict_df_rev_new.keys():
+        if key_spec in list(dict_bobinas_fab.keys()):
+            dict_df_rev_new_verify.update({key_spec: dict_df_rev_new[key_spec]})
+        else:
+            dict_spec_not_found.update({key_spec: dict_df_rev_new[key_spec]})
+    return dict_df_rev_new_verify, dict_spec_not_found
+
+
+def func_map_df_current(dict_df_rev_current):
+    """
+    Função que mapeia para um dicionário as rotas atuais para cada circuito e gera o dataframe formatado para comparação
+    direta com o dataframe da nova revisão.
+    Args:
+        dict_df_rev_current ⇾ Dicionário de dataframes. Chave é spec, valor é df com tag-cabo, corte e número bobina.
+    Returns:
+        dict_df_rev_current_for_compare ⇾ Dicionário de dataframes. Chave é spec, valor é dataframe com tag cabo e corte.
+        dict_map_bob_tag ⇾ Dicionário que mapeia rotas dos circuitos.
+    """
+    dict_df_rev_current_for_compare = {}
+    dict_map_bob_tag = {}
+    for key_spec, df_pc_current in dict_df_rev_current.items():
+        dict_df_rev_current_for_compare.update({key_spec: df_pc_current.drop(columns=['CODIGO_BOBINA'])})
+        for line_cabo in df_pc_current.itertuples():
+            if line_cabo.CODIGO_BOBINA not in dict_map_bob_tag:
+                dict_map_bob_tag.update({line_cabo.CODIGO_BOBINA: [line_cabo.TAG_CABO]})
+            else:
+                dict_map_bob_tag[line_cabo.CODIGO_BOBINA].append(line_cabo.TAG_CABO)
+    return dict_map_bob_tag, # dict_df_rev_current_for_compare
+
+
+def func_compare_current_with_new(df_current_selected, df_new_selected):
+    """
+    PEP8 DESATUALIZADA.
+    Função que faz a comparação dos dataframes da revisão nova com a mais recente consolidada.
+    Args:
+        df_current_selected ⇾ Dataframe com os últimos cabos consolidados com os seus id's e corte.
+        df_new_selected ⇾ mudanças prevista para a nova spec ou nova revisão, com os cabos e corte.
+    Returns:
+        df_equals ⇾ Dataframe com as informações que não mudaram.
+        df_new_includes ⇾ Dataframe com novos cabos incluidos.
+        df_excluded ⇾ Dataframe com cabos excluidos.
+    """
+    try:
+        # AQUI É POSSÍVEL IMPLEMENTAR A UM FUNÇÃO QUE VAI SERVIR PARA INDICAR SE UMA BOBINA DEIXOU DE EXISTIR.
+        df_current_sorted = df_current_selected.sort_values(by='TAG_CABO')
+        df_new_sorted = df_new_selected.sort_values(by='TAG_CABO')
+        df_tag_equals = pd.merge(df_current_sorted, df_new_sorted, how='inner', on=['TAG_CABO'], suffixes=('_OLD', '_NEW'))
+        df_tag_news = df_new_sorted.merge(df_current_sorted['TAG_CABO'], how='left', on=['TAG_CABO'], indicator=True)
+        df_tag_news = df_tag_news[df_tag_news['_merge'] == 'left_only'].drop(columns=['_merge'])
+        return df_tag_equals, df_tag_news
+    except Exception as e:
+        print(e)
+    return 0, 0
+
+def func_calc_verify_coil(df_rev_current, df_equals):
+    try:
+        x = df_rev_current
+        y = df_equals
+        print()
+        return x
+    except Exception as e:
+        print(e)
+
+
+def func_verify_change_in_folga(info_circ, dict_map_id_lig, os_str):
+    """
+    Basta verificar apenas um cabo do dataframe para saber se a folga mudou para esse tipo de spec de bobina.
+    Args:
+        info_circ ⇾ Linha do dataframe com informações. (Dtype)
+    Returns:
+        folga_change ⇾ Booleano que indica mudança na folga. (Bool)
+    """
+    folga_change = False
+    id_fg = TbFuncaoOs.objects.get(tb_fos_id=TbLigacao.objects.get(tb_lig_id=dict_map_id_lig[info_circ.TAG_CABO].pk).tb_lig_id_fos.pk).tb_fos_id_fg
+    id_tc_f = TbTipoCaboFuncao.objects.get(tb_tc_f_id=TbFuncaoGeral.objects.get(tb_fg_id=id_fg.pk).tb_fg_id_tc.pk)
+    new_folga = TbTipoCaboFolga.objects.get(tb_tc_f_id_tc=id_tc_f.pk, tb_tc_f_id_os=search_id_area_os(os_str)).tb_tc_f_folga
+    current_folga = TbPlanoDeCorteCabos.objects.get(tb_plano_corte_cabos_id=info_circ.ID_CABO).tb_plano_corte_cabos_tc_f_folga
+    if current_folga != new_folga:
+        folga_change = True
+    return folga_change
+
+
+def func_delete_livre(area_str, os_str):
+    """
+    Função que deleta os registros não consolidados da área.
+    Args:
+        os_str ⇾ Código da ordem de serviço. (String)
+        area_str ⇾ Código de qual área. (String)
+    """
+    obj_os = TbOsProjeto.objects.get(tb_os_p_num=os_str)
+    obj_area = TbArea.objects.get(tb_area_id_os_p=obj_os, tb_area_nome=area_str)
+    qs_plano_de_corte_area = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=obj_area.pk, tb_plano_corte_status='LIVRE')
+    for bobina in qs_plano_de_corte_area:
+        bobina.delete()
+
+def func_searh_dif_in_corte(df_equals):
+    """
+    """
+    try:
+        list_equal = []
+        list_dif = []
+        if len(df_equals) > 0:
+            for old_and_new in df_equals.itertuples():
+                if old_and_new.CORTE_OLD == old_and_new.CORTE_NEW:
+                    list_equal.append(old_and_new.TAG_CABO)
+                else:
+                    list_dif.append(old_and_new.TAG_CABO)
+
+        return list_equal, list_dif
+    except Exception as e:
+        print(e)
+
+
+def func_create_df_pc(os_str, area_str, current_rev):
+    """
+    Função que constroi um dataframe para exportação Excel da revisão mais atual consolidada.
+    Args:
+        os_str ⇾ Código da ordem de serviço. (String)
+        area_str ⇾ Código de qual área. (String)
+        current_rev ⇾ Inteiro da revisão maior consolidada. (Int)
+    Returns:
+        df_pc_for_excel ⇾ Dataframe para exportação execel.
+    """
+    os_id, area_id = search_id_area_os(os_str, area_str)
+    list_obj_pc_coil = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id, tb_plano_corte_rev_consolidado=current_rev, tb_plano_corte_status='CONSOLIDADO')
+    # dict_coil = {}
+    list_specs = []
+    for obj_coil in list_obj_pc_coil:
+        coil_name = obj_coil.tb_plano_corte_bobina_name
+        list_obj_pc_cabos = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=obj_coil)
+        list_specs += [[coil_name, '', '', '', '', '', '', '', '', '', '', '', True]]
+        for obj_cabos in list_obj_pc_cabos:
+            circuit_tag = obj_cabos.tb_plano_corte_cabos_desc
+            type_isol = obj_coil.tb_plano_corte_id_isol.tb_isol_material
+            insulation_class = obj_coil.tb_plano_corte_id_class_isol.tb_list_ci_desc
+            construction = obj_coil.tb_plano_corte_formacao
+            section = obj_coil.tb_plano_corte_id_sec.tb_sec_nc_mm2
+            veias = get_colors_cables_a1mat(circuit_tag)
+            from_orig = ''
+            comp = obj_cabos.tb_plano_corte_cabos_comp
+            obj_pc_to_obj_lista_tags = func_adjust_object_tag(circuit_tag, os_str, area_str)
+            if obj_pc_to_obj_lista_tags:
+                cod_mat = find_code_a1mat_registered(os_str, obj_pc_to_obj_lista_tags, section, 'BOBINA')
+            else:
+                cod_mat = ''
+            note = ''
+            rev = current_rev
+            list_specs.append([coil_name, circuit_tag, type_isol, insulation_class, construction, section, veias, cod_mat, from_orig, comp, note, rev, False])
+        # dict_coil.update({coil_name: list_specs})
+    df_pc_for_excel = pd.DataFrame(list_specs, columns=['COIL','CIRCUIT_TAG', 'TYPE', 'INSULATION_CLASS', 'CONSTRUCTION', 'SECTION', 'VEIAS', 'CODE', 'FROM', 'COMP', 'NOTE', 'REV', 'COLOR'])
+    return df_pc_for_excel
+
+
+def func_df_to_excel_pc(df_pc):
+    """
+    Função que a partir de um dataframe do plano de corte de revisão atual, gera um excel no template padrão.
+    """
+    try:
+        wb = openpyxl.load_workbook(dir_template_plano_de_corte)
+        ws = wb.active
+        start_row = 12
+        start_col = 2
+        highlight_fill = PatternFill(start_color="FFFF00", end_color="FFFF00", fill_type="solid")
+        for row_idx, row in enumerate(df_pc.itertuples(index=False), start=start_row + 1):
+            is_alert = row[-1]  # Última coluna é 'Alerta'
+            for col_idx, value in enumerate(row, start=start_col):
+                cell = ws.cell(row=row_idx, column=col_idx, value=value)
+                if is_alert:
+                    cell.fill = highlight_fill
+    except Exception as e:
+        print(e)
+
+
+def func_adjust_object_tag(circuit_tag, os_str, area_str):
+    """
+    Função que pega o objeto correto para filtrar na tabela tb_lista_cabos_tags.
+    Args:
+        circuit_tag ⇾ Tag de interesse. (String)
+        os_str ⇾ Código da ordem de serviço. (String)
+        area_str ⇾ Código de qual área. (String)
+    Returns:
+
+    """
+    list_obj_lig_in_area = search_id_lig_in_area(os_str, area_str)
+    list_obj_lista_cabos = TbListaCabos.objects.filter(tb_lista_cabos_id_lig__in=list_obj_lig_in_area)
+    obj_circuit_tag = TbListaCabosTags.objects.filter(tb_lc_tags_id_lc__in=list_obj_lista_cabos, tb_lc_tags_tag_cabo=circuit_tag).first()
+    return obj_circuit_tag
 
 
 
@@ -2994,3 +3046,150 @@ def save_rev0(os_str, area_str):
     dict_soma_bobinas.update(dict_bobina)
 
 
+def criar_bobinas_plano_corte_rev_plus(os_str, area_str, maior_rev_consolidada):
+
+    obj_os = TbOsProjeto.objects.get(tb_os_p_num=os_str)
+    obj_area = TbArea.objects.get(tb_area_id_os_p=obj_os, tb_area_nome=area_str)
+    func_delete_livre(area_str, os_str)
+
+    list_obj_cabos_tags = func_find_equips_in_area(os_str, area_str)
+    dataframe_ordem_by_type = func_organize_for_type(list_obj_cabos_tags, os_str, area_str)
+    list_fab = func_search_fabricantes_os(os_str)
+    dict_bobinas_fab = func_espec_and_size(list_fab)
+
+    bobinas_faltantes = []
+    dict_soma_bobinas = {}
+    num_bobina = 0
+    for i, group_tags in dataframe_ordem_by_type.iterrows():
+
+        isol = group_tags['ISOLAÇÃO']
+        clas_isol = group_tags['CLASSE ISOLAÇÃO']
+        form = group_tags['FORMAÇÃO']
+        tip_form = func_formata_texto(group_tags['TIPO FORMAÇÃO'])
+        sec = group_tags['SEÇÃO']
+        cod_mat = group_tags['CÓDIGO MATERIAL']
+        bobina_atual = [isol, clas_isol.replace(',', '.').upper(), form, tip_form, sec, cod_mat]
+
+        qs_bobinas = func_find_bobina_rev_cosolidada_atual(bobina_atual, maior_rev_consolidada)
+
+        if  qs_bobinas:
+            for bobina in qs_bobinas:
+                list_circuitos_in_bobina = [celula.tb_plano_corte_cabos_desc for celula in TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=bobina)]
+                for tag_cabo in list_circuitos_in_bobina:
+                    rota = find_size_circuit(tag_cabo, list_obj_cabos_tags)
+
+                if set(group_tags['TAG CABO']) in set(list_circuitos_in_bobina):
+                    print('ok')
+
+
+
+        existe_bobina, bobina_fabricante_escolhida = func_bobina_escolhida_fabricante(dict_bobinas_fab, bobina_atual)
+
+
+
+    qs_pc_area = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_status='CONSOLIDADO',
+                                                   tb_plano_corte_disponibilidade='DISPONIVEL',
+                                                   tb_plano_corte_rev_consolidado=maior_rev_consolidada)
+
+    nomes_bobinas = [celula.tb_plano_corte_bobina_name for celula in qs_pc_area]
+
+    return '0'
+
+
+def func_find_bobina_rev_cosolidada_atual(bobina_atual, maior_rev_consolidada):
+
+    try:
+        x = bobina_atual
+        qs_bobina = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_class_isol__tb_list_ci_desc__in=bobina_atual,
+                                                      tb_plano_corte_id_isol__tb_isol_material__in=bobina_atual,
+                                                      tb_plano_corte_id_sec__tb_sec_nc_mm2=float(bobina_atual[4]),
+                                                      tb_plano_corte_formacao__in=bobina_atual,
+                                                      tb_plano_corte_rev_consolidado=maior_rev_consolidada,
+                                                      tb_plano_corte_status='CONSOLIDADO'
+                                                      )
+        return qs_bobina
+
+
+
+
+
+        #resultado em dois elementos pq tem duas bobinas de mesma especificacao
+        return '0'
+
+    except Exception as e:
+        print(e)
+
+
+def func_bobina_escolhida_fabricante(dict_bobinas_fab, bobina_atual):
+    """
+    Função que busca no catálogo do fabricante anexado ao banco de dados qual a bobina apropriada para o conjunto
+    de circuitos.
+    """
+    for fab, bobina_fab in dict_bobinas_fab.items():
+        if list(bobina_fab.values())[0] == bobina_atual:
+            bobina_escolhida_fab = bobina_fab
+            qs_bobinas = TbBobinas.objects.filter(tb_bobinas_coda1__in=bobina_atual,
+                                                  tb_bobinas_id_fabg__tb_fabg_nome=fab[fab.find('-') + 1:].strip(),
+                                                  tb_bobinas_tipo_formacao__in=bobina_atual)
+
+            return True, {fab: bobina_escolhida_fab, 'obj_bobina': qs_bobinas, 'indice_bobina': fab}
+    else:
+        return False, bobina_atual
+
+def func_formata_texto(tipo_cabo):
+
+    if  tipo_cabo == 'ALIMENTACAO':
+        tipo_cabo = 'ALIMENTAÇÃO'
+    elif tipo_cabo in ['ACESSORIO', 'SINAL']:
+        tipo_cabo = 'SINAL/ACESSORIO'
+    return tipo_cabo
+
+
+
+def func_espec_and_size(list_fab):
+
+    id_fab = [celula.pk for celula in TbFabricantesGeral.objects.filter(tb_fabg_nome__in=list_fab)]
+    list_obj_bobinas = TbBobinas.objects.filter(tb_bobinas_id_fabg__in=id_fab)
+
+    dict_all_bobinas = {}
+    for i, spec_bobina in enumerate(list_obj_bobinas):
+        isol = spec_bobina.tb_bobinas_id_isol.tb_isol_material
+        clas_isol = spec_bobina.tb_bobinas_id_class_isol.tb_list_ci_desc
+        sec = spec_bobina.tb_bobinas_id_sec.tb_sec_nc_mm2
+        form = spec_bobina.tb_bobinas_formacao
+        tipo_form = spec_bobina.tb_bobinas_tipo_formacao
+        cod_mat = spec_bobina.tb_bobinas_coda1
+        dict_all_bobinas.update({f'{i} - {spec_bobina.tb_bobinas_id_fabg.tb_fabg_nome}': {spec_bobina.tb_bobinas_comprimento :[isol,  clas_isol, form,  tipo_form, sec, cod_mat]}})
+    return dict_all_bobinas
+
+def func_search_fabricantes_os(os_str):
+
+    os_id = TbOsProjeto.objects.get(tb_os_p_num=os_str).pk
+    list_fabricantes = [celula.tb_fab_os_id_fabg.tb_fabg_nome for celula in TbFabricantesOs.objects.filter(tb_fab_os_id_os=os_id)]
+    return list_fabricantes
+
+
+
+def func_organize_for_type(list_obj_cabos_tags, os_str, area_str):
+    try:
+        dict_cabos_specs = {}
+        list_cabos_specs = []
+        list_specs = []
+        for obj_cabo_tag in list_obj_cabos_tags:
+            list_specs.append(obj_cabo_tag.tb_lc_tags_tag_cabo)
+            list_specs.append(obj_cabo_tag.tb_lc_tags_isol)
+            tag_isol_format = f'{obj_cabo_tag.tb_lc_tags_class_isol.replace("/1 ", "/1 ").replace(" KV", "").replace(" kV", "").replace(".", ",").replace("1,0", "1").replace("1.0", "1")} kV'
+            list_specs.append(tag_isol_format)
+            list_specs.append(obj_cabo_tag.tb_lc_tags_form_cabo)
+            list_specs.append(func_formata_texto(obj_cabo_tag.tb_lc_tags_id_lc.tb_lista_cabos_id_lig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo))
+            list_specs.append(obj_cabo_tag.tb_lc_tags_sec_calc)
+            cod_mat = find_code_a1mat_registered(os_str, obj_cabo_tag, obj_cabo_tag.tb_lc_tags_sec_calc, 'BOBINA')
+            list_specs.append(cod_mat)
+            list_cabos_specs.append(list_specs)
+            list_specs = []
+            # dict_cabos_specs.update({obj_cabo_tag.tb_lc_tags_tag_cabo: list_specs})
+        df_cabos = pd.DataFrame(list_cabos_specs, columns=['TAG CABO', 'ISOLAÇÃO', 'CLASSE ISOLAÇÃO', 'FORMAÇÃO', 'TIPO FORMAÇÃO', 'SEÇÃO', 'CÓDIGO MATERIAL'])
+        df_cabos_grouped = df_cabos.groupby(['ISOLAÇÃO', 'CLASSE ISOLAÇÃO', 'FORMAÇÃO', 'TIPO FORMAÇÃO', 'SEÇÃO', 'CÓDIGO MATERIAL'])["TAG CABO"].apply(list).reset_index()
+        return df_cabos_grouped
+    except Exception as e:
+        print(e)

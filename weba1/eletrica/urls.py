@@ -302,6 +302,7 @@ urlpatterns = [
     path('a1pro/DadosDocumentosListaMaterial/', DadosDocumentosListaMaterial.as_view(), name='DadosDocumentosListaMaterial'),
 
     path('a1pro/DadosDocumentosPlanoDeCorte/', DadosDocumentosPlanoDeCorte.as_view(), name='DadosDocumentosPlanoDeCorte'),
+    path('a1pro/PlanoDeCorte/PlanoDeCorteToExcel/', PlanoDeCorteToExcel.as_view(), name='PlanoDeCorteToExcel'),
 
     path('a1pro/GerarDiagramaInterligacao/PainelEquipamento/', PainelEquipamento.as_view(), name='PainelEquipamento'),
     path('a1pro/PainelEquipamento/', PainelEquipamento.as_view(), name='PainelEquipamento'),

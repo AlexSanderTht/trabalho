@@ -1627,6 +1627,9 @@ class TbPlanoDeCorteCabos(models.Model):
     tb_plano_corte_cabos_rev = models.IntegerField()
     tb_plano_corte_cabos_rev_consolidado = models.IntegerField(blank=True, null=True)
     tb_plano_corte_cabos_rev_consolidado_cliente = models.IntegerField(blank=True, null=True)
+    tb_plano_corte_cabos_id_tc_f = models.ForeignKey('TbTipoCaboFolga', models.DO_NOTHING, db_column='tb_plano_corte_cabos_id_tc_f', blank=True, null=True)
+    tb_plano_corte_cabos_tc_f_folga = models.IntegerField()
+    tb_plano_corte_cabos_id_lig = models.IntegerField(blank=True, null=True) # models.ForeignKey(TbLigacao, models.DO_NOTHING, db_column='tb_plano_corte_cabos_id_lig')
 
     class Meta:
         managed = False
