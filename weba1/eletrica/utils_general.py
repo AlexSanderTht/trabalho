@@ -46,14 +46,12 @@ def search_obj_id_area_obj_os(os_str, str_area=''):
     """
     Função que encontra os objetos da ordem de serviço e/ou da área.
     """
-    try:
-        obj_projeto = TbOsProjeto.objects.get(tb_os_p_num=os_str)
-        if str_area:
-            return obj_projeto, TbArea.objects.get(tb_area_nome=str_area, tb_area_id_os_p=obj_projeto)
-        else:
-            return obj_projeto
-    except Exception as e:
-        print(e)
+    obj_projeto = TbOsProjeto.objects.get(tb_os_p_num=os_str)
+    if str_area:
+        return obj_projeto, TbArea.objects.get(tb_area_nome=str_area, tb_area_id_os_p=obj_projeto)
+    else:
+        return obj_projeto
+
 
 def search_major_review(tag_equip, os_id, area_id):
     """
@@ -160,28 +158,25 @@ def search_route_cabo(os_id, area_id, id_orig_lig, tag_cabo, standard=True):
     Returns:
         rota ⇾ Float do valor da distância do circuito.
     """
-    try:
-        if standard:
-            qs_rota = TbRota.objects.filter(tb_rota_id_lig=id_orig_lig, tb_rota_circuito='_'.join(re.split(r'[^\w]+', tag_cabo))).first()
-            rota_media = TbDistMedia.objects.filter(tb_dm_id_os=os_id,tb_dm_id_area=area_id).first().tb_mc_dist
-            if qs_rota:
-                if qs_rota.tb_rota_dist_manual_checked and qs_rota.tb_rota_dist_manual:
-                    rota = qs_rota.tb_rota_dist_manual
-                else:
-                    if qs_rota.tb_rota_dist_rota: # Valor E3D.
-                        rota = qs_rota.tb_rota_dist_rota
-                    else:
-                        rota = rota_media
+    if standard:
+        qs_rota = TbRota.objects.filter(tb_rota_id_lig=id_orig_lig, tb_rota_circuito='_'.join(re.split(r'[^\w]+', tag_cabo))).first()
+        rota_media = TbDistMedia.objects.filter(tb_dm_id_os=os_id,tb_dm_id_area=area_id).first().tb_mc_dist
+        if qs_rota:
+            if qs_rota.tb_rota_dist_manual_checked and qs_rota.tb_rota_dist_manual:
+                rota = qs_rota.tb_rota_dist_manual
             else:
-                rota = rota_media
+                if qs_rota.tb_rota_dist_rota: # Valor E3D.
+                    rota = qs_rota.tb_rota_dist_rota
+                else:
+                    rota = rota_media
         else:
-            rota = 'indefinido'
-            ... # A definir.
+            rota = rota_media
+    else:
+        rota = 'indefinido'
+        ... # A definir.
 
-        return {tag_cabo: rota}
+    return {tag_cabo: rota}
 
-    except Exception as e:
-        print(e)
 
 
 def format_type_cabo(tipo_cabo):
@@ -228,7 +223,13 @@ def search_current_rev_pc(os_str, area_str):
     obj_maior_rev_consolidada = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=obj_area.pk,
                                                                   tb_plano_corte_status='CONSOLIDADO'
                                                                  ).order_by('-tb_plano_corte_rev_consolidado')
-    return obj_maior_rev_consolidada.first().tb_plano_corte_rev_consolidado
+    if obj_maior_rev_consolidada:
+        num_rev = obj_maior_rev_consolidada.first().tb_plano_corte_rev_consolidado
+    else:
+        num_rev = None
+    return num_rev
+
+
 # **********************************************************************************************************************
 #                          FUNÇÕES ATÓMICAS MANIPULAÇÃO AUTOCAD - Função atômica de uso recorrente.
 # **********************************************************************************************************************
