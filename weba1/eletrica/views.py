@@ -4556,16 +4556,25 @@ class ConsolidarLivres(View):
     def post(self, request):
         func_consolida_livres(request)
         # ALEX: MODAL DE SUCESSO PARA O FRONT.
-
+ #
 
 class PlanoDeCorteToExcel(View):
 
     def get(self, request):
+        temp = create_path()
+
         area_str = request.COOKIES['Area']
         os_str = request.COOKIES['OS']
         current_rev = search_current_rev_pc(os_str, area_str)
         # gerar_plano_de_corte_to_excel.delay(os_str, area_str, current_rev)
-        gerar_plano_de_corte_to_excel(os_str, area_str, current_rev, debug=True)
+        excel = gerar_plano_de_corte_to_excel(os_str, area_str, current_rev, debug=True)
+        print(excel)
+        file = open(os.path.normpath(excel), 'rb')
+        response = HttpResponse(file.read(), content_type="application/zip")
+        response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(temp)
+        return response
+
+
 
 
 
@@ -4726,7 +4735,8 @@ class PlanoDeCorteRender(View):
                                                                       'ListaDeTags': [],
                                                                       'LenghtItens': len([]),
                                                                       'LenghtItensLixeira': len([]),
-                                                                      'BobinasGerais': []})
+                                                                      'BobinasGerais': [],
+                                                                      'rev_consolidado' : rev_const})
 
     def post(self, request):
         dict_request = json.loads(request.POST.get('dict'))

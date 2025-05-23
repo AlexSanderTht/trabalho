@@ -46,7 +46,7 @@ def gerar_plano_cortes(self, os_str, area_str, dict_request, debug=False):
     return ''
 
 @shared_task(bind=True, name='eletrica.plano_de_cortes.gerar_plano_de_corte_to_excel')
-def gerar_plano_de_corte_to_excel(self, os_str, area_str, current_rev,  debug=False):
+def gerar_plano_de_corte_to_excel(self, os_str, area_str, current_rev,  debug=True):
 
     if not debug:
         progress = ProgressRecorder(gerar_plano_cortes)
@@ -54,9 +54,9 @@ def gerar_plano_de_corte_to_excel(self, os_str, area_str, current_rev,  debug=Fa
         sleep(1)
 
     df_pc_consolidado = func_create_df_pc(os_str, area_str, current_rev)
-    func_df_to_excel_pc(df_pc_consolidado)
-
-    return ''
+    df = func_df_to_excel_pc(df_pc_consolidado)
+    print(df)
+    return df
 
 
 def select_last_rev_plano_cortes(obj_os: TbOsProjeto, obj_area: TbArea):
@@ -1914,7 +1914,7 @@ def cria_e_formata_arquivo_excel(df_format, debug, progress):
     sheet.print_area = "A1:M" + str(sheet.max_row)
 
     # Salva as alterações no arquivo
-    wb.save(excel_new_file)
+    wb.save()
 
     return temp
 
@@ -2907,25 +2907,40 @@ def func_df_to_excel_pc(df_pc):
     """
     Função que a partir de um dataframe do plano de corte de revisão atual, gera um excel no template padrão.
     """
-    try:
-        wb = openpyxl.load_workbook(dir_template_plano_de_corte)
-        ws = wb.active
-        start_row = 12
-        start_col = 2
-        highlight_fill = PatternFill(start_color="FFFF00", end_color="FFFF00", fill_type="solid")
-        for row_idx, row in enumerate(df_pc.itertuples(index=False), start=start_row + 1):
-            is_alert = row[-1]  # Última coluna é 'Alerta'
-            for col_idx, value in enumerate(row, start=start_col):
-                cell = ws.cell(row=row_idx, column=col_idx, value=value)
-                if is_alert:
-                    cell.fill = highlight_fill
-    except Exception as e:
-        print(e)
 
+    temp = create_path()
+
+    # Caminho do template excel
+    pasta_atual = r"C:\A1Fer\htdocs\a1ferramentas\templates\eletrica\template_plano_de_corte.xlsx"
+
+    # Copia o arquivo template para a nova pasta
+    excel_new_file = os.path.join(temp, f'plano_de_corte_{os.path.basename(temp)}.xlsx')
+    shutil.copy(pasta_atual, excel_new_file)
+
+    wb = openpyxl.load_workbook(excel_new_file)
+    ws = wb.active
+    ws.sheet_view.showGridLines = False
+    start_row = 12
+    start_col = 2
+    highlight_fill = PatternFill(start_color="FFFF00", end_color="FFFF00", fill_type="solid")
+    for row_idx, row in enumerate(df_pc.itertuples(index=False), start=start_row + 1):
+        is_alert = row[-1]  # Última coluna é 'Alerta'
+        for col_idx, value in enumerate(row, start=start_col):
+            cell = ws.cell(row=row_idx, column=col_idx, value=value)
+            if is_alert:
+                cell.fill = highlight_fill
+                cell.font = Font(name='Arial', size=10, bold=True)
+            if not is_alert:
+                cell.font = Font(name='Arial', size=7, bold=False)
+    ws.delete_cols(14)
+    wb.save(excel_new_file)
+    sleep(5)
+    df_ws = os.path.join(excel_new_file)
+    return df_ws
 
 def func_adjust_object_tag(circuit_tag, os_str, area_str):
     """
-    Função que pega o objeto correto para filtrar na tabela tb_lista_cabos_tags.
+    Função que pega o objeto correto para filtrar na tabela tb_lista_cabos_tags."
     Args:
         circuit_tag ⇾ Tag de interesse. (String)
         os_str ⇾ Código da ordem de serviço. (String)
