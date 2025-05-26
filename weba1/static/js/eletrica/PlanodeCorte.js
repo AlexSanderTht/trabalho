@@ -22,48 +22,18 @@ $(document).ready(function () {
 });
 
 function ExcelPlanoDeCorte() {
-    $('#baixar-bobinas').off('click').on('click', function (e) {
-        const btn = $(this);
-        btn.prop('disabled', true).text('Gerando...');
+
         const csrf = document.getElementsByName("csrfmiddlewaretoken")
         $.ajax({
                 type: "GET",
                 url: "/app/eletrica/a1pro/PlanoDeCorte/PlanoDeCorteToExcel/",
-                xhr: function () {
-                const xhr = new XMLHttpRequest();
-                xhr.responseType = 'blob';
-                return xhr;
-            },
-            success: function(response, status, xhr) {
-                const blob = new Blob([response], {
-                    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-                });
-
-                const link = document.createElement('a');
-                link.href = URL.createObjectURL(blob);
-                link.download = 'Download_Plano_Corte.xlsx';
-
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-                URL.revokeObjectURL(link.href);
-            },
-            error: function(xhr, status, error) {
-                alert('Erro ao gerar o arquivos');
-            },
-            complete: function() {
-                btn.prop('disabled', false).text('Baixar Plano de Corte');
-
-
-            }
-
-        });
-    });
+                headers:{'X-CSRFToken': csrf},
+                dataType: "json",
+                data: {'teste': 'teste'},
+                success: function (data) {
+                }
+            })
 }
-
-$(document).ready(function () {
-    ExcelPlanoDeCorte();
-});
 /* ------------------------------------------------ ABA GERAÇÃO ----------------------------------------------------- */
 
 
