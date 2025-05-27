@@ -2877,6 +2877,10 @@ def func_create_df_pc(os_str, area_str, current_rev):
             note = ''
             rev = current_rev
             list_specs.append([coil_name, circuit_tag, type_isol, insulation_class, construction, section, veias, cod_mat, from_orig, comp, note, rev, False])
+            #quero adicionar uma linha vazia aqui
+        for _ in range(2):
+            list_specs.append(['', '', '', '', '', '', '', '', '', '', '', '', False])
+
         # dict_coil.update({coil_name: list_specs})
     df_pc_for_excel = pd.DataFrame(list_specs, columns=['COIL','CIRCUIT_TAG', 'TYPE', 'INSULATION_CLASS', 'CONSTRUCTION', 'SECTION', 'VEIAS', 'CODE', 'FROM', 'COMP', 'NOTE', 'REV', 'COLOR'])
     return df_pc_for_excel
@@ -2895,22 +2899,58 @@ def func_df_to_excel_pc(df_pc):
     # Copia o arquivo template para a nova pasta
     excel_new_file = os.path.join(temp, f'plano_de_corte_{os.path.basename(temp)}.xlsx')
     shutil.copy(pasta_atual, excel_new_file)
+    borda_preta = Border(
+    left=Side(border_style='thin', color='000000'),
+    right=Side(border_style='thin', color='000000'),
+    top=Side(border_style='thin', color='000000'),
+    bottom=Side(border_style='thin', color='000000')
+)
+    
+
+    borda_pretaColunas = Border(
+    left=Side(border_style='thin', color='000000'),
+    right=Side(border_style='thin', color='000000'),
+    top=Side(border_style='thin', color='000000'),
+)
+
 
     wb = openpyxl.load_workbook(excel_new_file)
     ws = wb.active
     ws.sheet_view.showGridLines = False
     start_row = 12
     start_col = 2
+    final_col = 13
     highlight_fill = PatternFill(start_color="FFFF00", end_color="FFFF00", fill_type="solid")
+
     for row_idx, row in enumerate(df_pc.itertuples(index=False), start=start_row + 1):
-        is_alert = row[-1]  # Última coluna é 'Alerta'
+        is_alert = row[-1] 
+       
         for col_idx, value in enumerate(row, start=start_col):
             cell = ws.cell(row=row_idx, column=col_idx, value=value)
+
             if is_alert:
+                cell.border = borda_pretaColunas
+                cell.border = Border(left=Side(border_style=None), right=Side(border_style=None), top=Side(border_style='thin', color='000000'), bottom=Side(border_style=None))
+                if col_idx != start_col:
+                    cell.border = Border(left=Side(border_style=None), right=Side(border_style=None), top=Side(border_style='thin', color='000000'), bottom=Side(border_style=None))
+                    ws.cell(row=row_idx, column=final_col).border = Border(left=Side(border_style=None), right=Side(border_style='thin', color='000000'), top=Side(border_style='thin', color='000000'), bottom=Side(border_style=None))
+                else:
+                    cell.border = Border(left=Side(border_style='thin', color='000000'), right=Side(border_style=None), top=Side(border_style='thin', color='000000'), bottom=Side(border_style=None))
+                
                 cell.fill = highlight_fill
-                cell.font = Font(name='Arial', size=10, bold=True)
+                cell.font = Font(name='Tahoma', size=9, bold=True)
+                cell.alignment = Alignment(horizontal='center', vertical='center')
+                ws.cell(row=row_idx -1 , column=col_idx).border = Border(left=Side(border_style=None), right=Side(border_style=None),
+                        top=Side(border_style=None), bottom=Side(border_style=None))
+    
+
             if not is_alert:
-                cell.font = Font(name='Arial', size=7, bold=False)
+                cell.border = borda_preta
+                cell.font = Font(name='Tahoma', size=9, bold=False)
+                cell.alignment = Alignment(horizontal='center', vertical='center')
+                
+
+
     ws.delete_cols(14)
     wb.save(excel_new_file)
     sleep(5)
