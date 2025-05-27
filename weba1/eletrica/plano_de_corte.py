@@ -3122,6 +3122,8 @@ def func_create_new_cod_coil(id_cabo, dict_coil):
 
 def create_dict_coils_part2(df_equals, list_corte_dif, folga_int, dict_coil):
     """
+    Segunda etapa da criação de bobinas rev plus.
+
     Função que encontra nova bobina para cabos que mudaram o corte para os circuitos que não mudaram.
 
     Obs:
@@ -3188,16 +3190,15 @@ def create_dict_coils_part2(df_equals, list_corte_dif, folga_int, dict_coil):
     except Exception as e:
         print(e)
 
+
 def func_taper_coils(dict_coil, folga):
     """
-    Função que afunila as bobinas para os menores valores de código de bobina.
+    Função que afunila os circuitos para os menores valores de código de bobina.
     Args:
         dict_coil ⇾ Dicionário com as bobinas new rev. (Dict)
         folga ⇾ Porcentagem da folga p/ o tipo de cabo. (Int)
     Returns:
         dict_coil ⇾ Dicionário afunilado. (Dict)
-    Obs:
-        Verificar funcionamento.
     """
     try:
         coil_name_sorted = sorted(dict_coil)
