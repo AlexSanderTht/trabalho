@@ -4726,7 +4726,12 @@ class PlanoDeCorteRender(View):
         #                                                               'LenghtItensLixeira': len(plan_corte_exclude),
         #
         #                                                               'BobinasGerais': bobinas})
-        rev_const = search_current_rev_pc(os_num, area) + 1 # PQ MAIS UM
+
+        rev_const = search_current_rev_pc(os_num, area)
+        if not rev_const is None:
+            rev_const = rev_const + 1
+        else:
+            rev_const = 0
         list_plano_de_corte = []
         return render(request, 'eletrica/PlanoDeCorte.html', context={'PlanoDeCorte': list_plano_de_corte,
                                                                       'RevPlanoDeCorte': [],

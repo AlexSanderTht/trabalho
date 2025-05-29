@@ -58,39 +58,15 @@ def gerar_plano_de_corte_to_excel(self, os_str, area_str, current_rev,  debug=Tr
     print(df)
     return df
 
-
-def select_last_rev_plano_cortes(obj_os: TbOsProjeto, obj_area: TbArea):
-    """
-    Função para selecionar a última revisão do plano de cortes de uma determinada area e OS
-    :param obj_area: TbArea -> objeto de area
-    :param obj_os: TbOsProjeto -> objeto informando a OS
-    :return: int() -> inteiro com a informação da ultima revisão
-    """
-    actual_rev = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=obj_area,
-                                                   tb_plano_corte_status=status_consolidado)
-
-    if actual_rev.exists():
-        actual_rev = actual_rev.order_by("-tb_plano_corte_rev_consolidado")[first_element_queryset].tb_plano_corte_rev_consolidado + 1
-    else:
-        actual_rev = 0
-
-    return actual_rev
-
-
 def verificador_plano_cortes(os_num, area):
 
     dict_errors = {}
     list_error = []
     os_obj = TbOsProjeto.objects.get(tb_os_p_num=os_num)
-
     tb_area = TbArea.objects.filter(tb_area_nome=area, tb_area_id_os_p__tb_os_p_num=os_num).first()
-
     tb_equip_sub_area = TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area=tb_area)
-
     tb_equipamento = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p__tb_os_p_num=os_num, tb_eq_ele_tag__in=[i.tb_eq_sub_area_tag for i in tb_equip_sub_area])
-
     tb_ligacao = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__in=tb_equipamento)
-
     tb_lista_tag = TbListaCabos.objects.filter(tb_lista_cabos_id_lig__in=tb_ligacao)
 
     # Verifica se não existe os cabos
@@ -2289,29 +2265,34 @@ def func_searh_espec_cabos_equips_and_routes(dict_equip_id, os_str, area_str, ma
         list_id_orig_lig = search_ligacao_with_id_equip(id_equip, os_id, [tipo_cabo_acess_ftag, tipo_cabo_ali_ftag]) # O atributo origem e destino em ligação está trocado.
 
         dict_equip_cabos_specs.update({tag_equip: {}})
-        for id_orig_lig in list_id_orig_lig:
+        for obj_orig_lig in list_id_orig_lig:
 
             # Se os cabos não tiverem sido gerados, essas qs serão vazias.
-            qs_lista_cabos_orig = TbListaCabos.objects.filter(tb_lista_cabos_id_lig=id_orig_lig)
+            qs_lista_cabos_orig = TbListaCabos.objects.filter(tb_lista_cabos_id_lig=obj_orig_lig)
             list_lista_cabos_tags = TbListaCabosTags.objects.filter(tb_lc_tags_id_lc__in=qs_lista_cabos_orig)
 
             for obj_tag_cabo in list_lista_cabos_tags:
 
-
                 tag_cabo = obj_tag_cabo.tb_lc_tags_tag_cabo
-                dict_route = search_route_cabo(os_id, area_id, id_orig_lig, tag_cabo)
+                dict_route = search_route_cabo(os_id, area_id, obj_orig_lig, tag_cabo)
                 dict_equip_cabos_specs[tag_equip].update({tag_cabo: {}})
-                dict_equip_cabos_specs[tag_equip][tag_cabo].update({STRING_PC_ISOLACAO: obj_tag_cabo.tb_lc_tags_isol,
-                                                                    STRING_PC_CLASSE_ISOLACAO: f'{obj_tag_cabo.tb_lc_tags_class_isol.replace("/1 ", "/1 ").replace(" kV", "").replace(" Kv", "").replace(",", ".").replace("1,0", "1").replace("1.0", "1")} KV',
+                format_class_isol = f'{obj_tag_cabo.tb_lc_tags_class_isol.replace("/1 ", "/1 ").replace(" KV", "").replace(" kV", "").replace(" Kv", "").replace(",", ".").replace("1,0", "1").replace("1.0", "1")} KV'
+                if obj_tag_cabo.tb_lc_tags_isol not in [class_isol.tb_isol_material for class_isol in TbIsol.objects.all()]:
+                    isol = func_search_clas_isol(obj_orig_lig, format_class_isol)
+                else:
+                    isol = obj_tag_cabo.tb_lc_tags_isol
+
+                dict_equip_cabos_specs[tag_equip][tag_cabo].update({STRING_PC_ISOLACAO: isol,
+                                                                    STRING_PC_CLASSE_ISOLACAO: format_class_isol,
                                                                     STRING_PC_FORMACAO: obj_tag_cabo.tb_lc_tags_form_cabo,
                                                                     STRING_PC_TIPO_FORMACAO: format_type_cabo(obj_tag_cabo.tb_lc_tags_id_lc.tb_lista_cabos_id_lig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo),
                                                                     STRING_PC_SECAO: obj_tag_cabo.tb_lc_tags_sec_calc,
                                                                     STRING_PC_MATERIAL: find_code_a1mat_registered_in_general(os_str, obj_tag_cabo, obj_tag_cabo.tb_lc_tags_sec_calc, 'BOBINA'),
-                                                                    INT_ID_LIGACAO: id_orig_lig.pk})
+                                                                    INT_ID_LIGACAO: obj_orig_lig.pk})
                 dict_all_routes.update(dict_route)
 
                 if map_lig:
-                    dict_map_id_lig.update({tag_cabo: id_orig_lig})
+                    dict_map_id_lig.update({tag_cabo: obj_orig_lig})
     if map_lig:
         return dict_equip_cabos_specs, dict_all_routes, dict_map_id_lig
     else:
@@ -2351,6 +2332,8 @@ def func_create_df_group_specs(dict_equip_cabos_specs):
 
     except Exception as e:
         print(e)
+
+
 def func_search_bobinas_espec(list_fab, new_rev=False):
     """
     Função que encontra todas as bobinas dos fabricantes desejados.
@@ -2674,7 +2657,6 @@ def func_adjustment_for_compare(list_df_cabos_specs, dict_routes):
     Função que adequa a lista de dataframes para a etapa de comparação.
     Args:
         list_df_cabos_specs ⇾ Lista com dataframes por especificação de cabo.
-
     Returns:
         dict_df_rev_new ⇾ Dicionario de dataframes onde a chave é a espec.
     """
@@ -2695,6 +2677,14 @@ def func_adjustment_for_compare(list_df_cabos_specs, dict_routes):
 
 def func_create_bobinas_rev_plus(dict_df_rev_current, dict_df_rev_new_verify, dict_map_id_lig, os_str):
     """
+    Função que cria um dicionário com todas as bobinas da nova revisão.
+    Args:
+        dict_df_rev_current ⇾ Dicionário de dataframes com as bobinas atuais, separado por specs. (Dict)
+        dict_df_rev_new_verify ⇾ Dicionário de dataframes com os cabos da nova revisão separados por specs. (Dict)
+        dict_map_id_lig ⇾ Dicionário que mapeia cabo com o seu id de ligação. (Dict)
+        os_str ⇾ String da ordem de serviço. (String)
+    Returns:
+        dict_coil_new_rev ⇾ Dicionário com as novas bobinas. (Dict)
     """
     try:
         # dict_map_bob_tag = func_map_df_current(dict_df_rev_current)
@@ -2702,18 +2692,22 @@ def func_create_bobinas_rev_plus(dict_df_rev_current, dict_df_rev_new_verify, di
         for spec_key_new in dict_df_rev_new_verify:
             if spec_key_new in dict_df_rev_current:
                 df_equals, df_new_includes = func_compare_current_with_new(dict_df_rev_current[spec_key_new], dict_df_rev_new_verify[spec_key_new])
-                folga_change_bool, new_folga = func_verify_change_in_folga(df_equals.iloc[index_pc_espec], dict_map_id_lig, os_str)
+                folga_change_bool, folga = func_verify_change_in_folga(df_equals.iloc[index_pc_espec], dict_map_id_lig, os_str)
                 list_corte_equal, list_corte_dif = func_searh_dif_in_corte(df_equals)
-                dict_coil_part1 = create_dict_coils_part1(df_equals, list_corte_equal, new_folga, folga_change_bool)
-                dict_coil_part1_taper = func_taper_coils(dict_coil_part1, new_folga)
-                dict_coil_part2 = create_dict_coils_part2(df_equals, list_corte_dif, new_folga, dict_coil_part1_taper)
+                dict_coils = create_dict_coils_part1(df_equals, list_corte_equal, folga, folga_change_bool)
+                dict_coils = func_taper_coils(dict_coils, folga)
+                dict_coils = create_dict_coils_part2(df_equals, list_corte_dif, folga, dict_coils)
+                dict_coils = create_dict_coils_part3(df_new_includes, folga, dict_df_rev_current[spec_key_new].iloc[index_pc_espec].ID_CABO, dict_coils)
+                dict_coils_verify = func_verify_cabo_exists(dict_df_rev_new_verify[spec_key_new], dict_df_rev_current)
             else:
+                dict_coils_verify = func_verify_cabo_exists(dict_df_rev_new_verify[spec_key_new], dict_df_rev_current)
                 # Cria uma nova bobina no plano de corte.
                 # Verificar se o Tag do cabo dessa nova spec está em alguma bobina.
                 ...
+            dict_coil_new_rev.update(dict_coils)
 
         print()
-        return 'em dev'
+        return dict_coil_new_rev
     except Exception as e:
         print(e)
 
@@ -2892,15 +2886,12 @@ def func_df_to_excel_pc(df_pc):
     left=Side(border_style='thin', color='000000'),
     right=Side(border_style='thin', color='000000'),
     top=Side(border_style='thin', color='000000'),
-    bottom=Side(border_style='thin', color='000000')
-)
-    
+    bottom=Side(border_style='thin', color='000000'))
 
     borda_pretaColunas = Border(
     left=Side(border_style='thin', color='000000'),
     right=Side(border_style='thin', color='000000'),
-    top=Side(border_style='thin', color='000000'),
-)
+    top=Side(border_style='thin', color='000000'),)
 
 
     wb = openpyxl.load_workbook(excel_new_file)
@@ -2937,8 +2928,6 @@ def func_df_to_excel_pc(df_pc):
                 cell.border = borda_preta
                 cell.font = Font(name='Tahoma', size=9, bold=False)
                 cell.alignment = Alignment(horizontal='center', vertical='center')
-                
-
 
     ws.delete_cols(14)
     wb.save(excel_new_file)
@@ -3026,8 +3015,6 @@ def create_dict_coils_part1(df_equals, list_corte_equal, folga, folga_change_boo
                 dict_coil_p1[codigo_bobina]['CORTE_TOTAL'] += size_corte
                 dict_coil_p1[codigo_bobina]['LISTA_CABOS'].update({circ_tag: df_equals[df_equals['TAG_CABO'] == circ_tag].CORTE_OLD.iloc[0]})  # Pegar da coluna OLD ou NEW dá no mesmo, pois em list_tag_equals temos apenas os cabos que não mudaram o corte.
                 dict_coil_p1[codigo_bobina]['CHANGES_IN_CABOS'].update({circ_tag: False})
-
-            # Comparar size_corte_current com 'CORTE_TOTAL', se for diferente, atualiza CHANGES_BOBINA para True. Talvez fazer isso na part2
     return dict_coil_p1
 
 
@@ -3131,7 +3118,8 @@ def create_dict_coils_part2(df_equals, list_corte_dif, folga_int, dict_coil):
     essa condição, não deixando o segundo for começar caso
     """
     try:
-        specs_obj_coil = func_search_obj_spec_coil_from_id_pc(df_equals.iloc[index_pc_espec].ID_CABO)
+        any_id = df_equals.iloc[index_pc_espec].ID_CABO
+        specs_obj_coil = func_search_obj_spec_coil_from_id_pc(any_id)
         cabos_not_inserted = []
         # Nessa etapa, tentamos incluir os circuitos que mudaram nas bobinas que já existem.
         for circ_tag in list_corte_dif:
@@ -3148,44 +3136,32 @@ def create_dict_coils_part2(df_equals, list_corte_dif, folga_int, dict_coil):
             else:
                 cabos_not_inserted.append(circ_tag)
 
-        # Caso não tenha sido possível incluir, precisamos criar bobinas.
-        for circ_tag in cabos_not_inserted:
-            id_cabo = df_equals[df_equals['TAG_CABO'] == circ_tag].ID_CABO.iloc[0]
-            codigo_coil = df_equals[df_equals['TAG_CABO'] == circ_tag].CODIGO_BOBINA.iloc[0]
-            corte_new = df_equals[df_equals['TAG_CABO'] == circ_tag].CORTE_NEW.iloc[0]
-            max_size_coil, size_corte_current = func_find_size_max_coil(id_cabo)
-            if codigo_coil not in dict_coil:
-                if corte_new*(1 + folga_int/100) <= max_size_coil:
-                    dict_coil.update({codigo_coil: {'TAMANHO_TOTAL': max_size_coil,
-                                                    'CORTE_TOTAL': corte_new*(1 + folga_int/100),
-                                                    'SPEC_COIL': specs_obj_coil,
-                                                    'LISTA_CABOS': {circ_tag: corte_new},
-                                                    'CHANGES_IN_CABOS': {circ_tag: True},
-                                                    'CHANGES_BOBINA': True}})
+        # Caso não tenha sido possível incluir, precisamos criar bobinas para os casos de cortes diferentes.
+        if cabos_not_inserted:
+            max_size_coil, size_corte_current = func_find_size_max_coil(any_id)
+            new_code_coil = func_create_new_cod_coil(any_id, dict_coil)
+            dict_coil.update({new_code_coil: {'TAMANHO_TOTAL': max_size_coil,
+                                              'CORTE_TOTAL': 0,
+                                              'SPEC_COIL': specs_obj_coil,
+                                              'LISTA_CABOS': {},
+                                              'CHANGES_IN_CABOS': {},
+                                              'CHANGES_BOBINA': None}})
+            for circ_tag in cabos_not_inserted:
+                id_cabo = df_equals[df_equals['TAG_CABO'] == circ_tag].ID_CABO.iloc[0]
+                corte_new = df_equals[df_equals['TAG_CABO'] == circ_tag].CORTE_NEW.iloc[0]
+                sum_curte = dict_coil[new_code_coil]['CORTE_TOTAL'] + corte_new * (1 + folga_int / 100)
+                if sum_curte < max_size_coil:
+                    dict_coil[new_code_coil]['CORTE_TOTAL'] = sum_curte
+                    dict_coil[new_code_coil]['LISTA_CABOS'].update({circ_tag: corte_new})
+                    dict_coil[new_code_coil]['CHANGES_IN_CABOS'].update({circ_tag: None})
                 else:
-                    ...
-                    # AQUI FODEU. O CABO DEIXOU DE CABER NA SUA BOBINA ORIGINAL. UM UNICO CIRCUITO É MAIOR QUE O COMPRIMENTO
-                    # DA BOBINA DISPONIBILIZADA PELO FABRICANTE.
-            else:
-                sum_corte_total = dict_coil[codigo_coil]['CORTE_TOTAL'] + corte_new*(1 + folga_int/100)
-                if sum_corte_total < max_size_coil:
-                    dict_coil[codigo_coil]['CORTE_TOTAL'] += sum_corte_total
-                    dict_coil[codigo_coil]['LISTA_CABOS'].update({circ_tag: corte_new})
-                    dict_coil[codigo_coil]['CHANGES_IN_CABOS'].update({circ_tag: True})
-                else:
-                    current_coil = func_create_new_cod_coil(id_cabo, dict_coil)
-                    if current_coil not in dict_coil:
-                        dict_coil.update({current_coil: {'TAMANHO_TOTAL': max_size_coil,
-                                                         'CORTE_TOTAL': corte_new*(1 + folga_int/100),
-                                                         'SPEC_COIL': specs_obj_coil,
-                                                         'LISTA_CABOS': {circ_tag: corte_new},
-                                                         'CHANGES_IN_CABOS': {circ_tag: True},
-                                                         'CHANGES_BOBINA': None}})
-                    else:
-                        dict_coil[codigo_coil]['CORTE_TOTAL'] += dict_coil[codigo_coil]['CORTE_TOTAL'] + corte_new*(1 + folga_int/100)
-                        dict_coil[codigo_coil]['LISTA_CABOS'].update({circ_tag: corte_new})
-                        dict_coil[codigo_coil]['CHANGES_IN_CABOS'].update({circ_tag: True})
-
+                    new_code_coil = func_create_new_cod_coil(id_cabo, dict_coil)
+                    dict_coil.update({new_code_coil: {'TAMANHO_TOTAL': max_size_coil,
+                                                      'CORTE_TOTAL': corte_new * (1 + folga_int / 100),
+                                                      'SPEC_COIL': specs_obj_coil,
+                                                      'LISTA_CABOS': {circ_tag: corte_new},
+                                                      'CHANGES_IN_CABOS': {circ_tag: None},
+                                                      'CHANGES_BOBINA': None}})
         return dict_coil
     except Exception as e:
         print(e)
@@ -3237,11 +3213,72 @@ def func_taper_coils(dict_coil, folga):
         print(e)
 
 
+def create_dict_coils_part3(df_new_includes, folga, id_any_cabo_in_coil, dict_coil):
+    """
+    Terciera etapa da criação de bobinas rev plus.
 
 
+    Aqui, cabos que não existiam na revisão anterior e são de uma spec que na revisão anterior já existia, são incluidos
+    nas bobinas existentes ou é gerado um novo código de bobina para tal.
+    Args:
+        df_new_includes ⇾ Dataframe com os cabos incluidos. (Df)
+        folga ⇾ Porcentagem da folga p/ o tipo de cabo. (Int)
+    Returns:
+        dict_coil ⇾ Dicionário afunilado. (Dict)
+    """
+    try:
+        specs_obj_coil = func_search_obj_spec_coil_from_id_pc(id_any_cabo_in_coil)
+        max_size_coil, size_corte_current = func_find_size_max_coil(id_any_cabo_in_coil)
+        # func_verify_cabo_exists()
+        for new_cabo in df_new_includes.itertuples():
+            for coil, infos in dict_coil.items():
+                possible_new_corte_total = new_cabo.CORTE*(1 + folga/100) + infos['CORTE_TOTAL']
+                if infos['TAMANHO_TOTAL'] > possible_new_corte_total:
+                    infos['CORTE_TOTAL'] = possible_new_corte_total
+                    infos['CHANGES_BOBINA'] = True
+                    dict_coil[coil]['CHANGES_IN_CABOS'].update({new_cabo.TAG_CABO: True})
+                    dict_coil[coil]['LISTA_CABOS'].update({new_cabo.TAG_CABO: new_cabo.CORTE})
+                    break
+            else:
+                new_coil_code = func_create_new_cod_coil(id_any_cabo_in_coil, dict_coil)
+                dict_coil.update({new_coil_code: {'TAMANHO_TOTAL': max_size_coil,
+                                                  'CORTE_TOTAL': new_cabo.CORTE*(1 + folga/100),
+                                                  'SPEC_COIL': specs_obj_coil,
+                                                  'LISTA_CABOS': {new_cabo.TAG_CABO: new_cabo.CORTE},
+                                                  'CHANGES_IN_CABOS': {new_cabo.TAG_CABO: None},
+                                                  'CHANGES_BOBINA': None,
+                                                  'FOLGA': folga}})
+        return dict_coil
+    except Exception as e:
+        print(e)
 
 
+def func_verify_cabo_exists(dict_df_new, dict_df_old):
+    """
+    Função que verifica se um dos cabos do dataframe da revisão atual já não está em alguma bobina da revisão anterior.
+    """
+    try:
+        for spec in dict_df_new:
+            print(spec)
+        return '0'
+    except Exception as e:
+        print(e)
 
+
+def func_search_clas_isol(obj_lig, clas_isol):
+    """
+    """
+    try:
+        id_list_class_isol = TbListClasseIsol.objects.get(tb_list_ci_desc=clas_isol).tb_list_ci_id
+        class_isol = TbClasseIsol.objects.filter(tb_ci_id_list=id_list_class_isol,tb_ci_type=nivel_tensao_mt)
+        if class_isol:
+            obj_isol_isol = TbClasseIsolIsol.objects.filter(tb_ci_iso_id_fos=obj_lig.tb_lig_id_fos, tb_ci_iso_id_ci=class_isol.pk)
+            class_isol = TbIsol.objects.get(tb_isol_id=obj_isol_isol)
+
+
+        return class_isol
+    except Exception as e:
+        print(e)
 
 
 
