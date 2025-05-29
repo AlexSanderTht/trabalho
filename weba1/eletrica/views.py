@@ -50,7 +50,7 @@ from a1hub.utils import save_task_user_id
 from openpyxl.utils.dataframe import dataframe_to_rows
 from openpyxl.worksheet.datavalidation import DataValidation
 from django.forms.models import model_to_dict
-from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisao_do_plano, consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte, gerar_plano_cortes, func_consolida_livres, gerar_plano_de_corte_to_excel
+from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisao_do_plano, consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte, gerar_plano_cortes, func_consolida_livres, gerar_plano_de_corte_to_excel, func_create_df_pc
 from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessorios, gera_caderno_tipicos, funcao_salva_materiais, cadastrar_tipicos_suportes, funcao_gera_dwg_materiais_planta, busca_comprimento
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev, export_rotas_padrao_a1pro, export_rotas_padrao_e3d
@@ -4726,7 +4726,12 @@ class PlanoDeCorteRender(View):
         #                                                               'LenghtItensLixeira': len(plan_corte_exclude),
         #
         #                                                               'BobinasGerais': bobinas})
-        rev_const = search_current_rev_pc(os_num, area) + 1 # PQ MAIS UM
+        
+        rev_const = search_current_rev_pc(os_num, area)
+        if rev_const is None:
+            rev_const = 0
+        else: 
+            rev_const = rev_const + 1
         list_plano_de_corte = []
         return render(request, 'eletrica/PlanoDeCorte.html', context={'PlanoDeCorte': list_plano_de_corte,
                                                                       'RevPlanoDeCorte': [],

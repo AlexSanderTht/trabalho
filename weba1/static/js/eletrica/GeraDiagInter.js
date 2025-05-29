@@ -29,6 +29,7 @@ window.onload = async function () {
     debugger;
     const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
     const button = document.querySelector('[data-target="#ListaNaoConsolidada"]');
+    const bGera = document.querySelector('[data-target="#gera_caderno"]');
 
     await $.ajax({
         type: "GET",
@@ -39,12 +40,21 @@ window.onload = async function () {
 
 
             // Desativa o botão
+            bGera.disabled = true;
             button.disabled = true;
         },
         success: function (data) {
             debugger;
+            bGera.disabled = false;
+
             // Seleciona o div onde os dados serão exibidos
             const infoConsolidadaDiv = document.getElementById('infoConsolidada');
+            button.disabled = false;
+            const divWrapper = document.getElementById('spinner-wrapper');
+            //deixa transparente o bagulho
+            divWrapper.style.display = 'none';
+            //muda o nome do botão confirmando que foi feito a boa
+            button.textContent = 'Lista Está Consolidada';
             // Insere os itens retornados pela resposta do backend
             if (data.LISTA.length > 0){
                 data.LISTA.forEach(item => {
@@ -54,8 +64,11 @@ window.onload = async function () {
                         </div>
                     `);
                 });
+                
             }
+            
              else {
+                
                 infoConsolidadaDiv.insertAdjacentHTML('beforeend', `
 
                         <div class="alert alert-info" role="alert" >
@@ -77,8 +90,11 @@ window.onload = async function () {
         },
         complete: function () {
             // Reativa o botão após carregar ou falhar
-            button.disabled = false;
+            bGera.disabled = false;
+            button.disabled = true;
             const divWrapper = document.getElementById('spinner-wrapper');
+            button.textContent = 'Lista Não Consolidada';
+
             divWrapper.style.display = 'none';
         }
     });
