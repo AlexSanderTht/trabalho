@@ -2703,9 +2703,10 @@ def func_create_bobinas_rev_plus(dict_df_rev_current, dict_df_rev_new_verify, di
             if spec_key_new in dict_df_rev_current:
                 df_equals, df_new_includes = func_compare_current_with_new(dict_df_rev_current[spec_key_new], dict_df_rev_new_verify[spec_key_new])
                 folga_change_bool, new_folga = func_verify_change_in_folga(df_equals.iloc[index_pc_espec], dict_map_id_lig, os_str)
-                list_tag_equals, list_tag_dif = func_searh_dif_in_corte(df_equals)
-                dict_coil_part1 = create_dict_coils_part1(df_equals, list_tag_equals, new_folga, folga_change_bool)
-                dict_coil_part2 = create_dict_coils_part2(df_equals, list_tag_dif, new_folga, dict_coil_part1)
+                list_corte_equal, list_corte_dif = func_searh_dif_in_corte(df_equals)
+                dict_coil_part1 = create_dict_coils_part1(df_equals, list_corte_equal, new_folga, folga_change_bool)
+                dict_coil_part1_taper = func_taper_coils(dict_coil_part1, new_folga)
+                dict_coil_part2 = create_dict_coils_part2(df_equals, list_corte_dif, new_folga, dict_coil_part1_taper)
             else:
                 # Cria uma nova bobina no plano de corte.
                 # Verificar se o Tag do cabo dessa nova spec está em alguma bobina.
@@ -2769,26 +2770,13 @@ def func_compare_current_with_new(df_current_selected, df_new_selected):
         df_new_includes ⇾ Dataframe com novos cabos incluidos.
         df_excluded ⇾ Dataframe com cabos excluidos.
     """
-    try:
-        # AQUI É POSSÍVEL IMPLEMENTAR A UM FUNÇÃO QUE VAI SERVIR PARA INDICAR SE UMA BOBINA DEIXOU DE EXISTIR.
-        df_current_sorted = df_current_selected.sort_values(by='TAG_CABO')
-        df_new_sorted = df_new_selected.sort_values(by='TAG_CABO')
-        df_tag_equals = pd.merge(df_current_sorted, df_new_sorted, how='inner', on=['TAG_CABO'], suffixes=('_OLD', '_NEW'))
-        df_tag_news = df_new_sorted.merge(df_current_sorted['TAG_CABO'], how='left', on=['TAG_CABO'], indicator=True)
-        df_tag_news = df_tag_news[df_tag_news['_merge'] == 'left_only'].drop(columns=['_merge'])
-        return df_tag_equals, df_tag_news
-    except Exception as e:
-        print(e)
-    return 0, 0
-
-def func_calc_verify_coil(df_rev_current, df_equals):
-    try:
-        x = df_rev_current
-        y = df_equals
-        print()
-        return x
-    except Exception as e:
-        print(e)
+    # AQUI É POSSÍVEL IMPLEMENTAR A UM FUNÇÃO QUE VAI SERVIR PARA INDICAR SE UMA BOBINA DEIXOU DE EXISTIR.
+    df_current_sorted = df_current_selected.sort_values(by='TAG_CABO')
+    df_new_sorted = df_new_selected.sort_values(by='TAG_CABO')
+    df_tag_equals = pd.merge(df_current_sorted, df_new_sorted, how='inner', on=['TAG_CABO'], suffixes=('_OLD', '_NEW'))
+    df_tag_news = df_new_sorted.merge(df_current_sorted['TAG_CABO'], how='left', on=['TAG_CABO'], indicator=True)
+    df_tag_news = df_tag_news[df_tag_news['_merge'] == 'left_only'].drop(columns=['_merge'])
+    return df_tag_equals, df_tag_news
 
 
 def func_verify_change_in_folga(info_circ, dict_map_id_lig, os_str):
@@ -2822,6 +2810,7 @@ def func_delete_livre(area_str, os_str):
     for bobina in qs_plano_de_corte_area:
         bobina.delete()
 
+
 def func_searh_dif_in_corte(df_equals):
     """
     Função que acumula quais cabos tem modificação no corte e não tem.
@@ -2831,15 +2820,15 @@ def func_searh_dif_in_corte(df_equals):
         list_equal ⇾ Lista com os cabos que não mudou o corte. (List)
         list_dif ⇾ Lista com os cabos que houve mudança no corte. (List)
     """
-    list_equal = []
-    list_dif = []
+    list_corte_equal = []
+    list_corte_dif = []
     if len(df_equals) > 0:
         for old_and_new in df_equals.itertuples():
             if old_and_new.CORTE_OLD == old_and_new.CORTE_NEW:
-                list_equal.append(old_and_new.TAG_CABO)
+                list_corte_equal.append(old_and_new.TAG_CABO)
             else:
-                list_dif.append(old_and_new.TAG_CABO)
-    return list_equal, list_dif
+                list_corte_dif.append(old_and_new.TAG_CABO)
+    return list_corte_equal, list_corte_dif
 
 
 def func_create_df_pc(os_str, area_str, current_rev):
@@ -2877,6 +2866,10 @@ def func_create_df_pc(os_str, area_str, current_rev):
             note = ''
             rev = current_rev
             list_specs.append([coil_name, circuit_tag, type_isol, insulation_class, construction, section, veias, cod_mat, from_orig, comp, note, rev, False])
+            #quero adicionar uma linha vazia aqui
+        for _ in range(2):
+            list_specs.append(['', '', '', '', '', '', '', '', '', '', '', '', False])
+
         # dict_coil.update({coil_name: list_specs})
     df_pc_for_excel = pd.DataFrame(list_specs, columns=['COIL','CIRCUIT_TAG', 'TYPE', 'INSULATION_CLASS', 'CONSTRUCTION', 'SECTION', 'VEIAS', 'CODE', 'FROM', 'COMP', 'NOTE', 'REV', 'COLOR'])
     return df_pc_for_excel
@@ -2895,37 +2888,73 @@ def func_df_to_excel_pc(df_pc):
     # Copia o arquivo template para a nova pasta
     excel_new_file = os.path.join(temp, f'plano_de_corte_{os.path.basename(temp)}.xlsx')
     shutil.copy(pasta_atual, excel_new_file)
+    borda_preta = Border(
+    left=Side(border_style='thin', color='000000'),
+    right=Side(border_style='thin', color='000000'),
+    top=Side(border_style='thin', color='000000'),
+    bottom=Side(border_style='thin', color='000000')
+)
+    
+
+    borda_pretaColunas = Border(
+    left=Side(border_style='thin', color='000000'),
+    right=Side(border_style='thin', color='000000'),
+    top=Side(border_style='thin', color='000000'),
+)
+
 
     wb = openpyxl.load_workbook(excel_new_file)
     ws = wb.active
     ws.sheet_view.showGridLines = False
     start_row = 12
     start_col = 2
+    final_col = 13
     highlight_fill = PatternFill(start_color="FFFF00", end_color="FFFF00", fill_type="solid")
+
     for row_idx, row in enumerate(df_pc.itertuples(index=False), start=start_row + 1):
-        is_alert = row[-1]  # Última coluna é 'Alerta'
+        is_alert = row[-1] 
+       
         for col_idx, value in enumerate(row, start=start_col):
             cell = ws.cell(row=row_idx, column=col_idx, value=value)
+
             if is_alert:
+                cell.border = borda_pretaColunas
+                cell.border = Border(left=Side(border_style=None), right=Side(border_style=None), top=Side(border_style='thin', color='000000'), bottom=Side(border_style=None))
+                if col_idx != start_col:
+                    cell.border = Border(left=Side(border_style=None), right=Side(border_style=None), top=Side(border_style='thin', color='000000'), bottom=Side(border_style=None))
+                    ws.cell(row=row_idx, column=final_col).border = Border(left=Side(border_style=None), right=Side(border_style='thin', color='000000'), top=Side(border_style='thin', color='000000'), bottom=Side(border_style=None))
+                else:
+                    cell.border = Border(left=Side(border_style='thin', color='000000'), right=Side(border_style=None), top=Side(border_style='thin', color='000000'), bottom=Side(border_style=None))
+                
                 cell.fill = highlight_fill
-                cell.font = Font(name='Arial', size=10, bold=True)
+                cell.font = Font(name='Tahoma', size=9, bold=True)
+                cell.alignment = Alignment(horizontal='center', vertical='center')
+                ws.cell(row=row_idx -1 , column=col_idx).border = Border(left=Side(border_style=None), right=Side(border_style=None),
+                        top=Side(border_style=None), bottom=Side(border_style=None))
+    
+
             if not is_alert:
-                cell.font = Font(name='Arial', size=7, bold=False)
+                cell.border = borda_preta
+                cell.font = Font(name='Tahoma', size=9, bold=False)
+                cell.alignment = Alignment(horizontal='center', vertical='center')
+                
+
+
     ws.delete_cols(14)
     wb.save(excel_new_file)
     sleep(5)
     df_ws = os.path.join(excel_new_file)
     return df_ws
 
+
 def func_adjust_object_tag(circuit_tag, os_str, area_str):
     """
-    Função que pega o objeto correto para filtrar na tabela tb_lista_cabos_tags."
+    Função que pega o objeto correto para filtrar na tabela tb_lista_cabos_tags.
     Args:
         circuit_tag ⇾ Tag de interesse. (String)
         os_str ⇾ Código da ordem de serviço. (String)
         area_str ⇾ Código de qual área. (String)
     Returns:
-
     """
     list_obj_lig_in_area = search_id_lig_in_area(os_str, area_str)
     list_obj_lista_cabos = TbListaCabos.objects.filter(tb_lista_cabos_id_lig__in=list_obj_lig_in_area)
@@ -2956,11 +2985,12 @@ def func_search_obj_spec_coil_from_id_pc(id_cabo_pc):
     return specs_obj_coil
 
 
-def create_dict_coils_part1(df_equals, list_tag_equals, folga, folga_change_bool):
+def create_dict_coils_part1(df_equals, list_corte_equal, folga, folga_change_bool):
     """
-    Primeira etapa da criação de bobinas.
+    Primeira etapa da criação de bobinas rev plus.
 
-    Cria-se um dicionário de bobinas com os cabos que não mudaram o corte. Recalcula os tamanhos caso a folga tenha mudado.
+    Cria-se um dicionário de bobinas com os cabos que não mudaram o corte, ajustando o corte caso um cabo tenha sido
+    retirado. Recalcula os tamanhos caso a folga tenha mudado.
     Args:
         df_equals ⇾ Dataframe com todos os cabos se se repetiram para nova revisão. (Df)
         list_tag_equals ⇾ Lista com cabos que não mudou o corte. (list)
@@ -2972,44 +3002,32 @@ def create_dict_coils_part1(df_equals, list_tag_equals, folga, folga_change_bool
         Se nao mudou a folga, basta repetir as bobinas com os seus respetivos circuitos, e depois disso, tentar inserir o
         novo em algum já existente. Se não couber, criar uma bobina na sequência.
     """
+
     specs_obj_coil = func_search_obj_spec_coil_from_id_pc(df_equals.iloc[index_pc_espec].ID_CABO)
     dict_coil_p1 = {}
     if folga_change_bool:
-        dict_coil_p1 = func_recalculate_coil_folga(df_equals, list_tag_equals, folga, specs_obj_coil)
+        dict_coil_p1 = func_recalculate_coil_folga(df_equals, list_corte_equal, folga, specs_obj_coil)
     else:
-        size_corte = 0
-        for circ_tag in list_tag_equals:
+        for circ_tag in list_corte_equal:
             id_cabo = df_equals[df_equals['TAG_CABO'] == circ_tag].ID_CABO.iloc[0]
             codigo_bobina = df_equals[df_equals['TAG_CABO'] == circ_tag].CODIGO_BOBINA.iloc[0]
             max_size_coil, size_corte_current = func_find_size_max_coil(id_cabo)
-            size_corte += df_equals[df_equals['TAG_CABO'] == circ_tag].CORTE_OLD.iloc[0]*(1 + folga/100)
-
-            # Automaticamente vai levar em conta o novo tamanho de bobina.
-            if size_corte > max_size_coil:
-                ...
-
-
-
-
-
-
-
-
-
-
-
-
+            size_corte = df_equals[df_equals['TAG_CABO'] == circ_tag].CORTE_OLD.iloc[0]*(1 + folga/100)
+            # Automaticamente vai levar em conta o novo tamanho de bobina, caso seja mudado.
             if codigo_bobina not in dict_coil_p1:
                 dict_coil_p1.update({codigo_bobina: {'TAMANHO_TOTAL': max_size_coil,
                                                      'CORTE_TOTAL': size_corte,
                                                      'SPEC_COIL': specs_obj_coil,
-                                                     'LISTA_CABOS': {},
-                                                     'CHANGES_IN_CABOS': {},
-                                                     'CHANGES_BOBINA': False}})
-            dict_coil_p1[codigo_bobina]['CORTE_TOTAL'] = size_corte
-            dict_coil_p1[codigo_bobina]['LISTA_CABOS'].update({circ_tag: df_equals[df_equals['TAG_CABO'] == circ_tag].CORTE_OLD.iloc[0]}) # Pegar da coluna OLD ou NEW dá no mesmo, pois em list_tag_equals temos apenas os cabos que não mudaram o corte.
-            dict_coil_p1[codigo_bobina]['CHANGES_IN_CABOS'].update({circ_tag: False})
+                                                     'LISTA_CABOS': {circ_tag: df_equals[df_equals['TAG_CABO'] == circ_tag].CORTE_OLD.iloc[0]},
+                                                     'CHANGES_IN_CABOS': {circ_tag: False},
+                                                     'CHANGES_BOBINA': False,
+                                                     'FOLGA': folga}})
+            else:
+                dict_coil_p1[codigo_bobina]['CORTE_TOTAL'] += size_corte
+                dict_coil_p1[codigo_bobina]['LISTA_CABOS'].update({circ_tag: df_equals[df_equals['TAG_CABO'] == circ_tag].CORTE_OLD.iloc[0]})  # Pegar da coluna OLD ou NEW dá no mesmo, pois em list_tag_equals temos apenas os cabos que não mudaram o corte.
+                dict_coil_p1[codigo_bobina]['CHANGES_IN_CABOS'].update({circ_tag: False})
 
+            # Comparar size_corte_current com 'CORTE_TOTAL', se for diferente, atualiza CHANGES_BOBINA para True. Talvez fazer isso na part2
     return dict_coil_p1
 
 
@@ -3053,7 +3071,8 @@ def func_recalculate_coil_folga(df_equals, list_tag_equals, folga_int, specs_obj
                                                          'SPEC_COIL': specs_obj_coil,
                                                          'LISTA_CABOS': {},
                                                          'CHANGES_IN_CABOS': {},
-                                                         'CHANGES_BOBINA': True}})
+                                                         'CHANGES_BOBINA': True,
+                                                         'FOLGA': folga_int}})
             sum_corte = 0
             for cabo_in_coil in df_coil.itertuples():
                 sum_corte += cabo_in_coil.CORTE_OLD*(1 + folga_int/100)
@@ -3066,34 +3085,44 @@ def func_recalculate_coil_folga(df_equals, list_tag_equals, folga_int, specs_obj
                     else:
                         dict_coil_recalculate[current_coil]['CHANGES_IN_CABOS'].update({cabo_in_coil.TAG_CABO: False})
                 else:
-                    current_coil = func_create_new_cod_coil(df_coil.ID_CABO.iloc[0])
+                    sum_corte = cabo_in_coil.CORTE_NEW*(1 + folga_int/100)
+                    current_coil = func_create_new_cod_coil(df_coil.ID_CABO.iloc[0], dict_coil_recalculate)
                     dict_coil_recalculate.update({current_coil: {'TAMANHO_TOTAL': max_size_coil,
-                                                                 'CORTE_TOTAL': cabo_in_coil.CORTE_NEW*(1 + folga_int/100),
+                                                                 'CORTE_TOTAL': sum_corte,
                                                                  'SPEC_COIL': specs_obj_coil,
                                                                  'LISTA_CABOS': {cabo_in_coil.TAG_CABO: cabo_in_coil.CORTE_OLD},
-                                                                 'CHANGES_IN_CABOS': {cabo_in_coil.TAG_CABO: None}}})
+                                                                 'CHANGES_IN_CABOS': {cabo_in_coil.TAG_CABO: None},
+                                                                 'CHANGES_BOBINA': None,
+                                                                 'FOLGA': folga_int}})
     return dict_coil_recalculate
 
 
-def func_create_new_cod_coil(id_cabo):
+def func_create_new_cod_coil(id_cabo, dict_coil):
     """
     Função que cria novo código de bobina a partir dos que já existem na área e ordem de serviço. Encontra o maior
     valor e incrementa um.
     Args:
         id_cabo ⇾ Id do cabo da bobina. (Int)
+        dict_coil ⇾ Dicionario com as bobinas que já foram incluidas e/ou geradas.
     Returns:
         new_cod_coil ⇾ Novo código para bobina. (Str)
     """
-    id_pc_area = TbPlanoDeCorteCabos.objects.get(tb_plano_corte_cabos_id=id_cabo).tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_area
-    obj_pc_area = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=id_pc_area)
-    area_code_str = TbArea.objects.get(tb_area_id=id_pc_area.pk).tb_area_nome
-    maior_code_int = max([int(cod.tb_plano_corte_bobina_name[cod.tb_plano_corte_bobina_name.find('-') + 1:]) for cod in obj_pc_area])
-    return f'{area_code_str}-{maior_code_int + 1:04d}'
+    try:
+        id_pc_area = TbPlanoDeCorteCabos.objects.get(tb_plano_corte_cabos_id=id_cabo).tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_area.pk
+        obj_area = TbArea.objects.get(tb_area_id=id_pc_area)
+        rev_current = search_current_rev_pc(str(obj_area.tb_area_id_os_p.tb_os_p_num), obj_area.tb_area_nome)
+        list_obj_pc_area = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=id_pc_area,
+                                                             tb_plano_corte_rev=rev_current,
+                                                             tb_plano_corte_status='CONSOLIDADO')
+        maior_code_int = max([int(cod.tb_plano_corte_bobina_name[cod.tb_plano_corte_bobina_name.find('-') + 1:]) for cod in list_obj_pc_area] + [int(tag_coil[tag_coil.find('-') + 1:]) for tag_coil in dict_coil.keys()])
+        return f'{obj_area.tb_area_nome}-{maior_code_int + 1:04d}'
+    except Exception as e:
+        print(e)
 
 
-def create_dict_coils_part2(df_equals, list_tag_dif, folga_int, dict_coil):
+def create_dict_coils_part2(df_equals, list_corte_dif, folga_int, dict_coil):
     """
-    Função que encontra nova bobina para cabos que mudaram o corte.
+    Função que encontra nova bobina para cabos que mudaram o corte para os circuitos que não mudaram.
 
     Obs:
     Para o caso em que o novo corte e folga aumentaram tanto o comprimento do cabo, vai dar erro. É necessário tratar
@@ -3102,7 +3131,8 @@ def create_dict_coils_part2(df_equals, list_tag_dif, folga_int, dict_coil):
     try:
         specs_obj_coil = func_search_obj_spec_coil_from_id_pc(df_equals.iloc[index_pc_espec].ID_CABO)
         cabos_not_inserted = []
-        for circ_tag in list_tag_dif:
+        # Nessa etapa, tentamos incluir os circuitos que mudaram nas bobinas que já existem.
+        for circ_tag in list_corte_dif:
             for coil, specs in dict_coil.items():
                 max_size_coil, size_corte_current  = specs['TAMANHO_TOTAL'], specs['CORTE_TOTAL']
                 corte_new =  df_equals[df_equals['TAG_CABO'] == circ_tag].CORTE_NEW.iloc[0]
@@ -3116,7 +3146,7 @@ def create_dict_coils_part2(df_equals, list_tag_dif, folga_int, dict_coil):
             else:
                 cabos_not_inserted.append(circ_tag)
 
-        # Segundo for:
+        # Caso não tenha sido possível incluir, precisamos criar bobinas.
         for circ_tag in cabos_not_inserted:
             id_cabo = df_equals[df_equals['TAG_CABO'] == circ_tag].ID_CABO.iloc[0]
             codigo_coil = df_equals[df_equals['TAG_CABO'] == circ_tag].CODIGO_BOBINA.iloc[0]
@@ -3141,7 +3171,7 @@ def create_dict_coils_part2(df_equals, list_tag_dif, folga_int, dict_coil):
                     dict_coil[codigo_coil]['LISTA_CABOS'].update({circ_tag: corte_new})
                     dict_coil[codigo_coil]['CHANGES_IN_CABOS'].update({circ_tag: True})
                 else:
-                    current_coil = func_create_new_cod_coil(id_cabo)
+                    current_coil = func_create_new_cod_coil(id_cabo, dict_coil)
                     if current_coil not in dict_coil:
                         dict_coil.update({current_coil: {'TAMANHO_TOTAL': max_size_coil,
                                                          'CORTE_TOTAL': corte_new*(1 + folga_int/100),
@@ -3158,6 +3188,52 @@ def create_dict_coils_part2(df_equals, list_tag_dif, folga_int, dict_coil):
     except Exception as e:
         print(e)
 
+def func_taper_coils(dict_coil, folga):
+    """
+    Função que afunila as bobinas para os menores valores de código de bobina.
+    Args:
+        dict_coil ⇾ Dicionário com as bobinas new rev. (Dict)
+        folga ⇾ Porcentagem da folga p/ o tipo de cabo. (Int)
+    Returns:
+        dict_coil ⇾ Dicionário afunilado. (Dict)
+    Obs:
+        Verificar funcionamento.
+    """
+    try:
+        coil_name_sorted = sorted(dict_coil)
+        modif_exist = False
+        assist_modif_exist = False
+        init = True
+        while modif_exist or init is True:
+            for i_r in range(len(coil_name_sorted) - 1, 0, -1):
+                dict_lista_cabos = dict_coil[coil_name_sorted[i_r]]['LISTA_CABOS']
+                for i in range(i_r):
+                    list_tags_changes = {}
+                    tamanho_coil = dict_coil[coil_name_sorted[i]]['TAMANHO_TOTAL']
+                    for circuit_tag, corte in dict_lista_cabos.items():
+                        current_curte = dict_coil[coil_name_sorted[i]]['CORTE_TOTAL']
+                        possible_new_corte = current_curte + corte*(1 + folga/100)
+                        if possible_new_corte < tamanho_coil:
+                            modif_exist = True
+                            assist_modif_exist = True
+                            dict_coil[coil_name_sorted[i]]['LISTA_CABOS'].update({circuit_tag: corte})
+                            dict_coil[coil_name_sorted[i]]['CORTE_TOTAL'] = possible_new_corte
+                            dict_coil[coil_name_sorted[i]]['CHANGES_BOBINA'] = True
+                            dict_coil[coil_name_sorted[i]]['CHANGES_IN_CABOS'].update({circuit_tag: True})
+                            list_tags_changes.update({circuit_tag: corte*(1 + folga/100)})
+                    else:
+                        if not assist_modif_exist:
+                            modif_exist = False
+                    for tag_change, corte in list_tags_changes.items():
+                        dict_coil[coil_name_sorted[i_r]]['CHANGES_BOBINA'] = True
+                        dict_coil[coil_name_sorted[i_r]]['CORTE_TOTAL'] -= corte
+                        del dict_coil[coil_name_sorted[i_r]]['LISTA_CABOS'][tag_change]
+                        del dict_coil[coil_name_sorted[i_r]]['CHANGES_IN_CABOS'][tag_change]
+            init = False
+            assist_modif_exist = False
+        return dict_coil
+    except Exception as e:
+        print(e)
 
 
 

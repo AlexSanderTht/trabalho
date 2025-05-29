@@ -229,6 +229,20 @@ def search_current_rev_pc(os_str, area_str):
         num_rev = None
     return num_rev
 
+def list_consolidado(os_str, area_str):
+
+    obj_os = TbOsProjeto.objects.get(tb_os_p_num=os_str)
+    obj_area = TbArea.objects.get(tb_area_id_os_p=obj_os, tb_area_nome=area_str)
+    maiores_revs = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=obj_area.pk,
+                                                    tb_plano_corte_status='CONSOLIDADO'
+                                                   ).order_by('-tb_plano_corte_rev_consolidado')
+    if maiores_revs:
+        sem = []
+        maiores_revs = maiores_revs.values_list('tb_plano_corte_rev_consolidado', flat=True)
+        maiores_revs = [rev for rev in maiores_revs]
+        sem.append(maiores_revs)
+
+    return sem
 
 # **********************************************************************************************************************
 #                          FUNÇÕES ATÓMICAS MANIPULAÇÃO AUTOCAD - Função atômica de uso recorrente.
