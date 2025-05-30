@@ -50,7 +50,7 @@ from a1hub.utils import save_task_user_id
 from openpyxl.utils.dataframe import dataframe_to_rows
 from openpyxl.worksheet.datavalidation import DataValidation
 from django.forms.models import model_to_dict
-from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisao_do_plano, consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte, gerar_plano_cortes, func_consolida_livres, gerar_plano_de_corte_to_excel, func_create_df_pc
+from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisao_do_plano, consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte, gerar_plano_cortes, func_consolida_livres, gerar_plano_de_corte_to_excel
 from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessorios, gera_caderno_tipicos, funcao_salva_materiais, cadastrar_tipicos_suportes, funcao_gera_dwg_materiais_planta, busca_comprimento
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev, export_rotas_padrao_a1pro, export_rotas_padrao_e3d
@@ -1961,8 +1961,8 @@ class TrataDocumento(View):
             if ".xlsx" not in file_xlsx_next:
                 file_xlsx_next += f'\\{name_rev_next}'
 
-            task = rev_tipicos.delay(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']))
-            #task = rev_tipicos(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']), debug=True)
+            #task = rev_tipicos.delay(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']))
+            task = rev_tipicos(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']), debug=True)
             save_task_user_id(task)
         else:
             file_xlsx = upload(request.FILES.getlist('filesXLSX'))
@@ -1986,8 +1986,8 @@ class TrataDocumento(View):
                 list_file_dwg.append(dir_dwg)
 
             # percorre arquivo para encontrar lista de materiais
-            task = percorre_dwg.delay(list_file_dwg, file_xlsx, checkbox['num_cliente'], checkbox['cod_fornecedor'], debug=False)
-            #task = percorre_dwg(list_file_dwg, file_xlsx, False, False, debug=True)
+            #task = percorre_dwg.delay(list_file_dwg, file_xlsx, checkbox['num_cliente'], checkbox['cod_fornecedor'], debug=False)
+            task = percorre_dwg(list_file_dwg, file_xlsx, False, False, debug=True)
             save_task_user_id(task)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
@@ -4578,7 +4578,6 @@ class PlanoDeCorteToExcel(View):
 
 
 
-
 class PlanoDeCorteRender(View):
     @verify_user(tool='A1Pro')
     def get(self, request):
@@ -4726,12 +4725,9 @@ class PlanoDeCorteRender(View):
         #                                                               'LenghtItensLixeira': len(plan_corte_exclude),
         #
         #                                                               'BobinasGerais': bobinas})
+        rev_const = search_current_rev_pc(os_num, area) + 1 # PQ MAIS UM
 
-        rev_const = search_current_rev_pc(os_num, area)
-        if not rev_const is None:
-            rev_const = rev_const + 1
-        else:
-            rev_const = 0
+        sim = list_consolidado(os_num, area)
         list_plano_de_corte = []
         return render(request, 'eletrica/PlanoDeCorte.html', context={'PlanoDeCorte': list_plano_de_corte,
                                                                       'RevPlanoDeCorte': [],
@@ -4741,7 +4737,8 @@ class PlanoDeCorteRender(View):
                                                                       'LenghtItens': len([]),
                                                                       'LenghtItensLixeira': len([]),
                                                                       'BobinasGerais': [],
-                                                                      'rev_consolidado' : rev_const})
+                                                                      'rev_consolidado' : rev_const
+                                                                        })
 
     def post(self, request):
         dict_request = json.loads(request.POST.get('dict'))
@@ -5989,6 +5986,7 @@ class DownloadBobinas(View):
  
         data.to_excel(f'{temp}\\Download.xlsx')
         file = open(os.path.normpath(f'{temp}\\Download.xlsx'), 'rb')
+        
         response = HttpResponse(file.read(), content_type="application/zip")
         response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(temp)
         return response
