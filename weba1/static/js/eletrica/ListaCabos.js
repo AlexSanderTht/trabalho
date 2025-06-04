@@ -194,10 +194,10 @@ function ClearDatasCargaListaCabos(){
     document.getElementById('FuncaoCargaListCabos').value = ''
     document.getElementById('TpartidaCargaListCabos').value = ''
     document.getElementById('DescCargaListCabos').value = ''
-    document.getElementById('StatusLigListaCabos').value = ''
 }
 
 function ClearDatasCaboListaCabos(){
+    debugger;
     document.getElementById("id_oculto_cabo").value = ''
     document.getElementById('TagCargaListCabos').value = ''
     document.getElementById('CubGavCargaListCabos').value = ''

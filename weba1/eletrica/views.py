@@ -50,7 +50,7 @@ from a1hub.utils import save_task_user_id
 from openpyxl.utils.dataframe import dataframe_to_rows
 from openpyxl.worksheet.datavalidation import DataValidation
 from django.forms.models import model_to_dict
-from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisao_do_plano, consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte, gerar_plano_cortes, func_consolida_livres, gerar_plano_de_corte_to_excel
+from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisao_do_plano, consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte, gerar_plano_cortes, func_consolida_livres, gerar_plano_de_corte_to_excel, func_create_df_pc
 from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessorios, gera_caderno_tipicos, funcao_salva_materiais, cadastrar_tipicos_suportes, funcao_gera_dwg_materiais_planta, busca_comprimento
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev, export_rotas_padrao_a1pro, export_rotas_padrao_e3d
@@ -1494,6 +1494,28 @@ class DatasCargaListCabos(View):
                 ...
         return JsonResponse({'DatasCarga': DatasReturn})
 
+class DatasPlanoDeCorte(View): 
+    def get(self, request,id_lig):
+        DatasRetorno = {}
+        ObjplanoC = TbPlanoDeCorteArea.objects.get(pk=id_lig)
+        DatasRetorno['pot'] = ObjplanoC.tb_plano_de_corte_potencia_kw
+        DatasRetorno['tensao'] = ObjplanoC.tb_plano_de_corte_tensao
+        DatasRetorno['desc'] = ObjplanoC.tb_plano_de_corte_desc_pt
+        DatasRetorno['tipo_partida'] = ''
+        DatasRetorno['status_lig'] = ''
+        busca_status = TbPlanoDeCorteCabos.objects.filter(tb_plano_de_corte_id_lig=ObjplanoC)
+        if busca_status:
+            DatasRetorno['status_lig'] = busca_status[first_element_queryset].tb_plano_de_corte_status
+        if ObjplanoC.tb_plano_de_corte_tipo == tipo_plano_corte_motor:
+            try:
+                ObjInfoMotor = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=ObjplanoC.tb_plano_de_corte_id_eq_ele)
+                DatasRetorno['tipo_partida'] = ObjInfoMotor.tb_info_motor_id_tp.tb_tp_nome
+            except:
+                ...
+        return JsonResponse({'DatasPlanoDeCorte': DatasRetorno})
+            
+    
+
 
 class CabosInLigListCabos(View):
 
@@ -1507,6 +1529,17 @@ class CabosInLigListCabos(View):
             if search_tags_lista_cabos:
                 for ObjListaCabosTags in search_tags_lista_cabos:
                     tags_cabos[ObjListaCabosTags.pk] = ObjListaCabosTags.tb_lc_tags_tag_cabo
+        return JsonResponse({'AllCabosInLig': tags_cabos})
+
+class CabosPlanoDeCorte(View):
+
+    def get(self, request, id_lig):
+        ObjLig = TbPlanoDeCorteArea.objects.get(pk=id_lig)
+        tags_cabos = {}
+        search_lista = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=ObjLig)
+        if search_lista:
+            for i in search_lista:
+                tags_cabos[i.pk] = i.tb_plano_corte_cabos_desc
         return JsonResponse({'AllCabosInLig': tags_cabos})
 
 
@@ -4276,7 +4309,7 @@ class LstMataDeParaTampas(View):
                 'codigo_tampa': ObjDePara.tb_lst_mat_dpt_cod_tampa,
                 'presilha': ObjDePara.tb_lst_mat_dpt_presilha,
                 'quant_presilha': ObjDePara.tb_lst_mat_dpt_quant,
-            })
+            })  
         return JsonResponse({'lst_datas': lst_return})
 
 
@@ -5990,3 +6023,19 @@ class DownloadBobinas(View):
         response = HttpResponse(file.read(), content_type="application/zip")
         response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(temp)
         return response
+
+
+
+class Exibir_PC(View):
+    def get(self, request):
+        temp = create_path()
+
+        area_str = request.COOKIES['Area']
+        os_str = request.COOKIES['OS']
+        current_rev = search_current_rev_pc(os_str, area_str)
+        excel = func_create_df_pc(os_str, area_str, current_rev)
+        
+        
+        return JsonResponse({'data': excel.to_dict(orient='records')})
+    
+

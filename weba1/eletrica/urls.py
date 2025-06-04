@@ -118,7 +118,9 @@ urlpatterns = [
     path('a1pro/TipoAlimInFTag/', TipoAlimInFTag.as_view(), name='TipoAlimInFTag'),
     path('a1pro/LigsInListCabos/', LigsInListCabos.as_view(), name='LigsInListCabos'),
     path('a1pro/DatasCargaListCabos/<int:id_lig>/', DatasCargaListCabos.as_view(), name='DatasCargaListCabos'),
+    path('a1pro/DatasPlanoDeCorte/<int:id_lig>/', DatasPlanoDeCorte.as_view(), name='DatasPlanoDeCorte'),
     path('a1pro/CabosInLigListCabos/<int:id_lig>/', CabosInLigListCabos.as_view(), name='CabosInLigListCabos'),
+    path('a1pro/CabosPlanoDeCorte/<int:id_lig>/', CabosPlanoDeCorte.as_view(), name='CabosPlanoDeCorte'),
     path('a1pro/InfoCabosInLigListCabos/<int:id_lig>/<int:id_cabo>/', InfoCabosInLigListCabos.as_view(), name='InfoCabosInLigListCabos'),
     path('a1pro/DatasCaboListCabos/<int:id_cabo>/', DatasCaboListCabos.as_view(), name='DatasCaboListCabos'),
     path('a1pro/AllFuncOsInConfigCC/', AllFuncOsInConfigCC.as_view(), name='AllFuncOsInConfigCC'),
@@ -300,9 +302,11 @@ urlpatterns = [
     path('a1pro/DeleteAcessorioOs/', DeleteAcessorioOs.as_view(), name='DeleteAcessorioOs'),
     path('a1pro/DadosDocumentosListaCabos/', DadosDocumentosListaCabos.as_view(), name='DadosDocumentosListaCabos'),
     path('a1pro/DadosDocumentosListaMaterial/', DadosDocumentosListaMaterial.as_view(), name='DadosDocumentosListaMaterial'),
-
+ 
     path('a1pro/DadosDocumentosPlanoDeCorte/', DadosDocumentosPlanoDeCorte.as_view(), name='DadosDocumentosPlanoDeCorte'),
     path('a1pro/PlanoDeCorte/PlanoDeCorteToExcel/', PlanoDeCorteToExcel.as_view(), name='PlanoDeCorteToExcel'),
+    ##path('a1pro/PlanoDeCorte/PlanoDeCorteExibir/',Exibir_PC.as_view(), name='Exibir_PlanodeCorte'),
+    path('a1pro/PlanoDeCorte/PlanoDeCorteExibir/', Exibir_PC.as_view(), name='Exibir_PlanodeCorte'),
 
     path('a1pro/GerarDiagramaInterligacao/PainelEquipamento/', PainelEquipamento.as_view(), name='PainelEquipamento'),
     path('a1pro/PainelEquipamento/', PainelEquipamento.as_view(), name='PainelEquipamento'),
