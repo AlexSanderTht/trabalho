@@ -1,3 +1,4 @@
+import copy
 import time
 
 import openpyxl.styles
@@ -25,7 +26,9 @@ from a1hub.utils import create_path, zip_path
 from celery_progress.backend import ProgressRecorder
 from celery import shared_task
 import numpy as np
-
+import xlwings as xw
+from contextlib import closing
+from time import sleep
 app_name = 'calc_cabos'
 
 
@@ -125,7 +128,6 @@ def calc_cabos_mt(rev_control=False, **kwargs):
     if ref in list_mt_enterrados:
         fatores_de_correcao = fatores_de_correcao * fator_resist_termica * fator_dist_terra
 
-    calculo_feito = False
     cabo_fase = 0
     secao_calculada = 0
     corrente_calculada = 0
@@ -133,7 +135,20 @@ def calc_cabos_mt(rev_control=False, **kwargs):
     reatancia_calculada = 0
     string_calc = ''
     ref_calc = ''
-    dados_saida = {}
+    dados_saida = {'num_cond': '', 'corrente_calculada': '', 'secao_calculada': '', 'referencia': '',
+                    'secao_crit_curto': '', 'secao_crit_curto_blind': '', 'tensao_nominal': '',
+                    'tensao_partida': '', 'criterio': '', 'resistencia': '', 'reatancia': '',
+                    'check_blind': ''}
+
+    dados_saida_corrente = copy.deepcopy(dados_saida)
+    dados_saida_tensao = copy.deepcopy(dados_saida)
+    dados_saida_cc = copy.deepcopy(dados_saida)
+
+    calculo_corrente_feito = False
+    calculo_tensao_feito = False
+    calculo_cc_feito = False
+    secao_minima_criterio_corrente = 0
+    condutores_queda_tensao = copy.deepcopy(condutores)
     for num_condutores in condutores:
         corrente_corrigida = corrente / (fatores_de_correcao * num_condutores)
 
@@ -142,6 +157,47 @@ def calc_cabos_mt(rev_control=False, **kwargs):
                                                                        tb_cap_con_c_mt_id_tpc_mt=cabo_mt,
                                                                        tb_cap_con_c_mt_corrente__gte=corrente_corrigida,
                                                                        tb_cap_con_c_mt_id_sec_nc__tb_sec_nc_mm2__gte=secao_minima,
+                                                                       tb_cap_con_c_mt_id_sec_nc__tb_sec_nc_mm2__lte=secao_maxima)
+
+        list_secao_condu_corrente = [i.tb_cap_con_c_mt_id_sec_nc for i in conducao_corrente]
+
+        if list_secao_condu_corrente:
+            resistencia = TbResistenciasCabosMt.objects.filter(tb_reca_mt_id_sec_nc__in=list_secao_condu_corrente,
+                                                               tb_reca_mt_id_tpc_mt=cabo_mt,
+                                                               tb_reca_mt_id_espa_ca=id_espacamento,
+                                                               tb_reca_mt_conformacao_cabos=conformacao,
+                                                               tb_reca_mt_tipo_condu=material_condutor,
+                                                               tb_reca_mt_id_ten_imt=clase_tensao)
+            for i in resistencia:
+                corrente_calculada = conducao_corrente.filter(
+                    tb_cap_con_c_mt_id_sec_nc__tb_sec_nc_mm2=i.tb_reca_mt_id_sec_nc.tb_sec_nc_mm2)
+                if corrente_calculada.exists():
+                    corrente_calculada = corrente_calculada[0]
+                    secao_minima_criterio_corrente = i.tb_reca_mt_id_sec_nc.tb_sec_nc_mm2
+
+                secao_calculada = corrente_calculada.tb_cap_con_c_mt_id_sec_nc
+                corrente_calculada = corrente_calculada.tb_cap_con_c_mt_corrente * fatores_de_correcao
+                ref_calc = ref
+                calculo_corrente_feito = True
+                kwargs['ref'] = ref
+                dados_saida_corrente['num_cond'] = num_condutores
+                dados_saida_corrente['corrente_calculada'] = corrente_calculada
+                dados_saida_corrente['secao_calculada'] = secao_calculada
+                dados_saida_corrente['referencia'] = ref_calc
+                break
+            break
+        else:
+            condutores_queda_tensao.remove(num_condutores)
+            continue
+
+    for num_condutores in condutores_queda_tensao:
+        corrente_corrigida = corrente / (fatores_de_correcao * num_condutores)
+
+        conducao_corrente = TbCapacidadeConduCorrenteMt.objects.filter(tb_cap_con_c_mt_ref=ref,
+                                                                       tb_cap_con_c_mt_tipo_condu=material_condutor,
+                                                                       tb_cap_con_c_mt_id_tpc_mt=cabo_mt,
+                                                                       tb_cap_con_c_mt_corrente__gte=corrente_corrigida,
+                                                                       tb_cap_con_c_mt_id_sec_nc__tb_sec_nc_mm2__gte=secao_minima_criterio_corrente,
                                                                        tb_cap_con_c_mt_id_sec_nc__tb_sec_nc_mm2__lte=secao_maxima)
 
         list_secao_condu_corrente = [i.tb_cap_con_c_mt_id_sec_nc for i in conducao_corrente]
@@ -154,13 +210,8 @@ def calc_cabos_mt(rev_control=False, **kwargs):
                                                                tb_reca_mt_id_ten_imt=clase_tensao)
             radianos_fp = acos(fp_nominal)
             radianos_fp_partida = acos(fp_partida)
-            calculo_feito = False
-            percent_delta_tensao_sem_partida = 0
-            percent_delta_tensao_com_partida = 0
 
             for i in resistencia:
-                delta_tensao_sem_partida = 0
-                delta_tensao_com_partida = 0
                 delta_tensao_sem_partida = (sqrt(3) * (
                         i.tb_reca_mt_resistencia * cos(radianos_fp) + i.tb_reca_mt_reatancia * sin(
                     radianos_fp)) * corrente * comprimento_cabo / 1000) / num_condutores
@@ -181,56 +232,106 @@ def calc_cabos_mt(rev_control=False, **kwargs):
                     criterio = criterio_queda_tensao_partida
                     continue
                 else:
-                    S = corrente_cc / (k * sqrt((1 / tempo_cc) * log((temp_final + beta) / (temp_inicial + beta))))
-                    if check_blidagem:
-                        S_blind = icc_fase_terra / (
-                                k * sqrt(
-                            (1 / tempo_icc_fase_terra) * log((temp_fim_blin + beta) / (temp_ini_blin + beta))))
-
-                    if S > i.tb_reca_mt_id_sec_nc.tb_sec_nc_mm2:
-                        criterio = criterio_curto_circuito
-                        continue
-                    else:
-                        if S_blind > secao_blindagem_padronizada:
-                            criterio = criterio_curto_circuito_blindagem
-                            # return {'data': f'Calculo não foi feito, critério: ´{criterio}´\n' \
-                            #                 f'verifique as condições de curto-circuito fase terra: seção calculada para a blindagem da isolação superior ao valor padronizado de 6 mm2.\n' \
-                            #                 'Avaliar se a blindagem não pode ser aterrada somente no lado da carga\n'\
-                            #                 f'valor calculado: {round(S_blind,2)} mm²',
-                            #         'status': False}
-                        corrente_calculada = conducao_corrente.filter(
-                            tb_cap_con_c_mt_id_sec_nc__tb_sec_nc_mm2=i.tb_reca_mt_id_sec_nc.tb_sec_nc_mm2)
-                        if corrente_calculada.exists():
-                            corrente_calculada = corrente_calculada[0]
-                        secao_calculada = corrente_calculada.tb_cap_con_c_mt_id_sec_nc
-                        corrente_calculada = corrente_calculada.tb_cap_con_c_mt_corrente * fatores_de_correcao
-                        ref_calc = ref
-                        calculo_feito = True
-                        kwargs['ref'] = ref
-                        dados_saida = {'num_cond': num_condutores,
-                                       'corrente_calculada': corrente_calculada,
-                                       'secao_calculada': secao_calculada,
-                                       'referencia': ref_calc,
-                                       'secao_crit_curto': S,
-                                       'secao_crit_curto_blind': S_blind,
-                                       'tensao_nominal': round(percent_delta_tensao_sem_partida, 2),
-                                       'tensao_partida': round(percent_delta_tensao_com_partida, 2),
-                                       'criterio': criterio,
-                                       'resistencia': i.tb_reca_mt_resistencia,
-                                       'reatancia': i.tb_reca_mt_reatancia}
-                        break
-            if calculo_feito:
+                    corrente_calculada = conducao_corrente.filter(
+                        tb_cap_con_c_mt_id_sec_nc__tb_sec_nc_mm2=i.tb_reca_mt_id_sec_nc.tb_sec_nc_mm2)
+                    if corrente_calculada.exists():
+                        corrente_calculada = corrente_calculada[0]
+                    secao_calculada = corrente_calculada.tb_cap_con_c_mt_id_sec_nc
+                    corrente_calculada = corrente_calculada.tb_cap_con_c_mt_corrente * fatores_de_correcao
+                    ref_calc = ref
+                    calculo_tensao_feito = True
+                    kwargs['ref'] = ref
+                    dados_saida_tensao['criterio'] = criterio
+                    dados_saida_tensao['num_cond'] = num_condutores
+                    dados_saida_tensao['corrente_calculada'] = corrente_calculada
+                    dados_saida_tensao['secao_calculada'] = secao_calculada
+                    break
+            if calculo_tensao_feito:
                 break
         else:
             continue
 
-    if calculo_feito:
+    for num_condutores_para_curto in range(1, 2):
+
+        S = corrente_cc / (k * sqrt((1 / tempo_cc) * log((temp_final + beta) / (temp_inicial + beta))))
+        if check_blidagem:
+            S_blind = icc_fase_terra / (
+                    k * sqrt(
+                (1 / tempo_icc_fase_terra) * log((temp_fim_blin + beta) / (temp_ini_blin + beta))))
+        cabos_secao_atende_cc = TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gte=S, tb_sec_nc_mm2__lte=secao_maxima)
+        if not cabos_secao_atende_cc.exists():
+            break
+        else:
+            cabos_secao_atende_cc = cabos_secao_atende_cc[first_element_queryset]
+            ref_calc = ref
+            calculo_cc_feito = True
+            kwargs['ref'] = ref
+            dados_saida_cc['num_cond'] = num_condutores_para_curto
+            dados_saida_cc['corrente_calculada'] = corrente_calculada
+            dados_saida_cc['secao_calculada'] = cabos_secao_atende_cc
+            dados_saida_cc['referencia'] = ref_calc
+            dados_saida_cc['secao_crit_curto'] = S
+            dados_saida_cc['secao_crit_curto_blind'] = S_blind
+            dados_saida_cc['check_blind'] = check_blidagem
+            break
+
+    if calculo_cc_feito and calculo_tensao_feito and calculo_corrente_feito:
+        dados_de_saida = return_dados_saida_calculo_mt(dados_saida_corrente, dados_saida_tensao, dados_saida_cc)
+
+        ############################ recalculo dos valores de saida ##################################################
+        corrente_corrigida = corrente / (fatores_de_correcao * dados_de_saida['num_cond'])
+
+        conducao_corrente = TbCapacidadeConduCorrenteMt.objects.filter(tb_cap_con_c_mt_ref=ref,
+                                                                       tb_cap_con_c_mt_tipo_condu=material_condutor,
+                                                                       tb_cap_con_c_mt_id_tpc_mt=cabo_mt,
+                                                                       tb_cap_con_c_mt_id_sec_nc=dados_de_saida['secao_calculada'])
+        if conducao_corrente.exists():
+            conducao_corrente = conducao_corrente[first_element_queryset]
+            resistencia = TbResistenciasCabosMt.objects.filter(tb_reca_mt_id_sec_nc=dados_de_saida['secao_calculada'],
+                                                               tb_reca_mt_id_tpc_mt=cabo_mt,
+                                                               tb_reca_mt_id_espa_ca=id_espacamento,
+                                                               tb_reca_mt_conformacao_cabos=conformacao,
+                                                               tb_reca_mt_tipo_condu=material_condutor,
+                                                               tb_reca_mt_id_ten_imt=clase_tensao)
+            if resistencia.exists():
+                resistencia = resistencia[first_element_queryset]
+                corrente_calculada = conducao_corrente.tb_cap_con_c_mt_corrente * fatores_de_correcao
+                radianos_fp = acos(fp_nominal)
+                radianos_fp_partida = acos(fp_partida)
+
+                delta_tensao_sem_partida = (sqrt(3) * (
+                        resistencia.tb_reca_mt_resistencia * cos(radianos_fp) + resistencia.tb_reca_mt_reatancia * sin(
+                    radianos_fp)) * corrente * comprimento_cabo / 1000) / dados_de_saida['num_cond']
+                if motor:
+                    delta_tensao_com_partida = (sqrt(3) * (
+                            resistencia.tb_reca_mt_resistencia * cos(radianos_fp_partida) + resistencia.tb_reca_mt_reatancia * sin(
+                        radianos_fp_partida)) * corrente_partida * comprimento_cabo / 1000) / dados_de_saida['num_cond']
+                else:
+                    delta_tensao_com_partida = 0
+
+                percent_delta_tensao_sem_partida = (delta_tensao_sem_partida * 100.0) / tensao_servico
+                percent_delta_tensao_com_partida = (delta_tensao_com_partida * 100.0) / tensao_servico
+
+
+                dados_de_saida['corrente_calculada'] = corrente_calculada
+                dados_de_saida['resistencia'] = resistencia.tb_reca_mt_resistencia
+                dados_de_saida['reatancia'] = resistencia.tb_reca_mt_reatancia
+                dados_de_saida['tensao_nominal'] = round(percent_delta_tensao_sem_partida, 2)
+                dados_de_saida['tensao_partida'] = round(percent_delta_tensao_com_partida, 2)
+
+            else:
+                return {'data': f'ERRO INTERNO', 'status': False}
+        else:
+            return {'data': f'ERRO INTERNO', 'status': False}
+
+        ##############################################################################################################
+
         ObjDadosEntradaMt = registra_dados_entrada_mt(kwargs)
-        ObjDadadosSaidaMt = registra_dados_saida_mt(ObjDadosEntradaMt, dados_saida)
+        ObjDadadosSaidaMt = registra_dados_saida_mt(ObjDadosEntradaMt, dados_de_saida)
         ObjCalc = None
         if not rev_control:
             ObjProj = TbProjeto.objects.get(pk=kwargs['projeto'])
-            ObjCalc = register_calc_mt_in_proj(ObjProj, ObjDadadosSaidaMt)
+            ObjCalc = register_calc_mt_in_proj(ObjProj, ObjDadadosSaidaMt, kwargs['calc_selected'], kwargs['method'])
         dir_file_memorial = fill_excel_calc_MT(ObjDadadosSaidaMt, motor,
                                                ObjCalc) if not rev_control else fill_excel_calc_MT(ObjDadadosSaidaMt,
                                                                                                    motor, ObjCalc,
@@ -241,13 +342,63 @@ def calc_cabos_mt(rev_control=False, **kwargs):
         ObjMemorial.save()
         ObjDadadosSaidaMt.tb_calc_rs_mt_id_memorial = ObjMemorial
         ObjDadadosSaidaMt.save()
-        id_return = ObjDadadosSaidaMt.pk if rev_control else ObjMemorial.pk
+        id_return = ObjDadadosSaidaMt.pk if rev_control else ObjCalc.pk
         return {'data': id_return, 'status': True}
     else:
         mensagem_adicional = ''
-        if criterio == criterio_conducao_corrente:
-            mensagem_adicional = 'Aumente a seção máxima e/ou aumente o número de condutores por fase'
-        return {'data': f'Calculo não foi feito, critério: ´{criterio}´\n {mensagem_adicional}', 'status': False}
+        criterio = list()
+        if not calculo_corrente_feito:
+            criterio.append(criterio_conducao_corrente)
+            mensagem_adicional += 'Aumente a seção máxima e/ou aumente o número de condutores por fase.\n'
+        if not calculo_tensao_feito:
+            criterio.append(criterio_queda_tensao)
+            mensagem_adicional += 'Verifique se a queda de tensão setada é a correta ou se a seção máxima está configurada corretamente.\n'
+        if not calculo_cc_feito:
+            criterio.append(criterio_curto_circuito)
+            mensagem_adicional += 'Verifique o valor setado para a Corrente de curto e/ou o tempo de curto.\n'
+
+        return {'data': f'Calculo não foi feito, critério (s): ´{" e ".join(criterio)}´\n{mensagem_adicional}', 'status': False}
+
+
+def return_dados_saida_calculo_mt(dados_saida_corrente: dict, dados_saida_tensao: dict, dados_saida_cc: dict):
+    """
+    Função para definir critério de saída da calculadora de MT
+    :param dados_saida_corrente: dict() dados calculados para atender o critério de ampacidade
+    :param dados_saida_tensao: dict() dados calculados para atender o critério de tensão
+    :param dados_saida_cc: dict() dados calculados para atender o critério de curto
+    :return: dict() dados com critérios já corrigidos.
+    """
+    dados_final = copy.deepcopy(dados_saida_cc)
+    if (dados_saida_tensao['secao_calculada'].tb_sec_nc_mm2 > dados_saida_corrente['secao_calculada'].tb_sec_nc_mm2 and dados_saida_tensao['secao_calculada'].tb_sec_nc_mm2 > dados_saida_cc['secao_calculada'].tb_sec_nc_mm2): # I
+        #caso para o número de condutores = 1 e seção da tensão maior que todas as outras seções
+        dados_final['criterio'] = dados_saida_tensao['criterio']
+        dados_final['secao_calculada'] = dados_saida_tensao['secao_calculada']
+        dados_final['num_cond'] = dados_saida_tensao['num_cond']
+    elif (dados_saida_cc['secao_calculada'].tb_sec_nc_mm2 >= dados_saida_tensao['secao_calculada'].tb_sec_nc_mm2) and (dados_saida_cc['secao_calculada'].tb_sec_nc_mm2 > dados_saida_corrente['secao_calculada'].tb_sec_nc_mm2): # caso onde a seção do curto é maior que todos
+        # caso onde a seção de CC é maior que todas as outras seções
+        if (dados_saida_corrente['num_cond'] == dados_saida_tensao['num_cond'] == dados_saida_cc['num_cond']): # dados_saida_cc['num_cond'] sempre será igual a 1
+            dados_final['criterio'] = criterio_curto_circuito
+            dados_final['secao_calculada'] = dados_saida_cc['secao_calculada']
+        else: # caso onde a seção do curto é maior mas o número de condutores é diferente de 1, nesse ponto pega o número de condutores maior.
+            dados_final['criterio'] = criterio_curto_circuito
+            dados_final['secao_calculada'] = dados_saida_cc['secao_calculada']
+            dados_final['num_cond'] = dados_saida_tensao['num_cond'] if dados_saida_tensao['num_cond'] > dados_saida_corrente['num_cond'] else dados_saida_corrente['num_cond']
+    elif (dados_saida_corrente['secao_calculada'].tb_sec_nc_mm2 == dados_saida_tensao['secao_calculada'].tb_sec_nc_mm2) and (dados_saida_corrente['secao_calculada'].tb_sec_nc_mm2 > dados_saida_cc['secao_calculada'].tb_sec_nc_mm2) : # III
+        # caso onde a seção de corrente é igual a da tensão mas a seção de corrente é maior que a de CC
+        if (dados_saida_tensao['num_cond'] == dados_saida_corrente['num_cond']):
+            dados_final['criterio'] = criterio_conducao_corrente
+            dados_final['secao_calculada'] = dados_saida_corrente['secao_calculada']
+            dados_final['num_cond'] = dados_saida_corrente['num_cond']
+        else:
+            dados_final['criterio'] = criterio_queda_tensao
+            dados_final['secao_calculada'] = dados_saida_corrente['secao_calculada']
+            dados_final['num_cond'] = dados_saida_tensao['num_cond']
+    else: # VIII
+        dados_final['secao_calculada'] = dados_saida_corrente['secao_calculada']
+        dados_final['criterio'] = criterio_conducao_corrente
+        dados_final['num_cond'] = dados_saida_tensao['num_cond']
+
+    return dados_final
 
 
 def calc_cabos_bt(rev_control=False, *args, **kwargs):
@@ -256,7 +407,12 @@ def calc_cabos_bt(rev_control=False, *args, **kwargs):
     id_sistema = kwargs['id_sistema']
     id_cabo = kwargs['id_cabo']
     id_conformacao = kwargs['id_conformacao']
-    comprimento = float(kwargs['comprimento'] or 0)
+
+    if kwargs['comprimento']:
+        comprimento = float(str(kwargs['comprimento']).replace(',', '.'))
+    else:
+        comprimento = 0
+    kwargs['comprimento'] = comprimento
     id_uni_multi = kwargs['id_uni_multi']
     id_temperatura = kwargs['id_temperatura']
     tensao = float(kwargs['tensao'])
@@ -285,8 +441,8 @@ def calc_cabos_bt(rev_control=False, *args, **kwargs):
         secao_maxima = maxima_secao_cabos
     numero_condutor = float(kwargs['numero_condutor'] or 0)
     harmonicos = float(kwargs['harmonico'] or 0) / 100
-    fator_potencia = float(kwargs['fator_potencia'] or 1)
-    fator_potencia_partida = float(kwargs['fator_potencia_partida'] or 1)
+    fator_potencia = abs(float(kwargs['fator_potencia'] or 1)) if abs(float(kwargs['fator_potencia'] or 1)) <= 1 else 1
+    fator_potencia_partida = abs(float(kwargs['fator_potencia_partida'] or 1)) if abs(float(kwargs['fator_potencia_partida'] or 1)) <= 1 else 1
     material_condutor = kwargs['material_condutor']
     disjuntor = kwargs['disjuntor']
     if not disjuntor:
@@ -594,19 +750,19 @@ def calc_cabos_bt(rev_control=False, *args, **kwargs):
                 'sec_neutro': secao_cabo_neutro,
                 'sec_terra': secao_cabo_terra
             }
-            ObjDadosEntrada = registra_dados_entrada_calc_cabos_bt(datas_entrada)
+            ObjDadosEntrada = registra_dados_entrada_calc_cabos_bt(datas_entrada, **kwargs)
             ObjDadosSaida = registra_dados_saida(ObjDadosEntrada, dados_saida)
             ObjCalc = None
             if not rev_control:
                 ObjProj = TbProjeto.objects.get(pk=datas_entrada['project'])
                 ObjCalc = register_calc_in_proj(ObjProj, ObjDadosSaida)
-            path_arq = fill_excel_calc_br(ObjDadosSaida, tem_motor, ObjCalc) if not rev_control else fill_excel_calc_br(
-                ObjDadosSaida, tem_motor, ObjCalc, rev_control, id_lig=datas_entrada['id_lig'])
+            path_arq = fill_excel_calc_br(ObjDadosSaida, tem_motor, ObjCalc, projeto=datas_entrada['project']) if not rev_control else fill_excel_calc_br(
+                ObjDadosSaida, tem_motor, ObjCalc, rev_control, id_lig=datas_entrada['id_lig'], projeto=datas_entrada['project'])
             ObjMemorialCalc = TbMemorialCalculo(tb_mem_calc_path_file=path_arq)
             ObjMemorialCalc.save()
             ObjDadosSaida.tb_calc_rs_id_memorial_calc = ObjMemorialCalc
             ObjDadosSaida.save()
-            data_return = ObjDadosSaida.pk if rev_control else ObjMemorialCalc.pk
+            data_return = ObjDadosSaida.pk if rev_control else ObjCalc.pk
             return {'data': data_return, 'status': True}
 
     return {'data': f'Calculo não foi feito critério: {criterio}', 'status': False}
@@ -780,10 +936,17 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
     projeto = '-'
     if ObjCalculo:
         projeto = ObjCalculo.tb_calculos_id_proj.tb_proj_nome
+    else:
+        if 'projeto' in kwargs.keys():
+            projeto = kwargs['projeto']
     if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_os:
         os_num = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_os
+        os_num = str(os_num).split(',')[0].split('.')[0]
+        os_num = try_convert_to_num(os_num)
     if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_area:
         area_num = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_area
+        area_num = str(area_num).split(',')[0].split('.')[0]
+        area_num = try_convert_to_num(area_num)
     formacao_cabo = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_tipo_cabo.tb_tcl_tipo
     metodo_ref = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_modo_inst.tb_modo_inst_bt_ref_multipol
     if formacao_cabo == tipo_unipolar:
@@ -867,7 +1030,7 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
     insert_values_in_cell_and_unit(ws, 'G', 21, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tensao, 'V')
     insert_values_in_cell_and_unit(ws, 'G', 22, float(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_fator_agrup))
     insert_values_in_cell_and_unit(ws, 'G', 23, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente, 'A')
-    insert_values_in_cell_and_unit(ws, 'G', 25, float(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_fp))
+    insert_values_in_cell_and_unit(ws, 'G', 25, float(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_fp or 1))
     insert_values_in_cell_and_unit(ws, 'G', 27, corrente_cc,
                                    'kA') if corrente_cc != nao_se_aplica else insert_values_in_cell_and_unit(ws, 'G',
                                                                                                              27,
@@ -885,11 +1048,11 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
     if tem_motor:
         insert_values_in_cell_and_unit(ws, 'G', 21, queda_tensao_partida, '%')
         insert_values_in_cell_and_unit(ws, 'G', 22, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tensao, 'V')
-        insert_values_in_cell_and_unit(ws, 'G', 23, float(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_fator_agrup))
+        insert_values_in_cell_and_unit(ws, 'G', 23, float(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_fator_agrup), ' ')
         insert_values_in_cell_and_unit(ws, 'G', 24, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente, 'A')
         insert_values_in_cell_and_unit(ws, 'G', 26, float(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_fp))
         insert_values_in_cell_and_unit(ws, 'G', 28, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_partida, 'A')
-        insert_values_in_cell_and_unit(ws, 'G', 29, ObjRegistroSaida.tb_calc_rs_fator_pot_circ_partida)
+        insert_values_in_cell_and_unit(ws, 'G', 29, ObjRegistroSaida.tb_calc_rs_fator_pot_circ_partida, ' ')
         insert_values_in_cell_and_unit(ws, 'G', 30, corrente_cc,
                                        'kA') if corrente_cc != nao_se_aplica else insert_values_in_cell_and_unit(ws,
                                                                                                                  'G',
@@ -900,7 +1063,7 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
             ws, 'G', 31, corrente_limitada)
         insert_values_in_cell_and_unit(ws, 'G', 32,
                                        ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_disj if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_disj else nao_se_aplica,
-                                       'A')
+                                       'A' if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_disj else ' ')
         insert_values_in_cell_and_unit(ws, 'G', 34, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tempo_disp_protecao,
                                        's') if not bool(
             ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_check_cc) else insert_values_in_cell_and_unit(ws, 'G', 34,
@@ -910,28 +1073,28 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
             insert_values_in_cell_and_unit(ws, 'G', 33, corrente_regulada, 'A')
         insert_values_in_cell_and_unit(ws, 'G', 38, secao_nominal_calc, 'mm²')
         insert_values_in_cell_and_unit(ws, 'G', 39, ObjRegistroSaida.tb_calc_rs_crit_dimen)
-        insert_values_in_cell_and_unit(ws, 'G', 40,
+        insert_values_in_cell_and_unit(ws, 'G', 40, metodo_ref)
+        insert_values_in_cell_and_unit(ws, 'G', 41,
                                        f"{int(ObjRegistroSaida.tb_calc_rs_numero_cond_calc)} x {str(ObjRegistroSaida.tb_calc_rs_capacidade_corrente).replace('.', ',')}",
                                        'A')
-        insert_values_in_cell_and_unit(ws, 'G', 41, float(ObjRegistroSaida.tb_calc_rs_fator_correcao_agrup))
-        insert_values_in_cell_and_unit(ws, 'G', 42, ObjRegistroSaida.tb_calc_rs_fator_correcao_temp)
-        insert_values_in_cell_and_unit(ws, 'G', 43, ObjRegistroSaida.tb_calc_rs_resistencia_ca_cond, 'Ω/km')
-        insert_values_in_cell_and_unit(ws, 'G', 44, ObjRegistroSaida.tb_calc_rs_reatancia, 'Ω/km')
-        insert_values_in_cell_and_unit(ws, 'G', 45, ObjRegistroSaida.tb_calc_rs_queda_tensao_efetiva, '%')
-        insert_values_in_cell_and_unit(ws, 'G', 46, ObjRegistroSaida.tb_calc_rs_queda_ten_partida, '%')
-        insert_values_in_cell_and_unit(ws, 'G', 48, ObjRegistroSaida.tb_calc_rs_diam_min, 'mm²') if not bool(
-            ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_check_cc) else insert_values_in_cell_and_unit(ws, 'G', 48,
+        insert_values_in_cell_and_unit(ws, 'G', 42, float(ObjRegistroSaida.tb_calc_rs_fator_correcao_agrup))
+        insert_values_in_cell_and_unit(ws, 'G', 43, ObjRegistroSaida.tb_calc_rs_fator_correcao_temp)
+        insert_values_in_cell_and_unit(ws, 'G', 44, ObjRegistroSaida.tb_calc_rs_resistencia_ca_cond, 'Ω/km')
+        insert_values_in_cell_and_unit(ws, 'G', 45, ObjRegistroSaida.tb_calc_rs_reatancia, 'Ω/km')
+        insert_values_in_cell_and_unit(ws, 'G', 46, ObjRegistroSaida.tb_calc_rs_queda_tensao_efetiva, '%')
+        insert_values_in_cell_and_unit(ws, 'G', 47, ObjRegistroSaida.tb_calc_rs_queda_ten_partida, '%')
+        insert_values_in_cell_and_unit(ws, 'G', 49, ObjRegistroSaida.tb_calc_rs_diam_min, 'mm²') if not bool(
+            ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_check_cc) else insert_values_in_cell_and_unit(ws, 'G', 49,
                                                                                                        nao_se_aplica)
-        insert_values_in_cell_and_unit(ws, 'G', 49,
-                                       sec_neutro) if sec_neutro == nao_se_aplica else insert_values_in_cell_and_unit(
-            ws, 'G', 49, sec_neutro, 'mm²')
         insert_values_in_cell_and_unit(ws, 'G', 50,
+                                       sec_neutro) if sec_neutro == nao_se_aplica else insert_values_in_cell_and_unit(
+            ws, 'G', 50, sec_neutro, 'mm²')
+        insert_values_in_cell_and_unit(ws, 'G', 51,
                                        sec_terra) if sec_terra == nao_se_aplica else insert_values_in_cell_and_unit(ws,
                                                                                                                     'G',
-                                                                                                                    50,
+                                                                                                                    51,
                                                                                                                     sec_terra,
                                                                                                                     'mm²')
-        insert_values_in_cell_and_unit(ws, 'G', 51, metodo_ref)
     else:
         insert_values_in_cell_and_unit(ws, 'G', 24, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_harmonico,
                                        '%') if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_harmonico else insert_values_in_cell_and_unit(
@@ -941,14 +1104,15 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
             insert_values_in_cell_and_unit(ws, 'G', 30, corrente_regulada, 'A')
         insert_values_in_cell_and_unit(ws, 'G', 35, secao_nominal_calc, 'mm²')
         insert_values_in_cell_and_unit(ws, 'G', 36, ObjRegistroSaida.tb_calc_rs_crit_dimen)
-        insert_values_in_cell_and_unit(ws, 'G', 37,
+        insert_values_in_cell_and_unit(ws, 'G', 37, metodo_ref)
+        insert_values_in_cell_and_unit(ws, 'G', 38,
                                        f"{int(ObjRegistroSaida.tb_calc_rs_numero_cond_calc)} x {str(ObjRegistroSaida.tb_calc_rs_capacidade_corrente).replace('.', ',')}",
                                        'A')
-        insert_values_in_cell_and_unit(ws, 'G', 38, ObjRegistroSaida.tb_calc_rs_fator_correcao_agrup)
-        insert_values_in_cell_and_unit(ws, 'G', 39, ObjRegistroSaida.tb_calc_rs_fator_correcao_temp)
-        insert_values_in_cell_and_unit(ws, 'G', 40, ObjRegistroSaida.tb_calc_rs_resistencia_ca_cond, 'Ω/km')
-        insert_values_in_cell_and_unit(ws, 'G', 41, ObjRegistroSaida.tb_calc_rs_reatancia, 'Ω/km')
-        insert_values_in_cell_and_unit(ws, 'G', 42, ObjRegistroSaida.tb_calc_rs_queda_tensao_efetiva, '%')
+        insert_values_in_cell_and_unit(ws, 'G', 39, ObjRegistroSaida.tb_calc_rs_fator_correcao_agrup)
+        insert_values_in_cell_and_unit(ws, 'G', 40, ObjRegistroSaida.tb_calc_rs_fator_correcao_temp)
+        insert_values_in_cell_and_unit(ws, 'G', 41, ObjRegistroSaida.tb_calc_rs_resistencia_ca_cond, 'Ω/km')
+        insert_values_in_cell_and_unit(ws, 'G', 42, ObjRegistroSaida.tb_calc_rs_reatancia, 'Ω/km')
+        insert_values_in_cell_and_unit(ws, 'G', 43, ObjRegistroSaida.tb_calc_rs_queda_tensao_efetiva, '%')
         insert_values_in_cell_and_unit(ws, 'G', 44, ObjRegistroSaida.tb_calc_rs_diam_min, 'mm²') if not bool(
             ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_check_cc) else insert_values_in_cell_and_unit(ws, 'G', 44,
                                                                                                        nao_se_aplica)
@@ -961,7 +1125,6 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
                                                                                                                     46,
                                                                                                                     sec_terra,
                                                                                                                     'mm²')
-        insert_values_in_cell_and_unit(ws, 'G', 47, metodo_ref)
     if bool(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_sobrecarga):
         list_warnings_baseboard.append('Não considerado criterio de sobrecarga')
     if bool(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_check_cc):
@@ -1002,15 +1165,13 @@ def fill_excel_calc_MT(ObjRegistroSaida: TbCalcCabosMtRegistroSaida, tem_motor=F
     area_num = '-'
     if ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_os:
         os_num = ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_os
+        os_num = str(os_num).split(',')[0].split('.')[0]
+        os_num = try_convert_to_num(os_num)
     if ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_area:
         area_num = ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_area
-    if ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind:
-        if ObjRegistroSaida.tb_calc_rs_mt_criterio_curto_blind > 6.0:
-            secao_blindagem = ObjRegistroSaida.tb_calc_rs_mt_criterio_curto_blind
-        else:
-            secao_blindagem = 6.0
-    else:
-        secao_blindagem = 6.0
+
+    secao_blindagem = ObjRegistroSaida.tb_calc_rs_mt_criterio_curto_blind
+
     formacao_cabo = discover_formacao_cabo_mt(
         ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tipo_cabo_uni_multi)
     if tem_motor:
@@ -1054,8 +1215,7 @@ def fill_excel_calc_MT(ObjRegistroSaida: TbCalcCabosMtRegistroSaida, tem_motor=F
     insert_values_in_cell_and_unit(ws, 'G', 17,
                                    ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_corrente_nominal, 'A')
     insert_values_in_cell_and_unit(ws, 'G', 18, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_fp_nominal)
-    insert_values_in_cell_and_unit(ws, 'G', 19,
-                                   ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_fator_terra_resis)
+    insert_values_in_cell_and_unit(ws, 'G', 19, "2,5", 'K.m/W')
     insert_values_in_cell_and_unit(ws, 'G', 20, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_comprimento,
                                    'm')
     insert_values_in_cell_and_unit(ws, 'G', 21,
@@ -1063,68 +1223,81 @@ def fill_excel_calc_MT(ObjRegistroSaida: TbCalcCabosMtRegistroSaida, tem_motor=F
                                    'kA')
     insert_values_in_cell_and_unit(ws, 'G', 22, 'PRENSADA')
     insert_values_in_cell_and_unit(ws, 'G', 23,
-                                   ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_fator_agrupamento)
+                                    ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_num_cond_fase) if ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_num_cond_fase else insert_values_in_cell_and_unit(
+                                    ws, 'G', 23, valor_automatico)
     insert_values_in_cell_and_unit(ws, 'G', 24,
-                                   ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_num_cond_fase) if ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_num_cond_fase else insert_values_in_cell_and_unit(
-        ws, 'G', 24, valor_automatico)
-    insert_values_in_cell_and_unit(ws, 'G', 25,
                                    ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_id_sec_nc_min.tb_sec_nc_mm2 if ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_id_sec_nc_min else valor_automatico)
-    insert_values_in_cell_and_unit(ws, 'G', 26, formacao_cabo)
-    insert_values_in_cell_and_unit(ws, 'G', 27, dist_cabos)
-    insert_values_in_cell_and_unit(ws, 'G', 28,
-                                   ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_fator_terra_dist)
+    insert_values_in_cell_and_unit(ws, 'G', 25, formacao_cabo)
+    insert_values_in_cell_and_unit(ws, 'G', 26, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_fator_terra_resis, ' ')
     if tem_motor:
-        insert_values_in_cell_and_unit(ws, 'G', 30,
+
+        insert_values_in_cell_and_unit(ws, 'G', 27,
                                        ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_corrente_partida, 'A')
-        insert_values_in_cell_and_unit(ws, 'G', 31,
+        insert_values_in_cell_and_unit(ws, 'G', 28,
                                        ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_fp_partida)
-        insert_values_in_cell_and_unit(ws, 'G', 32,
+        insert_values_in_cell_and_unit(ws, 'G', 29,
                                        ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_queda_tensao_partida,
                                        '%')
-        insert_values_in_cell_and_unit(ws, 'G', 33,
+        insert_values_in_cell_and_unit(ws, 'G', 30,
                                        ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tipo_partida)
-        insert_values_in_cell_and_unit(ws, 'G', 34, nao_se_aplica) if not bool(
-            ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind) else insert_values_in_cell_and_unit(
-            ws, 'G', 34, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_icc_terra, 'A')
-        insert_values_in_cell_and_unit(ws, 'G', 35, nao_se_aplica) if not bool(
-            ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind) else insert_values_in_cell_and_unit(
-            ws, 'G', 34, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tempo_icc_terra, 's')
-        insert_values_in_cell_and_unit(ws, 'G', 37,
+
+        # insert_values_in_cell_and_unit(ws, 'G', 31, nao_se_aplica) if not bool(
+        #     ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind) else insert_values_in_cell_and_unit(
+        #     ws, 'G', 31, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_icc_terra, 'A')
+        # insert_values_in_cell_and_unit(ws, 'G', 32, nao_se_aplica) if not bool(
+        #     ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind) else insert_values_in_cell_and_unit(
+        #     ws, 'G', 32, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tempo_icc_terra, 's')
+        insert_values_in_cell_and_unit(ws, 'G', 33,
                                        f'{ObjRegistroSaida.tb_calc_rs_mt_num_condutores} x {ObjRegistroSaida.tb_calc_rs_mt_sec_nom.tb_sec_nc_mm2}',
                                        'mm²')
-        insert_values_in_cell_and_unit(ws, 'G', 38, ObjRegistroSaida.tb_calc_rs_mt_criterio)
-        insert_values_in_cell_and_unit(ws, 'G', 39, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_ref)
-        insert_values_in_cell_and_unit(ws, 'G', 40,
+        insert_values_in_cell_and_unit(ws, 'G', 34, ObjRegistroSaida.tb_calc_rs_mt_criterio)
+        insert_values_in_cell_and_unit(ws, 'G', 35, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_ref)
+        insert_values_in_cell_and_unit(ws, 'G', 36,
                                        f"{ObjRegistroSaida.tb_calc_rs_mt_num_condutores} x {str(round(ObjRegistroSaida.tb_calc_rs_mt_corrente_calculada, 2)).replace('.', ',')}",
                                        'A')
-        insert_values_in_cell_and_unit(ws, 'G', 41,
-                                       ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_id_fat_cort_mt.tb_fat_cort_mt_fator)
-        insert_values_in_cell_and_unit(ws, 'G', 42, ObjRegistroSaida.tb_calc_rs_mt_resistencia, 'Ω/km')
-        insert_values_in_cell_and_unit(ws, 'G', 43, ObjRegistroSaida.tb_calc_rs_mt_reatancia, 'Ω/km')
-        insert_values_in_cell_and_unit(ws, 'G', 44, round(ObjRegistroSaida.tb_calc_rs_mt_queda_ten_nominal, 2), '%')
-        insert_values_in_cell_and_unit(ws, 'G', 45, round(ObjRegistroSaida.tb_calc_rs_mt_queda_ten_partida, 2), '%')
-        insert_values_in_cell_and_unit(ws, 'G', 46, secao_blindagem, 'mm²')
-    else:
-        insert_values_in_cell_and_unit(ws, 'G', 29, nao_se_aplica) if not bool(
-            ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind) else insert_values_in_cell_and_unit(
-            ws, 'G', 34, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_icc_terra, 'A')
-        insert_values_in_cell_and_unit(ws, 'G', 31, nao_se_aplica) if not bool(
-            ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind) else insert_values_in_cell_and_unit(
-            ws, 'G', 34, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tempo_icc_terra, 's')
-        insert_values_in_cell_and_unit(ws, 'G', 34,
-                                       f'{ObjRegistroSaida.tb_calc_rs_mt_num_condutores} x {ObjRegistroSaida.tb_calc_rs_mt_sec_nom.tb_sec_nc_mm2}',
-                                       'mm²')
-        insert_values_in_cell_and_unit(ws, 'G', 35, ObjRegistroSaida.tb_calc_rs_mt_criterio)
-        insert_values_in_cell_and_unit(ws, 'G', 36, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_ref)
+        # insert_values_in_cell_and_unit(ws, 'G', 38,
+        #                                ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_num_cond_fase) if ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_num_cond_fase else insert_values_in_cell_and_unit(
+        #     ws, 'G', 38, valor_automatico)
+
         insert_values_in_cell_and_unit(ws, 'G', 37,
-                                       f"{ObjRegistroSaida.tb_calc_rs_mt_num_condutores} x {str(round(ObjRegistroSaida.tb_calc_rs_mt_corrente_calculada, 2)).replace('.', ',')}",
-                                       'A')
+                                       ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_fator_agrupamento)
         insert_values_in_cell_and_unit(ws, 'G', 38,
                                        ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_id_fat_cort_mt.tb_fat_cort_mt_fator)
         insert_values_in_cell_and_unit(ws, 'G', 39, ObjRegistroSaida.tb_calc_rs_mt_resistencia, 'Ω/km')
         insert_values_in_cell_and_unit(ws, 'G', 40, ObjRegistroSaida.tb_calc_rs_mt_reatancia, 'Ω/km')
         insert_values_in_cell_and_unit(ws, 'G', 41, round(ObjRegistroSaida.tb_calc_rs_mt_queda_ten_nominal, 2), '%')
-        insert_values_in_cell_and_unit(ws, 'G', 42, secao_blindagem, 'mm²')
+        insert_values_in_cell_and_unit(ws, 'G', 42, round(ObjRegistroSaida.tb_calc_rs_mt_queda_ten_partida, 2), '%')
+        insert_values_in_cell_and_unit(ws, 'G', 43, '6,0', 'mm²')
+        insert_values_in_cell_and_unit(ws, 'G', 44, nao_se_aplica) if not bool(
+            ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind) else insert_values_in_cell_and_unit(
+            ws, 'G', 44, secao_blindagem, 'mm²')
+    else:
+
+        # insert_values_in_cell_and_unit(ws, 'G', 29, nao_se_aplica) if not bool(
+        #     ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind) else insert_values_in_cell_and_unit(
+        #     ws, 'G', 29, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_icc_terra, 'A')
+        # insert_values_in_cell_and_unit(ws, 'G', 30, nao_se_aplica) if not bool(
+        #     ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind) else insert_values_in_cell_and_unit(
+        #     ws, 'G', 30, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tempo_icc_terra, 's')
+        insert_values_in_cell_and_unit(ws, 'G', 29,
+                                       f'{ObjRegistroSaida.tb_calc_rs_mt_num_condutores} x {ObjRegistroSaida.tb_calc_rs_mt_sec_nom.tb_sec_nc_mm2}',
+                                       'mm²')
+        insert_values_in_cell_and_unit(ws, 'G', 30, ObjRegistroSaida.tb_calc_rs_mt_criterio)
+        insert_values_in_cell_and_unit(ws, 'G', 31, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_ref)
+        insert_values_in_cell_and_unit(ws, 'G', 32,
+                                       f"{ObjRegistroSaida.tb_calc_rs_mt_num_condutores} x {str(round(ObjRegistroSaida.tb_calc_rs_mt_corrente_calculada, 2)).replace('.', ',')}",
+                                       'A')
+        insert_values_in_cell_and_unit(ws, 'G', 33,
+                                       ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_fator_agrupamento)
+        insert_values_in_cell_and_unit(ws, 'G', 34,
+                                       ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_id_fat_cort_mt.tb_fat_cort_mt_fator)
+        insert_values_in_cell_and_unit(ws, 'G', 35, ObjRegistroSaida.tb_calc_rs_mt_resistencia, 'Ω/km')
+        insert_values_in_cell_and_unit(ws, 'G', 36, ObjRegistroSaida.tb_calc_rs_mt_reatancia, 'Ω/km')
+        insert_values_in_cell_and_unit(ws, 'G', 37, round(ObjRegistroSaida.tb_calc_rs_mt_queda_ten_nominal, 2), '%')
+        insert_values_in_cell_and_unit(ws, 'G', 38, '6,0', 'mm²')
+        insert_values_in_cell_and_unit(ws, 'G', 39, nao_se_aplica) if not bool(
+            ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind) else insert_values_in_cell_and_unit(
+            ws, 'G', 39, secao_blindagem, 'mm²')
     warning_in_baseboard_mt(ws, tem_motor, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind)
     if tem_motor:
         if rev_control:
@@ -1208,36 +1381,36 @@ def create_table_f_agrup_nbr(ObjMI: TbModoInstalacaoBt):
                                                       tb_f_agrup_id_num_cir__tb_num_circuitos_fim=None)
     value_9_a_20 = None
     if search_value_9_a_20:
-        value_9_a_20 = search_value_9_a_20[first_elemet_queryset].tb_f_agrup_value
+        value_9_a_20 = str(search_value_9_a_20[first_elemet_queryset].tb_f_agrup_value).replace('.', ',')
     table_f_agrup = {
-        '1': TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef, tb_f_agrup_id_num_cir__tb_num_circuitos_start=1,
-                                      tb_f_agrup_id_num_cir__tb_num_circuitos_fim=1).tb_f_agrup_value,
-        '2': TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef, tb_f_agrup_id_num_cir__tb_num_circuitos_start=2,
-                                      tb_f_agrup_id_num_cir__tb_num_circuitos_fim=2).tb_f_agrup_value,
-        '3': TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef, tb_f_agrup_id_num_cir__tb_num_circuitos_start=3,
-                                      tb_f_agrup_id_num_cir__tb_num_circuitos_fim=3).tb_f_agrup_value,
-        '4': TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef, tb_f_agrup_id_num_cir__tb_num_circuitos_start=4,
-                                      tb_f_agrup_id_num_cir__tb_num_circuitos_fim=4).tb_f_agrup_value,
-        '5': TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef, tb_f_agrup_id_num_cir__tb_num_circuitos_start=5,
-                                      tb_f_agrup_id_num_cir__tb_num_circuitos_fim=5).tb_f_agrup_value,
-        '6': TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef, tb_f_agrup_id_num_cir__tb_num_circuitos_start=6,
-                                      tb_f_agrup_id_num_cir__tb_num_circuitos_fim=6).tb_f_agrup_value,
-        '7': TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef, tb_f_agrup_id_num_cir__tb_num_circuitos_start=7,
-                                      tb_f_agrup_id_num_cir__tb_num_circuitos_fim=7).tb_f_agrup_value,
-        '8': TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef, tb_f_agrup_id_num_cir__tb_num_circuitos_start=8,
-                                      tb_f_agrup_id_num_cir__tb_num_circuitos_fim=8).tb_f_agrup_value,
-        '9/11': value_9_a_20 if value_9_a_20 else TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef,
+        '1': str(TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef, tb_f_agrup_id_num_cir__tb_num_circuitos_start=1,
+                                      tb_f_agrup_id_num_cir__tb_num_circuitos_fim=1).tb_f_agrup_value).replace('.', ','),
+        '2': str(TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef, tb_f_agrup_id_num_cir__tb_num_circuitos_start=2,
+                                      tb_f_agrup_id_num_cir__tb_num_circuitos_fim=2).tb_f_agrup_value).replace('.', ','),
+        '3': str(TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef, tb_f_agrup_id_num_cir__tb_num_circuitos_start=3,
+                                      tb_f_agrup_id_num_cir__tb_num_circuitos_fim=3).tb_f_agrup_value).replace('.', ','),
+        '4': str(TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef, tb_f_agrup_id_num_cir__tb_num_circuitos_start=4,
+                                      tb_f_agrup_id_num_cir__tb_num_circuitos_fim=4).tb_f_agrup_value).replace('.', ','),
+        '5': str(TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef, tb_f_agrup_id_num_cir__tb_num_circuitos_start=5,
+                                      tb_f_agrup_id_num_cir__tb_num_circuitos_fim=5).tb_f_agrup_value).replace('.', ','),
+        '6': str(TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef, tb_f_agrup_id_num_cir__tb_num_circuitos_start=6,
+                                      tb_f_agrup_id_num_cir__tb_num_circuitos_fim=6).tb_f_agrup_value).replace('.', ','),
+        '7': str(TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef, tb_f_agrup_id_num_cir__tb_num_circuitos_start=7,
+                                      tb_f_agrup_id_num_cir__tb_num_circuitos_fim=7).tb_f_agrup_value).replace('.', ','),
+        '8': str(TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef, tb_f_agrup_id_num_cir__tb_num_circuitos_start=8,
+                                      tb_f_agrup_id_num_cir__tb_num_circuitos_fim=8).tb_f_agrup_value).replace('.', ','),
+        '9/11': value_9_a_20 if value_9_a_20 else str(TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef,
                                                                            tb_f_agrup_id_num_cir__tb_num_circuitos_start=9,
-                                                                           tb_f_agrup_id_num_cir__tb_num_circuitos_fim=11).tb_f_agrup_value,
-        '12/15': value_9_a_20 if value_9_a_20 else TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef,
+                                                                           tb_f_agrup_id_num_cir__tb_num_circuitos_fim=11).tb_f_agrup_value).replace('.', ','),
+        '12/15': value_9_a_20 if value_9_a_20 else str(TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef,
                                                                             tb_f_agrup_id_num_cir__tb_num_circuitos_start=12,
-                                                                            tb_f_agrup_id_num_cir__tb_num_circuitos_fim=15).tb_f_agrup_value,
-        '16/19': value_9_a_20 if value_9_a_20 else TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef,
+                                                                            tb_f_agrup_id_num_cir__tb_num_circuitos_fim=15).tb_f_agrup_value).replace('.', ','),
+        '16/19': value_9_a_20 if value_9_a_20 else str(TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef,
                                                                             tb_f_agrup_id_num_cir__tb_num_circuitos_start=16,
-                                                                            tb_f_agrup_id_num_cir__tb_num_circuitos_fim=19).tb_f_agrup_value,
-        '20': value_9_a_20 if value_9_a_20 else TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef,
+                                                                            tb_f_agrup_id_num_cir__tb_num_circuitos_fim=19).tb_f_agrup_value).replace('.', ','),
+        '20': value_9_a_20 if value_9_a_20 else str(TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef,
                                                                          tb_f_agrup_id_num_cir__tb_num_circuitos_start=20,
-                                                                         tb_f_agrup_id_num_cir__tb_num_circuitos_fim=None).tb_f_agrup_value,
+                                                                         tb_f_agrup_id_num_cir__tb_num_circuitos_fim=None).tb_f_agrup_value).replace('.', ','),
         'ref_num': ObjRef.tb_f_agrup_ref_num,
         'desc': ObjRef.tb_f_agrup_ref_desc
     }
@@ -1255,7 +1428,7 @@ def convert_str_empty_for_none(value):
     return value
 
 
-def registra_dados_entrada_calc_cabos_bt(datas_calc):
+def registra_dados_entrada_calc_cabos_bt(datas_calc, **kwargs):
     """
     Registra todos os dados de entrada de calculos bt
     param id_person: Id da pessoa que fez o calculo
@@ -1281,6 +1454,7 @@ def registra_dados_entrada_calc_cabos_bt(datas_calc):
         ObjSecaoMin = TbSecaoNominalCabos.objects.get(pk=datas_calc['secao_minima'])
     if not (datas_calc['secao_maxima'] == '0' or datas_calc['secao_maxima'] == None or datas_calc['secao_maxima'] == 0):
         ObjSecaoMax = TbSecaoNominalCabos.objects.get(pk=datas_calc['secao_maxima'])
+
     registro_dados_entrada = TbCalcCabosRegistroEntrada(tb_calc_re_os=datas_calc['os'],
                                                         tb_calc_re_area=datas_calc['area'],
                                                         tb_calc_re_id_modo_inst=ObjManeiraInstalar,
@@ -1330,6 +1504,10 @@ def registra_dados_entrada_calc_cabos_bt(datas_calc):
                                                         if datas_calc['checkbox_tempo_livre'] else None,
                                                         tb_calc_re_sobrecarga=datas_calc['checkbox_sobrecarga'],
                                                         tb_calc_re_check_cc=datas_calc['checkbox_cc'])
+    if 'calc_selected' in kwargs and 'method' in kwargs:
+        if kwargs['method'] == 'update':
+            ObjCalc = TbCalculos.objects.get(pk=kwargs['calc_selected'])
+            registro_dados_entrada.pk = ObjCalc.tb_calculos_id_rs.tb_calc_rs_id_re.tb_calc_re_id
     registro_dados_entrada.save()
     return registro_dados_entrada
 
@@ -1349,7 +1527,14 @@ def registra_dados_saida(ObjDadosEntrada: TbCalcCabosRegistroEntrada, datas_said
         datas_saida['sec_terra'] = None
     if datas_saida['sec_neutro'] == nao_se_aplica:
         datas_saida['sec_neutro'] = None
-    ObjDadosSaida = TbCalcCabosRegistroSaida(tb_calc_rs_id_re=ObjDadosEntrada,
+    id_saida = TbCalcCabosRegistroSaida.objects.filter(tb_calc_rs_id_re=ObjDadosEntrada)
+    if id_saida.exists():
+        id_saida = id_saida[first_element_queryset]
+        id_saida = id_saida.pk
+    else:
+        id_saida = None
+    ObjDadosSaida = TbCalcCabosRegistroSaida(pk=id_saida,
+                                             tb_calc_rs_id_re=ObjDadosEntrada,
                                              tb_calc_rs_sec_nom_cond=datas_saida['sec_nom_cond'],
                                              tb_calc_rs_sec_min_cond=datas_saida['sec_min_cond'],
                                              tb_calc_rs_sobrecarga=datas_saida['sobrecarga'],
@@ -1385,7 +1570,7 @@ def boleano_pra_sim_ou_nao(value_boolean):
     return sim_nao
 
 
-def new_proj_project_control(name_proj):
+def new_proj_project_control(name_proj, checkbox_config, cols_use_bt, cols_use_mt):
     """
     Pequena função para criação de um novo projeto em ProjectControlCalcCabos
     param name_proj: nome do projeto que está querendo criar
@@ -1399,8 +1584,68 @@ def new_proj_project_control(name_proj):
         ObjNewProj = TbProjeto(tb_proj_nome=name_proj, tb_proj_status='ATIVO', tb_proj_ocultar='NÃO',
                                tb_proj_data_criacao=datetime.utcnow() - relativedelta(hours=3))
         ObjNewProj.save()
+        configure_export_resumo_proj('BT', cols_use_bt, ObjNewProj.pk, checkbox_config)
+        configure_export_resumo_proj('MT', cols_use_mt, ObjNewProj.pk, checkbox_config)
         msg_return = f'Projeto {name_proj} criado!!'
     return {'Obj': ObjNewProj, 'msg': msg_return}
+
+def configure_export_resumo_proj(nivel_tensao, cols_selected, id_proj, last_checkbox):
+    """
+    Registra as colunas que irão ser utilizadas na exportação dos calculos
+    @param nivel_tensao: Nivel da tensao Bt ou Mt
+    @type nivel_tensao: str
+    @param cols_selected: Lista com as colunas que vão ser utilizadas na exportação
+    @type cols_selected: list
+    @param id_proj: id do projeto selecionado
+    @type id_proj: int
+    @return: None
+    @rtype: None
+    """
+    ObjProj = TbProjeto.objects.get(pk=id_proj)
+    ObjConfigExport = return_tb_config_export_resumo_bt(ObjProj) if nivel_tensao == 'BT' else return_tb_config_export_resumo_mt(ObjProj)
+    dict_map = map_fields_with_desc_export_bt if nivel_tensao == 'BT' else map_fields_with_desc_export_mt
+    for desc in dict_map:
+        field_value = 1 if desc in cols_selected else 0
+        ObjConfigExport.__dict__[dict_map[desc]] = field_value
+    if nivel_tensao == 'BT':
+        ObjConfigExport.tb_ce_resumo_checkbox = last_checkbox if last_checkbox != '' else None
+    else:
+        ObjConfigExport.tb_ce_resumo_mt_checkbox = last_checkbox if last_checkbox != '' else None
+    ObjConfigExport.save()
+
+
+def return_tb_config_export_resumo_bt(ObjProj: TbProjeto):
+    """
+    Entrega o objeto de TbConfigExportResumoBt
+    @param ObjProj: objeto do projeto que vai ser feita a configuração
+    @type ObjProj: object
+    @return: objeto de TbConfigExportResumoBt
+    @rtype: object
+    """
+    search_obj = TbConfigExportResumoBt.objects.filter(tb_ce_resumo_id_proj=ObjProj)
+    if search_obj:
+        ObjConfigExportResumoBt = search_obj[first_elemet_queryset]
+    else:
+        ObjConfigExportResumoBt = TbConfigExportResumoBt(tb_ce_resumo_id_proj=ObjProj)
+    ObjConfigExportResumoBt.save()
+    return ObjConfigExportResumoBt
+
+
+def return_tb_config_export_resumo_mt(ObjProj: TbProjeto):
+    """
+    Entrega o objeto de TbConfigExportResumoMt
+    @param ObjProj: objeto do projeto que vai ser feita a configuração
+    @type ObjProj: object
+    @return: objeto de TbConfigExportResumoMt
+    @rtype: object
+    """
+    search_obj = TbConfigExportResumoMt.objects.filter(tb_ce_resumo_mt_id_proj=ObjProj)
+    if search_obj:
+        ObjConfigExportResumoMt = search_obj[first_elemet_queryset]
+    else:
+        ObjConfigExportResumoMt = TbConfigExportResumoMt(tb_ce_resumo_mt_id_proj=ObjProj)
+    ObjConfigExportResumoMt.save()
+    return ObjConfigExportResumoMt
 
 
 def copy_content_proj_project_control(ObjProjCopy: TbProjeto, ObjProjPaste: TbProjeto):
@@ -1455,15 +1700,9 @@ def register_calc_in_proj(ObjProj: TbProjeto, ObjRs: TbCalcCabosRegistroSaida):
     param ObjRs: Objeto de TbCalcCabosRegistroSaida (registros de saida do calculo feito)
     return ObjCalc: Objeto de TbCalculos
     """
-    search_circuit_exists_in_proj = TbCalculos.objects.filter(tb_calculos_id_proj=ObjProj,
-                                                              tb_calculos_id_rs__tb_calc_rs_id_re__tb_calc_re_circuito=
-                                                              ObjRs.tb_calc_rs_id_re.tb_calc_re_circuito)
-    if search_circuit_exists_in_proj:
-        ObjCalc = search_circuit_exists_in_proj[first_elemet_queryset]
-        ObjCalc.tb_calculos_id_rs = ObjRs
-    else:
-        ObjCalc = TbCalculos(tb_calculos_id_rs=ObjRs, tb_calculos_id_proj=ObjProj)
-    ObjCalc.save()
+
+    ObjCalc = TbCalculos.objects.update_or_create(tb_calculos_id_rs=ObjRs, tb_calculos_id_proj=ObjProj)
+    ObjCalc = ObjCalc[first_element]
     return ObjCalc
 
 
@@ -1611,6 +1850,7 @@ def registra_dados_saida_mt(ObjDadosEntrada: TbCalcCabosMtRegistroEntrada, datas
                                                tb_calc_rs_mt_criterio=datas_calc['criterio'],
                                                tb_calc_rs_mt_resistencia=datas_calc['resistencia'],
                                                tb_calc_rs_mt_reatancia=datas_calc['reatancia'],
+                                               tb_calc_rs_mt_bool_secao_blind=datas_calc['check_blind'],
                                                tb_calc_rs_mt_criterio_curto=datas_calc['secao_crit_curto'],
                                                tb_calc_rs_mt_criterio_curto_blind=round(
                                                    float(datas_calc['secao_crit_curto_blind']), 2))
@@ -1618,7 +1858,7 @@ def registra_dados_saida_mt(ObjDadosEntrada: TbCalcCabosMtRegistroEntrada, datas
     return ObjDadosSaida
 
 
-def register_calc_mt_in_proj(ObjProj: TbProjeto, ObjRs: TbCalcCabosMtRegistroSaida):
+def register_calc_mt_in_proj(ObjProj: TbProjeto, ObjRs: TbCalcCabosMtRegistroSaida, id_calc, method):
     """
     Registra um calculo dentro do projeto
     @param ObjProj: Projeto selecionado pelo usuario
@@ -1628,16 +1868,21 @@ def register_calc_mt_in_proj(ObjProj: TbProjeto, ObjRs: TbCalcCabosMtRegistroSai
     @return: Objeto de calculo
     @rtype: object
     """
-    search_circuit_exists_in_proj = TbCalculosMt.objects.filter(tb_calculos_mt_id_proj=ObjProj,
-                                                                tb_calculos_mt_id_rs_mt__tb_calc_rs_mt_id_calc_re_mt__tb_calc_re_mt_circuito=
-                                                                ObjRs.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_circuito)
-    if search_circuit_exists_in_proj:
-        ObjCalcMt = search_circuit_exists_in_proj[first_elemet_queryset]
+    if method == 'update':
+        ObjCalcMt = TbCalculosMt.objects.get(pk=id_calc)
         ObjCalcMt.tb_calculos_mt_id_rs_mt = ObjRs
     else:
-        ObjCalcMt = TbCalculosMt(tb_calculos_mt_id_rs_mt=ObjRs, tb_calculos_mt_id_proj=ObjProj)
+        search_circuit_exists_in_proj = TbCalculosMt.objects.filter(tb_calculos_mt_id_proj=ObjProj,
+                                                                    tb_calculos_mt_id_rs_mt__tb_calc_rs_mt_id_calc_re_mt__tb_calc_re_mt_circuito=
+                                                                    ObjRs.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_circuito)
+        if search_circuit_exists_in_proj:
+            ObjCalcMt = search_circuit_exists_in_proj[first_elemet_queryset]
+            ObjCalcMt.tb_calculos_mt_id_rs_mt = ObjRs
+        else:
+            ObjCalcMt = TbCalculosMt(tb_calculos_mt_id_rs_mt=ObjRs, tb_calculos_mt_id_proj=ObjProj)
     ObjCalcMt.save()
     return ObjCalcMt
+
 
 
 def create_dict_front_calc_exists_in_mt(ObjDadosEntrada: TbCalcCabosMtRegistroEntrada):
@@ -1707,8 +1952,17 @@ def insert_values_in_cell_and_unit(sheet_excel, letter_col, line_number, value, 
     @rtype: None
     """
     try:
-        test_convert = float(value)
-        value_in_cell = str(test_convert).replace('.', ',')
+        if isinstance(value, float):
+            # Trata valor float
+            value_in_cell = str(value).replace('.', ',')
+        elif isinstance(value, int):
+            # Trata valor int
+            value_in_cell = int(value)
+        elif isinstance(value, str):
+            # Trata valor string
+            value_in_cell = value
+        else:
+            value_in_cell = 0
     except ValueError:
         value_in_cell = value
     sheet_excel[f'{letter_col}{str(line_number)}'] = value_in_cell
@@ -1717,9 +1971,9 @@ def insert_values_in_cell_and_unit(sheet_excel, letter_col, line_number, value, 
 
 
 def warning_in_baseboard_mt(sheet_excel, motor, blind_checked):
-    line_start = 44
+    line_start = 42
     if motor:
-        line_start = 48
+        line_start = 47
     sheet_excel[f'B{line_start}'].font = openpyxl.styles.Font(bold=True)
     # sheet_excel[f'B{line_start}'].alignment = openpyxl.styles.Alignment(wrapText=True)
     if blind_checked:
@@ -1802,7 +2056,7 @@ def convert_excel_file_to_pdf(self, list_files, projeto, capa, nivel_tensao, deb
             name_file = file.split('\\')[-1].split('.xlsx')[0]  # pega somente o nome do arquivo, sem a extensão
             sheets = excel.Workbooks.Open(file)
             work_sheets = sheets.Worksheets[1]
-            work_sheets.PageSetup.PaperSize = 8  # seta tamanho A3 para folha, com base em: https://learn.microsoft.com/pt-br/windows/win32/intl/paper-sizes?redirectedfrom=MSDN
+            work_sheets.PageSetup.PaperSize = DMPAPER_A4  # seta tamanho A3 para folha, com base em: https://learn.microsoft.com/pt-br/windows/win32/intl/paper-sizes?redirectedfrom=MSDN
 
             # Exporta arquivo para PDF e salva na pasta temporária
             work_sheets.ExportAsFixedFormat(0, ('\\').join(capa.split('\\')[:-1]) + '\\' + name_file + r'.pdf')
@@ -1881,13 +2135,15 @@ def plan_register_cables_pricing(self, file, person, debug=False):
     Esta função percorre o modelo Excel de precificações
     e cadastra os valores conforme a validação do preenchimento
     """
+    txt_tmp_path = os.path.join(create_path(), 'errors_precificacao_cabos.txt')
+    txt_of_errors = open(txt_tmp_path, 'w+')
     try:
         document = pandas.read_excel(file, header=4).dropna(axis=1, how='all')
     except:
         return {'status': 'erro', 'message': 'Não foi possível abrir o arquivo, pois esta diferente do padrão!'}
     default_columns = ['Seção nominal - mm²', 'Tipo do Cabo',
                        'Classe de isolamento', 'Material do Condutor',
-                       'Tipo de isolação_temperatura', 'Custo por metro (R$)']
+                       'Tipo de isolação temperatura', 'Custo por metro (R$)']
 
     if list(document.columns)[:len(default_columns)] != default_columns:
         return {'status': 'erro', 'message': 'O Cabeçalho do arquivo que você enviou não está conforme o padrão!'}
@@ -1923,52 +2179,62 @@ def plan_register_cables_pricing(self, file, person, debug=False):
                                             else np.nan for i in document['min_classe_isolamento_mt']]
         document['classe_isolamento'] = document['classe_isolamento_bt'].fillna(document['classe_isolamento_mt'])
     except:
-        return {'status': 'erro', 'message': 'A classe de isolação contém erros '
-                                             'verifique o preenchimento ortográfico da planilha e tente novamente!'}
+        txt_of_errors.write('A classe de isolação contém erros verifique o preenchimento ortográfico da planilha e tente novamente!')
+        txt_of_errors.write("\n\n ******************************************************* \n\n")
+        txt_of_errors.close()
+        return txt_tmp_path
     document['material_condutor'] = [str(i).upper() if str(i).upper() in mat_condutor else np.nan for i in
                                      document['Material do Condutor']]
     document['tipo_isol_temperatura'] = [i if i in list_tipo_isol_temp else np.nan
-                                         for i in document['Tipo de isolação_temperatura']]
+                                         for i in document['Tipo de isolação temperatura']]
     document.rename(columns={'Custo por metro (R$)': 'inputPrice'}, inplace=True)
 
     document_selected = document[['secao_cabo', 'tipo_cabo', 'classe_isolamento',
                                   'material_condutor', 'tipo_isol_temperatura', 'inputPrice']]
 
+    str_list = ''
     if document['secao_cabo'].isnull().any():
         nan_rows = document[document['secao_cabo'].isnull()]
         name_unique = [i.replace(',', '.') for i in nan_rows['secao_cabo_string'].unique()]
         str_list = 'Seção do cabo ' + ', '.join(name_unique)
         str_list += ' não encontrado, verifique a ortografia!'
-        return {'status': 'erro', 'message': str_list}
+        txt_of_errors.write(str_list)
+        txt_of_errors.write("\n\n ******************************************************* \n\n")
 
     if document_selected['tipo_cabo'].isnull().any():
         nan_rows = document_selected[document_selected['tipo_cabo'].isnull()]
         name_unique = [i.replace(',', '.') for i in nan_rows['secao_cabo'].unique()]
         str_list = 'Tipo do cabo para seção ' + ', '.join(name_unique)
         str_list += ' não encontrado, verifique a ortografia!'
-        return {'status': 'erro', 'message': str_list}
+        txt_of_errors.write(str_list)
+        txt_of_errors.write("\n\n ******************************************************* \n\n")
 
     if document_selected['material_condutor'].isnull().any():
         nan_rows = document_selected[document_selected['material_condutor'].isnull()]
         name_unique = [i.replace(',', '.') for i in nan_rows['secao_cabo'].unique()]
         str_list = 'Material do condutor para seção ' + ', '.join(name_unique)
         str_list += ' não encontrado, verifique a ortografia!'
-        return {'status': 'erro', 'message': str_list}
+        txt_of_errors.write(str_list)
+        txt_of_errors.write("\n\n ******************************************************* \n\n")
 
     if document_selected['tipo_isol_temperatura'].isnull().any():
         nan_rows = document_selected[document_selected['tipo_isol_temperatura'].isnull()]
         name_unique = [i.replace(',', '.') for i in nan_rows['secao_cabo'].unique()]
         str_list = 'Tipo de isolação/temperatura para seção ' + ', '.join(name_unique)
         str_list += ' não encontrado, verifique a ortografia!'
-        return {'status': 'erro', 'message': str_list}
+        txt_of_errors.write(str_list)
+        txt_of_errors.write("\n\n ******************************************************* \n\n")
 
     for index, row in document_selected.iterrows():
         register_cables_pricing(row.to_dict(), person)
 
         if not debug:
             progress.set_progress(2, 3, 'Salvando cadastros - ' + str(index) + ' de ' + str(len(document_selected.index)))
-
-    return {'status': 'success', 'message': 'Planilha cadastrada com sucesso!'}
+    txt_of_errors.close()
+    if not str_list:
+        return {'status': 'success', 'message': 'Planilha cadastrada com sucesso!'}
+    else:
+        return txt_tmp_path
 
 
 @shared_task(bind=True, name='calc_cabos.utils.download_planilha_excel')
@@ -1985,7 +2251,7 @@ def download_planilha_excel(self, debug=False):
                  for i in TbTipoCabosBt.objects.all()},
               **{i.pk: str(i.tb_ten_imt_tensao_min / 1000) + '/' + str(i.tb_ten_imt_tensao_max / 1000) + ' kV'
                  for i in TbTensaoIsolMt.objects.all()}}
-    df_prices_mt = pandas.DataFrame([(float(k.tb_sec_nc_mm2.replace(',', '.')),
+    df_prices_mt = pandas.DataFrame([(float(str(k.tb_sec_nc_mm2).replace(',', '.')),
                                       i.tb_calc_cabos_price_tipo_cabo,
                                       tensao_isol,
                                       i.tb_calc_cabos_price_mat_cond,
@@ -1993,12 +2259,11 @@ def download_planilha_excel(self, debug=False):
                                       i.tb_calc_cabos_price_custo_metro)
                                      for i in TbCalcCabosPrice.objects.all().order_by('tb_calc_cabos_price_secao',
                                                                                       '-tb_calc_cabos_price_rev')
-                                     for k in TbSecaoNominalCabos.objects.filter(tb_sec_id=i.tb_calc_cabos_price_secao)
+                                     for k in TbSecaoNominalCabos.objects.filter(tb_sec_nc_id=int(i.tb_calc_cabos_price_secao))
                                      for key, tensao_isol in tensao.items() if key == i.tb_calc_cabos_price_cl_isol])
-
     all_prices = df_prices_mt.drop_duplicates(subset=[0, 1, 2, 3, 4], keep='first')
     df_sorted = all_prices.sort_values(by=[0], ascending=True).reset_index(drop=True)
-    path_template = 'C:\\A1fer\\htdocs\\a1ferramentas\\weba1\\templates\\eletrica\\Template Precificação.xlsx'
+    path_template = 'C:\\A1Fer\\htdocs\\a1ferramentas\\templates\\eletrica\\Template Precificação.xlsx'
     tmp = create_path()  # cria pasta temporaria
 
     if not debug:
@@ -2029,3 +2294,103 @@ def download_planilha_excel(self, debug=False):
     workbook.close()
 
     return tmp + r'\lista de precos.xlsx'
+
+
+@shared_task(bind=True, name='calc_cabos.utils.gera_zip_excel')
+def gera_book_excel(self, id_proj, bt, debug=False):
+    """
+    Função gera um book Excel com todos os cálculos do projeto selecionado.
+
+    id_proj: id do projeto recebido do front
+    bt: True para BT e False para MT
+
+    """
+    tmp = create_path()
+    ObjProj = TbProjeto.objects.get(pk=id_proj)
+    if bt == 'false':
+        lista_id_calculos = TbCalculosMt.objects.filter(tb_calculos_mt_id_proj=ObjProj)
+    else:
+        lista_id_calculos = TbCalculos.objects.filter(tb_calculos_id_proj=ObjProj)
+    lista_erro = []
+    horario = str(datetime.now())
+    data, hora = horario.split('.')
+    data_arrumada = data[:11]
+    client.Dispatch("Excel.Application", pythoncom.CoInitialize())
+    app = xw.App(visible=False)
+    book_excel = app.books[0]
+    # print("Passou book excel")
+    nome_arquivo = ''
+    if not debug:
+        progress = ProgressRecorder(gera_book_excel)
+        progress.set_progress(1, 3, 'Iniciando Criação de Books Excel')
+
+    for index, calculo in enumerate(lista_id_calculos):
+        if not debug:
+            progress.set_progress(2 + (index/len(lista_id_calculos)), 3, f'Percorrendo: {index} de {len(lista_id_calculos)}\nAguarde...')
+
+        if bt == 'true':
+            #  Banco de BT
+            nome_proj = calculo.tb_calculos_id_proj.tb_proj_nome  # Pega o nome do projeto para renomear o arquivo .txt com os erros
+            nome_circuito = calculo.tb_calculos_id_rs.tb_calc_rs_id_re.tb_calc_re_circuito  # Pega o nome do circuito para renomear a aba da planilha no Excel
+            nome_arquivo = tmp + '\\' + nome_proj + ' ' + data_arrumada + "-ERRO.txt"
+            registro_saida = TbCalcCabosRegistroSaida.objects.get(tb_calc_rs_id_memorial_calc=calculo.tb_calculos_id_rs.tb_calc_rs_id_memorial_calc.tb_mem_calc_id)
+            memorial_path = TbMemorialCalculo.objects.get(tb_mem_calc_id=registro_saida.tb_calc_rs_id_memorial_calc_id).tb_mem_calc_path_file
+        # Banco de MT
+        else:
+            nome_proj = calculo.tb_calculos_mt_id_proj.tb_proj_nome  # Pega o nome do projeto para renomear o arquivo .txt com os erros
+            nome_circuito = calculo.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_circuito  # Pega o nome do circuito para renomear a aba da planilha no Excel
+            nome_arquivo = tmp + '\\' + nome_proj + ' ' + data_arrumada + "-ERRO.txt"
+            registro_saida = TbCalcCabosMtRegistroSaida.objects.get(tb_calc_rs_mt_id_memorial=calculo.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_memorial.tb_mem_calc_id)
+            memorial_path = TbMemorialCalculo.objects.get(tb_mem_calc_id=registro_saida.tb_calc_rs_mt_id_memorial.tb_mem_calc_id).tb_mem_calc_path_file
+        try:
+            # Abre o arquivo de origem
+            with xw.books.open(memorial_path) as memorial:
+                memorial.sheets.active.name = nome_circuito
+
+                # Adiciona uma nova planilha e define o nome
+                planilha_destino = book_excel.sheets[0]
+
+                # Copia a planilha de origem para a planilha de destino
+                memorial.sheets[str(nome_circuito)].api.Copy(Before=planilha_destino.api)
+
+                # Salva o arquivo de destino
+                memorial.save()
+
+        except Exception as e:
+            texto = f"\nO seguinte erro ocorreu no arquivo {memorial_path}: {str(e)} "
+            lista_erro.append(texto)
+            pass
+    for erro in lista_erro:
+        with open(nome_arquivo, "a") as arquivo:
+            arquivo.write(erro)
+    if not debug:
+        progress = ProgressRecorder(gera_book_excel)
+        progress.set_progress(3, 3, 'Salvando arquivo...')
+
+    try:
+        # Deleta a planilha em branco
+        sheet = book_excel.sheets["Planilha1"]
+        sheet.delete()
+
+        # Salva o arquivo na pasta temporária e após fecha a aplicação
+        book_excel.save(tmp + r'\bookExcel.xlsx')
+        book_excel.close()
+        app.kill()
+    except Exception as e:
+        print(e)
+        app.kill()
+    zip_file = zip_path(tmp)
+    return zip_file
+
+
+def try_convert_to_num(number):
+    """
+    Função para tentar converter para número
+    :param number: str()
+    :return: int() or str()
+    """
+    try:
+        number = int(number)
+    except ValueError:
+        number = number
+    return number

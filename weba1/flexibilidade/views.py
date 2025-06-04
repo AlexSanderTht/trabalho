@@ -31,7 +31,7 @@ from datetime import datetime
 import os
 from os import path as ospath
 from weba1.settings import host_intra, password_intra, user_intra
-from a1hub.utils import copy_arq, get_tool_access
+from a1hub.utils import copy_arq, get_tool_access, save_task_user_id
 from django.core.serializers.json import DjangoJSONEncoder
 from .CadastrarSistemas import *
 from .ExportarRelatorios import *
@@ -52,7 +52,17 @@ class A1FlexVao(View):  # Item 02 - Proposta 01 de flexibilidade
         acesso = requests.session['user_info']['A1FlexVao']
 
         if acesso:
-            intern_context = {'list_diameter': A1Vao.lista_nps, 'list_sch': A1Vao.lista_sch,
+            # Criação da lista de nps
+            list_nps = lista_nps()
+            list_nps.append("Usuário")
+
+            # Criação da lista de SCH
+            dados_sch = lista_norma_tubo_schs()
+            list_sch = dados_sch['ASME B36.19']
+            list_sch.extend(dados_sch['ASME B36.10'])
+            list_sch_updated = [value for value in list_sch if value != "Sugestão da ferramenta" if "mm" not in value]
+            list_sch_updated.append("Usuário")
+            intern_context = {'list_diameter': list_nps, 'list_sch': list_sch_updated,
                               'material': A1Vao.lista_materiais,
                               'isulation': A1Vao.isolamentos, 'criterion': A1Vao.lista_criterio_flecha,
                               'fluid': A1Vao.fluidos}
@@ -60,6 +70,28 @@ class A1FlexVao(View):  # Item 02 - Proposta 01 de flexibilidade
             return render(requests, 'flexibilidade/a1flx_p1_calc_vao.html', intern_context)
         else:
             return render(requests, 'error.html')
+    
+    @verify_user(tool='A1FlexVao')
+    def post(self, requests):
+
+        # Criação da lista de nps
+        list_nps = lista_nps()
+        list_nps.append("Usuário")
+
+        # Criação da lista de SCH
+        dados_sch = lista_norma_tubo_schs()
+        list_sch = dados_sch['ASME B36.19']
+        list_sch.extend(dados_sch['ASME B36.10'])
+        list_sch_updated = [value for value in list_sch if value != "Sugestão da ferramenta" if "mm" not in value]
+        list_sch_updated.append("Usuário")
+
+        lista_norma_sch = list_sch_updated
+        lista_sch_frp = A1Vao.lista_sch_fpr
+        response_data = {}
+        response_data['result'] = 'Post com Sucesso!'
+        response_data['lista_norma_sch'] = lista_norma_sch
+        response_data['lista_sch_frp'] = lista_sch_frp
+        return HttpResponse(json.dumps(response_data), content_type="application/json")
 
 
 def a1_flex_vao_rep(requests):
@@ -536,7 +568,7 @@ class A1FlexControleAdmin(View):
                 pipeID = requests.POST.get('pipeID')
                 IDStatus = requests.POST.get('IDStatus')
                 IDSistema = requests.POST.get('IDSistema')
-                Sistema = TbSystemFlex.objects.get(tb_sf_id=IDSistema);
+                Sistema = TbSystemFlex.objects.get(tb_sf_id=IDSistema)
                 DiscFlex = TbDiscipline.objects.get(tb_disc_name="FLEXIBILIDADE")
                 StatusF0 = TbStatus.objects.get(tb_st_id_disc=DiscFlex,tb_st_work_status='Aguardando Tubulação (F0)')
                 StatusF1 = TbStatus.objects.get(tb_st_id_disc=DiscFlex,tb_st_work_status='Liberado para cálculo (F1)')
@@ -790,11 +822,11 @@ class A1FlexAvancarR0R1(View):
 
         PendencyAntigo = TbPendencyFlex.objects.get(tb_pdf_id_sf=SistemaAntigo)
         Pendency = TbPendencyFlex(tb_pdf_id_sf=SistemaNovo, tb_pdf_demand=PendencyAntigo.tb_pdf_demand, tb_pdf_lines_alter=PendencyAntigo.tb_pdf_lines_alter)
-        Pendency.save();
+        Pendency.save()
 
         StatusPendency = TbStatusPendencyFlex.objects.get(tb_spf_name="ACEITO")
         PendencylogAntigo = TbPendencyFlexLogs.objects.get(tb_pdf_log_id_pdf=PendencyAntigo)
-        PendencyLog = TbPendencyFlexLogs(tb_pdf_log_id_spf=StatusPendency, tb_pdf_log_id_pdf=Pendency, tb_pdf_log_id_per_request=PendencylogAntigo.tb_pdf_log_id_per_request, tb_pdf_log_time_request=datetime.now(TUTC), tb_pdf_log_obs_request=PendencylogAntigo.tb_pdf_log_obs_request)
+        PendencyLog = TbPendencyFlexLogs(tb_pdf_log_id_spf=StatusPendency, tb_pdf_log_id_pdf=Pendency, tb_pdf_log_id_per_request=PendencylogAntigo.tb_pdf_log_id_per_request, tb_pdf_log_id_per_solver=PendencylogAntigo.tb_pdf_log_id_per_solver, tb_pdf_log_time_request=datetime.now(TUTC), tb_pdf_log_obs_request=PendencylogAntigo.tb_pdf_log_obs_request)
         PendencyLog.save()
 
         return JsonResponse({'dt': 'Dados Atualizados!'})
@@ -847,6 +879,7 @@ class A1FlexCriarRequisicao(View):
             SystemTime.save()
             enviar_email_requisicao_nova_req(SistemaAntigo.tb_sf_name, SistemaAntigo.tb_sf_id_so, TbFlexActiveSO.objects.get(tb_faso_os=SistemaAntigo.tb_sf_id_so.tb_so_id), SistemaAntigo.tb_sf_rev)
         elif(StatusReq == "Aguardando Tubulação" and SistemaAntigo.tb_sf_rev==0):
+            # É um sistema que nunca foi calculado
             TbWorkSystemAntigo = TbWorkSystemFlex.objects.get(tb_wsf_id_sf=SistemaAntigo)
             TbWorkSystemAntigo.tb_wsf_id_per_request=PersonProjeto
             TbWorkSystemAntigo.tb_wsf_observ=Observacao
@@ -903,6 +936,7 @@ class A1FlexAtualizarRequisicao(View):
     @verify_user(tool='A1FlexReq')
     def post(self, request):
         StatusF1 = TbStatus.objects.get(tb_st_work_status="Liberado para cálculo (F1)")
+        StatusF4 = TbStatus.objects.get(tb_st_work_status='Tubulação ajustada (F4)')
         StatusF1R = TbStatus.objects.get(tb_st_work_status="Para revisão (F1.1)")
         TUTC = pytz.timezone('UTC')
         Username = request.session['user_info']['username']
@@ -911,6 +945,7 @@ class A1FlexAtualizarRequisicao(View):
         IDSistema = request.POST.get('IDSistema')
         Operacao = request.POST.get('Operacao')
         Sistema = TbSystemFlex.objects.get(tb_sf_id=IDSistema)
+        StatusSistema = TbSystemFlexTime.objects.filter(tb_sft_id_sf=Sistema).last()
         Pendency = TbPendencyFlex.objects.get(tb_pdf_id_sf=Sistema)
         StatusPendency = TbStatusPendencyFlex.objects.get(tb_spf_name="NOVO")
         PendencyLog = TbPendencyFlexLogs.objects.get(tb_pdf_log_id_pdf=Pendency, tb_pdf_log_id_spf=StatusPendency)
@@ -922,7 +957,11 @@ class A1FlexAtualizarRequisicao(View):
                 IDSLinhas = Pendency.tb_pdf_lines_alter.split(" ")
                 for idln in IDSLinhas:
                     LinhaAlterar = TbPipeFlex.objects.get(tb_pf_id=idln)
-                    if(Sistema.tb_sf_rev <= 1):
+                    # if(Sistema.tb_sf_rev <= 1):
+                    #  na lógica antiga (acima e comentada) os sistemas que foram aprovados em R0 não iam para o Status "Para revisão (F1.1)".
+                    if(Sistema.tb_sf_rev == 0 and StatusSistema.tb_sft_id_st != StatusF4):
+                        #  Se for um sistema em R0 e status diferente de F4 => Nunca foi calculado
+                        
                         LinhaAlterar.tb_pf_id_st = StatusF1
                         sttLinhas = TbPipeFlexTime(tb_pft_id_st=StatusF1, 
                                                    tb_pft_id_pf=LinhaAlterar,
@@ -938,9 +977,9 @@ class A1FlexAtualizarRequisicao(View):
                         sttLinhas.save()
                     LinhaAlterar.save()
 
-            if(Sistema.tb_sf_rev <= 1):
-                    SFT = TbSystemFlexTime(tb_sft_id_st=StatusF1, tb_sft_id_sf=Sistema, tb_sft_time_update=datetime.now(TUTC))
-                    SFT.save()
+            if(Sistema.tb_sf_rev == 0 and StatusSistema.tb_sft_id_st != StatusF4):
+                SFT = TbSystemFlexTime(tb_sft_id_st=StatusF1, tb_sft_id_sf=Sistema, tb_sft_time_update=datetime.now(TUTC))
+                SFT.save()
             else:
                 SFT = TbSystemFlexTime(tb_sft_id_st=StatusF1R, tb_sft_id_sf=Sistema, tb_sft_time_update=datetime.now(TUTC))
                 SFT.save()
@@ -1019,7 +1058,7 @@ class A1FlexComentariosAtendidosRequisicao(View):
         PendencyLog = TbPendencyFlexLogs.objects.get(tb_pdf_log_id_pdf=Pendency, tb_pdf_log_id_spf=StatusPendency)
         StatusPendencyAtendido = TbStatusPendencyFlex.objects.get(tb_spf_name="ATENDIDO")
         PendencyLog.tb_pdf_log_id_spf = StatusPendencyAtendido;
-        PendencyLog.save();
+        PendencyLog.save()
         SystemTime = TbSystemFlexTime(tb_sft_id_st=StatusF4,
                                           tb_sft_id_sf=Sistema,
                                           tb_sft_time_update=datetime.now(TUTC))
@@ -1189,8 +1228,153 @@ class A1FlexControleOSView(View):
             ActiveSO.tb_faso_meta_qualidade = IndicadorQualidade
             ActiveSO.tb_faso_meta_frequencia = FrequenciaMinima
             ActiveSO.save()
+        elif Operacao == 'AtualizarAtividades':
+            # TODO:
+            # [X] Verificar se valores são números e positivos
+            # [X] Verificar se o número de atividades selecionadas é maior ou igual ao número de atividades desenvolvidas
 
+
+            IDOSActive = request.POST.get('IDOSActive')
+
+            metaCriterios = request.POST.get('metaCriterios')
+            metaEstudos = request.POST.get('metaEstudos')
+            metaListaMolas = request.POST.get('metaListaMolas')
+            metaListaLinhas = request.POST.get('metaListaLinhas')
+            metaListaJuntas = request.POST.get('metaListaJuntas')
+            metaMemoriais = request.POST.get('metaMemoriais')
+
+            try:
+                # Tenta converter os valores para inteiro
+                # Checangem se o valor é vazio. Por algum motivo alguns zeros vêm vazio somente em produção (no devel não vem). Check feito aqui e no front tb.
+                meta_criterios = int(0 if metaCriterios == "" else metaCriterios)
+                meta_estudos = int(0 if metaEstudos == "" else metaEstudos)
+                meta_lista_molas = int(0 if metaListaMolas == "" else metaListaMolas)
+                meta_lista_linhas = int(0 if metaListaLinhas == "" else metaListaLinhas)
+                meta_lista_juntas = int(0 if metaListaJuntas == "" else metaListaJuntas)
+                meta_memoriais = int(0 if metaMemoriais == "" else metaMemoriais)
+            
+            except ValueError:
+                return JsonResponse({'error': ['Só são aceitos números inteiros maiores que zero']}, status=400)
+
+            erro = False
+            erros = []
+
+
+            # Checando se são números inteiros são de fato inteiros e positivos
+            if not(isinstance(meta_criterios, int) and meta_criterios >= 0):
+                erro = True
+                erros.append('criterios')
+                                
+            if not(isinstance(meta_estudos, int) and meta_estudos >= 0):
+                erro = True
+                erros.append('estudos')
+
+            if not(isinstance(meta_lista_molas, int) and meta_lista_molas >= 0):
+                erro = True
+                erros.append('listaMolas')
+
+            if not(isinstance(meta_lista_linhas, int) and meta_lista_linhas >= 0):
+                erro = True
+                erros.append('indiceLinhas')
+
+            if not(isinstance(meta_lista_juntas, int) and meta_lista_juntas >= 0):
+                erro = True
+                erros.append('listaJuntas')
+
+            if not(isinstance(meta_memoriais, int) and meta_memoriais >= 0):
+                erro = True
+                erros.append('memorial')
+
+            if erro:
+                # Caso algum dos itens falhe na checagem anterior                
+                return JsonResponse({'error': erros}, status=400)
+            
+            else:
+
+                ActiveSO = TbFlexActiveSO.objects.get(tb_faso_id=IDOSActive)
+                atividades = TbAtividadesFlex.objects.filter(tb_atvflex_os=ActiveSO.tb_faso_os, tb_atvflex_revisao=0) #  Só queremos a primeira revisão "tb_atvflex_revisao=0" para trazer valores únicos
+
+                # Contagem de quantas atividades já foram desenvolvidas até o momento.
+
+                id_criterios = [15, 19]
+                id_estudos = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 20]
+                id_lista_molas  = [17, 21]
+                id_lista_linhas = [13, 22]
+                id_lista_juntas = [16, 23]
+                id_memoriais = [18, 24]
+
+                numero_criterios = 0
+                numero_estudos = 0
+                numero_lista_molas = 0
+                numero_lista_linhas = 0
+                numero_lista_juntas = 0
+                numero_memoriais = 0
+
+                for item in atividades:
+                    if item.tb_atvflex_identificador.tb_atv_ident_id in id_criterios:
+                        numero_criterios += 1
+                        continue
+
+                    elif item.tb_atvflex_identificador.tb_atv_ident_id in id_estudos:
+                        numero_estudos += 1
+                        continue
+
+                    elif item.tb_atvflex_identificador.tb_atv_ident_id in id_lista_molas:
+                        numero_lista_molas += 1
+                        continue
+
+                    elif item.tb_atvflex_identificador.tb_atv_ident_id in id_lista_linhas:
+                        numero_lista_linhas += 1
+                        continue
+
+                    elif item.tb_atvflex_identificador.tb_atv_ident_id in id_lista_juntas:
+                        numero_lista_juntas += 1
+                        continue
+
+                    elif item.tb_atvflex_identificador.tb_atv_ident_id in id_memoriais:
+                        numero_memoriais += 1
+                
+                if meta_criterios < numero_criterios:
+                    erro = True
+                    erros.append('criterios')
+
+                if meta_estudos < numero_estudos:
+                    erro = True
+                    erros.append('estudos')
+
+                if meta_lista_molas < numero_lista_molas:
+                    erro = True
+                    erros.append('listaMolas')
+
+                if meta_lista_linhas < numero_lista_linhas:
+                    erro = True
+                    erros.append('indiceLinhas')
+
+                if meta_lista_juntas < numero_lista_juntas:
+                    erro = True
+                    erros.append('listaJuntas')
+
+                if meta_memoriais < numero_memoriais:
+                    erro = True
+                    erros.append('memorial')
+
+                if erro:
+                    # Caso algum dos itens falhe na checagem anterior                
+                    return JsonResponse({'error': erros}, status=400)
+
+                else:
+
+                    ActiveSO.tb_faso_meta_criterios = meta_criterios
+                    ActiveSO.tb_faso_meta_estudos = meta_estudos
+                    ActiveSO.tb_faso_meta_lista_molas = meta_lista_molas
+                    ActiveSO.tb_faso_meta_lista_linhas = meta_lista_linhas
+                    ActiveSO.tb_faso_meta_lista_juntas = meta_lista_juntas
+                    ActiveSO.tb_faso_meta_memoriais = meta_memoriais
+                    ActiveSO.save()
+                    return JsonResponse({'response': 'Novas metas cadastradas'}, status=200)
+                
         return JsonResponse({'response': 'Response!'})
+
 
 class A1FlexReq(View):
     """
@@ -1925,12 +2109,14 @@ class A1FlexUploadModelo(View):
                             TSK = Limpar_E_Converter_BD.delay(form.cleaned_data['os'], form.cleaned_data['sistema'],
                                                               form.cleaned_data['revisao'],
                                                               form.files['image'].name)
+                            save_task_user_id(TSK)
                             task_id = TSK.task_id
 
                         else:
                             TSK = Converter.delay(form.cleaned_data['os'], form.cleaned_data['sistema'],
                                                   form.cleaned_data['revisao'],
                                                   form.files['image'].name, )
+                            save_task_user_id(TSK)
                             task_id = TSK.task_id
 
                         return render(request, 'flexibilidade/a1flx_p3_upload_modelo_finalizado.html',
@@ -1959,6 +2145,7 @@ class A1FlexUploadModelo(View):
                             TSK = Limpar_E_Converter_BD.delay(form.cleaned_data['os'], form.cleaned_data['sistema'],
                                                               form.cleaned_data['revisao'],
                                                               form.files['image'].name)
+                            save_task_user_id(TSK)
                             task_id = TSK.task_id
                             form.save()
 
@@ -1966,6 +2153,7 @@ class A1FlexUploadModelo(View):
                             TSK = Converter.delay(form.cleaned_data['os'], form.cleaned_data['sistema'],
                                                   form.cleaned_data['revisao'],
                                                   form.files['image'].name, )
+                            save_task_user_id(TSK)
                             task_id = TSK.task_id
                         return render(request, 'flexibilidade/a1flx_p3_upload_modelo_finalizado.html',
                                       {'form': form, 'task_id': task_id, "os": form.cleaned_data['os'],

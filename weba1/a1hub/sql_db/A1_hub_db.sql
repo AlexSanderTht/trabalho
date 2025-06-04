@@ -567,6 +567,106 @@ CREATE TABLE IF NOT EXISTS `documentacao_logs_requests`(
     PRIMARY KEY(tb_log_req_id)
 );
 
+CREATE TABLE IF NOT EXISTS documentacao_tbosprojects(
+    tb_osp_id INT NOT NULL AUTO_INCREMENT,
+    tb_osp_id_projeto bigint not null,
+    tb_osp_id_service_order INT NOT NULL,
+    tb_osp_status ENUM('ATIVO', 'INATIVO') NOT NULL,
+    tb_osp_status_validador ENUM('ATIVO', 'INATIVO') NOT NULL,
+    primary key(tb_osp_id),
+    FOREIGN KEY(tb_osp_id_projeto) REFERENCES documentacao_tbprojects(id),
+    unique key(tb_osp_id_projeto, tb_osp_id_service_order)
+);
+
+CREATE TABLE IF NOT EXISTS documentacao_tb_templates_sheet(
+    id int not null AUTO_INCREMENT,
+    tmp_sheet_name VARCHAR(100) NOT NULL,
+    tmp_sheet_land_prot INT NOT NULL, -- 1 para retrato, 0 para paisagem
+    tmp_sheet_name_printer VARCHAR(200) INT NOT NULL,
+    tmp_sheet_x_pdf_len float not null,
+    tmp_sheet_y_pdf_len float not null,
+    tmp_sheet_x_img_len float not null,
+    tmp_sheet_y_img_len float not null,
+    primary key (id),
+    unique key (tmp_sheet_name)
+);
+
+CREATE TABLE if NOT EXISTS documentacao_tb_templates(
+	id INT NOT NULL AUTO_INCREMENT,
+	template_os INT NOT NULL,
+	template_id_sheet INT NOT NULL,
+	template_path VARCHAR(1000) NOT null,
+	template_path_highlighted_crops VARCHAR(1000) NOT null,
+	template_nome VARCHAR(50) NOT null,
+	template_data DATETIME NOT NULL,
+    template_status ENUM('ATIVO', 'INATIVO') NOT NULL,
+	PRIMARY KEY(id),
+	UNIQUE KEY(template_os, template_nome),
+    foreign key (template_id_sheet) REFERENCES documentacao_tb_templates_sheet(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS documentacao_tb_campos_mapeados_template(
+    tb_cmt_id INT NOT NULL AUTO_INCREMENT,
+    tb_cmt_alias VARCHAR(100) not null,
+    tb_cmt_nome_green VARCHAR(100) not null,
+    PRIMARY KEY(tb_cmt_id),
+    unique key(tb_cmt_alias)
+);
+
+CREATE TABLE IF NOT EXISTS documentacao_tb_crops(
+    id INT NOT NULL AUTO_INCREMENT,
+    id_template INT NOT NULL,
+    id_campos_gren INT NOT NULL,
+    crop_x1 INT NOT NULL,
+    crop_Y1 INT NOT NULL,
+    crop_x2 INT NOT NULL,
+    crop_Y2 INT NOT NULL,
+    primary key(id),
+    FOREIGN KEY (id_template) REFERENCES documentacao_tb_templates(id) ON CASCADE DELETE,
+    FOREIGN KEY (id_campos_gren) REFERENCES documentacao_tb_campos_mapeados_template(tb_cmt_id) ON CASCADE DELETE,
+    UNIQUE KEY(id_template, id_campos_gren)
+);
+
+CREATE TABLE IF NOT EXISTS documentacao_tb_request_doc(
+    tb_req_d_id INT NOT NULL AUTO_INCREMENT,
+    tb_req_d_id_person INT NOT NULL,
+    tb_req_d_datetime_send TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    tb_req_d_status enum('NÃO VERIFICADO', 'APROVADO', 'REPROVADO') NOT NULL DEFAULT 'NÃO VERIFICADO',
+    tb_req_d_projeto INT NOT NULL,
+    tb_req_d_tipo_item INT NOT NULL,
+    tb_req_d_tipo_obs TEXT,
+    PRIMARY KEY(tb_req_d_id)
+);
+
+CREATE TABLE IF NOT EXISTS documentacao_tb_docs_in_request(
+    tb_docs_in_req_id INT NOT NULL AUTO_INCREMENT,
+    tb_docs_in_req_id_req_d INT NOT NULL,
+    tb_docs_in_req_name_file varchar(255) NOT NULL ,
+    tb_docs_in_req_path_to_file text NOT NULL,
+    tb_docs_in_req_obs text,
+    tb_docs_in_req_format varchar(50),
+    tb_docs_in_req_path_to_file_pdf text,
+    tb_docs_in_req_status ENUM('NÃO VERIFICADO', 'APROVADO', 'REPROVADO') not null DEFAULT 'NÃO VERIFICADO',
+    tb_docs_in_req_datetime_update TIMESTAMP NOT NULL ON UPDATE CURRENT_TIMESTAMP,
+    tb_docs_in_req_last_modified_id_person INT NOT NULL,
+    PRIMARY KEY(tb_docs_in_req_id),
+    foreign key (tb_docs_in_req_id_req_d) references documentacao_tb_request_doc(tb_req_d_id)  ON DELETE CASCADE,
+    UNIQUE KEY(tb_docs_in_req_id_req_d, tb_docs_in_req_name_file)
+);
+
+CREATE TABLE if not exists documentacao_tb_docs_in_request_fields(
+    tb_docs_in_req_fd_id INT NOT NULL AUTO_INCREMENT,
+    tb_docs_in_req_fd_id_docs_in_req INT NOT NULL ,
+    tb_docs_in_req_fd_body TEXT NOT NULL,
+    tb_docs_in_req_fd_path_to_image TEXT NOT NULL,
+    tb_docs_in_req_fd_obs TEXT,
+    tb_docs_in_req_fd_field_name varchar(255) NOT NULL,
+    tb_docs_in_req_fd_status ENUM('APROVADO', 'REPROVADO', 'NÃO VERIFICADO') not null DEFAULT 'NÃO VERIFICADO',
+    PRIMARY KEY(tb_docs_in_req_fd_id),
+    FOREIGN KEY(tb_docs_in_req_fd_id_docs_in_req) references documentacao_tb_docs_in_request(tb_docs_in_req_id) ON DELETE CASCADE
+
+);
+
 CREATE TABLE IF NOT EXISTS tb_gerente_unidades_glpi(
     tb_und_id INT NOT NULL AUTO_INCREMENT,
     tb_und_is_manager BOOLEAN,
@@ -583,3 +683,94 @@ CREATE TABLE IF NOT EXISTS tb_header_table_a1mat(
     PRIMARY KEY (tb_hea_a1mat_id),
     UNIQUE KEY (tb_hea_a1mat_desc)
 );
+
+CREATE TABLE IF NOT EXISTS tb_aniver_schedule(
+    tb_an_sc_id INT NOT NULL AUTO_INCREMENT,
+    tb_an_sc_id_person int not null,
+    tb_an_sc_send_aniv BOOLEAN NOT NULL,
+    tb_an_sc_send_aniv_work BOOLEAN NOT NULL,
+    tb_an_sc_send_consider_aniv BOOLEAN NOT NULL,
+    tb_an_sc_send_consider_time datetime,
+    tb_an_sc_send_consider_aniv_work BOOLEAN NOT NULL,
+    tb_an_sc_send_consider_time_work datetime,
+    PRIMARY KEY (tb_an_sc_id),
+    FOREIGN KEY (tb_an_sc_id_person) REFERENCES tb_person (tb_per_id),
+    UNIQUE KEY (tb_an_sc_id_person)
+);
+
+CREATE TABLE IF NOT EXISTS tb_historic_task(
+    tb_hist_task_id INT NOT NULL AUTO_INCREMENT,
+    tb_hist_task_id_person int NOT null,
+    tb_hist_task_id_task VARCHAR(255) NOT NULL,
+    tb_hist_task_task_name VARCHAR(255) NOT NULL,
+    PRIMARY KEY (tb_hist_task_id)
+);
+
+CREATE TABLE IF NOT EXISTS tb_logs_vpn (
+  tb_log_vpn_id int(11) NOT NULL AUTO_INCREMENT,
+  tb_log_vpn_id_per int(11) NOT NULL,
+  tb_log_vpn_action enum('connected','disconnected','authenticated','statistics') NOT NULL,
+  tb_log_vpn_ip varchar(100) DEFAULT NULL,
+  tb_log_vpn_time datetime DEFAULT NULL,
+  tb_log_vpn_receive int(100) DEFAULT NULL,
+  tb_log_vpn_sent int(100) DEFAULT NULL,
+  PRIMARY KEY (tb_log_vpn_id),
+  UNIQUE KEY tb_log_pf_id_per (tb_log_vpn_id_per,tb_log_vpn_action,tb_log_vpn_time) USING BTREE,
+  CONSTRAINT FK_tb_logs_vpn_tb_person FOREIGN KEY (tb_log_vpn_id_per) REFERENCES tb_person (tb_per_id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS tb_logs_blocked (
+  tb_logs_blocked_id int(11) NOT NULL AUTO_INCREMENT,
+  tb_logs_blocked_policyname varchar(100) DEFAULT NULL,
+  tb_logs_blocked_country varchar(100) DEFAULT NULL,
+  tb_logs_blocked_ip varchar(100) DEFAULT NULL,
+  tb_logs_blocked_time datetime DEFAULT NULL,
+  tb_logs_blocked_receive int(100) DEFAULT NULL,
+  tb_logs_blocked_sent int(100) DEFAULT NULL,
+  PRIMARY KEY (tb_logs_blocked_id) USING BTREE,
+  UNIQUE KEY (tb_logs_blocked_policyname,tb_logs_blocked_country,tb_logs_blocked_ip,tb_logs_blocked_time) USING BTREE
+)
+
+
+CREATE TABLE IF NOT EXISTS tb_local_map (
+  tb_local_map_id int(11) NOT NULL AUTO_INCREMENT,
+  tb_local_map_level ENUM('N1', 'N2') DEFAULT NULL,
+  tb_local_map_count int(100) DEFAULT NULL,
+  tb_local_map_pos_x int(100) DEFAULT NULL,
+  tb_local_map_pos_y int(100) DEFAULT NULL,
+  tb_local_map_width int(100) DEFAULT NULL,
+  tb_local_map_height int(100) DEFAULT NULL,
+  tb_local_map_main_width int(100) DEFAULT NULL,
+  tb_local_map_main_height int(100) DEFAULT NULL,
+  PRIMARY KEY (tb_local_map_id)
+);
+
+CREATE TABLE IF NOT EXISTS tb_local_user (
+  tb_local_user_id INT(11) NOT NULL AUTO_INCREMENT,
+  tb_local_user_id_per INT(11) DEFAULT NULL,
+  tb_local_user_computer VARCHAR(100) DEFAULT NULL,
+  tb_local_user_status ENUM('PRESENTE', 'HOME-OFFICE') DEFAULT NULL,
+  tb_local_user_id_map INT(11) DEFAULT NULL,
+  tb_local_user_image VARCHAR(50) DEFAULT NULL,
+  PRIMARY KEY (tb_local_user_id),
+  FOREIGN KEY (tb_local_user_id_per) REFERENCES tb_person(tb_per_id),
+  FOREIGN KEY (tb_local_user_id_map) REFERENCES tb_local_map(tb_local_map_id)
+);
+
+CREATE TABLE IF NOT EXISTS tb_task_name (
+  tb_task_name_id INT(11) NOT NULL AUTO_INCREMENT,
+  tb_task_name_desc VARCHAR(100) NOT NULL,
+  tb_task_name_desc_fantasy VARCHAR(100) NOT NULL,
+  PRIMARY KEY (tb_task_name_id),
+  UNIQUE KEY (tb_task_name_desc)
+)
+
+CREATE TABLE IF NOT EXISTS tb_task_tool_related (
+  tb_task_tool_r_id INT(11) NOT NULL AUTO_INCREMENT,
+  tb_task_tool_r_id_task_name INT(100) NOT NULL,
+  tb_task_tool_r_id_tool INT(100) NOT NULL,
+  PRIMARY KEY (tb_task_tool_r_id),
+  FOREIGN KEY (tb_task_tool_r_id_task_name) REFERENCES tb_task_name(tb_task_name_id),
+  FOREIGN KEY (tb_task_tool_r_id_tool) REFERENCES tb_tool(tb_tool_id)
+)
+

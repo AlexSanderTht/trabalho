@@ -268,13 +268,17 @@ class A1PressaoInterna:
         for item in tb_calcv_coeficiente_w.objects.filter(steel_group=dados_tubulacao[0][4]):
             dados_coef_w.append([item.temperatura, item.coef_w])
 
-        if 'seamless' in self.material['fabricacao'].lower() or 'smls' in self.material['fabricacao'].lower():
-            # Verifica se o tubo é sem costura, caso positivo o coeficiente é 1
-            dados_coef_w_temporario = []
-            for w in range(len(dados_coef_w)):
-                dados_coef_w_temporario.append(list(dados_coef_w[w]))
-                dados_coef_w_temporario[w][1] = 1
-            dados_coef_w = list(dados_coef_w_temporario)
+        # if 'seamless' in self.material['fabricacao'].lower() or 'smls' in self.material['fabricacao'].lower():
+        #     # Verifica se o tubo é sem costura, caso positivo o coeficiente é 1
+        #     dados_coef_w_temporario = []
+        #     for w in range(len(dados_coef_w)):
+        #         dados_coef_w_temporario.append(list(dados_coef_w[w]))
+        #         dados_coef_w_temporario[w][1] = 1
+        #     dados_coef_w = list(dados_coef_w_temporario)
+
+            # MUDADA A INTERPRETAÇÃO COMENTADA ACIMA:
+                # de acordo com 302.3.5(e) (B31.3 - 2018 e 2020) o fator W é aplicado para as soldas longitudinais e helicoidais (tubos costurados), mas para outros tipos de solda, por exemplo solda circunferencial (união de tubos, por exemplo), a norma deixa a critério do projetista decidir o uso do fator W. Por tanto, para ser mais conservativo, a partir dessa revisão (13/01/2024) o fator W sempre será aplicado.
+                # O condicional acima será comentado para fim de manter o histórico.
 
         # Carrega coeficientes Y
         for item in tb_calcv_coeficiente_y.objects.filter(material=dados_tubulacao[0][3]):

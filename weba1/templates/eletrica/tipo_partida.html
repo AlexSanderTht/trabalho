@@ -1,63 +1,73 @@
 {% load static %}
+{% block tipo_partida %}
 <div class="modal-header">
     <h5 class="modal-title" id="tipopartidaLabel">Tipo de Partida</h5>
+    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+    </button>
 </div>
-<div id="tipopartida-alert" class="time-trans"></div>
-<br>
-<div class="row"  >
-    <div style="border-right: 2px solid rgb(161, 158, 158); width: 20vw; height: 230px;">
-        <div>
-            <div class="col-sm-5" style="float: left;">
-                <div class="form-group mb-4">
-                    <td data-toggle="tooltip" title="Inserir codigo ">Código
-                        <input type="text" required class="form-control" id="tipo-partida-cod">
-                    </td>
+<div class="modal-body">
+    <div id="tipopartida-alert" class="time-trans"></div>
+    <div class="row">
+        <div class="col-6 border-right">
+            <div class="col-12">
+                <div class="form-group mb-4 mt-4">
+                    <label data-toggle="tooltip" title="Inserir codigo">Código</label>
+                    <input type="text" required class="form-control" id="tipo-partida-cod">
                 </div>
             </div>
-            <div class="col-sm-12" style="float: left;">
+            <div class="col-12">
                 <div class="form-group mb-4">
-                    <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir a descrição">Descrição
-                        <input type="text"  required class="form-control" id="tipo-partida-desc">
-                    </td>
-                    <br>
-                    <div class="form-group"> Critérios
-                        <i class="fa fa-question-circle"></i>
-                        <br>
-                        <br>
-                        <input type="radio" name="tipo-partida-options" value="Direta"><span class = "label-style">  Direta</span>
-                        <input type="radio" name="tipo-partida-options" value="Inversor"><span class = "label-style">  Inversor</span>
-                        <input type="radio" name="tipo-partida-options" value="Soft Starter"><span class = "label-style">  Soft Starter</span>
+                    <label data-toggle="tooltip" title="Inserir a descrição">Descrição</label>
+                    <input type="text" required class="form-control" id="tipo-partida-desc">
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="form-group">
+                    <h6>Critérios</h6>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="tipo-partida-options" value="DIRETA">
+                        <label class="form-check-label">Direta</label>
                     </div>
-               </div>
-            </div>   
+                    <div class="form-check form-check-inline">
+                       <input class="form-check-input" type="radio" name="tipo-partida-options" value="INVERSOR">
+                        <label class="form-check-label">Inversor</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="tipo-partida-options" value="SOFT STARTER">
+                        <label class="form-check-label">Soft Starter</label>
+                    </div>
+                </div>
+            </div>
         </div>
-    </div>
-    <div >
-        <div style="width: 47%; position: absolute; right: 1%;">
-            <div class="col-sm-9" xmlns="http://www.w3.org/1999/html">
-                <div class="form-group mb-6">
-                    <td  for="tipo_os">
-                        Pesquisa
-                        <div class="divBuscaAcess">
-                            <input type="search" class="txtBuscaAcess" placeholder="Buscar..." id="tipo-partida-search" title="Pesquise aqui seu Tipo de partida" onclick="clean_with_backspace('tipo-partida', 1, 'TPartida/', 'tb_tp', '#tipo-partida-select', '#tipopartida')" onkeyup="filter_options('tb_tp', 'tipo-partida-search', 'TPartida/', '#tipopartida', 'tipo-partida', '#tipo-partida-select')"/>
-                            <img src="{% static 'search3.png' %}" id="btnBuscaAcess" alt="Buscar" onclick="filter_options('tb_tp', 'tipo-partida-search', 'TPartida/', '#tipopartida', 'tipo-partida', '#tipo-partida-select')"/>
+        <div class="col-6">
+            <div class="col-12 h-100">
+                <div class="form-group h-100">
+                    <div id="tipo_os" class="h-75 pb-3">
+                        <h6>Pesquisa</h6>
+                        <div class="input-group col-lg-12 px-0 mb-3">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text bg-white borda_filtros">
+                                    <i class="fa-solid fa-magnifying-glass text-secondary" onclick="filter_options('tb_tp', 'tipo-partida-search', 'TPartida/', '#tipopartida', 'tipo-partida', '#tipo-partida-select')"></i>
+                                </span>
+                            </div>
+                            <input type="search" class="form-control border-left-0 border_left" placeholder="Buscar..." id="tipo-partida-search" title="Pesquise aqui seu Tipo de partida" onclick="clean_with_backspace('tipo-partida', 1, 'TPartida/', 'tb_tp', '#tipo-partida-select', '#tipopartida')" onkeyup="filter_options('tb_tp', 'tipo-partida-search', 'TPartida/', '#tipopartida', 'tipo-partida', '#tipo-partida-select')">
                         </div>
-                        <br>
-                        <select id="tipo-partida-select" required class="form-control" multiple>
-                        </select>
-                        <datalist id="tipo-partida-type-list">
-                        </datalist>
-                    </td>
+                        <select id="tipo-partida-select" required class="form-control h-100" multiple></select>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-success" onclick="adicionarPartida()">Adicionar</button>
+    <button type="button" class="btn btn-primary mr-5" onclick="updateTipoPartida()">Alterar</button>
+    <button type="button" class="btn btn-warning" onclick="clean_all_forms_partida()">Limpar</button>
+    <button type="button" class="btn btn-danger" onclick="delete_partida()">Excluir</button>
 
 </div>
-<br>
-<div class="modal-footer">
-    <button type="button" class="btn btn-warning" onclick="what_up_or_create('tipo-partida', 'TPartida/', 'ManTP/', 'tb_tp', 1, '#tipo-partida-select', '#tipopartida')">Adicionar/Alterar</button>
-    <button type="button" class="btn btn-warning" style="margin-left:150px;" onclick="del_tp_ms('ManTP/', '#tipo-partida-select', 'tipo-partida', 1, 'TPartida/', 'tb_tp', '#tipopartida')">Excluir</button>
-    <button type="button" class="btn btn-warning" onclick="reset_forms('tipo-partida', 1, 'TPartida/', 'tb_tp', '#tipo-partida-select', '#tipopartida')">Limpar</button>
-</div>
 <script src="{% static 'js/eletrica/TipoPartida.js' %}"></script>
+
+{% endblock %}

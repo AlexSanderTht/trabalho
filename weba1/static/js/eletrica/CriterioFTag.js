@@ -87,12 +87,14 @@ function fill_selects_crit_tag(datas, id_select){
 
 function SendFTagBack(TipoCabo){
     var TipoCaboParametro = ConvertTipoCaboPatternDBorFunc(TipoCabo, false)
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
     var DatasSend = GetDatasFTag(TipoCaboParametro)
     if(typeof DatasSend === "string"){
         return alert(DatasSend)
     }
     $.ajax({
         type: "POST",
+        headers: {'X-CSRFToken': csrftoken},
         url: "FormacaoTag/",
         dataType: 'json',
         data: {'AllDatas': JSON.stringify(DatasSend)},
@@ -134,6 +136,17 @@ function GetValueTagSelectedCheckbox(name){
 function VerifyFormsSizeOne(id_element){
     var element = document.getElementById(id_element)
     if(element.value.length>1){
+        element.className+=' is-invalid '
+    }
+    else {
+        element.classList.remove('is-invalid')
+    }
+}
+
+
+function VerifyFormsSizeFive(id_element){
+    var element = document.getElementById(id_element)
+    if(element.value.length>5){
         element.className+=' is-invalid '
     }
     else {
@@ -220,11 +233,46 @@ function AddFormsForNewTensions(){
     document.getElementById('content-forms-tensao').innerHTML += ContentFormsTensao
 }
 
+async function AddFormsForNewTipoAlim(){
+    let MaxNumIdInTipoAlimDefault = DiscoverLastNumIdFormsTipoAlimDefault()
+    let TipoAlimentacoesGerais = await FindTipoAlim()
+    let optionsTipoAlimHtml = TipoAlimentacoesGerais.map(item => `<option value="${item.tb_tali_nome}">${item.tb_tali_nome}</option>`).join('');
+    let ContentFormsTipoAlim = `<div class="row mt-1">
+                                  <div class="col-lg-5 p-0">
+                                      <select class="form-control form-control-sm w-100" name="forms-tipo-alim-ftag" id="ftag-form-tipo-alim-${MaxNumIdInTipoAlimDefault + 1}" title="${MaxNumIdInTipoAlimDefault + 1}">
+                                          <option value="--">--</option>
+                                          ${optionsTipoAlimHtml}
+                                      </select>
+                                  </div>
+            
+                                  <div class="col-lg-2 text-center p-0">
+                                      <button type="button" class="btn btn-outline-danger btn-sm" hidden>x</button>
+                                  </div>
+            
+                                  <div class="col-lg-5 p-0">
+                                      <input type="text" class="form-control form-control-sm w-100" id="ftag-form-caractere-${MaxNumIdInTipoAlimDefault + 1}">
+                                  </div>
+                              </div>`
+    document.getElementById('content-forms-tipo-alim').innerHTML += ContentFormsTipoAlim;
+}
+
 function DiscoverLastNumIdFormsTensionDefault(){
     var AllInputsTensao = document.querySelectorAll("[name='forms-tensao-ftag']")
     var MaxNumId = 0
     for(let i = 0; i < AllInputsTensao.length; i++){
         let NumInId = Number(AllInputsTensao[i].title)
+            if(NumInId>MaxNumId){
+                MaxNumId = NumInId
+            }
+    }
+    return MaxNumId
+}
+
+function DiscoverLastNumIdFormsTipoAlimDefault(){
+    var AllInputsTipoAlim = document.querySelectorAll("[name='forms-tipo-alim-ftag']")
+    var MaxNumId = 0
+    for(let i = 0; i < AllInputsTipoAlim.length; i++){
+        let NumInId = Number(AllInputsTipoAlim[i].title)
             if(NumInId>MaxNumId){
                 MaxNumId = NumInId
             }
@@ -272,14 +320,56 @@ function GetTensionsValues(){
     }
 }
 
+function GetTipoAlimValues(){
+    var MaxNumInIdDefault = DiscoverLastNumIdFormsTipoAlimDefault()
+    var NewsTipoAlim = {}
+    var msg_error_alim = 'Selecione a alimentação!'
+    var msg_error_caractere = 'Nos campos de caractere só é aceito 1 digito!!'
+    var tipo_cabo = document.getElementById('tipo-cabo-selected-ftag').value
+    var tipo_cabo_format_html = ConvertTipoCaboPatternDBorFunc(tipo_cabo, false)
+    var SinalAcess = ''
+    var uni_or_multi = document.getElementById('unipolar-or-multipolar').value
+    var errors = []
+    if(tipo_cabo === df_tipo_cabo_acess || tipo_cabo === df_tipo_cabo_sinal){
+        SinalAcess = $('#select-'+tipo_cabo_format_html+'-crit-tag').val()[df_index_first_element_array]
+    }
+    if (MaxNumInIdDefault > 0){
+        for(let i = 1; i <= MaxNumInIdDefault; i++){
+            let value_alim = document.getElementById('ftag-form-tipo-alim-'+i).selectedOptions[0].value
+            let value_caractere = document.getElementById('ftag-form-caractere-'+i).value
+            let id_exists = document.getElementById('ftag-form-caractere-'+i).title
+            if(value_alim === '--'){
+                if(!errors.includes(msg_error_alim)){
+                    errors.push(msg_error_alim)
+                }
+            }
+            if(value_caractere.length>1 || value_caractere.length === 0){
+                if(!errors.includes(msg_error_caractere)){
+                    errors.push(msg_error_caractere)
+                }
+            }
+            NewsTipoAlim[i] = {'alimentacao': value_alim, 'caractere': value_caractere, 'id_exists': id_exists}
+        }
+    }
+    if (errors.length>0){
+        return errors.join(', ')
+    }
+    else{
+        return {'DatasTipoAlim':NewsTipoAlim, 'TipoCabo': tipo_cabo, 'sinal_acess': SinalAcess,
+                'carac_num': GetNumCaracSelected(), 'uni_or_multi': uni_or_multi}
+    }
+}
+
 function SendTensionsFTagBack(){
     var DatasTensions = GetTensionsValues()
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
     if(typeof DatasTensions === "string"){
         return alert(DatasTensions)
     }
     $.ajax({
         type: "POST",
         url: "TensionsInFTag/",
+        headers: {'X-CSRFToken': csrftoken},
         dataType: 'json',
         data: {'DatasFront': JSON.stringify(DatasTensions)},
         success: function (data){
@@ -310,14 +400,33 @@ function FillTensionsAndShowModal(show){
 }
 
 function DelTensaoFTag(id_tensao_ftag){
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
     $.ajax({
         type: "DELETE",
+        headers: {'X-CSRFToken': csrftoken},
         url: "DelTensaoFTag/" + id_tensao_ftag + "/",
         dataType: 'json',
         data: {},
         success: function (data){
             alert(data['return'])
             FillTensionsAndShowModal(false)
+        },
+        failure: function(error){
+        },
+    })
+}
+function DelTipoAlimFTag(DatasSend){
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    $.ajax({
+        type: "DELETE",
+        url: "TipoAlimInFTag/",
+        headers: {'X-CSRFToken': csrftoken},
+        dataType: 'json',
+        contentType: 'application/json',
+        data: JSON.stringify({ DatasFront: DatasSend }),
+        success: function (data){
+            alert(data['return'])
+            FillTipoAlimShowModal(false)
         },
         failure: function(error){
         },
@@ -346,8 +455,46 @@ function FillFieldsTension(DatasTension){
     $('#content-forms-tensao').html(ContentForms)
 }
 
+function FillFieldsTipoAlim(DatasTipoAlim){
+    console.log(DatasTipoAlim)
+    var ContentForms = ``
+    var cont = 1
+    for (let id_ftag_tipo_alim in DatasTipoAlim){
+        ContentForms += `<div class="row mt-1">
+                            <div class="col-lg-5 p-0">
+                                <select class="form-control form-control-sm w-100" name="forms-tipo-alim-ftag" id="ftag-form-tipo-alim-${cont}" title="${cont}">
+                                    <option value="${DatasTipoAlim[id_ftag_tipo_alim]['alimentacao']}">${DatasTipoAlim[id_ftag_tipo_alim]['alimentacao']}</option>
+                                </select>
+                            </div>
+        
+                            <div class="col-lg-2 text-center p-0">
+                                <button type="button" class="btn btn-outline-danger btn-sm" onclick="DelTipoAlimFTag(${id_ftag_tipo_alim})">x</button>
+                            </div>
+        
+                            <div class="col-lg-5 p-0">
+                                <input type="text" class="form-control form-control-sm w-100" id="ftag-form-caractere-${cont}" value="${DatasTipoAlim[id_ftag_tipo_alim]['caractere']}" title="${id_ftag_tipo_alim}">
+                            </div>
+                       </div>`
+        cont += 1
+    }
+    $('#content-forms-tipo-alim').html(ContentForms)
+}
+
 function GetParametersForSearchAllTensions(){
     var carac_num = GetNumCaracSelected()
+    var tipo_cabo = document.getElementById('tipo-cabo-selected-ftag').value
+    var sinal_acess = ''
+    var uni_or_multi = document.getElementById('unipolar-or-multipolar').value
+    if(tipo_cabo === df_tipo_cabo_acess || tipo_cabo === df_tipo_cabo_sinal){
+        let tipo_cabo_format_html = ConvertTipoCaboPatternDBorFunc(tipo_cabo, false)
+        sinal_acess = $('#select-'+tipo_cabo_format_html+'-crit-tag').val()[df_index_first_element_array]
+    }
+    return {'carac_num': carac_num, 'tipo_cabo': tipo_cabo, 'sinal_acess': sinal_acess,
+            'uni_or_mult': uni_or_multi}
+}
+
+function GetParametersForSearchAllTipoAlim(){
+    var carac_num = document.getElementById('modal-caracteres-second-header').title
     var tipo_cabo = document.getElementById('tipo-cabo-selected-ftag').value
     var sinal_acess = ''
     var uni_or_multi = document.getElementById('unipolar-or-multipolar').value
@@ -408,17 +555,77 @@ function GetFasesValues(){
 
 function SendFasesBack(){
     var AllDatas = GetFasesValues()
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
     if (typeof AllDatas === "string"){
         return alert(AllDatas)
     }
     $.ajax({
         type: "POST",
         url: "FasesInFTag/",
+        headers: {'X-CSRFToken': csrftoken},
         dataType: 'json',
         data: {'DatasFront': JSON.stringify(AllDatas)},
         success: function (data){
             alert(data['return'])
             FillFasesShowModal(false)
+        },
+        failure: function(error){
+        },
+    })
+}
+
+function FillTipoAlimShowModal(show){
+    var DatasSend = GetParametersForSearchAllTipoAlim()
+    $.ajax({
+        type: "GET",
+        url: "TipoAlimInFTag/",
+        dataType: 'json',
+        data: {'DatasFront': JSON.stringify(DatasSend)},
+        success: function (data){
+            FillFieldsTipoAlim(data['AllTipAlim'])
+            if(show === true){
+                $('#modal-tipo-alimentacao').modal('show')
+            }
+        },
+        failure: function(error){
+        },
+    })
+}
+
+async function FindTipoAlim() {
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    try {
+        const data = await $.ajax({
+            type: "PUT",
+            url: "TipoAlimInFTag/",
+            headers: {'X-CSRFToken': csrftoken},
+            dataType: 'json',
+        });
+
+        return data['AllTipAlim'];
+    } catch (error) {
+        console.error('Erro na requisição Ajax:', error);
+        throw error; // Propagar o erro para quem chama a função, se necessário
+    }
+}
+
+
+function SendTipoAlimFTagBack(){
+    var DatasTipoAlim = GetTipoAlimValues()
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    if(typeof DatasTipoAlim === "string"){
+
+        return alert(DatasTipoAlim)
+    }
+    $.ajax({
+        type: "POST",
+        url: "TipoAlimInFTag/",
+        headers: {'X-CSRFToken': csrftoken},
+        dataType: 'json',
+        data: {'DatasFront': JSON.stringify(DatasTipoAlim)},
+        success: function (data){
+            alert(data['return'])
+            FillTipoAlimShowModal(false)
         },
         failure: function(error){
         },
@@ -466,6 +673,7 @@ function SendDatasCaractere(){
     var l_or_n = document.getElementById('crit-carac-l-or-n').value
     var apply = document.getElementById('crit-carac-valid').checked
     var Parametros = GetParametersForSearchAllTensions()
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
     if(apply){
         apply = 1
     }
@@ -476,6 +684,7 @@ function SendDatasCaractere(){
     $.ajax({
         type: "POST",
         url: "FTagCaractere/",
+        headers: {'X-CSRFToken': csrftoken},
         dataType: 'json',
         data: {'DatasFront': JSON.stringify({'DatasCaractere': DatasCaractere, 'parametros': Parametros})},
         success: function (data){

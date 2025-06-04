@@ -234,7 +234,7 @@ class P2HourPersonFlexSerializer(serializers.ModelSerializer):
 class P2PersonSerializer(serializers.ModelSerializer):
     class Meta:
         model = TbPerson
-        fields = "__all__"
+        fields = ['tb_per_id', 'tb_per_id_cg', 'tb_per_id_proth', 'tb_per_status', 'tb_per_id_ldap', 'tb_per_name', 'tb_per_initials']
 
 class P2PipeFlexTimeSerializer(serializers.ModelSerializer):
     class Meta:
@@ -305,6 +305,19 @@ class P2AtividadeFlexSerializer(serializers.ModelSerializer):
     class Meta:
         model = TbAtividadesFlex
         fields = "__all__"
+
+class P2AtividadeFlexControlOSSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbAtividadesFlex
+        fields = ['tb_atvflex_identificador', 'tb_atvflex_idr0']
+
+class P2AtividadeFlexDashSerializer(serializers.Serializer):
+    criterios =  serializers.IntegerField()
+    estudos =  serializers.IntegerField()
+    lista_molas =  serializers.IntegerField()
+    lista_linhas =  serializers.IntegerField()
+    lista_juntas =  serializers.IntegerField()
+    memoriais =  serializers.IntegerField()
 
 class P2AtividadeFlexHourPersonSerializer(serializers.ModelSerializer):
     class Meta:

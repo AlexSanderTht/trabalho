@@ -6,7 +6,7 @@ from django.views import View
 import json
 import pathlib
 from django_celery_results.models import TaskResult
-
+from intranet.models import *
 from weba1.utils import verify_user, upload
 from .a1ferramentas_a1rev import rev_xlsx
 from .a1ferramentas_a1rev_pdf import compare_path
@@ -22,7 +22,9 @@ import xlwings as xw
 from openpyxl import load_workbook
 from openpyxl.utils.dataframe import dataframe_to_rows
 from openpyxl.worksheet.datavalidation import DataValidation
-from a1hub.utils import create_path
+from a1hub.utils import create_path, save_task_user_id
+from a1hub.models import *
+from .utils import *
 
 
 class A1Rev(View):
@@ -39,6 +41,8 @@ class A1Rev(View):
         tipo_lista = request.POST.get('options')
         seq = request.POST.get('sequence')
         task = rev_xlsx.delay(arq1, arq2, key1, key2, tipo_lista=tipo_lista, seq=seq)
+        #task = rev_xlsx(arq1, arq2, key1, key2, tipo_lista=tipo_lista, seq=seq, debug=True)
+        save_task_user_id(task)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 
@@ -54,6 +58,7 @@ class A1RevPdf(View):
         path2 = upload(request.FILES.getlist('atual'))
         task = compare_path.delay(path1, path2)
         # task = compare_path(path1, path2, debug=True)
+        save_task_user_id(task)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 
@@ -81,6 +86,7 @@ class A1ConvertPdfToText(View):
             path.append(dir_pdf)
         # task = pdfdwg_to_text.delay(path, codigo, debug=True)
         task = pdfdwg_to_text.delay(path, codigo)
+        save_task_user_id(task)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 
@@ -156,13 +162,13 @@ class FindDescA1MatFull(View):
                 result_list.append(f"Q({categoria}__icontains='{item['cod'][1:-1]}')")
             elif item['cod'].startswith('%'):
                 categoria = TbHeaderTableA1Mat.objects.get(**{'pk': item['id']}).tb_hea_a1mat_db_col
-                result_list.append(f"Q({categoria}__endswith='{item['cod'][1:]}')")
+                result_list.append(f"Q({categoria}__iendswith='{item['cod'][1:]}')")
             elif item['cod'].endswith('%'):
                 categoria = TbHeaderTableA1Mat.objects.get(**{'pk': item['id']}).tb_hea_a1mat_db_col
-                result_list.append(f"Q({categoria}__startswith='{item['cod'][:-1]}')")
+                result_list.append(f"Q({categoria}__istartswith='{item['cod'][:-1]}')")
             else:
                 categoria = TbHeaderTableA1Mat.objects.get(**{'pk': item['id']}).tb_hea_a1mat_db_col
-                result_list.append(f"Q({categoria}__exact='{item['cod']}')")
+                result_list.append(f"Q({categoria}__iexact='{item['cod']}')")
 
         # Concatena todas as atrings da lista numa única string
         string_concat = ' & '.join(result_list) if len(result_list) > 1 else result_list[0]
@@ -180,17 +186,16 @@ class FindDescA1MatFull(View):
                                       TbFamily.objects.get(family_id=i.family_id).family_name if i.family_id else "",
                                       i.material_extra_1,
                                       i.material_extra_2,
-                                      i.material_extra_3,
-                                      i.material_rev)
-                                     for i in TbMaterial.objects.filter(eval(string_concat)).order_by('-material_rev')][
+                                      i.material_extra_3)
+                                     for i in TbMaterial.objects.filter(eval(string_concat))][
                                     :500])
         try:
             tb_materials.columns = ['material_code', 'material_long_desc', 'material_short_desc',
                                     'material_unit', 'material_unit_buy', 'material_dimension', 'material_weight',
                                     'material_manufacturer', 'material_supplier', 'family', 'material_extra_1',
-                                    'material_extra_2', 'material_extra_3', 'material_rev']
-            tb_materials = tb_materials.groupby(by='material_code').first().reset_index()
-            tb_materials = tb_materials.drop('material_rev', axis=1).to_dict('records')
+                                    'material_extra_2', 'material_extra_3']
+
+            tb_materials = tb_materials.to_dict('records')
         except:
             tb_materials = []
         header = ['Copiar', 'Código', 'Descrição completa', 'Descrição resumida', 'Un. Medida', 'Un. Compra', 'Dimensão',
@@ -241,7 +246,68 @@ class DownloadPlanilha(View):
 
     def post(self, request):
         file = upload(request.FILES.get('fileCodeMat'))
-        user = request.session['user_info']['username']
-        task = percorre_template_a1mat.delay(file, user)
-        # task = percorre_template_a1mat(file, user)
+        user_info = request.session['user_info']
+        task = percorre_template_a1mat.delay(file, user_info)
+        # task = percorre_template_a1mat(file, user_info, True)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
+
+
+class PDFChatBot(View):
+    """
+    Classe para integrar IA que suporta conversas dinÂmicas e interativas através do PDF
+    """
+    def get(self, request):
+        return render(request, 'IA/pdf_chatbot.html')
+
+
+class A1Aniversariantes(View):
+    """
+    Classe para renderizar template de configuração de aniversariantes
+    e atualizar envio de email de aniversário de vida e contrato.
+    """
+    def get(self, request):
+        context = return_dict_manage_birthday()
+        return render(request, 'geral/aniversariantes.html', context=context)
+
+    def post(self, request):
+        dict_request = json.loads(request.POST.get('data'))
+        message_returned = return_message_update_data_aniv(dict_request)
+
+        return JsonResponse(message_returned)
+
+
+class AnivUpdateImage(View):
+    """
+    Classe para alterar arquivo de templates originais
+    """
+    def post(self, request):
+        file = upload(request.FILES.getlist('fileImageAniv'))
+        nome_arquivo = request.POST.get('file_name')
+        user = request.session['user_info']['name']
+        message_returned = return_message_update_image(file, nome_arquivo, user)
+
+        return JsonResponse(message_returned)
+
+
+class FindMaterialGroup(View):
+    def post(self, request):
+        data = json.loads(request.body)
+        excel_data = data.get('data', '')
+
+        lines_processed = []
+        for line in excel_data.split('\n'):
+            # Strip whitespace from the line
+            stripped_line = line.strip()
+            if stripped_line:
+                # Split line into columns
+                columns = stripped_line.split('\t')
+                # Remove the second column if it exists
+                if len(columns) >= 2:
+                    # columns[1] is the second column
+                    columns.pop(1)
+                    # Rejoin the remaining columns (if any)
+                lines_processed.append(('\t'.join(columns), bring_matcode_desc(columns[0])))
+
+        # For demonstration, just send the lines back
+        return JsonResponse({'lines_received': lines_processed}, status=200)

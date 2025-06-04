@@ -76,7 +76,7 @@
 
                 <!-------------------- Início Botões Acessórios -------------------->
                 <div class="col-sm-10 col-lg-12 d-flex justify-content-center">
-                    <button type="button" class="btn btn-secondary" onclick="AtualizaAcessorio()">Atualizar</button>
+                    <button type="button" class="btn btn-primary" onclick="AtualizaAcessorio()">Atualizar</button>
                 </div><!-------------------- Fim Botões Acessórios -------------------->
 
                 <!------------------ Início Modal Mensagem Submit ------------------>
@@ -166,7 +166,7 @@
 
                 <!-------------------- Início Botões Acessórios -------------------->
                 <div class="col-sm-10 col-lg-12 d-flex justify-content-center">
-                    <button type="button" class="btn btn-secondary" onclick="AtualizaSinal()">Atualizar</button>
+                    <button type="button" class="btn btn-primary" onclick="AtualizaSinal()">Atualizar</button>
                 </div><!-------------------- Fim Botões Acessórios -------------------->
 
                 <!------------------ Início Modal Mensagem Submit ------------------>
@@ -267,10 +267,12 @@
 
         // --------------------- Função filtra acessorio selecionado ---------------------//
         async function FilterAcessorio(id_acess){
+            const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value
             $.ajax({
                 url: "/app/eletrica/a1pro/SetupAcessorios/", // Caminho do Ajax
                 type: "POST", // http method
                 dataType: "json",
+                headers:{'X-CSRFToken':csrf},
                 data: {'OptionSelecionado': JSON.stringify(id_acess)}, // Envia dados pela solicitação do POST
                 success: function (data) {
                     SobrescreveDadosAcessorio(data['DadosAcessorio'])
@@ -389,10 +391,12 @@
             if(typeof DatasAcess == "string"){
                 return alert(DatasAcess)
             }
+            const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value
             $.ajax({
                 url: "/app/eletrica/a1pro/AtualizaAcessorio/", // Caminho do Ajax
                 type: "POST", // http method
                 dataType: "json",
+                headers:{'X-CSRFToken':csrf},
                 data: {'UpdateAcessorio': JSON.stringify(DatasAcess)}, // Envia dados pela solicitação do POST
                 success: function () {
                     $("#modal_aces_success").modal('show');
@@ -413,10 +417,12 @@
             if(typeof DatasSinal == "string"){
                 return alert(DatasSinal)
             }
+            const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value
             $.ajax({
                 url: "/app/eletrica/a1pro/AtualizaSinal/", // Caminho do Ajax
                 type: "POST", // http method
                 dataType: "json",
+                headers:{'X-CSRFToken':csrf},
                 data: {'UpdateSinais': JSON.stringify(DatasSinal)}, // Envia dados pela solicitação do POST
                 success: function () {
                     $("#modal_sin_success").modal('show');
@@ -467,9 +473,11 @@
 
         // --------------------- Função filtra sinal selecionado ---------------------//
         function FilterSinal(id_sinal){
+            const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value
             $.ajax({
                 url: "/app/eletrica/a1pro/SetupSinais/", // Caminho do Ajax
                 type: "POST", // http method
+                headers:{'X-CSRFToken':csrf},
                 dataType: "json",
                 data: {'SinalSelecionado': JSON.stringify(id_sinal)}, // Envia dados pela solicitação do POST
                 success: function (data) {

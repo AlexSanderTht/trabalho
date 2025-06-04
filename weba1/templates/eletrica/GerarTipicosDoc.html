@@ -8,8 +8,11 @@
 {% block main %}
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 <div class="container-fluid h-100">
+    <div class="text-justify m-3">
+        <button class="btn btn-primary btn-warning" onclick="window.history.go(-1)">Voltar</button>
+    </div>
     <div class="row d-flex justify-content-center mt-2">
-        <h3>Gerar Tipicos - Documentos</h3>
+        <h3>Geração de Documentos - Detalhes Típicos</h3>
     </div>
     <div class="container-fluid d-flex justify-content-center">
         <div class="bg-white shadow content-gerar-tipicos-doc mt-4">
@@ -22,14 +25,14 @@
                     <div class="col-5">
                         <select class="form-control" id="tipo_doc" onchange="FilterNumDocPorTipoDoc()">
                             <option value="0">Selecione para filtrar o N° do Documento</option>
-                            {% for id, value in tipos_doc.items %}
-                                <option value="{{id}}">{{value}}</option>
+                            {% for value in tipos_doc %}
+                                <option value="{{value}}">{{value}}</option>
                             {% endfor %}
                         </select>
                     </div>
 
                     <div class="col-4">
-                        <button type="button" class="btn btn-warning" onclick="$('#modal_dados_documento').modal('show'); FillSelectAllNumDocs('dados_doc_num_doc_a1')">Dados do Documento</button>
+                        <button type="button" class="btn btn-warning" onclick="$('#modal_dados_documento').modal('show'); FillSelectAllNumDocs('dados_doc_num_doc_a1'); BotaoConsolidacao()">Dados do Documento</button>
                     </div>
                 </div>
 
@@ -39,21 +42,25 @@
                     </div>
 
                     <div class="col-5">
-                        <select class="form-control" id="num_doc" onchange="ChangeNumDocTelaPrincipal()"></select>
+                        <select class="form-control" id="num_doc" onchange="ChangeNumDocTelaPrincipal();ShowContentNumDoc();" disabled></select>
                     </div>
 
                     <div class="col-4">
-                        <button type="button" class="btn btn-warning" onclick="DeleteDoc()">Remover <i class="fa-regular fa-circle-xmark"></i></button>
                     </div>
 
                 </div>
             </div>
+            {% include "eletrica/GerarTipicosDocAtAliIlu.html"%}
+            {% include "eletrica/GerarTipicosDocSupBand.html"%}
+            {% include "eletrica/GerarTipicosDocForcaControle.html"%}
         </div>
     </div>
 </div>
 
 {% include './ModalDadosDocumento.html' %}
+{% include './ModalLoadCelery.html' %}
 
 <script type=text/javascript src="{% static 'js/eletrica/GerarTipicosDoc.js' %} "></script>
+
 
 {% endblock %}

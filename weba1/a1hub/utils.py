@@ -15,10 +15,12 @@ from intranet.models import TbCadastroGeral
 from datetime import datetime
 from .defines import basic_tools
 from . import models
+import shutil
 from dateutil.relativedelta import relativedelta
+from threadlocals.threadlocals import get_current_request
 
 from a1hub.models import TbServiceOrder, TbTypeOfCtrl, TbDiscipline, TbCtrlPendency, TbPendency, TbPendencyTime, \
-    TbEncode, TbTool
+    TbEncode, TbTool, TbLogsBlocked
 from tubulacao.models import TbStatus, TbPipePart
 
 from django.utils import timezone
@@ -31,10 +33,11 @@ BASE_DIR = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.ab
 POPPLER_PATH = ospath.join(BASE_DIR, 'poppler-0.68.0', 'bin')
 
 from intranet.models import TbOs, TbCadastroGeral, TbCgContrato
-from a1hub.models import TbPerson, TbLogs
+from a1hub.models import TbPerson, TbLogs, TbHistoricTask
 from ldap3 import Server, Connection
 from datetime import datetime, timedelta
 import re
+import os
 
 import smtplib  # ssl #Permite envio automágico de emails
 # from email import encoders
@@ -688,6 +691,12 @@ def intranet_to_hub_cg(self):
                 search_filter=f'(&(uidNumber={uidnumb}))',
                 attributes=['sAMAccountName'])
 
+            if not conn.entries:
+                conn.search(
+                    search_base='OU=UsersInativos,OU=A1,DC=ad,DC=a1,DC=ind,DC=br',
+                    search_filter=f'(&(uidNumber={uidnumb}))',
+                    attributes=['sAMAccountName'])
+
         sAMAccountName = None
         if conn.entries:
             for result in conn.entries:
@@ -842,7 +851,7 @@ def dict_gerenciamento_task_celery(celery):
     dict_tasks = {}
 
     # Seleciona as tasks neccessárias
-    tasks_selectec = ['aniversario_rh', 'logs_pfsense', 'cg_to_per', 'os_to_so', 'backup_dbs', 'clear_temp',
+    tasks_selectec = ['aniversario_rh', 'aniversario_sche', 'logs_vpn', 'cg_to_per', 'os_to_so', 'backup_dbs', 'clear_temp',
                       'dash_glpi']
 
     # Percorre dicionário CELERY_BEAT_SCHEDULE
@@ -865,3 +874,148 @@ def dict_gerenciamento_task_celery(celery):
 
 
     return dict_tasks
+
+
+def save_task_user_id(task):
+    """
+    Função com objetivo de gravar logs de uso das tasks
+    """
+    try:
+        # Salva a task e usuário no django_ctrl
+        user_id = get_current_request().session['user_info']['id_user']
+        sleep(1)
+        # task_result = TaskResult.objects.filter(task_id=task.id)
+        # if task_result.exists():
+        object_task = TbHistoricTask(tb_hist_task_id_person=user_id,
+                                     tb_hist_task_id_task=task.id)
+        object_task.save()
+        print(f"uso da task {task.id} por {user_id} gravada com sucesso")
+        # print(f"Task {task.id} Não encontrada!")
+
+    except Exception as e:
+        print(f"Erro: {str(e)}")
+
+
+def converter_time_task_user(datetime_str):
+    formato = "%Y-%m-%d %H:%M:%S.%f"
+    datetime_atual = datetime.now()
+    datetime_fornecido = datetime.strptime(datetime_str, formato)- timedelta(hours=3)
+
+    diferenca = datetime_atual - datetime_fornecido
+
+    if diferenca < timedelta(minutes=1):
+        segundos = diferenca.seconds
+        return f'Há {segundos} seg - {datetime_fornecido.strftime("%H:%M:%S")}'
+    elif diferenca < timedelta(hours=1):
+        minutos = diferenca.seconds // 60
+        return f'Há {minutos} min - {datetime_fornecido.strftime("%H:%M:%S")}'
+
+    elif diferenca < timedelta(days=1):
+        horas = diferenca.seconds // 3600
+        if horas == 1:
+            return f'Há {horas} Hr - {datetime_fornecido.strftime("%H:%M:%S")}'
+        else:
+            return f'Há {horas} Hrs - {datetime_fornecido.strftime("%H:%M:%S")}'
+    else:
+        dias = diferenca.days
+        if dias == 1:
+            return f'Há {dias} dia - {datetime_fornecido.strftime("%H:%M:%S")}'
+        else:
+            return f'Há {dias} dias - {datetime_fornecido.strftime("%H:%M:%S")}'
+
+
+def register_logs_blocked_in_firewall(file):
+    """
+    Função necessária para cadastrar informações de log
+    via (.txt) exportado de Fortigate.
+    """
+    try:
+        # Caminho para logs blocked VPN
+        path_firewall = 'C:\\A1fer\\htdocs\\firewall'
+
+        # Cria a pasta se ela não existir
+        if not os.path.exists(path_firewall):
+            os.makedirs(path_firewall)
+
+        # Verifica se o arquivo de destino já existe
+        caminho_arquivo_destino = os.path.join(path_firewall, os.path.basename(file))
+
+        if not os.path.exists(caminho_arquivo_destino):
+            # Copia o arquivo para a pasta de destino
+            shutil.copy(file, path_firewall)
+        else:
+            return {'error': f"Nome do Arquivo ({os.path.basename(file)}) já existe!"}
+
+        # Abre o arquivo em modo leitura
+        with open(file, 'r') as arquivo:
+
+            # Percorre todas as linhas do arquivo
+            for message in arquivo:
+                # Extrai policyname usando expressão REGEX
+                policyname_match = re.search(r'policyname="([^"]+)"', message)
+                if policyname_match:
+                    policyname = policyname_match.group(1)
+                else:
+                    policyname = None
+
+                # Extrai Local de acesso usando expressão REGEX
+                country_match = re.search(r'srccountry="([^"]+)"', message)
+                if country_match:
+                    country = country_match.group(1)
+                else:
+                    country = None
+
+                # Extrai IP usando expressão REGEX e verifica o tipo
+                ip_match = re.search(r'srcip=([^ ]+)', message)
+                if ip_match:
+                    ip = str(ip_match.group(1))
+                else:
+                    ip = 0
+
+                # Extrai Evento de envio usando expressão REGEX
+                sentbyte_match = re.search(r'sentbyte=([^ ]+)', message)
+                if sentbyte_match:
+                    sentbyte = sentbyte_match.group(1)
+                else:
+                    sentbyte = 0
+
+                # Extrai Evento de recebimento usando expressão REGEX
+                rcvdbyte_match = re.search(r'rcvdbyte=([^ ]+)', message)
+                if sentbyte_match:
+                    rcvdbyte = rcvdbyte_match.group(1)
+                else:
+                    rcvdbyte = 0
+
+                # Busca data e Hora
+                date = re.search(r"date=(\d{4}-\d{2}-\d{2}) time=(\d{2}:\d{2}:\d{2})", message).group(1)
+                time = re.search(r"date=(\d{4}-\d{2}-\d{2}) time=(\d{2}:\d{2}:\d{2})", message).group(2)
+
+                # Concatena date e time
+                timestamp = date + " " + time
+
+                # Converte a string para datetime e subtrai 6 horas
+                datetime_obj = datetime.strptime(timestamp, '%Y-%m-%d %H:%M:%S') - timedelta(hours=6)
+
+                # Formata o datetime para o formato '%Y-%m-%d %H:%M:%S'
+                formatted_datetime = datetime_obj.strftime('%Y-%m-%d %H:%M:%S')
+
+                # Cadastra dados no banco
+                obj = TbLogsBlocked.objects.filter(tb_logs_blocked_policyname=policyname,
+                                               tb_logs_blocked_country=country,
+                                               tb_logs_blocked_ip=ip,
+                                               tb_logs_blocked_time=formatted_datetime)
+
+                if not obj.exists():
+                    obj = TbLogsBlocked(tb_logs_blocked_policyname=policyname,
+                                    tb_logs_blocked_country=country,
+                                    tb_logs_blocked_ip=ip,
+                                    tb_logs_blocked_time=formatted_datetime,
+                                    tb_logs_blocked_receive=sentbyte,
+                                    tb_logs_blocked_sent=rcvdbyte)
+                    try:
+                        obj.save()
+                    except:
+                        continue
+        return {'success': 'Arquivo de log cadastrado com sucesso!'}
+    except Exception as e:
+        return {'error': f"Falha ao cadastrar logs. Erro: {str(e)}"}

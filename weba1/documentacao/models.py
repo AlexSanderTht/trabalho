@@ -2,7 +2,7 @@
 from django.core.files.storage import FileSystemStorage
 from django.db import models
 from tubulacao.models import TbPipePart
-from a1hub.models import TbServiceOrder
+from a1hub.models import TbServiceOrder, TbPerson
 from os import path as ospath
 from weba1 import settings
 from django_celery_results.models import TaskResult
@@ -208,41 +208,41 @@ class TbHistory(models.Model):
         managed = True
 
 
+class TbTemplatesSheet(models.Model):
+    """
+    Tabela para armazenamento dos templates de projetos, em função da PS e do Ambiente
+    """
+    id = models.IntegerField(primary_key=True)
+    tmp_sheet_name = models.CharField(max_length=100, unique=True)
+    tmp_sheet_land_prot = models.IntegerField()
+    tmp_sheet_name_printer = models.CharField(max_length=200)
+    tmp_sheet_x_pdf_len = models.FloatField()
+    tmp_sheet_y_pdf_len = models.FloatField()
+    tmp_sheet_x_img_len = models.FloatField()
+    tmp_sheet_y_img_len = models.FloatField()
+
+    class Meta:
+        app_label = 'documentacao'
+        db_table = 'documentacao_tb_templates_sheet'
+        managed = True
+
+
 class TbTemplates(models.Model):
     """
     Tabela para armazenamento dos templates de projetos, em função da PS e do Ambiente
     """
-    id = models.BigAutoField(primary_key=True)
-    template_ambiente = models.CharField(max_length=50)  # Ambiente de cadastro, pode ser nome, depois relaciona
-    template_os = models.CharField(max_length=10)  # Os do documento em questão, após migração linkar com ID_OS
+    id = models.IntegerField(primary_key=True)
+    template_id_sheet = models.ForeignKey(TbTemplatesSheet, models.CASCADE, db_column='template_id_sheet')
+    template_os = models.IntegerField()  # Os é foreign key de tb_service_order
     template_path = models.ImageField(upload_to=fs, max_length=1000)  # Caminho do template em formato JPEG no servidor
+    template_path_highlighted_crops = models.CharField(max_length=1000, blank=True, null=True)  # Caminho para imagem com os crop
     template_nome = models.CharField(max_length=50, unique=True)  # Nome do template em questão, ex: 'Template_Veolia_isometricos_A3_Extend'
-    template_user = models.CharField(max_length=50)  # Usuário que cadastrou aquele template
-    template_tipo_item = models.CharField(max_length=50)  # Tipo item daquele cadastro dentro do ambiente
     template_data = models.DateField()  # Data de cadastro
-    template_disc = models.CharField(max_length=50)  # Disciplina do template cadastrado
+    template_status = models.CharField(max_length=8)  # Data de cadastro
 
     class Meta:
         app_label = 'documentacao'
-        db_table = 'documentacao_tbtemplates'
-        managed = True
-
-
-class TbCrops(models.Model):
-    """
-    Armazena o corte do template em questão, com as posições e a propriedade
-    """
-    id = models.BigAutoField(primary_key=True)
-    crop_id = models.ForeignKey(TbTemplates, on_delete=models.CASCADE)
-    crop_atributo = models.CharField(max_length=50)  # Atributo daquele campo em questão
-    crop_x1 = models.IntegerField()  # Posição inicial em X (Horizontal) do corte
-    crop_x2 = models.IntegerField()  # Posição final em X (Horizontal) do corte
-    crop_y1 = models.IntegerField()  # Posição inicial em Y (Vertical) do corte
-    crop_y2 = models.IntegerField()  # Posição final em Y (Vertical) do corte
-
-    class Meta:
-        app_label = 'documentacao'
-        db_table = 'documentacao_tbcrops'
+        db_table = 'documentacao_tb_templates'
         managed = True
 
 
@@ -274,6 +274,7 @@ class Tbostipoitem(models.Model):
         managed = False
         db_table = 'documentacao_tbostipoitem'
 
+
 class TbIdGreendocs(models.Model):
     tb_idgreen_id = models.AutoField(primary_key=True)
     tb_idgreen_id_projeto = models.ForeignKey('Tbprojects', models.DO_NOTHING, db_column='tb_idgreen_id_projeto')
@@ -283,7 +284,6 @@ class TbIdGreendocs(models.Model):
     class Meta:
         managed = False
         db_table = 'documentacao_tbidgreendocs'
-        unique_together = (('tb_idgreen_nome_campo', 'tb_idgreen_id_projeto'),)
 
 
 class TbGreenDocs(models.Model):
@@ -318,3 +318,84 @@ class DocumentacaoLogsRequests(models.Model):
         db_table = 'documentacao_logs_requests'
         unique_together = (('tb_log_req_url_request', 'tb_log_req_time_now', 'tb_log_req_method'),)
 
+
+class DocumentacaoTbosprojects(models.Model):
+    tb_osp_id = models.AutoField(primary_key=True)
+    tb_osp_id_projeto = models.ForeignKey('Tbprojects', models.DO_NOTHING, db_column='tb_osp_id_projeto')
+    tb_osp_id_service_order = models.IntegerField()
+    tb_osp_status = models.CharField(max_length=7)
+    tb_osp_status_validador = models.CharField(max_length=7)
+
+    class Meta:
+        managed = False
+        db_table = 'documentacao_tbosprojects'
+        unique_together = (('tb_osp_id_projeto', 'tb_osp_id_service_order'),)
+
+
+class TbCamposMapeadosTemplate(models.Model):
+    tb_cmt_id = models.AutoField(primary_key=True)
+    tb_cmt_alias = models.CharField(max_length=100, unique=True)
+    tb_cmt_nome_green = models.CharField(max_length=100)
+
+    class Meta:
+        managed = False
+        db_table = 'documentacao_tb_campos_mapeados_template'
+
+
+class TbCrops(models.Model):
+    id_template = models.ForeignKey(TbTemplates, models.DO_NOTHING, db_column='id_template')
+    id_campos_gren = models.ForeignKey(TbCamposMapeadosTemplate, models.DO_NOTHING, db_column='id_campos_gren')
+    crop_x1 = models.IntegerField()
+    crop_y1 = models.IntegerField(db_column='crop_Y1')  # Field name made lowercase.
+    crop_x2 = models.IntegerField()
+    crop_y2 = models.IntegerField(db_column='crop_Y2')  # Field name made lowercase.
+
+    class Meta:
+        managed = False
+        db_table = 'documentacao_tb_crops'
+        unique_together = (('id_template', 'id_campos_gren'),)
+
+
+class TbRequestDoc(models.Model):
+    tb_req_d_id = models.AutoField(primary_key=True)
+    tb_req_d_id_person = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_req_d_id_person')
+    tb_req_d_datetime_send = models.DateTimeField()
+    tb_req_d_status = models.CharField(max_length=20, default='NÃO VERIFICADO')
+    tb_req_d_projeto = models.IntegerField()
+    tb_req_d_tipo_item = models.IntegerField()
+    tb_req_d_tipo_obs = models.TextField(null=True, blank=True)
+    class Meta:
+        managed = False
+        db_table = 'documentacao_tb_request_doc'
+
+
+class TbDocsInRequest(models.Model):
+    tb_docs_in_req_id = models.AutoField(primary_key=True)
+    tb_docs_in_req_id_req_d = models.ForeignKey(TbRequestDoc, models.DO_NOTHING, db_column='tb_docs_in_req_id_req_d')
+    tb_docs_in_req_name_file = models.CharField(max_length=255)
+    tb_docs_in_req_path_to_file = models.TextField()
+    tb_docs_in_req_obs = models.TextField(blank=True, null=True)
+    tb_docs_in_req_format = models.CharField(max_length=50, blank=True, null=True)
+    tb_docs_in_req_path_to_file_pdf = models.TextField(blank=True, null=True)
+    tb_docs_in_req_status = models.CharField(max_length=14, default='NÃO VERIFICADO')
+    tb_docs_in_req_datetime_update = models.DateTimeField(auto_now=True)
+    tb_docs_in_req_last_modified_id_person = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_docs_in_req_last_modified_id_person')
+
+    class Meta:
+        managed = False
+        db_table = 'documentacao_tb_docs_in_request'
+        unique_together = (('tb_docs_in_req_id_req_d', 'tb_docs_in_req_name_file'),)
+
+
+class TbDocsInRequestFields(models.Model):
+    tb_docs_in_req_fd_id = models.AutoField(primary_key=True)
+    tb_docs_in_req_fd_id_docs_in_req = models.ForeignKey(TbDocsInRequest, models.DO_NOTHING, db_column='tb_docs_in_req_fd_id_docs_in_req')
+    tb_docs_in_req_fd_body = models.TextField()
+    tb_docs_in_req_fd_field_name = models.CharField(max_length=255, default='###')
+    tb_docs_in_req_fd_path_to_image = models.TextField()
+    tb_docs_in_req_fd_obs = models.TextField(blank=True, null=True)
+    tb_docs_in_req_fd_status = models.CharField(max_length=20, default='NÃO VERIFICADO')
+
+    class Meta:
+        managed = False
+        db_table = 'documentacao_tb_docs_in_request_fields'

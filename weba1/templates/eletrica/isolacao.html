@@ -1,9 +1,9 @@
 {% load static %}
 {% block isolacao %}
 
-  <div class="modal-header">
-    <h5 class="modal-title" id="gavetasLabel">Classe de isolação</h5>
-  </div>
+    <div class="modal-header">
+      <h5 class="modal-title" id="gavetasLabel">Classe de isolação</h5>
+    </div>
     <div class="modal-body">
         <!-- Cabeçote do modal -->
         <div class="row mb-2">
@@ -140,19 +140,19 @@
 
     </div>
     <div class="modal-footer">
-        <button type="button" class="btn btn-warning" onclick="send_morrings()">Atualizar</button>
-        <button type="button" class="btn btn-warning" onclick="$('#isolacao').modal('hide')">Fechar</button>
+        <button type="button" class="btn btn-primary" onclick="send_morrings()">Atualizar</button>
+        <button type="button" class="btn btn-dark" onclick="$('#isolacao').modal('hide')">Fechar</button>
     </div>
 
-<script>
-    window.onload = show_blocks('container-bt-mt', 'container-nt')
+    <script>
+        window.onload = show_blocks('container-bt-mt', 'container-nt')
 
-    function show_blocks(id_modal_show, id_modal_hide){
-        $('#'+id_modal_show).show()
-        document.getElementById(id_modal_show +'-item').className = 'nav-item active'
-        $('#'+id_modal_hide).hide()
-        document.getElementById(id_modal_hide +'-item').className = 'nav-item'
-    }
-</script>
-<script src="{% static 'js/eletrica/ClasseIsol.js' %}"></script>
+        function show_blocks(id_modal_show, id_modal_hide){
+            $('#'+id_modal_show).show()
+            document.getElementById(id_modal_show +'-item').className = 'nav-item active'
+            $('#'+id_modal_hide).hide()
+            document.getElementById(id_modal_hide +'-item').className = 'nav-item'
+        }
+    </script>
+    <script src="{% static 'js/eletrica/ClasseIsol.js' %}"></script>
 {% endblock %}

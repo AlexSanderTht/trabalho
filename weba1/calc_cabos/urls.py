@@ -1,8 +1,8 @@
 from django.urls import path
-from django.conf.urls import url
 from .views import *
 urlpatterns = [
     path('a1calccabos/', A1CalcCabos.as_view(), name='A1ProCalc'),
+    path('a1calccabos/all_projects_datalist/', AllProjectsDataList.as_view(), name='AllProjectsDataList'),
     path('a1calccabosmt/', A1CalcCabosMT.as_view(), name='A1CalcCabosMT'),
     path('download_memoraial_bt/<int:id_file>', DownloadMemorialCalculo.as_view(), name='A1ProCalc'),
     path('load_img_bt/<int:id_modo_instalacao_br>', ImagemModoInstalacaoBt.as_view(), name='A1ProCalcImage'),
@@ -27,11 +27,19 @@ urlpatterns = [
     path('a1calccabos/GeraBookCalculo/<slug:id_task>/', GeraBookCalculo.as_view(), name='DownloadBookCalculo'),
     path('a1calccabos/ExportCalcsBt/<int:id_proj>/', ExportCalcsBt.as_view(), name='ExportCalcsBt'),
     path('a1calccabos/ExportCargasBt/<int:id_proj>/', ExportCargasBt.as_view(), name='ExportCargasBt'),
-    path('a1calccabosmt/ExportCargasMt/<int:id_proj>/', ExportCargasMt.as_view(), name='ExportCargasBt'),
+    path('a1calccabosmt/ExportCargasMt/<int:id_proj>/', ExportCargasMt.as_view(), name='ExportCargasMt'),
     path('a1calccabosmt/ExportCalcsMt/<int:id_proj>/', ExportCalcsMt.as_view(), name='ExportCalcsMt'),
     path('a1calccabos/FillSistema/', FillSistema.as_view(), name='FillSistema'),
+    path('a1calccabos/DatasCard/<int:id_calc>/', DatasCard.as_view(), name='DatasCard'),
+    path('a1calccabosmt/DatasCardMt/<int:id_calc>/', DatasCardMt.as_view(), name='DatasCard'),
+    path('a1calccabos/DownloadMemorialBt/<int:id_calc>/', DownloadMemorialBt.as_view(), name='DatasCard'),
+    path('a1calccabos/VerifyCircuitoOk/', VerifyCircuitoOk.as_view(), name='VerifyCircuitoOk'),
+    path('a1calccabosmt/VerifyCircuitoMtOk/', VerifyCircuitoMtOk.as_view(), name='VerifyCircuitoMtOk'),
+    path('a1calccabosmt/DownloadMemorialMt/<int:id_calc>/', DownloadMemorialMt.as_view(), name='DownloadMemorialMt'),
     path('price_cable/', PrecificarCabos.as_view(), name='PrecificarCabos'),
     path('price_cable/drop_excel/', CadastrarPlanilha.as_view(), name='CadastrarPlanilha'),
     path('price_cable/download_price/', DownloadTabelaDePrecos.as_view(), name='IDTaskTabelaDePrecos'),
     path('price_cable/download_price/<slug:id_task>/', DownloadTabelaDePrecos.as_view(), name='DownloadTabelaDePrecos'),
+    path('a1calccabos/GeraBookExcel/', GeraBookExcel.as_view(), name='GeraBookCalculo'),
+    path('a1calccabos/GeraBookExcel/<slug:id_task>/', GeraBookExcelDownload.as_view(), name='GeraBookCalculoDownload'),
 ]

@@ -8,6 +8,7 @@ Pytesseract:
 https://stackoverflow.com/questions/44619077/pytesseract-ocr-multiple-config-options
 
 """
+import os
 import smtplib  # ssl #Permite envio automágico de emails
 import ssl
 from email.mime.multipart import MIMEMultipart
@@ -32,17 +33,26 @@ from celery import shared_task
 from celery._state import _task_stack
 from celery_progress.backend import ProgressRecorder
 from django.utils import timezone
-
+from .defines import *
 from .a1ferramentas_a1verify import a1_verify
-from engenharia.convertdocs import convert_pdf_jpeg, dwg_to_pdf, convert_docx_pdf
-from .utils import new_report, new_document, update_report, verify_doc_version, block_robodoc_verify
-from a1hub.utils import ProgressTask, create_path
+from engenharia.convertdocs import convert_pdf_jpeg, dwg_to_pdf, convert_docx_pdf, convert_xlsx_pdf
+from .utils import new_report, new_document, update_report, verify_doc_version, block_robodoc_verify, copy_temp_path, convert_image_to_base64
+from a1hub.utils import ProgressTask, create_path, save_task_user_id
 from documentacao.utils import log_documentacao_request
+from documentacao.a1ferramentas_a1templates import find_file_dimensions
 from a1hub.models import TbPerson
-from weba1.password import grendocs_user, grendocs_password
+from weba1.password import grendocs_user, grendocs_password, email_documentacao, password_email_documentacao
 from weba1.settings import DEVEL
 from .models import *
 from time import sleep
+from a1hub.models import TbServiceOrder
+from .a1ferramentas_a1templates import file_to_image, file_to_pdf
+from PIL import Image
+Image.MAX_IMAGE_PIXELS = None
+import PIL, sys
+from PyPDF2 import PdfFileWriter, PdfFileReader
+import base64
+from weba1.settings import EMAIL_DEBUG
 
 #ambiente = 'a1.hom.greendocs.net'
 #ambiente = 'greendocs.a1.ind.br'
@@ -70,18 +80,21 @@ class A1FerRobodoc(ProgressTask):
         if kwargs:
             self.__task = False
             self.tipo_item = kwargs.get('tipo_item')  # pega tipo item  para tratar documento no greendocs
+            self.os_doc = kwargs.get('os_doc')  # pega a OS para tratar o documento
             greendocs = kwargs.get('greendocs', 1)  # Ambiente de homologação
             self.projeto = kwargs.get('projeto')  # recebe o projeto (ambiente)
             self.path = kwargs.get('path', None)  # recebe caminho arquivo no servidor
             self.ambiente = self.ambiente_map.get(greendocs, 1)  # URL
             self.put_info = kwargs.get('put_info', True)  # atualiza informações
             self.send_email = kwargs.get('send_email', True)  # permite ou não envio de emails
+            self.template_validation = kwargs.get('template_validation', False)  # valida os arquivos a partir dos templates
+            self.observacao = kwargs.get('observacao')
             if not self.tipo_item:
-                raise Exception('Erro 1: o tipo_item não foi informado.')
+                raise Exception('Erro 1')
             if not self.projeto:
-                raise Exception('Erro 1: o projeto não foi informado.')
+                raise Exception('Erro 1')
             if not self.ambiente:
-                raise Exception(f'Erro 3: {greendocs} é uma opção de ambiente inválida, as opções são 1 e 2.')
+                raise Exception(f'Erro 3')
             # Variáveis do celery.
 
     def __call__(self, *args, **kwargs):
@@ -92,20 +105,94 @@ class A1FerRobodoc(ProgressTask):
         self.progress = ProgressRecorder(self)  # Inicia a barra de tarefas
         self.start_task()  # inicia a tarefa
         self.tipo_item = kwargs.get('tipo_item')  # pega tipo item  para tratar documento no greendocs
+        self.os_doc = kwargs.get('os_doc')
         greendocs = kwargs.get('greendocs', 1)  # Ambiente de homologação
         self.projeto = kwargs.get('projeto')  # recebe o projeto (ambiente)
         self.path = kwargs.get('path', None)  # recebe caminho arquivo no servidor
         self.ambiente = self.ambiente_map.get(greendocs, 1)  #URL
         self.put_info = kwargs.get('put_info', True)  # atualiza informações
         self.send_email = kwargs.get('send_email', True)  # permite ou não envio de emails
+        self.observacao = kwargs.get('observacao')
         if not self.tipo_item:
-            raise Exception('Erro 1: o tipo_item não foi informado.')
+            raise Exception('Erro 1')
         if not self.projeto:
-            raise Exception('Erro 1: o projeto não foi informado.')
+            raise Exception('Erro 1')
         if not self.ambiente:
-            raise Exception(f'Erro 3: {greendocs} é uma opção de ambiente inválida, as opções são 1 e 2.')
+            raise Exception(f'Erro 3')
         # Variáveis do celery.
         return self.run(*args, **kwargs)
+
+
+    def gera_erro(self, erro_num, atividades=None):
+        """
+        Função que convet o erro em uma string que será enviada por email
+        :param erro_num: str() numero do erro da exceção
+        :return: str() string com o resultado do erro
+        """
+
+        text_error = ''
+        text_actions = list()
+        action_verificar_tipo_item = 'Verificar se o tipo de documento está correto'
+        action_verificar_tamanho = 'Verificar o tamanho do arquivo enviado'
+        action_eviar_o_arquivo_individual = 'Tentar novamente enviando o arquivo individualmente'
+        action_inserir_tipo_item = 'Selecionar o tipo de documento correto'
+        action_inserir_ambiente = 'Selecionar o ambiente correto'
+        action_verificar_ambiente = 'Verificar se o ambiente está correto'
+        action_ajustar_formato_arquivo = 'Ajustar o formato do arquivo enviado'
+        action_verificar_numeracao = 'Verificar se o número do documento está cadastrado no ambiente selecionado'
+        action_verificar_navegador = 'Verificar se o navegador é o Mozilla Firefox'
+        action_verificar_aguardar = 'Aguardar alguns instantes e enviar novamente'
+        action_contactar_setor_resposavel = 'Contactar o setor responsável pela ferramenta'
+        action_contate_documentacao = 'Acessar o menu de Numerações Disponíveis e Reservar a Numeração'
+        action_verifica_status = 'Sempre verificar se numeração no GED está em uma das seguintes atividades:' + ', '.join(atividades)
+        erro_num = str(erro_num)
+        if "Erro 1" == erro_num:
+            text_error += ' O tipo de documento não foi informado'
+            text_actions.append(action_inserir_tipo_item)
+            text_actions.append(action_verificar_navegador)
+        elif "Erro 2" in erro_num:
+            text_error += ' O ambiente não foi informado'
+            text_actions.append(action_inserir_ambiente)
+            text_actions.append(action_verificar_navegador)
+        elif ("Erro 3" in erro_num) or ("Erro 6" in erro_num) or ("Erro 11" in erro_num):
+            text_error += ' O Documento não foi encontrado no Ambiente selecionado'
+            text_actions.append(action_verificar_tipo_item)
+            text_actions.append(action_verificar_ambiente)
+            text_actions.append(action_verificar_numeracao)
+            text_actions.append(action_verificar_navegador)
+        elif "Erro 4" in erro_num:
+            text_error += ' Falha na conexão com o greendocs'
+            text_actions.append(action_verificar_aguardar)
+        elif "Erro 5" in erro_num:
+            text_error += ' Problema interno -> A pasta informada não é um diretório válido'
+            text_actions.append(action_contactar_setor_resposavel)
+        elif "Erro 7" in erro_num:
+            text_error += ' O Documento não está em um Status que permita o Upload do documento'
+            text_actions.append(action_contate_documentacao)
+            text_actions.append(action_verifica_status)
+        elif "Erro 8" in erro_num:
+            text_error += ' Formato do arquivo não encontrado'
+            text_actions.append(action_ajustar_formato_arquivo)
+        elif "Erro 9" in erro_num:
+            text_error += ' O status do documento não foi encontrado no ambiente'
+            text_actions.append(action_contactar_setor_resposavel)
+        elif ("Erro 10" in erro_num) or ("Erro 18" in erro_num):
+            text_error += ' Falha ao alterar documento, o arquivo não foi alterado'
+            text_actions.append(action_verificar_aguardar)
+            text_actions.append(action_eviar_o_arquivo_individual)
+        elif ("Erro 12" in erro_num) or ("Erro 13" in erro_num):
+            text_error += ' Falha ao obter o número da revisão'
+            text_actions.append(action_contactar_setor_resposavel)
+        else:
+            text_error += ' Falha de Comunicação com Greendocs!'
+            text_actions.append(action_contactar_setor_resposavel)
+
+        final_text = "<strong style='color:red'>" + text_error + '</strong><br><br>'
+        final_text += "<strong style='color:#4b280a'> Ações Possíveis:</strong><br>"
+        final_text += '<ul>' + "".join([f"<li>{i}</li>"for i in text_actions]) + '</ul>'
+
+        return final_text
+
 
     def download_doc(self, nome_doc):
         """
@@ -130,9 +217,9 @@ class A1FerRobodoc(ProgressTask):
         #zip vaziu em alguns casos.
         url = f'https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}'
         request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
-        log_documentacao_request(url, 'GET', DEVEL )
+        log_documentacao_request(url, 'GET', DEVEL)
         if request1.reason != 'OK':
-            raise Exception(f'Erro 3: O documento {nome_doc} não foi encontrado no ambiente {self.tipo_item}')
+            raise Exception(f'Erro 3')
         #Verificar possíveis erros.
         arq = ospath.join(self.path, request1.json()['Arquivos'][0]['Nome_Arquivo'])
         url2 = f'https://{self.ambiente}/api/v2/files?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}'
@@ -174,7 +261,7 @@ class A1FerRobodoc(ProgressTask):
                 request1 = get(url, timeout=15, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
                 log_documentacao_request(url, 'GET', DEVEL)
             except:
-                raise Exception('Erro 4: Falha na conexão com o greendocs')
+                raise Exception('Erro 4')
             if self.__task:
                 self.update_progress(1, 'Verifica se tem documentos em pendência.')
             if self.tipo_item == 30083:
@@ -228,7 +315,7 @@ class A1FerRobodoc(ProgressTask):
             elif ospath.isdir(self.path):
                 list_dir = [x for x in listdir(self.path)]
             else:
-                raise Exception('Erro 5: A pasta informada não é um diretório válido.')
+                raise Exception('Erro 5')
         #Prepara a lista de documentos para a etapa de verificação.
         list_docs = []
         supported_ext = ('.xlsx', '.xls', '.dwg', '.DWG', '.docx', '.doc', '.pdf', '.zip')
@@ -298,7 +385,7 @@ class A1FerRobodoc(ProgressTask):
             log_documentacao_request(url, 'GET', DEVEL)
             response_doc = request1.json()
             if not response_doc:
-                raise Exception(f'Erro 6: O documento {nome_doc} não foi encontrado no ambiente {self.tipo_item}')
+                raise Exception(f'Erro 6')
             elif type(response_doc) == list:
                 response_doc = response_doc[0]
             nome_doc = response_doc.get('Nome_Documento')
@@ -646,7 +733,7 @@ class A1FerRobodoc(ProgressTask):
             pdf_file.close()
             remove(file)
         else:
-            raise Exception('Erro 8: Formato não suportado')
+            raise Exception('Erro 8')
         #Deixa todos os textos em caixa baixa.
         text_data = text_data.strip().lower()
         return text_data
@@ -782,7 +869,7 @@ class A1FerRobodoc(ProgressTask):
                                 else:
                                     file_data[crop.crop_atributo] = [(crop.id, text)]
         else:
-            raise Exception('Erro 8: Formato não suportado')
+            raise Exception('Erro 8')
         return file_data, template_out
 
     def get_status(self, nome_doc):
@@ -806,7 +893,7 @@ class A1FerRobodoc(ProgressTask):
         request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
         log_documentacao_request(url, 'GET', DEVEL)
         if request1.reason != 'OK':
-            raise Exception(f'Erro 9: O status do documento {nome_doc} não foi encontrado no ambiente {self.tipo_item}')
+            raise Exception(f'Erro 9')
         response_doc = request1.json()
         key = 'Resumo_da_Critica'
         if self.tipo_item == 30024:
@@ -1042,7 +1129,7 @@ class A1FerRobodoc(ProgressTask):
         request1 = put(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
         log_documentacao_request(url, 'PUT', DEVEL)
         if request1.reason != 'OK':
-            raise Exception('Erro 10: Falha ao alterar documento, o arquivo não foi alterado.')
+            raise Exception('Erro 10')
         reason = 'Campos do greendocs atualizados'
         if request1.reason == 'OK':
             reason = f'{reason} com sucesso.'
@@ -1065,7 +1152,7 @@ class A1FerRobodoc(ProgressTask):
         """
         print(f'Está enviando email: \n\n{subject} \n\n {message_text}')
         message = MIMEMultipart()
-        env_email = 'robodoc@a1.com.br'
+        env_email = email_documentacao#'robodoc@a1.com.br'
         if self.send_email:
             message["To"] = ', '.join(email_to)
             email_to.append(env_email)
@@ -1084,9 +1171,20 @@ class A1FerRobodoc(ProgressTask):
         message.attach(MIMEText(message_text, "html"))  # Anexa a mensagem ao e-mail
         corpo = message.as_string()
 
-        with smtplib.SMTP("smtp.a1.ind.br", 25) as server:
-            server.sendmail(env_email, emails, corpo.encode('utf-8'))
-            server.quit()
+        s = smtplib.SMTP('smtp.office365.com', 587)
+        s.ehlo()
+        s.starttls()
+        s.ehlo()
+        s.login(email_documentacao, password_email_documentacao)
+        try:
+            s.send_message(message)
+            s.close()
+        except smtplib.SMTPRecipientsRefused:
+            return
+
+        # with smtplib.SMTP("smtp.a1.ind.br", 25) as server:
+        #     server.sendmail(env_email, emails, corpo.encode('utf-8'))
+        #     server.quit()
 
     def check_files(self, user, auto_check):
         """
@@ -1106,6 +1204,7 @@ class A1FerRobodoc(ProgressTask):
         list_docs = self.get_docs(auto_check)
         # Faz a verificação se existir documentos.
         ratio_ok, ratio_error, ratio_fail = 0, 0, 0
+        report_list = list()
         if list_docs:
             # Inicia o relatório no banco de dados.
             if self.__task:
@@ -1115,12 +1214,12 @@ class A1FerRobodoc(ProgressTask):
             else:
                 report_id = 0
             if auto_check:
-                report_list = ('Verificação finalizada dos documentos que estavam na atividade '
+                report_list.append('Verificação finalizada dos documentos que estavam na atividade '
                                f'verificação da documentação até {strftime("%H:%M:%S %d/%m/%Y")} '
                                'e que ainda não foram verificados em um intervalo de 20min '
                                'pela versão atual da ferramenta<br><br>')
             else:
-                report_list = 'Verificação finalizada dos documentos carregados. <br><br>'
+                report_list.append('Verificação finalizada dos documentos carregados. <br><br>')
             tam = len(list_docs)
             arq = 1
             for file, nome_doc, clear in list_docs:
@@ -1195,12 +1294,14 @@ class A1FerRobodoc(ProgressTask):
                 report_text = ''
                 # {id: (descrição, valor esperado, campo, valor encontrado)}
                 for x in text_error:
-                    report_text += f'   ● {x}: {text_error[x][2]} ; referência: {text_error[x][1]}<br>'
-                report_text = (f'Data: {strftime("%H:%M:%S %d/%m/%Y")}<br>'
-                               f'Nome Documento: {meta["nome_doc"]}<br>Arquivo: {ospath.basename(file)}<br>Ambiente: '
-                               f'{self.ambiente}<br>OS: {meta["os_doc"]}<br><br>'
-                               f'{report_text}' f'<br>Info: {reason}<br>' f'<br>{"-"*150}<br><br>')
-                report_list += report_text
+                    report_text += f'   ● <strong> {x} </strong>: {text_error[x][2]} ' \
+                                   f'<br> <strong> referência </strong>: {text_error[x][1]}<br>'
+                report_text = f'<strong> Data </strong>: {strftime("%H:%M:%S %d/%m/%Y")}<br>'\
+                               f'<strong> Nome Documento </strong>: {meta["nome_doc"]}<br>'\
+                               f'<strong> Arquivo </strong>: {ospath.basename(file)}<br>'\
+                               f'{report_text}' f'<br>'\
+                               f'<strong> Info </strong>: {reason}<br>' f'<br>{"-"*150}<br><br>'
+                report_list.append(report_text)
                 if self.__task:
                     c = self.update_progress(c, f'Arquivo {arq} de {tam}, cadastrando os dados no banco.')
                 # Cadastro no banco de dados.
@@ -1235,7 +1336,7 @@ class A1FerRobodoc(ProgressTask):
         self.robodoc_emails(report_list, ['documentos@a1.com.br'], '[RoboDoc] Verificação de Documentos')
         return 'Done'
 
-    def doc_info(self, nome_doc):
+    def doc_info(self, nome_doc, projeto_, tipo_item_):
         """
         Faz uma busca no greendocs pelo nome_doc e tipo_item, ao final retorna o número da última revisão e o nome da atividade.
 
@@ -1260,13 +1361,17 @@ class A1FerRobodoc(ProgressTask):
             Tipo do documento.
 
         """
+        str_requests = '=================================================================== NOVA REQUISIÇÃO DE DOCUMENTOS ===================================================================<BR>'
         # Verifica se o nome do documento está correto.
-        url = f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}"
+        url = f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item_}"
         request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
         log_documentacao_request(url, 'GET', DEVEL)
+        str_requests += 'GET -> '
+        str_requests += url
         # Verifica se o nome do documento não está no numero do cliente, na tag ou no Nome original.
         if not request1.ok:
-            tipo_projeto = TbProjects.objects.filter(projeto_cod=self.projeto)
+            str_requests += '<br>DOCUMENTO NÃO ENCONTRADO<br>'
+            tipo_projeto = TbProjects.objects.filter(projeto_cod=projeto_)
             list_proj = []
             if tipo_projeto.exists():
                 tipo_projeto = tipo_projeto[0]
@@ -1279,10 +1384,12 @@ class A1FerRobodoc(ProgressTask):
                     campos = f'"L{key}":"0|_|{nome_doc}"'
                 else:
                     campos = f'"{key}":"{nome_doc}"'
-                url = (f"https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}&"
+                url = (f"https://{self.ambiente}/api/v2/items?projeto={projeto_}&idTipoItem={tipo_item_}&"
                                 "camposPesquisa={" + campos + "}")
                 request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
                 log_documentacao_request(url, 'GET', DEVEL)
+                str_requests += 'GET -> '
+                str_requests += url
                 sleep(1)
                 if request1.ok:
                     if request1.json():
@@ -1290,39 +1397,254 @@ class A1FerRobodoc(ProgressTask):
                         if type(response_doc) == list:
                             response_doc = response_doc[0]
                         nome_doc = response_doc.get('Nome_Documento')
+                        str_requests += f'<br>REQUISICAO STATUS 200 Nome documento recebido {nome_doc}<br>'
+                        str_requests += f'CORPO REQUISIÇÃO: {response_doc}<br><br>'
                         break
-            url = f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}"
+                    else:
+                        str_requests += f'<br>REQUISICAO STATUS 200 MAS JSON VAZIO<br>'
+                else:
+                    str_requests += f'<br>REQUISICAO STATUS: {request1.status_code}<br>'
+            str_requests += "AQUI TERMINOU AS REQUISIÇÕES COM OS IDS GREENDOCS<br>"
+            url = f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item_}"
             request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
             log_documentacao_request(url, 'GET', DEVEL)
+            str_requests += 'GET -> '
+            str_requests += url
             print(request1.text)
+        else:
+            str_requests += '<br>DOCUMENTO ENCONTRADO<br>'
         # Falha na busca
         if not(request1.ok and request1.json()):
-            raise Exception('Erro 11: Falha na busca')
+            str_requests += '<br>Requisição utilizando o nome documento foi feita porém não resultou em resultado -> ERRO 11!<br>'
+            return '', '', '', '', '', '', False, 'Erro 11', str_requests
+            # raise Exception('Erro 11')
+        else:
+            str_requests += f'<br>Body resposta: {request1.json()}<br>'
+            str_requests += '<br>Requisição utilizando o nome documento DEU CERTO<br>'
 
         response_doc = request1.json()
         # Obtem o número da revisão pelo ID.
         url = f"https://{self.ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}"
         request_id = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
         log_documentacao_request(url, 'GET', DEVEL)
+        str_requests += 'GET -> '
+        str_requests += url
         if not request_id.ok:
-            raise Exception('Erro 12: Falha ao obter o número da revisão.')
+            str_requests += F'<br>STATUS DA REQUISIÇÃO {request1.status_code} -> ERRO 12<br> '
+            return '', '', '', '', '', '', False, 'Erro 12', str_requests
+            # raise Exception('Erro 12')
         else:
             if not request_id.json():
-                raise Exception('Erro 12: Falha ao obter o número da revisão.')
+                str_requests += F'<br>JSON VAZIO -> ERRO 12<br> '
+                return '', '', '', '', '', '', False, 'Erro 12', str_requests
+                # raise Exception('Erro 12')
+        str_requests += '<br>Requisição utilizando ID REVISAO DEU CERTO<br>'
         num_rev = request_id.json()['Numero_Revisao']
         num_rev = str(num_rev).strip()
         if num_rev.isdigit():
             num_rev = int(num_rev)
+            str_requests += f'<br>verifica a revisão que é numeral e converte para inteiro resultado : {num_rev}<br>'
         else:
-            raise Exception('Erro 13: A revisão deve ser um número inteiro.')
+            str_requests += f'<br>A revisão não estava como inteiro o que é problemático na hora de subir revisão: {num_rev}<br>'
+            return '', '', '', '', '', '', False, 'Erro 13', str_requests
+            # raise Exception('Erro 13')
         nome_doc = response_doc.get('Nome_Documento')
         nome_atividade = response_doc.get('NomeAtividade')
         num_os = response_doc.get('Numero_da_OS')
         disciplina = response_doc.get('Disciplina', '-')
         tipo_doc = response_doc.get('Tipo_de_documento', '-')
-        return nome_doc, num_rev, nome_atividade, num_os, disciplina, tipo_doc
+        str_requests += f'<br>Resultado FInal da função: NOME_DOC:{nome_doc}, NUM_REV:{num_rev}, NOME_ATIVIDADE:{nome_atividade}, NUM_OS:{num_os}, DISCIPLINA:{disciplina}, TIPO_DOC:{tipo_doc}<br>'
+        return nome_doc, num_rev, nome_atividade, num_os, disciplina, tipo_doc, True, '-', str_requests
 
-    def upload_files(self, user, observation):
+    def vefify_docs(self, user):
+        obs = self.observacao
+        dict_dir = self.return_dict_docs()
+        dict_green_doc = self.get_info_docs()
+        list_keys_docs = self.return_keys_search_docs_green()
+        list_keys_docs.append('Nome_Documento')
+        list_docs_green = list()
+        tam = len(dict_dir)
+        c = 0
+        if self.__task:
+            self.new_progress(tam)
+            self.update_progress(c, 'Carregando arquivos')
+        dict_docs_in_greendocs =dict()
+        for key, nome_doc in dict_dir.items():
+            name_file = key.split("\\")[-1]
+            doc_is_in_green = False
+            dict_docs_in_greendocs[name_file] = nome_doc
+            for dict_doc in dict_green_doc:
+                for key_doc in list_keys_docs:
+                    if key_doc in dict_doc.keys():
+                        print(dict_doc[key_greendocs_nome_documento])
+                        if dict_doc[key_doc] == name_file:
+                            list_docs_green.append((name_file, dict_doc, nome_doc, ))
+                            dict_docs_in_greendocs.pop(name_file)
+                            doc_is_in_green = True
+                            break
+                if doc_is_in_green:
+                    break
+
+        obj_req = create_new_request_doc(user['id_user'], self.projeto, self.tipo_item, obs)
+        email_body = f'<strong>Requisição n° :{obj_req.pk}</strong><br>'
+        for index_f, tuple_fil in enumerate(list_docs_green):
+            name_file, dict_doc, list_files = tuple_fil
+            if (key_greendocs_numero_os in dict_doc) and (key_greendocs_num_template in dict_doc):
+                obj_so = TbServiceOrder.objects.filter(tb_so_num=dict_doc[key_greendocs_numero_os])
+                obj_so = obj_so[first_element_queryset]
+                obj_template = TbTemplates.objects.filter(template_os=obj_so.pk, template_nome=dict_doc[key_greendocs_num_template])
+                if self.__task:
+                    self.update_progress(index_f, f'Carregando arquivo {name_file}')
+                if obj_template.exists():
+                    obj_template = obj_template[first_element_queryset]
+                    format_paper = obj_template.template_id_sheet.tmp_sheet_name
+                    dict_config_printer = {'orientation': obj_template.template_id_sheet.tmp_sheet_land_prot,
+                                           'x_len': obj_template.template_id_sheet.tmp_sheet_x_pdf_len,
+                                           'y_len': obj_template.template_id_sheet.tmp_sheet_y_pdf_len,
+                                           'paper_siz': obj_template.template_id_sheet.tmp_sheet_name_printer,
+                                           'paper_name': obj_template.template_id_sheet.tmp_sheet_name,
+                                           }
+                    tx_conv_x = float(obj_template.template_id_sheet.tmp_sheet_x_pdf_len)/ float(obj_template.template_id_sheet.tmp_sheet_x_img_len)
+                    tx_conv_y = float(obj_template.template_id_sheet.tmp_sheet_y_pdf_len)/ float(obj_template.template_id_sheet.tmp_sheet_y_img_len)
+                    filter_all_crops = TbCrops.objects.filter(id_template=obj_template)
+                    for index_files, file in enumerate(list_files):
+                        #x_pdf_len, y_pdf_len, x_img_len, y_img_len = find_file_dimensions(file)
+                        verification_body = list()
+                        tmp_path = create_path()
+                        temp_file = copy_temp_path(file)
+                        path_pdf_file = file_to_pdf(temp_file, config_printer=dict_config_printer)
+                        file_name_with_extention = str(file).split('\\')[-1]
+                        if path_pdf_file != '':
+                            file_pdf = open(path_pdf_file, 'rb')
+                            input_pdf = PdfFileReader(file_pdf, strict=False)
+                            input_pdf_x, input_pdf_y = input_pdf.getPage(0).cropBox.getUpperLeft()
+                            verification_body = list()
+                            img_file = path_for_error_img
+                            for index_crops, obj_crop in enumerate(filter_all_crops):
+                                output_pdf = PdfFileWriter()
+
+                                try:
+                                    p_x1, p_y1, p_x2, p_y2 = obj_crop.crop_x1, obj_crop.crop_y1, obj_crop.crop_x2, obj_crop.crop_y2
+                                    new_pdf_upper_left = (float(input_pdf_x) + (p_x1 * tx_conv_x), float(input_pdf_y) - (p_y1 * tx_conv_y))
+                                    new_pdf_lower_right = (float(input_pdf_x) + (p_x2 * tx_conv_x), float(input_pdf_y) - (p_y2 * tx_conv_y))
+                                    page = input_pdf.getPage(0)
+                                    page.mediaBox.setUpperLeft(new_pdf_upper_left)
+                                    page.mediaBox.setLowerRight(new_pdf_lower_right)
+
+                                    output_pdf.addPage(page)
+
+                                    cropped_path_for_save = tmp_path + fr'\{index_crops}.pdf'
+                                    with open(cropped_path_for_save, "wb") as out_f:
+                                        output_pdf.write(out_f)
+                                        output_pdf.removeLinks()
+                                        output_pdf.removeText()
+
+                                    img_file = file_to_image(cropped_path_for_save)
+                                    #cropped_path_for_save = tmp_path + fr'\{index_crops}.jpeg'
+                                    text = image_to_string(img_file, lang='por+eng',
+                                                               config='--psm 12 --oem 1')
+                                    if text == '':
+                                        text = image_to_string(img_file, lang='por+eng',
+                                                               config='--psm 6 --oem 1')
+                                    if text == '':
+                                        text = image_to_string(img_file,
+                                                                   config='--psm 10 --oem 3 -c tessedit_char_whitelist=0123456789')
+                                    greendocs_value = ''
+                                    if obj_crop.id_campos_gren.tb_cmt_nome_green in dict_doc:
+                                        greendocs_value = f'<strong style="color:green">{dict_doc[obj_crop.id_campos_gren.tb_cmt_nome_green]}</strong>'
+                                    else:
+                                        greendocs_value = f'<strong style="color:red">Não foi achado a chave {obj_crop.id_campos_gren.tb_cmt_nome_green}</strong>'
+
+                                    verification_body.append((f""" 
+                                                    <strong>Imagem:</strong><br>
+                                                    <img src="data:image/png;base64, #&#" alt="Red dot" /><br>
+                                                    <strong>Valor Lido da imagem </strong>: '{text}'<br>
+                                                    <strong>Valor do Greendocs </strong>: '{greendocs_value}'<br>
+                                                    """, img_file, obj_crop.id_campos_gren.tb_cmt_alias))
+                                except:
+                                    verification_body.append((f""" 
+                                                    <strong>Status:</strong> <strong style="color:red">Não foi possivel ler o campo do documento! </strong>
+                                                    <strong>Imagem:</strong><br>
+                                                    <img src="data:image/png;base64, #&#" alt="Red dot" /><br>
+                                                    <strong>Valor Lido da imagem </strong>: ''<br>
+                                                    <strong>Valor do Greendocs </strong>: ''<br>
+                                                    """, img_file, obj_crop.id_campos_gren.tb_cmt_alias))
+                        create_new_doc_in_request(obj_req, file, file_name_with_extention, verification_body, pdf_file=path_pdf_file, format_paper=format_paper)
+                        email_body += f"""
+                                        <strong>Arquivo: {file_name_with_extention}</strong><br>
+                                        <strong>Status:</strong> <strong style="color:green">Documento enviado!</strong> Agora ele passará por valiação da documentação<br>
+                                        """
+                else:
+                    email_body += f"""
+                                    <br><br>
+                                    <strong>Arquivo: {name_file}</strong><br>
+                                    <strong>Status:</strong> <strong style="color:red">Documento não enviado! </strong> Documentação não cadastrou um template para fazer a verificação<br>
+                                    """
+            else:
+                email_body += f"""
+                                <br><br>
+                                <strong>Arquivo: {name_file}</strong><br>
+                                <strong>Status:</strong> <strong style="color:red">Documento não enviado! </strong>Ausência das chaves '{key_greendocs_num_template}' e '{key_greendocs_numero_os}' no Greendocs <br>
+                                """
+                print("Enviar  email documentação da ausencia de chaves no Greendocs")
+
+        for key, value in dict_dir.items():
+            if key in dict_docs_in_greendocs:
+                email_body += f"""
+                                <br><br>
+                                <strong>Arquivo: {key}</strong><br>
+                                <strong>Status:</strong> <strong style="color:red">Documento não enviado! </strong> Não foi possivel achar esse documento no greendocs com a combinação fornecida<br>
+                                """
+
+
+        self.robodoc_emails(email_body, [f'{user["username"]}@a1.com.br', 'documentos@a1.com.br'],
+                           'Ferramenta de Verificação de documentos')
+        #self.robodoc_emails(email_body, ['doglas.anjos@a1.com.br, stefany.tortato@a1.com.br'], 'Teste da Ferramenta de verificação')
+
+    def verify_if_doc_is_os(self, name_template, dict_info_doc, list_files):
+        TbTemplates.objects.filter()
+        TbCamposMapeadosTemplate.objects.filter()
+        pass
+
+    def return_keys_search_docs_green(self):
+        list_objs_id_gd = TbIdGreendocs.objects.filter(tb_idgreen_id_projeto__projeto_cod=self.projeto)
+        return [i.tb_idgreen_nome_campo for i in list_objs_id_gd]
+
+    def return_keys_templates_maps(self):
+        return [i.tb_cmt_nome_green for i in TbCamposMapeadosTemplate.objects.all()]
+
+    def return_dict_docs(self):
+        dict_dir = dict()
+        if not self.path:
+            raise Exception('Erro 14')
+        elif ospath.isfile(self.path):
+            basename = ospath.splitext(self.path)[0]
+            dict_dir = {basename:[self.path]}
+        else:
+            dict_dir = {}
+            for basename in listdir(self.path):
+                basename = ospath.splitext(basename)[0]
+                if basename not in dict_dir.keys():
+                    dict_dir.update({basename: [ospath.join(self.path, file) for file in listdir(self.path) if basename == ospath.splitext(file)[0]]})
+        return dict_dir
+
+    def get_info_docs(self):
+        #url = f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}"
+        list_keys_search_docs_green = self.return_keys_search_docs_green()
+        list_campos_mapeados_template = self.return_keys_templates_maps()
+        url = f"https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}&camposPesquisa=" + "{"+f'"Numero_da_OS":"{self.os_doc}"'+"}" + f"&colunasRetorno=Numero_da_OS,N_Template,Numero_do_cliente,Finalidade_do_documento,{','.join(list_keys_search_docs_green)},{','.join(list_campos_mapeados_template)}"
+        request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
+        log_documentacao_request(url, 'GET', DEVEL)
+        # Verifica se o nome do documento não está no numero do cliente, na tag ou no Nome original.
+        if not request1.ok:
+            return None
+        else:
+            if not request1.json():
+                return None
+            else:
+                return request1.json()
+
+    def upload_files(self, user):
         """
         Aumenta o número da revisão e faz o upload do documento.
 
@@ -1334,31 +1656,45 @@ class A1FerRobodoc(ProgressTask):
             Observação que será inserida no greendocs.
 
         """
+        tipo_item_ = self.tipo_item
+        projeto_ = self.projeto
+        observation = self.observacao
+        path_files = self.path
+        list_arqs_recebidos = list()
+        list_arqs_enviados = list()
         if block_robodoc_verify():
             raise Exception("Não é possivel subir o documento, limite de requisições atingidoi")
         if self.__task:
             report_id = new_report(self.tool_name, self.tool_version, self.ambiente, self.request.id, user['username'],
-                                   f'upload {self.projeto} {self.tipo_item}')
+                                   f'upload {projeto_} {tipo_item_}')
         else:
             report_id = 0
-        if not self.path:
-            raise Exception('Erro 14: Pasta não foi informada')
-        elif ospath.isfile(self.path):
-            basename = ospath.splitext(self.path)[0]
-            dict_dir = {basename:[self.path]}
+        if not path_files:
+            raise Exception('Erro 14')
+        elif ospath.isfile(path_files):
+            basename = ospath.splitext(path_files)[0]
+            list_arqs_recebidos.append(basename)
+            dict_dir = {basename:[path_files]}
         else:
             dict_dir = {}
-            for basename in listdir(self.path):
+
+            for basename in listdir(path_files):
+                list_arqs_recebidos.append(basename)
                 basename = ospath.splitext(basename)[0]
                 if basename not in dict_dir.keys():
-                    dict_dir.update({basename: [ospath.join(self.path, file) for file in listdir(self.path) if basename == ospath.splitext(file)[0]]})
+
+                    dict_dir.update({basename: [ospath.join(path_files, file) for file in listdir(path_files) if basename == ospath.splitext(file)[0]]})
         c = 0
+        atividades = ('Upload Responsável', 'Upload Responsável EXT', 'Pendente Emissão [Aprovado COM Comentário]', 'Pendente Emissão [Reprovado pelo Cliente]', 'Disponível para informação',
+                      'Finalizado', 'Finalizado EXT', 'Emitido Interno', 'Emitido Cliente', 'Cliente Aprovado SEM Comentário')
         tam = len(dict_dir)
         if self.__task:
             self.new_progress(tam)
             self.update_progress(c, 'Carregando arquivos')
-        report_list = ''
+        report_list = list()
         ratio_ok, ratio_error, ratio_fail = 0, 0, 0
+        string_requests = ''
+
         for key in dict_dir:
             file = dict_dir[key][0]  # primeiro arquivo
             nome_doc, ext = ospath.splitext(ospath.basename(file))
@@ -1366,13 +1702,19 @@ class A1FerRobodoc(ProgressTask):
             reason, status, text_error, error = '-', '-', {}, False
 
             # Obtem os dados do greendocs.
+            ERROR_NUMBER = ''
             try:
-                nome_doc, num_rev, nome_atividade, num_os, disciplina, tipo_doc = self.doc_info(nome_doc)
+                nome_doc, num_rev, nome_atividade, num_os, disciplina, tipo_doc, INTERNAL_STATUS, ERROR_NUMBER, STRING_ERRORS = self.doc_info(nome_doc, projeto_, tipo_item_)
+                string_requests += STRING_ERRORS
+                if not INTERNAL_STATUS:
+                    raise ERROR_NUMBER
+                else:
+                    string_requests += '=================================================================== ACHOU O DOCUMENTO E AGORA VAI ADIANTE  ===================================================================<br>'
             except Exception as err:
                 reason = 'sem sucesso'
                 status = 'Falhou'
                 ratio_fail += 1
-                text_error = {0: (err, '')}
+                text_error = {0: ERROR_NUMBER}
                 error = True
                 num_rev, nome_atividade, num_os, disciplina, tipo_doc = '-', '-', '-', '-', '-'
 
@@ -1383,6 +1725,7 @@ class A1FerRobodoc(ProgressTask):
                     if 'ISO' in sub_file and ('.dwg' in sub_file or '.pdf' in sub_file):
                         task = a1_verify.delay(sub_file)
                         # Espera a tarefa terminar.
+                        save_task_user_id(task)
                         while True:
                             if task.status not in ('PROGRESS', 'PENDING'):
                                 break
@@ -1399,6 +1742,7 @@ class A1FerRobodoc(ProgressTask):
                         for arq in arqs:  # Verifica arquivo por arquivo
                             task = a1_verify.delay(arq)
                             # Espera a tarefa terminar.
+                            save_task_user_id(task)
                             while True:
                                 if task.status not in ('PROGRESS', 'PENDING'):
                                     break
@@ -1411,10 +1755,12 @@ class A1FerRobodoc(ProgressTask):
                     if a1verify_status != {}:  # Se o status não for OK, reprova o upload
                         break  # Se um arquivo for reprovado, todos são.
             if num_os == None:
-                report_list += (f'Data: {strftime("%H:%M:%S %d/%m/%Y")}<br>'
-                               f'Arquivo: {ospath.basename(file)}<br>Ambiente: {self.ambiente}<br>OS: {num_os}<br>'
-                               f'Erro: Não há uma os <br>'
-                               f'<br>{"-" * 150}<br><br>')
+                report_list += f'<strong> Data </strong>: {strftime("%H:%M:%S %d/%m/%Y")}<br>' \
+                               f'<strong> Arquivo </strong>: {ospath.basename(file)}<br>' \
+                               f'<strong> Erro </strong>: Não há uma os <br>' \
+                               f'<strong> OS </strong>: {num_os}<br>'\
+                               f'<br>{"-" * 150}<br><br>'
+
                 continue
             # Contabiliza o erro encontrado pelo A1Verify se houver.
             if a1verify_status:  # Se o status não for um dicionário vazio
@@ -1428,8 +1774,6 @@ class A1FerRobodoc(ProgressTask):
             # Realiza o upload e a atualização do documento no greendocs.
             if not error:
                 try:
-                    atividades = ('Upload Responsável', 'Upload Responsável EXT', 'Disponível para informação',
-                                  'Finalizado', 'Finalizado EXT')
                     #Verifica se o documento foi encontrado.
                     if nome_atividade in atividades:
                         #Altera o fluxo
@@ -1440,47 +1784,60 @@ class A1FerRobodoc(ProgressTask):
                         status = 'OK'
                         text_error = {}
                         reason = 'atualizados com sucesso.'
-                        url = (f'https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}'
+                        url = (f'https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item_}'
                                f'&AtividadeDestino={flx}&RevisaoDocumento={num_rev}')
                         request1 = put(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
                         log_documentacao_request(url, 'PUT', DEVEL)
+                        string_requests += f'<br>PUT -> {url}<br>'
+                        string_requests += f'<br>ATUALIZA OS DADOS DE REVISÃO DO DOCUMENTO -> ATIVIDADE: {flx}, REVISAO: {num_rev}<br>'
                         if not request1.ok:
-                            raise Exception('Erro 15: Falha ao alterar o fluxo.')
+                            string_requests += 'HOUVE UM PROBLEMA NA ATUALIZAÇÃO DAS INFORMAÇÕES DO DOCUMENTO -> Erro 15 <br>'
+                            raise Exception('Erro 15')
                         # Verifica se o documento já foi finalizado para subir revisão
                         campos = f'"Usuario_elaborador":"{user["name"]}", "Entrega_realizada":"{strftime("%d/%m/%Y %H:%M:%S")}", "Observacao":"{observation}"'
-                        if nome_atividade in atividades[2:]:
+                        if nome_atividade in atividades[4:]:
                             #Cria nova revisão.
                             url = (f'https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}'
-                                   f'&TipoItem={self.tipo_item}&RevisaoDocumento={num_rev+1}&GerarRevisao=SIM'
+                                   f'&TipoItem={tipo_item_}&RevisaoDocumento={num_rev+1}&GerarRevisao=SIM'
                                    '&campos={'+campos+'}')
                             request1 = put(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
                             log_documentacao_request(url, 'PUT', DEVEL)
+                            string_requests += f'<br>PUT -> {url}<br>'
+                            string_requests += f'<br>ATUALIZA OS DADOS DE REVISÃO DO DOCUMENTO -> ATIVIDADE: {flx}, REVISAO: {num_rev} plus 1, campos: {campos}<br>'
                             if not request1.ok:
-                                raise Exception('Erro 16: Falha ao subir revisão')
+                                string_requests += f'HOUVE UM PROBLEMA AO ATUALIZAR O DOCUMENTO -> Erro 16<br>'
+                                raise Exception('Erro 16')
                             method = post
                         else:
                             #Atualiza os campos.
                             url = (f'https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}'
-                                   f'&TipoItem={self.tipo_item}&RevisaoDocumento={num_rev}' '&campos={'+campos+'}')
+                                   f'&TipoItem={tipo_item_}&RevisaoDocumento={num_rev}' '&campos={'+campos+'}')
                             request1 = put(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
+                            string_requests += f'<br>PUT -> {url}<br>'
+                            string_requests += f'<br>ATUALIZA OS DADOS DE REVISÃO DO DOCUMENTO -> ATIVIDADE: {flx}, REVISAO: {num_rev}, campos: {campos} NESSE LUGAR NÃO FAZ ATUALIZAÇÃO DO NUMERO DA REVISÃO<br>'
                             log_documentacao_request(url, 'PUT', DEVEL)
                             if not request1.ok:
-                                raise Exception('Erro 17: Falha ao atualizar campo')
+                                string_requests += 'ERRO NA ATUALIZAÇÃO -> Erro 17 <br>'
+                                raise Exception('Erro 17')
                             method = put
                         #Upload do arquivo.
                         up = {ospath.basename(files): open(files, 'rb') for files in dict_dir[key]}  # upload de multiplos arquivos
-                        urlf = f'https://{self.ambiente}/api/v2/files?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}'
+                        urlf = f'https://{self.ambiente}/api/v2/files?NomeDocumento={nome_doc}&TipoItem={tipo_item_}'
                         request1 = method(urlf,files=up,auth=HTTPBasicAuth(grendocs_user, grendocs_password))
                         log_documentacao_request(urlf, 'POST', DEVEL)
+                        string_requests += f'<br>POST -> {urlf}<br>'
+                        string_requests += f'<br>ENVIA OS ARQUIVOS PARA O ROBODOC: {dict_dir[key]}<br>'
+
                         if not request1.ok:
-                            raise Exception('Erro 18: Falha ao realizar o upload do arquivo.')
+                            string_requests += 'REQUISIÇÃO PROBLEMÁTICA, HOUVE UM ERRO ATUALIZANDO OS ARQUIVOS -> Erro 18'
+                            raise Exception('Erro 18')
                         ratio_ok += 1
                         error = False
                     else:
                         status = 'Não Conforme'
                         reason = 'não foram alterados.'
                         ratio_error += 1
-                        text_error = {1:(f'Documento na atividade {nome_atividade}', f'Atividade esperada {atividades}')}
+                        text_error = {1: f"'Erro 7'"}
                         error = True
                 except Exception as err:
                     reason = 'podem conter dados incorretos.'
@@ -1493,12 +1850,20 @@ class A1FerRobodoc(ProgressTask):
                 # Documento não conforme
                 error_desc = ''
                 for key_error in text_error:
-                    error_desc += f'{text_error[key_error]}, '
-                report_text = (f'Data: {strftime("%H:%M:%S %d/%m/%Y")}<br>'
-                               f'Arquivo: {ospath.basename(file)}<br>Ambiente: {self.ambiente}<br>OS: {num_os}<br>'
-                               f'Erro: {error_desc}<br>'
-                               f'<br>{"-" * 150}<br><br>')
-                report_list += report_text
+                    error_desc += f'{self.gera_erro(text_error[key_error], atividades)} '
+                report_text = f'<strong> Data </strong>: {strftime("%H:%M:%S %d/%m/%Y")}<br>'\
+                               f'<strong> Arquivo </strong>: {nome_doc}<br>'\
+                               f'<strong> Status Documento </strong>: {nome_atividade}<br>'\
+                               f'<strong> OS </strong>: {num_os}<br>'\
+                               f'<strong> Erro </strong> : {error_desc}<br>'\
+                               f'<br>{"-" * 150}<br><br>'
+                report_list.append(report_text)
+            else:
+                report_text = f"""<strong>Arquivo: {nome_doc}</strong><br>
+                                  <strong>Status:</strong> <strong style="color:green">Documento enviado!</strong> Agora ele passará por verificação da documentação<br>
+                              """
+                list_arqs_enviados.append(report_text)
+
             c+=1
             if self.__task:
                 self.update_progress(c, 'Carregando arquivos')
@@ -1508,12 +1873,34 @@ class A1FerRobodoc(ProgressTask):
             if self.__task:
                 print("2 novo documento", num_os)
                 new_document(report_id, ext, nome_doc, file, num_os, status, reason, disciplina, tipo_doc, nome_atividade, num_rev, dtime, text_error)
+            string_requests += '=================================================================== ++++++++++++++++++++++++++++++++++ ===================================================================<br>'
+            string_requests += '=================================================================== FIM REQUISIÇÃO PARA ESSE DOCUMENTO ===================================================================<br>'
+
+
         # Manda o email para o usuário com o report dos documentos que não deram certo.
-        if report_list:
-            report_list = ('Olá!<br><br>' 'Segue abaixo os documentos que acusaram <b>erro</b> na tentativa de envio, ' 
-                           'favor entrar em contato com a documentação para regularizar.<br><br>') + report_list
-            self.robodoc_emails(report_list, [f'{user["username"]}@a1.com.br', 'documentos@a1.com.br'],
-                                '[RoboDoc] Erro no envio de documentos')
+        if report_list or list_arqs_enviados:
+
+            report_list_docs_enviados = f"""<h3>Lista de documentos recebidos pelo Robodoc:</h3>
+                            {', '.join(list_arqs_recebidos)}
+                            <br>
+                            ------------------------------------------------------------------------------------------------------------------------------------------------------
+                            <br>
+                            """
+            body_email = report_list_docs_enviados
+            if report_list:
+                body_email += 'Olá!<br><br>' 'Segue abaixo os status de envio dos documentos para o Greendocs, ' \
+                               'favor entrar em contato com a documentação para regularizar os documentos que ' \
+                              ' <strong> não foram enviados</strong>.<br><br>' + ''.join(report_list)
+            if list_arqs_enviados:
+                body_email += """
+                                Segue abaixo documentos que foram efetivamente enviados para o Greendocs: <br><br>
+                            """ + ''.join(list_arqs_enviados)
+
+            self.robodoc_emails(body_email, [f'{user["username"]}@a1.com.br', 'documentos@a1.com.br'],
+                                '[RoboDoc] Status do envio de documentos')
+
+            self.robodoc_emails(string_requests, [EMAIL_DEBUG],
+                                '[RoboDoc] STATUS DAS REQUISIÇÕES E FLUXO DO ROBODOC')
         ratio_ok /= tam
         ratio_error /= tam
         ratio_fail /= tam
@@ -1521,10 +1908,214 @@ class A1FerRobodoc(ProgressTask):
             update_report(report_id, tam, ratio_ok, ratio_error, ratio_fail)
         return 'Done'
 
+
+def create_new_request_doc(user_id, projeto, tipo_item, obs):
+    tb_per = TbPerson.objects.get(pk=user_id)
+    obj_req = TbRequestDoc(tb_req_d_id_person=tb_per, tb_req_d_projeto=projeto, tb_req_d_tipo_item=tipo_item,
+                           tb_req_d_tipo_obs=obs)
+    obj_req.save()
+    path_req = path_for_verified_docs + fr'\{obj_req.pk}'
+    if not os.path.exists(path_req):
+        os.makedirs(path_req)
+    return obj_req
+
+
+def create_new_doc_in_request(obj_req: TbRequestDoc, path_file, file_name, body_content: list, pdf_file=None, format_paper=None):
+
+    obj_req_doc = TbDocsInRequest(tb_docs_in_req_id_req_d=obj_req, tb_docs_in_req_name_file=file_name,
+                                  tb_docs_in_req_path_to_file=file_name,
+                                  tb_docs_in_req_last_modified_id_person=obj_req.tb_req_d_id_person)
+
+    obj_req_doc.save()
+    path_req_doc = path_for_verified_docs + fr'\{obj_req.pk}' + fr'\{obj_req_doc.pk}'
+    file_dest = path_req_doc + fr'\{file_name}'
+    path_req_doc_to_img = path_req_doc + fr'\image'
+    if not os.path.exists(path_req_doc):
+        os.makedirs(path_req_doc)
+
+    if pdf_file:
+        file_dest_pdf_aux = ''.join(file_dest.split('.')[:-1]) + '.pdf'
+        if not os.path.isfile(file_dest_pdf_aux):
+            copyfile(pdf_file, file_dest_pdf_aux)
+
+    copyfile(path_file, file_dest)
+
+    obj_req_doc.tb_docs_in_req_path_to_file = file_dest
+    obj_req_doc.tb_docs_in_req_path_to_file_pdf = pdf_file
+    obj_req_doc.tb_docs_in_req_format = format_paper
+    obj_req_doc.save()
+
+    for content_tuple in body_content:
+        content, img_path, field_green = content_tuple
+        obj_req_field = TbDocsInRequestFields(tb_docs_in_req_fd_id_docs_in_req=obj_req_doc,
+                                              tb_docs_in_req_fd_body=content,
+                                              tb_docs_in_req_fd_path_to_image='###',
+                                              tb_docs_in_req_fd_field_name=field_green)
+        obj_req_field.save()
+        img_path_new = path_req_doc_to_img + fr'\{obj_req_field.pk}'
+        if not os.path.exists(img_path_new):
+            os.makedirs(img_path_new)
+        img_file_name = str(img_path).split("\\")[-1]
+        img_path_new = img_path_new + fr'\{img_file_name}'
+        copyfile(img_path, img_path_new)
+
+        obj_req_field.tb_docs_in_req_fd_path_to_image = img_path_new
+        obj_req_field.save()
+
+
+def find_all_tags_documents(id_request):
+    set_tags = set()
+    for docs in TbDocsInRequest.objects.filter(tb_docs_in_req_id_req_d__tb_req_d_id=id_request):
+        set_tags.add(str(docs.tb_docs_in_req_name_file).split('.')[0])
+    list_unique_tags = list(set_tags)
+    list_tags_ok = list()
+    list_tags_nok = list()
+    for tag in list_unique_tags:
+
+        if TbDocsInRequest.objects.filter(tb_docs_in_req_id_req_d__tb_req_d_id=id_request,
+                                          tb_docs_in_req_name_file__icontains=tag,
+                                          tb_docs_in_req_status=status_documento_reprovado).exists():
+            list_tags_nok.append(tag)
+            continue
+        list_n_ver = TbDocsInRequest.objects.filter(tb_docs_in_req_id_req_d__tb_req_d_id=id_request,
+                                                    tb_docs_in_req_name_file__icontains=tag,
+                                                    tb_docs_in_req_status=status_documento_nao_verificado)
+        bool_doc_field_reprovado = False
+        for doc in list_n_ver:
+            if TbDocsInRequestFields.objects.filter(tb_docs_in_req_fd_id_docs_in_req=doc,
+                                                    tb_docs_in_req_fd_status=status_documento_reprovado).exists():
+                list_tags_nok.append(tag)
+                bool_doc_field_reprovado = True
+                break
+        if bool_doc_field_reprovado:
+            continue
+
+        list_tags_ok.append(tag)
+
+    return list_tags_ok, list_tags_nok
+
+
+def alter_obs_and_status(status_aprovacao, id_request, id_person):
+    list_n_ver = TbDocsInRequest.objects.filter(tb_docs_in_req_id_req_d__tb_req_d_id=id_request,
+                                                tb_docs_in_req_status=status_documento_nao_verificado)
+
+    for doc in list_n_ver:
+        doc.tb_docs_in_req_status = status_documento_aprovado if status_aprovacao else status_documento_reprovado
+        doc.tb_docs_in_req_last_modified_id_person = TbPerson.objects.get(pk=id_person)
+        doc.tb_docs_in_req_obs += '<br> APROVAÇÃO AUTOMÁTICA ROBODOC!' if status_aprovacao else '<br> REPROVAÇÃO AUTOMÁTICA ROBODOC!'
+        doc.save()
+    if not status_aprovacao: # se caso a requisição for reprovada, até o que está aprovado é reprovado.
+        list_docs_ok = TbDocsInRequest.objects.filter(tb_docs_in_req_id_req_d__tb_req_d_id=id_request,
+                                                      tb_docs_in_req_status=status_documento_aprovado)
+        for doc in list_docs_ok:
+            doc.tb_docs_in_req_status = status_documento_reprovado
+            doc.tb_docs_in_req_last_modified_id_person = TbPerson.objects.get(pk=id_person)
+            doc.tb_docs_in_req_obs += '<br> REPROVAÇÃO AUTOMÁTICA ROBODOC!'
+            doc.save()
+
+
+@shared_task(bind=True, name='documentacao.a1ferramentas_a1robodoc.aprovacao_requested_docs', time_limit=14400)
+def aprovacao_requested_docs(self, status_aprovacao, id_request, debug=False):
+
+    obj_req = TbRequestDoc.objects.get(pk=id_request)
+    if not debug:
+        progress = ProgressRecorder(aprovacao_requested_docs)
+        progress.set_progress(0, 3, 'APROVANDO/REPROVANDO documentos enviados')
+    if obj_req.tb_req_d_status == status_documento_nao_verificado:
+        list_tags_ok, list_tags_nok = find_all_tags_documents(id_request)
+
+        tmp_path = create_path()
+        list_all_file_path = list()
+        id_person = 0
+        req_aprovada = "<strong style='color:green'> APROVADO</strong><br><br>"
+        req_reprovada = "<strong style='color:red'> REPROVADA</strong><br><br>"
+        obj_person = obj_req.tb_req_d_id_person
+        user_info = {'id_user': obj_person.tb_per_id, 'name': obj_person.tb_per_name,
+                     'username': obj_person.tb_per_id_ldap}
+        path = tmp_path
+        tipo_item = obj_req.tb_req_d_tipo_item
+        projeto = obj_req.tb_req_d_projeto
+        observation = obj_req.tb_req_d_tipo_obs
+        header_body_email = ''
+        if not debug:
+            progress = ProgressRecorder(aprovacao_requested_docs)
+            progress.set_progress(1, 3, 'Enviando documentos!')
+        rb = A1FerRobodoc(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path)
+        if status_aprovacao:
+            if list_tags_ok:
+                for tag in list_tags_ok:
+                    for doc in TbDocsInRequest.objects.filter(tb_docs_in_req_id_req_d__tb_req_d_id=id_request,
+                                                              tb_docs_in_req_name_file__icontains=tag):
+                        list_all_file_path.append(doc.tb_docs_in_req_path_to_file)
+
+                for path_file in list_all_file_path:
+                    file_name = str(path_file).split('\\')[-1]
+                    copyfile(path_file, tmp_path + '\\' + file_name)
+
+                ask = rb.upload_files(user_info, observation)
+                alter_obs_and_status(status_aprovacao, id_request, id_person)
+                header_body_email = f"Requisição n°: {id_request}" + req_aprovada + '<br'
+                obj_req.tb_req_d_status = status_documento_aprovado
+                obj_req.save()
+            else:
+                header_body_email = f"Requisição n°: {id_request} <br> NÃO há documentos a serem aprovados! <Br>"
+        else:
+            alter_obs_and_status(status_aprovacao, id_request, id_person)
+            header_body_email = f"Requisição n°: {id_request}" + req_reprovada + '<br'
+            obj_req.tb_req_d_status = status_documento_reprovado
+            obj_req.save()
+
+        if not debug:
+            progress.set_progress(2, 3, 'Enviando e-mail de retorno para usuário!')
+
+        body_email = header_body_email
+        for doc in TbDocsInRequest.objects.filter(tb_docs_in_req_id_req_d__tb_req_d_id=id_request):
+            aprovacao_doc = req_aprovada if status_aprovacao else req_reprovada
+            body_email += f"""<strong>Documento </strong>: {doc.tb_docs_in_req_name_file}  {aprovacao_doc}<br>
+                              <strong>Observação do documento </strong>: '{doc.tb_docs_in_req_obs if doc.tb_docs_in_req_obs else '' }'<br>
+                            """
+            for field in TbDocsInRequestFields.objects.filter(tb_docs_in_req_fd_id_docs_in_req=doc,
+                                                              tb_docs_in_req_fd_status=status_documento_reprovado):
+                file = open(str(field.tb_docs_in_req_fd_path_to_image), 'rb')
+                img = base64.b64encode(file.read()).decode()
+                file.close()
+                body = str(field.tb_docs_in_req_fd_body).replace('#&#', img)
+                field_name_green = field.tb_docs_in_req_fd_field_name
+                body_email += f'<strong>Campo do Greendocs </strong>: {field_name_green}<br>'
+                body_email += f'<strong>Observação do Campo </strong>: {field.tb_docs_in_req_fd_obs if field.tb_docs_in_req_fd_obs else ""}<br>'
+                body_email += body + '<br><br>'
+        rb.robodoc_emails(body_email, [f'{user_info["username"]}@a1.com.br', 'documentos@a1.com.br'],
+                           'Ferramenta de Verificação de documentos')
+
+        if not debug:
+            progress.set_progress(3, 3, 'Verificando os documentos enviados em outras requisições!')
+        obj_req.tb_req_d_status = status_documento_aprovado if status_aprovacao else status_documento_reprovado
+        obj_req.save()
+        find_tags_others_request([*list_tags_ok, *list_tags_nok])
+
+
+def find_tags_others_request(list_tags):
+
+    for tag in list_tags:
+
+        list_docs = TbDocsInRequest.objects.filter(tb_docs_in_req_id_req_d__tb_req_d_status=status_documento_nao_verificado,
+                                                   tb_docs_in_req_name_file__icontains=tag)
+
+        for obj_doc_req in list_docs:
+            obj_doc_req.tb_docs_in_req_obs = '<br> REPROVAÇÃO AUTOMÁTICA ROBODOC!'
+            obj_doc_req.tb_docs_in_req_status = status_documento_reprovado
+            obj_doc_req.save()
+
 @shared_task(bind=True, base=A1FerRobodoc, name='documentacao.a1ferramentas_a1robodoc.check_files', max_retries=2, default_retry_delay=5, time_limit=14400)
 def task_check_files(self, user, auto_check, *args, **kwargs):
-    return self.check_files(user, auto_check)
+    return self.vefify_docs(user)
+
 
 @shared_task(bind=True, base=A1FerRobodoc, name='documentacao.a1ferramentas_a1robodoc.upload_files', max_retries=2, default_retry_delay=5, time_limit=14400)
-def task_upload_files(self, user, observation, *args, **kwargs):
-    return self.upload_files(user, observation)
+def task_upload_files(self, user, *args, **kwargs):
+    return self.upload_files(user)
+
+#
+# @shared_task(bind=True, base=A1FerRobodoc, name='documentacao.a1ferramentas_a1robodoc.aprovacao_requested_docs', max_retries=2, default_retry_delay=5, time_limit=14400)
+# def task_check_files(self, user, auto_check, *args, **kwargs):
+#     return self.aprovacao_requested_docs(user, )

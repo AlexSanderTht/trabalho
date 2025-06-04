@@ -10,7 +10,7 @@ import json
 from django.http import JsonResponse
 from a1hub.models import TbPerson, TbToolAccess
 from ..defines import *
-from ..utils import create_morring_ci, create_form_cabo, verify_acess_tool_a1pro, find_area_sub_area_by_os_tag, make_a_call_eqps, update_or_create_funcao_geral
+from ..utils import create_morring_ci, create_form_cabo, verify_acess_tool_a1pro, find_area_sub_area_by_os_tag, make_a_call_eqps, update_or_create_funcao_geral, create_lig
 from django.http import QueryDict
 
 
@@ -32,8 +32,8 @@ class Acessorios(APIView):
         serializer = AcessorioSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save()
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            return JsonResponse({'success': True, 'data': 'Acessório cadastrado com sucesso!'})
+        return JsonResponse({'success': False, 'error': 'Já existe um Acessório com este código.'})
 
 
 class ManipulingAcessorios(APIView):
@@ -51,20 +51,27 @@ class ManipulingAcessorios(APIView):
         """
         Método de requisição put para atualizar o acessorio no banco
         """
-        acessorio = TbAcessorios.objects.get(pk=pk)
-        serializer = AcessorioSerializer(acessorio, data=request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        acessorio = TbAcessorios.objects.filter(tb_acess_id=pk)
+        if request.data['tb_acess_nome'] == acessorio[0].tb_acess_nome and request.data['tb_acess_desc'] == acessorio[0].tb_acess_desc:
+            return JsonResponse({'success': False, 'error': 'Os valores de nome e descrição são iguais aos valores existentes.'})
+        else:
+            acessorio = TbAcessorios.objects.filter(tb_acess_id=pk)
+            if acessorio.exists():
+                try:
+                    register_aces = TbAcessorios(tb_acess_id=acessorio[0].pk, tb_acess_nome=request.data['tb_acess_nome'],
+                                               tb_acess_desc=request.data['tb_acess_desc'])
+                    register_aces.save()
+                    return JsonResponse({'success': True, 'data': 'Alterado!'})
+                except:
+                    return JsonResponse({'success': False, 'error': 'Ocorreu um erro.'})
 
     def delete(self, request, pk, format=None):
-        """
-        Método de requisição delete exclui o acessorio do banco
-        """
-        acessorio = self.get_object(pk)
-        acessorio.delete()
-        return Response(status=status.HTTP_204_NO_CONTENT)
+            """
+            Método de requisição delete exclui o acessorio do banco
+            """
+            acessorio = self.get_object(pk)
+            acessorio.delete()
+            return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class Funcao(APIView):
@@ -76,13 +83,22 @@ class Funcao(APIView):
                              'tipos_cabo_func': {ObjTipoCaboFunc.pk: ObjTipoCaboFunc.tb_tc_f_nome for ObjTipoCaboFunc
                                                  in TbTipoCaboFuncao.objects.all()}})
 
-    def post(self, request):
+    # def post(self, request):
+    #     """
+    #     Metodo de requisição post cadastra um novo acessorio no banco
+    #     """
+    #     datas_func = json.loads(request.data['datas_func'])
+    #     retorno = update_or_create_funcao_geral(datas_func)
+    #     return JsonResponse({'return': retorno})
+    def post(self, request, format=None):
         """
         Metodo de requisição post cadastra um novo acessorio no banco
         """
-        datas_func = json.loads(request.data['datas_func'])
-        retorno = update_or_create_funcao_geral(datas_func)
-        return JsonResponse({'return': retorno})
+        serializer = FuncaoSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return JsonResponse({'success': True, 'data': 'Função cadastrado com sucesso!'})
+        return JsonResponse({'success': False, 'error': 'Já existe uma Função com este código.'})
 
 
 class ManipulingFunc(APIView):
@@ -94,24 +110,44 @@ class ManipulingFunc(APIView):
         try:
             return TbFuncaoGeral.objects.get(pk=pk)
         except TbAcessorios.DoesNotExist:
-            raise Http404
+            return JsonResponse({'success': False, 'error': 'Ocorreu um erro.'})
 
     def put(self, request, pk):
         """
         Método de requisição put para atualizar o acessorio no banco
         """
-        funcao = TbFuncaoGeral.objects.get(pk=pk)
-        serializer = FuncaoSerializer(funcao, data=request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        funcao = TbFuncaoGeral.objects.filter(tb_fg_id=pk)
+        data = request.data
+        funcao_0 = funcao[0]
+        if (data['tb_fg_nome'] == funcao_0.tb_fg_nome and
+            data['tb_fg_desc'] == funcao_0.tb_fg_desc and
+            data['tb_fg_tensao'] == funcao_0.tb_fg_tensao and
+            data['tb_fg_tipo'] == funcao_0.tb_fg_tipo and
+            data['tb_fg_id_tc'] == funcao_0.tb_fg_id_tc):
+            return JsonResponse({'success': False, 'error': 'Os valores de nome e descrição são iguais aos valores existentes.'})
+        else:
+            funcao = TbFuncaoGeral.objects.filter(tb_fg_id=pk)
+            if funcao.exists():
+                try:
+                    id_tc = TbTipoCaboFuncao.objects.get(tb_tc_f_id=request.data['tb_fg_id_tc'])
+                    register_func = TbFuncaoGeral(tb_fg_id=funcao[0].pk,
+                                                tb_fg_nome=request.data['tb_fg_nome'],
+                                                tb_fg_desc=request.data['tb_fg_desc'],
+                                                tb_fg_tensao=request.data['tb_fg_tensao'],
+                                                tb_fg_tipo=request.data['tb_fg_tipo'],
+                                                tb_fg_id_tc=id_tc,
+                                                  )
+                    register_func.save()
+                    return JsonResponse({'success': True, 'data': 'Alterado!'})
+                except:
+                    return JsonResponse({'success': False, 'error': 'Ocorreu um erro.'})
 
     def delete(self, request, pk):
         """
         Método de requisição delete exclui o acessorio do banco
         """
         funcao = self.get_object(pk)
+        # aqui dará pau se for criado um novo tipo de cabo e depois tentar excluir a funcao que usa esse tipo de cabo!!!!!!!!!! verificar um dia.
         funcao.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -225,8 +261,8 @@ class Sinais(APIView):
         serializer = SinaisSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save()
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            return JsonResponse({'success': True, 'data': 'Sinal cadastrado com sucesso!'})
+        return JsonResponse({'success': False, 'error': 'Já existe um Sinal com este código.'})
 
 
 class ManipulingSinais(APIView):
@@ -237,19 +273,27 @@ class ManipulingSinais(APIView):
         """
         try:
             return TbSinais.objects.get(pk=pk)
-        except TbAcessorios.DoesNotExist:
+        except TbSinais.DoesNotExist:
             raise Http404
 
     def put(self, request, pk):
         """
         Método de requisição put para atualizar o acessorio no banco
         """
-        sinal = TbSinais.objects.get(pk=pk)
-        serializer = SinaisSerializer(sinal, data=request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        sinal = TbSinais.objects.filter(tb_sinais_id=pk)
+        if request.data['tb_sinais_nome'] == sinal[0].tb_sinais_nome and request.data['tb_sinais_desc'] == sinal[
+            0].tb_sinais_desc:
+            return JsonResponse({'success': False, 'error': 'Os valores de nome e descrição são iguais aos valores existentes.'})
+        else:
+            sinal = TbSinais.objects.filter(tb_sinais_id=pk)
+            if sinal.exists():
+                try:
+                    register_sinais = TbSinais(tb_sinais_id=sinal[0].pk, tb_sinais_nome=request.data['tb_sinais_nome'], tb_sinais_desc=request.data['tb_sinais_desc'])
+                    register_sinais.save()
+                    return JsonResponse({'success': True, 'data': 'Alterado!'})
+                except:
+                    return JsonResponse({'success': False, 'error': 'Ocorreu um erro.'})
+
 
     def delete(self, request, pk):
         """
@@ -304,48 +348,6 @@ class ManipulingSinaisPerOS(APIView):
             return Response({'erro': f'Não podemos excluir o Sinal por OS "{name_sinal}" '
                                      f'pois temos um equipamento eletrico ligado a ele'})
 
-class Paineis(APIView):
-    @verify_acess_tool_a1pro('Gav-Cubs')
-    def get(self, request, os):
-        paineis = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p__tb_os_p_num=os)
-        serializer = PaineisSerializer(paineis, many=True)
-        return Response(serializer.data)
-
-class Cubiculos(APIView):
-    @verify_acess_tool_a1pro('Gav-Cubs')
-    def get(self, request, painel):
-        cubs = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_tag=painel, tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
-        serializer = CubiculosSerializer(cubs, many=True)
-        return Response(serializer.data)
-
-class Gavetas(APIView):
-    @verify_acess_tool_a1pro('Gav-Cubs')
-    def get(self, request, painel):
-        all_datas_with_lig = {}
-        obj_gav = {}
-        index = 0  # index de cada objeto no dict
-        gavs = TbGav.objects.filter(tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=painel, tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')  # pesq de todas gavetas do painel
-        for gav in gavs:
-            carga = 0  # inicia no 0
-            search_carga_orig = TbLigacao.objects.filter(tb_lig_id_orig_gav=gav)  # pesquisa primeiro em origem
-            if search_carga_orig:
-                carga = 1
-            else:
-                search_carga_dest = TbLigacao.objects.filter(tb_lig_id_dest_gav=gav)  # se n encontrou pega no destino
-                if search_carga_dest:
-                    carga = 1
-                else:   # se não achou continua 0
-                    carga = 0
-            obj_gav['tb_gav_id'] = gav.tb_gav_id
-            obj_gav['tb_gav_id_cub'] = gav.tb_gav_id_cub.tb_cub_nome
-            obj_gav['tb_gav_nome'] = gav.tb_gav_nome
-            obj_gav['tb_gav_reserve'] = gav.tb_gav_reserve
-            obj_gav['carga'] = carga
-            all_datas_with_lig[index] = obj_gav
-            obj_gav = {}
-            index += 1
-        return Response(all_datas_with_lig)
-
 
 class GavPerCub(APIView):
     @verify_acess_tool_a1pro('Gav-Cubs')
@@ -353,7 +355,7 @@ class GavPerCub(APIView):
         all_datas_with_lig = {}
         obj_gav = {}
         index = 0  # index de cada objeto no dict
-        gavs = TbGav.objects.filter(tb_gav_id_cub__tb_cub_nome=cub, tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=painel, tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
+        gavs = TbGav.objects.filter(tb_gav_id_cub__tb_cub_nome=cub, tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=painel, tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tipo__startswith=type_equip_painel)
         for gav in gavs:
             carga = 0  # inicia no 0
             search_carga_orig = TbLigacao.objects.filter(tb_lig_id_orig_gav=gav)  # pesquisa primeiro em origem
@@ -381,7 +383,7 @@ class CubPerGav(APIView):
     @verify_acess_tool_a1pro('Gav-Cubs')
     def get(self, request, painel, gav):
         correct = []
-        cub = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_tag=painel, tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
+        cub = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_tag=painel, tb_cub_id_eq_ele__tb_eq_ele_tipo__startswith=type_equip_painel)
         for obj_cub in cub:
             gavs = TbGav.objects.filter(tb_gav_id_cub=obj_cub)
             for obj_gav in gavs:
@@ -389,59 +391,34 @@ class CubPerGav(APIView):
                     correct.append(obj_cub)
                 else:
                     pass
-        search_serializer = TbCub.objects.filter(tb_cub_id=correct[0].pk)
-        serializer = CubiculosSerializer(search_serializer, many=True)
-        return Response(serializer.data)
-
-class GavReserve(APIView):
-
-    def post(self, request, pk):
-        gavs = TbGav.objects.filter(tb_gav_nome=request.data['gav'], tb_gav_id_cub__tb_cub_nome=request.data['cub'], tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=request.data['painel'], tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
-        for gav in gavs:
-            search_carga_orig = TbLigacao.objects.filter(tb_lig_id_orig_gav=gav)
-            if search_carga_orig:
-                return Response({'carga': 'Temos carga'})
-            else:
-                search_carga_dest = TbLigacao.objects.filter(tb_lig_id_dest_gav=gav)
-                if search_carga_dest:
-                    return Response({'carga': 'Temos carga'})
-        serializer = GavetasSerializer(gavs, many=True)
-        return Response(serializer.data)
-
-    def put(self, request, pk):
-        gav = TbGav.objects.filter(pk=pk)
-        if gav:
-            gav = gav[0]
-            gav.tb_gav_reserve = request.data['reserve']
-            gav.save()
-            return Response({'sucess': 'Gaveta atualizada para reservada!!'})
+        if correct:
+            search_serializer = TbCub.objects.filter(tb_cub_id=correct[0].pk)
+            serializer = CubiculosSerializer(search_serializer, many=True)
+            return Response(serializer.data)
         else:
-            return Response({'error': 'Não localizado a Gaveta'})
+            return Response({})
 
 
 class RegisterCubiculo(APIView):
 
     def post(self, request):
-        verify_cub = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_tag=request.data['painel'], tb_cub_id_eq_ele__tb_eq_ele_tipo='PN', tb_cub_nome=request.data['cub'])
+        verify_cub = TbCub.objects.filter(tb_cub_id_eq_ele__pk=request.data['painel'], tb_cub_nome=request.data['cub'])
         if verify_cub:
-            return Response({'passa': 'Ja tem esse cubículo nesse painel!!'})
+            return Response({'passa': 'Ja existe esse cubículo no painel!!'})
         else:
-            search_fk_pn = TbEquipEletric.objects.filter(tb_eq_ele_tag=request.data['painel'], tb_eq_ele_tipo='PN')
-            if search_fk_pn:
-                fk = search_fk_pn[0]
-                try:
-                    register_cub = TbCub(tb_cub_nome=request.data['cub'], tb_cub_id_eq_ele=fk)
-                    register_cub.save()
-                    return Response({'success': 'Cubículo registrado com sucesso!!'})
-                except:
-                    return Response({'erro': 'Houve um erro ao Registrar o Cubículo'})
-            else:
-                return Response({'erro': 'Houve um erro ao procurar esse Painel'})
+            painel = TbEquipEletric.objects.get(pk=request.data['painel'])
+            try:
+                register_cub = TbCub(tb_cub_nome=request.data['cub'], tb_cub_id_eq_ele=painel)
+                register_cub.save()
+                return Response({'success': 'Cubículo registrado com sucesso!!'})
+            except:
+                return Response({'erro': 'Houve um erro ao Registrar o Cubículo'})
+
 
 class RegisterGav(APIView):
 
     def post(self, request):
-        search_cub = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_tag=request.data['painel'], tb_cub_id_eq_ele__tb_eq_ele_tipo='PN', tb_cub_nome=request.data['cub'])
+        search_cub = TbCub.objects.filter(tb_cub_id_eq_ele__pk=request.data['painel'], tb_cub_nome=request.data['cub'])
         if search_cub:
             cub = search_cub[0]
             search_gav = TbGav.objects.filter(tb_gav_id_cub=cub, tb_gav_nome=request.data['gav'])
@@ -455,13 +432,14 @@ class RegisterGav(APIView):
                 except:
                     return Response({'erro': 'Houve um erro ao cadastrar essa Gaveta'})
 
+
 class DeleteCub(APIView):
 
     def post(self, request):
         """
         Post para verificar se pode deletar o cubículo
         """
-        search_gavs = TbGav.objects.filter(tb_gav_id_cub__tb_cub_nome=request.data['cub'], tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=request.data['painel'], tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
+        search_gavs = TbGav.objects.filter(tb_gav_id_cub__pk=request.data['cub'], tb_gav_id_cub__tb_cub_id_eq_ele__pk=request.data['painel'])
         if search_gavs:
             for gav in search_gavs:
                 search_lig_orig = TbLigacao.objects.filter(tb_lig_id_orig_gav=gav)
@@ -485,45 +463,35 @@ class DeleteCub(APIView):
         """
         Função para deletar cubiculo e todos seus pertencentes se tiver
         """
-        search_cub = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_tag=request.data['painel_del'], tb_cub_id_eq_ele__tb_eq_ele_tipo='PN', tb_cub_nome=request.data['cub_del'])
-        if search_cub:
-            for cub in search_cub:
-                try:
-                    # sem filhos
-                    cub.delete()
-                except IntegrityError:
-                    # com filhos
-                    search_gavs = TbGav.objects.filter(tb_gav_id_cub__tb_cub_nome=request.data['cub_del'],
-                                               tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=request.data[
-                                                    'painel_del'],
-                                               tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
-                    if search_gavs:
-                        for gav in search_gavs:
-                            search_lig_orig = TbLigacao.objects.filter(tb_lig_id_orig_gav=gav)
-                            if search_lig_orig:
-                                for lig in search_lig_orig:
-                                    lig.delete()
-                                gav.delete()
-                            else:
-                                search_lig_dest = TbLigacao.objects.filter(tb_lig_id_dest_gav=gav)
-                                if search_lig_dest:
-                                    for lig in search_lig_dest:
-                                        lig.delete()
-                                    gav.delete()
-                                else:
-                                    # se cair aqui é só por que ta como reservada
-                                    gav.delete()
-                        cub.delete()
-                    else:
-                        return Response({'erro': 'Não localizada as Gavetas para excluir também'})
+        cub = TbCub.objects.get(tb_cub_id=request.data['cub_del'])
+
+        # com filhos
+        search_gavs = TbGav.objects.filter(tb_gav_id_cub__pk=request.data['cub_del'])
+        if search_gavs:
+            for gav in search_gavs:
+                search_lig_orig = TbLigacao.objects.filter(tb_lig_id_orig_gav=gav)
+                if search_lig_orig:
+                    for lig in search_lig_orig:
+                        lig.tb_lig_id_orig_gav = None
+                        lig.save()
+
+                else:
+                    search_lig_dest = TbLigacao.objects.filter(tb_lig_id_dest_gav=gav)
+                    if search_lig_dest:
+                        for lig in search_lig_dest:
+                            lig.tb_lig_id_dest_gav = None
+                            lig.save()
+                gav.delete()
+            cub.delete()
         else:
-            return Response({'erro': 'Não localizado o cubículo'})
+            return Response({'erro': 'Não localizada as Gavetas para excluir também'})
         return Response({'success': 'Cubículo removido com sucesso!!'})
+
 
 class DeleteGav(APIView):
 
     def post(self, request):
-        search_gavs = TbGav.objects.filter(tb_gav_nome=request.data['gav'], tb_gav_id_cub__tb_cub_nome=request.data['cub'], tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=request.data['painel'], tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
+        search_gavs = TbGav.objects.filter(tb_gav_id=request.data['gav'])
         if search_gavs:
             for gav in search_gavs:
                 search_lig_orig = TbLigacao.objects.filter(tb_lig_id_orig_gav=gav)
@@ -542,27 +510,24 @@ class DeleteGav(APIView):
             return Response({'erro': 'Houve um erro ao tentar localizar essa Gaveta'})
 
     def delete(self, request):
-        search_all_gavs_per_cub = TbGav.objects.filter(tb_gav_id_cub__tb_cub_nome=request.data['cub'], tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=request.data['painel'],
-                                           tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')  # pesquisa todas as gavetas pertencentes ao cubiculo selecionado
+        search_all_gavs_per_cub = TbGav.objects.filter(tb_gav_id_cub__pk=request.data['cub'])  # pesquisa todas as gavetas pertencentes ao cubiculo selecionado
         if len(search_all_gavs_per_cub) == 1:  # se encontrar somente 1 resultado
             try:  # tenta deletar
                 search_all_gavs_per_cub[0].delete()
             except IntegrityError:  # se der erros é pq tem filhos
                 search_carga_orig = TbLigacao.objects.filter(tb_lig_id_orig_gav=search_all_gavs_per_cub[0])  # procura filho aq
                 if search_carga_orig:  # se achou, deletou
-                    for gav in search_carga_orig:
-                        gav.delete()
+                    for lig in search_carga_orig:
+                        lig.tb_lig_id_orig_gav = None
+                        lig.save()
                 else:  # se n achou, procurar em outro campo
                     search_carga_dest = TbLigacao.objects.filter(tb_lig_id_dest_gav=search_all_gavs_per_cub[0])
                     if search_carga_dest:  # se achar deleta
-                        for gav in search_carga_dest:
-                            gav.delete()
-                    else:  # ai se não achar lascou
-                        return Response({'erro': 'Houve um erro inesperado'})
-            # se encontra somente uma gaveta, exclui o cubículo dela tbm
-            search_cub = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_tag=request.data['painel'],
-                                              tb_cub_id_eq_ele__tb_eq_ele_tipo='PN',
-                                              tb_cub_nome=request.data['cub'])  # procura cubiculo para remover ele juntamente com a gaveta
+                        for lig in search_carga_dest:
+                            lig.tb_lig_id_dest_gav = None
+                            lig.save()
+
+            search_cub = TbCub.objects.filter(tb_cub_id=request.data['cub'])  # procura cubiculo para remover ele juntamente com a gaveta
             if search_cub:  # se encontrar remove
                 for cubs in search_cub:
                     cubs.delete()
@@ -571,10 +536,7 @@ class DeleteGav(APIView):
                 return Response({'erro': 'Erro!!Cubículo não encontrado para remover junto a gaveta'})
 
         else:  # se tiver mais do que 1 resultado
-            search_gavs = TbGav.objects.filter(tb_gav_nome=request.data['gav'],
-                                               tb_gav_id_cub__tb_cub_nome=request.data['cub'],
-                                               tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=request.data['painel'],
-                                               tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')  # procura a gaveta selecionada
+            search_gavs = TbGav.objects.filter(tb_gav_id=request.data['gav'])  # procura a gaveta selecionada
             if search_gavs:  # se encontrar
                 for gav in search_gavs:
                     try:  # tenta deletar
@@ -583,13 +545,15 @@ class DeleteGav(APIView):
                         search_lig_orig = TbLigacao.objects.filter(tb_lig_id_orig_gav=gav)  # procura filho nesse campo
                         if search_lig_orig:  # se encontrar remove
                             for lig in search_lig_orig:
-                                lig.delete()
+                                lig.tb_lig_id_orig_gav = None
+                                lig.save()
                             gav.delete()
                         else:  # se não encontrar naquele campo
                             search_lig_dest = TbLigacao.objects.filter(tb_lig_id_dest_gav=gav)
                             if search_lig_dest:
                                 for lig in search_lig_dest:
-                                    lig.delete()
+                                    lig.tb_lig_id_dest_gav = None
+                                    lig.save()
                                 gav.delete()
                             else:
                                 gav.delete()
@@ -606,24 +570,40 @@ class TipoPartida(APIView):
         return Response(serializer.data)
 
     def post(self, request):
+        """
+        Metodo de requisição post cadastra um novo Tipo de Partida no banco
+        """
         serializer = TipoPartidaSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save()
-            return Response({'success': 'Tipo de partida cadastrado com sucesso!!'})
-        return Response({'erro': 'Verifique se esse código ja está cadastrado e tente novamente!!'})
+            return JsonResponse({'success': True, 'data': 'Tipo de Partida cadastrado com sucesso!'})
+        return JsonResponse({'success': False, 'error': 'Já existe um Tipo de Partida com este código.'})
+
 
 class ManiTP(APIView):
 
-    def put(self, request, id):
-        tp = TbTipoPartida.objects.get(pk=id)
-        serializer = TipoPartidaSerializer(tp, data=request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response({'success': 'Tipo de partida atualizado com sucesso!!'})
-        return Response({'erro': 'Houve um erro ao atualizar o Tipo de partida, verifique se esse novo código je está cadastrado no sistema e tente novamente!!'})
+    def put(self, request, pk):
+        """
+        Método de requisição put para atualizar o tipo de partida no banco
+        """
+        partida = TbTipoPartida.objects.filter(tb_tp_id=pk)
+        if request.data['tb_tp_nome'] == partida[0].tb_tp_nome and request.data['tb_tp_desc'] == partida[
+            0].tb_tp_desc and request.data['tb_tp_tipo'] == partida[0].tb_tp_tipo:
+            return JsonResponse(
+                {'success': False, 'error': 'Os valores de nome e descrição são iguais aos valores existentes.'})
+        else:
+            partida = TbTipoPartida.objects.filter(tb_tp_id=pk)
+            if partida.exists():
+                try:
+                    register_tp = TbTipoPartida(tb_tp_id=partida[0].pk, tb_tp_nome=request.data['tb_tp_nome'],
+                                                tb_tp_desc=request.data['tb_tp_desc'], tb_tp_tipo=request.data['tb_tp_tipo'] )
+                    register_tp.save()
+                    return JsonResponse({'success': True, 'data': 'Alterado!'})
+                except:
+                    return JsonResponse({'success': False, 'error': 'Ocorreu um erro.'})
 
-    def delete(self, request, id):
-        tp = TbTipoPartida.objects.get(pk=id)
+    def delete(self, request, pk):
+        tp = TbTipoPartida.objects.get(pk=pk)
         try:
             tp.delete()
             return Response({'success': 'Tipo de Partida removido com sucesso'})
@@ -641,8 +621,8 @@ class MotorStatus(APIView):
         serializer = StatusSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save()
-            return Response({'success': 'Status cadastrado com sucesso!!'})
-        return Response({'erro': 'Verifique se esse status ja está cadastrado e tente novamente!!'})
+            return Response({'success': 'Adicionado com sucesso!!'})
+        return Response({'erro': 'O código já existe. Tente novamente!!'})
 
 class ManiStatus(APIView):
 
@@ -652,7 +632,7 @@ class ManiStatus(APIView):
         if serializer.is_valid():
             serializer.save()
             return Response({'success': 'Status atualizado com sucesso!!'})
-        return Response({'erro': 'Houve um erro ao atualizar o Status, verifique se esse novo código je está cadastrado no sistema e tente novamente!!'})
+        return Response({'erro': 'Houve um erro ao atualizar o Status, verifique se esse novo código já está cadastrado no sistema e tente novamente!!'})
 
     def delete(self, request, id):
         tp = TbStatus.objects.get(pk=id)
@@ -831,18 +811,25 @@ class DatasEqpDest(APIView):
         AreaEqp, SubAreaEqp = find_area_sub_area_by_os_tag(ObjOs, Eqp.tb_eq_ele_tag)
         Status = Eqp.tb_eq_ele_id_stt.tb_stt_nome
         AuxNames = {}
-        if Eqp.tb_eq_ele_tipo == 'PN' or Eqp.tb_eq_ele_tipo == 'CA' or Eqp.tb_eq_ele_tipo == 'TR':
+        if type_equip_painel in Eqp.tb_eq_ele_tipo or Eqp.tb_eq_ele_tipo == type_equip_carga_auxiliar or Eqp.tb_eq_ele_tipo == type_equip_trafo:
             AuxNames = {obj_aux.tb_ali_aux_id_tali.tb_tali_nome: obj_aux.tb_ali_aux_tensao for obj_aux in TbAlimentacaoAux.objects.filter(tb_ali_aux_id_eq_ele=Eqp) if obj_aux.tb_ali_aux_id_tali.tb_tali_nome != 'PRIN'}
         return Response({'DatasEqp': {'tensao': Eqp.tb_eq_ele_tensao, 'area': AreaEqp, 'subarea': SubAreaEqp, 'status': Status, 'auxiliares': AuxNames}})
 
 
 class LigEqps(APIView):
 
+    def put(self, request):
+        DatasFront = json.loads(request.data['data'])
+        OsNum = request.COOKIES['OS']
+        msg_return = make_a_call_eqps(DatasFront['Destino'], DatasFront['Origem'], DatasFront['Func'], DatasFront['SinalAcess'], OsNum, DatasFront['IdLig'], DatasFront['gera_cabo_lig'])
+        return Response(msg_return)
+
     def post(self, request):
         DatasFront = json.loads(request.data['data'])
         OsNum = request.COOKIES['OS']
-        msg_return = make_a_call_eqps(DatasFront['Destino'], DatasFront['Origem'], DatasFront['Func'], DatasFront['SinalAcess'], OsNum, DatasFront['IdLig'])
-        return Response({'return': msg_return})
+        msg_return = create_lig(DatasFront['Destino'], DatasFront['Origem'], DatasFront['Func'],
+                                      DatasFront['SinalAcess'], OsNum, DatasFront['IdLig'], DatasFront['gera_cabo_lig'])
+        return Response(msg_return)
 
 
 class LigEqpsFunc(APIView):

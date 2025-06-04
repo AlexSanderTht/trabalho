@@ -35,14 +35,14 @@
                         <input type="submit" value="Conecte-se" class="btn float-right login_btn">
                     </div>
                 </form>
-                {% for message in messages %}
-                    <div class="alert alert-info text-center">
-                        <a class="close" href="" data-dismiss="alert">×</a>
-                        {{ message }}
-                    </div>
-                {% endfor %}
             </div>
-            <div class="card-footer"></div>
+
+            {% for message in messages %}
+                <div class="alert alert-info text-center mx-3">
+                    <a class="close" href="" data-dismiss="alert">×</a>
+                    {{ message }}
+                </div>
+            {% endfor %}
         </div>
     </div>
 </div>

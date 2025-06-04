@@ -13,10 +13,12 @@ https://docs.djangoproject.com/en/3.0/ref/settings/
 import os
 from celery.schedules import crontab
 from pytz import timezone
-from .password import PassDevelA1Hub, PassDevelIntranet, PassMasterA1Hub, PassMasterIntranet, PassMasterDMPAcesso, PassMasterGLPI
+from .password import PassDevelA1Hub, PassDevelIntranet, PassMasterA1Hub, PassMasterIntranet, PassMasterDMPAcesso, \
+    PassMasterGLPI
+from kombu import Queue, Exchange
+
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/3.0/howto/deployment/checklist/
@@ -64,16 +66,20 @@ else:
     password_glpi = PassMasterGLPI.password
     user_glpi = PassMasterGLPI.user
 
-ALLOWED_HOSTS = ['a1fer-devel.a1.ind.br', '10.9.8.71', '10.9.8.91', 'localhost', '127.0.0.1', 'mic-359', 'mic-368',
-                 'ferramentas.a1.ind.br', 'dev-009']
-
+ALLOWED_HOSTS = ['a1fer-devel.a1.ind.br', '10.9.8.71', '10.9.8.91', 'localhost', '127.0.0.1', 'ferramentas.a1.ind.br',
+                 'a1fer-devel.a1.com.br', 'ferramentas.a1.com.br', 'a1fer-devel-2.a1.ind.br',
+                 'a1fer-devel-2.ad.a1.ind.br',
+                 '10.9.8.74']
 
 #  CORS_ORIGIN_ALLOW_ALL = False
-CORS_ORIGIN_WHITELIST = tuple([f'http://{item}:8000' if not('fer' in item) else f'http://{item}:8443' for item in
+CORS_ORIGIN_WHITELIST = tuple([f'http://{item}:8000' if not ('fer' in item) else f'http://{item}:8443' for item in
                                ALLOWED_HOSTS])
 
 # Application definition
 INSTALLED_APPS = [
+    # 'media.apps.MediaConfig',
+    # 'civil.apps.MediaConfig',
+    # "daphne",
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -102,7 +108,10 @@ INSTALLED_APPS = [
     'rest_framework',
     'corsheaders',
     'civil',
-    'materials'
+    'materials',
+    'comos_a1pro',
+    'e3d_info',
+    'sgq'
 ]
 
 MIDDLEWARE = [
@@ -114,9 +123,16 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'threadlocals.middleware.ThreadLocalMiddleware',
+    'django.middleware.common.CommonMiddleware',
 ]
 
+CORS_ALLOW_CREDENTIALS = True
+
 ROOT_URLCONF = 'weba1.urls'
+
+# Em settings.py para ambiente de desenvolvimento
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 TEMPLATES = [
     {
@@ -135,9 +151,24 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'weba1.wsgi.application'
+# ASGI_APPLICATION = "weba1.asgi.application"
+
+# CHANNEL_LAYERS = {
+#     "default": {
+#         "BACKEND": "channels_redis.core.RedisChannelLayer",
+#         "CONFIG": {
+#             "hosts": [("127.0.0.1", 6379)],
+#         },
+#     },
+# }
+
+#SESSION_COOKIE_AGE = 3 * 3600  # 3 horas a duração da session
+#SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+#SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
 
 # Database
 # https://docs.djangoproject.com/en/3.0/ref/settings/#databases
+
 DATABASES = {
     'default': {
         'ENGINE': 'mysql_server_has_gone_away',
@@ -196,6 +227,22 @@ DATABASES = {
         'HOST': host_hub,
         'PORT': '3306'
     },
+    'a1sgq_db': {
+        'ENGINE': 'mysql_server_has_gone_away',
+        'NAME': 'db_a1sgq',
+        'USER': user_hub,
+        'PASSWORD': password_hub,
+        'HOST': host_hub,
+        'PORT': '3306'
+    },
+    'e3d_info_db': {
+        'ENGINE': 'mysql_server_has_gone_away',
+        'NAME': 'db_e3d_info',
+        'USER': user_hub,
+        'PASSWORD': password_hub,
+        'HOST': host_hub,
+        'PORT': '3306'
+    },
     'a1energia_db': {
         'ENGINE': 'mysql_server_has_gone_away',
         'NAME': 'db_a1energia',
@@ -248,10 +295,22 @@ DATABASES = {
         'USER': user_intra,
         'PASSWORD': password_intra,
         'HOST': host_intra,
+        'PORT': '3306',
+        'OPTIONS': {
+            'charset': 'utf8mb4',
+            'use_unicode': True,
+            'init_command': "SET NAMES utf8mb4;",
+        }
+    },
+    'comos_a1pro_db': {
+        'ENGINE': 'mysql_server_has_gone_away',
+        'NAME': 'db_comos_a1pro',
+        'USER': user_hub,
+        'PASSWORD': password_hub,
+        'HOST': host_hub,
         'PORT': '3306'
-    }
+    },
 }
-
 
 # Password validation
 # https://docs.djangoproject.com/en/3.0/ref/settings/#auth-password-validators
@@ -271,7 +330,6 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-
 # Internationalization
 # https://docs.djangoproject.com/en/3.0/topics/i18n/
 
@@ -285,7 +343,6 @@ USE_L10N = True
 
 USE_TZ = True
 
-
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/3.0/howto/static-files/
 
@@ -296,7 +353,7 @@ STATICFILES_DIRS = (
     os.path.join(BASE_DIR, 'static'),
 )
 
-MEDIA_URL = '/media/'
+MEDIA_URL = '/media_/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 CELERY_BROKER_URL = 'redis://localhost:6379'
@@ -304,9 +361,38 @@ CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_BACKEND = 'django-db'
 CELERY_TIMEZONE = timezone('America/Sao_Paulo')
-#CELERY_TIMEZONE = 'UTC'
-#CELERY_ENABLE_UTC = True
-CELERY_RESULT_EXPIRES = None#celery.backend_cleanup por padrão limpa as tarefas todos os dias 4 da manhã
+
+task_exchange = Exchange('default', type='direct')
+task_exchange_dwg = Exchange('files_dwg', type='direct')
+
+CELERY_TASK_QUEUES = (
+    Queue('default', task_exchange, routing_key='default'),
+    Queue('files_using_dwg', task_exchange_dwg, routing_key='files_dwg'),
+)
+
+CELERY_TASK_DEFAULT_QUEUE = 'default'
+queue_files_dwg = {'queue': 'files_using_dwg'}
+
+CELERY_TASK_ROUTES = {
+    'eletrica.convert_dwgs_in_images_and_register': queue_files_dwg,
+    'eletrica.funcao_dwg_diagram_inter': queue_files_dwg,
+    'eletrica.insert_datas_doc_in_dwgs': queue_files_dwg,
+    'eletrica.tipicos.percorre_dwg': queue_files_dwg,
+    'eletrica.register_file_block_insert': queue_files_dwg,
+    'eletrica.register_file_block_insert_band_elet': queue_files_dwg,
+    'eletrica.register_file_template_gt': queue_files_dwg,
+    'eletrica.gera_caderno_tipicos': queue_files_dwg,
+    'eletrica.rev_tipicos': queue_files_dwg,
+}
+
+CELERY_ALWAYS_EAGER = False
+CELERY_ACKS_LATE = True
+CELERY_TASK_PUBLISH_RETRY = True
+CELERY_DISABLE_RATE_LIMITS = False
+
+# CELERY_TIMEZONE = 'UTC'
+# CELERY_ENABLE_UTC = True
+CELERY_RESULT_EXPIRES = None  # celery.backend_cleanup por padrão limpa as tarefas todos os dias 4 da manhã
 # CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers.DatabaseScheduler'  # NÃO USAR
 
 CELERY_BEAT_SCHEDULE = {
@@ -315,14 +401,22 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'geral.aniver',
         'schedule': crontab(minute=0, hour=6)
     },
-    'logs_pfsense': {
+    'atualiza_layouta1_removendo_usuarios_desativados': {
+        'task': 'geral.atualiza_layouta1_removendo_usuarios_desativados',
+        'schedule': crontab(minute=15, hour=6)
+    },
+    'aniversario_sche': {
+        'task': 'geral.update_table_aniv_schedule',
+        'schedule': crontab(minute=0, hour=3)
+    },
+    'logs_vpn': {
         'task': 'geral.tasks.busca_api',
         'schedule': crontab(minute=15, hour=2),
         'args': (2,),
     },
     'atualiza_user_civil': {
         'task': 'A1Flex.update_users',
-        'schedule':crontab(minute=0, hour=2)
+        'schedule': crontab(minute=0, hour=2)
     },
     'exec_pdms_pnc': {
         'task': 'engenharia.exec_pdms_pnc',
@@ -334,7 +428,7 @@ CELERY_BEAT_SCHEDULE = {
     },
     'os_to_so': {
         'task': 'a1hub.intranet_to_hub_os',
-        'schedule':  crontab(minute=30, hour=3),
+        'schedule': crontab(minute=30, hour=3),
     },
     'test-auto-bar': {
         'task': 'a1hub.task_test.go_to_sleep',
@@ -346,13 +440,13 @@ CELERY_BEAT_SCHEDULE = {
         'schedule': crontab(minute=0, hour=0),
         'args': (30e10, 100)
     },
-    'robodoc-auto-check': {
-        'task': 'documentacao.a1ferramentas_a1robodoc.check_files',
-        'schedule': crontab(minute='*/20'),
-        'args': (('robodoc', 'A1 teste', 'sea'), True),
-        'kwargs': {'tipo_item': 30024, 'projeto': 30020},
-        'options': {'time_limit': 960, 'expires': 960}
-    },
+    # 'robodoc-auto-check': {
+    #     'task': 'documentacao.a1ferramentas_a1robodoc.check_files',
+    #     'schedule': crontab(minute='*/20'),
+    #     'args': (('robodoc', 'A1 teste', 'sea'), True),
+    #     'kwargs': {'tipo_item': 30024, 'projeto': 30020},
+    #     'options': {'time_limit': 960, 'expires': 960}
+    # },
     'backup_dbs': {
         'task': 'weba1.utils.backup_dbs',
         'schedule': crontab(minute=0, hour=4),
@@ -362,17 +456,27 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'a1hub.send_reports_per_unit_to_managers',
         'schedule': crontab(minute=0, hour=6, day_of_month=1),
     },
+    'cadastra_tags': {
+        'task': 'eletrica.utils.register_tags_default_in_db_a1pro',
+        'schedule': crontab(minute=0, hour=23),
+    },
+    ####### verificar implementacao rotina comos ##########
+    #'cadastra_tags': {
+    #    'task': 'comos_a1pro.export_comos.py.rotina_exportacao_comos',
+    #    'schedule': crontab(minute=0, hour=5),
+    #},
+    #######################################################
     #'update-history': {
     #    'task': 'documentacao.utils.update_history',
     #    'schedule': crontab(minute=0, hour=19)
-    #},
-    #'listdoc-weekly-report': {
+    # },
+    # 'listdoc-weekly-report': {
     #    'task': 'documentacao.a1ferramentas_a1listdoc.week_report',
     #    'schedule': crontab(minute=00, hour=7, day_of_week=1),  # Toda segunda-feira às 07h00 da manhã
-    #}
+    # }
 }
 
-DATABASE_ROUTERS = ['routers.db_routers.CheckerRouter',]
+DATABASE_ROUTERS = ['routers.db_routers.CheckerRouter', ]
 
 CORS_ORIGIN_ALLOW_ALL = True  # configuração cors para aceitar requisições REST
 CORS_ALLOW_CREDENTIALS = True
@@ -391,7 +495,12 @@ LOGGING = {
             'level': 'DEBUG',
             'class': 'logging.FileHandler',
             'filename': r'C:\a1fer\htdocs\a1ferramentas\weba1\logs\debug.log',
-        }
+        },
+        'daphne_file': {
+            'level': 'DEBUG',
+            'class': 'logging.FileHandler',
+            'filename': r'C:\a1fer\htdocs\a1ferramentas\weba1\logs\daphne.log',  # Specify the path for Daphne logs
+        },
     },
     'loggers': {
         'A1Ferramentas': {
@@ -404,5 +513,15 @@ LOGGING = {
             'level': 'DEBUG',
             'propagate': True,
         },
+    },
+    'daphne': {
+        'handlers': ['daphne_file'],
+        'level': 'DEBUG',
+        'propagate': False,
+    },
+    'channels': {
+        'handlers': ['daphne_file'],
+        'level': 'DEBUG',
+        'propagate': False,
     },
 }

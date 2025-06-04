@@ -20,7 +20,7 @@ bit_tetrapolar = 16
 # fator para quando há 4 condutores carregados na norma 5410 em 6.2.5.6.1
 fator_4_condutores_carregados = 0.86
 
-max_quantidade_cabos_calculo = 10
+max_quantidade_cabos_calculo = 11
 maxima_secao_cabos = 1000.0
 maxima_secao_cabos_sh = 240.0
 minima_secao_cabos = 2.5
@@ -492,6 +492,7 @@ desc_criterio_export_mt = desc_criterio_export_bt
 desc_resistencia_export_mt = 'Resistência Máxima em Corrente Alternada'
 desc_reatancia_export_mt = 'Reatância Máxima em Corrente Alternada'
 desc_sec_blind_export_mt = 'Seção da blindagem do cabo'
+desc_resumo_mt_checkbox = 'Checkbox'
 desc_preco_export_mt = desc_preco_export_bt
 
 map_fields_with_desc_export_mt = {desc_circuito_export_mt: 'tb_ce_resumo_mt_circuito',
@@ -536,7 +537,8 @@ map_fields_with_desc_export_mt = {desc_circuito_export_mt: 'tb_ce_resumo_mt_circ
                                   desc_resistencia_export_mt: 'tb_ce_resumo_mt_resistencia',
                                   desc_reatancia_export_mt: 'tb_ce_resumo_mt_reatancia',
                                   desc_sec_blind_export_mt: 'tb_ce_resumo_mt_secao_blindagem',
-                                  desc_preco_export_mt: 'tb_ce_resumo_mt_preco'}
+                                  desc_preco_export_mt: 'tb_ce_resumo_mt_preco',
+                                  desc_resumo_mt_checkbox: 'tb_ce_resumo_mt_checkbox'}
 
 measurement_units_mt = {desc_sec_min_export_mt: unit_mm2,
                         desc_sec_max_export_mt: unit_mm2,
@@ -581,3 +583,6 @@ columns_dados_saida_mt = [desc_sec_calc_export_mt, desc_sec_blind_export_mt, des
                           desc_reatancia_export_mt, desc_preco_export_mt]
 
 id_virtual_cabo_bt = 7 # esse id serve para pegar na tabela de BT a informação da classe de tensão
+
+DMPAPER_A3 = 8
+DMPAPER_A4 = 9

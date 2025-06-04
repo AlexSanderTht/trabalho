@@ -17,6 +17,7 @@ django-environ
 django-timezone-field
 django-windows-tools
 djangorestframework~=3.13.1
+pandas==1.4.1
 et-xmlfile==1.1.0
 ezdxf==0.13
 graypy==2.1.0
@@ -29,11 +30,10 @@ lxml==4.6.3
 mariadb==1.0.5
 mysql-connector-python==8.0.22
 mysql-server-has-gone-away==2.0.0
-mysqlclient
+mysqlclient==1.4.6
 natsort==7.1.1
 numpy==1.20.1
 openpyxl==3.0.4
-pandas~=1.4.2
 pdf2image==1.13.1
 pdfrw==0.4
 Pillow~=9.1.1
@@ -41,7 +41,7 @@ pyasn1==0.4.8
 pyodbc==4.0.30
 pyparsing==2.4.7
 PyPDF2==1.26.0
-PySimpleGUI==4.30.0
+PySimpleGUI>=4.30.0
 pytesseract==0.3.4
 python-crontab==2.5.1
 python-dateutil==2.8.1
@@ -61,7 +61,11 @@ xlrd==1.2.0
 zipp==3.5.0
 django-pandas==0.6.6
 setuptools==57.0.0
-wheel==0.36.2
+wheel==0.45.0
 qrcode~=7.3.1
 xlwings==0.28.5
 matplotlib==3.6.3
+django-threadlocals==0.10
+opencv-python==4.10.0.84
+pypdfium2==4.30.0
+aioredis==2.0.1

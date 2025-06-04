@@ -10,7 +10,7 @@
             </div>
 
             <div class="nav__list" id="nav__list">
-                {% if user_info.A1RevExcel or user_info.A1RevPdf or user_info.A1MatConsultas %}
+                    {% if user_info.A1RevExcel or user_info.A1RevPdf or user_info.A1MatConsultas %}
                     <div class="nav__link collapse_nav " id="Geral">
                         <img src="/static/js/ionicons_5_1_2/src/svg/home-outline.svg" class="nav__icon">
                         <span class="nav__name">Geral</span>
@@ -24,7 +24,13 @@
                                 <a class="collapse__sublink" href="/app/geral/a1pdftotext/">A1PDFText</a>
                             {% endif %}
                             {% if user_info.A1MatConsultas %}
-                                <a class="collapse__sublink" href="/app/geral/a1matconsulta/" >A1MatConsultas</a>
+                                <a class="collapse__sublink" href="/app/geral/a1matconsulta/">A1MatConsultas</a>
+                            {% endif %}
+                            {% if user_info.A1Aniversariantes %}
+                                <a class="collapse__sublink" href="/app/geral/a1aniversariantes/">Aniversariantes A1</a>
+                            {% endif %}
+                            {% if user_info.A1Layout %}
+                                <a class="collapse__sublink" href="/app/engenharia/a1recognize/1/">Layout A1</a>
                             {% endif %}
                         </ul>
                     </div>
@@ -70,8 +76,40 @@
                             {% if user_info.A1NewCodes %}
                                 <a class="collapse__sublink" href="/app/engenharia/a1newcodes/">A1NewCodes</a>
                             {% endif %}
+                            {% if user_info.A1DashLicenca %}
+                                <a class="collapse__sublink" href="/app/dashboards/licenca/">Dashboard</a>
+                            {% endif %}
                         </ul>
                     </div>
+                {% endif %}
+
+                {% if user_info.A1ArtificialIntelligence %}
+                    <div class="nav__link collapse_nav" id="IAs">
+                        <img src="/static/js/ionicons_5_1_2/src/svg/logo-android.svg" class="nav__icon">
+                        <span class="nav__name">IA's</span>
+                        <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_eletrica1"></ion-icon>
+                        <ul class="collapse__menu" id="IAs1">
+                            <a class="collapse__sublink" href="/app/geral/a1pdfchatbot/">PDF ChatBot</a>
+                        </ul>
+                    </div>
+                {% endif %}
+
+                {% if user_info.A1SGQ %}
+                    <div class="nav__link collapse_nav" id="sgq">
+                        <img src="/static/js/ionicons_5_1_2/src/svg/checkmark-circle-sharp.svg" class="nav__icon">
+                        <span class="nav__name">SGQ </span>
+                        <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_sgq"></ion-icon>
+                        <ul class="collapse__menu" id="sgq1">
+                            <a class="collapse__sublink" href="/app/sgq/index/menu-responsavel/">SGQ Responsavel</a>
+
+                            {% if user_info.A1SGQAdministrador %}
+                                <a class="collapse__sublink" href="/app/sgq/index/menu-solicitante/">SGQ Solicitante</a>
+                                <a class="collapse__sublink" href="/app/sgq/rnc/explorer">RNC Detalhes</a>
+                                <a class="collapse__sublink" href="/app/sgq/bo/explorer">BO Detalhes</a>
+                            {% endif %}
+                        </ul>
+                    </div>
+
                 {% endif %}
 
                 {% if user_info.A1Histogramas %}
@@ -99,38 +137,62 @@
                         <span class="nav__name">Elétrica</span>
                         <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_eletrica1"></ion-icon>
                         <ul class="collapse__menu" id="eletrica1">
-                            {% if user_info.A1Pro %}
-                                <a class="collapse__sublink" href="/app/eletrica/a1pro/">A1Pro</a>
-                            {% endif %}
+                            {% if user_info.A1Pro or user_info.GerarTipicos or user_info.PriceCalcCabos or user_info.A1ProUserCtrl or user_info.A1InfoCabos %}
+                                <div class="nav__link1 collapse_nav">
+                                    <img src="/static/js/ionicons_5_1_2/src/svg/file-tray-stacked-outline.svg" class="nav__icon">
+                                    <span class="nav__name">A1Pro</span>
+                                    <ion-icon name="chevron-down-outline" class="collapse__link"></ion-icon>
+                                    <ul class="collapse__menu_t">
+                                        {% if user_info.A1Pro %}
+                                            <a class="collapse__sublink" href="/app/eletrica/a1pro/">A1 Pro</a>
+                                        {% endif %}
+                                        {% if user_info.GerarTipicos %}
+                                            <a class="collapse__sublink" href="/app/eletrica/gerar_tipicos/">Gerar Lista de Materiais</a>
+                                        {% endif %}
 
-                            {% if user_info.A1ProControl %}
-                                <a class="collapse__sublink" href="/app/eletrica/a1procontrol/">A1ProControl</a>
-                            {% endif %}
+                                        {% if user_info.PriceCalcCabos %}
+                                            <a class="collapse__sublink" href="/app/calc_cabos/price_cable/">Preço de Cabos</a>
+                                        {% endif %}
 
-                            {% if user_info.A1CalcCabos %}
-                                <a class="collapse__sublink" href="/app/calc_cabos/a1calccabos/">A1CalcBT</a>
-                            {% endif %}
+                                        {% if user_info.GerenciarTipicos %}
+                                            <a class="collapse__sublink" href="/app/eletrica/GerenciarTipicos/">Gerenciamento Típicos</a>
+                                        {% endif %}
 
-                            {% if user_info.A1CalcCabosMT %}
-                                <a class="collapse__sublink" href="/app/calc_cabos/a1calccabosmt/">A1CalcMT</a>
-                            {% endif %}
+                                        {% if user_info.A1ProUserCtrl %}
+                                            <a class="collapse__sublink" href="/app/eletrica/ControleUser/redirect">Controle Usuário</a>
+                                        {% endif %}
 
-                            {% if user_info.ProjectControlCalcCabos %}
-                                <a class="collapse__sublink" href="/app/calc_cabos/projectcontrolcc/">ProjectControlCalcCabos</a>
+                                        {% if user_info.A1InfoCabos %}
+                                            <a class="collapse__sublink" href="/app/eletrica/InfoCabos/">InfoCabos</a>
+                                        {% endif %}
+                                    </ul>
+                                </div>
                             {% endif %}
+                            {% if user_info.A1CalcCabos or user_info.A1CalcCabosMT or user_info.ProjectControlCalcCabos %}
+                                <div class="nav__link1 collapse_nav">
+                                    <img src="/static/js/ionicons_5_1_2/src/svg/calculator-outline.svg" class="nav__icon">
+                                    <span class="nav__name">Calculadoras</span>
+                                    <ion-icon name="chevron-down-outline" class="collapse__link"></ion-icon>
+                                    <ul class="collapse__menu_t">
+                                        {% if user_info.A1CalcCabos %}
+                                            <a class="collapse__sublink" href="/app/calc_cabos/a1calccabos/">Calculadora BT</a>
+                                        {% endif %}
 
-                            {% if user_info.GerarTipicos %}
-                                <a class="collapse__sublink" href="/app/eletrica/gerar_tipicos/">Gerar Típicos</a>
-                            {% endif %}
+                                        {% if user_info.A1CalcCabosMT %}
+                                            <a class="collapse__sublink" href="/app/calc_cabos/a1calccabosmt/">Calculadora MT</a>
+                                        {% endif %}
 
-                            {% if user_info.PriceCalcCabos %}
-                                <a class="collapse__sublink" href="/app/calc_cabos/price_cable/">Precificação</a>
+                                        {% if user_info.ProjectControlCalcCabos %}
+                                            <a class="collapse__sublink" href="/app/calc_cabos/projectcontrolcc/">Controle de Projetos</a>
+                                        {% endif %}
+                                    </ul>
+                                </div>
                             {% endif %}
                         </ul>
                     </div>
                 {% endif %}
 
-                {% if user_info.A1Energia %}
+                {% if user_info.A1Energia_ %}
                     <div class="nav__link collapse_nav" id="energia">
                         <img src="/static/js/ionicons_5_1_2/src/svg/flash-outline.svg" class="nav__icon">
                         <span class="nav__name">Energia</span>
@@ -288,28 +350,41 @@
                         <span class="nav__name">Documentação</span>
                         <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_documentacao1"></ion-icon>
                         <ul class="collapse__menu" id="documentacao1">
-                            {% if user_info.A1ListDoc %}
-                            <a class="collapse__sublink" href="/app/documentacao/listdoc/">>ListDoc</a><br>
-                            {% endif %}
-                            {% if user_info.A1ListDocDash %}
-                                <a class="collapse__sublink" href="/app/documentacao/listdoc_dashboard/">>ListDoc (DashBoards)</a><br>
-                            {% endif %}
+
                             {% if user_info.RoboDoc %}
-                                <a class="collapse__sublink" href="/app/documentacao/robodoc/">>RoboDoc</a><br>
-                            {% endif %}
-                            {% if user_info.RobodocDash %}
-                                <a class="collapse__sublink" href="/app/documentacao/robodoc_dashboard/">>RoboDoc (DashBoards)</a><br>
+                                <a class="collapse__sublink" href="/app/documentacao/robodoc/">RoboDoc</a><br>
+
                             {% endif %}
                             {% if user_info.A1Templates %}
-                                <a class="collapse__sublink" href="/app/documentacao/templates_up/">>Templates</a>
+                                <a class="collapse__sublink" href="/app/documentacao/robodoc_verified/">RoboDoc Verif. (Teste)</a><br>
+                                <a class="collapse__sublink" href="/app/documentacao/templates_config/">Templates</a>
                             {% endif %}
+
                             {% if user_info.A1DocumentacaoCtrl %}
-                                <a class="collapse__sublink" href="/app/documentacao/tela_controle_disciplina/" title="Tela de Controle de Disciplinas">>Tela de Controle de Disciplinas</a>
-<!--                                <a class="collapse__sublink" href="/app/documentacao/tela_controle_os_listdoc/" title="Os ListDoc">>Os ListDoc</a>-->
-                                <a class="collapse__sublink" href="/app/documentacao/tela_controle_tipo_item/" title="Tipo Item">>Tipo Item</a>
-                                <a class="collapse__sublink" href="/app/documentacao/tela_controle_projetos/" title="Projetos">>Projetos</a>
-                                <a class="collapse__sublink" href="/app/documentacao/tela_greendocs_id/" title="Id Greendocs">>ID Greendocs</a>
+                            <div class="nav__link1 collapse_nav">
+                                    <img src="/static/js/ionicons_5_1_2/src/svg/file-tray-stacked-outline.svg" class="nav__icon">
+                                    <span class="nav__name">Gerenciamento</span>
+                                    <ion-icon name="chevron-down-outline" class="collapse__link" ></ion-icon>
+                                    <ul class="collapse__menu_t">
+                                        <a class="collapse__sublink" href="/app/documentacao/tela_controle_campos_green/" title="Tela de Controle de Campos Green">• Campos Greendocs Verif.</a>
+                                        <a class="collapse__sublink" href="/app/documentacao/tela_controle_requested_docs/" title="Requisicoes">• Requisições</a>
+                                        <a class="collapse__sublink" href="/app/documentacao/tela_controle_tipo_item/" title="Tipo Item">• Tipo Item</a>
+                                        <a class="collapse__sublink" href="/app/documentacao/tela_controle_projetos/" title="Projetos">• Projetos</a>
+                                        <a class="collapse__sublink" href="/app/documentacao/tela_greendocs_id/" title="Id Greendocs">• ID Greendocs</a>
+                                        <a class="collapse__sublink" href="/app/documentacao/tela_os_projeto/" title="Id Greendocs">• OS Projeto</a>
+                                        {% if user_info.A1ListDoc %}
+                                            <a class="collapse__sublink" href="/app/documentacao/listdoc/">• ListDoc</a><br>
+                                        {% endif %}
+                                        {% if user_info.A1ListDocDash %}
+                                            <a class="collapse__sublink" href="/app/documentacao/listdoc_dashboard/">• ListDoc (DashBoards)</a><br>
+                                        {% endif %}
+                                        {% if user_info.RobodocDash %}
+                                            <a class="collapse__sublink" href="/app/documentacao/robodoc_dashboard/">• RoboDoc (DashBoards)</a><br>
+                                        {% endif %}
+                                    </ul>
+                            </div>
                             {% endif %}
+
                         </ul>
                     </div>
                 {% endif %}
@@ -320,7 +395,11 @@
                         <span class="nav__name">A1Hub</span>
                         <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_a1hub1"></ion-icon>
                         <ul class="collapse__menu" id="a1hub">
+                            {% if user_info.A1StatisticsFirewall %}
+                            <a class="collapse__sublink" href="/app/a1hub/manage_log_firewall/">A1Logs Firewall</a>
+                            {% endif %}
                             <a class="collapse__sublink" href="/app/a1hub/manage_tasks/">Gerenciamento Tasks</a>
+                            <a class="collapse__sublink" href="/app/a1hub/manage_name_tasks/">Name Tasks</a>
                             {% if user_info.A1HubWorkload %}
                             <a class="collapse__sublink" href="/app/a1hub/hub_workload/">Lançar Workload</a>
                             {% endif %}
@@ -354,7 +433,7 @@
                 </div>
 
                 <div class="nav__link collapse_nav " id="sair">
-                    <a href="/" id="sair">
+                    <a href="/" onclick="sessionStorage.setItem('chave','')" id="sair">
                         <span class="nav__name ml-1" id="sair">
                         <img src="/static/js/ionicons_5_1_2/src/svg/log-out-outline.svg" class="nav__icon mr-2">
                         Sair</span>

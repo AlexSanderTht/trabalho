@@ -105,12 +105,6 @@ class TemplatesAdmin(admin.ModelAdmin):
     list_filter = ('template_ambiente',)
 
 
-class CropsAdmin(admin.ModelAdmin):
-    model = TbCrops
-    list_display = ('id', 'crop_id','crop_atributo', 'crop_x1','crop_x2','crop_y1','crop_y2')
-    list_filter = ('crop_atributo',)
-    search_fields = ('crop_id__template_nome',)
-
 
 class ProjAdmin(admin.ModelAdmin):
     model = TbCrops
@@ -127,6 +121,5 @@ admin.site.register(TbChaves)
 admin.site.register(TbListDoc,TbListDocAdmin)
 admin.site.register(TbListDocStatus)
 admin.site.register(TbHistory, HistoryAdmin)
-admin.site.register(TbTemplates,TemplatesAdmin)
-admin.site.register(TbCrops,CropsAdmin)
+#admin.site.register(TbTemplates,TemplatesAdmin)
 admin.site.register(TbProjects,ProjAdmin)

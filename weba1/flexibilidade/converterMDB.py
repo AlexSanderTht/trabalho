@@ -18,7 +18,7 @@ import celery
 
 # comando para executar o celery: celery -A weba1 worker -l info -P threads
 
-@celery.task(bind=True,)
+@shared_task(bind=True,)
 def Limpar_E_Converter_Report3D(self, idArquivo, idSistema):
     #print("Limpando BD")
     Arquivo = FilesReportFlex.objects.get(tb_frf_id=idArquivo)
@@ -297,7 +297,7 @@ def Limpar_E_Converter_Report3D(self, idArquivo, idSistema):
     return ' '
 
 
-@celery.task(bind=True,)
+@shared_task(bind=True,)
 def Limpar_E_Converter_Report3DAtividade(self, idArquivo, IDAtividade):
     #print("Limpando BD")
     Arquivo = TbAtividadesFlexArquivos.objects.get(tb_atvflex_arq_id=idArquivo)

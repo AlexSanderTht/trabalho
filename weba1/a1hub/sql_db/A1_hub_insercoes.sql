@@ -4,6 +4,15 @@
 
 INSERT INTO tb_tool_disc(tb_td_id_disc, tb_td_id_tool, tb_td_level) VALUES
 ((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'ELETRICA'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1Pro'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'ELETRICA'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1CalcCabos'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'ELETRICA'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1CalcCabosMT'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'ELETRICA'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1ProControl'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'ELETRICA'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1ProUserCtrl'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'ELETRICA'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1InfoCabos'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'ELETRICA'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'GerarTipicos'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'ELETRICA'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'GerenciarTipicos'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'ELETRICA'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'PriceCalcCabos'), 1),FOI
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'ELETRICA'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'ProjectControlCalcCabos'), 1),
 ((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'ENERGIA'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1Energia'), 1),
 ((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'CIVIL'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1CIVCadastrarAtividade'), 2),
 ((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'CIVIL'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1CIVGerenciamento'), 2),
@@ -16,6 +25,7 @@ INSERT INTO tb_tool_disc(tb_td_id_disc, tb_td_id_tool, tb_td_level) VALUES
 ((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'DOCUMENTAÇÃO'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1Templates'), 2),
 ((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'DOCUMENTAÇÃO'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1ListDocDash'), 2),
 ((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'DOCUMENTAÇÃO'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'RobodocDash'), 2),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'DOCUMENTAÇÃO'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1DocumentacaoCtrl'), 2),
 ((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1FlexVao'), 1),
 ((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1FlexLira'), 1),
 ((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1FlexRigidez'), 1),
@@ -137,10 +147,16 @@ INSERT INTO tb_tool VALUES (NULL, 'A1Histogramas', 'Inserção e visualização 
 INSERT INTO tb_tool VALUES (NULL, 'A1HistAprovacoes', 'Aprovação e visualização de histogramas.');
 INSERT INTO tb_tool VALUES (NULL, 'A1HistControleOS', 'Dedicado ao controle de OS por PMO ou gestor.');
 INSERT INTO tb_tool VALUES (NULL, 'A1MatConsultas', 'Permite a pesquisa de códigos e materiais do A1Mat.');
-
+INSERT INTO tb_tool VALUES (NULL, 'A1MatCadastro', 'Ferramenta auxiliar da A1MatConsultas, dedicada a permissão de cadastro dos materiais.');
+INSERT INTO tb_tool VALUES (NULL, 'A1ArtificialIntelligence', 'Ferramenta para integrar IAs mais utilizadas atualmente.');
+INSERT INTO tb_tool VALUES (NULL, 'A1Aniversariantes', 'Ferramenta para gerenciar destinatários de emails.');
+INSERT INTO tb_tool VALUES (NULL, 'A1ProUserCtrl', 'Ferramenta para criar um controle de acesso de usuários somente da elétrica.');
+INSERT INTO tb_tool VALUES (NULL, 'A1InfoCabos', 'Ferramenta para cadastro de cabos e eletrodutos.');
+INSERT INTO tb_tool VALUES (NULL, 'A1InfoCabos', 'Ferramenta para cadastro de cabos e eletrodutos.');
 INSERT INTO tb_tool VALUES (NULL, 'A1ProControl', 'Dedicado ao controle de OS dentro do A1pro');
 INSERT INTO tb_tool VALUES (NULL, 'A1QRCode', 'Dedicado a geração de qrcode');
 INSERT INTO tb_tool VALUES (NULL, 'A1NewCodes', 'Ferramenta necessária para cadastrar suportes primários.');
+INSERT INTO tb_tool VALUES (NULL, 'A1StatisticsFirewall', 'Ferramenta para cadastro de logs de segurança.');
 
 INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('A1ProCalc', 'Ferramenta do A1Pro para calculo de Cabos');
 INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('ProjectControlCalcCabos', 'Ambiente de controle de projetos do CalcCabos');
@@ -149,6 +165,7 @@ INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('A1CalcCabos', 'Ferramen
 INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('A1CalcCabosMT', 'Ferramenta do A1Pro para calculo de Cabos MT');
 INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('PriceCalcCabos', 'Ferramenta do A1Pro para calculo de precificação de cabos.');
 INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('GerarTipicos', 'Ferramenta do A1Pro para gerar típicos com base em um arquivo DWG.');
+INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('GerenciarTipicos', 'Ferramente onde gerenciamos os tipicos');
 
 INSERT INTO tb_encode VALUES(NULL, 2380, "Branqueamento", "[3][1][2]\\d{1}-[a-zA-Z]{3}-\\d{4}", 1 );
 INSERT INTO tb_encode VALUES(NULL, 2380, "Cozimento", "[3][1][3]\\d{1}-[a-zA-Z]{3}-\\d{4}", 1 );
@@ -6915,4 +6932,16 @@ VALUES ('Código','material_code'),
 ('Fornecedor','material_supplier'),
 ('Extra 1','material_extra_1'),
 ('Extra 2','material_extra_2'),
-('Extra 3','material_extra_3')
+('Extra 3','material_extra_3');
+
+
+insert into documentacao_tb_templates_sheet(tmp_sheet_name, tmp_sheet_name_printer, tmp_sheet_land_prot, tmp_sheet_x_pdf_len, tmp_sheet_y_pdf_len, tmp_sheet_x_img_len, tmp_sheet_y_img_len)
+    VALUES ('A4', 'ISO_expand_A4_(297.00_x_210.00_MM)', 1, 595, 842, 4959, 7017),
+           ('A3', 'ISO_expand_A3_(420.00_x_297.00_MM)', 0, 1191, 842, 9925, 7017),
+           ('A2', 'ISO_expand_A2_(594.00_x_420.00_MM)', 0, 1684, 1191, 14034, 9925),
+           ('A1', 'ISO_expand_A1_(841.00_x_594.00_MM)', 0, 2384, 1684, 19867, 14034),
+           ('A0', 'ISO_expand_A1_(841.00_x_594.00_MM)', 0, 2384, 1684, 19867, 14034);
+
+
+
+

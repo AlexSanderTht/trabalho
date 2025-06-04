@@ -133,8 +133,9 @@ async function CriarTabelaSistemas()
     var LarguraSistema = 100;
     var LarguraArea = 200;
     var LarguraRev = 100;
+    var LarguraHistorico = 100;
     var LarguraAcoes = 100;
-    var fieldTitles = ["Sistema", "Rev", "Qtd Linhas", "Área", "Status Flex", "Status Requisição", "Ações"]
+    var fieldTitles = ["Sistema", "Rev", "Qtd Linhas", "Área", "Status Flex", "Status Requisição", "Histórico", "Ações"]
     var table = document.createElement('TABLE');
 
     table.border = '0.1';
@@ -162,6 +163,8 @@ async function CriarTabelaSistemas()
             th.style.width = LarguraArea + "px"
         if (fieldTitle == "Rev")
             th.style.width = LarguraRev + "px"
+        if (fieldTitle == "Histórico")
+            th.style.width = LarguraHistorico + "px"
         if (fieldTitle == "Ações")
             th.style.width = LarguraAcoes + "px"
     });
@@ -193,16 +196,21 @@ async function CriarTabelaSistemas()
             SistemasFiltrados.push({ "ID": SistemasOS[i].tb_sf_id, "Sistema": SistemasOS[i].tb_sf_name, "Rev": SistemasOS[i].tb_sf_rev, "QtdLinhas": QtdLinhas, "Area":AreaSistema, "StatusFlex": StatusSistema, "StatusRequisicao": StatusRequisicao })
         }
     }
-    thead.appendChild(thr);
-    table.appendChild(thead);
-    var tableBody = document.createElement('TBODY');
+    thead.appendChild(thr)
+    table.appendChild(thead)
+    var tableBody = document.createElement('TBODY')
     tableBody.classList.add("tbodyTab")
-    table.appendChild(tableBody);
-    var OSReadOnly = await CheckOSReadOnly();
+    table.appendChild(tableBody)
+    var OSReadOnly = await CheckOSReadOnly()
     for (var i = 0; i < SistemasFiltrados.length; i++)
     {
-       // if (!SistemasFiltrados[i].StatusFlex.includes('F3') || SistemasFiltrados[i].Rev > 0)
-       if(!SistemasFiltrados[i].Sistema.toLowerCase().includes("cancelado")) // Se é um sistema cancelado não aparece na requisição
+        if(SistemasFiltrados[i].Rev > 0 && (SistemasFiltrados[i].StatusRequisicao == "Aguardando Aprovação da Flexibilidade" || SistemasFiltrados[i].StatusRequisicao == "Requisição REPROVADA pela Flexibilidade"))
+        {   
+            // Se é revisão com pendência vai ser mostrado a revisão anterior com status "F4" (Mesmo status da versão anterior). Apenas visual
+            SistemasFiltrados[i].Rev -= 1
+            SistemasFiltrados[i].StatusFlex = StatusF4.tb_st_work_status
+        }
+        if(!SistemasFiltrados[i].Sistema.toLowerCase().includes("cancelado")) // Se é um sistema cancelado não aparece na requisição
         {
             var tr = document.createElement('TR');
             tr.style.display = "table"
@@ -212,86 +220,106 @@ async function CriarTabelaSistemas()
             tableBody.appendChild(tr);
 
             tr.onmouseover = function () {
-                this.style.backgroundColor = "#FF9A0080";
+                this.style.backgroundColor = "#FF9A0080"
             }
 
             tr.onmouseleave = function () {
-                this.style.backgroundColor = 'white';
+                this.style.backgroundColor = 'white'
             }
 
-            var tdSistema = document.createElement('TD');
+            var tdSistema = document.createElement('TD')
             if (SistemasFiltrados[i].Sistema)
             {
-                tdSistema.appendChild(document.createTextNode(SistemasFiltrados[i].Sistema));
+                tdSistema.appendChild(document.createTextNode(SistemasFiltrados[i].Sistema))
             }
             else
             {
-                tdSistema.appendChild(document.createTextNode(''));
+                tdSistema.appendChild(document.createTextNode(''))
                 tdSistema.dataset.valor = ''
             }
             tdSistema.style.width = LarguraSistema + "px"
             tr.appendChild(tdSistema);
 
-            var tdRev = document.createElement('TD');
+            var tdRev = document.createElement('TD')
             if (SistemasFiltrados[i].Rev)
             {
-                tdRev.appendChild(document.createTextNode(SistemasFiltrados[i].Rev));
+                tdRev.appendChild(document.createTextNode(SistemasFiltrados[i].Rev))
             }
             else
             {
-                tdRev.appendChild(document.createTextNode('0'));
+                tdRev.appendChild(document.createTextNode('0'))
             }
             tdRev.style.width = LarguraRev + "px"
             tr.appendChild(tdRev);
 
-            var tdQtdLin = document.createElement('TD');
+            var tdQtdLin = document.createElement('TD')
             if (SistemasFiltrados[i].QtdLinhas)
             {
-                tdQtdLin.appendChild(document.createTextNode(SistemasFiltrados[i].QtdLinhas));
+                tdQtdLin.appendChild(document.createTextNode(SistemasFiltrados[i].QtdLinhas))
             }
             else
             {
-                tdQtdLin.appendChild(document.createTextNode(''));
+                tdQtdLin.appendChild(document.createTextNode(''))
             }
             tdQtdLin.style.width = LarguraSistema + "px"
-            tr.appendChild(tdQtdLin);
+            tr.appendChild(tdQtdLin)
 
-            var tdArea = document.createElement('TD');
+            var tdArea = document.createElement('TD')
             if (SistemasFiltrados[i].Area)
             {
-                tdArea.appendChild(document.createTextNode(SistemasFiltrados[i].Area));
+                tdArea.appendChild(document.createTextNode(SistemasFiltrados[i].Area))
             }
             else
             {
-                tdArea.appendChild(document.createTextNode(''));
+                tdArea.appendChild(document.createTextNode(''))
             }
             tdArea.style.width = LarguraArea + "px"
             tr.appendChild(tdArea);
 
-            var tdStatusFlex = document.createElement('TD');
+            var tdStatusFlex = document.createElement('TD')
             if (SistemasFiltrados[i].StatusFlex)
             {
-                tdStatusFlex.appendChild(document.createTextNode(SistemasFiltrados[i].StatusFlex));
+                tdStatusFlex.appendChild(document.createTextNode(SistemasFiltrados[i].StatusFlex))
             }
             else
             {
-                tdStatusFlex.appendChild(document.createTextNode(''));
+                tdStatusFlex.appendChild(document.createTextNode(''))
             }
             tdStatusFlex.style.backgroundColor = RetornaCorStatus(SistemasFiltrados[i].StatusFlex)
-            tr.appendChild(tdStatusFlex);
-
-            var tdStatusReq = document.createElement('TD');
+            tr.appendChild(tdStatusFlex)
+            var tdStatusReq = document.createElement('TD')
             if (SistemasFiltrados[i].StatusRequisicao)
             {
-                tdStatusReq.appendChild(document.createTextNode(SistemasFiltrados[i].StatusRequisicao));
+                tdStatusReq.appendChild(document.createTextNode(SistemasFiltrados[i].StatusRequisicao))
             }
             else
             {
-                tdStatusReq.appendChild(document.createTextNode(''));
+                tdStatusReq.appendChild(document.createTextNode(''))
             }
             tr.appendChild(tdStatusReq);
 
-            var tdAcoes = document.createElement('TD');
+            var tdHistorico = document.createElement('TD')
+            if (SistemasFiltrados[i].QtdLinhas){
+                var TxtHistorico = `<button type="button" onclick="MostrarModalHistorico(${SistemasFiltrados[i].ID})" class="btn btn-warning btn-block btnAcoes">Histórico</button>`
+            }
+            else{
+                var TxtHistorico = `<button type="button" onclick="MostrarModalHistorico(${SistemasFiltrados[i].ID}, true)" class="btn btn-warning btn-block btnAcoes">Histórico</button>`
+            }
+            if (OSReadOnly == true)
+            {
+                TxtHistorico = `<button disabled type="button" onclick="MostrarModalHistorico(${SistemasFiltrados[i].ID})" class="btn btn-warning btn-block btnAcoes">Histórico</button>`
+            }
+            var DivHistorico = document.createElement("div")
+            DivHistorico.innerHTML = TxtHistorico
+            DivHistorico.style.overflow = "hidden"
+            DivHistorico.style.maxHeight = "18px"
+            DivHistorico.title = "Acessar histórico de requisições e status do sistema"
+            DivHistorico.style.whiteSpace = "nowrap"
+            tdHistorico.appendChild(DivHistorico)
+            tdHistorico.style.width = LarguraHistorico + "px"
+            tr.appendChild(tdHistorico)
+
+            var tdAcoes = document.createElement('TD')
             if (SistemasFiltrados[i].QtdLinhas){
                 var TxtAcoes = `<button type="button" onclick="MostrarModalAcoes(${SistemasFiltrados[i].ID})" class="btn btn-primary btn-block btnAcoes">Ações</button>`
             }
@@ -306,17 +334,17 @@ async function CriarTabelaSistemas()
             DivAcoes.innerHTML = TxtAcoes
             DivAcoes.style.overflow = "hidden"
             DivAcoes.style.maxHeight = "18px"
-            DivAcoes.title = "Acessar ações disponíveis para o sistema";
+            DivAcoes.title = "Acessar ações disponíveis para o sistema"
             DivAcoes.style.whiteSpace = "nowrap"
-            tdAcoes.appendChild(DivAcoes);
+            tdAcoes.appendChild(DivAcoes)
             tdAcoes.style.width = LarguraAcoes + "px"
-            tr.appendChild(tdAcoes);
+            tr.appendChild(tdAcoes)
         }
     }
 
     DivTabela.appendChild(table);
 
-    $('#TabelaSistemasTubT').excelTableFilter({ captions: { a_to_z: 'A à Z', z_to_a: 'Z à A', search: 'Pesquisar', select_all: 'Selecionar Todos' } });
+    $('#TabelaSistemasTubT').excelTableFilter({ captions: { a_to_z: 'A à Z', z_to_a: 'Z à A', search: 'Pesquisar', select_all: 'Selecionar Todos' } })
 
     if (ctrl < 3)
     {
@@ -417,6 +445,12 @@ async function CriarTabelaSistemasFlex()
     var OSReadOnly = await CheckOSReadOnly();
     for (var i = 0; i < SistemasFiltrados.length; i++)
     {
+        if(SistemasFiltrados[i].Rev > 0 && (SistemasFiltrados[i].StatusRequisicao == "Aguardando Aprovação da Flexibilidade" || SistemasFiltrados[i].StatusRequisicao == "Requisição REPROVADA pela Flexibilidade"))
+        {   
+            // Se é revisão com pendência vai ser mostrado a revisão anterior com status "F4" (Mesmo status da versão anterior). Apenas visual
+            SistemasFiltrados[i].Rev -= 1
+            SistemasFiltrados[i].StatusFlex = StatusF4.tb_st_work_status
+        }
         var tr = document.createElement('TR');
         tr.style.display = "table"
         tr.style.tableLayout = "fixed"
@@ -495,7 +529,7 @@ async function CriarTabelaSistemasFlex()
         var tdStatusReq = document.createElement('TD');
         if (SistemasFiltrados[i].StatusRequisicao)
         {
-            tdStatusReq.appendChild(document.createTextNode(SistemasFiltrados[i].StatusRequisicao));
+            tdStatusReq.appendChild(document.createTextNode(SistemasFiltrados[i].StatusRequisicao))
         }
         else
         {
@@ -545,7 +579,8 @@ async function CriarTabelaSistemasFlex()
 }
 async function CriarOpcoes()
 {
-    // TODO: Lista de pessoas da flex, filtrar só quem está na OS
+    // TODO: 
+    // [] Lista de pessoas da flex, filtrar só quem está na OS
     
     var Usuarios = await GetUsuariosActiveOS2(OS) // recebe os usuários ativos na OS atual
     var User
@@ -1007,6 +1042,37 @@ function RetornaPendencyFlexSistema(IDSistema) {
     }
     return PendencyLog;
 }
+function RetornaHistoricoRequisicaoSistema(Sistema) {
+    var Pendencies = []
+    var PendencyLogs = []
+    var IDsSistemas = []
+    for (var i = 0; i < SistemasOS.length; i++)
+    {
+        if (SistemasOS[i].tb_sf_name == Sistema)
+        {
+            IDsSistemas.push(SistemasOS[i].tb_sf_id)
+        }
+    }
+
+    for (const IDSistema of IDsSistemas){
+        for (var i = 0; i < PendencyFlexOS.length; i++) {
+            if (PendencyFlexOS[i].tb_pdf_id_sf == IDSistema) {
+                Pendencies.push(PendencyFlexOS[i].tb_pdf_id)
+            }
+        }
+    }
+
+    for (const pendency of Pendencies) {
+        for (var i = 0; i < PendencyFlexLogsOS.length; i++) {
+            if (PendencyFlexLogsOS[i].tb_pdf_log_id_pdf == pendency) {
+                PendencyLogs.push(PendencyFlexLogsOS[i])
+            }
+        }
+    }
+
+    return PendencyLogs
+
+}
 function RetornaPerson(IDPerson)
 {
     for (var i = 0; i < Person.length; i++)
@@ -1060,9 +1126,331 @@ function MostrarModalAceitarRequisicao(IDSistema)
             break;
         }
     }
-    var StatusRequsicao = RetornaAprovacaoPendencyFlexSistema(IDSistema)
+    var StatusRequisicao = RetornaAprovacaoPendencyFlexSistema(IDSistema)
     $("#TituloModalAceitarRequisicao").html(`Sistema ${Sistema.tb_sf_name} - R${Sistema.tb_sf_rev}`)
+
+    if(Sistema.tb_sf_rev > 0 || RetornaStatusSistema(Sistema.tb_sf_id) == "Tubulação ajustada (F4)")
+    {
+        // Se é uma requisição de revisão mostra a revisão que sai para a nova [Sistema S001 - R0 → Sistema S001 - R1]
+        $("#TituloModalAceitarRequisicao").html(`Sistema ${Sistema.tb_sf_name} - R${Sistema.tb_sf_rev - 1} \u2192 Sistema ${Sistema.tb_sf_name} - R${Sistema.tb_sf_rev}`)
+    }
+    
     $("#ModalAprovarRequisicao").modal('show')
+}
+
+function MostrarModalHistorico(IDSistema)
+{
+    var HistoricoSistemas = {}
+    var PendencyLogs = []
+    var Sistema
+    for (var i = 0; i < SistemasOS.length; i++)
+    {
+        if (SistemasOS[i].tb_sf_id == IDSistema)
+        {
+            Sistema = SistemasOS[i]
+            break
+        }
+    }
+    PendencyLogs = RetornaHistoricoRequisicaoSistema(Sistema.tb_sf_name)
+
+    var DivTabela = document.getElementById("ModalHistoricoTabela")
+    DivTabela.innerHTML = "";
+
+    var LarguraAcao = 120
+    var LarguraComent = 120
+    var LarguraRev = 50
+    var LarguraObs = 200
+    var LarguraResp= 50
+    var LarguraData = 100
+    var fieldTitles = ["Ação", "Comentário", "Rev", "Observação", "Responsável", "Data"]
+    var table = document.createElement('TABLE');
+
+    table.border = '0.1';
+    table.id = "ModalHistoricoSistemaTabela";
+    table.style.minHeight = "80px"
+    table.classList.add("TabelaFlex");
+    table.setAttribute("style", "max-height: 250px;");
+    let thead = document.createElement('thead');
+    thead.style.display = "table"
+    thead.style.tableLayout = "fixed"
+    thead.style.fontSize = "80%"
+    let thr = document.createElement('tr');
+
+    fieldTitles.forEach((fieldTitle) => {
+        let th = document.createElement('th');
+        th.appendChild(document.createTextNode(fieldTitle));
+        thr.appendChild(th);
+        if (fieldTitle == "Ação")
+            th.style.width = LarguraAcao + "px"
+        if (fieldTitle == "Comentário")
+            th.style.width = LarguraComent + "px"
+        if (fieldTitle == "Rev")
+            th.style.width = LarguraRev + "px"
+        if (fieldTitle == "Observação")
+            th.style.width = LarguraObs + "px"
+        if (fieldTitle == "Responsável")
+            th.style.width = LarguraResp + "px"
+        if (fieldTitle == "Data")
+            th.style.width = LarguraData + "px"
+    })
+    
+    thead.appendChild(thr);
+    table.appendChild(thead);
+    var tableBody = document.createElement('TBODY');
+    tableBody.classList.add("tbodyTab")
+    table.appendChild(tableBody);
+
+    // FAZER:
+    // DADOS GERAIS (OBJETO HistoricoSistemas) COM POSSÍVEIS AÇÕES:
+    //     Requisição de cálculo
+    //     Alteração de status do sistema
+    //     Alteração de revisão do sistema
+    //     Aprovação de requisição
+    //     Reprovação de requisição
+
+    for (var i = 0; i < PendencyLogs.length; i++) {
+        // Hoje (13/01/2024) não temos os registros antigos de recusa de requisição de cálculo. Quando uma requisição é recusada, depois refeita e aceita, as informações são de quando foi recusada são sobreescrita pelas novas informações de aceitação.
+        // Talvez para mudar isso deva-se mudar a lógica de como registrar as alterações dos status criando novos registros com PendencyLog = TbPendencyFlexLogs()
+        
+        for (var j = 0; j < PendencyFlexOS.length; j++) {
+                
+            var Sistema
+            var id_sistema
+            var rev_sistema
+            if (PendencyFlexOS[j].tb_pdf_id == PendencyLogs[i].tb_pdf_log_id_pdf) {
+                id_sistema = PendencyFlexOS[j].tb_pdf_id_sf
+                for (var n = 0; n < SistemasOS.length; n++) {
+                    if (SistemasOS[n].tb_sf_id == id_sistema)
+                    {
+                        Sistema = SistemasOS[n]
+                        rev_sistema = Sistema.tb_sf_rev
+                        break
+                    }
+                }
+                break
+            }
+        }     
+        if (PendencyLogs[i].tb_pdf_log_id_spf == 1) {
+            // Se o status é igual a "NOVO"
+
+            // HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request] = JSON.parse(JSON.stringify(PendencyLogs[i]))
+            HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request] = Object()
+            HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request]['Acao'] = 'Requisição'
+            HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request]['Comentario'] = 'Nova requisição de cálculo'
+            HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request]['Obs'] = PendencyLogs[i].tb_pdf_log_obs_request
+            HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request]['Rev'] = rev_sistema
+            HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request]['Resp'] = PendencyLogs[i].tb_pdf_log_id_per_request
+
+        }
+        if (PendencyLogs[i].tb_pdf_log_id_spf == 2) {
+            // Se o status é igual a "REJEITADO"
+
+            // requisição de cálculo do projetista
+            // HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request] = JSON.parse(JSON.stringify(PendencyLogs[i]))
+            HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request] = Object()
+            HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request]['Acao'] = 'Requisição'
+            HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request]['Comentario'] = 'Nova requisição de cálculo'
+            HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request]['Obs'] = PendencyLogs[i].tb_pdf_log_obs_request
+            HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request]['Rev'] = rev_sistema
+            HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request]['Resp'] = PendencyLogs[i].tb_pdf_log_id_per_request
+
+            // requisição de cálculo reprovada pela flexibilidade
+            // HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_solver] = JSON.parse(JSON.stringify(PendencyLogs[i]))
+            HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_solver] = Object()
+            HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_solver]['Acao'] = 'Requisição'
+            HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_solver]['Comentario'] = 'Reprovação da requisição de cálculo'
+            HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_solver]['Obs'] = PendencyLogs[i].tb_pdf_log_obs_solver
+            HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_solver]['Rev'] = rev_sistema
+            HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_solver]['Resp'] = PendencyLogs[i].tb_pdf_log_id_per_solver
+        } else if (PendencyLogs[i].tb_pdf_log_id_spf == 3) {
+            // Se o status é igual a "ACEITO"
+
+            if (rev_sistema === 1 && !PendencyLogs[i].tb_pdf_log_time_solver) {
+                // Essa condição acontece quando a Flexibilidade sobe a revisão do sistema de R0 para R1
+
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request] = Object()          
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request]['Acao'] = 'Alteração de revisão do sistema'            
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request]['Comentario'] = 'Avanço de R0 para R1'            
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request]['Obs'] = '-'
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request]['Rev'] = rev_sistema 
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request]['Resp'] = PendencyLogs[i].tb_pdf_log_id_per_solver
+
+            } else {
+
+                // HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request] = JSON.parse(JSON.stringify(PendencyLogs[i]))
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request] = Object()          
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request]['Acao'] = 'Requisição'            
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request]['Comentario'] = 'Nova requisição de cálculo'            
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request]['Obs'] = PendencyLogs[i].tb_pdf_log_obs_request
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request]['Rev'] = rev_sistema 
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request]['Resp'] = PendencyLogs[i].tb_pdf_log_id_per_request    
+    
+                // requisição de cálculo aprovada pela flexibilidade
+                // HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_solver] = JSON.parse(JSON.stringify(PendencyLogs[i]))
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_solver] = Object() 
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_solver]['Acao'] = 'Requisição' 
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_solver]['Comentario'] = 'Aprovação da requisição de cálculo'
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_solver]['Obs'] = PendencyLogs[i].tb_pdf_log_obs_solver
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_solver]['Rev'] = rev_sistema
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_solver]['Resp'] = PendencyLogs[i].tb_pdf_log_id_per_solver
+            }
+
+
+        } else if (PendencyLogs[i].tb_pdf_log_id_spf == 4) {
+            // Se o status é igual a "ATENDIDO"
+
+            if (rev_sistema === 1 && !PendencyLogs[i].tb_pdf_log_time_solver) {
+                // Essa condição acontece quando a Flexibilidade sobe a revisão do sistema de R0 para R1
+
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request] = Object()          
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request]['Acao'] = 'Alteração de revisão do sistema'            
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request]['Comentario'] = 'Avanço de R0 para R1'            
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request]['Obs'] = '-'
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request]['Rev'] = rev_sistema 
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request]['Resp'] = PendencyLogs[i].tb_pdf_log_id_per_solver
+
+            } else {
+
+                // HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request] = JSON.parse(JSON.stringify(PendencyLogs[i]))
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request] = Object()          
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request]['Acao'] = 'Requisição'            
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request]['Comentario'] = 'Nova requisição de cálculo'            
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request]['Obs'] = PendencyLogs[i].tb_pdf_log_obs_request
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request]['Rev'] = rev_sistema 
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request]['Resp'] = PendencyLogs[i].tb_pdf_log_id_per_request    
+    
+                // requisição de cálculo aprovada pela flexibilidade
+                // HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_solver] = JSON.parse(JSON.stringify(PendencyLogs[i]))
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_solver] = Object() 
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_solver]['Acao'] = 'Requisição' 
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_solver]['Comentario'] = 'Aprovação da requisição de cálculo'
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_solver]['Obs'] = PendencyLogs[i].tb_pdf_log_obs_solver
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_solver]['Rev'] = rev_sistema
+                HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_solver]['Resp'] = PendencyLogs[i].tb_pdf_log_id_per_solver
+    
+            }
+            
+            // comentários atendidos pelo do projetista
+            // HistoricoSistemas[PendencyLogs[i].tb_pdf_log_time_request] = JSON.parse(JSON.stringify(PendencyLogs[i]))
+            var Datas = RetornaDataStatusEHoras(Sistema, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4)
+            var chave = Datas[4] ? Datas[4] : PendencyLogs[i].tb_pdf_log_time_request
+
+            HistoricoSistemas[chave] = Object() 
+            HistoricoSistemas[chave]['Acao'] = 'Alteração de status do sistema' 
+            HistoricoSistemas[chave]['Comentario'] = 'Avanço de F3 para F4' 
+            HistoricoSistemas[chave]['Obs'] = 'Comentários de Flexibilidade Atendidos' 
+            HistoricoSistemas[chave]['Rev'] = rev_sistema
+            HistoricoSistemas[chave]['Resp'] = PendencyLogs[i].tb_pdf_log_id_per_request
+        }
+    }
+
+    for (const data of Object.keys(HistoricoSistemas))
+    {
+        var tr = document.createElement('TR');
+        tr.style.display = "table"
+        tr.style.tableLayout = "fixed"
+        tr.style.fontSize = "80%"
+        tableBody.appendChild(tr);
+
+        tr.onmouseover = function () {
+            this.style.backgroundColor = "#FF9A0080";
+        }
+
+        tr.onmouseleave = function () {
+            this.style.backgroundColor = 'white';
+        }
+
+        var tdAcao = document.createElement('TD');
+        if (HistoricoSistemas[data].Acao)
+        {
+            tdAcao.appendChild(document.createTextNode(HistoricoSistemas[data].Acao));
+        }
+        else
+        {
+            tdAcao.appendChild(document.createTextNode('-'));
+        }
+
+        tdAcao.style.width = LarguraAcao + "px"
+        tr.appendChild(tdAcao)
+   
+        var tdComent = document.createElement('TD');
+        if (HistoricoSistemas[data].Comentario)
+        {
+            tdComent.appendChild(document.createTextNode(HistoricoSistemas[data].Comentario));
+        }
+        else
+        {
+            tdComent.appendChild(document.createTextNode('-'));
+        }
+
+        tdComent.style.width = LarguraComent + "px"
+        tr.appendChild(tdComent)
+        
+        var tdRev = document.createElement('TD');
+        if (!isNaN(HistoricoSistemas[data].Rev))
+        {
+            tdRev.appendChild(document.createTextNode(HistoricoSistemas[data].Rev));
+        }
+        else
+        {
+            tdRev.appendChild(document.createTextNode('-'));
+        }
+
+        tdRev.style.width = LarguraRev + "px"
+        tr.appendChild(tdRev)
+        
+        var tdObs = document.createElement('TD');
+        if (HistoricoSistemas[data].Obs)
+        {
+            tdObs.appendChild(document.createTextNode(HistoricoSistemas[data].Obs));
+        }
+        else
+        {
+            tdObs.appendChild(document.createTextNode('-'));
+        }
+
+        tdObs.style.width = LarguraObs + "px"
+        tr.appendChild(tdObs)
+        
+        var tdResp = document.createElement('TD')
+        if (HistoricoSistemas[data].Resp)
+        {
+            tdResp.appendChild(document.createTextNode(RetornaInicialUser(HistoricoSistemas[data].Resp)));
+        }
+        else
+        {
+            tdResp.appendChild(document.createTextNode('-'));
+        }
+
+        tdResp.style.width = LarguraResp + "px"
+        tr.appendChild(tdResp)
+        
+        var TdData = document.createElement('TD')
+        var TxtData = ""
+        if (HistoricoSistemas[data])
+        {
+            var Data = new Date(data)
+            TxtData = Data.toLocaleDateString() + " " + Data.toLocaleTimeString()
+        }
+        var DivData = document.createElement("div")
+        DivData.innerHTML = TxtData
+        DivData.style.overflow = "hidden"
+        DivData.style.textOverflow = "Ellipsis"
+        DivData.style.maxHeight = "18px"
+        DivData.title = TxtData;
+        DivData.style.whiteSpace = "nowrap"
+        TdData.appendChild(DivData);
+        TdData.style.width = LarguraData + "px"
+        tr.appendChild(TdData);
+
+    }
+
+    DivTabela.appendChild(table);
+
+    $('#TabelaHistoricoT').excelTableFilter({ captions: { a_to_z: 'A à Z', z_to_a: 'Z à A', search: 'Pesquisar', select_all: 'Selecionar Todos' } });
+
+    $("#TituloHistoricoRequisicao").html(`Histórico de requisições e status do sistema ${Sistema.tb_sf_name}`)
+    $("#ModalHistoricoRequisicao").modal("show")
 }
 
 async function MostrarModalAcoes(IDSistema, SistemaCancelado=false)
@@ -1097,12 +1485,27 @@ async function MostrarModalAcoes(IDSistema, SistemaCancelado=false)
     {
         if (SistemasOS[i].tb_sf_id == IDSistema)
         {
-            Sistema = SistemasOS[i];
-            break;
+            Sistema = SistemasOS[i]
+            break
         }
     }
-    var StatusRequsicao = RetornaAprovacaoPendencyFlexSistema(IDSistema)
+    var StatusRequisicao = RetornaAprovacaoPendencyFlexSistema(IDSistema)
     $("#TituloModalAcoes").html(`Sistema ${Sistema.tb_sf_name} - R${Sistema.tb_sf_rev}`)
+
+    // console.log(RetornaStatusSistema(Sistema.tb_sf_id), Sistema)
+    if((Sistema.tb_sf_rev > 0 || RetornaStatusSistema(Sistema.tb_sf_id) == "Tubulação ajustada (F4)") && (StatusRequisicao == "Aguardando Aprovação da Flexibilidade" || StatusRequisicao == "Requisição REPROVADA pela Flexibilidade"))
+    {
+        // Se é uma requisição de revisão de um sistema com pendência mostra a revisão que sai para a nova [Sistema S003 - R2 → Sistema S003 - R3]
+        $("#TituloModalAcoes").html(`Sistema ${Sistema.tb_sf_name} - R${Sistema.tb_sf_rev - 1} \u2192 Sistema ${Sistema.tb_sf_name} - R${Sistema.tb_sf_rev}`)
+    }
+    else
+    {
+        if((Sistema.tb_sf_rev == 0 && RetornaStatusSistema(Sistema.tb_sf_id) == "Tubulação ajustada (F4)") || (Sistema.tb_sf_rev > 0 || RetornaStatusSistema(Sistema.tb_sf_id) == "Tubulação ajustada (F4)"))
+        {
+            // Se é uma requisição de revisão de um sistema que foi aprovado no R0 ou a primeira revisão (sem pendência)
+            $("#TituloModalAcoes").html(`Sistema ${Sistema.tb_sf_name} - R${Sistema.tb_sf_rev} \u2192 Sistema ${Sistema.tb_sf_name} - R${Sistema.tb_sf_rev + 1}`)
+        }
+    }
     if (Sistema.tb_sf_rev > 0 || RetornaStatusSistema(Sistema.tb_sf_id) == "Tubulação ajustada (F4)")
     {
         CriarTabelaLinhasRevisar(IDSistema)
@@ -1120,7 +1523,7 @@ async function MostrarModalAcoes(IDSistema, SistemaCancelado=false)
         $("#AguardarFlexibilidade").hide()
     }
     else{    
-        if (StatusRequsicao == "Comentários de Flexibilidade Atendidos" || StatusRequsicao == "Aguardando Tubulação" || StatusRequsicao == "Requisição REPROVADA pela Flexibilidade")
+        if (StatusRequisicao == "Comentários de Flexibilidade Atendidos" || StatusRequisicao == "Aguardando Tubulação" || StatusRequisicao == "Requisição REPROVADA pela Flexibilidade")
         {
             
             //Criar Modal Nova Requisição
@@ -1152,7 +1555,7 @@ async function MostrarModalAcoes(IDSistema, SistemaCancelado=false)
             $("#ConfirmarAtenderComentários").hide();
             $("#SistemaCancelado").hide()
         }
-        else if (StatusRequsicao == "Atender Comentários Flexibilidade")
+        else if (StatusRequisicao == "Atender Comentários Flexibilidade")
         {
             //Modal Atender Comentários
             await AtualizarDisponibilidadeModelo3D(IDSistema)

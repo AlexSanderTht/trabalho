@@ -1,7 +1,7 @@
 from ast import Try
 from os import path as ospath
 import celery
-from celery import Celery
+from celery import Celery, Task, shared_task
 from celery_progress.backend import ProgressRecorder
 from numpy import isin, mat
 from openpyxl import load_workbook, styles
@@ -14,7 +14,7 @@ app = Celery()
 # TODO: VERIFICAR SE OS MATERIAIS NA ABA OCULTA DO EXCEL PADRÃO SÃO OS MESMOS DO BANCO, CASO CONTRÁRIO ATUALIZAR TABELA PADRÃO
 # TODO: Se há na planilha algum comentário antigo da ferramenta: verificar se já foi solucionado, se sim retirar o comentário. (Verificar pelo autor do comentário para não apagar possíveis comentários do usuário)
 
-@celery.task(bind=True)
+@shared_task(bind=True)
 def CalcularTabelaPressaoExt(self, caminho, teste):
     progress_recorder = ProgressRecorder(self)
     wb = load_workbook(caminho, data_only=True)

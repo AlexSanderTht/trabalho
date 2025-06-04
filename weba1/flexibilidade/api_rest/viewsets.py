@@ -783,6 +783,69 @@ class P2AtividadesFlex(viewsets.ModelViewSet):
         ObjsRetornar = TbAtividadesFlex.objects.filter(tb_atvflex_os=OS).order_by('tb_atvflex_identificador__tb_atv_ident_identif', 'tb_atvflex_serialnumber')
         return ObjsRetornar
 
+class P2AtividadesFlexControlOS(viewsets.ModelViewSet):
+    # Para mostrar o número de atividades já criadas na OS
+    serializer_class = P2AtividadeFlexControlOSSerializer
+    def get_queryset(self):
+
+        NUMOS = self.request.query_params.get('os')
+        OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
+        Atividades = TbAtividadesFlex.objects.filter(tb_atvflex_os=OS, tb_atvflex_revisao=0) #  Só queremos a primeira revisão "tb_atvflex_revisao=0" para trazer valores únicos
+    
+        return Atividades
+
+class P2AtividadesFlexDash(viewsets.ModelViewSet):
+    # Para mostrar o número de atividades realizadas
+    serializer_class = P2AtividadeFlexDashSerializer
+    def get_queryset(self):
+
+        NUMOS = self.request.query_params.get('os')
+        OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
+        atividades = TbAtividadesFlex.objects.filter(tb_atvflex_os=OS, tb_atvflex_revisao=0) #  Só queremos a primeira revisão "tb_atvflex_revisao=0" para trazer valores únicos
+
+        # Contagem de quantas atividades já foram desenvolvidas até o momento.
+
+        id_criterios = [15, 19]
+        id_estudos = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 20]
+        id_lista_molas  = [17, 21]
+        id_lista_linhas = [13, 22]
+        id_lista_juntas = [16, 23]
+        id_memoriais = [18, 24]
+
+        numero_criterios = 0
+        numero_estudos = 0
+        numero_lista_molas = 0
+        numero_lista_linhas = 0
+        numero_lista_juntas = 0
+        numero_memoriais = 0
+
+        for item in atividades:
+            if item.tb_atvflex_identificador.tb_atv_ident_id in id_criterios:
+                numero_criterios += 1
+                continue
+
+            elif item.tb_atvflex_identificador.tb_atv_ident_id in id_estudos:
+                numero_estudos += 1
+                continue
+
+            elif item.tb_atvflex_identificador.tb_atv_ident_id in id_lista_molas:
+                numero_lista_molas += 1
+                continue
+
+            elif item.tb_atvflex_identificador.tb_atv_ident_id in id_lista_linhas:
+                numero_lista_linhas += 1
+                continue
+
+            elif item.tb_atvflex_identificador.tb_atv_ident_id in id_lista_juntas:
+                numero_lista_juntas += 1
+                continue
+
+            elif item.tb_atvflex_identificador.tb_atv_ident_id in id_memoriais:
+                numero_memoriais += 1
+    
+        return [{'criterios': numero_criterios, 'estudos': numero_estudos, 'lista_molas': numero_lista_molas, 'lista_linhas': numero_lista_linhas, 'lista_juntas': numero_lista_juntas, 'memoriais': numero_memoriais}]
+
+
 class P2StatusAtividadeFlex(viewsets.ModelViewSet):
     serializer_class = P2StatusAtividadeFlexSerializer
     def get_queryset(self):

@@ -57,8 +57,9 @@
     <div class="container position-relative mt-3 p-4 bg-white bordas border shadow animate__animated animate__pulse">
         {% csrf_token %}
         <div class="col-lg-12 d-flex justify-content-start btn-group btn-group-toggle">
-            <button onclick="changeFilter(this.id, 'seach_rule')" id="btn_campo" class="animate__animated font-weight-bold text-white bg_gradient_orange btn rounded-pill">Pesquisa por Regras</button>
-            <button onclick="changeFilter(this.id, 'seach_field')" id="btn_regra" class="animate__animated btn text-secondary rounded-0 rounded-pill">Pesquisa por Campo</button>
+            <button onclick="changeFilter(this.id, 'seach_rule')" id="btn_campo" class="flex-grow-0 animate__animated font-weight-bold text-white bg_gradient_orange btn rounded-pill">Pesquisa por Regras</button>
+            <button onclick="changeFilter(this.id, 'seach_field')" id="btn_regra" class="flex-grow-0 animate__animated btn text-secondary rounded-0 rounded-pill">Pesquisa por Campo</button>
+            <button onclick="changeFilter(this.id, 'seach_group_rules')" id="btn_group" class="flex-grow-0 animate__animated btn text-secondary rounded-0 rounded-pill">Pesquisa por Grupo</button>
         </div><!------------------ Fim Botões ------------------>
 
         <!------------------ Início 1° linha Filtro tabela ------------------>
@@ -68,11 +69,11 @@
                 <div class="input-group">
                     <button class="btn mr-2" type="button"><i class="fa-solid fa-filter-circle-xmark text-secondary"></i></button>
                     <div class="col-lg-5 d-flex-without-important justify-content-between" id="seach_field" hidden>
-                        <input id="input_letters" placeholder="Pesquisar..." type="text" class="h-100 pr-2 bg-white text-secondary">
+                        <input id="input_letters" oninput="this.value=this.value.toUpperCase()" placeholder="Pesquisar..." type="text" class="h-100 pr-2 bg-white text-secondary">
                         <select class="custom-select h-100 px-2 bg-white rounded-pill border text-secondary" id="select_field">
                             <option id="0">Categoria</option>
                             {% for value in categoria %}
-                            <option id="{{value.tb_hea_a1mat_id}}">{{value.tb_hea_a1mat_desc}}</option>
+                                <option id="{{value.tb_hea_a1mat_id}}">{{value.tb_hea_a1mat_desc}}</option>
                             {%endfor%}
                         </select>
                     </div>
@@ -84,14 +85,29 @@
                             {%endfor%}
                         </select>
                     </div>
-                    <div class="col-lg-6">
+                    <div class="col-12">
+                        <div class="col-lg-4" id="seach_group_rules">
+                            <label for="excel-data" class="form-label">Excel Data</label>
+                            <textarea class="form-control" id="excel-data" rows="8" placeholder="Paste your Excel column here...">
+                            </textarea>
+                            <button class="btn btn-primary" id="send-data-btn">Send Data
+                            </button>
+                            <br><br>
+                            <div id="response"></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6" id="search_code">
                         <button type="button" class="btn fundo_azul text-white rounded-pill border-0 font-weight-bold ml-2" onclick="$('#seach_field')[0].hidden ? findCodeFiltered() : newItemFieldSelected()">
                             <i class="fa-solid fa-magnifying-glass pr-2"></i></i>Pesquisar
                         </button>
                         <button type="button" class="btn btn-secondary rounded-pill font-weight-bold mx-2" onclick="window.location.reload(true)">
                             <i class="fa-solid fa-rotate-right pr-2"></i></i>Limpar
                         </button>
+                        {% load poll_extras %}
+                        {% verify_tool as user_info %}
+                        {% if user_info.A1MatCadastro %}
                         <button type="button" class="mr-2 btn btn-outline-success rounded-pill" onclick="$('#modal_import').modal('show')"><i class="fa-solid fa-upload pr-2"></i>Importar</button>
+                        {% endif %}
                     </div>
                 </div><!------------------ Fim Tipo isolação ------------------>
                 <div id="codigo_material_rule" class="col-lg-3 d-flex-without-important align-items-center">
@@ -288,10 +304,25 @@
             $("#items_select_field")[0].hidden = false;
             $("#field_desc")[0].hidden = true;
             $("#codigo_material_rule")[0].hidden = true;
-        } else {
+            $("#search_code")[0].hidden = false;
+            $("#seach_group_rules")[0].hidden = true;
+        } else if(id_field === "seach_group_rules"){
+            $("#seach_rule")[0].hidden = true;
+            $("#seach_field")[0].hidden = true;
+            $("#items_select_rule")[0].hidden = true;
+            $("#items_select_field")[0].hidden = true;
+            $("#codigo_material_rule")[0].hidden = true;
+            $("#field_desc")[0].hidden = true;
+            $("#search_code")[0].hidden = true;
+            $("#seach_group_rules")[0].hidden = false;
+            $("#codigo_material_rule")[0].hidden = true;
+
+        }else {
+            $("#search_code")[0].hidden = false;
             $("#seach_rule")[0].hidden = false;
             $("#seach_field")[0].hidden = true;
             $("#items_select_rule")[0].hidden = false;
+            $("#seach_group_rules")[0].hidden = true;
             $("#items_select_field")[0].hidden = true;
             $("#codigo_material_rule")[0].hidden = false;
         }
@@ -359,8 +390,9 @@
             if (jsonData.hasOwnProperty(key)) {
                 let row = tbody.insertRow();
                 let obj = jsonData[key];
-                let isFirstCellV = obj.hasOwnProperty(Object.keys(obj)[0]) && obj[Object.keys(obj)[0]].startsWith('V');
 
+                let isFirstCellV = obj.hasOwnProperty(Object.keys(obj)[0]) && obj[Object.keys(obj)[0]].startsWith('V');
+                console.log(isFirstCellV)
                 // Cria uma nova célula para o ícone e adiciona a classe 'px-2'
                 let iconCell = row.insertCell();
 
@@ -435,7 +467,7 @@
                 "order": [[1, 'asc']],
                 "columnDefs": [
                   { "width": "50px", "targets": 0},
-                  { "width": "100px", "targets": [1,4,5,6,7,8,9,10,11,12,13]},
+                  { "width": "100px", "targets": [1,4,5,6,7,8,9,10,11,12]},
                   { "width": "450px", "targets": 2 },
                   { "width": "350px", "targets": 3 },
                 ],
@@ -531,10 +563,10 @@
             document.querySelector('#material_code').innerHTML += select.value;
 
             const span = `
-              <div class="animate__animated animate__jackInTheBox" id="${idElement}" title="${select.value}">
-                <div class="input-group bordas mr-2 mb-2">
-                  <span title="${descMat}" style="font-size: 0.8rem" class="fundo_grad_1 input-group-text border border-left-0 rounded-pill rounded-right text-secondary pr-0 font_size_0_8">${select.textContent}</span>
-                  <div class="input-group-append border border-left-0 rounded-pill rounded-left fundo_grad_1">
+              <div class="animate__animated animate__jackInTheBox text-truncate" id="${idElement}" title="${select.value}">
+                <div class="input-group bordas mr-2 mb-2 flex-nowrap">
+                  <span title="${descMat}" style="font-size: 0.8rem;" class="d-inline-block d-flex align-items-center text-truncate fundo_grad_1 input-group-text border border-left-0 rounded-pill rounded-right text-secondary pr-0 font_size_0_8">${select.textContent}</span>
+                  <div class="input-group-append border border-left-0 rounded-pill rounded-left fundo_grad_1 align-self-start">
                     <button class="btn" type="button" onclick="removerElemento('${idElement}')"><i class="fa-sharp fa-solid fa-circle-xmark text-secondary"></i></button>
                   </div>
                 </div>
@@ -563,8 +595,14 @@
                 break;
             }
         }
-
-        if (select.id !== '0' && elementoFilhoNaoEncontrado) {
+        if (elementoFilhoNaoEncontrado === false){
+            // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+            swalAlert(false, 'Clique no X da pesquisa anterior para pesquisar novamente!', 'warning', false)
+        } else if (select.id === '0') {
+            // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+            swalAlert(false, 'Selecione a categoria para continuar!', 'warning', false)
+        }
+        else if (select.id !== '0' && elementoFilhoNaoEncontrado) {
             const span = `
               <div class="animate__animated animate__jackInTheBox" id="${idElement}" title="${input}">
                 <div class="input-group bordas mr-2 mb-2">
@@ -939,5 +977,66 @@
           dropArquivo('arquivo_xlsx_a1mat','drop-area-xlsx-a1mat','xlsx-a1mat',file_xls)
         })
     });
+
+    document.getElementById("send-data-btn").addEventListener("click", () => {
+        const excelData = document.getElementById("excel-data").value;
+        const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        // Make an HTTP POST request to Django
+        fetch("/app/geral/a1matconsulta_group/", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": csrf // only if CSRF is enabled in your Django app
+        },
+        body: JSON.stringify({ data: excelData })
+        })
+        .then(response => response.json())
+        .then(jsonResponse => {
+            console.log(jsonResponse)
+            if(jsonResponse){
+                displayTable(jsonResponse.lines_received);
+            }
+            console.log(jsonResponse)
+          // Update the page with the server's response
+          // const responseDiv = document.getElementById("response");
+          // responseDiv.innerText = JSON.stringify(jsonResponse, null, 2);
+        })
+        .catch(error => console.error(error));
+    });
+
+    function displayTable(dataRows) {
+        let tableHtml = `
+        <table class="table table-striped table-bordered">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Descrição</th>
+            </tr>
+          </thead>
+          <tbody>
+        `;
+
+        dataRows.forEach(row => {
+        const col1 = row[0];
+        const col2 = row[1];
+        tableHtml += `
+          <tr>
+            <td>${col1}</td>
+            <td>${col2}</td>
+          </tr>
+        `;
+        });
+
+        tableHtml += `
+          </tbody>
+        </table>
+        `;
+
+        document.getElementById("response").innerHTML = tableHtml;
+    }
+    function changefilterinitial(){
+        changeFilter('btn_campo', 'seach_rule')
+    }
+    window.onload = changefilterinitial
 </script>
 {% endblock %}

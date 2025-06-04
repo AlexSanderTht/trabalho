@@ -40,6 +40,9 @@ class TbPerson(models.Model):
         db_table = 'tb_person'
         unique_together = (('tb_per_name', 'tb_per_cpf'),)
 
+    def __str__(self):
+        return f"id_per: {self.tb_per_id}, nome: {self.tb_per_name}\n"
+
 
 class TbDiscipline(models.Model):
     tb_disc_id = models.AutoField(primary_key=True)
@@ -157,6 +160,26 @@ class TbPeriod(models.Model):
         managed = False
         db_table = 'tb_period'
         unique_together = (('tb_per_week', 'tb_per_year'),)
+
+
+class TbTaskName(models.Model):
+    tb_task_name_id = models.AutoField(primary_key=True)
+    tb_task_name_desc = models.CharField(unique=True, max_length=100)
+    tb_task_name_desc_fantasy = models.CharField(max_length=100)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_task_name'
+
+
+class TbTaskToolRelated(models.Model):
+    tb_task_tool_r_id = models.AutoField(primary_key=True)
+    tb_task_tool_r_id_task_name = models.ForeignKey(TbTaskName, models.DO_NOTHING, db_column='tb_task_tool_r_id_task_name')
+    tb_task_tool_r_id_tool = models.ForeignKey('TbTool', models.DO_NOTHING, db_column='tb_task_tool_r_id_tool')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_task_tool_related'
 
 
 class TbTool(models.Model):
@@ -298,18 +321,35 @@ class TbLogs(models.Model):
         unique_together = (('tb_log_id_person', 'tb_log_id_tool', 'tb_log_dt_acess'),)
 
 
-class TbLogsPfsense(models.Model):
-    tb_log_pf_id = models.AutoField(primary_key=True)
-    tb_log_pf_id_per = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_log_pf_id_per')
-    tb_log_pf_action = models.CharField(max_length=13)
-    tb_log_pf_ip = models.CharField(max_length=100, blank=True, null=True)
-    tb_log_pf_time = models.DateTimeField(blank=True, null=True)
-    objects: models.Manager()
+class TbLogsVpn(models.Model):
+    tb_log_vpn_id = models.AutoField(primary_key=True)
+    tb_log_vpn_id_per = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_log_vpn_id_per')
+    tb_log_vpn_action = models.CharField(max_length=13)
+    tb_log_vpn_ip = models.CharField(max_length=100, blank=True, null=True)
+    tb_log_vpn_time = models.DateTimeField(blank=True, null=True)
+    tb_log_vpn_receive = models.IntegerField(blank=True, null=True)
+    tb_log_vpn_sent = models.IntegerField(blank=True, null=True)
 
     class Meta:
         managed = False
-        db_table = 'tb_logs_pfsense'
-        unique_together = (('tb_log_pf_id_per', 'tb_log_pf_action', 'tb_log_pf_time'),)
+        db_table = 'tb_logs_vpn'
+        unique_together = (('tb_log_vpn_id_per', 'tb_log_vpn_action', 'tb_log_vpn_time'),)
+
+
+class TbLogsBlocked(models.Model):
+    tb_logs_blocked_id = models.AutoField(primary_key=True)
+    tb_logs_blocked_policyname = models.CharField(max_length=100, blank=True, null=True)
+    tb_logs_blocked_country = models.CharField(max_length=100, blank=True, null=True)
+    tb_logs_blocked_ip = models.CharField(max_length=100, blank=True, null=True)
+    tb_logs_blocked_time = models.DateTimeField(blank=True, null=True)
+    tb_logs_blocked_receive = models.IntegerField(blank=True, null=True)
+    tb_logs_blocked_sent = models.IntegerField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_logs_blocked'
+        unique_together = (('tb_logs_blocked_policyname', 'tb_logs_blocked_country', 'tb_logs_blocked_ip', 'tb_logs_blocked_time'),)
+
 
 
 class TbGerenteUnidadesGlpi(models.Model):
@@ -331,3 +371,58 @@ class TbHeaderTableA1Mat(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_header_table_a1mat'
+
+
+class TbAniverSchedule(models.Model):
+    tb_an_sc_id = models.AutoField(primary_key=True)
+    tb_an_sc_id_person = models.OneToOneField(TbPerson, models.DO_NOTHING, db_column='tb_an_sc_id_person')
+    tb_an_sc_send_aniv = models.IntegerField()
+    tb_an_sc_send_aniv_work = models.IntegerField()
+    tb_an_sc_send_consider_aniv = models.IntegerField()
+    tb_an_sc_send_consider_time = models.DateTimeField(blank=True, null=True)
+    tb_an_sc_send_consider_aniv_work = models.IntegerField()
+    tb_an_sc_send_consider_time_work = models.DateTimeField(blank=True, null=True)
+    objects: models.Manager()
+    class Meta:
+        managed = False
+        db_table = 'tb_aniver_schedule'
+
+
+class TbHistoricTask(models.Model):
+    tb_hist_task_id = models.AutoField(primary_key=True)
+    tb_hist_task_id_person = models.IntegerField()
+    tb_hist_task_id_task = models.CharField(max_length=255)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_historic_task'
+
+
+class TbLocalMap(models.Model):
+    tb_local_map_id = models.AutoField(primary_key=True)
+    tb_local_map_level = models.CharField(max_length=2, blank=True, null=True)
+    tb_local_map_count = models.IntegerField(blank=True, null=True)
+    tb_local_map_pos_x = models.IntegerField(blank=True, null=True)
+    tb_local_map_pos_y = models.IntegerField(blank=True, null=True)
+    tb_local_map_width = models.IntegerField(blank=True, null=True)
+    tb_local_map_height = models.IntegerField(blank=True, null=True)
+    tb_local_map_main_width = models.IntegerField(blank=True, null=True)
+    tb_local_map_main_height = models.IntegerField(blank=True, null=True)
+    tb_local_map_reservado = models.CharField(max_length=20, blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_local_map'
+
+
+class TbLocalUser(models.Model):
+    tb_local_user_id = models.AutoField(primary_key=True)
+    tb_local_user_id_per = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_local_user_id_per', blank=True, null=True)
+    tb_local_user_computer = models.CharField(max_length=100, blank=True, null=True)
+    tb_local_user_status = models.CharField(max_length=11, blank=True, null=True)
+    tb_local_user_id_map = models.ForeignKey(TbLocalMap, models.DO_NOTHING, db_column='tb_local_user_id_map', blank=True, null=True)
+    tb_local_user_image = models.CharField(max_length=50, blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_local_user'

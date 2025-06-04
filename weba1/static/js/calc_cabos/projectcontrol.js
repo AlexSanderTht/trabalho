@@ -15,14 +15,13 @@ function GetNomeValueNewProj(id_element_name){
 
 function CreateNewProj(){
     let nome_proj = GetNomeValueNewProj('new_proj_name')
-    console.log(nome_proj)
     if(nome_proj!==null){
         $.ajax({
           type: "POST",
           headers: {'X-CSRFToken': csrf},
           url: window.location.href,
           dataType: 'json',
-          data: {'nome_projeto': nome_proj},
+          data: {'datasFront': JSON.stringify({'nome_projeto': nome_proj.trim(), 'checkbox_config': 'default', 'cols_use_bt': ColsDefaultBt(), 'cols_use_mt': ColsDefaultMt()})},
           success: function (data){
               setTimeout(()=>{
                   alert(data['return'])
@@ -30,6 +29,14 @@ function CreateNewProj(){
           }
         });
     }
+    else{
+        swal({
+            text: 'O nome digitado contem algum caractere especial!!',
+            icon: "error",
+            button: 'Fechar'
+        })
+    }
+
 }
 
 function DeleteProject(id_proj){
@@ -141,7 +148,6 @@ function OnloadScreenProjectControl(){
 }
 
 function FilterProjProjectControl(nome_pojeto){
-    console.log(nome_pojeto)
     var all_names_proj = document.querySelectorAll(".search_name_proj")
     for(let i = 0; i < all_names_proj.length; i++){
         let name_proj = all_names_proj[i].textContent
@@ -161,7 +167,7 @@ $(document).ready(function () {
                     "<'row mt-2'<'col-sm-12 col-lg-5 text-right'i><'col-sm-12 col-lg-7'p>>",
         "scrollY":    "475px",
         "scrollCollapse": true,
-        "paging": true,
+        "paging": false,
         "bFilter": false,
         "language": {
             "showing": 'Exibir',
@@ -219,6 +225,7 @@ function ChangeCheckBoxColors(id_change){
         document.getElementById(id_element_save_last_checkbox_selected).value = element_changed.value
         if(element_changed.value === 'default'){
             cols_for_color = nivel_tensao_selected === 'BT' ? ColsDefaultBt() : ColsDefaultMt()
+            // console.log(cols_for_color)
             block = true
         }
         else if(element_changed.value === 'minimo'){
@@ -272,7 +279,7 @@ function ColsMinimoBt(){
             'Seção mínima', 'Seção máxima', 'Critério', 'Capacidade de condução de corrente',
             'Queda de tensão em regime calculada', 'Queda de tensão na partida calculada', 'Seção nominal do condutor neutro',
             'Seção nominal do condutor de proteção', 'Circuito Desequilibrado', 'Desconsiderar Sobrecarga',
-            'Desconsiderar Curto-Circuito', 'Circuito', 'OS', 'Área', 'Cabo']
+            'Desconsiderar Curto-Circuito', 'Circuito', 'OS', 'Área', 'Cabo', 'Conformação dos cabos', 'Tipo cabo']
 }
 
 function ColsDefaultBt(){
@@ -282,7 +289,10 @@ function ColsDefaultBt(){
                                     'Tempo Atuação Disp.proteção', 'Dispositivo de proteção', 'Corrente Nominal Disp. Proteção',
                                     'Corrente Regulada Disp.Proteção', 'Queda de tensão em regime', 'Queda de tensão na partida',
                                     'Fator de correção de temperatura', 'Seção calculada para suportabilidade ao C.C',
-                                    'Tipo cabo'])
+                                    'Tipo cabo', 'Seção Calculada', 'Número de condutores por fase calculada',
+                                    'Conformação dos cabos', 'Fator Potência nominal calculada', 'Fator Potência partida calculada',
+                                    'Fator de correção de agrupamento'])
+
 }
 
 // function ColsColorYellowBt(){
@@ -293,7 +303,9 @@ function ColsMinimoMt(){
     return ['Material Cabo', 'Número de condutores por fase', 'Tensão de serviço', 'Classe de tensão', 'Corrente de projeto',
     'Comprimento', 'Seção mínima do condutor', 'Seção máxima do condutor', 'Critério', 'Queda tensão máxima em regime calculada',
     'Queda tensão máxima na partida calculada', 'Seção da blindagem do cabo', 'Blindagem aterrada nas duas extremidades',
-    'Circuito', 'OS', 'Área', 'Tipo cabo', 'Seção Calculada']
+    'Circuito', 'OS', 'Área', 'Tipo cabo', 'Seção Calculada', 'Tipo da carga', 'Modo de instalação', 'Cabo',
+    'Icc nos condutores', 'Tempo de Icc nos condutores', 'Icc Fase-Terra', 'Exposição do cabo', 'Tempo Icc Fase-Terra',
+    'Número de condutores por fase calculada']
 }
 
 function ColsDefaultMt(){
@@ -301,7 +313,7 @@ function ColsDefaultMt(){
     'Corrente Partida', 'Fator de potencia de partida', 'Fator de agrupamento', 'Icc nos condutores', 'Tempo de Icc nos condutores',
     'Queda tensão máxima em regime', 'Queda tensão máxima na partida', 'Fator de correção de profundidade', 'Fator Resist. Termica',
     'Número de condutores por fase calculada', 'Exposição do cabo', 'Corrente calculada', 'Material da cobertura',
-    'Icc Fase-Terra', 'Tempo Icc Fase-Terra'])
+    'Icc Fase-Terra', 'Tempo Icc Fase-Terra', 'Seção Calculada', 'Número de condutores por fase calculada', 'Cabo'])
 }
 
 // function ColsColorYellowMt(){
@@ -318,6 +330,7 @@ function ShowModalConfigProj(id_proj){
         data: {},
         success: function (data){
             FillConfigsExists(data['cols_bt'], data['cols_mt'], data['checkbox_bt'], data['checkbox_mt'])
+            console.log(data)
             $('#config_project_bt_mt').modal('show')
             document.getElementById('proj_selected_config').value = id_proj
         },
@@ -414,7 +427,7 @@ function UpdateProj(){
           headers: {'X-CSRFToken': csrf},
           url: 'DeleteProjectCalcCabos/' + id_proj + '/',
           dataType: 'json',
-          data: {'new_name': new_name},
+          data: {'new_name': new_name.trim()},
           success: function (data) {
               let icon_header = IconAndHeaderSwal(data['error'])
               swal({
@@ -426,18 +439,41 @@ function UpdateProj(){
           },
         });
     }
+    else{
+        swal({
+            text: 'O nome digitado contem algum caractere especial!!',
+            icon: "error",
+            button: 'Fechar'
+        })
+    }
 }
 
 
 function VerifyNameProj(element){
-    let regex = /[^a-zA-Z0-9]/g
-    if(regex.test(element.value)){
+    let not_items_str = "`´~!@#$%^&*+=|\\:;'<,>.?/\"\'"
+    let value_element = element.value
+    let regex_acentos = /[^\u0000-\u007F]/
+    var error = false
+    for(let i = 0; i < value_element.length; i++){
+        if(not_items_str.includes(value_element[i])){
+            error = true
+            break
+        }
+    }
+    if(error){
         ClassIsInvalid(element.id)
         element.title = '0'
     }
     else{
-        RemoveClassIsInvalid(element.id)
-        element.title = '1'
+        if(regex_acentos.test(value_element)){
+            ClassIsInvalid(element.id)
+            element.title = '0'
+        }
+        else{
+            RemoveClassIsInvalid(element.id)
+            element.title = '1'
+        }
+
     }
 }
 

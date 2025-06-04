@@ -42,7 +42,7 @@ async function FillSearchFiled(TipoEquip, TipoGeral) {
         }
         document.getElementById(`${TipoGeral}SearchSelect`).innerHTML = EquipValues
     } catch (erro) {
-        alert(`Houve um problema: ${erro.message} verifique FillSearchFiled()`);
+        return swalAlert(false, `Houve um problema: ${erro.message} verifique FillSearchFiled()`, 'error', false)
     }
 
     element_load_wheel.hide();
@@ -60,10 +60,12 @@ async function FillInfoLigacao(IdLigacao) {
         let InfoLig = DatasReturned['LigInfos']
         await AutoFillOrig(InfoLig)
         await WorkingFuncCubsGavs(InfoLig)
+        document.getElementById('ligs_gerar_cabos').checked = InfoLig['gerar_cabos']
+
         document.getElementById('IdLig').value = IdLigacao
 
     } catch (e) {
-        alert(`Houve um problema: ${e.message} verifique FillInfoLigacao()`);
+        return swalAlert(false, `Houve um problema: ${e.message} verifique FillInfoLigacao()`, 'error', false)
     }
     setTimeout(()=>{
         document.querySelectorAll("div.position-relative > *")[2].style.visibility='hidden'
@@ -83,7 +85,7 @@ async function WorkingFuncCubsGavs(InfoLig){
             $('#SinalAcessCarga').val(InfoLig['Dest']['TypesFunc']['ACESSORIO'])
         }
         catch (e) {
-            alert("Tem algo errado ai, equipamento com uma ligação de acessorio mas sem um acessorio cadastrado!!")
+            return swalAlert(false, 'Equipamento com uma ligação de acessório mas sem um acessório cadastrado!', 'error', false)
         }
     }
     document.getElementById('CargaCubiculoOrigem').value = InfoLig['Orig']['Cub']
@@ -95,14 +97,42 @@ async function WorkingFuncCubsGavs(InfoLig){
 
 function OpenModalExcludeLig(){
     if(document.getElementById('IdLig').value!=''){
-        const header = 'Exclusão de Ligação!!'
-        const content = 'Você tem certeza que deseja excluir essa Ligação??'
+        const header = 'Exclusão de Ligação!'
+        const content = 'Você tem certeza que deseja excluir essa Ligação?'
         const FuncButtonSim = DeleteLigacao
-        load_element_sim_nao_modal(header, content, FuncButtonSim, null)
-        element_sim_nao_modal.show()
+        swal({
+              title: header,
+              icon: 'warning',
+              dangerMode: true,
+              buttons: {
+                  confirm: {
+                      text: "Sim",
+                      value: "Sim",
+                  },
+                  cancel: "Não",
+              },
+              content: {
+                  element: "span",
+                  attributes: {
+                      innerHTML: content
+                  },
+              },
+                }).then((value) => {
+                if (value === "Sim") {
+                    FuncButtonSim()
+                swal(
+                  'Excluído!',
+                  'Esta ligação foi excluída com sucesso!',
+                  'success'
+                )
+              }
+                else {
+                    swal.Close()
+                }
+            })
     }
     else{
-        manipuling_modal_a1pro('Opa amigão!!', 'Selecione uma ligação existente para poder excluir')
+        return swalAlert(false, 'Selecione uma ligação existente para poder excluir!', 'error', false)
     }
 }
 
@@ -126,7 +156,7 @@ function DeleteLigacao(){
         data: {},
         contentType: "application/json; charset=utf-8"
     }).done(function (data) {
-        manipuling_modal_a1pro('Sucesso!', data['data'])
+        // manipuling_modal_a1pro('Sucesso!', data['data'])
     })
 }
 async function FillCubsGavs(type, value, GavOrCub) {
@@ -164,7 +194,7 @@ async function FillCubsGavs(type, value, GavOrCub) {
                 }
                 document.getElementById(IdList).innerHTML = ListActualCubs
             } catch (e) {
-                alert("Houve um problema na pesquisa dos cubiculos!")
+                swalAlert(false, 'Houve um problema na pesquisa dos cubiculos!', 'error', false)
                 return null
             }
 
@@ -178,7 +208,7 @@ async function FillCubsGavs(type, value, GavOrCub) {
                 }
                 document.getElementById(IdList).innerHTML = ListActualGavs
             } catch (e) {
-                alert("Houve um problema na pesquisa das gavetas!")
+                swalAlert(false, 'Houve um problema na pesquisa das gavetas!', 'error', false)
                 return null
             }
         }
@@ -388,7 +418,7 @@ async function ChangeEqpOrigem(IdEquip){
 async function SendDatasLig(){
     var DatasLig = GetDatasLig()
     if(typeof DatasLig == "string"){
-        return manipuling_modal_a1pro('Se ligaaa!', DatasLig)
+        return swalAlert(false, DatasLig, 'warning', false)
     }
     else{
         await $.ajax({
@@ -396,14 +426,46 @@ async function SendDatasLig(){
           url: `/app/eletrica/a1pro/LigEqps/`,
           data: {'data': JSON.stringify(DatasLig)},
           success: function(data){
-              manipuling_modal_a1pro('Sucesso meu chapa', data['return'])
+              if (data['success'] === true){
+                return swalAlert(false, 'Cadastrado com sucesso!', 'success', false)
+            }
+              else{
+                  return swalAlert(false, 'Já existe uma ligação com esses equipamentos e essa função!', 'error', false)
+              }
           },
           error: function(error){
-              manipuling_modal_a1pro('Vish', 'Houve um erro inesperado')
+              return swalAlert(false, 'Houve um erro inesperado!', 'error', false)
           }
         });
     }
 }
+
+
+async function UpdateDatasLig(){
+    var DatasLig = GetDatasLig()
+    if(typeof DatasLig == "string"){
+        return swalAlert(false, DatasLig, 'warning', false)
+    }
+    else{
+        await $.ajax({
+          type: "PUT",
+          url: `/app/eletrica/a1pro/LigEqps/`,
+          data: {'data': JSON.stringify(DatasLig)},
+          success: function(data){
+              if (data['success'] === true){
+                return swalAlert(false, 'Atualizado com sucesso!', 'success', false)
+            }
+              else{
+                  return swalAlert(false, 'Já existe uma ligação com esses equipamentos e essa função!', 'error', false)
+              }
+          },
+          error: function(error){
+              return swalAlert(false, 'Houve um erro inesperado!', 'error', false)
+          }
+        });
+    }
+}
+
 function GetDatasLig(){
     var Errors = []
     var TypeFunc = document.getElementById('TipoFuncaoCarga').value
@@ -426,7 +488,7 @@ function GetDatasLig(){
     var EqpOrigSubArea = $('#CargaSubAreaOrigem').val()
     var EqpOrigCub = document.getElementById('CargaCubiculoOrigem').value
     var EqpOrigGav = document.getElementById('CargaGavetaOrigem').value
-
+    let gera_cabos_lig = document.getElementById("ligs_gerar_cabos").checked
     //Verificação
     if(EqpDest == "none"){
         Errors.push('Selecione um Equipamento de Destino')
@@ -465,7 +527,7 @@ function GetDatasLig(){
             'Cub': EqpOrigCub,
             'Gav': EqpOrigGav
         }
-        return {'Destino': Destino, 'Origem': Origem, 'Func': Func, 'SinalAcess': SinalAcess, 'IdLig': document.getElementById('IdLig').value}
+        return {'Destino': Destino, 'Origem': Origem, 'Func': Func, 'SinalAcess': SinalAcess, 'IdLig': document.getElementById('IdLig').value, 'gera_cabo_lig': gera_cabos_lig }
     }
 }
 
@@ -545,6 +607,17 @@ async function GetSinaisAcessPerFunc(IdEquip, SinalAcess){
     });
 }
 
+function countItemsLigDest() {
+    setTimeout(()=>{
+        document.getElementById("itemCountLigDest").innerText = $('#DestinoSearchSelect option').length
+    }, 100)
+}
+
+function countItemsLig() {
+    setTimeout(()=>{
+            document.getElementById("itemCountLig").innerText = $('#CargasSearchSelect option').length
+        }, 1200)
+}
 
 async function FillEquipsOrigAndFillDest(TagOrig, TypeEqp) {
     document.querySelectorAll("div.position-relative > *")[2].style.visibility=''
@@ -557,6 +630,7 @@ async function FillEquipsOrigAndFillDest(TagOrig, TypeEqp) {
         document.querySelectorAll("div.position-relative > *")[2].style.visibility='hidden'
         document.querySelectorAll("div.position-relative > *")[2].classList.remove('animate__zoomIn')
     }, 500)
+    countItemsLigDest()
 }
 async function AutoFillOrig(InfoLig){
     await CreateSelectOrigem(InfoLig['Orig']['TypeEqp'])
@@ -605,7 +679,7 @@ function FillSelectOrigem(EquipsOrigem){
         }
         document.getElementById(`DestinoSearchSelect`).innerHTML = EquipOrigValues
     } catch (e) {
-        alert(`Houve um problema: ${e.message} verifique FillSelectOrigem()`);
+        return swalAlert(false, `Houve um problema: ${e.message} verifique FillSelectOrigem()`, 'error', false)
     }
 }
 
@@ -637,4 +711,17 @@ async function RetornaLigacaoInfo(IdLigacao) {
         data: {}
     })
     return request
+}
+
+
+function countItemsListaDest() {
+    setTimeout(()=>{
+        document.getElementById("itemCountListaDest").innerText = $('#ListCabosCabosSearchSelect option').length
+    }, 100)
+}
+
+function countItemsLista() {
+    setTimeout(()=>{
+            document.getElementById("itemCountLista").innerText = $('#ListCabosCargasSearchSelect option').length
+        }, 2000)
 }

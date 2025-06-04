@@ -1,113 +1,89 @@
 {% block cadastro_os %}
     {% csrf_token %}
-<div class="modal-header">
-<h5 class="modal-title" id="cadastroLabel">Cadastro de OS</h5>
-</div>
 <div class="modal-body">
-    <div class="row"  ><!-- dentro do cadastra_os-->
-        <div style="border-right: 2px solid rgb(161, 158, 158); margin-top:25px; ">
-            <div class="col-sm-7" style="float: left;">
-                <div class="form-group mb-4">
-                    <td data-toggle="tooltip" title="Inserir número da os">Número
-                        <input type="text" id="os-num" required class="form-control" style="width:80%;" name="num_os" onkeyup="KeyPressCdgAlterSelect(this.id, 'os-type')">
-                        <div class ="invalid-feedback">Caracteres inválidos</div>
-                    </td>
-                </div>
+    <form>
+        <div class="form-row">
+            <div class="col-sm-4 mb-3">
+                <label for="os-type">Pesquisa OS</label>
+                <select class="form-control" id="os-type" onchange="send_back_front_end()"></select>
             </div>
 
-
-            <div class="col-sm-4" style="float: left;">
-                <div class="form-group ">
-                    <td placeholder="Digite aqui" data-toggle="tooltip"> Separador
-                        <i class="fa fa-question-circle"  title="Inserir o Caracter que  separa o TAG do motor"></i>
-                        <input type="text" required class="form-control" id="os-sep" name="separador_os" title="Max 5 caracteres">
-                        <div class ="invalid-feedback">Caracteres inválidos</div>
-                    </td>
-                </div>
+            <div class="col-sm-4 mb-3">
+                <label for="os-num">Número</label>
+                <input title="preencha ente campo!" placeholder="Número da OS" type="text" id="os-num" required class="form-control" name="num_os" onkeyup="KeyPressCdgAlterSelect(this.id, 'os-type')">
+                <div class ="invalid-feedback">Caracteres inválidos</div>
             </div>
 
-            <div style="clear: both;"></div>
-
-
-            <div class="col-sm-11">
-                <div class="form-group mb-4">
-                    <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir o cliente">Cliente
-                        <input type="text"  required class="form-control" id="os-client" style="width:100%;" name="cliente_os">
-                        <div class ="invalid-feedback">Caracteres inválidos</div>
-                    </td>
-                </div>
+            <div class="col-sm-4 mb-3" hidden>
+                <label for="os-sep">Separador</label>
+                <i class="fa fa-question-circle" data-toggle="tooltip" title="Inserir o Caracter que  separa o TAG do motor" data-placement="top"></i>
+                <input title="preencha ente campo!" placeholder="Caractér" onkeyup="this.value=this.value.length > 5? this.value.slice(0, 5): this.value;" type="text" required class="form-control" id="os-sep" name="separador_os" title="Max 5 caracteres">
+                <div class ="invalid-feedback">Caracteres inválidos</div>
             </div>
 
-
-            <div class="col-sm-11" >
-                <div class="form-group mb-4">
-                    <td placeholder="Digite aqui" data-toggle=""  title="Inserir o projeto">Projeto
-                        <input type="text" required class="form-control" id="os-project" name="projeto_os">
-                        <div class ="invalid-feedback">Caracteres inválidos</div>
-                    </td>
-                </div>
-            </div>
-
-            <div>
-                <div class="col-sm-7" style="float: left;">
-                    <div class="form-group mb-4">
-                        <td placeholder="Digite aqui" data-toggle="" title="Inserir número do projeto">N° Projeto
-                            <input type="text" required class="form-control" id="os-project-num" name="num_proj_os">
-                            <div class ="invalid-feedback">Caracteres inválidos</div>
-                        </td>
-                    </div>
-                </div>
-
-                <div class="col-sm-4" style="float: left;">
-                    <div class="form-group mb-4">
-                        <td placeholder="Digite aqui"  data-toggle="" title="Inserir a sigla do Cliente ">Sigla Cliente
-                            <input type="text" required class="form-control" id="os-client-initials" name="sigla_cliente_os" title="Max 5 caracteres">
-                            <div class ="invalid-feedback">Caracteres inválidos</div>
-                        </td>
-                    </div>
-                </div>
-                <div style="clear: both;"></div>
-            </div>
-
-            <div class="col-sm-11">
-                <div class="form-group mb-4">
-                    <td placeholder="Digite aqui"   data-toggle="" title="Inserir unidade fabril">Unid. Fabril
-                        <input type="text" required class="form-control" id="os-unid-fabril" name="unid_fabril_os">
-                        <div class ="invalid-feedback">Caracteres inválidos</div>
-                    </td>
-                </div>
-            </div>
-
-            <div class="col-sm-11">
-                <div class="form-group mb-4">
-                    <td placeholder="Digite aqui"   data-toggle="" title="Selecionar a pasta do projeto">Pasta da O.S
-                        <input type="text" required class="form-control" id="os-path" name="pasta_os">
-                        <div class ="invalid-feedback">Caracteres inválidos</div>
-                    </td>
-                </div>
-            </div>
-            </div>
-
-            <div>
-            <div class="col-sm-12" style="float: left;">
-                <div class="form-group mb-4">
-                        <label style= "margin-top: 20px" for="os-type">Pesquisa OS </label>
-                        <select class="form-control" id="os-type" onchange="send_back_front_end()"></select>
-                        <!--<input type="text" list="os-type-list" id="os-type" class="form-control" onclick="list_options(this.id)" title="Selecione a OS para alterar" placeholder="Selecione a OS">-->
-                        <!--<datalist id="os-type-list" onchange="send_back_front_end()"></datalist>-->
+            <div class="col-sm-4 mb-3 d-flex align-items-end">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" value="" id="check-proj-finish">
+                  <label class="form-check-label" for="check-proj-finish">
+                    Finalizado ?
+                  </label>
                 </div>
             </div>
         </div>
-        <br>
-        <br>
-    </div>
+
+        <div class="form-row">
+            <div class="col-sm-6 mb-3">
+                <label for="os-client">Cliente</label>
+                <input title="preencha ente campo!" placeholder="Nome do Cliente" type="text" required class="form-control" id="os-client" name="cliente_os">
+                <div class ="invalid-feedback">Caracteres inválidos</div>
+            </div>
+
+            <div class="col-sm-6 mb-3">
+                <label for="os-project">Projeto</label>
+                <input title="preencha ente campo!" placeholder="Nome do projeto" type="text" required class="form-control" id="os-project" name="projeto_os">
+                <div class ="invalid-feedback">Caracteres inválidos</div>
+            </div>
+        </div>
+
+        <div class="form-row">
+             <div class="col-sm-6 mb-3" hidden>
+                <label for="os-project-num">N° Projeto</label>
+                <input title="preencha ente campo!" placeholder="N° do Projeto" type="text" required class="form-control" id="os-project-num" name="num_proj_os">
+                <div class ="invalid-feedback">Caracteres inválidos</div>
+            </div>
+
+            <div class="col-sm-6 mb-3">
+                <label for="os-client-initials">Sigla Cliente</label>
+                <input title="preencha ente campo!" placeholder="Sigla (ex: WLP)" type="text" required class="form-control" id="os-client-initials" name="sigla_cliente_os" title="Max 5 caracteres">
+                <div class ="invalid-feedback">Caracteres inválidos</div>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="col-sm-12 mb-3">
+                <label for="os-desc-prj">Descrição</label>
+                <input title="preencha ente campo!" placeholder="Descrição do projeto" type="text" required class="form-control" id="os-desc-prj" name="os-desc-prj">
+                <div class ="invalid-feedback">Caracteres inválidos</div>
+            </div>
+
+            <div class="col-sm-12 mb-3">
+                <label for="os-unid-fabril">Unid. Fabril</label>
+                <input title="preencha ente campo!" placeholder="Unidade fabril" type="text" required class="form-control" id="os-unid-fabril" name="unid_fabril_os">
+                <div class ="invalid-feedback">Caracteres inválidos</div>
+            </div>
+
+            <div hidden class="col-sm-12 mb-3">
+                <label for="os-path">Pasta da O.S</label>
+                <input title="preencha ente campo!" placeholder="Diretório (ex: P:\PRJ\OS\...)" type="text" required class="form-control" id="os-path" name="pasta_os">
+                <div class ="invalid-feedback">Caracteres inválidos</div>
+            </div>
+        </div>
+    </form>
 </div>
 <div class="modal-footer">
-    <button type="button" class="btn btn-warning"  >Importar arquivo</button>
-    <button type="button" class="btn btn-warning" >Exportar arquivo</button>
+    <button type="button" class="btn btn-success" onclick="verify()">Adicionar/Alterar</button>
     <button type="button" class="btn btn-warning" onclick="clean_forms()">Limpar</button>
-    <button type="button" class="btn btn-warning" onclick="verify()">Adicionar/Alterar</button>
-    <button type="button" class="btn btn-warning" onclick="drop_os()">Excluir</button>
+    <button type="button" class="btn btn-danger" onclick="excluirCadastroOS()">Excluir</button>
 </div>
 <script>
     function verify(){

@@ -382,10 +382,21 @@ class TbMetodoRefMt(models.Model):
     tb_met_ref_mt_sol = models.IntegerField(blank=True, null=True)
     tb_met_ref_mt_banco_dutos = models.IntegerField(blank=True, null=True)
     tb_met_ref_mt_enterrado = models.IntegerField(blank=True, null=True)
+    tb_met_ref_mt_eletroduto = models.IntegerField(blank=True, null=True)
 
     class Meta:
         managed = False
         db_table = 'tb_metodo_ref_mt'
+
+
+class TbModoTipoCaboMt(models.Model):
+    tb_mod_tc_id = models.AutoField(primary_key=True)
+    tb_mod_tc_id_mod_inst_mt = models.ForeignKey('TbModoInstalacaoMt', models.DO_NOTHING, db_column='tb_mod_tc_id_mod_inst_mt')
+    tb_mod_tc_hex = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_modo_tipo_cabo_mt'
 
 
 class TbFatorCorrecaoTemperaturaMt(models.Model):
@@ -489,6 +500,7 @@ class TbCalcCabosMtRegistroSaida(models.Model):
     tb_calc_rs_mt_id_calc_re_mt = models.OneToOneField(TbCalcCabosMtRegistroEntrada, models.DO_NOTHING, db_column='tb_calc_rs_mt_id_calc_re_mt')
     tb_calc_rs_mt_sec_nom = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_calc_rs_mt_sec_nom')
     tb_calc_rs_mt_num_condutores = models.IntegerField()
+    tb_calc_rs_mt_bool_secao_blind = models.IntegerField()
     tb_calc_rs_mt_queda_ten_nominal = models.FloatField()
     tb_calc_rs_mt_queda_ten_partida = models.FloatField(blank=True, null=True)
     tb_calc_rs_mt_corrente_calculada = models.FloatField()
@@ -670,3 +682,18 @@ class TbConfigExportResumoMt(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_config_export_resumo_mt'
+
+
+class TbBlocksTipicos(models.Model):
+    tb_block_tip_id = models.AutoField(primary_key=True)
+    tb_block_tip_height = models.FloatField()
+    tb_block_tip_width = models.FloatField()
+    tb_block_tip_desc = models.CharField(unique=True, max_length=30)
+    tb_block_tip_x = models.FloatField()
+    tb_block_tip_y = models.FloatField()
+    tb_block_tip_ref = models.CharField(max_length=1)
+
+    class Meta:
+        app_label = 'calc_cabos'
+        managed = False
+        db_table = 'tb_blocks_tipicos'

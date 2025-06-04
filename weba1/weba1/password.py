@@ -36,12 +36,14 @@ class PassMasterGLPI:
 
 
 password_email_bia = 'a1@Engenharia2022!'
-password_email_rh = 'o3DyVrEZ0UJBUzGuaLkT'
+password_email_rh = 'RhA1Eng@!'
+email_documentacao = 'documentos@a1.com.br'
+password_email_documentacao = 'BC69186242@'
 universal_password = '::O`sf1^.&CS.xG1'
 
 host_review = 'http://mic-277/core/review'
 
 grendocs_user = 'api2@greendocs.net'
-grendocs_password = 'Greendocs@2020'
+grendocs_password = 'GreendocsA1@2024'
 username = 'sea.systems'
-password = '#sea1234'
+password = '0AA68B5369a!'

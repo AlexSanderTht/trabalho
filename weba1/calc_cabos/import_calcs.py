@@ -16,7 +16,21 @@ import xlwings as xl
 import pythoncom
 
 
-@shared_task(bind=True, name='weba1.calc_cabos.import_calcs_bt')
+def delete_calc_before_import():
+
+    list_ids = []
+
+    try:
+        # Percorre cada item da lista
+        for id in list_ids:
+            ObjCalc = TbCalculos.objects.get(pk=id)
+            name_calc = ObjCalc.tb_calculos_id_rs.tb_calc_rs_id_re.tb_calc_re_circuito
+            # ObjCalc.delete()
+
+    except Exception as e:
+        return {'return': f"Falha ao substituir cargas. Erro: {str(e)}", 'icon': 'error'}
+
+@shared_task(bind=True, name='calc_cabos.import_calcs_bt')
 def import_calcs_bt(self, dir_file_xlsx, id_proj, debug=False):
     """
     Importa os calculos de bt da planilha excel
@@ -62,7 +76,7 @@ def import_calcs_bt(self, dir_file_xlsx, id_proj, debug=False):
     return zip_path(temp_path)
 
 
-@shared_task(bind=True, name='weba1.calc_cabos.import_calcs_mt')
+@shared_task(bind=True, name='calc_cabos.import_calcs_mt')
 def import_calcs_mt(self, dir_file_xlsx, id_proj, debug=False):
     """
     Importa os dados de MT da importação vindo do template excel
@@ -118,6 +132,18 @@ def verify_if_datas_template_correct_mt(df_datas_import: pd.DataFrame):
     error = False
     msg_return = ''
     if list(df_datas_import.columns) == all_columns_df_import_mt:
+        name_all_circuits = [circuito for circuito in list(df_datas_import[import_mt_col_circuito])]
+        set_name_all_circuits = set(name_all_circuits)
+        if not len(set_name_all_circuits) == len(name_all_circuits):
+            duplicated_circuitos = list()
+            for circuito in set_name_all_circuits:
+                cont_circuitos = name_all_circuits.count(circuito)
+                if cont_circuitos > 1:
+                    duplicated_circuitos.append(circuito)
+            msg_return = 'Há Circuitos duplicados: ' + ', '.join(duplicated_circuitos)
+            error = True
+            return {'msg': msg_return, 'status': error}
+
         tipo_carga_correct = {list(df_datas_import[import_bt_col_circuito])[index]: True if tipo_carga else False for index, tipo_carga in
                               enumerate(list(df_datas_import[import_mt_col_tipo_carga]))}
         blind_ent_correct = {list(df_datas_import[import_bt_col_circuito])[index]: True if blind_ent else False for index, blind_ent in
@@ -129,13 +155,13 @@ def verify_if_datas_template_correct_mt(df_datas_import: pd.DataFrame):
         if not False in tipo_carga_correct.values() and not False in blind_ent_correct.values() and not False in classe_tensao_correct.values():
             if not df_datas_import.empty:
                 for index, row in df_datas_import.iterrows():
-                    list_not_nulls = columns_mt_not_null_alimentador
+                    list_not_nulls = columns_mt_not_null_alimentador.copy()
                     if row[import_mt_col_tipo_carga] == 'MOTOR':
                         list_not_nulls = columns_mt_not_null_motor
                     if row[import_mt_col_blind_enterrada] == 'SIM':
                         list_not_nulls.append(import_mt_col_icc_terra)
                         list_not_nulls.append(import_mt_col_tempo_icc_terra)
-                    error_in_row = {col: False if row[col] else True for col in list_not_nulls}
+                    error_in_row = {col: False if (row[col] != 0 and row[col] != None and row[col] != '') else True for col in list_not_nulls}
                     if True in list(error_in_row.values()):
                         error = True
                         msg_return = f"Verifique sua planilha pois está faltando preencher os seguintes campos em {row[import_mt_col_circuito]}: " \
@@ -146,18 +172,13 @@ def verify_if_datas_template_correct_mt(df_datas_import: pd.DataFrame):
                         mref = ObjModoInstall.tb_mod_inst_mt_ref if row[import_mt_col_exp] == 'NÃO' else ObjModoInstall.tb_mod_inst_mt_ref_sol
                         ObjMRef = TbMetodoRefMt.objects.get(tb_met_ref_mt_nome=mref)
                         tipos_cabo = []
-                        if bool(ObjMRef.tb_met_ref_mt_unip_espacado):
-                            tipos_cabo.append('2D')
-                            tipos_cabo.append('13cm')
-                            tipos_cabo.append('20cm')
-                        if bool(ObjMRef.tb_met_ref_mt_unip_justaposto):
-                            tipos_cabo.append('Just')
-                            tipos_cabo.append('Trif')
-                        if bool(ObjMRef.tb_met_ref_mt_tripolar):
-                            tipos_cabo.append('Trip')
+                        tipos_cabo.append('UNIPOLAR D')
+                        tipos_cabo.append('UNIPOLAR')
+                        tipos_cabo.append('TRIPOLAR')
+                        tipos_cabo.append('UNIPOLAR JUST')
                         if not row[import_mt_col_tipo_cabo] in tipos_cabo:
                             error = True
-                            msg_return = f"{row[import_mt_col_circuito]}: Tipo de cabo não compativel com a maneira de instalar"
+                            msg_return = f"{row[import_mt_col_circuito]}: Tipo de cabo não não existe, por favor corrija e tente novamente!"
                             break
             else:
                 msg_return = 'Preencha pelo menos uma linha da planilha de importação'
@@ -196,6 +217,15 @@ def create_dict_row_for_calc_mt(row, id_proj):
         tb_fat_cort_mt_ambiente=discover_exp_maneira_install_mt(ObjManeiraInstall,
                                                                 convert_sim_nao_for_true_false(row[import_mt_col_exp]))
         )
+    if row[import_mt_col_tipo_cabo] == 'UNIPOLAR':
+        tipo_cabo = 'Just'
+    elif row[import_mt_col_tipo_cabo] == 'UNIPOLAR D':
+        tipo_cabo = '2D'
+    elif row[import_mt_col_tipo_cabo] == 'UNIPOLAR JUST':
+        tipo_cabo = 'Just'
+    else:
+        tipo_cabo = 'Trip'
+
     return {
         'Circuito': row[import_mt_col_circuito],
         'ManeiraInstalar': ObjManeiraInstall.pk,
@@ -204,7 +234,7 @@ def create_dict_row_for_calc_mt(row, id_proj):
         'ClassVoltage': ObjClassTensao.pk,
         'Cabo': ObjCabo.pk,
         'TemperaturaAmbiente': ObjTemperatura.pk,
-        'TipoCabo': row[import_mt_col_tipo_cabo],
+        'TipoCabo': tipo_cabo,
         'Comprimento': row[import_mt_col_comprimento],
         'QuedaTensao': row[import_mt_col_queda_tensao_regime],
         'CorrenteProjeto': row[import_mt_col_corrente_proj],
@@ -233,7 +263,9 @@ def create_dict_row_for_calc_mt(row, id_proj):
             row[import_mt_col_blind_enterrada]) else None,
         'tempo_icc': row[import_mt_col_tempo_icc_terra] if convert_sim_nao_for_true_false(
             row[import_mt_col_blind_enterrada]) else None,
-        'numero_condutores': row[import_mt_col_num_cond_fase]
+        'numero_condutores': row[import_mt_col_num_cond_fase],
+        'method': 'create',
+        'calc_selected': None
     }
 
 
@@ -271,7 +303,21 @@ def verify_if_datas_template_correct(df_datas_import: pd.DataFrame):
     error = False
     msg_return = ''
     if list(df_datas_import.columns) == all_columns_df_import:
+        name_all_circuits = [circuito for circuito in list(df_datas_import[import_bt_col_circuito])]
+        set_name_all_circuits = set(name_all_circuits)
+        if not len(set_name_all_circuits) == len(name_all_circuits):
+            duplicated_circuitos = list()
+            for circuito in set_name_all_circuits:
+                cont_circuitos = name_all_circuits.count(circuito)
+                if cont_circuitos > 1:
+                    duplicated_circuitos.append(circuito)
+
+            msg_return = 'Há Circuitos duplicados: ' + ', '.join(duplicated_circuitos)
+            error = True
+            return {'msg': msg_return, 'status': error}
+
         circuits_correct = [True if circuito else False for circuito in list(df_datas_import[import_bt_col_circuito])]
+
         if not False in circuits_correct:
             tipo_carga_correct = {list(df_datas_import[import_bt_col_circuito])[index]: True if tipo_carga else False for index, tipo_carga in
                                   enumerate(list(df_datas_import[import_bt_col_tipo_carga]))}
@@ -421,27 +467,27 @@ def create_dict_row_for_calc_bt(row, id_proj):
                                                                  espacamento_justaposto_horizontal or
                                                                  row[import_bt_col_conform_cabos] ==
                                                                  espacamento_justaposto_vertical else None,
-        'tensao': row[import_bt_col_tensao],
-        'corrente': row[import_bt_col_corrente_nominal],
-        'corrente_partida': row[import_bt_col_corrente_partida] if row[import_bt_col_tipo_carga] == 'MOTOR' else None,
-        'fator_agrupamento': row[import_bt_col_f_agrup],
-        'corrente_cc': row[import_bt_col_cc],
-        'corrente_cc_limitada': row[import_bt_col_corrente_c_limit],
-        'queda_tensao_origem': row[import_bt_col_queda_tensao],
-        'queda_tensao_partida': row[import_bt_col_queda_tensao_partida],
+        'tensao': str(row[import_bt_col_tensao]).replace(',', '.') if row[import_bt_col_tensao] else None,
+        'corrente': str(row[import_bt_col_corrente_nominal]).replace(',', '.') if row[import_bt_col_corrente_nominal] else None,
+        'corrente_partida': str(row[import_bt_col_corrente_partida]).replace(',', '.') if row[import_bt_col_tipo_carga] == 'MOTOR' else None,
+        'fator_agrupamento': str(row[import_bt_col_f_agrup]).replace(',', '.') if row[import_bt_col_f_agrup] else None,
+        'corrente_cc': str(row[import_bt_col_cc]).replace(',', '.') if row[import_bt_col_cc] else None,
+        'corrente_cc_limitada': str(row[import_bt_col_corrente_c_limit]).replace(',', '.') if row[import_bt_col_corrente_c_limit] else 0,
+        'queda_tensao_origem': str(row[import_bt_col_queda_tensao]).replace(',', '.') if row[import_bt_col_queda_tensao] else None,
+        'queda_tensao_partida': str(row[import_bt_col_queda_tensao_partida]).replace(',', '.') if row[import_bt_col_queda_tensao_partida] else None,
         'harmonico': row[import_bt_col_harmonicos],
         'secao_minima': return_secao_nominal(row[import_bt_col_sec_min]).pk if row[import_bt_col_sec_min] else None,
         'secao_maxima': return_secao_nominal(row[import_bt_col_sec_max]).pk if row[import_bt_col_sec_max] else None,
         'numero_condutor': row[import_bt_col_cond_fase],
         'e_motor': True if row[import_bt_col_tipo_carga] == 'MOTOR' else False,
-        'fator_potencia': row[import_bt_col_fp_nominal],
-        'fator_potencia_partida': row[import_bt_col_fp_partida] if row[import_bt_col_tipo_carga] == 'MOTOR' else None,
-        'tempo_disp_protecao': row[import_bt_col_tempo_disp_prot],
+        'fator_potencia': str(row[import_bt_col_fp_nominal]).replace(',', '.'),
+        'fator_potencia_partida': str(row[import_bt_col_fp_partida]).replace(',', '.') if row[import_bt_col_tipo_carga] == 'MOTOR' else None,
+        'tempo_disp_protecao': str(row[import_bt_col_tempo_disp_prot]).replace(',', '.') if row[import_bt_col_tempo_disp_prot] else None,
         'disjuntor': row[import_bt_col_disp_prot],
         'e_desequilibrado': convert_sim_nao_for_true_false(row[import_bt_col_circuito_desequilibrado]),
-        'corrente_disjutor': row[import_bt_col_corrente_disp_prot],
+        'corrente_disjutor': str(row[import_bt_col_corrente_disp_prot]).replace(',', '.') if row[import_bt_col_corrente_disp_prot] else 0,
         'tipo_partida': row[import_bt_col_tipo_partida] if row[import_bt_col_tipo_carga] == 'MOTOR' else None,
-        'corrente_regulada': row[import_bt_col_corrente_reg_dp],
+        'corrente_regulada': str(row[import_bt_col_corrente_reg_dp]).replace(',', '.') if row[import_bt_col_corrente_reg_dp] else 0,
         'checkbox_tempo_livre': True,
         'checkbox_sobrecarga': convert_sim_nao_for_true_false(row[import_bt_col_not_sobrecarga]),
         'checkbox_cc': convert_sim_nao_for_true_false(row[import_bt_col_not_cc])
@@ -484,7 +530,7 @@ def insert_proj_in_template_export(proj_name, ws):
     ws['B2'] = proj_name
 
 
-@shared_task(bind=True, name='weba1.calc_cabos.export_cargas_bt')
+@shared_task(bind=True, name='calc_cabos.export_cargas_bt')
 def export_cargas_bt(self, id_proj, debug=False):
     """
     Exporta todos os registros de entrada relacionados ao projeto selecionado pelo usuario no front
@@ -519,7 +565,7 @@ def export_cargas_bt(self, id_proj, debug=False):
     return file_name
 
 
-@shared_task(bind=True, name='weba1.calc_cabos.export_cargas_mt')
+@shared_task(bind=True, name='calc_cabos.export_cargas_mt')
 def export_cargas_mt(self, id_proj, debug=False):
     """
     Exporta todos os registros de entrada relacionados ao projeto selecionado pelo usuario no front
@@ -575,7 +621,17 @@ def create_df_with_datas_export_cargas_mt(ObjProj):
         structure_df[import_mt_col_tensao_servico].append(ObjDadosEntradaMt.tb_calc_re_mt_tensao_nominal)
         structure_df[import_mt_col_cabo].append(ObjDadosEntradaMt.tb_calc_re_mt_id_tpc_mt.tb_tpc_mt_nome_cabo)
         structure_df[import_mt_col_material_cobertura].append(ObjDadosEntradaMt.tb_calc_re_mt_id_blin.tb_blin_material)
-        structure_df[import_mt_col_tipo_cabo].append(ObjDadosEntradaMt.tb_calc_re_mt_tipo_cabo_uni_multi)
+        tipo_cabo = ObjDadosEntradaMt.tb_calc_re_mt_tipo_cabo_uni_multi
+        ref = ObjDadosEntradaMt.tb_calc_re_mt_ref
+        if tipo_cabo == '2D':
+            tipo_cabo = 'UNIPOLAR D'
+        elif tipo_cabo == 'Trip':
+            tipo_cabo = 'TRIPOLAR'
+        elif tipo_cabo == 'Just' and (ref in list_mt_enterrados or ref == 'E'):
+            tipo_cabo = 'UNIPOLAR'
+        else:
+            tipo_cabo = 'UNIPOLAR JUST'
+        structure_df[import_mt_col_tipo_cabo].append(tipo_cabo)
         structure_df[import_mt_col_temperatura].append(ObjDadosEntradaMt.tb_calc_re_mt_id_fat_cort_mt.tb_fat_cort_mt_temperatura)
         structure_df[import_mt_col_material].append(ObjDadosEntradaMt.tb_calc_re_mt_material)
         structure_df[import_mt_col_comprimento].append(ObjDadosEntradaMt.tb_calc_re_mt_comprimento)
@@ -592,8 +648,8 @@ def create_df_with_datas_export_cargas_mt(ObjProj):
         structure_df[import_mt_col_sec_min].append(ObjDadosEntradaMt.tb_calc_re_mt_id_sec_nc_min.tb_sec_nc_mm2 if ObjDadosEntradaMt.tb_calc_re_mt_id_sec_nc_min else None)
         structure_df[import_mt_col_sec_max].append(ObjDadosEntradaMt.tb_calc_re_mt_id_sec_nc_max.tb_sec_nc_mm2 if ObjDadosEntradaMt.tb_calc_re_mt_id_sec_nc_max else None)
         structure_df[import_mt_col_blind_enterrada].append('SIM' if bool(ObjDadosEntradaMt.tb_calc_re_mt_check_blind) else 'NÃO')
-        structure_df[import_mt_col_icc_terra].append(ObjDadosEntradaMt.tb_calc_re_mt_icc_terra)
-        structure_df[import_mt_col_tempo_icc_terra].append(ObjDadosEntradaMt.tb_calc_re_mt_tempo_icc_terra)
+        structure_df[import_mt_col_icc_terra].append(ObjDadosEntradaMt.tb_calc_re_mt_icc_terra if ObjDadosEntradaMt.tb_calc_re_mt_icc_terra else '0')
+        structure_df[import_mt_col_tempo_icc_terra].append(ObjDadosEntradaMt.tb_calc_re_mt_tempo_icc_terra if ObjDadosEntradaMt.tb_calc_re_mt_tempo_icc_terra else '0')
         structure_df[import_mt_col_fator_correcao_prof].append(ObjDadosEntradaMt.tb_calc_re_mt_fator_terra_dist)
         structure_df[import_mt_col_fator_resis_termica].append(ObjDadosEntradaMt.tb_calc_re_mt_fator_terra_resis)
         structure_df[import_mt_col_num_cond_fase].append(ObjDadosEntradaMt.tb_calc_re_mt_num_cond_fase)
@@ -743,7 +799,7 @@ def return_tb_config_export_resumo_mt(ObjProj: TbProjeto):
     return ObjConfigExportResumoMt
 
 
-@shared_task(bind=True, name='weba1.calc_cabos.export_calcs_bt')
+@shared_task(bind=True, name='calc_cabos.export_calcs_bt')
 def export_calcs_bt(self, id_proj, debug=False):
     """
     Exporta todos os calculos de bt para um arquivo excel de acordo com a configuração feita pelo projeto
@@ -755,6 +811,7 @@ def export_calcs_bt(self, id_proj, debug=False):
     if not debug:
         progress = ProgressRecorder(export_calcs_bt)
         progress.set_progress(1, 3, 'Iniciando Exportação dos cabos')
+        time.sleep(1)
     ObjProj = TbProjeto.objects.get(pk=id_proj)
     search_config_export_bt = TbConfigExportResumoBt.objects.filter(tb_ce_resumo_id_proj=ObjProj)
     dir_file = None
@@ -764,6 +821,7 @@ def export_calcs_bt(self, id_proj, debug=False):
         cols_del = [invert_desc_for_fields[field] for field in ObjConfigExportBt.__dict__ if not bool(ObjConfigExportBt.__dict__[field])]
         if not debug:
             progress.set_progress(2, 3, 'Agrupando os dados dos calculos')
+            time.sleep(1)
         df_all_datas_calcs = create_df_all_datas_calcs_bt(TbCalculos.objects.filter(tb_calculos_id_proj=ObjProj))
         df_cols_visible = df_all_datas_calcs.drop(columns=cols_del)
         if not df_cols_visible.empty:
@@ -771,13 +829,14 @@ def export_calcs_bt(self, id_proj, debug=False):
             ws = file_xlsx.active
             if not debug:
                 progress.set_progress(3, 3, 'Preenchendo o arquivo excel')
+                time.sleep(1)
             fill_excel_export_bt(df_cols_visible, ws, ObjProj.tb_proj_nome)
             dir_file = os.path.join(create_path(), f'export_{ObjProj.tb_proj_nome}_bt.xlsx')
             file_xlsx.save(dir_file)
     return dir_file
 
 
-@shared_task(bind=True, name='weba1.calc_cabos.export_calcs_mt')
+@shared_task(bind=True, name='calc_cabos.export_calcs_mt')
 def export_calcs_mt(self, id_proj, debug=False):
     """
     Exporta todos os calculos de mt para um arquivo excel de acordo com a configuração feita pelo projeto
@@ -868,6 +927,7 @@ def create_df_all_datas_calcs_mt(queryset_calcs_mt):
         structure_df[desc_sec_blind_export_mt].append(ObjDadosSaida.tb_calc_rs_mt_criterio_curto_blind)
         structure_df[desc_preco_export_mt].append(ObjPreco[0].tb_calc_cabos_price_custo_metro * ObjDadosEntrada.tb_calc_re_mt_comprimento
                                                   if ObjPreco.exists() else 0)
+        structure_df[desc_resumo_mt_checkbox].append(ObjDadosEntrada.tb_calc_re_mt_check_exposto)
     return pd.DataFrame(structure_df)
 
 
@@ -1118,10 +1178,11 @@ def fill_datas_in_excel_formated(df, columns_with_categories, ws):
                             bottom=Side(style='thin'))
     for index, row in df.iterrows():
         for col in row.index:
-            cell = ws.cell(row=index + row_start_datas_bt, column=return_index_column_export_bt(col, columns_with_categories))
-            cell.value = row[col]
-            cell.border = border_format
-            cell.alignment = align_center
+            if col != desc_resumo_mt_checkbox:
+                cell = ws.cell(row=index + row_start_datas_bt, column=return_index_column_export_bt(col, columns_with_categories))
+                cell.value = row[col]
+                cell.border = border_format
+                cell.alignment = align_center
 
 
 def adjust_size_columns_excel(df, columns_with_categories, ws):

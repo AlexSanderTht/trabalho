@@ -3,6 +3,9 @@
 <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
 <div class="modal-header">
     <h5 class="modal-title" id="motoracessoriosLabel">Função</h5>
+    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+    </button>
 </div>
 <br>
 <!--Inicio da Interface -->
@@ -84,22 +87,25 @@
 <div class="modal-footer">
     <div class="row w-100">
         <div class="col-lg-6">
-            <button type="button" class="btn btn-warning" onclick="registerFunc()">Adicionar/Alterar</button>
+            <div class="col-sm">
+        <button type="button" class="btn btn-success" onclick="registerFunc()">Adicionar</button>
+        <button type="button" class="btn btn-primary ml-2" onclick="updateFunc()">Alterar</button>
+    </div>
             <form id="envia_logs" method="post"></form>
         </div>
         <div class="col-lg-6">
-            <button type="button" class="btn btn-dark"  data-toggle="modal" data-target="#impex">Import/Export</button>
-            <button type="button" class="btn btn-warning" onclick="deleteFunc()">Excluir</button>
+            <button type="button" class="btn btn-dark" onclick="$('#impex').modal('show')">Import/Export</button>
             <button type="button" class="btn btn-warning" onclick="clean_all_forms_func()">Limpar</button>
+            <button type="button" class="btn btn-danger" onclick="deleteFunc()">Excluir</button>
         </div>
     </div>
 </div>
 
-<script src="{% static 'js/calc_cabos/a1calccabos.js' %}"></script>
 <script>
 
     var form_funcao_a1pro = new FormData()
     var form_exporta_funcao_a1pro = new FormData()
+    var id_func = ""
 
     function FillFuncs(){
         if ($(`#pro-os`).val() == 'none'){
@@ -124,7 +130,7 @@
     function FillSelectAllFuncs(datas_funcs, id_select){
         var options_func = ``
         for(let id_func in datas_funcs){
-            options_func += `<option value="${id_func}" onclick="OnclickFunc(${id_func})">${datas_funcs[id_func]}</option>`
+            options_func += `<option value="${id_func}" onclick="OnclickFunc(${id_func})" onmouseleave="selectFuncSearch()">${datas_funcs[id_func]}</option>`
         }
         $('#'+id_select).html(options_func)
     }
@@ -225,6 +231,12 @@
     function registerFunc(){
         let datas_func = GetDatasFunc()
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        var func_search = document.getElementById('func-select').value
+        var cdg = document.getElementById('func-cod').value
+        var desc = document.getElementById('func-desc').value
+        var tensao = document.getElementById('func-tensao').value
+        var tipo_func = document.getElementById('func-type').value
+        var tipo_cabo = document.getElementById('func-type-cabo').value
         if(typeof datas_func === "string"){
             return swal({
                           title: "Atenção!",
@@ -238,19 +250,92 @@
               headers:{'X-CSRFToken':csrftoken},
               url: "AllFuncs/",
               dataType: 'json',
-              data: {'datas_func': JSON.stringify(datas_func)},
+              data: { 'tb_fg_nome': cdg,
+                      'tb_fg_desc': desc,
+                      'tb_fg_tensao': tensao,
+                      'tb_fg_tipo': tipo_func,
+                      'tb_fg_id_tc': tipo_cabo },
               success: function(data){
-                    envia_logs()
+                  if (data['success'] == true){
+                    // envia_logs()
                     clean_all_forms_func()
                     FillFuncs()
-                    alert(data['return'])
+                    return swalAlert(false, 'Cadastrado com sucesso!', 'success', false)
+                  }
+                  else{
+                          return swalAlert(false, 'Já existe um Função com este código!', 'error', false)
+                      }
               },
               error: function(error){
-                  alert("Houve um erro ao cadastrar")
+                  return swalAlert(false, 'Houve um erro ao cadastrar!', 'error', false)
               }
 
           });
     }
+
+
+    function updateFunc(){
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        var func_search = document.getElementById('func-select').value
+        var cdg = document.getElementById('func-cod').value
+        var desc = document.getElementById('func-desc').value
+        var tensao = document.getElementById('func-tensao').value
+        var tipo_func = document.getElementById('func-type').value
+        var tipo_cabo = document.getElementById('func-type-cabo').value
+
+        if (func_search === "" || document.getElementById('func-select').value === ""){
+            return swalAlert(false, 'Por favor, selecione uma função para ser alterado!', 'warning', false)
+        }
+
+        if (cdg.length > 30){
+            return swalAlert(false, 'O campo Código aceita no maximo 30 caracteres!', 'warning', false)
+            }
+
+        if (desc.length > 100){
+            return swalAlert(false, 'O campo Descrição aceita no maximo 100 caracteres!', 'warning', false)
+            }
+
+        if (tensao.length > 100){
+            return swalAlert(false, 'O campo Tensão aceita no maximo 100 caracteres!', 'warning', false)
+            }
+
+        if (tipo_func.length > 100){
+            return swalAlert(false, 'O campo Tipo aceita no maximo 100 caracteres!', 'warning', false)
+            }
+
+        if (tipo_cabo.length > 100){
+            return swalAlert(false, 'O campo Tipo Cabo aceita no maximo 100 caracteres!', 'warning', false)
+            }
+
+        $.ajax({
+              type: "PUT",
+              headers:{'X-CSRFToken':csrftoken},
+              url: "ManipulingFuncs/" + func_search + "/",
+              dataType: 'json',
+              data: { 'tb_fg_nome': cdg,
+                      'tb_fg_desc': desc,
+                      'tb_fg_tensao': tensao,
+                      'tb_fg_tipo': tipo_func,
+                      'tb_fg_id_tc': tipo_cabo },
+              success: function(data){
+                  if (data['success'] == true) {
+                      envia_logs()
+                      clean_all_forms_func()
+                      FillFuncs()
+                      return swalAlert(false, 'Atualizado com sucesso!', 'success', false)
+                  }
+                  else{
+                      clean_all_forms_func()
+                      return swalAlert(false, 'Ocorreu um erro ao alterar pois já existe uma Função com este código ou os campos continuaram iguais.', 'error', false)
+                  }
+              },
+              error: function () {
+                  clean_all_forms_func()
+                  return swalAlert(false, 'Já existe uma Função com este código!', 'error', false)
+              }
+          });
+    }
+
 
     function deleteFunc(){
         let id_fg = $('#func-select').val()[0]
@@ -328,15 +413,13 @@
                     function customSucess(progressBarElement, progressBarMessageElement, result) {
                         progressBarElement.style.backgroundColor = '#76ce60';
                         progressBarMessageElement.textContent = "Importado com successo!";
-                        swal({
-                            text: "Enviado com sucesso!",
-                            icon: "success",
-                            button: false,
-                        });
-                        setTimeout(()=>{swal.close()}, 2000)
-                        setTimeout(()=>{document.getElementById("progress-box-funcao").hidden = true},2000)
                         limpaCampo();
-                        document.getElementById("row_load_elements").hidden = true;
+                        swalAlert(false, 'Atualizado com sucesso!', 'success', false)
+                        setTimeout(()=>{
+                            swal.close()
+                            document.getElementById("progress-box-funcao").hidden = true
+                            document.getElementById("row_load_elements").hidden = true;
+                        },2000)
                     }
 
                     function customError(progressBarElement, progressBarMessageElement, excMessage) {
@@ -502,10 +585,14 @@
           url: '/app/eletrica/a1pro/log_funcoes/',
           dataType: 'json',
           data: {'funcao': funcao_select},
-          success: function(data){
-            console.log(data)
-            },
+          // success: function(data){
+          //   console.log(data)
+          //   },
         })
+    }
+
+    function selectFuncSearch() {
+        document.getElementById('func-search').value = document.getElementById('func-cod').value
     }
 
 </script>

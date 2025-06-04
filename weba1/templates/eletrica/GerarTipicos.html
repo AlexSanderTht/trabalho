@@ -1,7 +1,7 @@
 {% extends '../base.html' %}
 {% load static %}
 {% block head %}
-<title>Gerar Típicos</title>
+<title>Gerar Lista de Materiais</title>
 {% endblock %}
 {% block main %}
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
@@ -10,7 +10,7 @@
     <!------------------ Cabeçalho da ferramenta de gerar tipicos ------------------>
     <div class="row justify-content-center animate__animated animate__backInRight">
         <div class="col-lg-12 text-center">
-            <h1>Gerar Típicos</h1>
+            <h1>Gerar Lista de Materiais</h1>
         </div>
         <div class="col-lg-12 text-center">
             <h5>Ferramenta para leitura de arquivo DWG e preenchimento de template.</h5>
@@ -165,7 +165,7 @@
         </div>
     </div><!------------------ Fim Modal Mensagem Submit ------------------>
 </div>
-<script src="{% static 'js/calc_cabos/a1calccabos.js' %}"></script>
+<script src="{% static 'js/calc_cabos/a1calccabosjs.js' %}"></script>
 <script>
     let formFile = new FormData();
     let formFileCompare = new FormData();
@@ -226,12 +226,15 @@
         let drop_next = document.getElementById('drop-area-xlsx-rev-next');
         let rev_next = document.getElementById('rev_next').value;
         let dict_rev = {'rev_next': rev_next}
-        let select = Object.values(dict_rev)
+        const name_file_previous = drop_prev.children[drop_prev.children.length-1].title;
+        const name_file_next = drop_next.children[drop_next.children.length-1].title;
 
         if(rev_next !== 'a'){
             // Verifica se oa campos foram preenchidos
             if (drop_prev.childElementCount === 2 && drop_next.childElementCount === 2) {
                 formFileCompare.append('Dict_Rev', JSON.stringify(dict_rev));
+                formFileCompare.append('File_rev_0', name_file_previous);
+                formFileCompare.append('File_rev_next', name_file_next);
                 formFileCompare.append('Campo','Compare');
                 // Envia dados para função que executa o Ajax
                 AjaxDocs(formFileCompare)
@@ -268,6 +271,7 @@
         let num_cliente = document.getElementById('num_cliente').checked;
         let cod_fornece = document.getElementById('cod_fornece').checked;
         let dict_check = {'num_cliente': num_cliente, 'cod_fornecedor': cod_fornece}
+        const name_file_xlsx = xlsx.children[xlsx.children.length-1].title;
         let list_id_file = []
 
         for (let i = 0; i <dwg.children.length;i++) {
@@ -275,10 +279,12 @@
                 list_id_file.push(dwg.children[i].outerText)
             }
         }
+
         // Verifica se oa campos DWG e XLSX foram preenchidos
         if (dwg.childElementCount !== 1 && xlsx.childElementCount !== 1) {
             // Apenda os arquivos aos formulários respectivamente
             formFile.append('Dict_check', JSON.stringify(dict_check));
+            formFile.append('Name_file_xlsx', name_file_xlsx);
             formFile.append('listID', JSON.stringify(list_id_file));
             formFile.append('Campo', 'FilesDWG');
             // Envia dados para função que executa o Ajax
@@ -378,7 +384,7 @@
                                         </div>
                                         <span type="text" title="${name_title}" class="col border-0 input-group-text bg-white text-truncate">${name_file}</span>
                                         <div class="input-group-append">
-                                            <button class="btn btn-outline-danger rounded-pill px-2 border-0" type="button" onclick="RemoverArquivoDWG(${id});">
+                                            <button class="btn btn-outline-danger rounded-pill px-2 border-0" type="button" onclick="RemoverArquivoDWG('${id}');">
                                                 <i class="fas fa-times-circle fa-lg"></i>
                                             </button>
                                         </div>
@@ -400,8 +406,8 @@
                                     formFileCompare.append('filesCompareNextXLSX',form[i]);
                                 }
 
-                                drop = `<div class="col-6 bordas mx-auto my-1 input-group border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown position-relative" id="${id}">
-                                            <button onclick="RemoverArquivoXLS('${id},${id_drop}');" title="Remover arquivo" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" style="right:0px;top:0px;z-index: 1;">
+                                drop = `<div class="col-6 bordas mx-auto my-1 input-group border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown position-relative" id="${id}" title="${name_title}">
+                                            <button onclick="RemoverArquivoXLS('${id}','${id_drop}');" title="Remover arquivo" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" style="right:0px;top:0px;z-index: 1;">
                                                 <i class="fas fa-times-circle fa-xl"></i>
                                             </button>
                                             <img class="my-2 w-75 mx-auto" src="{% static 'XLS.png' %}" alt="Image TXT">
@@ -412,13 +418,13 @@
 
                             } else {
                                 formFile.append('filesXLSX',form[i]);
-                                drop = `<div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown" id="${id}">
+                                drop = `<div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown" id="${id}" title="${name_title}">
                                             <div class="input-group-prepend my-auto px-1">
                                                 <img class="" src="{% static 'XLS.png' %}" alt="Image XLSX" style="height:20px">
                                             </div>
                                             <span type="text" title="${name_title}" class="col border-0 input-group-text bg-white text-truncate">${name_file}</span>
                                             <div class="input-group-append">
-                                                <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button" onclick="RemoverArquivoXLS(${id}, ${id_drop});">
+                                                <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button" onclick="RemoverArquivoXLS('${id}','${id_drop}');">
                                                     <i class="fas fa-times-circle fa-lg"></i>
                                                 </button>
                                             </div>
@@ -462,9 +468,7 @@
     }
 
     // ---------------------Função para remover elemento ao clicar no X vermelho---------------------//
-    function RemoverArquivoXLS(elemento) {
-        let id_item = elemento.split(',')[0]
-        let drop = elemento.split(',')[1]
+    function RemoverArquivoXLS(id_item, drop) {
         document.getElementById(id_item).classList.remove('animate__zoomInDown')
         document.getElementById(id_item).style.zIndex = '1';
         document.getElementById(id_item).classList.add('animate__hinge')
@@ -484,6 +488,19 @@
           event_2.stopPropagation();
           $(this).addClass('upload-hover-blue');
         })
+        // Ao arrastar o cursor com arquivo sobre o campo dropzone as bordas aumentam
+        $('#drop-area-xlsx-rev-0').on('dragover', function(event_2) {
+          event_2.preventDefault();
+          event_2.stopPropagation();
+          $(this).addClass('upload-hover');
+        })
+        // Ao arrastar o cursor com arquivo sobre o campo dropzone as bordas aumentam
+        $('#drop-area-xlsx-rev-next').on('dragover', function(event_2) {
+          event_2.preventDefault();
+          event_2.stopPropagation();
+          $(this).addClass('upload-hover');
+        })
+
 
         // Ao retirar o cursor com arquivo sobre o campo dropzone as bordas diminuem
         $('#drop-area-xlsx').on('dragleave', function(event) {
@@ -496,6 +513,39 @@
           event_2.preventDefault();
           event_2.stopPropagation();
           $(this).removeClass('upload-hover-blue');
+        })
+        // Ao retirar o cursor com arquivo sobre o campo dropzone as bordas diminuem
+        $('#drop-area-xlsx-rev-0').on('dragleave', function(event) {
+          event.preventDefault();
+          event.stopPropagation();
+          $(this).removeClass('upload-hover');
+        })
+        // Ao retirar o cursor com arquivo sobre o campo dropzone as bordas diminuem
+        $('#drop-area-xlsx-rev-next').on('dragleave', function(event_2) {
+          event_2.preventDefault();
+          event_2.stopPropagation();
+          $(this).removeClass('upload-hover');
+        })
+
+
+        // Ao soltar o arquivo sobre o campo chama a função DropArquivo passando os parâmetros
+        $('#drop-area-xlsx-rev-0').on('drop', function(event) {
+          event.preventDefault();
+          event.stopPropagation();
+          $(this).removeClass('upload-hover');
+          let file_xls = event.originalEvent.dataTransfer;
+          // A função abaixo altera o conteudo do campo dropdown
+          DropArquivo('arquivo_xlsx_rev_0','drop-area-xlsx-rev-0','xlsx',file_xls, true)
+        })
+
+        // Ao soltar o arquivo sobre o campo chama a função DropArquivo passando os parâmetros
+        $('#drop-area-xlsx-rev-next').on('drop', function(event) {
+          event.preventDefault();
+          event.stopPropagation();
+          $(this).removeClass('upload-hover');
+          let file_xls = event.originalEvent.dataTransfer;
+          // A função abaixo altera o conteudo do campo dropdown
+          DropArquivo('arquivo_xlsx_rev_next','drop-area-xlsx-rev-next','xlsx',file_xls, true)
         })
 
         // Ao soltar o arquivo sobre o campo chama a função DropArquivo passando os parâmetros

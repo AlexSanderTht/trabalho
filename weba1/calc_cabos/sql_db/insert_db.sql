@@ -2698,3 +2698,16 @@ insert into tb_fator_agrup_mi(tb_f_agrup_mi_id_ref, tb_f_agrup_mi_id_mi_bt) VALU
 ((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 1), (SELECT tb_modo_inst_bt_id FROM tb_modo_instalacao_bt WHERE tb_modo_inst_bt_nome = 'Canaleta embutida no piso')),
 ((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 1), (SELECT tb_modo_inst_bt_id FROM tb_modo_instalacao_bt WHERE tb_modo_inst_bt_nome = 'Canaleta ventilada embutida no piso')),
 ((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 1), (SELECT tb_modo_inst_bt_id FROM tb_modo_instalacao_bt WHERE tb_modo_inst_bt_nome = 'Eletroduto enterrado'));
+
+INSERT INTO tb_blocks_tipicos(tb_block_tip_width, tb_block_tip_height, tb_block_tip_desc) VALUES(45, 5.5,'Bandeja_G');
+INSERT INTO tb_blocks_tipicos(tb_block_tip_width, tb_block_tip_height, tb_block_tip_desc) VALUES(18.45,5.5,'Bandeja_M');
+INSERT INTO tb_blocks_tipicos(tb_block_tip_width, tb_block_tip_height, tb_block_tip_desc) VALUES(45, 5.5,'Bandeja_MG');
+INSERT INTO tb_blocks_tipicos(tb_block_tip_width, tb_block_tip_height, tb_block_tip_desc) VALUES(18.75,5.5,'Bandeja_MM');
+INSERT INTO tb_blocks_tipicos(tb_block_tip_width, tb_block_tip_height, tb_block_tip_desc) VALUES(10, 5.5,'Bandeja_MP');
+INSERT INTO tb_blocks_tipicos(tb_block_tip_width, tb_block_tip_height, tb_block_tip_desc) VALUES(10,5.5,'Bandeja_P');
+INSERT INTO tb_blocks_tipicos(tb_block_tip_width, tb_block_tip_height, tb_block_tip_desc) VALUES(46, 4.8415,'Eletrocalha_G');
+INSERT INTO tb_blocks_tipicos(tb_block_tip_width, tb_block_tip_height, tb_block_tip_desc) VALUES(19.75, 4.8415,'Eletrocalha_M');
+INSERT INTO tb_blocks_tipicos(tb_block_tip_width, tb_block_tip_height, tb_block_tip_desc) VALUES(46, 4.8415,'Eletrocalha_MG');
+INSERT INTO tb_blocks_tipicos(tb_block_tip_width, tb_block_tip_height, tb_block_tip_desc) VALUES(19.75,4.8415,'Eletrocalha_MM');
+INSERT INTO tb_blocks_tipicos(tb_block_tip_width, tb_block_tip_height, tb_block_tip_desc) VALUES(11,4.8415,'Eletrocalha_MP');
+INSERT INTO tb_blocks_tipicos(tb_block_tip_width, tb_block_tip_height, tb_block_tip_desc) VALUES(11,4.8415,'Eletrocalha_P');

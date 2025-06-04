@@ -86,11 +86,12 @@ Git -> baixar e instalar:
 
 Mysql odbc 3.51 -> baixar e instalar:
 * https://downloads.mysql.com/archives/c-odbc/
+* Na pasta ``` P:\SEA\desenvolvimento\Requirements_A1fer ``` há esse pluging.
 
 Redis -> Gerenciador de tarefas baixar ele no link:
 * https://github.com/microsoftarchive/redis/releases/tag/win-3.0.504
 
-Apache Lounge -> Baixar no link, descompactar e seguir as instruções no readme.txt
+Apache Lounge -> Baixar no link, descompactar e seguir as instruções no readme.txt (somente se precisar refazer no servidor)
 * https://www.apachelounge.com/download/
 
 Instalar Microsoft C++ Build Tools:
@@ -100,20 +101,46 @@ Clonar diretório do projeto.
 * Criar uma pasta com o nome de "A1Fer" no seu Disco Local, e dentro dessa pasta criar outra pasta com o nome de "htdocs" que é o onde você ira clonar seu projeto.
 * Para clonar execute o seguinte comando no Git Bash dentro do local citado acima: `git clone https://git.a1.ind.br/sea/a1ferramentas.git`
 
-Criar uma venv python conforme documentação:
-* https://docs.python.org/3.8/library/venv.html
+* Criar uma venv python executando o comando no diretório C:\A1Fer\:
+```
+py -3.8 -m venv venv
+```
+* Ativar a venv.
 
-Após a criação e ativação da venv executar o comando:
+* Atualizar o pip para a versão 23.3:
+```
+python -m pip install --upgrade pip==23.3.1
+```
+
+* Ir para o diretório 
+```
+C:\A1Fer\htdocs\a1ferramentas\
+```
+
+* Após a criação e ativação da venv executar o comando:
 
 ```
 pip install -r requirements.txt
 ```
-Se for exibida alguma linha vermelha de erro na instalação de alguma das bibliotecas, instale-a sozinha ao terminar o procedimento. 
-Para instalar uma biblioteca unicamente execute o comando: `pip intall <Nome da biblioteca>`
 
-Copiar todos os arquivos do diretório `P:\SEA\desenvolvimento\Requirements_A1fer` para a pasta "htdocs" do seu diretório do A1 Ferramentas.
+**Se for exibida alguma linha vermelha de erro na instalação de alguma das bibliotecas, instale-a sozinha ao terminar o procedimento, se der ruim vai precisar contatar um senior em GIT.** 
 
-# Configuração
+* Para instalar uma biblioteca unicamente execute o comando: `pip intall <Nome da biblioteca>`
+
+* Copiar todos os arquivos do diretório `P:\SEA\desenvolvimento\Requirements_A1fer` para a pasta `htdocs` do seu diretório do A1 Ferramentas, não copiar a pasta ``` nao copiar -  pasta de bat```.
+
+* Copiar o conteúdo da pasta ``` nao copiar -  pasta de bat``` no mesmo nível do diretório `htdocs`.
+
+* Setar as variáveis de ambiente `A1_HUB_BLOCK_ROBODOC`, `A1_HUB_ROBODOC_MAX_REQUEST`, `A1_HUB_DEBUG_EMAIL`, `A1_HUB_ENV`, `A1_HUB_HOST`, `A1_SECRET_KEY` e `ALLOWED_HOSTS`.
+
+* Criar pasta `logs` dentro de `C:\A1Fer\htdocs\a1ferramentas\weba1\`
+
+* Para rodar o servidor, no diretório `C:\A1Fer\htdocs\a1ferramentas\weba1\` com a venv ativada execute o comando `python manage.py runserver`.
+
+* Para ligar o celery utilizar a bat `task.bat`.
+
+
+# Configuração para o Servidor ( se caso precise criar do zero )
 
 1. Decompacte o Apache no C:\ e entrar na pasta.
 * Para iniciar o apache como serviço, rodar o comando no CMD: `bin\httpd.exe -k install`
@@ -132,11 +159,7 @@ Include conf/extra/host.conf
 ````
 Agora no diretório do projeto `C:\a1review\review` executar os comandos:
 ```
-Python manage.py makemigrations
-Pyrhon manage.py migrate
 Python manage.py collectstatic
-Python service.py install
-Python service.py start 
 ```
 
 Na pasta do apache rodar o comando no CMD `httpd.exe -k restart`

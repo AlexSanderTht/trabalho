@@ -364,32 +364,33 @@ function GetAndVerifyDatasBobinas(){
     let class_isol = $('#class_isol_bobina').val()
     let formacao = document.getElementById('formacao_bobina').selectedOptions[0]
     let secao = $('#secao_bobina').val()
+    let tipo_formacao = $('#tipo_formacao_bobina').val()
     let fabricante = $('#fabricante_bobina').val()
     let comprimento = document.getElementById('comprimento_bobina').value
     let cod_a1 = document.getElementById('coda1_bobina').value
     let bobina_selected = document.getElementById('bobina_selected').value !== ''? document.getElementById('bobina_selected').value:null
     var invalid_fields = []
-    if (isol === '0'){
+    if (isol === '0' || isol === null){
         invalid_fields.push('Isolação')
     }
 
-    if (class_isol === '0'){
+    if (class_isol === '0' || class_isol === null){
         invalid_fields.push('Classe de Isolação')
     }
 
-    if (formacao.value === '0'){
+    if (formacao.value === '0' || formacao.value === null){
         invalid_fields.push('Formação')
     }
 
-    if (secao === '0'){
+    if (secao === '0' || secao === null){
         invalid_fields.push('Seção')
     }
 
-    if(fabricante === '0'){
+    if(fabricante === '0' || fabricante === null){
         invalid_fields.push('Fabricante')
     }
 
-    if(comprimento.length>0){
+    if(comprimento.length > 0){
         if(isNaN(Number(comprimento))){
             invalid_fields.push('Comprimento')
         }
@@ -398,7 +399,7 @@ function GetAndVerifyDatasBobinas(){
         invalid_fields.push('Comprimento')
     }
 
-    if(cod_a1.length === 0){
+    if(cod_a1.length === 0 || cod_a1.length === null){
         invalid_fields.push('Cod.A1')
     }
 
@@ -407,15 +408,14 @@ function GetAndVerifyDatasBobinas(){
             'isol': isol,
             'class_isol': class_isol,
             'formacao': formacao.value,
-            'tipo_formacao': formacao.title,
+            'tipo_formacao': tipo_formacao,
             'secao': secao,
             'fabricante': fabricante,
             'cod_a1': cod_a1,
             'comprimento': comprimento,
             'bobina_selected': bobina_selected
         }
-    }
-    else{
+    } else {
         return invalid_fields.join(', ')
     }
 }
@@ -438,13 +438,12 @@ function SendDatasBobinas(){
         dataType: 'json',
         data: {'datas_bobinas': JSON.stringify(datas_bobinas)},
         success: function (data) {
-            let title_swal = !data['return']['error']?'Sucesso':'Opa'
             let icon_swal = !data['return']['error']?'success':'error'
             swal({
-                title: title_swal,
+                title: false,
                 text: data['return']['msg_return'],
                 icon: icon_swal,
-                button: 'Fechar'
+                button: false
             })
             if(!data['return']['error']){
                 document.getElementsByClassName('swal-button--confirm')[0].onclick = ReloadPageBobina
@@ -486,12 +485,14 @@ function OnClickBobinaCadastrada(id_bobina, element_tr){
 
 
 function FillFormsBobinaExists(datas_bobina){
+    console.log(datas_bobina)
     $('#isolacao_bobina').val(datas_bobina['isol'])
     $('#class_isol_bobina').val(datas_bobina['class_isol'])
     $('#formacao_bobina').val(datas_bobina['formacao'])
     $('#secao_bobina').val(datas_bobina['secao'])
-    document.getElementById('coda1_bobina').value = datas_bobina['cod_a1']
-    $('#fabricante_bobina').val(datas_bobina['fabricante'])
+    document.getElementById('tipo_formacao_bobina').value = datas_bobina['tipo_formacao']
+    document.getElementById('coda1_bobina').value = String(datas_bobina['cod_a1']).slice('0','-1')
+    document.getElementById('fabricante_bobina').value = datas_bobina['fabricante']
     document.getElementById('comprimento_bobina').value = datas_bobina['comprimento']
 }
 
@@ -520,3 +521,229 @@ function DeleteBobina(id_bobina){
 function ReloadPageBobina(){
     window.location.reload()
 }
+
+// --------------------- Função para converter o tamanho para bytes ---------------------//
+function FormatNumberToBytes(bytes, decimal = 2) {
+    if (!+bytes) return '0 Bytes'
+    const k = 1024
+    const dm = decimal < 0 ? 0 : decimal
+    const tamanho = ['Bytes', 'KB', 'MB', 'GB']
+    const i = Math.floor(Math.log(bytes) / Math.log(k))
+    return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${tamanho[i]}`
+}
+
+let formFileBobinas = new FormData();
+
+// --------------------- Função para cadastrar bobinas ---------------------//
+function sendCoilsToRegister() {
+    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value
+
+    if ($('#xlsx-bobinas').find('#image_xls_bobinas').length !== 0){
+        $.ajax({
+            url: "/app/eletrica/a1pro/Bobinas/", // Caminho do Ajax
+            type: "POST", // http method
+            headers:{'X-CSRFToken':csrf},
+            dataType: "json",
+            data: formFileBobinas, // Envia form pela solicitação do POST
+            processData: false,
+            contentType: false,
+            beforeSend: function(){
+                document.getElementById("progress-box-bobinas").hidden = false;
+                $('#gif_progress_bobinas')[0].hidden = false
+                $('#gif_success_bobinas')[0].hidden = true
+            },
+            success: function (data) {
+                var progressUrl = `/celery-progress/${data["task_id"]}/`
+                CeleryProgressBarBobinas.initProgressBar(progressUrl, {
+                    progressBarId: 'progress-bar-bobinas',
+                    progressBarMessageId: 'progress-bar-message-bobinas',
+                    onSuccess: customSucess,
+                    onError: customError,
+                    onProgress: onProgressCustom
+                })
+                function customSucess(progressBarElement, progressBarMessageElement, result){
+                    $('#gif_progress_bobinas')[0].hidden = true
+                    $('#gif_success_bobinas')[0].hidden = false
+                    let chave = Object.keys(result)[0];
+                    let valor = result[chave];
+                    console.log(result)
+
+                    if (chave === 'success') {
+                        progressBarMessageElement.innerHTML = "Sucesso";
+                        progressBarElement.style.backgroundColor = '#76ce60';
+
+                        // Argumentos possíveis (tipo, mensagem, timeout em milissegundos)
+                        swalAlert(false, valor, chave, false);
+                    } else {
+                        progressBarMessageElement.innerHTML = "Houve um erro inesperado!";
+                        progressBarElement.style.backgroundColor = '#dc4f63';
+                        if (Array.isArray(valor)) {
+                            valor = valor.join(', \n');
+                        }
+
+                        // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                        swalAlert(false, valor, chave, false);
+                        $('div.swal-text').addClass('font_size_0_8 list-tags-cabo-container')
+                    }
+
+                    setTimeout(()=>{
+                        document.getElementById("progress-box-bobinas").hidden = true;
+                    }, 3000);
+                }
+
+                function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
+                      progressBarElement.style.backgroundColor = '#68a9ef';
+                      progressBarMessageElement.innerHTML = progress.description || "";
+                      progressBarElement.style.width = progress.percent + "%";
+                      $('#load_gif_bobinas')[0].style.width = progress.percent + "%";
+                }
+
+                function customError(progressBarElement, progressBarMessageElement, excMessage) {
+                      progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + excMessage;
+                      progressBarElement.style.backgroundColor = '#dc4f63';
+
+                      setTimeout(() => {
+                            document.getElementById("progress-box-bobinas").hidden = true
+                            $('#gif_progress_bobinas')[0].hidden = true
+                            $('#gif_success_bobinas')[0].hidden = true
+                      }, 2000)
+                }
+            }
+        });
+    } else {
+        // Argumentos possíveis (tipo, mesagem, timeout(milisegundos))
+        messageNotification('error','Faça o upload de um arquivo para continuar!')
+    }
+}
+
+function messageNotification(tipo, message, time) {
+    toastr.options = {
+      "closeButton": false,
+      "debug": false,
+      "newestOnTop": false,
+      "progressBar": true,
+      "positionClass": "toast-top-center",
+      "preventDuplicates": true,
+      "onclick": null,
+      "showDuration": "300",
+      "hideDuration": "1000",
+      "timeOut": time ? time.toString() : "5000",
+      "extendedTimeOut": "1000",
+      "showEasing": "swing",
+      "hideEasing": "linear",
+      "showMethod": "fadeIn",
+      "hideMethod": "fadeOut"
+    }
+    toastr[tipo](message)
+}
+
+
+// --------------------- Altert para notificar usuario do erro ---------------------//
+function swalAlert(titulo, texto, icone_img, btn){
+    swal({
+        title: titulo,
+        text: texto,
+        icon: icone_img,
+        button: btn,
+    })
+    $('div.swal-modal').addClass('bordas')
+    $('div.swal-title').addClass('h4')
+    $('button.swal-button').addClass('btn btn-primary px-5 rounded-pill')
+    $('div.swal-text').addClass('text-center')
+    $('div.swal-footer').addClass('d-flex justify-content-center')
+}
+
+
+// --------------------- Classe para receber respostas do celery ---------------------//
+let CeleryProgressBarBobinas = (function () {
+    function onSuccessDefault(progressBarElement, progressBarMessageElement, result) {
+        progressBarElement.style.backgroundColor = '#76ce60';
+        progressBarMessageElement.innerHTML = "Success!";
+    }
+
+    function onResultDefault(resultElement, result) {
+        if (resultElement) {
+            resultElement.innerHTML = result;
+        }
+    }
+
+    function onErrorDefault(progressBarElement, progressBarMessageElement, excMessage) {
+        progressBarElement.style.backgroundColor = '#dc4f63';
+        progressBarMessageElement.innerHTML = "Uh-Oh, something went wrong! " + excMessage;
+    }
+
+    function onProgressDefault(progressBarElement, progressBarMessageElement, progress) {
+        progressBarElement.style.backgroundColor = '#68a9ef';
+        progressBarElement.style.width = progress.percent + "%";
+        var description = progress.description || "";
+        progressBarMessageElement.innerHTML = progress.current + ' de ' + progress.total + ' processado. ' + description;
+    }
+
+    function updateProgress (progressUrl, options) {
+        options = options || {};
+        var progressBarElement = options.progressBarElement || document.getElementById(options.progressBarId);
+        var progressBarMessageElement = options.progressBarMessageElement || document.getElementById(options.progressBarMessageId);
+        var onProgress = options.onProgress || onProgressDefault;
+        var onSuccess = options.onSuccess || onSuccessDefault;
+        var onError = options.onError || onErrorDefault;
+        var pollInterval = options.pollInterval || 500;
+        var resultElementId = options.resultElementId || 'celery-result';
+        var resultElement = options.resultElement || document.getElementById(resultElementId);
+        var onResult = options.onResult || onResultDefault;
+
+
+        fetch(progressUrl).then(function(response) {
+            response.json().then(function(data) {
+                if (data.progress) {
+                    onProgress(progressBarElement, progressBarMessageElement, data.progress);
+                }
+                if (!data.complete) {
+                    setTimeout(updateProgress, pollInterval, progressUrl, options);
+                } else {
+                    if (data.success) {
+                        onSuccess(progressBarElement, progressBarMessageElement, data.result);
+                    } else {
+                        onError(progressBarElement, progressBarMessageElement, data.result);
+                    }
+                    if (data.result) {
+                        onResult(resultElement, data.result);
+                    }
+                }
+            });
+        });
+    }
+    return {
+        onSuccessDefault: onSuccessDefault,
+        onResultDefault: onResultDefault,
+        onErrorDefault: onErrorDefault,
+        onProgressDefault: onProgressDefault,
+        initProgressBar: updateProgress,  // just for api cleanliness
+    };
+})();
+
+// --------------------- Função para adicionar classes ao soltar arquivo sobre dropzone ---------------------//
+jQuery(document).ready(function($) {
+    // Ao arrastar o cursor com arquivo sobre o campo dropzone as bordas aumentam
+    $('#drop-area-xlsx-bobinas').on('dragover', function(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      $(this).addClass('upload-hover');
+    })
+
+    // Ao retirar o cursor com arquivo sobre o campo dropzone as bordas diminuem
+    $('#drop-area-xlsx-bobinas').on('dragleave', function(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      $(this).removeClass('upload-hover');
+    })
+
+    // Ao soltar o arquivo sobre o campo chama a função DropArquivo passando os parâmetros
+    $('#drop-area-xlsx-bobinas').on('drop', function(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      $(this).removeClass('upload-hover');
+      let file_xls = event.originalEvent.dataTransfer;
+      // A função abaixo altera o conteudo do campo dropdown
+      dropArquivo('arquivo_xlsx_bobinas','drop-area-xlsx-bobinas','xlsx-bobinas',file_xls)
+    })
+});

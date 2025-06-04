@@ -87,7 +87,8 @@ async function FillSearchEquip(TipoEquip, TipoGeral) {
             }
             document.getElementById(`${TipoGeral}SearchSelect`).innerHTML = EquipValues
         } catch (erro) {
-            alert(`Houve um problema: ${erro.message} verifique FillSearchFiled()`);
+            // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+            swalAlert(false, 'é necessário ajustar o tipo de partida do motor!.', 'error', false)
         }
         setTimeout(()=>{
             document.querySelectorAll("div.position-relative > *")[0].style.visibility='hidden'
@@ -130,7 +131,9 @@ async function FillInfoEquip(IdEqp) {
             WorkingWithSaidasTrafo(InfoEqp, Equip)
             CheckTypeLig('PRIN', 'TypesAliInEqp')
          } catch (e) {
-             alert(`Houve um problema: ${e.message} verifique FillInfoLigacaoEquip()`);
+            console.log(e)
+             // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+            swalAlert(false, 'é necessário ajustar o tipo de partida do motor!.', 'error', false)
         }
         setTimeout(()=>{
             document.querySelectorAll("div.position-relative > *")[0].style.visibility='hidden'
@@ -237,14 +240,15 @@ async function FillFieldsEqp(InfoEqp, All){
     document.getElementById('CargaTagCliente').value = DadosEqp['tag_cliente']
     document.getElementById('CargaFluxograma').value = DadosEqp['fluxograma']
     document.getElementById('CargaLocalPlanta').value = DadosEqp['local_planta']
-    document.getElementById('CargaPotencia').value = DadosEqp['pot_kw']
-    document.getElementById('CargaPotenciaAparente').value = DadosEqp['pot_kva']
-    document.getElementById('CargaPotenciaCavalos').value = DadosEqp['pot_cv']
-    document.getElementById('CargaCorrente').value = DadosEqp['corrente']
+    document.getElementById('CargaPotencia').value = DadosEqp['pot_kw'] ? DadosEqp['pot_kw'].toString().replace(/\./g, ",") : DadosEqp['pot_kw'];
+    document.getElementById('CargaPotenciaAparente').value = DadosEqp['pot_kva'] ? DadosEqp['pot_kva'].toString().replace(/\./g, ",") : DadosEqp['pot_kva'];
+    document.getElementById('CargaPotenciaCavalos').value = DadosEqp['pot_cv'] ? DadosEqp['pot_cv'].toString().replace(/\./g, ",") : DadosEqp['pot_cv'];
+    document.getElementById('CargaCorrente').value = DadosEqp['corrente'] ? DadosEqp['corrente'].toString().replace(/\./g, ",") : DadosEqp['corrente'];
     document.getElementById('CargaTagEqp').value = DadosEqp['tag_eqp']
     document.getElementById('CargaTensao').value = DadosEqp['tensao']
     document.getElementById('CargaProtecao').value = DadosEqp['grau_prot']
     document.getElementById('CargaFornecedor').value = DadosEqp['fornecedor']
+    document.getElementById('code_tipico').value = DadosEqp['code_tipico']
     if(All == true){
         $('#CargaStatus').val(DadosEqp['status'])
     }
@@ -255,23 +259,29 @@ async function FillFieldsEqp(InfoEqp, All){
     document.getElementById('CargaDescPT').value = DadosEqp['desc_pt']
     document.getElementById('CargaDescEN').value = DadosEqp['desc_en']
     document.getElementById('CargaObservacao').value = DadosEqp['obs']
+    document.getElementById('code_tipico').value = DadosEqp['code_tipico']
     if(All == true){
         $('#CargaArea').val(DadosEqp['area'])
         await change_area_eqps()
         $('#CargaSubArea').val(DadosEqp['sub_area'])
     }
+    document.getElementById('eqps_gerar_cabos').checked = !DadosEqp['gerar_cabo']
 
     ///////////////////////// MOTOR ///////////////////////////////////////////
     if (InfoEqp['Motor']){
+        let event = new Event('change')
         const DadosMotor = InfoEqp['Motor']
         document.getElementById('CargRPM').value = DadosMotor['rotacao']
         document.getElementById('CargaPolos').value = DadosMotor['npolos']
         document.getElementById('CargaTipoRotor').value = DadosMotor['tipo_rotor']
         document.getElementById('CargaTipoMotor').value = DadosMotor['tipo_motor']
         document.getElementById('CargaCarcaca').value = DadosMotor['carcaca']
-        document.getElementById('CargaIpIn').value = DadosMotor['ip_in']
+        document.getElementById('CargaIpIn').value = DadosMotor['ip_in'] ? DadosMotor['ip_in'].toString().replace(/\./g, ",") : DadosMotor['ip_in']
+        document.getElementById('CargaFpPartida').value = DadosMotor['fp_partida']
+
         $('#CargaTipoPartida').val(DadosMotor['Partida'])
         change_tipo_partida()
+        document.getElementById('CargaIpIn').dispatchEvent(event);
     }
     else{
         ClearMotor();
@@ -292,7 +302,7 @@ async function RetornaEqpInfo(id_eqp){
     return request
 }
 
-async function SendDatasEqp() {
+async function SendDatasEqp(tipo) {
     /**
      * Função que faz a busca das informações do equipamento selecionado na parte de destino
      * @param {String} Opcao - Opção de seleção (Alterar ou Adicionar)
@@ -302,30 +312,38 @@ async function SendDatasEqp() {
     if(typeof (DatasEqp) == 'string'){
         return manipuling_modal_a1pro('Dados inválidos!!', DatasEqp)
     }
-    await $.ajax({
-        url: `/app/eletrica/a1pro/DatasEqp/`,
-        method: "GET",
-        data: {'data': JSON.stringify(DatasEqp)},
-        contentType: "application/json; charset=utf-8"
-    }).done(function (data) {
-        manipuling_modal_a1pro('Aviso!!', data['data'])
-    })
+    try {
+        // Adiciona o tipo
+        DatasEqp['tipo'] = tipo;
+
+        const response = await $.ajax({
+          url: `/app/eletrica/a1pro/DatasEqp/`,
+          method: "GET",
+          data: { 'data': JSON.stringify(DatasEqp) },
+          contentType: "application/json; charset=utf-8",
+        });
+        manipuling_modal_a1pro('Aviso!!', response['data']);
+    } catch (error) {
+        console.error("Erro durante a execução do AJAX:", error);
+    }
 }
 
 function VerifyAndGetDatasMotor(){
     var datas_with_error = []
     var TPartida = $('#CargaTipoPartida').val()
-    var IpIn = document.getElementById('CargaIpIn').value
+    var IpIn = document.getElementById('CargaIpIn').value.replace(',', '.')
     var Carcaca = document.getElementById('CargaCarcaca').value
     var TMotor = document.getElementById('CargaTipoMotor').value
     var TRotor = document.getElementById('CargaTipoRotor').value
     var NPolos = document.getElementById('CargaPolos').value
     var RPM = document.getElementById('CargRPM').value
+    var fp_partida = document.getElementById('CargaFpPartida').value
+
     if(TPartida=="none"){
         datas_with_error.push('Selecione um Tipo de partida')
     }
-    if(IpIn.length>30){
-        datas_with_error.push('IpIn atingiu a quantidade maxima de caracteres')
+    if(IpIn.length>30 || IpIn === ''){
+        datas_with_error.push('IP/IN está incorrente ou não foi cadastrado.')
     }
     if(Carcaca.length>100){
         datas_with_error.push('Carcaça atingiu a quantidade maxima de caracteres')
@@ -364,7 +382,8 @@ function VerifyAndGetDatasMotor(){
             'TMotor': TMotor,
             'TRotor': TRotor,
             'NPolos': NPolos,
-            'Rot': RPM
+            'Rot': RPM,
+            'FpPartida': fp_partida
         }
     }
 }
@@ -405,8 +424,13 @@ function VerifyAndGetDatasEqp() {
     const DescPT = document.getElementById('CargaDescPT').value
     const DescEN = document.getElementById('CargaDescEN').value
     const Obs = document.getElementById('CargaObservacao').value
+    let gerar_cabo = !document.getElementById('eqps_gerar_cabos').checked ? true : false
     const Acessorios = PickAcessInEquip()
-
+    let PotKWFormatado = PotKW
+    let PotKVAFormatado = PotKVA
+    let PotCVFormatado = PotCV
+    let PotAFormatado = PotA
+    console.log(PotKWFormatado, PotKVAFormatado, PotCVFormatado, PotAFormatado)
     var TypePn = 'PRIN'
     //-----------------VERIFICANDO CADA CAMPO CONFORME SEU TIPO NO BANCO ---------------------------------//
     if (type_selected == ''){
@@ -493,6 +517,7 @@ function VerifyAndGetDatasEqp() {
         if(type_selected=='TR'){
             saidas_trafo = GetSaidasTrafo()
         }
+
         return {
             'Eqp': {
                 'Acessorios': Acessorios,
@@ -505,10 +530,10 @@ function VerifyAndGetDatasEqp() {
                 'TagCliente': TagCliente,
                 'Fluxograma': Fluxograma,
                 'LocalPlanta': LocalPlanta,
-                'PotKW': PotKW,
-                'PotKVA': PotKVA,
-                'PotCV': PotCV,
-                'PotA': PotA,
+                'PotKW': PotKWFormatado,
+                'PotKVA': PotKVAFormatado,
+                'PotCV': PotCVFormatado,
+                'PotA': PotAFormatado,
                 'Tensao': Tensao,
                 'GrProt': GrProt,
                 'Fornecedor': Fornecedor,
@@ -519,7 +544,8 @@ function VerifyAndGetDatasEqp() {
                 'DescEN': DescEN,
                 'Obs': Obs,
                 'TypePn': TypePn,
-                'saidas': saidas_trafo
+                'saidas': saidas_trafo,
+                'gerar_cabo': gerar_cabo
             },
             'Motor': DadosMotor
         }
@@ -604,6 +630,7 @@ function ClearCarga() {
     document.getElementById('CargaCorrente').value = ''
     document.getElementById('CargaTensao').value = ''
     document.getElementById('CargaProtecao').value = ''
+    document.getElementById('code_tipico').value = ''
     document.getElementById('CargaTagEqp').value = ''
     document.getElementById('CargaFornecedor').value = ''
     $('#CargaStatus').val("none")
@@ -676,9 +703,16 @@ async function GetSubAreasPerOs(area){
     return datas
 }
 
+function countItems() {
+    setTimeout(()=>{
+            document.getElementById("itemCount").innerText = $('#CargasSearchSelect option').length
+        }, 1000)
+}
+
+
 function BtnTypeEqpChecked(id, name, color_checked, color_default){
     var list_elements = document.querySelectorAll("[name=" + name + "]")
-    var class_list= 'tablinks btn btn-'
+    var class_list= 'mr-2 tablinks btn btn-'
     if (id!='not-id') {
         for (let i = 0; i < list_elements.length; i++) {
             if (list_elements[i].id == id) {
@@ -695,8 +729,11 @@ function BtnTypeEqpChecked(id, name, color_checked, color_default){
     }
 }
 
+// Ao clicar na carga busca os acessórios e equipamentos
+document.getElementById('CargasSearchSelect').addEventListener('click', OnclickAcessEquip)
+
 async function OnclickAcessEquip(){
-    $('#ModalAcessEquip').modal('show')
+    // $('#ModalAcessEquip').modal('show')
     var AllAcess = await GetAllAcessEquip()
     FillAllAcessEquip(AllAcess['AllAcess'])
     FillAcessInEquip(AllAcess['AcessInEquip'])
@@ -776,8 +813,48 @@ function DropAcessForTrash(event){
     for (let i = 0; i < AllOptionEqps.length; i++){
         if(IdAcess == AllOptionEqps[i].value){
             AllOptionEqps[i].remove()
+            SendDatasEqp('Alterar')
         }
     }
+}
+
+function clickDropAccesForTrash(event) {
+    event.preventDefault()
+    let element_select = document.getElementById('AcessInEquip')
+    let option_select = element_select.options[element_select.selectedIndex]
+
+    if (option_select) {
+        option_select.remove()
+        SendDatasEqp('Alterar')
+
+        // Argumentos possíveis (tipo, mesagem, timeout(milisegundos))
+        messageNotification('success','Acessório removido com sucesso!')
+
+    } else {
+        // Argumentos possíveis (tipo, mesagem, timeout(milisegundos))
+        messageNotification('error','Selecione algum acessório para continuar!')
+    }
+}
+
+function messageNotification(tipo, message, time) {
+    toastr.options = {
+      "closeButton": false,
+      "debug": false,
+      "newestOnTop": false,
+      "progressBar": true,
+      "positionClass": "toast-top-center",
+      "preventDuplicates": true,
+      "onclick": null,
+      "showDuration": "300",
+      "hideDuration": "1000",
+      "timeOut": time ? time.toString() : "5000",
+      "extendedTimeOut": "1000",
+      "showEasing": "swing",
+      "hideEasing": "linear",
+      "showMethod": "fadeIn",
+      "hideMethod": "fadeOut"
+    }
+    toastr[tipo](message)
 }
 
 function HandleIdEqpSelected(){
@@ -1028,7 +1105,7 @@ function InitProgressConvertTemplate(task_id){
             else{
                 $('#modal_template_convert').modal('hide')
                 $('#Modal_Load_Import_Carga').modal('show')
-                AjaxTaskID('/app/eletrica/a1pro/TelaCarga/UploadExcelCargas/' + task_id + '/')
+                AjaxTaskID(  `${task_id}` )
             }
             ClearProgressBar('progress-bar-ct', 'progress-bar-message-ct')
         }
@@ -1054,6 +1131,21 @@ function SwalWarning(msg_swal){
                 icon: "warning",
                 button: "Fechar",
     })
+}
+
+// --------------------- Alert para notificar usuario ---------------------//
+function swalAlert(titulo, texto, icone_img, btn){
+    swal({
+        title: titulo,
+        text: texto,
+        icon: icone_img,
+        button: btn,
+    })
+    $('div.swal-modal').addClass('bordas')
+    $('div.swal-title').addClass('h4')
+    $('button.swal-button').addClass('btn btn-primary px-5 rounded-pill')
+    $('div.swal-text').addClass('text-center')
+    $('div.swal-footer').addClass('d-flex justify-content-center')
 }
 
 const paginaA1pro = window.location.href.substring(window.location.href.indexOf('a1pro/')).split('/')[1];
@@ -1115,4 +1207,53 @@ function DownloadTemplateConvert(){
     window.open('/app/eletrica/a1pro/DownloadTemplateConvert/', '_self')
 }
 
+function VerifyCorrentePartidaEquip(this_element){
+    let id_element = this_element.id
+    let value = this_element.value.replace(',', '.')
 
+    let title = ''
+    if(value!==null){
+        var tipo_partida = document.getElementById('CargaPartidaTipo').value
+        if(isNaN(Number(value))){
+            ClassIsInvalidEquip(id_element)
+        }
+        else{
+            RemoveClassIsInvalidEquip(id_element)
+            if(tipo_partida === 'DIRETA'){
+                if(Number(value) >= 6){
+                    this_element.classList.remove('bg-warning')
+                }
+                else{
+                    this_element.classList.add('bg-warning')
+                    title = 'O valor IP/IN bem aceito para esse tipo de partida é maior ou igual a 6'
+                }
+            }
+            else{
+                if(Number(value) <= 3){
+                    this_element.classList.remove('bg-warning')
+                }
+                else{
+                    this_element.classList.add('bg-warning')
+                    title = 'O valor IP/IN bem aceito para esse tipo de partida é menor ou igual a 3'
+                }
+            }
+        }
+        this_element.title=title
+    }
+}
+
+function ClassIsInvalidEquip(item){
+    let i = document.getElementById(item)
+    let class_list = Array.from(i.classList)
+    if(!class_list.includes('is-invalid')){
+        i.classList.add('is-invalid')
+    }
+}
+
+function RemoveClassIsInvalidEquip(item){
+    let i = document.getElementById(item)
+    let class_list = Array.from(i.classList)
+    if(class_list.includes('is-invalid')){
+        i.classList.remove('is-invalid')
+    }
+}

@@ -24,8 +24,8 @@
 {% block main %}
 <p hidden id="OS">{{os}}</p>
 <!-- Insere a header dos dashboards de fexibilidade -->
-<div class="row"  style="margin-top: 5px; margin-right: 0px; height:fit-content">
-    <div class="text-center col" >
+<div class="row"  style="margin-top: 1rem; margin-right: 0rem; height:fit-content">
+    <div class="text-center col-4" >
         <h3 class="display-8"><b>OS{{ os }}</b></h3>
     </div>
     <div class="col" style="margin-bottom: -25px">
@@ -126,10 +126,11 @@
       }
     .table-hover thead tr:hover th, .table-hover tbody tr:hover td {
         background-color: #ffc107;
-    }}
+    }
 
-
-      .TabelaFlex tr:nth-child(odd){background-color: #f2f2f2;}
+    .TabelaFlex tr:nth-child(odd) {
+        /* background-color: #f2f2f2; */
+    }
 
       .TabelaFlex td:hover {
         background-color: #ddd;
@@ -150,9 +151,6 @@
 .table-container {
     height: 10em;
 }
-    .LarguraHead {
-        width: calc(100% - 17px) !important;
-    }
 table {
     display: flex;
     flex-flow: column;
@@ -185,33 +183,75 @@ table tbody tr {
         color: #d42000;
         border-color: #d42000;
     }
-    .InputDisponibilidade3DNAO:focus {
-        box-shadow: 0 0 0 0.2rem rgba(212, 32, 0, 0.25);
-        color: #d42000;
-        border-color: #d42000;
-    }
-    .InputDisponibilidade3DSIM {
-        background-color: rgba(51, 212, 0, 0.12) !important;
+.InputDisponibilidade3DNAO:focus {
+    box-shadow: 0 0 0 0.2rem rgba(212, 32, 0, 0.25);
+    color: #d42000;
+    border-color: #d42000;
+}
+.InputDisponibilidade3DSIM {
+    background-color: rgba(51, 212, 0, 0.12) !important;
+    color: #1d7401;
+    border-color: #33d400;
+}
+    .InputDisponibilidade3DSIM:focus {
         color: #1d7401;
         border-color: #33d400;
+        box-shadow: 0 0 0 0.2rem rgba(51, 212, 0, 0.25);
     }
-        .InputDisponibilidade3DSIM:focus {
-            color: #1d7401;
-            border-color: #33d400;
-            box-shadow: 0 0 0 0.2rem rgba(51, 212, 0, 0.25);
-        }
-    .btnReports {
-        max-height: 18px;
-        padding: 0;
-        font-size: 85%;
-    }
-    .filtrado {
-        color: #343a40 !important;
-        background-color: yellow !important;
-    }
-    </style>
+.btnReports {
+    max-height: 18px;
+    padding: 0;
+    font-size: 85%;
+}
+.filtrado {
+    color: #343a40 !important;
+    background-color: yellow !important;
+}
+.btn-light-mod {
+  color: #212529;
+  background-color: white;
+  /* border-color: white; */
+}
 
-<center style=" width: 90%"><div class="loadergb" id="loaderGERAL" style="height: 200px; width:200px; border: 16px solid #A1A1A1; border-top: 16px solid #f6801e;"></div></center>
+.btn-light-mod:hover {
+  color: #212529;
+  background-color: #e2e6ea;
+  /* border-color: #dae0e5; */
+}
+
+.btn-light-mod:focus, .btn-light-mod.focus {
+  color: #212529;
+  background-color: #e2e6ea;
+  /* border-color: #dae0e5; */
+  box-shadow: 0 0 0 0.0rem rgba(216, 217, 219, 0.5);
+}
+.btn-light-mod-clicado {
+  color: #212529;
+  background-color: #e2e6ea;
+  /* border-color: #dae0e5; */
+  box-shadow: 0 0 0 0.0rem rgba(216, 217, 219, 0.5);
+}
+
+.btn-light-mod.disabled, .btn-light-mod:disabled {
+  color: #212529;
+  background-color: #f8f9fa;
+  /* border-color: #f8f9fa; */
+}
+
+.btn-light-mod:not(:disabled):not(.disabled):active, .btn-light-mod:not(:disabled):not(.disabled).active,
+.show > .btn-light-mod.dropdown-toggle {
+  color: #212529;
+  background-color: #dae0e5;
+  /* border-color: #d3d9df; */
+}
+
+.btn-light-mod:not(:disabled):not(.disabled):active:focus, .btn-light-mod:not(:disabled):not(.disabled).active:focus,
+.show > .btn-light-mod.dropdown-toggle:focus {
+  box-shadow: 0 0 0 0.2rem rgba(216, 217, 219, 0.5);
+}
+</style>
+
+<div class="loadergb" id="loaderGERAL" style="height: 200px; width:200px; border: 16px solid #A1A1A1; border-top: 16px solid #f6801e;"></div>
 <div class="row">
     <div class="" style="margin-left: 15px; margin-right: 15px">
         <div id="nav-tab-card" class="tab-pane fade show active col-12" >
@@ -222,32 +262,45 @@ table tbody tr {
                     <center>
 
 
-                        <div class="row" style="margin-left: 50px" id="LinhaLarg">
+                        <div class="row" id="LinhaLarg">
                             <!--Início do gráfico linhas-->
                             <div class="col" style="max-width: 30%">
                                 <div>
-                                    <h3 class="title-3">Status das linhas</h3>
-                                    <div id="StatusLinhas" style="height: 200px">
+                                    <h3 class="title-3">Status e Avanços</h3>
+                                    <div class="row m-0 d-flex flex-nowrap">
+                                        <div class="col-auto border-right d-flex align-items-center" style="height: 200px; margin-left: 15px; padding-left: 0px; padding-top: 15px; padding-bottom: 15px; padding-right: 0px;">
+                                            <div>
+                                                <div class="row p-0 mx-0"><button id="btn-criterios" type="button" class="btn btn-light-mod py-0 border-0" style="width: 30px;" title="Critérios" onclick="AtualizarGraficos(this)">C</button></div>
+                                                <div class="row p-0 mx-0"><button id="btn-estudos" type="button" class="btn btn-light-mod py-0 border-0" style="width: 30px;" title="Estudos" onclick="AtualizarGraficos(this)">E</button></div>
+                                                <div class="row p-0 mx-0"><button id="btn-mola" type="button" class="btn btn-light-mod py-0 border-0" style="width: 30px;" title="Lista de Suporte de Mola" onclick="AtualizarGraficos(this)">H</button></div>
+                                                <div class="row p-0 mx-0"><button id="btn-lista-linhas" type="button" class="btn btn-light-mod py-0 border-0" style="width: 30px;" title="Índice de Linhas para Análise de Flexibilidade" onclick="AtualizarGraficos(this)">I</button></div>
+                                                <div class="row p-0 mx-0"><button id="btn-juntas" type="button" class="btn btn-light-mod py-0 border-0" style="width: 30px;" title="Lista de Juntas de Expansão" onclick="AtualizarGraficos(this)">J</button></div>
+                                                <div class="row p-0 mx-0"><button id="btn-memorial" type="button" class="btn btn-light-mod py-0 border-0" style="width: 30px;" title="Memorial de Cálculo" onclick="AtualizarGraficos(this)">M</button></div>
+                                                <div class="row p-0 mx-0"><button id="btn-sistemas" type="button" class="btn btn-light-mod py-0 border-0" style="width: 30px;" title="Análise de Flexibilidade" onclick="AtualizarGraficos(this)">S</button></div>
+                                            </div>
+                                        </div>
+                                        <div class="col" id="StatusEavancos" style="height: 200px; padding-left: 0px;">
+                                    </div>
 
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="col" style="max-width: 10%">
+                            <div class="col" style="max-width: 10%; padding-left: 0px; padding-right: 0px;">
                                 <div class="row">
                                     <div class="card" style="width: 18rem; border: 0; margin-top: 35px; margin-bottom: 5px">
-                                        <h1 id="LinhasCalculadasCard">A</h1>
-                                        <div class="card-body" style="padding-top: 0">
-                                            <p class="card-text" style="line-height: 1; font-size: 0.75rem">Linhas Calculadas</p>
+                                        <h1 id="AtividadeRealizada">*</h1>
+                                        <div class="card-body px-0" style="padding-top: 0">
+                                            <p id="AtividadeRealizadaTexto" class="card-text px-0" style="line-height: 1; font-size: 0.75rem">Linhas Calculadas</p>
                                         </div>
 
                                     </div>
                                 </div>
                                 <div class="row">
                                     <div class="card" style="width: 18rem; border: 0">
-                                        <h1 id="TotalLinhasCard">A</h1>
-                                        <div class="card-body" style="padding-top: 0">
-                                            <p class="card-text" style="line-height: 1; font-size: 0.75rem">Total de Linhas</p>
+                                        <h1 id="TotalAtividades">*</h1>
+                                        <div class="card-body px-0" style="padding-top: 0">
+                                            <p id="TotalAtividadesTexto" class="card-text px-0" style="line-height: 1; font-size: 0.75rem">Total de Linhas</p>
                                         </div>
 
                                     </div>
@@ -258,76 +311,95 @@ table tbody tr {
                             <div class="col" style="max-width: 20%">
                                 <div>
                                     <div class="">
-                                        <h3 class="title-2 m-b-9">Linhas Calculadas</h3>
+                                        <h3 class="title-2" id="graficoProgressoTexto" >Análise de Flexibilidade</h3>
                                         <div id="graficoProgresso" style="height: 200px;"></div>
-                                        <br>
-
                                     </div>
                                 </div>
                             </div>
                             <div class="col" style="max-width: 40%; margin-bottom: auto">
-                                <div class="row"><h3 class="title-2 m-b-9" style="width: 100%">Indicadores</h3></div>
+                                <div class="row"><h3 class="title-2" style="width: 100%" title="Indicadores que incluem as horas de todas as atividades desenvolvidas">Indicadores Globais</h3></div>
                                 <div class="row">
-                                    <div class="col" style="max-width: 49%;">
-                                        <div class="row"><h3 class="title-2 m-b-9" style="width: 100%">Horas</h3></div>
+                                    <div class="col" style="max-width: 70%;">
+                                        <div class="row"><h3 class="title-2 " style="width: 100%">Produtividade</h3></div>
                                         <div class="row">
                                             <div class="col">
                                                 <div class="card" style="border: 0; margin-bottom: 5px; padding:0">
-                                                    <h2 id="HorasLinhaGeralTotalCard" style="font-weight: bold">A</h2>
+                                                    <h2 id="HorasLinhaGeralTotalCard" style="font-weight: bold">*</h2>
                                                     <div class="card-body" style="padding: 0">
-                                                        <p class="card-text" style="line-height: 1; font-size: 0.85rem">Total de Horas da OS / Total de Linhas da OS</p>
-                                                    </div>
-
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="row" style="margin-top: 15px">
-                                            <div class="col" style="padding-right: 5px; padding-left: 5px; margin-top: auto; margin-bottom: auto; max-width: 33%;">
-                                                <div class="card" style="border: 0;  padding:0;">
-                                                    <h3 id="HorasLinhaGeralCard">A</h3>
-                                                    <div class="card-body" style="padding: 0">
-                                                        <p class="card-text" style="line-height: 1; font-size: 0.75rem; min-height: 60px;">Horas / Total de Linhas Calculadas</p>
-                                                    </div>
-
-                                                </div>
-                                            </div>
-                                            <div class="col" style="padding-right: 5px; padding-left: 5px; margin-top: auto; margin-bottom: auto; max-width: 33%; ">
-                                                <div class="card" style="border: 0;  padding: 0">
-                                                    <h3 id="HorasLinhaR0R1Card">A</h3>
-                                                    <div class="card-body" style="padding: 0">
-                                                        <p class="card-text" style="line-height: 1; font-size: 0.75rem; min-height: 60px;">Horas / Linhas Calculadas (R0 + R1)</p>
-                                                    </div>
-
-                                                </div>
-                                            </div>
-                                            <div class="col" style="padding-right: 5px; padding-left: 5px; margin-top: auto; margin-bottom: auto; max-width: 33%; ">
-                                                <div class="card" style="border: 0;  padding: 0 " title="Horas por linha de R2 em diante">
-                                                    <h3 id="HorasLinhaRS">A</h3>
-                                                    <div class="card-body" style="padding: 0">
-                                                        <p class="card-text" style="line-height: 1; font-size: 0.75rem; min-height: 60px;">Horas / Linhas Calculadas (R2+)</p>
+                                                        <p class="card-text" style="line-height: 1; font-size: 0.85rem">Índice Global de Horas/Linhas</p>
                                                     </div>
 
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col" style="max-width: 49%">
-                                        <div class="row"><h3 class="title-2 m-b-9" style="width: 100%">Qualidade</h3></div>
+                                    <div class="col" style="max-width: 30%">
+                                        <div class="row"><h3 class="title-2 " style="width: 100%">Qualidade</h3></div>
                                         <div class="row">
                                             <div class="col">
                                                 <div class="card" style="border: 0; margin-bottom: 5px; padding:0">
-                                                    <h2 id="IndiceQualidadeCard" class="mousechange" style="font-weight: bold" onclick="MostrarModalGraficoIndiceQualidade()">A</h2>
+                                                    <h2 id="IndiceQualidadeCard" class="mousechange" style="font-weight: bold" onclick="MostrarModalGraficoIndiceQualidade()">*</h2>
                                                     <div class="card-body" style="padding: 0">
-                                                        <p class="card-text" style="line-height: 1; font-size: 0.85rem">Índice de Qualidade</p>
+                                                        <p class="card-text" style="line-height: 1; font-size: 0.85rem">Índice Global de Qualidade</p>
                                                     </div>
 
                                                 </div>
                                             </div>
                                         </div>
-                                       
                                     </div>
                                 </div>
-
+                                <div class="row"><h3 class="title-2" style="width: 100%; margin-top: 1.5rem" title="Indicadores que incluem somente as horas da atividade de Análise de Flexibilidade">Indicadores Específicos</h3></div>
+                                <div class="row">
+                                    <div class="col" style="max-width: 70%">
+                                        <div class="row mousechange" data-toggle="collapse" data-target="#indicadoresEspecificos" aria-expanded="false" aria-controls="indicadoresEspecificos">
+                                            <div class="col">
+                                                <div class="card" style="border: 0;  padding:0; margin-bottom: 1rem;">
+                                                    <h4 id="HorasLinhaSistemasFiltro">*</h4>
+                                                    <div class="card-body" style="padding: 0">
+                                                        <p class="card-text" style="line-height: 1; font-size: 0.70rem;" title="Total de horas dos sistemas por total de linhas do projeto">Horas Sistemas/Linhas</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <!-- TODO:
+                                             [X] Três pontos aqui para abrir os indicadores detalhados, deixar dashboard menos poluído -> OK. Feito com collapse --> 
+                                            <div class="col collapse" id="indicadoresEspecificos">
+                                                <div class="card" style="border: 0;  padding:0; margin-bottom: 1rem;">
+                                                    <h4 id="HorasLinhaGeralCard">*</h4> 
+                                                    <div class="card-body" style="padding: 0">
+                                                        <p class="card-text" style="line-height: 1; font-size: 0.70rem;" title="Total de horas dos sistemas por total de linhas calculadas">Horas Sistemas/Total Linhas Calculadas</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col collapse" id="indicadoresEspecificos">
+                                                <div class="card" style="border: 0;  padding: 0; margin-bottom: 1rem;">
+                                                    <h4 id="HorasLinhaR0R1Card">*</h4>
+                                                    <div class="card-body" style="padding: 0">
+                                                        <p class="card-text" style="line-height: 1; font-size: 0.70rem;" title="Horas dos sistemas por linhas calculadas pela primeira vez (R0 e/ou R1)">Horas Sistemas/Linhas Calculadas (R0 + R1)</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col collapse" id="indicadoresEspecificos">
+                                                <div class="card" style="border: 0;  padding: 0;  margin-bottom: 1rem;" title="Horas por linha de R2 em diante">
+                                                    <h4 id="HorasLinhaRS">*</h4>
+                                                    <div class="card-body" style="padding: 0">
+                                                        <p class="card-text" style="line-height: 1; font-size: 0.70rem;" title="Horas de revisão dos sistemas por linhas revisadas">Horas Sistemas/Linhas Calculadas (R2+)</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col" style="max-width: 30%">
+                                        <div class="row">
+                                            <div class="col">
+                                                <div class="card" style="border: 0; margin-bottom: 5px; padding:0">
+                                                    <h4 id="IndiceQualidadeCardFiltro" class="mousechange" onclick="MostrarModalGraficoIndiceQualidadeFiltro()">*</h4>
+                                                    <div class="card-body" style="padding: 0">
+                                                        <p class="card-text" style="line-height: 1; font-size: 0.75rem">Índice de Qualidade</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                                                             <!--Fim do gráfico de progresso-->
                                                             <!--Início do gráfico pizza-->
@@ -363,7 +435,7 @@ table tbody tr {
                     <div class="row">
 
                         <!--Início tabela 2-->
-                        <div style=" font-size:12px ;margin-left: 20px; width: 40%">
+                        <div class="col mx-auto" style="font-size:12px; max-width: 45%">
 
                             <center><div class="loadergb" id="loaderTabelaLinhas" style="height: 100px; width:100px;display: none"></div></center>
                             <br />
@@ -373,11 +445,11 @@ table tbody tr {
 
                         </div>
                         <!--Início do gráfico status X semana-->
-                        <div class="" style="margin-left: 20px; width: 50%; margin-right: 20px">
-                            <div id="GraficoStatusSemana" class="chart-container" style="position: relative; height:250px; width:45vw">
+                        <div class="col mx-auto" style="max-width: 50%;">
+                            <div id="GraficoStatusSemana" class="chart-container" style="position: relative; height:250px">
 
                             </div>
-                            <div style="display: flex;">
+                            <div style="display: flex;" class="justify-content-center">
                                 <label for="DataInicial" style="padding-right: 10px; line-height: 25px; font-size: 80%">Data Inicial</label>
                                 <input type="date" class="form-control" id="DataInicial" style="width: 200px; font-size: 80%; height: 25px; line-height: 12.5px ">
                                 <label for="DataFinal" style="padding-right: 10px; line-height: 25px; padding-left: 10px; font-size: 80%">Data Final</label>
@@ -393,20 +465,16 @@ table tbody tr {
                     </div>
                     <!--Fim tabela 2-->
                     <div style="margin-top: 5px;">
-                        <a href="/app/flexibilidade/flxdashExcel/{{ os }}/" style="margin-left: auto; margin-right: auto; display: flex; ">
-                            <button type="button" class="btn btn-info" style="margin-left: auto; margin-right: auto;">Exportar Relatório</button>
-                        </a>
+                        <button type="button" class="btn btn-info" style="margin-left: auto; margin-right: auto; display: flex;" onclick="location.href='/app/flexibilidade/flxdashExcel/{{ os }}/'">Exportar Relatório</button>
+                        <!-- <a href="/app/flexibilidade/flxdashExcel/{{ os }}/" style="margin-left: auto; margin-right: auto; display: flex; ">
+                        </a> -->
                     </div>
-                    
-                    <br><br>
                 </div>
-                
             </div>
         </div>
     </div>
 </div>
-<br>
-<br>
+
 <div class="modal fade" id="ModalReportsSistema" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
      aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg" role="document" style="max-width: 1000px">
@@ -422,6 +490,11 @@ table tbody tr {
                 {% csrf_token %}
 
                 <div class="input-group mb-3">
+                    <div class="input-group" style="margin-bottom: 15px" id="SistemaCancelado">
+                        <div class="input-group">
+                            <h1 class='mx-auto my-4'>Esse sistema foi cancelado</h1>                          
+                        </div>                        
+                    </div>
                     <div id="ModalReport3DSistema" style="margin-bottom: 10px">
                         <div class="input-group mb-3" style="padding: 15px; margin-bottom: 0px !important">
                             <div class="input-group-prepend">
@@ -441,14 +514,13 @@ table tbody tr {
                             <div id="ModalReportsSistemaTabela" style="max-width: 950px; max-height: 82vh; overflow: visible; padding: 2px; margin-bottom: 20px; padding-top: 0px"></div>
                         </div>
                         <div id="ErrorReportsSistemas"></div>
-                        <div class="modal-footer" style="width: 100%">
-                            <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;"
-                                    data-dismiss="modal">
-                                Fechar
-                            </button>
-                            <div class="loadergb" id="loaderStatus" style="height: 50px; width:50px; display: none"></div>
-                        </div>
-
+                    </div>
+                    <div class="modal-footer" style="width: 100%">
+                        <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;"
+                                data-dismiss="modal">
+                            Fechar
+                        </button>
+                        <div class="loadergb" id="loaderStatus" style="height: 50px; width:50px; display: none"></div>
                     </div>
                 </div>
             </div>
@@ -460,8 +532,9 @@ table tbody tr {
     <div class="modal-dialog modal-dialog-centered modal-lg" role="document" style="max-width: 1000px">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="TituloModalReportSistema" style="margin-left: 20px">Gráficos de Avanço dos Indicadores</h5>
-
+                <h5 class="modal-title" id="TituloModalReportSistema">Gráficos de Avanço dos Indicadores</h5>
+                <!-- TODO:
+                 [X] Indicar área filtradas -> Gráficos de Avanço dos Indicadores das áreas ETAC, TG etc -> Não aplicado. Optou-se por deixar um texto mais genérico "Evolução do Índice de Qualidade das Áreas Filtradas" -->
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -471,13 +544,10 @@ table tbody tr {
 
                 <div class="input-group mb-3">
                     <div class="loadergb" id="loaderGraficosIndicadores" style="height: 50px; width:50px; display: none"></div>
-                    <div style="margin-bottom: 10px">
                         <div id="nav-tab-card" class="tab-pane fade show active col-12">
                             <div class="" style="margin-left: 20px; margin-right: 20px">
-                                <div id="GraficoIndicadoresQualidade" class="chart-container" style="position: relative; height:250px; width:45vw">
-
-                                </div>
-                                <div style="display: flex;">
+                                <div id="GraficoIndicadoresQualidade" class="chart-container mx-auto" style="position: relative; height:250px"></div>
+                                <div style="display: flex;" class="justify-content-center">
                                     <label for="DataInicialQualidade" style="padding-right: 10px; line-height: 25px; font-size: 80%">Data Inicial</label>
                                     <input type="date" class="form-control" id="DataInicialQualidade" style="width: 200px; font-size: 80%; height: 25px; line-height: 12.5px ">
                                     <label for="DataFinalQualidade" style="padding-right: 10px; line-height: 25px; padding-left: 10px; font-size: 80%">Data Final</label>
@@ -491,15 +561,13 @@ table tbody tr {
                         </div>
                         <div id="ErrorGraficosIndicadores"></div>
 
-
-                    </div>
-                    <div class="modal-footer" style="width: 100%">
+                    <!-- <div class="modal-footer" style="width: 100%">
                         <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;"
                                 data-dismiss="modal">
                             Fechar
                         </button>
 
-                    </div>
+                    </div> -->
                 </div>
             </div>
         </div>

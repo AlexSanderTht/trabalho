@@ -105,7 +105,7 @@ CREATE TABLE IF NOT EXISTS tb_resistencias_cabos(
     unique key(tb_reca_id_tpc_bt, tb_reca_id_sec_nc,
                tb_reca_tipo, tb_reca_num_condu_carregados,
                tb_reca_tipo_condu, tb_reca_id_espa_ca, tb_reca_id_con_ca_uni),
-    foreign key(tb_reca_id_sec_nc) references tb_secao_nominal_cabos(tb_sec_nc_id),
+    foreign key(tb_reca_id_sec_nc) references tb_secao_nominal_cabos(tb_sec_nc_id) on cascade delete,
     foreign key(tb_reca_id_tpc_bt) references tb_tipo_cabos_bt(tb_tpc_bt_id),
     foreign key(tb_reca_id_con_ca_uni) references tb_conformacao_cabos_unipolar(tb_con_ca_uni_id),
     foreign key (tb_reca_id_espa_ca) references tb_espacamento_cabos(tb_espa_ca_id)
@@ -402,6 +402,16 @@ CREATE table IF NOT exists tb_modo_instalacao_mt(
     unique KEY(tb_mod_inst_mt_nome)
 );
 
+
+CREATE TABLE IF NOT EXISTS tb_modo_tipo_cabo_mt(
+    tb_mod_tc_id int auto_increment not null,
+    tb_mod_tc_id_mod_inst_mt int not null,
+    tb_mod_tc_hex int not null,
+    primary key (tb_mod_tc_id),
+    foreign key (tb_mod_tc_id_mod_inst_mt) references tb_modo_instalacao_mt(tb_mod_inst_mt_id),
+    unique key (tb_mod_tc_id_mod_inst_mt)
+);
+
 create table if not exists tb_fator_correcao_terra_mt(
     tb_fat_cor_te_mt_id int auto_increment not null,
     tb_fat_cor_te_mt_resistividade_termica float not null,
@@ -483,6 +493,7 @@ create table if not exists tb_calc_cabos_mt_registro_saida(
     tb_calc_rs_mt_id_calc_re_mt int not null,
     tb_calc_rs_mt_sec_nom INT NOT NULL,
     tb_calc_rs_mt_num_condutores INT NOT NULL,
+    tb_calc_rs_mt_bool_secao_blind INT NOT NULL,
     tb_calc_rs_mt_queda_ten_nominal float NOT NULL,
     tb_calc_rs_mt_queda_ten_partida float,
     tb_calc_rs_mt_corrente_calculada float NOT NULL,
@@ -512,7 +523,6 @@ CREATE TABLE if NOT EXISTS tb_calculos_mt(
 );
 
 
-
 CREATE TABLE if NOT EXISTS tb_calc_cabos_price
 (
     tb_calc_cabos_price_id             INT auto_increment,
@@ -528,7 +538,6 @@ CREATE TABLE if NOT EXISTS tb_calc_cabos_price
     primary key (tb_calc_cabos_price_id),
     unique key (tb_calc_cabos_price_id)
 );
-
 
 create table if not exists tb_config_export_resumo_bt(
     tb_ce_resumo_id int auto_increment,

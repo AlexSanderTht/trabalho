@@ -33,7 +33,7 @@
         <small class="text-muted">TBR</small>
     </h2>
     <div class="area-upload">
-         <div class="card_dropzone p-5">
+         <div class="card_dropzone p-5" id="dropzone_xlsx_tbr">
             <label  class="label-upload">
                 <input class="hidden" type="file" id="file_tbr" onchange="DropFileExcelTbr()">
                 <div class="container" id="content-file-not-droped">
@@ -49,9 +49,9 @@
 
     <form class="p-3">
         <div class="form-row mt-5 mx-5">
-            <div class="form-group col-lg-3">
+            <div class="form-group col-lg-2">
                 <label> Tensão</label>
-                <input type="text" required class="form-control" id="tensao_tbr" placeholder="Tensão" onkeyup="VerifyFieldsFloat(this.id)">
+                <input type="number" required class="form-control" id="tensao_tbr" placeholder="Tensão" onkeyup="VerifyFieldsFloat(this.id)">
             </div>
 
             <div class="form-group col-lg-3">
@@ -68,12 +68,12 @@
 
             <div class="form-group col-lg-3">
                 <label>Fator de Agrupamento</label>
-                <input type="text" required class="form-control" id="fator_agrupamento" placeholder="Fator de Agrupamento" onkeyup="VerifyFieldsFloat(this.id)">
+                <input type="number" required class="form-control" id="fator_agrupamento" placeholder="Fator de Agrupamento" onkeyup="VerifyFieldsFloat(this.id)">
             </div>
 
-            <div class="form-group col-lg-3">
-                <label for="corrente_continua">Corrente Contínua</label>
-                <input type="search" required class="form-control"  placeholder="Corrente Continua"  id="corrente_continua" onkeyup="VerifyFieldsFloat(this.id)">
+            <div class="form-group col-lg-4">
+                <label for="corrente_continua">Corrente de Curto-Circuito</label>
+                <input type="number" required class="form-control"  placeholder="Corrente de Curto-Circuito"  id="corrente_continua" onkeyup="VerifyFieldsFloat(this.id)">
             </div>
         </div>
 
@@ -84,7 +84,7 @@
                 <div id="progress-bar-message-tbr">Esperando a inicialização de uma tarefa...</div>
             </div>
             <div class="col-lg-12">
-                <a class="btn btn-warning" onclick="SendTbrBack()">Adicionar/Alterar</a>
+                <a class="btn btn-success" onclick="SendTbrBack()">Adicionar/Alterar</a>
                 <a class="btn btn-warning" onclick="CleanFormsTbr();window.location.reload()">Limpar</a>
             </div>
         </div>
@@ -199,5 +199,31 @@
 <!--------------------------------------------FINAL DOS BOTOES------------------------------------------------------------->
 <script src="{% static 'js/eletrica/resumotbr.js' %}"></script>
 <script src="{% static 'js/eletrica/a1pro_ctrl.js' %}"></script>
+<script>
+    jQuery(document).ready(function($) {
+
+        $('#dropzone_xlsx_tbr').on('dragover', function(event_2) {
+          event_2.preventDefault();
+          event_2.stopPropagation();
+          $(this).addClass('upload-hover-blue');
+        })
+
+        $('#dropzone_xlsx_tbr').on('drop', function(event_2) {
+          event_2.preventDefault();
+          event_2.stopPropagation();
+          $(this).removeClass('upload-hover-blue');
+          let files = event_2.originalEvent.dataTransfer;
+          // A função abaixo altera o conteudo do campo dropdown
+          DropFileExcelTbr(files)
+        })
+
+        $('#dropzone_xlsx_tbr').on('dragleave', function(event_2) {
+          event_2.preventDefault();
+          event_2.stopPropagation();
+          $(this).removeClass('upload-hover-blue');
+        })
+
+    });
+</script>
 {% endblock %}
 

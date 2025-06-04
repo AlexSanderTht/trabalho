@@ -88,6 +88,8 @@ function GetDatasDocAndVerify(){
     let doc_selected = document.getElementById('dados_doc_edit_num').title !== ''?document.getElementById('dados_doc_edit_num').title:null
     let tipo_doc = $('#dados_doc_tipo_doc').val()
     let desc_doc = document.getElementById('dados_doc_desc_doc').value.length > 0?document.getElementById('dados_doc_desc_doc').value:null
+    let desc_tipo = document.getElementById('dados_doc_desc_tipo').value.length > 0?document.getElementById('dados_doc_desc_tipo').value:null
+    let desc_area = document.getElementById('dados_doc_desc_area').value.length > 0?document.getElementById('dados_doc_desc_area').value:null
     let num_cliente = document.getElementById('dados_doc_num_cliente').value.length > 0?document.getElementById('dados_doc_num_cliente').value:null
     let notas = GetAllNotasInDoc()
     let rev_a1 = $('#dados_doc_num_rev_a1').val()
@@ -95,6 +97,7 @@ function GetDatasDocAndVerify(){
     let data = document.getElementById('dados_doc_data').value
     let desc_rev = document.getElementById('dados_doc_desc_rev').value.length > 0?document.getElementById('dados_doc_desc_rev').value:null
     let status = $('#dados_doc_status').val()
+    let finalidade = $('#dados_doc_finalidade').val()
     let elaborado = document.getElementById('dados_doc_elaborado').title
     let verificado = document.getElementById('dados_doc_verificado').title
     let aprovado = document.getElementById('dados_doc_aprovado').title
@@ -135,6 +138,10 @@ function GetDatasDocAndVerify(){
         invalid_fields.push('Status')
     }
 
+    if(finalidade === '0'){
+        invalid_fields.push('Finalidade')
+    }
+
     if(elaborado === ''){
         invalid_fields.push('Elaborado')
     }
@@ -152,6 +159,8 @@ function GetDatasDocAndVerify(){
                 'doc_selected': doc_selected,
                 'tipo_doc': tipo_doc,
                 'desc_doc': desc_doc,
+                'desc_tipo': desc_tipo,
+                'desc_area': desc_area,
                 'num_cliente': num_cliente,
                 'notas': notas,
                 'rev_a1': rev_a1,
@@ -159,6 +168,7 @@ function GetDatasDocAndVerify(){
                 'data': data,
                 'desc_rev': desc_rev,
                 'status': status,
+                'finalidade': finalidade,
                 'elaborado': elaborado,
                 'verificado': verificado,
                 'aprovado': aprovado}
@@ -225,6 +235,7 @@ function ChangeNumDoc(select){
     input_edit_num.title = option_selected.value !== 'new' ? option_selected.value:''
     document.getElementById('dados_doc_btn_adc_new_num').hidden = true
     document.getElementById('dados_doc_btn_outro').hidden = false
+    document.getElementById('dados_doc_btn_del').hidden = option_selected.value === 'new'?true:false
     if(option_selected.value !== 'new'){
         ResponseNumDocSelected(option_selected.value)
     }
@@ -290,6 +301,7 @@ function ClearAllFieldsDadosDoc(clean_select=true){
         document.getElementById('dados_doc_btn_outro').hidden = true
         document.getElementById('dados_doc_btn_save_new_num').hidden = true
         document.getElementById('dados_doc_btn_adc_new_num').hidden = false
+        document.getElementById('dados_doc_btn_del').hidden = true
     }
     $('#dados_doc_tipo_doc').val('0')
     document.getElementById('dados_doc_num_cliente').value = ''
@@ -312,7 +324,9 @@ function ClearAllFieldsDadosDoc(clean_select=true){
 }
 
 function SendDadosDoc(){
+    debugger;
     let dados_doc = GetDatasDocAndVerify()
+    console.log(dados_doc)
     if(typeof dados_doc === "string"){
         return swal({
                     title: "Atenção!",
@@ -376,11 +390,14 @@ function FilterNumDocPorTipoDoc(){
             let hidden_option = tipo_doc === options_num_doc[i].title || options_num_doc[i].value === '0'
             options_num_doc[i].hidden = !hidden_option
         }
+        document.getElementById('num_doc').disabled = false
     }
     else{
         for(let i = 0; i < options_num_doc.length; i++){
             options_num_doc[i].hidden = false
         }
+        document.getElementById('num_doc').disabled = true
+        document.getElementById('content_drop_tipicos').hidden = true
     }
 }
 
@@ -392,8 +409,8 @@ function ChangeNumDocTelaPrincipal(){
 }
 
 function DeleteDoc(){
-    let doc_selected = $('#num_doc').val()
-    if(doc_selected !== '0'){
+    let doc_selected = document.getElementById('dados_doc_edit_num').title
+    if(doc_selected !== ''){
         $.ajax({
             type: "DELETE",
             headers: {'X-CSRFToken': csrftoken},
@@ -407,7 +424,8 @@ function DeleteDoc(){
                     icon: "success",
                     button: 'Fechar'
                 })
-                FillSelectAllNumDocs('num_doc')
+                ClearAllFieldsDadosDoc()
+                FillSelectAllNumDocs('dados_doc_num_doc_a1')
             },
             failure: function (error) {
             },
@@ -415,4 +433,171 @@ function DeleteDoc(){
     }
 }
 
+function ShowContentNumDoc(){
+    let select_num_doc = document.getElementById('num_doc').selectedOptions[0]
+    let relation_containers = {'content_drop_tipicos': ['ATERRAMENTO', 'ALIM. CARGAS ELET', 'ILUMINAÇÃO'], 'content_drop_tipicos_sup_band': ['SUPORTES E BANDEJAS'], 'content_drop_tipicos_forca_controle': ['FORÇA E CONTROLE']}
+    for(let id_container in relation_containers){
+        let element_container = document.getElementById(id_container)
+        if(relation_containers[id_container].includes(select_num_doc.title)){
+            element_container.hidden = false
+        }
+        else{
+            element_container.hidden = true
+        }
+    }
+
+}
+
+function ClearContentDwgs(){
+    document.getElementById('arquivo_dwg').value = ''
+    window.location.reload()
+}
+
+function InitProgressGerarTipicos(task_id){
+    var progressUrl = `/celery-progress/${task_id}/`
+    CeleryProgressBar.initProgressBar(progressUrl, {
+          onSuccess: customSucess,
+          onError: customError,
+          onProgress: customProgress,
+        })
+
+        function customSucess(progressBarElement, progressBarMessageElement, result){
+            progressBarElement.style.backgroundColor = '#76ce60';
+            progressBarMessageElement.innerHTML = 'Sucesso!!'
+            $('#modal_load_celery').modal('hide')
+            window.open('/app/eletrica/a1pro/GerarTipicosDoc/DownloadFilesDwg/' + task_id + '/', '_self')
+        }
+
+        function customError(progressBarElement, progressBarMessageElement, excMessage){
+            progressBarElement.style.backgroundColor = '#dc4f63';
+            progressBarMessageElement.innerHTML = "Houve um erro inesperado. Entre em contato com o SEA e informe o número da tarefa: "
+            + progressUrl;
+            $('#modal_load_celery').modal('hide')
+        }
+
+        function customProgress(progressBarElement, progressBarMessageElement, progress){
+            progressBarElement.style.backgroundColor = '#68a9ef';
+            progressBarElement.style.width = progress.percent + "%";
+            var description = progress.description || "";
+            progressBarMessageElement.innerHTML = description
+        }
+}
+
+function SwitchAlertGtDoc(text, error=false){
+    let icon = error?'error':'success'
+    swal({
+        text: text,
+        icon: icon,
+        button: 'Fechar'
+    })
+}
+
+
+function ReturnParamsDropFilesInDropzone(){
+    return {
+        'drop_area_relatorio_pdms': {'id_input': 'arquivo_xlsx_sup_band', 'key_form_data': 'FileRelatPDMS', 'xlsx': true},
+        'drop-area-capa_dwg': {'id_input': 'arquivo_capa_sup_band', 'key_form_data': 'FileCapa', 'xlsx': false},
+        'drop-area-logo_dwg': {'id_input': 'arquivo_logo_sup_band', 'key_form_data': 'FileLogo', 'xlsx': false}
+    }
+}
+
+function ClearDropsZonesBandEle(container){
+    let dropzone_childrens = container.children
+    for(let i = 0; i <dropzone_childrens.length;i++){
+        if(dropzone_childrens[i].id === ""){
+            dropzone_childrens[i].remove()
+        }
+    }
+}
+
+function VerifyFilesSupBand(){
+    let keys_exists_in_form_data = {'FileRelatPDMS': 'Relatório PDMS', 'FileCapa': 'DWG Capa', 'FileLogo': 'DWG Logo'}
+    let list_files_error = []
+    for(let key_form_data in keys_exists_in_form_data){
+        if(!Array.from(formFileSupBand.keys()).includes(key_form_data)){
+            list_files_error.push(keys_exists_in_form_data[key_form_data])
+        }
+    }
+    return list_files_error
+
+}
+
+function SendFilesBandEleGtDoc(){
+    let list_files_error = VerifyFilesSupBand()
+    if(list_files_error.length === 0){
+        formFileSupBand.append('id_num_doc', $('#num_doc').val())
+        $.ajax({
+            url: "/app/eletrica/a1pro/GerarTipicosDoc/GeraTipicosDocSupBand/", // Caminho do Ajax
+            type: "POST", // http method
+            headers:{'X-CSRFToken':csrftoken},
+            dataType: "json",
+            data: formFileSupBand, // Envia form pela solicitação do POST
+            processData: false,
+            contentType: false,
+            success: function (data) {
+                $('#modal_load_celery').modal('show')
+                InitProgressGerarTipicos(data['task_id'])
+            },
+            failure: function () {
+                alert('Algo deu errado! verifique e tente novamente.')
+            }
+        })
+    }
+    else{
+        SwitchAlertGtDoc('Falta inserir os arquivos de: '+ list_files_error.join(', '), true)
+    }
+}
+
+function SendFilesForcaControleGtDoc(){
+    //teste = document.getElementById('#num_doc').value;
+    //console.log(teste)
+    debugger;
+    formFileForcaControle.append('id_num_doc', $('#num_doc').val())
+    const area = getCookie('Area');
+    formFileForcaControle.append('area', area)
+    console.log(formFileForcaControle)
+
+    $.ajax({
+            url: "/app/eletrica/a1pro/GerarTipicosDoc/GeraTipicosDocForcaControle/", // Caminho do Ajax
+            type: "POST", // http method
+            headers:{'X-CSRFToken':csrftoken},
+            dataType: "json",
+            data: formFileForcaControle, // Envia form pela solicitação do POST
+            processData: false,
+            contentType: false,
+            success: function (data) {
+                if (data.status === "aviso") {
+
+                    return swal({
+                    title: "Atenção!",
+                    text: 'Antes de continuar, configurar derivação Leito/Eletroduto',
+                    icon: "warning",
+                    button: 'Fechar'
+                    })
+                } else {
+                    $('#modal_load_celery').modal('show');
+                    InitProgressGerarTipicos(data['task_id']);
+                }
+                }
+        })
+}
+
+
+function DeleteFileSupBandGtDocs(btn_del, key_form_data){
+    btn_del.parentElement.parentElement.remove()
+    formFileSupBand.delete(key_form_data)
+}
+
 FillSelectAllNumDocs('num_doc')
+
+
+    function getCookie(name) {
+        var cookies = document.cookie.split(';');
+        for (var i = 0; i < cookies.length; i++) {
+            var cookie = cookies[i].trim();
+            if (cookie.startsWith(name + '=')) {
+                return cookie.substring(name.length + 1);
+            }
+        }
+        return null;
+    }

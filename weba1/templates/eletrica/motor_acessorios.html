@@ -35,9 +35,12 @@
     </div>
 </div>
 <div class="modal-footer">
-    <button type="button" class="btn btn-warning" onclick="update_or_create()">Adicionar/Alterar</button>
-    <button type="button" class="btn btn-warning" style="margin-left:150px;" onclick="deleteAcessorio()">Excluir</button>
+    <div class="col-sm">
+        <button type="button" class="btn btn-success" onclick="registerAcessorios()">Adicionar</button>
+        <button type="button" class="btn btn-primary ml-2" onclick="updateAcessorios()">Alterar</button>
+    </div>
     <button type="button" class="btn btn-warning" onclick="clean_forms_cargas()">Limpar</button>
+    <button type="button" class="btn btn-danger" onclick="deleteAcessorio()">Excluir</button>
 </div>
 <!--Fim da Interface -->
 <script type="text/javascript" src="{% static 'js/eletrica/CadAcess.js' %}"></script>

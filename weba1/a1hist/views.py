@@ -11,6 +11,7 @@ from json import loads, dumps
 import json
 from .models import *
 from .utils import *
+from a1hub.utils import save_task_user_id
 from a1hub.models import TbPerson, TbServiceOrder
 from intranet.models import *
 from msys.models import *
@@ -107,7 +108,7 @@ class AprovacaoHistogramas(View):
         if histograma.tb_hist_rev > 0:
             if var == status_hist_aprv or var == status_hist_liberado:
                 data_revision = {'OsNum': histograma.tb_hist_id_os.pk, 'RevHist': histograma.tb_hist_rev}
-                create_xlsx_comparing_reviews.delay(data_revision)
+                save_task_user_id(create_xlsx_comparing_reviews.delay(data_revision))
         return JsonResponse({"Data": ''})
 
 class Controle(View):
@@ -356,7 +357,7 @@ class A1HistogramasCadastro(View):
                 # Abaixo é chamado a função de log após cadastrar os dados
                 cadastro_log(id_projeto, id_login)
                 data_response = {}
-                create_excel_hist.delay(obj_hist.pk)
+                save_task_user_id(create_excel_hist.delay(obj_hist.pk))
                 # create_excel_hist(obj_hist.pk, debug=True)
                 return JsonResponse({"DadosFiltered": data_response})
 
