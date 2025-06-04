@@ -121,6 +121,7 @@ def function_generate_dict_motor(os_str, area_str, tag_painel_origem, dict_cabec
             dict_info[motores_destiny] = {}
             resposta = aux_gera_dicionario_tipo_partida(os_id, motores_destiny, major_rev, tag_painel_origem, area_id)
             if resposta is not None:
+                x = aux_gera_dicionario_tipo_partida(os_id, motores_destiny, major_rev, tag_painel_origem, area_id)
                 dict_info[motores_destiny].update(aux_gera_dicionario_tipo_partida(os_id, motores_destiny, major_rev, tag_painel_origem, area_id))
             else:
                 continue
@@ -131,6 +132,7 @@ def function_generate_dict_motor(os_str, area_str, tag_painel_origem, dict_cabec
 
             dict_info[motores_destiny].update(aux_gera_dicionario_bornes(os_id, tag_painel_origem, motores_destiny))
 
+            y = aux_gera_dicionario_legenda_diagrama(os_id, motores_destiny, tag_painel_origem, major_rev, dict_cabecalho)
             dict_info[motores_destiny].update(aux_gera_dicionario_legenda_diagrama(os_id, motores_destiny, tag_painel_origem, major_rev, dict_cabecalho))
 
             dict_cabecalho_resul, num_folha = aux_gera_dicionario_cabecalho(dict_cabecalho, num_folha)
@@ -400,31 +402,50 @@ def aux_gera_dicionario_legenda_diagrama(os_id, tag_destino, rev_lc_origem, maio
          'COLUNA&GAVETA': valor
          }
     """
-    qs_equip_eletric_dest = TbEquipEletric.objects.get(tb_eq_ele_tag=tag_destino,
-                                                       tb_eq_ele_id_os_p=os_id).tb_eq_ele_desc_pt
-    qs_equip_eletric_orig = TbEquipEletric.objects.get(tb_eq_ele_tag=rev_lc_origem,
-                                                       tb_eq_ele_id_os_p=os_id).tb_eq_ele_desc_pt
+    qs_equip_eletric_dest = TbEquipEletric.objects.filter(tb_eq_ele_tag=tag_destino,
+                                                       tb_eq_ele_id_os_p=os_id).first().tb_eq_ele_desc_pt
+    qs_equip_eletric_orig = TbEquipEletric.objects.filter(tb_eq_ele_tag=rev_lc_origem,
+                                                       tb_eq_ele_id_os_p=os_id).first().tb_eq_ele_desc_pt
     qs_rev_lc = TbRevListaCabos.objects.filter(tb_rev_lc_destino=tag_destino,
                                                tb_rev_lc_rev_consolidado=maior_rev,
                                                tb_rev_lc_id_os=os_id).first()
 
-    dict_legenda_diagrama = {'LEGENDA_DIAGRAMA_A3': {'TAG_MOTOR': tag_destino,
-                                                     'DESCRICAO_MOTOR': qs_equip_eletric_dest,
-                                                     'TAG_PAINEL': rev_lc_origem,
-                                                     'DESCRICAO_PAINEL': qs_equip_eletric_orig,
-                                                     'COLUNA&GAVETA': qs_rev_lc.tb_rev_lc_cub_gav_orig,
-                                                     'DOC_REF': cabecalho['DIAGRAMA FUNCIONAL']}}
+    if cabecalho:
+        dict_legenda_diagrama = {'LEGENDA_DIAGRAMA_A3': {'TAG_MOTOR': tag_destino,
+                                                         'DESCRICAO_MOTOR': qs_equip_eletric_dest,
+                                                         'TAG_PAINEL': rev_lc_origem,
+                                                         'DESCRICAO_PAINEL': qs_equip_eletric_orig,
+                                                         'COLUNA&GAVETA': qs_rev_lc.tb_rev_lc_cub_gav_orig,
+                                                         'DOC_REF': cabecalho['DIAGRAMA FUNCIONAL']}}
+
+    else:
+        dict_legenda_diagrama = {'LEGENDA_DIAGRAMA_A3': {'TAG_MOTOR': tag_destino,
+                                                         'DESCRICAO_MOTOR': qs_equip_eletric_dest,
+                                                         'TAG_PAINEL': rev_lc_origem,
+                                                         'DESCRICAO_PAINEL': qs_equip_eletric_orig,
+                                                         'COLUNA&GAVETA': qs_rev_lc.tb_rev_lc_cub_gav_orig,
+                                                         'DOC_REF': ''}}
+
     return dict_legenda_diagrama
 
 def aux_gera_dicionario_cabecalho(dict_cabecalho, num_folha):
 
-    dict_cabecalho_resul = {'Titulo_tipico': {'NUMDOC': dict_cabecalho['NUMERO A1'],
-                                              'NÚMERO_CLIENTE': dict_cabecalho['NUMERO CLIENTE'],
-                                              'REVISAO':  dict_cabecalho['REVISAO A1'],
-                                              'REVISAO_CLIENTE': dict_cabecalho['REVISAO CLIENTE'],
-                                              'DESCRICAO': dict_cabecalho['DESCRICAO DOCUMENTO'],
-                                              'TIPICO': dict_cabecalho['DESCRICAO DOCUMENTO'],
-                                              'FOLHA': num_folha}}
+    if dict_cabecalho:
+        dict_cabecalho_resul = {'Titulo_tipico': {'NUMDOC': dict_cabecalho['NUMERO A1'],
+                                                  'NÚMERO_CLIENTE': dict_cabecalho['NUMERO CLIENTE'],
+                                                  'REVISAO':  dict_cabecalho['REVISAO A1'],
+                                                  'REVISAO_CLIENTE': dict_cabecalho['REVISAO CLIENTE'],
+                                                  'DESCRICAO': dict_cabecalho['DESCRICAO DOCUMENTO'],
+                                                  'TIPICO': dict_cabecalho['DESCRICAO DOCUMENTO'],
+                                                  'FOLHA': num_folha}}
+    else:
+        dict_cabecalho_resul = {'Titulo_tipico': {'NUMDOC': '',
+                                                  'NÚMERO_CLIENTE': '',
+                                                  'REVISAO': '',
+                                                  'REVISAO_CLIENTE': '',
+                                                  'DESCRICAO': '',
+                                                  'TIPICO': '',
+                                                  'FOLHA': num_folha}}
 
     return dict_cabecalho_resul, num_folha + 1
 
@@ -1332,30 +1353,34 @@ def funcao_confere_aplicacoes(os_id, area_id):
 
 def encontra_revisao_os_lc(os_id, area_id):
     maior_rev = TbRevListaCabos.objects.filter(tb_rev_lc_id_os=os_id, tb_rev_lc_id_area=area_id
-                                               ).order_by('-tb_rev_lc_rev').values_list('tb_rev_lc_rev', flat=True).first()
+                                               ).order_by('-tb_rev_lc_rev_consolidado').values_list('tb_rev_lc_rev_consolidado', flat=True).first()
     return maior_rev
 
-def function_take_cabecalho(ordem_servico, id_painel_origem):
+def function_take_cabecalho(ordem_servico, tag_painel_origem):
     """
     Função que pega o cabeçalho cadastrado para geração do seu caderno respetivo.
     """
-    os_id = TbOsProjeto.objects.get(tb_os_p_num=ordem_servico).pk
-    qs_rev_lista_cabos = TbRevListaCabos.objects.get(tb_rev_lc_id=id_painel_origem).tb_rev_lc_id
-    qs_cabecalho = TbCabecalhoDin.objects.get(tb_cabe_din_id_os_p=os_id, tb_cabe_din_id_eq_ele=qs_rev_lista_cabos)
 
-    if qs_cabecalho:
-        dict_cabecalho = {'NUMERO A1': qs_cabecalho.tb_cabe_din_num_a1,
-                          'REVISAO A1': qs_cabecalho.tb_cabe_din_rev_a1,
-                          'NUMERO CLIENTE': qs_cabecalho.tb_cabe_din_num_cliente,
-                          'REVISAO CLIENTE':qs_cabecalho.tb_cabe_din_rev_cliente,
-                          'DESCRICAO DOCUMENTO': qs_cabecalho.tb_cabe_din_desc_doc,
-                          'TIPICO': qs_cabecalho.tb_cabe_din_desc_area,
-                          'DIAGRAMA FUNCIONAL':qs_cabecalho.tb_cabe_din_diag_func}
-    else:
-        dict_cabecalho = {}
+    try:
+        os_id = TbOsProjeto.objects.get(tb_os_p_num=ordem_servico).pk
+        qs_rev_lista_cabos = TbRevListaCabos.objects.get(tb_rev_lc_id=id_painel_origem).tb_rev_lc_id
+        qs_cabecalho = TbCabecalhoDin.objects.filter(tb_cabe_din_id_os_p=os_id, tb_cabe_din_id_eq_ele=qs_rev_lista_cabos).first()
 
-    return dict_cabecalho
 
+        if qs_cabecalho:
+            dict_cabecalho = {'NUMERO A1': qs_cabecalho.tb_cabe_din_num_a1,
+                              'REVISAO A1': qs_cabecalho.tb_cabe_din_rev_a1,
+                              'NUMERO CLIENTE': qs_cabecalho.tb_cabe_din_num_cliente,
+                              'REVISAO CLIENTE':qs_cabecalho.tb_cabe_din_rev_cliente,
+                              'DESCRICAO DOCUMENTO': qs_cabecalho.tb_cabe_din_desc_doc,
+                              'TIPICO': qs_cabecalho.tb_cabe_din_desc_area,
+                              'DIAGRAMA FUNCIONAL':qs_cabecalho.tb_cabe_din_diag_func}
+        else:
+            dict_cabecalho = {}
+
+        return dict_cabecalho
+    except Exception as e:
+        print(e)
 
 # **********************************************************************************************************************
 #                                TELA DADOS DIAGRAMA DE INTERLIGAÇÃO
@@ -1367,7 +1392,7 @@ def function_context_tela_inicial_din(request_render_tela_inicial):
     """
     ordem_servico = request_render_tela_inicial.COOKIES['OS']
     area = request_render_tela_inicial.COOKIES['Area']
-    dict_tipo_origem = function_dropdown_aba_cabecalho(ordem_servico, area)
+    dict_tipo_origem = function_dropdown_aba_cabecalho(ordem_servico, area, 'TELA_INICIAL')
 
     return dict_tipo_origem
 
@@ -1436,7 +1461,7 @@ def function_context_din_notes(ordem_servico):
     list_notes = [(celula.pk, celula.tb_din_notes_cards_text, celula.tb_din_notes_cards_general) for celula in TbDinNotesCards.objects.filter(tb_din_notes_cards_id_os_p=search_id_area_os(ordem_servico))]
     return list_notes
 
-def function_dropdown_aba_cabecalho(ordem_servico, area):
+def function_dropdown_aba_cabecalho(ordem_servico, area, etapa='CABECALHO'):
     """
     Função que gera a lista de origens adicionados a uma ordem de serviço, filtrada por área e maior revisão.
     Carrega as opções de origens para o dropdown da aba do cabeçalho.
@@ -1458,20 +1483,41 @@ def function_dropdown_aba_cabecalho(ordem_servico, area):
         for tag_tipo_destinos in tipo_destinos:
             chave_tipo_origem += f'{tag_tipo_destinos} '
         dict_tipo_origem.update({chave_tipo_origem.strip(): lista_tag_origem})
+
+    if etapa == 'CABECALHO':
+        dict_tipo_origem = func_ajuste_pk_equip(dict_tipo_origem, os_id)
+
     return dict_tipo_origem
+
+def func_ajuste_pk_equip(dict_tipo_origem, os_id):
+
+    try:
+        new_dict_tipo_origem = {}
+        for type_equip, list_tuple_id_tag in dict_tipo_origem.items():
+            new_dict_tipo_origem[type_equip] = []
+            for tuple_id_tag in list_tuple_id_tag:
+                id_equip = TbEquipEletric.objects.get(tb_eq_ele_tag=tuple_id_tag[1], tb_eq_ele_id_os_p=os_id).pk
+                new_dict_tipo_origem[type_equip].append((id_equip, tuple_id_tag[1]))
+
+        return new_dict_tipo_origem
+    except Exception as e:
+        print(e)
 
 
 def function_update_cabecalho(request_cabecalho):
     """
     Função que salva as informações da ABA CABEÇALHO na tabela tb_cabecalho_din.
     """
-    request_cabecalho_loads = json.loads(request_cabecalho.body)
-    id_origem = request_cabecalho_loads['ID_EQUIP_ELETRIC']
-    ordem_servico = request_cabecalho.COOKIES['OS']
-    id_os = TbOsProjeto.objects.get(tb_os_p_num=ordem_servico)
-    id_equip = TbEquipEletric.objects.get(tb_eq_ele_id=id_origem)
+    try:
+        request_cabecalho_loads = json.loads(request_cabecalho.body)
+        id_origem = request_cabecalho_loads['ID_EQUIP_ELETRIC']
+        ordem_servico = request_cabecalho.COOKIES['OS']
+        id_os = TbOsProjeto.objects.get(tb_os_p_num=ordem_servico)
+        id_equip = TbEquipEletric.objects.get(tb_eq_ele_id=id_origem)
 
-    qs_verify = TbCabecalhoDin.objects.filter(tb_cabe_din_id_os_p=id_os, tb_cabe_din_id_eq_ele=id_equip).first()
+        qs_verify = TbCabecalhoDin.objects.filter(tb_cabe_din_id_os_p=id_os, tb_cabe_din_id_eq_ele=id_equip).first()
+    except Exception as e:
+        print(e)
 
     if not qs_verify:
 

@@ -107,6 +107,7 @@
                         <div class="mt-2 d-flex justify-content-between">
                             <button type="button" class="btn btn-success flex-fill mr-2" onclick="SendDatasBobinas()">Salvar</button>
                             <button type="button" class="btn btn-warning w-50" onclick="window.location.reload(true)">Limpar</button>
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -114,10 +115,12 @@
                 <div class="col-lg-9">
                     <div class="container-fluid mt-3">
                         <div class="col-12 text-left">
-                            <h4>Cadastradas</h4>
+                            <h4>Cadastradas no Sistema</h4>
                         </div>
                     </div>
                     <div class="border p-4 shadow font_size_0_8 mr-3">
+                        <button type="button" class="btn btn-success flex-fill mr-2" id="baixar-bobinas">Baixar Bobinas</button>
+
                         <table class="table table-sm table-hover" id="TableBobinas">
                             <thead>
                                 <tr>
@@ -215,7 +218,7 @@
                         "<'row'<'col-sm-12 col-md-12 col-lg-12'tr>>" +
                         "<'row mt-3'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
             "scrollCollapse": true,
-            "scrollY": "475px",
+            "scrollY": "485px",
             // "scrollX": true,
             "paging": false,
             "bFilter": true,
@@ -230,9 +233,18 @@
         $('#TableBobinas').removeClass('no-footer')
         document.getElementById('TableBobinas_filter').firstChild.classList.add('text-left')
         $('tr').addClass('saidas_existentes')
+
+        // lembrar analizar o processo de atualização do datatable e filtro, olhar certamento se a tabela é atualizada corretamente
+        // e como ela se comunica com a parte do front end, e como o dash reage a certas alterações com saídas e requisições
+        // analizar o processo do filtro envolvendo o plano de cortes e o OnClickBobinaCadastrada, e como vou fazer ele interagir
+        // com o datatable e o front end
+
     })
 
     // --------------------- Função adiciona campo visual nos dropzones ---------------------//
+
+
+
     function dropArquivo(id_input,id_drop,campo,arquivo) {
         let drop_container = document.getElementById(campo);
         let file = document.getElementById(id_input);
@@ -272,5 +284,6 @@
             }
         }
     }
+
 </script>
 {% endblock %}

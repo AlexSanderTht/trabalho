@@ -42,6 +42,33 @@
         color: #9ca3af;
     }
 
+    #table-container {
+        max-height: 400px;
+        overflow-y: auto;
+        overflow-x: auto;
+        border: 1px solid #ffffff;
+    }
+
+    #TableBobinasPlanoDeCorte_excel {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    #TableBobinasPlanoDeCorte_excel th {
+        position : sticky;
+        top: 0;
+        background-color: #ffffff;
+        border: 1px solid #ffffff;
+        padding: 8px;
+        text-align: left;
+        background-color: #ffffff;
+        z-index: 1;
+    }
+
+    #TableBobinasPlanoDeCorte_excel td {
+        background-color: #ffffff;
+    }
+
     .form button:nth-of-type(1){
         position: absolute;
         right: 65px;
@@ -113,17 +140,46 @@
     </div>
     <!------------------ Fim do cabeçalho ------------------>
 
+
     <div class="container row justify-content-center animate__animated animate__pulse">
         <div class="col-sm-12 col-md-10 col-xl-12 bordas py-3 bg-white border shadow">
             <nav>
                 <div class="nav nav-tabs" id="nav-tab" role="tablist">
-                    <a class="nav-item nav-link active" id="nav-home-tab" data-toggle="tab" href="#nav-home" role="tab" aria-controls="nav-home" aria-selected="false"><i class="fa-solid fa-list-check pr-3"></i>Gerenciamento</a>
+                    <a class="nav-item nav-link active " id="nav-home-inicio" data-toggle="tab" href="#nav-inicio" role="tab" aria-controls="nav-home" aria-selected="false"><i class="fa-solid fa-landmark"></i>Geração</a>
+                    <a class="nav-item nav-link" id="nav-home-tab" data-toggle="tab" href="#nav-home" role="tab" aria-controls="nav-home" aria-selected="false"><i class="fa-solid fa-list-check pr-3"></i>Gerenciamento</a>
+                    <a class="nav-item nav-link" id="nav-Plano-corte" data-toggle="tab" href="#nav-tab-plano-corte" role="tab" aria-controls="nav-tab-bobinas" aria-selected="false"><i class="fa-solid fa-cogs pr-2"></i>Plano de Corte </a>
                     <a class="nav-item nav-link" id="nav-dados-docs-tab" data-toggle="tab" href="#nav-tab-dados-docs" role="tab" aria-controls="nav-tab-dados-docs" aria-selected="false"><i class="fa-solid fa-layer-group pr-2"></i>Dados documentos</a>
                 </div>
             </nav>
-
             <div class="tab-content border border-top-0 p-3 bg-white shadow">
-                <div class="tab-pane fade show active" id="nav-home" role="tabpanel" aria-labelledby="nav-home-tab">
+
+                <div class="tab-pane show active fade" id="nav-inicio" role="tabpanel" aria-labelledby="nav-home-inicio">
+                    <div class="d-flex justify-content-between w-100" style="bottom: 0.6rem;">
+                        <div class="col-lg-12 text-center">Opções Plano de Corte.</small>
+
+                        <div class="w-auto">
+                            <button type="button" class="btn btn-primary btn-sm rounded-pill py-2 ml-1" onclick="SendValuesToRegistration('generate')">
+                                <i class="fa-solid fa-circle-check"></i> Gerar Plano
+                                </i>Número de Revisão: {{rev_consolidado}} 
+                            </button>
+                        </div>
+                        <div class="w-auto">
+                            <button type="button" class="btn btn-primary btn-sm rounded-pill py-2 ml-1" onclick="ConsolidarPlanoDeCorte()">
+                                <i class="fa-solid fa-circle-check"></i> Consolidar Plano 
+                            </button>
+                        </div>
+
+                        <div class="w-auto">
+                            <button type="button" class="btn btn-primary btn-sm rounded-pill py-2 ml-1" id='baixar-bobinas'>DOWNLOAD TESTE</button>
+                        </div>
+                    </div><!---------------- Fim Conteiner para salvar ---------------->
+                    </div>
+
+                </div>
+
+
+
+                <div class="tab-pane fade" id="nav-home" role="tabpanel" aria-labelledby="nav-home-tab">
                     <form>
                         <div class="row">
                             <div class="form-group text-left col-md-12 col-lg-5 d-flex">
@@ -156,16 +212,7 @@
                                         <div id="pagination-tags-cabos-container" class="mb-3"></div>
 
                                         <!---------------- Início Conteiner para salvar ---------------->
-                                        <div class="d-flex justify-content-between w-100" style="bottom: 0.6rem;">
-                                            <small class="form-text text-muted">Árvore de visualização de Cabos.</small>
-                                            {% if not PlanoDeCorte %}
-                                            <div class="w-auto">
-                                                <button type="button" class="btn btn-primary btn-sm rounded-pill py-0 ml-1" onclick="SendValuesToRegistration('generate')">
-                                                    <i class="fa-solid fa-circle-check"></i> Gerar Plano
-                                                </button>
-                                            </div>
-                                            {% endif %}
-                                        </div><!---------------- Fim Conteiner para salvar ---------------->
+                        <!---------------- Fim Conteiner para salvar ---------------->
 
                                         <!------------------ Início Celery Progress ------------------>
                                         <div id="progress-box-plan-corte" class="text-center mt-3 mb-3 w-100" hidden>
@@ -314,9 +361,7 @@
                                             <i class="fa-solid fa-file-arrow-down pr-2"></i>Revisao
                                         </button>
                                         <div class="dropdown-menu dropdown-menu-right" aria-labelledby="download_rev" style="min-width: 0">
-                                            {% for rev in RevPlanoDeCorte %}
                                             <a class="dropdown-item" onclick="downloadPlanCorte()" href="/app/eletrica/a1pro/PlanoDeCorte/Render/DownloadPlanoDeCorte/{{rev}}">Rev. {{rev}}</a>
-                                            {% endfor %}
                                         </div><!------------------ Fim Revisao ------------------>
                                     </div>
                                     <div class="flex-grow-1 d-flex justify-content-center align-items-start mb-4 mt-2">
@@ -433,8 +478,9 @@
                                         <div class="d-flex">
                                             <button id="block_plan" type="button" class="btn btn-secondary btn-sm rounded-pill py-0 ml-1"
                                                     onclick="consolidarAtualizacoes()">
-                                                <i class="fa-solid fa-circle-check pr-2"></i>Consolidar Plano
+                                                <i class="fa-solid fa-circle-check pr-2"></i>Consolidar Plano Revisão
                                             </button>
+
                                             <button id="btn_exclude_plan" type="button" class="btn btn-danger btn-sm rounded-pill py-0 ml-1"
                                                     onclick="toggleCardCableExclude()">
                                                 <i class="fa-solid fa-circle-xmark pr-2"></i>Cabos excluídos
@@ -444,7 +490,7 @@
                                                 <i class="fa-solid fa-diagram-next pr-2"></i>Atualizar Plano
                                             </button>
                                         </div>
-                                    </div>
+                                  </div>
                                     {% else %}
                                     <div class="flex-grow-1 d-flex justify-content-center align-items-center">
                                         <div class="align-items-center text-center animate__animated animate__flipInX" id="text_notify_image">
@@ -524,13 +570,15 @@
 
                         <div class="modal-footer">
                             <div class="d-flex">
+                                <button type="button" id="plano-plano">Baixar</button>
+
                                 <button type="button" class="btn btn-success" onclick="window.open('/app/eletrica/gerar_tipicos/TemplateListaMaterialCapa', '_self')">
                                     <i class="fa-solid fa-download pr-2"></i>Capa
                                 </button>
                             </div>
                             <div class="d-flex">
                                 <button type="button" class="btn btn-success" onclick="window.open('/app/eletrica/gerar_tipicos/TemplatePlanoDeCorteAbas', '_self')">
-                                    <i class="fa-solid fa-download pr-2"></i>Esqueci o nome q vinha aqui
+                                    <i class="fa-solid fa-download pr-2"></i> Temp. plano de corte
                                 </button>
                             </div>
                             <button type="button" class="btn btn-warning" onclick="validateAndSendDadosDocPlanoCorte()">Salvar</button>
@@ -539,60 +587,47 @@
                         </div>
                     </div>
                 </div>
-                </div>
-            </div>
-        </div>
-    </div>
+
     <!------------------ Início Modal Notificação ------------------>
-    <div class="modal fade" id="modalNewConfigCoil" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Criar nova Bobina!</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                      <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <p class="mt-3">Selecione a bobina existente conforme a configução desejada</p>
-                    <table class="table table-sm table-hover font_size_0_8 text-center" id="TableBobinas">
+
+
+
+            <div class="tab-pane fade" id="nav-tab-plano-corte" role="tabpanel" aria-labelledby="nav-Plano-corte">
+                <div class="modal-dialog modal-lg" role="document">
+                    <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalLabel">Bobinas Cadastradas</h5>
+
+                    </div>
+                <div id="table-container" style="overflow-y: auto; max-height: 400px;">
+                    <table id="TableBobinasPlanoDeCorte_excel" class="table table-striped">
                         <thead>
                             <tr>
-                                <th>Isolação</th>
-                                <th>Classe Isolação</th>
-                                <th>Formação</th>
-                                <th>Tipo Formação</th>
-                                <th>Seção(mm²)</th>
-                                <th>Fabricante</th>
-                                <th>Comprimento</th>
-                                <th>Cód.A1</th>
+                                <th>Nome Bobinas</th>
+
                             </tr>
                         </thead>
-
                         <tbody>
-                        {% for obj_bobina in BobinasGerais %}
-                            <tr id="table_bobina_id_{{obj_bobina.pk}}" onclick="novaBobina('{{obj_bobina.pk}}')" data-toggle="tooltip" data-placement="top" title="Clique para selecionar a bobina.">
-                                <td class="text-center py-1" data-coil-table-key="tb_bobinas_id_isol" data-coil-table="{{obj_bobina.tb_bobinas_id_isol.tb_isol_id}}">{{obj_bobina.tb_bobinas_id_isol.tb_isol_material}}</td>
-                                <td class="text-center py-1" data-coil-table-key="tb_bobinas_id_class_isol" data-coil-table="{{obj_bobina.tb_bobinas_id_class_isol.tb_list_ci_id}}">{{obj_bobina.tb_bobinas_id_class_isol.tb_list_ci_desc}}</td>
-                                <td class="text-center py-1" data-coil-table-key="tb_bobinas_formacao" data-coil-table="{{obj_bobina.tb_bobinas_formacao}}">{{obj_bobina.tb_bobinas_formacao}}</td>
-                                <td class="text-center py-1" data-coil-table-key="tb_bobinas_tipo_formacao" data-coil-table="{{obj_bobina.tb_bobinas_tipo_formacao}}">{{obj_bobina.tb_bobinas_tipo_formacao}}</td>
-                                <td class="text-center py-1" data-coil-table-key="tb_bobinas_id_sec" data-coil-table="{{obj_bobina.tb_bobinas_id_sec.tb_sec_nc_id}}">{{obj_bobina.tb_bobinas_id_sec.tb_sec_nc_mm2}}</td>
-                                <td class="text-center py-1" data-coil-table-key="tb_bobinas_id_fab_os" data-coil-table="{{obj_bobina.tb_bobinas_id_fabg.pk}}">{{obj_bobina.tb_bobinas_id_fabg.tb_fabg_nome}}</td>
-                                <td class="text-center py-1" data-coil-table-key="tb_bobinas_comprimento" data-coil-table="{{obj_bobina.tb_bobinas_comprimento}}">{{obj_bobina.tb_bobinas_comprimento}}</td>
-                                <td class="text-center py-1" data-coil-table-key="tb_bobinas_coda1" data-coil-table="{{obj_bobina.tb_bobinas_coda1}}">{{obj_bobina.tb_bobinas_coda1}}</td>
-                            </tr>
-                        {% endfor %}
+                            <!-- Dados serão preenchidos dinamicamente -->
                         </tbody>
                     </table>
-                    <p class="mt-3">Caso deseje criar uma nova bobina geral <a onclick="this.href = window.location.origin + '/app/eletrica/a1pro/Bobinas/'" href="">Clique aqui</a>.</p>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Fechar</button>
-                </div>
+
+                <input type="text" id="bobina_selected" class="form-control mb-3" placeholder="Filtrar dados...">
+
+
+                <div class="btn-group dropdown" role="group">
+
+
+
             </div>
         </div>
-    </div><!------------------ Fim Modal Notificação ------------------>
-
+        </div>
+        </div>
+    </div>
+</div>
+</div>
+</div>
     <!------------------ Início Modal Notificação ------------------>
     <div class="modal fade" id="modalConfirmExclude" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
         <div class="modal-dialog" role="document">
@@ -632,7 +667,46 @@
         </div>
     </div><!------------------ Fim Modal Notificação ------------------>
 </div>
+
+<script src="{% static 'js\eletrica\PlanoDeCorte.js' %} "></script>
 <script>
+
+
+    function ConsolidarPlanoDeCorte(){
+        debugger;
+        const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+        $.ajax({
+            type: "POST",
+            url: "/app/eletrica/a1pro/ConsolidarLivres/",
+            headers:{'X-CSRFToken': csrf},
+            dataType: "json",
+
+        });
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // Cria paginação nas TAG's' dos cabos e Drag and Drop
     paginationTagsListCabos()
     createDragAndDrop()
@@ -1301,6 +1375,7 @@
 
     // --------------------- Função envia os dados para função de cadastro no backend ---------------------//
     function SendValuesToRegistration(action) {
+        debugger;
         const csrf = document.getElementsByName("csrfmiddlewaretoken")
         var text_swal = action !== 'update' ? `Deseja gerar o plano de corte?` +
             '<br> ao confirmar a <b>revisão 0</b> será <b>emitida</b>!' : `Deseja realmente <b>atualizar</b> o plano de corte?!`;
@@ -1517,6 +1592,10 @@
         }
     }
 
+
+
+
+
     // --------------------- Alert para notificar usuario ---------------------//
     function swalAlert(titulo, texto, icone_img, btn){
         swal({
@@ -1643,6 +1722,7 @@
                 // alert("Error: " + error.message);
             });
     }
+
 
 
 </script>
