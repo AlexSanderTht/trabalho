@@ -108,6 +108,7 @@ async function FillInfoEquip(IdEqp) {
          * Função para preencher todas as informações do Equipamento e também do Destino
          * @param {Int} IdLicacao - Id da tabela TbLicacao
          */
+        debugger;
         document.querySelectorAll("div.position-relative > *")[0].style.visibility=''
         document.querySelectorAll("div.position-relative > *")[0].classList.add('animate__zoomIn')
         LimitFieldsEqp(false, true)
@@ -126,7 +127,7 @@ async function FillInfoEquip(IdEqp) {
                inputs_radio_carga[i].disabled=true
             }
             //////////////////// DADOS CARGA /////////////////////////////////////////
-            await FillFieldsEqp(InfoEqp, true)
+            await FillFieldsEqp(InfoEqp, true, IdEqp)
             WorkingWithAux(InfoEqp, Equip)
             WorkingWithSaidasTrafo(InfoEqp, Equip)
             CheckTypeLig('PRIN', 'TypesAliInEqp')
@@ -234,7 +235,8 @@ function CreateAcessInEqp(Acessorios){
     $('#AcessInEquip').html(options_acess_exists)
 }
 
-async function FillFieldsEqp(InfoEqp, All){
+async function FillFieldsEqp(InfoEqp, All, IdEqp){
+    debugger;
     const DadosEqp = InfoEqp['Eqp']
     CreateAcessInEqp(DadosEqp['acessorios'])
     document.getElementById('CargaTagCliente').value = DadosEqp['tag_cliente']
@@ -249,6 +251,7 @@ async function FillFieldsEqp(InfoEqp, All){
     document.getElementById('CargaProtecao').value = DadosEqp['grau_prot']
     document.getElementById('CargaFornecedor').value = DadosEqp['fornecedor']
     document.getElementById('code_tipico').value = DadosEqp['code_tipico']
+    document.getElementById('IdEquip').value = IdEqp
     if(All == true){
         $('#CargaStatus').val(DadosEqp['status'])
     }
@@ -260,6 +263,7 @@ async function FillFieldsEqp(InfoEqp, All){
     document.getElementById('CargaDescEN').value = DadosEqp['desc_en']
     document.getElementById('CargaObservacao').value = DadosEqp['obs']
     document.getElementById('code_tipico').value = DadosEqp['code_tipico']
+    document.getElementById('IdEquip').value = IdEqp
     if(All == true){
         $('#CargaArea').val(DadosEqp['area'])
         await change_area_eqps()
@@ -574,6 +578,7 @@ function GetSaidasTrafo(){
 }
 
 function OpenModalAreYouSureExclude() {
+    debugger;
     const id_eqp = $('#CargasSearchSelect').val()
     if (id_eqp.length == 1) {
         const Title = 'Exclusão!'
@@ -968,7 +973,7 @@ async function FillInfoEquipAux(IdEqp, TipoLig){
     LimitFieldsEqp(true, true)
     ClearSaidasTrafo()
     document.getElementById('eqps_content_trafo').hidden=true
-    await FillFieldsEqp(DatasAux, false)
+    await FillFieldsEqp(DatasAux, false, '')
 }
 
 
@@ -1256,4 +1261,24 @@ function RemoveClassIsInvalidEquip(item){
     if(class_list.includes('is-invalid')){
         i.classList.remove('is-invalid')
     }
+}
+
+function BtnExportTxtIdEquip(){
+
+    debugger;
+     const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+
+    $.ajax({
+        url: "/app/eletrica/a1pro/ExportTxtIdEquip/", // Caminho do Ajax
+        type: "GET", // http method
+        headers:{'X-CSRFToken':csrftoken},
+        dataType: "json",
+        data: '', // Envia form pela solicitação do POST
+        success: function (data) {
+            InitProgressConvertTemplate(data['task_id'])
+        },
+        failure: function () {
+            alert('Algo deu errado! verifique e tente novamente.')
+        }
+    })
 }

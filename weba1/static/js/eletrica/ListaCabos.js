@@ -285,6 +285,7 @@ function GetDatasCabo(){
 }
 
 function SendDatasCaboBack(){
+    debugger;
     var datas_cabo = GetDatasCabo()
     if(typeof datas_cabo === "string"){
         return alert(datas_cabo)
