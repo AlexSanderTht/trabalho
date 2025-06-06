@@ -2697,10 +2697,10 @@ def func_create_bobinas_rev_plus(dict_df_rev_current, dict_df_rev_new_verify, di
                 dict_coils = create_dict_coils_part1(df_equals, list_corte_equal, folga, folga_change_bool)
                 dict_coils = func_taper_coils(dict_coils, folga)
                 dict_coils = create_dict_coils_part2(df_equals, list_corte_dif, folga, dict_coils)
-                dict_coils = create_dict_coils_part3(df_new_includes, folga, dict_df_rev_current[spec_key_new].iloc[index_pc_espec].ID_CABO, dict_coils)
-                dict_coils_verify = func_verify_cabo_exists(dict_df_rev_new_verify[spec_key_new], dict_df_rev_current)
+                dict_coils = create_dict_coils_part3(df_new_includes, folga, dict_df_rev_current[spec_key_new].iloc[index_pc_espec].ID_CABO, dict_coils, dict_df_rev_new_verify)
             else:
-                dict_coils_verify = func_verify_cabo_exists(dict_df_rev_new_verify[spec_key_new], dict_df_rev_current)
+                dict_coils = {}
+                # dict_coils_verify = func_verify_cabo_exists(dict_df_rev_new_verify[spec_key_new], dict_df_rev_current)
                 # Cria uma nova bobina no plano de corte.
                 # Verificar se o Tag do cabo dessa nova spec está em alguma bobina.
                 ...
@@ -3213,7 +3213,7 @@ def func_taper_coils(dict_coil, folga):
         print(e)
 
 
-def create_dict_coils_part3(df_new_includes, folga, id_any_cabo_in_coil, dict_coil):
+def create_dict_coils_part3(df_new_includes, folga, id_any_cabo_in_coil, dict_coil, dict_df_rev_new_verify):
     """
     Terciera etapa da criação de bobinas rev plus.
 
@@ -3229,7 +3229,7 @@ def create_dict_coils_part3(df_new_includes, folga, id_any_cabo_in_coil, dict_co
     try:
         specs_obj_coil = func_search_obj_spec_coil_from_id_pc(id_any_cabo_in_coil)
         max_size_coil, size_corte_current = func_find_size_max_coil(id_any_cabo_in_coil)
-        # func_verify_cabo_exists()
+        func_verify_cabo_exists(df_new_includes, dict_df_rev_new_verify)
         for new_cabo in df_new_includes.itertuples():
             for coil, infos in dict_coil.items():
                 possible_new_corte_total = new_cabo.CORTE*(1 + folga/100) + infos['CORTE_TOTAL']
@@ -3253,13 +3253,15 @@ def create_dict_coils_part3(df_new_includes, folga, id_any_cabo_in_coil, dict_co
         print(e)
 
 
-def func_verify_cabo_exists(dict_df_new, dict_df_old):
+def func_verify_cabo_exists(df_new_includes, dict_coil_new_rev):
     """
-    Função que verifica se um dos cabos do dataframe da revisão atual já não está em alguma bobina da revisão anterior.
+    Função que verifica se um dos NOVOS cabos do dataframe da nova revisão já não está em alguma bobina.
+
+    LEMBRAR --> PRECISA VERIFICAR EM FUNÇÃO DO NEW DF E GUARDAR EM UM DICIONARIO PARA NO FINAL DESCONTAR NO DICT RESULTANTE.
     """
     try:
-        for spec in dict_df_new:
-            print(spec)
+        for new_cabo in df_new_includes.itertuples():
+            print(new_cabo)
         return '0'
     except Exception as e:
         print(e)
@@ -3267,16 +3269,17 @@ def func_verify_cabo_exists(dict_df_new, dict_df_old):
 
 def func_search_clas_isol(obj_lig, clas_isol):
     """
+    FUNÇÃO PROVISÓRIA PARA AJUSTAR PROBLEMAS DE NOMENCLATURA NA LISTA DE CABOS. TENDE A FUNCIONAR PORQUE QUANDO A ISOLAÇÃO
+    NÃO É ENCONTRADA DE PRIMEIRA EM TB_ISOL, IMPLICA EM MÉDIA TENSÃO.
+
+    (!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!)
     """
     try:
         id_list_class_isol = TbListClasseIsol.objects.get(tb_list_ci_desc=clas_isol).tb_list_ci_id
-        class_isol = TbClasseIsol.objects.filter(tb_ci_id_list=id_list_class_isol,tb_ci_type=nivel_tensao_mt)
-        if class_isol:
-            obj_isol_isol = TbClasseIsolIsol.objects.filter(tb_ci_iso_id_fos=obj_lig.tb_lig_id_fos, tb_ci_iso_id_ci=class_isol.pk)
-            class_isol = TbIsol.objects.get(tb_isol_id=obj_isol_isol)
-
-
-        return class_isol
+        isol = TbClasseIsol.objects.filter(tb_ci_id_list=id_list_class_isol,tb_ci_type=nivel_tensao_mt)
+        if isol:
+            isol = TbClasseIsolIsol.objects.get(tb_ci_iso_id_fos=obj_lig.tb_lig_id_fos, tb_ci_iso_id_ci__in=isol).tb_ci_iso_id_iso.tb_isol_material
+        return isol
     except Exception as e:
         print(e)
 

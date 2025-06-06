@@ -854,8 +854,8 @@ class DownloadCargasInDb(View):
     def post(self, request, id_task):
         osNum = request.COOKIES['OS']
         Area = request.COOKIES['Area']
-        task = export_plan(osNum, Area, debug=True)
-        # task = export_plan.delay(osNum, Area)
+        # task = export_plan(osNum, Area, debug=True)
+        task = export_plan.delay(osNum, Area)
         save_task_user_id(task)
         return JsonResponse({'id': task.id})
 
@@ -1796,7 +1796,7 @@ class CreateTagsInOs(View):
 
     def get(self, request):
         task = create_cabos_in_os.delay(request.COOKIES['OS'], request.COOKIES['Area'])
-        #task = create_cabos_in_os(request.COOKIES['OS'], request.COOKIES['Area'], debug=True)
+        # task = create_cabos_in_os(request.COOKIES['OS'], request.COOKIES['Area'], debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
