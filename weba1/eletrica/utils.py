@@ -4634,11 +4634,11 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao, dict_aux_lig={}):
                                 quant_sec = ObjRegistroSaidaMt.tb_calc_rs_mt_num_condutores
                                 formacao = discover_formacao_cabo_mt(ObjRegistroSaidaMt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tipo_cabo_uni_multi)
                                 sistema = '3F'
-                                ObjClassIsol = cc_md.TbTensaoIsolMt.objects.get(
-                                    pk=ObjConfigCCMt.tb_config_cc_mt_id_class_tensao)
-                                class_isol = f'{int(round(ObjClassIsol.tb_ten_imt_tensao_min / 1000, 0))}/{int(round(ObjClassIsol.tb_ten_imt_tensao_max / 1000, 0))} kV'
-                                isol = cc_md.TbBlindagem.objects.get(
-                                    pk=ObjConfigCCMt.tb_config_cc_mt_id_blindagem).tb_blin_material
+                                ObjClassIsol = cc_md.TbTensaoIsolMt.objects.get(pk=ObjConfigCCMt.tb_config_cc_mt_id_class_tensao)
+                                class_isol_terra = ObjClassIsol.tb_ten_imt_tensao_min / 1000
+                                class_isol_fase = int(ObjClassIsol.tb_ten_imt_tensao_max / 1000)
+                                class_isol = f'{class_isol_terra}/{class_isol_fase} kV'
+                                isol = cc_md.TbBlindagem.objects.get(pk=ObjConfigCCMt.tb_config_cc_mt_id_blindagem).tb_blin_material
                             else:
                                 status_gtag = status_error_gcabos
                                 desc_status = result_calc['data']
