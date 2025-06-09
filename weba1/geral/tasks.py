@@ -28,8 +28,8 @@ def busca_api(self, dias=1):
         lista_datas.append(day)
     for datas in lista_datas:
         # url vinda do graylog, foi gerada através do api browser, foram feitas algumas modificações para alterar a quantidade de mensagens bem como a data
-        #url = fr"http://192.168.99.214:9000/api/search/universal/absolute?query=source%3A%22192.168.101.1%22%20AND%20(message%3A%22*SSL%20VPN*%22%20OR%20message%3A%22*Authentication*%22)&from={datas}%2000%3A00%3A00&to={datas}%2023%3A59%3A59&limit=10000&decorate=true"
-        url = fr"http://192.168.99.214:9000/api/search/universal/absolute?query=source%3A%22192.168.101.1%22%20AND%20(message%3A%22VPN-WAN-ALGAR%22%20AND%20(message%3A%22*SSL%20VPN*%22%20OR%20message%3A%22*Authentication*%22))&from={datas}T00%3A00%3A00.000Z&to={datas}T23%3A59%3A59.000Z&limit=10000&decorate=true"
+        url = fr"http://192.168.99.214:9000/api/search/universal/absolute?query=source%3A%22192.168.101.1%22%20AND%20(message%3A%22*SSL%20VPN*%22%20OR%20message%3A%22*Authentication*%22)&from={datas}%2000%3A00%3A00&to={datas}%2023%3A59%3A59&limit=10000&decorate=true"
+        # url = fr"http://192.168.99.214:9000/api/search/universal/absolute?query=source%3A%22192.168.101.1%22%20AND%20(message%3A%22VPN-WAN-ALGAR%22%20AND%20(message%3A%22*SSL%20VPN*%22%20OR%20message%3A%22*Authentication*%22))&from={datas}T00%3A00%3A00.000Z&to={datas}T23%3A59%3A59.000Z&limit=10000&decorate=true"
         my_api = get(url, auth=HTTPBasicAuth(username, password))
         try:
             logs = json.loads(my_api.text)
