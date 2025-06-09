@@ -718,14 +718,14 @@ def intranet_to_hub_cg(self):
 
         if not tb_per:
             t_per = TbPerson(tb_per_id_cg=person.tb_cg_id, tb_per_id_proth=None, tb_per_status=status,
-                             tb_per_id_ldap=sAMAccountName,
+                             tb_per_id_ldap=sAMAccountName if sAMAccountName is not None else f_pal_find_cod_login(),
                              tb_per_name=person.tb_cg_nome, tb_per_initials=person.tb_cg_iniciais,
                              tb_per_gender=person.tb_cg_sexo,
                              tb_per_birthday=date, tb_per_cpf=person.tb_cg_cpf)
         else:
             tb_per = tb_per[0]
             t_per = TbPerson(tb_per_id=tb_per.tb_per_id, tb_per_id_cg=person.tb_cg_id, tb_per_id_proth=None,
-                             tb_per_status=status, tb_per_id_ldap=sAMAccountName,
+                             tb_per_status=status, tb_per_id_ldap=sAMAccountName if sAMAccountName is not None else f_pal_find_cod_login(),
                              tb_per_name=person.tb_cg_nome, tb_per_initials=person.tb_cg_iniciais,
                              tb_per_gender=person.tb_cg_sexo,
                              tb_per_birthday=date, tb_per_cpf=person.tb_cg_cpf)
@@ -734,6 +734,15 @@ def intranet_to_hub_cg(self):
         except:
             continue
     return "Migrado de intranet para o a1hub"
+
+def f_pal_find_cod_login():
+    """
+    Função que a partir do nome pega o email...
+    """
+    try:
+        return ''
+    except Exception as e:
+        print(e)
 
 
 def return_regex(t_os, type):
