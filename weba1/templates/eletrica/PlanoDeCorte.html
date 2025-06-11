@@ -97,6 +97,7 @@
         text-indent: 25px;
     }
 
+    
     .list-tags-cabo-container {
         max-height: 400px;
         overflow-y: scroll;
@@ -146,7 +147,7 @@
                 <div class="nav nav-tabs" id="nav-tab" role="tablist">
                     <a class="nav-item nav-link active " id="nav-home-inicio" data-toggle="tab" href="#nav-inicio" role="tab" aria-controls="nav-home" aria-selected="false"><i class="fa-solid fa-landmark"></i>Geração</a>
                     <a class="nav-item nav-link" id="nav-home-tab" data-toggle="tab" href="#nav-home" role="tab" aria-controls="nav-home" aria-selected="false"><i class="fa-solid fa-list-check pr-3"></i>Gerenciamento</a>
-                    <a class="nav-item nav-link" id="nav-Plano-corte" data-toggle="tab" href="#nav-tab-plano-corte" role="tab" aria-controls="nav-tab-bobinas" aria-selected="false"><i class="fa-solid fa-cogs pr-2"></i>Plano de Corte </a>
+                    <a class="nav-item nav-link" id="nav-Plano-corte" data-toggle="tab" href="#nav-tab-plano-corte" role="tab" aria-controls="nav-tab-bobinas" aria-selected="false" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillLigsPerTypeEqp(df_tipo_eqp_motor);countItemsLista()"><i class="fa-solid fa-cogs pr-2"></i>Plano de Corte </a>
                     <a class="nav-item nav-link" id="nav-dados-docs-tab" data-toggle="tab" href="#nav-tab-dados-docs" role="tab" aria-controls="nav-tab-dados-docs" aria-selected="false"><i class="fa-solid fa-layer-group pr-2"></i>Dados documentos</a>
                 </div>
             </nav>
@@ -569,8 +570,6 @@
 
                             <div class="modal-footer">
                                 <div class="d-flex">
-                                    <button type="button" id="plano-plano">Baixar</button>
-
                                     <button type="button" class="btn btn-success" onclick="window.open('/app/eletrica/gerar_tipicos/TemplateListaMaterialCapa', '_self')">
                                         <i class="fa-solid fa-download pr-2"></i>Capa
                                     </button>
@@ -598,7 +597,6 @@
                     <!------------- Botões superiores ------------->
                     <div class="col-lg-12 d-flex flex-wrap">
                         <!------------filtra classes geral------------------>
-                        <button type="button" class="tablinks btn btn-secondary mr-2" name="type-eqps-tipo-cabo" id="btn-mt-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillLigsPerTypeEqp(df_tipo_eqp_motor);countItemsLista()">Motores</button>
                     
                     </div><!--------------- Fim Botões superiores --------------->
 
@@ -606,7 +604,7 @@
                     <div class="col-lg-5">
                         <!--------------- Campo text cargas --------------->
                         <div class="w-10">
-                            <div id="Cargas" class="tabcontent" style="width: 350px; margin-left: - 0;">
+                            <div id="Cargas" class="tabcontent" style="width: 220px;">
                                 <br>
                                 {% with id_select='ListCabosCargasSearch' %}
                                 {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
@@ -630,7 +628,7 @@
                         <!--------------- Campo text cargas --------------->
 
                         <div class="w-100">
-                            <div class="tabcontent" style="width: 180px;">
+                            <div class="tabcontent" style="width: 200px;">
                                 <br>
                                 {% with id_select='ListCabosCabosSearch' %}
                                 {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
@@ -643,27 +641,13 @@
                         </div>
                         <!--------------- Botões inferiores Campo de pesquisa --------------->
 
-                        <div class="row">
-                            
-                            <div class="col-lg-5 pl-0">
-                                <textarea class="form-control" id="StatusLigListaCabos" rows="1" readonly></textarea>
-                            </div>
-                            <div class="col-lg-3 mt-1 d-flex justify-content-end">
-                                <button type="button" class="btn btn-warning position-absolute" onclick="BtnTypeEqpChecked('not-id', 'type-eqps-tipo-cabo', 'dark', 'secondary'); ClearListaCabos(true);">Limpar</button>
-                            </div>
-                        </div>
-
 
                         <!--------------- Fim Botões inferiores Campo de pesquisa  --------------->
 
                     </div><!--------------- Fim campo text Destino --------------->
 
                     <!--------------- Início formulários dropdown expansível --------------->
-                    <div class="col-lg-5 mt-lg-3">
-                        {% include "eletrica/info_carga_list_cabos.html"%}
-                        {% include "eletrica/info_cabo_list_cabos.html"%}
-                        <br>
-                    </div><!--------------- Fim formulários dropdown expansível --------------->
+                   <!--------------- Fim formulários dropdown expansível --------------->
 
                     {% include "eletrica/modal_warning.html"%}
 

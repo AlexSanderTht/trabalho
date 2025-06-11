@@ -28,20 +28,11 @@ function FillDatasCarga(id_lig){
     })
 }
 
-function FillFormsDatasCarga(datas_carga){
-    document.getElementById('PotenciaCargaListCabos').value = datas_carga['pot']
-    document.getElementById('TensaoCargaListCabos').value = datas_carga['tensao']
-    document.getElementById('FuncaoCargaListCabos').value = datas_carga['func']
-    document.getElementById('TpartidaCargaListCabos').value = datas_carga['tipo_partida']
-    document.getElementById('DescCargaListCabos').value = datas_carga['desc']
-    document.getElementById('StatusLigListaCabos').value = datas_carga['status_lig']
-}
-
 function FillDatasCabo(id_cabo){
     document.getElementById("id_oculto_cabo").value = id_cabo
     $.ajax({
         type: "GET",
-        url: "/app/eletrica/a1pro/DatasCaboListCabos/" + id_cabo + "/",
+        url: "/app/eletricaa1pro/DatasCargaListCabos/" + id_cabo + "/",
         dataType: 'json',
         data: {},
         success: function (data){
@@ -50,31 +41,6 @@ function FillDatasCabo(id_cabo){
         failure: function(error){
         },
     })
-}
-
-function FillFormsDatasCabo(datas_cabo){
-    document.getElementById('TagCargaListCabos').value = datas_cabo['tag_carga']
-    document.getElementById('CubGavCargaListCabos').value = datas_cabo['gav_carga']
-    document.getElementById('TagAliListCabos').value = datas_cabo['tag_ali']
-    document.getElementById('CubGavAliListCabos').value = datas_cabo['gav_ali']
-    document.getElementById('ClassIsolListCabos').value = datas_cabo['class_isol']
-    document.getElementById('IsolListCabos').value = datas_cabo['isol']
-    document.getElementById('FormacaoListCabos').value = datas_cabo['formacao']
-    document.getElementById('SecListCabos').value = datas_cabo['secao']
-    document.getElementById('QuantCabosListCabos').value = datas_cabo['quant']
-    document.getElementById('FormacaoFTagListCabos').value = datas_cabo['form_f_tag']
-    document.getElementById('DistCalcListCabos').value = datas_cabo['dist_calc']
-    document.getElementById('DistRotaPdms').value = datas_cabo['dist_rota']
-    document.getElementById('RotaListCabos').value = datas_cabo['rota']
-    document.getElementById('bobina').value = datas_cabo['bobina']
-    document.getElementById('DistTipoInstalacao').value = datas_cabo['tipo_instalacao']
-    document.getElementById('DistTipoInstalacaoManual').value = datas_cabo['tipo_instalacao_man']
-    document.getElementById('CheckComElet').checked = datas_cabo['comp_elet_check']
-    document.getElementById('DistCompElet').value = datas_cabo['comp_elet']
-    document.getElementById('CompoEletManual').value = datas_cabo['com_elet_manual']
-    document.getElementById('DistManualListCabos').value = datas_cabo['dist_manual']
-    document.getElementById('CheckBoxDistManualListCabos').checked = datas_cabo['dist_manual_checked']
-    document.getElementById('CheckBoxTipoInstalacao').checked = datas_cabo['tipo_instalacao_check']
 }
 
 async function FillLigsPerTypeEqp(tipo_eqp){
@@ -87,7 +53,7 @@ async function FillLigsPerTypeEqp(tipo_eqp){
     $.ajax({
 
         type: "GET",
-        url: "/app/eletrica/a1pro/LigsInListCabos/",
+        url: "/app/eletrica/a1pro/NomesPlanoDeCorteExibir/",
         dataType: 'json',
         data: {'TIPOEQUIP': tipo_eqp},
         success: function (data){
@@ -108,33 +74,19 @@ async function FillLigsPerTypeEqp(tipo_eqp){
 
 }
 function OnClickCargaListCabos(id_lig){
-    Plano(id_lig)
+    FillCabosListCabos(id_lig)
     FillDatasCarga(id_lig)
-    ClearDatasCaboListaCabos()
-    countItemsListaDest()
+    
+
 }
 function FillCabosListCabos(id_lig){
     $.ajax({
         type: "GET",
-        url: "/app/eletrica/a1pro/CabosInLigListCabos/" + id_lig + "/",
+        url: "/app/eletrica/a1pro/DatasCargaListCabos/" + id_lig + "/",
         dataType: 'json',
         data: {},
         success: function (data){
-            FillSelectCabosListCabos(data['AllCabosInLig'])
-        },
-        failure: function(error){
-        },
-    })
-}
-
-function Plano(id_lig){
-    $.ajax({
-        type: "GET",
-        url: "/app/eletrica/a1pro/CabosPlanoDeCorte/" + id_lig + "/",
-        dataType: 'json',
-        data: {},
-        success: function (data){
-            Plano(data['AllCabosInLig'])
+            FillSelectCabosListCabos(data['DatasCarga'])
         },
         failure: function(error){
         },
@@ -142,12 +94,13 @@ function Plano(id_lig){
 }
 
 
-function FillSelectCabosListCabos(all_cabos){
+
+function FillSelectCabosListCabos(all_nomes){
     document.querySelectorAll("div.position-relative > *")[2].style.visibility=''
     document.querySelectorAll("div.position-relative > *")[2].classList.add('animate__zoomIn')
     var options_select_cabos = ``
-    for(let id_cabo in all_cabos){
-        options_select_cabos += `<option value="${id_cabo}" onclick="FillDatasCabo(${id_cabo})">${all_cabos[id_cabo]}</option>`
+    for(let i = 0; i < all_nomes.length; i++){
+        options_select_cabos += `<option value="${all_nomes[i]['id']}" onclick="FillDatasCabo(${all_nomes[i]['id']})">${all_nomes[i]['lig']}</option>`
     }
     $('#ListCabosCabosSearchSelect').html(options_select_cabos)
     setTimeout(()=>{
@@ -203,49 +156,13 @@ function CreateTagsCabosInOs(){
     })
 }
 
-function ClearDatasCargaListaCabos(){
-    document.getElementById('PotenciaCargaListCabos').value = ''
-    document.getElementById('TensaoCargaListCabos').value = ''
-    document.getElementById('FuncaoCargaListCabos').value = ''
-    document.getElementById('TpartidaCargaListCabos').value = ''
-    document.getElementById('DescCargaListCabos').value = ''
-}
-
-function ClearDatasCaboListaCabos(){
-    debugger;
-    document.getElementById("id_oculto_cabo").value = ''
-    document.getElementById('TagCargaListCabos').value = ''
-    document.getElementById('CubGavCargaListCabos').value = ''
-    document.getElementById('TagAliListCabos').value = ''
-    document.getElementById('CubGavAliListCabos').value = ''
-    document.getElementById('ClassIsolListCabos').value = ''
-    document.getElementById('IsolListCabos').value = ''
-    document.getElementById('FormacaoListCabos').value = ''
-    document.getElementById('SecListCabos').value = ''
-    document.getElementById('QuantCabosListCabos').value = ''
-    document.getElementById('FormacaoFTagListCabos').value = ''
-    document.getElementById('CheckBoxDistManualListCabos').checked = false
-    document.getElementById('CheckBoxTipoInstalacao').checked = false
-    document.getElementById('CheckComElet').checked = false
-    document.getElementById('DistManualListCabos').value = ''
-    document.getElementById('RotaListCabos').value = ''
-    document.getElementById('DistCalcListCabos').value = ''
-    document.getElementById('DistRotaPdms').value = ''
-    document.getElementById('RotaListCabos').value = ''
-    document.getElementById('DistTipoInstalacao').value = ''
-    document.getElementById('DistTipoInstalacaoManual').value = ''
-    document.getElementById('DistCompElet').value = ''
-    document.getElementById('CompoEletManual').value = ''
-
-}
 
 function ClearListaCabos(all){
     if (all){
         $('#ListCabosCargasSearchSelect').html(``)
         $('#ListCabosCabosSearchSelect').html(``)
     }
-    ClearDatasCargaListaCabos()
-    ClearDatasCaboListaCabos()
+
 }
 
 function GetDatasCabo(){
@@ -258,6 +175,7 @@ function GetDatasCabo(){
     var checkbox_dist_manual = 0
     var checkbox_tipo_inst = 0
     var checkbox_comp_elet = 0
+    debugger;
     var id_lig = $('#ListCabosCargasSearchSelect').val()[df_index_first_element_array]
     if(id_lig === undefined){
         error.push('Selecione uma ligação para fazer suas manipulações!')
@@ -344,134 +262,6 @@ function DistanciasLig(id_lig){
     });
 }
 
-function FillDistanciasLig(dist_lig){
-
-    document.getElementById('CheckBoxDistManualListCabos').checked = dist_lig['dist_manual_checked']
-    document.getElementById('CheckBoxTipoInstalacao').checked = dist_lig['tipo_instalacao_check']
-    document.getElementById('CheckComElet').checked = dist_lig['comp_elet_check']
-    document.getElementById('DistManualListCabos').value = dist_lig['dist_manual']
-    document.getElementById('DistRotaPdms').value = dist_lig['dist_rota']
-    document.getElementById('DistTipoInstalacao').value = dist_lig['tipo_instalacao']
-    document.getElementById('DistTipoInstalacaoManual').value = dist_lig['tipo_instalacao_man']
-    document.getElementById('RotaListCabos').value = dist_lig['rota']
-    document.getElementById('DistCompElet').value = dist_lig['comp_elet']
-    document.getElementById('CompoEletManual').value = dist_lig['com_elet_manual']
-
-}
-
-function ExportLc(){
-    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-    let cols_selected = GetColsSelectedExportLc()
-    $.ajax({
-        type: "GET",
-        headers: {'X-CSRFToken': csrftoken},
-        url: "/app/eletrica/a1pro/ExportLc/",
-        dataType: 'json',
-        data: {'cols_selected': JSON.stringify(cols_selected)},
-        success: function (data) {
-            $('#modal_select_cols').modal('hide')
-            InitProgressBarLc(data['task_id'])
-        },
-        failure: function (error) {
-        },
-    });
-}
-
-
-function ExportRotasA1pro(){
-    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-    $.ajax({
-        type: "GET",
-        headers: {'X-CSRFToken': csrftoken},
-        url: "/app/eletrica/a1pro/ExportRotasA1Pro/",
-        dataType: 'json',
-        success: function (data) {
-            InitProgressBarLc(data['task_id'])
-        },
-        failure: function (error) {
-        },
-    });
-}
-
-function ExportRotasE3d(){
-    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-    $.ajax({
-        type: "GET",
-        headers: {'X-CSRFToken': csrftoken},
-        url: "/app/eletrica/a1pro/ExportRotasE3d/",
-        dataType: 'json',
-        success: function (data) {
-            InitProgressBarLc(data['task_id'])
-        },
-        failure: function (error) {
-        },
-    });
-}
-
-
-function ExportLcPdms(){
-    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-    $.ajax({
-        type: "GET",
-        headers: {'X-CSRFToken': csrftoken},
-        url: "/app/eletrica/a1pro/ExportLcPdms/",
-        dataType: 'json',
-        data: {},
-        success: function (data) {
-            InitProgressBarLc(data['task_id'])
-        },
-        failure: function (error) {
-        },
-    });
-}
-
-function InitProgressBarLc(id_task){
-    var progressUrl = `/celery-progress/${id_task}/`
-    CeleryProgressBar.initProgressBar(progressUrl, {
-      progressBarId: 'progress-bar-list-cabos',
-      progressBarMessageId: 'progress-bar-message-list-cabos',
-      onSuccess: customSucess,
-      onError: customError,
-      onProgress: customProgress,
-    })
-
-    function customSucess(progressBarElement, progressBarMessageElement, result){
-        progressBarElement.style.backgroundColor = '#76ce60';
-        progressBarMessageElement.innerHTML = 'Exportado!!'
-        window.open('/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + id_task + '/', '_self')
-    }
-
-    function customError(progressBarElement, progressBarMessageElement, excMessage){
-        progressBarElement.style.backgroundColor = '#dc4f63';
-        progressBarMessageElement.innerHTML = "Houve um erro inesperado. Entre em contato com o SEA e informe o número da tarefa: "
-        + progressUrl;
-    }
-
-    function customProgress(progressBarElement, progressBarMessageElement, progress){
-        progressBarElement.style.backgroundColor = '#68a9ef';
-        progressBarElement.style.width = progress.percent + "%";
-        var description = progress.description || "";
-        progressBarMessageElement.innerHTML = description
-    }
-}
-
-function GetColsSelectedExportLc(){
-    var checkeds = []
-    let all_checkbox = document.getElementsByName('cols_export_lc')
-    for(let i = 0; i < all_checkbox.length; i++){
-        if(all_checkbox[i].checked){
-            checkeds.push(all_checkbox[i].value)
-        }
-    }
-    return checkeds
-}
-
-function ClearColsSelectedExportLc(){
-    let all_checkbox = document.getElementsByName('cols_export_lc')
-    for(let i = 0; i < all_checkbox.length; i++){
-        all_checkbox[i].checked = false
-    }
-}
 
 function ShowModalSelectCols(){
     ClearColsSelectedExportLc()
