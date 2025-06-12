@@ -28,7 +28,7 @@ function FillDatasCarga(id_lig){
     })
 }
 
-function FillDatasCabo(id_cabo){
+function FillPC(id_cabo){
     document.getElementById("id_oculto_cabo").value = id_cabo
     $.ajax({
         type: "GET",
@@ -73,7 +73,7 @@ async function FillLigsPerTypeEqp(tipo_eqp){
 
 
 }
-function OnClickCargaListCabos(id_lig){
+function OnClickPC(id_lig){
     FillCabosListCabos(id_lig)
     FillDatasCarga(id_lig)
     
@@ -100,7 +100,7 @@ function FillSelectCabosListCabos(all_nomes){
     document.querySelectorAll("div.position-relative > *")[2].classList.add('animate__zoomIn')
     var options_select_cabos = ``
     for(let i = 0; i < all_nomes.length; i++){
-        options_select_cabos += `<option value="${all_nomes[i]['id']}" onclick="FillDatasCabo(${all_nomes[i]['id']})">${all_nomes[i]['lig']}</option>`
+        options_select_cabos += `<option value="${all_nomes[i]['id']}" onclick="FillPC(${all_nomes[i]['id']})">${all_nomes[i]['lig']}</option>`
     }
     $('#ListCabosCabosSearchSelect').html(options_select_cabos)
     setTimeout(()=>{
@@ -112,7 +112,7 @@ function FillSelectCabosListCabos(all_nomes){
 async function FillSelectLigsListCabos(list_all_ligs){
     var options_select = ``
     for(let i = 0; i < list_all_ligs.length; i++){
-        options_select += `<option value=${list_all_ligs[i]['id']} onclick="OnClickCargaListCabos(${list_all_ligs[i]['id']});"> ${list_all_ligs[i]['lig']}</option>`
+        options_select += `<option value=${list_all_ligs[i]['id']} onclick="OnClickPC(${list_all_ligs[i]['id']});"> ${list_all_ligs[i]['lig']}</option>`
     }
     $('#ListCabosCargasSearchSelect').html(options_select)
 }
@@ -165,7 +165,7 @@ function ClearListaCabos(all){
 
 }
 
-function GetDatasCabo(){
+function GetDadosPC(){
     let id_cabo = document.getElementById("id_oculto_cabo").value
     var dist_manual = document.getElementById('DistManualListCabos').value
     var dist_tipo_instalacao = document.getElementById('DistTipoInstalacaoManual').value
@@ -219,7 +219,7 @@ function GetDatasCabo(){
 
 function SendDatasCaboBack(){
     debugger;
-    var datas_cabo = GetDatasCabo()
+    var datas_cabo = GetDadosPC()
     if(typeof datas_cabo === "string"){
         return alert(datas_cabo)
     }
@@ -268,27 +268,27 @@ function ShowModalSelectCols(){
     $('#modal_select_cols').modal('show')
 }
 
-const selectOrigemListaCabos = document.getElementById("ListCabosCargasSearchSelect");
-selectOrigemListaCabos.addEventListener("keydown", (event) => {
-    let id_cabo = selectOrigemListaCabos.options[selectOrigemListaCabos.selectedIndex].value
+const selectOrigemPlanoC = document.getElementById("ListCabosCargasSearchSelect");
+selectOrigemPlanoC.addEventListener("keydown", (event) => {
+    let id_cabo = selectOrigemPlanoC.options[selectOrigemPlanoC.selectedIndex].value
     if (event.key === "ArrowUp" && id_cabo !== '') {
-        id_cabo = selectOrigemListaCabos.options[selectOrigemListaCabos.selectedIndex-1].value
-        OnClickCargaListCabos(id_cabo);
+        id_cabo = selectOrigemPlanoC.options[selectOrigemPlanoC.selectedIndex-1].value
+        OnClickPC(id_cabo);
     } else if (event.key === "ArrowDown" && id_cabo !== '') {
-        id_cabo = selectOrigemListaCabos.options[selectOrigemListaCabos.selectedIndex+1].value
-        OnClickCargaListCabos(id_cabo);
+        id_cabo = selectOrigemPlanoC.options[selectOrigemPlanoC.selectedIndex+1].value
+        OnClickPC(id_cabo);
     }
 });
 
-const selectDestinoListaCabos = document.getElementById("ListCabosCabosSearchSelect");
-selectDestinoListaCabos.addEventListener("keydown", (event) => {
-    let id_cabo = selectDestinoListaCabos.options[selectDestinoListaCabos.selectedIndex].value
+const selectDestinoPlanoC = document.getElementById("ListCabosCabosSearchSelect");
+selectDestinoPlanoC.addEventListener("keydown", (event) => {
+    let id_cabo = selectDestinoPlanoC.options[selectDestinoPlanoC.selectedIndex].value
     if (event.key === "ArrowUp" && id_cabo !== '') {
-        id_cabo = selectDestinoListaCabos.options[selectDestinoListaCabos.selectedIndex-1].value
-        FillDatasCabo(id_cabo);
+        id_cabo = selectDestinoPlanoC.options[selectDestinoPlanoC.selectedIndex-1].value
+        FillPC(id_cabo);
     } else if (event.key === "ArrowDown" && id_cabo !== '') {
-        id_cabo = selectDestinoListaCabos.options[selectDestinoListaCabos.selectedIndex+1].value
-        FillDatasCabo(id_cabo);
+        id_cabo = selectDestinoPlanoC.options[selectDestinoPlanoC.selectedIndex+1].value
+        FillPC(id_cabo);
     }
 });
 
