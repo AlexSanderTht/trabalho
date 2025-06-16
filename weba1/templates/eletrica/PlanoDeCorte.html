@@ -586,84 +586,80 @@
                         </div>
                     </div>
         <div class="tab-pane fade" id="nav-tab-plano-corte" role="tabpanel" aria-labelledby="nav-Plano-corte">
-                        <div class="modal-dialog modal-lg" role="document">
-                            <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title" id="exampleModalLabel">Bobinas Cadastradas</h5> 
-                    
-            <input hidden  id="id_oculto_cabo" value="">
-            <div class="container-fluid" data-keyboard="false">
-                <div class="row">
-                    <!------------- Botões superiores ------------->
-                    <div class="col-lg-12 d-flex flex-wrap">
-                        <!------------filtra classes geral------------------>
-                    
-                    </div><!--------------- Fim Botões superiores --------------->
+                <div class="container mt-5">
+                    <div class="card shadow p-4">
+                        <h4 class="mb-4 font-weight-bold text-primary">Bobinas Cadastradas</h4>
+                        <div class="row">
+                        <!------------- Botões superiores ------------->
+                        <div class="col-lg-12 d-flex flex-wrap">
+                            <!------------filtra classes geral------------------>
+                        
+                        </div><!--------------- Fim Botões superiores --------------->
 
-                    <!--------------- Campo de pesquisa --------------->
-                    <div class="col-lg-5">
-                        <!--------------- Campo text cargas --------------->
-                        <div class="w-10">
-                            <div id="Cargas" class="tabcontent" style="width: 220px;">
-                                <br>
-                                {% with id_select='ListCabosCargasSearch' %}
-                                {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
-                                {% endwith %}
+                        <!--------------- Campo de pesquisa --------------->
+                        <div class="col-lg-5">
+                            <!--------------- Campo text cargas --------------->
+                            <div class="w-10">
+                                <div id="Cargas" class="tabcontent" style="width: 380px;">
+                                    <br>
+                                    {% with id_select='ListCabosCargasSearch' %}
+                                    {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
+                                    {% endwith %}
+                                </div>
+                            </div><!--------------- Campo text cargas --------------->
+
+                            <div class="label_total" id="total_lista">
+                            Total: <label id="itemCountLista"></label>
                             </div>
-                        </div><!--------------- Campo text cargas --------------->
 
-                        <div class="label_total" id="total_lista">
-                        Total: <label id="itemCountLista"></label>
-                        </div>
-
-                        <div class="col-lg-12">
-                            <div id='progress-bar-list-cabos' class='progress-bar h-50'>&nbsp;</div>
-                            <div id="progress-bar-message-list-cabos"></div>
-                        </div>
-                    </div><!--------------- Fim Campo de pesquisa --------------->
-
-
-                    <!--------------- Início campo text Destino --------------->
-                    <div class="col-lg-3">
-                        <!--------------- Campo text cargas --------------->
-
-                        <div class="w-100">
-                            <div class="tabcontent" style="width: 200px;">
-                                <br>
-                                {% with id_select='ListCabosCabosSearch' %}
-                                {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
-                                {% endwith %}
+                            <div class="col-lg-12">
+                                <div id='progress-bar-list-cabos' class='progress-bar h-50'>&nbsp;</div>
+                                <div id="progress-bar-message-list-cabos"></div>
                             </div>
-                        </div><!--------------- Campo text cargas --------------->
-
-                       
-                        <!--------------- Botões inferiores Campo de pesquisa --------------->
+                        </div><!--------------- Fim Campo de pesquisa --------------->
 
 
-                        <!--------------- Fim Botões inferiores Campo de pesquisa  --------------->
+                        <!--------------- Início campo text Destino --------------->
+                        <div class="col-lg-3">
+                            <!--------------- Campo text cargas --------------->
 
-                    </div><!--------------- Fim campo text Destino --------------->
+                            <div class="w-100">
+                                <div class="tabcontent" style="width: 380px;">
+                                    <br>
+                                    {% with id_select='ListCabosCabosSearch' %}
+                                    {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
+                                    {% endwith %}
+                                </div>
+                            </div><!--------------- Campo text cargas --------------->
 
-                    <!--------------- Início formulários dropdown expansível --------------->
-                   <!--------------- Fim formulários dropdown expansível --------------->
+                        
+                            <!--------------- Botões inferiores Campo de pesquisa --------------->
 
-                    {% include "eletrica/modal_warning.html"%}
 
-                    {% with id_modal='modal_load_a1pro'%}
-                        {% include "catracas/modal_load.html"%}
-                    {% endwith %}
+                            <!--------------- Fim Botões inferiores Campo de pesquisa  --------------->
+
+                        </div><!--------------- Fim campo text Destino --------------->
+
+                        <!--------------- Início formulários dropdown expansível --------------->
+                    <!--------------- Fim formulários dropdown expansível --------------->
+
+                        {% include "eletrica/modal_warning.html"%}
+                        
+                        {% with id_modal='modal_load_a1pro'%}
+                            {% include "catracas/modal_load.html"%}
+                        {% endwith %}
+                    </div>
+
+
+                </div>
                 </div>
 
-
-               </div>
-               </div>
-
-               </div>
-               </div>
-               </div>
-               </div>
-               </div>
-               </div>
+                </div>
+                </div>
+                </div>
+                </div>
+                </div>
+                </div>
 <script src="{% static 'js/eletrica/PlanoDeCorte.js' %}"></script>
 <script src="{% static 'js/eletrica/a1pro_ctrl.js' %}"></script>
 <script type=text/javascript src="{% static 'js/eletrica/cad_carga/eqp_ctrl.js' %} "></script>
