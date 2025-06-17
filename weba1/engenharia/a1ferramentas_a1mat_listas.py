@@ -1874,6 +1874,7 @@ def compare_lst_mont(template, df, rev, tmp):
     -------
     DataFrame com as comparaï¿½ï¿½es feitas ou diretorio de um arquivo txt que estï¿½ avisando os erros
     """
+
     df_rev_ant = read_excel(template, sheet_name='Horizontal', header=9, usecols='A:P').replace({nan: None})
     if len(df_rev_ant.columns) == len(all_cols_in_df):
         df_rev_ant.columns = all_cols_in_df
@@ -1917,8 +1918,7 @@ def compare_lst_mont(template, df, rev, tmp):
             new_df = concat([new_rows, new_df], ignore_index=False)
         return new_df
     else:
-        return create_txt_file(tmp, f'REVEJA SEU TEMPLATE POIS O Nï¿½MERO DE COLUNAS Nï¿½O BATE COM O PADRï¿½O\n', 'ERRO DE TEMPLATE:\n',
-                               'error_template.txt')
+        return create_txt_file(tmp, f'REVEJA SEU TEMPLATE POIS O Nï¿½MERO DE COLUNAS Nï¿½O BATE COM O PADRï¿½O\n', 'ERRO DE TEMPLATE:\n','error_template.txt')
 
 
 def fill_excel_new_revision(df_comp, tmp):
