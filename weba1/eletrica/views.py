@@ -415,6 +415,7 @@ from django.core.files.base import ContentFile
 from comos_a1pro.export_comos import rotina_exportacao_comos
 from .view_func_celery import *
 
+
 def a1pro_list_options(requests):
     """
     Lista as opções em função do id do campo selecionado pelo usuário no front-end via AJAX pelo método GET.
@@ -1817,28 +1818,47 @@ class LigsInListCabos(View):
                                                        tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea)]
         return JsonResponse({'AllLigs': Ligs})
 
+#12
+class NomesPlanoDeCorteExibir(View):
+
+    def get(self, request):
+        area = request.COOKIES['Area']
+        os_num = request.COOKIES['OS']
+        current_rev = search_current_rev_pc(os_num, area)
+
+        os_id, area_id = search_id_area_os(os_num, area)
+        list_obj_pc_coil = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id, tb_plano_corte_rev_consolidado=current_rev, tb_plano_corte_status='CONSOLIDADO')
+        list_name_coil = [(coil.pk, coil.tb_plano_corte_bobina_name) for coil in list_obj_pc_coil]
+        for i in range(len(list_name_coil)):
+            list_name_coil[i] = {'id': list_name_coil[i][0], 'lig': list_name_coil[i][1]}
+        
+        #preciso nomear isso
+        """# dict_coil = {}
+        list_specs = []
+        for obj_coil in list_obj_pc_coil:
+            coil_name = obj_coil.tb_plano_corte_bobina_name
+            list_obj_pc_cabos = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=obj_coil)
+            for obj_cabos in list_obj_pc_cabos:
+                circuit_tag = obj_cabos.tb_plano_corte_cabos_desc
+
+                list_specs.append({'id': circuit_tag , 'lig': coil_name})"""
+        return JsonResponse({'AllLigs': list_name_coil})
+
+
 
 class DatasCargaListCabos(View):
 
     def get(self, request, id_lig):
         DatasReturn = {}
-        ObjLig = TbLigacao.objects.get(pk=id_lig)
-        ObjFunc = ObjLig.tb_lig_id_fos
-        DatasReturn['pot'] = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_kw
-        DatasReturn['tensao'] = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao
-        DatasReturn['func'] = ObjFunc.tb_fos_id_fg.tb_fg_nome
-        DatasReturn['desc'] = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_desc_pt
-        DatasReturn['tipo_partida'] = ''
-        DatasReturn['status_lig'] = ''
-        SearchStatusLig = TbStatusGeracaoCabo.objects.filter(tb_st_gc_id_lig=ObjLig)
-        if SearchStatusLig:
-            DatasReturn['status_lig'] = SearchStatusLig[first_element_queryset].tb_st_gc_desc
-        if ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo == type_equip_motor:
-            try:
-                ObjInfoMotor = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele)
-                DatasReturn['tipo_partida'] = ObjInfoMotor.tb_info_motor_id_tp.tb_tp_nome
-            except:
-                ...
+    
+        ObjPC = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina__pk=id_lig)
+       
+        DatasReturn= [(obj.pk,obj.tb_plano_corte_cabos_desc) for obj in ObjPC]
+        for i in range(len(DatasReturn)):
+            DatasReturn[i] = {'id': DatasReturn[i][0], 'lig': DatasReturn[i][1]}
+
+  
+
         return JsonResponse({'DatasCarga': DatasReturn})
 
 
@@ -1854,6 +1874,17 @@ class CabosInLigListCabos(View):
             if search_tags_lista_cabos:
                 for ObjListaCabosTags in search_tags_lista_cabos:
                     tags_cabos[ObjListaCabosTags.pk] = ObjListaCabosTags.tb_lc_tags_tag_cabo
+        return JsonResponse({'AllCabosInLig': tags_cabos})
+
+class CabosPlanoDeCorte(View):
+
+    def get(self, request, id_lig):
+        ObjLig = TbPlanoDeCorteArea.objects.get(pk=id_lig)
+        tags_cabos = {}
+        search_lista = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=ObjLig)
+        if search_lista:
+            for i in search_lista:
+                tags_cabos[i.pk] = i.tb_plano_corte_cabos_desc
         return JsonResponse({'AllCabosInLig': tags_cabos})
 
 
@@ -6342,6 +6373,7 @@ class DownloadBobinas(View):
         return response
 
 
+
 class ExportTxtIdEquip(View):
 
     def get(self, request):
@@ -6354,3 +6386,18 @@ class ExportTxtIdEquip(View):
         # create_txt_from_dict(dict_id_equip, path_to_copy, '\\lista_id_equipamentos')
         save_task_user_id(task)
         return JsonResponse({'id': task.id})
+
+
+class Exibir_PC(View):
+    def get(self, request):
+        temp = create_path()
+
+        area_str = request.COOKIES['Area']
+        os_str = request.COOKIES['OS']
+        current_rev = search_current_rev_pc(os_str, area_str)
+        excel = func_create_df_pc(os_str, area_str, current_rev)
+        
+        
+        return JsonResponse({'data': excel.to_dict(orient='records')})
+    
+

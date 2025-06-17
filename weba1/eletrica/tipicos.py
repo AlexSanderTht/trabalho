@@ -297,6 +297,7 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
                 progress = ProgressRecorder(percorre_dwg)
                 progress.set_progress(3, 4, 'Preenchendo Excel')
             info_docs = get_info_docs_lista_material(dir_templete=file_xlsx)
+
             tmp = create_excel_rev0_lst_mat(soma_quant_coda1, info_docs, tmp,  'DOGLAS', lst_files_errors=list_erros)
         else:
             for item in list_erros:
@@ -947,7 +948,6 @@ def create_excel_sheets_separated(dir_base, max_row, temp_path, info_docs, rev_m
 
         for sheet_name in map_sheet_cols:
             ...
-
 
         # criar uma lista com o nome das planilhas que não são a CAPA
         try:

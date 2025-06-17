@@ -2697,10 +2697,12 @@ def func_create_bobinas_rev_plus(dict_df_rev_current, dict_df_rev_new_verify, di
                 dict_coils = create_dict_coils_part1(df_equals, list_corte_equal, folga, folga_change_bool)
                 dict_coils = func_taper_coils(dict_coils, folga)
                 dict_coils = create_dict_coils_part2(df_equals, list_corte_dif, folga, dict_coils)
+
                 dict_coils = create_dict_coils_part3(df_new_includes, folga, dict_df_rev_current[spec_key_new].iloc[index_pc_espec].ID_CABO, dict_coils, dict_df_rev_new_verify)
             else:
                 dict_coils = {}
                 # dict_coils_verify = func_verify_cabo_exists(dict_df_rev_new_verify[spec_key_new], dict_df_rev_current)
+
                 # Cria uma nova bobina no plano de corte.
                 # Verificar se o Tag do cabo dessa nova spec está em alguma bobina.
                 ...
@@ -3213,6 +3215,7 @@ def func_taper_coils(dict_coil, folga):
         print(e)
 
 
+
 def create_dict_coils_part3(df_new_includes, folga, id_any_cabo_in_coil, dict_coil, dict_df_rev_new_verify):
     """
     Terciera etapa da criação de bobinas rev plus.
@@ -3253,6 +3256,7 @@ def create_dict_coils_part3(df_new_includes, folga, id_any_cabo_in_coil, dict_co
         print(e)
 
 
+
 def func_verify_cabo_exists(df_new_includes, dict_coil_new_rev):
     """
     Função que verifica se um dos NOVOS cabos do dataframe da nova revisão já não está em alguma bobina.
@@ -3262,6 +3266,7 @@ def func_verify_cabo_exists(df_new_includes, dict_coil_new_rev):
     try:
         for new_cabo in df_new_includes.itertuples():
             print(new_cabo)
+
         return '0'
     except Exception as e:
         print(e)
