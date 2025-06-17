@@ -2361,8 +2361,8 @@ class ListaMateriaisPeloRevit(View):
         file_template = upload(request.FILES.get('FileTemplate'))
         file_revit = upload(request.FILES.get('FileRevit'))
         dir_dwg = upload(request.FILES.getlist('FilesDWG'))
-        task = processa_dados_revit(file_revit, file_template, dir_dwg, file_capa, dados_cabecalho, debug=True)
-        #task = processa_dados_revit.delay(file_revit, file_template, dir_dwg, file_capa, dados_cabecalho)
+        # task = processa_dados_revit(file_revit, file_template, dir_dwg, file_capa, dados_cabecalho, debug=True)
+        task = processa_dados_revit.delay(file_revit, file_template, dir_dwg, file_capa, dados_cabecalho)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
