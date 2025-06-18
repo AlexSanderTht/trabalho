@@ -1649,17 +1649,16 @@ CREATE TABLE IF NOT EXISTS tb_dados_documentos_plano_de_corte(
 
 
 CREATE TABLE if NOT EXISTS tb_plano_de_corte_area(
-
     tb_plano_corte_id INT auto_increment,
     tb_plano_corte_id_area INT NOT NULL,
+    tb_plano_corte_disponibilidade ENUM('DISPONIVEL', 'INDISPONIVEL') NOT NULL,
     tb_plano_corte_bobina_name varchar(50) NOT NULL,
     tb_plano_corte_id_bobina INT NOT NULL,
-    tb_plano_corte_disponibilidade ENUM('DISPONIVEL', 'INDISPONIVEL') NOT NULL,
     tb_plano_corte_id_class_isol INT NOT NULL,
     tb_plano_corte_id_isol INT NOT NULL,
     tb_plano_corte_id_sec INT NOT NULL,
-    tb_plano_corte_comprimento FLOAT NOT NULL,
     tb_plano_corte_formacao VARCHAR(30) NOT NULL,
+    tb_plano_corte_comprimento FLOAT NOT NULL,
     tb_plano_corte_rev INT NOT NULL,
     tb_plano_corte_rev_consolidado INT NULL,
     tb_plano_corte_rev_consolidado_cliente INT NULL,
@@ -1671,13 +1670,13 @@ CREATE TABLE if NOT EXISTS tb_plano_de_corte_area(
     FOREIGN KEY(tb_plano_corte_id_sec) REFERENCES tb_secao_nominal_cabos(tb_sec_nc_id) ON DELETE CASCADE,
     FOREIGN KEY(tb_plano_corte_id_bobina) REFERENCES tb_bobinas(tb_bobinas_id) ON DELETE CASCADE,
     UNIQUE KEY(tb_plano_corte_bobina_name,
-               tb_plano_corte_id_bobina,
-               tb_plano_corte_id_class_isol,
-               tb_plano_corte_id_isol,
-               tb_plano_corte_id_sec,
-               tb_plano_corte_formacao,
-               tb_plano_corte_rev
-               )
+    				tb_plano_corte_id_bobina,
+	 				tb_plano_corte_id_class_isol,
+	  				tb_plano_corte_id_isol,
+					tb_plano_corte_id_sec,
+	                tb_plano_corte_formacao,
+					tb_plano_corte_rev,
+					tb_plano_corte_rev_consolidado)
 );
 
 CREATE TABLE IF NOT EXISTS tb_plano_de_corte_cabos (
@@ -1686,21 +1685,19 @@ CREATE TABLE IF NOT EXISTS tb_plano_de_corte_cabos (
   tb_plano_corte_cabos_desc varchar(100) NOT NULL,
   tb_plano_corte_cabos_desc_modif varchar(100) NOT NULL,
   tb_plano_corte_cabos_comp FLOAT NOT NULL,
-  tb_plano_corte_cabos_status ENUM('LIVRE', 'CONSOLIDADO') NOT NULL,
   tb_plano_corte_cabos_rev INT NOT NULL,
   tb_plano_corte_cabos_rev_consolidado INT NULL,
   tb_plano_corte_cabos_rev_consolidado_cliente INT NULL,
-  tb_plano_corte_cabos_id_tc_f INT NULL,
   tb_plano_corte_cabos_tc_f_folga INT NOT NULL,
-  tb_plano_corte_cabos_id_lig INT NULL,
+  tb_plano_corte_cabos_id_lig INT NOT NULL,
+  tb_plano_corte_cabos_status ENUM('LIVRE', 'CONSOLIDADO') NOT NULL,
   PRIMARY KEY (tb_plano_corte_cabos_id),
   FOREIGN KEY (tb_plano_corte_cabos_id_bobina) REFERENCES tb_plano_de_corte_area(tb_plano_corte_id) ON DELETE CASCADE,
-  FOREIGN KEY (tb_plano_corte_cabos_id_tc_f) REFERENCES tb_tipo_cabo_folga(tb_tc_f_id),
   UNIQUE KEY(tb_plano_corte_cabos_id_bobina,
    			 tb_plano_corte_cabos_desc,
-             tb_plano_corte_cabos_desc_modif,
-             tb_plano_corte_cabos_rev,
-             tb_plano_corte_cabos_rev_consolidado)
+				 tb_plano_corte_cabos_desc_modif,
+				 tb_plano_corte_cabos_rev,
+				 tb_plano_corte_cabos_rev_consolidado)
 );
 
 ------------------------------------------------------------------------------------------------

@@ -39,10 +39,10 @@ def gerar_plano_cortes(self, os_str, area_str, dict_request, debug=False):
 
         if maior_rev_consolidada is None:
             dict_plano_de_corte_rev0, info_record = func_create_plano_de_corte_rev0(os_str, area_str)
-            func_update_plano_de_corte(dict_plano_de_corte_rev0, area_str, os_str)
+            func_update_pc_in_db_rev0(dict_plano_de_corte_rev0, area_str, os_str)
         else:
             new_rev_coils, info_record = func_create_plano_de_corte_rev_plus(os_str, area_str, maior_rev_consolidada)
-            func_update_pc_in_db(new_rev_coils, os_str, area_str, maior_rev_consolidada)
+            func_update_pc_in_db_rev_plus(new_rev_coils, os_str, area_str, maior_rev_consolidada)
             # ALEX: GERAR TXT DE info_record
     return ''
 
@@ -2151,7 +2151,11 @@ def replace_all_special_caracteres_for_underscor(tag: str):
     :return: str() -> string com os caracteres especiais substituidos.
     """
     return '_'.join(re.split(r'[^\w]+', tag))
-
+# ----------------------------------------------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------------------------------------------
 def func_consolida_livres(request_consolida_bob_cabos):
 
     obj_os = TbOsProjeto.objects.get(tb_os_p_num=request_consolida_bob_cabos.COOKIES['OS'])
@@ -2175,58 +2179,9 @@ def func_consolida_livres(request_consolida_bob_cabos):
             cabos_livre.tb_plano_corte_cabos_status = 'CONSOLIDADO'
             cabos_livre.tb_plano_corte_cabos_rev_consolidado = maior_rev_consolidada
             cabos_livre.save()
-
         bob_livre.save()
 
 
-def func_organize_for_type_consolidado(os_str, area_str, maior_rev_consolidada):
-
-    try:
-        obj_os = TbOsProjeto.objects.get(tb_os_p_num=os_str)
-        obj_area = TbArea.objects.get(tb_area_id_os_p=obj_os, tb_area_nome=area_str)
-
-        qs_pc_area = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=obj_area,
-                                                       tb_plano_corte_rev_consolidado=maior_rev_consolidada,
-                                                       tb_plano_corte_disponibilidade='DISPONIVEL',
-                                                       tb_plano_corte_status='CONSOLIDADO')
-
-        lista_specs_bobina = []
-        lista_specs_all_bobina = []
-
-        for bobina in qs_pc_area:
-
-            lista_specs_bobina.append(bobina.tb_plano_corte_bobina_name)
-            lista_specs_bobina.append(f'{bobina.tb_plano_corte_id_class_isol.tb_list_ci_desc.replace("/1 ", "/1 ").replace(" KV", "").replace(" kV", "").replace(".", ",").replace("1,0", "1").replace("1.0", "1")} kV')
-            lista_specs_bobina.append(bobina.tb_plano_corte_id_isol.tb_isol_material)
-            lista_specs_bobina.append(bobina.tb_plano_corte_id_sec.tb_sec_nc_mm2)
-            lista_specs_bobina.append(bobina.tb_plano_corte_id_bobina.tb_bobinas_coda1)
-            lista_specs_bobina.append(bobina.tb_plano_corte_formacao)
-            lista_specs_bobina.append(func_formata_texto(bobina.tb_plano_corte_id_bobina.tb_bobinas_tipo_formacao))
-            lista_circuitos = [celula.tb_plano_corte_cabos_desc for celula in TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=bobina,
-                                                                                                                 tb_plano_corte_cabos_status='CONSOLIDADO',
-                                                                                                                 tb_plano_corte_cabos_rev_consolidado=maior_rev_consolidada)]
-            lista_specs_bobina.append(lista_circuitos)
-            lista_specs_all_bobina.append(lista_specs_bobina)
-            lista_specs_bobina = []
-
-        df_cabos = pd.DataFrame(lista_specs_all_bobina, columns=['BOBINA NOME', 'CLASSE ISOLAÇÃO', 'ISOLAÇÃO', 'SEÇÃO', 'CÓDIGO MATERIAL',  'FORMAÇÃO', 'TIPO FORMAÇÃO', 'TAG CABO'])
-
-        return df_cabos
-
-    except Exception as e:
-        print(e)
-
-def func_organize_for_type_new_rev(os_str, area_str):
-
-    list_obj_cabos_tags = func_find_equips_in_area(os_str, area_str)
-    dataframe_ordem_by_type = func_organize_for_type(list_obj_cabos_tags, os_str, area_str)
-
-    return dataframe_ordem_by_type
-
-
-# ----------------------------------------------------------------------------------------------------------------------
-#                                              FUNÇÕES REV ZERO
-# ----------------------------------------------------------------------------------------------------------------------
 def func_create_plano_de_corte_rev0(os_str, area_str):
     """
     Função que cria a revisão zero das bobinas.
@@ -2395,13 +2350,13 @@ def func_create_bobinas_rev0(list_df_cabos_specs, dict_bobinas_fab, dict_route, 
         sum_comp_cabo = 0
         num_bob += 1
         bobina_name = f'{area_str}-{num_bob:04d}'
-        dict_bob = {bobina_name: {'PROPRIEDADES': bob_prop,
-                                  'FABRICANTE': bob_fab,
-                                  'TAG_CABOS': [],
-                                  'CORTE_BOBINA': sum_comp_cabo,
-                                  'FOLGA': folga,
-                                  'ID_FOLGA': id_folga,
-                                  'ID_LIGACAO': {}}}
+        dict_bob = {bobina_name: {STRING_SPEC_COIL: bob_prop,
+                                  STRING_PC_FABRICANTE: bob_fab,
+                                  STRING_LISTA_CABOS: [],
+                                  STRING_CORTE_TOTAL: sum_comp_cabo,
+                                  STRING_FOLGA: folga,
+                                   # 'ID_FOLGA': id_folga,
+                                  INT_ID_LIGACAO: {}}}
 
         for tag_cabo_espec in df_cabos_specs.itertuples():
 
@@ -2409,21 +2364,21 @@ def func_create_bobinas_rev0(list_df_cabos_specs, dict_bobinas_fab, dict_route, 
             sum_comp_cabo += comp_route*(1 + folga_calc)
 
             if sum_comp_cabo < comp_max_bob:
-                dict_bob[bobina_name]['CORTE_BOBINA'] = sum_comp_cabo
-                dict_bob[bobina_name]['TAG_CABOS'].append({tag_cabo_espec.Index: comp_route})
-                dict_bob[bobina_name]['ID_LIGACAO'].update({tag_cabo_espec.Index: map_id_lig_tag[tag_cabo_espec.Index]})
+                dict_bob[bobina_name][STRING_CORTE_TOTAL] = sum_comp_cabo
+                dict_bob[bobina_name][STRING_LISTA_CABOS].append({tag_cabo_espec.Index: comp_route})
+                dict_bob[bobina_name][INT_ID_LIGACAO].update({tag_cabo_espec.Index: map_id_lig_tag[tag_cabo_espec.Index]})
             else:
                 dict_all_plano_de_corte.update(dict_bob)
                 num_bob += 1
                 sum_comp_cabo = comp_route*(1 + folga_calc)
                 bobina_name = f'{area_str}-{num_bob:04d}'
-                dict_bob = {bobina_name: {'PROPRIEDADES': bob_prop,
-                                          'FABRICANTE': bob_fab,
-                                          'TAG_CABOS': [{tag_cabo_espec.Index: comp_route}],
-                                          'CORTE_BOBINA': sum_comp_cabo,
-                                          'FOLGA': folga,
-                                          'ID_FOLGA': id_folga,
-                                          'ID_LIGACAO': {tag_cabo_espec.Index: map_id_lig_tag[tag_cabo_espec.Index]}}}
+                dict_bob = {bobina_name: {STRING_SPEC_COIL: bob_prop,
+                                          STRING_PC_FABRICANTE: bob_fab,
+                                          STRING_LISTA_CABOS: [{tag_cabo_espec.Index: comp_route}],
+                                          STRING_CORTE_TOTAL: sum_comp_cabo,
+                                          STRING_FOLGA: folga,
+                                           # 'ID_FOLGA': id_folga,
+                                          INT_ID_LIGACAO: {tag_cabo_espec.Index: map_id_lig_tag[tag_cabo_espec.Index]}}}
         dict_all_plano_de_corte.update(dict_bob)
 
     return dict_all_plano_de_corte, info_record
@@ -2465,7 +2420,7 @@ def func_folga_tipo_cabo(os_str, id_ligacao):
     return str_folga, id_folga
 
 
-def func_update_plano_de_corte(dict_bobinas, area_str, os_str):
+def func_update_pc_in_db_rev0(dict_bobinas, area_str, os_str):
     """
     Função que grava as informações do dicionário do plano de corte no banco de dados.
     Args:
@@ -2473,63 +2428,64 @@ def func_update_plano_de_corte(dict_bobinas, area_str, os_str):
         area_str ⇾ Código de qual área. (String)
         os_str ⇾ Código da ordem de serviço. (String)
     """
-    func_delete_livre(area_str, os_str)
-    obj_os, obj_area = search_obj_id_area_obj_os(os_str, area_str)
+    try:
+        func_delete_livre(area_str, os_str)
+        obj_os, obj_area = search_obj_id_area_obj_os(os_str, area_str)
+        for bob_num, bobina in dict_bobinas.items():
 
-    for bob_num, bobina in dict_bobinas.items():
+            obj_classe_isol = TbListClasseIsol.objects.get(tb_list_ci_desc__in=bobina[STRING_SPEC_COIL])
+            obj_isol = TbIsol.objects.get(tb_isol_material__in=bobina[STRING_SPEC_COIL])
+            obj_sec = TbSecaoNominalCabos.objects.get(tb_sec_nc_mm2=bobina[STRING_SPEC_COIL][2])
+            obj_fabricante_geral = TbFabricantesGeral.objects.get(tb_fabg_nome=bobina[STRING_PC_FABRICANTE])
+            qs_bobina = TbBobinas.objects.filter(tb_bobinas_coda1__in=bobina[STRING_SPEC_COIL],
+                                                 tb_bobinas_id_fabg=obj_fabricante_geral.pk,
+                                                 tb_bobinas_tipo_formacao__in=bobina[STRING_SPEC_COIL]).first()
 
-        obj_classe_isol = TbListClasseIsol.objects.get(tb_list_ci_desc__in=bobina['PROPRIEDADES'])
-        obj_isol = TbIsol.objects.get(tb_isol_material__in=bobina['PROPRIEDADES'])
-        obj_sec = TbSecaoNominalCabos.objects.get(tb_sec_nc_mm2=bobina['PROPRIEDADES'][2])
-        obj_fabricante_geral = TbFabricantesGeral.objects.get(tb_fabg_nome=bobina['FABRICANTE'])
-        qs_bobina = TbBobinas.objects.filter(tb_bobinas_coda1__in=bobina['PROPRIEDADES'],
-                                             tb_bobinas_id_fabg=obj_fabricante_geral.pk,
-                                             tb_bobinas_tipo_formacao__in=bobina['PROPRIEDADES']).first()
+            TbPlanoDeCorteArea(tb_plano_corte_id_area=obj_area,
+                               tb_plano_corte_bobina_name=bob_num,
+                               tb_plano_corte_id_bobina=qs_bobina,
+                               tb_plano_corte_disponibilidade='DISPONIVEL',
+                               tb_plano_corte_id_class_isol=obj_classe_isol,
+                               tb_plano_corte_id_isol=obj_isol,
+                               tb_plano_corte_id_sec=obj_sec or 0,
+                               tb_plano_corte_comprimento=bobina[STRING_CORTE_TOTAL],
+                               tb_plano_corte_formacao=bobina[STRING_SPEC_COIL][3],
+                               tb_plano_corte_rev=0,
+                               tb_plano_corte_rev_consolidado=0,
+                               tb_plano_corte_rev_consolidado_cliente=None,
+                               tb_plano_corte_status='LIVRE'
+                               ).save()
 
-        TbPlanoDeCorteArea(tb_plano_corte_id_area=obj_area,
-                           tb_plano_corte_bobina_name=bob_num,
-                           tb_plano_corte_id_bobina=qs_bobina,
-                           tb_plano_corte_disponibilidade='DISPONIVEL',
-                           tb_plano_corte_id_class_isol=obj_classe_isol,
-                           tb_plano_corte_id_isol=obj_isol,
-                           tb_plano_corte_id_sec=obj_sec or 0,
-                           tb_plano_corte_comprimento=bobina['CORTE_BOBINA'],
-                           tb_plano_corte_formacao=bobina['PROPRIEDADES'][3],
-                           tb_plano_corte_rev=0,
-                           tb_plano_corte_rev_consolidado=None,
-                           tb_plano_corte_rev_consolidado_cliente=None,
-                           tb_plano_corte_status='LIVRE'
-                           ).save()
+            qs_plano_de_corte = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=obj_area,
+                                                                  tb_plano_corte_bobina_name=bob_num,
+                                                                  tb_plano_corte_id_bobina=qs_bobina,
+                                                                  tb_plano_corte_disponibilidade='DISPONIVEL',
+                                                                  tb_plano_corte_id_class_isol=obj_classe_isol,
+                                                                  tb_plano_corte_id_isol=obj_isol,
+                                                                  tb_plano_corte_id_sec=obj_sec,
+                                                                  tb_plano_corte_formacao=bobina[STRING_SPEC_COIL][3],
+                                                                  tb_plano_corte_rev=0,
+                                                                  tb_plano_corte_rev_consolidado=0,
+                                                                  tb_plano_corte_rev_consolidado_cliente=None,
+                                                                  tb_plano_corte_status='LIVRE'
+                                                                  ).first()
 
-        qs_plano_de_corte = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=obj_area,
-                                                              tb_plano_corte_bobina_name=bob_num,
-                                                              tb_plano_corte_id_bobina=qs_bobina,
-                                                              tb_plano_corte_disponibilidade='DISPONIVEL',
-                                                              tb_plano_corte_id_class_isol=obj_classe_isol,
-                                                              tb_plano_corte_id_isol=obj_isol,
-                                                              tb_plano_corte_id_sec=obj_sec,
-                                                              tb_plano_corte_formacao=bobina['PROPRIEDADES'][3],
-                                                              tb_plano_corte_rev=0,
-                                                              tb_plano_corte_rev_consolidado=None,
-                                                              tb_plano_corte_rev_consolidado_cliente=None,
-                                                              tb_plano_corte_status='LIVRE'
-                                                              ).first()
+            for circuito_in_bobina in bobina[STRING_LISTA_CABOS]:
 
-        for circuito_in_bobina in bobina['TAG_CABOS']:
-
-            TbPlanoDeCorteCabos(tb_plano_corte_cabos_id_bobina=qs_plano_de_corte,
-                                tb_plano_corte_cabos_desc=list(circuito_in_bobina.keys())[0],
-                                tb_plano_corte_cabos_desc_modif=replace_all_special_caracteres_for_underscor(list(circuito_in_bobina.keys())[0]),
-                                tb_plano_corte_cabos_comp=list(circuito_in_bobina.values())[0],
-                                tb_plano_corte_cabos_status='LIVRE',
-                                tb_plano_corte_cabos_rev=0,
-                                tb_plano_corte_cabos_rev_consolidado=None,
-                                tb_plano_corte_cabos_rev_consolidado_cliente=None,
-                                tb_plano_corte_cabos_id_tc_f=TbTipoCaboFolga.objects.get(tb_tc_f_id=bobina['ID_FOLGA']),
-                                tb_plano_corte_cabos_tc_f_folga=bobina['FOLGA'],
-                                tb_plano_corte_cabos_id_lig=bobina['ID_LIGACAO'][list(circuito_in_bobina.keys())[0]]
-                                ).save()
-
+                TbPlanoDeCorteCabos(tb_plano_corte_cabos_id_bobina=qs_plano_de_corte,
+                                    tb_plano_corte_cabos_desc=list(circuito_in_bobina.keys())[0],
+                                    tb_plano_corte_cabos_desc_modif=replace_all_special_caracteres_for_underscor(list(circuito_in_bobina.keys())[0]),
+                                    tb_plano_corte_cabos_comp=list(circuito_in_bobina.values())[0],
+                                    tb_plano_corte_cabos_status='LIVRE',
+                                    tb_plano_corte_cabos_rev=0,
+                                    tb_plano_corte_cabos_rev_consolidado=0,
+                                    tb_plano_corte_cabos_rev_consolidado_cliente=None,
+                                    # tb_plano_corte_cabos_id_tc_f=TbTipoCaboFolga.objects.get(tb_tc_f_id=bobina['ID_FOLGA']),
+                                    tb_plano_corte_cabos_tc_f_folga=bobina[STRING_FOLGA],
+                                    tb_plano_corte_cabos_id_lig=bobina[INT_ID_LIGACAO][list(circuito_in_bobina.keys())[0]]
+                                    ).save()
+    except Exception as e:
+        print(e)
 
 def func_create_plano_de_corte_rev_plus(os_str, area_str, maior_rev_consolidada):
     """
@@ -2893,7 +2849,6 @@ def func_df_to_excel_pc(df_pc):
                 cell.alignment = Alignment(horizontal='center', vertical='center')
                 ws.cell(row=row_idx -1 , column=col_idx).border = Border(left=Side(border_style=None), right=Side(border_style=None),
                         top=Side(border_style=None), bottom=Side(border_style=None))
-    
 
             if not is_alert:
                 cell.border = borda_preta
@@ -2964,7 +2919,6 @@ def create_dict_coils_part1(df_equals, list_corte_equal, folga, folga_change_boo
         Se nao mudou a folga, basta repetir as bobinas com os seus respetivos circuitos, e depois disso, tentar inserir o
         novo em algum já existente. Se não couber, criar uma bobina na sequência.
     """
-
     specs_obj_coil = func_search_obj_spec_coil_from_id_pc(df_equals.iloc[index_pc_espec].ID_CABO)
     dict_coil_p1 = dict_coils
     if folga_change_bool:
@@ -3067,17 +3021,14 @@ def func_create_new_cod_coil(id_cabo, dict_coil):
     Returns:
         new_cod_coil ⇾ Novo código para bobina. (Str)
     """
-    try:
-        id_pc_area = TbPlanoDeCorteCabos.objects.get(tb_plano_corte_cabos_id=id_cabo).tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_area.pk
-        obj_area = TbArea.objects.get(tb_area_id=id_pc_area)
-        rev_current = search_current_rev_pc(str(obj_area.tb_area_id_os_p.tb_os_p_num), obj_area.tb_area_nome)
-        list_obj_pc_area = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=id_pc_area,
-                                                             tb_plano_corte_rev=rev_current,
-                                                             tb_plano_corte_status='CONSOLIDADO')
-        maior_code_int = max([int(cod.tb_plano_corte_bobina_name[cod.tb_plano_corte_bobina_name.find('-') + 1:]) for cod in list_obj_pc_area] + [int(tag_coil[tag_coil.find('-') + 1:]) for tag_coil in dict_coil.keys()])
-        return f'{obj_area.tb_area_nome}-{maior_code_int + 1:04d}'
-    except Exception as e:
-        print(e)
+    id_pc_area = TbPlanoDeCorteCabos.objects.get(tb_plano_corte_cabos_id=id_cabo).tb_plano_corte_cabos_id_bobina.tb_plano_corte_id_area.pk
+    obj_area = TbArea.objects.get(tb_area_id=id_pc_area)
+    rev_current = search_current_rev_pc(str(obj_area.tb_area_id_os_p.tb_os_p_num), obj_area.tb_area_nome)
+    list_obj_pc_area = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=id_pc_area,
+                                                         tb_plano_corte_rev=rev_current,
+                                                         tb_plano_corte_status='CONSOLIDADO')
+    maior_code_int = max([int(cod.tb_plano_corte_bobina_name[cod.tb_plano_corte_bobina_name.find('-') + 1:]) for cod in list_obj_pc_area] + [int(tag_coil[tag_coil.find('-') + 1:]) for tag_coil in dict_coil.keys()])
+    return f'{obj_area.tb_area_nome}-{maior_code_int + 1:04d}'
 
 
 def create_dict_coils_part2(df_equals, list_corte_dif, folga_int, dict_coil):
@@ -3197,9 +3148,6 @@ def create_dict_coils_part3(df_new_includes, folga, id_any_cabo_in_coil, dict_co
     specs_obj_coil = func_search_obj_spec_coil_from_id_pc(id_any_cabo_in_coil)
     max_size_coil, size_corte_current = func_find_size_max_coil(id_any_cabo_in_coil)
 
-    # func_verify_cabo_exists(df_new_includes, dict_df_rev_new_verify) → Está função não faz sentido ser chamada aqui,
-    # pois não existe a possibilidade de um cabo de uma nova rev estar duplicado.
-
     for new_cabo in df_new_includes.itertuples():
         for coil, infos in dict_coil.items():
             possible_new_corte_total = new_cabo.CORTE*(1 + folga/100) + infos[STRING_CORTE_TOTAL]
@@ -3219,7 +3167,6 @@ def create_dict_coils_part3(df_new_includes, folga, id_any_cabo_in_coil, dict_co
                                               STRING_CHANGES_BOBINA: None,
                                               STRING_FOLGA: folga}})
     return dict_coil
-
 
 
 def func_search_class_isol(obj_lig, clas_isol):
@@ -3340,7 +3287,8 @@ def func_search_folga_in_new_spec(any_id_lig, os_str):
         folga = obj_tipo_cabo_folga.tb_tc_f_folga
     return folga
 
-def func_update_pc_in_db(new_rev_coils, os_str, area_str, maior_rev_consolidada):
+
+def func_update_pc_in_db_rev_plus(new_rev_coils, os_str, area_str, maior_rev_consolidada):
     """
     """
     try:
@@ -3357,7 +3305,7 @@ def func_update_pc_in_db(new_rev_coils, os_str, area_str, maior_rev_consolidada)
                                tb_plano_corte_comprimento=info_coil[STRING_CORTE_TOTAL],
                                tb_plano_corte_formacao=dict_obj_coil[STRING_PC_FORMACAO],
                                tb_plano_corte_rev=maior_rev_consolidada + 1 if info_coil[STRING_CHANGES_BOBINA] is True else maior_rev_consolidada,
-                               tb_plano_corte_rev_consolidado=None,
+                               tb_plano_corte_rev_consolidado=maior_rev_consolidada + 1,
                                tb_plano_corte_rev_consolidado_cliente=None,
                                tb_plano_corte_status='LIVRE'
                                ).save()
@@ -3380,7 +3328,7 @@ def func_create_dict_coil_for_register(dict_spec_coil):
         obj_isol = TbIsol.objects.get(tb_isol_material=dict_spec_coil[STRING_PC_ISOLACAO])
         obj_class_isol = TbListClasseIsol.objects.get(tb_list_ci_desc=dict_spec_coil[STRING_PC_CLASSE_ISOLACAO])
         str_formacao = obj_bobinas.tb_bobinas_formacao
-        obj_secao = TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2=dict_spec_coil[STRING_PC_SECAO])
+        obj_secao = TbSecaoNominalCabos.objects.get(tb_sec_nc_mm2=dict_spec_coil[STRING_PC_SECAO])
         dict_obj_spec_coil = {STRING_PC_COIL_FABRICANTE: obj_bobinas,
                               STRING_PC_ISOLACAO: obj_isol,
                               STRING_PC_CLASSE_ISOLACAO: obj_class_isol,
