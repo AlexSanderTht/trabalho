@@ -20,7 +20,7 @@ from django.db.models import Q
 from collections import Counter, defaultdict
 from .utils_general import *
 
-
+#USAR AQUI DEPOIS DO ATUAL E POUCAS
 @shared_task(bind=True, name='eletrica.plano_de_cortes.gerar_plano_cortes')
 def gerar_plano_cortes(self, os_str, area_str, dict_request, debug=False):
 

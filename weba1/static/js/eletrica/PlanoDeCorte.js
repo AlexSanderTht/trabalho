@@ -43,6 +43,31 @@ function FillPC(id_cabo){
     })
 }
 
+function FillFormsDatasCabo(datas_cabo){
+    document.getElementById('TagCargaListCabos').value = datas_cabo['tag_carga']
+    document.getElementById('CubGavCargaListCabos').value = datas_cabo['gav_carga']
+    document.getElementById('TagAliListCabos').value = datas_cabo['tag_ali']
+    document.getElementById('CubGavAliListCabos').value = datas_cabo['gav_ali']
+    document.getElementById('ClassIsolListCabos').value = datas_cabo['class_isol']
+    document.getElementById('IsolListCabos').value = datas_cabo['isol']
+    document.getElementById('FormacaoListCabos').value = datas_cabo['formacao']
+    document.getElementById('SecListCabos').value = datas_cabo['secao']
+    document.getElementById('QuantCabosListCabos').value = datas_cabo['quant']
+    document.getElementById('FormacaoFTagListCabos').value = datas_cabo['form_f_tag']
+    document.getElementById('DistCalcListCabos').value = datas_cabo['dist_calc']
+    document.getElementById('DistRotaPdms').value = datas_cabo['dist_rota']
+    document.getElementById('RotaListCabos').value = datas_cabo['rota']
+    document.getElementById('bobina').value = datas_cabo['bobina']
+    document.getElementById('DistTipoInstalacao').value = datas_cabo['tipo_instalacao']
+    document.getElementById('DistTipoInstalacaoManual').value = datas_cabo['tipo_instalacao_man']
+    document.getElementById('CheckComElet').checked = datas_cabo['comp_elet_check']
+    document.getElementById('DistCompElet').value = datas_cabo['comp_elet']
+    document.getElementById('CompoEletManual').value = datas_cabo['com_elet_manual']
+    document.getElementById('DistManualListCabos').value = datas_cabo['dist_manual']
+    document.getElementById('CheckBoxDistManualListCabos').checked = datas_cabo['dist_manual_checked']
+    document.getElementById('CheckBoxTipoInstalacao').checked = datas_cabo['tipo_instalacao_check']
+}
+
 async function FillLigsPerTypeEqp(tipo_eqp){
     ClearListaCabos(false)
     edit_modal('modal_load_a1pro', 'Fazendo a pesquisa...', true)
