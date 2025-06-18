@@ -1830,7 +1830,7 @@ class NomesPlanoDeCorteExibir(View):
         list_obj_pc_coil = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id, tb_plano_corte_rev_consolidado=current_rev, tb_plano_corte_status='CONSOLIDADO')
         list_name_coil = [(coil.pk, coil.tb_plano_corte_bobina_name) for coil in list_obj_pc_coil]
         for i in range(len(list_name_coil)):
-            list_name_coil[i] = {'id': list_name_coil[i][0], 'lig': list_name_coil[i][1]}
+            list_name_coil[i] = {'id': list_name_coil[i][0], 'coil': list_name_coil[i][1]}
         
         #preciso nomear isso
         """# dict_coil = {}
@@ -1855,7 +1855,7 @@ class DatasCargaListCabos(View):
        
         DatasReturn= [(obj.pk,obj.tb_plano_corte_cabos_desc) for obj in ObjPC]
         for i in range(len(DatasReturn)):
-            DatasReturn[i] = {'id': DatasReturn[i][0], 'lig': DatasReturn[i][1]}
+            DatasReturn[i] = {'id': DatasReturn[i][0], 'coil': DatasReturn[i][1]}
 
   
 

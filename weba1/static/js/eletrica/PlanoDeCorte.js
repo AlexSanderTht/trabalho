@@ -125,7 +125,7 @@ function FillSelectCabosListCabos(all_nomes){
     document.querySelectorAll("div.position-relative > *")[2].classList.add('animate__zoomIn')
     var options_select_cabos = ``
     for(let i = 0; i < all_nomes.length; i++){
-        options_select_cabos += `<option value="${all_nomes[i]['id']}" onclick="FillPC(${all_nomes[i]['id']})">${all_nomes[i]['lig']}</option>`
+        options_select_cabos += `<option value="${all_nomes[i]['id']}" onclick="FillPC(${all_nomes[i]['id']})">${all_nomes[i]['coil']}</option>`
     }
     $('#ListCabosCabosSearchSelect').html(options_select_cabos)
     setTimeout(()=>{
@@ -137,7 +137,7 @@ function FillSelectCabosListCabos(all_nomes){
 async function FillSelectLigsListCabos(list_all_ligs){
     var options_select = ``
     for(let i = 0; i < list_all_ligs.length; i++){
-        options_select += `<option value=${list_all_ligs[i]['id']} onclick="OnClickPC(${list_all_ligs[i]['id']});"> ${list_all_ligs[i]['lig']}</option>`
+        options_select += `<option value=${list_all_ligs[i]['id']} onclick="OnClickPC(${list_all_ligs[i]['id']});"> ${list_all_ligs[i]['coil']}</option>`
     }
     $('#ListCabosCargasSearchSelect').html(options_select)
 }
