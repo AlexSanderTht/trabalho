@@ -669,118 +669,173 @@
 <script type=text/javascript src="{% static 'js/eletrica/PlanoDeCorte.js' %} "></script>
 <script type=text/javascript src="{% static 'js/eletrica/DefinesA1Pro.js' %} "></script>
 <script>
-    function SendDadosDoc(){
 
 
+    function ConsolidarPlanoDeCorte(){
+        debugger;
+        const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+        $.ajax({
+            type: "POST",
+            url: "/app/eletrica/a1pro/ConsolidarLivres/",
+            headers:{'X-CSRFToken': csrf},
+            dataType: "json",
 
+        });
     }
 
-    document.addEventListener("DOMContentLoaded", function() {
-        const csrf = document.getElementsByName("csrfmiddlewaretoken")
-        $.ajax({
-            url: "/app/eletrica/a1pro/LastRev/", // Caminho do Ajax
-            type: "GET", // http method
-            headers: {'X-CSRFToken': csrf[0].value},
-            success: function (data) {
-                document.getElementById('show_rev').innerHTML = data["rev"]
-            }
-        });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // Cria paginação nas TAG's' dos cabos e Drag and Drop
+    paginationTagsListCabos()
+    createDragAndDrop()
+
+    $(document).ready(function (){
+        $('#TableBobinas').DataTable({
+            "sDom": "<'row'<'col-sm-12 col-md-6'f><'col-sm-12 col-md-6 d-flex justify-content-end form-inline pb-2'l>>" +
+                        "<'row'<'col-sm-12 col-md-12 col-lg-12'tr>>" +
+                        "<'row mt-3'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+            "scrollCollapse": true,
+            "scrollY": "475px",
+            // "scrollX": true,
+            "paging": false,
+            "bFilter": true,
+            "info": false,
+            "language": {
+                "emptyTable": "Nenhuma Bobina encontrada",
+                "search": "Pesquisar",
+            },
+        })
+        $('.dataTables_scrollHeadInner')[0].style.width = '100%';
+        $('.dataTables_scrollHeadInner table')[0].style.width = '100%';
+        document.getElementById('TableBobinas_filter').parentElement.classList.add('d-flex')
+        document.getElementById('TableBobinas_filter').parentElement.classList.add('justify-content-start')
     })
 
-
-    function ModalImportarRotas() {
-        $('#modal_import_rotas').modal('show')
+    function downloadPlanCorte() {
+        $('#modalDownloadPlan').modal('show');
+        setTimeout(()=>{
+            $('#modalDownloadPlan').modal('hide')
+        }, 5000)
     }
-    let a;
-    function consolidacao() {
-        swal({
-            title: "Tem certeza de que deseja consolidar?",
-            type: "warning",
-            dangerMode: true,
-            buttons: {
-              cancel: "Cancelar",
-              confirm: "Consolidar"
-            },
-            }).then((willConfirm) => {
-            if (willConfirm) {
-                const csrf = document.getElementsByName("csrfmiddlewaretoken")
-                $.ajax({
-                    url: "/app/eletrica/a1pro/ConsolidaListaCabos/", // Caminho do Ajax
-                    type: "POST", // http method
-                    headers: {'X-CSRFToken': csrf[0].value},
-                    beforeSend: function () {
-                        document.getElementById("progress-box-consolida").hidden = false;
-                    },
-                    success: function (data) {
-                        var progressUrl = `/celery-progress/${data["task_id"]}/`
-                        CeleryProgressBarEletricaXD.initProgressBar(progressUrl, {
-                            progressBarId: 'progress-bar-consolida-lc',
-                            progressBarMessageId: 'progress-bar-message-consolida-lc',
-                            onSuccess: customSucess,
-                            onError: customError,
-                            onProgress: onProgressCustom
-                        })
 
-                        function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
-                            // console.log(progress)
-                            progressBarElement.style.backgroundColor = '#68a9ef';
-                            progressBarMessageElement.innerHTML = progress.description || "";
-                            progressBarElement.style.width = progress.percent + "%";
-                        }
 
-                        function customSucess(progressBarElement, progressBarMessageElement, result) {
-                            progressBarMessageElement.innerHTML = "Sucesso";
-                            progressBarElement.style.backgroundColor = '#76ce60';
-                            console.log(result.includes("C:\\A1Fer"))
-                            a = result;
-                            if (result.includes("C:\\A1Fer")){
+    function toggleCardCableExclude() {
+        var card_list = document.getElementById('card_list_usage');
+        var card_lixeira = document.getElementById('card_list_lixeira');
+        var btn_lixeira = document.getElementById('btn_exclude_plan');
 
-                                setTimeout(() => {
-                                    swal({
-                                        text: "Houve um problema com a consolidação de cabos (Há cabos duplicado)!",
-                                        icon: "error",
-                                        button: false,
-                                        timer: 3000
-                                    })
+        if (card_lixeira.hidden) {
+            card_lixeira.classList.add('animate__flipInY');
+            card_lixeira.hidden = false;
+            card_list.hidden = true;
+            btn_lixeira.classList.remove("btn-danger");
+            btn_lixeira.classList.add("btn-secondary");
+            btn_lixeira.innerHTML = '<i class="fa-solid fa-arrow-left pr-2"></i>Voltar';
+        } else {
+            card_list.classList.add('animate__flipInY');
+            card_lixeira.hidden = true;
+            card_list.hidden = false;
+            btn_lixeira.classList.remove("btn-secondary");
+            btn_lixeira.classList.add("btn-danger");
+            btn_lixeira.innerHTML = '<i class="fa-solid fa-circle-xmark pr-2"></i>Cabos excluídos';
+        }
+    }
 
-                                }, 2000)
-                                window.open('/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["task_id"] + '/', '_self')
-                            }else{
-                                                            // Pausa o cronômetro
-                                setTimeout(() => {
-                                    swal({
-                                        text: "Revisão criada conforme solicitação!",
-                                        icon: "success",
-                                        button: false,
-                                        timer: 3000
-                                    })
+    // --------------------- Função para aplicar e verificar eventos drag & drop ---------------------//
+    function createDragAndDrop() {
+        var node_list_bobina = document.querySelectorAll('[data-sortable-field="cabos"]')
+        var list_id_bobina = Array.from(node_list_bobina).map(element => element.id);
 
-                                }, 2000)
+        var options = {
+            group: 'kanban',
+            animation: 150,
+            onEnd: function (event) {
+                var droppedElement = event.item; // Elemento que foi solto
+                var parentElement = event.to; // Elemento pai onde foi solto
+                node_list_bobina = document.querySelectorAll('[data-sortable-field="cabos"]')
+                list_id_bobina = Array.from(node_list_bobina).map(element => element.id);
 
+                if (list_id_bobina.includes(parentElement.id)) {
+                    const parentSupremeElement = parentElement.parentElement.parentElement
+                    const searchElement = parentSupremeElement.querySelector('[data-coil-comp="comp"]')
+                    const configCoilCable = parentSupremeElement.dataset.configCable
+                    const configElementCable = droppedElement.children[0].dataset.configCable
+                    const searchDroppedElelment = droppedElement.querySelector('[data-sortable-cable="cabo"]')
+                    var ctrl = 0
+
+                    if (searchElement) {
+                        var maxCompBobina = parseFloat(searchElement.title)
+                        var currentCompBobina = parseFloat(searchElement.innerText.split('Comp.(m): ')[1])
+                        var total = parseFloat(searchDroppedElelment.title) + currentCompBobina
+
+                        if (total > maxCompBobina || configCoilCable !== configElementCable) {
+                            // Não permite o drop
+                            ctrl = 1
+                            if (configCoilCable !== configElementCable) {
+                                // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                                swalAlert(false, 'Configuração de bobina incopatível com o cabo!', 'info', false);
+                            } else {
+                                // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                                swalAlert(false, 'Limite da bobina atingido!', 'error', false);
                             }
-                            progressBarElement.style.backgroundColor = '#68a9ef';
-                            progressBarMessageElement.innerHTML = "Aguardando Inicialização da tarefa..."
-                            progressBarElement.style.width = '0%'
-                            document.getElementById("progress-box-consolida").hidden = true
 
-                            // window.open('/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + id_task + '/', '_self')
-
-                        }
-
-                        function customError(progressBarElement, progressBarMessageElement, excMessage) {
-                            progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + excMessage;
-                            progressBarElement.style.backgroundColor = '#dc4f63';
-                            setTimeout(() => {
-                                document.getElementById("progress-box-consolida").hidden = true
-                            }, 2000)
+                            // Reverta o elemento para a posição original
+                            event.from.insertBefore(droppedElement, event.from.children[event.oldIndex]);
                         }
                     }
-                })
-            }
-        })
+
+                    // const nodeListCabos = document.querySelectorAll('#bobinas_plan_corte [data-header-coil="header"]')
+                    //
+                    // for (let i = 0; i < nodeListCabos.length; i++) {
+                    //     let updateTotalBobina = 0;
+                    //     const smallElement = nodeListCabos[i].querySelectorAll('[data-coil-comp="comp"]');
+                    //     const subSmallElement = nodeListCabos[i].querySelectorAll('[data-sortable-cable="cabo"]');
+                    //
+                    //     if (subSmallElement.length !== 0 && ctrl === 0) {
+                    //         for (let i = 0; i < subSmallElement.length; i++) {
+                    //             const compSubSmall = parseFloat(subSmallElement[i].title)
+                    //             updateTotalBobina += compSubSmall; // Converte e adiciona à soma
+                    //         }
+                    //         smallElement[0].innerHTML = 'Comp.(m): '+ updateTotalBobina.toFixed(1).replace('.', ',');
+                    //     } else if (subSmallElement.length === 0 ) {
+                    //         smallElement[0].innerHTML = 'Comp.(m): 0,0'
+                    //     }
+                    // }
+                }
+            },
+        };
+
+        // Configurar o Sortable para o elemento pai principal
+        for (let i = 0; i < list_id_bobina.length; i++){
+            const sortableElement = document.getElementById(list_id_bobina[i]);
+            new Sortable(sortableElement, options);
+        }
+
     }
 
-    let CeleryProgressBarEletricaXD = (function () {
+    // --------------------- Classe para receber respostas do celery ---------------------//
+    let CeleryProgressBarPlanCorte = (function () {
     function onSuccessDefault(progressBarElement, progressBarMessageElement, result) {
         progressBarElement.style.backgroundColor = '#76ce60';
         progressBarMessageElement.innerHTML = "Success!";
@@ -844,11 +899,744 @@
         onProgressDefault: onProgressDefault,
         initProgressBar: updateProgress,  // just for api cleanliness
     };
-
 })();
 
+    function novaBobina(pk) {
+        var container = document.getElementById('bobinas_plan_corte');
+        var table_ids = document.querySelectorAll('#modalNewConfigCoil table #table_bobina_id_'+pk)[0].children
+        var bobinasElements = document.querySelectorAll('#bobinas_plan_corte [data-coil-name="coils"]');
+        var lastElementID = document.querySelectorAll('#bobinas_plan_corte [data-header-coil="header"]:last-child')[0].id
+        var match = lastElementID.match(/_(\d+)$/);
+        var dictNewTable = {'tb_bobinas_id': pk};
+        var newString
+        var newNumber
 
-    function validateAndSendDadosDoc() {
+        if (match) {
+            var limitBobina = '';
+            var configBobina = '';
+            var currentNumber = parseInt(match[1]);
+            newNumber = currentNumber + 1;
+            newString = lastElementID.replace(/_\d+$/, `_${newNumber}`);
+
+            for (let i = 0; i < bobinasElements.length; i++){
+                var nameBobina = bobinasElements[i].outerText.split(' ')[1].split('-')[0]
+                var numberBobina = bobinasElements[i].outerText.split(' ')[1].split('-')[1]
+                var nameFullBobina = nameBobina + '-' + (parseInt(numberBobina, 10) + 1).toString().padStart(3, '0');
+            }
+
+            // Adicionar o id das caracteristicas a string configBobina
+            configBobina += '|'+ table_ids[1].dataset.coilTable;
+            configBobina += '|'+ table_ids[0].dataset.coilTable;
+            configBobina += '|'+ table_ids[4].dataset.coilTable;
+            configBobina += '|'+ table_ids[2].dataset.coilTable + '|';
+            limitBobina = table_ids[6].dataset.coilTable
+            var data_class_isol = table_ids[1].outerText;
+            var data_isol = table_ids[0].outerText;
+            var data_form = table_ids[2].outerText;
+            var data_sec = table_ids[4].outerText;
+
+            var card_html = `<div class="card mb-1 w-100 animate__animated" data-config-cable="${configBobina}" data-dict-new-coil='${JSON.stringify(dictNewTable)}' data-header-coil="header" id="${newString}">
+                <div class="card-header border rounded mb-0 p-1 alert alert-primary">
+                    <h5 class="mb-0">
+                        <a class="btn btn-link w-100 d-flex justify-content-between align-items-center"
+                           data-toggle="collapse" data-target="#collapse_bobina_${newNumber}" aria-expanded="true"
+                           aria-controls="collapse_bobina_${newNumber}">
+                            <i class="fa-solid fa-ring text-secondary pr-2"
+                            data-toggle="tooltip" data-html="true"
+                            title="Class. Isol.: ${data_class_isol} <br>
+                            Isolação: ${data_isol} <br>
+                            Formação: ${data_form} <br>
+                            Seção: ${data_sec} <br>
+                            Comprimento: ${limitBobina} m"></i>
+                            <span data-coil-name="coils">BOBINA: ${nameFullBobina}</span>
+                            <small data-coil-comp="comp" title="${limitBobina}" class="form-text text-muted ml-auto mt-0 pr-2">Comp.(m): 0,0</small>
+                            <button type="button" data-toggle="tooltip" data-placement="top"
+                                    title="Clique para deletar a bobina." onclick="removerElementoSelected('bobinas_plan_corte','${newString}')">
+                                <i class="fa-regular fa-circle-xmark fa-lg text-danger"></i>
+                            </button>
+                        </a>
+                    </h5>
+                </div>
+                <div id="collapse_bobina_${newNumber}" title="${nameFullBobina}" class="collapse bg-light"
+                     aria-labelledby="collapse_bobina_${newNumber}" data-parent="#bobinas_plan_corte">
+                    <div class="card-body pt-1 pr-1" data-sortable-field="cabos" id="tree_bobinas_${newNumber}"></div>
+                </div>
+            </div>`
+
+            $('i.fa-solid .fa-ring .text-secondary')
+
+            // Insere o novo HTML após o último elemento filho do container
+            container.insertAdjacentHTML('beforeend', card_html);
+
+            // Inicializa o tooltip para o elemento inserido
+            $('#'+ newString + ' i').tooltip();
+
+            // Busca novamente os ids para criar Drag and Drop
+            createDragAndDrop()
+
+            // Fecha modal de inserção
+            $('#modalNewConfigCoil').modal('hide')
+        } else {
+            // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+            swalAlert(false, 'O ID da bobina não segue o padrão esperado.', 'error', false);
+        }
+    }
+
+    function deleteElementOfPlan(item, tag, pk_bobina, pk_cabo) {
+        var text_swal = item === 'unique' ?
+            `<p>Deseja realmente <b>excluir</b> este <b>cabo (${tag})</b>?</p>` :
+            `<p>Deseja realmente <b>excluir</b> esta <b>bobina (${tag})</b> e todos os cabos dimensionados?</p>`;
+
+        swal({
+            icon: 'warning',
+            buttons: {
+                confirm: {
+                    text: "Sim",
+                    value: "Sim",
+                    className: "swal-button swal-button--confirm bg-danger"
+                },
+                cancel: "Não",
+            },
+            content: {
+                element: "span",
+                attributes: {
+                    innerHTML: text_swal,
+                },
+            },
+        }).then((value) => {
+            if (value === 'Sim') {
+                ajaxDeleteElementOfPlan(item, tag, pk_bobina, pk_cabo)
+            }
+        });
+    }
+
+    function ajaxUpdatePlanConsolidado(action) {
+        $.ajax({
+            url: "/app/eletrica/a1pro/PlanoDeCorte/Render/UpdatePlanoDeCorte/", // Caminho do Ajax
+            type: "GET", // http method
+            dataType: "json",
+            data: {'action': action},
+            beforeSend: function(){
+                document.getElementById("progress-box-plan-corte").hidden = false;
+            },
+            success: function (data) {
+                var progressUrl = `/celery-progress/${data["task_id"]}/`
+                CeleryProgressBarPlanCorte.initProgressBar(progressUrl, {
+                    progressBarId: 'progress-bar-plan-corte',
+                    progressBarMessageId: 'progress-bar-message-plan-corte',
+                    onSuccess: customSucess,
+                    onError: customError,
+                    onProgress: onProgressCustom
+                })
+
+                function customSucess(progressBarElement, progressBarMessageElement, result) {
+                    progressBarMessageElement.innerHTML = "Sucesso";
+                    progressBarElement.style.backgroundColor = '#76ce60';
+
+                    if (action === 'consolidar') {
+                        // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                        swalAlert(false, 'Plano consolidado com sucesso', 'success', false);
+                    } else {
+                        // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                        swalAlert(false, 'Plano restaurado com sucesso', 'success', false);
+                    }
+
+                    // Recarrega a página após 3 segundos
+                    setTimeout(() => {
+                        window.location.reload(true);
+                    }, 3000);
+                }
+
+                function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
+                    progressBarElement.style.backgroundColor = '#68a9ef';
+                    progressBarMessageElement.innerHTML = progress.description || "";
+                    progressBarElement.style.width = progress.percent + "%";
+                }
+
+                function customError(progressBarElement, progressBarMessageElement, excMessage) {
+                    let chave = Object.keys(excMessage)[0];
+                    let valor = excMessage[chave];
+                    progressBarMessageElement.innerHTML = "Houve um erro inesperado!";
+                    progressBarElement.style.backgroundColor = '#dc4f63';
+
+                    // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                    swalAlert(false, valor, chave, false);
+                }
+            },
+            failure: function () {
+                swalAlert(false, 'Algo deu errado ao atualizar o plano' +
+                    '! verifique e tente novamente.', 'error', false);
+            }
+        })
+    }
+
+
+    function ajaxDeleteElementOfPlan(item, tag, pk_bobina, pk_cabo) {
+        const csrf = document.getElementsByName("csrfmiddlewaretoken")
+        var dict_update = {'item': item, 'tag_cabo': tag,
+            'id_bobina': pk_bobina, 'id_cabo': pk_cabo}
+        $.ajax({
+            url: "/app/eletrica/a1pro/PlanoDeCorte/Render/UpdatePlanoDeCorte/", // Caminho do Ajax
+            type: "POST", // http method
+            headers:{'X-CSRFToken':csrf[0].value},
+            dataType: "json",
+            data: {'dict': JSON.stringify(dict_update)}, // Envia form pela solicitação do POST
+            success: function (data) {
+                let chave = Object.keys(data);
+
+                if (chave.includes('success')) {
+                    // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                    swalAlert(false, data['success'], 'success', false);
+                    $('div.swal-text').addClass('list-tags-cabo-container')
+
+                    // Verifica o tipo de exclusão e Remove o elemento do front
+                    if(dict_update['item'] === 'all') {
+                        removerElementoSelected('bobinas_plan_corte', 'card_bobina_register_id_'+ pk_bobina)
+                        createHTMLStatusConsolidado(data['status'])
+                    } else {
+                        removerElementoSelected('card_bobina_register_id_'+ pk_bobina, 'card_cable_register_' + pk_cabo)
+                        createHTMLStatusConsolidado(data['status'])
+                    }
+
+                    setTimeout(() => {
+                        swal.close()
+
+                        // Atualiza o comprimento das bobinas
+                        // const nodeListCabos = document.querySelectorAll('#bobinas_plan_corte [data-header-coil="header"]')
+                        //
+                        // for (let i = 0; i < nodeListCabos.length; i++) {
+                        //     let updateTotalBobina = 0;
+                        //     const smallElement = nodeListCabos[i].querySelectorAll('[data-coil-comp="comp"]');
+                        //     const subSmallElement = nodeListCabos[i].querySelectorAll('[data-sortable-cable="cabo"]');
+                        //
+                        //     if (subSmallElement.length !== 0) {
+                        //         for (let i = 0; i < subSmallElement.length; i++) {
+                        //             const compSubSmall = parseFloat(subSmallElement[i].title)
+                        //             updateTotalBobina += compSubSmall; // Converte e adiciona à soma
+                        //         }
+                        //         smallElement[0].innerHTML = 'Comp.(m): '+ updateTotalBobina.toFixed(1).replace('.', ',');
+                        //     } else if (subSmallElement.length === 0 ) {
+                        //         smallElement[0].innerHTML = 'Comp.(m): 0,0'
+                        //     }
+                        // }
+                    }, 3000);
+                } else {
+                    // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                    swalAlert(false, data['error'], 'error', false);
+                    $('div.swal-text').addClass('list-tags-cabo-container')
+                }
+            },
+            failure: function () {
+                // Argumentos possíveis (tipo, mesagem, timeout(milisegundos))
+                messageNotification('error','Algo deu errado! verifique e tente novamente.')
+            }
+        })
+    }
+
+    function createHTMLStatusConsolidado(status) {
+        let container = document.getElementById('last_status_plan');
+        let button_restore = document.getElementById('restaurar_status_livre');
+        let html_status = ''
+        container.innerHTML = '';
+
+        if (status.includes('CONSOLIDADO')) {
+            html_status = `<span type="button" class="text-secondary border border-secondary rounded-pill font_size_0_8 py-0 px-2">
+                              ${status}
+                           </span>`
+            button_restore.hidden = true;
+        } else {
+            html_status = `<span type="button" class="text-success border border-success rounded-pill font_size_0_8 py-0 px-2">
+                                ${status}
+                           </span>`
+            button_restore.hidden = false;
+
+        }
+        container.innerHTML = html_status
+    }
+
+
+    function readCoilsAndCables() {
+        var node_list_bobina = document.querySelectorAll('[data-sortable-field="cabos"]')
+        var list_id_bobina = Array.from(node_list_bobina).map(element => element.id);
+        var list_coils_update = []
+        var dict_coils_update = {}
+
+        for (let i = 0; i < list_id_bobina.length; i++) {
+            if (list_id_bobina[i] !== 'accordion') {
+                const smallElement = document.getElementById(list_id_bobina[i]).querySelectorAll('[data-sortable-cable="cabo"]');
+                const bobinaElement = document.getElementById(list_id_bobina[i]).parentElement.parentElement;
+                const idBobinaElement = bobinaElement.id.split('_');
+
+                for (let i = 0; i < smallElement.length; i++) {
+                    dict_coils_update = {'bobina_name': bobinaElement.querySelectorAll('[data-coil-name="coils"]')[0].innerText,
+                                        'id_bobina_plan': idBobinaElement[idBobinaElement.length-1],
+                                        'info_cabo': smallElement[i].parentElement.parentElement.parentElement.parentElement.id.split('card_cable_register_')[1],
+                                        'tag_cabo': smallElement[i].parentElement.querySelectorAll('[data-name-cable-coil="name"]')[0].innerText,
+                                        'comp_cabo': smallElement[i].title}
+                    list_coils_update.push(dict_coils_update)
+                }
+            }
+        }
+        return list_coils_update
+    }
+
+    // ---------------------Função para remover Usuários ja Cadastradastrados na ferramenta selecionada---------------------//
+    function removerElementoSelected(father, element) {
+        var removeElement = $('#'+ father).find('#' + element)
+        removeElement[0].classList.add('animate__fadeOut');
+        removeElement[0].addEventListener('animationend', function () {
+            removeElement.remove()
+        });
+    }
+
+    // --------------------- Função para collapsar informações ---------------------//
+    function toggleClassExpandCollapse(id) {
+        const icon_expand = document.querySelector('#'+ id +' button i');
+        const collapseElement = $('#' + id + ' .collapse');
+
+        if (collapseElement.hasClass('show')) {
+            // Elemento está visíve
+            collapseElement.removeClass('show');
+            collapseElement.addClass('hide');
+            icon_expand.classList.remove("fa-arrow-up-long");
+            icon_expand.classList.add("fa-arrows-up-down");
+        } else {
+            // Elemento está oculto
+            icon_expand.classList.remove("fa-arrows-up-down");
+            icon_expand.classList.add("fa-arrow-up-long");
+            collapseElement.removeClass('hide');
+            collapseElement.addClass('show');
+        }
+    }
+
+    // --------------------- Função para exibir/esconder TAG's ---------------------//
+    function showItensTagCabo(search, id){
+        var allNames = document.querySelectorAll("#"+ id +" .collapse");
+
+        for (let i = 0; i < allNames.length; i++) {
+            let projet_name = allNames[i].title.toUpperCase();
+            let shouldShow = projet_name.includes(search.toUpperCase());
+            allNames[i].hidden = !shouldShow;
+            allNames[i].parentElement.hidden = !shouldShow;
+        }
+    }
+
+    // --------------------- Aplica paginação as TAG's ---------------------//
+    function paginationTagsListCabos() {
+        let lista_tags = {{ ListaDeTags | safe }}
+        if (lista_tags.length !== 0) {
+            $('#pagination-tags-cabos-container').pagination({
+                dataSource: lista_tags, // Substitua por sua fonte de dados real
+                pageSize: 10, // Quantidade de cards exibidos por página
+                autoHidePrevious: true,
+                autoHideNext: true,
+                showSizeChanger: true,
+                callback: function (data, pagination) {
+                    var container = $('#accordion');
+
+                    // Limpa o campo dos cartões primeiramente
+                    container.empty();
+
+                    // Preenche todos os cartões
+                    let html = templateCardsTagCabo(data);
+                    container.html(html);
+                },
+                afterRender: function () {
+                    $('#container-list-tag-blocos li.paginationjs-prev').find('a').addClass('px-2  font_size_0_8 bg-transparent');
+                    $('#container-list-tag-blocos li.paginationjs-page').find('a').addClass(' font_size_0_8 bg-transparent');
+                    $('#container-list-tag-blocos li.paginationjs-next').find('a').addClass('px-2  font_size_0_8 bg-transparent');
+                    $('#container-list-tag-blocos div.paginationjs').addClass('d-flex justify-content-between my-2');
+                    $('#container-list-tag-blocos div.paginationjs-size-changer').addClass('ml-auto');
+                    $('#container-list-tag-blocos div.paginationjs').find('ul').addClass('pagination pagination-sm justify-content-start');
+                }
+            });
+        }
+    }
+
+    // --------------------- Função para atualizar a página ---------------------//
+    function templateCardsTagCabo(data) {
+        // Cria template HTML
+        let template_html = '';
+
+        // Percorre cada array do objeto
+        data.forEach(function (row) {
+            var cardHTML = `
+                <div class="card mb-1 task">
+                    <div class="card-header p-1" data-config-cable="${row.config_bobina}">
+                        <h5 class="mb-0" >
+                            <a class="btn btn-link w-100 text-left font_size_0_8 d-flex justify-content-between align-items-center" data-toggle="collapse" data-target="#collapse_tag_${row.tb_lc_tags_id}" aria-expanded="true" aria-controls="collapse_tag_${row.tb_lc_tags_id}">
+                                <i class="fa-solid fa-code-branch text-primary pr-2"></i>
+                                <span data-name-cable-coil="name">${row.tb_lc_tags_tag_cabo}</span>
+                                <small data-sortable-cable="cabo" class="form-text text-muted ml-auto mt-0 pr-2" title="${row.distance}">Comp.(m): ${row.distance}</small>
+                            </a>
+                        </h5>
+                    </div>
+                    <div id="collapse_tag_${row.tb_lc_tags_id}" title="${row.tb_lc_tags_tag_cabo}" class="collapse" aria-labelledby="heading_${row.tb_lc_tags_id}" data-parent="#accordion">
+                        <div class="card-body font_size_0_8 d-flex justify-content-center text-center py-2">`
+
+            var tb_lc_tags_class_isol = row.tb_lc_tags_class_isol !== null ? row.tb_lc_tags_class_isol : '';
+            var tb_lc_tags_isol = row.tb_lc_tags_isol !== null ? row.tb_lc_tags_isol : '';
+            var tb_lc_tags_form_cabo = row.tb_lc_tags_form_cabo !== null ? row.tb_lc_tags_form_cabo : '';
+            var tb_lc_tags_sec_calc = row.tb_lc_tags_sec_calc !== null ? row.tb_lc_tags_sec_calc : '';
+
+            cardHTML += `
+                            <div class="py-2 border-right pr-3">
+                                <div class="d-flex flex-column">
+                                    <i class="fa-solid fa-circle-half-stroke text-secondary"></i>
+                                    <span>Class. Isol.</span>
+                                    <span class="text-secondary">${tb_lc_tags_class_isol}</span>
+                                </div>
+                            </div>
+
+                            <div class="py-2 border-right px-3">
+                                <div class="d-flex flex-column">
+                                    <i class="fa-solid fa-cubes text-danger"></i>
+                                    <span>Isolação</span><br>
+                                    <span class="text-secondary">${tb_lc_tags_isol}</span>
+                                </div>
+                            </div>
+
+                            <div class="py-2 border-right px-3">
+                                <div class="d-flex flex-column">
+                                    <i class="fa-solid fa-arrow-up-right-dots text-info"></i>
+                                    <span>Formação</span><br>
+                                    <span class="text-secondary">${tb_lc_tags_form_cabo}</span>
+                                </div>
+                            </div>
+
+                            <div class="py-2 pl-3">
+                                <div class="d-flex flex-column">
+                                    <i class="fa-solid fa-arrows-up-down text-primary"></i>
+                                    <span>Seção</span><br>
+                                    <span class="text-secondary">${tb_lc_tags_sec_calc}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            `;
+
+            // Adiciona o elemento ao HTML
+            template_html += cardHTML;
+        });
+
+        return template_html;
+    }
+
+    function restaurarAtualizacoes() {
+        swal({
+            icon: 'info',
+            buttons: {
+                confirm: {
+                    text: "Sim",
+                    value: "Sim",
+                    className: "swal-button swal-button--confirm bg-danger"
+                },
+                cancel: "Não",
+            },
+            content: {
+                element: "span",
+                attributes: {
+                    innerHTML: '<b>Deseja realmente retornar para última revisão consolidada?</b>',
+                },
+            },
+        }).then((value) => {
+            if (value === 'Sim') {
+                ajaxUpdatePlanConsolidado('restaurar')
+            }
+        });
+    }
+
+    function consolidarAtualizacoes() {
+        swal({
+            icon: 'info',
+            buttons: {
+                confirm: {
+                    text: "Sim",
+                    value: "Sim",
+                    className: "swal-button swal-button--confirm bg-danger"
+                },
+                cancel: "Não",
+            },
+            content: {
+                element: "span",
+                attributes: {
+                    innerHTML: '<b>Deseja realmente consolidar a revisão?</b>',
+                },
+            },
+        }).then((value) => {
+            if (value === 'Sim') {
+                ajaxUpdatePlanConsolidado('consolidar')
+            }
+        });
+    }
+
+    // --------------------- Função envia os dados para função de cadastro no backend ---------------------//
+    function SendValuesToRegistration(action) {
+        debugger;
+        const csrf = document.getElementsByName("csrfmiddlewaretoken")
+        var text_swal = action !== 'update' ? `Deseja gerar o plano de corte?` +
+            '<br> ao confirmar a <b>revisão 0</b> será <b>emitida</b>!' : `Deseja realmente <b>atualizar</b> o plano de corte?!`;
+        var dict_update = '';
+        if (action === 'update') {
+            dict_update = readCoilsAndCables()
+            swal({
+                icon: 'info',
+                buttons: {
+                    confirm: {
+                        text: "Sim",
+                        value: "Sim",
+                        className: "swal-button swal-button--confirm bg-danger"
+                    },
+                    cancel: "Não",
+                },
+                content: {
+                    element: "span",
+                    attributes: {
+                        innerHTML: text_swal,
+                    },
+                },
+            }).then((value) => {
+                if (value === 'Sim') {
+                    $.ajax({
+                        url: "/app/eletrica/a1pro/PlanoDeCorte/Render/", // Caminho do Ajax
+                        type: "POST", // http method
+                        headers:{'X-CSRFToken':csrf[0].value},
+                        dataType: "json",
+                        data: {'dict': JSON.stringify(dict_update)}, // Envia form pela solicitação do POST
+                        beforeSend: function(){
+                            document.getElementById("progress-box-plan-corte").hidden = false;
+                        },
+                        success: function (data) {
+                            var progressUrl = `/celery-progress/${data["task_id"]}/`
+                            CeleryProgressBarPlanCorte.initProgressBar(progressUrl, {
+                                progressBarId: 'progress-bar-plan-corte',
+                                progressBarMessageId: 'progress-bar-message-plan-corte',
+                                onSuccess: customSucess,
+                                onError: customError,
+                                onProgress: onProgressCustom
+                            })
+
+                            function customSucess(progressBarElement, progressBarMessageElement, result){
+                                let chave = Object.keys(result)[0];
+                                let valor = result[chave];
+
+                                if (chave === 'success') {
+                                    progressBarMessageElement.innerHTML = "Sucesso";
+                                    progressBarElement.style.backgroundColor = '#76ce60';
+
+                                    // Argumentos possíveis (tipo, mensagem, timeout em milissegundos)
+                                    messageNotification(chave, valor);
+                                } if (chave === 'info') {
+                                    progressBarMessageElement.innerHTML = "Sucesso";
+                                    progressBarElement.style.backgroundColor = '#76ce60';
+                                    swalAlert(false, valor[1], 'success', false);
+                                    $('div.swal-text').addClass('font_size_0_8 list-tags-cabo-container')
+
+                                    // Faz download do arquivo
+                                    let diretorioURL = valor[0].split('\\');
+                                    window.open("/app/eletrica/a1pro/PlanoDeCorte/Render/DownloadPlanoDeCorte/" + diretorioURL[diretorioURL.length-1], '_self');
+
+                                } else {
+                                    progressBarMessageElement.innerHTML = "Houve um erro inesperado!";
+                                    progressBarElement.style.backgroundColor = '#dc4f63';
+                                    if (Array.isArray(valor)) {
+                                        valor = valor.join(', \n');
+                                    }
+
+                                    // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                                    swalAlert(false, valor, chave, false);
+                                    $('div.swal-text').addClass('font_size_0_8 list-tags-cabo-container')
+                                }
+
+                                setTimeout(() => {
+                                    document.getElementById("progress-box-plan-corte").hidden = true;
+
+                                    if (chave === 'success' || chave === 'info') {
+                                        window.location.reload(true);
+                                    }
+                                }, 3000);
+                            }
+
+                            function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
+                                progressBarElement.style.backgroundColor = '#68a9ef';
+                                progressBarMessageElement.innerHTML = progress.description || "";
+                                progressBarElement.style.width = progress.percent + "%";
+                            }
+
+                            function customError(progressBarElement, progressBarMessageElement, excMessage) {
+                                let chave = Object.keys(excMessage)[0];
+                                let valor = excMessage[chave];
+                                progressBarMessageElement.innerHTML = "Houve um erro inesperado!";
+                                progressBarElement.style.backgroundColor = '#dc4f63';
+
+                                // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                                swalAlert(false, valor, chave, false);
+                            }
+                        },
+                        failure: function () {
+                            // Argumentos possíveis (tipo, mesagem, timeout(milisegundos))
+                            messageNotification('error','Algo deu errado! verifique e tente novamente.')
+                        }
+                    })
+                }
+            })
+        }
+        if (action !== 'update') {
+            dict_update = action
+            swal({
+                icon: 'info',
+                buttons: {
+                    confirm: {
+                        text: "Sim",
+                        value: "Sim",
+                        className: "swal-button swal-button--confirm bg-danger"
+                    },
+                    cancel: "Não",
+                },
+                content: {
+                    element: "span",
+                    attributes: {
+                        innerHTML: text_swal,
+                    },
+                },
+            }).then((value) => {
+                if (value === 'Sim') {
+                    $.ajax({
+                        url: "/app/eletrica/a1pro/PlanoDeCorte/Render/", // Caminho do Ajax
+                        type: "POST", // http method
+                        headers:{'X-CSRFToken':csrf[0].value},
+                        dataType: "json",
+                        data: {'dict': JSON.stringify(dict_update)}, // Envia form pela solicitação do POST
+                        beforeSend: function(){
+                            document.getElementById("progress-box-plan-corte").hidden = false;
+                        },
+                        success: function (data) {
+
+                            function customSucess(progressBarElement, progressBarMessageElement, result){
+                                    let chave = Object.keys(result)[0];
+                                    let valor = result[chave];
+
+                                    if (chave === 'success') {
+                                        progressBarMessageElement.innerHTML = "Sucesso";
+                                        progressBarElement.style.backgroundColor = '#76ce60';
+
+                                        // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                                        swalAlert(false, valor[1], 'success', false);
+                                        $('div.swal-text').addClass('font_size_0_8 list-tags-cabo-container')
+
+                                        // Faz download do arquivo
+                                        let diretorioURL = valor[0].split('\\');
+                                        window.open("/app/eletrica/a1pro/PlanoDeCorte/Render/DownloadPlanoDeCorte/" + diretorioURL[diretorioURL.length-1], '_self');
+
+                                    } else {
+                                        progressBarMessageElement.innerHTML = "Houve um erro inesperado!";
+                                        progressBarElement.style.backgroundColor = '#dc4f63';
+                                        if (Array.isArray(valor)) {
+                                            valor = valor.join(', \n');
+                                        }
+
+                                        // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                                        swalAlert(false, valor, chave, false);
+                                        $('div.swal-text').addClass('font_size_0_8 list-tags-cabo-container')
+                                    }
+
+                                    setTimeout(() => {
+                                        document.getElementById("progress-box-plan-corte").hidden = true;
+
+                                        if (chave === 'success' || chave === 'info') {
+                                            window.location.reload(true);
+                                        }
+                                    }, 3000);
+                                }
+
+                                function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
+                                    progressBarElement.style.backgroundColor = '#68a9ef';
+                                    progressBarMessageElement.innerHTML = progress.description || "";
+                                    progressBarElement.style.width = progress.percent + "%";
+                                }
+
+                                function customError(progressBarElement, progressBarMessageElement, excMessage) {
+                                    let chave = Object.keys(excMessage)[0];
+                                    let valor = excMessage[chave];
+                                    progressBarMessageElement.innerHTML = "Houve um erro inesperado!";
+                                    progressBarElement.style.backgroundColor = '#dc4f63';
+
+                                    // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                                    swalAlert(false, valor, chave, false);
+                                }
+                            if(data['status'] === true){
+                                let progressUrl = `/celery-progress/${data["task_id"]}/`
+                                CeleryProgressBarPlanCorte.initProgressBar(progressUrl, {
+                                    progressBarId: 'progress-bar-plan-corte',
+                                    progressBarMessageId: 'progress-bar-message-plan-corte',
+                                    onSuccess: customSucess,
+                                    onError: customError,
+                                    onProgress: onProgressCustom
+                                })
+
+                            }else {
+                                swalAlert('Problema na geração', data['mensage'], 'error', false)
+                            }
+
+                        },
+                        failure: function () {
+                            // Argumentos possíveis (tipo, mesagem, timeout(milisegundos))
+                            messageNotification('error','Algo deu errado! verifique e tente novamente.')
+                        }
+                    })
+                }
+            })
+        }
+    }
+
+
+
+
+
+    // --------------------- Alert para notificar usuario ---------------------//
+    function swalAlert(titulo, texto, icone_img, btn){
+        swal({
+            title: titulo,
+            text: texto,
+            icon: icone_img,
+            button: btn,
+        })
+        $('div.swal-modal').addClass('bordas')
+        $('div.swal-title').addClass('h4')
+        $('button.swal-button').addClass('btn btn-primary px-5 rounded-pill')
+        $('div.swal-text').addClass('text-center')
+        $('div.swal-footer').addClass('d-flex justify-content-center')
+    }
+
+    // --------------------- Função genérica para notificar avisos ---------------------//
+    function messageNotification(tipo, message, time) {
+        toastr.options = {
+          "closeButton": false,
+          "debug": false,
+          "newestOnTop": false,
+          "progressBar": true,
+          "positionClass": "toast-bottom-right",
+          "preventDuplicates": true,
+          "onclick": null,
+          "showDuration": "300",
+          "hideDuration": "1000",
+          "timeOut": time ? time.toString() : "5000",
+          "extendedTimeOut": "1000",
+          "showEasing": "swing",
+          "hideEasing": "linear",
+          "showMethod": "fadeIn",
+          "hideMethod": "fadeOut"
+        }
+        toastr[tipo](message)
+    }
+
+
+    // ---------------------------- ABA DADOS DOCUMENTOS -------------------------------------------------------------//
+
+    function validateAndSendDadosDocPlanoCorte() {
+        debugger;
         // Get the input fields
         const nDocA1 = document.getElementById("n_doc_dados_doc_a1_lista_cabos").value.trim();
         const nDocCliente = document.getElementById("n_doc_dados_doc_cliente_lista_cabos").value.trim();
@@ -873,14 +1661,14 @@
 
         // If all fields are valid, send data to the backend
         if (isValid) {
-            SendDadosDocListaCabos(); // Call your existing function to send the data
+            SendDadosDocPlanoCorte(); // Call your existing function to send the data
         } else {
             swalAlert_DOC_without_reload('Warning', 'Por favor, campos estão faltando', 'warning', false)
             alert("Por favor, campos estão faltando.");
         }
     }
 
-    function SendDadosDocListaCabos() {
+    function SendDadosDocPlanoCorte() {
         const formData = new FormData();
         const csrf = document.getElementsByName("csrfmiddlewaretoken")[0].value
         // Collect inputs
@@ -910,7 +1698,7 @@
         formData.append("template_file", templateFile);
 
         // Send AJAX POST request
-        fetch("/app/eletrica/a1pro/DadosDocumentosListaCabos/", {
+        fetch("/app/eletrica/a1pro/DadosDocumentosPlanoDeCorte/", {
             method: "POST",
             body: formData,
             headers: {
@@ -934,54 +1722,8 @@
             });
     }
 
-    function getDadosDoc() {
 
 
-        fetch("/app/eletrica/a1pro/DadosDocumentosListaCabos/", {
-            method: "GET",
-            headers: {
-                "Content-Type": "application/json",
-            },
-        })
-            .then((response) => {
-                if (response.ok) {
-                    return response.json();
-                } else {
-                    throw new Error("Failed to fetch data.");
-                }
-            })
-            .then((data) => {
-                // Call function to render data
-                renderDadosDoc(data);
-            })
-            .catch((error) => {
-                console.error("Error:", error.message);
-            });
-    }
-
-    function renderDadosDoc(data) {
-        console.log(data['data'])
-        document.getElementById("n_doc_dados_doc_a1_lista_cabos").value = data['data']['num_doc_a1'];
-        document.getElementById("n_doc_dados_doc_cliente_lista_cabos").value  = data['data']['num_doc_cliente'];
-        document.getElementById("n_rev_dados_doc_a1_lista_cabos").value = data['data']['num_rev_a1'];
-        document.getElementById("n_rev_dados_doc_cliente_lista_cabos").value = data['data']['num_rev_cliente'];
-        document.getElementById("status_capa").innerText = data['data']['tb_ddlc_path_capa'] ? 'capa.xlsx': 'Sem Arquivos.';
-        document.getElementById("status_template").innerText = data['data']['tb_ddlc_path_templates'] ? 'Template_os.xlsx': 'Sem Arquivos.';
-        if (data['data']['tb_ddlc_path_capa'] === true){
-            document.getElementById("status_capa").classList.remove('text-muted')
-            document.getElementById("status_capa").classList.add("text-success", "font-weight-bold")
-        }else{
-            document.getElementById("status_capa").classList.remove('text-success', 'font-weight-bold')
-            document.getElementById("status_capa").classList.add('text-muted')
-        }
-        if (data['data']['tb_ddlc_path_templates'] === true){
-            document.getElementById("status_template").classList.remove('text-muted')
-            document.getElementById("status_template").classList.add('text-success', 'font-weight-bold')
-        }else{
-            document.getElementById("status_template").classList.remove('text-success', 'font-weight-bold')
-            document.getElementById("status_template").classList.add('text-muted')
-        }
-    }
 </script>
 
 {% include "eletrica/LoadWheelModal.html"%}
