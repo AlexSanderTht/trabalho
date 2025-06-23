@@ -124,6 +124,7 @@
 <script src="{% static 'js/Sortable.min.js' %}"></script>
 
 
+<input hidden  id="id_oculto_cabo" value="">
 <div class="container mt-5">
     <button hidden class="btn btn-primary btn-secondary position-absolute rounded-pill" style="z-index: 1000" onclick="window.history.go(-1)">
         <i class="fa-solid fa-circle-arrow-left pr-2"></i>Voltar</button>
@@ -636,17 +637,15 @@
                             </div><!--------------- Campo text cargas --------------->
 
                         
-                            <!--------------- Botões inferiores Campo de pesquisa --------------->
-                            <div class="w-100">
-                                        {% include "eletrica/info_cabo_list_cabos.html"%}
+                            <div style="width: 300px;">
+                                <!----------------formulário expansivo básico--------------------------->
+                                        {% include "eletrica/Atribuicoes_plano_corte.html"%}
                                         <br>
                                     </div>
 
-                            <!--------------- Fim Botões inferiores Campo de pesquisa  --------------->
 
                         </div><!--------------- Fim campo text Destino --------------->
 
-                        <!--------------- Início formulários dropdown expansível --------------->
                     <!--------------- Fim formulários dropdown expansível --------------->
 
                         {% include "eletrica/modal_warning.html"%}

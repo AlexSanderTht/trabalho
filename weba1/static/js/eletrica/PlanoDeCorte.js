@@ -29,10 +29,11 @@ function FillDatasCarga(id_lig){
 }
 
 function FillPC(id_cabo){
-    document.getElementById("id_oculto_cabo").value = id_cabo
+    document.getElementById('id_oculto_cabo').value = id_cabo
     $.ajax({
         type: "GET",
-        url: "/app/eletricaa1pro/DatasCargaListCabos/" + id_cabo + "/",
+        url: "/app/eletrica/a1pro/DatasPlanoDC/" + id_cabo + "/",
+
         dataType: 'json',
         data: {},
         success: function (data){
@@ -47,25 +48,13 @@ function FillFormsDatasCabo(datas_cabo){
     document.getElementById('TagCargaListCabos').value = datas_cabo['tag_carga']
     document.getElementById('CubGavCargaListCabos').value = datas_cabo['gav_carga']
     document.getElementById('TagAliListCabos').value = datas_cabo['tag_ali']
-    document.getElementById('CubGavAliListCabos').value = datas_cabo['gav_ali']
-    document.getElementById('ClassIsolListCabos').value = datas_cabo['class_isol']
-    document.getElementById('IsolListCabos').value = datas_cabo['isol']
-    document.getElementById('FormacaoListCabos').value = datas_cabo['formacao']
-    document.getElementById('SecListCabos').value = datas_cabo['secao']
-    document.getElementById('QuantCabosListCabos').value = datas_cabo['quant']
-    document.getElementById('FormacaoFTagListCabos').value = datas_cabo['form_f_tag']
-    document.getElementById('DistCalcListCabos').value = datas_cabo['dist_calc']
-    document.getElementById('DistRotaPdms').value = datas_cabo['dist_rota']
-    document.getElementById('RotaListCabos').value = datas_cabo['rota']
-    document.getElementById('bobina').value = datas_cabo['bobina']
-    document.getElementById('DistTipoInstalacao').value = datas_cabo['tipo_instalacao']
-    document.getElementById('DistTipoInstalacaoManual').value = datas_cabo['tipo_instalacao_man']
-    document.getElementById('CheckComElet').checked = datas_cabo['comp_elet_check']
-    document.getElementById('DistCompElet').value = datas_cabo['comp_elet']
-    document.getElementById('CompoEletManual').value = datas_cabo['com_elet_manual']
-    document.getElementById('DistManualListCabos').value = datas_cabo['dist_manual']
-    document.getElementById('CheckBoxDistManualListCabos').checked = datas_cabo['dist_manual_checked']
-    document.getElementById('CheckBoxTipoInstalacao').checked = datas_cabo['tipo_instalacao_check']
+    document.getElementById('DistManualListCabos').value = datas_cabo['gav_ali']
+    document.getElementById('section_cabos').value = datas_cabo['section']
+    document.getElementById('manufacturer_cabos').value = datas_cabo['manufacturer']
+    document.getElementsById('length_cabos').value = datas_cabo['length']
+    document.getElementById('cod_coil_cabos').value = datas_cabo['cod_coil']
+
+    
 }
 
 async function FillLigsPerTypeEqp(tipo_eqp){
@@ -101,6 +90,8 @@ async function FillLigsPerTypeEqp(tipo_eqp){
 function OnClickPC(id_lig){
     FillCabosListCabos(id_lig)
     FillDatasCarga(id_lig)
+    ClearDatasCaboListaCabos()
+
     
 
 }
@@ -182,16 +173,32 @@ function CreateTagsCabosInOs(){
 }
 
 
+
+function ClearDatasCaboListaCabos(){
+    document.getElementById('id_oculto_cabo').value = ''
+    document.getElementById('TagCargaListCabos').value = ''
+    document.getElementById('CubGavCargaListCabos').value = ''
+    document.getElementById('TagAliListCabos').value = ''
+    document.getElementById('DistManualListCabos').value = ''
+    document.getElementById('section_cabos').value = ''
+    document.getElementById('manufacturer_cabos').value = ''
+    document.getElementById('length_cabos').value = ''
+    document.getElementById('cod_coil_cabos').value = ''
+
+
+}
+
 function ClearListaCabos(all){
     if (all){
         $('#ListCabosCargasSearchSelect').html(``)
         $('#ListCabosCabosSearchSelect').html(``)
     }
+    ClearDatasCaboListaCabos()
 
 }
 
 function GetDadosPC(){
-    let id_cabo = document.getElementById("id_oculto_cabo").value
+    let id_cabo = document.getElementById('id_oculto_cabo').value
     var dist_manual = document.getElementById('DistManualListCabos').value
     var dist_tipo_instalacao = document.getElementById('DistTipoInstalacaoManual').value
     var dist_comp_elet_manual = document.getElementById('CompoEletManual').value

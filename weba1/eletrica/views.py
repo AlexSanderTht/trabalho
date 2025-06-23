@@ -1938,6 +1938,7 @@ class DatasCaboListCabos(View):
         gav_carga = ''
         gav_ali = ''
         dist_rota = ''
+        print(id_cabo)
         dist_manual = ''
         comp_elet = ''
         comp_elet_check = 0
@@ -6408,52 +6409,35 @@ class DatasPlanoDC(View):
 
     def get(self, request, id_cabo):
         area = request.COOKIES['Area']
+        datas_return = {}
         os_num = request.COOKIES['OS']
-        print(id_cabo)
-        ObjListaCabosTags = TbListaCabosTags.objects.get(pk=id_cabo)
-        ObjLig = ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_id_lig
-        ObjCarga = ObjLig.tb_lig_id_orig_eq_ele
-        ObjAlimentador = ObjLig.tb_lig_id_dest_eq_ele
-        tag_cabo = replace_all_special_caracteres_for_underscor(ObjListaCabosTags.tb_lc_tags_tag_cabo)
-        gav_carga = ''
-        gav_ali = ''
-        dist_rota = ''
-        dist_manual = ''
-        comp_elet = ''
-        comp_elet_check = 0
-        com_elet_manual = 0
-        dist_manual_checked = 0
-        rota = ''
-        obj_rotas = TbRota.objects.filter(tb_rota_id_lig=ObjLig, tb_rota_circuito=tag_cabo)
-        if obj_rotas.exists():
-            obj_rotas = obj_rotas.first()
-            dist_manual_checked = obj_rotas.tb_rota_dist_manual_checked if obj_rotas.tb_rota_dist_manual_checked else 0
-            dist_manual = obj_rotas.tb_rota_dist_manual if obj_rotas.tb_rota_dist_manual else ''
-            dist_rota = obj_rotas.tb_rota_dist_rota if obj_rotas.tb_rota_dist_rota else ''
-            comp_elet = obj_rotas.tb_rota_comp_elet if obj_rotas.tb_rota_comp_elet else ''
-            comp_elet_check = obj_rotas.tb_rota_comp_elet_check if obj_rotas.tb_rota_comp_elet_check else ''
-            com_elet_manual = obj_rotas.tb_rota_comp_elet_manual if obj_rotas.tb_rota_comp_elet_manual else ''
-            rota = obj_rotas.tb_rota_rota if obj_rotas.tb_rota_rota else ''
-        ObArea = TbArea.objects.get(tb_area_nome=area, tb_area_id_os_p__tb_os_p_num=os_num)
-        bobina = return_bobiba_in_cabo(ObArea, ObjListaCabosTags.tb_lc_tags_tag_cabo)
-        if ObjLig.tb_lig_id_orig_gav:
-            gav_carga = f'{ObjLig.tb_lig_id_orig_gav.tb_gav_id_cub.tb_cub_nome}/{ObjLig.tb_lig_id_orig_gav.tb_gav_nome}'
-        if ObjLig.tb_lig_id_dest_gav:
-            gav_ali = f'{ObjLig.tb_lig_id_dest_gav.tb_gav_id_cub.tb_cub_nome}/{ObjLig.tb_lig_id_dest_gav.tb_gav_nome}'
-        datas_return = {'tag_carga': ObjCarga.tb_eq_ele_tag, 'gav_carga': gav_carga,
-                        'tag_ali': ObjAlimentador.tb_eq_ele_tag, 'gav_ali': gav_ali,
-                        'class_isol': ObjListaCabosTags.tb_lc_tags_class_isol,
-                        'isol': ObjListaCabosTags.tb_lc_tags_isol,
-                        'secao': ObjListaCabosTags.tb_lc_tags_sec_calc,
-                        'quant': ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_quant_sec,
-                        'formacao': ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_polaridade,
-                        'form_lst_tag': ObjListaCabosTags.tb_lc_tags_form_cabo, 'dist_calc': get_distance_for_use_parameter(ObjLig),
-                        'tipo_instalacao': ObjListaCabosTags.tb_lc_tags_tipo_instalacao,
-                        'tipo_instalacao_man': ObjListaCabosTags.tb_lc_tags_tipo_instalacao_manual,
-                        'tipo_instalacao_check': ObjListaCabosTags.tb_lc_tags_tipo_select,
-                        'dist_rota': dist_rota, 'comp_elet': comp_elet, 'comp_elet_check': comp_elet_check,
-                        'dist_manual': dist_manual, 'dist_manual_checked': dist_manual_checked,
-                        'rota': rota, 'form_f_tag': ObjListaCabosTags.tb_lc_tags_form_cabo, 'com_elet_manual': com_elet_manual,
-                        'bobina': bobina}
+        ObjBobinas = TbPlanoDeCorteCabos.objects.get(pk=id_cabo)
+        obj_pc_area = TbPlanoDeCorteCabos.objects.get(tb_plano_corte_cabos_id=id_cabo).tb_plano_corte_cabos_id_bobina
+        id_coil_catalogo = obj_pc_area.tb_plano_corte_id_bobina
+        size_corte_current = obj_pc_area.tb_plano_corte_comprimento
+        cod_coil = TbBobinas.objects.get(tb_bobinas_id=id_coil_catalogo.pk).tb_bobinas_coda1
+        formation_coil = TbBobinas.objects.get(tb_bobinas_id=id_coil_catalogo.pk).tb_bobinas_formacao
+        length_cabos = TbBobinas.objects.get(tb_bobinas_id=id_coil_catalogo.pk).tb_bobinas_comprimento
+        tipo_formation = TbBobinas.objects.get(tb_bobinas_id=id_coil_catalogo.pk).tb_bobinas_tipo_formacao
+        isolation = TbBobinas.objects.get(tb_bobinas_id=id_coil_catalogo.pk).tb_bobinas_id_isol.tb_isol_material
+        class_isol = TbBobinas.objects.get(tb_bobinas_id=id_coil_catalogo.pk).tb_bobinas_id_class_isol.tb_list_ci_desc
+        section_coil = TbBobinas.objects.get(tb_bobinas_id=id_coil_catalogo.pk).tb_bobinas_id_sec.tb_sec_nc_mm2
+        manufacturer = TbBobinas.objects.get(tb_bobinas_id=id_coil_catalogo.pk).tb_bobinas_id_fabg.tb_fabg_nome
 
+
+        print(id_cabo)
+        print(isolation)
+        print(class_isol)
+        print(formation_coil)
+        print(tipo_formation)
+        datas_return = {
+            'tag_carga': isolation,
+            'gav_carga': class_isol,
+            'tag_ali': formation_coil,
+            'gav_ali': tipo_formation,
+            'section': section_coil,
+            'manufacturer': manufacturer,
+            'length': length_cabos,
+            'cod_coil': cod_coil,
+        }
         return JsonResponse({'DatasCabo': datas_return})
