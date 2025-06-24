@@ -1830,7 +1830,7 @@ class NomesPlanoDeCorteExibir(View):
         list_obj_pc_coil = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id, tb_plano_corte_rev_consolidado=current_rev, tb_plano_corte_status='CONSOLIDADO')
         list_name_coil = [(coil.pk, coil.tb_plano_corte_bobina_name) for coil in list_obj_pc_coil]
         for i in range(len(list_name_coil)):
-            list_name_coil[i] = {'id': list_name_coil[i][0], 'lig': list_name_coil[i][1]}
+            list_name_coil[i] = {'id': list_name_coil[i][0], 'coil': list_name_coil[i][1]}
         
         #preciso nomear isso
         """# dict_coil = {}
@@ -1855,7 +1855,7 @@ class DatasCargaListCabos(View):
        
         DatasReturn= [(obj.pk,obj.tb_plano_corte_cabos_desc) for obj in ObjPC]
         for i in range(len(DatasReturn)):
-            DatasReturn[i] = {'id': DatasReturn[i][0], 'lig': DatasReturn[i][1]}
+            DatasReturn[i] = {'id': DatasReturn[i][0], 'coil': DatasReturn[i][1]}
 
   
 
@@ -6387,3 +6387,36 @@ class Exibir_PC(View):
         return JsonResponse({'data': excel.to_dict(orient='records')})
     
 
+
+
+
+class DatasPlanoDC(View):
+
+    def get(self, request, id_cabo):
+        area = request.COOKIES['Area']
+        datas_return = {}
+        os_num = request.COOKIES['OS']
+        ObjBobinas = TbPlanoDeCorteCabos.objects.get(pk=id_cabo)
+        obj_pc_area = TbPlanoDeCorteCabos.objects.get(tb_plano_corte_cabos_id=id_cabo).tb_plano_corte_cabos_id_bobina
+        id_coil_catalogo = obj_pc_area.tb_plano_corte_id_bobina
+        size_corte_current = obj_pc_area.tb_plano_corte_comprimento
+        cod_coil = TbBobinas.objects.get(tb_bobinas_id=id_coil_catalogo.pk).tb_bobinas_coda1
+        formation_coil = TbBobinas.objects.get(tb_bobinas_id=id_coil_catalogo.pk).tb_bobinas_formacao
+        length_cabos = TbBobinas.objects.get(tb_bobinas_id=id_coil_catalogo.pk).tb_bobinas_comprimento
+        tipo_formation = TbBobinas.objects.get(tb_bobinas_id=id_coil_catalogo.pk).tb_bobinas_tipo_formacao
+        isolation = TbBobinas.objects.get(tb_bobinas_id=id_coil_catalogo.pk).tb_bobinas_id_isol.tb_isol_material
+        class_isol = TbBobinas.objects.get(tb_bobinas_id=id_coil_catalogo.pk).tb_bobinas_id_class_isol.tb_list_ci_desc
+        section_coil = TbBobinas.objects.get(tb_bobinas_id=id_coil_catalogo.pk).tb_bobinas_id_sec.tb_sec_nc_mm2
+        manufacturer = TbBobinas.objects.get(tb_bobinas_id=id_coil_catalogo.pk).tb_bobinas_id_fabg.tb_fabg_nome
+
+        datas_return = {
+            'tag_carga': isolation,
+            'gav_carga': class_isol,
+            'tag_ali': formation_coil,
+            'gav_ali': tipo_formation,
+            'section': section_coil,
+            'manufacturer': manufacturer,
+            'length': length_cabos,
+            'cod_coil': cod_coil,
+        }
+        return JsonResponse({'DatasCabo': datas_return})

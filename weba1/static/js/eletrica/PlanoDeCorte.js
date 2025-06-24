@@ -29,10 +29,11 @@ function FillDatasCarga(id_lig){
 }
 
 function FillPC(id_cabo){
-    document.getElementById("id_oculto_cabo").value = id_cabo
+    document.getElementById('id_oculto_cabo').value = id_cabo
     $.ajax({
         type: "GET",
-        url: "/app/eletricaa1pro/DatasCargaListCabos/" + id_cabo + "/",
+        url: "/app/eletrica/a1pro/DatasPlanoDC/" + id_cabo + "/",
+
         dataType: 'json',
         data: {},
         success: function (data){
@@ -41,6 +42,19 @@ function FillPC(id_cabo){
         failure: function(error){
         },
     })
+}
+
+function FillFormsDatasCabo(datas_cabo){
+    document.getElementById('Isolacao_Cabos').value = datas_cabo['tag_carga']
+    document.getElementById('Classe_isolacao_Cabos').value = datas_cabo['gav_carga']
+    document.getElementById('Formacao_cabos').value = datas_cabo['tag_ali']
+    document.getElementById('Tipo_formacao_cabos').value = datas_cabo['gav_ali']
+    document.getElementById('section_cabos').value = datas_cabo['section']
+    document.getElementById('manufacturer_cabos').value = datas_cabo['manufacturer']
+    document.getElementById('length_cabos').value = datas_cabo['length']
+    document.getElementById('cod_coil_cabos').value = datas_cabo['cod_coil']
+
+    
 }
 
 async function FillLigsPerTypeEqp(tipo_eqp){
@@ -76,6 +90,8 @@ async function FillLigsPerTypeEqp(tipo_eqp){
 function OnClickPC(id_lig){
     FillCabosListCabos(id_lig)
     FillDatasCarga(id_lig)
+    ClearDatasCaboListaCabos()
+
     
 
 }
@@ -100,7 +116,7 @@ function FillSelectCabosListCabos(all_nomes){
     document.querySelectorAll("div.position-relative > *")[2].classList.add('animate__zoomIn')
     var options_select_cabos = ``
     for(let i = 0; i < all_nomes.length; i++){
-        options_select_cabos += `<option value="${all_nomes[i]['id']}" onclick="FillPC(${all_nomes[i]['id']})">${all_nomes[i]['lig']}</option>`
+        options_select_cabos += `<option value="${all_nomes[i]['id']}" onclick="FillPC(${all_nomes[i]['id']})">${all_nomes[i]['coil']}</option>`
     }
     $('#ListCabosCabosSearchSelect').html(options_select_cabos)
     setTimeout(()=>{
@@ -112,7 +128,7 @@ function FillSelectCabosListCabos(all_nomes){
 async function FillSelectLigsListCabos(list_all_ligs){
     var options_select = ``
     for(let i = 0; i < list_all_ligs.length; i++){
-        options_select += `<option value=${list_all_ligs[i]['id']} onclick="OnClickPC(${list_all_ligs[i]['id']});"> ${list_all_ligs[i]['lig']}</option>`
+        options_select += `<option value=${list_all_ligs[i]['id']} onclick="OnClickPC(${list_all_ligs[i]['id']});"> ${list_all_ligs[i]['coil']}</option>`
     }
     $('#ListCabosCargasSearchSelect').html(options_select)
 }
@@ -157,16 +173,32 @@ function CreateTagsCabosInOs(){
 }
 
 
+
+function ClearDatasCaboListaCabos(){
+    document.getElementById('id_oculto_cabo').value = ''
+    document.getElementById('Isolacao_Cabos').value = ''
+    document.getElementById('Classe_isolacao_Cabos').value = ''
+    document.getElementById('Formacao_cabos').value = ''
+    document.getElementById('Tipo_formacao_cabos').value = ''
+    document.getElementById('section_cabos').value = ''
+    document.getElementById('manufacturer_cabos').value = ''
+    document.getElementById('length_cabos').value = ''
+    document.getElementById('cod_coil_cabos').value = ''
+
+
+}
+
 function ClearListaCabos(all){
     if (all){
         $('#ListCabosCargasSearchSelect').html(``)
         $('#ListCabosCabosSearchSelect').html(``)
     }
+    ClearDatasCaboListaCabos()
 
 }
 
 function GetDadosPC(){
-    let id_cabo = document.getElementById("id_oculto_cabo").value
+    let id_cabo = document.getElementById('id_oculto_cabo').value
     var dist_manual = document.getElementById('DistManualListCabos').value
     var dist_tipo_instalacao = document.getElementById('DistTipoInstalacaoManual').value
     var dist_comp_elet_manual = document.getElementById('CompoEletManual').value

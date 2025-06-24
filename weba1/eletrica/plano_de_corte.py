@@ -21,6 +21,7 @@ from collections import Counter, defaultdict
 from .utils_general import *
 from math import ceil
 
+
 @shared_task(bind=True, name='eletrica.plano_de_cortes.gerar_plano_cortes')
 def gerar_plano_cortes(self, os_str, area_str, debug=False):
 
