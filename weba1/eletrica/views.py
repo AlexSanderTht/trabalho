@@ -1938,7 +1938,6 @@ class DatasCaboListCabos(View):
         gav_carga = ''
         gav_ali = ''
         dist_rota = ''
-        print(id_cabo)
         dist_manual = ''
         comp_elet = ''
         comp_elet_check = 0
@@ -4944,8 +4943,8 @@ class PlanoDeCorteToExcel(View):
         area_str = request.COOKIES['Area']
         os_str = request.COOKIES['OS']
         current_rev = search_current_rev_pc(os_str, area_str)
-        #task = gerar_plano_de_corte_to_excel.delay(os_str, area_str, current_rev)
-        excel = gerar_plano_de_corte_to_excel(os_str, area_str, current_rev, debug=True)
+        gerar_plano_de_corte_to_excel.delay(os_str, area_str, current_rev)
+        # excel = gerar_plano_de_corte_to_excel(os_str, area_str, current_rev, debug=True)
         print(excel)
         file = open(os.path.normpath(excel), 'rb')
         response = HttpResponse(file.read(), content_type="application/zip")
@@ -5122,26 +5121,12 @@ class PlanoDeCorteRender(View):
 
 
     def post(self, request):
-        dict_request = json.loads(request.POST.get('dict'))
-        Os = request.COOKIES['OS']
-        area = request.COOKIES['Area']
-        status = True
-        list_fabricantes_os = TbFabricantesOs.objects.filter(tb_fab_os_id_os__tb_os_p_num=Os)
-        if not list_fabricantes_os.exists():
-            return JsonResponse({'task_id': '', 'status': False, 'mensage': 'Não há fabricantes de bobinas cadastrados na OS'})
-        else:
-            #if dict_request == 'generate':
-            #    tb_area = TbArea.objects.filter(tb_area_nome=area, tb_area_id_os_p__tb_os_p_num=Os)
-            #    obj_area_plan = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area[0].pk)
-            #    obj_area_plan.delete()
-            #task = gerar_plano_cortes.delay(Os, area, {})
-
-            task = gerar_plano_cortes(Os, area, {}, debug=True)
-            #task = cadastro_de_bobinas_plano_de_corte.delay(Os, area, dict_request)
-            #task = cadastro_de_bobinas_plano_de_corte(Os, area, dict_request, debug=True)
-            save_task_user_id(task)
-            print(task)
-            return JsonResponse({'task_id': task.id, 'status': True, 'mensage': 'OK'})
+        os_str = request.COOKIES['OS']
+        area_str = request.COOKIES['Area']
+        task = gerar_plano_cortes(os_str, area_str, debug=True)
+        save_task_user_id(task)
+        print(task)
+        return JsonResponse({'task_id': task.id, 'status': True, 'mensage': 'OK'})
 
 
 class MemorialCalculoPDF(View):
@@ -6424,12 +6409,6 @@ class DatasPlanoDC(View):
         section_coil = TbBobinas.objects.get(tb_bobinas_id=id_coil_catalogo.pk).tb_bobinas_id_sec.tb_sec_nc_mm2
         manufacturer = TbBobinas.objects.get(tb_bobinas_id=id_coil_catalogo.pk).tb_bobinas_id_fabg.tb_fabg_nome
 
-
-        print(id_cabo)
-        print(isolation)
-        print(length_cabos)
-        print(section_coil)
-        print(manufacturer)
         datas_return = {
             'tag_carga': isolation,
             'gav_carga': class_isol,
