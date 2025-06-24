@@ -6427,9 +6427,9 @@ class DatasPlanoDC(View):
 
         print(id_cabo)
         print(isolation)
-        print(class_isol)
-        print(formation_coil)
-        print(tipo_formation)
+        print(length_cabos)
+        print(section_coil)
+        print(manufacturer)
         datas_return = {
             'tag_carga': isolation,
             'gav_carga': class_isol,

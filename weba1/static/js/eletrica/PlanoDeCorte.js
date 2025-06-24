@@ -45,13 +45,13 @@ function FillPC(id_cabo){
 }
 
 function FillFormsDatasCabo(datas_cabo){
-    document.getElementById('TagCargaListCabos').value = datas_cabo['tag_carga']
-    document.getElementById('CubGavCargaListCabos').value = datas_cabo['gav_carga']
-    document.getElementById('TagAliListCabos').value = datas_cabo['tag_ali']
-    document.getElementById('DistManualListCabos').value = datas_cabo['gav_ali']
+    document.getElementById('Isolacao_Cabos').value = datas_cabo['tag_carga']
+    document.getElementById('Classe_isolacao_Cabos').value = datas_cabo['gav_carga']
+    document.getElementById('Formacao_cabos').value = datas_cabo['tag_ali']
+    document.getElementById('Tipo_formacao_cabos').value = datas_cabo['gav_ali']
     document.getElementById('section_cabos').value = datas_cabo['section']
     document.getElementById('manufacturer_cabos').value = datas_cabo['manufacturer']
-    document.getElementsById('length_cabos').value = datas_cabo['length']
+    document.getElementById('length_cabos').value = datas_cabo['length']
     document.getElementById('cod_coil_cabos').value = datas_cabo['cod_coil']
 
     
@@ -176,10 +176,10 @@ function CreateTagsCabosInOs(){
 
 function ClearDatasCaboListaCabos(){
     document.getElementById('id_oculto_cabo').value = ''
-    document.getElementById('TagCargaListCabos').value = ''
-    document.getElementById('CubGavCargaListCabos').value = ''
-    document.getElementById('TagAliListCabos').value = ''
-    document.getElementById('DistManualListCabos').value = ''
+    document.getElementById('Isolacao_Cabos').value = ''
+    document.getElementById('Classe_isolacao_Cabos').value = ''
+    document.getElementById('Formacao_cabos').value = ''
+    document.getElementById('Tipo_formacao_cabos').value = ''
     document.getElementById('section_cabos').value = ''
     document.getElementById('manufacturer_cabos').value = ''
     document.getElementById('length_cabos').value = ''
