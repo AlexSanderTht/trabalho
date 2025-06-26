@@ -20,6 +20,7 @@ from django.db.models import Q
 from collections import Counter, defaultdict
 from .utils_general import *
 from math import ceil
+from django.core.paginator import Paginator
 
 
 @shared_task(bind=True, name='eletrica.plano_de_cortes.gerar_plano_cortes')
@@ -42,8 +43,9 @@ def gerar_plano_cortes(self, os_str, area_str, debug=False):
         func_update_pc_in_db_rev0(dict_plano_de_corte_rev0, area_str, os_str)
     else:
         new_rev_coils, info_record, dict_map_id_lig = func_create_plano_de_corte_rev_plus(os_str, area_str, maior_rev_consolidada)
-        func_update_pc_in_db_rev_plus(new_rev_coils, os_str, area_str, maior_rev_consolidada, dict_map_id_lig)
-        # ALEX: GERAR TXT DE info_record
+        func_generate_txt_info_record(info_record)
+        # func_update_pc_in_db_rev_plus(new_rev_coils, os_str, area_str, maior_rev_consolidada, dict_map_id_lig)
+        func_generate_txt_info_record(info_record)
     return ''
 
 @shared_task(bind=True, name='eletrica.plano_de_cortes.gerar_plano_de_corte_to_excel')
@@ -1386,6 +1388,65 @@ def func_find_last_change_in_rev(maior_rev_consolidada, os_str, area_str, name_c
         else:
             last_rev_coil = maior_rev_consolidada
     return last_rev_coil
+
+
+def func_context_tela_pc(os_str, area_str):
+    """
+    Função que busca os valores para contextualizar a tela do plano de corte.
+    Args:
+         os_str ⇾ Código da ordem de serviço. (String)
+        area_str ⇾ Código da área. (String)
+    Returns:
+
+    """
+    try:
+        dict_context_tela_pc = {}
+        os_id, area_id = search_id_area_os(os_str, area_str)
+        list_coil_livres = [(coil.pk, coil.tb_plano_corte_bobina_name, func_diff_corte(coil)) for coil in TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id, tb_plano_corte_status='LIVRE')]
+        dict_context_tela_pc.update({'coil_livres': list_coil_livres})
+
+        # list_coil_livres = Paginator(list_coil_livres, 48)
+        return list_coil_livres
+    except Exception as e:
+        print(e)
+
+
+def func_diff_corte(coil):
+
+    size_coil = TbBobinas.objects.get(tb_bobinas_id=coil.tb_plano_corte_id_bobina.pk).tb_bobinas_comprimento
+    corte_dif = size_coil - coil.tb_plano_corte_comprimento
+    return corte_dif
+def func_generate_txt_info_record(info_record):
+    """
+    Função para gerar o arquivo txt de info_record (informações adicionais sobre o plano de corte).
+    Args:
+        ?
+    """
+    if not info_record:
+        return
+
+    temp = create_path()
+    lista_de_chaves = list(info_record.values())
+    name_file = os.path.join(temp, 'info_record.txt')
+    try:
+        with open(name_file, "w", encoding='utf-8') as f:
+            for linhas in lista_de_chaves:
+                f.write(str(linhas) + '\n')
+
+        print(f'Arquivo gerado em: {temp}')
+
+    except Exception as e:
+        print(f'Erro ao escrever o arquivo de info_record: {e}')
+
+
+
+
+
+
+
+
+
+
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

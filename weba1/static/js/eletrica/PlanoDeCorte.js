@@ -1,3 +1,207 @@
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.dropdown-item[data-toggle="tab"]').forEach(function (el) {
+        el.addEventListener('click', function (e) {
+            e.preventDefault();
+            const tabTarget = el.getAttribute('href');
+            const tabPane = document.querySelector(tabTarget);
+
+            if (tabPane) {
+                // Remove 'active' e 'show' de todas as abas
+                document.querySelectorAll('.tab-pane').forEach(p => {
+                    p.classList.remove('active', 'show');
+                });
+
+                // Remove classe 'active' de todos os botões de aba (inclusive os principais)
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.classList.remove('active');
+                });
+
+                // Remove classe 'active' de todos os itens do dropdown
+                document.querySelectorAll('.dropdown-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+
+                // Ativa o conteúdo da aba clicada
+                tabPane.classList.add('active', 'show');
+
+                // Ativa o link clicado
+                el.classList.add('active');
+            }
+        });
+    });
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+const itemsPerPage = 60;
+const items = Array.from(document.querySelectorAll('.bobina-item'));
+const totalPages = Math.ceil(items.length / itemsPerPage);
+let currentPage = 1;
+
+const pageIndicator = document.getElementById('pageIndicator');
+const prevButton = document.getElementById('prevPage');
+const nextButton = document.getElementById('nextPage');
+
+    function showPage(page) {
+      items.forEach((item, index) => {
+        const start = (page - 1) * itemsPerPage;
+        const end = start + itemsPerPage;
+        item.classList.toggle('d-none', !(index >= start && index < end));
+      });
+
+      pageIndicator.textContent = `Página ${page} de ${totalPages}`;
+      prevButton.disabled = page === 1;
+      nextButton.disabled = page === totalPages;
+    }
+
+    prevButton.addEventListener('click', () => {
+      if (currentPage > 1) {
+        currentPage--;
+        showPage(currentPage);
+      }
+    });
+
+    nextButton.addEventListener('click', () => {
+      if (currentPage < totalPages) {
+        currentPage++;
+        showPage(currentPage);
+      }
+    });
+
+    showPage(currentPage);
+});
+
+
+
+/* ------------------------------------------------ ABA GERAÇÃO ----------------------------------------------------- */
+function GeneratePlanoDeCorte(){
+    debugger;
+    const csrf = document.getElementsByName("csrfmiddlewaretoken")
+    swal({icon: 'info', buttons:{confirm:{text: "Sim", value: "Sim", className: "swal-button swal-button--confirm bg-danger"}, cancel: "Não",}, content: {element: "span", attributes: {innerHTML: `Deseja gerar o plano de corte?` + '<br> ao confirmar a <b>revisão 0</b> será <b>emitida</b>.',},},
+    }).then((value) => {
+        debugger;
+        if (value === 'Sim') {
+        $.ajax({
+            url: "/app/eletrica/a1pro/PlanoDeCorteRender/",
+            type: "POST",
+            headers:{'X-CSRFToken':csrf[0].value},
+            dataType: "json",
+            success: function (data) {
+                var progressUrl = `/celery-progress/${data["task_id"]}/`
+                CeleryProgressBarPlanCorte.initProgressBar(progressUrl, {
+                    progressBarId: 'progress-bar-plan-corte',
+                    progressBarMessageId: 'progress-bar-message-plan-corte',
+                    onSuccess: customSucess,
+                    onError: customError,
+                    onProgress: onProgressCustom
+                })
+
+                /*
+                function customSucess(progressBarElement, progressBarMessageElement, result){
+                    let chave = Object.keys(result)[0];
+                    let valor = result[chave];
+
+                    if (chave === 'success') {
+                        progressBarMessageElement.innerHTML = "Sucesso";
+                        progressBarElement.style.backgroundColor = '#76ce60';
+
+                        // Argumentos possíveis (tipo, mensagem, timeout em milissegundos)
+                        messageNotification(chave, valor);
+                    } if (chave === 'info') {
+                        progressBarMessageElement.innerHTML = "Sucesso";
+                        progressBarElement.style.backgroundColor = '#76ce60';
+                        swalAlert(false, valor[1], 'success', false);
+                        $('div.swal-text').addClass('font_size_0_8 list-tags-cabo-container')
+
+                        // Faz download do arquivo
+                        let diretorioURL = valor[0].split('\\');
+                        window.open("/app/eletrica/a1pro/PlanoDeCorte/Render/DownloadPlanoDeCorte/" + diretorioURL[diretorioURL.length-1], '_self');
+
+                    } else {
+                        progressBarMessageElement.innerHTML = "Houve um erro inesperado!";
+                        progressBarElement.style.backgroundColor = '#dc4f63';
+                        if (Array.isArray(valor)) {
+                            valor = valor.join(', \n');
+                        }
+
+                        // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                        swalAlert(false, valor, chave, false);
+                        $('div.swal-text').addClass('font_size_0_8 list-tags-cabo-container')
+                    }
+
+                    setTimeout(() => {
+                        document.getElementById("progress-box-plan-corte").hidden = true;
+
+                        if (chave === 'success' || chave === 'info') {
+                            window.location.reload(true);
+                        }
+                    }, 3000);
+                }
+
+                function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
+                    progressBarElement.style.backgroundColor = '#68a9ef';
+                    progressBarMessageElement.innerHTML = progress.description || "";
+                    progressBarElement.style.width = progress.percent + "%";
+                }
+
+                function customError(progressBarElement, progressBarMessageElement, excMessage) {
+                    let chave = Object.keys(excMessage)[0];
+                    let valor = excMessage[chave];
+                    progressBarMessageElement.innerHTML = "Houve um erro inesperado!";
+                    progressBarElement.style.backgroundColor = '#dc4f63';
+
+                    // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                    swalAlert(false, valor, chave, false);
+                }
+                */
+            },
+            failure: function () {
+                // Argumentos possíveis (tipo, mesagem, timeout(milisegundos))
+                messageNotification('error','Algo deu errado! verifique e tente novamente.')
+            }
+        })
+        }
+    })
+}
+
+/* ------------------------------------------------------------------------------------------------------------------ */
+
+
+
+/* ------------------------------------------------ ABA DADOS DOCS -------------------------------------------------- */
+
+
+
+/* ------------------------------------------------------------------------------------------------------------------ */
+
+
+
+/* ------------------------------------------------ ABAS PLANO DE CORTE --------------------------------------------- */
+function SearchCabosInCoilPlanoDeCorte(id_pk){
+
+    debugger;
+
+
+
+
+}
+function handleClick(element, id_pk, tipo) {
+    debugger;
+    // Adiciona a classe visual temporária
+    element.classList.add('clicked');
+
+    // Remove após 500ms para efeito temporário
+    setTimeout(() => {
+      element.classList.remove('clicked');
+    }, 500);
+
+    // Chama a função real
+    SearchCabosInCoilPlanoDeCorte(id_pk, tipo);
+  }
+/* ------------------------------------------------------------------------------------------------------------------ */
+
+
+
+
 window.onload = ChangeCheckBoxTypeDistancia('not-value')
 
 function ChangeCheckBoxTypeDistancia(value){
@@ -422,3 +626,225 @@ $(document).ready(function () {
     ExcelPlanoDeCorte();
 
 })
+
+
+
+function SendValuesToRegistration(action) {
+        debugger;
+        const csrf = document.getElementsByName("csrfmiddlewaretoken")
+        var text_swal = action !== 'update' ? `Deseja gerar o plano de corte?` +
+            '<br> ao confirmar a <b>revisão 0</b> será <b>emitida</b>!' : `Deseja realmente <b>atualizar</b> o plano de corte?!`;
+        var dict_update = '';
+        if (action === 'update') {
+            dict_update = readCoilsAndCables()
+            swal({
+                icon: 'info',
+                buttons: {
+                    confirm: {
+                        text: "Sim",
+                        value: "Sim",
+                        className: "swal-button swal-button--confirm bg-danger"
+                    },
+                    cancel: "Não",
+                },
+                content: {
+                    element: "span",
+                    attributes: {
+                        innerHTML: text_swal,
+                    },
+                },
+            }).then((value) => {
+                if (value === 'Sim') {
+                    $.ajax({
+                        url: "/app/eletrica/a1pro/PlanoDeCorte/Render/", // Caminho do Ajax
+                        type: "POST", // http method
+                        headers:{'X-CSRFToken':csrf[0].value},
+                        dataType: "json",
+                        data: {'dict': JSON.stringify(dict_update)}, // Envia form pela solicitação do POST
+                        beforeSend: function(){
+                            document.getElementById("progress-box-plan-corte").hidden = false;
+                        },
+                        success: function (data) {
+                            var progressUrl = `/celery-progress/${data["task_id"]}/`
+                            CeleryProgressBarPlanCorte.initProgressBar(progressUrl, {
+                                progressBarId: 'progress-bar-plan-corte',
+                                progressBarMessageId: 'progress-bar-message-plan-corte',
+                                onSuccess: customSucess,
+                                onError: customError,
+                                onProgress: onProgressCustom
+                            })
+
+                            function customSucess(progressBarElement, progressBarMessageElement, result){
+                                let chave = Object.keys(result)[0];
+                                let valor = result[chave];
+
+                                if (chave === 'success') {
+                                    progressBarMessageElement.innerHTML = "Sucesso";
+                                    progressBarElement.style.backgroundColor = '#76ce60';
+
+                                    // Argumentos possíveis (tipo, mensagem, timeout em milissegundos)
+                                    messageNotification(chave, valor);
+                                } if (chave === 'info') {
+                                    progressBarMessageElement.innerHTML = "Sucesso";
+                                    progressBarElement.style.backgroundColor = '#76ce60';
+                                    swalAlert(false, valor[1], 'success', false);
+                                    $('div.swal-text').addClass('font_size_0_8 list-tags-cabo-container')
+
+                                    // Faz download do arquivo
+                                    let diretorioURL = valor[0].split('\\');
+                                    window.open("/app/eletrica/a1pro/PlanoDeCorte/Render/DownloadPlanoDeCorte/" + diretorioURL[diretorioURL.length-1], '_self');
+
+                                } else {
+                                    progressBarMessageElement.innerHTML = "Houve um erro inesperado!";
+                                    progressBarElement.style.backgroundColor = '#dc4f63';
+                                    if (Array.isArray(valor)) {
+                                        valor = valor.join(', \n');
+                                    }
+
+                                    // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                                    swalAlert(false, valor, chave, false);
+                                    $('div.swal-text').addClass('font_size_0_8 list-tags-cabo-container')
+                                }
+
+                                setTimeout(() => {
+                                    document.getElementById("progress-box-plan-corte").hidden = true;
+
+                                    if (chave === 'success' || chave === 'info') {
+                                        window.location.reload(true);
+                                    }
+                                }, 3000);
+                            }
+
+                            function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
+                                progressBarElement.style.backgroundColor = '#68a9ef';
+                                progressBarMessageElement.innerHTML = progress.description || "";
+                                progressBarElement.style.width = progress.percent + "%";
+                            }
+
+                            function customError(progressBarElement, progressBarMessageElement, excMessage) {
+                                let chave = Object.keys(excMessage)[0];
+                                let valor = excMessage[chave];
+                                progressBarMessageElement.innerHTML = "Houve um erro inesperado!";
+                                progressBarElement.style.backgroundColor = '#dc4f63';
+
+                                // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                                swalAlert(false, valor, chave, false);
+                            }
+                        },
+                        failure: function () {
+                            // Argumentos possíveis (tipo, mesagem, timeout(milisegundos))
+                            messageNotification('error','Algo deu errado! verifique e tente novamente.')
+                        }
+                    })
+                }
+            })
+        }
+        if (action !== 'update') {
+            dict_update = action
+            swal({
+                icon: 'info',
+                buttons: {
+                    confirm: {
+                        text: "Sim",
+                        value: "Sim",
+                        className: "swal-button swal-button--confirm bg-danger"
+                    },
+                    cancel: "Não",
+                },
+                content: {
+                    element: "span",
+                    attributes: {
+                        innerHTML: text_swal,
+                    },
+                },
+            }).then((value) => {
+                if (value === 'Sim') {
+                    $.ajax({
+                        url: "/app/eletrica/a1pro/PlanoDeCorte/Render/", // Caminho do Ajax
+                        type: "POST", // http method
+                        headers:{'X-CSRFToken':csrf[0].value},
+                        dataType: "json",
+                        data: {'dict': JSON.stringify(dict_update)}, // Envia form pela solicitação do POST
+                        beforeSend: function(){
+                            document.getElementById("progress-box-plan-corte").hidden = false;
+                        },
+                        success: function (data) {
+
+                            function customSucess(progressBarElement, progressBarMessageElement, result){
+                                    let chave = Object.keys(result)[0];
+                                    let valor = result[chave];
+
+                                    if (chave === 'success') {
+                                        progressBarMessageElement.innerHTML = "Sucesso";
+                                        progressBarElement.style.backgroundColor = '#76ce60';
+
+                                        // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                                        swalAlert(false, valor[1], 'success', false);
+                                        $('div.swal-text').addClass('font_size_0_8 list-tags-cabo-container')
+
+                                        // Faz download do arquivo
+                                        let diretorioURL = valor[0].split('\\');
+                                        window.open("/app/eletrica/a1pro/PlanoDeCorte/Render/DownloadPlanoDeCorte/" + diretorioURL[diretorioURL.length-1], '_self');
+
+                                    } else {
+                                        progressBarMessageElement.innerHTML = "Houve um erro inesperado!";
+                                        progressBarElement.style.backgroundColor = '#dc4f63';
+                                        if (Array.isArray(valor)) {
+                                            valor = valor.join(', \n');
+                                        }
+
+                                        // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                                        swalAlert(false, valor, chave, false);
+                                        $('div.swal-text').addClass('font_size_0_8 list-tags-cabo-container')
+                                    }
+
+                                    setTimeout(() => {
+                                        document.getElementById("progress-box-plan-corte").hidden = true;
+
+                                        if (chave === 'success' || chave === 'info') {
+                                            window.location.reload(true);
+                                        }
+                                    }, 3000);
+                                }
+
+                                function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
+                                    progressBarElement.style.backgroundColor = '#68a9ef';
+                                    progressBarMessageElement.innerHTML = progress.description || "";
+                                    progressBarElement.style.width = progress.percent + "%";
+                                }
+
+                                function customError(progressBarElement, progressBarMessageElement, excMessage) {
+                                    let chave = Object.keys(excMessage)[0];
+                                    let valor = excMessage[chave];
+                                    progressBarMessageElement.innerHTML = "Houve um erro inesperado!";
+                                    progressBarElement.style.backgroundColor = '#dc4f63';
+
+                                    // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                                    swalAlert(false, valor, chave, false);
+                                }
+                            if(data['status'] === true){
+                                let progressUrl = `/celery-progress/${data["task_id"]}/`
+                                CeleryProgressBarPlanCorte.initProgressBar(progressUrl, {
+                                    progressBarId: 'progress-bar-plan-corte',
+                                    progressBarMessageId: 'progress-bar-message-plan-corte',
+                                    onSuccess: customSucess,
+                                    onError: customError,
+                                    onProgress: onProgressCustom
+                                })
+
+                            }else {
+                                swalAlert('Problema na geração', data['mensage'], 'error', false)
+                            }
+
+                        },
+                        failure: function () {
+                            // Argumentos possíveis (tipo, mesagem, timeout(milisegundos))
+                            messageNotification('error','Algo deu errado! verifique e tente novamente.')
+                        }
+                    })
+                }
+            })
+        }
+    }
+
+
