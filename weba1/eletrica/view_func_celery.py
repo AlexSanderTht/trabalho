@@ -15,3 +15,4 @@ def viewfunc_create_txt_equip_id(self, str_os, debug=False):
     create_txt_from_dict(dict_id_equip, path_to_copy, '\\lista_id_equipamentos.txt')
     zip_file = zip_path(path_to_copy)
     return zip_file
+
