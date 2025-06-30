@@ -274,7 +274,7 @@ urlpatterns = [
     path('a1pro/PlanoDeCorteRender/', PlanoDeCorteRender.as_view(), name='PlanoDeCorteRender'),
     path('a1pro/PlanoDeCorte/Render/DownloadPlanoDeCorte/<str:dir_file>', DownloadPlanoDeCorte.as_view(), name='DownloadPlanoDeCorte'),
     path('a1pro/PlanoDeCorte/Render/UpdatePlanoDeCorte/', UpdatePlanoDeCorte.as_view(), name='UpdatePlanoDeCorte'),
-    path('a1pro/ConsolidarLivres/', ConsolidarLivres.as_view(), name='ConsolidarLivres'),
+    path('a1pro/PlanoDeCorteConsolidarLivres/', PlanoDeCorteConsolidarLivres.as_view(), name='PlanoDeCorteConsolidarLivres'),
     path('a1pro/ListaMateriais/', ListaMateriaisPlanoDeCorte.as_view(), name='ListaMateriaisPlanoDeCorte'),
     path('a1pro/MemorialCalculoPDF/', MemorialCalculoPDF.as_view(), name='MemorialCalculoPDF'),
     path('a1pro/DownloadBookPDF/<str:task_id>/', DownloadBookPDF.as_view(), name='DownloadBookPDF'),
@@ -318,6 +318,7 @@ urlpatterns = [
     path('a1pro/ShowDestinos/', ShowDestinos.as_view(), name='ShowDestinos'),
     path('a1pro/SaveOrDeleteNotesCards/', SaveOrDeleteNotesCards.as_view(), name='SaveOrDeleteNotesCards'),
     path('a1pro/Bobinas/Download', DownloadBobinas.as_view(), name='Download'),
-    path('a1pro/ExportTxtIdEquip/', ExportTxtIdEquip.as_view(), name='ExportTxtIdEquip')
+    path('a1pro/ExportTxtIdEquip/', ExportTxtIdEquip.as_view(), name='ExportTxtIdEquip'),
+    path('a1pro/PlanoDeCorteSearchSpecCoil/', PlanoDeCorteSearchSpecCoil.as_view(), name='PlanoDeCorteSearchSpecCoil')
 ]
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_URL)
