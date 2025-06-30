@@ -396,7 +396,7 @@ from a1hub.utils import save_task_user_id
 from openpyxl.utils.dataframe import dataframe_to_rows
 from openpyxl.worksheet.datavalidation import DataValidation
 from django.forms.models import model_to_dict
-from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisao_do_plano, consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte, gerar_plano_cortes, func_consolida_livres, gerar_plano_de_corte_to_excel, func_create_df_pc, func_context_tela_pc
+from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisao_do_plano, consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte, gerar_plano_cortes, func_consolida_livres, gerar_plano_de_corte_to_excel, func_create_df_pc, func_context_tela_pc, func_search_info_for_id_coil
 from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessorios, gera_caderno_tipicos, funcao_salva_materiais, cadastrar_tipicos_suportes, funcao_gera_dwg_materiais_planta, busca_comprimento
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev, export_rotas_padrao_a1pro, export_rotas_padrao_e3d
@@ -4875,13 +4875,13 @@ class GerenciarTagsTipicos(View):
 
             return JsonResponse(dict_message)
 
-
-class ConsolidarLivres(View):
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class PlanoDeCorteConsolidarLivres(View):
 
     def post(self, request):
         func_consolida_livres(request)
         # ALEX: MODAL DE SUCESSO PARA O FRONT.
- #
+
 
 class PlanoDeCorteToExcel(View):
 
@@ -4898,11 +4898,6 @@ class PlanoDeCorteToExcel(View):
         response = HttpResponse(file.read(), content_type="application/zip")
         response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(temp)
         return response
-
-
-
-
-
 
 class PlanoDeCorteRender(View):
 
@@ -4939,18 +4934,6 @@ class PlanoDeCorteRender(View):
         return JsonResponse({'task_id': task.id, 'status': True, 'mensage': 'OK'})
 
 
-class MemorialCalculoPDF(View):
-
-    def post(self, request):
-        os_num = request.COOKIES['OS']
-        area = request.COOKIES['Area']
-        capa = upload(request.FILES.get('Capa'))
-        task = convert_excel_file_to_pdf_memorial.delay(os_num, area, capa)
-        #task = convert_excel_file_to_pdf_memorial(os_num, area, capa, debug=True)
-        save_task_user_id(task)
-        return JsonResponse({'task_id': task.id})
-
-
 class DownloadPlanoDeCorte(View):
     def get(self, request, dir_file):
         try:
@@ -4966,6 +4949,13 @@ class DownloadPlanoDeCorte(View):
             response = HttpResponse(excel.read(), content_type="application/zip")
             response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(path)
             return response
+
+class PlanoDeCorteSearchSpecCoil(View):
+
+    def get(self, request):
+        id_coil = request.GET.get('id_pk')
+        spec_coil = func_search_info_for_id_coil(id_coil)
+        return JsonResponse(spec_coil)
 
 
 class UpdatePlanoDeCorte(View):
@@ -5033,6 +5023,18 @@ class UpdatePlanoDeCorte(View):
         # Verifica o tipo de atualização e executa
         task = consolida_ou_restaura_revisao_plano_de_corte.delay(action, tb_area[0].pk, rev_plan_corte)
         # task = consolida_ou_restaura_revisao_plano_de_corte(action, tb_area[0].pk, rev_plan_corte, debug=True)
+        save_task_user_id(task)
+        return JsonResponse({'task_id': task.id})
+
+
+class MemorialCalculoPDF(View):
+
+    def post(self, request):
+        os_num = request.COOKIES['OS']
+        area = request.COOKIES['Area']
+        capa = upload(request.FILES.get('Capa'))
+        task = convert_excel_file_to_pdf_memorial.delay(os_num, area, capa)
+        #task = convert_excel_file_to_pdf_memorial(os_num, area, capa, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
