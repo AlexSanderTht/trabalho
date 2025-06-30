@@ -2,9 +2,12 @@
 {% load static %}
 {% block head %}
 <title>Plano de Cortes</title>
+
 {% endblock %}
 
 {% block main %}
+<link rel="stylesheet" href="/static/eletrica/plano_de_corte.css"/>
+
 <script type="text/javascript" src="{% static 'js/eletrica/PlanoDeCorte.js' %}"></script>
 <script src="{% static 'js/documentacao/documentacao.js' %}"></script>
 
@@ -146,78 +149,81 @@
 <div class="tab-pane fade" id="bobinas-livres" role="tabpanel" aria-labelledby="nav-bobinas-tab">
 
 
-  <div class="container-fluid d-flex justify-content-center mt-3">
-  <div class="bg-white shadow rounded content-gerar-tipicos-doc p-3 d-flex justify-content-center" style="width: auto; max-width: 90%; overflow-x: auto;">
+<div class="container-fluid d-flex justify-content-center mt-3">
+    <div class="bg-white shadow rounded content-gerar-tipicos-doc p-3 d-flex justify-content-center" style="width: auto; max-width: 90%; overflow-x: auto;">
 
     <div class="d-flex flex-nowrap align-items-start" style="gap: 12px;">
-    <div class="text-center">
-      <label class="objte col-form-label mb-1" for="isolacao" style="font-size: 12px;">Isolação</label>
-      <input type="text" required class="form-control" id="isolacao" readonly style="text-align: center; font-size: 12px; height: 28px; width: 90px;">
-    </div>
 
-    <div class="text-center">
-      <label class="objte col-form-label mb-1" for="classe" style="font-size: 12px;">Classe</label>
-      <input type="text" required class="form-control" id="classe" readonly style="text-align: center; font-size: 12px; height: 28px; width: 90px;">
-    </div>
+        <div class="text-center">
+        <label class="objte col-form-label mb-1" for="isolacao" style="font-size: 12px;">Isolação</label>
+        <input type="text" required class="form-control" id="isolacao" readonly style="text-align: center; font-size: 12px; height: 28px; width: 150px;">
+        </div>
 
-    <div class="text-center">
-      <label class="objte col-form-label mb-1" for="formacao" style="font-size: 12px;">Formação</label>
-      <input type="text" required class="form-control" id="formacao" readonly style="text-align: center; font-size: 12px; height: 28px; width: 90px;">
-    </div>
+        <div class="text-center">
+        <label class="objte col-form-label mb-1" for="classe" style="font-size: 12px;">Classe</label>
+        <input type="text" required class="form-control" id="classe" readonly style="text-align: center; font-size: 12px; height: 28px; width: 150px;">
+        </div>
 
-    <div class="text-center">
-      <label class="objte col-form-label mb-1" for="tipo-formacao" style="font-size: 12px;">Tipo formação</label>
-      <input type="text" required class="form-control" id="tipo-formacao" readonly style="text-align: center; font-size: 12px; height: 28px; width: 90px;">
-    </div>
+        <div class="text-center">
+        <label class="objte col-form-label mb-1" for="formacao" style="font-size: 12px;">Formação</label>
+        <input type="text" required class="form-control" id="formacao" readonly style="text-align: center; font-size: 12px; height: 28px; width: 150px;">
+        </div>
 
-    <div class="text-center">
-      <label class="objte col-form-label mb-1" for="secao" style="font-size: 12px;">Seção</label>
-      <input type="text" required class="form-control" id="secao" readonly style="text-align: center; font-size: 12px; height: 28px; width: 90px;">
-    </div>
+        <div class="text-center">
+        <label class="objte col-form-label mb-1" for="tipo-formacao" style="font-size: 12px;">Tipo formação</label>
+        <input type="text" required class="form-control" id="tipo-formacao" readonly style="text-align: center; font-size: 12px; height: 28px; width: 150px;">
+        </div>
 
-    <div class="text-center">
-      <label class="objte col-form-label mb-1" for="codigo-a1" style="font-size: 12px;">Código A1</label>
-      <input type="text" required class="form-control" id="codigo-a1" readonly style="text-align: center; font-size: 12px; height: 28px; width: 90px;">
+        <div class="text-center">
+        <label class="objte col-form-label mb-1" for="codigo-a1" style="font-size: 12px;">Seção</label>
+        <input type="text" required class="form-control" id="codigo-a1" readonly style="text-align: center; font-size: 12px; height: 28px; width: 150px;">
+        </div>
+
+        <div class="text-center">
+        <label class="objte col-form-label mb-1" for="secao" style="font-size: 12px;">Seção</label>
+        <input type="text" required class="form-control" id="secao" readonly style="text-align: center; font-size: 12px; height: 28px; width: 150px;">
+        </div>
+
+        <div class="text-center">
+        <label class="objte col-form-label mb-1" for="fabricante" style="font-size: 12px;">Fabricante</label>
+        <input type="text" required class="form-control" id="fabricante" readonly style="text-align: center; font-size: 12px; height: 28px; width: 150px;">
+        </div>
+
+        <div class="text-center">
+        <label class="objte col-form-label mb-1" for="tamanho-total" style="font-size: 12px;">Tamanho total</label>
+        <input type="text" required class="form-control" id="tamanho-total" readonly style="text-align: center; font-size: 12px; height: 28px; width: 150px;">
+        </div>
+
     </div>
     </div>
-
-  </div>
-  </div>
-
+</div>
 
 <div class="container-fluid d-flex align-items-start gap-8">
-<div class="container-fluid d-flex align-items-start">
+    <div class="container-fluid d-flex align-items-start">
 
-  <!-- DIV ESQUERDA - Bobinas -->
-  <div class="bg-white shadow mt-4 p-3" style="width: 70vw; border-radius: 8px;">
+        <div class="bg-white shadow mt-4 p-3" style="width: 70vw; border-radius: 8px; min-height: 70vh; display: block;">
+        <h5 class="text-center mb-3">BOBINAS LIVRES 🧵</h5>
 
-  <h5 class="text-center mb-3">Bobinas livres</h5>
+        <div style="height: 615px;">
+        <div id="bobinas-container" style="display: grid; gap: 10px; width: 100%; overflow-x: hidden; overflow-y: hidden; ">
+        {% for id_pk, coil_code, coil_comp in list_coils_livres %}
+        <div class="p-2 bg-light border rounded text-center bobina-item align-items-center" onclick="SearchSpecCoilPlanoDeCorte({{id_pk}})" tabindex="0" style="font-size: 14px; display: flex; justify-content: space-around; width: 15rem">
+            {{ coil_code }}<br>
+            <small class="text-muted">Comp. restante: <span class="text-success">{{ coil_comp }}</span></small>
+        </div>
+        {% endfor %}
+        </div>
+        </div>
 
-  <div id="bobinas-container" style="display: grid; grid-template-columns: repeat(12, 1fr); gap: 10px; width: 100%;">
-    {% for id_pk, coil_code, coil_comp in list_coils_livres %}
-    <div class="p-2 bg-light border rounded text-center bobina-item" onclick="handleClick({{id_pk}}, 'LIVRE')" style="font-size: 14px;">
-      {{ coil_code }}<br>
-      <small class="text-muted">Comp. restante: <span class="text-success">{{ coil_comp }}</span></small>
+        <div class="mt-3 d-flex justify-content-center gap-2" style="botton: 0; position: relative">
+            <button id="prevPage" class="btn btn-outline-primary btn-sm">Anterior</button>
+            <span id="pageIndicator" class="align-self-center px-2"></span>
+            <button id="nextPage" class="btn btn-outline-primary btn-sm">Próxima</button>
+        </div>
+        </div>
+
     </div>
-    {% endfor %}
-  </div>
-
-  <!-- Controles de paginação -->
-  <div class="mt-3 d-flex justify-content-center gap-2">
-    <button id="prevPage" class="btn btn-outline-primary btn-sm">Anterior</button>
-    <span id="pageIndicator" class="align-self-center px-2"></span>
-    <button id="nextPage" class="btn btn-outline-primary btn-sm">Próxima</button>
-  </div>
-  </div>
-
 </div>
-
-    <!-- DIV DIREITA - Painel -->
-<div class="bg-white shadow mt-4 p-3 d-flex justify-content-center align-items-center" style="width: 50%; height: 150px; border-radius: 5px;">
-
-</div>
-</div>
-
 <!--------------------------------------------------------------------------------------------------------------------->
 
 
@@ -245,12 +251,6 @@
 </div>
 <!--------------------------------------------------------------------------------------------------------------------->
 </div>
+
+
 {% endblock %}
-
-
-<script>
-
-jQuery(document).ready(function($) { }
-
-
-</script>

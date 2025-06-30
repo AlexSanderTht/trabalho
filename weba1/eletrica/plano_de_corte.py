@@ -215,7 +215,8 @@ def func_searh_espec_cabos_equips_and_routes(dict_equip_id, os_str, area_str, ma
                 tag_cabo = obj_tag_cabo.tb_lc_tags_tag_cabo
                 dict_route = search_route_cabo(os_id, area_id, obj_orig_lig, tag_cabo)
                 dict_equip_cabos_specs[tag_equip].update({tag_cabo: {}})
-                format_class_isol = f'{obj_tag_cabo.tb_lc_tags_class_isol.replace("/1 ", "/1 ").replace(" KV", "").replace(" kV", "").replace(" Kv", "").replace(",", ".").replace("1,0", "1").replace("1.0", "1")} KV'
+                # format_class_isol = f'{obj_tag_cabo.tb_lc_tags_class_isol.replace("/1 ", "/1 ").replace(" KV", "").replace(" kV", "").replace(" Kv", "").replace(",", ".").replace("1,0", "1").replace("1.0", "1")} KV'
+                format_class_isol = func_fix_class_isol(obj_tag_cabo.tb_lc_tags_class_isol)
                 if obj_tag_cabo.tb_lc_tags_isol not in [class_isol.tb_isol_material for class_isol in TbIsol.objects.all()]:
                     isol = func_search_class_isol(obj_orig_lig, format_class_isol)
                 else:
@@ -1150,7 +1151,7 @@ def create_dict_coils_part3(df_new_includes, folga, id_any_cabo_in_coil, dict_co
 
 def func_search_class_isol(obj_lig, clas_isol):
     """
-    Função para ajustar problema de nomeclatura da lista de cabos. Tende a funcionar porque a islação não é encontrada de
+    Função para ajustar problema de nomeclatura da lista de cabos. Tende a funcionar porque a isolação não é encontrada de
     primeira em tb_isol, implica em média tensão.
     """
     id_list_class_isol = TbListClasseIsol.objects.get(tb_list_ci_desc=clas_isol).tb_list_ci_id
@@ -1416,6 +1417,8 @@ def func_diff_corte(coil):
     size_coil = TbBobinas.objects.get(tb_bobinas_id=coil.tb_plano_corte_id_bobina.pk).tb_bobinas_comprimento
     corte_dif = size_coil - coil.tb_plano_corte_comprimento
     return corte_dif
+
+
 def func_generate_txt_info_record(info_record):
     """
     Função para gerar o arquivo txt de info_record (informações adicionais sobre o plano de corte).
@@ -1439,6 +1442,26 @@ def func_generate_txt_info_record(info_record):
         print(f'Erro ao escrever o arquivo de info_record: {e}')
 
 
+def func_search_info_for_id_coil(id_coil):
+    """
+    Função que por meio do id da bobina, puxa as informações de especificação.
+    Args:
+        id_coil ⇾ Primary key ou id da bobina no db. (Int)
+    Returns:
+        spec_coil ⇾ Dicionário para requisição do front com informações da bobina. (Dict)
+    """
+    obj_coil = TbPlanoDeCorteArea.objects.get(tb_plano_corte_id=id_coil)
+    obj_coil_fab = obj_coil.tb_plano_corte_id_bobina
+    dict_info_coil = {STRING_PC_ISOLACAO: obj_coil.tb_plano_corte_id_isol.tb_isol_material,
+                      STRING_PC_CLASSE_ISOLACAO: obj_coil.tb_plano_corte_id_class_isol.tb_list_ci_desc,
+                      STRING_PC_FORMACAO: obj_coil.tb_plano_corte_formacao,
+                      STRING_PC_TIPO_FORMACAO: obj_coil_fab.tb_bobinas_tipo_formacao,
+                      STRING_PC_SECAO: obj_coil.tb_plano_corte_id_sec.tb_sec_nc_mm2,
+                      STRING_PC_MATERIAL: obj_coil_fab.tb_bobinas_coda1,
+                      STRING_PC_FABRICANTE: obj_coil_fab.tb_bobinas_id_fabg.tb_fabg_desc,
+                      STRING_TAMANHO_TOTAL: obj_coil_fab.tb_bobinas_comprimento,
+                      STRING_CORTE_TOTAL: obj_coil.tb_plano_corte_comprimento}
+    return dict_info_coil
 
 
 
@@ -3469,3 +3492,24 @@ def register_datas_plano_de_corte_in_db(row, soma_total, name, tb_area):
 
     except Exception as e:
         print(e)
+
+
+def func_fix_class_isol(format_class_isol):
+    """
+    Função que formata o valor(String) da lista de isolação
+    Args:
+        format_class_isol → (String)
+        ult_caract → Valor do último dígito(geralmente ".0") (String)
+        re → Regular expression python (ferramenta para formatar Strings)
+    Returns:
+        format_class_isol → Valor final da refatoração (String)
+    """
+    ult_caract = format_class_isol[-1]
+    caract = format_class_isol[format_class_isol.find('.') + 1]
+
+    if caract == '0' or ult_caract == '0':
+        format_class_isol = re.sub(r'\.0\b', '', format_class_isol)
+        format_class_isol = re.sub(r'\s*[Kk][Vv]\b', '', format_class_isol)
+        format_class_isol = format_class_isol.strip() + ' KV'
+
+    return format_class_isol

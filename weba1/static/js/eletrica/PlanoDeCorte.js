@@ -31,44 +31,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 
-document.addEventListener('DOMContentLoaded', function () {
-const itemsPerPage = 60;
-const items = Array.from(document.querySelectorAll('.bobina-item'));
-const totalPages = Math.ceil(items.length / itemsPerPage);
-let currentPage = 1;
 
-const pageIndicator = document.getElementById('pageIndicator');
-const prevButton = document.getElementById('prevPage');
-const nextButton = document.getElementById('nextPage');
-
-    function showPage(page) {
-      items.forEach((item, index) => {
-        const start = (page - 1) * itemsPerPage;
-        const end = start + itemsPerPage;
-        item.classList.toggle('d-none', !(index >= start && index < end));
-      });
-
-      pageIndicator.textContent = `Página ${page} de ${totalPages}`;
-      prevButton.disabled = page === 1;
-      nextButton.disabled = page === totalPages;
-    }
-
-    prevButton.addEventListener('click', () => {
-      if (currentPage > 1) {
-        currentPage--;
-        showPage(currentPage);
-      }
-    });
-
-    nextButton.addEventListener('click', () => {
-      if (currentPage < totalPages) {
-        currentPage++;
-        showPage(currentPage);
-      }
-    });
-
-    showPage(currentPage);
-});
 
 
 
@@ -177,26 +140,97 @@ function GeneratePlanoDeCorte(){
 
 /* ------------------------------------------------ ABAS PLANO DE CORTE --------------------------------------------- */
 function SearchCabosInCoilPlanoDeCorte(id_pk){
-
     debugger;
-
-
-
-
 }
-function handleClick(element, id_pk, tipo) {
+
+document.addEventListener('DOMContentLoaded', function () {
+const itemsPerPage = 65;
+const items = Array.from(document.querySelectorAll('.bobina-item'));
+const totalPages = Math.ceil(items.length / itemsPerPage);
+let currentPage = 1;
+
+const pageIndicator = document.getElementById('pageIndicator');
+const prevButton = document.getElementById('prevPage');
+const nextButton = document.getElementById('nextPage');
+
+    function showPage(page) {
+      items.forEach((item, index) => {
+        const start = (page - 1) * itemsPerPage;
+        const end = start + itemsPerPage;
+        item.classList.toggle('d-none', !(index >= start && index < end));
+      });
+
+      pageIndicator.textContent = `Página ${page} de ${totalPages}`;
+      prevButton.disabled = page === 1;
+      nextButton.disabled = page === totalPages;
+    }
+
+    prevButton.addEventListener('click', () => {
+      if (currentPage > 1) {
+        currentPage--;
+        showPage(currentPage);
+      }
+    });
+
+    nextButton.addEventListener('click', () => {
+      if (currentPage < totalPages) {
+        currentPage++;
+        showPage(currentPage);
+      }
+    });
+
+    showPage(currentPage);
+});
+
+function SearchSpecCoilPlanoDeCorte(id_pk){
     debugger;
-    // Adiciona a classe visual temporária
-    element.classList.add('clicked');
+    $.ajax({
+        type: "GET",
+        url: "/app/eletrica/a1pro/PlanoDeCorteSearchSpecCoil/",
+        dataType: 'json',
+        data: {'id_pk': id_pk},
+        success: function (data){
+            document.getElementById('isolacao').value = data["ISOLAÇÃO"];
+            document.getElementById('classe').value = data["CLASSE ISOLAÇÃO"];
+            document.getElementById('formacao').value = data["FORMAÇÃO"];
+            document.getElementById('tipo-formacao').value = data["TIPO FORMAÇÃO"];
+            document.getElementById('secao').value = data["SEÇÃO"];
+            document.getElementById('codigo-a1').value = data["CÓDIGO MATERIAL"];
+            document.getElementById('fabricante').value = data["FABRICANTE"];
+            document.getElementById('tamanho-total').value = data["TAMANHO_TOTAL"];
+            document.getElementById('corte-cabo').value = data["CORTE_TOTAL"];
+            debugger;
+        },
+    })
+}
 
-    // Remove após 500ms para efeito temporário
-    setTimeout(() => {
-      element.classList.remove('clicked');
-    }, 500);
+document.addEventListener("DOMContentLoaded", function () {
+    const bobinas = document.querySelectorAll('.bobina-item');
 
-    // Chama a função real
-    SearchCabosInCoilPlanoDeCorte(id_pk, tipo);
+    bobinas.forEach(item => {
+        item.addEventListener('click', function () {
+        // Remove seleção anterior (opcional: se quiser apenas um selecionado por vez)
+        bobinas.forEach(b => b.classList.remove('selected'));
+
+        // Adiciona a classe "selected" ao item clicado
+        this.classList.add('selected');
+        });
+    });
+});
+
+function ajustarColunas() {
+    const container = document.getElementById("bobinas-container");
+    const largura = container.clientWidth;
+
+    if (largura > 1344) {
+      container.style.gridTemplateColumns = `repeat(7, 240px)`;
+    } else {
+      container.style.gridTemplateColumns = `repeat(5, 240px)`;
+    }
   }
+
+  window.addEventListener('load', ajustarColunas);
+  window.addEventListener('resize', ajustarColunas);
 /* ------------------------------------------------------------------------------------------------------------------ */
 
 
@@ -626,8 +660,6 @@ $(document).ready(function () {
     ExcelPlanoDeCorte();
 
 })
-
-
 
 function SendValuesToRegistration(action) {
         debugger;
