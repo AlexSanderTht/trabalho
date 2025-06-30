@@ -905,30 +905,21 @@ def import_cargas(self, diretorio_temp, os, debug=False):
         progress.set_progress(1, 3, 'Abrindo o excel')
     # Fas algumas transformações importantes para o inicio da importação essas
     # transformações consistem em transformar o nome em objetos
-    dataframe_equip_ele = pandas.read_excel(diretorio_temp, header=index_row_header_plan_import,
-                                            names=header_import_equipamentos)
+    dataframe_equip_ele = pandas.read_excel(diretorio_temp, header=index_row_header_plan_import, names=header_import_equipamentos)
     dataframe_equip_ele = dataframe_equip_ele.drop(invalid_index, axis=axis_x)
     dataframe_equip_ele = dataframe_equip_ele.where(pd.notnull(dataframe_equip_ele), '')
-    dataframe_equip_ele[column_aux_import_tipo_funcao] = [return_type_funcoes(i) for i in
-                                                          dataframe_equip_ele[column_funcao]]
-    dataframe_equip_ele[column_funcao] = [return_tb_funcao(i[column_funcao], tipo_funcao_alimentacao, only_data=True)
-                                          for index, i in dataframe_equip_ele.iterrows()]
-    dataframe_equip_ele[column_aux_import_funcao_os] = [return_tb_funcao_os(i[column_funcao], ob_os) for index, i in
-                                                        dataframe_equip_ele.iterrows()]
+    dataframe_equip_ele[column_aux_import_tipo_funcao] = [return_type_funcoes(i) for i in dataframe_equip_ele[column_funcao]]
+    dataframe_equip_ele[column_funcao] = [return_tb_funcao(i[column_funcao], tipo_funcao_alimentacao, only_data=True) for index, i in dataframe_equip_ele.iterrows()]
+    dataframe_equip_ele[column_aux_import_funcao_os] = [return_tb_funcao_os(i[column_funcao], ob_os) for index, i in dataframe_equip_ele.iterrows()]
     dataframe_equip_ele[column_aux_import_os] = [ob_os for i in dataframe_equip_ele[column_funcao]]
     dataframe_equip_ele[column_area] = [return_tb_area(ob_os, i) for i in dataframe_equip_ele[column_area]]
-    dataframe_equip_ele[column_sub_area] = [return_tb_sub_area(i[column_area], i[column_sub_area]) for index, i in
-                                            dataframe_equip_ele.iterrows()]
-    dataframe_equip_ele[column_aux_import_tipo_alimentacao] = [
-        return_tipo_alimentacao(i[column_tipo_ligacao], search=True) for index, i in
-        dataframe_equip_ele.iterrows()]
-    dataframe_equip_ele[column_aux_duplicated] = dataframe_equip_ele.duplicated(
-        subset=[column_tag_projeto, column_funcao, column_tag_alimentador], keep=False)
+    dataframe_equip_ele[column_sub_area] = [return_tb_sub_area(i[column_area], i[column_sub_area]) for index, i in dataframe_equip_ele.iterrows()]
+    dataframe_equip_ele[column_aux_import_tipo_alimentacao] = [return_tipo_alimentacao(i[column_tipo_ligacao], search=True) for index, i in dataframe_equip_ele.iterrows()]
+    dataframe_equip_ele[column_aux_duplicated] = dataframe_equip_ele.duplicated(subset=[column_tag_projeto, column_funcao, column_tag_alimentador], keep=False)
 
     ###################### Tirando todos os espaços das colunas que são numerais ##################################
     for column in list_column_numeric:
-        dataframe_equip_ele[column] = [str(i[column]).replace(" ", '') for index, i in
-                                       dataframe_equip_ele.iterrows()]
+        dataframe_equip_ele[column] = [str(i[column]).replace(" ", '') for index, i in dataframe_equip_ele.iterrows()]
 
     # Parte mais importante da importante, a função check_alimentação retorna os possiveis erros que estão na planilha
     dataframe_equip_ele[column_aux_status_check] = check_alimentacao(dataframe_equip_ele)
@@ -939,8 +930,7 @@ def import_cargas(self, diretorio_temp, os, debug=False):
     ctrl = 1  # variável de controle para verificar se os status recebidos de check_alimentação é um status de ERRO
     # se houver algum problema ela muda para o zero
 
-    list_bad_status = TbProblemStatusPro.objects.filter(
-        tb_psttp_status=error_status_import)  # pesquisa status que foram cadastrados como erro
+    list_bad_status = TbProblemStatusPro.objects.filter(tb_psttp_status=error_status_import)  # pesquisa status que foram cadastrados como erro
     for i, row in dataframe_equip_ele.iterrows():
         status = row[column_aux_status_check]
         list_only_errors = []
@@ -952,24 +942,19 @@ def import_cargas(self, diretorio_temp, os, debug=False):
 
     if ctrl:  # se não houver nenhum problema na durante a verificação ele entra nesse if
         # aqui está tratando os dados para tirar números problemáticos
-        dataframe_equip_ele[column_tipo_partida] = [return_tipo_partida(vlr[column_tipo_partida]) for i, vlr in
-                                                    dataframe_equip_ele.iterrows()]
-        dataframe_equip_ele[column_pot_kw] = [convert_to_num(vlr[column_pot_kw]) for i, vlr in
-                                              dataframe_equip_ele.iterrows()]
-        dataframe_equip_ele[column_pot_kva] = [convert_to_num(vlr[column_pot_kva]) for i, vlr in
-                                               dataframe_equip_ele.iterrows()]
-        dataframe_equip_ele[column_pot_cv] = [convert_to_num(vlr[column_pot_cv]) for i, vlr in
-                                              dataframe_equip_ele.iterrows()]
-        dataframe_equip_ele[column_corrente] = [convert_to_num(vlr[column_corrente]) for i, vlr in
-                                                dataframe_equip_ele.iterrows()]
-        dataframe_equip_ele[column_tensao] = [convert_to_num(vlr[column_tensao], is_trafo=True) for i, vlr in
-                                              dataframe_equip_ele.iterrows()]
-        dataframe_equip_ele[column_fator_potencia_partida] = [convert_to_num(vlr[column_fator_potencia_partida]) for
-                                                              i, vlr in
-                                                              dataframe_equip_ele.iterrows()]
+        dataframe_equip_ele[column_tipo_partida] = [return_tipo_partida(vlr[column_tipo_partida]) for i, vlr in dataframe_equip_ele.iterrows()]
+        dataframe_equip_ele[column_pot_kw] = [convert_to_num(vlr[column_pot_kw]) for i, vlr in dataframe_equip_ele.iterrows()]
+        dataframe_equip_ele[column_pot_kva] = [convert_to_num(vlr[column_pot_kva]) for i, vlr in dataframe_equip_ele.iterrows()]
+        dataframe_equip_ele[column_pot_cv] = [convert_to_num(vlr[column_pot_cv]) for i, vlr in dataframe_equip_ele.iterrows()]
+        dataframe_equip_ele[column_corrente] = [convert_to_num(vlr[column_corrente]) for i, vlr in dataframe_equip_ele.iterrows()]
+        dataframe_equip_ele[column_tensao] = [convert_to_num(vlr[column_tensao], is_trafo=True) for i, vlr in dataframe_equip_ele.iterrows()]
+        dataframe_equip_ele[column_fator_potencia_partida] = [convert_to_num(vlr[column_fator_potencia_partida]) for i, vlr in dataframe_equip_ele.iterrows()]
         dataframe_equip_ele[[column_pot_kw, column_pot_kva, column_pot_cv, column_corrente, column_tensao]] = \
-            dataframe_equip_ele[[column_pot_kw, column_pot_kva, column_pot_cv, column_corrente, column_tensao]].fillna(
-                0)
+            dataframe_equip_ele[[column_pot_kw, column_pot_kva, column_pot_cv, column_corrente, column_tensao]].fillna(0)
+
+        # dataframe_equip_ele = tidy_up_tag_alimentado(dataframe_equip_ele)
+
+
         put_dados(dataframe_equip_ele)  # chama a função que insere no banco
         if not debug:
             progress.set_progress(3, 3, 'Concluido')
@@ -4634,11 +4619,11 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao, dict_aux_lig={}):
                                 quant_sec = ObjRegistroSaidaMt.tb_calc_rs_mt_num_condutores
                                 formacao = discover_formacao_cabo_mt(ObjRegistroSaidaMt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tipo_cabo_uni_multi)
                                 sistema = '3F'
-                                ObjClassIsol = cc_md.TbTensaoIsolMt.objects.get(
-                                    pk=ObjConfigCCMt.tb_config_cc_mt_id_class_tensao)
-                                class_isol = f'{int(round(ObjClassIsol.tb_ten_imt_tensao_min / 1000, 0))}/{int(round(ObjClassIsol.tb_ten_imt_tensao_max / 1000, 0))} kV'
-                                isol = cc_md.TbBlindagem.objects.get(
-                                    pk=ObjConfigCCMt.tb_config_cc_mt_id_blindagem).tb_blin_material
+                                ObjClassIsol = cc_md.TbTensaoIsolMt.objects.get(pk=ObjConfigCCMt.tb_config_cc_mt_id_class_tensao)
+                                class_isol_terra = ObjClassIsol.tb_ten_imt_tensao_min / 1000
+                                class_isol_fase = int(ObjClassIsol.tb_ten_imt_tensao_max / 1000)
+                                class_isol = f'{class_isol_terra}/{class_isol_fase} kV'
+                                isol = cc_md.TbBlindagem.objects.get(pk=ObjConfigCCMt.tb_config_cc_mt_id_blindagem).tb_blin_material
                             else:
                                 status_gtag = status_error_gcabos
                                 desc_status = result_calc['data']
@@ -7192,3 +7177,8 @@ def select_last_rev_lista_cabos(obj_os: TbOsProjeto, obj_area: TbArea):
         actual_rev = 0
 
     return actual_rev
+
+def tidy_up_tag_alimentado(dataframe_equip_ele):
+    dataframe_equip_ele['tag_projeto'] = dataframe_equip_ele['tag_projeto'].apply(lambda x: x.strip() if isinstance(x, str) else x)
+    # dataframe_equip_ele['tag_alimentador'] = dataframe_equip_ele['tag_alimentador'].apply(lambda x: x.strip() if isinstance(x, str) else x)
+    return dataframe_equip_ele

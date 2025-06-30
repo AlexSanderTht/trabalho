@@ -701,6 +701,18 @@ class A1FlexEditarHorasSistema(View):
        
         return JsonResponse({'dt': 'Dados Atualizados!'})
 
+class A1FlexEditarHorasAtividades(View):
+    @verify_user(tool='A1FlexCtrl')
+    def post(self, request):
+        Ids = loads(request.POST.get('dados'))['Ids']
+        Horas = loads(request.POST.get('dados'))['Horas']
+        for i in range(len(Horas)):
+            tabela = TbAtivFlexHourPerson.objects.get(tb_atvflex_hper_id=Ids[i])
+            tabela.tb_atvflex_hper_hour = Horas[i]
+            tabela.save()
+       
+        return JsonResponse({'dt': 'Dados Atualizados!'})
+
 class A1FlexAtualizarTecnicoSistema(View):
     @verify_user(tool='A1FlexCtrl')
     def post(self, request):

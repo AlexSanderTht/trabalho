@@ -1361,6 +1361,12 @@ def function_take_cabecalho(ordem_servico, tag_painel_origem):
     Função que pega o cabeçalho cadastrado para geração do seu caderno respetivo.
     """
 
+
+    os_id = TbOsProjeto.objects.get(tb_os_p_num=ordem_servico).pk
+    qs_equip_eletric = TbEquipEletric.objects.get(tb_eq_ele_id_os_p=os_id, tb_eq_ele_tag=tag_painel_origem).pk
+    qs_cabecalho = TbCabecalhoDin.objects.filter(tb_cabe_din_id_os_p=os_id, tb_cabe_din_id_eq_ele=qs_equip_eletric).first()
+
+
     try:
         os_id = TbOsProjeto.objects.get(tb_os_p_num=ordem_servico).pk
         qs_rev_lista_cabos = TbRevListaCabos.objects.get(tb_rev_lc_id=id_painel_origem).tb_rev_lc_id

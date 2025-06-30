@@ -117,10 +117,13 @@ urlpatterns = [
     path('a1pro/CreateTagsInOs/', CreateTagsInOs.as_view(), name='CreateTagsInOs'),
     path('a1pro/TipoAlimInFTag/', TipoAlimInFTag.as_view(), name='TipoAlimInFTag'),
     path('a1pro/LigsInListCabos/', LigsInListCabos.as_view(), name='LigsInListCabos'),
+    path('a1pro/NomesPlanoDeCorteExibir/', NomesPlanoDeCorteExibir.as_view(), name='NomesPlanoDeCorteExibir'),
     path('a1pro/DatasCargaListCabos/<int:id_lig>/', DatasCargaListCabos.as_view(), name='DatasCargaListCabos'),
     path('a1pro/CabosInLigListCabos/<int:id_lig>/', CabosInLigListCabos.as_view(), name='CabosInLigListCabos'),
+    path('a1pro/CabosPlanoDeCorte/<int:id_lig>/', CabosPlanoDeCorte.as_view(), name='CabosPlanoDeCorte'),
     path('a1pro/InfoCabosInLigListCabos/<int:id_lig>/<int:id_cabo>/', InfoCabosInLigListCabos.as_view(), name='InfoCabosInLigListCabos'),
     path('a1pro/DatasCaboListCabos/<int:id_cabo>/', DatasCaboListCabos.as_view(), name='DatasCaboListCabos'),
+    path('a1pro/DatasPlanoDC/<int:id_cabo>/', DatasPlanoDC.as_view(), name='DatasPlanoDC'),
     path('a1pro/AllFuncOsInConfigCC/', AllFuncOsInConfigCC.as_view(), name='AllFuncOsInConfigCC'),
     path('a1pro/NivelTensionFuncConfigCC/<int:id_func_os>/', NivelTensionFuncConfigCC.as_view(), name='NivelTensionFuncConfigCC'),
     path('a1pro/ConfigCalcCabos/', ConfigCalcCabos.as_view(), name='ConfigCalcCabos'),
@@ -146,9 +149,7 @@ urlpatterns = [
     path('gerar_tipicos/TemplateListaMaterialCapa/', TemplateListaMaterialCapa.as_view(), name='TemplateListaMaterialCapa'),
     path('gerar_tipicos/TemplateListaMaterialTemp/', TemplateListaMaterialTemp.as_view(), name='TemplateListaMaterialTemp'),
     path('gerar_tipicos/TemplateListaCabosAbas/', TemplateListaCabosAbas.as_view(), name='TemplateListaCabosAbas'),
-
     path('gerar_tipicos/TemplatePlanoDeCorteAbas/', TemplatePlanoDeCorteAbas.as_view(), name='TemplatePlanoDeCorteAbas'),
-
     path('gerar_tipicos/TemplateListaMaterialTempAbas/', TemplateListaMaterialTempAbas.as_view(), name='TemplateListaMaterialTempAbas'),
     path('a1pro/download_template_a1pro/', TemplateFunc.as_view(), name='TemplateFunc'),
     path('a1pro/import_export_a1pro/', ImportExportFuncao.as_view(), name='ImportExport'),
@@ -270,13 +271,10 @@ urlpatterns = [
     path('a1pro/ListaMateriaisDocTipicos/LstMataDeParaTampas/<int:id_tipo_mat>/', LstMataDeParaTampas.as_view(), name='LstMataDeParaTampas'),
     path('a1pro/ListaMateriaisDocTipicos/FindCodsDeOaraTampas/', FindCodsDeOaraTampas.as_view(), name='FindCodsDeOaraTampas'),
     path('a1pro/ListaMateriaisDocTipicos/CopyMateriaisLltMat/', CopyMateriaisLltMat.as_view(), name='CopyMateriaisLltMat'),
-    path('a1pro/PlanoDeCorte/', PlanoDeCorte.as_view(), name='PlanoDeCorte'),
-    path('a1pro/PlanoDeCorte/Render/', PlanoDeCorteRender.as_view(), name='PlanoDeCorteRender'),
+    path('a1pro/PlanoDeCorteRender/', PlanoDeCorteRender.as_view(), name='PlanoDeCorteRender'),
     path('a1pro/PlanoDeCorte/Render/DownloadPlanoDeCorte/<str:dir_file>', DownloadPlanoDeCorte.as_view(), name='DownloadPlanoDeCorte'),
     path('a1pro/PlanoDeCorte/Render/UpdatePlanoDeCorte/', UpdatePlanoDeCorte.as_view(), name='UpdatePlanoDeCorte'),
-
-    path('a1pro/ConsolidarLivres/', ConsolidarLivres.as_view(), name='ConsolidarLivres'),
-
+    path('a1pro/PlanoDeCorteConsolidarLivres/', PlanoDeCorteConsolidarLivres.as_view(), name='PlanoDeCorteConsolidarLivres'),
     path('a1pro/ListaMateriais/', ListaMateriaisPlanoDeCorte.as_view(), name='ListaMateriaisPlanoDeCorte'),
     path('a1pro/MemorialCalculoPDF/', MemorialCalculoPDF.as_view(), name='MemorialCalculoPDF'),
     path('a1pro/DownloadBookPDF/<str:task_id>/', DownloadBookPDF.as_view(), name='DownloadBookPDF'),
@@ -300,10 +298,9 @@ urlpatterns = [
     path('a1pro/DeleteAcessorioOs/', DeleteAcessorioOs.as_view(), name='DeleteAcessorioOs'),
     path('a1pro/DadosDocumentosListaCabos/', DadosDocumentosListaCabos.as_view(), name='DadosDocumentosListaCabos'),
     path('a1pro/DadosDocumentosListaMaterial/', DadosDocumentosListaMaterial.as_view(), name='DadosDocumentosListaMaterial'),
-
     path('a1pro/DadosDocumentosPlanoDeCorte/', DadosDocumentosPlanoDeCorte.as_view(), name='DadosDocumentosPlanoDeCorte'),
     path('a1pro/PlanoDeCorte/PlanoDeCorteToExcel/', PlanoDeCorteToExcel.as_view(), name='PlanoDeCorteToExcel'),
-
+    path('a1pro/PlanoDeCorte/PlanoDeCorteExibir/', Exibir_PC.as_view(), name='Exibir_PlanodeCorte'),
     path('a1pro/GerarDiagramaInterligacao/PainelEquipamento/', PainelEquipamento.as_view(), name='PainelEquipamento'),
     path('a1pro/PainelEquipamento/', PainelEquipamento.as_view(), name='PainelEquipamento'),
     path('a1pro/DeleteEquipOs/', DeleteEquipOs.as_view(), name='DeleteEquipOs'),
@@ -320,9 +317,8 @@ urlpatterns = [
     path('a1pro/GeraDiagInter/GeraCadernoDiagInter/', GeraCadernoDiagInter.as_view(), name='GeraCadernoDiagInter'),
     path('a1pro/ShowDestinos/', ShowDestinos.as_view(), name='ShowDestinos'),
     path('a1pro/SaveOrDeleteNotesCards/', SaveOrDeleteNotesCards.as_view(), name='SaveOrDeleteNotesCards'),
-
     path('a1pro/Bobinas/Download', DownloadBobinas.as_view(), name='Download'),
     path('a1pro/ExportTxtIdEquip/', ExportTxtIdEquip.as_view(), name='ExportTxtIdEquip'),
-
+    path('a1pro/PlanoDeCorteSearchSpecCoil/', PlanoDeCorteSearchSpecCoil.as_view(), name='PlanoDeCorteSearchSpecCoil')
 ]
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_URL)

@@ -799,19 +799,22 @@ status_livre = 'LIVRE'
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ Plano de Corte ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+STRING_PC_NAME_COIL = 'NOME BOBINA'
+STRING_PC_COIL_FABRICANTE = 'BOBINA FABRICANTE'
+STRING_PC_AREA = 'ÁREA'
 STRING_PC_ISOLACAO = 'ISOLAÇÃO'
 STRING_PC_CLASSE_ISOLACAO = 'CLASSE ISOLAÇÃO'
 STRING_PC_FORMACAO = 'FORMAÇÃO'
 STRING_PC_TIPO_FORMACAO = 'TIPO FORMAÇÃO'
 STRING_PC_SECAO = 'SEÇÃO'
 STRING_PC_MATERIAL = 'CÓDIGO MATERIAL'
+STRING_PC_FABRICANTE = 'FABRICANTE'
 STRING_PC_EQUIPAMENTO = 'EQUIPAMENTO'
 
 
 info_erro_miss_bob = 'NENHUM FABRICANTE POSSUI BOBINAS NESSAS ESPECIFICAÇÕES.'
 
 index_pc_espec = 0 # Neste contexto, pouco importa qual a linha do dataframe porque as especificações são iguais.
-index_spec_bob_tipo_formacao = 4
 
 INT_ID_LIGACAO = 'ID_LIGACAO'
 
@@ -820,3 +823,12 @@ index_tuple_name_bob = index_tuple_name_cabo = 0
 
 index_pc_name_bob = 3
 index_pc_tag_cabo = 1
+
+# CHAVES PADRÃO DAS BOBINAS
+STRING_TAMANHO_TOTAL = 'TAMANHO_TOTAL'
+STRING_CORTE_TOTAL = 'CORTE_TOTAL'
+STRING_SPEC_COIL = 'SPEC_COIL'
+STRING_LISTA_CABOS = 'LISTA_CABOS'
+STRING_CHANGE_IN_CABOS = 'CHANGES_IN_CABOS'
+STRING_CHANGES_BOBINA = 'CHANGES_BOBINA'
+STRING_FOLGA = 'FOLGA'

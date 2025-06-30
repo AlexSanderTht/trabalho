@@ -230,7 +230,6 @@ def search_current_rev_pc(os_str, area_str):
         num_rev = None
     return num_rev
 
-
 def search_all_id_equip_in_os(os_str):
     """
     Função que cria dicionário com as tags de equipamento de uma ordem de serviço na chave e id no valor.
@@ -245,6 +244,7 @@ def create_txt_from_dict(dict_in, path_to_copy, name_txt):
     with open(path_to_copy + name_txt, 'a') as f:
         for chave, valor in dict_in.items():
             f.write(f"{chave} -> {valor}\n")
+
 
 
 # **********************************************************************************************************************
