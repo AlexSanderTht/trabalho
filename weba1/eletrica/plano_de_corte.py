@@ -36,15 +36,13 @@ def gerar_plano_cortes(self, os_str, area_str, debug=False):
     # if error:
     #     return dict_error
     # else:
-
     maior_rev_consolidada = search_current_rev_pc(os_str, area_str)
     if maior_rev_consolidada is None:
         dict_plano_de_corte_rev0, info_record = func_create_plano_de_corte_rev0(os_str, area_str)
         func_update_pc_in_db_rev0(dict_plano_de_corte_rev0, area_str, os_str)
     else:
         new_rev_coils, info_record, dict_map_id_lig = func_create_plano_de_corte_rev_plus(os_str, area_str, maior_rev_consolidada)
-        func_generate_txt_info_record(info_record)
-        # func_update_pc_in_db_rev_plus(new_rev_coils, os_str, area_str, maior_rev_consolidada, dict_map_id_lig)
+        func_update_pc_in_db_rev_plus(new_rev_coils, os_str, area_str, maior_rev_consolidada, dict_map_id_lig)
         func_generate_txt_info_record(info_record)
     return ''
 

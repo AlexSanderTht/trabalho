@@ -564,44 +564,16 @@ selectDestinoPlanoC.addEventListener("keydown", (event) => {
 
 /* ------------------------------------------------ ABA GERAÇÃO ----------------------------------------------------- */
 
-function Download_PlanoDC() {
-    $('#baixar-bobinas').off('click').on('click', function (e) {
-        const btn = $(this);
-        btn.prop('disabled', true).text('Gerando...');
-        $.ajax({
-            url: '/app/eletrica/a1pro/PlanoDeCorte/PlanoDeCorteToExcel/',
-            method: 'GET',
-            xhr: function () {
-                const xhr = new XMLHttpRequest();
-                xhr.responseType = 'blob';
-                return xhr;
-            },
-            success: function(response, status, xhr) {
-                const blob = new Blob([response], {
-                    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-                });
+function DownloadPlanoDeCorte() {
+    debugger;
+    $.ajax({
+        type: "GET",
+        url: "/app/eletrica/a1pro/PlanoDeCorteToExcel/",
+        dataType: 'json',
+        success: function (data){
 
-                const link = document.createElement('a');
-                link.href = URL.createObjectURL(blob);
-                link.download = 'Download_bobinas.xlsx';
-
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-                URL.revokeObjectURL(link.href);
-            },
-            error: function(xhr, status, error) {
-                alert('Erro ao gerar o arquivos');
-            },
-            complete: function() {
-                btn.prop('disabled', false).html('<i class="fa-solid fa-circle-check"></i> Baixar Plano de Corte ');
-
-
-
-            }
-
-        });
-    });
+        },
+    })
 }
 
 $(document).ready(function () {

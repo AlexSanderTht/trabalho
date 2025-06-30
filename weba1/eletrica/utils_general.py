@@ -151,7 +151,7 @@ def search_route_cabo(os_id, area_id, id_orig_lig, tag_cabo, standard=True):
     “standard”.
     Ordem de prioridade: Se checkbox marcado, pegar o campo "Dist. manual"; (Considerações posteriores ao E3D)
                          Se checkbox desmarcado, pegar o campo "Dist. rota"; (Valor E3D)
-                         Se "Dist. rota" vazio, considerar, considerar a média setada.
+                         Se "Dist. rota" vazio, considerar a média setada.
     Args:
         id_orig_lig ⇾ Inteiro da primary key da ligação.
         tag_cabo ⇾ String tag cabo do circuito.
@@ -159,6 +159,7 @@ def search_route_cabo(os_id, area_id, id_orig_lig, tag_cabo, standard=True):
     Returns:
         rota ⇾ Float do valor da distância do circuito.
     """
+
     if standard:
         qs_rota = TbRota.objects.filter(tb_rota_id_lig=id_orig_lig, tb_rota_circuito='_'.join(re.split(r'[^\w]+', tag_cabo))).first()
         rota_media = TbDistMedia.objects.filter(tb_dm_id_os=os_id,tb_dm_id_area=area_id).first().tb_mc_dist
@@ -177,7 +178,6 @@ def search_route_cabo(os_id, area_id, id_orig_lig, tag_cabo, standard=True):
         ... # A definir.
 
     return {tag_cabo: rota}
-
 
 
 def format_type_cabo(tipo_cabo):
