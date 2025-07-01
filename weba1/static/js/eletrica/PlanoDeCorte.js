@@ -565,17 +565,47 @@ selectDestinoPlanoC.addEventListener("keydown", (event) => {
 /* ------------------------------------------------ ABA GERAÇÃO ----------------------------------------------------- */
 
 function DownloadPlanoDeCorte() {
-    debugger;
-    $.ajax({
-        type: "GET",
-        url: "/app/eletrica/a1pro/PlanoDeCorteToExcel/",
-        dataType: 'json',
-        success: function (data){
+   debugger;
+    const csrf = document.getElementsByName("csrfmiddlewaretoken")
+    swal({icon: 'info', buttons:{confirm:{text: "Sim", value: "Sim", className: "swal-button swal-button--confirm bg-danger"}, cancel: "Não",}, content: {element: "span", attributes: {innerHTML: `Deseja Baixar o plano de corte atualizado?` ,},},
+    }).then((value) => {
+        debugger;
+        if (value === 'Sim') {
+        $.ajax({
+            url: '/app/eletrica/a1pro/PlanoDeCorteToExcel/',
+            method: 'GET',
+            xhr: function () {
+                const xhr = new XMLHttpRequest();
+                xhr.responseType = 'blob';
+                return xhr;
+            },
+            success: function(response, status, xhr) {
+                const blob = new Blob([response], {
+                    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                });
 
-        },
-    })
-}
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = 'Download_bobinas.xlsx';
 
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(link.href);
+            },
+            error: function(xhr, status, error) {
+                alert('Erro ao gerar o arquivos');
+            },
+            complete: function() {
+                btn.prop('disabled', false).html('<i class="fa-solid fa-circle-check"></i> Baixar Plano de Corte ');
+
+
+
+            }
+
+        });
+    };
+})}
 $(document).ready(function () {
     Download_PlanoDC();
 });
@@ -851,4 +881,52 @@ function SendValuesToRegistration(action) {
         }
     }
 
-
+function ConsolidarPlanoDeCorte()
+    {
+        debugger;
+        const csrf = document.getElementsByName("csrfmiddlewaretoken")[0].value;
+        swal({
+            icon: 'info',
+            buttons: {
+                confirm: {
+                    text: "Sim",
+                    value: "Sim",
+                    className: "swal-button swal-button--confirm bg-danger"
+                },
+                cancel: "Não",
+            },
+            content: {
+                element: "span",
+                attributes: {
+                    innerHTML: "Deseja consolidar o plano de corte paizão?",
+                },
+            },
+        }).then((value) => {
+            if (value === 'Sim') {
+                $.ajax({
+                    url: "/app/eletrica/a1pro/PlanoDeCorteConsolidarLivres/",
+                    type: "POST",
+                    headers: { 'X-CSRFToken': csrf },
+                    dataType: "json",
+                    beforeSend: function () {
+                        document.getElementById("progress-box-plan-corte").hidden = false;
+                    },
+                    success: function (data) {
+                        if (data.status === true) {
+                            swalAlert('Sucesso', data.mensagem || 'Plano de corte consolidado com sucesso, cria e poucas', 'success', false);
+                            setTimeout(() => {
+                                window.location.reload(true);
+                            }, 2000);
+                        } else {
+                            swalAlert('Erro', data.mensagem || 'Erro ao consolidar o plano de corte.', 'error', false);
+                        }
+                        document.getElementById("progress-box-plan-corte").hidden = true;
+                    },
+                    error: function () {
+                        swalAlert('Erro', 'Erro ao gerar essa parada ', 'error', false);
+                        document.getElementById("progress-box-plan-corte").hidden = true;
+                    }
+                });
+            }
+        });
+    }

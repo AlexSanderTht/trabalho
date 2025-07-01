@@ -749,6 +749,7 @@ jQuery(document).ready(function($) {
 });
 
 function DownloadBobina() {
+    debugger;
     $('#baixar-bobinas').off('click').on('click', function (e) {
         const btn = $(this);
         btn.prop('disabled', true).text('Gerando...');
