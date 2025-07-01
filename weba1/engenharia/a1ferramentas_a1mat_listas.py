@@ -1133,7 +1133,7 @@ def input_lst_sec_esp(file, tmp, df=DataFrame({}), eng=False):
         desc = "VER DESENHO"
     for index, values in arq_rows.iterrows():
         try:
-            values["Numero do Suporte"] = values["Numero do Suporte"].replace("/", "")
+            values["Número do Suporte"] = values["Número do Suporte"].replace("/", "")
             values["DESENHO"] = values["DESENHO"].replace("\n", "").replace('/', '')
             mat = DataFrame({"TAG": [values["Numero do Suporte"]], "STS": [values["Status"]], "TIPI": [values["DESENHO"]],
                              "TIPO": [values["TIPO"]], "REV": ["-"], "A": ["-"], "B":["-"], "C": ["-"], "D": ["-"], "E": ["-"], "F": ["-"],
@@ -1141,16 +1141,16 @@ def input_lst_sec_esp(file, tmp, df=DataFrame({}), eng=False):
             df = df.append(mat, ignore_index=True)
         except KeyError:
             try:
-                values["Nï¿½mero do Suporte"] = values["Nï¿½mero do Suporte"].replace("/", "")
+                values["Número do Suporte"] = values["Número do Suporte"].replace("/", "")
                 values["DESENHO"] = values["DESENHO"].replace("\n", "").replace('/', '')
                 mat = DataFrame(
-                    {"TAG": [values["Nï¿½mero do Suporte"]], "STS": [values["Status"]], "TIPI": [values["DESENHO"]],
+                    {"TAG": [values["Número do Suporte"]], "STS": [values["Status"]], "TIPI": [values["DESENHO"]],
                      "TIPO": [values["TIPO"]], "REV": ["-"], "A": ["-"], "B": ["-"], "C": ["-"], "D": ["-"], "E": ["-"],
                      "F": ["-"],
                      "ELEV": [desc], "NOTA": ["-"], "QUANT": [1]})
                 df = df.append(mat, ignore_index=True)
             except KeyError:
-                dir_file_txt = create_txt_file(tmp, ';'.join(list(arq_rows.columns)), 'CABEï¿½ALHO DO ARQUIVO ESTï¿½ ERRADO: O correto ï¿½ Nï¿½mero do Suporte;TIPO;Status;DESENHO;\nE vocï¿½ enviou:', 'header_errado.txt')
+                dir_file_txt = create_txt_file(tmp, ';'.join(list(arq_rows.columns)), 'CABEALHO DO ARQUIVO ESTÃO ERRADO: O correto é Número do Suporte;TIPO;Status;DESENHO;\nE você enviou:', 'header_errado.txt')
                 return dir_file_txt
     df.dropna(subset=["TAG"], inplace=True)
     df.sort_values(by=["TIPO", "TAG"], inplace=True)
@@ -1220,20 +1220,20 @@ def input_lst_sec(file, tmp, df=DataFrame({})):
         if values["NOTAS"] == " ":
             values["NOTAS"] = "-"
         try:
-            mat = DataFrame({"TAG":[values["Nï¿½mero do Suporte"]], "STS":[values["Status"]], "TIPI":[values["Tï¿½pico"]],
-                             "TIPO":[values["Tipo"]], "REV":[values["REVISï¿½O DO SUPORTE"]], "A":[values["A"]],
-                             "B":[values["B"]], "C":[values["C"]], "D": [values["D"]], "E": [values["E"]], "F": [values["F"]], "ELEV":[values["Elevaï¿½ï¿½o"]],
-                             "NOTA":[values["NOTAS"]], "QUANT":[1]})
+            mat = DataFrame({"TAG":[values["Número do Suporte"]], "STS":[values["Status"]], "TIPI":[values["Típico"]],
+                             "TIPO":[values["Tipo"]], "REV":[values["REVISÃO DO SUPORTE"]], "A":[values["A"]],
+                             "B":[values["B"]], "C":[values["C"]], "D": [values["D"]], "E": [values["E"]], "F": [values["F"]], "ELEV":[values["Elevação"]],
+                            "NOTA":[values["NOTAS"]], "QUANT":[1]})
         except KeyError:
             try:
                 mat = DataFrame(
-                    {"TAG": [values["Numero do Suporte"]], "STS": [values["Status"]], "TIPI": [values["Tipico"]],
-                     "TIPO": [values["Tipo"]], "REV": [values["REVISAO DO SUPORTE"]], "A": [values["A"]],
+                    {"TAG": [values["Número do Suporte"]], "STS": [values["Status"]], "TIPI": [values["Típico"]],
+                     "TIPO": [values["Tipo"]], "REV": [values["REVISÃO DO SUPORTE"]], "A": [values["A"]],
                      "B": [values["B"]], "C": [values["C"]], "D": [values["D"]], "E": [values["E"]], "F": [values["F"]],
-                     "ELEV": [values["Elevacao"]],
+                     "ELEV": [values["Elevação"]],
                      "NOTA": [values["NOTAS"]], "QUANT": [1]})
             except KeyError:
-                dir_file_txt = create_txt_file(tmp, ';'.join(list(arq_rows.columns)), 'CORRIJA O CABEï¿½ALHO DO SEU ARQUIVO\nO correto ï¿½: ITEM;Nï¿½mero do Suporte;Status;Tï¿½pico;Tipo;REVISï¿½O DO SUPORTE;A;B;C;D;E;F;Elevaï¿½ï¿½o;NOTAS;\ne vocï¿½ enviou: ', 'header_errado.txt')
+                dir_file_txt = create_txt_file(tmp, ';'.join(list(arq_rows.columns)), 'CORRIJA O CABEALHO DO SEU ARQUIVO\nO correto é: ITEM;Número do Suporte;Status;Típico;Tipo;REVISÃO DO SUPORTE;A;B;C;D;E;F;Elevação;NOTAS;\ne você enviou: ', 'header_errado.txt')
                 return dir_file_txt
         df = df.append(mat, ignore_index=True)  # vai jogando os dados pro dataframe
     # ORGANIZAï¿½ï¿½O DE DATAFRAME
@@ -1977,11 +1977,11 @@ col_unique = 'Unique_ID'
 
 def read_txt_list_mont_to_df(file_path: str, tmp_dir: str) -> Union[pd.DataFrame, str]:
     """
-    L� um arquivo TXT de lista de montagem e converte para DataFrame.
+    L um arquivo TXT de lista de montagem e converte para DataFrame.
 
     Args:
         file_path: Caminho do arquivo TXT de entrada
-        tmp_dir: Diretario tempor�rio para salvar arquivos de erro
+        tmp_dir: Diretario temporrio para salvar arquivos de erro
 
     Returns:
         DataFrame com os dados formatados ou caminho para arquivo de erro
@@ -2024,7 +2024,7 @@ def read_txt_list_mont_to_df(file_path: str, tmp_dir: str) -> Union[pd.DataFrame
     processed_data = []
     errors = []
 
-    for i, row in enumerate(rows[1:], start=2):  # Linha 2 � o primeiro dado
+    for i, row in enumerate(rows[1:], start=2):  # Linha 2  o primeiro dado
         if len(row) != len(header):
             errors.append(f"Linha {i}: Nmero de colunas incorreto (esperado: {len(header)}, encontrado: {len(row)})")
             continue
@@ -2050,7 +2050,7 @@ def read_txt_list_mont_to_df(file_path: str, tmp_dir: str) -> Union[pd.DataFrame
         # IMPORTANTE: Usar dtype='object' para garantir que todos os dados permaneam como strings
         df = pd.DataFrame(processed_data, dtype='object')
 
-        # Adicionar chave �nica sem tentar fazer convers�es num�ricas
+        # Adicionar chave nica sem tentar fazer converses numricas
         df[col_unique] = df.apply(_generate_unique_key, axis=1)
 
         # Salva backup dos dados processados
@@ -2108,7 +2108,7 @@ def _generate_unique_key(row: pd.Series) -> str:
 
 
 def _create_error_file(tmp_dir: str, content: str, header: str, filename: str) -> str:
-    """Cria um arquivo de erro na pasta tempor�ria."""
+    """Cria um arquivo de erro na pasta temporria."""
     error_path = os.path.join(tmp_dir, filename)
     with open(error_path, 'w', encoding='utf-8') as f:
         f.write(f"{header}\n{content}")
