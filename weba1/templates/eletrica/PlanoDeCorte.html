@@ -15,7 +15,6 @@
 
 
 
-
 <div class="text-justify border-bottom m-3"><button class="btn btn-primary btn-warning position-absolute" onclick="window.history.go(-1)">Voltar</button></div>
 <!------------------------------------------------------ TÍTULO MÓDULO ------------------------------------------------>
 <div class="container-fluid h-100">
@@ -65,7 +64,9 @@
     <div class="container-fluid d-flex justify-content-center mt-3">
     <div class="bg-white shadow rounded content-gerar-tipicos-doc p-3 d-flex justify-content-center" style="width: auto; max-width: 90%; overflow-x: auto;">
         <button type="button" class="btn btn-primary btn-sm rounded-pill py-2 ml-1" onclick="GeneratePlanoDeCorte()"><i class="fa-solid"></i>Gerar plano de corte</button>
+        <button type="button" class="btn btn-primary btn-sm rounded-pill py-2 ml-1" onclick="ConsolidarPlanoDeCorte()"><i class="fa-solid"></i>Consolidar Plano de Corte</button>
         <button type="button" class="btn btn-primary btn-sm rounded-pill py-2 ml-1" onclick="DownloadPlanoDeCorte('baixar-bobinas')"><i class="fa-solid"></i>Baixar Plano de Corte</button>
+
     </div>
     </div>
 
@@ -256,6 +257,24 @@
 
 
 </div>
+<script>
+   function ConsolidarPlanoDeCorte(){
+        debugger;
+        const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+        $.ajax({
+            type: "POST",
+            url: "/app/eletrica/a1pro/PlanoDeCorteConsolidarLivres/",
+            headers:{'X-CSRFToken': csrf},
+            dataType: "json",
+
+        });
+    }
+
+
+
+</script>
+
+
 <!--------------------------------------------------------------------------------------------------------------------->
 </div>
 
