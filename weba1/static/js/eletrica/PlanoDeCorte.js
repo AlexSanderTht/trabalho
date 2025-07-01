@@ -565,12 +565,14 @@ selectDestinoPlanoC.addEventListener("keydown", (event) => {
 /* ------------------------------------------------ ABA GERAÇÃO ----------------------------------------------------- */
 
 function DownloadPlanoDeCorte() {
+   debugger;
+    const csrf = document.getElementsByName("csrfmiddlewaretoken")
+    swal({icon: 'info', buttons:{confirm:{text: "Sim", value: "Sim", className: "swal-button swal-button--confirm bg-danger"}, cancel: "Não",}, content: {element: "span", attributes: {innerHTML: `Deseja Baixar o plano de corte atualizado?` ,},},
+    }).then((value) => {
         debugger;
-        $('#baixar-bobinas').off('click').on('click', function (e) {
-        const btn = $(this);
-        btn.prop('disabled', true).text('Gerando...');
+        if (value === 'Sim') {
         $.ajax({
-            url: '/app/eletrica/a1pro/PlanoDeCorte/PlanoDeCorteToExcel/',
+            url: '/app/eletrica/a1pro/PlanoDeCorteToExcel/',
             method: 'GET',
             xhr: function () {
                 const xhr = new XMLHttpRequest();
@@ -602,8 +604,8 @@ function DownloadPlanoDeCorte() {
             }
 
         });
-    });
-}
+    };
+})}
 $(document).ready(function () {
     Download_PlanoDC();
 });
