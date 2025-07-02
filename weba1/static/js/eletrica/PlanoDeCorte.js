@@ -190,6 +190,7 @@ function SearchSpecCoilPlanoDeCorte(id_pk){
         dataType: 'json',
         data: {'id_pk': id_pk},
         success: function (data){
+            debugger;
             document.getElementById('isolacao').value = data["ISOLAÇÃO"];
             document.getElementById('classe').value = data["CLASSE ISOLAÇÃO"];
             document.getElementById('formacao').value = data["FORMAÇÃO"];

@@ -688,15 +688,17 @@ def func_verify_change_in_folga(info_circ, dict_map_id_lig, os_str):
     Returns:
         folga_change ⇾ Booleano que indica mudança na folga. (Bool)
     """
-    folga_change = False
-    id_fg = TbFuncaoOs.objects.get(tb_fos_id=TbLigacao.objects.get(tb_lig_id=dict_map_id_lig[info_circ.TAG_CABO].pk).tb_lig_id_fos.pk).tb_fos_id_fg
-    id_tc_f = TbTipoCaboFuncao.objects.get(tb_tc_f_id=TbFuncaoGeral.objects.get(tb_fg_id=id_fg.pk).tb_fg_id_tc.pk)
-    new_folga = TbTipoCaboFolga.objects.get(tb_tc_f_id_tc=id_tc_f.pk, tb_tc_f_id_os=search_id_area_os(os_str)).tb_tc_f_folga
-    current_folga = TbPlanoDeCorteCabos.objects.get(tb_plano_corte_cabos_id=info_circ.ID_CABO).tb_plano_corte_cabos_tc_f_folga
-    if current_folga != new_folga:
-        folga_change = True
-    return folga_change, new_folga
-
+    try:
+        folga_change = False
+        id_fg = TbFuncaoOs.objects.get(tb_fos_id=TbLigacao.objects.get(tb_lig_id=dict_map_id_lig[info_circ.TAG_CABO].pk).tb_lig_id_fos.pk).tb_fos_id_fg
+        id_tc_f = TbTipoCaboFuncao.objects.get(tb_tc_f_id=TbFuncaoGeral.objects.get(tb_fg_id=id_fg.pk).tb_fg_id_tc.pk)
+        new_folga = TbTipoCaboFolga.objects.get(tb_tc_f_id_tc=id_tc_f.pk, tb_tc_f_id_os=search_id_area_os(os_str)).tb_tc_f_folga
+        current_folga = TbPlanoDeCorteCabos.objects.get(tb_plano_corte_cabos_id=info_circ.ID_CABO).tb_plano_corte_cabos_tc_f_folga
+        if current_folga != new_folga:
+            folga_change = True
+        return folga_change, new_folga
+    except Exception as e:
+        print(e)
 
 def func_delete_livre(area_str, os_str):
     """
