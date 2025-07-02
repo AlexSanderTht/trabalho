@@ -867,8 +867,8 @@ class UploadExcelCargas(View):
             osNum = request.POST['OSNUM']
             file_in_memory = request.FILES['Arquivo']
             direct_temp = upload(file_in_memory)
-            #task = import_cargas(direct_temp, osNum, debug=True)
-            task = import_cargas.delay(direct_temp, osNum)
+            task = import_cargas(direct_temp, osNum, debug=True)
+            #task = import_cargas.delay(direct_temp, osNum)
             save_task_user_id(task)
 
             return JsonResponse({'id': task.id})
@@ -4887,12 +4887,11 @@ class PlanoDeCorteToExcel(View):
 
     def get(self, request):
         temp = create_path()
-
         area_str = request.COOKIES['Area']
         os_str = request.COOKIES['OS']
         current_rev = search_current_rev_pc(os_str, area_str)
-        gerar_plano_de_corte_to_excel.delay(os_str, area_str, current_rev)
-        # excel = gerar_plano_de_corte_to_excel(os_str, area_str, current_rev, debug=True)
+        # gerar_plano_de_corte_to_excel.delay(os_str, area_str, current_rev)
+        excel = gerar_plano_de_corte_to_excel(os_str, area_str, current_rev, debug=True)
         print(excel)
         file = open(os.path.normpath(excel), 'rb')
         response = HttpResponse(file.read(), content_type="application/zip")
