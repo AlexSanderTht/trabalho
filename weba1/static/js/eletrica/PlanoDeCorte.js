@@ -184,7 +184,7 @@ const nextButton = document.getElementById('nextPage');
 function onclickPlanoC(id_pk){
     debugger;
     SearchSpecCoilPlanoDeCorte(id_pk)
-    CabosPlanoDeCorte()
+    ShowCabos(id_pk)
 }
 function SearchSpecCoilPlanoDeCorte(id_pk){
     debugger;
@@ -629,39 +629,37 @@ function ConsolidarPlanoDeCorte()
 
 
 function ShowCabos(id_pk){
-    debugger;
     $.ajax({
         type: "GET",
-        url: "/app/a1pro/CabosPlanoDeCorte/" + id_pk + "/",
+        url: "/app/eletrica/'a1pro/CabosPlanoDeCorte/" + id_pk + "/",
         dataType: 'json',
-        success: function(data){
-            exibirCabosDaBobina(data['DatasCarga']);
+        data: {},
+        success: function (data){
+            FillSelectCabosListCabos(data['DatasCarga'])
         },
-        error: function(){
-            alert("Erro ao buscar cabos da bobina!");
-        }
-    });
+        failure: function(error){
+        },
+    })
 }
 
-// Função para exibir os cabos no painel da direita
-function exibirCabosDaBobina(cabos) {
-    let container = document.querySelector('.bg-white.shadow.p-3[style*="25vw"] .d-flex.justify-content-center.align-items-center.h-75');
-    if (!container) return;
-    container.innerHTML = ""; // Limpa o painel
 
-    if (!cabos || cabos.length === 0) {
-        container.innerHTML = "<span class='text-muted'>Nenhum cabo encontrado para esta bobina.</span>";
-        return;
+2
+function FillSelectCabosListCabos(data){
+    debugger;
+    var options_select_cabos = ``
+    for(let i = 0; i < data.length; i++){
+        options_select_cabos += `<option value="${data[i]['id']}" onclick="SearchSpecCoilPlanoDeCorte(${data[i]['id']})">${data[i]['coil']}</option>`
     }
+    $('#ListCabosCabosSearchSelect').html(options_select_cabos)
+    setTimeout(()=>{
+       
+    }, 500)
+}
 
-    let lista = document.createElement('ul');
-    lista.className = "list-group w-100";
-    cabos.forEach(function(cabo){
-        // cabo[0] = id, cabo[1] = descrição
-        let item = document.createElement('li');
-        item.className = "list-group-item";
-        item.textContent = cabo[1];
-        lista.appendChild(item);
-    });
-    container.appendChild(lista);
+async function FillSelectLigsListCabos(list_all_ligs){
+    var options_select = ``
+    for(let i = 0; i < list_all_ligs.length; i++){
+        options_select += `<option value=${list_all_ligs[i]['id']} onclick="onclickPlanoC(${list_all_ligs[i]['id']});"> ${list_all_ligs[i]['coil']}</option>`
+    }
+    $('#ListCabosCargasSearchSelect').html(options_select)
 }

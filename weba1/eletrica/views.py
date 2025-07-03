@@ -1880,7 +1880,7 @@ class CabosPlanoDeCorte(View):
 
     def get(self, request, id_pk):
         DatasReturn = {}
-    
+        id_pk = 1351
         ObjPC = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina__pk=id_pk)
        
         DatasReturn= [(obj.pk,obj.tb_plano_corte_cabos_desc) for obj in ObjPC]
