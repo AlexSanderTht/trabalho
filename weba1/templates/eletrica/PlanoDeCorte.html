@@ -243,16 +243,36 @@
                     <div class="bg-white shadow p-3" style="width: 25vw; border-radius: 8px; min-height: 70vh; flex-shrink: 0;">
                         <h5 class="text-center mb-3">CABOS DA BOBINA X</h5>
                         <div class="d-flex justify-content-center align-items-center h-75">
-                         <div id="bobinas-container" style="display: grid; gap: 10px; width: 100%; overflow-x: hidden; overflow-y: hidden;">
-                                {% for id_pk, coil_code, coil_comp in list_coils_livres %}
-                                <div class="p-2 bg-light border rounded text-center bobina-item align-items-center" onclick="onclickPlanoC({{id_pk}})" tabindex="0" style="font-size: 14px; display: flex; justify-content: space-around; width: 15rem">
-                                    {{ coil }}<br>
-                                    <small class="text-muted">Comp. restante: <span class="text-success">{{ coil_comp }}</span></small>
+                          <div class="col-lg-3">
+                            <!--------------- Campo text cargas --------------->
+
+                            <div class="w-100">
+                                <div class="tabcontent" style="width: 380px;">
+                                    <br>
+                                    {% with id_select='ListCabosCabosSearch' %}
+                                    {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
+                                    {% endwith %}
                                 </div>
-                                {% endfor %}
+                            </div><!--------------- Campo text cargas --------------->
+
+                        
+                            <div style="width: 300px;">
+                                <!----------------formulário expansivo básico--------------------------->
+                                        {% include "eletrica/Atribuicoes_plano_corte.html"%}
+                                        <br>
+                                    </div>
 
 
-                        </div>
+                        </div><!--------------- Fim campo text Destino --------------->
+
+                    <!--------------- Fim formulários dropdown expansível --------------->
+
+                        {% include "eletrica/modal_warning.html"%}
+                        
+                        {% with id_modal='modal_load_a1pro'%}
+                            {% include "catracas/modal_load.html"%}
+                        {% endwith %}
+                    </div>
                     </div>
                 </div>
             </div>

@@ -184,7 +184,7 @@ const nextButton = document.getElementById('nextPage');
 function onclickPlanoC(id_pk){
     debugger;
     SearchSpecCoilPlanoDeCorte(id_pk)
-    ShowCabos(id_pk)
+    FillCabosListCabos(id_pk)
 }
 function SearchSpecCoilPlanoDeCorte(id_pk){
     debugger;
@@ -626,12 +626,11 @@ function ConsolidarPlanoDeCorte()
         });
     } 
 
-
-
-function ShowCabos(id_pk){
+function FillCabosListCabos(id_lig){
+    debugger;
     $.ajax({
         type: "GET",
-        url: "/app/eletrica/'a1pro/CabosPlanoDeCorte/" + id_pk + "/",
+        url: "/app/eletrica/a1pro/DatasCargaListCabos/" + id_lig + "/",
         dataType: 'json',
         data: {},
         success: function (data){
@@ -643,23 +642,26 @@ function ShowCabos(id_pk){
 }
 
 
-2
-function FillSelectCabosListCabos(data){
+function FillSelectCabosListCabos(all_nomes){
     debugger;
-    var options_select_cabos = ``
-    for(let i = 0; i < data.length; i++){
-        options_select_cabos += `<option value="${data[i]['id']}" onclick="SearchSpecCoilPlanoDeCorte(${data[i]['id']})">${data[i]['coil']}</option>`
+        let options_select_cabos = '';
+        for(let i = 0; i < all_nomes.length; i++){
+            options_select_cabos += `<option value="${all_nomes[i]['id']}" onclick="FillPC(${all_nomes[i]['id']})">${all_nomes[i]['coil']}</option>`;
+        }
+        $('#ListCabosCabosSearchSelect').html(options_select_cabos);
+        setTimeout(()=>{
+            animElem.style.visibility = 'hidden';
+            animElem.classList.remove('animate__zoomIn');
+        }, 500);
     }
-    $('#ListCabosCabosSearchSelect').html(options_select_cabos)
-    setTimeout(()=>{
-       
-    }, 500)
-}
+
 
 async function FillSelectLigsListCabos(list_all_ligs){
     var options_select = ``
     for(let i = 0; i < list_all_ligs.length; i++){
-        options_select += `<option value=${list_all_ligs[i]['id']} onclick="onclickPlanoC(${list_all_ligs[i]['id']});"> ${list_all_ligs[i]['coil']}</option>`
+        options_select += `<option value=${list_all_ligs[i]['id']} onclick="OnClickPC(${list_all_ligs[i]['id']});"> ${list_all_ligs[i]['coil']}</option>`
     }
     $('#ListCabosCargasSearchSelect').html(options_select)
 }
+
+/* ------------------------------------------------ ABA GERAÇÃO ----------------------------------------------------- */
