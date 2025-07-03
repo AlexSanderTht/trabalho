@@ -184,7 +184,7 @@ const nextButton = document.getElementById('nextPage');
 function onclickPlanoC(id_pk){
     debugger;
     SearchSpecCoilPlanoDeCorte(id_pk)
-    FillCabosListCabos(id_pk)
+    FiltraCaboseLista(id_pk)
 }
 function SearchSpecCoilPlanoDeCorte(id_pk){
     debugger;
@@ -626,15 +626,15 @@ function ConsolidarPlanoDeCorte()
         });
     } 
 
-function FillCabosListCabos(id_lig){
+function FiltraCaboseLista(id_pk){
     debugger;
     $.ajax({
         type: "GET",
-        url: "/app/eletrica/a1pro/DatasCargaListCabos/" + id_lig + "/",
+        url: "/app/eletrica/a1pro/CabosPlanoDeCorte/" + id_pk + "/",
         dataType: 'json',
         data: {},
         success: function (data){
-            FillSelectCabosListCabos(data['DatasCarga'])
+            SelecionaCabosPL(data['DatasCarga'])
         },
         failure: function(error){
         },
@@ -642,26 +642,22 @@ function FillCabosListCabos(id_lig){
 }
 
 
-function FillSelectCabosListCabos(all_nomes){
-    debugger;
-        let options_select_cabos = '';
-        for(let i = 0; i < all_nomes.length; i++){
-            options_select_cabos += `<option value="${all_nomes[i]['id']}" onclick="FillPC(${all_nomes[i]['id']})">${all_nomes[i]['coil']}</option>`;
-        }
-        $('#ListCabosCabosSearchSelect').html(options_select_cabos);
-        setTimeout(()=>{
-            animElem.style.visibility = 'hidden';
-            animElem.classList.remove('animate__zoomIn');
-        }, 500);
+function SelecionaCabosPL(all_nomes){
+    let html = '';
+    for(let i = 0; i < all_nomes.length; i++){
+        html += `<div class="cabo-card" data-id="${all_nomes[i]['id']}" onclick="FillPC(${all_nomes[i]['id']});selectCaboCard(this)">
+                    <b>${all_nomes[i]['coil']}</b>
+                </div>`;
     }
-
-
-async function FillSelectLigsListCabos(list_all_ligs){
-    var options_select = ``
-    for(let i = 0; i < list_all_ligs.length; i++){
-        options_select += `<option value=${list_all_ligs[i]['id']} onclick="OnClickPC(${list_all_ligs[i]['id']});"> ${list_all_ligs[i]['coil']}</option>`
-    }
-    $('#ListCabosCargasSearchSelect').html(options_select)
+    document.getElementById('cabos-container').innerHTML = html;
 }
 
+function selectCaboCard(card) {
+    document.querySelectorAll('.cabo-card').forEach(el => el.classList.remove('selected'));
+    card.classList.add('selected');
+}
+
+
+
 /* ------------------------------------------------ ABA GERAÇÃO ----------------------------------------------------- */
+
