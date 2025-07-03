@@ -1878,15 +1878,18 @@ class CabosInLigListCabos(View):
 
 class CabosPlanoDeCorte(View):
 
-    def get(self, request, id_lig):
-        ObjLig = TbPlanoDeCorteArea.objects.get(pk=id_lig)
-        tags_cabos = {}
-        search_lista = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=ObjLig)
-        if search_lista:
-            for i in search_lista:
-                tags_cabos[i.pk] = i.tb_plano_corte_cabos_desc
-        return JsonResponse({'AllCabosInLig': tags_cabos})
+    def get(self, request, id_pk):
+        DatasReturn = {}
+    
+        ObjPC = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina__pk=id_pk)
+       
+        DatasReturn= [(obj.pk,obj.tb_plano_corte_cabos_desc) for obj in ObjPC]
+        for i in range(len(DatasReturn)):
+            DatasReturn[i] = {'id': DatasReturn[i][0], 'coil': DatasReturn[i][1]}
 
+  
+
+        return JsonResponse({'DatasCarga': DatasReturn})
 
 class InfoCabosInLigListCabos(View):
     def post(self, request, id_lig, id_cabo):

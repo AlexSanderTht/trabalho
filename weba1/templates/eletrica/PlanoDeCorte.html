@@ -225,7 +225,7 @@
                         <div style="height: 615px;">
                             <div id="bobinas-container" style="display: grid; gap: 10px; width: 100%; overflow-x: hidden; overflow-y: hidden;">
                                 {% for id_pk, coil_code, coil_comp in list_coils_livres %}
-                                <div class="p-2 bg-light border rounded text-center bobina-item align-items-center" onclick="SearchSpecCoilPlanoDeCorte({{id_pk}})" tabindex="0" style="font-size: 14px; display: flex; justify-content: space-around; width: 15rem">
+                                <div class="p-2 bg-light border rounded text-center bobina-item align-items-center" onclick="onclickPlanoC({{id_pk}})" tabindex="0" style="font-size: 14px; display: flex; justify-content: space-around; width: 15rem">
                                     {{ coil_code }}<br>
                                     <small class="text-muted">Comp. restante: <span class="text-success">{{ coil_comp }}</span></small>
                                 </div>
