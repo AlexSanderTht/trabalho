@@ -1883,12 +1883,15 @@ class CabosPlanoDeCorte(View):
         ObjPC = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina__pk=id_pk)
        
         DatasReturn= [(obj.pk,obj.tb_plano_corte_cabos_desc) for obj in ObjPC]
+        DatasReturn1 = [(obj.pk,obj.tb_plano_corte_cabos_comp) for obj in ObjPC]
+        
         for i in range(len(DatasReturn)):
             DatasReturn[i] = {'id': DatasReturn[i][0], 'coil': DatasReturn[i][1]}
 
-  
-
-        return JsonResponse({'DatasCarga': DatasReturn})
+        for i in range(len(DatasReturn1)):
+            DatasReturn1[i] = {'compri': DatasReturn1[i]}
+        print(DatasReturn1)
+        return JsonResponse({'DatasCarga': DatasReturn, 'Comprimento' : DatasReturn1})
 
 
 class InfoCabosInLigListCabos(View):
