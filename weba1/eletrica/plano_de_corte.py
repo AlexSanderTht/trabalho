@@ -1465,12 +1465,16 @@ def func_search_info_for_id_coil(id_coil):
 
 
 def func_adjust_info_record(dict_spec_not_found, dict_equip_cabos_specs):
+    """
+    Função que ajusta os dados dos cabos que não encontraram bobina apropriada para geração do txt...
+    """
+    try:
+        for spec_not_found in dict_spec_not_found:
+            ...
 
-    print()
-    #list_equip = '\n'.join([f"{equip_str} -> {df_cabos_specs[df_cabos_specs[STRING_PC_EQUIPAMENTO] == equip_str].index.tolist()}" for equip_str in df_cabos_specs[STRING_PC_EQUIPAMENTO].tolist()])
-    #info_record.append(f'{info_erro_miss_bob}\nEspecificações requeridas: {bob_prop}\nEquipamento:\n{list_equip}')
-
-    return '0'
+        return {}
+    except Exception as e:
+        print(e)
 
 
 def func_fix_class_isol(class_isol):

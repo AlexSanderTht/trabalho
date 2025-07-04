@@ -32,14 +32,11 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 
-
-
-
 /* ------------------------------------------------ ABA GERAÇÃO ----------------------------------------------------- */
 function GeneratePlanoDeCorte(){
     debugger;
     const csrf = document.getElementsByName("csrfmiddlewaretoken")
-    swal({icon: 'info', buttons:{confirm:{text: "Sim", value: "Sim", className: "swal-button swal-button--confirm bg-danger"}, cancel: "Não",}, content: {element: "span", attributes: {innerHTML: `Deseja gerar o plano de corte?` + '<br> ao confirmar a <b>revisão 0</b> será <b>emitida</b>.',},},
+    swal({icon: 'info', buttons:{confirm:{text: "Sim", value: "Sim", className: "swal-button swal-button--confirm bg-danger"}, cancel: "Não",}, content: {element: "span", attributes: {innerHTML: `Deseja gerar o plano de corte?` + '<br> Ao confirmar a <b>revisão 0</b> será <b>gerada</b>.',},},
     }).then((value) => {
         debugger;
         if (value === 'Sim') {
@@ -141,10 +138,6 @@ function ConsolidarPlanoDeCorte(){
         }
     })
 }
-
-
-
-
 /* ------------------------------------------------------------------------------------------------------------------ */
 
 
