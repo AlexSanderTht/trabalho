@@ -647,6 +647,9 @@ function SelecionaCabosPL(all_nomes){
     for(let i = 0; i < all_nomes.length; i++){
         html += `<div class="cabo-card" data-id="${all_nomes[i]['id']}" onclick="FillPC(${all_nomes[i]['id']});selectCaboCard(this)">
                     <b>${all_nomes[i]['coil']}</b>
+                    <small class="text-muted" style="margin-left:10px;">
+                    Comprimento: <span class="text-success">${all_nomes[i]['compri']}</span>
+            </small>
                 </div>`;
     }
     document.getElementById('cabos-container').innerHTML = html;
