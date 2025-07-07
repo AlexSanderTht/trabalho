@@ -17,14 +17,14 @@
     padding: 10px 16px;
     font-size: 14px;
     text-align: center;
-    min-width: 8rem;
+    min-width: 4rem;
     box-shadow: 0 1px 4px #0001;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    display: grid;
+    place-items: left;
     transition: border 0.2s, background 0.2s;
     margin-bottom: 0;
 }
+
 .cabo-card.selected {
     background: #e6fff2;
     border: 2px solid #009966;
@@ -40,6 +40,7 @@
     grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
     margin-top: 10px;
 }
+
 </style>
 <div class="container-fluid h-100">
 
@@ -55,7 +56,7 @@
         <div class="row justify-content-center">
             <div class="col-auto text-center animate__animated animate__pulse">
                 <h3 class="mb-0">PLANO DE CORTE</h3>
-                <p class="text-muted mb-0">(rev. 0)</p>
+                <p class="text-muted mb-0">{{rev_consolidado}}</p>
             </div>
         </div>
     </div>
@@ -66,7 +67,7 @@
 
     <!------------------------------------------------------- ABAS NAVEGAÇÃO ---------------------------------------------->
     <div class="container-fluid d-flex justify-content-center animate__animated animate__pulse">
-        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4" style="width: 40%; overflow: visible;">
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4" style="width: 40%; overflow: auto;">
             <div class="card-header border-bottom-0 bg-white d-flex justify-content-center">
                 <nav>
                     <div class="nav nav-tabs" id="nav-tab-pc" role="tablist">
@@ -123,7 +124,9 @@
 
         <!-------------------------------------------- DADOS DOCS ------------------------------------------------------------->
         <div class="tab-pane fade" id="nav-dados-docs-pc" role="tabpanel" aria-labelledby="nav-dados-docs-pc-tab">
-            <div class="modal-content modal-dialog modal-lg bg-white shadow content-gerar-tipicos-doc mt-4 p-4">
+            <div class="container-fluid d-flex justify-content-center mt-3">
+
+            <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 ">
                 <div class="row mt-4">
                     <div class="col-3 text-right p-0">
                         <label for="n_doc_dados_doc_a1_lista_cabos">N° Documento A1:</label>
@@ -193,57 +196,58 @@
                 </div>
             </div>
         </div>
+        </div>
         <!--------------------------------------------------------------------------------------------------------------------->
 
 
 
         <!-------------------------------------------- PLANO DE CORTE - BOBINAS LIVRES ---------------------------------------->
         <div class="tab-pane fade" id="bobinas-livres" role="tabpanel" aria-labelledby="nav-bobinas-livres-tab">
-            <div class="container-fluid d-flex justify-content-center mt-3">
-                <div class="bg-white shadow rounded content-gerar-tipicos-doc p-3 d-flex justify-content-center" style="width: auto; max-width: 90%; overflow-x: auto;">
+            <div class="container-fluid d-flex justify-content-start mt-2">
+                <div class="bg-white shadow rounded content-gerar-tipicos-doc p-3 d-flex justify-content-center" style="width: auto; max-width: 90%; overflow-x: auto;; position: relative; left: 15px;">
                     <div class="d-flex flex-nowrap align-items-start" style="gap: 12px;">
                         <div class="text-center">
                             <label class="objte col-form-label mb-1" for="isolacao" style="font-size: 12px;">Isolação</label>
-                            <input type="text" required class="form-control" id="isolacao" readonly style="text-align: center; font-size: 12px; height: 28px; width: 150px;">
+                            <input type="text" required class="form-control" id="isolacao" readonly style="text-align: center; font-size: 12px; height: 28px; width: 129px;">
                         </div>
 
                         <div class="text-center">
                             <label class="objte col-form-label mb-1" for="classe" style="font-size: 12px;">Classe</label>
-                            <input type="text" required class="form-control" id="classe" readonly style="text-align: center; font-size: 12px; height: 28px; width: 150px;">
+                            <input type="text" required class="form-control" id="classe" readonly style="text-align: center; font-size: 12px; height: 28px; width: 129px;">
                         </div>
 
                         <div class="text-center">
                             <label class="objte col-form-label mb-1" for="formacao" style="font-size: 12px;">Formação</label>
-                            <input type="text" required class="form-control" id="formacao" readonly style="text-align: center; font-size: 12px; height: 28px; width: 150px;">
+                            <input type="text" required class="form-control" id="formacao" readonly style="text-align: center; font-size: 12px; height: 28px; width: 129px;">
                         </div>
 
                         <div class="text-center">
                             <label class="objte col-form-label mb-1" for="tipo-formacao" style="font-size: 12px;">Tipo formação</label>
-                            <input type="text" required class="form-control" id="tipo-formacao" readonly style="text-align: center; font-size: 12px; height: 28px; width: 150px;">
+                            <input type="text" required class="form-control" id="tipo-formacao" readonly style="text-align: center; font-size: 12px; height: 28px; width: 129px;">
                         </div>
 
                         <div class="text-center">
                             <label class="objte col-form-label mb-1" for="codigo-a1" style="font-size: 12px;">Código A1</label>
-                            <input type="text" required class="form-control" id="codigo-a1" readonly style="text-align: center; font-size: 12px; height: 28px; width: 150px;">
+                            <input type="text" required class="form-control" id="codigo-a1" readonly style="text-align: center; font-size: 12px; height: 28px; width: 129px;">
                         </div>
 
                         <div class="text-center">
                             <label class="objte col-form-label mb-1" for="secao" style="font-size: 12px;">Seção</label>
-                            <input type="text" required class="form-control" id="secao" readonly style="text-align: center; font-size: 12px; height: 28px; width: 150px;">
+                            <input type="text" required class="form-control" id="secao" readonly style="text-align: center; font-size: 12px; height: 28px; width: 129px;">
                         </div>
 
                         <div class="text-center">
                             <label class="objte col-form-label mb-1" for="fabricante" style="font-size: 12px;">Fabricante</label>
-                            <input type="text" required class="form-control" id="fabricante" readonly style="text-align: center; font-size: 12px; height: 28px; width: 150px;">
+                            <input type="text" required class="form-control" id="fabricante" readonly style="text-align: center; font-size: 12px; height: 28px; width: 129px;">
                         </div>
 
                         <div class="text-center">
                             <label class="objte col-form-label mb-1" for="tamanho-total" style="font-size: 12px;">Tamanho total</label>
-                            <input type="text" required class="form-control" id="tamanho-total" readonly style="text-align: center; font-size: 12px; height: 28px; width: 150px;">
+                            <input type="text" required class="form-control" id="tamanho-total" readonly style="text-align: center; font-size: 12px; height: 28px; width: 129px;">
                         </div>
                         <div class="text-center">
                             <label class="objte col-form-label mb-1" for="corte-cabo" style="font-size: 12px;">Corte atual</label>
-                            <input type="text" required class="form-control" id="corte-cabo" readonly style="text-align: center; font-size: 12px; height: 28px; width: 150px;">
+                            <input type="text" required class="form-control" id="corte-cabo" readonly style="text-align: center; font-size: 12px; height: 28px; width: 129px;">
                         </div>
                     </div>
                 </div>
@@ -271,14 +275,12 @@
                         </div>
                     </div>
 
-                    <div class="bg-white shadow p-3" style="width: 25vw; border-radius: 8px; min-height: 70vh; flex-shrink: 0;">
-                        <h5 class="text-center mb-3">CABOS DA BOBINA X</h5>
-                        <div class="d-flex justify-content-center align-items-center h-75">
-                          <div class="col-lg-3">
+                    <div class="bg-white shadow p-3" style="width: 20vw; border-radius: 8px; min-height: 70vh; flex-shrink: 0; margin-top: 64px;">
+                        <h5 class="text-center mb-3">CABOS DA BOBINA {{rev_consolidado}}</h5>
                             <!--------------- Campo text cargas --------------->
 
-                           <div class="w-100">
-                                <div id="cabos-container" style="display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); margin-top: 10px;">
+                           <div style="height: 100%;" >
+                            <div id="cabos-container" style="display: grid; gap: 10px; grid-template-columns: repeat(2, 1fr); margin-top: 10px;">
                                 </div>
 
 
@@ -286,6 +288,7 @@
                             </div><!-- Campo text cargas -->
 
                     </div>
+                    
                     </div>
                 </div>
             </div>
@@ -297,7 +300,7 @@
         <!-------------------------------------------- PLANO DE CORTE - BOBINAS CONSOLIDADAS ---------------------------------->
         <div class="tab-pane fade" id="bobinas-consolidadas" role="tabpanel" aria-labelledby="nav-bobinas-consolidadas-tab">
             <div class="container-fluid d-flex justify-content-center">
-                <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-1 mx-2 d-flex justify-content-center align-items-center" style="width: 60%; height: 100px;">
+                <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-1 mx-2 d-flex justify-content-center align-items-center" style="width: 60%; height: 129px;">
                     consolidado
                 </div>
             </div>
