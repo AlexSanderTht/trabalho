@@ -1406,8 +1406,12 @@ def func_context_tela_pc(os_str, area_str):
         list_coil_livres = [(coil.pk, coil.tb_plano_corte_bobina_name, func_diff_corte(coil)) for coil in TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id, tb_plano_corte_status='LIVRE')]
         dict_context_tela_pc.update({'coil_livres': list_coil_livres})
 
+        list_coil_consolidado = [(coil.pk, coil.tb_plano_corte_bobina_name, func_diff_corte(coil)) for coil in TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id, tb_plano_corte_status='CONSOLIDADO')]
+        dict_context_tela_pc.update({'coil_consolidado': list_coil_consolidado})
+
+
         # list_coil_livres = Paginator(list_coil_livres, 48)
-        return list_coil_livres
+        return list_coil_livres, list_coil_consolidado
     except Exception as e:
         print(e)
 

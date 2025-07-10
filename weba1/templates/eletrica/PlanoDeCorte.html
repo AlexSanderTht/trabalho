@@ -42,6 +42,7 @@
 }
 
 </style>
+<input type="hidden" id="rev_consolidado" value="{{ rev_consolidado }}">
 <div class="container-fluid h-100">
 
     <div class="text-justify border-bottom m-3">
@@ -89,6 +90,9 @@
                                 <a class="dropdown-item" id="nav-bobinas-consolidadas-tab" href="#bobinas-consolidadas" data-toggle="tab" tabindex="-1">
                                     <i class="fa-solid fa-file pr-2"></i>BOBINAS CONSOLIDADAS
                                 </a>
+                                 <a class="dropdown-item" id="EXEMPLOS" href="#EXEMPLO" data-toggle="tab" tabindex="-1">
+                                    <i class="fa-solid fa-file pr-2"></i>EXEMPLO PEDIDO 
+                                </a>
                             </div>
                         </div>
                     </div>
@@ -104,21 +108,41 @@
     <div class="tab-content" id="nav-tabContent-pc">
         <!--------------------------------------------   GERAÇÃO  ------------------------------------------------------------->
         <div class="tab-pane fade" id="nav-inicio-pc" role="tabpanel" aria-labelledby="nav-inicio-pc-tab">
-            <div class="container-fluid d-flex justify-content-center mt-3">
-                <div class="bg-white shadow rounded content-gerar-tipicos-doc p-3 d-flex justify-content-center" style="width: auto; max-width: 90%; overflow-x: auto;">
-                    <button type="button" class="btn btn-primary btn-sm rounded-pill py-2 ml-1" onclick="GeneratePlanoDeCorte()">
-                        <i class="fa-solid"></i>Gerar plano de corte
-                    </button>
-                    <button type="button" class="btn btn-primary btn-sm rounded-pill py-2 ml-1" onclick="ConsolidarPlanoDeCorte()">
-                        <i class="fa-solid"></i>Consolidar Plano de Corte
-                    </button>
-                    <button type="button" class="btn btn-primary btn-sm rounded-pill py-2 ml-1" onclick="DownloadPlanoDeCorte('baixar-bobinas')">
-                        <i class="fa-solid"></i>Baixar Plano de Corte
-                    </button>
+            <div class="container-fluid d-flex justify-content-center">
+                <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-1 mx-2 d-flex justify-content-center align-items-center" style="width: 60%; height: 129px;">
+                    Quadro  1
                 </div>
             </div>
+
+            <div class="container-fluid d-flex justify-content-center">
+            <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-1 mx-2 d-flex justify-content-center align-items-center" style="width: 25%; height: 80px;">
+                <button type="button" class="btn btn-primary btn-sm rounded-pill py-2 ml-1" onclick="GeneratePlanoDeCorte()">
+                    <i class="fa-solid"></i>Gerar plano de corte
+                </button>
+            </div>
+            <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-1 mx-2" style="width: 25%; height: 80px;">
+            </div>
         </div>
-        <!--------------------------------------------------------------------------------------------------------------------->
+
+        <div class="container-fluid d-flex justify-content-center mt-2">
+            <div class="d-flex flex-column align-items-center">
+                <button type="button" class="btn btn-primary btn-sm rounded-pill py-2 ml-1 mb-2" onclick="ConsolidarPlanoDeCorte()">
+                    <i class="fa-solid"></i>Consolidar Plano de Corte
+                </button>
+                <button type="button" class="btn btn-primary btn-sm rounded-pill py-2 ml-1" onclick="DownloadPlanoDeCorte('baixar-bobinas')">
+                    <i class="fa-solid"></i>Baixar Plano de Corte
+                </button>
+            </div>
+        </div>
+        </div>
+        
+
+
+ 
+
+   
+
+        <!---------------------------------------------------------------------------------------------------------------------> 
 
 
 
@@ -204,53 +228,13 @@
         <!-------------------------------------------- PLANO DE CORTE - BOBINAS LIVRES ---------------------------------------->
         <div class="tab-pane fade" id="bobinas-livres" role="tabpanel" aria-labelledby="nav-bobinas-livres-tab">
             <div class="container-fluid d-flex justify-content-start mt-2">
-                <div class="bg-white shadow rounded content-gerar-tipicos-doc p-3 d-flex justify-content-center" style="width: auto; max-width: 90%; overflow-x: auto;; position: relative; left: 15px;">
-                    <div class="d-flex flex-nowrap align-items-start" style="gap: 12px;">
-                        <div class="text-center">
-                            <label class="objte col-form-label mb-1" for="isolacao" style="font-size: 12px;">Isolação</label>
-                            <input type="text" required class="form-control" id="isolacao" readonly style="text-align: center; font-size: 12px; height: 28px; width: 129px;">
-                        </div>
+                {% include "eletrica/cad_carga/campo_bobina.html" with prefix="livre_" %}
 
-                        <div class="text-center">
-                            <label class="objte col-form-label mb-1" for="classe" style="font-size: 12px;">Classe</label>
-                            <input type="text" required class="form-control" id="classe" readonly style="text-align: center; font-size: 12px; height: 28px; width: 129px;">
-                        </div>
+                  <div class="bg-white shadow p-3" style="width: 20vw; border-radius: 8px; min-height: 20vh; flex-shrink: 0; margin-top: 0;margin-left: 34px;">
+                        <h5 class="text-center mb-3">DIV NOVO DE CRIA </h5>
+                            <!--------------- Campo text cargas --------------->
 
-                        <div class="text-center">
-                            <label class="objte col-form-label mb-1" for="formacao" style="font-size: 12px;">Formação</label>
-                            <input type="text" required class="form-control" id="formacao" readonly style="text-align: center; font-size: 12px; height: 28px; width: 129px;">
-                        </div>
-
-                        <div class="text-center">
-                            <label class="objte col-form-label mb-1" for="tipo-formacao" style="font-size: 12px;">Tipo formação</label>
-                            <input type="text" required class="form-control" id="tipo-formacao" readonly style="text-align: center; font-size: 12px; height: 28px; width: 129px;">
-                        </div>
-
-                        <div class="text-center">
-                            <label class="objte col-form-label mb-1" for="codigo-a1" style="font-size: 12px;">Código A1</label>
-                            <input type="text" required class="form-control" id="codigo-a1" readonly style="text-align: center; font-size: 12px; height: 28px; width: 129px;">
-                        </div>
-
-                        <div class="text-center">
-                            <label class="objte col-form-label mb-1" for="secao" style="font-size: 12px;">Seção</label>
-                            <input type="text" required class="form-control" id="secao" readonly style="text-align: center; font-size: 12px; height: 28px; width: 129px;">
-                        </div>
-
-                        <div class="text-center">
-                            <label class="objte col-form-label mb-1" for="fabricante" style="font-size: 12px;">Fabricante</label>
-                            <input type="text" required class="form-control" id="fabricante" readonly style="text-align: center; font-size: 12px; height: 28px; width: 129px;">
-                        </div>
-
-                        <div class="text-center">
-                            <label class="objte col-form-label mb-1" for="tamanho-total" style="font-size: 12px;">Tamanho total</label>
-                            <input type="text" required class="form-control" id="tamanho-total" readonly style="text-align: center; font-size: 12px; height: 28px; width: 129px;">
-                        </div>
-                        <div class="text-center">
-                            <label class="objte col-form-label mb-1" for="corte-cabo" style="font-size: 12px;">Corte atual</label>
-                            <input type="text" required class="form-control" id="corte-cabo" readonly style="text-align: center; font-size: 12px; height: 28px; width: 129px;">
-                        </div>
-                    </div>
-                </div>
+                            </div>
             </div>
             <div class="container-fluid d-flex align-items-start gap-8">
                 <div class="container-fluid d-flex align-items-start mt-4" style="gap: 20px;">
@@ -273,8 +257,13 @@
                             <button id="nextPage" class="btn btn-outline-primary btn-sm">Próxima</button>
                         </div>
                     </div>
-                    
-                    <div class="bg-white shadow p-3" style="width: 20vw; border-radius: 8px; min-height: 70vh; flex-shrink: 0; margin-top: 65px;">
+
+
+
+
+
+
+                    <div class="bg-white shadow p-3" style="width: 20vw; border-radius: 8px; min-height: 79vh; flex-shrink: 0; margin-top: 25spx;">
                         <h5 class="text-center mb-3">CABOS DA BOBINA {{rev_consolidado}}</h5>
                             <!--------------- Campo text cargas --------------->
 
@@ -290,17 +279,64 @@
                     
                     </div>
                 </div>
-            </div>
-        </div>
         <!--------------------------------------------------------------------------------------------------------------------->
 
 
 
         <!-------------------------------------------- PLANO DE CORTE - BOBINAS CONSOLIDADAS ---------------------------------->
         <div class="tab-pane fade" id="bobinas-consolidadas" role="tabpanel" aria-labelledby="nav-bobinas-consolidadas-tab">
-            <div class="container-fluid d-flex justify-content-center">
+            <div class="container-fluid d-flex justify-content-start mt-2">
+                {% include "eletrica/cad_carga/campo_bobina.html" with prefix="consolidada_" %}
+
+                  <div class="bg-white shadow p-3" style="width: 20vw; border-radius: 8px; min-height: 20vh; flex-shrink: 0; margin-top: 0;margin-left: 34px;">
+                        <h5 class="text-center mb-3">DIV NOVO DE CRIA </h5>
+                            <!--------------- Campo text cargas --------------->
+
+                            </div>
+            </div>
+            <div class="container-fluid d-flex align-items-start gap-8">
+                <div class="container-fluid d-flex align-items-start mt-4" style="gap: 20px;">
+                    <div class="bg-white shadow p-3" style="width: 69vw; border-radius: 8px; min-height: 70vh; display: block;">
+                        <h5 class="text-center mb-3">BOBINAS CONSOLIDADAS 🧵</h5>
+                        <div style="height: 615px;">
+                            <div id="bobinas-container1" style="display: grid; gap: 10px; width: 100%; overflow-x: hidden; overflow-y: hidden;">
+                                {% for id_pk, coil_code, coil_comp in list_coils_consolidado %}
+                                <div class="p-2 bg-light border rounded text-center bobina-item align-items-center" onclick="onclickPlanoC({{id_pk}})" tabindex="0" style="font-size: 14px; display: flex; justify-content: space-around; width: 15rem">
+                                    {{ coil_code }}<br>
+                                    <small class="text-muted">Comp. restante: <span class="text-success">{{ coil_comp }}</span></small>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="mt-3 d-flex justify-content-center gap-2" style="bottom: 0; position: relative">
+                            <button id="prevPage1" class="btn btn-outline-primary btn-sm">Anterior</button>
+                            <span id="pageIndicator1" class="align-self-center px-2"></span>
+                            <button id="nextPage1" class="btn btn-outline-primary btn-sm">Próxima</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white shadow p-3" style="width: 20vw; border-radius: 8px; min-height: 79vh; flex-shrink: 0; margin-top: 25spx;">
+                        <h5 class="text-center mb-3">CABOS DA BOBINA {{rev_consolidado}}</h5>
+                            <!--------------- Campo text cargas --------------->
+
+                           <div style="height: 100%;" >
+                            <div id="cabos-container1" style="display: grid; gap: 10px; grid-template-columns: repeat(2, 1fr); margin-top: 10px;">
+                                </div>
+
+                                </div>
+                            </div><!-- Campo text cargas -->
+
+                    </div>
+                    
+                    </div>
+                </div>
+
+
+        <div class="tab-pane fade" id="EXEMPLO" role="tabpanel" aria-labelledby="EXEMPLOS">
+              <div class="container-fluid d-flex justify-content-center">
                 <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-1 mx-2 d-flex justify-content-center align-items-center" style="width: 60%; height: 129px;">
-                    consolidado
+                    EXEMPLO
                 </div>
             </div>
 
@@ -311,8 +347,5 @@
                 </div>
             </div>
         </div>
-        <!--------------------------------------------------------------------------------------------------------------------->
-    </div>
-</div>
 
 {% endblock %}

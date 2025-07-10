@@ -39,7 +39,23 @@ document.addEventListener('DOMContentLoaded', function () {
 function GeneratePlanoDeCorte(){
     debugger;
     const csrf = document.getElementsByName("csrfmiddlewaretoken")
-    swal({icon: 'info', buttons:{confirm:{text: "Sim", value: "Sim", className: "swal-button swal-button--confirm bg-danger"}, cancel: "Não",}, content: {element: "span", attributes: {innerHTML: `Deseja gerar o plano de corte?` + '<br> ao confirmar a <b>revisão 0</b> será <b>emitida</b>.',},},
+    const rev = document.getElementById('rev_consolidado').value;
+    swal({
+    icon: 'info',
+    buttons: {
+        confirm: {
+            text: "Sim",
+            value: "Sim",
+            className: "swal-button swal-button--confirm bg-danger"
+        },
+        cancel: "Não",
+    },
+    content: {
+        element: "span",
+        attributes: {
+            innerHTML: `Deseja gerar o plano de corte?<br> ao confirmar a <b>revisão ${rev}</b> será <b>emitida</b>.`,
+        },
+    },
     }).then((value) => {
         debugger;
         if (value === 'Sim') {
@@ -54,7 +70,7 @@ function GeneratePlanoDeCorte(){
                     progressBarId: 'progress-bar-plan-corte',
                     progressBarMessageId: 'progress-bar-message-plan-corte',
                     onSuccess: customSucess,
-                    onError: customError,
+                    onError: customError,   
                     onProgress: onProgressCustom
                 })
 
@@ -143,48 +159,91 @@ function SearchCabosInCoilPlanoDeCorte(id_pk){
     debugger;
 }
 
-document.addEventListener('DOMContentLoaded', function () {
-const itemsPerPage = 65;
-const items = Array.from(document.querySelectorAll('.bobina-item'));
-const totalPages = Math.ceil(items.length / itemsPerPage);
-let currentPage = 1;
+function setupPagination(containerSelector, itemSelector, prevBtnId, nextBtnId, indicatorId, itemsPerPage = 65) {
+    //pega o opção das páginas e joga bonitinho uma para as livres e outra para a consolidadas
+    //pré-setada para 65 itens dividitos em px totais da tela 
+    //cada if denota um valor único da
+    const container = document.querySelector(containerSelector);
+    if (!container) return;
+    const items = Array.from(container.querySelectorAll(itemSelector));
+    const totalPages = Math.ceil(items.length / itemsPerPage);
+    let currentPage = 1;
 
-const pageIndicator = document.getElementById('pageIndicator');
-const prevButton = document.getElementById('prevPage');
-const nextButton = document.getElementById('nextPage');
+    const pageIndicator = document.getElementById(indicatorId);
+    const prevButton = document.getElementById(prevBtnId);
+    const nextButton = document.getElementById(nextBtnId);
 
     function showPage(page) {
-      items.forEach((item, index) => {
-        const start = (page - 1) * itemsPerPage;
-        const end = start + itemsPerPage;
-        item.classList.toggle('d-none', !(index >= start && index < end));
-      });
-
-      pageIndicator.textContent = `Página ${page} de ${totalPages}`;
-      prevButton.disabled = page === 1;
-      nextButton.disabled = page === totalPages;
+        items.forEach((item, index) => {
+            const start = (page - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            item.classList.toggle('d-none', !(index >= start && index < end));
+        });
+        if (pageIndicator) pageIndicator.textContent = `Página ${page} de ${totalPages}`;
+        if (prevButton) prevButton.disabled = page === 1;
+        if (nextButton) nextButton.disabled = page === totalPages;
     }
 
-    prevButton.addEventListener('click', () => {
-      if (currentPage > 1) {
-        currentPage--;
-        showPage(currentPage);
-      }
-    });
+    if (prevButton) {
+        prevButton.addEventListener('click', () => {
+            if (currentPage > 1) {
+                currentPage--;
+                showPage(currentPage);
+            }
+        });
+    }
 
-    nextButton.addEventListener('click', () => {
-      if (currentPage < totalPages) {
-        currentPage++;
-        showPage(currentPage);
-      }
-    });
+    if (nextButton) {
+        nextButton.addEventListener('click', () => {
+            if (currentPage < totalPages) {
+                currentPage++;
+                showPage(currentPage);
+            }
+        });
+    }
 
     showPage(currentPage);
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    setupPagination('#bobinas-container', '.bobina-item', 'prevPage', 'nextPage', 'pageIndicator');
+    setupPagination('#bobinas-container1', '.bobina-item', 'prevPage1', 'nextPage1', 'pageIndicator1');
 });
 function onclickPlanoC(id_pk){
     debugger;
     SearchSpecCoilPlanoDeCorte(id_pk)
     FiltraCaboseLista(id_pk)
+}
+
+
+document.addEventListener('DOMContentLoaded', function () {
+    const abaLivres = document.querySelector('a[href="#bobinas-livres"]');
+    if (abaLivres) {
+        abaLivres.addEventListener('click', function () {
+            limparCamposBobina('livre_');
+            limparCabosContainers();
+            
+        });
+    }
+});
+
+function limparCamposBobina(prefix) {
+    const campos = [
+        'isolacao', 'classe', 'formacao', 'tipo-formacao',
+        'codigo-a1', 'secao', 'fabricante', 'tamanho-total', 'corte-cabo'
+    ];
+    campos.forEach(id => {
+        const campo = document.getElementById(prefix + id);
+        if (campo) campo.value = '';
+    });
+}
+
+function limparCabosContainers(){
+    const containers = ['cabos-container', 'cabos-container1'];
+    containers.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = '';
+    });
 }
 function SearchSpecCoilPlanoDeCorte(id_pk){
     debugger;
@@ -194,15 +253,24 @@ function SearchSpecCoilPlanoDeCorte(id_pk){
         dataType: 'json',
         data: {'id_pk': id_pk},
         success: function (data){
-            document.getElementById('isolacao').value = data["ISOLAÇÃO"];
-            document.getElementById('classe').value = data["CLASSE ISOLAÇÃO"];
-            document.getElementById('formacao').value = data["FORMAÇÃO"];
-            document.getElementById('tipo-formacao').value = data["TIPO FORMAÇÃO"];
-            document.getElementById('secao').value = data["SEÇÃO"];
-            document.getElementById('codigo-a1').value = data["CÓDIGO MATERIAL"];
-            document.getElementById('fabricante').value = data["FABRICANTE"];
-            document.getElementById('tamanho-total').value = data["TAMANHO_TOTAL"];
-            document.getElementById('corte-cabo').value = data["CORTE_TOTAL"];
+            document.getElementById('livre_isolacao').value = data["ISOLAÇÃO"];
+            document.getElementById('livre_classe').value = data["CLASSE ISOLAÇÃO"];
+            document.getElementById('livre_formacao').value = data["FORMAÇÃO"];
+            document.getElementById('livre_tipo-formacao').value = data["TIPO FORMAÇÃO"];
+            document.getElementById('livre_secao').value = data["SEÇÃO"];
+            document.getElementById('livre_codigo-a1').value = data["CÓDIGO MATERIAL"];
+            document.getElementById('livre_fabricante').value = data["FABRICANTE"];
+            document.getElementById('livre_tamanho-total').value = data["TAMANHO_TOTAL"];
+            document.getElementById('livre_corte-cabo').value = data["CORTE_TOTAL"];
+            document.getElementById('consolidada_isolacao').value = data["ISOLAÇÃO"];
+            document.getElementById('consolidada_classe').value = data["CLASSE ISOLAÇÃO"];
+            document.getElementById('consolidada_formacao').value = data["FORMAÇÃO"];
+            document.getElementById('consolidada_tipo-formacao').value = data["TIPO FORMAÇÃO"];
+            document.getElementById('consolidada_secao').value = data["SEÇÃO"];
+            document.getElementById('consolidada_codigo-a1').value = data["CÓDIGO MATERIAL"];
+            document.getElementById('consolidada_fabricante').value = data["FABRICANTE"];
+            document.getElementById('consolidada_tamanho-total').value = data["TAMANHO_TOTAL"];
+            document.getElementById('consolidada_corte-cabo').value = data["CORTE_TOTAL"];
             debugger;
         },
     })
@@ -213,7 +281,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     bobinas.forEach(item => {
         item.addEventListener('click', function () {
-        // Remove seleção anterior (opcional: se quiser apenas um selecionado por vez)
         bobinas.forEach(b => b.classList.remove('selected'));
 
         // Adiciona a classe "selected" ao item clicado
@@ -224,12 +291,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
 function ajustarColunas() {
     const container = document.getElementById("bobinas-container");
+    const container1 = document.getElementById("bobinas-container1");
     const largura = container.clientWidth;
 
     if (largura > 1344) {
       container.style.gridTemplateColumns = `repeat(7, 240px)`;
+      container1.style.gridTemplateColumns = `repeat(7, 240px)`;
     } else {
       container.style.gridTemplateColumns = `repeat(5, 240px)`;
+      container1.style.gridTemplateColumns = `repeat(5, 240px)`;
+
     }
   }
 
@@ -653,6 +724,7 @@ function SelecionaCabosPL(all_nomes){
                 </div>`;
     }
     document.getElementById('cabos-container').innerHTML = html;
+    document.getElementById('cabos-container1').innerHTML = html;
 }
 
 function selectCaboCard(card) {
