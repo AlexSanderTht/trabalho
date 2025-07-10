@@ -142,6 +142,103 @@ function GeneratePlanoDeCorte(){
     })
 }
 
+
+function ConsolidarPlanoDeCorte()
+    {
+        debugger;
+        const csrf = document.getElementsByName("csrfmiddlewaretoken")[0].value;
+        swal({
+            icon: 'info',
+            buttons: {
+                confirm: {
+                    text: "Sim",
+                    value: "Sim",
+                    className: "swal-button swal-button--confirm bg-danger"
+                },
+                cancel: "Não",
+            },
+            content: {
+                element: "span",
+                attributes: {
+                    innerHTML: "Deseja consolidar o plano de corte paizão?",
+                },
+            },
+        }).then((value) => {
+            if (value === 'Sim') {
+                $.ajax({
+                    url: "/app/eletrica/a1pro/PlanoDeCorteConsolidarLivres/",
+                    type: "POST",
+                    headers: { 'X-CSRFToken': csrf },
+                    dataType: "json",
+                    beforeSend: function () {
+                        document.getElementById("progress-box-plan-corte").hidden = false;
+                    },
+                    success: function (data) {
+                        if (data.status === true) {
+                            swalAlert('Sucesso', data.mensagem || 'Plano de corte consolidado com sucesso, cria e poucas', 'success', false);
+                            setTimeout(() => {
+                                window.location.reload(true);
+                            }, 2000);
+                        } else {
+                            swalAlert('Erro', data.mensagem || 'Erro ao consolidar o plano de corte.', 'error', false);
+                        }
+                        document.getElementById("progress-box-plan-corte").hidden = true;
+                    },
+                    error: function () {
+                        swalAlert('Erro', 'Erro ao gerar essa parada ', 'error', false);
+                        document.getElementById("progress-box-plan-corte").hidden = true;
+                    }
+                });
+            }
+        });
+    } 
+
+
+function DownloadPlanoDeCorte() {
+   debugger;
+    const csrf = document.getElementsByName("csrfmiddlewaretoken")
+    swal({icon: 'info', buttons:{confirm:{text: "Sim", value: "Sim", className: "swal-button swal-button--confirm bg-danger"}, cancel: "Não",}, content: {element: "span", attributes: {innerHTML: `Deseja Baixar o plano de corte atualizado?` ,},},
+    }).then((value) => {
+        debugger;
+        if (value === 'Sim') {
+        $.ajax({
+            url: '/app/eletrica/a1pro/PlanoDeCorteToExcel/',
+            method: 'GET',
+            xhr: function () {
+                const xhr = new XMLHttpRequest();
+                xhr.responseType = 'blob';
+                return xhr;
+            },
+            success: function(response, status, xhr) {
+                const blob = new Blob([response], {
+                    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                });
+
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = 'Download_bobinas.xlsx';
+
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(link.href);
+            },
+            error: function(xhr, status, error) {
+                alert('Erro ao gerar o arquivos');
+            },
+            complete: function() {
+                btn.prop('disabled', false).html('<i class="fa-solid fa-circle-check"></i> Baixar Plano de Corte ');
+
+
+
+            }
+
+        });
+    };
+})}
+$(document).ready(function () {
+    Download_PlanoDC();
+});
 /* ------------------------------------------------------------------------------------------------------------------ */
 
 
@@ -221,10 +318,19 @@ document.addEventListener('DOMContentLoaded', function () {
     if (abaLivres) {
         abaLivres.addEventListener('click', function () {
             limparCamposBobina('livre_');
+            limparCamposBobina('consolidada_')
             limparCabosContainers();
             
         });
     }
+    const abaConsolidadas = document.querySelector('a[href="#bobinas-consolidadas"]');
+    if (abaConsolidadas) {
+        abaConsolidadas.addEventListener('click', function () {
+            limparCamposBobina('livre_');
+            limparCamposBobina('consolidada_');
+            limparCabosContainers();
+        });
+}
 });
 
 function limparCamposBobina(prefix) {
@@ -306,7 +412,6 @@ function ajustarColunas() {
 
   window.addEventListener('load', ajustarColunas);
   window.addEventListener('resize', ajustarColunas);
-/* ------------------------------------------------------------------------------------------------------------------ */
 
 
 
@@ -328,106 +433,8 @@ function ChangeCheckBoxTypeDistancia(value){
 }
 
 
-/* ------------------------------------------------ ABA GERAÇÃO ----------------------------------------------------- */
-
-function DownloadPlanoDeCorte() {
-   debugger;
-    const csrf = document.getElementsByName("csrfmiddlewaretoken")
-    swal({icon: 'info', buttons:{confirm:{text: "Sim", value: "Sim", className: "swal-button swal-button--confirm bg-danger"}, cancel: "Não",}, content: {element: "span", attributes: {innerHTML: `Deseja Baixar o plano de corte atualizado?` ,},},
-    }).then((value) => {
-        debugger;
-        if (value === 'Sim') {
-        $.ajax({
-            url: '/app/eletrica/a1pro/PlanoDeCorteToExcel/',
-            method: 'GET',
-            xhr: function () {
-                const xhr = new XMLHttpRequest();
-                xhr.responseType = 'blob';
-                return xhr;
-            },
-            success: function(response, status, xhr) {
-                const blob = new Blob([response], {
-                    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-                });
-
-                const link = document.createElement('a');
-                link.href = URL.createObjectURL(blob);
-                link.download = 'Download_bobinas.xlsx';
-
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-                URL.revokeObjectURL(link.href);
-            },
-            error: function(xhr, status, error) {
-                alert('Erro ao gerar o arquivos');
-            },
-            complete: function() {
-                btn.prop('disabled', false).html('<i class="fa-solid fa-circle-check"></i> Baixar Plano de Corte ');
 
 
-
-            }
-
-        });
-    };
-})}
-$(document).ready(function () {
-    Download_PlanoDC();
-});
-function ExcelPlanoDeCorte() {
-
-    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value;
-    $.ajax({
-        type: "GET",
-        headers: {'X-CSRFToken': csrftoken},
-        url: '/app/eletrica/a1pro/PlanoDeCorte/PlanoDeCorteExibir/',
-        dataType: 'json',
-        success: function (df) {
-            console.log(df)
-            let tbody = document.querySelector('#TableBobinasPlanoDeCorte_excel tbody');
-            tbody.innerHTML = '';
-            if (Array.isArray(df.data)) {
-
-
-                df.data.forEach(row => {
-                    const rowHTML = `
-                        <tr onclick=OnClickBobinaCadastrada(${row.COIL}, this)">
-                            <td class="text-center py-1">${row.COIL}</td>
-                            <td class="text-center py-1">${row.CIRCUIT_TAG}</td>
-                            <td class="text-center py-1">${row.TYPE}</td>
-                            <td class="text-center py-1">${row.INSULATION_CLASS}</td>
-                            <td class="text-center py-1">${row.CONSTRUCTION}</td>
-                            <td class="text-center py-1">${row.SECTION}</td>
-                            <td class="text-center py-1">${row.VEIAS}</td>
-                            <td class="text-center py-1">${row.CODE}</td>
-                            <td class="text-center py-1">${row.FROM}</td>
-                            <td class="text-center py-1">${row.COMP}</td>
-                            <td class="text-center py-1">${row.NOTE}</td>
-                            <td class="text-center py-1">${row.REV}</td>
-                
-
-                        </tr>
-                    `;
-                    tbody.insertAdjacentHTML('beforeend', rowHTML);
-                });
-                ApplyTableFilter()
-            } else {
-                console.error("Os dados retornados não são um array:", df);
-            }
-            
-            },
-            error: function (error) {
-                console.error("Erro ao carregar os dados:", error);
-            }
-        });
-    }
-
-    
-$(document).ready(function () {
-    ExcelPlanoDeCorte();
-
-})
 
 function SendValuesToRegistration(action) {
         debugger;
@@ -647,55 +654,7 @@ function SendValuesToRegistration(action) {
         }
     }
 
-function ConsolidarPlanoDeCorte()
-    {
-        debugger;
-        const csrf = document.getElementsByName("csrfmiddlewaretoken")[0].value;
-        swal({
-            icon: 'info',
-            buttons: {
-                confirm: {
-                    text: "Sim",
-                    value: "Sim",
-                    className: "swal-button swal-button--confirm bg-danger"
-                },
-                cancel: "Não",
-            },
-            content: {
-                element: "span",
-                attributes: {
-                    innerHTML: "Deseja consolidar o plano de corte paizão?",
-                },
-            },
-        }).then((value) => {
-            if (value === 'Sim') {
-                $.ajax({
-                    url: "/app/eletrica/a1pro/PlanoDeCorteConsolidarLivres/",
-                    type: "POST",
-                    headers: { 'X-CSRFToken': csrf },
-                    dataType: "json",
-                    beforeSend: function () {
-                        document.getElementById("progress-box-plan-corte").hidden = false;
-                    },
-                    success: function (data) {
-                        if (data.status === true) {
-                            swalAlert('Sucesso', data.mensagem || 'Plano de corte consolidado com sucesso, cria e poucas', 'success', false);
-                            setTimeout(() => {
-                                window.location.reload(true);
-                            }, 2000);
-                        } else {
-                            swalAlert('Erro', data.mensagem || 'Erro ao consolidar o plano de corte.', 'error', false);
-                        }
-                        document.getElementById("progress-box-plan-corte").hidden = true;
-                    },
-                    error: function () {
-                        swalAlert('Erro', 'Erro ao gerar essa parada ', 'error', false);
-                        document.getElementById("progress-box-plan-corte").hidden = true;
-                    }
-                });
-            }
-        });
-    } 
+
 
 function FiltraCaboseLista(id_pk){
     debugger;
@@ -734,5 +693,4 @@ function selectCaboCard(card) {
 
 
 
-/* ------------------------------------------------ ABA GERAÇÃO ----------------------------------------------------- */
 

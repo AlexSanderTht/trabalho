@@ -228,6 +228,8 @@
         <!-------------------------------------------- PLANO DE CORTE - BOBINAS LIVRES ---------------------------------------->
         <div class="tab-pane fade" id="bobinas-livres" role="tabpanel" aria-labelledby="nav-bobinas-livres-tab">
             <div class="container-fluid d-flex justify-content-start mt-2">
+
+                <!-------------------------aqui ele pega o HTML de uma página que já existe e por isso só chamar e passar as conclusões para formatar-->
                 {% include "eletrica/cad_carga/campo_bobina.html" with prefix="livre_" %}
 
                   <div class="bg-white shadow p-3" style="width: 20vw; border-radius: 8px; min-height: 20vh; flex-shrink: 0; margin-top: 0;margin-left: 34px;">
