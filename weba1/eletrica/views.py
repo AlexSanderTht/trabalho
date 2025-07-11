@@ -4883,6 +4883,13 @@ class PlanoDeCorteConsolidarLivres(View):
     def post(self, request):
         func_consolida_livres(request)
         # ALEX: MODAL DE SUCESSO PARA O FRONT.
+        dict_message = {}
+        dict_message['success'] = f"True"
+        dict_message['error'] = f"False"
+
+    
+        return JsonResponse(dict_message)
+
 
 
 class PlanoDeCorteToExcel(View):
