@@ -1420,6 +1420,7 @@ def func_diff_corte(coil):
 
     size_coil = TbBobinas.objects.get(tb_bobinas_id=coil.tb_plano_corte_id_bobina.pk).tb_bobinas_comprimento
     corte_dif = size_coil - coil.tb_plano_corte_comprimento
+    corte_dif = "{:.1f}".format(corte_dif)
     return corte_dif
 
 
