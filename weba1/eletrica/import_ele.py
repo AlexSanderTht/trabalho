@@ -2,6 +2,7 @@ from .utils import *
 from a1hub.utils import create_path, zip_path
 from .defines import *
 import copy
+import logging
 
 @shared_task(bind=True, name='weba1.eletrica.import_plan_cargas_eletrica')
 def import_cargas_eletrica(self, diretorio_temp, os, debug=False):
@@ -13,100 +14,105 @@ def import_cargas_eletrica(self, diretorio_temp, os, debug=False):
     :param debug: bool() parametro para que a função possa ser debugada
     :return: str() diretório com o relatório gerado
     """
-    # pega as informações da OS
-    ob_os = TbOsProjeto.objects.filter(tb_os_p_num=os)
-    if ob_os:
-        ob_os = ob_os[first_element_queryset]
-    else:
-        return None
-    tmp = create_path()
-    if not debug:
-        progress = ProgressRecorder(import_cargas_eletrica)
-        progress.set_progress(1, 3, 'Abrindo o excel')
-    # Fas algumas transformações importantes para o inicio da importação essas
-    # transformações consistem em transformar o nome em objetos
+    logger = logging.getLogger('django')
     try:
-        dataframe_equip_ele = pandas.read_excel(diretorio_temp, header=index_row_header_plan_import,
-                                                names=header_import_equipamentos_eletrica)
-    except ValueError:
-        raise("Arquivo com colunas inválidas, é necessário possuir as seguintes colunas: " + ", ".join(header_import_equipamentos_eletrica))
-    dataframe_equip_ele = dataframe_equip_ele.drop(invalid_index, axis=axis_x)
-    dataframe_equip_ele = dataframe_equip_ele.where(pd.notnull(dataframe_equip_ele), '')
-    dataframe_equip_ele[column_aux_import_os] = [ob_os for i in dataframe_equip_ele[column_id]]
-    dataframe_equip_ele[column_area] = [return_tb_area(ob_os, i) for i in dataframe_equip_ele[column_area]]
-    dataframe_equip_ele[column_sub_area] = [return_tb_sub_area(i[column_area], i[column_sub_area]) for index, i in
-                                            dataframe_equip_ele.iterrows()]
-    dataframe_equip_ele[column_aux_import_tipo_alimentacao] = [
-        return_tipo_alimentacao(i[column_tipo_ligacao], search=True) for index, i in
-        dataframe_equip_ele.iterrows()]
+        ob_os = TbOsProjeto.objects.filter(tb_os_p_num=os)
+        if ob_os:
+            ob_os = ob_os[first_element_queryset]
+        else:
+            logger.error(f'import_cargas_eletrica: OS {os} não encontrada.')
+            return {'path': None, 'status': 'Failure', 'error': f'OS {os} não encontrada.'}
+        tmp = create_path()
+        if not debug:
+            progress = ProgressRecorder(import_cargas_eletrica)
+            progress.set_progress(1, 3, 'Abrindo o excel')
+        # Fas algumas transformações importantes para o inicio da importação essas
+        # transformações consistem em transformar o nome em objetos
+        try:
+            dataframe_equip_ele = pandas.read_excel(diretorio_temp, header=index_row_header_plan_import,
+                                                    names=header_import_equipamentos_eletrica)
+        except ValueError:
+            logger.error('Arquivo com colunas inválidas.')
+            return {'path': None, 'status': 'Failure', 'error': 'Arquivo com colunas inválidas.'}
+        dataframe_equip_ele = dataframe_equip_ele.drop(invalid_index, axis=axis_x)
+        dataframe_equip_ele = dataframe_equip_ele.where(pd.notnull(dataframe_equip_ele), '')
+        dataframe_equip_ele[column_aux_import_os] = [ob_os for i in dataframe_equip_ele[column_id]]
+        dataframe_equip_ele[column_area] = [return_tb_area(ob_os, i) for i in dataframe_equip_ele[column_area]]
+        dataframe_equip_ele[column_sub_area] = [return_tb_sub_area(i[column_area], i[column_sub_area]) for index, i in dataframe_equip_ele.iterrows()]
+        dataframe_equip_ele[column_aux_import_tipo_alimentacao] = [
+            return_tipo_alimentacao(i[column_tipo_ligacao], search=True) for index, i in dataframe_equip_ele.iterrows()]
+        dataframe_equip_ele[column_id] = [TbEquipEletric.objects.filter(tb_eq_ele_tag=i, tb_eq_ele_id_os_p=ob_os)[0].pk if TbEquipEletric.objects.filter(tb_eq_ele_tag=i, tb_eq_ele_id_os_p=ob_os) else '' for i in dataframe_equip_ele[column_tag_projeto]]
+        ###################### Tirando todos os espaços das colunas que são numerais ##################################
+        for column in list_column_numeric:
+            dataframe_equip_ele[column] = [str(i[column]).replace(" ", '') for index, i in
+                                           dataframe_equip_ele.iterrows()]
 
-    dataframe_equip_ele[column_id] = [TbEquipEletric.objects.filter(tb_eq_ele_tag=i, tb_eq_ele_id_os_p=ob_os)[0].pk if TbEquipEletric.objects.filter(tb_eq_ele_tag=i, tb_eq_ele_id_os_p=ob_os) else '' for i in dataframe_equip_ele[column_tag_projeto]]
-    ###################### Tirando todos os espaços das colunas que são numerais ##################################
-    for column in list_column_numeric:
-        dataframe_equip_ele[column] = [str(i[column]).replace(" ", '') for index, i in
-                                       dataframe_equip_ele.iterrows()]
-
-    # Parte mais importante da importante, a função check_alimentação retorna os possiveis erros que estão na planilha
-    dataframe_equip_ele[column_aux_status_check] = check_alimentacao_eletrica(dataframe_equip_ele)
-
-    if not debug:
-        progress.set_progress(2, 3, 'Tratando os dados')
-
-    ctrl = 1  # variável de controle para verificar se os status recebidos de check_alimentação é um status de ERRO
-    # se houver algum problema ela muda para o zero
-
-    list_bad_status = TbProblemStatusPro.objects.filter(
-        tb_psttp_status=error_status_import)  # pesquisa status que foram cadastrados como erro
-    for i, row in dataframe_equip_ele.iterrows():
-        status = row[column_aux_status_check]
-        list_only_errors = []
-        for stt in status:
-            if stt in list_bad_status:
-                list_only_errors.append(stt)
-                ctrl = 0
-        row[column_aux_status_check] = list_only_errors
-
-    if ctrl:  # se não houver nenhum problema na durante a verificação ele entra nesse if
-        # aqui está tratando os dados para tirar números problemáticos
-        dataframe_equip_ele[column_tipo_partida] = [return_tipo_partida(vlr[column_tipo_partida]) for i, vlr in
-                                                    dataframe_equip_ele.iterrows()]
-        dataframe_equip_ele[column_pot_kw] = [convert_to_num(vlr[column_pot_kw]) for i, vlr in
-                                              dataframe_equip_ele.iterrows()]
-        dataframe_equip_ele[column_pot_kva] = [convert_to_num(vlr[column_pot_kva]) for i, vlr in
-                                               dataframe_equip_ele.iterrows()]
-        dataframe_equip_ele[column_pot_cv] = [convert_to_num(vlr[column_pot_cv]) for i, vlr in
-                                              dataframe_equip_ele.iterrows()]
-        dataframe_equip_ele[column_corrente] = [convert_to_num(vlr[column_corrente]) for i, vlr in
-                                                dataframe_equip_ele.iterrows()]
-        dataframe_equip_ele[column_tensao] = [convert_to_num(vlr[column_tensao], is_trafo=True) if vlr[column_tensao] else [0] for i, vlr in
-                                              dataframe_equip_ele.iterrows()]
-        dataframe_equip_ele[column_fator_potencia_partida] = [convert_to_num(vlr[column_fator_potencia_partida]) for
-                                                              i, vlr in
-                                                              dataframe_equip_ele.iterrows()]
-        dataframe_equip_ele[[column_pot_kw, column_pot_kva, column_pot_cv, column_corrente, column_tensao]] = \
-            dataframe_equip_ele[[column_pot_kw, column_pot_kva, column_pot_cv, column_corrente, column_tensao]].fillna(
-                0)
-
-        #função para criar o arquivo de funções para o usuário poder cadastrar as funções que não são existentes
-        list_new_functions, dataframe_equip_ele = gera_funcao(ob_os.tb_os_p_num, dataframe_equip_ele, tmp)
-
-        dataframe_equip_ele[column_area] = [obj.tb_area_nome for obj in dataframe_equip_ele[column_area]]
-        dataframe_equip_ele[column_sub_area] = [obj.tb_sub_area_nome for obj in dataframe_equip_ele[column_sub_area]]
-        dataframe_equip_ele[column_tipo_partida] = [obj.tb_tp_nome if obj else None for obj in dataframe_equip_ele[column_tipo_partida]]
-        dataframe_equip_ele[column_tensao] = [";".join([str(i) for i in value]) for value in dataframe_equip_ele[column_tensao]]
-
-        path_to_file = fill_excel_ligacoes(dataframe_equip_ele, tmp)
-
-        zip_path_files = zip_path(tmp)
+        # Parte mais importante da importante, a função check_alimentação retorna os possiveis erros que estão na planilha
+        dataframe_equip_ele[column_aux_status_check] = check_alimentacao_eletrica(dataframe_equip_ele)
 
         if not debug:
-            progress.set_progress(3, 3, 'Concluido')
-        dict_path = {'path': zip_path_files, 'status': 'Success'}
-        return dict_path
-    else:
-        path = show_problems(dataframe_equip_ele, tempate_eletrica=True)
-        dict_path = {'path': path, 'status': 'Failure'}
-        return dict_path
+            progress.set_progress(2, 3, 'Tratando os dados')
+
+        ctrl = 1  # variável de controle para verificar se os status recebidos de check_alimentação é um status de ERRO
+        # se houver algum problema ela muda para o zero
+
+        list_bad_status = TbProblemStatusPro.objects.filter(
+            tb_psttp_status=error_status_import)  # pesquisa status que foram cadastrados como erro
+        for i, row in dataframe_equip_ele.iterrows():
+            status = row[column_aux_status_check]
+            list_only_errors = []
+            for stt in status:
+                if stt in list_bad_status:
+                    list_only_errors.append(stt)
+                    ctrl = 0
+            row[column_aux_status_check] = list_only_errors
+
+        if ctrl:  # se não houver nenhum problema na durante a verificação ele entra nesse if
+            # aqui está tratando os dados para tirar números problemáticos
+            dataframe_equip_ele[column_tipo_partida] = [return_tipo_partida(vlr[column_tipo_partida]) for i, vlr in
+                                                        dataframe_equip_ele.iterrows()]
+            dataframe_equip_ele[column_pot_kw] = [convert_to_num(vlr[column_pot_kw]) for i, vlr in
+                                                  dataframe_equip_ele.iterrows()]
+            dataframe_equip_ele[column_pot_kva] = [convert_to_num(vlr[column_pot_kva]) for i, vlr in
+                                                   dataframe_equip_ele.iterrows()]
+            dataframe_equip_ele[column_pot_cv] = [convert_to_num(vlr[column_pot_cv]) for i, vlr in
+                                                  dataframe_equip_ele.iterrows()]
+            dataframe_equip_ele[column_corrente] = [convert_to_num(vlr[column_corrente]) for i, vlr in
+                                                    dataframe_equip_ele.iterrows()]
+            dataframe_equip_ele[column_tensao] = [convert_to_num(vlr[column_tensao], is_trafo=True) if vlr[column_tensao] else [0] for i, vlr in
+                                                  dataframe_equip_ele.iterrows()]
+            dataframe_equip_ele[column_fator_potencia_partida] = [convert_to_num(vlr[column_fator_potencia_partida]) for
+                                                                  i, vlr in
+                                                                  dataframe_equip_ele.iterrows()]
+            dataframe_equip_ele[[column_pot_kw, column_pot_kva, column_pot_cv, column_corrente, column_tensao]] = \
+                dataframe_equip_ele[[column_pot_kw, column_pot_kva, column_pot_cv, column_corrente, column_tensao]].fillna(
+                    0)
+
+            #função para criar o arquivo de funções para o usuário poder cadastrar as funções que não são existentes
+            list_new_functions, dataframe_equip_ele = gera_funcao(ob_os.tb_os_p_num, dataframe_equip_ele, tmp)
+
+            dataframe_equip_ele[column_area] = [obj.tb_area_nome for obj in dataframe_equip_ele[column_area]]
+            dataframe_equip_ele[column_sub_area] = [obj.tb_sub_area_nome for obj in dataframe_equip_ele[column_sub_area]]
+            dataframe_equip_ele[column_tipo_partida] = [obj.tb_tp_nome if obj else None for obj in dataframe_equip_ele[column_tipo_partida]]
+            dataframe_equip_ele[column_tensao] = [";".join([str(i) for i in value]) for value in dataframe_equip_ele[column_tensao]]
+
+            path_to_file = fill_excel_ligacoes(dataframe_equip_ele, tmp)
+
+            zip_path_files = zip_path(tmp)
+
+            if not debug:
+                progress.set_progress(3, 3, 'Concluido')
+            dict_path = {'path': zip_path_files, 'status': 'Success'}
+            logger.info(f'import_cargas_eletrica: retornando {dict_path}')
+            return dict_path
+        else:
+            path = show_problems(dataframe_equip_ele, tempate_eletrica=True)
+            dict_path = {'path': path, 'status': 'Failure'}
+            logger.info(f'import_cargas_eletrica: retornando {dict_path}')
+            return dict_path
+    except Exception as e:
+        logger.error(f'import_cargas_eletrica: erro: {str(e)}', exc_info=True)
+        return {'path': None, 'status': 'Failure', 'error': str(e)}
 
 
 def check_alimentacao_eletrica(data_alim: DataFrame):

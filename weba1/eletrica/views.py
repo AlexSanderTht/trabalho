@@ -2809,19 +2809,32 @@ class DatasBobinaSelected(View):
 class ConvertTemplates(View):
 
     def post(self, request):
-        file = upload(request.FILES.get('FileTemplateConvert'))
-        os_numb = request.FILES.get('Os_do_front')
-        temp_c = ''
+        import logging
+        logger = logging.getLogger('django')
+        try:
+            file = upload(request.FILES.get('FileTemplateConvert'))
+            os_numb = request.POST.get('Os_do_front') or request.data.get('Os_do_front')
+            temp_c = ''
 
-        direc_to_create = r'C:\A1Fer\htdocs\GERENCIAR_TIPICOS\DIAGRAMA INTERLIGACAO OS'
-        os.makedirs('')
-        #task = import_cargas_eletrica(file, request.COOKIES['OS'], debug=True)
-        task = import_cargas_eletrica.delay(file, request.COOKIES['OS'], debug=False)
-        save_task_user_id(task)
-        return JsonResponse({'task_id': task.id})
+            direc_to_create = r'C:\A1Fer\htdocs\GERENCIAR_TIPICOS\DIAGRAMA INTERLIGACAO OS'
+            if not os.path.exists(direc_to_create):
+                os.makedirs(direc_to_create, exist_ok=True)
+            logger.info(f"ConvertTemplates: diretório garantido: {direc_to_create}")
+
+            #task = import_cargas_eletrica(file, request.COOKIES['OS'], debug=True)
+            task = import_cargas_eletrica.delay(file, request.COOKIES.get('OS', os_numb), debug=False)
+            save_task_user_id(task)
+            logger.info(f"ConvertTemplates: task celery disparada com id {task.id}")
+            return JsonResponse({'task_id': task.id})
+        except Exception as e:
+            logger.error(f"ConvertTemplates: erro ao processar upload ou iniciar task: {str(e)}", exc_info=True)
+            return JsonResponse({'error': f'Erro ao processar template: {str(e)}'}, status=500)
 
     def get(self, request, task_id):
-        dir_file = loads(TaskResult.objects.get(task_id=task_id).result)['path'].replace(r'"', '')
+        dir_file = loads(TaskResult.objects.get(task_id=task_id).result)
+        if dir_file is None:
+            return JsonResponse({'error': 'Arquivo não encontrado ou resultado inválido.'}, status=404)
+        dir_file = dir_file.replace(r'"', '')
         return FileResponse(open(dir_file, 'rb'), content_type='application/zip')
 
 
@@ -2905,8 +2918,29 @@ class DwgsInDoc(View):
 
 class DownloadFilesDwg(View):
     def get(self, request, id_task):
-        dir_file = loads(TaskResult.objects.get(task_id=id_task).result).replace(r'"', '')
-        return FileResponse(open(dir_file, 'rb'), content_type='application/zip')
+        import logging
+        logger = logging.getLogger('django')
+        try:
+            task_result = TaskResult.objects.get(task_id=id_task)
+            result = task_result.result
+            logger.info(f"DownloadFilesDwg: task_id={id_task}, result={result}")
+
+            if not result:
+                logger.error("DownloadFilesDwg: result está vazio ou None.")
+                return JsonResponse({'error': 'Arquivo não encontrado ou resultado inválido.'}, status=404)
+
+            dir_file = loads(result)
+            logger.info(f"DownloadFilesDwg: loads(result)={dir_file}")
+
+            if not dir_file or not isinstance(dir_file, str):
+                logger.error("DownloadFilesDwg: dir_file é None ou não é string.")
+                return JsonResponse({'error': 'Arquivo não encontrado ou resultado inválido.'}, status=404)
+
+            dir_file = dir_file.replace(r'\"', '')
+            return FileResponse(open(dir_file, 'rb'), content_type='application/zip')
+        except Exception as e:
+            logger.error(f"DownloadFilesDwg: erro ao processar download: {str(e)}", exc_info=True)
+            return JsonResponse({'error': f'Erro ao processar download: {str(e)}'}, status=500)
 
 
 class GerenciarTipicos(View):
