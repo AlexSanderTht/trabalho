@@ -43,7 +43,7 @@ def gerar_plano_cortes(self, os_str, area_str, debug=False):
     else:
         new_rev_coils, info_record, dict_map_id_lig = func_create_plano_de_corte_rev_plus(os_str, area_str, maior_rev_consolidada)
         func_update_pc_in_db_rev_plus(new_rev_coils, os_str, area_str, maior_rev_consolidada, dict_map_id_lig)
-        func_generate_txt_info_record(info_record)
+    func_create_txt_info_record(info_record)
     return ''
 
 @shared_task(bind=True, name='eletrica.plano_de_cortes.gerar_plano_de_corte_to_excel')
@@ -213,7 +213,6 @@ def func_searh_espec_cabos_equips_and_routes(dict_equip_id, os_str, area_str, ma
                 tag_cabo = obj_tag_cabo.tb_lc_tags_tag_cabo
                 dict_route = search_route_cabo(os_id, area_id, obj_orig_lig, tag_cabo)
                 dict_equip_cabos_specs[tag_equip].update({tag_cabo: {}})
-                # format_class_isol = f'{obj_tag_cabo.tb_lc_tags_class_isol.replace("/1 ", "/1 ").replace(" KV", "").replace(" kV", "").replace(" Kv", "").replace(",", ".").replace("1,0", "1").replace("1.0", "1")} KV'
                 format_class_isol = func_fix_class_isol(obj_tag_cabo.tb_lc_tags_class_isol)
                 if obj_tag_cabo.tb_lc_tags_isol not in [class_isol.tb_isol_material for class_isol in TbIsol.objects.all()]:
                     isol = func_search_class_isol(obj_orig_lig, format_class_isol)
@@ -322,7 +321,7 @@ def func_create_bobinas_rev0(list_df_cabos_specs, dict_bobinas_fab, dict_route, 
         folga_calc = folga / 100  # A entrada é um valor de 1 a 100, por isso dividimos por 100.
 
         if bob_choose == info_erro_miss_bob:
-            list_equip = '\n'.join([f"{equip_str}" for equip_str in df_cabos_specs[STRING_PC_EQUIPAMENTO].tolist()])
+            list_equip = '\n'.join([f"{equip_str} -> {df_cabos_specs[df_cabos_specs[STRING_PC_EQUIPAMENTO] == equip_str].index.tolist()}" for equip_str in df_cabos_specs[STRING_PC_EQUIPAMENTO].tolist()])
             info_record.append(f'{info_erro_miss_bob}\nEspecificações requeridas: {bob_prop}\nEquipamento:\n{list_equip}')
             continue
 
@@ -361,8 +360,8 @@ def func_create_bobinas_rev0(list_df_cabos_specs, dict_bobinas_fab, dict_route, 
                                            # 'ID_FOLGA': id_folga,
                                           INT_ID_LIGACAO: {tag_cabo_espec.Index: map_id_lig_tag[tag_cabo_espec.Index]}}}
         dict_all_plano_de_corte.update(dict_bob)
-
-    return dict_all_plano_de_corte, info_record
+    dict_all_plano_de_corte_ceil = func_ceil_all_dict_coil(dict_all_plano_de_corte)
+    return dict_all_plano_de_corte_ceil, info_record
 
 
 def func_search_fabricantes_bobinas_os(os_str):
@@ -479,10 +478,11 @@ def func_create_plano_de_corte_rev_plus(os_str, area_str, maior_rev_consolidada)
     """
     id_os, id_area = search_id_area_os(os_str, area_str)
     dict_df_rev_current = func_create_df_group_specs_rev_current(id_area, maior_rev_consolidada)
-    dict_df_rev_new, dict_map_id_lig = func_create_df_group_specs_new_rev(os_str, area_str)
+    dict_df_rev_new, dict_map_id_lig, dict_equip_cabos_specs = func_create_df_group_specs_new_rev(os_str, area_str)
     dict_df_rev_new_verify, dict_spec_not_found = func_verify_existence_in_fab(os_str, dict_df_rev_new)
+    info_record = func_adjust_info_record(dict_spec_not_found, dict_equip_cabos_specs)
     dict_new_rev_coils = func_create_bobinas_rev_plus(dict_df_rev_current, dict_df_rev_new_verify, dict_map_id_lig, os_str, area_str)
-    return dict_new_rev_coils, dict_spec_not_found, dict_map_id_lig
+    return dict_new_rev_coils, info_record, dict_map_id_lig
 
 
 def func_create_df_group_specs_rev_current(id_area, maior_rev_consolidada):
@@ -543,7 +543,7 @@ def func_create_df_group_specs_new_rev(os_str, area_str):
     dict_equip_cabos_specs, dict_routes, dict_map_id_lig = func_searh_espec_cabos_equips_and_routes(dict_equip_id, os_str, area_str, True)
     list_df_cabos_specs, map_id_lig_tag = func_create_df_group_specs(dict_equip_cabos_specs)
     dict_df_rev_new = func_adjustment_for_compare(list_df_cabos_specs, dict_routes)
-    return dict_df_rev_new, dict_map_id_lig
+    return dict_df_rev_new, dict_map_id_lig, dict_equip_cabos_specs
 
 
 def func_searh_info_rev_current(id_area, maior_rev_consolidada):
@@ -742,7 +742,7 @@ def func_create_df_pc(os_str, area_str, current_rev):
         area_str ⇾ Código de qual área. (String)
         current_rev ⇾ Inteiro da revisão maior consolidada. (Int)
     Returns:
-        df_pc_for_excel ⇾ Dataframe para exportação execel.
+        df_pc_for_excel ⇾ Dataframe para exportação excel.
     """
     os_id, area_id = search_id_area_os(os_str, area_str)
     list_obj_pc_coil = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id, tb_plano_corte_rev_consolidado=current_rev, tb_plano_corte_status='CONSOLIDADO')
@@ -1339,7 +1339,7 @@ def func_create_dict_coil_for_register(dict_spec_coil):
 
 def func_clear_dict_coil(dict_coils):
     """
-    Função que exclui as bobinas que não possuem mais cabos.
+    Função que exclui as bobinas que não possuem mais cabos e arredonda valor do corte.
     Args:
         dict_coils ⇾ Dicionário com bobinas rev plus. (Dict)
     Returns:
@@ -1424,7 +1424,7 @@ def func_diff_corte(coil):
     return corte_dif
 
 
-def func_generate_txt_info_record(info_record):
+def func_create_txt_info_record(info_record):
     """
     Função para gerar o arquivo txt de info_record (informações adicionais sobre o plano de corte).
     Args:
@@ -1469,9 +1469,47 @@ def func_search_info_for_id_coil(id_coil):
     return dict_info_coil
 
 
+def func_adjust_info_record(dict_spec_not_found, dict_equip_cabos_specs):
+    """
+    Função que ajusta os dados dos cabos que não encontraram bobina apropriada para geração do txt...
+    """
+    try:
+        for spec_not_found in dict_spec_not_found:
+            ...
+
+        return {}
+    except Exception as e:
+        print(e)
 
 
+def func_fix_class_isol(class_isol):
+    """
+    Função que formata/padroniza a classe de isolação da lista de cabos.
+    Args:
+        class_isol → Valor da classe de isolação. (String)
+    Returns:
+        format_class_isol → Valor final da refatoração. (String)
+    """
+    format_class_isol = f'{class_isol.replace("/1 ", "/1 ").replace(" KV", "").replace(" kV", "").replace(" Kv", "").replace(",", ".").replace("1,0", "1").replace("1.0", "1")} KV'
+    for dot_index in [i for i, carac in enumerate(format_class_isol) if carac == '.']:
+        if format_class_isol[dot_index + 1] == '0':
+            if format_class_isol[dot_index:].find('/') != -1:
+                format_class_isol = format_class_isol[:dot_index] + format_class_isol[format_class_isol.find('/'):]
+            else:
+                format_class_isol = format_class_isol[:dot_index] + 'KV'
+    return format_class_isol
 
+def func_ceil_all_dict_coil(dict_all_plano_de_corte):
+    """
+    Função que arredonda PARA CIMA o corte total da bobina.
+    Args:
+        dict_all_plano_de_corte -> Dicionário com todas as bobinas. (Dict)
+    Returns:
+        dict_all_plano_de_corte -> Dicionário com todas as bobinas com o arredondamento. (Dict)
+    """
+    for coil, specs in dict_all_plano_de_corte.items():
+        dict_all_plano_de_corte[coil][STRING_CORTE_TOTAL] = int(ceil(specs[STRING_CORTE_TOTAL]))
+    return dict_all_plano_de_corte
 
 
 
@@ -3518,11 +3556,3 @@ def func_fix_class_isol(format_class_isol):
         format_class_isol = format_class_isol.strip() + ' KV'
 
     return format_class_isol
-
-
-
-
-def func_adjust_info_record(info_record):
-    #info record print(for the lines sequence)
-    #find solutions for info_records and names outher process, rename collumns and little modification in body text
-    return ''

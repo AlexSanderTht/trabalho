@@ -1,13 +1,23 @@
 {% extends '../base.html' %}
+
 {% load static %}
+
 {% block head %}
+
 {% csrf_token %}
+
 <title>PLANO DE CORTE</title>
+
 {% endblock %}
 
+
+
 {% block main %}
+
 <script type="text/javascript" src="{% static 'js/eletrica/PlanoDeCorte.js' %}"></script>
+
 <script src="{% static 'js/documentacao/documentacao.js' %}"></script>
+
 <link rel="stylesheet" href="/static/eletrica/plano_de_corte.css"/>
 <style>
 .cabo-card {
@@ -45,68 +55,124 @@
 <input type="hidden" id="rev_consolidado" value="{{ rev_consolidado }}">
 <div class="container-fluid h-100">
 
+
+
     <div class="text-justify border-bottom m-3">
+
         <button class="btn btn-primary btn-warning position-absolute" onclick="window.history.go(-1)">Voltar</button>
+
     </div>
+
+
+
+
+
 
 
 
 
     <!------------------------------------------------------ TÍTULO MÓDULO ------------------------------------------------>
+
     <div class="container-fluid h-100">
+
         <div class="row justify-content-center">
+
             <div class="col-auto text-center animate__animated animate__pulse">
+
                 <h3 class="mb-0">PLANO DE CORTE</h3>
                 <p class="text-muted mb-0">{{rev_consolidado}}</p>
             </div>
+
         </div>
+
     </div>
+
     <!--------------------------------------------------------------------------------------------------------------------->
+
+
+
+
+
 
 
 
 
     <!------------------------------------------------------- ABAS NAVEGAÇÃO ---------------------------------------------->
+
     <div class="container-fluid d-flex justify-content-center animate__animated animate__pulse">
         <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4" style="width: 40%; overflow: auto;">
             <div class="card-header border-bottom-0 bg-white d-flex justify-content-center">
+
                 <nav>
+
                     <div class="nav nav-tabs" id="nav-tab-pc" role="tablist">
+
                         <a class="nav-item nav-link" id="nav-inicio-pc-tab" data-toggle="tab" href="#nav-inicio-pc" role="tab" aria-controls="nav-inicio-pc" aria-selected="false">
+
                             <i class="fa-solid fa-bolt pr-3"></i>GERAÇÃO
-                        </a>
-                        <a class="nav-item nav-link" id="nav-dados-docs-pc-tab" data-toggle="tab" href="#nav-dados-docs-pc" role="tab" aria-controls="nav-dados-docs-pc" aria-selected="false">
-                            <i class="fa-solid fa-bolt pr-3"></i>DADOS DOCUMENTO
+
                         </a>
 
+                        <a class="nav-item nav-link" id="nav-dados-docs-pc-tab" data-toggle="tab" href="#nav-dados-docs-pc" role="tab" aria-controls="nav-dados-docs-pc" aria-selected="false">
+
+                            <i class="fa-solid fa-bolt pr-3"></i>DADOS DOCUMENTO
+
+                        </a>
+
+
+
                         <div class="nav-item dropdown">
+
                             <a class="nav-link dropdown-toggle" id="nav-bobinas-tab" data-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false" style="width: auto;">
+
                                 <i class="fa-solid fa-layer-group pr-2"></i>PLANO DE CORTE
+
                             </a>
+
                             <div class="dropdown-menu dropdown-menu-left shadow" aria-labelledby="nav-bobinas-tab">
+
                                 <a class="dropdown-item" id="nav-bobinas-livres-tab" href="#bobinas-livres" data-toggle="tab" tabindex="-1">
+
                                     <i class="fa-solid fa-file pr-2"></i>BOBINAS LIVRES
+
                                 </a>
+
                                 <a class="dropdown-item" id="nav-bobinas-consolidadas-tab" href="#bobinas-consolidadas" data-toggle="tab" tabindex="-1">
+
                                     <i class="fa-solid fa-file pr-2"></i>BOBINAS CONSOLIDADAS
+
                                 </a>
                                  <a class="dropdown-item" id="EXEMPLOS" href="#EXEMPLO" data-toggle="tab" tabindex="-1">
                                     <i class="fa-solid fa-file pr-2"></i>EXEMPLO PEDIDO 
                                 </a>
                             </div>
+
                         </div>
+
                     </div>
+
                 </nav>
+
             </div>
+
         </div>
+
     </div>
+
     <!--------------------------------------------------------------------------------------------------------------------->
 
 
 
 
+
+
+
+
+
     <div class="tab-content" id="nav-tabContent-pc">
+
         <!--------------------------------------------   GERAÇÃO  ------------------------------------------------------------->
+
         <div class="tab-pane fade" id="nav-inicio-pc" role="tabpanel" aria-labelledby="nav-inicio-pc-tab">
             <div class="container-fluid d-flex justify-content-center">
                 <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-1 mx-2 d-flex justify-content-center align-items-center" style="width: 60%; height: 129px;">
@@ -136,97 +202,166 @@
             </div>
         </div>
         </div>
-        
+        <!--------------------------------------------------------------------------------------------------------------------->
 
 
- 
 
-   
 
-        <!---------------------------------------------------------------------------------------------------------------------> 
 
 
 
         <!-------------------------------------------- DADOS DOCS ------------------------------------------------------------->
+
         <div class="tab-pane fade" id="nav-dados-docs-pc" role="tabpanel" aria-labelledby="nav-dados-docs-pc-tab">
             <div class="container-fluid d-flex justify-content-center mt-3">
 
             <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 ">
                 <div class="row mt-4">
+
                     <div class="col-3 text-right p-0">
+
                         <label for="n_doc_dados_doc_a1_lista_cabos">N° Documento A1:</label>
+
                     </div>
+
                     <div class="col-8">
+
                         <input type="text" class="form-control" id="n_doc_dados_doc_a1_lista_cabos">
+
                     </div>
+
                 </div>
+
                 <div class="row mt-1">
+
                     <div class="col-3 text-right p-0">
+
                         <label for="n_doc_dados_doc_cliente_lista_cabos">N° Documento Cliente:</label>
+
                     </div>
+
                     <div class="col-8">
+
                         <input type="text" class="form-control" id="n_doc_dados_doc_cliente_lista_cabos">
+
                     </div>
+
                 </div>
+
                 <div class="row mt-1">
+
                     <div class="col-3 text-right p-0">
+
                         <label for="n_rev_dados_doc_a1_lista_cabos">Rev. A1:</label>
+
                     </div>
+
                     <div class="col-3">
+
                         <input type="number" class="form-control" id="n_rev_dados_doc_a1_lista_cabos">
+
                     </div>
+
                 </div>
+
                 <div class="row mt-1">
+
                     <div class="col-3 text-right p-0">
+
                         <label for="n_rev_dados_doc_cliente_lista_cabos">Rev. Cliente:</label>
+
                     </div>
+
                     <div class="col-3">
+
                         <input type="number" class="form-control" id="n_rev_dados_doc_cliente_lista_cabos">
+
                     </div>
+
                 </div>
+
                 <div class="row mt-1">
+
                     <div class="col-3 text-right p-0">
+
                         <label for="file_dados_doc_lista_cabos_capa">Capa:</label>
+
                     </div>
+
                     <div class="col-7">
+
                         <input class="form-control form-control-lg" id="file_dados_doc_lista_cabos_capa" type="file" accept=".xlsx">
+
                         <!-- File Status -->
+
                         <small id="status_capa" class="text-muted">Sem Arquivos.</small>
+
                     </div>
+
                 </div>
+
                 <div class="row mt-1">
+
                     <div class="col-3 text-right p-0">
+
                         <label for="file_dados_doc_lista_cabos_template">Template:</label>
+
                     </div>
+
                     <div class="col-8">
+
                         <input class="form-control form-control-lg" id="file_dados_doc_lista_cabos_template" type="file" accept=".xlsx">
+
                         <!-- File Status -->
+
                         <small id="status_template" class="text-muted">Sem Arquivos.</small>
+
                     </div>
+
                 </div>
+
                 <br>
+
                 <br>
+
                 <div class="modal-footer">
+
                     <div class="d-flex">
+
                         <button type="button" class="btn btn-success" onclick="window.open('/app/eletrica/gerar_tipicos/TemplateListaMaterialCapa', '_self')">
+
                             <i class="fa-solid fa-download pr-2"></i>Capa
+
                         </button>
+
                     </div>
+
                     <div class="d-flex">
+
                         <button type="button" class="btn btn-success" onclick="window.open('/app/eletrica/gerar_tipicos/TemplatePlanoDeCorteAbas', '_self')">
+
                             <i class="fa-solid fa-download pr-2"></i> Temp. plano de corte
+
                         </button>
+
                     </div>
+
                     <button type="button" class="btn btn-warning" onclick="validateAndSendDadosDocPlanoCorte()">Salvar</button>
                 </div>
             </div>
         </div>
         </div>
+
         <!--------------------------------------------------------------------------------------------------------------------->
 
 
 
+
+
+
+
         <!-------------------------------------------- PLANO DE CORTE - BOBINAS LIVRES ---------------------------------------->
+
         <div class="tab-pane fade" id="bobinas-livres" role="tabpanel" aria-labelledby="nav-bobinas-livres-tab">
             <div class="container-fluid d-flex justify-content-start mt-2">
 
@@ -240,25 +375,43 @@
                             </div>
             </div>
             <div class="container-fluid d-flex align-items-start gap-8">
+
                 <div class="container-fluid d-flex align-items-start mt-4" style="gap: 20px;">
+
                     <div class="bg-white shadow p-3" style="width: 70vw; border-radius: 8px; min-height: 70vh; display: block;">
+
                         <h5 class="text-center mb-3">BOBINAS LIVRES 🧵</h5>
+
                         <div style="height: 615px;">
+
                             <div id="bobinas-container" style="display: grid; gap: 10px; width: 100%; overflow-x: hidden; overflow-y: hidden;">
+
                                 {% for id_pk, coil_code, coil_comp in list_coils_livres %}
-                                <div class="p-2 bg-light border rounded text-center bobina-item align-items-center" onclick="onclickPlanoC({{id_pk}})" tabindex="0" style="font-size: 14px; display: flex; justify-content: space-around; width: 15rem">
+                                <div class="p-2 bg-light border rounded text-center bobina-item align-items-center" onclick="SearchSpecCoilPlanoDeCorte({{id_pk}})" tabindex="0" style="font-size: 14px; display: flex; justify-content: space-around; width: 15rem">
                                     {{ coil_code }}<br>
+
                                     <small class="text-muted">Comp. restante: <span class="text-success">{{ coil_comp }}</span></small>
+
                                 </div>
+
                                 {% endfor %}
+
                             </div>
+
                         </div>
 
+
+
                         <div class="mt-3 d-flex justify-content-center gap-2" style="bottom: 0; position: relative">
+
                             <button id="prevPage" class="btn btn-outline-primary btn-sm">Anterior</button>
+
                             <span id="pageIndicator" class="align-self-center px-2"></span>
+
                             <button id="nextPage" class="btn btn-outline-primary btn-sm">Próxima</button>
+
                         </div>
+
                     </div>
 
 
@@ -286,7 +439,12 @@
 
 
 
+
+
+
+
         <!-------------------------------------------- PLANO DE CORTE - BOBINAS CONSOLIDADAS ---------------------------------->
+
         <div class="tab-pane fade" id="bobinas-consolidadas" role="tabpanel" aria-labelledby="nav-bobinas-consolidadas-tab">
             <div class="container-fluid d-flex justify-content-start mt-2">
                 {% include "eletrica/cad_carga/campo_bobina.html" with prefix="consolidada_" %}
@@ -341,14 +499,22 @@
                 <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-1 mx-2 d-flex justify-content-center align-items-center" style="width: 60%; height: 129px;">
                     EXEMPLO
                 </div>
+
             </div>
 
+
+
             <div class="container-fluid d-flex justify-content-center">
+
                 <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-1 mx-2 d-flex justify-content-center align-items-center" style="width: 25%; height: 80px;">
+
                 </div>
+
                 <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-1 mx-2 d-flex justify-content-center align-items-center" style="width: 25%; height: 80px;">
+
                 </div>
             </div>
         </div>
 
 {% endblock %}
+

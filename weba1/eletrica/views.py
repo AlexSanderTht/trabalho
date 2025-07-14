@@ -4937,6 +4937,7 @@ class PlanoDeCorteRender(View):
     def post(self, request):
         os_str = request.COOKIES['OS']
         area_str = request.COOKIES['Area']
+        #  task = gerar_plano_cortes.delay(os_str, area_str, debug=True)
         task = gerar_plano_cortes(os_str, area_str, debug=True)
         save_task_user_id(task)
         print(task)
