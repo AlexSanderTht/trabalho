@@ -3518,3 +3518,11 @@ def func_fix_class_isol(format_class_isol):
         format_class_isol = format_class_isol.strip() + ' KV'
 
     return format_class_isol
+
+
+
+
+def func_adjust_info_record(info_record):
+    #info record print(for the lines sequence)
+    #find solutions for info_records and names outher process, rename collumns and little modification in body text
+    return ''
