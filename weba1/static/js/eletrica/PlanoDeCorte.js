@@ -50,7 +50,7 @@ function GeneratePlanoDeCorte(){
     content: {
         element: "span",
         attributes: {
-            innerHTML: `Deseja gerar o plano de corte?<br> ao confirmar a <b>revisão ${rev}</b> será <b>emitida</b>.`,
+            innerHTML: `Deseja gerar o plano de corte?<br> ao confirmar a <b>revisão ${rev}</b> será <b>emitida e será gerado um informativo com os cabos pendentes para download</b>.`,
         },
     },
     }).then((value) => {
@@ -71,6 +71,7 @@ function GeneratePlanoDeCorte(){
                     onProgress: onProgressCustom
                 })
 
+                
                 /*
                 function customSucess(progressBarElement, progressBarMessageElement, result){
                     let chave = Object.keys(result)[0];

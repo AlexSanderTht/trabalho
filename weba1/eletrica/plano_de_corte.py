@@ -39,14 +39,20 @@ def gerar_plano_cortes(self, os_str, area_str, debug=False):
     maior_rev_consolidada = search_current_rev_pc(os_str, area_str)
     if maior_rev_consolidada is None:
         dict_plano_de_corte_rev0, info_record = func_create_plano_de_corte_rev0(os_str, area_str)
-        func_update_pc_in_db_rev0(dict_plano_de_corte_rev0, area_str, os_str)
+        #func_update_pc_in_db_rev0(dict_plano_de_corte_rev0, area_str, os_str)
+        #olhar aqui e achar uma maneira de fazer a boaw
+       
+
     else:
         new_rev_coils, info_record, dict_map_id_lig = func_create_plano_de_corte_rev_plus(os_str, area_str, maior_rev_consolidada)
-        func_update_pc_in_db_rev_plus(new_rev_coils, os_str, area_str, maior_rev_consolidada, dict_map_id_lig)
+        #func_update_pc_in_db_rev_plus(new_rev_coils, os_str, area_str, maior_rev_consolidada, dict_map_id_lig)
+        #func_create_txt_info_record(dict_spec_not_found,dict_equip_cabos_specs)
+
     func_create_txt_info_record(info_record)
+    print("FALOUIaa")
     return ''
 
-@shared_task(bind=True, name='eletrica.plano_de_cortes.gerar_plano_de_corte_to_excel')
+@shared_task(bind=True, name='eletrica.plano_de_cortes.gerar_plano_de_corte_to_excel') 
 def gerar_plano_de_corte_to_excel(self, os_str, area_str, current_rev,  debug=True):
 
     if not debug:
@@ -173,7 +179,10 @@ def func_create_plano_de_corte_rev0(os_str, area_str):
         dict_plano_de_corte ⇾ Dicionário com todas as informações do plano de corte.
         info_record ⇾ Informações de problemas.
     """
-    list_equip_sub_area = search_tags_equip_in_area(os_str, area_str)
+    list_equip_sub_area = TbSubArea.objects.filter(tb_sub_area_nome=area_str)
+    #print(list_obj_sub_area)
+    #list_equip_sub_area = search_tags_equip_in_area(os_str, area_str, list_obj_sub_area)
+    print(list_equip_sub_area)
     dict_equip_id = searh_id_equip(list_equip_sub_area, os_str)
     dict_equip_cabos_specs, dict_routes = func_searh_espec_cabos_equips_and_routes(dict_equip_id, os_str, area_str)
     list_df_cabos_specs, map_id_lig_tag = func_create_df_group_specs(dict_equip_cabos_specs)
@@ -182,6 +191,13 @@ def func_create_plano_de_corte_rev0(os_str, area_str):
     dict_plano_de_corte, info_record = func_create_bobinas_rev0(list_df_cabos_specs, dict_bobinas_fab, dict_routes, area_str, os_str, map_id_lig_tag)
     return dict_plano_de_corte, info_record
 
+### """  id_os, id_area = search_id_area_os(os_str, area_str)
+  #  dict_df_rev_current = func_create_df_group_specs_rev_current(id_area, maior_rev_consolidada)
+ #   dict_df_rev_new, dict_map_id_lig, dict_equip_cabos_specs = func_create_df_group_specs_new_rev(os_str, area_str)
+  #  dict_df_rev_new_verify, dict_spec_not_found = func_verify_existence_in_fab(os_str, dict_df_rev_new)
+  #  info_record = func_adjust_info_record(dict_spec_not_found, dict_equip_cabos_specs)
+  #  dict_new_rev_coils = func_create_bobinas_rev_plus(dict_df_rev_current, dict_df_rev_new_verify, dict_map_id_lig, os_str, area_str)
+  #  return dict_new_rev_coils, info_record, dict_map_id_lig"""
 
 def func_searh_espec_cabos_equips_and_routes(dict_equip_id, os_str, area_str, map_lig=False):
     """
@@ -1424,28 +1440,19 @@ def func_diff_corte(coil):
     return corte_dif
 
 
-def func_create_txt_info_record(info_record):
+def func_create_txt_info_record(dict_spec_not_found,dict_equip_cabos_specs):
     """
     Função para gerar o arquivo txt de info_record (informações adicionais sobre o plano de corte).
     Args:
         ?
     """
-    if not info_record:
-        return
-
-    temp = create_path()
-    lista_de_chaves = list(info_record.values())
-    name_file = os.path.join(temp, 'info_record.txt')
+    
     try:
-        with open(name_file, "w", encoding='utf-8') as f:
-            for linhas in lista_de_chaves:
-                f.write(str(linhas) + '\n')
+        info = func_adjust_info_record(dict_spec_not_found, dict_equip_cabos_specs)
 
-        print(f'Arquivo gerado em: {temp}')
-
+        return info
     except Exception as e:
-        print(f'Erro ao escrever o arquivo de info_record: {e}')
-
+        print(e)
 
 def func_search_info_for_id_coil(id_coil):
     """
@@ -1474,12 +1481,33 @@ def func_adjust_info_record(dict_spec_not_found, dict_equip_cabos_specs):
     Função que ajusta os dados dos cabos que não encontraram bobina apropriada para geração do txt...
     """
     try:
-        for spec_not_found in dict_spec_not_found:
-            ...
 
-        return {}
+        equipamentos_filtrados = []
+        for spec, df_cabos in dict_spec_not_found.items():
+            cabos_nao_encontrados = df_cabos['TAG_CABO'].tolist() if hasattr(df_cabos, 'TAG_CABO') else df_cabos
+            for nome_equipamento, cabos_dict in dict_equip_cabos_specs.items():
+                # cabos_dict: chave = TAG_CABO, valor = dict de specs
+                for tag_cabo in cabos_nao_encontrados:
+                    if tag_cabo in cabos_dict:
+                        equipamentos_filtrados.append(f"{nome_equipamento} -> ['{tag_cabo}']")
+
+        mensagem = "NENHUM FABRICANTE POSSUI BOBINAS NESSAS ESPECIFICAÇÕES."
+        especificacoes = "Especificações requeridas: " + str(spec)
+        
+        temp = create_path()
+        name_file = os.path.join(temp, 'info_record.txt')
+
+        with open(name_file, 'w', encoding="utf-8") as f:
+            f.write(mensagem + "\n")
+            f.write(especificacoes + "\n")
+            f.write("Equipamento:\n")
+            f.write('\n' .join(equipamentos_filtrados) + "\n")
+        print(name_file)
+
+        return name_file
     except Exception as e:
         print(e)
+
 
 
 def func_fix_class_isol(class_isol):
