@@ -80,7 +80,7 @@
             <div class="col-auto text-center animate__animated animate__pulse">
 
                 <h3 class="mb-0">PLANO DE CORTE</h3>
-                <p class="text-muted mb-0">{{rev_consolidado}}</p>
+                <p class="text-muted mb-0">REV: {{rev_consolidado}}</p>
             </div>
 
         </div>
@@ -100,7 +100,7 @@
     <!------------------------------------------------------- ABAS NAVEGAÇÃO ---------------------------------------------->
 
     <div class="container-fluid d-flex justify-content-center animate__animated animate__pulse">
-        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4" style="width: 40%; overflow: auto;">
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4" style="width: 40%; overflow: visible;">
             <div class="card-header border-bottom-0 bg-white d-flex justify-content-center">
 
                 <nav>
@@ -129,11 +129,11 @@
 
                             </a>
 
-                            <div class="dropdown-menu dropdown-menu-left shadow" aria-labelledby="nav-bobinas-tab">
+                            <div  class="dropdown-menu dropdown-menu-left shadow" aria-labelledby="nav-bobinas-tab" >
 
                                 <a class="dropdown-item" id="nav-bobinas-livres-tab" href="#bobinas-livres" data-toggle="tab" tabindex="-1">
 
-                                    <i class="fa-solid fa-file pr-2"></i>BOBINAS LIVRES
+                                    <i class="fa-solid fa-file pr-2"></i>BOBINAS LIVRES 
 
                                 </a>
 
@@ -363,12 +363,12 @@
         <!-------------------------------------------- PLANO DE CORTE - BOBINAS LIVRES ---------------------------------------->
 
         <div class="tab-pane fade" id="bobinas-livres" role="tabpanel" aria-labelledby="nav-bobinas-livres-tab">
-            <div class="container-fluid d-flex justify-content-start mt-2">
+            <div class="container-fluid d-flex justify-content-start  mt-3" >
 
                 <!-------------------------aqui ele pega o HTML de uma página que já existe e por isso só chamar e passar as conclusões para formatar-->
                 {% include "eletrica/cad_carga/campo_bobina.html" with prefix="livre_" %}
 
-                  <div class="bg-white shadow p-3" style="width: 20vw; border-radius: 8px; min-height: 20vh; flex-shrink: 0; margin-top: 0;margin-left: 34px;">
+                  <div class="bg-white shadow p-3" id="bobinas-container3" style="width: 20vw; border-radius: 8px; min-height: 10px; flex-shrink: 0; margin-top: 0;margin-left: 34px;">
                         <h5 class="text-center mb-3">DIV NOVO DE CRIA </h5>
                             <!--------------- Campo text cargas --------------->
 
@@ -446,10 +446,10 @@
         <!-------------------------------------------- PLANO DE CORTE - BOBINAS CONSOLIDADAS ---------------------------------->
 
         <div class="tab-pane fade" id="bobinas-consolidadas" role="tabpanel" aria-labelledby="nav-bobinas-consolidadas-tab">
-            <div class="container-fluid d-flex justify-content-start mt-2">
+            <div class="container-fluid d-flex justify-content-start  mt-3" id="bobinas-container2" > 
                 {% include "eletrica/cad_carga/campo_bobina.html" with prefix="consolidada_" %}
 
-                  <div class="bg-white shadow p-3" style="width: 20vw; border-radius: 8px; min-height: 20vh; flex-shrink: 0; margin-top: 0;margin-left: 34px;">
+                  <div class="bg-white shadow p-3" id="bobinas-container2" style="width: 20vw; border-radius: 8px; min-height: 10px; flex-shrink: 0; margin-top: 0;margin-left: 34px;">
                         <h5 class="text-center mb-3">DIV NOVO DE CRIA </h5>
                             <!--------------- Campo text cargas --------------->
 

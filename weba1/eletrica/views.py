@@ -4940,7 +4940,6 @@ class PlanoDeCorteRender(View):
         #  task = gerar_plano_cortes.delay(os_str, area_str, debug=True)
         task = gerar_plano_cortes(os_str, area_str, debug=True)
         save_task_user_id(task)
-        print(task)
         return JsonResponse({'task_id': task.id, 'status': True, 'mensage': 'OK'})
 
 

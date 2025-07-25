@@ -39,16 +39,16 @@ def gerar_plano_cortes(self, os_str, area_str, debug=False):
     maior_rev_consolidada = search_current_rev_pc(os_str, area_str)
     if maior_rev_consolidada is None:
         dict_plano_de_corte_rev0, info_record = func_create_plano_de_corte_rev0(os_str, area_str)
-        #func_update_pc_in_db_rev0(dict_plano_de_corte_rev0, area_str, os_str)
+        func_update_pc_in_db_rev0(dict_plano_de_corte_rev0, area_str, os_str)
         #olhar aqui e achar uma maneira de fazer a boaw
        
 
     else:
         new_rev_coils, info_record, dict_map_id_lig = func_create_plano_de_corte_rev_plus(os_str, area_str, maior_rev_consolidada)
-        #func_update_pc_in_db_rev_plus(new_rev_coils, os_str, area_str, maior_rev_consolidada, dict_map_id_lig)
-        #func_create_txt_info_record(dict_spec_not_found,dict_equip_cabos_specs)
+        func_update_pc_in_db_rev_plus(new_rev_coils, os_str, area_str, maior_rev_consolidada, dict_map_id_lig)
+        func_create_txt_info_record(dict_spec_not_found,dict_equip_cabos_specs)
 
-    func_create_txt_info_record(info_record)
+    #func_create_txt_info_record(info_record)
     print("FALOUIaa")
     return ''
 
@@ -62,7 +62,6 @@ def gerar_plano_de_corte_to_excel(self, os_str, area_str, current_rev,  debug=Tr
 
     df_pc_consolidado = func_create_df_pc(os_str, area_str, current_rev)
     df = func_df_to_excel_pc(df_pc_consolidado)
-    print(df)
     return df
 
 
@@ -179,11 +178,11 @@ def func_create_plano_de_corte_rev0(os_str, area_str):
         dict_plano_de_corte ⇾ Dicionário com todas as informações do plano de corte.
         info_record ⇾ Informações de problemas.
     """
-    list_equip_sub_area = TbSubArea.objects.filter(tb_sub_area_nome=area_str)
+    #list_equip_sub_area = TbSubArea.objects.filter(tb_sub_area_nome=area_str)
     #print(list_obj_sub_area)
-    #list_equip_sub_area = search_tags_equip_in_area(os_str, area_str, list_obj_sub_area)
-    print(list_equip_sub_area)
+    list_equip_sub_area = search_tags_equip_in_area(os_str, area_str)
     dict_equip_id = searh_id_equip(list_equip_sub_area, os_str)
+    print(dict_equip_id)
     dict_equip_cabos_specs, dict_routes = func_searh_espec_cabos_equips_and_routes(dict_equip_id, os_str, area_str)
     list_df_cabos_specs, map_id_lig_tag = func_create_df_group_specs(dict_equip_cabos_specs)
     list_fab = func_search_fabricantes_bobinas_os(os_str)

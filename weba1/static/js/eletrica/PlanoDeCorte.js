@@ -399,14 +399,20 @@ document.addEventListener("DOMContentLoaded", function () {
 function ajustarColunas() {
     const container = document.getElementById("bobinas-container");
     const container1 = document.getElementById("bobinas-container1");
+    const container2 = document.getElementById("bobinas-container2")
+    const container3 = document.getElementById("bobinas-container3")
     const largura = container.clientWidth;
 
     if (largura > 1344) {
       container.style.gridTemplateColumns = `repeat(7, 240px)`;
       container1.style.gridTemplateColumns = `repeat(7, 240px)`;
+      container2.style.gridTemplateColumns = `repeat(7, 240px)`;
+      container3.style.gridTemplateColumns = `repeat(7, 240px)`;
     } else {
       container.style.gridTemplateColumns = `repeat(5, 240px)`;
       container1.style.gridTemplateColumns = `repeat(5, 240px)`;
+      container2.style.gridTemplateColumns = `repeat(5, 240px)`;
+      container3.style.gridTemplateColumns = `repeat(5, 240px)`;
 
     }
   }
@@ -414,7 +420,21 @@ function ajustarColunas() {
   window.addEventListener('load', ajustarColunas);
   window.addEventListener('resize', ajustarColunas);
 
+function fixZoomDiv() {
+    const container = document.getElementById('bobinas-container3');
+    // Só aplica se o zoom for diferente de 100%
+    if (window.devicePixelRatio !== 1) {
+        const scale = 1 / window.devicePixelRatio;
+        container.style.transform = `scale(${scale})`;
+        container.style.transformOrigin = 'top left';
+    } else {
+        container.style.transform = '';
+        container.style.transformOrigin = '';
+    }
+}
 
+window.addEventListener('resize', fixZoomDiv);
+window.addEventListener('load', fixZoomDiv);
 
 
 window.onload = ChangeCheckBoxTypeDistancia('not-value')
