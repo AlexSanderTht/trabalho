@@ -39,7 +39,7 @@ def gerar_plano_cortes(self, os_str, area_str, debug=False):
     maior_rev_consolidada = search_current_rev_pc(os_str, area_str)
     if maior_rev_consolidada is None:
         dict_plano_de_corte_rev0, info_record = func_create_plano_de_corte_rev0(os_str, area_str)
-        func_update_pc_in_db_rev0(dict_plano_de_corte_rev0, area_str, os_str)
+        #func_update_pc_in_db_rev0(dict_plano_de_corte_rev0, area_str, os_str)
         #olhar aqui e achar uma maneira de fazer a boaw
        
 
