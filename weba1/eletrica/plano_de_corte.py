@@ -608,7 +608,8 @@ def func_create_bobinas_rev_plus(dict_df_rev_current, dict_df_rev_new_verify, di
     for spec_key_new in dict_df_rev_new_verify:
         if spec_key_new in dict_df_rev_current:
             df_equals, df_new_includes = func_compare_current_with_new(dict_df_rev_current[spec_key_new], dict_df_rev_new_verify[spec_key_new])
-            folga_change_bool, folga = func_verify_change_in_folga(df_equals.iloc[index_pc_espec], dict_map_id_lig, os_str)
+            # Em caso que todos os cabos mudam, não consigo rastrear a AREA pelo cabo, pois o df está vazio.
+            folga_change_bool, folga = func_verify_change_in_folga(df_equals, dict_map_id_lig, os_str, area_str, spec_key_new)
             list_corte_equals, list_corte_diff = func_searh_dif_in_corte(df_equals)
             dict_coils = create_dict_coils_part1(df_equals, list_corte_equals, folga, folga_change_bool, dict_coils)
             dict_coils = func_taper_coils(dict_coils, folga)
@@ -680,25 +681,34 @@ def func_compare_current_with_new(df_current_selected, df_new_selected):
     return df_tag_equals, df_tag_news
 
 
-def func_verify_change_in_folga(info_circ, dict_map_id_lig, os_str):
+def func_verify_change_in_folga(df_equals, dict_map_id_lig, os_str, area_str, spec_key_new):
     """
-    Basta verificar apenas um cabo do dataframe para saber se a folga mudou para esse tipo de spec de bobina.
+    Basta verificar apenas um cabo do dataframe para saber se a folga mudou para esse tipo de spec de bobina. Caso todos
+    os cabos tenham mudado é necessário ENCONTRAR ALGUMA FORMA DE PEGAR A NOVA FOLGA.
     Args:
         info_circ ⇾ Linha do dataframe com informações. (Dtype)
     Returns:
         folga_change ⇾ Booleano que indica mudança na folga. (Bool)
     """
     try:
+        os_id, area_id = search_id_area_os(os_str, area_str)
         folga_change = False
-        id_fg = TbFuncaoOs.objects.get(tb_fos_id=TbLigacao.objects.get(tb_lig_id=dict_map_id_lig[info_circ.TAG_CABO].pk).tb_lig_id_fos.pk).tb_fos_id_fg
-        id_tc_f = TbTipoCaboFuncao.objects.get(tb_tc_f_id=TbFuncaoGeral.objects.get(tb_fg_id=id_fg.pk).tb_fg_id_tc.pk)
-        new_folga = TbTipoCaboFolga.objects.get(tb_tc_f_id_tc=id_tc_f.pk, tb_tc_f_id_os=search_id_area_os(os_str)).tb_tc_f_folga
-        current_folga = TbPlanoDeCorteCabos.objects.get(tb_plano_corte_cabos_id=info_circ.ID_CABO).tb_plano_corte_cabos_tc_f_folga
-        if current_folga != new_folga:
-            folga_change = True
-        return folga_change, new_folga
+        if not df_equals.empty:
+            info_circ = df_equals.iloc[index_pc_espec]
+            id_fg = TbFuncaoOs.objects.get(tb_fos_id=TbLigacao.objects.get(tb_lig_id=dict_map_id_lig[info_circ.TAG_CABO].pk).tb_lig_id_fos.pk).tb_fos_id_fg
+            id_tc_f = TbTipoCaboFuncao.objects.get(tb_tc_f_id=TbFuncaoGeral.objects.get(tb_fg_id=id_fg.pk).tb_fg_id_tc.pk)
+            new_folga = TbTipoCaboFolga.objects.get(tb_tc_f_id_tc=id_tc_f.pk, tb_tc_f_id_os=os_id).tb_tc_f_folga
+            current_folga = TbPlanoDeCorteCabos.objects.get(tb_plano_corte_cabos_id=info_circ.ID_CABO).tb_plano_corte_cabos_tc_f_folga
+            if current_folga != new_folga:
+                folga_change = True
+            return folga_change, new_folga
+        else:
+            id_coil_fab = func_search_id_coil(spec_key_new)
+            os_id, area_id = search_id_area_os(os_str, area_str)
+            current_folga = func_search_folga_current(id_coil_fab, os_str, area_str)
     except Exception as e:
         print(e)
+
 
 def func_delete_livre(area_str, os_str):
     """
@@ -1398,7 +1408,6 @@ def func_context_tela_pc(os_str, area_str):
          os_str ⇾ Código da ordem de serviço. (String)
         area_str ⇾ Código da área. (String)
     Returns:
-
     """
     try:
         dict_context_tela_pc = {}
@@ -1498,17 +1507,45 @@ def func_ceil_all_dict_coil(dict_all_plano_de_corte):
     """
     Função que arredonda PARA CIMA o corte total da bobina.
     Args:
-        dict_all_plano_de_corte -> Dicionário com todas as bobinas. (Dict)
+        dict_all_plano_de_corte → Dicionário com todas as bobinas. (Dict)
     Returns:
-        dict_all_plano_de_corte -> Dicionário com todas as bobinas com o arredondamento. (Dict)
+        dict_all_plano_de_corte → Dicionário com todas as bobinas com o arredondamento. (Dict)
     """
     for coil, specs in dict_all_plano_de_corte.items():
         dict_all_plano_de_corte[coil][STRING_CORTE_TOTAL] = int(ceil(specs[STRING_CORTE_TOTAL]))
     return dict_all_plano_de_corte
 
 
+def func_search_id_coil(spec_key_new):
+    """
+    Função que pega o id da bobina em função das especificações.
+    Args:
+        spec_key_new → Especificação da bobina.
+    Obs: Se, por acaso, for retirado a bobina do catálogo, vai dar problema.
+    """
+    try:
+        obj_coil = TbBobinas.objects.filter(tb_bobinas_id_isol__tb_isol_material=spec_key_new[dict_key_spec_isol],
+                                            tb_bobinas_id_class_isol__tb_list_ci_desc=spec_key_new[dict_key_spec_class_isol],
+                                            tb_bobinas_id_sec__tb_sec_nc_mm2=spec_key_new[dict_key_sec],
+                                            tb_bobinas_coda1=spec_key_new[dict_key_coda1]).first()
+        if obj_coil:
+            id_coil = obj_coil.pk
 
+        else:
+            # Nunca pode cair aqui. Tratar caso isso aconteça.
+            id_coil = ''
+        return id_coil
+    except Exception as e:
+        print(e)
 
+def func_search_folga_current(id_coil_fab, os_str, area_str):
+    try:
+        os_id, area_id = search_id_area_os(os_str, area_str)
+        num_rev = search_current_rev_pc(os_str, area_str)
+        obj_pc_area = TbPlanoDeCorteArea.objects(tb_plano_corte_id_bobina=id_coil_fab, tb_plano_corte_id_class_isol='', )
+        return ''
+    except Exception as e:
+        print(e)
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

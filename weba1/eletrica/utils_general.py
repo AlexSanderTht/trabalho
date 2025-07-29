@@ -219,9 +219,10 @@ def search_current_rev_pc(os_str, area_str):
     Returns:
         Inteiro com o valor da maior revisão consolidada.
     """
-    obj_os = TbOsProjeto.objects.get(tb_os_p_num=os_str)
-    obj_area = TbArea.objects.get(tb_area_id_os_p=obj_os, tb_area_nome=area_str)
-    obj_maior_rev_consolidada = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=obj_area.pk,
+    # os_obj, area_obj = search_id_area_os(os_str, area_str)
+    os_obj = TbOsProjeto.objects.get(tb_os_p_num=os_str)
+    area_obj = TbArea.objects.get(tb_area_id_os_p=os_obj, tb_area_nome=area_str)
+    obj_maior_rev_consolidada = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_obj.pk,
                                                                   tb_plano_corte_status='CONSOLIDADO'
                                                                  ).order_by('-tb_plano_corte_rev_consolidado')
     if obj_maior_rev_consolidada:
