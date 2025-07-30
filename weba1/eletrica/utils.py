@@ -3584,19 +3584,19 @@ def create_cabos_in_os(self, osnum, area, debug=False):
     ObjOs = return_tb_os(osnum)
     ObjArea = return_tb_area(ObjOs, area)
     AllLigs = return_all_ligs_in_area(ObjArea, ObjOs)
+
     if not debug:
         progress.set_progress(2, 3, 'Limpando registros antigos')
-    # search_cabos_exists = TbListaCabos.objects.filter(
-    #     tb_lista_cabos_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs,
-    #     tb_lista_cabos_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea)
-    # if search_cabos_exists:
-    #     for ObjListaCabos in search_cabos_exists:
-    #         ObjListaCabos.delete()
-    TagsInArea = [ObjEqpSubArea.tb_eq_sub_area_tag for ObjEqpSubArea in
-                  TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area=ObjArea)]
-    search_status_cabos_exists = TbStatusGeracaoCabo.objects.filter(
-        tb_st_gc_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs,
-        tb_st_gc_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea)
+
+    TagsInArea = [ObjEqpSubArea.tb_eq_sub_area_tag for ObjEqpSubArea in TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area=ObjArea)]
+    search_cabos_exists = TbListaCabos.objects.filter(tb_lista_cabos_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs,
+                                                      tb_lista_cabos_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea)
+    if search_cabos_exists:
+        for ObjListaCabos in search_cabos_exists:
+            ObjListaCabos.delete()
+
+    search_status_cabos_exists = TbStatusGeracaoCabo.objects.filter(tb_st_gc_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs,
+                                                                    tb_st_gc_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea)
     if search_status_cabos_exists:
         for ObjStatusGCabos in search_status_cabos_exists:
             ObjStatusGCabos.delete()
@@ -3607,16 +3607,14 @@ def create_cabos_in_os(self, osnum, area, debug=False):
     dict_aux_lig = {}
     for ObjLig in AllLigs:
         if not debug:
-            progress.set_progress(cont_progress, len(AllLigs),
-                                  f'Criando Tags na ligação {cont_progress}/{len(AllLigs)}')
+            progress.set_progress(cont_progress, len(AllLigs), f'Criando Tags na ligação {cont_progress}/{len(AllLigs)}')
         if method_calc == 'TBR':
             desc_status, status_gtag = create_tags_with_method_calc_tbr(ObjLig, dict_aux_lig)
         else:
             desc_status, status_gtag = create_tags_with_method_calc_cc(ObjLig, dict_aux_lig)
         cont_progress += 1
 
-        return_status_geracao_cabo(ObjLig,
-                                   {key_status_status_gcabos: status_gtag, key_desc_status_gcabos: desc_status})
+        return_status_geracao_cabo(ObjLig,{key_status_status_gcabos: status_gtag, key_desc_status_gcabos: desc_status})
     fill_formacao_in_lc_tags(AllLigs)
     create_file_status_gecacao_cabos(AllLigs, ObjOs, ObjArea)
     return f'Tags Criadas na OS: {osnum}!'
