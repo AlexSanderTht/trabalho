@@ -379,6 +379,16 @@
         color: #343a40 !important;
         background-color: yellow !important;
     }
+    #ModalEditarHoras.modal:after { 
+        content: ""; 
+        display: block; 
+        background: rgba(0,0,0, .5); 
+        position: fixed; 
+        top: 0; 
+        bottom: 0; 
+        width: 100%; 
+        z-index: -1; 
+    }
 </style>
 {% endblock %}
 {% block help %}
@@ -907,6 +917,37 @@
         </div>
     </div>
 </div>
+<div class="modal fade" id="ModalEditarHoras">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Editar Horas</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                {% csrf_token %}
+                <h5 class="modal-title" style="margin-bottom: 5px"></h5>
+                <div class="input-group mb-3">
+                    <div id="TabelaHorasLancadas" style="margin-bottom: 50px"></div>
+                    <div class="loadergb mx-auto" id="loaderEditarHoras" style="height: 50px; width:50px; display: none"></div>
+                    <div id="ErrosHorasEditadas"></div>
+                    <div class="col-12 text-center my-3">
+                        <button type="button" class="subscribe btn btn-success shadow-sm  mx-auto" onclick="SalvarEditarHoras()" id="BotaoSalvarHorasEditadas" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; height: 34px; padding-top: 0px; padding-bottom: 0px;">
+                            Salvar Horas
+                        </button>
+                    </div>
+                    <div class="modal-footer" style="width: 100%">
+                        <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;"
+                                data-dismiss="modal">
+                            Fechar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
 <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
 <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/poppder.js/1.14.7/umd/popper.min.js"></script> -->

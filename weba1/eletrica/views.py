@@ -42,7 +42,353 @@ import glob
 from .import_ele import *
 from .materiais_elet import *
 from a1hub.models import TbPerson, TbTool, TbAccess
-import base64
+import base64# -*- coding: utf-8 -*-
+"""
+Created on Thu Jul 18 17:17:32 2019
+
+@author: luiz.rocha
+"""
+from pandas import read_excel, ExcelFile, isnull, DataFrame, Series
+from openpyxl import load_workbook
+from openpyxl.styles import Border, Alignment, Side, Font, PatternFill
+from openpyxl.utils import get_column_letter
+from os import path as ospath
+from celery import shared_task
+from celery_progress.backend import ProgressRecorder
+
+from a1hub.utils import (create_path, zip_path)
+from geral.utils import revisar_excel, verificar_valores, verificar_valores, format_dim, reformat_dim, f_float_string
+
+
+def fstring(text):
+    """
+    Formata a string removendo todos os espaços e deixa ela em caixa baixa.
+
+    Parameters
+    ----------
+    text: str
+        Texto que será formatado.
+
+    Returns
+    -------
+    text: str
+        Texto formatado.
+    """
+    if type(text) == str:
+        return text.lower().replace(' ', '')
+    else:
+        return ''
+
+
+def cfind(p, lista):
+    """
+    Recebe uma posição e o tipo de lista,
+    depois retorna a coluna correspondente da query a a atualização da posição.
+
+    Parameters
+    ----------
+    p: int
+        Posição da coluna atual no template.
+    lista : str
+        Tipo da lista.
+
+    Returns
+    -------
+    p : int
+        Correção da coluna atual no template.
+    val : int
+        Coluna atual da query.
+    """
+    val = p
+    if lista == "instrumentos":
+        if p > 1:
+            val+=1
+        if p > 20:
+            val+=1
+        if p > 29:
+            val = 0
+    elif lista == "linhas":
+        val +=1
+        if p > 2:
+            p+=1
+        if p >= 18:
+            p+=1
+            val = 0
+    elif lista == "valvulas":
+        val +=2
+        if p > 13:
+            val = 0
+    return val, p
+
+
+@shared_task(bind=True, max_retries=2, default_retry_delay=5)
+def gerar_lista(self, lista, query, tipo_lista, rev):
+    """
+    Recebe em:
+        - lista = arquivo da lista/template;
+        - query = arquivo da query;
+        - tipo_lista = string com o tipo de lista.
+        - rev = revisão atual.
+    ao final retorna um workbook do openpyxl e um dataframe do pandas.
+    """
+    progress_recorder = ProgressRecorder(self)
+    progress_recorder.set_progress(0, 3, 'Carregando documentos')
+    try:
+        pyxl_wb = load_workbook(lista)
+        pd_wb = ExcelFile(lista)
+    except:
+        raise Exception("Selecione um arquivo da lista revisada ou template com a extensão .xlsx")
+    try:
+        qr_sheet = read_excel(query, sheet_name="Query", skiprows=1)
+    except:
+        raise Exception("Selecione um arquivo que possua a planilha Query")
+    #key["Coluna na query", "Coluna na lista", "quantidade de colunas da query"], valor inicial é 0.
+    if tipo_lista == "instrumentos":
+        key = (qr_sheet.columns[3],2, 44)
+        key1, key2 = "C", "B"
+        title = 'Lista Instrumentos'
+    elif tipo_lista == "linhas":
+        key = (qr_sheet.columns[6], 6, 27)
+        key1, key2 = "G", None
+        title = 'Lista de Linhas'
+    elif tipo_lista == "valvulas":
+        key = (qr_sheet.columns[3], 1, 18)
+        key1, key2 = "B", None
+        title = 'Lista Valv. Manuais'
+    else:
+        raise Exception("Selecione um tipo de lista!")
+    if title not in pyxl_wb.sheetnames:
+        raise Exception(f"A lista selecionada não tem a aba {title}")
+    if qr_sheet.shape[1] != key[2]:
+        raise Exception(f"A query não tem {key[2]} colunas para ser do tipo {tipo_lista}")
+    progress_recorder.set_progress(1, 3, 'Atualizando o documento')
+    #Converte a chave primaria para string para que evitar erros na comparação.
+    pyxl_sheet = pyxl_wb[title]
+    pd_sheet = pd_wb.parse(sheet_name=title)
+    pd_sheet[pd_sheet.columns[key[1]]] = pd_sheet[pd_sheet.columns[key[1]]].astype(str)
+    qr_sheet[key[0]] = qr_sheet[key[0]].astype(str)
+    #qr_sheet.sort_values(by=[key[0]], inplace=True)
+    #qr_sheet.reset_index(drop=True, inplace=True)
+    lin=11
+    lini=12
+    new_temp = False
+    if tipo_lista == "instrumentos":
+        lin+=1
+        lini=14
+        if pyxl_sheet.cell(row=14, column=1).value == None:
+            #Caso especial quando a revisão está certificada.
+            new_temp = True
+        #Verifica se tem a tabela de sinais e desfaz a mescla.
+        if pd_sheet[pd_sheet.columns[9]].isin(["SINAIS FÍSICOS - (SDCD)"]).any():
+            dlin = pd_sheet[pd_sheet[pd_sheet.columns[9]]=="SINAIS FÍSICOS - (SDCD)"].index[0]
+            for b in range(2,14):
+                if b != 8:
+                    if b == 2 or b == 9:
+                        pyxl_sheet.unmerge_cells("J"+str(dlin+b)+":R"+str(dlin+b))
+                    else:
+                        pyxl_sheet.unmerge_cells("J"+str(dlin+b)+":P"+str(dlin+b))
+                        pyxl_sheet.unmerge_cells("Q"+str(dlin+b)+":R"+str(dlin+b))
+    pyxl_sheet.delete_rows(lini, pd_sheet.shape[0])#Refaz a lista.
+    for i in range(0, qr_sheet.shape[0]):
+        if isnull(qr_sheet[qr_sheet.columns[0]].iloc[i]):
+            break
+        elif isnull(qr_sheet[qr_sheet.columns[4]].iloc[i]):
+            #Caso que acontece na lista de instrumentos em que uma linha deve ser pulada.
+            lin += 1
+            for j in range(1, pyxl_sheet.max_column+1):
+                pyxl_sheet.cell(row=lin+1,column=j).fill = PatternFill(start_color="B4B4B4",end_color="B4B4B4",fill_type='solid')
+        #Verifica se a sequência da query está na lista e separa a sequência por malha.
+        malha = DataFrame({})
+        if pd_sheet[pd_sheet.columns[key[1]]].isin([qr_sheet[key[0]].iloc[i]]).any():
+            malha = pd_sheet[pd_sheet[pd_sheet.columns[key[1]]] == qr_sheet[key[0]].iloc[i]]
+            #Verifica se é lista de Instrumentos.
+            if tipo_lista == "instrumentos":
+                #Verifica se a malha está no lista.
+                if malha[malha.columns[1]].isin([qr_sheet[qr_sheet.columns[2]].iloc[i]]).any():
+                    malha = malha[malha[malha.columns[1]] == qr_sheet[qr_sheet.columns[2]].iloc[i]]
+        lin+=1
+        new_rev = False
+        for j in range(1, qr_sheet.shape[1]):
+            col, j = cfind(j, tipo_lista)
+            if col == 0:
+                break
+            valor = qr_sheet[qr_sheet.columns[col-1]].iloc[i]
+            if valor == 1 and tipo_lista == "instrumentos":
+                valor = "X"
+            elif type(valor) == str and tipo_lista == "linhas":
+                if "No" in valor:
+                    valor = "N"
+                elif "Yes" in valor:
+                    valor = "S"
+            elif isnull(valor):
+                valor = "-"
+            if malha.empty:
+                old_value = ""
+            else:
+                old_value = malha[malha.columns[j-1]].iloc[0]
+            if verificar_valores(old_value, valor) and not new_rev and j > 1:
+                new_rev = True
+            pyxl_sheet.cell(row=lin, column=j).value = valor
+        #Atualiza a revisão caso exista mudanças.
+        if new_rev:
+            pyxl_sheet.cell(row=lin, column=j).value = rev
+        else:
+            pyxl_sheet.cell(row=lin, column=j).value = malha[malha.columns[j-1]].iloc[0]
+    #Formatação
+    for i in range(12, pyxl_sheet.max_row+1):
+        for j in range(1, pyxl_sheet.max_column+1):
+            pyxl_sheet.cell(row=i,column=j).font = Font(name="Tahoma")
+            pyxl_sheet.cell(row=i,column=j).alignment = Alignment(horizontal="center", vertical="center")
+            if tipo_lista == "instrumentos":
+                pyxl_sheet.cell(row=i,column=j).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
+                max_width = len(str(pyxl_sheet.cell(row=i, column=j).value))
+                if max_width > int(pyxl_sheet.column_dimensions["D"].width) and j == 4:
+                    pyxl_sheet.column_dimensions["D"].width = max_width+4
+                if max_width > int(pyxl_sheet.column_dimensions["E"].width) and j == 5:
+                    pyxl_sheet.column_dimensions["E"].width = max_width+4
+                if max_width > int(pyxl_sheet.column_dimensions["G"].width) and j == 7:
+                    pyxl_sheet.column_dimensions["G"].width = max_width+4
+                if max_width > int(pyxl_sheet.column_dimensions["H"].width) and j == 8:
+                    pyxl_sheet.column_dimensions["H"].width = max_width+4
+            elif tipo_lista == "linhas":
+                pyxl_sheet.cell(row=i,column=j).border = Border(top=Side(style="hair"), left=Side(style="hair"), right=Side(style="hair"), bottom=Side(style="hair"))
+                if j == 1:
+                    pyxl_sheet.cell(row=i,column=j).value = i - 11
+                if j == 2:
+                    pyxl_sheet.merge_cells("B"+str(i)+":C"+str(i))
+                if j == 17:
+                    pyxl_sheet.merge_cells("Q"+str(i)+":R"+str(i))
+            elif tipo_lista == "valvulas":
+                pyxl_sheet.cell(row=i,column=j).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
+                if j == 1:
+                    pyxl_sheet.cell(row=i,column=j).value = i - 11
+    #Refaz a tabela de sinais para lista de instrumentos
+    if tipo_lista == "instrumentos":
+        lin = pyxl_sheet.max_row
+        sinais = DataFrame({})
+        for i in range(pd_sheet.shape[0]):
+            if qr_sheet[qr_sheet.columns[3]].isin([pd_sheet[pd_sheet.columns[2]].iloc[i]]).any() == False:
+                sinais = sinais.append(pd_sheet.loc[[i]])
+        pyxl_sheet.cell(row=lin+2,column=10).value = "SINAIS FÍSICOS - (SDCD)"
+        pyxl_sheet.cell(row=lin+3,column=10).value = "AI2 (2 fios)"
+        pyxl_sheet.cell(row=lin+3,column=17).value = qr_sheet[qr_sheet[qr_sheet.columns[10]]==1].shape[0] + sinais[sinais[sinais.columns[9]]=='X'].shape[0]
+        pyxl_sheet.cell(row=lin+4,column=10).value = "AI4 (4 fios)"
+        pyxl_sheet.cell(row=lin+4,column=17).value = qr_sheet[qr_sheet[qr_sheet.columns[11]]==1].shape[0] + sinais[sinais[sinais.columns[10]]=='X'].shape[0]
+        pyxl_sheet.cell(row=lin+5,column=10).value = "A0"
+        pyxl_sheet.cell(row=lin+5,column=17).value = qr_sheet[qr_sheet[qr_sheet.columns[12]]==1].shape[0] + sinais[sinais[sinais.columns[11]]=='X'].shape[0]
+        pyxl_sheet.cell(row=lin+6,column=10).value = "DI"
+        pyxl_sheet.cell(row=lin+6,column=17).value = qr_sheet[qr_sheet[qr_sheet.columns[13]]==1].shape[0] + sinais[sinais[sinais.columns[12]]=='X'].shape[0]
+        pyxl_sheet.cell(row=lin+7,column=10).value = "D0"
+        pyxl_sheet.cell(row=lin+7,column=17).value = qr_sheet[qr_sheet[qr_sheet.columns[14]]==1].shape[0] + sinais[sinais[sinais.columns[13]]=='X'].shape[0]
+        pyxl_sheet.cell(row=lin+9,column=10).value = "SINAIS REDE - (PROFIBUS DP)"
+        pyxl_sheet.cell(row=lin+10,column=10).value = "AI"
+        pyxl_sheet.cell(row=lin+10,column=17).value = qr_sheet[qr_sheet[qr_sheet.columns[15]]==1].shape[0] + sinais[sinais[sinais.columns[14]]=='X'].shape[0]
+        pyxl_sheet.cell(row=lin+11,column=10).value = "A0"
+        pyxl_sheet.cell(row=lin+11,column=17).value = qr_sheet[qr_sheet[qr_sheet.columns[16]]==1].shape[0] + sinais[sinais[sinais.columns[15]]=='X'].shape[0]
+        pyxl_sheet.cell(row=lin+12,column=10).value = "DI"
+        pyxl_sheet.cell(row=lin+12,column=17).value = qr_sheet[qr_sheet[qr_sheet.columns[17]]==1].shape[0] + sinais[sinais[sinais.columns[16]]=='X'].shape[0]
+        pyxl_sheet.cell(row=lin+13,column=10).value = "D0"
+        pyxl_sheet.cell(row=lin+13,column=17).value = qr_sheet[qr_sheet[qr_sheet.columns[18]]==1].shape[0] + sinais[sinais[sinais.columns[17]]=='X'].shape[0]
+        for b in range(2,14):
+            if b != 8:
+                pyxl_sheet.cell(row=lin+b,column=10).font = Font(name="Tahoma",bold=True)
+                pyxl_sheet.cell(row=lin+b,column=17).font = Font(name="Tahoma",bold=True)
+                pyxl_sheet.cell(row=lin+b,column=10).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
+                pyxl_sheet.cell(row=lin+b,column=17).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
+
+            if b == 2 or b == 9:
+                pyxl_sheet.merge_cells("J"+str(lin+b)+":R"+str(lin+b))
+            else:
+                pyxl_sheet.merge_cells("J"+str(lin+b)+":P"+str(lin+b))
+                pyxl_sheet.merge_cells("Q"+str(lin+b)+":R"+str(lin+b))
+                pyxl_sheet.cell(row=lin+b,column=17).alignment = Alignment(horizontal="center", vertical="center")
+        lin+=14
+    progress_recorder.set_progress(2, 3, 'Revisando o documento')
+    tmp = create_path()
+    pyxl_sheet.print_area = "A1:"+get_column_letter(pyxl_sheet.max_column)+str(lin)
+    pyxl_wb = revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, new_template=new_temp, linha_inicial=lini, tipo_lista=tipo_lista)
+    new_template = ospath.join(tmp, 'revisado-' + ospath.basename(lista))
+    pyxl_wb.save(new_template)
+    zip_file = zip_path(tmp)
+    progress_recorder.set_progress(3, 3, 'Revisando o documento')
+    return zip_file
+
+
+@shared_task(bind=True, max_retries=2, default_retry_delay=5)
+def verificar_lista_compra(self, list_file, query_file):
+    progress_recorder = ProgressRecorder(self)
+    progress_recorder.set_progress(0, 3, 'Verificando a query')
+    pyxl_wb = load_workbook(list_file)
+    pyxl_sheet = pyxl_wb['LIST']
+    # Prepara o arquivo da query
+    pd_wb = ExcelFile(query_file)
+    # Verifica se a query está certa
+    query_sheet = pd_wb.parse()
+    query_header = {x: fstring(x) for x in query_sheet.columns}
+    query_sheet.rename(columns=query_header, inplace=True)
+    dict_error = {}
+    for title in pd_wb.sheet_names[2:]:
+        pd_sheet = pd_wb.parse(sheet_name=title, header=None, usecols=[1, 6, 29])
+        pd_sheet[6] = [row[6] if not isnull(row[6]) else row[1] for index, row in pd_sheet.iterrows()]
+        del pd_sheet[1]
+        pd_sheet.dropna(inplace=True)
+        pd_index = ('identificação(tagnº)', 'linha(pipe)(diam/sch)/equip', 'serviço',
+                    'conexãoaoprocesso', 'mediadescription', 'designpressure(ps)',
+                    'designtemperature(ts)', 'pressurenorm', 'temperaturenorm',
+                    'modelo', 'acessórios')
+        pd_sheet = Series(
+            {fstring(item[6]): item[29] for index, item in pd_sheet.iterrows() if fstring(item[6]) in pd_index})
+        if pd_sheet.size != len(pd_index):
+            raise Exception('Tamanho errado, a etapa de verificação da query não poderá continuar')
+        if query_sheet['positionnocustomer'].isin([title]).any():
+            row = query_sheet[query_sheet['positionnocustomer'] == title].iloc[0]
+        for index in ('designpressure(ps)', 'designtemperature(ts)',
+                      'pressurenorm', 'temperaturenorm'):
+            pd_sheet[index] = verifica_valor(pd_sheet[index], float)
+            row[index] = verifica_valor(row[index], float)
+        for index, item in pd_sheet.iteritems():
+            title_error = []
+            if not row.isin([item]).any():
+                title_error.append((index, item))
+            if title_error:
+                dict_error.update({title: title_error})
+    progress_recorder.set_progress(1, 3, 'Verificando a lista')
+    # Verifica se a lista está certa
+    query_sheet['measuringrangemin'] = [row['faixadecalibrada'].split(' ')[0] for index, row in query_sheet.iterrows()]
+    query_sheet['measuringrangemax'] = [row['faixadecalibrada'].split(' ')[2] for index, row in query_sheet.iterrows()]
+    query_header = ('pressurenorm', 'consistencynorm', 'designtemperature(ts)',
+                    'loopdescription', 'pipe/equip.no', 'measuringrangemin',
+                    'temperaturenorm', 'densitynorm', 'mediadescription',
+                    'designpressure(ps)', 'measuringrangemax', 'positionnocustomer')
+    dict_header = {fstring(pyxl_sheet.cell(row=4, column=x).value): x
+                   for x in range(1, pyxl_sheet.max_column + 1)
+                   if fstring(pyxl_sheet.cell(row=4, column=x).value) in query_header}
+    query_sheet.rename(columns=dict_header, inplace=True)
+    del_columns = [x for x in query_sheet.columns if x not in dict_header.values()]
+    for key in del_columns:
+        del query_sheet[key]
+    # Verificação
+    for i in range(5, pyxl_sheet.max_row + 1):
+        value_key = pyxl_sheet.cell(row=i, column=6).value
+        if query_sheet[6].isin([value_key]).any():
+            row = query_sheet[query_sheet[6] == value_key].iloc[0]
+            for j, pd_value in row.iteritems():
+                pyxl_value = pyxl_sheet.cell(row=i, column=j).value
+                if verificar_valores(pyxl_value, pd_value):
+                    pyxl_sheet.cell(row=i, column=j).fill = PatternFill(start_color="FFFFFF00", end_color="FFFFFF00",
+                                                                        fill_type='solid')
+        if value_key in dict_error:
+            pyxl_sheet.cell(row=i, column=6).fill = PatternFill(start_color="FF0000", end_color="FF0000",
+                                                                fill_type='solid')
+    #Cria a pasta temporária.
+    progress_recorder.set_progress(2, 3, 'Preparando para o download')
+    tmp = create_path()
+    new_template = ospath.join(tmp, 'revisado-' + ospath.basename(list_file))
+    pyxl_wb.save(new_template)
+    zip_file = zip_path(tmp)
+    progress_recorder.set_progress(3, 3, 'Concluido')
+    return zip_file
+
 from django.db.models import Q
 from .teste_tipicos import lista_tipicos
 import random
@@ -50,7 +396,7 @@ from a1hub.utils import save_task_user_id
 from openpyxl.utils.dataframe import dataframe_to_rows
 from openpyxl.worksheet.datavalidation import DataValidation
 from django.forms.models import model_to_dict
-from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisao_do_plano, consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte, gerar_plano_cortes
+from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisao_do_plano, consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte, gerar_plano_cortes, func_consolida_livres, gerar_plano_de_corte_to_excel, func_create_df_pc, func_context_tela_pc, func_search_info_for_id_coil
 from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessorios, gera_caderno_tipicos, funcao_salva_materiais, cadastrar_tipicos_suportes, funcao_gera_dwg_materiais_planta, busca_comprimento
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev, export_rotas_padrao_a1pro, export_rotas_padrao_e3d
@@ -67,6 +413,7 @@ from .defines_di import *
 from django.core.files.storage import default_storage
 from django.core.files.base import ContentFile
 from comos_a1pro.export_comos import rotina_exportacao_comos
+from .view_func_celery import *
 
 
 def a1pro_list_options(requests):
@@ -508,7 +855,7 @@ class DownloadCargasInDb(View):
     def post(self, request, id_task):
         osNum = request.COOKIES['OS']
         Area = request.COOKIES['Area']
-        #task = export_plan(osNum, Area, debug=True)
+        # task = export_plan(osNum, Area, debug=True)
         task = export_plan.delay(osNum, Area)
         save_task_user_id(task)
         return JsonResponse({'id': task.id})
@@ -520,8 +867,8 @@ class UploadExcelCargas(View):
             osNum = request.POST['OSNUM']
             file_in_memory = request.FILES['Arquivo']
             direct_temp = upload(file_in_memory)
-            #task = import_cargas(direct_temp, osNum, debug=True)
-            task = import_cargas.delay(direct_temp, osNum)
+            task = import_cargas(direct_temp, osNum, debug=True)
+            #task = import_cargas.delay(direct_temp, osNum)
             save_task_user_id(task)
 
             return JsonResponse({'id': task.id})
@@ -1450,7 +1797,7 @@ class CreateTagsInOs(View):
 
     def get(self, request):
         task = create_cabos_in_os.delay(request.COOKIES['OS'], request.COOKIES['Area'])
-        #task = create_cabos_in_os(request.COOKIES['OS'], request.COOKIES['Area'], debug=True)
+        # task = create_cabos_in_os(request.COOKIES['OS'], request.COOKIES['Area'], debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -1470,6 +1817,33 @@ class LigsInListCabos(View):
                                                        tb_lig_id_orig_eq_ele__tb_eq_ele_tipo=tipo_eqp,
                                                        tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea)]
         return JsonResponse({'AllLigs': Ligs})
+
+#12
+class NomesPlanoDeCorteExibir(View):
+
+    def get(self, request):
+        area = request.COOKIES['Area']
+        os_num = request.COOKIES['OS']
+        current_rev = search_current_rev_pc(os_num, area)
+
+        os_id, area_id = search_id_area_os(os_num, area)
+        list_obj_pc_coil = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id, tb_plano_corte_rev_consolidado=current_rev, tb_plano_corte_status='CONSOLIDADO')
+        list_name_coil = [(coil.pk, coil.tb_plano_corte_bobina_name) for coil in list_obj_pc_coil]
+        for i in range(len(list_name_coil)):
+            list_name_coil[i] = {'id': list_name_coil[i][0], 'coil': list_name_coil[i][1]}
+        
+        #preciso nomear isso
+        """# dict_coil = {}
+        list_specs = []
+        for obj_coil in list_obj_pc_coil:
+            coil_name = obj_coil.tb_plano_corte_bobina_name
+            list_obj_pc_cabos = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=obj_coil)
+            for obj_cabos in list_obj_pc_cabos:
+                circuit_tag = obj_cabos.tb_plano_corte_cabos_desc
+
+                list_specs.append({'id': circuit_tag , 'lig': coil_name})"""
+        return JsonResponse({'AllLigs': list_name_coil})
+
 
 
 class DatasCargaListCabos(View):
@@ -1508,6 +1882,17 @@ class CabosInLigListCabos(View):
             if search_tags_lista_cabos:
                 for ObjListaCabosTags in search_tags_lista_cabos:
                     tags_cabos[ObjListaCabosTags.pk] = ObjListaCabosTags.tb_lc_tags_tag_cabo
+        return JsonResponse({'AllCabosInLig': tags_cabos})
+
+class CabosPlanoDeCorte(View):
+
+    def get(self, request, id_lig):
+        ObjLig = TbPlanoDeCorteArea.objects.get(pk=id_lig)
+        tags_cabos = {}
+        search_lista = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=ObjLig)
+        if search_lista:
+            for i in search_lista:
+                tags_cabos[i.pk] = i.tb_plano_corte_cabos_desc
         return JsonResponse({'AllCabosInLig': tags_cabos})
 
 
@@ -1985,10 +2370,9 @@ class TrataDocumento(View):
                             list_file_dwg.append(str(file))
             else:
                 list_file_dwg.append(dir_dwg)
-
             # percorre arquivo para encontrar lista de materiais
             task = percorre_dwg.delay(list_file_dwg, file_xlsx, checkbox['num_cliente'], checkbox['cod_fornecedor'], debug=False)
-            #task = percorre_dwg(list_file_dwg, file_xlsx, False, False, debug=True)
+            # task = percorre_dwg(list_file_dwg, file_xlsx, False, False, debug=True)
             save_task_user_id(task)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
@@ -2016,7 +2400,7 @@ class ListaMateriaisPeloRevit(View):
         file_template = upload(request.FILES.get('FileTemplate'))
         file_revit = upload(request.FILES.get('FileRevit'))
         dir_dwg = upload(request.FILES.getlist('FilesDWG'))
-        #task = processa_dados_revit(file_revit, file_template, dir_dwg, file_capa, dados_cabecalho, debug=True)
+        # task = processa_dados_revit(file_revit, file_template, dir_dwg, file_capa, dados_cabecalho, debug=True)
         task = processa_dados_revit.delay(file_revit, file_template, dir_dwg, file_capa, dados_cabecalho)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
@@ -2433,19 +2817,32 @@ class DatasBobinaSelected(View):
 class ConvertTemplates(View):
 
     def post(self, request):
-        file = upload(request.FILES.get('FileTemplateConvert'))
-        os_numb = request.FILES.get('Os_do_front')
-        temp_c = ''
+        import logging
+        logger = logging.getLogger('django')
+        try:
+            file = upload(request.FILES.get('FileTemplateConvert'))
+            os_numb = request.POST.get('Os_do_front') or request.data.get('Os_do_front')
+            temp_c = ''
 
-        direc_to_create = r'C:\A1Fer\htdocs\GERENCIAR_TIPICOS\DIAGRAMA INTERLIGACAO OS'
-        os.makedirs('')
-        #task = import_cargas_eletrica(file, request.COOKIES['OS'], debug=True)
-        task = import_cargas_eletrica.delay(file, request.COOKIES['OS'], debug=False)
-        save_task_user_id(task)
-        return JsonResponse({'task_id': task.id})
+            direc_to_create = r'C:\A1Fer\htdocs\GERENCIAR_TIPICOS\DIAGRAMA INTERLIGACAO OS'
+            if not os.path.exists(direc_to_create):
+                os.makedirs(direc_to_create, exist_ok=True)
+            logger.info(f"ConvertTemplates: diretório garantido: {direc_to_create}")
+
+            #task = import_cargas_eletrica(file, request.COOKIES['OS'], debug=True)
+            task = import_cargas_eletrica.delay(file, request.COOKIES.get('OS', os_numb), debug=False)
+            save_task_user_id(task)
+            logger.info(f"ConvertTemplates: task celery disparada com id {task.id}")
+            return JsonResponse({'task_id': task.id})
+        except Exception as e:
+            logger.error(f"ConvertTemplates: erro ao processar upload ou iniciar task: {str(e)}", exc_info=True)
+            return JsonResponse({'error': f'Erro ao processar template: {str(e)}'}, status=500)
 
     def get(self, request, task_id):
-        dir_file = loads(TaskResult.objects.get(task_id=task_id).result)['path'].replace(r'"', '')
+        dir_file = loads(TaskResult.objects.get(task_id=task_id).result)
+        if dir_file is None:
+            return JsonResponse({'error': 'Arquivo não encontrado ou resultado inválido.'}, status=404)
+        dir_file = dir_file.replace(r'"', '')
         return FileResponse(open(dir_file, 'rb'), content_type='application/zip')
 
 
@@ -2529,8 +2926,29 @@ class DwgsInDoc(View):
 
 class DownloadFilesDwg(View):
     def get(self, request, id_task):
-        dir_file = loads(TaskResult.objects.get(task_id=id_task).result).replace(r'"', '')
-        return FileResponse(open(dir_file, 'rb'), content_type='application/zip')
+        import logging
+        logger = logging.getLogger('django')
+        try:
+            task_result = TaskResult.objects.get(task_id=id_task)
+            result = task_result.result
+            logger.info(f"DownloadFilesDwg: task_id={id_task}, result={result}")
+
+            if not result:
+                logger.error("DownloadFilesDwg: result está vazio ou None.")
+                return JsonResponse({'error': 'Arquivo não encontrado ou resultado inválido.'}, status=404)
+
+            dir_file = loads(result)
+            logger.info(f"DownloadFilesDwg: loads(result)={dir_file}")
+
+            if not dir_file or not isinstance(dir_file, str):
+                logger.error("DownloadFilesDwg: dir_file é None ou não é string.")
+                return JsonResponse({'error': 'Arquivo não encontrado ou resultado inválido.'}, status=404)
+
+            dir_file = dir_file.replace(r'\"', '')
+            return FileResponse(open(dir_file, 'rb'), content_type='application/zip')
+        except Exception as e:
+            logger.error(f"DownloadFilesDwg: erro ao processar download: {str(e)}", exc_info=True)
+            return JsonResponse({'error': f'Erro ao processar download: {str(e)}'}, status=500)
 
 
 class GerenciarTipicos(View):
@@ -3827,7 +4245,7 @@ class GeraTipicosDocSupBand(View):
         file_logo = upload(request.FILES.get('FileLogo'))
         id_doc = request.POST.get('id_num_doc')
         task = lista_tipicos.delay(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo)
-        #task = lista_tipicos(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo, debug=True)
+        # task = lista_tipicos(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -4499,246 +4917,63 @@ class GerenciarTagsTipicos(View):
 
             return JsonResponse(dict_message)
 
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class PlanoDeCorteConsolidarLivres(View):
 
-class PlanoDeCorte(View):
+    def post(self, request):
+        func_consolida_livres(request)
+        # ALEX: MODAL DE SUCESSO PARA O FRONT.
+
+
+class PlanoDeCorteToExcel(View):
+
     def get(self, request):
-        area = request.COOKIES['Area']
-        os_num = request.COOKIES['OS']
-
-        # Busca a area e verifica se a TAG existe
-        tb_area = TbArea.objects.filter(tb_area_nome=area, tb_area_id_os_p__tb_os_p_num=os_num)
-
-        # Verifica se não existe a Area
-        if not tb_area.exists():
-            return JsonResponse({'error': "Area não encontrada."})
-        else:
-            tb_sub_area = TbSubArea.objects.filter(tb_sub_area_id_area__in=tb_area)
-
-            # Verifica se não existe a SubArea
-            if not tb_sub_area.exists():
-                return JsonResponse({'error': "SubArea não encontrada."})
-            else:
-                tb_equip_sub_area = TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__in=tb_sub_area)
-
-                # Verifica se não existe o equipamento na subarea
-                if not tb_equip_sub_area.exists():
-                    return JsonResponse({'error': "Equipamento da SubArea não encontrado."})
-                else:
-                    tb_equipamento = TbEquipEletric.objects.filter(
-                        tb_eq_ele_tag__in=[i.tb_eq_sub_area_tag for i in tb_equip_sub_area])
-
-                    # Verifica se não existe a TAG
-                    if not tb_equipamento.exists():
-                        return JsonResponse({'error': "Equipamento não encontrado."})
-                    else:
-                        tb_ligacao = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__in=tb_equipamento)
-
-                        # Verifica se não existe o equipamento
-                        if not tb_ligacao.exists():
-                            return JsonResponse({'error': "Ligação não encontrada."})
-                        else:
-                            tb_lista_tag = TbListaCabos.objects.filter(tb_lista_cabos_id_lig__in=tb_ligacao)
-
-                            # Verifica se não existe a TAG
-                            if not tb_lista_tag.exists():
-                                return JsonResponse({'error': "Cabos não encontrados."})
-                            else:
-                                list_tags = TbListaCabosTags.objects.filter(tb_lc_tags_id_lc__in=tb_lista_tag)
-
-                                # Verifica se não existe a TAG
-                                if not list_tags:
-                                    return JsonResponse({'error': "TAG's não encontradas."})
-                                else:
-                                    return JsonResponse({'success': ""})
-
+        temp = create_path()
+        area_str = request.COOKIES['Area']
+        os_str = request.COOKIES['OS']
+        current_rev = search_current_rev_pc(os_str, area_str)
+        # gerar_plano_de_corte_to_excel.delay(os_str, area_str, current_rev)
+        excel = gerar_plano_de_corte_to_excel(os_str, area_str, current_rev, debug=True)
+        print(excel)
+        file = open(os.path.normpath(excel), 'rb')
+        response = HttpResponse(file.read(), content_type="application/zip")
+        response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(temp)
+        return response
 
 class PlanoDeCorteRender(View):
+
     @verify_user(tool='A1Pro')
     def get(self, request):
-        area = request.COOKIES['Area']
-        os_num = request.COOKIES['OS']
-        # gerar_plano_cortes(os_num, area, {}, debug=True)
-        # bobinas = TbBobinas.objects.all()
-
-        # # Busca a area e verifica se a TAG existe
-        # tb_area = TbArea.objects.filter(tb_area_nome=area, tb_area_id_os_p__tb_os_p_num=os_num)
-        #
-        # # Verifica se não existe a Area
-        # if not tb_area.exists():
-        #     return JsonResponse({'error': "Area não encontrada."})
-        # else:
-        #     # Busca revisões
-        #     rev_plan_corte = list(set([i.tb_plano_corte_rev for i in TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area[0].pk)]))
-        #
-        #     # Busca cabos na lixeira
-        #     tb_lixeira = [j.tb_plano_corte_cabos_desc
-        #                   for j in TbPlanoDeCorteCabosLixeira.objects.filter(
-        #             tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_area=tb_area[0].pk,
-        #             tb_plano_corte_cabos_id_bobina__tb_plano_corte_rev=max(rev_plan_corte, default=None))]
-        #
-        #     # Busca cabos utilizados
-        #     tb_cabos_utilizados = [j.tb_plano_corte_cabos_desc
-        #                   for j in TbPlanoDeCorteCabos.objects.filter(
-        #             tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_area=tb_area[0].pk,
-        #             tb_plano_corte_cabos_id_bobina__tb_plano_corte_rev=max(rev_plan_corte, default=None))]
-        #
-        #     tb_sub_area = TbSubArea.objects.filter(tb_sub_area_id_area__in=tb_area)
-        #
-        #     # Verifica se não existe a SubArea
-        #     if not tb_sub_area.exists():
-        #         return JsonResponse({'error': "SubArea não encontrada."})
-        #     else:
-        #         tb_equip_sub_area = TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__in=tb_sub_area)
-        #
-        #         # Verifica se não existe o equipamento na subarea
-        #         if not tb_equip_sub_area.exists():
-        #             return JsonResponse({'error': "Equipamento da SubArea não encontrado."})
-        #         else:
-        #             tb_equipamento = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p__tb_os_p_num=os_num,
-        #                 tb_eq_ele_tag__in=[i.tb_eq_sub_area_tag for i in tb_equip_sub_area])
-        #
-        #             # Verifica se não existe a TAG
-        #             if not tb_equipamento.exists():
-        #                 return JsonResponse({'error': "Equipamento não encontrado."})
-        #             else:
-        #                 tb_ligacao = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__in=tb_equipamento)
-        #
-        #                 # Verifica se não existe o equipamento
-        #                 if not tb_ligacao.exists():
-        #                     return JsonResponse({'error': "Ligação não encontrada."})
-        #                 else:
-        #                     tb_lista_tag = TbListaCabos.objects.filter(tb_lista_cabos_id_lig__in=tb_ligacao)
-        #
-        #                     # Verifica se não existe a TAG
-        #                     if not tb_lista_tag.exists():
-        #                         return JsonResponse({'error': "Cabos não encontrados."})
-        #                     else:
-        #                         list_tags = TbListaCabosTags.objects.filter(tb_lc_tags_id_lc__in=tb_lista_tag)
-        #
-        #                         # Verifica se não existe a TAG
-        #                         if not list_tags:
-        #                             return JsonResponse({'error': "TAG's não encontradas."})
-        #                         else:
-        #                             list_tags = [{key: value if value is not None else 'null' for key, value in
-        #                                           dict(item).items()}
-        #                                          for item in list_tags.values()
-        #                                          if item['tb_lc_tags_tag_cabo'] not in tb_cabos_utilizados]
-        #                             for item in list_tags:
-        #                                 item['distance'] = get_distance_for_use_parameter(
-        #                                     TbListaCabos.objects.get(
-        #                                         tb_lista_cabos_id=item['tb_lc_tags_id_lc_id']
-        #                                     ).tb_lista_cabos_id_lig)
-        #
-        #                                 data_id_class_isol = TbListClasseIsol.objects.filter(
-        #                                                     tb_list_ci_desc=item['tb_lc_tags_class_isol'].replace('.0', '').replace(' KV', '') + ' KV')[
-        #                                                     0].tb_list_ci_id
-        #                                 find_secao = item['tb_lc_tags_sec_calc'] if item['tb_lc_tags_sec_calc'] != 'null' else 1
-        #                                 data_id_isol = TbIsol.objects.filter(tb_isol_material=item['tb_lc_tags_isol'])[0].tb_isol_id
-        #                                 data_id_sec = TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2=find_secao)[0].pk
-        #                                 data_form_text = item['tb_lc_tags_form_cabo'] if item['tb_lc_tags_form_cabo'] != 'null' else '1 x 1'
-        #                                 item['config_bobina'] = f'|{data_id_class_isol}|{data_id_isol}|{data_id_sec}|{data_form_text}|'
-        #
-        #         # Busca e compara a ultima revsão para verificar se houve mudanças
-        #         status_current = busca_ultima_revisao_do_plano(tb_area)
-        #
-        #         plan_corte = [
-        #             [i.pk,
-        #              i.tb_plano_corte_bobina_name,
-        #              [
-        #                  model_to_dict(
-        #                      TbListaCabosTags.objects.filter(
-        #                          tb_lc_tags_tag_cabo=k.tb_plano_corte_cabos_desc).first())
-        #                  for k in TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=i.pk)
-        #                  if k.tb_plano_corte_cabos_desc not in tb_lixeira and TbListaCabosTags.objects.filter(
-        #                 tb_lc_tags_tag_cabo=k.tb_plano_corte_cabos_desc).exists()
-        #              ],
-        #              i.tb_plano_corte_comprimento,
-        #              i.tb_plano_corte_id_bobina.tb_bobinas_comprimento,
-        #              i.tb_plano_corte_id_bobina.tb_bobinas_id,
-        #              f'|{i.tb_plano_corte_id_class_isol.pk}|{i.tb_plano_corte_id_isol.pk}|{i.tb_plano_corte_id_sec.pk}|{i.tb_plano_corte_formacao}|'
-        #             ] for i in TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area[0].pk, tb_plano_corte_rev=max(rev_plan_corte, default=None))
-        #         ]
-        #
-        #         # Cria Lista de Bobinas e cabos excluídos do plano de corte
-        #         plan_corte_exclude = [
-        #             [j.pk,
-        #              j.tb_plano_corte_bobina_name,
-        #              [
-        #                  model_to_dict(
-        #                      TbListaCabosTags.objects.filter(
-        #                          tb_lc_tags_tag_cabo=k.tb_plano_corte_cabos_desc).first())
-        #                  for k in TbPlanoDeCorteCabosLixeira.objects.filter(tb_plano_corte_cabos_id_bobina=j.pk)
-        #                  if TbListaCabosTags.objects.filter(
-        #                  tb_lc_tags_tag_cabo=k.tb_plano_corte_cabos_desc).exists()
-        #              ],
-        #              j.tb_plano_corte_id_bobina.tb_bobinas_id,
-        #              ]
-        #             for i in TbPlanoDeCorteCabosLixeira.objects.filter(
-        #                 tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_area=tb_area[0].pk).values('tb_plano_corte_cabos_id_bobina').distinct()
-        #             for j in TbPlanoDeCorteArea.objects.filter(pk=i['tb_plano_corte_cabos_id_bobina'])
-        #         ]
-        #
-        #         # Percorre o plano de corte existente e adiciona o comprimento dos cabos
-        #         for item in plan_corte:
-        #             for dict_list in item[2]:
-        #                 dict_list['distance'] = get_distance_for_use_parameter(
-        #                     TbListaCabos.objects.get(
-        #                         tb_lista_cabos_id=dict_list['tb_lc_tags_id_lc']
-        #                     ).tb_lista_cabos_id_lig)
-        #
-        #         # Verifica se revisão esta consolidada paraa não exibir ultima rev livre
-        #         if 'CONSOLIDADO' in status_current and len(rev_plan_corte) > 2:
-        #             rev_plan_corte.pop()
-        #
-        # return render(request, 'eletrica/PlanoDeCorte.html', context={'PlanoDeCorte': plan_corte,
-        #                                                               'RevPlanoDeCorte': rev_plan_corte,
-        #                                                               'last_status': status_current,
-        #                                                               'ItensLixeira': plan_corte_exclude,
-        #                                                               'ListaDeTags': list_tags,
-        #                                                               'LenghtItens': len(list_tags),
-        #                                                               'LenghtItensLixeira': len(plan_corte_exclude),
-        #                                                               'BobinasGerais': bobinas})
-
-        return render(request, 'eletrica/PlanoDeCorte.html', context={'PlanoDeCorte': [],
-                                                                      'RevPlanoDeCorte': [],
-                                                                      'last_status': '',
-                                                                      'ItensLixeira': [],
-                                                                      'ListaDeTags': [],
-                                                                      'LenghtItens': len([]),
-                                                                      'LenghtItensLixeira': len([]),
-                                                                      'BobinasGerais': []})
-
-    def post(self, request):
-        dict_request = json.loads(request.POST.get('dict'))
-        Os = request.COOKIES['OS']
-        area = request.COOKIES['Area']
-        status = True
-        list_fabricantes_os = TbFabricantesOs.objects.filter(tb_fab_os_id_os__tb_os_p_num=Os)
-        if not list_fabricantes_os.exists():
-            return JsonResponse({'task_id': '', 'status': False, 'mensage': 'Não há fabricantes de bobinas cadastrados na OS'})
+        area_str = request.COOKIES['Area']
+        os_str = request.COOKIES['OS']
+        template_name =  'eletrica/PlanoDeCorte.html'
+        rev_const = search_current_rev_pc(os_str, area_str)
+        context = func_context_tela_pc(os_str, area_str)
+        rev_const = search_current_rev_pc(os_str, area_str)
+        if not rev_const is None:
+            rev_const = rev_const + 1
         else:
-            if dict_request == 'generate':
-                tb_area = TbArea.objects.filter(tb_area_nome=area, tb_area_id_os_p__tb_os_p_num=Os)
-                obj_area_plan = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=tb_area[0].pk)
-                obj_area_plan.delete()
-            #task = gerar_plano_cortes.delay(Os, area, {})
-            task = gerar_plano_cortes(Os, area, {}, debug=True)
-            #task = cadastro_de_bobinas_plano_de_corte.delay(Os, area, dict_request)
-            #task = cadastro_de_bobinas_plano_de_corte(Os, area, dict_request, debug=True)
-            save_task_user_id(task)
-            return JsonResponse({'task_id': task.id, 'status': True, 'mensage': 'OK'})
-
-
-class MemorialCalculoPDF(View):
-
+            rev_const = 0
+        list_plano_de_corte = []
+        return render(request, template_name, context={'list_coils_livres': context,
+                                                       'PlanoDeCorte': list_plano_de_corte,
+                                                       'RevPlanoDeCorte': [],
+                                                       'last_status': '',
+                                                       'ItensLixeira': [],
+                                                       'ListaDeTags': [],
+                                                       'LenghtItens': len([]),
+                                                       'LenghtItensLixeira': len([]),
+                                                       'BobinasGerais': [],
+                                                       'rev_consolidado' : rev_const})
+        # return render(request, template_name, context)
     def post(self, request):
-        os_num = request.COOKIES['OS']
-        area = request.COOKIES['Area']
-        capa = upload(request.FILES.get('Capa'))
-        task = convert_excel_file_to_pdf_memorial.delay(os_num, area, capa)
-        #task = convert_excel_file_to_pdf_memorial(os_num, area, capa, debug=True)
+        os_str = request.COOKIES['OS']
+        area_str = request.COOKIES['Area']
+        #  task = gerar_plano_cortes.delay(os_str, area_str, debug=True)
+        task = gerar_plano_cortes(os_str, area_str, debug=True)
         save_task_user_id(task)
-        return JsonResponse({'task_id': task.id})
+        print(task)
+        return JsonResponse({'task_id': task.id, 'status': True, 'mensage': 'OK'})
 
 
 class DownloadPlanoDeCorte(View):
@@ -4756,6 +4991,13 @@ class DownloadPlanoDeCorte(View):
             response = HttpResponse(excel.read(), content_type="application/zip")
             response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(path)
             return response
+
+class PlanoDeCorteSearchSpecCoil(View):
+
+    def get(self, request):
+        id_coil = request.GET.get('id_pk')
+        spec_coil = func_search_info_for_id_coil(id_coil)
+        return JsonResponse(spec_coil)
 
 
 class UpdatePlanoDeCorte(View):
@@ -4823,6 +5065,18 @@ class UpdatePlanoDeCorte(View):
         # Verifica o tipo de atualização e executa
         task = consolida_ou_restaura_revisao_plano_de_corte.delay(action, tb_area[0].pk, rev_plan_corte)
         # task = consolida_ou_restaura_revisao_plano_de_corte(action, tb_area[0].pk, rev_plan_corte, debug=True)
+        save_task_user_id(task)
+        return JsonResponse({'task_id': task.id})
+
+
+class MemorialCalculoPDF(View):
+
+    def post(self, request):
+        os_num = request.COOKIES['OS']
+        area = request.COOKIES['Area']
+        capa = upload(request.FILES.get('Capa'))
+        task = convert_excel_file_to_pdf_memorial.delay(os_num, area, capa)
+        #task = convert_excel_file_to_pdf_memorial(os_num, area, capa, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -5422,27 +5676,30 @@ def get_os_area(request):
 class GeraCadernoDiagInter(View):
 
     def post(self, request):
+        try:
+            path_to_save = create_path()
+            id_painel_origem = request.POST.get('id_pk_painel')
+            tag_painel_origem = request.POST.get('tag_painel')
+            ordem_servico = request.COOKIES['OS']
+            area = request.COOKIES['Area']
+            list_checkbox = json.loads(request.POST.get('filter_checkbox'))
+            if tag_painel_origem != '---' and len(list_checkbox) != 0:
 
-        path_to_save = create_path()
-        id_painel_origem = request.POST.get('id_pk_painel')
-        tag_painel_origem = request.POST.get('tag_painel')
-        ordem_servico = request.COOKIES['OS']
-        area = request.COOKIES['Area']
-        list_checkbox = json.loads(request.POST.get('filter_checkbox'))
-        if tag_painel_origem != '---' and len(list_checkbox) != 0:
-            dict_dados_geracao = function_generate_data_din(ordem_servico, area, tag_painel_origem, function_take_cabecalho(ordem_servico, id_painel_origem))
-            dict_dados_geracao_filter = function_filter_destiny(dict_dados_geracao, list_checkbox)
-            if len(dict_dados_geracao) == len(dict_dados_geracao_filter):
-                all_journal = True
+                dict_dados_geracao = function_generate_data_din(ordem_servico, area, tag_painel_origem, function_take_cabecalho(ordem_servico, tag_painel_origem))
+
+                dict_dados_geracao_filter = function_filter_destiny(dict_dados_geracao, list_checkbox)
+                if len(dict_dados_geracao) == len(dict_dados_geracao_filter):
+                    all_journal = True
+                else:
+                    all_journal = False
+                #task = funcao_dwg_diagram_inter(ordem_servico, dict_dados_geracao_filter, path_to_save, all_journal, debug=True)
+                task = funcao_dwg_diagram_inter.delay(ordem_servico, dict_dados_geracao_filter, path_to_save, all_journal)
+                save_task_user_id(task)
+                return JsonResponse({'task_id': task.id})
             else:
-                all_journal = False
-            #task = funcao_dwg_diagram_inter(ordem_servico, dict_dados_geracao_filter, path_to_save, all_journal, debug=True)
-            task = funcao_dwg_diagram_inter.delay(ordem_servico, dict_dados_geracao_filter, path_to_save, all_journal)
-            save_task_user_id(task)
-            return JsonResponse({'task_id': task.id})
-        else:
-           return JsonResponse({'STATUS': 'Escolha um painel de origem.', 'MESSAGE': 'Escolha um painel de origem!'})
-
+               return JsonResponse({'STATUS': 'Escolha um painel de origem.', 'MESSAGE': 'Escolha um painel de origem!'})
+        except Exception as e:
+            print(e)
 class GeraDiagInter(View):
 
     @verify_user(tool='A1Pro')
@@ -5858,6 +6115,14 @@ class GavReserve(View):
 
 class DadosDocumentosPlanoDeCorte(View):
 
+
+    def get(self, request):
+        os_str_request = request.COOKIES['OS']
+        context = {'OS': os_str_request}
+        template_name = 'eletrica/PlanoDeCorte.html'
+        return render(request, template_name, context)
+
+
     def post(self, request):
         n_doc_a1 = request.POST.get("n_doc_a1")
         n_doc_cliente = request.POST.get("n_doc_cliente")
@@ -5903,3 +6168,137 @@ class DadosDocumentosPlanoDeCorte(View):
             obj_doc_info.save()
 
         return JsonResponse({"message": "Data saved successfully!"}, status=200)
+
+class DownloadBobinas(View):
+    def get(self,request):
+        temp = create_path()
+        data = []
+ 
+        try:
+            list_obj_bob = TbBobinas.objects.all()
+            list_specs_bob_all = []
+            for obj in list_obj_bob:
+                isol = obj.tb_bobinas_id_isol.tb_isol_material
+                clas_isol = obj.tb_bobinas_id_class_isol.tb_list_ci_desc
+                form = obj.tb_bobinas_formacao
+                tipo_form = obj.tb_bobinas_tipo_formacao
+                sec = obj.tb_bobinas_id_sec.tb_sec_nc_mm2
+                fab = obj.tb_bobinas_id_fabg.tb_fabg_nome
+                comp = obj.tb_bobinas_comprimento
+                cod_mat = obj.tb_bobinas_coda1
+                list_specs_bob = [isol, clas_isol, form, tipo_form, sec, fab, comp, cod_mat]
+                list_specs_bob_all.append(list_specs_bob)
+            data = pd.DataFrame(
+            list_specs_bob_all
+           
+            ,
+            columns=[
+                STRING_PC_ISOLACAO,
+                STRING_PC_CLASSE_ISOLACAO,
+                STRING_PC_FORMACAO,
+                STRING_PC_TIPO_FORMACAO,
+                STRING_PC_SECAO,
+                'FABRICANTE',
+                'COMPRIMENTO',
+                STRING_PC_MATERIAL,
+            ],
+            )
+        except Exception as e:
+            print(e)
+ 
+        data.to_excel(f'{temp}\\Download.xlsx')
+        file = open(os.path.normpath(f'{temp}\\Download.xlsx'), 'rb')
+        response = HttpResponse(file.read(), content_type="application/zip")
+        response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(temp)
+        return response
+
+
+
+class ExportTxtIdEquip(View):
+
+    def get(self, request):
+
+        os_str = request.COOKIES['OS']
+        task = viewfunc_create_txt_equip_id.delay(os_str)
+        # task = viewfunc_create_txt_equip_id(os_str, debug=True)
+        # dict_id_equip = search_all_id_equip_in_os(request.COOKIES['OS'])
+        # path_to_copy = create_path()
+        # create_txt_from_dict(dict_id_equip, path_to_copy, '\\lista_id_equipamentos')
+        save_task_user_id(task)
+        return JsonResponse({'id': task.id})
+
+
+class Exibir_PC(View):
+    def get(self, request):
+        temp = create_path()
+
+        area_str = request.COOKIES['Area']
+        os_str = request.COOKIES['OS']
+        current_rev = search_current_rev_pc(os_str, area_str)
+        excel = func_create_df_pc(os_str, area_str, current_rev)
+        
+        
+        return JsonResponse({'data': excel.to_dict(orient='records')})
+    
+
+
+
+
+class DatasPlanoDC(View):
+
+    def get(self, request, id_cabo):
+        area = request.COOKIES['Area']
+        datas_return = {}
+        os_num = request.COOKIES['OS']
+        ObjBobinas = TbPlanoDeCorteCabos.objects.get(pk=id_cabo)
+        obj_pc_area = TbPlanoDeCorteCabos.objects.get(tb_plano_corte_cabos_id=id_cabo).tb_plano_corte_cabos_id_bobina
+        id_coil_catalogo = obj_pc_area.tb_plano_corte_id_bobina
+        size_corte_current = obj_pc_area.tb_plano_corte_comprimento
+        cod_coil = TbBobinas.objects.get(tb_bobinas_id=id_coil_catalogo.pk).tb_bobinas_coda1
+        formation_coil = TbBobinas.objects.get(tb_bobinas_id=id_coil_catalogo.pk).tb_bobinas_formacao
+        length_cabos = TbBobinas.objects.get(tb_bobinas_id=id_coil_catalogo.pk).tb_bobinas_comprimento
+        tipo_formation = TbBobinas.objects.get(tb_bobinas_id=id_coil_catalogo.pk).tb_bobinas_tipo_formacao
+        isolation = TbBobinas.objects.get(tb_bobinas_id=id_coil_catalogo.pk).tb_bobinas_id_isol.tb_isol_material
+        class_isol = TbBobinas.objects.get(tb_bobinas_id=id_coil_catalogo.pk).tb_bobinas_id_class_isol.tb_list_ci_desc
+        section_coil = TbBobinas.objects.get(tb_bobinas_id=id_coil_catalogo.pk).tb_bobinas_id_sec.tb_sec_nc_mm2
+        manufacturer = TbBobinas.objects.get(tb_bobinas_id=id_coil_catalogo.pk).tb_bobinas_id_fabg.tb_fabg_nome
+
+        datas_return = {
+            'tag_carga': isolation,
+            'gav_carga': class_isol,
+            'tag_ali': formation_coil,
+            'gav_ali': tipo_formation,
+            'section': section_coil,
+            'manufacturer': manufacturer,
+            'length': length_cabos,
+            'cod_coil': cod_coil,
+        }
+        return JsonResponse({'DatasCabo': datas_return})
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

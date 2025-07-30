@@ -1704,8 +1704,9 @@ async function ModalAtividade(elemento)
         var AtividadeFlex = RetornaAtividade(IDAtiv);
         var DadosIdentificador = RetornaIdentificador(AtividadeFlex.tb_atvflex_identificador);
         var Identificador = DadosIdentificador.tb_atv_ident_identif + ('000' + AtividadeFlex.tb_atvflex_serialnumber).slice(-3) + "_R" + AtividadeFlex.tb_atvflex_revisao;
+        var HorasUsuario = RetornaHorasTotaisAtividadeUsuario(IDAtiv)
         document.getElementById("TituloModalAtividade").dataset.idativ = IDAtiv;
-        $("#IniciaisUsuario").html("Total Horas " + UserAtual.tb_per_initials);
+        $("#IniciaisUsuario").html("Total Horas - " + UserAtual.tb_per_initials);
         $("#TituloModalAtividade").html(Identificador + " - Editar Atividade")
         $("#TituloAtiv").val(AtividadeFlex.tb_atvflex_titulo);
         $("#SelectIdentificadorAtiv").val(AtividadeFlex.tb_atvflex_identificador);
@@ -1719,7 +1720,7 @@ async function ModalAtividade(elemento)
         $("#ModalNotes").val(AtividadeFlex.tb_atvflex_obs_said);
         $("#ModalConexao").val(AtividadeFlex.tb_atvflex_sistema);
         $("#TotalHorasAtividade").val(RetornaHorasTotaisAtividade(IDAtiv));
-        $("#TotalHorasUsuario").val(RetornaHorasTotaisAtividadeUsuario(IDAtiv));
+        $("#TotalHorasUsuario").val(HorasUsuario);
 
         var DataInicioDt = new Date(AtividadeFlex.tb_atvflex_dt_inicio)
         DataInicioDt.setTime(DataInicioDt.getTime() + (3 * 60 * 60 * 1000))
@@ -1735,6 +1736,16 @@ async function ModalAtividade(elemento)
            
         $("#DataA0").val(DataInicioFormatada)
         $("#DataA1").val(DataFinalFormatada)
+
+        if(HorasUsuario)
+        {
+            $("#IniciaisUsuario")[0].classList.add("mousechange")
+            $("#IniciaisUsuario")[0].setAttribute("onclick", "ModalEditarHoras()")
+            
+        } else{
+            $("#IniciaisUsuario")[0].classList.remove("mousechange")
+            $("#IniciaisUsuario")[0].setAttribute("onclick", "")
+        }
     }
     document.getElementById("botaoSubirRevisao").disabled = true;
     if (!IDAtiv)
@@ -2112,7 +2123,7 @@ async function GetPersons() {
 
     let request;
     request = await $.ajax({
-        url: "/app/flexibilidade/flxdash/RetornaPerson/",
+        url: "/app/flexibilidade/flxdash/RetornaPersonTodas/",
         method: "GET",
         data: {}
     });
@@ -2454,6 +2465,155 @@ function ExcluirAtividadeConfirmado(){
     });
 }
 
+function ModalEditarHoras()
+{
+    var idEstudo = document.getElementById("TituloModalAtividade").dataset.idativ;
+
+    var DivTabela = document.getElementById("TabelaHorasLancadas");
+    DivTabela.innerHTML = "";
+
+    var LarguraData = 80;
+    var LarguraHoras = 80;
+    var fieldTitles = ["Data", "Horas"]
+    var table = document.createElement('TABLE');
+
+    table.border = '0.1';
+    table.id = "TabelaHoras";
+    table.style.minHeight = "80px"
+    table.classList.add("TabelaFlex");
+    table.setAttribute("style", "max-height: 250px;");
+    let thead = document.createElement('thead');
+    thead.classList.add("LarguraHead")
+    thead.style.display = "table"
+    thead.style.tableLayout = "fixed"
+    thead.style.fontSize = "80%"
+    let thr = document.createElement('tr');
+
+    fieldTitles.forEach((fieldTitle) => {
+        let th = document.createElement('th');
+        th.appendChild(document.createTextNode(fieldTitle));
+        thr.appendChild(th);
+        if (fieldTitle == "Data")
+            th.style.width = LarguraData + "px"
+        if (fieldTitle == "Horas")
+            th.style.width = LarguraHoras + "px"
+    });
+    
+    thead.appendChild(thr);
+    table.appendChild(thead);
+    var tableBody = document.createElement('TBODY');
+    tableBody.classList.add("tbodyTab")
+    table.appendChild(tableBody);
+    var count = 0
+    for (var i = 0; i < HourPersonAtividade.length; i++){
+        if (HourPersonAtividade[i].tb_atvflex_hper_per == UserAtual.tb_per_id && HourPersonAtividade[i].tb_atvflex_hper_atividade == idEstudo){
+
+            var tr = document.createElement('TR');
+            tr.style.display = "table"
+            tr.style.tableLayout = "fixed"
+            tr.style.fontSize = "80%"
+            tableBody.appendChild(tr);
+
+            tr.onmouseover = function () {
+                this.style.backgroundColor = "#FF9A0080";
+            }
+
+            tr.onmouseleave = function () {
+                this.style.backgroundColor = 'white';
+            }
+
+            var TdData = document.createElement('TD');
+            var TxtData = ""
+            if (HourPersonAtividade[i].tb_atvflex_hper_dt_inser)
+            {
+                var Data = new Date(HourPersonAtividade[i].tb_atvflex_hper_dt_inser)
+                TxtData = Data.toLocaleDateString()
+            }
+            TdData.classList.add("Status")
+            var DivData = document.createElement("div")
+            DivData.innerHTML = TxtData
+            DivData.style.overflow = "hidden"
+            DivData.style.textOverflow = "Ellipsis"
+            DivData.style.maxHeight = "18px"
+            DivData.title = TxtData;
+            DivData.style.whiteSpace = "nowrap"
+            TdData.appendChild(DivData);
+            TdData.style.width = LarguraData + "px"
+            tr.appendChild(TdData);
+
+            var TdHora = document.createElement('TD');
+            var TxtHora = ""
+            if (HourPersonAtividade[i].tb_atvflex_hper_hour)
+            {
+                TxtHora = HourPersonAtividade[i].tb_atvflex_hper_hour
+            }
+            TdHora.classList.add("Status")
+            TdHora.setAttribute("contenteditable", "true")
+            var DivHora = document.createElement("div")
+            DivHora.innerHTML = TxtHora
+            DivHora.style.overflow = "hidden"
+            DivHora.style.textOverflow = "Ellipsis"
+            DivHora.style.maxHeight = "18px"
+            DivHora.title = TxtHora
+            DivHora.style.whiteSpace = "nowrap"
+            DivHora.setAttribute("id", "hora" + count)
+            TdHora.appendChild(DivHora);
+            TdHora.style.width = LarguraHoras + "px"
+            TdHora.dataset.valor = TxtHora
+            tr.appendChild(TdHora)
+            count++
+        }
+    }
+
+    DivTabela.appendChild(table);
+    $("#ErrosHorasEditadas").html("")
+    $("#ModalEditarHoras").modal('show')
+}
+function SalvarEditarHoras()
+{
+    var idEstudo = document.getElementById("TituloModalAtividade").dataset.idativ;
+    $("#ErrosHorasEditadas").html("")
+
+    var horas = []
+    var ids = []
+    var count = 0
+    for(var i = 0; i < HourPersonAtividade.length; i++){
+        if (HourPersonAtividade[i].tb_atvflex_hper_per == UserAtual.tb_per_id && HourPersonAtividade[i].tb_atvflex_hper_atividade == idEstudo){
+            let hora = $("#hora" + count).text().replace(',','.')
+
+            if (isNaN(hora) || hora <= 0)
+            {
+                $("#ErrosHorasEditadas").html(`<div class="alert alert-danger" role="alert">Erro de Validação: O valor da hora precisa ser um <strong>número e maior que zero</strong></div>`)
+                return
+            }
+            horas.push(hora)
+            ids.push(HourPersonAtividade[i].tb_atvflex_hper_id)
+            count++
+        }
+    }
+    const csrf = document.getElementsByName("csrfmiddlewaretoken")
+    $("#loaderEditarHoras").modal("show")
+    $.ajax({
+        url: "/app/flexibilidade/EditarHorasAtividades/", // the endpoint
+        type: "POST", // http method
+        dataType: "json",
+        data: { "IDAtividade": idEstudo, 'dados': JSON.stringify({"Horas": horas, "Ids": ids}), 'csrfmiddlewaretoken': csrf[0].value }, // data sent with the post request
+        // handle a successful response
+        success: async function (json) {
+            await carregarPagina();
+            $("#loaderEditarHoras").modal("hide")
+            $("#ModalEditarHoras").modal('hide')
+            $("#TotalHorasAtividade").val(RetornaHorasTotaisAtividade(idEstudo));
+            $("#TotalHorasUsuario").val(RetornaHorasTotaisAtividadeUsuario(idEstudo));
+        },
+
+        // handle a non-successful response
+        error: function (xhr, errmsg, err) {
+
+        }
+    });
+
+}
 $(function () {
 
 
