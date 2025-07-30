@@ -309,6 +309,7 @@ document.addEventListener('DOMContentLoaded', function () {
     setupPagination('#bobinas-container', '.bobina-item', 'prevPage', 'nextPage', 'pageIndicator');
     setupPagination('#bobinas-container1', '.bobina-item', 'prevPage1', 'nextPage1', 'pageIndicator1');
 });
+
 function onclickPlanoC(id_pk){
     debugger;
     SearchSpecCoilPlanoDeCorte(id_pk)
@@ -694,11 +695,13 @@ function FiltraCaboseLista(id_pk){
     })
 }
 
-
 function SelecionaCabosPL(all_nomes){
     let html = '';
+    let ultimoCoil = '';
     for(let i = 0; i < all_nomes.length; i++){
-        html += `<div class="cabo-card" data-id="${all_nomes[i]['id']}" onclick="FillPC(${all_nomes[i]['id']});selectCaboCard(this)">
+        ultimoCoil = all_nomes[i]['coil']; // Vai guardar sempre o último nome
+        html += `<div class="cabo-card" data-id="${all_nomes[i]['id']}" onclick="FillPC(${all_nomes[i]['id']});selectCaboCard(this)" 
+                    style="font-size: 13px; display: flex; align-items: center; gap: 10px; justify-content: space-between;">
                     <b>${all_nomes[i]['coil']}</b>
                     <small class="text-muted" style="margin-left:10px;">
                     Comprimento: <span class="text-success">${all_nomes[i]['compri']}</span>
@@ -707,6 +710,11 @@ function SelecionaCabosPL(all_nomes){
     }
     document.getElementById('cabos-container').innerHTML = html;
     document.getElementById('cabos-container1').innerHTML = html;
+
+    // Exemplo: mostrar o último coil no consol
+    document.getElementById('teste').innerHTML = html;
+    // Exemplo: mostrar em algum elemento na tela
+    // document.getElementById('elemento-para-mostrar').innerText = ultimoCoil;
 }
 
 function selectCaboCard(card) {

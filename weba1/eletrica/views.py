@@ -6247,6 +6247,15 @@ class DatasPlanoDC(View):
 
 
 
+class PlanoDeCorteA1(View):
+
+    @verify_user(tool='A1Pro')
+    def get(self, request):
+  
+        template_name =  'eletrica/NovaAbaPlanoC.html'
+        
+        return render(request, template_name)
+        # return render(request, template_name, context)
 
 
 
