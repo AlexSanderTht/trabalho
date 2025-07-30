@@ -38,6 +38,7 @@ async function SendFuncForVerifyNivelTensao(){
               url: "NivelTensionFuncConfigCC/" + func_selected + "/",
               dataType: 'json',
               success: function (data){
+                  debugger;
                   $('#content_bt_or_mt').html(data['page_render'])
                   document.getElementById('nivel_tensao_func_config_cc').value = data['nivel_tensao']
                   if(data['datas_forms'] != null){
@@ -648,6 +649,8 @@ async function FillFormsConfigCcMt(datas_config_cc_mt){
     ChangeBlindagemEnterrada(datas_config_cc_mt['check_blind'])
     document.getElementById('procalc-mt-icc-terra').value = convertDotToComma(datas_config_cc_mt['icc_terra'])
     document.getElementById('procalc-mt-tempo-icc-terra').value = convertDotToComma(datas_config_cc_mt['tempo_icc_terra'])
+    document.getElementById('secao_minima').value = convertDotToComma(datas_config_cc_mt['sec_min'])
+    document.getElementById('secao_maxima').value = convertDotToComma(datas_config_cc_mt['sec_max'])
     document.getElementById('procalc-mt-num-cond').value = datas_config_cc_mt['num_cond_fase']
     document.getElementById('procalc-mt-chain-cc').value = convertDotToComma(datas_config_cc_mt['icc'])
     document.getElementById('procalc-mt-time-corrent-cond').value = convertDotToComma(datas_config_cc_mt['tempo_icc'])
