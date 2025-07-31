@@ -710,7 +710,6 @@ function SelecionaCabosPL(all_nomes){
     }
     document.getElementById('cabos-container').innerHTML = html;
     document.getElementById('cabos-container1').innerHTML = html;
-    document.getElementById('teste').innerHTML = teste;
 }
 
 function selectCaboCard(card) {
