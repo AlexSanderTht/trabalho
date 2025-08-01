@@ -4968,10 +4968,11 @@ class PlanoDeCorteRender(View):
                                                        'rev_consolidado' : rev_const})
         # return render(request, template_name, context)
     def post(self, request):
+        path_to_save = create_path()
         os_str = request.COOKIES['OS']
         area_str = request.COOKIES['Area']
-        task = gerar_plano_cortes.delay(os_str, area_str)
-        # task = gerar_plano_cortes(os_str, area_str, debug=True)
+        task = gerar_plano_cortes.delay(os_str, area_str, path_to_save)
+        # task = gerar_plano_cortes(os_str, area_str, path_to_save, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id, 'status': True, 'mensage': 'OK'})
 
@@ -6226,22 +6227,6 @@ class ExportTxtIdEquip(View):
         # create_txt_from_dict(dict_id_equip, path_to_copy, '\\lista_id_equipamentos')
         save_task_user_id(task)
         return JsonResponse({'id': task.id})
-
-
-class Exibir_PC(View):
-    def get(self, request):
-        temp = create_path()
-
-        area_str = request.COOKIES['Area']
-        os_str = request.COOKIES['OS']
-        current_rev = search_current_rev_pc(os_str, area_str)
-        excel = func_create_df_pc(os_str, area_str, current_rev)
-        
-        
-        return JsonResponse({'data': excel.to_dict(orient='records')})
-    
-
-
 
 
 class DatasPlanoDC(View):

@@ -24,7 +24,7 @@ from django.core.paginator import Paginator
 
 
 @shared_task(bind=True, name='eletrica.plano_de_cortes.gerar_plano_cortes')
-def gerar_plano_cortes(self, os_str, area_str, debug=False):
+def gerar_plano_cortes(self, os_str, area_str, path_to_save,  debug=False):
 
     if not debug:
         progress = ProgressRecorder(gerar_plano_cortes)
@@ -45,7 +45,10 @@ def gerar_plano_cortes(self, os_str, area_str, debug=False):
         new_rev_coils, info_record, dict_map_id_lig = func_create_plano_de_corte_rev_plus(os_str, area_str, maior_rev_consolidada, progress)
         func_update_pc_in_db_rev_plus(new_rev_coils, os_str, area_str, maior_rev_consolidada, dict_map_id_lig, progress)
     func_create_txt_info_record(info_record)
-    return ''
+
+    df_pc_livres = func_create_df_pc(os_str, area_str, maior_rev_consolidada, progress)
+    zip_tmp_path = func_df_to_excel_pc(df_pc_livres, path_to_save, progress)
+    return zip_tmp_path
 
 @shared_task(bind=True, name='eletrica.plano_de_cortes.gerar_plano_de_corte_to_excel')
 def gerar_plano_de_corte_to_excel(self, os_str, area_str, current_rev, path_to_save, debug=False):
@@ -55,7 +58,7 @@ def gerar_plano_de_corte_to_excel(self, os_str, area_str, current_rev, path_to_s
     else:
         progress = None
 
-    df_pc_consolidado = func_create_df_pc(os_str, area_str, current_rev, progress)
+    df_pc_consolidado = func_create_df_pc(os_str, area_str, current_rev, progress, False)
     zip_tmp_path = func_df_to_excel_pc(df_pc_consolidado, path_to_save, progress)
 
     return zip_tmp_path
@@ -779,9 +782,10 @@ def func_searh_dif_in_corte(df_equals):
     return list_corte_equal, list_corte_dif
 
 
-def func_create_df_pc(os_str, area_str, current_rev, progress):
+def func_create_df_pc(os_str, area_str, current_rev, progress,  new_generate=True):
     """
-    Função que constroi um dataframe para exportação Excel da revisão mais atual consolidada.
+    Função que constroi um dataframe para exportação Excel da revisão mais atual consolidada ou livre, se for após a
+    geração.
     Args:
         os_str ⇾ Código da ordem de serviço. (String)
         area_str ⇾ Código de qual área. (String)
@@ -790,7 +794,14 @@ def func_create_df_pc(os_str, area_str, current_rev, progress):
         df_pc_for_excel ⇾ Dataframe para exportação Excel.
     """
     os_id, area_id = search_id_area_os(os_str, area_str)
-    list_obj_pc_coil = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id, tb_plano_corte_rev_consolidado=current_rev, tb_plano_corte_status='CONSOLIDADO')
+    if not new_generate:
+        list_obj_pc_coil = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id,
+                                                             tb_plano_corte_rev_consolidado=current_rev,
+                                                             tb_plano_corte_status='CONSOLIDADO')
+    else:
+        list_obj_pc_coil = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id,
+                                                             tb_plano_corte_rev_consolidado=current_rev + 1, # Resolver essa questão. Current rev é a última consolidada e a livre é a current + 1.
+                                                             tb_plano_corte_status='LIVRE')
     # dict_coil = {}
     list_specs = []
     for i, obj_coil in enumerate(list_obj_pc_coil):
@@ -829,7 +840,7 @@ def func_create_df_pc(os_str, area_str, current_rev, progress):
 
 def func_df_to_excel_pc(df_pc, path_to_save, progress):
     """
-    Função que a partir de um dataframe do plano de corte de revisão atual, gera um excel no template padrão.
+    Função que a partir de um dataframe do plano de corte, gera um Excel no template padrão.
     """
     try:
         temp = create_path()
