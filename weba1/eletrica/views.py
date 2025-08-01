@@ -867,8 +867,8 @@ class UploadExcelCargas(View):
             osNum = request.POST['OSNUM']
             file_in_memory = request.FILES['Arquivo']
             direct_temp = upload(file_in_memory)
-            task = import_cargas(direct_temp, osNum, debug=True)
-            #task = import_cargas.delay(direct_temp, osNum)
+            # task = import_cargas(direct_temp, osNum, debug=True)
+            task = import_cargas.delay(direct_temp, osNum)
             save_task_user_id(task)
 
             return JsonResponse({'id': task.id})
