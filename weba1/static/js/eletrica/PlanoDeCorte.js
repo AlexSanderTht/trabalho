@@ -700,7 +700,7 @@ function SelecionaCabosPL(all_nomes){
     let html = '';
     for(let i = 0; i < all_nomes.length; i++){
         html += `<div class="cabo-card" data-id="${all_nomes[i]['id']}" onclick="FillPC(${all_nomes[i]['id']});selectCaboCard(this)" 
-                    style="font-size: 13px; display: flex; align-items: center; gap: 10px; justify-content: space-between;">
+                    style="font-size: 11px; display: flex; align-items: center; gap: 10px; justify-content: space-between;">
                     <b>${all_nomes[i]['coil']}</b>
                     <small class="text-muted" style="margin-left:10px;">
                     Comprimento: <span class="text-success">${all_nomes[i]['compri']}</span>
