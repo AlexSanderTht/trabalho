@@ -4939,7 +4939,7 @@ class PlanoDeCorteToExcel(View):
         # file = open(os.path.normpath(excel), 'rb')
         # response = HttpResponse(file.read(), content_type="application/zip")
         # response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(temp)
-        return JsonResponse({'task_id': task.id})
+        return JsonResponse({'task_id': task.id, 'status': True, 'mensage': 'OK'})
 
 class PlanoDeCorteRender(View):
 
@@ -4971,8 +4971,8 @@ class PlanoDeCorteRender(View):
         path_to_save = create_path()
         os_str = request.COOKIES['OS']
         area_str = request.COOKIES['Area']
-        task = gerar_plano_cortes.delay(os_str, area_str, path_to_save)
         # task = gerar_plano_cortes(os_str, area_str, path_to_save, debug=True)
+        task = gerar_plano_cortes.delay(os_str, area_str, path_to_save)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id, 'status': True, 'mensage': 'OK'})
 

@@ -33,56 +33,163 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
 /* ------------------------------------------------ ABA GERAÇÃO ----------------------------------------------------- */
-function GeneratePlanoDeCorte(){
-    debugger;
-    const csrf = document.getElementsByName("csrfmiddlewaretoken")
-    swal({icon: 'info', buttons:{confirm:{text: "Sim", value: "Sim", className: "swal-button swal-button--confirm bg-danger"}, cancel: "Não",}, content: {element: "span", attributes: {innerHTML: `Deseja gerar o plano de corte?` + '<br> Ao confirmar a <b>revisão 0</b> será <b>gerada</b>.',},},
+function GeneratePlanoDeCorte() {
+    const csrf = document.getElementsByName("csrfmiddlewaretoken");
+    swal({
+        icon: 'info',
+        buttons: {
+            confirm: {
+                text: "Sim",
+                value: "Sim",
+                className: "swal-button swal-button--confirm bg-danger"
+            },
+            cancel: "Não",
+        },
+        content: {
+            element: "span",
+            attributes: {
+                innerHTML: `Deseja gerar o plano de corte?<br> Ao confirmar a <b>revisão 0</b> será <b>gerada</b>.`,
+            },
+        },
     }).then((value) => {
-        debugger;
         if (value === 'Sim') {
-        $.ajax({
-            url: "/app/eletrica/a1pro/PlanoDeCorteRender/",
-            type: "POST",
-            headers:{'X-CSRFToken':csrf[0].value},
-            dataType: "json",
-            success: function (data) {
-                debugger;
-                InitProgressBarPc(data['task_id'])
-            }
-        })
+            $.ajax({
+                url: "/app/eletrica/a1pro/PlanoDeCorteRender/",
+                type: "POST",
+                headers: { 'X-CSRFToken': csrf[0].value },
+                dataType: "json",
+                success: function (data) {
+                    InitProgressBarPc(data['task_id'], null, 'gerar');
+                }
+            });
         }
-    })
+    });
 }
 
-function InitProgressBarPc(id_task){
-    var progressUrl = `/celery-progress/${id_task}/`
-    CeleryProgressBar.initProgressBar(progressUrl, {
-      progressBarId: 'progress-bar-list-cabos',  // Barra de progresso, pode ser removido caso não seja necessário
-      progressBarMessageId: 'progress-bar-message-list-cabos',
-      onSuccess: customSucess,
-      onProgress: customProgress,
-    })
 
-    function customSucess(progressBarElement, progressBarMessageElement, result){
-        progressBarMessageElement.innerHTML = 'Concluído!';
-        progressBarMessageElement.style.color = '#007bff'; // Azul quando concluído
+function DownloadPlanoDeCorte() {
+    const csrf = document.getElementsByName("csrfmiddlewaretoken");
+    swal({
+        icon: 'info',
+        buttons: {
+            confirm: {
+                text: "Sim",
+                value: "Sim",
+                className: "swal-button swal-button--confirm bg-danger"
+            },
+            cancel: "Não",
+        },
+        content: {
+            element: "span",
+            attributes: {
+                innerHTML: `Deseja baixar o plano de corte atualizado?`,
+            },
+        },
+    }).then((value) => {
+        if (value === 'Sim') {
+            $.ajax({
+                url: '/app/eletrica/a1pro/PlanoDeCorteToExcel/',
+                type: "POST",
+                headers: { 'X-CSRFToken': csrf[0].value },
+                dataType: "json",
+                success: function (data) {
+                    InitProgressBarPc(data['task_id'], function (id_task) {
+                        window.open(`/app/calc_cabos/a1calccabos/DownloadFileReturnImport/${id_task}/`, '_self');
+                    }, 'download');
+                },
+                error: function () {
+                    alert('Erro ao gerar o arquivo.');
+                }
+            });
+        }
+    });
+}
+
+function InitProgressBarPc(id_task, onSuccessCallback = null) {
+    const progressUrl = `/celery-progress/${id_task}/`;
+
+    CeleryProgressBar.initProgressBar(progressUrl, {
+        progressBarId: 'progress-bar-list-cabos',
+        progressBarMessageId: 'progress-bar-message-list-cabos',
+        onSuccess: function (progressBarElement, progressBarMessageElement, result) {
+            progressBarMessageElement.innerHTML = 'Concluído!';
+            progressBarMessageElement.style.color = '#007bff';
+
+            if (onSuccessCallback) {
+                onSuccessCallback(id_task);
+            }
+        },
+        onError: function (progressBarElement, progressBarMessageElement, excMessage) {
+            progressBarMessageElement.innerHTML = `
+                <div style="color: #dc4f63;">
+                    Houve um erro inesperado. Informe ao SEA o número da tarefa:<br>
+                    <strong>${id_task}</strong>
+                </div>
+            `;
+        },
+        onProgress: function (progressBarElement, progressBarMessageElement, progress) {
+            progressBarElement.style.width = `${progress.percent}%`;
+
+            progressBarMessageElement.innerHTML = `
+                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; width: 100%;">
+                    <div style="font-size: 0.9em; margin-bottom: 4px;">${progress.description || 'Processando...'}</div>
+                    <div style="font-size: 1.5em; font-weight: bold;">${progress.percent}%</div>
+                </div>
+            `;
+
+            progressBarMessageElement.style.color = '#007bff';
+            progressBarMessageElement.style.textAlign = 'center';
+            progressBarMessageElement.style.width = '100%';
+        }
+    });
+}
+
+function InitProgressBarPc(id_task, onSuccessCallback = null, context = 'gerar') {
+    const progressUrl = `/celery-progress/${id_task}/`;
+
+    const progressBarMessageId = `progress-bar-message-${context}`;
+    const progressBarMessageElement = document.getElementById(progressBarMessageId);
+
+    if (!progressBarMessageElement) {
+        console.warn(`Elemento de mensagem de progresso não encontrado: ${progressBarMessageId}`);
+        return;
     }
 
-    function customProgress(progressBarElement, progressBarMessageElement, progress) {
-    progressBarElement.style.width = `${progress.percent}%`;
+    CeleryProgressBar.initProgressBar(progressUrl, {
+        progressBarId: null, // não usamos progressBarElement diretamente neste layout
+        progressBarMessageId: progressBarMessageId,
 
-    progressBarMessageElement.innerHTML = `
-        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; width: 100%;">
-            <div style="font-size: 0.9em; margin-bottom: 4px;">${progress.description || 'Processando...'}</div>
-            <div style="font-size: 1.5em; font-weight: bold;">${progress.percent}%</div>
-        </div>
-    `;
+        onSuccess: function (_, progressBarMessageElement, result) {
+            progressBarMessageElement.innerHTML = 'Concluído!';
+            progressBarMessageElement.style.color = '#007bff';
 
-    progressBarMessageElement.style.color = '#007bff';
-    progressBarMessageElement.style.textAlign = 'center';
-    progressBarMessageElement.style.width = '100%';
+            if (onSuccessCallback) {
+                onSuccessCallback(id_task);
+            }
+        },
+        onError: function (_, progressBarMessageElement, excMessage) {
+            progressBarMessageElement.innerHTML = `
+                <div style="color: #dc4f63;">
+                    Houve um erro inesperado. Informe ao SEA o número da tarefa:<br>
+                    <strong>${id_task}</strong>
+                </div>
+            `;
+        },
+        onProgress: function (_, progressBarMessageElement, progress) {
+            progressBarMessageElement.innerHTML = `
+                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; width: 100%;">
+                    <div style="font-size: 0.9em; margin-bottom: 4px;">${progress.description || 'Processando...'}</div>
+                    <div style="font-size: 1.5em; font-weight: bold;">${progress.percent}%</div>
+                </div>
+            `;
+
+            progressBarMessageElement.style.color = '#007bff';
+            progressBarMessageElement.style.textAlign = 'center';
+            progressBarMessageElement.style.width = '100%';
+        }
+    });
 }
-}
+
 
 function ConsolidarPlanoDeCorte(){
     const csrf = document.getElementsByName("csrfmiddlewaretoken")
@@ -99,47 +206,6 @@ function ConsolidarPlanoDeCorte(){
         }
     })
 }
-
-function DownloadPlanoDeCorte() {
-    debugger;
-    const csrf = document.getElementsByName("csrfmiddlewaretoken");
-
-    swal({
-        icon: 'info',
-        buttons: {
-            confirm: {
-                text: "Sim",
-                value: "Sim",
-                className: "swal-button swal-button--confirm bg-danger"
-            },
-            cancel: "Não",
-        },
-        content: {
-            element: "span",
-            attributes: {
-                innerHTML: `Deseja Baixar o plano de corte atualizado?`,
-            },
-        },
-    }).then((value) => {
-        debugger;
-        if (value === 'Sim') {
-            $.ajax({
-                url: '/app/eletrica/a1pro/PlanoDeCorteToExcel/',
-                type: "POST",
-                headers: { 'X-CSRFToken': csrf[0].value },
-                dataType: "json",
-                success: function(data) {
-                    debugger;
-                    InitProgressBarDownloadPc(data['task_id']);
-                },
-                error: function(xhr, status, error) {
-                    alert('Erro ao gerar o arquivo.');
-                }
-            });
-        }
-    });
-}
-
 /* ------------------------------------------------------------------------------------------------------------------ */
 
 
@@ -843,39 +909,3 @@ function SendValuesToRegistration(action) {
 
 
 
-function InitProgressBarDownloadPc(id_task){
-    debugger;
-    var progressUrl = `/celery-progress/${id_task}/`
-    CeleryProgressBar.initProgressBar(progressUrl, {
-      progressBarId: 'progress-bar-list-cabos',  // Barra de progresso, pode ser removido caso não seja necessário
-      progressBarMessageId: 'progress-bar-message-list-cabos',
-      onSuccess: customSucess,
-      onError: customError,
-      onProgress: customProgress,
-    })
-
-    function customSucess(progressBarElement, progressBarMessageElement, result){
-        progressBarMessageElement.innerHTML = 'Concluído!';
-        progressBarMessageElement.style.color = '#007bff'; // Azul quando concluído
-        window.open('/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + id_task + '/', '_self')
-    }
-
-    function customError(progressBarElement, progressBarMessageElement, excMessage){
-        progressBarMessageElement.innerHTML = "Houve um erro inesperado. Entre em contato com o SEA e informe o número da tarefa: "
-        + progressUrl;
-        progressBarMessageElement.style.color = '#dc4f63'; // Vermelho em caso de erro
-    }
-
-    function customProgress(progressBarElement, progressBarMessageElement, progress){
-        // Ajusta o conteúdo de progresso dentro da div, alinhando verticalmente
-        progressBarMessageElement.innerHTML = `
-            <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; width: 100%;">
-                <span>PROGRESSO</span>
-                <span style="font-size: 1.5em;">${progress.percent}%</span>
-            </div>
-        `;
-        progressBarMessageElement.style.color = '#007bff'; // Azul para a numeração da porcentagem
-        progressBarMessageElement.style.textAlign = 'center'; // Centraliza o texto horizontalmente
-        progressBarMessageElement.style.width = '100%'; // Garante que a mensagem ocupe toda a largura da div
-    }
-}

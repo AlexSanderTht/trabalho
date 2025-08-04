@@ -25,31 +25,32 @@ from django.core.paginator import Paginator
 
 @shared_task(bind=True, name='eletrica.plano_de_cortes.gerar_plano_cortes')
 def gerar_plano_cortes(self, os_str, area_str, path_to_save,  debug=False):
+    try:
+        if not debug:
+            progress = ProgressRecorder(gerar_plano_cortes)
+            progress.set_progress(1, 4, 'Verificando requisitos de geração.')
+            sleep(3)
+        else:
+            progress = None
+        # error, dict_error = verificador_plano_cortes(os_str, area_str) Independente disso, queremos gerar o plano de corte.
+        # error = False
+        # if error:
+        #     return dict_error
+        # else:
+        maior_rev_consolidada = search_current_rev_pc(os_str, area_str)
+        if maior_rev_consolidada is None:
+            dict_plano_de_corte_rev0, info_record = func_create_plano_de_corte_rev0(os_str, area_str, progress)
+            func_update_pc_in_db_rev0(dict_plano_de_corte_rev0, area_str, os_str)
+        else:
+            new_rev_coils, info_record, dict_map_id_lig = func_create_plano_de_corte_rev_plus(os_str, area_str, maior_rev_consolidada, progress)
+            func_update_pc_in_db_rev_plus(new_rev_coils, os_str, area_str, maior_rev_consolidada, dict_map_id_lig, progress)
+        func_create_txt_info_record(info_record)
 
-    if not debug:
-        progress = ProgressRecorder(gerar_plano_cortes)
-        progress.set_progress(1, 4, 'Verificando requisitos de geração...')
-        sleep(3)
-    else:
-        progress = None
-    # error, dict_error = verificador_plano_cortes(os_str, area_str) Independente disso, queremos gerar o plano de corte.
-    # error = False
-    # if error:
-    #     return dict_error
-    # else:
-    maior_rev_consolidada = search_current_rev_pc(os_str, area_str)
-    if maior_rev_consolidada is None:
-        dict_plano_de_corte_rev0, info_record = func_create_plano_de_corte_rev0(os_str, area_str, progress)
-        func_update_pc_in_db_rev0(dict_plano_de_corte_rev0, area_str, os_str)
-    else:
-        new_rev_coils, info_record, dict_map_id_lig = func_create_plano_de_corte_rev_plus(os_str, area_str, maior_rev_consolidada, progress)
-        func_update_pc_in_db_rev_plus(new_rev_coils, os_str, area_str, maior_rev_consolidada, dict_map_id_lig, progress)
-    func_create_txt_info_record(info_record)
-
-    df_pc_livres = func_create_df_pc(os_str, area_str, maior_rev_consolidada, progress)
-    zip_tmp_path = func_df_to_excel_pc(df_pc_livres, path_to_save, progress)
-    return zip_tmp_path
-
+        df_pc_livres = func_create_df_pc(os_str, area_str, maior_rev_consolidada, progress)
+        zip_tmp_path = func_df_to_excel_pc(df_pc_livres, path_to_save, progress)
+        return zip_tmp_path
+    except Exception as e:
+        print(e)
 @shared_task(bind=True, name='eletrica.plano_de_cortes.gerar_plano_de_corte_to_excel')
 def gerar_plano_de_corte_to_excel(self, os_str, area_str, current_rev, path_to_save, debug=False):
 
@@ -636,27 +637,25 @@ def func_create_bobinas_rev_plus(dict_df_rev_current, dict_df_rev_new_verify, di
         dict_coil_new_rev ⇾ Dicionário com as novas bobinas. (Dict)
     """
     # dict_map_bob_tag = func_map_df_current(dict_df_rev_current)
-    try:
-        dict_coils = {}
-        for i, spec_key_new in enumerate(dict_df_rev_new_verify):
-            if progress is not None:
-                progress = ProgressRecorder(gerar_plano_cortes)
-                progress.set_progress(i, len(dict_df_rev_new_verify), f'Gerando specs de bobinas. ({i}/{len(dict_df_rev_new_verify)})...')
-                sleep(0.1)
-            if spec_key_new in dict_df_rev_current:
-                df_equals, df_new_includes = func_compare_current_with_new(dict_df_rev_current[spec_key_new], dict_df_rev_new_verify[spec_key_new])
-                folga_change_bool, folga = func_verify_change_in_folga(df_new_includes, df_equals, dict_map_id_lig, os_str, area_str, spec_key_new)
-                list_corte_equals, list_corte_diff = func_searh_dif_in_corte(df_equals)
-                dict_coils = create_dict_coils_part1(spec_key_new, df_equals, list_corte_equals, folga, folga_change_bool, dict_coils)
-                dict_coils = func_taper_coils(dict_coils, folga)
-                dict_coils = create_dict_coils_part2(spec_key_new, df_equals, list_corte_diff, folga, dict_coils)
-                dict_coils = create_dict_coils_part3(df_new_includes, folga, dict_df_rev_current[spec_key_new].iloc[index_pc_espec].ID_CABO, dict_coils, dict_df_rev_new_verify)
-            else:
-                dict_coils = func_insert_new_spec(spec_key_new, dict_df_rev_new_verify, dict_coils, os_str, area_str, dict_map_id_lig)
-        dict_coils = func_clear_dict_coil(dict_coils)
-        return dict_coils
-    except Exception as e:
-        print(e)
+    dict_coils = {}
+    for i, spec_key_new in enumerate(dict_df_rev_new_verify):
+        if progress is not None:
+            progress = ProgressRecorder(gerar_plano_cortes)
+            progress.set_progress(i, len(dict_df_rev_new_verify), f'Gerando specs de bobinas. ({i}/{len(dict_df_rev_new_verify)}).')
+            sleep(0.05)
+        if spec_key_new in dict_df_rev_current:
+            df_equals, df_new_includes = func_compare_current_with_new(dict_df_rev_current[spec_key_new], dict_df_rev_new_verify[spec_key_new])
+            folga_change_bool, folga = func_verify_change_in_folga(df_new_includes, df_equals, dict_map_id_lig, os_str, area_str, spec_key_new)
+            list_corte_equals, list_corte_diff = func_searh_dif_in_corte(df_equals)
+            dict_coils = create_dict_coils_part1(spec_key_new, df_equals, list_corte_equals, folga, folga_change_bool, dict_coils)
+            dict_coils = func_taper_coils(dict_coils, folga)
+            dict_coils = create_dict_coils_part2(spec_key_new, df_equals, list_corte_diff, folga, dict_coils)
+            dict_coils = create_dict_coils_part3(df_new_includes, folga, dict_df_rev_current[spec_key_new].iloc[index_pc_espec].ID_CABO, dict_coils, dict_df_rev_new_verify)
+        else:
+            dict_coils = func_insert_new_spec(spec_key_new, dict_df_rev_new_verify, dict_coils, os_str, area_str, dict_map_id_lig)
+    dict_coils = func_clear_dict_coil(dict_coils)
+    return dict_coils
+
 
 def func_verify_existence_in_fab(os_str, dict_df_rev_new):
     """
@@ -806,7 +805,7 @@ def func_create_df_pc(os_str, area_str, current_rev, progress,  new_generate=Tru
     list_specs = []
     for i, obj_coil in enumerate(list_obj_pc_coil):
         if progress is not None:
-            progress.set_progress(i, len(list_obj_pc_coil), f'Preparando para exportação. ({i}/{len(list_obj_pc_coil)})...')
+            progress.set_progress(i, len(list_obj_pc_coil), f'Preparando para exportação. ({i if i < len(list_obj_pc_coil) else len(list_obj_pc_coil)}/{len(list_obj_pc_coil)})...')
             sleep(0.1)
 
         coil_name = obj_coil.tb_plano_corte_bobina_name
@@ -874,8 +873,7 @@ def func_df_to_excel_pc(df_pc, path_to_save, progress):
         for row_idx, row in enumerate(df_pc.itertuples(index=False), start=start_row + 1):
 
             if progress is not None:
-                progress.set_progress(row_idx, len(df_pc), f'Gerando Excel. ({row_idx}/{len(df_pc)})')
-                sleep(0.1)
+                progress.set_progress(row_idx, len(df_pc), f'Gerando Excel. ({row_idx}/{len(df_pc) + 10})')
 
             is_alert = row[-1]
 
@@ -1354,13 +1352,13 @@ def func_update_pc_in_db_rev_plus(new_rev_coils, os_str, area_str, maior_rev_con
         maior_rev_consolidada ⇾ Valor da maior revisão consolidada. (Int)
         dict_map_id_lig ⇾ Dicionário com as ligações mapeadas por tag. (Com os devidos filtros)
     """
-    time_for_progress = 0.01
-    count = 1
+    time_for_progress = 0.001
+    count = 0
     func_delete_livre(area_str, os_str)
     obj_os, obj_area = search_obj_id_area_obj_os(os_str, area_str)
     for name_coil, info_coil in new_rev_coils.items():
         if progress is not None:
-            progress.set_progress(count, len(new_rev_coils), f'Salvando no banco. ({name_coil})')
+            progress.set_progress(count, len(new_rev_coils), f'Salvando no banco. ({count}/{len(new_rev_coils)})')
             count += 1
             sleep(time_for_progress)
         dict_obj_coil = func_create_dict_coil_for_register(info_coil[STRING_SPEC_COIL])
