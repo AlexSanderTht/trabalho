@@ -4927,18 +4927,19 @@ class PlanoDeCorteConsolidarLivres(View):
 
 class PlanoDeCorteToExcel(View):
 
-    def get(self, request):
-        temp = create_path()
+    def post(self, request):
+        path_to_save = create_path()
         area_str = request.COOKIES['Area']
         os_str = request.COOKIES['OS']
         current_rev = search_current_rev_pc(os_str, area_str)
-        # gerar_plano_de_corte_to_excel.delay(os_str, area_str, current_rev)
-        excel = gerar_plano_de_corte_to_excel(os_str, area_str, current_rev, debug=True)
-        print(excel)
-        file = open(os.path.normpath(excel), 'rb')
-        response = HttpResponse(file.read(), content_type="application/zip")
-        response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(temp)
-        return response
+        task = gerar_plano_de_corte_to_excel.delay(os_str, area_str, current_rev, path_to_save)
+        # task = gerar_plano_de_corte_to_excel(os_str, area_str, current_rev, path_to_save, debug=True)
+        save_task_user_id(task)
+        # excel = gerar_plano_de_corte_to_excel(os_str, area_str, current_rev, path_to_save, debug=True)
+        # file = open(os.path.normpath(excel), 'rb')
+        # response = HttpResponse(file.read(), content_type="application/zip")
+        # response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(temp)
+        return JsonResponse({'task_id': task.id, 'status': True, 'mensage': 'OK'})
 
 class PlanoDeCorteRender(View):
 
@@ -4967,12 +4968,12 @@ class PlanoDeCorteRender(View):
                                                        'rev_consolidado' : rev_const})
         # return render(request, template_name, context)
     def post(self, request):
+        path_to_save = create_path()
         os_str = request.COOKIES['OS']
         area_str = request.COOKIES['Area']
-        #  task = gerar_plano_cortes.delay(os_str, area_str, debug=True)
-        task = gerar_plano_cortes(os_str, area_str, debug=True)
+        # task = gerar_plano_cortes(os_str, area_str, path_to_save, debug=True)
+        task = gerar_plano_cortes.delay(os_str, area_str, path_to_save)
         save_task_user_id(task)
-        print(task)
         return JsonResponse({'task_id': task.id, 'status': True, 'mensage': 'OK'})
 
 
@@ -6226,22 +6227,6 @@ class ExportTxtIdEquip(View):
         # create_txt_from_dict(dict_id_equip, path_to_copy, '\\lista_id_equipamentos')
         save_task_user_id(task)
         return JsonResponse({'id': task.id})
-
-
-class Exibir_PC(View):
-    def get(self, request):
-        temp = create_path()
-
-        area_str = request.COOKIES['Area']
-        os_str = request.COOKIES['OS']
-        current_rev = search_current_rev_pc(os_str, area_str)
-        excel = func_create_df_pc(os_str, area_str, current_rev)
-        
-        
-        return JsonResponse({'data': excel.to_dict(orient='records')})
-    
-
-
 
 
 class DatasPlanoDC(View):

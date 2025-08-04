@@ -24,40 +24,45 @@ from django.core.paginator import Paginator
 
 
 @shared_task(bind=True, name='eletrica.plano_de_cortes.gerar_plano_cortes')
-def gerar_plano_cortes(self, os_str, area_str, debug=False):
+def gerar_plano_cortes(self, os_str, area_str, path_to_save,  debug=False):
+    try:
+        if not debug:
+            progress = ProgressRecorder(gerar_plano_cortes)
+            progress.set_progress(1, 4, 'Verificando requisitos de geração.')
+            sleep(3)
+        else:
+            progress = None
+        # error, dict_error = verificador_plano_cortes(os_str, area_str) Independente disso, queremos gerar o plano de corte.
+        # error = False
+        # if error:
+        #     return dict_error
+        # else:
+        maior_rev_consolidada = search_current_rev_pc(os_str, area_str)
+        if maior_rev_consolidada is None:
+            dict_plano_de_corte_rev0, info_record = func_create_plano_de_corte_rev0(os_str, area_str, progress)
+            func_update_pc_in_db_rev0(dict_plano_de_corte_rev0, area_str, os_str)
+        else:
+            new_rev_coils, info_record, dict_map_id_lig = func_create_plano_de_corte_rev_plus(os_str, area_str, maior_rev_consolidada, progress)
+            func_update_pc_in_db_rev_plus(new_rev_coils, os_str, area_str, maior_rev_consolidada, dict_map_id_lig, progress)
+        func_create_txt_info_record(info_record)
 
-    if not debug:
-        progress = ProgressRecorder(gerar_plano_cortes)
-        progress.set_progress(1, 5, 'Verificando requisitos de geração...')
-        sleep(1)
-
-    # error, dict_error = verificador_plano_cortes(os_str, area_str) Independente disso, queremos gerar o plano de corte.
-    # error = False
-    # if error:
-    #     return dict_error
-    # else:
-    maior_rev_consolidada = search_current_rev_pc(os_str, area_str)
-    if maior_rev_consolidada is None:
-        dict_plano_de_corte_rev0, info_record = func_create_plano_de_corte_rev0(os_str, area_str)
-        func_update_pc_in_db_rev0(dict_plano_de_corte_rev0, area_str, os_str)
-    else:
-        new_rev_coils, info_record, dict_map_id_lig = func_create_plano_de_corte_rev_plus(os_str, area_str, maior_rev_consolidada)
-        func_update_pc_in_db_rev_plus(new_rev_coils, os_str, area_str, maior_rev_consolidada, dict_map_id_lig)
-    func_create_txt_info_record(info_record)
-    return ''
-
+        df_pc_livres = func_create_df_pc(os_str, area_str, maior_rev_consolidada, progress)
+        zip_tmp_path = func_df_to_excel_pc(df_pc_livres, path_to_save, progress)
+        return zip_tmp_path
+    except Exception as e:
+        print(e)
 @shared_task(bind=True, name='eletrica.plano_de_cortes.gerar_plano_de_corte_to_excel')
-def gerar_plano_de_corte_to_excel(self, os_str, area_str, current_rev,  debug=True):
+def gerar_plano_de_corte_to_excel(self, os_str, area_str, current_rev, path_to_save, debug=False):
 
     if not debug:
         progress = ProgressRecorder(gerar_plano_cortes)
-        progress.set_progress(1, 5, 'Verificando requisitos de geração...')
-        sleep(1)
+    else:
+        progress = None
 
-    df_pc_consolidado = func_create_df_pc(os_str, area_str, current_rev)
-    df = func_df_to_excel_pc(df_pc_consolidado)
-    print(df)
-    return df
+    df_pc_consolidado = func_create_df_pc(os_str, area_str, current_rev, progress, False)
+    zip_tmp_path = func_df_to_excel_pc(df_pc_consolidado, path_to_save, progress)
+
+    return zip_tmp_path
 
 
 def get_colors_cables_a1mat(code):
@@ -163,7 +168,7 @@ def func_consolida_livres(request_consolida_bob_cabos):
         bob_livre.save()
 
 
-def func_create_plano_de_corte_rev0(os_str, area_str):
+def func_create_plano_de_corte_rev0(os_str, area_str, progress):
     """
     Função que cria a revisão zero das bobinas.
     Args:
@@ -173,13 +178,24 @@ def func_create_plano_de_corte_rev0(os_str, area_str):
         dict_plano_de_corte ⇾ Dicionário com todas as informações do plano de corte.
         info_record ⇾ Informações de problemas.
     """
+    time_for_progress = 1
+    info_for_progress = 'Pre-geração em andamento.'
+    if progress is not None:
+        progress.set_progress(2, 4, info_for_progress)
+        sleep(time_for_progress)
     list_equip_sub_area = search_tags_equip_in_area(os_str, area_str)
     dict_equip_id = searh_id_equip(list_equip_sub_area, os_str)
     dict_equip_cabos_specs, dict_routes = func_searh_espec_cabos_equips_and_routes(dict_equip_id, os_str, area_str)
+    if progress is not None:
+        progress.set_progress(3, 4, info_for_progress)
+        sleep(time_for_progress)
     list_df_cabos_specs, map_id_lig_tag = func_create_df_group_specs(dict_equip_cabos_specs)
     list_fab = func_search_fabricantes_bobinas_os(os_str)
     dict_bobinas_fab = func_search_bobinas_espec(list_fab)
-    dict_plano_de_corte, info_record = func_create_bobinas_rev0(list_df_cabos_specs, dict_bobinas_fab, dict_routes, area_str, os_str, map_id_lig_tag)
+    if progress is not None:
+        progress.set_progress(4, 4, info_for_progress)
+        sleep(time_for_progress)
+    dict_plano_de_corte, info_record = func_create_bobinas_rev0(list_df_cabos_specs, dict_bobinas_fab, dict_routes, area_str, os_str, map_id_lig_tag, progress)
     return dict_plano_de_corte, info_record
 
 
@@ -296,7 +312,7 @@ def func_search_bobinas_espec(list_fab, new_rev=False):
     return dict_all_bobinas
 
 
-def func_create_bobinas_rev0(list_df_cabos_specs, dict_bobinas_fab, dict_route, area_str, os_str, map_id_lig_tag):
+def func_create_bobinas_rev0(list_df_cabos_specs, dict_bobinas_fab, dict_route, area_str, os_str, map_id_lig_tag, progress):
     """
     Função que cria o plano de corte.
     Args:
@@ -312,6 +328,12 @@ def func_create_bobinas_rev0(list_df_cabos_specs, dict_bobinas_fab, dict_route, 
     info_record = []
     dict_all_plano_de_corte = {}
     for df_cabos_specs in list_df_cabos_specs:
+
+        if progress is not None:
+            progress = ProgressRecorder(gerar_plano_cortes)
+            progress.set_progress(i, len(list_df_cabos_specs), f'Gerando specs de bobinas. ({i}/{len(list_df_cabos_specs)})...')
+            sleep(0.1)
+
         bob_prop = tuple(df_cabos_specs.loc[df_cabos_specs.index[index_pc_espec], [STRING_PC_ISOLACAO, STRING_PC_CLASSE_ISOLACAO, STRING_PC_SECAO, STRING_PC_FORMACAO, STRING_PC_TIPO_FORMACAO, STRING_PC_MATERIAL]])
         bob_choose = dict_bobinas_fab.get(bob_prop, info_erro_miss_bob)
 
@@ -465,7 +487,7 @@ def func_update_pc_in_db_rev0(dict_bobinas, area_str, os_str):
                                 ).save()
 
 
-def func_create_plano_de_corte_rev_plus(os_str, area_str, maior_rev_consolidada):
+def func_create_plano_de_corte_rev_plus(os_str, area_str, maior_rev_consolidada, progress):
     """
     Função que gera as bobinas em função de mudanças que ocorrem de uma revisão para outra.
     Args:
@@ -476,12 +498,23 @@ def func_create_plano_de_corte_rev_plus(os_str, area_str, maior_rev_consolidada)
         dict_new_rev_coils ⇾ Dicionário com as bobinas da revisão plus. (Dict)
         dict_spec_not_found ⇾ Dicionário com erros gerais.
     """
+    time_for_progress = 1
+    info_for_progress = 'Pre-geração em andamento.'
+    if progress is not None:
+        progress.set_progress(2, 4, info_for_progress)
+        sleep(time_for_progress)
     id_os, id_area = search_id_area_os(os_str, area_str)
     dict_df_rev_current = func_create_df_group_specs_rev_current(id_area, maior_rev_consolidada)
     dict_df_rev_new, dict_map_id_lig, dict_equip_cabos_specs = func_create_df_group_specs_new_rev(os_str, area_str)
+    if progress is not None:
+        progress.set_progress(2, 4, info_for_progress)
+        sleep(time_for_progress)
     dict_df_rev_new_verify, dict_spec_not_found = func_verify_existence_in_fab(os_str, dict_df_rev_new)
     info_record = func_adjust_info_record(dict_spec_not_found, dict_equip_cabos_specs)
-    dict_new_rev_coils = func_create_bobinas_rev_plus(dict_df_rev_current, dict_df_rev_new_verify, dict_map_id_lig, os_str, area_str)
+    if progress is not None:
+        progress.set_progress(3, 4, info_for_progress)
+        sleep(time_for_progress)
+    dict_new_rev_coils = func_create_bobinas_rev_plus(dict_df_rev_current, dict_df_rev_new_verify, dict_map_id_lig, os_str, area_str, progress)
     return dict_new_rev_coils, info_record, dict_map_id_lig
 
 
@@ -592,7 +625,7 @@ def func_adjustment_for_compare(list_df_cabos_specs, dict_routes):
     return dict_df_adjustment_all
 
 
-def func_create_bobinas_rev_plus(dict_df_rev_current, dict_df_rev_new_verify, dict_map_id_lig, os_str, area_str):
+def func_create_bobinas_rev_plus(dict_df_rev_current, dict_df_rev_new_verify, dict_map_id_lig, os_str, area_str, progress):
     """
     Função que cria um dicionário com todas as bobinas da nova revisão.
     Args:
@@ -604,24 +637,25 @@ def func_create_bobinas_rev_plus(dict_df_rev_current, dict_df_rev_new_verify, di
         dict_coil_new_rev ⇾ Dicionário com as novas bobinas. (Dict)
     """
     # dict_map_bob_tag = func_map_df_current(dict_df_rev_current)
-    try:
-        dict_coils = {}
-        for spec_key_new in dict_df_rev_new_verify:
-            if spec_key_new in dict_df_rev_current:
-                df_equals, df_new_includes = func_compare_current_with_new(dict_df_rev_current[spec_key_new], dict_df_rev_new_verify[spec_key_new])
-                # Em caso que todos os cabos mudam, não consigo rastrear a AREA pelo cabo, pois o df está vazio.
-                folga_change_bool, folga = func_verify_change_in_folga(df_new_includes, df_equals, dict_map_id_lig, os_str, area_str, spec_key_new)
-                list_corte_equals, list_corte_diff = func_searh_dif_in_corte(df_equals)
-                dict_coils = create_dict_coils_part1(df_equals, list_corte_equals, folga, folga_change_bool, dict_coils)
-                dict_coils = func_taper_coils(dict_coils, folga)
-                dict_coils = create_dict_coils_part2(df_equals, list_corte_diff, folga, dict_coils)
-                dict_coils = create_dict_coils_part3(df_new_includes, folga, dict_df_rev_current[spec_key_new].iloc[index_pc_espec].ID_CABO, dict_coils, dict_df_rev_new_verify)
-            else:
-                dict_coils = func_insert_new_spec(spec_key_new, dict_df_rev_new_verify, dict_coils, os_str, area_str, dict_map_id_lig)
-        dict_coils = func_clear_dict_coil(dict_coils)
-        return dict_coils
-    except Exception as e:
-        print(e)
+    dict_coils = {}
+    for i, spec_key_new in enumerate(dict_df_rev_new_verify):
+        if progress is not None:
+            progress = ProgressRecorder(gerar_plano_cortes)
+            progress.set_progress(i, len(dict_df_rev_new_verify), f'Gerando specs de bobinas. ({i}/{len(dict_df_rev_new_verify)}).')
+            sleep(0.05)
+        if spec_key_new in dict_df_rev_current:
+            df_equals, df_new_includes = func_compare_current_with_new(dict_df_rev_current[spec_key_new], dict_df_rev_new_verify[spec_key_new])
+            folga_change_bool, folga = func_verify_change_in_folga(df_new_includes, df_equals, dict_map_id_lig, os_str, area_str, spec_key_new)
+            list_corte_equals, list_corte_diff = func_searh_dif_in_corte(df_equals)
+            dict_coils = create_dict_coils_part1(spec_key_new, df_equals, list_corte_equals, folga, folga_change_bool, dict_coils)
+            dict_coils = func_taper_coils(dict_coils, folga)
+            dict_coils = create_dict_coils_part2(spec_key_new, df_equals, list_corte_diff, folga, dict_coils)
+            dict_coils = create_dict_coils_part3(df_new_includes, folga, dict_df_rev_current[spec_key_new].iloc[index_pc_espec].ID_CABO, dict_coils, dict_df_rev_new_verify)
+        else:
+            dict_coils = func_insert_new_spec(spec_key_new, dict_df_rev_new_verify, dict_coils, os_str, area_str, dict_map_id_lig)
+    dict_coils = func_clear_dict_coil(dict_coils)
+    return dict_coils
+
 
 def func_verify_existence_in_fab(os_str, dict_df_rev_new):
     """
@@ -747,21 +781,33 @@ def func_searh_dif_in_corte(df_equals):
     return list_corte_equal, list_corte_dif
 
 
-def func_create_df_pc(os_str, area_str, current_rev):
+def func_create_df_pc(os_str, area_str, current_rev, progress,  new_generate=True):
     """
-    Função que constroi um dataframe para exportação Excel da revisão mais atual consolidada.
+    Função que constroi um dataframe para exportação Excel da revisão mais atual consolidada ou livre, se for após a
+    geração.
     Args:
         os_str ⇾ Código da ordem de serviço. (String)
         area_str ⇾ Código de qual área. (String)
         current_rev ⇾ Inteiro da revisão maior consolidada. (Int)
     Returns:
-        df_pc_for_excel ⇾ Dataframe para exportação excel.
+        df_pc_for_excel ⇾ Dataframe para exportação Excel.
     """
     os_id, area_id = search_id_area_os(os_str, area_str)
-    list_obj_pc_coil = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id, tb_plano_corte_rev_consolidado=current_rev, tb_plano_corte_status='CONSOLIDADO')
+    if not new_generate:
+        list_obj_pc_coil = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id,
+                                                             tb_plano_corte_rev_consolidado=current_rev,
+                                                             tb_plano_corte_status='CONSOLIDADO')
+    else:
+        list_obj_pc_coil = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id,
+                                                             tb_plano_corte_rev_consolidado=current_rev + 1, # Resolver essa questão. Current rev é a última consolidada e a livre é a current + 1.
+                                                             tb_plano_corte_status='LIVRE')
     # dict_coil = {}
     list_specs = []
-    for obj_coil in list_obj_pc_coil:
+    for i, obj_coil in enumerate(list_obj_pc_coil):
+        if progress is not None:
+            progress.set_progress(i, len(list_obj_pc_coil), f'Preparando para exportação. ({i if i < len(list_obj_pc_coil) else len(list_obj_pc_coil)}/{len(list_obj_pc_coil)})...')
+            sleep(0.1)
+
         coil_name = obj_coil.tb_plano_corte_bobina_name
         list_obj_pc_cabos = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=obj_coil)
         list_specs += [[coil_name, '', '', '', '', '', '', '', '', '', '', '', True]]
@@ -791,71 +837,78 @@ def func_create_df_pc(os_str, area_str, current_rev):
     return df_pc_for_excel
 
 
-def func_df_to_excel_pc(df_pc):
+def func_df_to_excel_pc(df_pc, path_to_save, progress):
     """
-    Função que a partir de um dataframe do plano de corte de revisão atual, gera um excel no template padrão.
+    Função que a partir de um dataframe do plano de corte, gera um Excel no template padrão.
     """
-    temp = create_path()
+    try:
+        temp = create_path()
 
-    # Caminho do template excel
-    pasta_atual = r"C:\A1Fer\htdocs\a1ferramentas\templates\eletrica\template_plano_de_corte.xlsx"
+        # Caminho do template excel
+        pasta_atual = r"C:\A1Fer\htdocs\a1ferramentas\templates\eletrica\template_plano_de_corte.xlsx"
 
-    # Copia o arquivo template para a nova pasta
-    excel_new_file = os.path.join(temp, f'plano_de_corte_{os.path.basename(temp)}.xlsx')
-    shutil.copy(pasta_atual, excel_new_file)
-    borda_preta = Border(
-    left=Side(border_style='thin', color='000000'),
-    right=Side(border_style='thin', color='000000'),
-    top=Side(border_style='thin', color='000000'),
-    bottom=Side(border_style='thin', color='000000'))
+        # Copia o arquivo template para a nova pasta
+        excel_new_file = os.path.join(path_to_save, f'plano_de_corte_{os.path.basename(path_to_save)}.xlsx')
+        shutil.copy(pasta_atual, excel_new_file)
+        borda_preta = Border(
+        left=Side(border_style='thin', color='000000'),
+        right=Side(border_style='thin', color='000000'),
+        top=Side(border_style='thin', color='000000'),
+        bottom=Side(border_style='thin', color='000000'))
 
-    borda_pretaColunas = Border(
-    left=Side(border_style='thin', color='000000'),
-    right=Side(border_style='thin', color='000000'),
-    top=Side(border_style='thin', color='000000'),)
+        borda_pretaColunas = Border(
+        left=Side(border_style='thin', color='000000'),
+        right=Side(border_style='thin', color='000000'),
+        top=Side(border_style='thin', color='000000'),)
 
 
-    wb = openpyxl.load_workbook(excel_new_file)
-    ws = wb.active
-    ws.sheet_view.showGridLines = False
-    start_row = 12
-    start_col = 2
-    final_col = 13
-    highlight_fill = PatternFill(start_color="FFFF00", end_color="FFFF00", fill_type="solid")
+        wb = openpyxl.load_workbook(excel_new_file)
+        ws = wb.active
+        ws.sheet_view.showGridLines = False
+        start_row = 12
+        start_col = 2
+        final_col = 13
+        highlight_fill = PatternFill(start_color="FFFF00", end_color="FFFF00", fill_type="solid")
 
-    for row_idx, row in enumerate(df_pc.itertuples(index=False), start=start_row + 1):
-        is_alert = row[-1] 
-       
-        for col_idx, value in enumerate(row, start=start_col):
-            cell = ws.cell(row=row_idx, column=col_idx, value=value)
+        for row_idx, row in enumerate(df_pc.itertuples(index=False), start=start_row + 1):
 
-            if is_alert:
-                cell.border = borda_pretaColunas
-                cell.border = Border(left=Side(border_style=None), right=Side(border_style=None), top=Side(border_style='thin', color='000000'), bottom=Side(border_style=None))
-                if col_idx != start_col:
+            if progress is not None:
+                progress.set_progress(row_idx, len(df_pc), f'Gerando Excel. ({row_idx}/{len(df_pc) + 10})')
+
+            is_alert = row[-1]
+
+            for col_idx, value in enumerate(row, start=start_col):
+                cell = ws.cell(row=row_idx, column=col_idx, value=value)
+
+                if is_alert:
+                    cell.border = borda_pretaColunas
                     cell.border = Border(left=Side(border_style=None), right=Side(border_style=None), top=Side(border_style='thin', color='000000'), bottom=Side(border_style=None))
-                    ws.cell(row=row_idx, column=final_col).border = Border(left=Side(border_style=None), right=Side(border_style='thin', color='000000'), top=Side(border_style='thin', color='000000'), bottom=Side(border_style=None))
-                else:
-                    cell.border = Border(left=Side(border_style='thin', color='000000'), right=Side(border_style=None), top=Side(border_style='thin', color='000000'), bottom=Side(border_style=None))
-                
-                cell.fill = highlight_fill
-                cell.font = Font(name='Tahoma', size=9, bold=True)
-                cell.alignment = Alignment(horizontal='center', vertical='center')
-                ws.cell(row=row_idx -1 , column=col_idx).border = Border(left=Side(border_style=None), right=Side(border_style=None),
-                        top=Side(border_style=None), bottom=Side(border_style=None))
+                    if col_idx != start_col:
+                        cell.border = Border(left=Side(border_style=None), right=Side(border_style=None), top=Side(border_style='thin', color='000000'), bottom=Side(border_style=None))
+                        ws.cell(row=row_idx, column=final_col).border = Border(left=Side(border_style=None), right=Side(border_style='thin', color='000000'), top=Side(border_style='thin', color='000000'), bottom=Side(border_style=None))
+                    else:
+                        cell.border = Border(left=Side(border_style='thin', color='000000'), right=Side(border_style=None), top=Side(border_style='thin', color='000000'), bottom=Side(border_style=None))
 
-            if not is_alert:
-                cell.border = borda_preta
-                cell.font = Font(name='Tahoma', size=9, bold=False)
-                cell.alignment = Alignment(horizontal='center', vertical='center')
+                    cell.fill = highlight_fill
+                    cell.font = Font(name='Tahoma', size=9, bold=True)
+                    cell.alignment = Alignment(horizontal='center', vertical='center')
+                    ws.cell(row=row_idx -1 , column=col_idx).border = Border(left=Side(border_style=None), right=Side(border_style=None),
+                            top=Side(border_style=None), bottom=Side(border_style=None))
 
-    ws.delete_cols(14)
-    wb.save(excel_new_file)
-    sleep(5)
-    df_ws = os.path.join(excel_new_file)
-    return df_ws
+                if not is_alert:
+                    cell.border = borda_preta
+                    cell.font = Font(name='Tahoma', size=9, bold=False)
+                    cell.alignment = Alignment(horizontal='center', vertical='center')
 
-
+        ws.delete_cols(14)
+        wb.save(excel_new_file)
+        sleep(5)
+        zip_tmp_path = zip_path(path_to_save)
+        # df_ws = os.path.join(excel_new_file)
+        # return df_ws
+        return zip_tmp_path
+    except Exception as e:
+        print(e)
 def func_adjust_object_tag(circuit_tag, os_str, area_str):
     """
     Função que pega o objeto correto para filtrar na tabela tb_lista_cabos_tags.
@@ -895,7 +948,7 @@ def func_search_obj_spec_coil_from_id_pc(id_cabo_pc):
     return specs_obj_coil
 
 
-def create_dict_coils_part1(df_equals, list_corte_equal, folga, folga_change_bool, dict_coils):
+def create_dict_coils_part1(spec_key_new, df_equals, list_corte_equal, folga, folga_change_bool, dict_coils):
     """
     Primeira etapa da criação de bobinas rev plus.
 
@@ -911,9 +964,14 @@ def create_dict_coils_part1(df_equals, list_corte_equal, folga, folga_change_boo
         dict_coil_p1 ⇾ Dicionário com a nova relação de bobinas. (Dict)
     Obs:
         Se nao mudou a folga, basta repetir as bobinas com os seus respetivos circuitos, e depois disso, tentar inserir o
-        novo em algum já existente. Se não couber, criar uma bobina na sequência.
+        novo em algum já existente. Se não couber, criar uma bobina na sequência numérica.
     """
-    specs_obj_coil = func_search_obj_spec_coil_from_id_pc(df_equals.iloc[index_pc_espec].ID_CABO)
+    if len(df_equals) > 0:
+        specs_obj_coil = func_search_obj_spec_coil_from_id_pc(df_equals.iloc[index_pc_espec].ID_CABO)
+    else:
+        id_coil_fab = func_search_id_coil(spec_key_new)
+        specs_obj_coil = func_create_dict_spec_from_id_coil(id_coil_fab)
+
     dict_coil_p1 = dict_coils
     if folga_change_bool:
         dict_coil_p1 = func_recalculate_coil_folga(df_equals, list_corte_equal, folga, specs_obj_coil)
@@ -1025,7 +1083,7 @@ def func_create_new_cod_coil(id_cabo, dict_coil):
     return f'{obj_area.tb_area_nome}-{maior_code_int + 1:04d}'
 
 
-def create_dict_coils_part2(df_equals, list_corte_dif, folga_int, dict_coil):
+def create_dict_coils_part2(spec_key_new, df_equals, list_corte_dif, folga_int, dict_coil):
     """
     Segunda etapa da criação de bobinas rev plus.
 
@@ -1035,8 +1093,13 @@ def create_dict_coils_part2(df_equals, list_corte_dif, folga_int, dict_coil):
         Para o caso em que o novo corte e folga aumentaram tanto o comprimento do cabo, vai dar erro. É necessário tratar
         essa condição, não deixando o segundo for começar caso
     """
-    any_id = df_equals.iloc[index_pc_espec].ID_CABO
-    specs_obj_coil = func_search_obj_spec_coil_from_id_pc(any_id)
+    if len(df_equals) > 0:
+        any_id = df_equals.iloc[index_pc_espec].ID_CABO
+        specs_obj_coil = func_search_obj_spec_coil_from_id_pc(any_id)
+    else:
+        id_coil_fab = func_search_id_coil(spec_key_new)
+        specs_obj_coil = func_create_dict_spec_from_id_coil(id_coil_fab)
+
     cabos_not_inserted = []
     # Nessa etapa, tentamos incluir os circuitos que mudaram nas bobinas que já existem.
     for circ_tag in list_corte_dif:
@@ -1055,14 +1118,14 @@ def create_dict_coils_part2(df_equals, list_corte_dif, folga_int, dict_coil):
 
     # Caso não tenha sido possível incluir, precisamos criar bobinas para os casos de cortes diferentes.
     if cabos_not_inserted:
-        max_size_coil, size_corte_current = func_find_size_max_coil(any_id)
+        max_size_coil, size_corte_current = func_find_size_max_coil(any_id) # Não entra aqui se len(df_equals) == 0.
         new_code_coil = func_create_new_cod_coil(any_id, dict_coil)
         dict_coil.update({new_code_coil: {STRING_TAMANHO_TOTAL: max_size_coil,
                                           STRING_CORTE_TOTAL: 0,
                                           STRING_SPEC_COIL: specs_obj_coil,
                                           STRING_LISTA_CABOS: {},
                                           STRING_CHANGE_IN_CABOS: {},
-                                          STRING_CHANGES_BOBINA: None}})
+                                          STRING_CHANGES_BOBINA: True}})
         for circ_tag in cabos_not_inserted:
             id_cabo = df_equals[df_equals['TAG_CABO'] == circ_tag].ID_CABO.iloc[0]
             corte_new = df_equals[df_equals['TAG_CABO'] == circ_tag].CORTE_NEW.iloc[0]
@@ -1070,15 +1133,15 @@ def create_dict_coils_part2(df_equals, list_corte_dif, folga_int, dict_coil):
             if sum_curte < max_size_coil:
                 dict_coil[new_code_coil][STRING_CORTE_TOTAL] = sum_curte
                 dict_coil[new_code_coil][STRING_LISTA_CABOS].update({circ_tag: corte_new})
-                dict_coil[new_code_coil][STRING_CHANGE_IN_CABOS].update({circ_tag: None})
+                dict_coil[new_code_coil][STRING_CHANGE_IN_CABOS].update({circ_tag: True})
             else:
                 new_code_coil = func_create_new_cod_coil(id_cabo, dict_coil)
                 dict_coil.update({new_code_coil: {STRING_TAMANHO_TOTAL: max_size_coil,
                                                   STRING_CORTE_TOTAL: corte_new * (1 + folga_int / 100),
                                                   STRING_SPEC_COIL: specs_obj_coil,
                                                   STRING_LISTA_CABOS: {circ_tag: corte_new},
-                                                  STRING_CHANGE_IN_CABOS: {circ_tag: None},
-                                                  STRING_CHANGES_BOBINA: None}})
+                                                  STRING_CHANGE_IN_CABOS: {circ_tag: True},
+                                                  STRING_CHANGES_BOBINA: True}})
     return dict_coil
 
 
@@ -1183,7 +1246,7 @@ def func_insert_new_spec(spec_key, dict_df_tags, dict_coil, os_str, area_str, di
         dict_coil ⇾ Dicionário com as bobinas geradas até o momento. (Dict)
         os_str ⇾ Código da ordem de serviço. (String)
         area_str ⇾ Código de qual área. (String)
-        dict_map_id_lig ⇾ Dicionário com as ligações mapeadas para os tags de cabos. (Dict)
+        dict_map_id_lig ⇾ Dicionário com as ligações mapeadas para as tags de cabos. (Dict)
     """
     specs_obj_coil, max_size_coil = func_search_obj_spec_coil_from_specs(spec_key, os_str)
     any_id_lig = dict_map_id_lig[dict_df_tags[spec_key].TAG_CABO[index_pc_espec]]
@@ -1198,9 +1261,8 @@ def func_insert_new_spec(spec_key, dict_df_tags, dict_coil, os_str, area_str, di
                                       STRING_FOLGA: folga}})
 
     for new_spec_tag in dict_df_tags[spec_key].itertuples():
-        print(new_spec_tag.TAG_CABO)
         corte = dict_coil[new_coil_code][STRING_CORTE_TOTAL] + new_spec_tag.CORTE*(1 + folga)
-        if dict_coil[new_coil_code][STRING_CORTE_TOTAL] < max_size_coil:
+        if corte < max_size_coil:
             dict_coil[new_coil_code][STRING_CORTE_TOTAL] = corte
             dict_coil[new_coil_code][STRING_LISTA_CABOS].update({new_spec_tag.TAG_CABO: new_spec_tag.CORTE})
             dict_coil[new_coil_code][STRING_CHANGE_IN_CABOS].update({new_spec_tag.TAG_CABO: True})
@@ -1280,7 +1342,7 @@ def func_search_folga_in_new_spec(any_id_lig, os_str):
     return folga
 
 
-def func_update_pc_in_db_rev_plus(new_rev_coils, os_str, area_str, maior_rev_consolidada, dict_map_id_lig):
+def func_update_pc_in_db_rev_plus(new_rev_coils, os_str, area_str, maior_rev_consolidada, dict_map_id_lig, progress):
     """
     Função que salve a nova revisão no banco de dados.
     Args:
@@ -1290,9 +1352,15 @@ def func_update_pc_in_db_rev_plus(new_rev_coils, os_str, area_str, maior_rev_con
         maior_rev_consolidada ⇾ Valor da maior revisão consolidada. (Int)
         dict_map_id_lig ⇾ Dicionário com as ligações mapeadas por tag. (Com os devidos filtros)
     """
+    time_for_progress = 0.001
+    count = 0
     func_delete_livre(area_str, os_str)
     obj_os, obj_area = search_obj_id_area_obj_os(os_str, area_str)
     for name_coil, info_coil in new_rev_coils.items():
+        if progress is not None:
+            progress.set_progress(count, len(new_rev_coils), f'Salvando no banco. ({count}/{len(new_rev_coils)})')
+            count += 1
+            sleep(time_for_progress)
         dict_obj_coil = func_create_dict_coil_for_register(info_coil[STRING_SPEC_COIL])
         # any_tag_in_coil = list(info_coil[STRING_LISTA_CABOS].keys())[first_element_list]
         last_rev_in_coil = func_find_last_change_in_rev(maior_rev_consolidada, os_str, area_str, name_coil, dict_obj_coil)
@@ -1585,6 +1653,25 @@ def func_search_folga_new(os_id, dict_map_id_lig, tag_circ_new):
         return folga
     except Exception as e:
         print(e)
+
+def func_create_dict_spec_from_id_coil(id_coil_fab):
+    """
+    Forma alternativa de acumular as informações da bobina.
+    Args:
+        id_coil_fab ⇾ Id/primary-key da bobina do catalogo. (INT)
+    Returns:
+        specs_obj_coil ⇾ Especificações da bobina. (Dict)
+    """
+    obj_coil = TbBobinas.objects.get(tb_bobinas_id=id_coil_fab)
+    specs_obj_coil = {STRING_PC_ISOLACAO: obj_coil.tb_bobinas_id_isol.tb_isol_material,
+                      STRING_PC_CLASSE_ISOLACAO: obj_coil.tb_bobinas_id_class_isol.tb_list_ci_desc,
+                      STRING_PC_FORMACAO: obj_coil.tb_bobinas_formacao,
+                      STRING_PC_TIPO_FORMACAO: obj_coil.tb_bobinas_tipo_formacao,
+                      STRING_PC_SECAO: obj_coil.tb_bobinas_id_sec.tb_sec_nc_mm2,
+                      STRING_PC_MATERIAL: obj_coil.tb_bobinas_coda1,
+                      STRING_PC_FABRICANTE: obj_coil.tb_bobinas_id_fabg.tb_fabg_nome}
+    return specs_obj_coil
+
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
