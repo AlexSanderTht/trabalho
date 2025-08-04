@@ -832,3 +832,10 @@ STRING_LISTA_CABOS = 'LISTA_CABOS'
 STRING_CHANGE_IN_CABOS = 'CHANGES_IN_CABOS'
 STRING_CHANGES_BOBINA = 'CHANGES_BOBINA'
 STRING_FOLGA = 'FOLGA'
+
+dict_key_spec_isol = 0
+dict_key_spec_class_isol = 1
+dict_key_spec_form = 2
+dict_key_tip_form = 3
+dict_key_sec = 4
+dict_key_coda1 = 5
