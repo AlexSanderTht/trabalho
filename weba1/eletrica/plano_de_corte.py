@@ -818,7 +818,9 @@ def func_create_df_pc(os_str, area_str, current_rev, progress,  new_generate=Tru
             construction = obj_coil.tb_plano_corte_formacao
             section = obj_coil.tb_plano_corte_id_sec.tb_sec_nc_mm2
             veias = get_colors_cables_a1mat(circuit_tag)
-            from_orig = ''
+            # if not new_generate: # Condição necessária porque ao pegar o id ligacao da tabela pc_cabos é arriscado. Será necessario pensar em outra forma de encontrar origem destino.
+            id_lig = obj_cabos.tb_plano_corte_cabos_id_lig
+            from_orig = TbLigacao.objects.get(tb_lig_id=id_lig).tb_lig_id_dest_eq_ele.tb_eq_ele_tag
             comp = obj_cabos.tb_plano_corte_cabos_comp
             obj_pc_to_obj_lista_tags = func_adjust_object_tag(circuit_tag, os_str, area_str)
             if obj_pc_to_obj_lista_tags:
