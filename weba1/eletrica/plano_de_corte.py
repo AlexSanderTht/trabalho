@@ -25,32 +25,31 @@ from django.core.paginator import Paginator
 
 @shared_task(bind=True, name='eletrica.plano_de_cortes.gerar_plano_cortes')
 def gerar_plano_cortes(self, os_str, area_str, path_to_save,  debug=False):
-    try:
-        if not debug:
-            progress = ProgressRecorder(gerar_plano_cortes)
-            progress.set_progress(1, 4, 'Verificando requisitos de geração.')
-            sleep(3)
-        else:
-            progress = None
-        # error, dict_error = verificador_plano_cortes(os_str, area_str) Independente disso, queremos gerar o plano de corte.
-        # error = False
-        # if error:
-        #     return dict_error
-        # else:
-        maior_rev_consolidada = search_current_rev_pc(os_str, area_str)
-        if maior_rev_consolidada is None:
-            dict_plano_de_corte_rev0, info_record = func_create_plano_de_corte_rev0(os_str, area_str, progress)
-            func_update_pc_in_db_rev0(dict_plano_de_corte_rev0, area_str, os_str)
-        else:
-            new_rev_coils, info_record, dict_map_id_lig = func_create_plano_de_corte_rev_plus(os_str, area_str, maior_rev_consolidada, progress)
-            func_update_pc_in_db_rev_plus(new_rev_coils, os_str, area_str, maior_rev_consolidada, dict_map_id_lig, progress)
-        func_create_txt_info_record(info_record)
 
-        df_pc_livres = func_create_df_pc(os_str, area_str, maior_rev_consolidada, progress)
-        zip_tmp_path = func_df_to_excel_pc(df_pc_livres, path_to_save, progress)
-        return zip_tmp_path
-    except Exception as e:
-        print(e)
+    if not debug:
+        progress = ProgressRecorder(gerar_plano_cortes)
+        progress.set_progress(1, 4, 'Verificando requisitos de geração.')
+        sleep(3)
+    else:
+        progress = None
+    # error, dict_error = verificador_plano_cortes(os_str, area_str) Independente disso, queremos gerar o plano de corte.
+    # error = False
+    # if error:
+    #     return dict_error
+    # else:
+    maior_rev_consolidada = search_current_rev_pc(os_str, area_str)
+    if maior_rev_consolidada is None:
+        dict_plano_de_corte_rev0, info_record = func_create_plano_de_corte_rev0(os_str, area_str, progress)
+        func_update_pc_in_db_rev0(dict_plano_de_corte_rev0, area_str, os_str)
+    else:
+        new_rev_coils, info_record, dict_map_id_lig = func_create_plano_de_corte_rev_plus(os_str, area_str, maior_rev_consolidada, progress)
+        func_update_pc_in_db_rev_plus(new_rev_coils, os_str, area_str, maior_rev_consolidada, dict_map_id_lig, progress)
+
+    # func_create_txt_info_record(info_record) # O DOWNLOAD DO PLANO DE CORTE VIA ZIP DEVE CONTER O TXT INFO_RECORD JUNTO.
+    df_pc_livres = func_create_df_pc(os_str, area_str, maior_rev_consolidada, progress)
+    zip_tmp_path = func_df_to_excel_pc(df_pc_livres, path_to_save, progress)
+    return zip_tmp_path
+
 @shared_task(bind=True, name='eletrica.plano_de_cortes.gerar_plano_de_corte_to_excel')
 def gerar_plano_de_corte_to_excel(self, os_str, area_str, current_rev, path_to_save, debug=False):
 
@@ -487,6 +486,7 @@ def func_update_pc_in_db_rev0(dict_bobinas, area_str, os_str):
                                 ).save()
 
 
+
 def func_create_plano_de_corte_rev_plus(os_str, area_str, maior_rev_consolidada, progress):
     """
     Função que gera as bobinas em função de mudanças que ocorrem de uma revisão para outra.
@@ -792,52 +792,56 @@ def func_create_df_pc(os_str, area_str, current_rev, progress,  new_generate=Tru
     Returns:
         df_pc_for_excel ⇾ Dataframe para exportação Excel.
     """
-    os_id, area_id = search_id_area_os(os_str, area_str)
-    if not new_generate:
-        list_obj_pc_coil = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id,
-                                                             tb_plano_corte_rev_consolidado=current_rev,
-                                                             tb_plano_corte_status='CONSOLIDADO')
-    else:
-        list_obj_pc_coil = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id,
-                                                             tb_plano_corte_rev_consolidado=current_rev + 1, # Resolver essa questão. Current rev é a última consolidada e a livre é a current + 1.
-                                                             tb_plano_corte_status='LIVRE')
-    # dict_coil = {}
-    list_specs = []
-    for i, obj_coil in enumerate(list_obj_pc_coil):
-        if progress is not None:
-            progress.set_progress(i, len(list_obj_pc_coil), f'Preparando para exportação. ({i if i < len(list_obj_pc_coil) else len(list_obj_pc_coil)}/{len(list_obj_pc_coil)})...')
-            sleep(0.1)
+    try:
+        os_id, area_id = search_id_area_os(os_str, area_str)
+        if not new_generate:
+            list_obj_pc_coil = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id,
+                                                                 tb_plano_corte_rev_consolidado=current_rev,
+                                                                 tb_plano_corte_status='CONSOLIDADO')
+        else:
+            list_obj_pc_coil = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id,
+                                                                 tb_plano_corte_rev_consolidado=current_rev + 1 if current_rev is not None else 0, # Resolver essa questão. Current rev é a última consolidada e a livre é a current + 1.
+                                                                 tb_plano_corte_status='LIVRE')
+        # dict_coil = {}
+        list_specs = []
+        for i, obj_coil in enumerate(list_obj_pc_coil):
+            if progress is not None:
+                progress.set_progress(i, len(list_obj_pc_coil), f'Preparando para exportação. ({i if i < len(list_obj_pc_coil) else len(list_obj_pc_coil)}/{len(list_obj_pc_coil)})...')
+                sleep(0.1)
 
-        coil_name = obj_coil.tb_plano_corte_bobina_name
-        list_obj_pc_cabos = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=obj_coil)
-        list_specs += [[coil_name, '', '', '', '', '', '', '', '', '', '', '', True]]
-        for obj_cabos in list_obj_pc_cabos:
-            circuit_tag = obj_cabos.tb_plano_corte_cabos_desc
-            type_isol = obj_coil.tb_plano_corte_id_isol.tb_isol_material
-            insulation_class = obj_coil.tb_plano_corte_id_class_isol.tb_list_ci_desc
-            construction = obj_coil.tb_plano_corte_formacao
-            section = obj_coil.tb_plano_corte_id_sec.tb_sec_nc_mm2
-            veias = get_colors_cables_a1mat(circuit_tag)
-            # if not new_generate: # Condição necessária porque ao pegar o id ligacao da tabela pc_cabos é arriscado. Será necessario pensar em outra forma de encontrar origem destino.
-            id_lig = obj_cabos.tb_plano_corte_cabos_id_lig
-            from_orig = TbLigacao.objects.get(tb_lig_id=id_lig).tb_lig_id_dest_eq_ele.tb_eq_ele_tag
-            comp = obj_cabos.tb_plano_corte_cabos_comp
-            obj_pc_to_obj_lista_tags = func_adjust_object_tag(circuit_tag, os_str, area_str)
-            if obj_pc_to_obj_lista_tags:
-                cod_mat = find_code_a1mat_registered(os_str, obj_pc_to_obj_lista_tags, section, 'BOBINA')
-            else:
-                cod_mat = ''
-            note = ''
-            rev = current_rev
-            list_specs.append([coil_name, circuit_tag, type_isol, insulation_class, construction, section, veias, cod_mat, from_orig, comp, note, rev, False])
-            #quero adicionar uma linha vazia aqui
-        for _ in range(2):
+            any_last_id_lig = ''
+            coil_name = obj_coil.tb_plano_corte_bobina_name
+            list_obj_pc_cabos = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=obj_coil)
+            comp_coil_sem_folga = sum(cel.tb_plano_corte_cabos_comp for cel in list_obj_pc_cabos)
+            list_specs += [[coil_name, '', '', '', '', '', '', '', '', '', '', '', True]]
+            for obj_cabos in list_obj_pc_cabos:
+                circuit_tag = obj_cabos.tb_plano_corte_cabos_desc
+                type_isol = obj_coil.tb_plano_corte_id_isol.tb_isol_material
+                insulation_class = obj_coil.tb_plano_corte_id_class_isol.tb_list_ci_desc
+                construction = obj_coil.tb_plano_corte_formacao
+                section = obj_coil.tb_plano_corte_id_sec.tb_sec_nc_mm2
+                veias = get_colors_cables_a1mat(circuit_tag)
+                obj_lig = func_find_obj_lig_orig(os_id, circuit_tag)
+                from_orig = obj_lig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag
+                comp = obj_cabos.tb_plano_corte_cabos_comp
+                obj_pc_to_obj_lista_tags = func_adjust_object_tag(circuit_tag, os_str, area_str)
+                if obj_pc_to_obj_lista_tags:
+                    cod_mat = find_code_a1mat_registered(os_str, obj_pc_to_obj_lista_tags, section, 'BOBINA')
+                else:
+                    cod_mat = ''
+                note = ''
+                rev = current_rev
+                list_specs.append([coil_name, circuit_tag, type_isol, insulation_class, construction, section, veias, cod_mat, from_orig, comp, note, rev, False])
+                any_last_id_lig = obj_lig.pk # Tanto faz o ID, pois todos os ids de ligação vão apontar para mesma folga.
+            list_specs.append(['', 'FOLGA', '', '', '', '', '', '', 'FOLGA', obj_coil.tb_plano_corte_comprimento - comp_coil_sem_folga, func_folga_tipo_cabo(os_str, any_last_id_lig)[0], '', False])
+            list_specs.append(['', '', '', '', '', '', '', '', 'TOTAL', obj_coil.tb_plano_corte_comprimento, '', '', False])
             list_specs.append(['', '', '', '', '', '', '', '', '', '', '', '', False])
 
-        # dict_coil.update({coil_name: list_specs})
-    df_pc_for_excel = pd.DataFrame(list_specs, columns=['COIL','CIRCUIT_TAG', 'TYPE', 'INSULATION_CLASS', 'CONSTRUCTION', 'SECTION', 'VEIAS', 'CODE', 'FROM', 'COMP', 'NOTE', 'REV', 'COLOR'])
-    return df_pc_for_excel
-
+            # dict_coil.update({coil_name: list_specs})
+        df_pc_for_excel = pd.DataFrame(list_specs, columns=['COIL','CIRCUIT_TAG', 'TYPE', 'INSULATION_CLASS', 'CONSTRUCTION', 'SECTION', 'VEIAS', 'CODE', 'FROM', 'COMP', 'NOTE', 'REV', 'COLOR'])
+        return df_pc_for_excel
+    except Exception as e:
+        print(e)
 
 def func_df_to_excel_pc(df_pc, path_to_save, progress):
     """
@@ -1673,6 +1677,19 @@ def func_create_dict_spec_from_id_coil(id_coil_fab):
                       STRING_PC_MATERIAL: obj_coil.tb_bobinas_coda1,
                       STRING_PC_FABRICANTE: obj_coil.tb_bobinas_id_fabg.tb_fabg_nome}
     return specs_obj_coil
+
+
+def func_find_obj_lig_orig(os_id, circuit_tag):
+    """
+    Função que encontra o objeto da ligação do equipamento de origem em função de um circuito.
+    Args:
+        os_id ⇾ Id primary-key da ordem de serviço. (Int)
+        circuit_tag ⇾ String do tag do circuito. (String)
+    """
+    list_id_lista_cabos = [cel.tb_lc_tags_id_lc.tb_lista_cabos_id_lig.pk for cel in TbListaCabosTags.objects.filter(tb_lc_tags_tag_cabo=circuit_tag)]
+    list_obj_equip_eletric = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os_id)
+    obj_ligacao = TbLigacao.objects.filter(pk__in=list_id_lista_cabos, tb_lig_id_dest_eq_ele__in=list_obj_equip_eletric).first()
+    return obj_ligacao
 
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
