@@ -365,87 +365,62 @@
         <!-------------------------------------------- PLANO DE CORTE - BOBINAS LIVRES ---------------------------------------->
 
         <div class="tab-pane fade" id="bobinas-livres" role="tabpanel" aria-labelledby="nav-bobinas-livres-tab">
-            <div class="container-fluid d-flex justify-content-start align-items-start mt-3">
+            <div class="container-fluid d-flex mt-1" style="gap: 10px;">
+                <div class="d-flex flex-column justify-content-start mt-3">
+                <div class="d-flex flex-column">
             {% include "eletrica/cad_carga/campo_bobina.html" with prefix="livre_" %}
-            <div class="container-fluid d-flex align-items-start mt-4" style="gap: 20px;">
-                    <div class="bg-white shadow p-3" style="width: 70vw; border-radius: 8px; min-height: 70vh; display: block;">
-
-                        <h5 class="text-center mb-3">BOBINAS LIVRES 🧵</h5>
-
-                        <div style="height: 615px;">
-
-                            <div id="bobinas-container" style="display: grid; gap: 10px; width: 100%; overflow-x: hidden; overflow-y: hidden;">
-
+                </div>
+                <div class="bg-white shadow p-3 mt-3" style="width: 70vw; border-radius: 8px; min-height: 70vh; display: block;">
+                    <h5 class="text-center mb-3">BOBINAS LIVRES 🧵</h5>
+                    <div style="height: 615px;">
+                    <div id="bobinas-container" style="display: grid; gap: 10px; width: 100%; overflow-x: hidden; overflow-y: hidden;">
                                 {% for id_pk, coil_code, coil_comp in list_coils_livres %}
-                                <div class="p-2 bg-light border rounded text-center bobina-item align-items-center" onclick="onclickPlanoC({{id_pk}})" tabindex="0" style="font-size: 14px; display: flex; justify-content: space-around; width: 15rem">
-                                    {{ coil_code }}<br>
-
-                                    <small class="text-muted">Comp. restante: <span class="text-success">{{ coil_comp }}</span></small>
-
-                                </div>
-
-                                {% endfor %}
-
-                            </div>
-
+                        <div class="p-2 bg-light border rounded text-center bobina-item align-items-center" onclick="onclickPlanoC({{id_pk}})" tabindex="0" style="font-size: 14px; display: flex; justify-content: space-around; width: 15rem">
+                        {{ coil_code }}<br>
+                        <small class="text-muted">Comp. restante: <span class="text-success">{{ coil_comp }}</span></small>
                         </div>
-
-
-
-                        <div class="mt-3 d-flex justify-content-center gap-2" style="bottom: 0; position: relative">
-
-                            <button id="prevPage" class="btn btn-outline-primary btn-sm">Anterior</button>
-
-                            <span id="pageIndicator" class="align-self-center px-2"></span>
-
-                            <button id="nextPage" class="btn btn-outline-primary btn-sm">Próxima</button>
-
-                        </div>
-
+                        {% endfor %}
                     </div>
-
-                    <!-- Campo text cargas -->
-
-                    </div> 
-                
-
-            </div>
-            
-                
-                     <div class="bg-white shadow p-3" style="width: 20vw; border-radius: 8px; min-height: 79px; flex-shrink: 0; margin-top: 25spx;display: block;">
+                    </div>
+                     <div class="mt-3 d-flex justify-content-center gap-2" style="bottom: 0; position: relative">
+                            <button id="prevPage" class="btn btn-outline-primary btn-sm">Anterior</button>
+                            <span id="pageIndicator" class="align-self-center px-2"></span>
+                            <button id="nextPage" class="btn btn-outline-primary btn-sm">Próxima</button>
+                        </div>
+                </div>
+                </div>
+                 <div class="bg-white shadow p-3" style="width: 22vw; border-radius: 8px; min-height: 85vh; flex-shrink: 0; margin-top: 15px; display: block;">
                         <h5 class="text-center mb-3">CABOS DA BOBINA {{ coil_code }} </h5>
                             <!--------------- Campo text cargas --------------->
 
-                            <div id="cabos-container" style="display: grid; gap: 10px; grid-template-columns: repeat(1, 1fr); margin-top: 10px;display: block;">
+                           <div style="height: 100%;" >
+                            <div id="cabos-container1" style="display: grid; gap: 10px; grid-template-columns: repeat(1, 1fr); margin-top: 10px;">
                                 </div>
 
+                                </div>
 
                             <div class="mt-3 d-flex justify-content-center gap-2" style="bottom: 0; position: relative">
                             <button id="prevPage" class="btn btn-outline-primary btn-sm">Anterior</button>
                             <span id="pageIndicator" class="align-self-center px-2"></span>
                             <button id="nextPage" class="btn btn-outline-primary btn-sm">Próxima</button>
                         </div>
-                            </div>
-                    </div>
-                
+                            </div><!-- Campo text cargas -->
+
+                    
+        </div>
+        </div>
         <!--------------------------------------------------------------------------------------------------------------------->
 
         <!-------------------------------------------- PLANO DE CORTE - BOBINAS CONSOLIDADAS ---------------------------------->
 
        <div class="tab-pane fade" id="bobinas-consolidadas" role="tabpanel" aria-labelledby="nav-bobinas-consolidadas-tab">
             <div class="container-fluid d-flex mt-1" style="gap: 10px;">
-                
                 <div class="d-flex flex-column justify-content-start mt-3">
-                
-                <!-- Campo Bobina (Isolação e etc) -->
                 <div class="d-flex flex-column">
                     {% include "eletrica/cad_carga/campo_bobina.html" with prefix="consolidada_" %}
                 </div>
-
-                <!-- Caixa das Bobinas -->
                 <div class="bg-white shadow p-3 mt-3" style="width: 70vw; border-radius: 8px; min-height: 70vh; display: block;">
                     <h5 class="text-center mb-3">BOBINAS CONSOLIDADAS 🧵</h5>
-
                     <div style="height: 615px;">
                     <div id="bobinas-container1" style="display: grid; gap: 10px; width: 100%; overflow-x: hidden; overflow-y: hidden;">
                         {% for id_pk, coil_code, coil_comp in list_coils_consolidado %}
@@ -471,7 +446,7 @@
                             <!--------------- Campo text cargas --------------->
 
                            <div style="height: 100%;" >
-                            <div id="cabos-container1" style="display: grid; gap: 10px; grid-template-columns: repeat(1, 1fr); margin-top: 10px;">
+                            <div id="cabos-container" style="display: grid; gap: 10px; grid-template-columns: repeat(1, 1fr); margin-top: 10px;">
                                 </div>
 
                                 </div>
@@ -487,7 +462,9 @@
                     </div>
         </div>
                 
+<!--------------------------------------------------------------------------------------------------------------------->
 
+<!-------------------------------------------- PLANO DE CORTE - ABA PEDIDA---------------------------------->
 
         <div class="tab-pane fade" id="EXEMPLO" role="tabpanel" aria-labelledby="EXEMPLOS">
               <div class="container-fluid d-flex justify-content-center">
