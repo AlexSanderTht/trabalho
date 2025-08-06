@@ -326,7 +326,7 @@ def func_create_bobinas_rev0(list_df_cabos_specs, dict_bobinas_fab, dict_route, 
     num_bob = 0
     info_record = []
     dict_all_plano_de_corte = {}
-    for df_cabos_specs in list_df_cabos_specs:
+    for i, df_cabos_specs in enumerate(list_df_cabos_specs):
 
         if progress is not None:
             progress = ProgressRecorder(gerar_plano_cortes)
