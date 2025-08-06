@@ -349,7 +349,7 @@ function limparCamposBobina(prefix) {
 }
 
 function limparCabosContainers(){
-    const containers = ['cabos-container', 'cabos-container1'];
+    const containers = ['cabos-container', 'cabos-container1', 'nomeB', 'nomeA'];
     containers.forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = '';
@@ -424,10 +424,10 @@ function ajustarColunas() {
   window.addEventListener('resize', ajustarColunas);
 
 function fixZoomDiv() {
-    const container = document.getElementById('bobinas-container3');
+    const container = document.getElementById('bobinas-container');
     // Só aplica se o zoom for diferente de 100%
-    if (window.devicePixelRatio !== 1) {
-        const scale = 1 / window.devicePixelRatio;
+    if (window.devicePixelRatio > 1) {
+        const scale = 1.1 / window.devicePixelRatio;
         container.style.transform = `scale(${scale})`;
         container.style.transformOrigin = 'top left';
     } else {
@@ -706,10 +706,17 @@ function SelecionaCabosPL(all_nomes){
                     Comprimento: <span class="text-success">${all_nomes[i]['compri']}</span>
             </small>
                 </div>`;
-        teste =  `<b>${all_nomes[i]['coil']}</b>`
+        teste =  `<b>${all_nomes[i]['isolacao']}</b>`
+
     }
     document.getElementById('cabos-container').innerHTML = html;
     document.getElementById('cabos-container1').innerHTML = html;
+    
+    const elementoNomeB = document.getElementById('nomeB');
+    const elementoTeste = document.getElementById('nomeA');
+    
+    if (elementoNomeB) elementoNomeB.innerHTML = teste;
+    if (elementoTeste) elementoTeste.innerHTML = teste;
 }
 
 function selectCaboCard(card) {

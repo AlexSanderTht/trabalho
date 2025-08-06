@@ -13,7 +13,11 @@
 
 
 {% block main %}
+<script>
+    const sim = "{{id_pk}}"
+    console.log(sim);
 
+</script>
 <script type="text/javascript" src="{% static 'js/eletrica/PlanoDeCorte.js' %}"></script>
 
 <script src="{% static 'js/documentacao/documentacao.js' %}"></script>
@@ -390,11 +394,11 @@
                 </div>
                 </div>
                  <div class="bg-white shadow p-3" style="width: 22vw; border-radius: 8px; min-height: 85vh; flex-shrink: 0; margin-top: 15px; display: block;">
-                        <h5 class="text-center mb-3">CABOS DA BOBINA {{ coil_code }} </h5>
+                        <h5 class="text-center mb-3">CABOS DA BOBINA <span id="nomeB"></span></h5>
                             <!--------------- Campo text cargas --------------->
 
                            <div style="height: 100%;" >
-                            <div id="cabos-container1" style="display: grid; gap: 10px; grid-template-columns: repeat(1, 1fr); margin-top: 10px;">
+                            <div id="cabos-container" style="display: grid; gap: 10px; grid-template-columns: repeat(1, 1fr); margin-top: 10px;">
                                 </div>
 
                                 </div>
@@ -442,11 +446,11 @@
                 </div>
                 
                     <div class="bg-white shadow p-3" style="width: 22vw; border-radius: 8px; min-height: 85vh; flex-shrink: 0; margin-top: 15px; display: block;">
-                        <h5 class="text-center mb-3">CABOS DA BOBINA {{ coil_code }} </h5>
+                        <h5 class="text-center mb-3">CABOS DA BOBINA <span id="nomeA"></span></h5>
                             <!--------------- Campo text cargas --------------->
 
                            <div style="height: 100%;" >
-                            <div id="cabos-container" style="display: grid; gap: 10px; grid-template-columns: repeat(1, 1fr); margin-top: 10px;">
+                            <div id="cabos-container1" style="display: grid; gap: 10px; grid-template-columns: repeat(1, 1fr); margin-top: 10px;">
                                 </div>
 
                                 </div>
