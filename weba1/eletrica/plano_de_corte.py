@@ -876,6 +876,7 @@ def func_df_to_excel_pc(df_pc, path_to_save, progress):
         final_col = 13
         highlight_fill = PatternFill(start_color="FFFF00", end_color="FFFF00", fill_type="solid")
 
+
         for row_idx, row in enumerate(df_pc.itertuples(index=False), start=start_row + 1):
 
             if progress is not None:
@@ -901,10 +902,41 @@ def func_df_to_excel_pc(df_pc, path_to_save, progress):
                     ws.cell(row=row_idx -1 , column=col_idx).border = Border(left=Side(border_style=None), right=Side(border_style=None),
                             top=Side(border_style=None), bottom=Side(border_style=None))
 
+                    if col_idx < 10:
+
+                        ws.cell(row=row_idx - 2, column=col_idx).border = Border(left=Side(border_style=None),
+                                                                                 right=Side(border_style=None),
+                                                                                 top=Side(border_style=None),
+                                                                                 bottom=Side(border_style=None))
+                        ws.cell(row=row_idx - 2, column=10).font = Font(name='Tahoma', size=9, bold=True)
+
                 if not is_alert:
                     cell.border = borda_preta
                     cell.font = Font(name='Tahoma', size=9, bold=False)
                     cell.alignment = Alignment(horizontal='center', vertical='center')
+
+        if 'row_idx' in locals():
+            last_row = row_idx - 1
+
+            for col in range(start_col, final_col + 1):
+                ws.cell(row=last_row, column=col).border = Border(left=Side(border_style=None),
+                                                                  right=Side(border_style=None),
+                                                                  top=Side(border_style=None),
+                                                                  bottom=Side(border_style=None))
+
+                ws.cell(row=last_row + 1, column=col).border = Border(left=Side(border_style=None),
+                                                                      right=Side(border_style=None),
+                                                                      top=Side(border_style=None),
+                                                                      bottom=Side(border_style=None))
+
+                if col >= 10:
+                    ws.cell(row=last_row, column=col).border = Border(
+                        left=Side(border_style='thin', color='000000'),
+                        right=Side(border_style='thin', color='000000'),
+                        top=Side(border_style='thin', color='000000'),
+                        bottom=Side(border_style='thin', color='000000')
+                    )
+                    ws.cell(row=last_row, column=10).font = Font(name='Tahoma', size=9, bold=True)
 
         ws.delete_cols(14)
         wb.save(excel_new_file)
