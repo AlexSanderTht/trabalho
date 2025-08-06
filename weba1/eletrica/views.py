@@ -2809,9 +2809,10 @@ class DatasBobinaSelected(View):
         return JsonResponse(dict_return)
 
     def delete(self, request, id_bobina):
-        ObjBobina = TbBobinas.objects.get(pk=id_bobina)
-        ObjBobina.delete()
-        return JsonResponse({'return': 'Bobina removida com sucesso!!'})
+        ...
+        #ObjBobina = TbBobinas.objects.get(pk=id_bobina)
+        #ObjBobina.delete()
+        #return JsonResponse({'return': 'Bobina removida com sucesso!!'})
 
 
 class ConvertTemplates(View):

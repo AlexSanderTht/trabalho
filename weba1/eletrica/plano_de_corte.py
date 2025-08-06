@@ -809,7 +809,7 @@ def func_create_df_pc(os_str, area_str, current_rev, progress,  new_generate=Tru
                 progress.set_progress(i, len(list_obj_pc_coil), f'Preparando para exportação. ({i if i < len(list_obj_pc_coil) else len(list_obj_pc_coil)}/{len(list_obj_pc_coil)})...')
                 sleep(0.1)
 
-            any_last_id_lig = ''
+            any_last_id_lig = type_isol = insulation_class = construction = section = veias = cod_mat = ''
             coil_name = obj_coil.tb_plano_corte_bobina_name
             list_obj_pc_cabos = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=obj_coil)
             comp_coil_sem_folga = sum(cel.tb_plano_corte_cabos_comp for cel in list_obj_pc_cabos)
@@ -820,7 +820,6 @@ def func_create_df_pc(os_str, area_str, current_rev, progress,  new_generate=Tru
                 insulation_class = obj_coil.tb_plano_corte_id_class_isol.tb_list_ci_desc
                 construction = obj_coil.tb_plano_corte_formacao
                 section = obj_coil.tb_plano_corte_id_sec.tb_sec_nc_mm2
-                veias = get_colors_cables_a1mat(circuit_tag)
                 obj_lig = func_find_obj_lig_orig(os_id, circuit_tag)
                 from_orig = obj_lig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag
                 comp = obj_cabos.tb_plano_corte_cabos_comp
@@ -830,11 +829,12 @@ def func_create_df_pc(os_str, area_str, current_rev, progress,  new_generate=Tru
                 else:
                     cod_mat = ''
                 note = ''
+                veias = get_colors_cables_a1mat(cod_mat)
                 rev = current_rev
                 list_specs.append([coil_name, circuit_tag, type_isol, insulation_class, construction, section, veias, cod_mat, from_orig, comp, note, rev, False])
                 any_last_id_lig = obj_lig.pk # Tanto faz o ID, pois todos os ids de ligação vão apontar para mesma folga.
-            list_specs.append(['', 'FOLGA', '', '', '', '', '', '', 'FOLGA', obj_coil.tb_plano_corte_comprimento - comp_coil_sem_folga, func_folga_tipo_cabo(os_str, any_last_id_lig)[0], '', False])
-            list_specs.append(['', '', '', '', '', '', '', '', 'TOTAL', obj_coil.tb_plano_corte_comprimento, '', '', False])
+            list_specs.append([coil_name, 'FOLGA', type_isol, insulation_class, construction, section, veias, cod_mat, 'FOLGA', int(obj_coil.tb_plano_corte_comprimento - comp_coil_sem_folga), f'{int(func_folga_tipo_cabo(os_str, any_last_id_lig)[0])}%', rev, False])
+            list_specs.append(['', '', '', '', '', '', '', '', 'TOTAL', int(obj_coil.tb_plano_corte_comprimento), '', '', False])
             list_specs.append(['', '', '', '', '', '', '', '', '', '', '', '', False])
 
             # dict_coil.update({coil_name: list_specs})
@@ -876,10 +876,11 @@ def func_df_to_excel_pc(df_pc, path_to_save, progress):
         final_col = 13
         highlight_fill = PatternFill(start_color="FFFF00", end_color="FFFF00", fill_type="solid")
 
+
         for row_idx, row in enumerate(df_pc.itertuples(index=False), start=start_row + 1):
 
             if progress is not None:
-                progress.set_progress(row_idx, len(df_pc), f'Gerando Excel. ({row_idx}/{len(df_pc) + 10})')
+                progress.set_progress(row_idx, len(df_pc), f'Gerando Excel. ({row_idx}/{len(df_pc) + 12})')
 
             is_alert = row[-1]
 
@@ -901,10 +902,41 @@ def func_df_to_excel_pc(df_pc, path_to_save, progress):
                     ws.cell(row=row_idx -1 , column=col_idx).border = Border(left=Side(border_style=None), right=Side(border_style=None),
                             top=Side(border_style=None), bottom=Side(border_style=None))
 
+                    if col_idx < 10:
+
+                        ws.cell(row=row_idx - 2, column=col_idx).border = Border(left=Side(border_style=None),
+                                                                                 right=Side(border_style=None),
+                                                                                 top=Side(border_style=None),
+                                                                                 bottom=Side(border_style=None))
+                        ws.cell(row=row_idx - 2, column=10).font = Font(name='Tahoma', size=9, bold=True)
+
                 if not is_alert:
                     cell.border = borda_preta
                     cell.font = Font(name='Tahoma', size=9, bold=False)
                     cell.alignment = Alignment(horizontal='center', vertical='center')
+
+        if 'row_idx' in locals():
+            last_row = row_idx - 1
+
+            for col in range(start_col, final_col + 1):
+                ws.cell(row=last_row, column=col).border = Border(left=Side(border_style=None),
+                                                                  right=Side(border_style=None),
+                                                                  top=Side(border_style=None),
+                                                                  bottom=Side(border_style=None))
+
+                ws.cell(row=last_row + 1, column=col).border = Border(left=Side(border_style=None),
+                                                                      right=Side(border_style=None),
+                                                                      top=Side(border_style=None),
+                                                                      bottom=Side(border_style=None))
+
+                if col >= 10:
+                    ws.cell(row=last_row, column=col).border = Border(
+                        left=Side(border_style='thin', color='000000'),
+                        right=Side(border_style='thin', color='000000'),
+                        top=Side(border_style='thin', color='000000'),
+                        bottom=Side(border_style='thin', color='000000')
+                    )
+                    ws.cell(row=last_row, column=10).font = Font(name='Tahoma', size=9, bold=True)
 
         ws.delete_cols(14)
         wb.save(excel_new_file)
