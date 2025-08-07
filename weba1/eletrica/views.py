@@ -1885,17 +1885,26 @@ class CabosInLigListCabos(View):
         return JsonResponse({'AllCabosInLig': tags_cabos})
 
 class CabosPlanoDeCorte(View):
- def get(self, request, id_pk):    
+    def get(self, request, id_pk):    
+        # Filtra cabos da bobina específica
         ObjPC = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina__pk=id_pk)
        
         DatasCarga = []
         for obj in ObjPC:
+            # Obtém a referência da bobina
+            bobina = obj.tb_plano_corte_cabos_id_bobina
+            # Busca informações da área da bobina usando a PK correta
+            info_bobina = TbPlanoDeCorteArea.objects.get(pk=bobina.pk)
+            # Monta o dicionário de resposta
             DatasCarga.append({
                 'id': obj.pk,
                 'coil': obj.tb_plano_corte_cabos_desc,
                 'compri': obj.tb_plano_corte_cabos_comp,
+                'isolacao': info_bobina.tb_plano_corte_bobina_name,
             })
         return JsonResponse({'DatasCarga': DatasCarga})
+    
+
 
 
 class InfoCabosInLigListCabos(View):
@@ -6273,6 +6282,16 @@ class DatasPlanoDC(View):
 
 
 
+
+class PlanoDeCorteA1(View):
+
+    @verify_user(tool='A1Pro')
+    def get(self, request):
+  
+        template_name =  'eletrica/NovaAbaPlanoC.html'
+        
+        return render(request, template_name)
+        # return render(request, template_name, context)
 
 
 

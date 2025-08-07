@@ -45,7 +45,7 @@ def gerar_plano_cortes(self, os_str, area_str, path_to_save,  debug=False):
         new_rev_coils, info_record, dict_map_id_lig = func_create_plano_de_corte_rev_plus(os_str, area_str, maior_rev_consolidada, progress)
         func_update_pc_in_db_rev_plus(new_rev_coils, os_str, area_str, maior_rev_consolidada, dict_map_id_lig, progress)
 
-    # func_create_txt_info_record(info_record) # O DOWNLOAD DO PLANO DE CORTE VIA ZIP DEVE CONTER O TXT INFO_RECORD JUNTO.
+    func_create_txt_info_record(info_record) # O DOWNLOAD DO PLANO DE CORTE VIA ZIP DEVE CONTER O TXT INFO_RECORD JUNTO.
     df_pc_livres = func_create_df_pc(os_str, area_str, maior_rev_consolidada, progress)
     zip_tmp_path = func_df_to_excel_pc(df_pc_livres, path_to_save, progress)
     return zip_tmp_path
@@ -1529,8 +1529,13 @@ def func_context_tela_pc(os_str, area_str):
         list_coil_livres = [(coil.pk, coil.tb_plano_corte_bobina_name, func_diff_corte(coil)) for coil in TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id, tb_plano_corte_status='LIVRE')]
         dict_context_tela_pc.update({'coil_livres': list_coil_livres})
 
+        list_coil_consolidado = [(coil.pk, coil.tb_plano_corte_bobina_name, func_diff_corte(coil)) for coil in TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id, tb_plano_corte_status='CONSOLIDADO')]
+        dict_context_tela_pc.update({'coil_consolidado': list_coil_consolidado})
+
+
         # list_coil_livres = Paginator(list_coil_livres, 48)
-        return list_coil_livres
+        return list_coil_livres, list_coil_consolidado
+
     except Exception as e:
         print(e)
 
@@ -1542,7 +1547,7 @@ def func_diff_corte(coil):
     return corte_dif
 
 
-def func_create_txt_info_record(info_record):
+def func_create_txt_info_record(info_record,path_to_save):
     """
     Função para gerar o arquivo txt de info_record (informações adicionais sobre o plano de corte).
     Args:
@@ -1550,16 +1555,18 @@ def func_create_txt_info_record(info_record):
     """
     if not info_record:
         return
-
-    temp = create_path()
     lista_de_chaves = list(info_record.values())
-    name_file = os.path.join(temp, 'info_record.txt')
+    name_file =  os.path.join(path_to_save, 'info_record.txt')
+   
     try:
         with open(name_file, "w", encoding='utf-8') as f:
             for linhas in lista_de_chaves:
                 f.write(str(linhas) + '\n')
 
-        print(f'Arquivo gerado em: {temp}')
+        print(f'Arquivo gerado em: {path_to_save}')
+        zip_tmp_path = zip_path(path_to_save)
+        return zip_tmp_path
+
 
     except Exception as e:
         print(f'Erro ao escrever o arquivo de info_record: {e}')
