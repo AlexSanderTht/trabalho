@@ -871,7 +871,7 @@ def func_df_to_excel_pc(df_pc, path_to_save, progress):
         wb = openpyxl.load_workbook(excel_new_file)
         ws = wb.active
         ws.sheet_view.showGridLines = False
-        start_row = 12
+        start_row = 13
         start_col = 2
         final_col = 13
         highlight_fill = PatternFill(start_color="FFFF00", end_color="FFFF00", fill_type="solid")
@@ -880,7 +880,7 @@ def func_df_to_excel_pc(df_pc, path_to_save, progress):
         for row_idx, row in enumerate(df_pc.itertuples(index=False), start=start_row + 1):
 
             if progress is not None:
-                progress.set_progress(row_idx, len(df_pc), f'Gerando Excel. ({row_idx}/{len(df_pc) + 12})')
+                progress.set_progress(row_idx, len(df_pc) + 10, f'Gerando Excel. ({row_idx}/{len(df_pc) + 10})')
 
             is_alert = row[-1]
 
@@ -909,6 +909,8 @@ def func_df_to_excel_pc(df_pc, path_to_save, progress):
                                                                                  top=Side(border_style=None),
                                                                                  bottom=Side(border_style=None))
                         ws.cell(row=row_idx - 2, column=10).font = Font(name='Tahoma', size=9, bold=True)
+                        ws.cell(row=row_idx - 2, column=11).font = Font(name='Tahoma', size=9, bold=True)
+
 
                 if not is_alert:
                     cell.border = borda_preta
@@ -937,7 +939,9 @@ def func_df_to_excel_pc(df_pc, path_to_save, progress):
                         bottom=Side(border_style='thin', color='000000')
                     )
                     ws.cell(row=last_row, column=10).font = Font(name='Tahoma', size=9, bold=True)
-
+                    ws.cell(row=last_row, column=11
+                            ).font = Font(name='Tahoma', size=9, bold=True)
+        ws.delete_rows(13)
         ws.delete_cols(14)
         wb.save(excel_new_file)
         sleep(5)
@@ -947,6 +951,7 @@ def func_df_to_excel_pc(df_pc, path_to_save, progress):
         return zip_tmp_path
     except Exception as e:
         print(e)
+
 def func_adjust_object_tag(circuit_tag, os_str, area_str):
     """
     Função que pega o objeto correto para filtrar na tabela tb_lista_cabos_tags.
