@@ -1885,15 +1885,17 @@ class CabosInLigListCabos(View):
         return JsonResponse({'AllCabosInLig': tags_cabos})
 
 class CabosPlanoDeCorte(View):
-
-    def get(self, request, id_lig):
-        ObjLig = TbPlanoDeCorteArea.objects.get(pk=id_lig)
-        tags_cabos = {}
-        search_lista = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=ObjLig)
-        if search_lista:
-            for i in search_lista:
-                tags_cabos[i.pk] = i.tb_plano_corte_cabos_desc
-        return JsonResponse({'AllCabosInLig': tags_cabos})
+ def get(self, request, id_pk):    
+        ObjPC = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina__pk=id_pk)
+       
+        DatasCarga = []
+        for obj in ObjPC:
+            DatasCarga.append({
+                'id': obj.pk,
+                'coil': obj.tb_plano_corte_cabos_desc,
+                'compri': obj.tb_plano_corte_cabos_comp,
+            })
+        return JsonResponse({'DatasCarga': DatasCarga})
 
 
 class InfoCabosInLigListCabos(View):
@@ -4924,6 +4926,13 @@ class PlanoDeCorteConsolidarLivres(View):
     def post(self, request):
         func_consolida_livres(request)
         # ALEX: MODAL DE SUCESSO PARA O FRONT.
+        dict_message = {}
+        dict_message['success'] = f"True"
+        dict_message['error'] = f"False"
+
+    
+        return JsonResponse(dict_message)
+
 
 
 class PlanoDeCorteToExcel(View):
@@ -4950,7 +4959,7 @@ class PlanoDeCorteRender(View):
         os_str = request.COOKIES['OS']
         template_name =  'eletrica/PlanoDeCorte.html'
         rev_const = search_current_rev_pc(os_str, area_str)
-        context = func_context_tela_pc(os_str, area_str)
+        context,context1 = func_context_tela_pc(os_str, area_str)
         rev_const = search_current_rev_pc(os_str, area_str)
         if not rev_const is None:
             rev_const = rev_const + 1
@@ -4958,6 +4967,7 @@ class PlanoDeCorteRender(View):
             rev_const = 0
         list_plano_de_corte = []
         return render(request, template_name, context={'list_coils_livres': context,
+                                                       'list_coils_consolidado': context1,
                                                        'PlanoDeCorte': list_plano_de_corte,
                                                        'RevPlanoDeCorte': [],
                                                        'last_status': '',

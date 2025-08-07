@@ -390,7 +390,7 @@ function FillFormsDatasCabo(datas_cabo){
     document.getElementById('length_cabos').value = datas_cabo['length']
     document.getElementById('cod_coil_cabos').value = datas_cabo['cod_coil']
 
-    
+
 }
 
 async function FillLigsPerTypeEqp(tipo_eqp){
@@ -428,7 +428,7 @@ function OnClickPC(id_lig){
     FillDatasCarga(id_lig)
     ClearDatasCaboListaCabos()
 
-    
+
 
 }
 function FillCabosListCabos(id_lig){
@@ -665,7 +665,7 @@ function ExcelPlanoDeCorte() {
                             <td class="text-center py-1">${row.COMP}</td>
                             <td class="text-center py-1">${row.NOTE}</td>
                             <td class="text-center py-1">${row.REV}</td>
-                
+
 
                         </tr>
                     `;
@@ -675,7 +675,7 @@ function ExcelPlanoDeCorte() {
             } else {
                 console.error("Os dados retornados não são um array:", df);
             }
-            
+
             },
             error: function (error) {
                 console.error("Erro ao carregar os dados:", error);
@@ -683,7 +683,7 @@ function ExcelPlanoDeCorte() {
         });
     }
 
-    
+
 $(document).ready(function () {
     ExcelPlanoDeCorte();
 

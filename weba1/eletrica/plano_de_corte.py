@@ -1592,10 +1592,30 @@ def func_adjust_info_record(dict_spec_not_found, dict_equip_cabos_specs):
     Função que ajusta os dados dos cabos que não encontraram bobina apropriada para geração do txt...
     """
     try:
-        for spec_not_found in dict_spec_not_found:
-            ...
 
-        return {}
+        equipamentos_filtrados = []
+        for spec, df_cabos in dict_spec_not_found.items():
+            cabos_nao_encontrados = df_cabos['TAG_CABO'].tolist() if hasattr(df_cabos, 'TAG_CABO') else df_cabos
+            for nome_equipamento, cabos_dict in dict_equip_cabos_specs.items():
+                # cabos_dict: chave = TAG_CABO, valor = dict de specs
+                for tag_cabo in cabos_nao_encontrados:
+                    if tag_cabo in cabos_dict:
+                        equipamentos_filtrados.append(f"{nome_equipamento} -> ['{tag_cabo}']")
+
+        mensagem = "NENHUM FABRICANTE POSSUI BOBINAS NESSAS ESPECIFICAÇÕES."
+        especificacoes = "Especificações requeridas: " + str(spec)
+
+        temp = create_path()
+        name_file = os.path.join(temp, 'info_record.txt')
+
+        with open(name_file, 'w', encoding="utf-8") as f:
+            f.write(mensagem + "\n")
+            f.write(especificacoes + "\n")
+            f.write("Equipamento:\n")
+            f.write('\n' .join(equipamentos_filtrados) + "\n")
+        print(name_file)
+
+        return name_file
     except Exception as e:
         print(e)
 
