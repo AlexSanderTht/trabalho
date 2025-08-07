@@ -820,7 +820,7 @@ def func_df_to_excel_pc(df_pc):
     wb = openpyxl.load_workbook(excel_new_file)
     ws = wb.active
     ws.sheet_view.showGridLines = False
-    start_row = 12
+    start_row = 13
     start_col = 2
     final_col = 13
     highlight_fill = PatternFill(start_color="FFFF00", end_color="FFFF00", fill_type="solid")
@@ -843,14 +843,38 @@ def func_df_to_excel_pc(df_pc):
                 cell.fill = highlight_fill
                 cell.font = Font(name='Tahoma', size=9, bold=True)
                 cell.alignment = Alignment(horizontal='center', vertical='center')
-                ws.cell(row=row_idx -1 , column=col_idx).border = Border(left=Side(border_style=None), right=Side(border_style=None),
-                        top=Side(border_style=None), bottom=Side(border_style=None))
+                for col_idx, value in enumerate(row, start=start_col):
+
+                    ws.cell(row=row_idx -1 , column=col_idx).border = Border(left=Side(border_style=None), right=Side(border_style=None),
+                            top=Side(border_style=None), bottom=Side(border_style=None))
+                    
+                    if col_idx < 10:
+                        ws.cell(row=row_idx -2, column=col_idx).border = Border(left=Side(border_style=None), right=Side(border_style=None),
+                                top=Side(border_style=None), bottom=Side(border_style=None))
 
             if not is_alert:
                 cell.border = borda_preta
                 cell.font = Font(name='Tahoma', size=9, bold=False)
                 cell.alignment = Alignment(horizontal='center', vertical='center')
 
+    if 'row_idx' in locals():  
+        last_row = row_idx -1 
+        
+        for col in range(start_col, final_col + 1):
+            ws.cell(row=last_row, column=col).border = Border(left=Side(border_style=None), right=Side(border_style=None),
+                                top=Side(border_style=None), bottom=Side(border_style=None))
+            
+            ws.cell(row=last_row + 1, column=col).border = Border(left=Side(border_style=None), right=Side(border_style=None),
+                                top=Side(border_style=None), bottom=Side(border_style=None))
+        
+            if col >= 10:
+                ws.cell(row=last_row, column=col).border = Border(
+                    left=Side(border_style='thin', color='000000'), 
+                    right=Side(border_style='thin', color='000000'),
+                    top=Side(border_style='thin', color='000000'), 
+                    bottom=Side(border_style='thin', color='000000')
+                )
+    ws.delete_rows(13)
     ws.delete_cols(14)
     wb.save(excel_new_file)
     sleep(5)
