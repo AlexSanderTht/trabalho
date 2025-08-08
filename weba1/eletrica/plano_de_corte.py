@@ -45,9 +45,12 @@ def gerar_plano_cortes(self, os_str, area_str, path_to_save,  debug=False):
         new_rev_coils, info_record, dict_map_id_lig = func_create_plano_de_corte_rev_plus(os_str, area_str, maior_rev_consolidada, progress)
         func_update_pc_in_db_rev_plus(new_rev_coils, os_str, area_str, maior_rev_consolidada, dict_map_id_lig, progress)
 
-    # func_create_txt_info_record(info_record) # O DOWNLOAD DO PLANO DE CORTE VIA ZIP DEVE CONTER O TXT INFO_RECORD JUNTO.
+    #func_create_txt_info_record(info_record) # O DOWNLOAD DO PLANO DE CORTE VIA ZIP DEVE CONTER O TXT INFO_RECORD JUNTO.
+    # Criar arquivo info_record.txt no mesmo diretório do plano
+
+    
     df_pc_livres = func_create_df_pc(os_str, area_str, maior_rev_consolidada, progress)
-    zip_tmp_path = func_df_to_excel_pc(df_pc_livres, path_to_save, progress)
+    zip_tmp_path = func_df_to_excel_pc(df_pc_livres, path_to_save, progress, info_record)
     return zip_tmp_path
 
 @shared_task(bind=True, name='eletrica.plano_de_cortes.gerar_plano_de_corte_to_excel')
@@ -843,7 +846,7 @@ def func_create_df_pc(os_str, area_str, current_rev, progress,  new_generate=Tru
     except Exception as e:
         print(e)
 
-def func_df_to_excel_pc(df_pc, path_to_save, progress):
+def func_df_to_excel_pc(df_pc, path_to_save, progress, info_record):
     """
     Função que a partir de um dataframe do plano de corte, gera um Excel no template padrão.
     """
@@ -945,6 +948,16 @@ def func_df_to_excel_pc(df_pc, path_to_save, progress):
         ws.delete_cols(14)
         wb.save(excel_new_file)
         sleep(5)
+        
+        # Verifica se o arquivo info_record existee mover para o path_to_save
+        if info_record and os.path.exists(info_record):
+            # Move o arquivo para o destino do .ZIP
+            destination_file = os.path.join(path_to_save, 'info_record.txt')
+            shutil.move(info_record, destination_file)
+            print(f'Arquivo info_record.txt movido para: {destination_file}')
+        else:
+            print('Arquivo info_record.txt não encontrado ou não foi criado.')
+        
         zip_tmp_path = zip_path(path_to_save)
         # df_ws = os.path.join(excel_new_file)
         # return df_ws
@@ -1529,8 +1542,13 @@ def func_context_tela_pc(os_str, area_str):
         list_coil_livres = [(coil.pk, coil.tb_plano_corte_bobina_name, func_diff_corte(coil)) for coil in TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id, tb_plano_corte_status='LIVRE')]
         dict_context_tela_pc.update({'coil_livres': list_coil_livres})
 
+        list_coil_consolidado = [(coil.pk, coil.tb_plano_corte_bobina_name, func_diff_corte(coil)) for coil in TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id, tb_plano_corte_status='CONSOLIDADO')]
+        dict_context_tela_pc.update({'coil_consolidado': list_coil_consolidado})
+
+
         # list_coil_livres = Paginator(list_coil_livres, 48)
-        return list_coil_livres
+        return list_coil_livres, list_coil_consolidado
+
     except Exception as e:
         print(e)
 
@@ -1541,28 +1559,6 @@ def func_diff_corte(coil):
     corte_dif = size_coil - coil.tb_plano_corte_comprimento
     return corte_dif
 
-
-def func_create_txt_info_record(info_record):
-    """
-    Função para gerar o arquivo txt de info_record (informações adicionais sobre o plano de corte).
-    Args:
-        ?
-    """
-    if not info_record:
-        return
-
-    temp = create_path()
-    lista_de_chaves = list(info_record.values())
-    name_file = os.path.join(temp, 'info_record.txt')
-    try:
-        with open(name_file, "w", encoding='utf-8') as f:
-            for linhas in lista_de_chaves:
-                f.write(str(linhas) + '\n')
-
-        print(f'Arquivo gerado em: {temp}')
-
-    except Exception as e:
-        print(f'Erro ao escrever o arquivo de info_record: {e}')
 
 
 def func_search_info_for_id_coil(id_coil):
@@ -1586,7 +1582,6 @@ def func_search_info_for_id_coil(id_coil):
                       STRING_CORTE_TOTAL: obj_coil.tb_plano_corte_comprimento}
     return dict_info_coil
 
-
 def func_adjust_info_record(dict_spec_not_found, dict_equip_cabos_specs):
     """
     Função que ajusta os dados dos cabos que não encontraram bobina apropriada para geração do txt...
@@ -1604,7 +1599,7 @@ def func_adjust_info_record(dict_spec_not_found, dict_equip_cabos_specs):
 
         mensagem = "NENHUM FABRICANTE POSSUI BOBINAS NESSAS ESPECIFICAÇÕES."
         especificacoes = "Especificações requeridas: " + str(spec)
-
+        
         temp = create_path()
         name_file = os.path.join(temp, 'info_record.txt')
 
@@ -1618,6 +1613,7 @@ def func_adjust_info_record(dict_spec_not_found, dict_equip_cabos_specs):
         return name_file
     except Exception as e:
         print(e)
+
 
 
 def func_fix_class_isol(class_isol):

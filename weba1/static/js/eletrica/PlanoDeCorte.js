@@ -35,6 +35,7 @@ document.addEventListener('DOMContentLoaded', function () {
 /* ------------------------------------------------ ABA GERAÇÃO ----------------------------------------------------- */
 function GeneratePlanoDeCorte() {
     const csrf = document.getElementsByName("csrfmiddlewaretoken");
+    const rev = document.getElementById('rev_consolidado').value;
     swal({
         icon: 'info',
         buttons: {
@@ -48,7 +49,7 @@ function GeneratePlanoDeCorte() {
         content: {
             element: "span",
             attributes: {
-                innerHTML: `Deseja gerar o plano de corte?<br> Ao confirmar a <b>revisão 0</b> será <b>gerada</b>.`,
+                innerHTML: `Deseja gerar o plano de corte?<br> Ao confirmar a <b>${rev}</b> será <b>gerada</b>.`,
             },
         },
     }).then((value) => {
@@ -193,7 +194,8 @@ function InitProgressBarPc(id_task, onSuccessCallback = null, context = 'gerar')
 
 function ConsolidarPlanoDeCorte(){
     const csrf = document.getElementsByName("csrfmiddlewaretoken")
-    swal({icon: 'info', buttons:{confirm:{text: "Sim", value: "Sim", className: "swal-button swal-button--confirm bg-danger"}, cancel: "Não",}, content: {element: "span", attributes: {innerHTML: `Deseja CONSOLIDAR o plano de corte?` + '<br> Ao confirmar a <b>revisão 0</b> será <b>CONSOLIDADA.</b>.',},},
+    const rev = document.getElementById('rev_consolidado').value;
+    swal({icon: 'info', buttons:{confirm:{text: "Sim", value: "Sim", className: "swal-button swal-button--confirm bg-danger"}, cancel: "Não",}, content: {element: "span", attributes: {innerHTML: `Deseja CONSOLIDAR o plano de corte?` + `<br> Ao confirmar a <b>${rev}</b> será <b>gerada</b>..`,},},
     }).then((value) => {
         debugger;
         if (value === 'Sim') {
@@ -235,51 +237,107 @@ function ConsolidarPlanoDeCorte(){
 
 
 
-
 /* ------------------------------------------------ ABAS PLANO DE CORTE --------------------------------------------- */
 function SearchCabosInCoilPlanoDeCorte(id_pk){
     debugger;
 }
 
-document.addEventListener('DOMContentLoaded', function () {
-const itemsPerPage = 65;
-const items = Array.from(document.querySelectorAll('.bobina-item'));
-const totalPages = Math.ceil(items.length / itemsPerPage);
-let currentPage = 1;
+function setupPagination(containerSelector, itemSelector, prevBtnId, nextBtnId, indicatorId, itemsPerPage = 65) {
+    //pega o opção das páginas e joga bonitinho uma para as livres e outra para a consolidadas
+    //pré-setada para 65 itens dividitos em px totais da tela 
+    //cada if denota um valor único da
+    const container = document.querySelector(containerSelector);
+    if (!container) return;
+    const items = Array.from(container.querySelectorAll(itemSelector));
+    const totalPages = Math.ceil(items.length / itemsPerPage);
+    let currentPage = 1;
 
-const pageIndicator = document.getElementById('pageIndicator');
-const prevButton = document.getElementById('prevPage');
-const nextButton = document.getElementById('nextPage');
+    const pageIndicator = document.getElementById(indicatorId);
+    const prevButton = document.getElementById(prevBtnId);
+    const nextButton = document.getElementById(nextBtnId);
 
     function showPage(page) {
-      items.forEach((item, index) => {
-        const start = (page - 1) * itemsPerPage;
-        const end = start + itemsPerPage;
-        item.classList.toggle('d-none', !(index >= start && index < end));
-      });
-
-      pageIndicator.textContent = `Página ${page} de ${totalPages}`;
-      prevButton.disabled = page === 1;
-      nextButton.disabled = page === totalPages;
+        items.forEach((item, index) => {
+            const start = (page - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            item.classList.toggle('d-none', !(index >= start && index < end));
+        });
+        if (pageIndicator) pageIndicator.textContent = `Página ${page} de ${totalPages}`;
+        if (prevButton) prevButton.disabled = page === 1;
+        if (nextButton) nextButton.disabled = page === totalPages;
     }
 
-    prevButton.addEventListener('click', () => {
-      if (currentPage > 1) {
-        currentPage--;
-        showPage(currentPage);
-      }
-    });
+    if (prevButton) {
+        prevButton.addEventListener('click', () => {
+            if (currentPage > 1) {
+                currentPage--;
+                showPage(currentPage);
+            }
+        });
+    }
 
-    nextButton.addEventListener('click', () => {
-      if (currentPage < totalPages) {
-        currentPage++;
-        showPage(currentPage);
-      }
-    });
+    if (nextButton) {
+        nextButton.addEventListener('click', () => {
+            if (currentPage < totalPages) {
+                currentPage++;
+                showPage(currentPage);
+            }
+        });
+    }
 
     showPage(currentPage);
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    setupPagination('#bobinas-container', '.bobina-item', 'prevPage', 'nextPage', 'pageIndicator');
+    setupPagination('#bobinas-container1', '.bobina-item', 'prevPage1', 'nextPage1', 'pageIndicator1');
 });
 
+function onclickPlanoC(id_pk){
+    debugger;
+    SearchSpecCoilPlanoDeCorte(id_pk)
+    FiltraCaboseLista(id_pk)
+}
+
+
+document.addEventListener('DOMContentLoaded', function () {
+    const abaLivres = document.querySelector('a[href="#bobinas-livres"]');
+    if (abaLivres) {
+        abaLivres.addEventListener('click', function () {
+            limparCamposBobina('livre_');
+            limparCamposBobina('consolidada_')
+            limparCabosContainers();
+            
+        });
+    }
+    const abaConsolidadas = document.querySelector('a[href="#bobinas-consolidadas"]');
+    if (abaConsolidadas) {
+        abaConsolidadas.addEventListener('click', function () {
+            limparCamposBobina('livre_');
+            limparCamposBobina('consolidada_');
+            limparCabosContainers();
+        });
+}
+});
+
+function limparCamposBobina(prefix) {
+    const campos = [
+        'isolacao', 'classe', 'formacao', 'tipo-formacao',
+        'codigo-a1', 'secao', 'fabricante', 'tamanho-total', 'corte-cabo'
+    ];
+    campos.forEach(id => {
+        const campo = document.getElementById(prefix + id);
+        if (campo) campo.value = '';
+    });
+}
+
+function limparCabosContainers(){
+    const containers = ['cabos-container', 'cabos-container1', 'nomeB', 'nomeA'];
+    containers.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = '';
+    });
+}
 function SearchSpecCoilPlanoDeCorte(id_pk){
     debugger;
     $.ajax({
@@ -288,15 +346,24 @@ function SearchSpecCoilPlanoDeCorte(id_pk){
         dataType: 'json',
         data: {'id_pk': id_pk},
         success: function (data){
-            document.getElementById('isolacao').value = data["ISOLAÇÃO"];
-            document.getElementById('classe').value = data["CLASSE ISOLAÇÃO"];
-            document.getElementById('formacao').value = data["FORMAÇÃO"];
-            document.getElementById('tipo-formacao').value = data["TIPO FORMAÇÃO"];
-            document.getElementById('secao').value = data["SEÇÃO"];
-            document.getElementById('codigo-a1').value = data["CÓDIGO MATERIAL"];
-            document.getElementById('fabricante').value = data["FABRICANTE"];
-            document.getElementById('tamanho-total').value = data["TAMANHO_TOTAL"];
-            document.getElementById('corte-cabo').value = data["CORTE_TOTAL"];
+            document.getElementById('livre_isolacao').value = data["ISOLAÇÃO"];
+            document.getElementById('livre_classe').value = data["CLASSE ISOLAÇÃO"];
+            document.getElementById('livre_formacao').value = data["FORMAÇÃO"];
+            document.getElementById('livre_tipo-formacao').value = data["TIPO FORMAÇÃO"];
+            document.getElementById('livre_secao').value = data["SEÇÃO"];
+            document.getElementById('livre_codigo-a1').value = data["CÓDIGO MATERIAL"];
+            document.getElementById('livre_fabricante').value = data["FABRICANTE"];
+            document.getElementById('livre_tamanho-total').value = data["TAMANHO_TOTAL"];
+            document.getElementById('livre_corte-cabo').value = data["CORTE_TOTAL"];
+            document.getElementById('consolidada_isolacao').value = data["ISOLAÇÃO"];
+            document.getElementById('consolidada_classe').value = data["CLASSE ISOLAÇÃO"];
+            document.getElementById('consolidada_formacao').value = data["FORMAÇÃO"];
+            document.getElementById('consolidada_tipo-formacao').value = data["TIPO FORMAÇÃO"];
+            document.getElementById('consolidada_secao').value = data["SEÇÃO"];
+            document.getElementById('consolidada_codigo-a1').value = data["CÓDIGO MATERIAL"];
+            document.getElementById('consolidada_fabricante').value = data["FABRICANTE"];
+            document.getElementById('consolidada_tamanho-total').value = data["TAMANHO_TOTAL"];
+            document.getElementById('consolidada_corte-cabo').value = data["CORTE_TOTAL"];
             debugger;
         },
     })
@@ -307,7 +374,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     bobinas.forEach(item => {
         item.addEventListener('click', function () {
-        // Remove seleção anterior (opcional: se quiser apenas um selecionado por vez)
         bobinas.forEach(b => b.classList.remove('selected'));
 
         // Adiciona a classe "selected" ao item clicado
@@ -318,20 +384,43 @@ document.addEventListener("DOMContentLoaded", function () {
 
 function ajustarColunas() {
     const container = document.getElementById("bobinas-container");
+    const container1 = document.getElementById("bobinas-container1");
+    const container2 = document.getElementById("bobinas-container2")
+    const container3 = document.getElementById("bobinas-container3")
     const largura = container.clientWidth;
 
     if (largura > 1344) {
       container.style.gridTemplateColumns = `repeat(7, 240px)`;
+      container1.style.gridTemplateColumns = `repeat(7, 240px)`;
+      container2.style.gridTemplateColumns = `repeat(7, 240px)`;
+      container3.style.gridTemplateColumns = `repeat(7, 240px)`;
     } else {
       container.style.gridTemplateColumns = `repeat(5, 240px)`;
+      container1.style.gridTemplateColumns = `repeat(5, 240px)`;
+      container2.style.gridTemplateColumns = `repeat(5, 240px)`;
+      container3.style.gridTemplateColumns = `repeat(5, 240px)`;
+
     }
   }
 
   window.addEventListener('load', ajustarColunas);
   window.addEventListener('resize', ajustarColunas);
-/* ------------------------------------------------------------------------------------------------------------------ */
 
+function fixZoomDiv() {
+    const container = document.getElementById('bobinas-container');
+    // Só aplica se o zoom for diferente de 100%
+    if (window.devicePixelRatio > 1) {
+        const scale = 1.1 / window.devicePixelRatio;
+        container.style.transform = `scale(${scale})`;
+        container.style.transformOrigin = 'top left';
+    } else {
+        container.style.transform = '';
+        container.style.transformOrigin = '';
+    }
+}
 
+window.addEventListener('resize', fixZoomDiv);
+window.addEventListener('load', fixZoomDiv);
 
 
 window.onload = ChangeCheckBoxTypeDistancia('not-value')
@@ -350,344 +439,9 @@ function ChangeCheckBoxTypeDistancia(value){
     }
 }
 
-function FillDatasCarga(id_lig){
-    $.ajax({
-        type: "GET",
-        url: "/app/eletrica/a1pro/DatasCargaListCabos/" + id_lig + "/",
-        dataType: 'json',
-        data: {},
-        success: function (data){
-            FillFormsDatasCarga(data['DatasCarga'])
-        },
-        failure: function(error){
-        },
-    })
-}
-
-function FillPC(id_cabo){
-    document.getElementById('id_oculto_cabo').value = id_cabo
-    $.ajax({
-        type: "GET",
-        url: "/app/eletrica/a1pro/DatasPlanoDC/" + id_cabo + "/",
-
-        dataType: 'json',
-        data: {},
-        success: function (data){
-            FillFormsDatasCabo(data['DatasCabo'])
-        },
-        failure: function(error){
-        },
-    })
-}
-
-function FillFormsDatasCabo(datas_cabo){
-    document.getElementById('Isolacao_Cabos').value = datas_cabo['tag_carga']
-    document.getElementById('Classe_isolacao_Cabos').value = datas_cabo['gav_carga']
-    document.getElementById('Formacao_cabos').value = datas_cabo['tag_ali']
-    document.getElementById('Tipo_formacao_cabos').value = datas_cabo['gav_ali']
-    document.getElementById('section_cabos').value = datas_cabo['section']
-    document.getElementById('manufacturer_cabos').value = datas_cabo['manufacturer']
-    document.getElementById('length_cabos').value = datas_cabo['length']
-    document.getElementById('cod_coil_cabos').value = datas_cabo['cod_coil']
-
-
-}
-
-async function FillLigsPerTypeEqp(tipo_eqp){
-    ClearListaCabos(false)
-    edit_modal('modal_load_a1pro', 'Fazendo a pesquisa...', true)
-    document.querySelectorAll("div.position-relative > *")[0].style.visibility=''
-    document.querySelectorAll("div.position-relative > *")[2].style.visibility=''
-    document.querySelectorAll("div.position-relative > *")[0].classList.add('animate__zoomIn')
-    document.querySelectorAll("div.position-relative > *")[2].classList.add('animate__zoomIn')
-    $.ajax({
-
-        type: "GET",
-        url: "/app/eletrica/a1pro/NomesPlanoDeCorteExibir/",
-        dataType: 'json',
-        data: {'TIPOEQUIP': tipo_eqp},
-        success: function (data){
-            FillSelectLigsListCabos(data['AllLigs'])
-
-            setTimeout(()=> {$('#modal_load_a1pro').modal('hide')}, 500)
-
-            document.querySelectorAll("div.position-relative > *")[0].style.visibility='hidden'
-            document.querySelectorAll("div.position-relative > *")[2].style.visibility='hidden'
-            document.querySelectorAll("div.position-relative > *")[0].classList.remove('animate__zoomIn')
-            document.querySelectorAll("div.position-relative > *")[2].classList.remove('animate__zoomIn')
-
-        },
-        failure: function(error){
-        },
-    })
-
-
-}
-function OnClickPC(id_lig){
-    FillCabosListCabos(id_lig)
-    FillDatasCarga(id_lig)
-    ClearDatasCaboListaCabos()
 
 
 
-}
-function FillCabosListCabos(id_lig){
-    $.ajax({
-        type: "GET",
-        url: "/app/eletrica/a1pro/DatasCargaListCabos/" + id_lig + "/",
-        dataType: 'json',
-        data: {},
-        success: function (data){
-            FillSelectCabosListCabos(data['DatasCarga'])
-        },
-        failure: function(error){
-        },
-    })
-}
-
-
-
-function FillSelectCabosListCabos(all_nomes){
-    document.querySelectorAll("div.position-relative > *")[2].style.visibility=''
-    document.querySelectorAll("div.position-relative > *")[2].classList.add('animate__zoomIn')
-    var options_select_cabos = ``
-    for(let i = 0; i < all_nomes.length; i++){
-        options_select_cabos += `<option value="${all_nomes[i]['id']}" onclick="FillPC(${all_nomes[i]['id']})">${all_nomes[i]['coil']}</option>`
-    }
-    $('#ListCabosCabosSearchSelect').html(options_select_cabos)
-    setTimeout(()=>{
-        document.querySelectorAll("div.position-relative > *")[2].style.visibility='hidden'
-        document.querySelectorAll("div.position-relative > *")[2].classList.remove('animate__zoomIn')
-    }, 500)
-}
-
-async function FillSelectLigsListCabos(list_all_ligs){
-    var options_select = ``
-    for(let i = 0; i < list_all_ligs.length; i++){
-        options_select += `<option value=${list_all_ligs[i]['id']} onclick="OnClickPC(${list_all_ligs[i]['id']});"> ${list_all_ligs[i]['coil']}</option>`
-    }
-    $('#ListCabosCargasSearchSelect').html(options_select)
-}
-
-function ClearDatasCaboListaCabos(){
-    document.getElementById('id_oculto_cabo').value = ''
-    document.getElementById('Isolacao_Cabos').value = ''
-    document.getElementById('Classe_isolacao_Cabos').value = ''
-    document.getElementById('Formacao_cabos').value = ''
-    document.getElementById('Tipo_formacao_cabos').value = ''
-    document.getElementById('section_cabos').value = ''
-    document.getElementById('manufacturer_cabos').value = ''
-    document.getElementById('length_cabos').value = ''
-    document.getElementById('cod_coil_cabos').value = ''
-
-
-}
-
-function ClearListaCabos(all){
-    if (all){
-        $('#ListCabosCargasSearchSelect').html(``)
-        $('#ListCabosCabosSearchSelect').html(``)
-    }
-    ClearDatasCaboListaCabos()
-
-}
-
-function GetDadosPC(){
-    let id_cabo = document.getElementById('id_oculto_cabo').value
-    var dist_manual = document.getElementById('DistManualListCabos').value
-    var dist_tipo_instalacao = document.getElementById('DistTipoInstalacaoManual').value
-    var dist_comp_elet_manual = document.getElementById('CompoEletManual').value
-    var rota = document.getElementById('RotaListCabos').value
-    var error = []
-    var checkbox_dist_manual = 0
-    var checkbox_tipo_inst = 0
-    var checkbox_comp_elet = 0
-    debugger;
-    var id_lig = $('#ListCabosCargasSearchSelect').val()[df_index_first_element_array]
-    if(id_lig === undefined){
-        error.push('Selecione uma ligação para fazer suas manipulações!')
-    }
-    if(document.getElementById('CheckBoxDistManualListCabos').checked){
-        checkbox_dist_manual = 1
-    }
-    if(document.getElementById('CheckBoxTipoInstalacao').checked){
-        checkbox_tipo_inst = 1
-    }
-    if(document.getElementById('CheckComElet').checked){
-        checkbox_comp_elet = 1
-    }
-
-    if(rota.length === 0){
-        rota = null
-    }
-
-    if(dist_manual.length>0){
-        if(isNaN(Number(dist_manual))){
-            error.push('Campo de distancia manual só aceita numeros!!')
-        }
-    }
-    else{
-        dist_manual = null
-    }
-
-    if(error.length === 0){
-        return {'dist_manual': dist_manual, 'rota': rota,
-                'dist_manual_checkbox': checkbox_dist_manual, 'id_lig': id_lig,
-                'id_cabo': id_cabo, 'dist_comp_elet_manual': dist_comp_elet_manual,
-                'dist_tipo_instalacao': dist_tipo_instalacao,
-                'checkbox_tipo_inst': checkbox_tipo_inst,
-                'checkbox_comp_elet': checkbox_comp_elet
-                }
-    }
-    else{
-        return error.join(', ')
-    }
-}
-
-function SendDatasCaboBack(){
-    debugger;
-    var datas_cabo = GetDadosPC()
-    if(typeof datas_cabo === "string"){
-        return alert(datas_cabo)
-    }
-
-    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-    $.ajax({
-        type: "POST",
-        headers:{'X-CSRFToken':csrftoken},
-        url: "/app/eletrica/a1pro/InfoCabosInLigListCabos/" + datas_cabo['id_lig'] + "/" + datas_cabo['id_cabo'] + "/",
-        dataType: 'json',
-        data: {'DatasFront': JSON.stringify(datas_cabo)},
-        success: function (data){
-            alert(data['return'])
-        },
-        failure: function(error){
-        },
-    })
-
-}
-
-function DistanciasLig(id_lig){
-    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-    document.querySelectorAll("div.position-relative > *")[2].style.visibility=''
-    document.querySelectorAll("div.position-relative > *")[2].classList.add('animate__zoomIn')
-    $.ajax({
-        type: "GET",
-        headers: {'X-CSRFToken': csrftoken},
-        url: "/app/eletrica/a1pro/DistanciasInLig/" + id_lig + "/",
-        dataType: 'json',
-        data: {},
-        success: function (data) {
-            FillDistanciasLig(data['datas_dist_lig'])
-            setTimeout(()=>{
-                document.querySelectorAll("div.position-relative > *")[2].style.visibility='hidden'
-                document.querySelectorAll("div.position-relative > *")[2].classList.remove('animate__zoomIn')
-            }, 500)
-        },
-        failure: function (error) {
-        },
-    });
-}
-
-
-function ShowModalSelectCols(){
-    ClearColsSelectedExportLc()
-    $('#modal_select_cols').modal('show')
-}
-
-const selectOrigemPlanoC = document.getElementById("ListCabosCargasSearchSelect");
-selectOrigemPlanoC.addEventListener("keydown", (event) => {
-    let id_cabo = selectOrigemPlanoC.options[selectOrigemPlanoC.selectedIndex].value
-    if (event.key === "ArrowUp" && id_cabo !== '') {
-        id_cabo = selectOrigemPlanoC.options[selectOrigemPlanoC.selectedIndex-1].value
-        OnClickPC(id_cabo);
-    } else if (event.key === "ArrowDown" && id_cabo !== '') {
-        id_cabo = selectOrigemPlanoC.options[selectOrigemPlanoC.selectedIndex+1].value
-        OnClickPC(id_cabo);
-    }
-});
-
-const selectDestinoPlanoC = document.getElementById("ListCabosCabosSearchSelect");
-selectDestinoPlanoC.addEventListener("keydown", (event) => {
-    let id_cabo = selectDestinoPlanoC.options[selectDestinoPlanoC.selectedIndex].value
-    if (event.key === "ArrowUp" && id_cabo !== '') {
-        id_cabo = selectDestinoPlanoC.options[selectDestinoPlanoC.selectedIndex-1].value
-        FillPC(id_cabo);
-    } else if (event.key === "ArrowDown" && id_cabo !== '') {
-        id_cabo = selectDestinoPlanoC.options[selectDestinoPlanoC.selectedIndex+1].value
-        FillPC(id_cabo);
-    }
-});
-/* ------------------------------------------------ ABA GERAÇÃO ----------------------------------------------------- */
-
-
-
-
-
-
-
-
-
-
-
-
-
-$(document).ready(function () {
-    Download_PlanoDC();
-});
-function ExcelPlanoDeCorte() {
-
-    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value;
-    $.ajax({
-        type: "GET",
-        headers: {'X-CSRFToken': csrftoken},
-        url: '/app/eletrica/a1pro/PlanoDeCorte/PlanoDeCorteExibir/',
-        dataType: 'json',
-        success: function (df) {
-            console.log(df)
-            let tbody = document.querySelector('#TableBobinasPlanoDeCorte_excel tbody');
-            tbody.innerHTML = '';
-            if (Array.isArray(df.data)) {
-
-
-                df.data.forEach(row => {
-                    const rowHTML = `
-                        <tr onclick=OnClickBobinaCadastrada(${row.COIL}, this)">
-                            <td class="text-center py-1">${row.COIL}</td>
-                            <td class="text-center py-1">${row.CIRCUIT_TAG}</td>
-                            <td class="text-center py-1">${row.TYPE}</td>
-                            <td class="text-center py-1">${row.INSULATION_CLASS}</td>
-                            <td class="text-center py-1">${row.CONSTRUCTION}</td>
-                            <td class="text-center py-1">${row.SECTION}</td>
-                            <td class="text-center py-1">${row.VEIAS}</td>
-                            <td class="text-center py-1">${row.CODE}</td>
-                            <td class="text-center py-1">${row.FROM}</td>
-                            <td class="text-center py-1">${row.COMP}</td>
-                            <td class="text-center py-1">${row.NOTE}</td>
-                            <td class="text-center py-1">${row.REV}</td>
-
-
-                        </tr>
-                    `;
-                    tbody.insertAdjacentHTML('beforeend', rowHTML);
-                });
-                ApplyTableFilter()
-            } else {
-                console.error("Os dados retornados não são um array:", df);
-            }
-
-            },
-            error: function (error) {
-                console.error("Erro ao carregar os dados:", error);
-            }
-        });
-    }
-
-
-$(document).ready(function () {
-    ExcelPlanoDeCorte();
-
-})
 
 function SendValuesToRegistration(action) {
         debugger;
@@ -909,3 +663,46 @@ function SendValuesToRegistration(action) {
 
 
 
+function FiltraCaboseLista(id_pk){
+    debugger;
+    $.ajax({
+        type: "GET",
+        url: "/app/eletrica/a1pro/CabosPlanoDeCorte/" + id_pk + "/",
+        dataType: 'json',
+        data: {},
+        success: function (data){
+            SelecionaCabosPL(data['DatasCarga'])
+        },
+        failure: function(error){
+        },
+    })
+}
+
+
+function SelecionaCabosPL(all_nomes){
+    let html = '';
+    for(let i = 0; i < all_nomes.length; i++){
+        html += `<div class="cabo-card" data-id="${all_nomes[i]['id']}" onclick="FillPC(${all_nomes[i]['id']});selectCaboCard(this)" 
+                    style="font-size: 11px; display: flex; align-items: center; gap: 10px; justify-content: space-between;">
+                    <b>${all_nomes[i]['coil']}</b>
+                    <small class="text-muted" style="margin-left:10px;">
+                    Comprimento: <span class="text-success">${all_nomes[i]['compri']}</span>
+            </small>
+                </div>`;
+        teste =  `<b>${all_nomes[i]['isolacao']}</b>`
+
+    }
+    document.getElementById('cabos-container').innerHTML = html;
+    document.getElementById('cabos-container1').innerHTML = html;
+    
+    const elementoNomeB = document.getElementById('nomeB');
+    const elementoTeste = document.getElementById('nomeA');
+    
+    if (elementoNomeB) elementoNomeB.innerHTML = teste;
+    if (elementoTeste) elementoTeste.innerHTML = teste;
+}
+
+function selectCaboCard(card) {
+    document.querySelectorAll('.cabo-card').forEach(el => el.classList.remove('selected'));
+    card.classList.add('selected');
+}
