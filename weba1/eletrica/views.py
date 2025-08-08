@@ -4991,7 +4991,7 @@ class PlanoDeCorteRender(View):
         path_to_save = create_path()
         os_str = request.COOKIES['OS']
         area_str = request.COOKIES['Area']
-        # task = gerar_plano_cortes(os_str, area_str, path_to_save, debug=True)
+        #task = gerar_plano_cortes(os_str, area_str, path_to_save, debug=True)
         task = gerar_plano_cortes.delay(os_str, area_str, path_to_save)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id, 'status': True, 'mensage': 'OK'})

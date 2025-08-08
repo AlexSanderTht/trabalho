@@ -35,6 +35,7 @@ document.addEventListener('DOMContentLoaded', function () {
 /* ------------------------------------------------ ABA GERAÇÃO ----------------------------------------------------- */
 function GeneratePlanoDeCorte() {
     const csrf = document.getElementsByName("csrfmiddlewaretoken");
+    const rev = document.getElementById('rev_consolidado').value;
     swal({
         icon: 'info',
         buttons: {
@@ -48,7 +49,7 @@ function GeneratePlanoDeCorte() {
         content: {
             element: "span",
             attributes: {
-                innerHTML: `Deseja gerar o plano de corte?<br> Ao confirmar a <b>revisão 0</b> será <b>gerada</b>.`,
+                innerHTML: `Deseja gerar o plano de corte?<br> Ao confirmar a <b>${rev}</b> será <b>gerada</b>.`,
             },
         },
     }).then((value) => {
@@ -193,7 +194,8 @@ function InitProgressBarPc(id_task, onSuccessCallback = null, context = 'gerar')
 
 function ConsolidarPlanoDeCorte(){
     const csrf = document.getElementsByName("csrfmiddlewaretoken")
-    swal({icon: 'info', buttons:{confirm:{text: "Sim", value: "Sim", className: "swal-button swal-button--confirm bg-danger"}, cancel: "Não",}, content: {element: "span", attributes: {innerHTML: `Deseja CONSOLIDAR o plano de corte?` + '<br> Ao confirmar a <b>revisão 0</b> será <b>CONSOLIDADA.</b>.',},},
+    const rev = document.getElementById('rev_consolidado').value;
+    swal({icon: 'info', buttons:{confirm:{text: "Sim", value: "Sim", className: "swal-button swal-button--confirm bg-danger"}, cancel: "Não",}, content: {element: "span", attributes: {innerHTML: `Deseja CONSOLIDAR o plano de corte?` + `<br> Ao confirmar a <b>${rev}</b> será <b>gerada</b>..`,},},
     }).then((value) => {
         debugger;
         if (value === 'Sim') {
