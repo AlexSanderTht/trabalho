@@ -49,7 +49,52 @@
     gap: 10px;
     grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
     margin-top: 10px;
+
+
+    
 }
+/* Estilização geral */
+.action-card {
+  background: #3b82f6  ;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  padding: 20px;
+  width: 120px;
+  min-height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.status-card {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  padding: 16px;
+  min-width: 120px;
+  min-height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.status-text {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #555;
+}
+
+/* Melhor espaçamento no mobile */
+@media (max-width: 768px) {
+  .action-card {
+    min-width: 100%;
+  }
+  .status-card {
+    min-width: 45%;
+  }
+}
+
+
 
 </style>
 <input type="hidden" id="rev_consolidado" value="{{ rev_consolidado }}">
@@ -100,7 +145,7 @@
     <!------------------------------------------------------- ABAS NAVEGAÇÃO ---------------------------------------------->
 
     <div class="container-fluid d-flex justify-content-center animate__animated animate__pulse">
-        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4" style="width: 40%; overflow: visible;">
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4" style="width: 40%; overflow: visible; height: 500;";>
             <div class="card-header border-bottom-0 bg-white d-flex justify-content-center">
 
                 <nav>
@@ -126,8 +171,11 @@
                             <a class="nav-link dropdown-toggle" id="nav-bobinas-tab" data-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false" style="width: auto;">
 
                                 <i class="fa-solid fa-layer-group pr-2"></i>PLANO DE CORTE
-
+                                <svg xmlns="http://www.w3.org/2000/svg" style="width: 16px; height: 16px; margin-left: 5px;" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M4 6h16v2H4V6zm0 5h12v2H4v-2zm0 5h16v2H4v-2z"/>
+                                </svg>
                             </a>
+
 
                             <div  class="dropdown-menu dropdown-menu-left shadow" aria-labelledby="nav-bobinas-tab" >
 
@@ -167,51 +215,44 @@
 
     <div class="tab-content" id="nav-tabContent-pc">
         <!--------------------------------------------   GERAÇÃO  ------------------------------------------------------------->
-        <div class="tab-pane fade" id="nav-inicio-pc" role="tabpanel" aria-labelledby="nav-inicio-pc-tab">
-    <div class="container-fluid d-flex justify-content-center">
-        <!-- Botão Gerar Plano de Corte -->
-        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-1 mx-2 d-flex justify-content-center align-items-center" style="width: 25%; height: 80px;">
-            <button type="button" class="btn btn-primary btn-sm rounded-pill py-2 ml-1" onclick="GeneratePlanoDeCorte()">
-                <i class="fa-solid"></i> Gerar plano de corte
-            </button>
+     <div class="tab-pane fade" id="nav-inicio-pc" role="tabpanel" aria-labelledby="nav-inicio-pc-tab">
+    <div class="container-fluid d-flex justify-content-center flex-wrap mt-4" style="gap: 10px;">
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4" style="width: 40%; overflow: visible; height: 500;";>
+            <div class="card-header border-bottom-0 bg-white d-flex justify-content-center" style = "gap:10px">
+
+        <div class="action-card">
+        <button type="button" class="btn btn-sm rounded-pill px-3" style="background-color: #3b82f6  ; border: none; color: white; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-weight: 600;" onclick="GeneratePlanoDeCorte()">
+            <i class="fa-solid"></i> Gerar plano<br>de corte
+        </button>
+        </div>
+        
+
+        <div class="status-card">
+        <div id="progress-bar-message-gerar">
+        <span class="status-text" style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-weight: 600;">PROGRESSO N/A</span>
+        </div>
         </div>
 
-        <!-- Barra de Progresso - Gerar -->
-        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-3 mx-2 d-flex flex-column align-items-center" style="width: 10%; min-height: 15%;">
-            <div class="col-lg-12 mt-3">
-                <div id="progress-bar-message-gerar">
-                    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; width: 100%;">
-                        <span style="font-size: 0.8em;">PROGRESSO N/A</span>
-                    </div>
-                </div>
-            </div>
+        <div class="status-card">
+        <div id="progress-bar-message-download">
+        <span class="status-text" style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-weight: 600;">PROGRESSO N/A</span>
         </div>
-
-        <!-- Barra de Progresso - Download -->
-        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-3 mx-2 d-flex flex-column align-items-center" style="width: 10%; min-height: 15%;">
-            <div class="col-lg-12 mt-3">
-                <div id="progress-bar-message-download">
-                    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; width: 100%;">
-                        <span style="font-size: 0.8em;">PROGRESSO N/A</span>
-                    </div>
-                </div>
-            </div>
         </div>
     </div>
 
-    <!-- Botões de ações -->
-    <div class="container-fluid d-flex justify-content-center mt-2">
-        <div class="d-flex flex-column align-items-center">
-            <button type="button" class="btn btn-primary btn-sm rounded-pill py-2 ml-1 mb-2" onclick="ConsolidarPlanoDeCorte()">
-                <i class="fa-solid"></i> Consolidar Plano de Corte
-                <div id="progress-box-plan-corte" hidden>Processando...</div>
-            </button>
-            <button type="button" class="btn btn-primary btn-sm rounded-pill py-2 ml-1" onclick="DownloadPlanoDeCorte()">
-                <i class="fa-solid"></i> Baixar Plano de Corte
-            </button>
+    <div class="container-fluid d-flex justify-content-center flex-wrap  mt-4">
+        <div class="action-card">
+        <button type="button"  class="btn btn-sm rounded-pill px-2" style="background-color: #3b82f6  ; border: none; color: white;font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-weight: 600; line-height: 1.2;" onclick="ConsolidarPlanoDeCorte()">
+            <i class="fa-solid"></i> Consolidar<br>Plano de Corte
+        </button>
+        <div id="progress-box-plan-corte" class="mt-2 text-muted small" hidden>Processando...</div>
         </div>
     </div>
-</div>
+    </div>
+        </div>
+
+            </div>
+
 
        <!--------------------------------------------------------------------------------------------------------------------->
 
@@ -396,11 +437,108 @@
                             <span id="pageIndicator" class="align-self-center px-2"></span>
                             <button id="nextPage" class="btn btn-outline-primary btn-sm">Próxima</button>
                         </div>
+                            <button type="button" class="btn btn-primary btn-sm rounded-pill py-2 ml-1" onclick="DownloadPlanoDeCorte()">
+                            <i class="fa-solid"></i> Baixar Plano de Corte
+                            </button>
                 </div>
+
+
+
                   <div class="bg-white shadow p-3 mt-3" style="width: 70vw; border-radius: 8px; min-height: 10vh; display: block;">
-                    <h5 class="text-center mb-3">DIV NOVA🧵</h5>
+                    <h5 class="text-center mb-3">FILTRO DAS BOBINAS 🧾 </h5>
+                    
+                        <div class="d-flex flex-nowrap align-items-start" style="gap: 12px;">        
+                           
+                            <div class="text-center">
+                                <label for="cl_isolacao_bobina">CL.ISOLAÇÃO:</label>
+                        <select class="form-control" id="cl_isolacao_bobina">
+                            <option value="0">Selecione uma Classe</option>
+                            {% for id, nome, status, revisao, corte_total in lista_chave_filtro %}
+                                <option value="nome">{{nome}}</option>
+                            {% endfor %}
+                        </select>
+                        </div>
+
+
+                            <div class="text-center">
+                                <label for="isolacao_bobina">FORMAÇÃO:</label>
+                        <select class="form-control" id="isolacao_bobina">
+                          <option value="0">Selecione uma Isolação</option>
+                          {% for id, nome,status, revisao, corte_total in lista_chave_filtro %}
+                            <option value="{{id}}">{{coil_code}}</option>
+                          {% endfor %}
+                        </select>
+                            </div>
+
+
+                            <div class="text-center">
+                                <label for="isolacao_bobina">SEÇÃO (mm²):</label>
+                        <select class="form-control" id="isolacao_bobina">
+                          <option value="0">Selecione uma Isolação</option>
+                          {% for id, nome,status, revisao,corte_total in lista_chave_filtro %}
+                            <option value="{{id}}">{{coil_code}}</option>
+                          {% endfor %}
+                        </select>
+                            </div>
+
+
+                            <div class="text-center">
+                                <label for="isolacao_bobina">VEIAS:</label>
+                        <select class="form-control" id="isolacao_bobina">
+                          <option value="0">Selecione uma Isolação</option>
+                          {% for id, nome,status, revisao,corte_total in lista_chave_filtro %}
+                            <option value="{{id}}">{{coil_code}}</option>
+                          {% endfor %}
+                        </select>
+                            </div>
+
+
+                            <div class="text-center">
+                               <label for="isolacao_bobina">CÓDIGO:</label>
+                        <select class="form-control" id="isolacao_bobina">
+                          <option value="0">Selecione uma Isolação</option>
+                          {% for id, nome,status, revisao,corte_total in lista_chave_filtro %}
+                            <option value="{{id}}">{{corte_total}}</option>
+                          {% endfor %}
+                        </select>
+                            </div>
+
+
+                            <div class="text-center">
+                                <label for="isolacao_bobina">ORIGEM:</label>
+                        <select class="form-control" id="isolacao_bobina">
+                          <option value="0">Selecione uma Isolação</option>
+                          {% for id, nome,status, revisao,  corte_total in lista_chave_filtro %}
+                            <option value="{{id}}">{{revisao}}</option>
+                          {% endfor %}
+                        </select>
+                            </div>
+
+
+                            <div class="text-center">
+                            <label for="isolacao_bobina">COMP.(m)</label>
+                        <select class="form-control" id="isolacao_bobina">
+                          <option value="0">Selecione uma Isolação</option>
+                          {% for id, nome,status, revisao, corte_total in lista_chave_filtro %}
+                            <option value="{{id}}">{{corte_total}}</option>
+                          {% endfor %}
+                        </select>
+                            </div>
+
+                            <div class="text-center">
+                           <label for="isolacao_bobina">BOBINA:</label>
+                        <select class="form-control" id="isolacao_bobina">
+                          <option value="0">Selecione uma Isolação</option>
+                          {% for id, nome,status, revisao,corte_total in lista_chave_filtro %}
+                            <option value="{{id}}">{{status}}</option>
+                          {% endfor %}
+                        </select>
+                            </div>
+                        </div>
                     </div>
                 </div>
+                
+                    
                  <div class="bg-white shadow p-3" style="width: 22vw; border-radius: 8px; min-height: 85vh; flex-shrink: 0; margin-top: 15px; display: block;">
                         <h5 class="text-center mb-3">CABOS DA BOBINA <span id="nomeB"></span></h5>
                             <!--------------- Campo text cargas --------------->
@@ -408,19 +546,26 @@
                            <div style="height: 100%;" >
                             <div id="cabos-container" style="display: grid; gap: 10px; grid-template-columns: repeat(1, 1fr); margin-top: 10px;">
                                 </div>
+                           </div>
 
-                                </div>
+                               
+                                    
+                                
+                                
 
-                            <div class="mt-3 d-flex justify-content-center gap-2" style="bottom: 0; position: relative">
-                            <button id="prevPage" class="btn btn-outline-primary btn-sm">Anterior</button>
-                            <span id="pageIndicator" class="align-self-center px-2"></span>
-                            <button id="nextPage" class="btn btn-outline-primary btn-sm">Próxima</button>
-                        </div>
-                            </div><!-- Campo text cargas -->
+
+                            <div class="mt-3 d-flex justify-content-center gap-2" style="bottom: 0; position: relative ;bottom:  80px;">
+                            <button id="prevPage2" class="btn btn-outline-secondary btn-sm" disabled>Anterior</button>
+                            <span id="pageIndicator2" class="align-self-center px-2">1 de 1</span>
+                            <button id="nextPage2" class="btn btn-outline-secondary btn-sm" disabled>Próxima</button>
+                             </div>
+
+                     <!-- Campo text cargas -->
 
                     
         </div>
         </div>
+            </div>
         <!--------------------------------------------------------------------------------------------------------------------->
 
         <!-------------------------------------------- PLANO DE CORTE - BOBINAS CONSOLIDADAS ---------------------------------->
@@ -444,11 +589,15 @@
                     </div>
                     </div>
 
-                    <div class="mt-3 d-flex justify-content-center gap-2">
-                    <button id="prevPage1" class="btn btn-outline-primary btn-sm">Anterior</button>
-                    <span id="pageIndicator1" class="align-self-center px-2"></span>
+                    <div class="mt3- d-flex justify-content-center gap-2" style="bottom: 0; position: relative">
+                        <button id="prevPage1" class="btn btn-outline-primary btn-sm">Anterior</button>
+                        <span id="pageIndicator1" class="align-self-center px-2"></span>
                     <button id="nextPage1" class="btn btn-outline-primary btn-sm">Próxima</button>
                     </div>
+
+                    <button type="button" class="btn btn-primary btn-sm rounded-pill py-2 ml-1" onclick="DownloadPlanoDeCorte()">
+                <i class="fa-solid"></i> Baixar Plano de Corte
+            </button>
                 </div>
 
                   <div class="bg-white shadow p-3 mt-3" style="width: 70vw; border-radius: 8px; min-height: 10vh; display: block;">
@@ -468,10 +617,10 @@
 
                                 </div>
 
-                            <div class="mt-3 d-flex justify-content-center gap-2" style="bottom: 0; position: relative">
-                            <button id="prevPage1" class="btn btn-outline-primary btn-sm">Anterior</button>
-                            <span id="pageIndicator1" class="align-self-center px-2"></span>
-                            <button id="nextPage1" class="btn btn-outline-primary btn-sm">Próxima</button>
+                            <div class="mt-3 d-flex justify-content-center gap-2" style="bottom: 0; position: relative; bottom:  80px;">
+                            <button id="prevPage3" class="btn btn-outline-secondary btn-sm" disabled>Anterior</button>
+                            <span id="pageIndicator3" class="align-self-center px-2">1 de 1</span>
+                            <button id="nextPage3" class="btn btn-outline-secondary btn-sm" disabled>Próxima</button>
                         </div>
                             </div><!-- Campo text cargas -->
 

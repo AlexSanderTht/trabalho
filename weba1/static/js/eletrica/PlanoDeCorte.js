@@ -88,20 +88,20 @@ function DownloadPlanoDeCorte() {
         },
     }).then((value) => {
         if (value === 'Sim') {
-            $.ajax({
-                url: '/app/eletrica/a1pro/PlanoDeCorteToExcel/',
-                type: "POST",
-                headers: { 'X-CSRFToken': csrf[0].value },
-                dataType: "json",
-                success: function (data) {
-                    InitProgressBarPc(data['task_id'], function (id_task) {
-                        window.open(`/app/calc_cabos/a1calccabos/DownloadFileReturnImport/${id_task}/`, '_self');
-                    }, 'download');
-                },
-                error: function () {
-                    alert('Erro ao gerar o arquivo.');
-                }
-            });
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '/app/eletrica/a1pro/PlanoDeCorteToExcel/';
+            
+            const csrfInput = document.createElement('input');
+            csrfInput.type = 'hidden';
+            csrfInput.name = 'csrfmiddlewaretoken';
+            csrfInput.value = csrf[0].value;
+            form.appendChild(csrfInput);
+            
+            document.body.appendChild(form);
+            form.submit();
+            
+            document.body.removeChild(form);
         }
     });
 }

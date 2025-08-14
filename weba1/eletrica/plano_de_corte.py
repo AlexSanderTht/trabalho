@@ -54,7 +54,7 @@ def gerar_plano_cortes(self, os_str, area_str, path_to_save,  debug=False):
     return zip_tmp_path
 
 @shared_task(bind=True, name='eletrica.plano_de_cortes.gerar_plano_de_corte_to_excel')
-def gerar_plano_de_corte_to_excel(self, os_str, area_str, current_rev, path_to_save, debug=False):
+def gerar_plano_de_corte_to_excel(self, os_str, area_str, current_rev, path_to_save,info_record, debug=False):
 
     if not debug:
         progress = ProgressRecorder(gerar_plano_cortes)
@@ -62,7 +62,7 @@ def gerar_plano_de_corte_to_excel(self, os_str, area_str, current_rev, path_to_s
         progress = None
 
     df_pc_consolidado = func_create_df_pc(os_str, area_str, current_rev, progress, False)
-    zip_tmp_path = func_df_to_excel_pc(df_pc_consolidado, path_to_save, progress)
+    zip_tmp_path = func_df_to_excel_pc(df_pc_consolidado, path_to_save, progress, info_record)
 
     return zip_tmp_path
 
@@ -846,7 +846,7 @@ def func_create_df_pc(os_str, area_str, current_rev, progress,  new_generate=Tru
     except Exception as e:
         print(e)
 
-def func_df_to_excel_pc(df_pc, path_to_save, progress, info_record):
+def func_df_to_excel_pc(df_consolidado, path_to_save, progress, info_record):
     """
     Função que a partir de um dataframe do plano de corte, gera um Excel no template padrão.
     """
@@ -875,6 +875,7 @@ def func_df_to_excel_pc(df_pc, path_to_save, progress, info_record):
         ws = wb.active
         ws.sheet_view.showGridLines = False
         start_row = 13
+        df_pc = df_consolidado
         start_col = 2
         final_col = 13
         highlight_fill = PatternFill(start_color="FFFF00", end_color="FFFF00", fill_type="solid")
@@ -1548,6 +1549,41 @@ def func_context_tela_pc(os_str, area_str):
 
         # list_coil_livres = Paginator(list_coil_livres, 48)
         return list_coil_livres, list_coil_consolidado
+
+    except Exception as e:
+        print(e)
+
+
+def func_filtro_de_cria(os_str, area_str): 
+    try:
+        os_id, area_id = search_id_area_os(os_str, area_str)
+        consolidatadas_coils = TbPlanoDeCorteArea.objects.filter(
+        tb_plano_corte_id_area=area_id,
+        tb_plano_corte_status='CONSOLIDADO'
+                        ).select_related(
+                            'tb_plano_corte_id_bobina',
+                            'tb_plano_corte_id_area'
+                     
+    )
+        result = []
+        for coil in consolidatadas_coils:
+            coil_data = {
+            
+            'id': coil.pk,
+            'nome': coil.tb_plano_corte_bobina_name,
+            'status': coil.tb_plano_corte_status,
+            'revisao': coil.tb_plano_corte_rev_consolidado,
+            
+            'corte_total': func_diff_corte(coil),
+            
+        
+        }
+            result.append(coil_data)
+
+    
+        return result
+
+
 
     except Exception as e:
         print(e)
