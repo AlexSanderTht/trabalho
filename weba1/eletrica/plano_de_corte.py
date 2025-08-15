@@ -811,6 +811,10 @@ def func_create_df_pc(os_str, area_str, current_rev, progress,  new_generate=Tru
     """
     try:
         os_id, area_id = search_id_area_os(os_str, area_str)
+        #olhar algo para baixar os dois, livres e consolidados, de maneira única 
+        #digamos tenho dois args e tenho a escolha direto do front para um dos dois tlgd, consolidadas ou livres, ai eu tenho que gerar uma das duas e lero lero 
+        
+
         if not new_generate:
             list_obj_pc_coil = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id,
                                                                  tb_plano_corte_rev_consolidado=current_rev,
