@@ -50,7 +50,7 @@ def gerar_plano_cortes(self, os_str, area_str, path_to_save,  debug=False):
 
     
     df_pc_livres = func_create_df_pc(os_str, area_str, maior_rev_consolidada, progress)
-    zip_tmp_path = func_df_to_excel_pc(df_pc_livres, path_to_save, progress, info_record)
+    zip_tmp_path = func_df_to_excel_pc(df_pc_livres, path_to_save, progress, info_record, os_str, area_str)
     return zip_tmp_path
 
 @shared_task(bind=True, name='eletrica.plano_de_cortes.gerar_plano_de_corte_to_excel')
@@ -62,7 +62,7 @@ def gerar_plano_de_corte_to_excel(self, os_str, area_str, current_rev, path_to_s
         progress = None
 
     df_pc_consolidado = func_create_df_pc(os_str, area_str, current_rev, progress, False)
-    zip_tmp_path = func_df_to_excel_pc(df_pc_consolidado, path_to_save, progress, info_record)
+    zip_tmp_path = func_df_to_excel_pc(df_pc_consolidado, path_to_save, progress, info_record, os_str, area_str)
 
     return zip_tmp_path
 
@@ -860,12 +860,12 @@ def func_create_df_pc(os_str, area_str, current_rev, progress,  new_generate=Tru
     except Exception as e:
         print(e)
 
-def func_df_to_excel_pc(df_consolidado, path_to_save, progress, info_record):
+def func_df_to_excel_pc(df_consolidado, path_to_save, progress, info_record, os_str, area_str):
     """
     Função que a partir de um dataframe do plano de corte, gera um Excel no template padrão.
     """
     try:
-        # Garantir que path_to_save é uma string
+        rev = search_current_rev_pc(os_str, area_str)
         if isinstance(path_to_save, list):
             path_to_save = str(path_to_save[0]) if path_to_save else ""
         
@@ -875,7 +875,7 @@ def func_df_to_excel_pc(df_consolidado, path_to_save, progress, info_record):
         pasta_atual = r"C:\A1Fer\htdocs\a1ferramentas\templates\eletrica\template_plano_de_corte.xlsx"
 
         # Copia o arquivo template para a nova pasta
-        excel_new_file = os.path.join(path_to_save, f'plano_de_corte_{os.path.basename(path_to_save)}.xlsx')
+        excel_new_file = os.path.join(path_to_save, f'plano_de_corte_Rev{rev}.xlsx')
         shutil.copy(pasta_atual, excel_new_file)
         borda_preta = Border(
         left=Side(border_style='thin', color='000000'),
