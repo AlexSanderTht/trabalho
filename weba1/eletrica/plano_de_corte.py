@@ -327,7 +327,8 @@ def func_create_bobinas_rev0(list_df_cabos_specs, dict_bobinas_fab, dict_route, 
         info_record ⇾ Bobinas não encontradas.
     """
     num_bob = 0
-    info_record = []
+    dict_spec_not_found = {}
+    dict_equip_cabos_specs = {}
     dict_all_plano_de_corte = {}
     for i, df_cabos_specs in enumerate(list_df_cabos_specs):
 
@@ -345,8 +346,17 @@ def func_create_bobinas_rev0(list_df_cabos_specs, dict_bobinas_fab, dict_route, 
         folga_calc = folga / 100  # A entrada é um valor de 1 a 100, por isso dividimos por 100.
 
         if bob_choose == info_erro_miss_bob:
-            list_equip = '\n'.join([f"{equip_str} -> {df_cabos_specs[df_cabos_specs[STRING_PC_EQUIPAMENTO] == equip_str].index.tolist()}" for equip_str in df_cabos_specs[STRING_PC_EQUIPAMENTO].tolist()])
-            info_record.append(f'{info_erro_miss_bob}\nEspecificações requeridas: {bob_prop}\nEquipamento:\n{list_equip}')
+            # Agrupar as especificações não encontradas
+            if bob_prop not in dict_spec_not_found:
+                dict_spec_not_found[bob_prop] = df_cabos_specs
+            
+            # Criar estrutura de equipamentos para a função func_adjust_info_record
+            for idx, row in df_cabos_specs.iterrows():
+                equip_name = row[STRING_PC_EQUIPAMENTO]
+                if equip_name not in dict_equip_cabos_specs:
+                    dict_equip_cabos_specs[equip_name] = {}
+                dict_equip_cabos_specs[equip_name][idx] = row.to_dict()
+            
             continue
 
         bob_fab = list(bob_choose.keys())[0]
@@ -385,6 +395,10 @@ def func_create_bobinas_rev0(list_df_cabos_specs, dict_bobinas_fab, dict_route, 
                                           INT_ID_LIGACAO: {tag_cabo_espec.Index: map_id_lig_tag[tag_cabo_espec.Index]}}}
         dict_all_plano_de_corte.update(dict_bob)
     dict_all_plano_de_corte_ceil = func_ceil_all_dict_coil(dict_all_plano_de_corte)
+    
+    # Usar func_adjust_info_record para gerar o arquivo de informações estruturado
+    info_record = func_adjust_info_record(dict_spec_not_found, dict_equip_cabos_specs)
+    
     return dict_all_plano_de_corte_ceil, info_record
 
 
@@ -851,6 +865,10 @@ def func_df_to_excel_pc(df_consolidado, path_to_save, progress, info_record):
     Função que a partir de um dataframe do plano de corte, gera um Excel no template padrão.
     """
     try:
+        # Garantir que path_to_save é uma string
+        if isinstance(path_to_save, list):
+            path_to_save = str(path_to_save[0]) if path_to_save else ""
+        
         temp = create_path()
 
         # Caminho do template excel
@@ -950,15 +968,20 @@ def func_df_to_excel_pc(df_consolidado, path_to_save, progress, info_record):
         wb.save(excel_new_file)
         sleep(5)
         
-        # Verifica se o arquivo info_record existee mover para o path_to_save
-        if info_record and os.path.exists(info_record):
-            # Move o arquivo para o destino do .ZIP
-            destination_file = os.path.join(path_to_save, 'info_record.txt')
-            shutil.move(info_record, destination_file)
-            print(f'Arquivo info_record.txt movido para: {destination_file}')
-        else:
-            print('Arquivo info_record.txt não encontrado ou não foi criado.')
-        
+        # Verifica se o arquivo info_record existe e move para o path_to_save
+        if info_record:
+            # Garantir que info_record é uma string
+            if isinstance(info_record, list):
+                info_record = str(info_record[0]) if info_record else ""
+            
+            if os.path.exists(info_record):
+                # Move o arquivo para o destino do .ZIP
+                destination_file = os.path.join(path_to_save, 'info_record.txt')
+                shutil.move(info_record, destination_file)
+                print(f'Arquivo info_record.txt movido para: {destination_file}')
+            else:
+                print('Arquivo info_record.txt não encontrado ou não foi criado.')
+                
         zip_tmp_path = zip_path(path_to_save)
         # df_ws = os.path.join(excel_new_file)
         # return df_ws
@@ -1624,29 +1647,47 @@ def func_adjust_info_record(dict_spec_not_found, dict_equip_cabos_specs):
     """
     try:
 
-        equipamentos_filtrados = []
-        for spec, df_cabos in dict_spec_not_found.items():
-            cabos_nao_encontrados = df_cabos['TAG_CABO'].tolist() if hasattr(df_cabos, 'TAG_CABO') else df_cabos
-            for nome_equipamento, cabos_dict in dict_equip_cabos_specs.items():
-                # cabos_dict: chave = TAG_CABO, valor = dict de specs
-                for tag_cabo in cabos_nao_encontrados:
-                    if tag_cabo in cabos_dict:
-                        equipamentos_filtrados.append(f"{nome_equipamento} -> ['{tag_cabo}']")
+        if dict_spec_not_found: 
 
-        mensagem = "NENHUM FABRICANTE POSSUI BOBINAS NESSAS ESPECIFICAÇÕES."
-        especificacoes = "Especificações requeridas: " + str(spec)
+            equipamentos_filtrados = []
+            for spec, df_cabos in dict_spec_not_found.items():
+                cabos_nao_encontrados = df_cabos['TAG_CABO'].tolist() if hasattr(df_cabos, 'TAG_CABO') else df_cabos
+                for nome_equipamento, cabos_dict in dict_equip_cabos_specs.items():
+                    # cabos_dict: chave = TAG_CABO, valor = dict de specs
+                    for tag_cabo in cabos_nao_encontrados:
+                        if tag_cabo in cabos_dict:
+                            equipamentos_filtrados.append(f"{nome_equipamento} -> ['{tag_cabo}']")
+
+            mensagem = "NENHUM FABRICANTE POSSUI BOBINAS NESSAS ESPECIFICAÇÕES."
+            especificacoes = "Especificações requeridas: " + str(spec)
+            
+            temp = create_path()
+            name_file = os.path.join(temp, 'info_record.txt')
+
+            with open(name_file, 'w', encoding="utf-8") as f:
+                f.write(mensagem + "\n")
+                f.write(especificacoes + "\n")
+                f.write("Equipamento:\n")
+                f.write('\n' .join(equipamentos_filtrados) + "\n")
+            print(name_file)
+
+            return name_file
         
-        temp = create_path()
-        name_file = os.path.join(temp, 'info_record.txt')
+        else:
+            
+            mensagem = "NENHUM FABRICANTE POSSUI BOBINAS NESSAS ESPECIFICAÇÕES."
+            especificacoes = "Especificações requeridas: " 
+            
+            temp = create_path()
+            name_file = os.path.join(temp, 'info_record.txt')
+            with open(name_file, 'w', encoding="utf-8") as f:
+                f.write(mensagem + "\n")
+                f.write(especificacoes + "\n")
+                f.write("Equipamento:\n")
+            print(name_file + "morreu aqui lek ")
 
-        with open(name_file, 'w', encoding="utf-8") as f:
-            f.write(mensagem + "\n")
-            f.write(especificacoes + "\n")
-            f.write("Equipamento:\n")
-            f.write('\n' .join(equipamentos_filtrados) + "\n")
-        print(name_file)
-
-        return name_file
+            return name_file
+        
     except Exception as e:
         print(e)
 
