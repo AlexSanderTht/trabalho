@@ -1573,7 +1573,6 @@ def func_context_tela_pc(os_str, area_str):
         list_coil_consolidado = [(coil.pk, coil.tb_plano_corte_bobina_name, func_diff_corte(coil)) for coil in TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id, tb_plano_corte_status='CONSOLIDADO')]
         dict_context_tela_pc.update({'coil_consolidado': list_coil_consolidado})
 
-
         # list_coil_livres = Paginator(list_coil_livres, 48)
         return list_coil_livres, list_coil_consolidado
 
@@ -1581,39 +1580,47 @@ def func_context_tela_pc(os_str, area_str):
         print(e)
 
 
-def func_filtro_de_cria(os_str, area_str): 
+def func_filtro_de_cria(os_str, area_str):
+    """
+    Função que retorna informações das bobinas consolidadas para filtros de interface.
+    Args:
+        os_str ⇾ Código da ordem de serviço. (String)
+        area_str ⇾ Código da área. (String)
+    Returns:
+        result ⇾ Lista de dicionários com informações das bobinas consolidadas. (List)
+    """
     try:
         os_id, area_id = search_id_area_os(os_str, area_str)
         consolidatadas_coils = TbPlanoDeCorteArea.objects.filter(
-        tb_plano_corte_id_area=area_id,
-        tb_plano_corte_status='CONSOLIDADO'
-                        ).select_related(
-                            'tb_plano_corte_id_bobina',
-                            'tb_plano_corte_id_area'
-                     
-    )
-        result = []
-        for coil in consolidatadas_coils:
-            coil_data = {
-            
-            'id': coil.pk,
-            'nome': coil.tb_plano_corte_bobina_name,
-            'status': coil.tb_plano_corte_status,
-            'revisao': coil.tb_plano_corte_rev_consolidado,
-            
-            'corte_total': func_diff_corte(coil),
-            
+            tb_plano_corte_id_area=area_id,
+            tb_plano_corte_status='CONSOLIDADO'
+        ).select_related(
+            'tb_plano_corte_id_bobina',
+            'tb_plano_corte_id_area'
+        )
         
-        }
-            result.append(coil_data)
+        result = {}
+        for coil in consolidatadas_coils:
 
-    
+            result.update({
+                coil.pk: {
+                    'id': coil.pk,
+                    'nome': coil.tb_plano_corte_bobina_name,
+                    'status': coil.tb_plano_corte_status,
+                    'revisao': coil.tb_plano_corte_rev_consolidado,
+                    'corte_total': func_diff_corte(coil),
+                    'formacao' : coil.tb_plano_corte_formacao
+                }
+            })
+
+          
         return result
 
 
-
+    
     except Exception as e:
-        print(e)
+        print(f"Erro em func_filtro_de_cria: {e}")
+        return []
 
 
 def func_diff_corte(coil):

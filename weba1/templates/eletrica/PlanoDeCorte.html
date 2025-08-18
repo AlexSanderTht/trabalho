@@ -453,8 +453,8 @@
                                 <label for="cl_isolacao_bobina">CL.ISOLAÇÃO:</label>
                         <select class="form-control" id="cl_isolacao_bobina">
                             <option value="0">Selecione uma Classe</option>
-                            {% for id, nome, status, revisao, corte_total in lista_chave_filtro %}
-                                <option value="nome">{{nome}}</option>
+                            {% for id, dados in lista_chave_filtro.items %}
+                                <option value="{{dados.nome}}">{{dados.nome}}</option>
                             {% endfor %}
                         </select>
                         </div>
@@ -463,9 +463,9 @@
                             <div class="text-center">
                                 <label for="isolacao_bobina">FORMAÇÃO:</label>
                         <select class="form-control" id="isolacao_bobina">
-                          <option value="0">Selecione uma Isolação</option>
-                          {% for id, nome,status, revisao, corte_total in lista_chave_filtro %}
-                            <option value="{{id}}">{{coil_code}}</option>
+                          <option value="0">Selecione uma Formação</option>
+                          {% for id, dados in lista_chave_filtro.items %}
+                            <option value="{{id}}">{{dados.formacao}}</option>
                           {% endfor %}
                         </select>
                             </div>
@@ -473,64 +473,64 @@
 
                             <div class="text-center">
                                 <label for="isolacao_bobina">SEÇÃO (mm²):</label>
-                        <select class="form-control" id="isolacao_bobina">
-                          <option value="0">Selecione uma Isolação</option>
-                          {% for id, nome,status, revisao,corte_total in lista_chave_filtro %}
-                            <option value="{{id}}">{{coil_code}}</option>
+                        <select class="form-control" id="secao_bobina">
+                          <option value="0">Selecione uma Seção</option>
+                          {% for id, dados in lista_chave_filtro.items %}
+                            <option value="{{id}}">{{dados.nome}}</option>
                           {% endfor %}
                         </select>
                             </div>
 
 
                             <div class="text-center">
-                                <label for="isolacao_bobina">VEIAS:</label>
-                        <select class="form-control" id="isolacao_bobina">
-                          <option value="0">Selecione uma Isolação</option>
-                          {% for id, nome,status, revisao,corte_total in lista_chave_filtro %}
-                            <option value="{{id}}">{{coil_code}}</option>
+                                <label for="veias_bobina">VEIAS:</label>
+                        <select class="form-control" id="veias_bobina">
+                          <option value="0">Selecione uma Veia</option>
+                          {% for id, dados in lista_chave_filtro.items %}
+                            <option value="{{id}}">{{dados.nome}}</option>
                           {% endfor %}
                         </select>
                             </div>
 
 
                             <div class="text-center">
-                               <label for="isolacao_bobina">CÓDIGO:</label>
-                        <select class="form-control" id="isolacao_bobina">
-                          <option value="0">Selecione uma Isolação</option>
-                          {% for id, nome,status, revisao,corte_total in lista_chave_filtro %}
-                            <option value="{{id}}">{{corte_total}}</option>
+                               <label for="codigo_bobina">CÓDIGO:</label>
+                        <select class="form-control" id="codigo_bobina">
+                          <option value="0">Selecione um Código</option>
+                          {% for id, dados in lista_chave_filtro.items %}
+                            <option value="{{id}}">{{dados.nome}}</option>
                           {% endfor %}
                         </select>
                             </div>
 
 
                             <div class="text-center">
-                                <label for="isolacao_bobina">ORIGEM:</label>
-                        <select class="form-control" id="isolacao_bobina">
-                          <option value="0">Selecione uma Isolação</option>
-                          {% for id, nome,status, revisao,  corte_total in lista_chave_filtro %}
-                            <option value="{{id}}">{{revisao}}</option>
+                                <label for="origem_bobina">ORIGEM:</label>
+                        <select class="form-control" id="origem_bobina">
+                          <option value="0">Selecione uma Origem</option>
+                          {% for id, dados in lista_chave_filtro.items %}
+                            <option value="{{id}}">{{dados.status}}</option>
                           {% endfor %}
                         </select>
                             </div>
 
 
                             <div class="text-center">
-                            <label for="isolacao_bobina">COMP.(m)</label>
-                        <select class="form-control" id="isolacao_bobina">
-                          <option value="0">Selecione uma Isolação</option>
-                          {% for id, nome,status, revisao, corte_total in lista_chave_filtro %}
-                            <option value="{{id}}">{{corte_total}}</option>
+                            <label for="comp_bobina">COMP.(m)</label>
+                        <select class="form-control" id="comp_bobina">
+                          <option value="0">Selecione um Comprimento</option>
+                          {% for id, dados in lista_chave_filtro.items %}
+                            <option value="{{id}}">{{dados.corte_total}}</option>
                           {% endfor %}
                         </select>
                             </div>
 
                             <div class="text-center">
-                           <label for="isolacao_bobina">BOBINA:</label>
-                        <select class="form-control" id="isolacao_bobina">
-                          <option value="0">Selecione uma Isolação</option>
-                          {% for id, nome,status, revisao,corte_total in lista_chave_filtro %}
-                            <option value="{{id}}">{{status}}</option>
+                           <label for="bobina_nome">BOBINA:</label>
+                        <select class="form-control" id="bobina_nome">
+                          <option value="0">Selecione uma Bobina</option>
+                          {% for id, dados in lista_chave_filtro.items %}
+                            <option value="{{id}}">{{dados.nome}}</option>
                           {% endfor %}
                         </select>
                             </div>

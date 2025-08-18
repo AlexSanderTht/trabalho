@@ -706,3 +706,6 @@ function selectCaboCard(card) {
     document.querySelectorAll('.cabo-card').forEach(el => el.classList.remove('selected'));
     card.classList.add('selected');
 }
+
+
+
