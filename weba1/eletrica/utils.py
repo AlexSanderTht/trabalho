@@ -5334,6 +5334,10 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
         search_cabos = TbListaCabos.objects.filter(tb_lista_cabos_id_lig=ObjLig, tb_lista_cabos_id_lig__tb_lig_gera_cabos=True)
         desc_func = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_desc if ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_desc else '-'
         obs_eqp = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_obs if ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_obs else '-'
+        borne_orig = ObjLig
+        regua_orig = ObjLig
+        borne_dest = ObjLig
+        regua_dest = ObjLig
 
         notas = desc_func if ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo != 'ALIMENTACAO' else obs_eqp
         if search_cabos:
@@ -5449,6 +5453,7 @@ def replace_all_special_caracteres_for_underscor(tag: str):
     return '_'.join(re.split(r'[^\w]+', tag))
 
 def return_bobiba_in_cabo(ObjArea, tag_cabo_gerado):
+    # ESTÁ ERRADA ESSA FUNÇÃO.
     plan_cortes_cabo = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_desc=tag_cabo_gerado, tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_area=ObjArea)
     if plan_cortes_cabo.exists():
         plan_cortes_cabo = plan_cortes_cabo[first_element_queryset]

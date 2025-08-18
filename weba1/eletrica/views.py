@@ -1796,8 +1796,8 @@ class FTagCaractere(View):
 class CreateTagsInOs(View):
 
     def get(self, request):
-        task = create_cabos_in_os.delay(request.COOKIES['OS'], request.COOKIES['Area'])
-        # task = create_cabos_in_os(request.COOKIES['OS'], request.COOKIES['Area'], debug=True)
+        # task = create_cabos_in_os.delay(request.COOKIES['OS'], request.COOKIES['Area'])
+        task = create_cabos_in_os(request.COOKIES['OS'], request.COOKIES['Area'], debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -2173,9 +2173,9 @@ class CadastraAlimentacao(View):
                                                          id_cadastro['cabo_tripolar'], id_cadastro['cabo_tetrapolar'],
                                                          id_cadastro['cabo_pentapolar'], id_cadastro['cabo_shield'], all_func=all_funcs_check)
                 if all_funcs_check:
-                    mensage_front = 'Códigos atribudos a todas as funções'
+                    mensage_front = 'Códigos atribuidos a todas as funções'
                 else:
-                    mensage_front = 'Códigos atribudos'
+                    mensage_front = 'Códigos atribuidos'
                 return JsonResponse({'success': mensage_front})
             else:
                 return JsonResponse({'error': f'Código(s) não encontrados no banco de materiais: {", ".join(list_material_not_exists)}'})
@@ -2551,8 +2551,8 @@ class ExportLc(View):
         os = request.COOKIES['OS']
         area = request.COOKIES['Area']
         cols_selected = loads(request.GET.get('cols_selected'))
-        task = export_lista_cabos_rev.delay(os, area, cols_selected)
-        #task = export_lista_cabos_rev(os, area, cols_selected, debug=True)
+        # task = export_lista_cabos_rev.delay(os, area, cols_selected)
+        task = export_lista_cabos_rev(os, area, cols_selected, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -5096,8 +5096,8 @@ class MemorialCalculoPDF(View):
         os_num = request.COOKIES['OS']
         area = request.COOKIES['Area']
         capa = upload(request.FILES.get('Capa'))
-        task = convert_excel_file_to_pdf_memorial.delay(os_num, area, capa)
-        #task = convert_excel_file_to_pdf_memorial(os_num, area, capa, debug=True)
+        # task = convert_excel_file_to_pdf_memorial.delay(os_num, area, capa)
+        task = convert_excel_file_to_pdf_memorial(os_num, area, capa, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -6295,7 +6295,15 @@ class PlanoDeCorteA1(View):
 
 
 
+class BornesConfig(View):
 
+    @verify_user(tool='A1Pro')
+    def get(self, request):
+
+        template_name = 'eletrica/BornesConfig.html'
+        lista_context_nome_funcao_os = function_search_funcao_os_painel_motor(request.COOKIES['OS'], request.COOKIES['Area'])
+        context_bornes_config = {'lista_names_funcao_os_mo': lista_context_nome_funcao_os[0], 'lista_names_funcao_os_pn': lista_context_nome_funcao_os[1]}
+        return render(request, template_name, context_bornes_config)
 
 
 
