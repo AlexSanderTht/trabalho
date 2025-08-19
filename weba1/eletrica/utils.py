@@ -49,7 +49,7 @@ from materials.models import TbMaterial
 import calc_cabos.models as md_calccabos
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from math import ceil
-
+from .utils_general import search_route_cabo, search_id_area_os
 def return_list(tb, info=None):
     """
     Função que retorna as listas para completar os comboboxes com inputs no front-end.
@@ -3590,10 +3590,11 @@ def create_cabos_in_os(self, osnum, area, debug=False):
 
     TagsInArea = [ObjEqpSubArea.tb_eq_sub_area_tag for ObjEqpSubArea in TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area=ObjArea)]
     search_cabos_exists = TbListaCabos.objects.filter(tb_lista_cabos_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs,
-                                                      tb_lista_cabos_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea)
-    if search_cabos_exists:
-        for ObjListaCabos in search_cabos_exists:
-            ObjListaCabos.delete()
+                                                      tb_lista_cabos_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea).order_by('-tb_lista_cabos_id')
+
+    #if search_cabos_exists:
+    #    for ObjListaCabos in search_cabos_exists:
+    #        ObjListaCabos.delete()
 
     search_status_cabos_exists = TbStatusGeracaoCabo.objects.filter(tb_st_gc_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs,
                                                                     tb_st_gc_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea)
@@ -3605,17 +3606,22 @@ def create_cabos_in_os(self, osnum, area, debug=False):
     cont_progress = 1
     method_calc = 'CALCCABOS'
     dict_aux_lig = {}
-    for ObjLig in AllLigs:
-        if not debug:
-            progress.set_progress(cont_progress, len(AllLigs), f'Criando Tags na ligação {cont_progress}/{len(AllLigs)}')
-        if method_calc == 'TBR':
-            desc_status, status_gtag = create_tags_with_method_calc_tbr(ObjLig, dict_aux_lig)
-        else:
-            desc_status, status_gtag = create_tags_with_method_calc_cc(ObjLig, dict_aux_lig)
-        cont_progress += 1
+    try:
+        for ObjLig in AllLigs:
+            if not debug:
+                progress.set_progress(cont_progress, len(AllLigs), f'Criando Tags na ligação {cont_progress}/{len(AllLigs)}')
+            if method_calc == 'TBR':
+                desc_status, status_gtag = create_tags_with_method_calc_tbr(ObjLig, dict_aux_lig)
+            else:
+                desc_status, status_gtag = create_tags_with_method_calc_cc(ObjLig, search_cabos_exists, dict_aux_lig)
+            cont_progress += 1
 
-        return_status_geracao_cabo(ObjLig,{key_status_status_gcabos: status_gtag, key_desc_status_gcabos: desc_status})
-    fill_formacao_in_lc_tags(AllLigs)
+            return_status_geracao_cabo(ObjLig,{key_status_status_gcabos: status_gtag, key_desc_status_gcabos: desc_status})
+        fill_formacao_in_lc_tags(AllLigs)
+
+
+    except Exception as e:
+        print(e)
     create_file_status_gecacao_cabos(AllLigs, ObjOs, ObjArea)
     return f'Tags Criadas na OS: {osnum}!'
 
@@ -3862,7 +3868,7 @@ def get_nivel_tensao_carga(ObjLig: TbLigacao):
     return nivel_tensao
 
 
-def return_lista_cabos(ObjLig: TbLigacao, DatasListaCabos):
+def return_lista_cabos(ObjLig: TbLigacao, DatasListaCabos, search_cabos_exists):
     """
     Registra Lista de cabos
     @param ObjLig: Ligação que vai amarrar com a lista de cabos
@@ -3872,6 +3878,10 @@ def return_lista_cabos(ObjLig: TbLigacao, DatasListaCabos):
     @return: Objeto de lista de cabos
     @rtype: object
     """
+    for obj_lista_cabo in search_cabos_exists:
+        if obj_lista_cabo.tb_lista_cabos_id_lig.pk == ObjLig.pk:
+            obj_lista_cabo.delete()
+
     SearchListaCabos = TbListaCabos.objects.filter(tb_lista_cabos_id_lig=ObjLig)
     if SearchListaCabos:
         ObjListaCabos = SearchListaCabos[first_element_queryset]
@@ -4406,17 +4416,27 @@ def create_dict_calc_cabos_bt(ObjLig: TbLigacao, ObjConfigCC: TbConfigCalcCabosB
         if not ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao:
             error = True
     if not error:
+        try:
+            # Possivel outra solução para os problemas do futuro.
+            os_str = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p.tb_os_p_num
+            area_str = find_area_sub_area_by_os_tag(ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p, ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag)[first_element_list]
+            os_id, area_id = search_id_area_os(os_str, area_str)
+            maior_rev = TbRevListaCabos.objects.filter(tb_rev_lc_id_os=os_id).order_by('-tb_rev_lc_rev_consolidado').first().tb_rev_lc_rev_consolidado
+            circuito_dest_tag = TbRevListaCabos.objects.filter(tb_rev_lc_id_lig=ObjLig.pk, tb_rev_lc_rev_consolidado=maior_rev, tb_rev_lc_id_area=area_id, tb_rev_lc_id_os=os_id).first().tb_rev_lc_circuito_alt
+            x = search_route_cabo(os_id, area_id, ObjLig.pk, circuito_dest_tag)
+        except Exception as e:
+            print(e)
         kwargs_func_calc = {
             'circuito': f'{ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag} - {ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag}',
             'os': ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p.tb_os_p_num,
-            'area': find_area_sub_area_by_os_tag(ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p,
-                                                 ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag)[first_element_list],
+            'area': find_area_sub_area_by_os_tag(ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p, ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag)[first_element_list],
             'project': ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p.tb_os_p_projeto,
             'id_maneira_instalacao': ObjConfigCC.tb_c_cc_bt_id_modo_instal,
             'id_sistema': ObjConfigCC.tb_c_cc_bt_id_sistema,
             'material_condutor': ObjConfigCC.tb_c_cc_bt_material_cond,
             'id_cabo': ObjConfigCC.tb_c_cc_bt_id_cabo,
             'comprimento': get_distance_for_use_parameter(ObjLig),
+            #'comprimento': search_route_cabo(os_id, area_id, ObjLig.pk, circuito_dest)[circuito_dest],
             'id_uni_multi': id_tipo_cabo,
             'id_temperatura': ObjConfigCC.tb_c_cc_bt_id_temp_ambiente,
             'id_unipolar_espacameno': ObjConfigCC.tb_c_cc_bt_id_dist_uni,
@@ -4495,7 +4515,7 @@ def return_tb_secao_nominal_cabos(value):
     return ObjSec[first_element_queryset]
 
 
-def create_tags_with_method_calc_cc(ObjLig: TbLigacao, dict_aux_lig={}):
+def create_tags_with_method_calc_cc(ObjLig: TbLigacao, search_cabos_exists, dict_aux_lig={}):
     """
     Faz os calculos com base na configuração de calculo de cabos
     @param ObjLig: Ligação que vai ser feito o calculo
@@ -4657,7 +4677,7 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao, dict_aux_lig={}):
                 datas_lista_cabos = {key_quant_sec_lista_cabos: quant_sec,
                                      key_formacao_lista_cabos: formacao, key_mc_lista_cabos: 'CALCCABOS'}
                 deleta_cabo_da_ligacao(ObjLig)
-                ObjListaCabos = return_lista_cabos(ObjLig, datas_lista_cabos)
+                ObjListaCabos = return_lista_cabos(ObjLig, datas_lista_cabos, search_cabos_exists)
                 for cabo in tags_in_lig:
                     datas_lista_cabos_tag = {key_nivel_cabo: tags_in_lig[cabo][key_nivel_cabo],
                                              key_class_isol_cabo: class_isol,
