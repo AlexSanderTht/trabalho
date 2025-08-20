@@ -5103,8 +5103,8 @@ class MemorialCalculoPDF(View):
         os_num = request.COOKIES['OS']
         area = request.COOKIES['Area']
         capa = upload(request.FILES.get('Capa'))
-        # task = convert_excel_file_to_pdf_memorial.delay(os_num, area, capa)
-        task = convert_excel_file_to_pdf_memorial(os_num, area, capa, debug=True)
+        task = convert_excel_file_to_pdf_memorial.delay(os_num, area, capa)
+        # task = convert_excel_file_to_pdf_memorial(os_num, area, capa, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
