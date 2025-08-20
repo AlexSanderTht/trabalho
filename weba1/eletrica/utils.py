@@ -6548,24 +6548,52 @@ def return_all_path_excel_calc_in_area(os_num, area) -> list:
                                                   tb_lista_cabos_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs,
                                                   tb_lista_cabos_id_lig__tb_lig_gera_cabos=True)
     lig = [ob_tag_cabos.tb_lista_cabos_id_lig for ob_tag_cabos in obj_lista_cabos]
-    for sl in lig:
-        id_lig = sl.tb_lig_id
-        id_rs = TbLigRegistrosSaida.objects.filter(tb_lig_rs_id_lig=id_lig)
-        if id_rs:
-            obj_reg_saida = id_rs.first()
-            id_lig_rs_id = obj_reg_saida.tb_lig_rs_id_rs
-            # TbCalcCabosMtRegistroSaida.objects.f
-            if obj_reg_saida.tb_lig_rs_nivel_tensao == nivel_tensao_bt:
-                id_memor = md_calccabos.TbCalcCabosRegistroSaida.objects.get(tb_calc_rs_id=id_lig_rs_id)
-                id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_memor.tb_calc_rs_id_memorial_calc.pk)
-                path_memorial = id_memorial.first().tb_mem_calc_path_file
-                list_files.append(path_memorial)
-            elif obj_reg_saida.tb_lig_rs_nivel_tensao == nivel_tensao_mt:
-                id_memor = md_calccabos.TbCalcCabosMtRegistroSaida.objects.get(tb_calc_rs_mt_id=id_lig_rs_id)
-                id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_memor.tb_calc_rs_mt_id_memorial.pk)
-                path_memorial = id_memorial.first().tb_mem_calc_path_file
-                list_files.append(path_memorial)
+    dict_for_order = {}
+    last_tags = []
+    try:
+        for i, sl in enumerate(lig):
+            last_tags_flag = False
+            id_lig = sl.tb_lig_id
+            id_rs = TbLigRegistrosSaida.objects.filter(tb_lig_rs_id_lig=id_lig)
+            if id_rs:
+                obj_reg_saida = id_rs.first()
+                id_lig_rs_id = obj_reg_saida.tb_lig_rs_id_rs
 
+                ###
+                tag_circuit_lig = md_calccabos.TbCalcCabosRegistroSaida.objects.get(tb_calc_rs_id=id_lig_rs_id).tb_calc_rs_id_re.tb_calc_re_circuito
+                if tag_circuit_lig not in ['-', '']:
+                    tag_lig_numeral = int(func_tag_to_numeral(tag_circuit_lig))
+                else:
+                    last_tags_flag = True
+
+                ###
+                if obj_reg_saida.tb_lig_rs_nivel_tensao == nivel_tensao_bt:
+                    id_memor = md_calccabos.TbCalcCabosRegistroSaida.objects.get(tb_calc_rs_id=id_lig_rs_id)
+                    id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_memor.tb_calc_rs_id_memorial_calc.pk)
+                    path_memorial = id_memorial.first().tb_mem_calc_path_file
+                    if not last_tags_flag:
+                        dict_for_order.update({tag_lig_numeral: path_memorial})
+                    else:
+                        last_tags.append(path_memorial)
+                    #list_files.append(path_memorial)
+                elif obj_reg_saida.tb_lig_rs_nivel_tensao == nivel_tensao_mt:
+                    id_memor = md_calccabos.TbCalcCabosMtRegistroSaida.objects.get(tb_calc_rs_mt_id=id_lig_rs_id)
+                    id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_memor.tb_calc_rs_mt_id_memorial.pk)
+                    path_memorial = id_memorial.first().tb_mem_calc_path_file
+                    if not last_tags_flag:
+                        dict_for_order.update({tag_lig_numeral: path_memorial})
+                    else:
+                        last_tags.append(path_memorial)
+                    #list_files.append(path_memorial)
+
+    except Exception as e:
+        print(e)
+
+    dict_for_order_by_key = dict(sorted(dict_for_order.items(), key=lambda tag: int(tag[0])))
+
+    for path in dict_for_order_by_key.values():
+        list_files.append(path)
+    list_files+= last_tags
     return list_files
 
 
@@ -7205,3 +7233,9 @@ def tidy_up_tag_alimentado(dataframe_equip_ele):
     dataframe_equip_ele['tag_projeto'] = dataframe_equip_ele['tag_projeto'].apply(lambda x: x.strip() if isinstance(x, str) else x)
     # dataframe_equip_ele['tag_alimentador'] = dataframe_equip_ele['tag_alimentador'].apply(lambda x: x.strip() if isinstance(x, str) else x)
     return dataframe_equip_ele
+
+def func_tag_to_numeral(tag_circuit_lig):
+    try:
+        return ''.join(c for c in tag_circuit_lig if c.isdigit())
+    except Exception as e:
+        print(e)
