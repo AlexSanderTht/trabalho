@@ -6696,6 +6696,7 @@ def gera_book_excel_memorial(self, os_num, area, debug=False):
     if not debug:
         progress.set_progress(1, 3, 'Abrindo Exceis!')
 
+    list_files = list_files[::-1]
     for index, calculo in enumerate(list_files):
         # if not debug:
         #     progress.set_progress(2 + (index/len(list_files)), 3, f'Percorrendo: {index} de {len(list_files)}\nAguarde...')
