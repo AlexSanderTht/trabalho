@@ -1591,17 +1591,26 @@ def func_filtro_de_cria(os_str, area_str):
     """
     try:
         os_id, area_id = search_id_area_os(os_str, area_str)
-        consolidatadas_coils = TbPlanoDeCorteArea.objects.filter(
+        consolidadas_coils = TbPlanoDeCorteArea.objects.filter(
             tb_plano_corte_id_area=area_id,
-            tb_plano_corte_status='CONSOLIDADO'
+            tb_plano_corte_status='LIVRE'
         ).select_related(
             'tb_plano_corte_id_bobina',
-            'tb_plano_corte_id_area'
+            'tb_plano_corte_id_area',
+            'tb_plano_corte_id_isol',
+            'tb_plano_corte_id_class_isol',
+            'tb_plano_corte_id_sec'
         )
         
         result = {}
-        for coil in consolidatadas_coils:
-
+        for coil in consolidadas_coils:
+            # filtro salvo para pegar dados 
+            isolacao_info = coil.tb_plano_corte_id_isol
+            isolacao_material = isolacao_info.tb_isol_material if isolacao_info else "N/A"
+            
+            
+            # Informações adicionais 
+            
             result.update({
                 coil.pk: {
                     'id': coil.pk,
@@ -1609,18 +1618,31 @@ def func_filtro_de_cria(os_str, area_str):
                     'status': coil.tb_plano_corte_status,
                     'revisao': coil.tb_plano_corte_rev_consolidado,
                     'corte_total': func_diff_corte(coil),
-                    'formacao' : coil.tb_plano_corte_formacao
+                    'formacao': coil.tb_plano_corte_formacao,
+                    'isolacao_material': isolacao_material,
+                    'isolacao_id': coil.tb_plano_corte_id_sec.tb_sec_nc_mm2,
+                    'codA1': coil.tb_plano_corte_id_bobina.tb_bobinas_coda1,
+                    
+                    
                 }
             })
 
-          
+        print(result)
         return result
 
 
     
     except Exception as e:
-        print(f"Erro em func_filtro_de_cria: {e}")
-        return []
+        print(f"Erro em func_filtro_por_isolacao: {e}")
+        return {}
+    
+
+def saida_filtro(os_str, area_str):
+    filtro = func_filtro_de_cria(os_str,area_str)
+    
+    
+    return 'filtro'
+
 
 
 def func_diff_corte(coil):

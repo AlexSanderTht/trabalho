@@ -454,7 +454,7 @@
                         <select class="form-control" id="cl_isolacao_bobina">
                             <option value="0">Selecione uma Classe</option>
                             {% for id, dados in lista_chave_filtro.items %}
-                                <option value="{{dados.nome}}">{{dados.nome}}</option>
+                                <option value="{{dados.nome}}">{{dados.isolacao_material}}</option>
                             {% endfor %}
                         </select>
                         </div>
@@ -476,18 +476,7 @@
                         <select class="form-control" id="secao_bobina">
                           <option value="0">Selecione uma Seção</option>
                           {% for id, dados in lista_chave_filtro.items %}
-                            <option value="{{id}}">{{dados.nome}}</option>
-                          {% endfor %}
-                        </select>
-                            </div>
-
-
-                            <div class="text-center">
-                                <label for="veias_bobina">VEIAS:</label>
-                        <select class="form-control" id="veias_bobina">
-                          <option value="0">Selecione uma Veia</option>
-                          {% for id, dados in lista_chave_filtro.items %}
-                            <option value="{{id}}">{{dados.nome}}</option>
+                            <option value="{{id}}">{{dados.isolacao_id}}</option>
                           {% endfor %}
                         </select>
                             </div>
@@ -498,7 +487,7 @@
                         <select class="form-control" id="codigo_bobina">
                           <option value="0">Selecione um Código</option>
                           {% for id, dados in lista_chave_filtro.items %}
-                            <option value="{{id}}">{{dados.nome}}</option>
+                            <option value="{{id}}">{{dados.codA1}}</option>
                           {% endfor %}
                         </select>
                             </div>
@@ -602,6 +591,7 @@
 
                   <div class="bg-white shadow p-3 mt-3" style="width: 70vw; border-radius: 8px; min-height: 10vh; display: block;">
                     <h5 class="text-center mb-3">DIV NOVA🧵</h5>
+                    
                     </div>
 
 

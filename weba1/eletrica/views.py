@@ -396,7 +396,7 @@ from a1hub.utils import save_task_user_id
 from openpyxl.utils.dataframe import dataframe_to_rows
 from openpyxl.worksheet.datavalidation import DataValidation
 from django.forms.models import model_to_dict
-from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisao_do_plano, consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte, gerar_plano_cortes, func_consolida_livres, gerar_plano_de_corte_to_excel, func_create_df_pc, func_context_tela_pc, func_search_info_for_id_coil,func_filtro_de_cria
+from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisao_do_plano, consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte, gerar_plano_cortes, func_consolida_livres, gerar_plano_de_corte_to_excel, func_create_df_pc, func_context_tela_pc, func_search_info_for_id_coil,func_filtro_de_cria,saida_filtro
 from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessorios, gera_caderno_tipicos, funcao_salva_materiais, cadastrar_tipicos_suportes, funcao_gera_dwg_materiais_planta, busca_comprimento
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev, export_rotas_padrao_a1pro, export_rotas_padrao_e3d
@@ -4964,7 +4964,7 @@ class PlanoDeCorteToExcel(View):
         #return JsonResponse({'task_id': task.id, 'status': True, 'mensage': 'OK'})
 
 class PlanoDeCorteRender(View):
-
+#volte aqui 
     @verify_user(tool='A1Pro')
     def get(self, request):
         area_str = request.COOKIES['Area']
@@ -4974,6 +4974,7 @@ class PlanoDeCorteRender(View):
         context,context1 = func_context_tela_pc(os_str, area_str)
         rev_const = search_current_rev_pc(os_str, area_str)
         lista_de_cria = func_filtro_de_cria(os_str, area_str)
+        filtro1 = saida_filtro(os_str, area_str)
         if not rev_const is None:
             rev_const = rev_const + 1
         else:
@@ -4983,6 +4984,7 @@ class PlanoDeCorteRender(View):
                                                        'list_coils_consolidado': context1,
                                                        'lista_chave_filtro' : lista_de_cria,
                                                        'PlanoDeCorte': list_plano_de_corte,
+                                                       'filtro' : filtro1,
                                                        'RevPlanoDeCorte': [],
                                                        'last_status': '',
                                                        'ItensLixeira': [],
