@@ -6644,7 +6644,8 @@ def convert_excel_file_to_pdf_memorial(self, os_num, area, capa, debug=False):
     book = PdfFileWriter()  # Cria variável do book
     # Obtém uma lista de todos os arquivos PDF na pasta.
     path_files = os.listdir(tmp)
-    input_files = [os.path.join(tmp, f) for f in path_files if f.endswith(".pdf")]
+    path_files_order = func_compare_to_order(list_files, path_files)
+    input_files = [os.path.join(tmp, f) for f in path_files_order if f.endswith(".pdf")]
 
     # Itera sobre os arquivos PDF de entrada e os adiciona ao objeto PDFWriter.
     for input_file in input_files:
@@ -7238,5 +7239,16 @@ def tidy_up_tag_alimentado(dataframe_equip_ele):
 def func_tag_to_numeral(tag_circuit_lig):
     try:
         return ''.join(c for c in tag_circuit_lig if c.isdigit())
+    except Exception as e:
+        print(e)
+
+def func_compare_to_order(list_files, path_files):
+    try:
+        path_files_format = []
+        for non_formated_file in list_files:
+            path_files_format.append(non_formated_file[non_formated_file.rfind('\\') + 1:].replace('.xlsx', '.pdf'))
+        if path_files[0].replace('.xlsx', '.pdf') not in path_files_format:
+            path_files_format.insert(0, path_files[0].replace('.xlsx', '.pdf'))
+        return path_files_format
     except Exception as e:
         print(e)
