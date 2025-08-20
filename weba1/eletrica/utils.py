@@ -6548,7 +6548,7 @@ def return_all_path_excel_calc_in_area(os_num, area) -> list:
                                                   tb_lista_cabos_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs,
                                                   tb_lista_cabos_id_lig__tb_lig_gera_cabos=True)
     lig = [ob_tag_cabos.tb_lista_cabos_id_lig for ob_tag_cabos in obj_lista_cabos]
-    dict_for_order = {}
+    dict_obj_lig_for_order = {}
     last_tags = []
     try:
         for i, sl in enumerate(lig):
@@ -6572,7 +6572,7 @@ def return_all_path_excel_calc_in_area(os_num, area) -> list:
                     id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_memor.tb_calc_rs_id_memorial_calc.pk)
                     path_memorial = id_memorial.first().tb_mem_calc_path_file
                     if not last_tags_flag:
-                        dict_for_order.update({tag_lig_numeral: path_memorial})
+                        dict_obj_lig_for_order.update({sl: [path_memorial, tag_lig_numeral]})
                     else:
                         last_tags.append(path_memorial)
                     #list_files.append(path_memorial)
@@ -6581,7 +6581,7 @@ def return_all_path_excel_calc_in_area(os_num, area) -> list:
                     id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_memor.tb_calc_rs_mt_id_memorial.pk)
                     path_memorial = id_memorial.first().tb_mem_calc_path_file
                     if not last_tags_flag:
-                        dict_for_order.update({tag_lig_numeral: path_memorial})
+                        dict_obj_lig_for_order.update({sl: [path_memorial, tag_lig_numeral]})
                     else:
                         last_tags.append(path_memorial)
                     #list_files.append(path_memorial)
@@ -6589,10 +6589,10 @@ def return_all_path_excel_calc_in_area(os_num, area) -> list:
     except Exception as e:
         print(e)
 
-    dict_for_order_by_key = dict(sorted(dict_for_order.items(), key=lambda tag: int(tag[0])))
+    dict_obj_for_order_by_key = dict(sorted(dict_obj_lig_for_order.items(), key=lambda item: item[1][1]))
 
-    for path in dict_for_order_by_key.values():
-        list_files.append(path)
+    for path_numeral in dict_obj_for_order_by_key.values():
+        list_files.append(path_numeral[0])
     list_files+= last_tags
     return list_files
 
@@ -7238,7 +7238,20 @@ def tidy_up_tag_alimentado(dataframe_equip_ele):
 
 def func_tag_to_numeral(tag_circuit_lig):
     try:
-        return ''.join(c for c in tag_circuit_lig if c.isdigit())
+        numeral_resul = ''
+        trecho = ''
+        for c in tag_circuit_lig:
+            if c not in ['.', ' ', '-']: # Aqui configura marcadores/separadores.
+                trecho += c
+            else:
+                for c_trecho in trecho:
+                    if not c_trecho.isdigit():
+                        trecho = ''
+                        break
+                numeral_resul += trecho
+                trecho = ''
+        return numeral_resul
+        #return ''.join(c for c in tag_circuit_lig if c.isdigit())
     except Exception as e:
         print(e)
 
