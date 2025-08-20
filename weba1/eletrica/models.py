@@ -2085,3 +2085,15 @@ class TbDadosDocumentosPlanoDeCorte(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_dados_documentos_plano_de_corte'
+
+class TbMapSistemAmountBorne(models.Model):
+    tb_map_sis_amo_bor_id = models.AutoField(primary_key=True)
+    tb_map_sis_amo_bor_sistem = models.CharField(max_length=10)
+    tb_map_sis_amo_bor_amount = models.CharField(max_length=1)
+    tb_map_sis_amo_bor_voltage_level = models.CharField(max_length=2)
+    tb_map_sis_amo_bor_phase_type = models.CharField(max_length=10)
+    tb_map_sis_amo_bor_type_current = models.CharField(max_length=2, blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_map_sistem_amount_borne'

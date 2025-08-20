@@ -1897,6 +1897,7 @@ def function_equipamento_dia_inter(request_equipamento_os):
 
     if request_equipamento_os.GET.get('aba') == 'borne':
         try:
+            amount_borne = TbMapSistemAmountBorne.objects.filter(tb_map_sis_amo_bor_sistem=sistema_tipo).first().tb_map_sis_amo_bor_amount
             qs_funcao_geral = TbFuncaoGeral.objects.get(tb_fg_id=id_funcao_geral)
             tipo_funcao = qs_funcao_geral.tb_fg_tipo
             id_funcao_geral = qs_funcao_geral.tb_fg_id
@@ -1904,9 +1905,7 @@ def function_equipamento_dia_inter(request_equipamento_os):
             id_list_ligacao = [celula.pk for celula in TbLigacao.objects.filter(tb_lig_id_fos=qs_funcao_os)]
             id_list_rev_lista_cabos = [celula.pk for celula in TbListaCabos.objects.filter(tb_lista_cabos_id_lig__in=id_list_ligacao)]
             form_list_tags_form_cabo = " ".join(set([f'({celula.tb_lc_tags_form_cabo})' for celula in TbListaCabosTags.objects.filter(tb_lc_tags_id_lc__in=id_list_rev_lista_cabos)]))
-            dict_info_func.update({'tipo_funcao': tipo_funcao, 'tipo_formacao': form_list_tags_form_cabo})
-            num_borne = len([num for num in TbListaCabosTags.objects.filter(tb_lc_tags_id_lc__in=id_list_rev_lista_cabos)])
-
+            dict_info_func.update({'tipo_funcao': tipo_funcao, 'tipo_formacao': form_list_tags_form_cabo, 'amount_borne': amount_borne})
 
         except Exception as e:
             print(e)

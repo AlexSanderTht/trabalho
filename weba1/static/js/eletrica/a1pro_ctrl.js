@@ -1709,3 +1709,15 @@ function list_all_consolidado_and_show_modal(){
         }
     })
 }
+
+function ShowScreenConfigBornes(){
+    debugger;
+    let os_selected = $('#pro-os').val()
+    if(os_selected !== 'none'){
+        window.open('BornesConfig/', '_self')
+    }
+    else{
+        SwitchAlertA1Pro('Selecione uma ordem de serviço.', true)
+    }
+
+}

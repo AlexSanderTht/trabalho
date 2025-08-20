@@ -255,35 +255,32 @@ function DeleteAcessorioOs(btn_del, name_os, name_std){
 /* ------------------------------------------------ ABA EQUIPAMENTO ------------------------------------------------- */
 function IndicaSistemaFuncaoOs(id_pk, aba) {
     debugger;
-    const k = 3; // Define o número de linhas a serem adicionadas
     $.ajax({
         type: "GET",
         data: { 'ID_FUNCAO_GERAL': id_pk, 'aba': aba },
         dataType: "json",
         url: "/app/eletrica/a1pro/PainelEquipamento/",
-        success: function (data) {
+        success: function (data_response) {
             debugger;
             if (aba === 'equip') {
-                document.getElementById('code_tipico').value = data["sistema"];
+                document.getElementById('code_tipico').value =data_responsedata["sistema"];
             }
             if (aba === 'borne') {
-                document.getElementById('sistema').value = data["sistema"];
-                document.getElementById('tipo-funcao').value = data["tipo_funcao"];
-                document.getElementById('formacao-cabo').value = data["tipo_formacao"];
-
+                document.getElementById('sistema').value = data_response["sistema"];
+                document.getElementById('tipo-funcao').value = data_response["tipo_funcao"];
+                document.getElementById('formacao-cabo').value = data_response["tipo_formacao"];
                 let tbody = document.querySelector("table tbody");
-
                 // Limpa todas as linhas existentes antes de adicionar novas
                 tbody.innerHTML = '';
-
                 // Adiciona `k` novas linhas
+                const k = data_response['amount_borne']; // Define o número de linhas a serem adicionadas
                 for (let i = 0; i < k; i++) {
                     let newRow = document.createElement("tr");
                     newRow.innerHTML = `
+                        <td class="border"><input type="text" class="form-control" id="borne_orig_${i}"></td>
+                        <td class="border"><input type="text" class="form-control" readonly id="veia_orig"></td>
                         <td class="border"><input type="text" class="form-control"></td>
-                        <td class="border"><input type="text" class="form-control"></td>
-                        <td class="border"><input type="text" class="form-control"></td>
-                        <td class="border"><input type="text" class="form-control"></td>
+                        <td class="border"><input type="text" class="form-control" readonly></td>
                     `;
                     tbody.appendChild(newRow);
                 }

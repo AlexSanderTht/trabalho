@@ -1700,5 +1700,20 @@ CREATE TABLE IF NOT EXISTS tb_plano_de_corte_cabos (
 				 tb_plano_corte_cabos_rev_consolidado)
 );
 
+CREATE TABLE IF NOT EXISTS tb_map_sistem_amount_borne (
+  tb_map_sis_amo_bor_id int NOT NULL AUTO_INCREMENT,
+  tb_map_sis_amo_bor_sistem ENUM('F + N', 'F + N + T', '2F', '2F + T', '2F + N', '2F + N + T', '3F', '3F + T', '3F + N', '3F + N + T', '3F + SH', '2P') NOT NULL,
+  tb_map_sis_amo_bor_amount ENUM('2', '3', '4', '5') NOT NULL,
+  tb_map_sis_amo_bor_voltage_level ENUM('BT', 'MT') NOT NULL,
+  tb_map_sis_amo_bor_phase_type ENUM('MONOFASICO', 'BIFASICO', 'TRIFASICO', 'N/A') NOT NULL,
+  tb_map_sis_amo_bor_type_current ENUM('CA', 'CC'),
+  PRIMARY KEY (tb_map_sis_amo_bor_id)
+);
+
+
+
+
+
+
 ------------------------------------------------------------------------------------------------
 

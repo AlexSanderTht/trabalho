@@ -459,6 +459,7 @@ function ClearColsSelectedExportLc(){
 }
 
 function ShowModalSelectCols(){
+    debugger;
     ClearColsSelectedExportLc()
     $('#modal_select_cols').modal('show')
 }
