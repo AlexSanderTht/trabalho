@@ -7238,23 +7238,23 @@ def tidy_up_tag_alimentado(dataframe_equip_ele):
 
 def func_tag_to_numeral(tag_circuit_lig):
     numeral_resul = ''
-        trecho = ''
-        for c in tag_circuit_lig:
-            if c not in ['.', ' ', '-']: # Aqui configura marcadores/separadores.
-                trecho += c
-            else:
-                for c_trecho in trecho:
-                    if not c_trecho.isdigit():
-                        trecho = ''
-                        break
-                numeral_resul += trecho
-                trecho = ''
-        for c_trecho in trecho:
-            if not c_trecho.isdigit():
-                trecho = ''
-                break
-        numeral_resul += trecho
-        return numeral_resul
+    trecho = ''
+    for c in tag_circuit_lig:
+        if c not in ['.', ' ', '-']: # Aqui configura marcadores/separadores.
+            trecho += c
+        else:
+            for c_trecho in trecho:
+                if not c_trecho.isdigit():
+                    trecho = ''
+                    break
+            numeral_resul += trecho
+            trecho = ''
+    for c_trecho in trecho:
+        if not c_trecho.isdigit():
+            trecho = ''
+            break
+    numeral_resul += trecho
+    return numeral_resul
 
 def func_compare_to_order(list_files, path_files):
     try:
