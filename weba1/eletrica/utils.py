@@ -49,7 +49,7 @@ from materials.models import TbMaterial
 import calc_cabos.models as md_calccabos
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from math import ceil
-
+from .utils_general import search_route_cabo, search_id_area_os
 def return_list(tb, info=None):
     """
     Função que retorna as listas para completar os comboboxes com inputs no front-end.
@@ -3590,10 +3590,11 @@ def create_cabos_in_os(self, osnum, area, debug=False):
 
     TagsInArea = [ObjEqpSubArea.tb_eq_sub_area_tag for ObjEqpSubArea in TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area=ObjArea)]
     search_cabos_exists = TbListaCabos.objects.filter(tb_lista_cabos_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs,
-                                                      tb_lista_cabos_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea)
-    if search_cabos_exists:
-        for ObjListaCabos in search_cabos_exists:
-            ObjListaCabos.delete()
+                                                      tb_lista_cabos_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea).order_by('-tb_lista_cabos_id')
+
+    #if search_cabos_exists:
+    #    for ObjListaCabos in search_cabos_exists:
+    #        ObjListaCabos.delete()
 
     search_status_cabos_exists = TbStatusGeracaoCabo.objects.filter(tb_st_gc_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs,
                                                                     tb_st_gc_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea)
@@ -3605,17 +3606,22 @@ def create_cabos_in_os(self, osnum, area, debug=False):
     cont_progress = 1
     method_calc = 'CALCCABOS'
     dict_aux_lig = {}
-    for ObjLig in AllLigs:
-        if not debug:
-            progress.set_progress(cont_progress, len(AllLigs), f'Criando Tags na ligação {cont_progress}/{len(AllLigs)}')
-        if method_calc == 'TBR':
-            desc_status, status_gtag = create_tags_with_method_calc_tbr(ObjLig, dict_aux_lig)
-        else:
-            desc_status, status_gtag = create_tags_with_method_calc_cc(ObjLig, dict_aux_lig)
-        cont_progress += 1
+    try:
+        for ObjLig in AllLigs:
+            if not debug:
+                progress.set_progress(cont_progress, len(AllLigs), f'Criando Tags na ligação {cont_progress}/{len(AllLigs)}')
+            if method_calc == 'TBR':
+                desc_status, status_gtag = create_tags_with_method_calc_tbr(ObjLig, dict_aux_lig)
+            else:
+                desc_status, status_gtag = create_tags_with_method_calc_cc(ObjLig, search_cabos_exists, dict_aux_lig)
+            cont_progress += 1
 
-        return_status_geracao_cabo(ObjLig,{key_status_status_gcabos: status_gtag, key_desc_status_gcabos: desc_status})
-    fill_formacao_in_lc_tags(AllLigs)
+            return_status_geracao_cabo(ObjLig,{key_status_status_gcabos: status_gtag, key_desc_status_gcabos: desc_status})
+        fill_formacao_in_lc_tags(AllLigs)
+
+
+    except Exception as e:
+        print(e)
     create_file_status_gecacao_cabos(AllLigs, ObjOs, ObjArea)
     return f'Tags Criadas na OS: {osnum}!'
 
@@ -3862,7 +3868,7 @@ def get_nivel_tensao_carga(ObjLig: TbLigacao):
     return nivel_tensao
 
 
-def return_lista_cabos(ObjLig: TbLigacao, DatasListaCabos):
+def return_lista_cabos(ObjLig: TbLigacao, DatasListaCabos, search_cabos_exists):
     """
     Registra Lista de cabos
     @param ObjLig: Ligação que vai amarrar com a lista de cabos
@@ -3872,6 +3878,10 @@ def return_lista_cabos(ObjLig: TbLigacao, DatasListaCabos):
     @return: Objeto de lista de cabos
     @rtype: object
     """
+    for obj_lista_cabo in search_cabos_exists:
+        if obj_lista_cabo.tb_lista_cabos_id_lig.pk == ObjLig.pk:
+            obj_lista_cabo.delete()
+
     SearchListaCabos = TbListaCabos.objects.filter(tb_lista_cabos_id_lig=ObjLig)
     if SearchListaCabos:
         ObjListaCabos = SearchListaCabos[first_element_queryset]
@@ -4406,17 +4416,27 @@ def create_dict_calc_cabos_bt(ObjLig: TbLigacao, ObjConfigCC: TbConfigCalcCabosB
         if not ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao:
             error = True
     if not error:
+        try:
+            # Possivel outra solução para os problemas do futuro.
+            os_str = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p.tb_os_p_num
+            area_str = find_area_sub_area_by_os_tag(ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p, ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag)[first_element_list]
+            os_id, area_id = search_id_area_os(os_str, area_str)
+            maior_rev = TbRevListaCabos.objects.filter(tb_rev_lc_id_os=os_id).order_by('-tb_rev_lc_rev_consolidado').first().tb_rev_lc_rev_consolidado
+            circuito_dest_tag = TbRevListaCabos.objects.filter(tb_rev_lc_id_lig=ObjLig.pk, tb_rev_lc_rev_consolidado=maior_rev, tb_rev_lc_id_area=area_id, tb_rev_lc_id_os=os_id).first().tb_rev_lc_circuito_alt
+            x = search_route_cabo(os_id, area_id, ObjLig.pk, circuito_dest_tag)
+        except Exception as e:
+            print(e)
         kwargs_func_calc = {
             'circuito': f'{ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag} - {ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag}',
             'os': ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p.tb_os_p_num,
-            'area': find_area_sub_area_by_os_tag(ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p,
-                                                 ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag)[first_element_list],
+            'area': find_area_sub_area_by_os_tag(ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p, ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag)[first_element_list],
             'project': ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p.tb_os_p_projeto,
             'id_maneira_instalacao': ObjConfigCC.tb_c_cc_bt_id_modo_instal,
             'id_sistema': ObjConfigCC.tb_c_cc_bt_id_sistema,
             'material_condutor': ObjConfigCC.tb_c_cc_bt_material_cond,
             'id_cabo': ObjConfigCC.tb_c_cc_bt_id_cabo,
             'comprimento': get_distance_for_use_parameter(ObjLig),
+            #'comprimento': search_route_cabo(os_id, area_id, ObjLig.pk, circuito_dest)[circuito_dest],
             'id_uni_multi': id_tipo_cabo,
             'id_temperatura': ObjConfigCC.tb_c_cc_bt_id_temp_ambiente,
             'id_unipolar_espacameno': ObjConfigCC.tb_c_cc_bt_id_dist_uni,
@@ -4495,7 +4515,7 @@ def return_tb_secao_nominal_cabos(value):
     return ObjSec[first_element_queryset]
 
 
-def create_tags_with_method_calc_cc(ObjLig: TbLigacao, dict_aux_lig={}):
+def create_tags_with_method_calc_cc(ObjLig: TbLigacao, search_cabos_exists, dict_aux_lig={}):
     """
     Faz os calculos com base na configuração de calculo de cabos
     @param ObjLig: Ligação que vai ser feito o calculo
@@ -4657,7 +4677,7 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao, dict_aux_lig={}):
                 datas_lista_cabos = {key_quant_sec_lista_cabos: quant_sec,
                                      key_formacao_lista_cabos: formacao, key_mc_lista_cabos: 'CALCCABOS'}
                 deleta_cabo_da_ligacao(ObjLig)
-                ObjListaCabos = return_lista_cabos(ObjLig, datas_lista_cabos)
+                ObjListaCabos = return_lista_cabos(ObjLig, datas_lista_cabos, search_cabos_exists)
                 for cabo in tags_in_lig:
                     datas_lista_cabos_tag = {key_nivel_cabo: tags_in_lig[cabo][key_nivel_cabo],
                                              key_class_isol_cabo: class_isol,
@@ -5334,6 +5354,10 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
         search_cabos = TbListaCabos.objects.filter(tb_lista_cabos_id_lig=ObjLig, tb_lista_cabos_id_lig__tb_lig_gera_cabos=True)
         desc_func = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_desc if ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_desc else '-'
         obs_eqp = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_obs if ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_obs else '-'
+        borne_orig = ObjLig
+        regua_orig = ObjLig
+        borne_dest = ObjLig
+        regua_dest = ObjLig
 
         notas = desc_func if ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo != 'ALIMENTACAO' else obs_eqp
         if search_cabos:
@@ -5449,6 +5473,7 @@ def replace_all_special_caracteres_for_underscor(tag: str):
     return '_'.join(re.split(r'[^\w]+', tag))
 
 def return_bobiba_in_cabo(ObjArea, tag_cabo_gerado):
+    # ESTÁ ERRADA ESSA FUNÇÃO.
     plan_cortes_cabo = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_desc=tag_cabo_gerado, tb_plano_corte_cabos_id_bobina__tb_plano_corte_id_area=ObjArea)
     if plan_cortes_cabo.exists():
         plan_cortes_cabo = plan_cortes_cabo[first_element_queryset]
@@ -6523,24 +6548,52 @@ def return_all_path_excel_calc_in_area(os_num, area) -> list:
                                                   tb_lista_cabos_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs,
                                                   tb_lista_cabos_id_lig__tb_lig_gera_cabos=True)
     lig = [ob_tag_cabos.tb_lista_cabos_id_lig for ob_tag_cabos in obj_lista_cabos]
-    for sl in lig:
-        id_lig = sl.tb_lig_id
-        id_rs = TbLigRegistrosSaida.objects.filter(tb_lig_rs_id_lig=id_lig)
-        if id_rs:
-            obj_reg_saida = id_rs.first()
-            id_lig_rs_id = obj_reg_saida.tb_lig_rs_id_rs
-            # TbCalcCabosMtRegistroSaida.objects.f
-            if obj_reg_saida.tb_lig_rs_nivel_tensao == nivel_tensao_bt:
-                id_memor = md_calccabos.TbCalcCabosRegistroSaida.objects.get(tb_calc_rs_id=id_lig_rs_id)
-                id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_memor.tb_calc_rs_id_memorial_calc.pk)
-                path_memorial = id_memorial.first().tb_mem_calc_path_file
-                list_files.append(path_memorial)
-            elif obj_reg_saida.tb_lig_rs_nivel_tensao == nivel_tensao_mt:
-                id_memor = md_calccabos.TbCalcCabosMtRegistroSaida.objects.get(tb_calc_rs_mt_id=id_lig_rs_id)
-                id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_memor.tb_calc_rs_mt_id_memorial.pk)
-                path_memorial = id_memorial.first().tb_mem_calc_path_file
-                list_files.append(path_memorial)
+    dict_obj_lig_for_order = {}
+    last_tags = []
+    try:
+        for i, sl in enumerate(lig):
+            last_tags_flag = False
+            id_lig = sl.tb_lig_id
+            id_rs = TbLigRegistrosSaida.objects.filter(tb_lig_rs_id_lig=id_lig)
+            if id_rs:
+                obj_reg_saida = id_rs.first()
+                id_lig_rs_id = obj_reg_saida.tb_lig_rs_id_rs
 
+                ###
+                tag_circuit_lig = md_calccabos.TbCalcCabosRegistroSaida.objects.get(tb_calc_rs_id=id_lig_rs_id).tb_calc_rs_id_re.tb_calc_re_circuito
+                if tag_circuit_lig not in ['-', '']:
+                    tag_lig_numeral = int(func_tag_to_numeral(tag_circuit_lig))
+                else:
+                    last_tags_flag = True
+
+                ###
+                if obj_reg_saida.tb_lig_rs_nivel_tensao == nivel_tensao_bt:
+                    id_memor = md_calccabos.TbCalcCabosRegistroSaida.objects.get(tb_calc_rs_id=id_lig_rs_id)
+                    id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_memor.tb_calc_rs_id_memorial_calc.pk)
+                    path_memorial = id_memorial.first().tb_mem_calc_path_file
+                    if not last_tags_flag:
+                        dict_obj_lig_for_order.update({sl: [path_memorial, tag_lig_numeral]})
+                    else:
+                        last_tags.append(path_memorial)
+                    #list_files.append(path_memorial)
+                elif obj_reg_saida.tb_lig_rs_nivel_tensao == nivel_tensao_mt:
+                    id_memor = md_calccabos.TbCalcCabosMtRegistroSaida.objects.get(tb_calc_rs_mt_id=id_lig_rs_id)
+                    id_memorial = TbMemorialCalculo.objects.filter(tb_mem_calc_id=id_memor.tb_calc_rs_mt_id_memorial.pk)
+                    path_memorial = id_memorial.first().tb_mem_calc_path_file
+                    if not last_tags_flag:
+                        dict_obj_lig_for_order.update({sl: [path_memorial, tag_lig_numeral]})
+                    else:
+                        last_tags.append(path_memorial)
+                    #list_files.append(path_memorial)
+
+    except Exception as e:
+        print(e)
+
+    dict_obj_for_order_by_key = dict(sorted(dict_obj_lig_for_order.items(), key=lambda item: item[1][1]))
+
+    for path_numeral in dict_obj_for_order_by_key.values():
+        list_files.append(path_numeral[0])
+    list_files+= last_tags
     return list_files
 
 
@@ -6591,7 +6644,8 @@ def convert_excel_file_to_pdf_memorial(self, os_num, area, capa, debug=False):
     book = PdfFileWriter()  # Cria variável do book
     # Obtém uma lista de todos os arquivos PDF na pasta.
     path_files = os.listdir(tmp)
-    input_files = [os.path.join(tmp, f) for f in path_files if f.endswith(".pdf")]
+    path_files_order = func_compare_to_order(list_files, path_files)
+    input_files = [os.path.join(tmp, f) for f in path_files_order if f.endswith(".pdf")]
 
     # Itera sobre os arquivos PDF de entrada e os adiciona ao objeto PDFWriter.
     for input_file in input_files:
@@ -6641,8 +6695,9 @@ def gera_book_excel_memorial(self, os_num, area, debug=False):
     # print("Passou book excel")
     nome_arquivo = ''
     if not debug:
-        progress.set_progress(1, 3, 'Abrindo Exceis!')
+        progress.set_progress(1, 3, 'ABRINDO EXCEL.')
 
+    list_files = list_files[::-1]
     for index, calculo in enumerate(list_files):
         # if not debug:
         #     progress.set_progress(2 + (index/len(list_files)), 3, f'Percorrendo: {index} de {len(list_files)}\nAguarde...')
@@ -7180,3 +7235,34 @@ def tidy_up_tag_alimentado(dataframe_equip_ele):
     dataframe_equip_ele['tag_projeto'] = dataframe_equip_ele['tag_projeto'].apply(lambda x: x.strip() if isinstance(x, str) else x)
     # dataframe_equip_ele['tag_alimentador'] = dataframe_equip_ele['tag_alimentador'].apply(lambda x: x.strip() if isinstance(x, str) else x)
     return dataframe_equip_ele
+
+def func_tag_to_numeral(tag_circuit_lig):
+    numeral_resul = ''
+    trecho = ''
+    for c in tag_circuit_lig:
+        if c not in ['.', ' ', '-', '_']: # Aqui configura marcadores/separadores.
+            trecho += c
+        else:
+            for c_trecho in trecho:
+                if not c_trecho.isdigit():
+                    trecho = ''
+                    break
+            numeral_resul += trecho
+            trecho = ''
+    for c_trecho in trecho:
+        if not c_trecho.isdigit():
+            trecho = ''
+            break
+    numeral_resul += trecho
+    return numeral_resul
+
+def func_compare_to_order(list_files, path_files):
+    try:
+        path_files_format = []
+        for non_formated_file in list_files:
+            path_files_format.append(non_formated_file[non_formated_file.rfind('\\') + 1:].replace('.xlsx', '.pdf'))
+        if path_files[0].replace('.xlsx', '.pdf') not in path_files_format:
+            path_files_format.insert(0, path_files[0].replace('.xlsx', '.pdf'))
+        return path_files_format
+    except Exception as e:
+        print(e)

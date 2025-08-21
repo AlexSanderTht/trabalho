@@ -120,7 +120,7 @@ urlpatterns = [
     path('a1pro/NomesPlanoDeCorteExibir/', NomesPlanoDeCorteExibir.as_view(), name='NomesPlanoDeCorteExibir'),
     path('a1pro/DatasCargaListCabos/<int:id_lig>/', DatasCargaListCabos.as_view(), name='DatasCargaListCabos'),
     path('a1pro/CabosInLigListCabos/<int:id_lig>/', CabosInLigListCabos.as_view(), name='CabosInLigListCabos'),
-    path('a1pro/CabosPlanoDeCorte/<int:id_lig>/', CabosPlanoDeCorte.as_view(), name='CabosPlanoDeCorte'),
+    path('a1pro/CabosPlanoDeCorte/<int:id_pk>/', CabosPlanoDeCorte.as_view(), name='CabosPlanoDeCorte'),
     path('a1pro/InfoCabosInLigListCabos/<int:id_lig>/<int:id_cabo>/', InfoCabosInLigListCabos.as_view(), name='InfoCabosInLigListCabos'),
     path('a1pro/DatasCaboListCabos/<int:id_cabo>/', DatasCaboListCabos.as_view(), name='DatasCaboListCabos'),
     path('a1pro/DatasPlanoDC/<int:id_cabo>/', DatasPlanoDC.as_view(), name='DatasPlanoDC'),
@@ -318,6 +318,8 @@ urlpatterns = [
     path('a1pro/SaveOrDeleteNotesCards/', SaveOrDeleteNotesCards.as_view(), name='SaveOrDeleteNotesCards'),
     path('a1pro/Bobinas/Download', DownloadBobinas.as_view(), name='Download'),
     path('a1pro/ExportTxtIdEquip/', ExportTxtIdEquip.as_view(), name='ExportTxtIdEquip'),
-    path('a1pro/PlanoDeCorteSearchSpecCoil/', PlanoDeCorteSearchSpecCoil.as_view(), name='PlanoDeCorteSearchSpecCoil')
+    path('a1pro/PlanoDeCorteSearchSpecCoil/', PlanoDeCorteSearchSpecCoil.as_view(), name='PlanoDeCorteSearchSpecCoil'),
+    path('a1pro/PlanoDeCorteA1/', PlanoDeCorteA1.as_view(), name="PlanoDeCorteA1"),
+    path('a1pro/BornesConfig/', BornesConfig.as_view(), name='BornesConfig'),
 ]
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_URL)

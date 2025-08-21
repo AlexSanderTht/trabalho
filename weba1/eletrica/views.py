@@ -396,7 +396,7 @@ from a1hub.utils import save_task_user_id
 from openpyxl.utils.dataframe import dataframe_to_rows
 from openpyxl.worksheet.datavalidation import DataValidation
 from django.forms.models import model_to_dict
-from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisao_do_plano, consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte, gerar_plano_cortes, func_consolida_livres, gerar_plano_de_corte_to_excel, func_create_df_pc, func_context_tela_pc, func_search_info_for_id_coil
+from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisao_do_plano, consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte, gerar_plano_cortes, func_consolida_livres, gerar_plano_de_corte_to_excel, func_create_df_pc, func_context_tela_pc, func_search_info_for_id_coil,func_filtro_de_cria,saida_filtro
 from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessorios, gera_caderno_tipicos, funcao_salva_materiais, cadastrar_tipicos_suportes, funcao_gera_dwg_materiais_planta, busca_comprimento
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev, export_rotas_padrao_a1pro, export_rotas_padrao_e3d
@@ -1885,15 +1885,26 @@ class CabosInLigListCabos(View):
         return JsonResponse({'AllCabosInLig': tags_cabos})
 
 class CabosPlanoDeCorte(View):
+    def get(self, request, id_pk):    
+        # Filtra cabos da bobina específica
+        ObjPC = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina__pk=id_pk)
+       
+        DatasCarga = []
+        for obj in ObjPC:
+            # Obtém a referência da bobina
+            bobina = obj.tb_plano_corte_cabos_id_bobina
+            # Busca informações da área da bobina usando a PK correta
+            info_bobina = TbPlanoDeCorteArea.objects.get(pk=bobina.pk)
+            # Monta o dicionário de resposta
+            DatasCarga.append({
+                'id': obj.pk,
+                'coil': obj.tb_plano_corte_cabos_desc,
+                'compri': obj.tb_plano_corte_cabos_comp,
+                'isolacao': info_bobina.tb_plano_corte_bobina_name,
+            })
+        return JsonResponse({'DatasCarga': DatasCarga})
+    
 
-    def get(self, request, id_lig):
-        ObjLig = TbPlanoDeCorteArea.objects.get(pk=id_lig)
-        tags_cabos = {}
-        search_lista = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=ObjLig)
-        if search_lista:
-            for i in search_lista:
-                tags_cabos[i.pk] = i.tb_plano_corte_cabos_desc
-        return JsonResponse({'AllCabosInLig': tags_cabos})
 
 
 class InfoCabosInLigListCabos(View):
@@ -2162,9 +2173,9 @@ class CadastraAlimentacao(View):
                                                          id_cadastro['cabo_tripolar'], id_cadastro['cabo_tetrapolar'],
                                                          id_cadastro['cabo_pentapolar'], id_cadastro['cabo_shield'], all_func=all_funcs_check)
                 if all_funcs_check:
-                    mensage_front = 'Códigos atribudos a todas as funções'
+                    mensage_front = 'Códigos atribuidos a todas as funções'
                 else:
-                    mensage_front = 'Códigos atribudos'
+                    mensage_front = 'Códigos atribuidos'
                 return JsonResponse({'success': mensage_front})
             else:
                 return JsonResponse({'error': f'Código(s) não encontrados no banco de materiais: {", ".join(list_material_not_exists)}'})
@@ -2540,8 +2551,8 @@ class ExportLc(View):
         os = request.COOKIES['OS']
         area = request.COOKIES['Area']
         cols_selected = loads(request.GET.get('cols_selected'))
-        task = export_lista_cabos_rev.delay(os, area, cols_selected)
-        #task = export_lista_cabos_rev(os, area, cols_selected, debug=True)
+        # task = export_lista_cabos_rev.delay(os, area, cols_selected)
+        task = export_lista_cabos_rev(os, area, cols_selected, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -4924,6 +4935,13 @@ class PlanoDeCorteConsolidarLivres(View):
     def post(self, request):
         func_consolida_livres(request)
         # ALEX: MODAL DE SUCESSO PARA O FRONT.
+        dict_message = {}
+        dict_message['success'] = f"True"
+        dict_message['error'] = f"False"
+
+    
+        return JsonResponse(dict_message)
+
 
 
 class PlanoDeCorteToExcel(View):
@@ -4933,32 +4951,40 @@ class PlanoDeCorteToExcel(View):
         area_str = request.COOKIES['Area']
         os_str = request.COOKIES['OS']
         current_rev = search_current_rev_pc(os_str, area_str)
-        task = gerar_plano_de_corte_to_excel.delay(os_str, area_str, current_rev, path_to_save)
+        #task = gerar_plano_de_corte_to_excel.delay(os_str, area_str, current_rev, path_to_save)
         # task = gerar_plano_de_corte_to_excel(os_str, area_str, current_rev, path_to_save, debug=True)
-        save_task_user_id(task)
-        # excel = gerar_plano_de_corte_to_excel(os_str, area_str, current_rev, path_to_save, debug=True)
-        # file = open(os.path.normpath(excel), 'rb')
-        # response = HttpResponse(file.read(), content_type="application/zip")
-        # response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(temp)
-        return JsonResponse({'task_id': task.id, 'status': True, 'mensage': 'OK'})
+        #save_task_user_id(task)
+        print("chegou aqui")
+        excel = gerar_plano_de_corte_to_excel(os_str, area_str, current_rev, path_to_save, None, debug=True)
+        print(excel)
+        file = open(os.path.normpath(excel), 'rb')
+        response = HttpResponse(file.read(), content_type="application/zip")
+        response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(path_to_save)
+        return response
+        #return JsonResponse({'task_id': task.id, 'status': True, 'mensage': 'OK'})
 
 class PlanoDeCorteRender(View):
-
+#volte aqui 
     @verify_user(tool='A1Pro')
     def get(self, request):
         area_str = request.COOKIES['Area']
         os_str = request.COOKIES['OS']
         template_name =  'eletrica/PlanoDeCorte.html'
         rev_const = search_current_rev_pc(os_str, area_str)
-        context = func_context_tela_pc(os_str, area_str)
+        context,context1 = func_context_tela_pc(os_str, area_str)
         rev_const = search_current_rev_pc(os_str, area_str)
+        lista_de_cria = func_filtro_de_cria(os_str, area_str)
+        filtro1 = saida_filtro(os_str, area_str)
         if not rev_const is None:
             rev_const = rev_const + 1
         else:
             rev_const = 0
         list_plano_de_corte = []
         return render(request, template_name, context={'list_coils_livres': context,
+                                                       'list_coils_consolidado': context1,
+                                                       'lista_chave_filtro' : lista_de_cria,
                                                        'PlanoDeCorte': list_plano_de_corte,
+                                                       'filtro' : filtro1,
                                                        'RevPlanoDeCorte': [],
                                                        'last_status': '',
                                                        'ItensLixeira': [],
@@ -4972,7 +4998,7 @@ class PlanoDeCorteRender(View):
         path_to_save = create_path()
         os_str = request.COOKIES['OS']
         area_str = request.COOKIES['Area']
-        # task = gerar_plano_cortes(os_str, area_str, path_to_save, debug=True)
+        #task = gerar_plano_cortes(os_str, area_str, path_to_save, debug=True)
         task = gerar_plano_cortes.delay(os_str, area_str, path_to_save)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id, 'status': True, 'mensage': 'OK'})
@@ -5078,7 +5104,7 @@ class MemorialCalculoPDF(View):
         area = request.COOKIES['Area']
         capa = upload(request.FILES.get('Capa'))
         task = convert_excel_file_to_pdf_memorial.delay(os_num, area, capa)
-        #task = convert_excel_file_to_pdf_memorial(os_num, area, capa, debug=True)
+        # task = convert_excel_file_to_pdf_memorial(os_num, area, capa, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -6264,9 +6290,27 @@ class DatasPlanoDC(View):
 
 
 
+class PlanoDeCorteA1(View):
+
+    @verify_user(tool='A1Pro')
+    def get(self, request):
+  
+        template_name =  'eletrica/NovaAbaPlanoC.html'
+        
+        return render(request, template_name)
+        # return render(request, template_name, context)
 
 
 
+class BornesConfig(View):
+
+    @verify_user(tool='A1Pro')
+    def get(self, request):
+
+        template_name = 'eletrica/BornesConfig.html'
+        lista_context_nome_funcao_os = function_search_funcao_os_painel_motor(request.COOKIES['OS'], request.COOKIES['Area'])
+        context_bornes_config = {'lista_names_funcao_os_mo': lista_context_nome_funcao_os[0], 'lista_names_funcao_os_pn': lista_context_nome_funcao_os[1]}
+        return render(request, template_name, context_bornes_config)
 
 
 

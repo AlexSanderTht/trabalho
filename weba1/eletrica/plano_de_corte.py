@@ -45,13 +45,16 @@ def gerar_plano_cortes(self, os_str, area_str, path_to_save,  debug=False):
         new_rev_coils, info_record, dict_map_id_lig = func_create_plano_de_corte_rev_plus(os_str, area_str, maior_rev_consolidada, progress)
         func_update_pc_in_db_rev_plus(new_rev_coils, os_str, area_str, maior_rev_consolidada, dict_map_id_lig, progress)
 
-    # func_create_txt_info_record(info_record) # O DOWNLOAD DO PLANO DE CORTE VIA ZIP DEVE CONTER O TXT INFO_RECORD JUNTO.
+    #func_create_txt_info_record(info_record) # O DOWNLOAD DO PLANO DE CORTE VIA ZIP DEVE CONTER O TXT INFO_RECORD JUNTO.
+    # Criar arquivo info_record.txt no mesmo diretório do plano
+
+    
     df_pc_livres = func_create_df_pc(os_str, area_str, maior_rev_consolidada, progress)
-    zip_tmp_path = func_df_to_excel_pc(df_pc_livres, path_to_save, progress)
+    zip_tmp_path = func_df_to_excel_pc(df_pc_livres, path_to_save, progress, info_record, os_str, area_str)
     return zip_tmp_path
 
 @shared_task(bind=True, name='eletrica.plano_de_cortes.gerar_plano_de_corte_to_excel')
-def gerar_plano_de_corte_to_excel(self, os_str, area_str, current_rev, path_to_save, debug=False):
+def gerar_plano_de_corte_to_excel(self, os_str, area_str, current_rev, path_to_save,info_record, debug=False):
 
     if not debug:
         progress = ProgressRecorder(gerar_plano_cortes)
@@ -59,7 +62,7 @@ def gerar_plano_de_corte_to_excel(self, os_str, area_str, current_rev, path_to_s
         progress = None
 
     df_pc_consolidado = func_create_df_pc(os_str, area_str, current_rev, progress, False)
-    zip_tmp_path = func_df_to_excel_pc(df_pc_consolidado, path_to_save, progress)
+    zip_tmp_path = func_df_to_excel_pc(df_pc_consolidado, path_to_save, progress, info_record, os_str, area_str)
 
     return zip_tmp_path
 
@@ -324,7 +327,8 @@ def func_create_bobinas_rev0(list_df_cabos_specs, dict_bobinas_fab, dict_route, 
         info_record ⇾ Bobinas não encontradas.
     """
     num_bob = 0
-    info_record = []
+    dict_spec_not_found = {}
+    dict_equip_cabos_specs = {}
     dict_all_plano_de_corte = {}
     for i, df_cabos_specs in enumerate(list_df_cabos_specs):
 
@@ -342,8 +346,17 @@ def func_create_bobinas_rev0(list_df_cabos_specs, dict_bobinas_fab, dict_route, 
         folga_calc = folga / 100  # A entrada é um valor de 1 a 100, por isso dividimos por 100.
 
         if bob_choose == info_erro_miss_bob:
-            list_equip = '\n'.join([f"{equip_str} -> {df_cabos_specs[df_cabos_specs[STRING_PC_EQUIPAMENTO] == equip_str].index.tolist()}" for equip_str in df_cabos_specs[STRING_PC_EQUIPAMENTO].tolist()])
-            info_record.append(f'{info_erro_miss_bob}\nEspecificações requeridas: {bob_prop}\nEquipamento:\n{list_equip}')
+            # Agrupar as especificações não encontradas
+            if bob_prop not in dict_spec_not_found:
+                dict_spec_not_found[bob_prop] = df_cabos_specs
+            
+            # Criar estrutura de equipamentos para a função func_adjust_info_record
+            for idx, row in df_cabos_specs.iterrows():
+                equip_name = row[STRING_PC_EQUIPAMENTO]
+                if equip_name not in dict_equip_cabos_specs:
+                    dict_equip_cabos_specs[equip_name] = {}
+                dict_equip_cabos_specs[equip_name][idx] = row.to_dict()
+            
             continue
 
         bob_fab = list(bob_choose.keys())[0]
@@ -382,6 +395,10 @@ def func_create_bobinas_rev0(list_df_cabos_specs, dict_bobinas_fab, dict_route, 
                                           INT_ID_LIGACAO: {tag_cabo_espec.Index: map_id_lig_tag[tag_cabo_espec.Index]}}}
         dict_all_plano_de_corte.update(dict_bob)
     dict_all_plano_de_corte_ceil = func_ceil_all_dict_coil(dict_all_plano_de_corte)
+    
+    # Usar func_adjust_info_record para gerar o arquivo de informações estruturado
+    info_record = func_adjust_info_record(dict_spec_not_found, dict_equip_cabos_specs)
+    
     return dict_all_plano_de_corte_ceil, info_record
 
 
@@ -794,6 +811,10 @@ def func_create_df_pc(os_str, area_str, current_rev, progress,  new_generate=Tru
     """
     try:
         os_id, area_id = search_id_area_os(os_str, area_str)
+        #olhar algo para baixar os dois, livres e consolidados, de maneira única 
+        #digamos tenho dois args e tenho a escolha direto do front para um dos dois tlgd, consolidadas ou livres, ai eu tenho que gerar uma das duas e lero lero 
+        
+
         if not new_generate:
             list_obj_pc_coil = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id,
                                                                  tb_plano_corte_rev_consolidado=current_rev,
@@ -843,18 +864,22 @@ def func_create_df_pc(os_str, area_str, current_rev, progress,  new_generate=Tru
     except Exception as e:
         print(e)
 
-def func_df_to_excel_pc(df_pc, path_to_save, progress):
+def func_df_to_excel_pc(df_consolidado, path_to_save, progress, info_record, os_str, area_str):
     """
     Função que a partir de um dataframe do plano de corte, gera um Excel no template padrão.
     """
     try:
+        rev = search_current_rev_pc(os_str, area_str)
+        if isinstance(path_to_save, list):
+            path_to_save = str(path_to_save[0]) if path_to_save else ""
+        
         temp = create_path()
 
         # Caminho do template excel
         pasta_atual = r"C:\A1Fer\htdocs\a1ferramentas\templates\eletrica\template_plano_de_corte.xlsx"
 
         # Copia o arquivo template para a nova pasta
-        excel_new_file = os.path.join(path_to_save, f'plano_de_corte_{os.path.basename(path_to_save)}.xlsx')
+        excel_new_file = os.path.join(path_to_save, f'plano_de_corte_Rev{rev}.xlsx')
         shutil.copy(pasta_atual, excel_new_file)
         borda_preta = Border(
         left=Side(border_style='thin', color='000000'),
@@ -872,6 +897,7 @@ def func_df_to_excel_pc(df_pc, path_to_save, progress):
         ws = wb.active
         ws.sheet_view.showGridLines = False
         start_row = 13
+        df_pc = df_consolidado
         start_col = 2
         final_col = 13
         highlight_fill = PatternFill(start_color="FFFF00", end_color="FFFF00", fill_type="solid")
@@ -945,6 +971,21 @@ def func_df_to_excel_pc(df_pc, path_to_save, progress):
         ws.delete_cols(14)
         wb.save(excel_new_file)
         sleep(5)
+        
+        # Verifica se o arquivo info_record existe e move para o path_to_save
+        if info_record:
+            # Garantir que info_record é uma string
+            if isinstance(info_record, list):
+                info_record = str(info_record[0]) if info_record else ""
+            
+            if os.path.exists(info_record):
+                # Move o arquivo para o destino do .ZIP
+                destination_file = os.path.join(path_to_save, 'info_record.txt')
+                shutil.move(info_record, destination_file)
+                print(f'Arquivo info_record.txt movido para: {destination_file}')
+            else:
+                print('Arquivo info_record.txt não encontrado ou não foi criado.')
+                
         zip_tmp_path = zip_path(path_to_save)
         # df_ws = os.path.join(excel_new_file)
         # return df_ws
@@ -1529,10 +1570,79 @@ def func_context_tela_pc(os_str, area_str):
         list_coil_livres = [(coil.pk, coil.tb_plano_corte_bobina_name, func_diff_corte(coil)) for coil in TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id, tb_plano_corte_status='LIVRE')]
         dict_context_tela_pc.update({'coil_livres': list_coil_livres})
 
+        list_coil_consolidado = [(coil.pk, coil.tb_plano_corte_bobina_name, func_diff_corte(coil)) for coil in TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id, tb_plano_corte_status='CONSOLIDADO')]
+        dict_context_tela_pc.update({'coil_consolidado': list_coil_consolidado})
+
         # list_coil_livres = Paginator(list_coil_livres, 48)
-        return list_coil_livres
+        return list_coil_livres, list_coil_consolidado
+
     except Exception as e:
         print(e)
+
+
+def func_filtro_de_cria(os_str, area_str):
+    """
+    Função que retorna informações das bobinas consolidadas para filtros de interface.
+    Args:
+        os_str ⇾ Código da ordem de serviço. (String)
+        area_str ⇾ Código da área. (String)
+    Returns:
+        result ⇾ Lista de dicionários com informações das bobinas consolidadas. (List)
+    """
+    try:
+        os_id, area_id = search_id_area_os(os_str, area_str)
+        consolidadas_coils = TbPlanoDeCorteArea.objects.filter(
+            tb_plano_corte_id_area=area_id,
+            tb_plano_corte_status='LIVRE'
+        ).select_related(
+            'tb_plano_corte_id_bobina',
+            'tb_plano_corte_id_area',
+            'tb_plano_corte_id_isol',
+            'tb_plano_corte_id_class_isol',
+            'tb_plano_corte_id_sec'
+        )
+        
+        result = {}
+        for coil in consolidadas_coils:
+            # filtro salvo para pegar dados 
+            isolacao_info = coil.tb_plano_corte_id_isol
+            isolacao_material = isolacao_info.tb_isol_material if isolacao_info else "N/A"
+            
+            
+            # Informações adicionais 
+            
+            result.update({
+                coil.pk: {
+                    'id': coil.pk,
+                    'nome': coil.tb_plano_corte_bobina_name,
+                    'status': coil.tb_plano_corte_status,
+                    'revisao': coil.tb_plano_corte_rev_consolidado,
+                    'corte_total': func_diff_corte(coil),
+                    'formacao': coil.tb_plano_corte_formacao,
+                    'isolacao_material': isolacao_material,
+                    'isolacao_id': coil.tb_plano_corte_id_sec.tb_sec_nc_mm2,
+                    'codA1': coil.tb_plano_corte_id_bobina.tb_bobinas_coda1,
+                    
+                    
+                }
+            })
+
+        print(result)
+        return result
+
+
+    
+    except Exception as e:
+        print(f"Erro em func_filtro_por_isolacao: {e}")
+        return {}
+    
+
+def saida_filtro(os_str, area_str):
+    filtro = func_filtro_de_cria(os_str,area_str)
+    
+    
+    return 'filtro'
+
 
 
 def func_diff_corte(coil):
@@ -1541,28 +1651,6 @@ def func_diff_corte(coil):
     corte_dif = size_coil - coil.tb_plano_corte_comprimento
     return corte_dif
 
-
-def func_create_txt_info_record(info_record):
-    """
-    Função para gerar o arquivo txt de info_record (informações adicionais sobre o plano de corte).
-    Args:
-        ?
-    """
-    if not info_record:
-        return
-
-    temp = create_path()
-    lista_de_chaves = list(info_record.values())
-    name_file = os.path.join(temp, 'info_record.txt')
-    try:
-        with open(name_file, "w", encoding='utf-8') as f:
-            for linhas in lista_de_chaves:
-                f.write(str(linhas) + '\n')
-
-        print(f'Arquivo gerado em: {temp}')
-
-    except Exception as e:
-        print(f'Erro ao escrever o arquivo de info_record: {e}')
 
 
 def func_search_info_for_id_coil(id_coil):
@@ -1586,18 +1674,56 @@ def func_search_info_for_id_coil(id_coil):
                       STRING_CORTE_TOTAL: obj_coil.tb_plano_corte_comprimento}
     return dict_info_coil
 
-
 def func_adjust_info_record(dict_spec_not_found, dict_equip_cabos_specs):
     """
     Função que ajusta os dados dos cabos que não encontraram bobina apropriada para geração do txt...
     """
     try:
-        for spec_not_found in dict_spec_not_found:
-            ...
 
-        return {}
+        if dict_spec_not_found: 
+
+            equipamentos_filtrados = []
+            for spec, df_cabos in dict_spec_not_found.items():
+                cabos_nao_encontrados = df_cabos['TAG_CABO'].tolist() if hasattr(df_cabos, 'TAG_CABO') else df_cabos
+                for nome_equipamento, cabos_dict in dict_equip_cabos_specs.items():
+                    # cabos_dict: chave = TAG_CABO, valor = dict de specs
+                    for tag_cabo in cabos_nao_encontrados:
+                        if tag_cabo in cabos_dict:
+                            equipamentos_filtrados.append(f"{nome_equipamento} -> ['{tag_cabo}']")
+
+            mensagem = "NENHUM FABRICANTE POSSUI BOBINAS NESSAS ESPECIFICAÇÕES."
+            especificacoes = "Especificações requeridas: " + str(spec)
+            
+            temp = create_path()
+            name_file = os.path.join(temp, 'info_record.txt')
+
+            with open(name_file, 'w', encoding="utf-8") as f:
+                f.write(mensagem + "\n")
+                f.write(especificacoes + "\n")
+                f.write("Equipamento:\n")
+                f.write('\n' .join(equipamentos_filtrados) + "\n")
+            print(name_file)
+
+            return name_file
+        
+        else:
+            
+            mensagem = "NENHUM FABRICANTE POSSUI BOBINAS NESSAS ESPECIFICAÇÕES."
+            especificacoes = "Especificações requeridas: " 
+            
+            temp = create_path()
+            name_file = os.path.join(temp, 'info_record.txt')
+            with open(name_file, 'w', encoding="utf-8") as f:
+                f.write(mensagem + "\n")
+                f.write(especificacoes + "\n")
+                f.write("Equipamento:\n")
+            print(name_file + "morreu aqui lek ")
+
+            return name_file
+        
     except Exception as e:
         print(e)
+
 
 
 def func_fix_class_isol(class_isol):
