@@ -6695,7 +6695,7 @@ def gera_book_excel_memorial(self, os_num, area, debug=False):
     # print("Passou book excel")
     nome_arquivo = ''
     if not debug:
-        progress.set_progress(1, 3, 'Abrindo Exceis!')
+        progress.set_progress(1, 3, 'ABRINDO EXCEL.')
 
     list_files = list_files[::-1]
     for index, calculo in enumerate(list_files):
@@ -7237,8 +7237,7 @@ def tidy_up_tag_alimentado(dataframe_equip_ele):
     return dataframe_equip_ele
 
 def func_tag_to_numeral(tag_circuit_lig):
-    try:
-        numeral_resul = ''
+    numeral_resul = ''
         trecho = ''
         for c in tag_circuit_lig:
             if c not in ['.', ' ', '-']: # Aqui configura marcadores/separadores.
@@ -7250,10 +7249,12 @@ def func_tag_to_numeral(tag_circuit_lig):
                         break
                 numeral_resul += trecho
                 trecho = ''
+        for c_trecho in trecho:
+            if not c_trecho.isdigit():
+                trecho = ''
+                break
+        numeral_resul += trecho
         return numeral_resul
-        #return ''.join(c for c in tag_circuit_lig if c.isdigit())
-    except Exception as e:
-        print(e)
 
 def func_compare_to_order(list_files, path_files):
     try:
