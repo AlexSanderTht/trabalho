@@ -1574,10 +1574,10 @@ def func_context_tela_pc(os_str, area_str):
         dict_context_tela_pc.update({'coil_consolidado': list_coil_consolidado})
 
         # DIV FILTRO
-        x = func_find_generate_spec(os_str, area_str)
+        teste = func_find_generate_spec(os_str, area_str)
 
         # list_coil_livres = Paginator(list_coil_livres, 48)
-        return list_coil_livres, list_coil_consolidado
+        return list_coil_livres, list_coil_consolidado, teste
 
     except Exception as e:
         print(e)
@@ -1630,7 +1630,7 @@ def func_filtro_de_cria(os_str, area_str):
                 }
             })
 
-        print(result)
+        #print(result)
         return result
 
 
@@ -1864,10 +1864,13 @@ def func_find_generate_spec(os_str, area_str):
 
     """
     try:
+        #aqui
         os_id, area_id = search_id_area_os(os_str, area_str)
         list_obj_pc_area = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id, tb_plano_corte_status='LIVRE')
         list_id_coil = []
         list_obj_coil = []
+        list_obj_coil_f = []
+        #fazer uma lista para filtrar novamente com not in 
         for ob_pc_area in list_obj_pc_area:
             if ob_pc_area.tb_plano_corte_id_bobina not in list_id_coil:
                 list_obj_coil.append(ob_pc_area)
@@ -1877,19 +1880,26 @@ def func_find_generate_spec(os_str, area_str):
                           STRING_PC_FORMACAO: [],
                           STRING_PC_TIPO_FORMACAO: [],
                           STRING_PC_SECAO: [],
-                          STRING_PC_MATERIAL: []}
+                          STRING_PC_MATERIAL: [],
+                          STRING_PC_CODA1: [],
+                          STRING_PC_NAME_COIL : [],
+                          STRING_PC_SECAO : [],
+                          }
         for obj_coil in list_obj_coil:
-            dict_all_specs[STRING_PC_ISOLACAO].append(obj_coil.tb_plano_corte_id_class_isol.tb_list_ci_desc)
-            dict_all_specs[STRING_PC_CLASSE_ISOLACAO].append(obj_coil)
-            dict_all_specs[STRING_PC_FORMACAO].append(obj_coil)
-            dict_all_specs[STRING_PC_TIPO_FORMACAO].append(obj_coil)
-            dict_all_specs[STRING_PC_SECAO].append(obj_coil)
-            dict_all_specs[STRING_PC_MATERIAL].append(obj_coil)
+            dict_all_specs[STRING_PC_ISOLACAO].append((obj_coil.tb_plano_corte_id_class_isol.tb_list_ci_id, obj_coil.tb_plano_corte_id_class_isol.tb_list_ci_desc))
+            dict_all_specs[STRING_PC_CLASSE_ISOLACAO].append((obj_coil.tb_plano_corte_id_sec.tb_sec_nc_id, obj_coil.tb_plano_corte_id_sec.tb_sec_nc_mm2))
+            dict_all_specs[STRING_PC_FORMACAO].append((obj_coil.pk,obj_coil.tb_plano_corte_formacao))
+            dict_all_specs[STRING_PC_CODA1].append((obj_coil.tb_plano_corte_id_bobina, obj_coil.tb_plano_corte_id_bobina.tb_bobinas_coda1))
+            dict_all_specs[STRING_PC_NAME_COIL].append((obj_coil.pk, obj_coil.tb_plano_corte_bobina_name))
+            dict_all_specs[STRING_PC_SECAO].append((obj_coil.tb_plano_corte_id_sec, obj_coil.tb_plano_corte_id_sec.tb_sec_nc_mm2))
+
+
 
         for key_spec, spec_repeat in dict_all_specs.items():
             dict_all_specs[key_spec] = set(spec_repeat)
 
-
+        #print(list_obj_coil)
+        return dict_all_specs 
 
     except Exception as e:
         print(e)

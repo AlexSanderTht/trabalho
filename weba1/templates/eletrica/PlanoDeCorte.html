@@ -453,8 +453,8 @@
                                 <label for="cl_isolacao_bobina">CL.ISOLAÇÃO:</label>
                         <select class="form-control" id="cl_isolacao_bobina">
                             <option value="0">Selecione uma Classe</option>
-                            {% for id, dados in lista_chave_filtro.items %}
-                                <option value="{{dados.nome}}">{{dados.isolacao_material}}</option>
+                            {% for isolacao in lista_chave_filtro.ISOLAÇÃO %}
+                                <option value="{{isolacao}}">{{isolacao}}</option>
                             {% endfor %}
                         </select>
                         </div>
@@ -464,8 +464,8 @@
                                 <label for="isolacao_bobina">FORMAÇÃO:</label>
                         <select class="form-control" id="isolacao_bobina">
                           <option value="0">Selecione uma Formação</option>
-                          {% for id, dados in lista_chave_filtro.items %}
-                            <option value="{{id}}">{{dados.formacao}}</option>
+                          {% for formacao in lista_chave_filtro.FORMAÇÃO %}
+                            <option value="{{formacao}}">{{formacao}}</option>
                           {% endfor %}
                         </select>
                             </div>
@@ -475,8 +475,8 @@
                                 <label for="isolacao_bobina">SEÇÃO (mm²):</label>
                         <select class="form-control" id="secao_bobina">
                           <option value="0">Selecione uma Seção</option>
-                          {% for id, dados in lista_chave_filtro.items %}
-                            <option value="{{id}}">{{dados.isolacao_id}}</option>
+                          {% for SEÇÃO in lista_chave_filtro.SEÇÃO %}
+                            <option value="{{SEÇÃO}}">{{SEÇÃO}}</option>
                           {% endfor %}
                         </select>
                             </div>
@@ -486,8 +486,8 @@
                                <label for="codigo_bobina">CÓDIGO:</label>
                         <select class="form-control" id="codigo_bobina">
                           <option value="0">Selecione um Código</option>
-                          {% for id, dados in lista_chave_filtro.items %}
-                            <option value="{{id}}">{{dados.codA1}}</option>
+                          {% for CODA1 in lista_chave_filtro.CODA1 %}
+                            <option value="{{CODA1}}">{{CODA1}}</option>
                           {% endfor %}
                         </select>
                             </div>
@@ -497,8 +497,8 @@
                                 <label for="origem_bobina">ORIGEM:</label>
                         <select class="form-control" id="origem_bobina">
                           <option value="0">Selecione uma Origem</option>
-                          {% for id, dados in lista_chave_filtro.items %}
-                            <option value="{{id}}">{{dados.status}}</option>
+                          {% for tipo in lista_chave_filtro.TIPO_FORMAÇÃO %}
+                            <option value="{{tipo}}">{{tipo}}</option>
                           {% endfor %}
                         </select>
                             </div>
@@ -508,8 +508,8 @@
                             <label for="comp_bobina">COMP.(m)</label>
                         <select class="form-control" id="comp_bobina">
                           <option value="0">Selecione um Comprimento</option>
-                          {% for id, dados in lista_chave_filtro.items %}
-                            <option value="{{id}}">{{dados.corte_total}}</option>
+                          {% for secao in lista_chave_filtro.SEÇÃO %}
+                            <option value="{{secao}}">{{secao}}</option>
                           {% endfor %}
                         </select>
                             </div>
@@ -518,8 +518,8 @@
                            <label for="bobina_nome">BOBINA:</label>
                         <select class="form-control" id="bobina_nome">
                           <option value="0">Selecione uma Bobina</option>
-                          {% for id, dados in lista_chave_filtro.items %}
-                            <option value="{{id}}">{{dados.nome}}</option>
+                          {% for NOMEBOBINA in lista_chave_filtro.NOMEBOBINA %}
+                            <option value="{{NOMEBOBINA}}">{{NOMEBOBINA}}</option>
                           {% endfor %}
                         </select>
                             </div>

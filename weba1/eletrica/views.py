@@ -4971,9 +4971,8 @@ class PlanoDeCorteRender(View):
         os_str = request.COOKIES['OS']
         template_name =  'eletrica/PlanoDeCorte.html'
         rev_const = search_current_rev_pc(os_str, area_str)
-        context,context1 = func_context_tela_pc(os_str, area_str)
+        context,context1,teste = func_context_tela_pc(os_str, area_str)
         rev_const = search_current_rev_pc(os_str, area_str)
-        lista_de_cria = func_filtro_de_cria(os_str, area_str)
         filtro1 = saida_filtro(os_str, area_str)
         if not rev_const is None:
             rev_const = rev_const + 1
@@ -4982,7 +4981,7 @@ class PlanoDeCorteRender(View):
         list_plano_de_corte = []
         return render(request, template_name, context={'list_coils_livres': context,
                                                        'list_coils_consolidado': context1,
-                                                       'lista_chave_filtro' : lista_de_cria,
+                                                       'lista_chave_filtro' : teste,
                                                        'PlanoDeCorte': list_plano_de_corte,
                                                        'filtro' : filtro1,
                                                        'RevPlanoDeCorte': [],
@@ -4991,7 +4990,7 @@ class PlanoDeCorteRender(View):
                                                        'ListaDeTags': [],
                                                        'LenghtItens': len([]),
                                                        'LenghtItensLixeira': len([]),
-                                                       'BobinasGerais': [],
+                                                       'BobinasGerais':[],
                                                        'rev_consolidado' : rev_const})
         # return render(request, template_name, context)
     def post(self, request):
