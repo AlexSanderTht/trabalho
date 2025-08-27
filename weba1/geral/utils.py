@@ -298,7 +298,8 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                             break
                                         try:
                                             old_value += int(qtd)
-                                        except (TypeError):
+                                        except (TypeError, ValueError):
+                                            # Ignora valores não numéricos (ex.: 'CANCELADO')
                                             continue
                                     # Adiciona o valor na coluna da revisão atual, sabendo que a célula está vazia.
                                     values[k] = -1 * old_value
