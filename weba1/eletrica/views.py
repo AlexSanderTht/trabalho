@@ -4971,7 +4971,7 @@ class PlanoDeCorteRender(View):
         os_str = request.COOKIES['OS']
         template_name =  'eletrica/PlanoDeCorte.html'
         rev_const = search_current_rev_pc(os_str, area_str)
-        context,context1,teste = func_context_tela_pc(os_str, area_str)
+        context,context1,context2 = func_context_tela_pc(os_str, area_str)
         rev_const = search_current_rev_pc(os_str, area_str)
         filtro1 = saida_filtro(os_str, area_str)
         if not rev_const is None:
@@ -4981,7 +4981,7 @@ class PlanoDeCorteRender(View):
         list_plano_de_corte = []
         return render(request, template_name, context={'list_coils_livres': context,
                                                        'list_coils_consolidado': context1,
-                                                       'lista_chave_filtro' : teste,
+                                                       'lista_chave_filtro' : context2,
                                                        'PlanoDeCorte': list_plano_de_corte,
                                                        'filtro' : filtro1,
                                                        'RevPlanoDeCorte': [],

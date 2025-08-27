@@ -1891,12 +1891,11 @@ def func_find_generate_spec(os_str, area_str):
             dict_all_specs[STRING_PC_FORMACAO].append((obj_coil.pk,obj_coil.tb_plano_corte_formacao))
             dict_all_specs[STRING_PC_CODA1].append((obj_coil.tb_plano_corte_id_bobina, obj_coil.tb_plano_corte_id_bobina.tb_bobinas_coda1))
             dict_all_specs[STRING_PC_NAME_COIL].append((obj_coil.pk, obj_coil.tb_plano_corte_bobina_name))
-            dict_all_specs[STRING_PC_SECAO].append((obj_coil.tb_plano_corte_id_sec, obj_coil.tb_plano_corte_id_sec.tb_sec_nc_mm2))
+            dict_all_specs[STRING_PC_SECAO].append((obj_coil.tb_plano_corte_id_sec, func_diff_corte(obj_coil)))
 
-
-
+       
         for key_spec, spec_repeat in dict_all_specs.items():
-            dict_all_specs[key_spec] = set(spec_repeat)
+            dict_all_specs[key_spec] = set([tupla[1] for tupla in spec_repeat])
 
         #print(list_obj_coil)
         return dict_all_specs 

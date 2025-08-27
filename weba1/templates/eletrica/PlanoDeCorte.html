@@ -450,6 +450,14 @@
                         <div class="d-flex flex-nowrap align-items-start" style="gap: 12px;">        
                            
                             <div class="text-center">
+                               <label for="codigo_bobina">CÓDIGO:</label>
+                            <input type="search" class="form-control" id="busca_geral" placeholder="Buscar bobinas...">
+
+                            </div>
+
+
+
+                            <div class="text-center">
                                 <label for="cl_isolacao_bobina">CL.ISOLAÇÃO:</label>
                         <select class="form-control" id="cl_isolacao_bobina">
                             <option value="0">Selecione uma Classe</option>
@@ -475,19 +483,8 @@
                                 <label for="isolacao_bobina">SEÇÃO (mm²):</label>
                         <select class="form-control" id="secao_bobina">
                           <option value="0">Selecione uma Seção</option>
-                          {% for SEÇÃO in lista_chave_filtro.SEÇÃO %}
-                            <option value="{{SEÇÃO}}">{{SEÇÃO}}</option>
-                          {% endfor %}
-                        </select>
-                            </div>
-
-
-                            <div class="text-center">
-                               <label for="codigo_bobina">CÓDIGO:</label>
-                        <select class="form-control" id="codigo_bobina">
-                          <option value="0">Selecione um Código</option>
-                          {% for CODA1 in lista_chave_filtro.CODA1 %}
-                            <option value="{{CODA1}}">{{CODA1}}</option>
+                          {% for CLASSEISOLAÇÃO in lista_chave_filtro.CLASSEISOLAÇÃO %}
+                            <option value="{{SEÇÃO}}">{{CLASSEISOLAÇÃO}}</option>
                           {% endfor %}
                         </select>
                             </div>
@@ -514,15 +511,7 @@
                         </select>
                             </div>
 
-                            <div class="text-center">
-                           <label for="bobina_nome">BOBINA:</label>
-                        <select class="form-control" id="bobina_nome">
-                          <option value="0">Selecione uma Bobina</option>
-                          {% for NOMEBOBINA in lista_chave_filtro.NOMEBOBINA %}
-                            <option value="{{NOMEBOBINA}}">{{NOMEBOBINA}}</option>
-                          {% endfor %}
-                        </select>
-                            </div>
+                       
                         </div>
                     </div>
                 </div>
@@ -658,5 +647,144 @@
             Processando...
         </div>
     </div>
-{% endblock %}
 
+
+
+<script>
+
+
+document.addEventListener('DOMContentLoaded', function() {
+    const CONFIG = {
+        searchInputId: 'busca_geral',       //ID do campo 
+        bobinasSelector: '.bobina-item',         
+        minChars: 0,                       //quantas letras minimas para pesquisar
+        debounceTime: 100                  //Delay básico em milliseccondisss
+    };
+
+    initSearchFilter();
+    initCharacteristicFilters(); // Novo: filtros por características
+
+    // EXEMPLO: Filtro por características da bobina
+    function initCharacteristicFilters() {
+        const clIsolacaoSelect = document.getElementById('cl_isolacao_bobina');
+        
+        if (clIsolacaoSelect) {
+            clIsolacaoSelect.addEventListener('change', function() {
+                filterByCharacteristic('isolacao', this.value);
+            });
+        }
+    }
+
+    /**
+     *
+     * @param {string} characteristic 
+     * @param {string} value 
+     */
+    function filterByCharacteristic(characteristic, value) {
+        const bobinas = document.querySelectorAll(CONFIG.bobinasSelector);
+        
+        if (value === "0") {
+            // Se selecionou "Selecione uma Classe", mostra todas
+            showAllBobinas(bobinas);
+            return;
+        }
+
+        bobinas.forEach(bobina => {
+            const bobinText = bobina.textContent.toLowerCase();
+            const searchValue = value.toLowerCase();
+            
+            // EXEMPLO: Procura pela característica no texto da bobina
+            // Você pode ajustar esta lógica conforme seus dados
+            if (bobinText.includes(searchValue)) {
+                showBobina(bobina);
+            } else {
+                hideBobina(bobina);
+            }
+        });
+
+        console.log(`🔍 Filtrando por ${characteristic}: ${value}`);
+    }
+
+    function initSearchFilter() {
+        const searchInput = document.getElementById(CONFIG.searchInputId);    // Input e poucas
+        
+        if (!searchInput) {
+            console.warn('⚠️  Campo de busca não encontrado:', CONFIG.searchInputId);
+            return;
+        }
+
+        let debounceTimer;
+        searchInput.addEventListener('input', function() {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                performSearch(this.value);
+            }, CONFIG.debounceTime);
+        });
+
+        console.log('✅ Filtro de bobinas inicializado com sucesso!');
+    }
+
+    /**
+     * 
+     * @param {string} searchTerm - 
+     */
+    function performSearch(searchTerm) {                  //remove textos e espaços
+        const cleanTerm = searchTerm.toLowerCase().trim();
+        const bobinas = document.querySelectorAll(CONFIG.bobinasSelector);
+        
+        if (cleanTerm.length < CONFIG.minChars) {
+            showAllBobinas(bobinas);
+            return;
+        }
+
+        let visibleCount = 0;
+        
+        bobinas.forEach(bobina => {                             // para cada bobina, o texto fica completo 
+            const bobinText = bobina.textContent.toLowerCase();
+            const isMatch = bobinText.includes(cleanTerm);         
+        
+            if (isMatch) {
+                showBobina(bobina);
+                visibleCount++;
+            } else {
+                hideBobina(bobina);
+            }
+        });
+
+       
+    }
+
+    /**
+     * 
+     * @param {HTMLElement} bobina          // pega o elemento HTML da bobina 
+     */
+    function showBobina(bobina) {
+        bobina.style.display = 'flex';               //deixa visível 
+        bobina.style.opacity = '1';                  
+        bobina.style.transform = 'scale(1)';
+    }
+
+    /**
+     * 
+     * @param {HTMLElement} bobina  
+     */
+    function hideBobina(bobina) {
+        bobina.style.display = 'none';                    //deixa invisível
+        bobina.style.opacity = '0.5';
+        bobina.style.transform = 'scale(0.95)';
+    }
+
+    /**
+     * 
+     * @param {NodeList} bobinas //Coleção de elementos bobina do DOM
+     */
+    function showAllBobinas(bobinas) {
+        bobinas.forEach(bobina => showBobina(bobina));
+    }
+
+});
+
+
+</script>
+
+{% endblock %}
