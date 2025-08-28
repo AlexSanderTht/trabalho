@@ -302,7 +302,8 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                             # Ignora valores não numéricos (ex.: 'CANCELADO')
                                             continue
                                     # Adiciona o valor na coluna da revisão atual, sabendo que a célula está vazia.
-                                    values[k] = -1 * old_value
+                                    if k < len(values):
+                                        values[k] = -1 * old_value
                                 cancel_text = 'CANCELADO'
                             elif tipo_lista == 'lst_pri':
                                 if title == title_list[0]:
@@ -312,6 +313,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                     values[11] = -1 * values[9]
                                 elif title == title_list[1]:
                                     old_value = 0
+                                    k = 9  # Inicializa k com valor padrão
                                     # Soma a quantidade até agora.
                                     for k in range(9, len(values)):
                                         qtd = 0
@@ -321,7 +323,8 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                             break
                                         old_value += qtd
                                     # Adiciona o valor na coluna da revisão atual, sabendo que a célula está vazia.
-                                    values[k] = -1 * old_value
+                                    if k < len(values):
+                                        values[k] = -1 * old_value
                             elif tipo_lista == 'lst_sec':
                                 if title == title_list[0]:
                                     cancel_column = 13
@@ -331,6 +334,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                 elif title == title_list[1]:
                                     cancel_column = len(values)
                                     old_value = 0
+                                    k = 8  # Inicializa k com valor padrão
                                     # Soma a quantidade até agora.
                                     for k in range(8, len(values)):
                                         qtd = 0
@@ -340,7 +344,8 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                             break
                                         old_value += qtd
                                     # Adiciona o valor na coluna da revisão atual, sabendo que a célula está vazia.
-                                    values[k] = -1 * old_value
+                                    if k < len(values):
+                                        values[k] = -1 * old_value
                                 cancel_text = 'CANCELADO'
                             elif tipo_lista == 'mat_lst':
                                 if title == title_list[0]:
