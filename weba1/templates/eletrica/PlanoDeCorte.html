@@ -664,45 +664,110 @@ document.addEventListener('DOMContentLoaded', function() {
     initSearchFilter();
     initCharacteristicFilters(); // Novo: filtros por características
 
-    // EXEMPLO: Filtro por características da bobina
+    // FILTROS AVANÇADOS: Usando dados reais do Django
     function initCharacteristicFilters() {
-        const clIsolacaoSelect = document.getElementById('cl_isolacao_bobina');
+        // Armazena os dados originais das bobinas para filtrar
+        const originalBobinas = Array.from(document.querySelectorAll(CONFIG.bobinasSelector));
         
+        // Classe de Isolação
+        const clIsolacaoSelect = document.getElementById('cl_isolacao_bobina');
         if (clIsolacaoSelect) {
             clIsolacaoSelect.addEventListener('change', function() {
-                filterByCharacteristic('isolacao', this.value);
+                applyFilters();
+            });
+        }
+
+        // Formação
+        const formacaoSelect = document.getElementById('isolacao_bobina');
+        if (formacaoSelect) {
+            formacaoSelect.addEventListener('change', function() {
+                applyFilters();
+            });
+        }
+
+        // Seção
+        const secaoSelect = document.getElementById('secao_bobina');
+        if (secaoSelect) {
+            secaoSelect.addEventListener('change', function() {
+                applyFilters();
+            });
+        }
+
+        // Origem
+        const origemSelect = document.getElementById('origem_bobina');
+        if (origemSelect) {
+            origemSelect.addEventListener('change', function() {
+                applyFilters();
+            });
+        }
+
+        // Comprimento
+        const compSelect = document.getElementById('comp_bobina');
+        if (compSelect) {
+            compSelect.addEventListener('change', function() {
+                applyFilters();
             });
         }
     }
 
     /**
-     *
-     * @param {string} characteristic 
-     * @param {string} value 
+     * Aplica todos os filtros selecionados simultaneamente
      */
-    function filterByCharacteristic(characteristic, value) {
+    function applyFilters() {
         const bobinas = document.querySelectorAll(CONFIG.bobinasSelector);
         
-        if (value === "0") {
-            // Se selecionou "Selecione uma Classe", mostra todas
+        // Pega os valores selecionados
+        const clIsolacao = document.getElementById('cl_isolacao_bobina')?.value || "0";
+        const formacao = document.getElementById('isolacao_bobina')?.value || "0";
+        const secao = document.getElementById('secao_bobina')?.value || "0";
+        const origem = document.getElementById('origem_bobina')?.value || "0";
+        const comp = document.getElementById('comp_bobina')?.value || "0";
+
+        // Se nenhum filtro está ativo, mostra todas
+        if (clIsolacao === "0" && formacao === "0" && secao === "0" && origem === "0" && comp === "0") {
             showAllBobinas(bobinas);
             return;
         }
 
+        let visibleCount = 0;
+
         bobinas.forEach(bobina => {
             const bobinText = bobina.textContent.toLowerCase();
-            const searchValue = value.toLowerCase();
-            
-            // EXEMPLO: Procura pela característica no texto da bobina
-            // Você pode ajustar esta lógica conforme seus dados
-            if (bobinText.includes(searchValue)) {
+            let shouldShow = true;
+
+            // Verifica cada filtro ativo
+            if (clIsolacao !== "0" && !bobinText.includes(clIsolacao.toLowerCase())) {
+                shouldShow = false;
+            }
+            if (formacao !== "0" && !bobinText.includes(formacao.toLowerCase())) {
+                shouldShow = false;
+            }
+            if (secao !== "0" && !bobinText.includes(secao.toLowerCase())) {
+                shouldShow = false;
+            }
+            if (origem !== "0" && !bobinText.includes(origem.toLowerCase())) {
+                shouldShow = false;
+            }
+            if (comp !== "0" && !bobinText.includes(comp.toLowerCase())) {
+                shouldShow = false;
+            }
+
+            if (shouldShow) {
                 showBobina(bobina);
+                visibleCount++;
             } else {
                 hideBobina(bobina);
             }
         });
 
-        console.log(`🔍 Filtrando por ${characteristic}: ${value}`);
+        console.log(`🎯 Filtros aplicados - ${visibleCount} bobinas encontradas`);
+        console.log(`Filtros ativos:`, {
+            'Classe Isolação': clIsolacao,                                                                                                                                              
+            'Formação': formacao,
+            'Seção': secao,
+            'Origem': origem,
+            'Comprimento': comp
+        });
     }
 
     function initSearchFilter() {
@@ -715,10 +780,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
         let debounceTimer;
         searchInput.addEventListener('input', function() {
-            clearTimeout(debounceTimer);
-            debounceTimer = setTimeout(() => {
-                performSearch(this.value);
-            }, CONFIG.debounceTime);
+                                                clearTimeout(debounceTimer);
+                                                debounceTimer = setTimeout(() => {
+                                                    performSearch(this.value);
+                                                }, CONFIG.debounceTime);
         });
 
         console.log('✅ Filtro de bobinas inicializado com sucesso!');
@@ -735,7 +800,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (cleanTerm.length < CONFIG.minChars) {
             showAllBobinas(bobinas);
             return;
-        }
+                                  }
 
         let visibleCount = 0;
         
@@ -743,13 +808,14 @@ document.addEventListener('DOMContentLoaded', function() {
             const bobinText = bobina.textContent.toLowerCase();
             const isMatch = bobinText.includes(cleanTerm);         
         
-            if (isMatch) {
-                showBobina(bobina);
-                visibleCount++;
-            } else {
-                hideBobina(bobina);
-            }
-        });
+                    if (isMatch) {
+                        showBobina(bobina);
+                        visibleCount++;}
+                        
+                    else {
+                        hideBobina(bobina);
+                                            }
+                });
 
        
     }
