@@ -260,7 +260,8 @@ def funcao_aux_dicionario_indice_complementar(os_id):
                 tipico_fixacao_bandeja = tipico_fixacao_bandeja[0] + tipico_suporte[1] + tipico_fixacao_bandeja[2:]
                 dicionario_indice_complementar['FIX_LEITO'] = tipico_fixacao_bandeja
 
-            if int(tipico_suporte[8]) != 0 and (tipico_suporte[11] == 'L' or tipico_suporte[11] == 'U' or tipico_suporte[11] == 'I'):
+            if int(tipico_suporte[8]) != 0 and (tipico_suporte[11] == 'L' or tipico_suporte[11] == 'U' or tipico_suporte[11] == 'I' or tipico_suporte[11] == 'A' or  tipico_suporte[11] == 'B' or  tipico_suporte[11] == 'C'):
+            #if int(tipico_suporte[8]) != 0 and (tipico_suporte[11] == 'L' or tipico_suporte[11] == 'U' or tipico_suporte[11] == 'I'):
                 #dicionario_indice_complementar['FIX_ELETROCALHA'] = 'FX-EP12C01'
                 #tipico_fixacao_bandeja = 'FX-EP12C01'
                 tipico_fixacao_bandeja = verifica_tipo_fixacao_bandeja('ELETROCALHA', 'PERFIL')
@@ -274,7 +275,8 @@ def funcao_aux_dicionario_indice_complementar(os_id):
                 tipico_fixacao_bandeja = tipico_fixacao_bandeja[0] + tipico_suporte[1] + tipico_fixacao_bandeja[2:]
                 dicionario_indice_complementar['FIX_LEITO'] = tipico_fixacao_bandeja
 
-            if int(tipico_suporte[8]) != 0 and (tipico_suporte[11] == 'P' or tipico_suporte[11] == 'D'):
+            if int(tipico_suporte[8]) != 0 and (tipico_suporte[11] == 'P' or tipico_suporte[11] == 'D'  or tipico_suporte[11] == 'A' or  tipico_suporte[11] == 'B' or  tipico_suporte[11] == 'C'):
+            #if int(tipico_suporte[8]) != 0 and (tipico_suporte[11] == 'P' or tipico_suporte[11] == 'D'):
                 #dicionario_indice_complementar['FIX_ELETROCALHA'] = 'FX-EP12C01'
                 #tipico_fixacao_bandeja = 'FX-PP12C01'
                 tipico_fixacao_bandeja = verifica_tipo_fixacao_bandeja('ELETROCALHA', 'PERFILADO')
