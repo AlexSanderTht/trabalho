@@ -1168,21 +1168,36 @@ def rev_tipicos(self, dir_file_rev_ant, dir_file_rev_sup, rev_num, debug=False):
         progress.set_progress(1, 3, 'Verificando arquivos')
 
     try:
-        datas_df_ant = pd.DataFrame(load_workbook(dir_file_rev_ant).worksheets[0].values)
-        df_file_ant = datas_df_ant.loc[9:]
-        df_file_ant.columns = list(datas_df_ant.loc[7].values)
-        df_file_ant.dropna(how='all', inplace=True)
-        df_file_ant = df_file_ant.dropna(subset=['CÓDIGO A1'])
-        df_file_ant = df_file_ant.sort_values(by='DESCRIÇÃO COMPLETA')
-        if None in list(df_file_ant.columns):
-            df_file_ant.drop([None], axis=1, inplace=True)
-        datas_df_sup = pd.DataFrame(load_workbook(dir_file_rev_sup).worksheets[0].values)
-        df_file_sup = datas_df_sup.loc[9:]
-        df_file_sup.columns = list(datas_df_sup.loc[7].values)
-        df_file_sup.dropna(how='all', inplace=True)
-        df_file_sup = df_file_sup.sort_values(by='DESCRIÇÃO COMPLETA')
-        if None in list(df_file_sup.columns):
-            df_file_sup.drop([None], axis=1, inplace=True)
+        workbook_ant = load_workbook(dir_file_rev_ant)
+        all_df_ant = []  
+        for worksheet in workbook_ant.worksheets[1:]:  
+            datas_df_ant = pd.DataFrame(worksheet.values)
+            df_file_ant = datas_df_ant.loc[9:]
+            df_file_ant.columns = list(datas_df_ant.loc[7].values)
+            df_file_ant.dropna(how='all', inplace=True)
+            df_file_ant = df_file_ant.dropna(subset=['CÓDIGO A1'])
+            df_file_ant = df_file_ant.sort_values(by='DESCRIÇÃO COMPLETA')
+            if None in list(df_file_ant.columns):
+                df_file_ant.drop([None], axis=1, inplace=True)
+            all_df_ant.append(df_file_ant)  
+        
+       
+        df_file_ant = pd.concat(all_df_ant, ignore_index=True) if all_df_ant else pd.DataFrame()
+        
+        workbook_sup = load_workbook(dir_file_rev_sup)
+        all_df_sup = []  
+        for worksheet in workbook_sup.worksheets[1:]: 
+            datas_df_sup = pd.DataFrame(worksheet.values)
+            df_file_sup = datas_df_sup.loc[9:]
+            df_file_sup.columns = list(datas_df_sup.loc[7].values)
+            df_file_sup.dropna(how='all', inplace=True)
+            df_file_sup = df_file_sup.sort_values(by='DESCRIÇÃO COMPLETA')
+            if None in list(df_file_sup.columns):
+                df_file_sup.drop([None], axis=1, inplace=True)
+            all_df_sup.append(df_file_sup)
+        
+      
+        df_file_sup = pd.concat(all_df_sup, ignore_index=True) if all_df_sup else pd.DataFrame()
         error_in_cols = verify_num_cols_correct(df_file_ant, df_file_sup, rev_num)
         if not error_in_cols['error']:
             if not debug:
@@ -1202,8 +1217,8 @@ def rev_tipicos(self, dir_file_rev_ant, dir_file_rev_sup, rev_num, debug=False):
             create_txt_file(tmp_error, ',\n'.join(error_in_cols['msg_return']), 'TEM ALGO DE ERRADO COM SEUS ARQUIVOS\n',
                             'error_report.txt')
             data_return = zip_path(tmp_error)
-        return {'status': error_in_cols, 'data_return': data_return}
-
+        #return {'status': error_in_cols, 'data_return': data_return}
+        return data_return
     except Exception as e:
         print(e)
 def order_column_item_in_df_compare_revs(df):
@@ -1256,7 +1271,7 @@ def dataframe_comp_rev_with_status_in_cells(df_file_ant, df_file_sup, rev_num):
                             row[new_rev.columns[index_col]] = dumps(
                                 {key_value_cell_comp_rev: row[new_rev.columns[index_col]],
                                  key_status_cell_comp_rev: 'same'})
-                    new_rev = new_rev.append(row)
+                    new_rev = pd.concat([new_rev, row.to_frame().T], ignore_index=True)
                     df_file_sup.drop([index_sup], axis=0, inplace=True)
                     df_file_ant.drop([index_ant], axis=0, inplace=True)
                 else:
