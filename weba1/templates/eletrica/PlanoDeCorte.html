@@ -44,10 +44,10 @@
     background: #f0f8ff;
     cursor: pointer;
 }
-#cabos-container {
+#bobinas-container {
     display: grid;
     gap: 10px;
-    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     margin-top: 10px;
 
 
@@ -221,7 +221,7 @@
             <div class="card-header border-bottom-0 bg-white d-flex justify-content-center" style = "gap:10px">
 
         <div class="action-card">
-        <button type="button" class="btn btn-sm rounded-pill px-3" style="background-color: #3b82f6  ; border: none; color: white; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-weight: 600;" onclick="GeneratePlanoDeCorte()">
+        <button type="button" class="btn btn-sm rounded-pill px-3" style="background-color: #3b82f6  ; border: none; color: white; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-weight: 600;" onclick="   ()">
             <i class="fa-solid"></i> Gerar plano<br>de corte
         </button>
         </div>
@@ -423,7 +423,7 @@
                 <div class="bg-white shadow p-3 mt-3" style="width: 70vw; border-radius: 8px; min-height: 70vh; display: block;">
                     <h5 class="text-center mb-3">BOBINAS LIVRES 🧵</h5>
                     <div style="height: 615px;">
-                    <div id="bobinas-container" style="display: grid; gap: 10px; width: 100%; overflow-x: hidden; overflow-y: hidden;">
+                    <div id="bobinas-container" style="display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); ">
                                 {% for id_pk, coil_code, coil_comp in list_coils_livres %}
                         <div class="p-2 bg-light border rounded text-center bobina-item align-items-center" onclick="onclickPlanoC({{id_pk}})" tabindex="0" style="font-size: 14px; display: flex; justify-content: space-around; width: 15rem">
                         {{ coil_code }}<br>
@@ -446,73 +446,7 @@
 
                   <div class="bg-white shadow p-3 mt-3" style="width: 70vw; border-radius: 8px; min-height: 10vh; display: block;">
                     <h5 class="text-center mb-3">FILTRO DAS BOBINAS 🧾 </h5>
-                    
-                        <div class="d-flex flex-nowrap align-items-start" style="gap: 12px;">        
-                           
-                            <div class="text-center">
-                               <label for="codigo_bobina">CÓDIGO:</label>
-                            <input type="search" class="form-control" id="busca_geral" placeholder="Buscar bobinas...">
-
-                            </div>
-
-
-
-                            <div class="text-center">
-                                <label for="cl_isolacao_bobina">CL.ISOLAÇÃO:</label>
-                        <select class="form-control" id="cl_isolacao_bobina">
-                            <option value="0">Selecione uma Classe</option>
-                            {% for isolacao in lista_chave_filtro.ISOLAÇÃO %}
-                                <option value="{{isolacao}}">{{isolacao}}</option>
-                            {% endfor %}
-                        </select>
-                        </div>
-
-
-                            <div class="text-center">
-                                <label for="isolacao_bobina">FORMAÇÃO:</label>
-                        <select class="form-control" id="isolacao_bobina">
-                          <option value="0">Selecione uma Formação</option>
-                          {% for formacao in lista_chave_filtro.FORMAÇÃO %}
-                            <option value="{{formacao}}">{{formacao}}</option>
-                          {% endfor %}
-                        </select>
-                            </div>
-
-
-                            <div class="text-center">
-                                <label for="isolacao_bobina">SEÇÃO (mm²):</label>
-                        <select class="form-control" id="secao_bobina">
-                          <option value="0">Selecione uma Seção</option>
-                          {% for CLASSEISOLAÇÃO in lista_chave_filtro.CLASSEISOLAÇÃO %}
-                            <option value="{{SEÇÃO}}">{{CLASSEISOLAÇÃO}}</option>
-                          {% endfor %}
-                        </select>
-                            </div>
-
-
-                            <div class="text-center">
-                                <label for="origem_bobina">ORIGEM:</label>
-                        <select class="form-control" id="origem_bobina">
-                          <option value="0">Selecione uma Origem</option>
-                          {% for tipo in lista_chave_filtro.TIPO_FORMAÇÃO %}
-                            <option value="{{tipo}}">{{tipo}}</option>
-                          {% endfor %}
-                        </select>
-                            </div>
-
-
-                            <div class="text-center">
-                            <label for="comp_bobina">COMP.(m)</label>
-                        <select class="form-control" id="comp_bobina">
-                          <option value="0">Selecione um Comprimento</option>
-                          {% for secao in lista_chave_filtro.SEÇÃO %}
-                            <option value="{{secao}}">{{secao}}</option>
-                          {% endfor %}
-                        </select>
-                            </div>
-
-                       
-                        </div>
+                    {% include 'eletrica/Filtro_Plano.html' %}
                     </div>
                 </div>
                 
@@ -557,7 +491,7 @@
                 <div class="bg-white shadow p-3 mt-3" style="width: 70vw; border-radius: 8px; min-height: 70vh; display: block;">
                     <h5 class="text-center mb-3">BOBINAS CONSOLIDADAS 🧵</h5>
                     <div style="height: 615px;">
-                    <div id="bobinas-container1" style="display: grid; gap: 10px; width: 100%; overflow-x: hidden; overflow-y: hidden;">
+                    <div id="bobinas-container1" style="display: grid; gap: 10px; width: 100%; overflow-x: hidden; overflow-y: hidden; max-width: fit-content 121px;">
                         {% for id_pk, coil_code, coil_comp in list_coils_consolidado %}
                         <div class="p-2 bg-light border rounded text-center bobina-item align-items-center" onclick="onclickPlanoC({{id_pk}})" tabindex="0" style="font-size: 14px; display: flex; justify-content: space-around; width: 15rem">
                         {{ coil_code }}<br>
@@ -578,9 +512,10 @@
             </button>
                 </div>
 
-                  <div class="bg-white shadow p-3 mt-3" style="width: 70vw; border-radius: 8px; min-height: 10vh; display: block;">
-                    <h5 class="text-center mb-3">DIV NOVA🧵</h5>
-                    
+                <div class="bg-white shadow p-3 mt-3" style="width: 70vw; border-radius: 8px; min-height: 10vh; display: block;">
+                    <h5 class="text-center mb-3">FILTRO DAS BOBINAS 🧾 </h5>
+                    {% include 'eletrica/Filtro_Plano.html' %}
+
                     </div>
 
 
@@ -647,8 +582,6 @@
             Processando...
         </div>
     </div>
-
-
 
 
 {% endblock %}

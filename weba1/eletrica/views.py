@@ -396,7 +396,7 @@ from a1hub.utils import save_task_user_id
 from openpyxl.utils.dataframe import dataframe_to_rows
 from openpyxl.worksheet.datavalidation import DataValidation
 from django.forms.models import model_to_dict
-from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisao_do_plano, consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte, gerar_plano_cortes, func_consolida_livres, gerar_plano_de_corte_to_excel, func_create_df_pc, func_context_tela_pc, func_search_info_for_id_coil,func_filtro_de_cria,saida_filtro
+from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisao_do_plano, consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte, gerar_plano_cortes, func_consolida_livres, gerar_plano_de_corte_to_excel, func_create_df_pc, func_context_tela_pc, func_search_info_for_id_coil,func_filtro_de_cria,saida_filtro, search_id_area_os, func_diff_corte
 from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessorios, gera_caderno_tipicos, funcao_salva_materiais, cadastrar_tipicos_suportes, funcao_gera_dwg_materiais_planta, busca_comprimento
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev, export_rotas_padrao_a1pro, export_rotas_padrao_e3d
@@ -4951,12 +4951,12 @@ class PlanoDeCorteToExcel(View):
         area_str = request.COOKIES['Area']
         os_str = request.COOKIES['OS']
         current_rev = search_current_rev_pc(os_str, area_str)
-        #task = gerar_plano_de_corte_to_excel.delay(os_str, area_str, current_rev, path_to_save)
-        # task = gerar_plano_de_corte_to_excel(os_str, area_str, current_rev, path_to_save, debug=True)
+        #task = gerar_plano_de_corte_to_excel.delay(os_str, area_str, current_rev, path_to_save,info_record)
+        #task = gerar_plano_de_corte_to_excel(os_str, area_str, current_rev, path_to_save, debug=True)
         #save_task_user_id(task)
-        print("chegou aqui")
+        #print("chegou aqui")
         excel = gerar_plano_de_corte_to_excel(os_str, area_str, current_rev, path_to_save, None, debug=True)
-        print(excel)
+        #print(excel)
         file = open(os.path.normpath(excel), 'rb')
         response = HttpResponse(file.read(), content_type="application/zip")
         response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(path_to_save)
@@ -5002,6 +5002,74 @@ class PlanoDeCorteRender(View):
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id, 'status': True, 'mensage': 'OK'})
 
+
+
+class PlanoDeCorteFilter(View):
+    """
+    aqui vamos filtrar as bobinas
+        """
+    @verify_user(tool='A1Pro')
+    def post(self, request):
+        try:
+            import json
+            data = json.loads(request.body)
+            
+            tipo_filtro = data.get('tipo_filtro')
+            valor_filtro = data.get('valor_filtro')
+            area_str = data.get('area')
+            os_str = data.get('os')
+            
+            #BOBINAS para FILTRAR
+            os_id, area_id = search_id_area_os(os_str, area_str)
+            
+            #Banco das bobinas livres
+            bobinas_query = TbPlanoDeCorteArea.objects.filter(
+                tb_plano_corte_id_area=area_id, 
+                tb_plano_corte_status='LIVRE'
+            )
+            
+            #Filtro para aplicar 
+            if tipo_filtro == 'isolacao':
+                bobinas_query = bobinas_query.filter(
+                    tb_plano_corte_id_class_isol__tb_list_ci_id=valor_filtro
+                )
+            elif tipo_filtro == 'formacao':
+                bobinas_query = bobinas_query.filter(pk=valor_filtro)
+            elif tipo_filtro == 'secao':
+                bobinas_query = bobinas_query.filter(
+                    tb_plano_corte_id_sec__tb_sec_nc_id=valor_filtro
+                )
+            elif tipo_filtro == 'origem':
+                #filtro de formação cara
+                pass
+            elif tipo_filtro == 'comprimento':
+                #filtro de comprimento
+                pass
+            
+            #dados filtrados 
+            bobinas_filtradas = []
+            for bobina in bobinas_query:
+                bobinas_filtradas.append({
+                    'id': bobina.pk,
+                    'codigo': bobina.tb_plano_corte_bobina_name,
+                    'comprimento': func_diff_corte(bobina)
+                })
+            
+            return JsonResponse({
+                'success': True,
+                'bobinas_filtradas': bobinas_filtradas,
+                'total': len(bobinas_filtradas),
+                'filtro_aplicado': {
+                    'tipo': tipo_filtro,
+                    'valor': valor_filtro
+                }
+            })
+            
+        except Exception as e:
+            return JsonResponse({
+                'success': False,
+                'error': str(e)
+            }, status=500)
 
 class DownloadPlanoDeCorte(View):
     def get(self, request, dir_file):
@@ -6313,6 +6381,16 @@ class BornesConfig(View):
 
 
 
+
+
+class FiltroPlano(View):
+
+    @verify_user(tool='A1Pro')
+    def get(self, request):
+  
+        template_name =  'eletrica/Filtro_Plano.html'
+        
+        return render(request, template_name)
 
 
 

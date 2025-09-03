@@ -1895,7 +1895,7 @@ def func_find_generate_spec(os_str, area_str):
 
        
         for key_spec, spec_repeat in dict_all_specs.items():
-            dict_all_specs[key_spec] = set([tupla[1] for tupla in spec_repeat])
+            dict_all_specs[key_spec] = set([tupla for tupla in spec_repeat])
 
         #print(list_obj_coil)
         return dict_all_specs 
