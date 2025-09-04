@@ -1369,11 +1369,11 @@ def output_lst_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=False, only_dif=False, *
                         if not tag_filter.empty:
                             rev_sup = int(tag_filter[4].iloc[0])
                         else:
-                            rev_sup = 'Erro'  # valor padrão
+                            rev_sup = 'Error'
                     else:
-                        rev_sup = 'Erro'  # valor padrão
+                        rev_sup = 'Error'
                 except (KeyError, IndexError, ValueError):
-                    rev_sup = "Erro"  # valor padrão
+                    rev_sup = 'Error'
                 dict_check = {1:row['TIPI'], 2:row['TIPO'], 5:row['A'], 6:row['B'],
                               7:row['C'], 8:row['D'], 9:row['E'], 10:row['F'], pd_sheet.shape[1] - 2: weigth}
                 rev_sup, check = verify_rev_sup(rev_sup, pd_sheet.iloc[ind], dict_check)
@@ -1434,16 +1434,7 @@ def output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, revision, change
         rev_value, old_values = discover_rev(pd_sheet, row['TAG'], rev_column, row, 11, revision=revision)
         if old_values:
             if old_values[rev_column - 1] != '-':
-                # Converte old_values[rev_column - 1] para int de forma segura
-                try:
-                    old_rev_int = int(old_values[rev_column - 1])
-                except (ValueError, TypeError):
-                    try:
-                        old_rev_int = int(float(str(old_values[rev_column - 1]).replace(',', '.')))
-                    except Exception:
-                        old_rev_int = 0
-                
-                if int(rev_value) == old_rev_int:  # se a revisÃ¯Â¿Â½o foi a mesma que a ultima verifica se mudou peso e elevaÃ¯Â¿Â½Ã¯Â¿Â½o
+                if int(rev_value) == int(old_values[rev_column - 1]):  # se a revisÃ¯Â¿Â½o foi a mesma que a ultima verifica se mudou peso e elevaÃ¯Â¿Â½Ã¯Â¿Â½o
                     for types in changes:
                         if row['TAG'] in changes[types]:
                             rev_value = rev_value + 1
@@ -1454,16 +1445,7 @@ def output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, revision, change
                 try:
                     if 3 in pd_sheet.columns and ind < len(pd_sheet):
                         rev_sup = int(pd_sheet.iloc[ind][3])
-                        # Converte old_values[rev_column - 1] para int de forma segura
-                        try:
-                            old_rev_int = int(old_values[rev_column - 1])
-                        except (ValueError, TypeError):
-                            try:
-                                old_rev_int = int(float(str(old_values[rev_column - 1]).replace(',', '.')))
-                            except Exception:
-                                old_rev_int = 0
-                        
-                        if int(rev_value) != old_rev_int:
+                        if int(rev_value) != int(old_values[rev_column - 1]):
                             rev_sup = rev_sup + 1
                     else:
                         rev_sup = row['REV']
@@ -1559,21 +1541,8 @@ def discover_rev(sheet_old, tag, column_rev_finish, line, column_rev_initial, re
                     if line['F'] != row['F']:
                         rev = 1
                     for j in range(column_rev_initial - 1, column_rev_finish - 1):
-                        val = row[j] if j in row.index else None
-                        if val is None or (isinstance(val, float) and pd.isna(val)) or str(val).strip() == '':
-                            old_values[j + 1] = '-'
-                        else:
-                            old_values[j + 1] = val
-                # Soma a revisão anterior (se numérica) com o incremento calculado
-                prev_val = old_values.get(column_rev_finish - 1, 0)
-                try:
-                    prev_int = int(prev_val)
-                except (ValueError, TypeError):
-                    try:
-                        prev_int = int(float(str(prev_val).replace(',', '.')))
-                    except Exception:
-                        prev_int = 0
-                rev = prev_int + rev
+                        old_values[j + 1] = row[j]
+                rev = old_values[column_rev_finish - 1] + rev
     except (KeyError, IndexError):
         # Se houver erro, inicializa com valores padrão
         for j in range(column_rev_initial - 1, column_rev_finish - 1):
@@ -2071,7 +2040,7 @@ def read_txt_list_mont_to_df(file_path: str, tmp_dir: str) -> Union[pd.DataFrame
     Returns:
         DataFrame com os dados formatados ou caminho para arquivo de erro
     """
-    # Verifica��es iniciais
+    # Verifica  es iniciais
     if not os.path.exists(file_path):
         return _create_error_file(tmp_dir, "Arquivo não encontrado", "ERRO:", "error_file_not_found.txt")
     
@@ -2094,7 +2063,7 @@ def read_txt_list_mont_to_df(file_path: str, tmp_dir: str) -> Union[pd.DataFrame
         return _create_error_file(tmp_dir, "Não foi possível ler o arquivo com os encodings testados",
                                 "ERRO DE CODIFICACAO:", "error_encoding.txt")
 
-    # Valida��o do cabe�alho
+    # Valida  o do cabe alho
     header = [col.strip() for col in rows[0]]
     expected_cols = [
         'Tag do Secundario', 
@@ -2138,15 +2107,15 @@ def read_txt_list_mont_to_df(file_path: str, tmp_dir: str) -> Union[pd.DataFrame
         error_content = "\n".join(errors)
         return _create_error_file(tmp_dir, error_content, "ERROS NO PROCESSAMENTO:", "processing_errors.txt")
 
-    # Cria��o do DataFrame
+    # Cria  o do DataFrame
     try:
-        # Valida��o extra de estrutura
+        # Valida  o extra de estrutura
         if any(len(row) != len(processed_data[0]) for row in processed_data):
             return _create_error_file(tmp_dir,
                                     "Diferenca de colunas entre os dados. Verifique se o arquivo esta formatado corretamente.",
                                     "ERRO DE ESTRUTURA:", "structure_mismatch.txt")
 
-        # IMPORTANTE: Usar dtype='object' para garantir que todos os dados permane�am como strings
+        # IMPORTANTE: Usar dtype='object' para garantir que todos os dados permane am como strings
         df = pd.DataFrame(processed_data, dtype='object')
         
         # Adicionar chave única sem tentar fazer conversões numéricas
@@ -2187,10 +2156,10 @@ def _process_row(row: list, header: list) -> dict:
     """Processa uma linha individual do arquivo, mantendo TODOS os valores como strings."""
     row_dict = dict(zip(header, [str(cell).strip() for cell in row]))  # Garante que tudo seja string
 
-    # Remove apenas espa�os extras, mantendo valores originais como strings (incluindo unidades)
+    # Remove apenas espa os extras, mantendo valores originais como strings (incluindo unidades)
     for field in ['X', 'Y', 'Z', 'L(mm)', 'H(mm)', 'DESP(mm)', 'Diam. Suporte']:
         if field in row_dict:
-            # Remove apenas espa�os extras, mantendo o valor original
+            # Remove apenas espa os extras, mantendo o valor original
             row_dict[field] = row_dict[field].strip()
     
     # Campos adicionais - todos como strings
@@ -2202,12 +2171,12 @@ def _process_row(row: list, header: list) -> dict:
 
 def _generate_unique_key(row: pd.Series) -> str:
     """Gera uma chave unica usando os valores originais como strings."""
-    # Trate poss�ves valores nulos/vazios para evitar erros
+    # Trate poss ves valores nulos/vazios para evitar erros
     tag_sec = str(row.get(col_tag_secundario, '')) or ''
     tipo = str(row.get(col_tipo, '')) or ''
     dc = str(row.get(col_dc, '')) or ''
 
-    # Usar valores diretamente como strings, ap�s limpeza
+    # Usar valores diretamente como strings, ap s limpeza
     l_mm = clean_numeric_value(row.get(col_l, '')) if col_l in row else ''
     h_mm = clean_numeric_value(row.get(col_h, '')) if col_h in row else ''
 
