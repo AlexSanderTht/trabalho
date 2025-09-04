@@ -1369,11 +1369,11 @@ def output_lst_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=False, only_dif=False, *
                         if not tag_filter.empty:
                             rev_sup = int(tag_filter[4].iloc[0])
                         else:
-                            rev_sup = 'Error'
+                            rev_sup = 'Erro'  # valor padrão
                     else:
-                        rev_sup = 'Error'
+                        rev_sup = 'Erro'  # valor padrão
                 except (KeyError, IndexError, ValueError):
-                    rev_sup = 'Error'
+                    rev_sup = "Erro"  # valor padrão
                 dict_check = {1:row['TIPI'], 2:row['TIPO'], 5:row['A'], 6:row['B'],
                               7:row['C'], 8:row['D'], 9:row['E'], 10:row['F'], pd_sheet.shape[1] - 2: weigth}
                 rev_sup, check = verify_rev_sup(rev_sup, pd_sheet.iloc[ind], dict_check)
