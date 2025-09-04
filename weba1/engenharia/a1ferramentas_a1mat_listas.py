@@ -1434,7 +1434,16 @@ def output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, revision, change
         rev_value, old_values = discover_rev(pd_sheet, row['TAG'], rev_column, row, 11, revision=revision)
         if old_values:
             if old_values[rev_column - 1] != '-':
-                if int(rev_value) == int(old_values[rev_column - 1]):  # se a revisÃ¯Â¿Â½o foi a mesma que a ultima verifica se mudou peso e elevaÃ¯Â¿Â½Ã¯Â¿Â½o
+                # Converte old_values[rev_column - 1] para int de forma segura
+                try:
+                    old_rev_int = int(old_values[rev_column - 1])
+                except (ValueError, TypeError):
+                    try:
+                        old_rev_int = int(float(str(old_values[rev_column - 1]).replace(',', '.')))
+                    except Exception:
+                        old_rev_int = 0
+                
+                if int(rev_value) == old_rev_int:  # se a revisÃ¯Â¿Â½o foi a mesma que a ultima verifica se mudou peso e elevaÃ¯Â¿Â½Ã¯Â¿Â½o
                     for types in changes:
                         if row['TAG'] in changes[types]:
                             rev_value = rev_value + 1
@@ -1445,7 +1454,16 @@ def output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, revision, change
                 try:
                     if 3 in pd_sheet.columns and ind < len(pd_sheet):
                         rev_sup = int(pd_sheet.iloc[ind][3])
-                        if int(rev_value) != int(old_values[rev_column - 1]):
+                        # Converte old_values[rev_column - 1] para int de forma segura
+                        try:
+                            old_rev_int = int(old_values[rev_column - 1])
+                        except (ValueError, TypeError):
+                            try:
+                                old_rev_int = int(float(str(old_values[rev_column - 1]).replace(',', '.')))
+                            except Exception:
+                                old_rev_int = 0
+                        
+                        if int(rev_value) != old_rev_int:
                             rev_sup = rev_sup + 1
                     else:
                         rev_sup = row['REV']
