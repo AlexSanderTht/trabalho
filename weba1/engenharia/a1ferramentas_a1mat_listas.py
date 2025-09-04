@@ -728,9 +728,9 @@ def input_lst_prim(file, tmp, eng=False):
         #Verifica se tem a descrição em inglês e se ela foi habilitada.
         values["QTD"] = verifica_valor(values["QTD"], float)
         values["PesoTotal(kg)"] = verifica_valor(values["PesoTotal(kg)"], float)
-        values["H(mm)"] = str(int(values["H(mm)"].replace('mm', '')))
-        values["L(mm)"] = str(int(round(float(values["L(mm)"].replace('mm', '')),0)))
-        values["CODE"] = values["Tipo"]+"-"+values["Diam."]+"-"+values["H(mm)"]+"-"+values["L(mm)"]
+    values["H(mm)"] = str(int(str(values["H(mm)"]).replace('mm', '').replace('MM', '').replace('Mm', '')))
+    values["L(mm)"] = str(int(round(float(str(values["L(mm)"]).replace('mm', '').replace('MM', '').replace('Mm', '')),0)))
+    values["CODE"] = values["Tipo"]+"-"+values["Diam."]+"-"+values["H(mm)"]+"-"+values["L(mm)"]
         cursor.execute("""select tb_psup_eng_desc, tb_psup_pt_desc, tb_psup_weight from tb_primary_suports where tb_psup_code=?""", values["CODE"])
         key = cursor.fetchone()
         if not key:
