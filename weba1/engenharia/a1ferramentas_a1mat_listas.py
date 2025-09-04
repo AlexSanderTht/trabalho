@@ -1542,7 +1542,12 @@ def discover_rev(sheet_old, tag, column_rev_finish, line, column_rev_initial, re
                         rev = 1
                     for j in range(column_rev_initial - 1, column_rev_finish - 1):
                         old_values[j + 1] = row[j]
-                rev = old_values[column_rev_finish - 1] + rev
+                # Corrigido: soma apenas se for número
+                try:
+                    base_rev = int(old_values[column_rev_finish - 1])
+                except (ValueError, TypeError):
+                    base_rev = 0
+                rev = base_rev + rev
     except (KeyError, IndexError):
         # Se houver erro, inicializa com valores padrão
         for j in range(column_rev_initial - 1, column_rev_finish - 1):
