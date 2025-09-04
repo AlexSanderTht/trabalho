@@ -1541,8 +1541,21 @@ def discover_rev(sheet_old, tag, column_rev_finish, line, column_rev_initial, re
                     if line['F'] != row['F']:
                         rev = 1
                     for j in range(column_rev_initial - 1, column_rev_finish - 1):
-                        old_values[j + 1] = row[j]
-                rev = old_values[column_rev_finish - 1] + rev
+                        val = row[j] if j in row.index else None
+                        if val is None or (isinstance(val, float) and pd.isna(val)) or str(val).strip() == '':
+                            old_values[j + 1] = '-'
+                        else:
+                            old_values[j + 1] = val
+                # Soma a revisão anterior (se numérica) com o incremento calculado
+                prev_val = old_values.get(column_rev_finish - 1, 0)
+                try:
+                    prev_int = int(prev_val)
+                except (ValueError, TypeError):
+                    try:
+                        prev_int = int(float(str(prev_val).replace(',', '.')))
+                    except Exception:
+                        prev_int = 0
+                rev = prev_int + rev
     except (KeyError, IndexError):
         # Se houver erro, inicializa com valores padrão
         for j in range(column_rev_initial - 1, column_rev_finish - 1):
