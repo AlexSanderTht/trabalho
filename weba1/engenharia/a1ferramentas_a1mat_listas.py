@@ -1424,6 +1424,19 @@ def output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, revision, change
         Opção para gerar a lista em inglês. The default is False.
     """
     max_column = pyxl_sheet.max_column
+    
+    # Localiza dinamicamente a coluna de NOTAS
+    notes_column = None
+    for j in range(1, pyxl_sheet.max_column + 1):
+        header_val = str(pyxl_sheet.cell(row=11, column=j).value).strip().upper()
+        if header_val in ("NOTAS", "NOTES"):
+            notes_column = j
+            break
+    
+    # Se não encontrar a coluna NOTAS, usa a última coluna disponível
+    if notes_column is None:
+        notes_column = pyxl_sheet.max_column
+    
     if eng:
         status = 'SEE DRAWING'
     else:
@@ -1469,7 +1482,7 @@ def output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, revision, change
                 rev_sup = row['REV']
         dict_values = {1:row['TAG'], 2:row['TIPI'], 3:row['TIPO'], 4:rev_sup,
                        5:row['A'], 6:row['B'], 7:row['C'], 8:row['D'], 9:row['E'], 10:row['F'],
-                       rev_column: rev_value, rev_column+1:row['NOTA']}
+                       rev_column: rev_value, notes_column:row['NOTA']}
         dict_values.update(old_values)
         update_cells(pyxl_sheet, loc, dict_values)
         #FormataÃ¯Â¿Â½Ã¯Â¿Â½o das cÃ¯Â¿Â½lulas.
