@@ -705,41 +705,12 @@ def input_lst_prim(file, tmp, eng=False):
         rows = [[y.replace(" ", "").replace('"', '') for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
         fix_header = ['CODE', 'Tipo', 'SpecFRP', 'Diam.', 'H(mm)', 'L(mm)', 'DESP3', 'QTD', 'PesoUnit.(Kg)', 'PesoTotal(kg)']
         header = [y.replace(" ", "").replace('"', '').replace('\ufeff', '').replace('\n','')  for y in arq_rows[0].split(";") if y != "\n"]
-        
-        # Verifica se o número de colunas é compatível (pelo menos as colunas essenciais)
-        if len(header) < len(fix_header):
-            # Se tem menos colunas que o esperado, adiciona colunas vazias
-            while len(header) < len(fix_header):
-                header.append(f'COL_{len(header)}')
-        elif len(header) > len(fix_header):
-            # Se tem mais colunas, trunca para o número esperado
-            header = header[:len(fix_header)]
-        
-        # Ajusta as linhas de dados para ter o mesmo número de colunas do header
-        adjusted_rows = []
-        for row in rows:
-            if len(row) > len(header):
-                row = row[:len(header)]
-            elif len(row) < len(header):
-                while len(row) < len(header):
-                    row.append('')
-            adjusted_rows.append(row)
-        
-        # Verifica se os headers essenciais estão presentes (mais flexível)
-        essential_headers = ['CODE', 'Tipo', 'Diam.', 'H(mm)', 'L(mm)', 'QTD']
-        header_lower = [h.lower() for h in header]
-        missing_essential = []
-        for essential in essential_headers:
-            if essential.lower() not in header_lower:
-                missing_essential.append(essential)
-        
-        if missing_essential:
+        if header != fix_header:  # verifica se os headers são diferentes
             str_header_error = ', '.join(header)
             str_header_correct = ', '.join(fix_header)
-            file_error_dir = create_txt_file(tmp, f'Header errado: {str_header_error}\nColunas essenciais faltando: {missing_essential}', f'HEADER ERRADO:\nO modelo de header correto é: {str_header_correct}\n', 'header_errado.txt')
+            file_error_dir = create_txt_file(tmp, f'Header errado: {str_header_error}', f'HEADER ERRADO:\nO modelo de header correto é: {str_header_correct}\n', 'header_errado.txt')
             return file_error_dir
-        
-        arq_rows = DataFrame(adjusted_rows, columns=header)
+        arq_rows = DataFrame(rows[:], columns=header)
         arq_rows.replace('mm', '', regex=True, inplace=True)
         arq_rows['QTD'] = arq_rows['QTD'].astype(float)
         agg_dict = {x: ('sum' if x == 'QTD' else 'first') for x in arq_rows.columns}
@@ -1241,39 +1212,10 @@ def input_lst_sec(file, tmp, df=DataFrame({})):
             arq_rows = open(file).readlines()
         rows = [[y for y in x.replace(';=', '=').replace('\ufeff', '').split(";") if y != "\n"] for x in arq_rows]  # tira todos
         # os bugs q vieram ao abrir o arquivo e deixa tudo organizado em listas cada linha
-        
-        # Verifica se há dados válidos
-        if len(rows) < 2:
-            raise Exception("Arquivo vazio ou sem dados válidos")
-            
-        # Verifica se o cabeçalho tem o número correto de colunas
-        header = rows[0]
-        expected_columns = ['ITEM', 'Número do Suporte', 'Status', 'Típico', 'Tipo', 'REVISÃO DO SUPORTE', 'A', 'B', 'C', 'D', 'E', 'F', 'Elevação', 'NOTAS']
-        
-        if len(header) != len(expected_columns):
-            # Tenta ajustar o cabeçalho se houver colunas extras ou faltantes
-            if len(header) > len(expected_columns):
-                # Remove colunas extras do final
-                header = header[:len(expected_columns)]
-            elif len(header) < len(expected_columns):
-                # Adiciona colunas faltantes
-                while len(header) < len(expected_columns):
-                    header.append(f'COL_{len(header)}')
-        
-        # Ajusta as linhas de dados para ter o mesmo número de colunas do cabeçalho
-        adjusted_rows = []
-        for row in rows[1:]:
-            if len(row) > len(header):
-                row = row[:len(header)]
-            elif len(row) < len(header):
-                while len(row) < len(header):
-                    row.append('')
-            adjusted_rows.append(row)
-        
         fix_header = ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'E', 'F', 'ELEV', 'NOTA', 'QUANT']
-        arq_rows = DataFrame(adjusted_rows, columns=header)  # separa o cabealho do conteudo e deixa no formato de DataFrame
-    except Exception as e:
-        raise Exception("Aviso", f"Arquivo {file} não pode ser lido! Erro: {str(e)}")
+        arq_rows = DataFrame(rows[1:], columns=rows[0])  # separa o cabealho do conteudo e deixa no formato de DataFrame
+    except:
+        raise Exception("Aviso", f"Arquivo {file} não pode ser lido!")
     if not df.empty:  # se o dataframe não estiver vazio
         if list(df.columns) != fix_header:  # vai verificar se as colunas estão corretas
             raise Exception("Cabealho errado, o esperado seria ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'E', 'F', ELEV', 'NOTA', 'QUANT']")
@@ -1282,27 +1224,23 @@ def input_lst_sec(file, tmp, df=DataFrame({})):
         df = DataFrame({"TAG":[nan], "STS":[nan], "TIPI":[nan], "TIPO":[nan], "REV":[nan], "A":[nan], "B":[nan],
                         "C":[nan], 'D':[nan], 'E':[nan], 'F':[nan], "ELEV":[nan], "NOTA":[nan], "QUANT":[nan]})
     for index, values in arq_rows.iterrows():  # percorre o df formado pelos dados que veio do arquivo txt
-        # Verifica se a coluna NOTAS existe e trata valores vazios
-        if "NOTAS" in values and values["NOTAS"] == " ":
+        if values["NOTAS"] == " ":
             values["NOTAS"] = "-"
-        elif "NOTAS" not in values:
-            values["NOTAS"] = "-"
-            
         try:
-            mat = DataFrame({"TAG":[values.get("Número do Suporte", "")], "STS":[values.get("Status", "")], "TIPI":[values.get("Típico", "")],
-                             "TIPO":[values.get("Tipo", "")], "REV":[values.get("REVISÃO DO SUPORTE", "")], "A":[values.get("A", "")],
-                             "B":[values.get("B", "")], "C":[values.get("C", "")], "D": [values.get("D", "")], "E": [values.get("E", "")], "F": [values.get("F", "")], "ELEV":[values.get("Elevação", "")],
-                            "NOTA":[values.get("NOTAS", "-")], "QUANT":[1]})
-        except Exception as e:
+            mat = DataFrame({"TAG":[values["Número do Suporte"]], "STS":[values["Status"]], "TIPI":[values["Típico"]],
+                             "TIPO":[values["Tipo"]], "REV":[values["REVISÃO DO SUPORTE"]], "A":[values["A"]],
+                             "B":[values["B"]], "C":[values["C"]], "D": [values["D"]], "E": [values["E"]], "F": [values["F"]], "ELEV":[values["Elevação"]],
+                            "NOTA":[values["NOTAS"]], "QUANT":[1]})
+        except KeyError:
             try:
                 mat = DataFrame(
-                    {"TAG": [values.get("Número do Suporte", "")], "STS": [values.get("Status", "")], "TIPI": [values.get("Típico", "")],
-                     "TIPO": [values.get("Tipo", "")], "REV": [values.get("REVISÃO DO SUPORTE", "")], "A": [values.get("A", "")],
-                     "B": [values.get("B", "")], "C": [values.get("C", "")], "D": [values.get("D", "")], "E": [values.get("E", "")], "F": [values.get("F", "")],
-                     "ELEV": [values.get("Elevação", "")],
-                     "NOTA": [values.get("NOTAS", "-")], "QUANT": [1]})
-            except Exception as e2:
-                dir_file_txt = create_txt_file(tmp, ';'.join(list(arq_rows.columns)), f'CORRIJA O CABEALHO DO SEU ARQUIVO\nO correto é: ITEM;Número do Suporte;Status;Típico;Tipo;REVISÃO DO SUPORTE;A;B;C;D;E;F;Elevação;NOTAS;\ne você enviou: {list(arq_rows.columns)}\nErro: {str(e2)}', 'header_errado.txt')
+                    {"TAG": [values["Número do Suporte"]], "STS": [values["Status"]], "TIPI": [values["Típico"]],
+                     "TIPO": [values["Tipo"]], "REV": [values["REVISÃO DO SUPORTE"]], "A": [values["A"]],
+                     "B": [values["B"]], "C": [values["C"]], "D": [values["D"]], "E": [values["E"]], "F": [values["F"]],
+                     "ELEV": [values["Elevação"]],
+                     "NOTA": [values["NOTAS"]], "QUANT": [1]})
+            except KeyError:
+                dir_file_txt = create_txt_file(tmp, ';'.join(list(arq_rows.columns)), 'CORRIJA O CABEALHO DO SEU ARQUIVO\nO correto é: ITEM;Número do Suporte;Status;Típico;Tipo;REVISÃO DO SUPORTE;A;B;C;D;E;F;Elevação;NOTAS;\ne você enviou: ', 'header_errado.txt')
                 return dir_file_txt
         df = df.append(mat, ignore_index=True)  # vai jogando os dados pro dataframe
     # ORGANIZAÃ¯Â¿Â½Ã¯Â¿Â½O DE DATAFRAME
@@ -1452,20 +1390,7 @@ def output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, revision, change
     eng : bool, optional
         Opção para gerar a lista em inglês. The default is False.
     """
-    max_column = pyxl_sheet.max_column
-    
-    # Localiza dinamicamente a coluna de NOTAS
-    notes_column = None
-    for j in range(1, pyxl_sheet.max_column + 1):
-        header_val = str(pyxl_sheet.cell(row=11, column=j).value).strip().upper()
-        if header_val in ("NOTAS", "NOTES"):
-            notes_column = j
-            break
-    
-    # Se não encontrar a coluna NOTAS, usa a última coluna disponível
-    if notes_column is None:
-        notes_column = pyxl_sheet.max_column
-    
+    max_column = rev_column+1
     if eng:
         status = 'SEE DRAWING'
     else:
@@ -1476,18 +1401,10 @@ def output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, revision, change
         rev_value, old_values = discover_rev(pd_sheet, row['TAG'], rev_column, row, 11, revision=revision)
         if old_values:
             if old_values[rev_column - 1] != '-':
-                try:
-                    rev_value_int = int(rev_value)
-                except (ValueError, TypeError):
-                    rev_value_int = 0
-                try:
-                    old_value_int = int(old_values[rev_column - 1])
-                except (ValueError, TypeError):
-                    old_value_int = 0
-                if rev_value_int == old_value_int:  # se a revisão foi a mesma que a ultima verifica se mudou peso e elevação
+                if int(rev_value) == int(old_values[rev_column - 1]):  # se a revisÃ¯Â¿Â½o foi a mesma que a ultima verifica se mudou peso e elevaÃ¯Â¿Â½Ã¯Â¿Â½o
                     for types in changes:
                         if row['TAG'] in changes[types]:
-                            rev_value = rev_value_int + 1
+                            rev_value = rev_value + 1
         if 'SPECIAL' in row['TIPO']:
             rev_sup = status
         else:
@@ -1511,7 +1428,7 @@ def output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, revision, change
                 rev_sup = row['REV']
         dict_values = {1:row['TAG'], 2:row['TIPI'], 3:row['TIPO'], 4:rev_sup,
                        5:row['A'], 6:row['B'], 7:row['C'], 8:row['D'], 9:row['E'], 10:row['F'],
-                       rev_column: rev_value, notes_column:row['NOTA']}
+                       rev_column: rev_value, rev_column+1:row['NOTA']}
         dict_values.update(old_values)
         update_cells(pyxl_sheet, loc, dict_values)
         #FormataÃ¯Â¿Â½Ã¯Â¿Â½o das cÃ¯Â¿Â½lulas.
@@ -1592,12 +1509,7 @@ def discover_rev(sheet_old, tag, column_rev_finish, line, column_rev_initial, re
                         rev = 1
                     for j in range(column_rev_initial - 1, column_rev_finish - 1):
                         old_values[j + 1] = row[j]
-                # Corrigido: soma apenas se for número
-                try:
-                    base_rev = int(old_values[column_rev_finish - 1])
-                except (ValueError, TypeError):
-                    base_rev = 0
-                rev = base_rev + rev
+                rev = old_values[column_rev_finish - 1] + rev
     except (KeyError, IndexError):
         # Se houver erro, inicializa com valores padrão
         for j in range(column_rev_initial - 1, column_rev_finish - 1):
@@ -2095,7 +2007,7 @@ def read_txt_list_mont_to_df(file_path: str, tmp_dir: str) -> Union[pd.DataFrame
     Returns:
         DataFrame com os dados formatados ou caminho para arquivo de erro
     """
-    # Verifica  es iniciais
+    # Verifica��es iniciais
     if not os.path.exists(file_path):
         return _create_error_file(tmp_dir, "Arquivo não encontrado", "ERRO:", "error_file_not_found.txt")
     
@@ -2118,7 +2030,7 @@ def read_txt_list_mont_to_df(file_path: str, tmp_dir: str) -> Union[pd.DataFrame
         return _create_error_file(tmp_dir, "Não foi possível ler o arquivo com os encodings testados",
                                 "ERRO DE CODIFICACAO:", "error_encoding.txt")
 
-    # Valida  o do cabe alho
+    # Valida��o do cabe�alho
     header = [col.strip() for col in rows[0]]
     expected_cols = [
         'Tag do Secundario', 
@@ -2162,15 +2074,15 @@ def read_txt_list_mont_to_df(file_path: str, tmp_dir: str) -> Union[pd.DataFrame
         error_content = "\n".join(errors)
         return _create_error_file(tmp_dir, error_content, "ERROS NO PROCESSAMENTO:", "processing_errors.txt")
 
-    # Cria  o do DataFrame
+    # Cria��o do DataFrame
     try:
-        # Valida  o extra de estrutura
+        # Valida��o extra de estrutura
         if any(len(row) != len(processed_data[0]) for row in processed_data):
             return _create_error_file(tmp_dir,
                                     "Diferenca de colunas entre os dados. Verifique se o arquivo esta formatado corretamente.",
                                     "ERRO DE ESTRUTURA:", "structure_mismatch.txt")
 
-        # IMPORTANTE: Usar dtype='object' para garantir que todos os dados permane am como strings
+        # IMPORTANTE: Usar dtype='object' para garantir que todos os dados permane�am como strings
         df = pd.DataFrame(processed_data, dtype='object')
         
         # Adicionar chave única sem tentar fazer conversões numéricas
@@ -2211,10 +2123,10 @@ def _process_row(row: list, header: list) -> dict:
     """Processa uma linha individual do arquivo, mantendo TODOS os valores como strings."""
     row_dict = dict(zip(header, [str(cell).strip() for cell in row]))  # Garante que tudo seja string
 
-    # Remove apenas espa os extras, mantendo valores originais como strings (incluindo unidades)
+    # Remove apenas espa�os extras, mantendo valores originais como strings (incluindo unidades)
     for field in ['X', 'Y', 'Z', 'L(mm)', 'H(mm)', 'DESP(mm)', 'Diam. Suporte']:
         if field in row_dict:
-            # Remove apenas espa os extras, mantendo o valor original
+            # Remove apenas espa�os extras, mantendo o valor original
             row_dict[field] = row_dict[field].strip()
     
     # Campos adicionais - todos como strings
@@ -2226,12 +2138,12 @@ def _process_row(row: list, header: list) -> dict:
 
 def _generate_unique_key(row: pd.Series) -> str:
     """Gera uma chave unica usando os valores originais como strings."""
-    # Trate poss ves valores nulos/vazios para evitar erros
+    # Trate poss�ves valores nulos/vazios para evitar erros
     tag_sec = str(row.get(col_tag_secundario, '')) or ''
     tipo = str(row.get(col_tipo, '')) or ''
     dc = str(row.get(col_dc, '')) or ''
 
-    # Usar valores diretamente como strings, ap s limpeza
+    # Usar valores diretamente como strings, ap�s limpeza
     l_mm = clean_numeric_value(row.get(col_l, '')) if col_l in row else ''
     h_mm = clean_numeric_value(row.get(col_h, '')) if col_h in row else ''
 
