@@ -1594,7 +1594,16 @@ def discover_rev(sheet_old, tag, column_rev_finish, line, column_rev_initial, re
                     rev = 1
                 for j in range(column_rev_initial - 1, column_rev_finish - 1):
                     old_values[j + 1] = row[j]
-            rev = old_values[column_rev_finish - 1] + rev
+            # Converte a última revisão anterior para inteiro com fallback para 0
+            try:
+                last_rev = int(old_values[column_rev_finish - 1])
+            except Exception:
+                last_rev = 0
+            try:
+                rev_delta = int(rev)
+            except Exception:
+                rev_delta = 0
+            rev = last_rev + rev_delta
     return rev, old_values
 
 
