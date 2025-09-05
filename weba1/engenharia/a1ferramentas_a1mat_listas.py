@@ -236,9 +236,18 @@ def get_max_value(pd_sheet, ref_column, ref_id, column1, column2):
     """
     ind = get_ind(pd_sheet, ref_column, ref_id)
     if ind != None:
-        max_value = max(float(pd_sheet[column1].iloc[ind]), float(pd_sheet[column2].iloc[ind]))
+        # Converte valores de forma segura (tratando strings como 'CANCELADO', None, etc.)
+        try:
+            v1 = form_val(pd_sheet[column1].iloc[ind], column1)
+        except Exception:
+            v1 = 0.0
+        try:
+            v2 = form_val(pd_sheet[column2].iloc[ind], column2)
+        except Exception:
+            v2 = 0.0
+        max_value = max(float(v1), float(v2))
     else:
-        max_value = 0
+        max_value = 0.0
     return max_value
 
 
