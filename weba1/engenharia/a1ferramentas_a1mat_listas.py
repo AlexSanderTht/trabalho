@@ -1122,7 +1122,7 @@ def input_lst_sec_esp(file, tmp, df=DataFrame({}), eng=False):
         raise Exception("Aviso", f"Arquivo {file} n�o pode ser lido! Por conta do erro: {Ex}")
     if not df.empty:
         if list(df.columns) != ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'E', 'F', 'ELEV', 'NOTA', 'QUANT']:
-            cab = "Cabe�alho padr�o: ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'E', 'F', 'ELEV', 'NOTA', 'QUANT']"
+            cab = "Cabeçalho padrão: ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'E', 'F', 'ELEV', 'NOTA', 'QUANT']"
             raise Exception(cab)
     else:
         df = DataFrame({"TAG": [nan], "STS": [nan], "TIPI": [nan], "TIPO": [nan], "REV": [nan], "A": [nan], "B": [nan],
@@ -1133,7 +1133,7 @@ def input_lst_sec_esp(file, tmp, df=DataFrame({}), eng=False):
         desc = "VER DESENHO"
     for index, values in arq_rows.iterrows():
         try:
-            values["Numero do Suporte"] = values["Numero do Suporte"].replace("/", "")
+            values["Número do Suporte"] = values["Número do Suporte"].replace("/", "")
             values["DESENHO"] = values["DESENHO"].replace("\n", "").replace('/', '')
             mat = DataFrame({"TAG": [values["Numero do Suporte"]], "STS": [values["Status"]], "TIPI": [values["DESENHO"]],
                              "TIPO": [values["TIPO"]], "REV": ["-"], "A": ["-"], "B":["-"], "C": ["-"], "D": ["-"], "E": ["-"], "F": ["-"],
@@ -1141,16 +1141,16 @@ def input_lst_sec_esp(file, tmp, df=DataFrame({}), eng=False):
             df = df.append(mat, ignore_index=True)
         except KeyError:
             try:
-                values["N�mero do Suporte"] = values["N�mero do Suporte"].replace("/", "")
+                values["Número do Suporte"] = values["Número do Suporte"].replace("/", "")
                 values["DESENHO"] = values["DESENHO"].replace("\n", "").replace('/', '')
                 mat = DataFrame(
-                    {"TAG": [values["N�mero do Suporte"]], "STS": [values["Status"]], "TIPI": [values["DESENHO"]],
+                    {"TAG": [values["Número do Suporte"]], "STS": [values["Status"]], "TIPI": [values["DESENHO"]],
                      "TIPO": [values["TIPO"]], "REV": ["-"], "A": ["-"], "B": ["-"], "C": ["-"], "D": ["-"], "E": ["-"],
                      "F": ["-"],
                      "ELEV": [desc], "NOTA": ["-"], "QUANT": [1]})
                 df = df.append(mat, ignore_index=True)
             except KeyError:
-                dir_file_txt = create_txt_file(tmp, ';'.join(list(arq_rows.columns)), 'CABE�ALHO DO ARQUIVO EST� ERRADO: O correto � N�mero do Suporte;TIPO;Status;DESENHO;\nE voc� enviou:', 'header_errado.txt')
+                dir_file_txt = create_txt_file(tmp, ';'.join(list(arq_rows.columns)), 'CABE�ALHO DO ARQUIVO EST� ERRADO: O correto � Número do Suporte;TIPO;Status;DESENHO;\nE voc� enviou:', 'header_errado.txt')
                 return dir_file_txt
     df.dropna(subset=["TAG"], inplace=True)
     df.sort_values(by=["TIPO", "TAG"], inplace=True)
