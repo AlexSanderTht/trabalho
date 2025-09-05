@@ -1425,7 +1425,8 @@ def output_lst_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=False, only_dif=False, *
         max_value = get_max_value(pd_sheet, 0, row["TAG"], 11, 12)
         dif_value = int(row['QUANT'] - max_value)
         rev_sup, check = 0, -1
-        weigth = sum(dict_all_weigth[row['TAG']])
+        weigth_list = dict_all_weigth.get(row['TAG'], [])
+        weigth = sum(weigth_list) if weigth_list else 0
         if ind != None:
             if 'SPECIAL' in row['TIPO']:
                 dict_check = {1:row['TIPI'], pd_sheet.shape[1] - 2: weigth}
