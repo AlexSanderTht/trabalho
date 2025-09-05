@@ -1423,7 +1423,7 @@ def output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, revision, change
     eng : bool, optional
         Opção para gerar a lista em inglês. The default is False.
     """
-    max_column = rev_column+1
+    max_column = pyxl_sheet.max_column
     if eng:
         status = 'SEE DRAWING'
     else:
