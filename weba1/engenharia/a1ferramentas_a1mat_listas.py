@@ -705,12 +705,41 @@ def input_lst_prim(file, tmp, eng=False):
         rows = [[y.replace(" ", "").replace('"', '') for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
         fix_header = ['CODE', 'Tipo', 'SpecFRP', 'Diam.', 'H(mm)', 'L(mm)', 'DESP3', 'QTD', 'PesoUnit.(Kg)', 'PesoTotal(kg)']
         header = [y.replace(" ", "").replace('"', '').replace('\ufeff', '').replace('\n','')  for y in arq_rows[0].split(";") if y != "\n"]
-        if header != fix_header:  # verifica se os headers são diferentes
+        
+        # Verifica se o número de colunas é compatível (pelo menos as colunas essenciais)
+        if len(header) < len(fix_header):
+            # Se tem menos colunas que o esperado, adiciona colunas vazias
+            while len(header) < len(fix_header):
+                header.append(f'COL_{len(header)}')
+        elif len(header) > len(fix_header):
+            # Se tem mais colunas, trunca para o número esperado
+            header = header[:len(fix_header)]
+        
+        # Ajusta as linhas de dados para ter o mesmo número de colunas do header
+        adjusted_rows = []
+        for row in rows:
+            if len(row) > len(header):
+                row = row[:len(header)]
+            elif len(row) < len(header):
+                while len(row) < len(header):
+                    row.append('')
+            adjusted_rows.append(row)
+        
+        # Verifica se os headers essenciais estão presentes (mais flexível)
+        essential_headers = ['CODE', 'Tipo', 'Diam.', 'H(mm)', 'L(mm)', 'QTD']
+        header_lower = [h.lower() for h in header]
+        missing_essential = []
+        for essential in essential_headers:
+            if essential.lower() not in header_lower:
+                missing_essential.append(essential)
+        
+        if missing_essential:
             str_header_error = ', '.join(header)
             str_header_correct = ', '.join(fix_header)
-            file_error_dir = create_txt_file(tmp, f'Header errado: {str_header_error}', f'HEADER ERRADO:\nO modelo de header correto é: {str_header_correct}\n', 'header_errado.txt')
+            file_error_dir = create_txt_file(tmp, f'Header errado: {str_header_error}\nColunas essenciais faltando: {missing_essential}', f'HEADER ERRADO:\nO modelo de header correto é: {str_header_correct}\n', 'header_errado.txt')
             return file_error_dir
-        arq_rows = DataFrame(rows[:], columns=header)
+        
+        arq_rows = DataFrame(adjusted_rows, columns=header)
         arq_rows.replace('mm', '', regex=True, inplace=True)
         arq_rows['QTD'] = arq_rows['QTD'].astype(float)
         agg_dict = {x: ('sum' if x == 'QTD' else 'first') for x in arq_rows.columns}
