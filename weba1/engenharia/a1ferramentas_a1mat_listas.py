@@ -728,7 +728,7 @@ def input_lst_prim(file, tmp, eng=False):
         #Verifica se tem a descrição em inglês e se ela foi habilitada.
         values["QTD"] = verifica_valor(values["QTD"], float)
         values["PesoTotal(kg)"] = verifica_valor(values["PesoTotal(kg)"], float)
-        values["H(mm)"] = str(int(values["H(mm)"].replace('mm', '')))
+        values["H(mm)"] = str(int(round(float(values["H(mm)"].replace('mm', '')), 0)))
         values["L(mm)"] = str(int(round(float(values["L(mm)"].replace('mm', '')),0)))
         values["CODE"] = values["Tipo"]+"-"+values["Diam."]+"-"+values["H(mm)"]+"-"+values["L(mm)"]
         cursor.execute("""select tb_psup_eng_desc, tb_psup_pt_desc, tb_psup_weight from tb_primary_suports where tb_psup_code=?""", values["CODE"])
@@ -778,7 +778,7 @@ def verify_column_H(df):
     codes_with_errors = []
     for index, values in df.iterrows():
         try:
-            values["H"] = str(int(values["H"].replace('mm', '')))
+            values["H"] = str(int(round(float(values["H"].replace('mm', '')), 0)))
         except ValueError:
             codes_with_errors.append(f'TAG DO SECUNDARIO: {values["NAME"]}, TAG DA LINHA: {values["ID"]}, CóDIGO A1: {values["TIPO"]}, DIMENSÃO: {values["DIM"]}, L: {values["L"]}, H: {values["H"]}, DESP: {values["DESP"]}')
     if codes_with_errors:
