@@ -1175,8 +1175,8 @@ def create_txt_file(tmp, content_file, file_header, name_file):
 
 def input_lst_sec(file, tmp, df=DataFrame({})):
     """
-    Arquivo de entrada para gerar a lista de secund�rios
-    LISTA-SECUND�RIOS
+    Arquivo de entrada para gerar a lista de secundários - VERSÃO CORRIGIDA
+    LISTA-SECUNDÁRIOS
 
     Parameters
     ----------
@@ -1184,62 +1184,165 @@ def input_lst_sec(file, tmp, df=DataFrame({})):
         Caminho do arquivo.
     df : DataFrame, optional
         Dados de arquivos anteriores. The default is DataFrame({}).
-
-    Raises
-    ------
-    Exception
-        DESCRIPTION.
+    tmp : str
+        Diretório temporário para arquivos de erro.
 
     Returns
     -------
     df : DataFrame
         Dados do arquivo.
-
     """
-    # abre o arquivo e pega as linhas, se n�o abrir gera erro
+    import unicodedata
+    
+    def normalize_text(text):
+        """Remove acentos e normaliza o texto para comparação"""
+        if isinstance(text, str):
+            # Remove acentos e converte para maiúscula
+            normalized = unicodedata.normalize('NFD', text)
+            without_accents = ''.join(c for c in normalized if unicodedata.category(c) != 'Mn')
+            return without_accents.upper().strip()
+        return str(text).upper().strip()
+    
+    # Abre o arquivo e pega as linhas
     try:
-        # tenta abrir o arquivo de 2 formas para pegar seus dados
         try:
             arq_rows = open(file, encoding='UTF-8').readlines()
         except:
-            arq_rows = open(file).readlines()
-        rows = [[y for y in x.replace(';=', '=').replace('\ufeff', '').split(";") if y != "\n"] for x in arq_rows]  # tira todos
-        # os bugs q vieram ao abrir o arquivo e deixa tudo organizado em listas cada linha
-        fix_header = ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'E', 'F', 'ELEV', 'NOTA', 'QUANT']
-        arq_rows = DataFrame(rows[1:], columns=rows[0])  # separa o cabe�alho do conteudo e deixa no formato de DataFrame
-    except:
-        raise Exception("Aviso", f"Arquivo {file} n�o pode ser lido!")
-    if not df.empty:  # se o dataframe n�o estiver vazio
-        if list(df.columns) != fix_header:  # vai verificar se as colunas est�o corretas
-            raise Exception("Cabe�alho errado, o esperado seria ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'E', 'F', ELEV', 'NOTA', 'QUANT']")
-    else:  # entra aqui se o dataframe vir como vazio
-        # prepara o dataframe com o nome das colunas
-        df = DataFrame({"TAG":[nan], "STS":[nan], "TIPI":[nan], "TIPO":[nan], "REV":[nan], "A":[nan], "B":[nan],
-                        "C":[nan], 'D':[nan], 'E':[nan], 'F':[nan], "ELEV":[nan], "NOTA":[nan], "QUANT":[nan]})
-    for index, values in arq_rows.iterrows():  # percorre o df formado pelos dados que veio do arquivo txt
-        if values["NOTAS"] == " ":
-            values["NOTAS"] = "-"
+            arq_rows = open(file, encoding='latin-1').readlines()
+        
+        rows = [[y for y in x.replace(';=', '=').replace('\ufeff', '').split(";") if y != "\n"] for x in arq_rows]
+        
+        # Headers esperados (normalizados)
+        expected_headers_normalized = [
+            'ITEM', 'NUMERO DO SUPORTE', 'STATUS', 'TIPICO', 'TIPO', 
+            'REVISAO DO SUPORTE', 'A', 'B', 'C', 'D', 'E', 'F', 'ELEVACAO', 'NOTAS'
+        ]
+        
+        # Headers alternativos (para compatibilidade)
+        alternative_headers = {
+            'NÚMERO DO SUPORTE': 'NUMERO DO SUPORTE',
+            'TÍPICO': 'TIPICO', 
+            'REVISÃO DO SUPORTE': 'REVISAO DO SUPORTE',
+            'ELEVAÇÃO': 'ELEVACAO'
+        }
+        
+        if len(rows) == 0:
+            raise Exception("Arquivo vazio!")
+            
+        # Normaliza os headers do arquivo
+        file_headers = [normalize_text(header) for header in rows[0]]
+        
+        # Aplica mapeamento de headers alternativos
+        mapped_headers = []
+        for header in file_headers:
+            if header in alternative_headers:
+                mapped_headers.append(alternative_headers[header])
+            else:
+                mapped_headers.append(header)
+        
+        # Verifica se os headers estão corretos
+        if mapped_headers != expected_headers_normalized:
+            missing_headers = set(expected_headers_normalized) - set(mapped_headers)
+            extra_headers = set(mapped_headers) - set(expected_headers_normalized)
+            
+            error_msg = "CORRIJA O CABEÇALHO DO SEU ARQUIVO\n"
+            error_msg += "O correto é: " + ";".join([
+                'ITEM', 'Número do Suporte', 'Status', 'Típico', 'Tipo',
+                'REVISÃO DO SUPORTE', 'A', 'B', 'C', 'D', 'E', 'F', 'Elevação', 'NOTAS'
+            ]) + ";\n"
+            error_msg += f"E você enviou: {';'.join(rows[0])}\n"
+            
+            if missing_headers:
+                error_msg += f"\nHeaders faltando: {', '.join(missing_headers)}\n"
+            if extra_headers:
+                error_msg += f"Headers extras: {', '.join(extra_headers)}\n"
+            
+            dir_file_txt = create_txt_file(tmp, error_msg, '', 'header_errado.txt')
+            return dir_file_txt
+        
+        # Cria DataFrame com os headers originais (com acentos)
+        original_headers = [
+            'ITEM', 'Número do Suporte', 'Status', 'Típico', 'Tipo',
+            'REVISÃO DO SUPORTE', 'A', 'B', 'C', 'D', 'E', 'F', 'Elevação', 'NOTAS'
+        ]
+        
+        arq_rows = DataFrame(rows[1:], columns=original_headers)
+        
+    except Exception as ex:
+        raise Exception(f"Arquivo {file} não pode ser lido! Erro: {str(ex)}")
+    
+    # Verifica se o DataFrame de entrada está vazio ou tem o formato correto
+    if not df.empty:
+        expected_columns = ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'E', 'F', 'ELEV', 'NOTA', 'QUANT']
+        if list(df.columns) != expected_columns:
+            raise Exception(f"Cabeçalho errado, o esperado seria {expected_columns}")
+    else:
+        df = DataFrame({
+            "TAG": [nan], "STS": [nan], "TIPI": [nan], "TIPO": [nan], 
+            "REV": [nan], "A": [nan], "B": [nan], "C": [nan], 'D': [nan], 
+            'E': [nan], 'F': [nan], "ELEV": [nan], "NOTA": [nan], "QUANT": [nan]
+        })
+    
+    # Processa cada linha do arquivo
+    for index, values in arq_rows.iterrows():
+        if pd.isna(values.get("NOTAS")) or values.get("NOTAS", "").strip() in ["", " "]:
+            notas = "-"
+        else:
+            notas = values["NOTAS"]
+        
         try:
-            mat = DataFrame({"TAG":[values["N�mero do Suporte"]], "STS":[values["Status"]], "TIPI":[values["T�pico"]],
-                             "TIPO":[values["Tipo"]], "REV":[values["REVIS�O DO SUPORTE"]], "A":[values["A"]],
-                             "B":[values["B"]], "C":[values["C"]], "D": [values["D"]], "E": [values["E"]], "F": [values["F"]], "ELEV":[values["Eleva��o"]],
-                            "NOTA":[values["NOTAS"]], "QUANT":[1]})
+            # Tenta usar os headers com acentos primeiro
+            mat = DataFrame({
+                "TAG": [values["Número do Suporte"]], 
+                "STS": [values["Status"]], 
+                "TIPI": [values["Típico"]],
+                "TIPO": [values["Tipo"]], 
+                "REV": [values["REVISÃO DO SUPORTE"]], 
+                "A": [values["A"]],
+                "B": [values["B"]], 
+                "C": [values["C"]], 
+                "D": [values["D"]], 
+                "E": [values["E"]], 
+                "F": [values["F"]],
+                "ELEV": [values["Elevação"]],
+                "NOTA": [notas], 
+                "QUANT": [1]
+            })
         except KeyError:
             try:
-                mat = DataFrame(
-                    {"TAG": [values["Numero do Suporte"]], "STS": [values["Status"]], "TIPI": [values["Tipico"]],
-                     "TIPO": [values["Tipo"]], "REV": [values["REVISAO DO SUPORTE"]], "A": [values["A"]],
-                     "B": [values["B"]], "C": [values["C"]], "D": [values["D"]], "E": [values["E"]], "F": [values["F"]],
-                     "ELEV": [values["Elevacao"]],
-                     "NOTA": [values["NOTAS"]], "QUANT": [1]})
-            except KeyError:
-                dir_file_txt = create_txt_file(tmp, ';'.join(list(arq_rows.columns)), 'CORRIJA O CABE�ALHO DO SEU ARQUIVO\nO correto �: ITEM;N�mero do Suporte;Status;T�pico;Tipo;REVIS�O DO SUPORTE;A;B;C;D;E;F;Eleva��o;NOTAS;\ne voc� enviou: ', 'header_errado.txt')
+                # Fallback para headers alternativos (sem acentos ou diferentes)
+                mat = DataFrame({
+                    "TAG": [values.get("Numero do Suporte", values.get("NUMERO DO SUPORTE"))], 
+                    "STS": [values["Status"]], 
+                    "TIPI": [values.get("Tipico", values.get("TIPICO"))],
+                    "TIPO": [values["Tipo"]], 
+                    "REV": [values.get("REVISAO DO SUPORTE", values.get("REVISÃO DO SUPORTE"))], 
+                    "A": [values["A"]],
+                    "B": [values["B"]], 
+                    "C": [values["C"]], 
+                    "D": [values["D"]], 
+                    "E": [values["E"]], 
+                    "F": [values["F"]],
+                    "ELEV": [values.get("Elevacao", values.get("ELEVAÇÃO"))],
+                    "NOTA": [notas], 
+                    "QUANT": [1]
+                })
+            except KeyError as ke:
+                error_msg = f"ERRO AO PROCESSAR LINHA {index + 2}:\n"
+                error_msg += f"Coluna não encontrada: {str(ke)}\n"
+                error_msg += f"Colunas disponíveis: {list(values.keys())}\n"
+                error_msg += "Verifique se o cabeçalho está correto e se não há células vazias."
+                
+                dir_file_txt = create_txt_file(tmp, error_msg, '', 'erro_processamento.txt')
                 return dir_file_txt
-        df = df.append(mat, ignore_index=True)  # vai jogando os dados pro dataframe
-    # ORGANIZA��O DE DATAFRAME
+        
+        df = df.append(mat, ignore_index=True)
+    
+    # Organização do DataFrame
     df.dropna(subset=["TAG"], inplace=True)
     df.sort_values(by=["TIPO", "TAG"], inplace=True)
     df.reset_index(inplace=True, drop=True)
+    
     return df
 
 
