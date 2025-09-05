@@ -971,6 +971,8 @@ def lst_pri(self, path, template, rev, eng=False, debug=False):
 
     """
     new_code = []
+    df = DataFrame({})  # Inicializa df
+    df2 = DataFrame({})  # Inicializa df2
     tmp = create_path()
     if not debug:
         progress_recorder = ProgressRecorder(self)
@@ -981,16 +983,19 @@ def lst_pri(self, path, template, rev, eng=False, debug=False):
     if not debug:
         progress_recorder.set_progress(0, tam, 'Carregando os arquivos de entrada')
     c = 0
-    # Ordenando lista parar fazer o arquivo lista-prim-linhas por primeiro
-    position_file_prim = 0
+    # Ordenando lista para fazer o arquivo lista-prim-linhas por primeiro
+    position_file_prim = -1
     file_prim = ''
-    for file in list_dir:
+    for i, file in enumerate(list_dir):
         if 'LISTA-PRIM-LINHAS' in file:
             file_prim = file
+            position_file_prim = i
             break
-        position_file_prim += 1
-    list_dir.pop(position_file_prim)
-    list_dir.insert(0, file_prim)
+    
+    # Reordena apenas se encontrou o arquivo
+    if position_file_prim >= 0:
+        list_dir.pop(position_file_prim)
+        list_dir.insert(0, file_prim)
     # Fim da ordenaão
     for file in list_dir:
         if 'LISTA-PRIM-LINHAS' in file:
@@ -1000,11 +1005,26 @@ def lst_pri(self, path, template, rev, eng=False, debug=False):
         elif 'LISTA-PRIM' in file:
             try:
                 df, new_code = input_lst_prim(file, tmp, eng=eng)
-            except ValueError:
+                if type(df) == str:  # Se retornou string, é erro
+                    return zip_path(tmp)
+            except Exception as e:
+                # Cria arquivo de erro com detalhes
+                error_file = ospath.join(tmp, 'erro_processamento.txt')
+                with open(error_file, 'w', encoding='utf-8') as f:
+                    f.write(f'Erro ao processar arquivo {file}:\n{str(e)}')
                 return zip_path(tmp)
         c += 1
         if not debug:
             progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')
+    
+    # Verificar se df e df2 foram carregados
+    if df.empty and df2.empty:
+        error_file = ospath.join(tmp, 'erro_arquivos.txt')
+        with open(error_file, 'w', encoding='utf-8') as f:
+            f.write("Nenhum arquivo válido foi encontrado.\n")
+            f.write("Arquivos necessários: LISTA-PRIM e LISTA-PRIM-LINHAS\n")
+        return zip_path(tmp)
+    
     if len(new_code) > 1:
         with open(ospath.join(tmp, 'new_codes.txt'), 'w') as new_file:
             new_file.writelines(new_code)
