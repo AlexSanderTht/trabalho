@@ -728,7 +728,7 @@ def input_lst_prim(file, tmp, eng=False):
         #Verifica se tem a descrição em inglês e se ela foi habilitada.
         values["QTD"] = verifica_valor(values["QTD"], float)
         values["PesoTotal(kg)"] = verifica_valor(values["PesoTotal(kg)"], float)
-        values["H(mm)"] = str(int(round(float(values["H(mm)"].replace('mm', '')), 0)))
+        values["H(mm)"] = str(int(values["H(mm)"].replace('mm', '')))
         values["L(mm)"] = str(int(round(float(values["L(mm)"].replace('mm', '')),0)))
         values["CODE"] = values["Tipo"]+"-"+values["Diam."]+"-"+values["H(mm)"]+"-"+values["L(mm)"]
         cursor.execute("""select tb_psup_eng_desc, tb_psup_pt_desc, tb_psup_weight from tb_primary_suports where tb_psup_code=?""", values["CODE"])
@@ -778,7 +778,7 @@ def verify_column_H(df):
     codes_with_errors = []
     for index, values in df.iterrows():
         try:
-            values["H"] = str(int(round(float(values["H"].replace('mm', '')), 0)))
+            values["H"] = str(int(values["H"].replace('mm', '')))
         except ValueError:
             codes_with_errors.append(f'TAG DO SECUNDARIO: {values["NAME"]}, TAG DA LINHA: {values["ID"]}, CóDIGO A1: {values["TIPO"]}, DIMENSÃO: {values["DIM"]}, L: {values["L"]}, H: {values["H"]}, DESP: {values["DESP"]}')
     if codes_with_errors:
@@ -971,8 +971,6 @@ def lst_pri(self, path, template, rev, eng=False, debug=False):
 
     """
     new_code = []
-    df = DataFrame({})  # Inicializa df
-    df2 = DataFrame({})  # Inicializa df2
     tmp = create_path()
     if not debug:
         progress_recorder = ProgressRecorder(self)
@@ -983,19 +981,16 @@ def lst_pri(self, path, template, rev, eng=False, debug=False):
     if not debug:
         progress_recorder.set_progress(0, tam, 'Carregando os arquivos de entrada')
     c = 0
-    # Ordenando lista para fazer o arquivo lista-prim-linhas por primeiro
-    position_file_prim = -1
+    # Ordenando lista parar fazer o arquivo lista-prim-linhas por primeiro
+    position_file_prim = 0
     file_prim = ''
-    for i, file in enumerate(list_dir):
+    for file in list_dir:
         if 'LISTA-PRIM-LINHAS' in file:
             file_prim = file
-            position_file_prim = i
             break
-    
-    # Reordena apenas se encontrou o arquivo
-    if position_file_prim >= 0:
-        list_dir.pop(position_file_prim)
-        list_dir.insert(0, file_prim)
+        position_file_prim += 1
+    list_dir.pop(position_file_prim)
+    list_dir.insert(0, file_prim)
     # Fim da ordenaão
     for file in list_dir:
         if 'LISTA-PRIM-LINHAS' in file:
@@ -1005,26 +1000,11 @@ def lst_pri(self, path, template, rev, eng=False, debug=False):
         elif 'LISTA-PRIM' in file:
             try:
                 df, new_code = input_lst_prim(file, tmp, eng=eng)
-                if type(df) == str:  # Se retornou string, é erro
-                    return zip_path(tmp)
-            except Exception as e:
-                # Cria arquivo de erro com detalhes
-                error_file = ospath.join(tmp, 'erro_processamento.txt')
-                with open(error_file, 'w', encoding='utf-8') as f:
-                    f.write(f'Erro ao processar arquivo {file}:\n{str(e)}')
+            except ValueError:
                 return zip_path(tmp)
         c += 1
         if not debug:
             progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')
-    
-    # Verificar se df e df2 foram carregados
-    if df.empty and df2.empty:
-        error_file = ospath.join(tmp, 'erro_arquivos.txt')
-        with open(error_file, 'w', encoding='utf-8') as f:
-            f.write("Nenhum arquivo válido foi encontrado.\n")
-            f.write("Arquivos necessários: LISTA-PRIM e LISTA-PRIM-LINHAS\n")
-        return zip_path(tmp)
-    
     if len(new_code) > 1:
         with open(ospath.join(tmp, 'new_codes.txt'), 'w') as new_file:
             new_file.writelines(new_code)
