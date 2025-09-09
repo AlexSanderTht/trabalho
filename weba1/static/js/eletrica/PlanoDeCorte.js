@@ -725,8 +725,13 @@ function OnClickFiltroFormacao(valorFormacao) {
     if (valorFormacao !== "0") {
         enviarFiltroParaBackend('formacao', valorFormacao);
         highlightActiveFilter('formacao_bobina');
+        
+        // Agrupa bobinas com a mesma formação
+        agruparBobinasPorFormacao(valorFormacao);
     } else {
         removeHighlight('formacao_bobina');
+        // Remove agrupamento quando limpar filtro
+        removerAgrupamentoBobinas();
     }
 }
 
@@ -874,7 +879,7 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
 
-        const formacaoSelect = document.getElementById('formacao_bobina');
+        const formacaoSelect = document.getElementById('isolacao_bobina');
         if (formacaoSelect) {
             formacaoSelect.addEventListener('change', function() {
                 applyFilters();
@@ -909,7 +914,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const bobinas = document.querySelectorAll(CONFIG.bobinasSelector);
         
         const clIsolacao = document.getElementById('cl_isolacao_bobina')?.value || "0";
-        const formacao = document.getElementById('formacao_bobina')?.value || "0";
+        const formacao = document.getElementById('isolacao_bobina')?.value || "0";
         const secao = document.getElementById('secao_bobina')?.value || "0";
         const origem = document.getElementById('origem_bobina')?.value || "0";
         const comp = document.getElementById('comp_bobina')?.value || "0";
