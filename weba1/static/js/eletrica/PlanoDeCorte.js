@@ -6,25 +6,25 @@ document.addEventListener('DOMContentLoaded', function () {
             const tabPane = document.querySelector(tabTarget);
 
             if (tabPane) {
-                // Remove 'active' e 'show' de todas as abas
+                // Remove 
                 document.querySelectorAll('.tab-pane').forEach(p => {
                     p.classList.remove('active', 'show');
                 });
 
-                // Remove classe 'active' de todos os botões de aba (inclusive os principais)
+                // Remove 
                 document.querySelectorAll('.nav-link').forEach(link => {
                     link.classList.remove('active');
                 });
 
-                // Remove classe 'active' de todos os itens do dropdown
+                // Remove
                 document.querySelectorAll('.dropdown-item').forEach(item => {
                     item.classList.remove('active');
                 });
 
-                // Ativa o conteúdo da aba clicada
+                // Ativa
                 tabPane.classList.add('active', 'show');
 
-                // Ativa o link clicado
+                // Ativa o link 
                 el.classList.add('active');
             }
         });
@@ -157,7 +157,7 @@ function InitProgressBarPc(id_task, onSuccessCallback = null, context = 'gerar')
     }
 
     CeleryProgressBar.initProgressBar(progressUrl, {
-        progressBarId: null, // não usamos progressBarElement diretamente neste layout
+        progressBarId: null, // terei a progressbar aqui 
         progressBarMessageId: progressBarMessageId,
 
         onSuccess: function (_, progressBarMessageElement, result) {
@@ -244,8 +244,8 @@ function SearchCabosInCoilPlanoDeCorte(id_pk){
 
 function setupPagination(containerSelector, itemSelector, prevBtnId, nextBtnId, indicatorId, itemsPerPage = 65) {
     //pega o opção das páginas e joga bonitinho uma para as livres e outra para a consolidadas
-    //pré-setada para 65 itens dividitos em px totais da tela 
-    //cada if denota um valor único da
+    //pré configurada para 65 itens dividitos em px totais da tela 
+    //cada if tem um valor único da
     const container = document.querySelector(containerSelector);
     if (!container) return;
     const items = Array.from(container.querySelectorAll(itemSelector));
@@ -592,7 +592,7 @@ function SendValuesToRegistration(action) {
                                         progressBarMessageElement.innerHTML = "Sucesso";
                                         progressBarElement.style.backgroundColor = '#76ce60';
 
-                                        // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                                        // Chama o swal passando os seguintes parametros swalAlert
                                         swalAlert(false, valor[1], 'success', false);
                                         $('div.swal-text').addClass('font_size_0_8 list-tags-cabo-container')
 
@@ -607,7 +607,7 @@ function SendValuesToRegistration(action) {
                                             valor = valor.join(', \n');
                                         }
 
-                                        // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                                        // Chama o swal passando os seguintes parametros swalAlert
                                         swalAlert(false, valor, chave, false);
                                         $('div.swal-text').addClass('font_size_0_8 list-tags-cabo-container')
                                     }
@@ -633,7 +633,7 @@ function SendValuesToRegistration(action) {
                                     progressBarMessageElement.innerHTML = "Houve um erro inesperado!";
                                     progressBarElement.style.backgroundColor = '#dc4f63';
 
-                                    // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                                    // Chama o swal passando os seguintes parametros swalAlert
                                     swalAlert(false, valor, chave, false);
                                 }
                             if(data['status'] === true){
@@ -652,7 +652,7 @@ function SendValuesToRegistration(action) {
 
                         },
                         failure: function () {
-                            // Argumentos possíveis (tipo, mesagem, timeout(milisegundos))
+                            // Argumentos possíveis
                             messageNotification('error','Algo deu errado! verifique e tente novamente.')
                         }
                     })
@@ -725,7 +725,7 @@ function OnClickFiltroFormacao(valorFormacao) {
     if (valorFormacao !== "0") {
         enviarFiltroParaBackend('formacao', valorFormacao);
         highlightActiveFilter('formacao_bobina');
-    } else {
+         } else {
         removeHighlight('formacao_bobina');
     }
 }
@@ -835,7 +835,7 @@ function atualizarBobinasNaTela(bobinas) {
         div.style.cssText = 'font-size: 14px; display: flex; justify-content: space-around; width: 15rem';
         div.innerHTML = `
             ${bobina.codigo}<br>
-            <small class="text-muted">Comp. restante: <span class="text-success">${bobina.comprimento}</span></small>
+            <small class="text-muted">Comp. restante: <span class="text-success">${bobina.codigo}</span></small>
         `;
         container.appendChild(div);
     });
@@ -856,13 +856,13 @@ function limparFiltros() {
 document.addEventListener('DOMContentLoaded', function() {
     const CONFIG = {
         searchInputId: 'busca_geral',       //ID do campo 
-        bobinasSelector: '.bobina-item',         
+        bobinasSelector: '.bobina-item',
         minChars: 0,                       //quantas letras minimas para pesquisar
         debounceTime: 100                  //Delay básico em milliseccondisss
     };
 
     initSearchFilter();
-    initCharacteristicFilters(); // Novo: filtros por características
+    initCharacteristicFilters(); // filtro por caracteristicas 
 
     function initCharacteristicFilters() {
         const originalBobinas = Array.from(document.querySelectorAll(CONFIG.bobinasSelector));
@@ -874,7 +874,7 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
 
-        const formacaoSelect = document.getElementById('isolacao_bobina');
+        const formacaoSelect = document.getElementById('formacao_bobina');
         if (formacaoSelect) {
             formacaoSelect.addEventListener('change', function() {
                 applyFilters();
@@ -889,7 +889,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         const origemSelect = document.getElementById('origem_bobina');
-        if (origemSelect) {
+        if (origemSelect) {222
             origemSelect.addEventListener('change', function() {
                 applyFilters();
             });
@@ -909,7 +909,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const bobinas = document.querySelectorAll(CONFIG.bobinasSelector);
         
         const clIsolacao = document.getElementById('cl_isolacao_bobina')?.value || "0";
-        const formacao = document.getElementById('isolacao_bobina')?.value || "0";
+        const formacao = document.getElementById('formacao_bobina')?.value || "0";
         const secao = document.getElementById('secao_bobina')?.value || "0";
         const origem = document.getElementById('origem_bobina')?.value || "0";
         const comp = document.getElementById('comp_bobina')?.value || "0";
@@ -963,7 +963,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const searchInput = document.getElementById(CONFIG.searchInputId);    // Input e poucas
         
         if (!searchInput) {
-            console.warn('⚠️  Campo de busca não encontrado:', CONFIG.searchInputId);
+            console.warn('Campo de busca não encontrado:', CONFIG.searchInputId);
             return;
         }
 
@@ -975,7 +975,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                                 }, CONFIG.debounceTime);
         });
 
-        console.log('✅ Filtro de bobinas inicializado com sucesso!');
+        console.log(' Filtro de bobinas inicializado');
     }
 
     /**
@@ -989,24 +989,23 @@ document.addEventListener('DOMContentLoaded', function() {
         if (cleanTerm.length < CONFIG.minChars) {
             showAllBobinas(bobinas);
             return;
-                                  }
+        }
 
         let visibleCount = 0;
         
-        bobinas.forEach(bobina => {                             // para cada bobina, o texto fica completo 
-            const bobinText = bobina.textContent.toLowerCase();
-            const isMatch = bobinText.includes(cleanTerm);         
+        bobinas.forEach(bobina => {                             
+            // Pega o código A1 da bobina pelo atributo data-codigo-a1
+            const codigoA1 = bobina.getAttribute('data-codigo-a1');
+            const codigoA1Lower = codigoA1 ? codigoA1.toLowerCase().trim() : '';
+            const isMatch = codigoA1Lower.includes(cleanTerm);         
         
-                    if (isMatch) {
-                        showBobina(bobina);
-                        visibleCount++;}
-                        
-                    else {
-                        hideBobina(bobina);
-                                            }
-                });
-
-       
+            if (isMatch) {
+                showBobina(bobina);
+                visibleCount++;
+            } else {
+                hideBobina(bobina);
+            }
+        });
     }
 
     /**

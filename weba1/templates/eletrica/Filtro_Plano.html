@@ -1,4 +1,4 @@
-    <div class="d-flex flex-nowrap align-items-start" style="gap: 12px;">        
+    <div class="d-flex flex-nowrap align-items-start" style="gap: 24px;">        
                         
     <div class="text-center">
         <label for="codigo_bobina">CÓDIGO:</label>
@@ -60,15 +60,6 @@
     </div>
 
 
-    <div class="text-center">
-    <label for="comp_bobina">COMP.(m)</label>
-<select class="form-control" id="comp_bobina" onchange="OnClickFiltroComprimento(this.value)">
-    <option value="0">Selecione um Comprimento</option>
-    {% for secao in lista_chave_filtro.SEÇÃO %}
-    <option value="{{secao.0}}">{{secao.1}}</option>
-    {% endfor %}
-</select>
-    </div>
 
     <div class="text-center">
         <label>&nbsp;</label>

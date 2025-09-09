@@ -879,7 +879,7 @@ def func_df_to_excel_pc(df_consolidado, path_to_save, progress, info_record, os_
         pasta_atual = r"C:\A1Fer\htdocs\a1ferramentas\templates\eletrica\template_plano_de_corte.xlsx"
 
         # Copia o arquivo template para a nova pasta
-        excel_new_file = os.path.join(path_to_save, f'plano_de_corte_Rev{rev}.xlsx')
+        excel_new_file = os.path.join(path_to_save, f'plano_de_corte_Rev{rev + 1}.xlsx')
         shutil.copy(pasta_atual, excel_new_file)
         borda_preta = Border(
         left=Side(border_style='thin', color='000000'),
@@ -1567,10 +1567,10 @@ def func_context_tela_pc(os_str, area_str):
     try:
         dict_context_tela_pc = {}
         os_id, area_id = search_id_area_os(os_str, area_str)
-        list_coil_livres = [(coil.pk, coil.tb_plano_corte_bobina_name, func_diff_corte(coil)) for coil in TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id, tb_plano_corte_status='LIVRE')]
+        list_coil_livres = [(coil.pk, coil.tb_plano_corte_bobina_name, func_diff_corte(coil), coil.tb_plano_corte_id_bobina.tb_bobinas_coda1) for coil in TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id, tb_plano_corte_status='LIVRE')]
         dict_context_tela_pc.update({'coil_livres': list_coil_livres})
 
-        list_coil_consolidado = [(coil.pk, coil.tb_plano_corte_bobina_name, func_diff_corte(coil)) for coil in TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id, tb_plano_corte_status='CONSOLIDADO')]
+        list_coil_consolidado = [(coil.pk, coil.tb_plano_corte_bobina_name, func_diff_corte(coil), coil.tb_plano_corte_id_bobina.tb_bobinas_coda1) for coil in TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id, tb_plano_corte_status='CONSOLIDADO')]
         dict_context_tela_pc.update({'coil_consolidado': list_coil_consolidado})
 
         # DIV FILTRO
