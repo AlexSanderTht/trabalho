@@ -5019,7 +5019,7 @@ class PlanoDeCorteFilter(View):
             area_str = data.get('area')
             os_str = data.get('os')
             
-            #bobinas
+            #BOBINAS para FILTRAR
             os_id, area_id = search_id_area_os(os_str, area_str)
             
             #Banco das bobinas livres
@@ -5051,7 +5051,7 @@ class PlanoDeCorteFilter(View):
             for bobina in bobinas_query:
                 bobinas_filtradas.append({
                     'id': bobina.pk,
-                    'codigo': TbBobinas.objects.get(tb_bobinas_coda1=bobina),
+                    'codigo': bobina.tb_plano_corte_bobina_name,
                     'comprimento': func_diff_corte(bobina)
                 })
             
