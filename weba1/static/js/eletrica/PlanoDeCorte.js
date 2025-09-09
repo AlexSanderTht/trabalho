@@ -725,7 +725,7 @@ function OnClickFiltroFormacao(valorFormacao) {
     if (valorFormacao !== "0") {
         enviarFiltroParaBackend('formacao', valorFormacao);
         highlightActiveFilter('formacao_bobina');
-         } else {
+    } else {
         removeHighlight('formacao_bobina');
     }
 }
