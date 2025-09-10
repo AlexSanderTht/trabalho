@@ -5045,13 +5045,35 @@ class PlanoDeCorteFilter(View):
             elif tipo_filtro == 'comprimento':
                 #filtro de comprimento
                 pass
+            elif tipo_filtro == 'descricao':
+                # Filtrar bobinas que possuem cabos com a descrição especificada
+                bobinas_com_descricao = []
+                for bobina in bobinas_query:
+                    # Se valor_filtro é um ID, buscar pela PK
+                    if str(valor_filtro).isdigit():
+                        cabos_desc = TbPlanoDeCorteCabos.objects.filter(
+                            tb_plano_corte_cabos_id_bobina=bobina.pk,
+                            tb_plano_corte_cabos_id=valor_filtro
+                        )
+                        if cabos_desc.exists():
+                            bobinas_com_descricao.append(bobina.pk)
+                    else:
+                        # Se valor_filtro é texto, buscar na descrição
+                        cabos_desc = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=bobina.pk)
+                        for cabo_desc in cabos_desc:
+                            if (cabo_desc.tb_plano_corte_cabos_desc and 
+                                valor_filtro and 
+                                str(valor_filtro).lower().strip() in cabo_desc.tb_plano_corte_cabos_desc.lower()):
+                                bobinas_com_descricao.append(bobina.pk)
+                                break
+                bobinas_query = bobinas_query.filter(pk__in=bobinas_com_descricao)
             
             #dados filtrados 
             bobinas_filtradas = []
             for bobina in bobinas_query:
                 bobinas_filtradas.append({
                     'id': bobina.pk,
-                    'codigo': TbBobinas.objects.get(tb_bobinas_coda1=bobina),
+                    'codigo': bobina.tb_plano_corte_codigo_a1,
                     'comprimento': func_diff_corte(bobina)
                 })
             

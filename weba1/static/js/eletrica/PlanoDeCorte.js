@@ -730,7 +730,7 @@ function OnClickFiltroFormacao(valorFormacao) {
         agruparBobinasPorFormacao(valorFormacao);
     } else {
         removeHighlight('formacao_bobina');
-        // Remove agrupamento quando limpar filtro
+        // Remove os grupos quando limpar filtro
         removerAgrupamentoBobinas();
     }
 }
@@ -764,6 +764,8 @@ function OnClickFiltroComprimento(valorComprimento) {
         removeHighlight('comp_bobina');
     }
 }
+
+
 
 async function enviarFiltroParaBackend(tipoFiltro, valor) {
     try {
@@ -847,7 +849,7 @@ function atualizarBobinasNaTela(bobinas) {
 }
 
 function limparFiltros() {
-    ['cl_isolacao_bobina', 'formacao_bobina', 'secao_bobina', 'origem_bobina', 'comp_bobina'].forEach(id => {
+    ['cl_isolacao_bobina', 'formacao_bobina', 'secao_bobina', 'origem_bobina', 'comp_bobina', 'descricao_bobina'].forEach(id => {
         const select = document.getElementById(id);
         if (select) {
             select.value = "0";
@@ -906,8 +908,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 applyFilters();
             });
         }
-    }
+        
+        const descricaoSelect = document.getElementById('descricao_bobina');
+        if (descricaoSelect) {
+            descricaoSelect.addEventListener('change', function() {
+                applyFilters();
+            });
+        }
 
+    } // Fechamento da função initCharacteristicFilters()
     /**
      */
     function applyFilters() {
@@ -918,8 +927,9 @@ document.addEventListener('DOMContentLoaded', function() {
         const secao = document.getElementById('secao_bobina')?.value || "0";
         const origem = document.getElementById('origem_bobina')?.value || "0";
         const comp = document.getElementById('comp_bobina')?.value || "0";
+        const desc = document.getElementById('descricao_bobina')?.value || "0";
 
-        if (clIsolacao === "0" && formacao === "0" && secao === "0" && origem === "0" && comp === "0") {
+        if (clIsolacao === "0" && formacao === "0" && secao === "0" && origem === "0" && comp === "0" && desc === "0") {
             showAllBobinas(bobinas);
             return;
         }
@@ -945,6 +955,9 @@ document.addEventListener('DOMContentLoaded', function() {
             if (comp !== "0" && !bobinText.includes(comp.toLowerCase())) {
                 shouldShow = false;
             }
+            if (desc !== "0" && !bobinText.includes(desc.toLowerCase())) {
+                shouldShow = false;
+            }
 
             if (shouldShow) {
                 showBobina(bobina);
@@ -960,9 +973,10 @@ document.addEventListener('DOMContentLoaded', function() {
             'Formação': formacao,
             'Seção': secao,
             'Origem': origem,
-            'Comprimento': comp
+            'Comprimento': comp,
+            'Descrição': desc
         });
-    }
+    } // Fechamento da função initCharacteristicFilters()
 
     function initSearchFilter() {
         const searchInput = document.getElementById(CONFIG.searchInputId);    // Input e poucas

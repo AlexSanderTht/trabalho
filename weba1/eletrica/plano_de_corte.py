@@ -1870,6 +1870,7 @@ def func_find_generate_spec(os_str, area_str):
         list_id_coil = []
         list_obj_coil = []
         list_obj_coil_f = []
+        
         #fazer uma lista para filtrar novamente com not in 
         for ob_pc_area in list_obj_pc_area:
             if ob_pc_area.tb_plano_corte_id_bobina not in list_id_coil:
@@ -1884,6 +1885,8 @@ def func_find_generate_spec(os_str, area_str):
                           STRING_PC_CODA1: [],
                           STRING_PC_NAME_COIL : [],
                           STRING_PC_SECAO : [],
+                          STRING_PC_DESCRICAO : [],
+
                           }
         for obj_coil in list_obj_coil:
             dict_all_specs[STRING_PC_ISOLACAO].append((obj_coil.tb_plano_corte_id_class_isol.tb_list_ci_id, obj_coil.tb_plano_corte_id_class_isol.tb_list_ci_desc))
@@ -1892,8 +1895,13 @@ def func_find_generate_spec(os_str, area_str):
             dict_all_specs[STRING_PC_CODA1].append((obj_coil.tb_plano_corte_id_bobina, obj_coil.tb_plano_corte_id_bobina.tb_bobinas_coda1))
             dict_all_specs[STRING_PC_NAME_COIL].append((obj_coil.pk, obj_coil.tb_plano_corte_bobina_name))
             dict_all_specs[STRING_PC_SECAO].append((obj_coil.tb_plano_corte_id_sec, func_diff_corte(obj_coil)))
+            cabos_desc = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=obj_coil.pk)
+            for cabo_desc in cabos_desc:
+                dict_all_specs[STRING_PC_DESCRICAO].append((cabo_desc.tb_plano_corte_cabos_id, cabo_desc.tb_plano_corte_cabos_desc))
 
-       
+             
+     
+
         for key_spec, spec_repeat in dict_all_specs.items():
             dict_all_specs[key_spec] = set([tupla for tupla in spec_repeat])
 
