@@ -722,12 +722,20 @@ function OnClickFiltroIsolacao(valorIsolacao) {
 
 function OnClickFiltroFormacao(valorFormacao) {
     console.log('Filtro Formação selecionado:', valorFormacao);
+    // Obtém o elemento select real (alguns templates usam ids diferentes)
+    const formacaoSelect = document.getElementById('formacao_bobina') || document.getElementById('isolacao_bobina');
+    // Pega o texto da opção selecionada para enviar ao backend (ex.: "1x1")
+    const selectedText = formacaoSelect && formacaoSelect.selectedIndex >= 0
+        ? (formacaoSelect.options[formacaoSelect.selectedIndex].text || '').trim()
+        : valorFormacao;
+
     if (valorFormacao !== "0") {
-        enviarFiltroParaBackend('formacao', valorFormacao);
+        // Envia o texto legível para o backend (em vez do id)
+        enviarFiltroParaBackend('formacao', selectedText);
         highlightActiveFilter('formacao_bobina');
         
         // Agrupa bobinas com a mesma formação
-        agruparBobinasPorFormacao(valorFormacao);
+        agruparBobinasPorFormacao(selectedText);
     } else {
         removeHighlight('formacao_bobina');
         // Remove os grupos quando limpar filtro
@@ -842,7 +850,7 @@ function atualizarBobinasNaTela(bobinas) {
         div.style.cssText = 'font-size: 14px; display: flex; justify-content: space-around; width: 15rem';
         div.innerHTML = `
             ${bobina.codigo}<br>
-            <small class="text-muted">Comp. restante: <span class="text-success">${bobina.codigo}</span></small>
+            <small class="text-muted">Comp. restante: <span class="text-success">${bobina.comprimento}</span></small>
         `;
         container.appendChild(div);
     });
@@ -881,7 +889,8 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
 
-        const formacaoSelect = document.getElementById('isolacao_bobina');
+        // procura pelo id mais provável do select de formação
+        const formacaoSelect = document.getElementById('formacao_bobina') || document.getElementById('isolacao_bobina');
         if (formacaoSelect) {
             formacaoSelect.addEventListener('change', function() {
                 applyFilters();
@@ -923,7 +932,11 @@ document.addEventListener('DOMContentLoaded', function() {
         const bobinas = document.querySelectorAll(CONFIG.bobinasSelector);
         
         const clIsolacao = document.getElementById('cl_isolacao_bobina')?.value || "0";
-        const formacao = document.getElementById('isolacao_bobina')?.value || "0";
+        // Obtém o texto da opção selecionada para formação (ex.: '1x1') em vez do id
+        const formacaoSelectForFilter = document.getElementById('formacao_bobina') || document.getElementById('isolacao_bobina');
+        const formacao = (formacaoSelectForFilter && formacaoSelectForFilter.selectedIndex >= 0)
+            ? (formacaoSelectForFilter.options[formacaoSelectForFilter.selectedIndex].text || '').trim()
+            : (document.getElementById('isolacao_bobina')?.value || "0");
         const secao = document.getElementById('secao_bobina')?.value || "0";
         const origem = document.getElementById('origem_bobina')?.value || "0";
         const comp = document.getElementById('comp_bobina')?.value || "0";

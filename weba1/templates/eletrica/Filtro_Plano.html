@@ -26,8 +26,8 @@
 <select class="form-control" id="formacao_bobina" onchange="OnClickFiltroFormacao(this.value)">
     <option value="0">Selecione uma Formação</option>
     {% for formacao in lista_chave_filtro.FORMAÇÃO %}
-    {% if formacao.1 %}
-    <option value="{{formacao.0}}">{{formacao.1}}</option>
+    {% if formacao.0 %}
+    <option value="{{formacao.0}}">{{formacao.0}}</option>
     {% endif %}
     {% endfor %}
 </select>
@@ -60,7 +60,7 @@
     </div>
 
     <div class="text-center">
-        <label for="descricao_bobina">DESCRIÇÃO</label>
+        <label for="descricao_bobina">CABOS</label>
      <input type="search" class="form-control" id="descricao_bobina" placeholder="Buscar Descrição...">
 
     </div>

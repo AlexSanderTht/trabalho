@@ -5034,13 +5034,20 @@ class PlanoDeCorteFilter(View):
                     tb_plano_corte_id_class_isol__tb_list_ci_id=valor_filtro
                 )
             elif tipo_filtro == 'formacao':
-                bobinas_query = bobinas_query.filter(pk=valor_filtro)
+                # Frontend agora envia o texto da formação (ex.: '1x1').
+                # Mantemos compatibilidade: se vier um número, tratamos como PK;
+                # caso contrário, filtramos pelo campo de formação (tb_plano_corte_formacao).
+                valor = str(valor_filtro).strip()
+                if valor.isdigit():
+                    bobinas_query = bobinas_query.filter(pk=valor)
+                else:
+                    bobinas_query = bobinas_query.filter(tb_plano_corte_formacao__iexact=valor)
             elif tipo_filtro == 'secao':
                 bobinas_query = bobinas_query.filter(
                     tb_plano_corte_id_sec__tb_sec_nc_id=valor_filtro
                 )
             elif tipo_filtro == 'origem':
-                #filtro de formação cara
+                #filtro de formação
                 pass
             elif tipo_filtro == 'comprimento':
                 #filtro de comprimento
@@ -5071,10 +5078,16 @@ class PlanoDeCorteFilter(View):
             #dados filtrados 
             bobinas_filtradas = []
             for bobina in bobinas_query:
+                # Buscar descrições dos cabos da bobina
+                cabos_desc = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=bobina.pk)
+                descricoes = [cabo_desc.tb_plano_corte_cabos_desc for cabo_desc in cabos_desc if cabo_desc.tb_plano_corte_cabos_desc]
+                
                 bobinas_filtradas.append({
                     'id': bobina.pk,
-                    'codigo': bobina.tb_plano_corte_codigo_a1,
-                    'comprimento': func_diff_corte(bobina)
+                    'codigo': bobina.tb_plano_corte_bobina_name,
+                    
+                    'comprimento': func_diff_corte(bobina),
+                    'descricoes': descricoes  # Incluir as descrições dos cabos
                 })
             
             return JsonResponse({

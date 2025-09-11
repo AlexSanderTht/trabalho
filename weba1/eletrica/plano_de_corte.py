@@ -817,8 +817,8 @@ def func_create_df_pc(os_str, area_str, current_rev, progress,  new_generate=Tru
 
         if not new_generate:
             list_obj_pc_coil = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id,
-                                                                 tb_plano_corte_rev_consolidado=current_rev,
-                                                                 tb_plano_corte_status='CONSOLIDADO')
+                                                                 tb_plano_corte_rev_consolidado=current_rev + 1 if current_rev is not None else 0,
+                                                                 tb_plano_corte_status='LIVRE')
         else:
             list_obj_pc_coil = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id,
                                                                  tb_plano_corte_rev_consolidado=current_rev + 1 if current_rev is not None else 0, # Resolver essa questão. Current rev é a última consolidada e a livre é a current + 1.
@@ -1891,7 +1891,8 @@ def func_find_generate_spec(os_str, area_str):
         for obj_coil in list_obj_coil:
             dict_all_specs[STRING_PC_ISOLACAO].append((obj_coil.tb_plano_corte_id_class_isol.tb_list_ci_id, obj_coil.tb_plano_corte_id_class_isol.tb_list_ci_desc))
             dict_all_specs[STRING_PC_CLASSE_ISOLACAO].append((obj_coil.tb_plano_corte_id_sec.tb_sec_nc_id, obj_coil.tb_plano_corte_id_sec.tb_sec_nc_mm2))
-            dict_all_specs[STRING_PC_FORMACAO].append((obj_coil.pk,obj_coil.tb_plano_corte_formacao))
+            dict_all_specs[STRING_PC_FORMACAO].append(((obj_coil.tb_plano_corte_formacao or '').strip(), (obj_coil.tb_plano_corte_formacao or '').strip()))
+            
             dict_all_specs[STRING_PC_CODA1].append((obj_coil.tb_plano_corte_id_bobina, obj_coil.tb_plano_corte_id_bobina.tb_bobinas_coda1))
             dict_all_specs[STRING_PC_NAME_COIL].append((obj_coil.pk, obj_coil.tb_plano_corte_bobina_name))
             dict_all_specs[STRING_PC_SECAO].append((obj_coil.tb_plano_corte_id_sec, func_diff_corte(obj_coil)))
