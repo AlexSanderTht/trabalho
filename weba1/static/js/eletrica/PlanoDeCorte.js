@@ -849,9 +849,7 @@ function atualizarBobinasNaTela(bobinas) {
         div.className = 'p-2 bg-light border rounded text-center bobina-item align-items-center';
         div.onclick = () => onclickPlanoC(bobina.id);
         div.style.cssText = 'font-size: 14px; display: flex; justify-content: space-around; width: 15rem';
-        // add data attributes to support client-side searches
         div.setAttribute('data-codigo-a1', bobina.codigo || '');
-        // backend may return `descricoes` (array) or `descricao` (string)
         const descricaoValue = Array.isArray(bobina.descricoes) ? bobina.descricoes.join(' | ') : (bobina.descricao || '');
         div.setAttribute('data-descricao', descricaoValue);
         div.innerHTML = `
@@ -861,13 +859,12 @@ function atualizarBobinasNaTela(bobinas) {
         container.appendChild(div);
     });
 
-    // Recalculate pagination after DOM changes for both livre/consolidada containers
     try {
         console.debug('Recalculando paginação após atualizar bobinas. Total:', bobinas.length);
         setupPagination('#bobinas-container', '.bobina-item', 'prevPage', 'nextPage', 'pageIndicator');
         setupPagination('#bobinas-container1', '.bobina-item', 'prevPage1', 'nextPage1', 'pageIndicator1');
     } catch (e) {
-        console.warn('Falha ao recalcular paginação:', e);
+        console.warn('Falha para calcular a paginação:', e);
     }
 }
 
@@ -946,7 +943,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
    
 
-    } // Fechamento da função initCharacteristicFilters()
+    } // fecha da função initCharacteristicFilters()
     /**
      */
     function applyFilters() {
@@ -954,7 +951,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const desc = (document.getElementById(CONFIGB.searchInputId));
 
         const clIsolacao = document.getElementById('cl_isolacao_bobina')?.value || "0";
-        // Obtém o texto da opção selecionada para formação (ex.: '1x1') em vez do id
+        // pega texto da opção selecionada para formação (ex '1x1') em vez do id
         const formacaoSelectForFilter = document.getElementById('formacao_bobina') || document.getElementById('isolacao_bobina');
         const formacao = (formacaoSelectForFilter && formacaoSelectForFilter.selectedIndex >= 0)
             ? (formacaoSelectForFilter.options[formacaoSelectForFilter.selectedIndex].text || '').trim()
@@ -962,9 +959,9 @@ document.addEventListener('DOMContentLoaded', function() {
         const secao = document.getElementById('secao_bobina')?.value || "0";
         const origem = document.getElementById('origem_bobina')?.value || "0";
         const comp = document.getElementById('comp_bobina')?.value || "0";
-        // pega o valor do input de descrição (CONFIGB.searchInputId = 'descricao_bobina')
+        // pega o valor do inpuT de descrição (CONFIGB.searchInputId = 'descricao_bobina')
 
-        // early-return: se nenhum filtro ativo
+        // sem filtro ativo ele zera
         if (clIsolacao === "0" && formacao === "0" && secao === "0" && origem === "0" && comp === "0") {
             showAllBobinas(bobinas);
             return;
@@ -1008,7 +1005,7 @@ document.addEventListener('DOMContentLoaded', function() {
             'Comprimento': comp,
             'Descrição': desc
         });
-    } // Fechamento da função initCharacteristicFilters()
+    } // Fecha da função initCharacteristicFilters()
     
     function initSearchFilter() {
         const searchInput = document.getElementById(CONFIG.searchInputId);    // Input e poucas
@@ -1029,30 +1026,28 @@ document.addEventListener('DOMContentLoaded', function() {
         console.log(' Filtro de bobinas inicializado');
     }
 
-    // DESCRICAO (campo separado, comportamento análogo ao busca_geral)
+    // DESCRICAO CAMPO (campo separado, comportamento análogo ao busca_geral)
     function initDescricaoFilter() {
         const descInput = document.getElementById(CONFIGB.searchInputId);
         if (!descInput) {
             console.warn('Campo de descrição não encontrado:', CONFIGB.searchInputId);
             return;
         }
-
+        // tempo de pausa entre as rodadas 
         let debounceTimerDesc;
         descInput.addEventListener('input', function() {
             clearTimeout(debounceTimerDesc);
             const value = this.value;
             debounceTimerDesc = setTimeout(() => {
-                // If user typed 2 or more characters, request server-side filtering for accuracy
+     
                 if (value && value.trim().length >= 2) {
                     console.debug('Descricao input: solicitando filtro ao backend ->', value.trim());
                     enviarFiltroParaBackend('descricao', value.trim());
                 } else if (!value || value.trim().length === 0) {
-                    // Empty input: request full (unfiltered) list from backend.
-                    // Using 'origem' (neutro no backend) para retornar todas as LIVRES.
+                  
                     console.debug('Descricao input vazio: recarregando lista completa');
                     enviarFiltroParaBackend('origem', '0');
                 } else {
-                    // Single character fallback: use local filtering to avoid many server calls
                     performDescriptionSearch(value);
                 }
             }, CONFIGB.debounceTime);
