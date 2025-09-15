@@ -390,7 +390,7 @@ function ajustarColunas() {
     const largura = container.clientWidth;
 
     if (largura > 1344) {
-      container.style.gridTemplateColumns = `repeat(7, 240px)`;
+      container.style.gridTemplateColumns = `repeat(7, 220px)`;
       container1.style.gridTemplateColumns = `repeat(7, 240px)`;
       container2.style.gridTemplateColumns = `repeat(7, 240px)`;
       container3.style.gridTemplateColumns = `repeat(7, 240px)`;
@@ -689,7 +689,7 @@ function SelecionaCabosPL(all_nomes){
                     Comprimento: <span class="text-success">${all_nomes[i]['compri']}</span>
             </small>
                 </div>`;
-        teste =  `<b>${all_nomes[i]['isolacao']}</b>`
+        let teste =  `<b>${all_nomes[i]['isolacao']}</b>`
 
     }
     document.getElementById('cabos-container').innerHTML = html;
@@ -790,7 +790,7 @@ async function enviarFiltroParaBackend(tipoFiltro, valor) {
                 os: getCookie('OS')
             })
         });
-
+        
         if (response.ok) {
             const data = await response.json();
             console.log('Filtro aplicado com sucesso:', data);
@@ -800,6 +800,7 @@ async function enviarFiltroParaBackend(tipoFiltro, valor) {
         }
     } catch (error) {
         console.error('Erro na requisição:', error);
+        
     }
 }
 
@@ -848,16 +849,31 @@ function atualizarBobinasNaTela(bobinas) {
         div.className = 'p-2 bg-light border rounded text-center bobina-item align-items-center';
         div.onclick = () => onclickPlanoC(bobina.id);
         div.style.cssText = 'font-size: 14px; display: flex; justify-content: space-around; width: 15rem';
+        // add data attributes to support client-side searches
+        div.setAttribute('data-codigo-a1', bobina.codigo || '');
+        // backend may return `descricoes` (array) or `descricao` (string)
+        const descricaoValue = Array.isArray(bobina.descricoes) ? bobina.descricoes.join(' | ') : (bobina.descricao || '');
+        div.setAttribute('data-descricao', descricaoValue);
         div.innerHTML = `
             ${bobina.codigo}<br>
             <small class="text-muted">Comp. restante: <span class="text-success">${bobina.comprimento}</span></small>
         `;
         container.appendChild(div);
     });
+
+    // Recalculate pagination after DOM changes for both livre/consolidada containers
+    try {
+        console.debug('Recalculando paginação após atualizar bobinas. Total:', bobinas.length);
+        setupPagination('#bobinas-container', '.bobina-item', 'prevPage', 'nextPage', 'pageIndicator');
+        setupPagination('#bobinas-container1', '.bobina-item', 'prevPage1', 'nextPage1', 'pageIndicator1');
+    } catch (e) {
+        console.warn('Falha ao recalcular paginação:', e);
+    }
 }
 
+
 function limparFiltros() {
-    ['cl_isolacao_bobina', 'formacao_bobina', 'secao_bobina', 'origem_bobina', 'comp_bobina', 'descricao_bobina'].forEach(id => {
+    ['cl_isolacao_bobina', 'formacao_bobina', 'secao_bobina', 'origem_bobina', 'comp_bobina'].forEach(id => {
         const select = document.getElementById(id);
         if (select) {
             select.value = "0";
@@ -868,6 +884,8 @@ function limparFiltros() {
     window.location.reload();
 }
 
+
+
 document.addEventListener('DOMContentLoaded', function() {
     const CONFIG = {
         searchInputId: 'busca_geral',       //ID do campo 
@@ -875,9 +893,17 @@ document.addEventListener('DOMContentLoaded', function() {
         minChars: 0,                       //quantas letras minimas para pesquisar
         debounceTime: 100                  //Delay básico em milliseccondisss
     };
+    const CONFIGB = {
+        searchInputId: 'descricao_bobina',
+        bobinasSelector: '.bobina-item',
+        minChars: 0,
+        debounceTime: 100,
+
+    }
 
     initSearchFilter();
     initCharacteristicFilters(); // filtro por caracteristicas 
+    initDescricaoFilter();
 
     function initCharacteristicFilters() {
         const originalBobinas = Array.from(document.querySelectorAll(CONFIG.bobinasSelector));
@@ -905,7 +931,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         const origemSelect = document.getElementById('origem_bobina');
-        if (origemSelect) {222
+        if (origemSelect) {
             origemSelect.addEventListener('change', function() {
                 applyFilters();
             });
@@ -918,19 +944,15 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
         
-        const descricaoSelect = document.getElementById('descricao_bobina');
-        if (descricaoSelect) {
-            descricaoSelect.addEventListener('change', function() {
-                applyFilters();
-            });
-        }
+   
 
     } // Fechamento da função initCharacteristicFilters()
     /**
      */
     function applyFilters() {
         const bobinas = document.querySelectorAll(CONFIG.bobinasSelector);
-        
+        const desc = (document.getElementById(CONFIGB.searchInputId));
+
         const clIsolacao = document.getElementById('cl_isolacao_bobina')?.value || "0";
         // Obtém o texto da opção selecionada para formação (ex.: '1x1') em vez do id
         const formacaoSelectForFilter = document.getElementById('formacao_bobina') || document.getElementById('isolacao_bobina');
@@ -940,9 +962,10 @@ document.addEventListener('DOMContentLoaded', function() {
         const secao = document.getElementById('secao_bobina')?.value || "0";
         const origem = document.getElementById('origem_bobina')?.value || "0";
         const comp = document.getElementById('comp_bobina')?.value || "0";
-        const desc = document.getElementById('descricao_bobina')?.value || "0";
+        // pega o valor do input de descrição (CONFIGB.searchInputId = 'descricao_bobina')
 
-        if (clIsolacao === "0" && formacao === "0" && secao === "0" && origem === "0" && comp === "0" && desc === "0") {
+        // early-return: se nenhum filtro ativo
+        if (clIsolacao === "0" && formacao === "0" && secao === "0" && origem === "0" && comp === "0") {
             showAllBobinas(bobinas);
             return;
         }
@@ -968,10 +991,6 @@ document.addEventListener('DOMContentLoaded', function() {
             if (comp !== "0" && !bobinText.includes(comp.toLowerCase())) {
                 shouldShow = false;
             }
-            if (desc !== "0" && !bobinText.includes(desc.toLowerCase())) {
-                shouldShow = false;
-            }
-
             if (shouldShow) {
                 showBobina(bobina);
                 visibleCount++;
@@ -990,7 +1009,7 @@ document.addEventListener('DOMContentLoaded', function() {
             'Descrição': desc
         });
     } // Fechamento da função initCharacteristicFilters()
-
+    
     function initSearchFilter() {
         const searchInput = document.getElementById(CONFIG.searchInputId);    // Input e poucas
         
@@ -1008,6 +1027,38 @@ document.addEventListener('DOMContentLoaded', function() {
         });
 
         console.log(' Filtro de bobinas inicializado');
+    }
+
+    // DESCRICAO (campo separado, comportamento análogo ao busca_geral)
+    function initDescricaoFilter() {
+        const descInput = document.getElementById(CONFIGB.searchInputId);
+        if (!descInput) {
+            console.warn('Campo de descrição não encontrado:', CONFIGB.searchInputId);
+            return;
+        }
+
+        let debounceTimerDesc;
+        descInput.addEventListener('input', function() {
+            clearTimeout(debounceTimerDesc);
+            const value = this.value;
+            debounceTimerDesc = setTimeout(() => {
+                // If user typed 2 or more characters, request server-side filtering for accuracy
+                if (value && value.trim().length >= 2) {
+                    console.debug('Descricao input: solicitando filtro ao backend ->', value.trim());
+                    enviarFiltroParaBackend('descricao', value.trim());
+                } else if (!value || value.trim().length === 0) {
+                    // Empty input: request full (unfiltered) list from backend.
+                    // Using 'origem' (neutro no backend) para retornar todas as LIVRES.
+                    console.debug('Descricao input vazio: recarregando lista completa');
+                    enviarFiltroParaBackend('origem', '0');
+                } else {
+                    // Single character fallback: use local filtering to avoid many server calls
+                    performDescriptionSearch(value);
+                }
+            }, CONFIGB.debounceTime);
+        });
+
+        console.log('Filtro de descrição inicializado');
     }
 
     /**
@@ -1031,6 +1082,31 @@ document.addEventListener('DOMContentLoaded', function() {
             const codigoA1Lower = codigoA1 ? codigoA1.toLowerCase().trim() : '';
             const isMatch = codigoA1Lower.includes(cleanTerm);         
         
+            if (isMatch) {
+                showBobina(bobina);
+                visibleCount++;
+            } else {
+                hideBobina(bobina);
+            }
+        });
+    }
+
+    function performDescriptionSearch(searchTerm) {
+        const cleanTerm = searchTerm.toLowerCase().trim();
+        const bobinas = document.querySelectorAll(CONFIGB.bobinasSelector);
+
+        if (cleanTerm.length < CONFIGB.minChars) {
+            showAllBobinas(bobinas);
+            return;
+        }
+
+        let visibleCount = 0;
+
+        bobinas.forEach(bobina => {
+            const descricao = bobina.getAttribute('data-descricao') || '';
+            const descricaoLower = descricao.toLowerCase().trim();
+            const isMatch = descricaoLower.includes(cleanTerm);
+
             if (isMatch) {
                 showBobina(bobina);
                 visibleCount++;
