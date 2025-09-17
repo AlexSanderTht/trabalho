@@ -5018,10 +5018,12 @@ class PlanoDeCorteFilter(View):
             valor_filtro = data.get('valor_filtro')
             area_str = data.get('area')
             os_str = data.get('os')
+            rev = data.get('valor_div')
             print("testando")
             
             #bobinas
             os_id, area_id = search_id_area_os(os_str, area_str)
+            
             
             #Banco das bobinas livres
             bobinas_query = TbPlanoDeCorteArea.objects.filter(

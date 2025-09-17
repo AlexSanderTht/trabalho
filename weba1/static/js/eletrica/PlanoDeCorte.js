@@ -785,8 +785,44 @@ function OnClickFiltroComprimento(valorComprimento) {
 
 
 
-async function enviarFiltroParaBackend(tipoFiltro, valor) {
+function getActiveBobinaContext(overrideStatus = null) {
+    // Detect active tab and return rendering/pagination context and status
+    const livresActive = document.querySelector('#bobinas-livres.tab-pane.active, #bobinas-livres.show');
+    const consolidadasActive = document.querySelector('#bobinas-consolidadas.tab-pane.active, #bobinas-consolidadas.show');
+
+    let status = 'LIVRE';
+    let ctx = {
+        status: 'LIVRE',
+        containerSelector: '#bobinas-container',
+        prevBtnId: 'prevPage',
+        nextBtnId: 'nextPage',
+        indicatorId: 'pageIndicator'
+    };
+
+    if (overrideStatus) {
+        status = overrideStatus.toUpperCase() === 'CONSOLIDADO' ? 'CONSOLIDADO' : 'LIVRE';
+    } else if (consolidadasActive) {
+        status = 'CONSOLIDADO';
+    } else if (livresActive) {
+        status = 'LIVRE';
+    }
+
+    if (status === 'CONSOLIDADO') {
+        ctx = {
+            status: 'CONSOLIDADO',
+            containerSelector: '#bobinas-container1',
+            prevBtnId: 'prevPage1',
+            nextBtnId: 'nextPage1',
+            indicatorId: 'pageIndicator1'
+        };
+    }
+
+    return ctx;
+}
+
+async function enviarFiltroParaBackend(tipoFiltro, valor, overrideStatus = null) {
     try {
+        const ctx = getActiveBobinaContext(overrideStatus);
         const response = await fetch('/app/eletrica/a1pro/PlanoDeCorte/Filtrar/', {
             method: 'POST',
             headers: {
@@ -797,14 +833,15 @@ async function enviarFiltroParaBackend(tipoFiltro, valor) {
                 tipo_filtro: tipoFiltro,
                 valor_filtro: valor,
                 area: getCookie('Area'),
-                os: getCookie('OS')
+                os: getCookie('OS'),
+                status: ctx.status
             })
         });
         
         if (response.ok) {
             const data = await response.json();
             console.log('Filtro aplicado com sucesso:', data);
-            atualizarBobinasNaTela(data.bobinas_filtradas);
+            atualizarBobinasNaTela(data.bobinas_filtradas, ctx);
         } else {
             console.error('Erro ao aplicar filtro:', response.status);
         }
@@ -848,8 +885,10 @@ function getCookie(name) {
 }
 
 
-function atualizarBobinasNaTela(bobinas) {
-    const container = document.getElementById('bobinas-container');
+function atualizarBobinasNaTela(bobinas, ctx = null) {
+    // Determine context if not provided
+    const context = ctx || getActiveBobinaContext();
+    const container = document.querySelector(context.containerSelector);
     if (!container) return;
 
     container.innerHTML = '';
@@ -870,9 +909,8 @@ function atualizarBobinasNaTela(bobinas) {
     });
 
     try {
-        console.debug('Recalculando paginação após atualizar bobinas. Total:', bobinas.length);
-        setupPagination('#bobinas-container', '.bobina-item', 'prevPage', 'nextPage', 'pageIndicator');
-        setupPagination('#bobinas-container1', '.bobina-item', 'prevPage1', 'nextPage1', 'pageIndicator1');
+        console.debug('Recalculando paginação após atualizar bobinas. Total:', bobinas.length, 'ctx:', context);
+        setupPagination(context.containerSelector, '.bobina-item', context.prevBtnId, context.nextBtnId, context.indicatorId);
     } catch (e) {
         console.warn('Falha para calcular a paginação:', e);
     }
