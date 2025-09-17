@@ -50,7 +50,23 @@
 
     margin-top: 10px;
 }
-/* Estilização geral */
+#bobinas-container {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+#bobinas-container1 {
+    display: grid;
+    gap: 10px;
+
+    margin-top: 10px;
+}
+#bobinas-container1 {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
 .action-card {
   background: #3b82f6  ;
   border-radius: 16px;
@@ -485,14 +501,14 @@
             <div class="container-fluid d-flex mt-1" style="gap: 10px;">
                 <div class="d-flex flex-column justify-content-start mt-3">
                 <div class="d-flex flex-column">
-                    {% include "eletrica/cad_carga/campo_bobina.html" with prefix="consolidada_" %}
+                {% include "eletrica/cad_carga/campo_bobina.html" with prefix="consolidada_" %}
                 </div>
                 <div class="bg-white shadow p-3 mt-3" style="width: 70vw; border-radius: 8px; min-height: 70vh; display: block;">
-                    <h5 class="text-center mb-3">BOBINAS CONSOLIDADAS 🧵</h5>
-                    <div style="height: 615px; overflow-y: auto; border: 1px solid #eee; border-radius: 4px;">
-                    <div id="bobinas-container1" style="display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, 200px); grid-template-rows: repeat(auto-fill, 50px); justify-content: start; padding: 10px;">
-                        {% for id_pk, coil_code, coil_comp, codigo_a1 in list_coils_consolidado %}
-                        <div class="p-2 bg-light border rounded text-center bobina-item align-items-center" onclick="onclickPlanoC({{id_pk}})" tabindex="0" style="font-size: 14px; display: flex; justify-content: space-around; width: 200px; height: 50px;" data-codigo-a1="{{ codigo_a1 }}">
+                    <h5 class="text-center mb-3">BOBINAS LIVRES 🧵</h5>
+                    <div style="height: 615px; overflow-y: auto">
+                    <div id="bobinas-container1" style="gap: 12px;">       
+                                {% for id_pk, coil_code, coil_comp, codigo_a1 in list_coils_consolidado %}
+                        <div class="p-2 bg-light border rounded text-center bobina-item align-items-center" onclick="onclickPlanoC({{id_pk}})" tabindex="0" style="font-size: 14px; display: flex; justify-content: space-around;" data-codigo-a1="{{ codigo_a1 }}">
                         {{ coil_code }}<br>
                         <small class="text-muted">Comp. restante: <span class="text-success">{{ coil_comp }}</span></small>
                         </div>

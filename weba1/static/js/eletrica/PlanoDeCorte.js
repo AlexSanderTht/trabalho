@@ -383,15 +383,19 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 function ajustarColunas() {
+  
     const container = document.getElementById("bobinas-container");
     const container1 = document.getElementById("bobinas-container1");
     const container2 = document.getElementById("bobinas-container2")
     const container3 = document.getElementById("bobinas-container3")
-    const largura = container.clientWidth;
+    if (!container || !container1 || !container2 || !container3) {
+        return; //
+    }
+    const largura = container.clientWidth || window.innerWidth;
 
     if (largura > 1344) {
       container.style.gridTemplateColumns = `repeat(7, 220px)`;
-      container1.style.gridTemplateColumns = `repeat(7, 240px)`;
+      container1.style.gridTemplateColumns = `repeat(7, 220px)`;
       container2.style.gridTemplateColumns = `repeat(7, 240px)`;
       container3.style.gridTemplateColumns = `repeat(7, 240px)`;
     } else {
@@ -402,9 +406,15 @@ function ajustarColunas() {
 
     }
   }
+    window.addEventListener('load', ajustarColunas);
+    window.addEventListener('resize', ajustarColunas);
+    // Chamada imediata se os elementos já estiverem no DOM (script carregado após HTML dos grids)
+    if (document.getElementById('bobinas-container') || document.getElementById('bobinas-container1')){
+            ajustarColunas();
 
-  window.addEventListener('load', ajustarColunas);
-  window.addEventListener('resize', ajustarColunas);
+    }
+    
+  
 
 function fixZoomDiv() {
     const container = document.getElementById('bobinas-container');
@@ -1028,6 +1038,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // DESCRICAO CAMPO (campo separado, comportamento análogo ao busca_geral)
     function initDescricaoFilter() {
+        
         const descInput = document.getElementById(CONFIGB.searchInputId);
         if (!descInput) {
             console.warn('Campo de descrição não encontrado:', CONFIGB.searchInputId);
@@ -1138,6 +1149,12 @@ document.addEventListener('DOMContentLoaded', function() {
     function showAllBobinas(bobinas) {
         bobinas.forEach(bobina => showBobina(bobina));
     }
+
+
+    function retorna(){
+        return 1;
+    }
+
 
 });
 
