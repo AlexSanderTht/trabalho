@@ -783,11 +783,24 @@ function OnClickFiltroComprimento(valorComprimento) {
     }
 }
 
+function pegaTipo(){
+    const tabLivres = document.getElementById('bobinas-livres');
+    const tabConsolidadas = document.getElementById('bobinas-consolidadas');
+    if (tabLivres && tabLivres.classList.contains('active'))
+        return document.getElementById("bobinas-livres").dataset.valor;
+    if (tabConsolidadas && tabConsolidadas.classList.contains('active')) 
+        return document.getElementById("bobinas-consolidadas").dataset.valor;
 
+
+}
 
 async function enviarFiltroParaBackend(tipoFiltro, valor) {
     try {
-        const response = await fetch('/app/eletrica/a1pro/PlanoDeCorte/Filtrar/', {
+        const teste = pegaTipo()
+        
+        const response = await fetch('/app/eletrica/a1pro/PlanoDeCorte/Filtrar/',
+            
+            {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -797,7 +810,8 @@ async function enviarFiltroParaBackend(tipoFiltro, valor) {
                 tipo_filtro: tipoFiltro,
                 valor_filtro: valor,
                 area: getCookie('Area'),
-                os: getCookie('OS')
+                os: getCookie('OS'),
+                teste : teste
             })
         });
         
@@ -848,34 +862,34 @@ function getCookie(name) {
 }
 
 
-function atualizarBobinasNaTela(bobinas) {
-    const container = document.getElementById('bobinas-container');
-    if (!container) return;
+function atualizarBobinasNaTela(bobinas){
+  const teste = pegaTipo()
 
-    container.innerHTML = '';
-    
-    bobinas.forEach(bobina => {
-        const div = document.createElement('div');
-        div.className = 'p-2 bg-light border rounded text-center bobina-item align-items-center';
-        div.onclick = () => onclickPlanoC(bobina.id);
-        div.style.cssText = 'font-size: 14px; display: flex; justify-content: space-around; width: 15rem';
-        div.setAttribute('data-codigo-a1', bobina.codigo || '');
-        const descricaoValue = Array.isArray(bobina.descricoes) ? bobina.descricoes.join(' | ') : (bobina.descricao || '');
-        div.setAttribute('data-descricao', descricaoValue);
-        div.innerHTML = `
-            ${bobina.codigo}<br>
-            <small class="text-muted">Comp. restante: <span class="text-success">${bobina.comprimento}</span></small>
-        `;
-        container.appendChild(div);
-    });
-
-    try {
-        console.debug('Recalculando paginação após atualizar bobinas. Total:', bobinas.length);
-        setupPagination('#bobinas-container', '.bobina-item', 'prevPage', 'nextPage', 'pageIndicator');
-        setupPagination('#bobinas-container1', '.bobina-item', 'prevPage1', 'nextPage1', 'pageIndicator1');
-    } catch (e) {
-        console.warn('Falha para calcular a paginação:', e);
+  const containerId = teste === '2' ? 'bobinas-container1' : 'bobinas-container';
+  const container = document.getElementById(containerId);
+  if(!container) return;
+  container.innerHTML = '';
+  bobinas.forEach(bobina => {
+    const div = document.createElement('div');
+    div.className = 'p-2 bg-light border rounded text-center bobina-item align-items-center';
+    div.onclick = () => onclickPlanoC(bobina.id);
+    div.style.cssText = 'font-size: 14px; display: flex; justify-content: space-around; width: 15rem';
+    div.setAttribute('data-codigo-a1', bobina.codigo || '');
+    const descricaoValue = Array.isArray(bobina.descricoes) ? bobina.descricoes.join(' | ') : (bobina.descricao || '');
+    div.setAttribute('data-descricao', descricaoValue);
+    div.setAttribute('data-valor', bobina.id);
+    div.innerHTML = `${bobina.codigo}<br><small class="text-muted">Comp. restante: <span class="text-success">${bobina.comprimento}</span></small>`;
+    container.appendChild(div);
+  });
+  try {
+    if(teste === '2'){
+      setupPagination('#bobinas-container1', '.bobina-item', 'prevPage1', 'nextPage1', 'pageIndicator1');
+    } else {
+      setupPagination('#bobinas-container', '.bobina-item', 'prevPage', 'nextPage', 'pageIndicator');
     }
+  } catch(e){
+    console.warn('Falha para calcular a paginação:', e);
+  }
 }
 
 

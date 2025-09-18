@@ -427,7 +427,7 @@
 
         <!-------------------------------------------- PLANO DE CORTE - BOBINAS LIVRES ---------------------------------------->
 
-       <div class="tab-pane fade" id="bobinas-livres" role="tabpanel" aria-labelledby="nav-bobinas-livres-tab">
+       <div class="tab-pane fade" id="bobinas-livres" data-valor="1" role="tabpanel" aria-labelledby="nav-bobinas-livres-tab">
             <div class="container-fluid d-flex mt-1" style="gap: 10px;">
                 <div class="d-flex flex-column justify-content-start mt-3">
                 <div class="d-flex flex-column">
@@ -435,10 +435,10 @@
                 </div>
                 <div class="bg-white shadow p-3 mt-3" style="width: 70vw; border-radius: 8px; min-height: 70vh; display: block;">
                     <h5 class="text-center mb-3">BOBINAS LIVRES 🧵</h5>
-                    <div style="height: 615px; overflow-y: auto">
+                    <div style="height: 650px;">
                     <div id="bobinas-container" style="gap: 12px;">       
                                 {% for id_pk, coil_code, coil_comp, codigo_a1 in list_coils_livres %}
-                        <div class="p-2 bg-light border rounded text-center bobina-item align-items-center" onclick="onclickPlanoC({{id_pk}})" tabindex="0" style="font-size: 14px; display: flex; justify-content: space-around;" data-codigo-a1="{{ codigo_a1 }}">
+                        <div class="p-2 bg-light border rounded text-center bobina-item align-items-center" onclick="onclickPlanoC({{id_pk}})" tabindex="0" style="font-size: 14px; display: flex; justify-content: space-around;" rev="LIVRE" data-codigo-a1="{{ codigo_a1 }}";>
                         {{ coil_code }}<br>
                         <small class="text-muted">Comp. restante: <span class="text-success">{{ coil_comp }}</span></small>
                         </div>
@@ -497,18 +497,18 @@
 
         <!-------------------------------------------- PLANO DE CORTE - BOBINAS CONSOLIDADAS ---------------------------------->
 
-       <div class="tab-pane fade" id="bobinas-consolidadas" role="tabpanel" aria-labelledby="nav-bobinas-consolidadas-tab">
+       <div class="tab-pane fade" id="bobinas-consolidadas" data-valor="2"  role="tabpanel" aria-labelledby="nav-bobinas-consolidadas-tab">
             <div class="container-fluid d-flex mt-1" style="gap: 10px;">
                 <div class="d-flex flex-column justify-content-start mt-3">
                 <div class="d-flex flex-column">
                 {% include "eletrica/cad_carga/campo_bobina.html" with prefix="consolidada_" %}
-                </div>
+                </div> 
                 <div class="bg-white shadow p-3 mt-3" style="width: 70vw; border-radius: 8px; min-height: 70vh; display: block;">
-                    <h5 class="text-center mb-3">BOBINAS LIVRES 🧵</h5>
-                    <div style="height: 615px; overflow-y: auto">
+                    <h5 class="text-center mb-3">BOBINAS CONSOLIDADAS 🧵</h5>
+                    <div style="height: 650px;">
                     <div id="bobinas-container1" style="gap: 12px;">       
                                 {% for id_pk, coil_code, coil_comp, codigo_a1 in list_coils_consolidado %}
-                        <div class="p-2 bg-light border rounded text-center bobina-item align-items-center" onclick="onclickPlanoC({{id_pk}})" tabindex="0" style="font-size: 14px; display: flex; justify-content: space-around;" data-codigo-a1="{{ codigo_a1 }}">
+                        <div class="p-2 bg-light border rounded text-center bobina-item align-items-center" onclick="onclickPlanoC({{id_pk}})" tabindex="0" style="font-size: 14px; display: flex; justify-content: space-around;" rev="CONSOLIDADO" data-codigo-a1="{{ codigo_a1 }}">
                         {{ coil_code }}<br>
                         <small class="text-muted">Comp. restante: <span class="text-success">{{ coil_comp }}</span></small>
                         </div>

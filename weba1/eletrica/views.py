@@ -5018,16 +5018,30 @@ class PlanoDeCorteFilter(View):
             valor_filtro = data.get('valor_filtro')
             area_str = data.get('area')
             os_str = data.get('os')
+            valor_div = data.get('teste')
+            print(valor_div)
             print("testando")
-            
+           
+            if valor_div == '1':
+                cond = 'LIVRE'
+                pass
+            elif valor_div == '2':
+                cond = 'CONSOLIDADO'
+                pass
+            else:
+                # lógica para outros valores
+                pass
+
+            print(cond)
             #bobinas
             os_id, area_id = search_id_area_os(os_str, area_str)
             
             #Banco das bobinas livres
             bobinas_query = TbPlanoDeCorteArea.objects.filter(
                 tb_plano_corte_id_area=area_id, 
-                tb_plano_corte_status='LIVRE'
+                tb_plano_corte_status=cond
             )
+            
             
             #Filtro para aplicar 
             if tipo_filtro == 'isolacao':
