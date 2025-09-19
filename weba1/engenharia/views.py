@@ -39,13 +39,12 @@ class A1MatList(View):
         options = request.POST.get('options')
         rev = int(request.POST.get('revision'))
         eng = request.POST.get('english')
+        task = None  # Garante que task está definida
         if options == 'lst_pri':
-            # task = lst_pri(path, template, rev, eng=eng, debug=True)
             task = lst_pri.delay(path, template, rev, eng=eng)
             save_task_user_id(task)
         elif options == 'new_lst_sec':
             task = new_lst_sec.delay(path, template, rev, eng=eng, celery=True)
-            # task = new_lst_sec(path, template, rev, eng=eng, celery=False)
             save_task_user_id(task)
         elif options == 'lst_iso':
             task = lst_iso.delay(path, template, rev, eng=eng)
@@ -53,7 +52,8 @@ class A1MatList(View):
         elif options == 'lst_mont':
             task = lst_mont.delay(path, template, rev)
             save_task_user_id(task)
-            # task = lst_mont(path, template, rev, debug=True)
+        else:
+            return JsonResponse({'error': 'Opção inválida.'}, status=400)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 
