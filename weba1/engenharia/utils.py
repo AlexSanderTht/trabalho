@@ -9,9 +9,9 @@ from django.db import IntegrityError
 from .pdms_pnc import RegisterTbPdmsRev
 from pyodbc import connect
 from celery import shared_task
-import matplotlib.pyplot as plt
-import numpy as np
-import cv2
+#import matplotlib.pyplot as plt
+#import numpy as np
+#import cv2
 import time
 import os
 import pandas as pd
@@ -190,6 +190,8 @@ def exec_pdms_pnc(self, *args, **kwargs):
 
 
 def match_and_draw(frame, template, threshold=0.8):
+    import cv2
+    import numpy as np
     result = cv2.matchTemplate(frame, template, cv2.TM_CCOEFF_NORMED)
     locations = np.where(result >= threshold)
 
@@ -260,6 +262,8 @@ def detect_image(img_path, img_main, limiar=0.8, nivel_piso=1):
                 temp_file.write(file.read())
 
     # Carrega a imagem do projeto
+    import cv2
+    import numpy as np
     planta_baixa = cv2.imread(img_main)
 
     # Inicializa a lista de retângulos

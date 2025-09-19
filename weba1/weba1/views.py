@@ -18,9 +18,7 @@ from a1hub.task_test import go_to_sleep
 from a1hub.models import TbHistoricTask
 from .utils import login, verify_user
 from django.template import RequestContext
-from eletrica.tipicos import percorre_dwg, create_excel_sheets_separated
 from a1hub.utils import save_task_user_id
-from engenharia.utils import exec_pdms_pnc
 from os import path as ospath
 from asgiref.sync import sync_to_async
 from a1hub.models import TbHistoricTask, TbPerson
