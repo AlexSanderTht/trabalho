@@ -24,18 +24,18 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # See https://docs.djangoproject.com/en/3.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ['A1_SECRET_KEY']
+SECRET_KEY = os.environ.get('A1_SECRET_KEY', 'django-insecure-fallback-key-change-in-production')
 ti_email = 'ti@a1.com.br'
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 # flag para ser alterada quando o banco for para a produção
-DEVEL = os.environ['A1_HUB_ENV']
-EMAIL_DEBUG = os.environ['A1_HUB_DEBUG_EMAIL']
-BLOCK_ROBODOC = True if 'S' in str(os.environ['A1_HUB_BLOCK_ROBODOC']).upper() else False
-ROBODOC_MAX_REQUEST = int(os.environ['A1_HUB_ROBODOC_MAX_REQUEST'])
+DEVEL = os.environ.get('A1_HUB_ENV', 'dev')
+EMAIL_DEBUG = os.environ.get('A1_HUB_DEBUG_EMAIL', 'False')
+BLOCK_ROBODOC = True if 'S' in str(os.environ.get('A1_HUB_BLOCK_ROBODOC', 'N')).upper() else False
+ROBODOC_MAX_REQUEST = int(os.environ.get('A1_HUB_ROBODOC_MAX_REQUEST', '100'))
 
 HOST = 'localhost'
-if os.environ['A1_HUB_HOST'] != HOST:
+if os.environ.get('A1_HUB_HOST', 'localhost') != HOST:
     HOST = PassDevelA1Hub.host
 
 if DEVEL == 'dev':

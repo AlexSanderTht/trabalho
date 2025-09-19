@@ -17,6 +17,9 @@ app = Celery('weba1')
 #   should have a `CELERY_` prefix.
 app.config_from_object(settings, namespace='CELERY')
 
+# Explicitly set worker_state_db to resolve the KeyError
+app.conf.worker_state_db = None
+
 # Load task modules from all registered Django app configs.
 app.autodiscover_tasks(lambda: [n.name for n in apps.get_app_configs()])
 
