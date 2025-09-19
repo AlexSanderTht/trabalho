@@ -983,9 +983,9 @@ document.addEventListener('DOMContentLoaded', function() {
         const secao = document.getElementById('secao_bobina')?.value || "0";
         const origem = document.getElementById('origem_bobina')?.value || "0";
         const comp = document.getElementById('comp_bobina')?.value || "0";
-        // pega o valor do inpuT de descrição (CONFIGB.searchInputId = 'descricao_bobina')
+        // pega o valor do inpuT de descr (CONFIGB.searchInputId = 'descricao_bobina')
 
-        // sem filtro ativo ele zera
+        // sem filtro ativo ele zera 
         if (clIsolacao === "0" && formacao === "0" && secao === "0" && origem === "0" && comp === "0") {
             showAllBobinas(bobinas);
             return;
