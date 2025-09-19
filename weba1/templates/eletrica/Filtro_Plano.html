@@ -75,3 +75,20 @@
 
 
 </div>
+
+ <script>
+    function limparFiltros() {
+        // Reset all select elements
+        document.getElementById('cl_isolacao_bobina').selectedIndex = 0;
+        document.getElementById('formacao_bobina').selectedIndex = 0;
+        document.getElementById('secao_bobina').selectedIndex = 0;
+        document.getElementById('origem_bobina').selectedIndex = 0;
+
+        // Clear all input fields
+        document.getElementById('busca_geral').value = '';
+        document.getElementById('descricao_bobina').value = '';
+
+        // Optionally, reload the page (like Ctrl+F5)
+        // location.reload(true);
+    }
+    </script>
