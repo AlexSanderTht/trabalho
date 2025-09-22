@@ -1,7 +1,7 @@
 import math
 import smtplib
-from datetime import date, datetime, timedelta
-from weba1.settings import EMAIL_DEBUG, DEVEL
+from datetime import datetime, timedelta
+from weba1.settings import EMAIL_DEBUG
 from email.message import EmailMessage
 from email.mime.text import MIMEText
 from email.mime.image import MIMEImage
@@ -23,13 +23,12 @@ from threadlocals.threadlocals import get_current_request
 base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
 directory = ospath.join(base_dir, 'rhdevel')
 debug_email = EMAIL_DEBUG
-dir_template_all_names = ospath.join(directory, 'template_all_names.jpg')
-dir_template_only_name = ospath.join(directory, 'template_only_name.jpg')
-dir_template_all_day = ospath.join(directory, 'template_all_day.jpg')
+dir_template_all_names = ospath.join(directory, 'template_all_names.png')
+dir_template_only_name = ospath.join(directory, 'template_only_name.png')
+dir_template_all_day = ospath.join(directory, 'template_all_day.png')
 dir_template_gestor = ospath.join(directory, 'template_gestores.jpg')
-dir_template_gestor_aniversario_funcionario = ospath.join(directory, 'template_lembrete_gestor aniver_funcionario.jpg')
 dir_template_aniv_casa = ospath.join(directory, 'template_aniversario_empresa.jpg')
-dir_template_bem_vindo = ospath.join(directory, 'template_bem_vindo.jpg')
+dir_template_bem_vindo = ospath.join(directory, 'template_bem_vindo.png')
 dir_template_Erro = ospath.join(directory, 'Erro.png')
 Email_sender = "rh@a1.com.br"
 email_rh_sede = "rhsede@a1.com.br"
@@ -42,7 +41,6 @@ email_geral = []
 
 subject_mes = "Aniversariantes do Mês"
 subject_dia = "Aniversariante do Dia"
-subject_gestor = "Parabenize o aniversariante"
 subject_pessoa = "Feliz Aniversário !!!"
 
 DB_MYSQL = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=" + host_intra + ";DATABASE=db_intranet;USER=" + user_intra + ";PASSWORD=" + password_intra + ""
@@ -233,48 +231,6 @@ def login_to_name(string):
         nome = string.split('.')[0].capitalize()
         return nome
 
-def gera_imagem_gestor(pessoa, gestor_email, time_now):
-    """
-    A função gera a partir de um template uma mensagem de lembrete para o gestor com a felicitação do funcionario no dia do aníversário
-    Função para a partir de uma Class Pessoa, gerar uma imagem com o nome da pessoa completo
-    :param pessoa: Class Pessoa é recebida como parametro
-    :param gestor: String do nome do gestor
-    :param time_now: Data atual em que se deseja gerar a imagem
-    """
-    terminacao = 'lembrete_gestor'
-    img_template_only_name = dir_template_gestor_aniversario_funcionario
-    position_y_principal_text = 500
-    posicao_data = 200
-    color = (86, 86, 86)
-    nome_len_max = 20
-    # define o número máximo de caracteres
-
-    title_text = pessoa.Nome
-    # se o nome da pessoa for maior do que nome_len_max o nome é substituido pelo login da pessoa
-    if len(title_text) >= nome_len_max:
-        title_text = login_to_name(pessoa.login)
-
-    date_text = pessoa.data_aniver_str
-
-    image = Image.open(img_template_only_name)
-    title_font = ImageFont.truetype('tahoma', 80)
-    sub_title_font = ImageFont.truetype('tahoma', 60)
-    # w_im, h_im são o comprimento e largura da imagem
-    w_im, h_im = image.size
-    # w_tx, h_tx são o comprimento e largura do retangulo que o texto está inserido
-    w_tx, h_tx = title_font.getsize(title_text)
-
-    image_editable = ImageDraw.Draw(image)
-    # (w_im - w_tx) / 2 -> centraliza o texto na imagem
-    image_editable.text(((w_im - w_tx) / 2, position_y_principal_text), title_text, color, font=title_font)
-
-    
-    image_editable.text((posicao_data, h_im - 100), date_text, color, font=sub_title_font)
-    # salva a imagem em um determinado diretório e retorna esse diretório em formato de lista
-    path_to_save = path_pessoa + f"\\{str(time_now.day)}-{str(time_now.month)}-{str(time_now.year)}-login-{str(pessoa.login)}-{terminacao}.png"
-    image.save(path_to_save)
-
-    return gestor_email, [path_to_save]
 
 def gera_imagem_pessoa(pessoa, time_now, aniv_casa=None, anos_de_casa=None):
     """
@@ -285,25 +241,25 @@ def gera_imagem_pessoa(pessoa, time_now, aniv_casa=None, anos_de_casa=None):
     """
     # recebe o path
     terminacao = ''
-    posicao_data = 200
+    posicao_data = 45
     color = (255, 255, 255)
     color_year_aniv = (82, 81, 79)
-    position_x_text_anos = 725
-    position_y_text_anos = 658
+    position_x_text_anos = 620
+    position_y_text_anos = 668
     position_y_principal_text = 700
     nome_len_max = 4
     if aniv_casa == 'Gestor':
         terminacao = aniv_casa
         img_template_only_name = dir_template_gestor
-        position_y_principal_text = 600
+        position_y_principal_text = 500
         posicao_data = 60
         color = (86, 86, 86)
         nome_len_max = 20
     elif aniv_casa == 'Pessoa':
         terminacao = aniv_casa
         img_template_only_name = dir_template_aniv_casa
-        position_y_principal_text = 580
-        posicao_data = 320
+        position_y_principal_text = 480
+        posicao_data = 15
         color = (86, 86, 86)
         nome_len_max = 20
     elif aniv_casa == 'Bem-vindo':
@@ -332,7 +288,7 @@ def gera_imagem_pessoa(pessoa, time_now, aniv_casa=None, anos_de_casa=None):
 
     image_editable = ImageDraw.Draw(image)
     # (w_im - w_tx) / 2 -> centraliza o texto na imagem
-    image_editable.text(((w_im - w_tx) / 2, position_y_principal_text - 100), title_text, color, font=title_font)
+    image_editable.text(((w_im - w_tx) / 2, position_y_principal_text), title_text, color, font=title_font)
 
     if aniv_casa == 'Pessoa':
         font_anos_de_casa = ImageFont.truetype('tahoma', 32)
@@ -467,7 +423,7 @@ def gera_list_pessoas_dia(list_pessoas, time_now):
         # percorre list_p enquanto exclui list_pessoas_aux e atualiza a nova lista a cada nova imagem gerada
         list_p = list_pessoas_aux.copy()
         cont = 0
-        for pessoa, gestor, gestor_email in list_p:
+        for pessoa in list_p:
             # salva informações importantes para gerar a figura
             nascimento = pessoa.data_aniver_str
             nome = login_to_name(pessoa.login)
@@ -487,7 +443,7 @@ def gera_list_pessoas_dia(list_pessoas, time_now):
             ht_index = ht_index + h_ns + h_space
             cont += 1
             # remove as pessoas da lista conforme insere o nome delas nas imagens
-            list_pessoas_aux.remove([pessoa, gestor, gestor_email])
+            list_pessoas_aux.remove(pessoa)
             if cont >= int(max_names_in_figure):
                 break
         num_of_images += 1
@@ -672,10 +628,7 @@ def is_date_valid(date_str, day=None):
 
 def fluxo_principal(gerado_mes, time_now: datetime, debug=False, email_geral=None, email=EMAIL_DEBUG):
     """
-    Função de envio de email para:
-        1 - Envia email para todos com os aniversariantes do mes
-        2 - Envia email para todos com os aniversariantes do dia
-        3 - Envia email para o aniversariante do dia e para o gestor do aniversariante
+    Função de funcionamento geral
     :param email_geral:
     :param debug: Bool() Paramentro para se debugar a função
     :param time_now: datetime atual, pode ser usado outras datas alem da now()
@@ -685,121 +638,85 @@ def fluxo_principal(gerado_mes, time_now: datetime, debug=False, email_geral=Non
     actual_month = time_now.month
     actual_day = time_now.day
     debug_email = email if debug else EMAIL_DEBUG
-    list_email_geral = [i for i in email_geral if i]
 
-    query_to_month = f"""SELECT 
-                                cadastro_geral_pessoa.tb_cg_id AS id, 
-                                cadastro_geral_pessoa.tb_cg_nascimento AS data_nascimento, 
-                                cadastro_geral_pessoa.tb_cg_nome AS nome,  
-                                cadastro_geral_gestor.tb_cg_nome AS gestor,  
-                                cadastro_geral_gestor.tb_cg_email_a1 AS gestor_email
-                            FROM tb_cadastro_geral AS cadastro_geral_pessoa 
-                        INNER JOIN tb_cg_contrato AS contrato ON cadastro_geral_pessoa.tb_cg_id = contrato.tb_cg_c_id_cg
-                        LEFT JOIN tb_cadastro_geral AS cadastro_geral_gestor ON contrato.tb_cg_c_id_cg_gestor = cadastro_geral_gestor.tb_cg_id 
-                        WHERE 
-                                contrato.tb_cg_c_status <> 2 
-                            AND MONTH(cadastro_geral_pessoa.tb_cg_nascimento) = {actual_month}"""
+    query_to_month = f"""SELECT tb_cg_id, tb_cg_nascimento, tb_cg_nome FROM tb_cadastro_geral AS CG 
+                    INNER JOIN tb_cg_contrato AS contrato 
+                    ON CG.tb_cg_id = contrato.tb_cg_c_id_cg 
+                    WHERE contrato.tb_cg_c_status <> 2 AND MONTH(CG.tb_cg_nascimento) = {actual_month}"""
 
-    query_to_day = query_to_month + f""" AND DAY(cadastro_geral_pessoa.tb_cg_nascimento) = {actual_day}"""
+    query_to_day = query_to_month + f""" AND DAY(CG.tb_cg_nascimento) = {actual_day}"""
     mysql_conn = Query(DB_MYSQL)
     list_mes = []
+    list_dia = mysql_conn.select(query_to_day)
     list_person_mes = []
-
-    # region Envia lista de aniversariantes do mes para todos
-    if not gerado_mes:
-        list_mes = mysql_conn.select(query_to_month)
-
-        for id, birth, nome_colaborador, gestor, gestor_email in list_mes:
-            result_person_sch = person_schedule_aniver(id)
-
-            if result_person_sch is True or result_person_sch is None:
-                pessoa_gerada = generate_person(id, birth, time_now)
-            else:
-                continue
-
-            if not pessoa_gerada:
-                email_sender([dir_template_Erro], [email_ti],
-                            f"Não foi possivel contabilizar a pessoa {nome_colaborador} com id na intranet {id} pois o UID na tabela cadastro geral não corresponde à um registro no LDAP")
-                continue
-
-            list_person_mes.append(pessoa_gerada)
-            list_person_mes.sort(key=lambda Pessoa: Pessoa.data_aniver_str)
-        
-        list_mes = gera_list_pessoas_mes(list_person_mes, time_now)
-        if list_mes:
-            if debug:
-                email_sender(list_mes, [debug_email], subject_mes)
-            else:
-                email_sender(list_mes, list_email_geral, subject_mes)
-
-    # endregion
-
-    # region Envia email dos aniversariantes do dia para todos
     list_person_dia = []
     pessoa_list = []
-    list_dia = mysql_conn.select(query_to_day)
-    for id, birth, nome_colaborador, gestor, gestor_email in list_dia:
-        result_person_sch = person_schedule_aniver(id)
+    if not gerado_mes:
+        list_mes = mysql_conn.select(query_to_month)
+    # list_day = mysql_conn.select(query_to_day)
+    for id_cg, birth, nome_colaborador in list_mes:
+        result_person_sch = person_schedule_aniver(id_cg)
 
         if result_person_sch is True or result_person_sch is None:
-            pessoa_gerada = generate_person(id, birth, time_now)
+            pessoa_gerada = generate_person(id_cg, birth, time_now)
         else:
             continue
 
         if not pessoa_gerada:
             email_sender([dir_template_Erro], [email_ti],
-                         f"Não foi possivel contabilizar a pessoa {nome_colaborador} com id na intranet {id} pois o UID na tabela cadastro geral não corresponde à um registro no LDAP")
+                         f"Não foi possivel contablilisar a pessoa {nome_colaborador} com id na intradet {id_cg} pois o UID na tabela cadastro geral não corresponde à um registro no LDAP")
+            continue
+        list_person_mes.append(pessoa_gerada)
+        list_person_mes.sort(key=lambda Pessoa: Pessoa.data_aniver_str)
+
+    for id_cg, birth, nome_colaborador in list_dia:
+        result_person_sch = person_schedule_aniver(id_cg)
+
+        if result_person_sch is True or result_person_sch is None:
+            pessoa_gerada = generate_person(id_cg, birth, time_now)
+        else:
             continue
 
-        list_person_dia.append([pessoa_gerada, gestor, gestor_email])
-        list_person_dia.sort(key=lambda pessoa: pessoa[0].data_aniver_str)
+        if not pessoa_gerada:
+            email_sender([dir_template_Erro], [email_ti],
+                         f"Não foi possivel contablilisar a pessoa {nome_colaborador} com id na intradet {id_cg} pois o UID na tabela cadastro geral não corresponde à um registro no LDAP")
+            continue
+        list_person_dia.append(pessoa_gerada)
+        list_person_dia.sort(key=lambda Pessoa: Pessoa.data_aniver_str)
+
+    for pessoas in list_person_dia:
+        pessoa_list.append(gera_imagem_pessoa(pessoas, time_now))
+
+    list_email_geral = [i for i in email_geral if i]
+
+    if gerado_mes == False:
+        list_mes = gera_list_pessoas_mes(list_person_mes, time_now)
+        if list_mes:
+            # envio o email para com os aniversáriantes do Mês
+            if debug:
+                email_sender(list_mes, [debug_email], subject_mes)
+            else:
+                email_sender(list_mes, list_email_geral, subject_mes)
 
     list_dia = gera_list_pessoas_dia(list_person_dia, time_now)
     if list_dia:
+        # envio o email para com os aniversáriantes do dia
         if debug:
             email_sender(list_dia, [debug_email], subject_dia)
         else:
             email_sender(list_dia, list_email_geral, subject_dia)
 
-    # endregion
-
-    # region Envia email de aniversario para a pessoa que faz aniversario e para o gestor
-    for pessoa, gestor, gestor_email in list_person_dia:
-        
-        email_pessoa, imagem_pessoa = gera_imagem_pessoa(pessoa, time_now)
-
-        if not gestor_email:
-            gestor_email = email_rh_sede
-
-        imagem_gestor = gera_imagem_gestor(pessoa, gestor_email, time_now)
-        pessoa_list.append([email_pessoa, imagem_pessoa, gestor_email, imagem_gestor[1]])
-        
-
-    for email_pessoa, imagem_pessoa, gestor_email, imagem_gestor in pessoa_list:
-        list_email_pessoa = list()
-        if email_pessoa:
-            list_email_pessoa.append(email_pessoa)
-        else:
-            list_email_pessoa.append(email_rh_sede)
-
-        if list_email_pessoa:
+    for email, path in pessoa_list:
+        # envia o email para a pessoa
+        list_email = list(filter(None, [email, email_rh_sede]))
+        if list_email:
             if debug:
-                email_sender(imagem_pessoa, [debug_email], subject_pessoa)
+                email_sender(path, [debug_email], subject_pessoa)
             else:
-                email_sender(imagem_pessoa, list_email_pessoa, subject_pessoa)
+                email_sender(path, list_email, subject_pessoa)
 
+    # conexão com o mysql para consulta das tabelas relacionadas ao cadastro geral
 
-        list_email_gestor = list()
-        list_email_gestor.append(email_rh_sede)
-        if gestor_email:
-            list_email_gestor.append(gestor_email)
-        
-        if list_email_gestor:
-            if debug:
-                email_sender(imagem_gestor, [debug_email], subject_gestor)
-            else:
-                email_sender(imagem_gestor, list_email_gestor, subject_gestor)
-    # endregion
 
 def person_schedule_aniver(id_cg, work=False):
     """
@@ -961,10 +878,6 @@ def main(self, time_use=None, debug=False, email=EMAIL_DEBUG):
     :param debug: se debug=True função não envia emails para todos usuários
     :return: str()
     """
-    # Bloqueio para ambiente de desenvolvimento
-    if DEVEL == 'dev':
-        return "Função bloqueada em ambiente de desenvolvimento"
-
     position_day = 0
     position_month = 1
     position_year = 2
@@ -977,7 +890,6 @@ def main(self, time_use=None, debug=False, email=EMAIL_DEBUG):
             time_now = datetime(int(time_use[position_year]), int(time_use[position_month]), int(time_use[position_day]), 0, 0, 0, 0, pytz.UTC)
     else:
         time_now = datetime.now()
-        
     email_geral.extend(generate_email_list())
     if not is_date_valid(time_now.strftime("%Y/%m/%d"), True):
         fluxo_principal(is_date_valid(time_now.strftime("%Y/%m/%d")), time_now, debug, email_geral, email)
@@ -986,6 +898,7 @@ def main(self, time_use=None, debug=False, email=EMAIL_DEBUG):
         return f"fez  time_now = {time_now.strftime('%Y/%m/%d')} time_banco = `{select_last_date()}"
     else:
         return f"não fez time_now = {time_now.strftime('%Y/%m/%d')} time_banco = `{select_last_date()}"
+
 
 def get_all_exceptions_aniver_work():
     """
@@ -1030,9 +943,8 @@ def aniversariantes_casa(time_now: datetime, debug=False, email=EMAIL_DEBUG):
         query_req = ''
     else:
         query_req = f"AND cg.tb_cg_id NOT IN ({','.join(all_exc_aniv_work)})"
-
-    list_colaborador_contrato_ativo = mysql_conn.select(query_contratos_ativos % (time_now.day, time_now.month, query_req))
-
+    list_colaborador_contrato_ativo = mysql_conn.select(
+        query_contratos_ativos % (time_now.day, time_now.month, query_req))
     for colaborador in list_colaborador_contrato_ativo:
         list_contratos_colaborador = mysql_conn.select(
             query_todos_contratos_pessoa % colaborador[index_id_do_colaborador])
@@ -1147,5 +1059,5 @@ def generate_email_list():
     Função para gerar lista de emails geral onde são retirado as pessoas que não vão receber
     :return: list() lista de emails
     """
-    email_ger = [f'{sch.tb_an_sc_id_person.tb_per_id_ldap}@a1.com.br' for sch in TbAniverSchedule.objects.filter(tb_an_sc_id_person__tb_per_status=True, tb_an_sc_send_aniv=True, tb_an_sc_id_person__tb_per_id_ldap__isnull=False, tb_an_sc_id_person__tb_per_id_ldap__gt='')]
+    email_ger = [f'{sch.tb_an_sc_id_person.tb_per_id_ldap}@a1.com.br' for sch in TbAniverSchedule.objects.filter(tb_an_sc_id_person__tb_per_status=True, tb_an_sc_send_aniv=True)]
     return email_ger
