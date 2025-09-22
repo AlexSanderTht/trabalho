@@ -1,8 +1,8 @@
     <div style="display:grid; gap:24px; grid-template-columns:repeat(auto-fit, minmax(0, 1fr)); align-items:start; width:100%; box-sizing:border-box;">   
-                        
+    
     <div class="text-center">
         <label for="codigo_bobina">CÓDIGO:</label>
-    <input type="search" class="form-control" id="busca_geral" placeholder="Buscar bobinas...">
+    <input type="search" class="form-control" id="{{ prefix|default:'' }}busca_geral" placeholder="Buscar bobinas...">
 
     </div>
 
@@ -10,7 +10,7 @@
 
     <div class="text-center">
         <label for="cl_isolacao_bobina">CL.ISOLAÇÃO:</label>
-<select class="form-control" id="cl_isolacao_bobina" onchange="OnClickFiltroIsolacao(this.value)">
+<select class="form-control" id="{{ prefix|default:'' }}cl_isolacao_bobina" onchange="OnClickFiltroIsolacao(this.value)">
     <option value="0">Selecione uma Classe</option>
     {% for isolacao in lista_chave_filtro.ISOLAÇÃO %}
         {% if isolacao.1 %}
@@ -23,7 +23,7 @@
 
     <div class="text-center">
         <label for="formacao_bobina">FORMAÇÃO:</label>
-<select class="form-control" id="formacao_bobina" onchange="OnClickFiltroFormacao(this.value)">
+<select class="form-control" id="{{ prefix|default:'' }}formacao_bobina" onchange="OnClickFiltroFormacao(this.value)">
     <option value="0">Selecione uma Formação</option>
     {% for formacao in lista_chave_filtro.FORMAÇÃO %}
     {% if formacao.0 %}
@@ -36,7 +36,7 @@
 
     <div class="text-center">
         <label for="secao_bobina">SEÇÃO (mm²):</label>
-<select class="form-control" id="secao_bobina" onchange="OnClickFiltroSecao(this.value)">
+<select class="form-control" id="{{ prefix|default:'' }}secao_bobina" onchange="OnClickFiltroSecao(this.value)">
     <option value="0">Selecione uma Seção</option>
     {% for secao in lista_chave_filtro.CLASSEISOLAÇÃO %}
     {% if secao.1 %}
@@ -49,7 +49,7 @@
 
     <div class="text-center">
         <label for="origem_bobina">ORIGEM:</label>
-<select class="form-control" id="origem_bobina" onchange="OnClickFiltroOrigem(this.value)">
+<select class="form-control" id="{{ prefix|default:'' }}origem_bobina" onchange="OnClickFiltroOrigem(this.value)">
     <option value="0">Selecione uma Origem</option>
     {% for tipo in lista_chave_filtro.TIPO_FORMAÇÃO %}
     {% if tipo.1 %}
@@ -61,7 +61,7 @@
 
     <div class="text-center">
         <label for="descricao_bobina">CABOS</label>
-     <input type="search" class="form-control" id="descricao_bobina" placeholder="Buscar Descrição...">
+    <input type="search" class="form-control" id="{{ prefix|default:'' }}descricao_bobina" placeholder="Buscar Descrição...">
 
     </div>
 
@@ -75,20 +75,3 @@
 
 
 </div>
-
- <script>
-    function limparFiltros() {
-        // Reset all select elements
-        document.getElementById('cl_isolacao_bobina').selectedIndex = 0;
-        document.getElementById('formacao_bobina').selectedIndex = 0;
-        document.getElementById('secao_bobina').selectedIndex = 0;
-        document.getElementById('origem_bobina').selectedIndex = 0;
-
-        // Clear all input fields
-        document.getElementById('busca_geral').value = '';
-        document.getElementById('descricao_bobina').value = '';
-
-        // Optionally, reload the page (like Ctrl+F5)
-        // location.reload(true);
-    }
-    </script>

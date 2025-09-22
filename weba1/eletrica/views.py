@@ -4951,11 +4951,17 @@ class PlanoDeCorteToExcel(View):
         area_str = request.COOKIES['Area']
         os_str = request.COOKIES['OS']
         current_rev = search_current_rev_pc(os_str, area_str)
+        # Aceita tanto data-valor ('1'/'2') quanto rótulos ('LIVRE'/'CONSOLIDADO')
+        canal_raw = request.POST.get('canal', '1')
+        if str(canal_raw).strip().upper() in ('2', 'CONSOLIDADO'):
+            canal = 'CONSOLIDADO'
+        else:
+            canal = 'LIVRE'
         #task = gerar_plano_de_corte_to_excel.delay(os_str, area_str, current_rev, path_to_save,info_record)
         #task = gerar_plano_de_corte_to_excel(os_str, area_str, current_rev, path_to_save, debug=True)
         #save_task_user_id(task)
         #print("chegou aqui")
-        excel = gerar_plano_de_corte_to_excel(os_str, area_str, current_rev, path_to_save, None, debug=True)
+        excel = gerar_plano_de_corte_to_excel(os_str, area_str, current_rev, path_to_save, None, debug=True, canal=canal)
         #print(excel)
         file = open(os.path.normpath(excel), 'rb')
         response = HttpResponse(file.read(), content_type="application/zip")

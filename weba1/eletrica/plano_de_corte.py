@@ -1,4 +1,5 @@
 import json
+import os
 
 from pyparsing import alphanums
 
@@ -54,15 +55,15 @@ def gerar_plano_cortes(self, os_str, area_str, path_to_save,  debug=False):
     return zip_tmp_path
 
 @shared_task(bind=True, name='eletrica.plano_de_cortes.gerar_plano_de_corte_to_excel')
-def gerar_plano_de_corte_to_excel(self, os_str, area_str, current_rev, path_to_save,info_record, debug=False):
+def gerar_plano_de_corte_to_excel(self, os_str, area_str, current_rev, path_to_save,info_record, debug=False, canal='LIVRE'):
 
     if not debug:
         progress = ProgressRecorder(gerar_plano_cortes)
     else:
         progress = None
 
-    df_pc_consolidado = func_create_df_pc(os_str, area_str, current_rev, progress, False)
-    zip_tmp_path = func_df_to_excel_pc(df_pc_consolidado, path_to_save, progress, info_record, os_str, area_str)
+    df_pc_consolidado = func_create_df_pc(os_str, area_str, current_rev, progress, new_generate=False, canal=canal)
+    zip_tmp_path = func_df_to_excel_pc(df_pc_consolidado, path_to_save, progress, info_record, os_str, area_str, canal=canal)
 
     return zip_tmp_path
 
@@ -798,7 +799,7 @@ def func_searh_dif_in_corte(df_equals):
     return list_corte_equal, list_corte_dif
 
 
-def func_create_df_pc(os_str, area_str, current_rev, progress,  new_generate=True):
+def func_create_df_pc(os_str, area_str, current_rev, progress,  new_generate=True, canal='LIVRE'):
     """
     Função que constroi um dataframe para exportação Excel da revisão mais atual consolidada ou livre, se for após a
     geração.
@@ -811,18 +812,19 @@ def func_create_df_pc(os_str, area_str, current_rev, progress,  new_generate=Tru
     """
     try:
         os_id, area_id = search_id_area_os(os_str, area_str)
-        #olhar algo para baixar os dois, livres e consolidados, de maneira única 
-        #digamos tenho dois args e tenho a escolha direto do front para um dos dois tlgd, consolidadas ou livres, ai eu tenho que gerar uma das duas e lero lero 
-        
-        
-        if not new_generate:
-            list_obj_pc_coil = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id,
-                                                                 tb_plano_corte_rev_consolidado=current_rev + 1 if current_rev is not None else 0,
-                                                                 tb_plano_corte_status='LIVRE')
+        # Define como consolidado e livre
+        status_alvo = 'CONSOLIDADO' if str(canal).upper() == 'CONSOLIDADO' else 'LIVRE'
+    
+        if status_alvo == 'LIVRE':
+            rev_para_busca = (current_rev + 1) if current_rev is not None else 0
         else:
-            list_obj_pc_coil = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id,
-                                                                 tb_plano_corte_rev_consolidado=current_rev + 1 if current_rev is not None else 0, # Resolver essa questão. Current rev é a última consolidada e a livre é a current + 1.
-                                                                 tb_plano_corte_status='LIVRE')
+            rev_para_busca = current_rev if current_rev is not None else 0
+
+        list_obj_pc_coil = TbPlanoDeCorteArea.objects.filter(
+            tb_plano_corte_id_area=area_id,
+            tb_plano_corte_rev_consolidado=rev_para_busca,
+            tb_plano_corte_status=status_alvo
+        )
         # dict_coil = {}
         list_specs = []
         for i, obj_coil in enumerate(list_obj_pc_coil):
@@ -851,7 +853,7 @@ def func_create_df_pc(os_str, area_str, current_rev, progress,  new_generate=Tru
                     cod_mat = ''
                 note = ''
                 veias = get_colors_cables_a1mat(cod_mat)
-                rev = current_rev
+                rev = rev_para_busca
                 list_specs.append([coil_name, circuit_tag, type_isol, insulation_class, construction, section, veias, cod_mat, from_orig, comp, note, rev, False])
                 any_last_id_lig = obj_lig.pk # Tanto faz o ID, pois todos os ids de ligação vão apontar para mesma folga.
             list_specs.append([coil_name, 'FOLGA', type_isol, insulation_class, construction, section, veias, cod_mat, 'FOLGA', int(obj_coil.tb_plano_corte_comprimento - comp_coil_sem_folga), f'{int(func_folga_tipo_cabo(os_str, any_last_id_lig)[0])}%', rev, False])
@@ -864,7 +866,7 @@ def func_create_df_pc(os_str, area_str, current_rev, progress,  new_generate=Tru
     except Exception as e:
         print(e)
 
-def func_df_to_excel_pc(df_consolidado, path_to_save, progress, info_record, os_str, area_str):
+def func_df_to_excel_pc(df_consolidado, path_to_save, progress, info_record, os_str, area_str, canal='LIVRE'):
     """
     Função que a partir de um dataframe do plano de corte, gera um Excel no template padrão.
     """
@@ -878,8 +880,12 @@ def func_df_to_excel_pc(df_consolidado, path_to_save, progress, info_record, os_
         # Caminho do template excel
         pasta_atual = r"C:\A1Fer\htdocs\a1ferramentas\templates\eletrica\template_plano_de_corte.xlsx"
 
+        # Nome do arquivo conforme tipo (CONSOLIDADOE E LIVRE)
+        sufixo = 'CONSOLIDADO' if str(canal).upper() == 'CONSOLIDADO' else 'LIVRE'
+        prox_rev = (rev + 1) if sufixo == 'LIVRE' else (rev if rev is not None else 0)
+        excel_new_file = os.path.join(path_to_save, f'plano_de_corte_{sufixo}_Rev{prox_rev}.xlsx')
+
         # Copia o arquivo template para a nova pasta
-        excel_new_file = os.path.join(path_to_save, f'plano_de_corte_Rev{rev + 1}.xlsx')
         shutil.copy(pasta_atual, excel_new_file)
         borda_preta = Border(
         left=Side(border_style='thin', color='000000'),
