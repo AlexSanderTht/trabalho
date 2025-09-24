@@ -1574,16 +1574,21 @@ def func_context_tela_pc(os_str, area_str):
         dict_context_tela_pc = {}
         os_id, area_id = search_id_area_os(os_str, area_str)
         list_coil_livres = [(coil.pk, coil.tb_plano_corte_bobina_name, func_diff_corte(coil), coil.tb_plano_corte_id_bobina.tb_bobinas_coda1) for coil in TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id, tb_plano_corte_status='LIVRE')]
-        dict_context_tela_pc.update({'coil_livres': list_coil_livres})
+        tipo = 'LIVRES'
+        retorno = func_find_generate_spec(os_str, area_str, tipo)
+        dict_context_tela_pc.update({'coil_livres': list_coil_livres, 'filtro_livres' : retorno })
 
         list_coil_consolidado = [(coil.pk, coil.tb_plano_corte_bobina_name, func_diff_corte(coil), coil.tb_plano_corte_id_bobina.tb_bobinas_coda1) for coil in TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id, tb_plano_corte_status='CONSOLIDADO')]
-        dict_context_tela_pc.update({'coil_consolidado': list_coil_consolidado})
+        func_find_generate_spec(os_str, area_str, tipo)
+        tipo = 'CONSOLIDADO'
+        retorno = func_find_generate_spec(os_str, area_str, tipo)
+        dict_context_tela_pc.update({'coil_consolidado': list_coil_consolidado, 'filtro_consolidado' : retorno})
 
         # DIV FILTRO
-        teste = func_find_generate_spec(os_str, area_str)
+        #teste = func_find_generate_spec(os_str, area_str)
 
         # list_coil_livres = Paginator(list_coil_livres, 48)
-        return list_coil_livres, list_coil_consolidado, teste
+        return list_coil_livres, list_coil_consolidado, retorno
 
     except Exception as e:
         print(e)
@@ -1864,15 +1869,16 @@ def func_find_obj_lig_orig(os_id, circuit_tag):
     return obj_ligacao
 
 
-def func_find_generate_spec(os_str, area_str):
+def func_find_generate_spec(os_str, area_str, tipo):
     """
     Pega as specs para o dropdown do filtro.
 
     """
     try:
         #aqui
+        
         os_id, area_id = search_id_area_os(os_str, area_str)
-        list_obj_pc_area = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id, tb_plano_corte_status='LIVRE')
+        list_obj_pc_area = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id, tb_plano_corte_status=tipo)
         list_id_coil = []
         list_obj_coil = []
         list_obj_coil_f = []

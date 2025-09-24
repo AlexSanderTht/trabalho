@@ -29,6 +29,25 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     });
+    // Controle de revisão para habilitar/desabilitar botões Gerar / Consolidar
+    try {
+        const revValue = document.getElementById('rev_consolidado')?.value;
+        const gerarBtn = document.querySelector('button[onclick="GeneratePlanoDeCorte()"]');
+        const consolidarBtn = document.querySelector('button[onclick="ConsolidarPlanoDeCorte()"]');
+        if(revValue === '0'){
+            [gerarBtn, consolidarBtn].forEach(btn=>{
+                if(btn){
+                    btn.disabled = true;
+                    btn.classList.add('disabled');
+                    btn.title = 'Indisponível caso for 0';
+                    btn.style.opacity = '0.55';
+                    btn.style.cursor = 'not-allowed';
+                }
+            });
+        }
+    } catch(err){
+        console.warn('Falha ao tentar a revisão ', err);
+    }
 });
 
 
@@ -36,6 +55,27 @@ document.addEventListener('DOMContentLoaded', function () {
 function GeneratePlanoDeCorte() {
     const csrf = document.getElementsByName("csrfmiddlewaretoken");
     const rev = document.getElementById('rev_consolidado').value;
+    if(rev === '0'){
+        swal({icon:'warning', text:'A revisão  tem número 0. Atualize antes de gerar.', buttons:{confirm:'Ok'}});
+        return;
+    }
+    const btn = event ? event.currentTarget : document.querySelector('button[onclick="GeneratePlanoDeCorte()"]');
+    const bar = document.getElementById('pc-bar-gerar');
+    const label = document.getElementById('pc-bar-gerar-label');
+    let localTimer = null;
+    function startLocalAnimation() {
+        if(!bar || !label) return;
+        let pct = 0;
+        bar.style.width = '0%';
+        label.textContent = 'INICIANDO...';
+        label.style.color = '#666';
+        localTimer = setInterval(()=>{
+            pct += Math.random()*4 + 1; // 1-5%
+            if(pct > 92) pct = 92; // segura enquanto backend não envia
+            bar.style.width = pct.toFixed(1)+'%';
+            label.textContent = 'PROCESSANDO ' + pct.toFixed(0) + '%';
+        }, 400);
+    }
     swal({
         icon: 'info',
         buttons: {
@@ -54,13 +94,26 @@ function GeneratePlanoDeCorte() {
         },
     }).then((value) => {
         if (value === 'Sim') {
+            if(btn){ btn.disabled = true; btn.classList.add('disabled'); }
+            startLocalAnimation();
             $.ajax({
                 url: "/app/eletrica/a1pro/PlanoDeCorteRender/",
                 type: "POST",
                 headers: { 'X-CSRFToken': csrf[0].value },
                 dataType: "json",
                 success: function (data) {
-                    InitProgressBarPc(data['task_id'], null, 'gerar');
+                    if(localTimer){ clearInterval(localTimer); }
+                    InitProgressBarPc(data['task_id'], function(){
+                        if(bar){ bar.style.width = '100%'; }
+                        if(label){ label.textContent = 'CONCLUÍDO 100%'; label.style.color = '#0a7d25'; }
+                        if(btn){ btn.disabled = false; btn.classList.remove('disabled'); }
+                    }, 'gerar');
+                },
+                error: function(){
+                    if(localTimer){ clearInterval(localTimer); }
+                    if(label){ label.textContent = 'ERRO AO INICIAR'; label.style.color = '#c53030'; }
+                    if(bar){ bar.style.background = '#c53030'; }
+                    if(btn){ btn.disabled = false; btn.classList.remove('disabled'); }
                 }
             });
         }
@@ -103,7 +156,7 @@ function DownloadPlanoDeCorte() {
             canalInput.type = 'hidden';
             canalInput.name = 'canal';
             try {
-                const tipo = pegaTipo(); 
+                const tipo = pegaTipo(); // '1' para livres, '2' para consolidadas
                 canalInput.value = (tipo === '2') ? 'CONSOLIDADO' : 'LIVRE';
             } catch (e) {
                 canalInput.value = 'LIVRE';
@@ -118,50 +171,13 @@ function DownloadPlanoDeCorte() {
     });
 }
 
-function InitProgressBarPc(id_task, onSuccessCallback = null) {
-    const progressUrl = `/celery-progress/${id_task}/`;
-
-    CeleryProgressBar.initProgressBar(progressUrl, {
-        progressBarId: 'progress-bar-list-cabos',
-        progressBarMessageId: 'progress-bar-message-list-cabos',
-        onSuccess: function (progressBarElement, progressBarMessageElement, result) {
-            progressBarMessageElement.innerHTML = 'Concluído!';
-            progressBarMessageElement.style.color = '#007bff';
-
-            if (onSuccessCallback) {
-                onSuccessCallback(id_task);
-            }
-        },
-        onError: function (progressBarElement, progressBarMessageElement, excMessage) {
-            progressBarMessageElement.innerHTML = `
-                <div style="color: #dc4f63;">
-                    Houve um erro inesperado. Informe ao SEA o número da tarefa:<br>
-                    <strong>${id_task}</strong>
-                </div>
-            `;
-        },
-        onProgress: function (progressBarElement, progressBarMessageElement, progress) {
-            progressBarElement.style.width = `${progress.percent}%`;
-
-            progressBarMessageElement.innerHTML = `
-                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; width: 100%;">
-                    <div style="font-size: 0.9em; margin-bottom: 4px;">${progress.description || 'Processando...'}</div>
-                    <div style="font-size: 1.5em; font-weight: bold;">${progress.percent}%</div>
-                </div>
-            `;
-
-            progressBarMessageElement.style.color = '#007bff';
-            progressBarMessageElement.style.textAlign = 'center';
-            progressBarMessageElement.style.width = '100%';
-        }
-    });
-}
-
 function InitProgressBarPc(id_task, onSuccessCallback = null, context = 'gerar') {
     const progressUrl = `/celery-progress/${id_task}/`;
 
     const progressBarMessageId = `progress-bar-message-${context}`;
     const progressBarMessageElement = document.getElementById(progressBarMessageId);
+    const visualBar = context === 'gerar' ? document.getElementById('pc-bar-gerar') : null;
+    const visualLabel = context === 'gerar' ? document.getElementById('pc-bar-gerar-label') : null;
 
     if (!progressBarMessageElement) {
         console.warn(`Elemento de mensagem de progresso não encontrado: ${progressBarMessageId}`);
@@ -173,52 +189,129 @@ function InitProgressBarPc(id_task, onSuccessCallback = null, context = 'gerar')
         progressBarMessageId: progressBarMessageId,
 
         onSuccess: function (_, progressBarMessageElement, result) {
-            progressBarMessageElement.innerHTML = 'Concluído!';
-            progressBarMessageElement.style.color = '#007bff';
+            if(visualBar && visualLabel){
+                visualBar.style.width = '100%';
+                visualBar.style.background = 'linear-gradient(90deg,#22c55e,#16a34a)';
+                visualLabel.textContent = 'CONCLUÍDO 100%';
+                visualLabel.style.color = '#0a7d25';
+            } else {
+                progressBarMessageElement.innerHTML = 'Concluído!';
+                progressBarMessageElement.style.color = '#007bff';
+            }
+            if(visualBar){ visualBar.style.width = '100%'; visualBar.style.background = 'linear-gradient(90deg,#22c55e,#16a34a)'; }
+            if(visualLabel){ visualLabel.textContent = 'CONCLUÍDO 100%'; visualLabel.style.color = '#0a7d25'; }
 
             if (onSuccessCallback) {
                 onSuccessCallback(id_task);
             }
         },
         onError: function (_, progressBarMessageElement, excMessage) {
-            progressBarMessageElement.innerHTML = `
-                <div style="color: #dc4f63;">
-                    Houve um erro inesperado. Informe ao SEA o número da tarefa:<br>
-                    <strong>${id_task}</strong>
-                </div>
-            `;
+            if(visualBar && visualLabel){
+                visualBar.style.background = '#dc4f63';
+                visualBar.style.width = '100%';
+                visualLabel.textContent = 'ERRO';
+                visualLabel.style.color = '#c53030';
+            } else {
+                progressBarMessageElement.innerHTML = `
+                    <div style="color: #dc4f63;">
+                        Houve um erro inesperado. Informe ao SEA o número da tarefa:<br>
+                        <strong>${id_task}</strong>
+                    </div>
+                `;
+            }
+            if(visualLabel){ visualLabel.textContent = 'ERRO'; visualLabel.style.color = '#c53030'; }
+            if(visualBar){ visualBar.style.background = '#dc4f63'; }
         },
         onProgress: function (_, progressBarMessageElement, progress) {
-            progressBarMessageElement.innerHTML = `
-                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; width: 100%;">
-                    <div style="font-size: 0.9em; margin-bottom: 4px;">${progress.description || 'Processando...'}</div>
-                    <div style="font-size: 1.5em; font-weight: bold;">${progress.percent}%</div>
-                </div>
-            `;
-
-            progressBarMessageElement.style.color = '#007bff';
-            progressBarMessageElement.style.textAlign = 'center';
-            progressBarMessageElement.style.width = '100%';
+            if(visualBar && visualLabel){
+                visualBar.style.width = progress.percent + '%';
+                visualLabel.textContent = (progress.description ? progress.description + ' - ' : 'PROCESSANDO ') + progress.percent + '%';
+                visualLabel.style.color = '#004a99';
+            } else {
+                progressBarMessageElement.innerHTML = `
+                    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; width: 100%;">
+                        <div style="font-size: 0.9em; margin-bottom: 4px;">${progress.description || 'Processando...'}</div>
+                        <div style="font-size: 1.5em; font-weight: bold;">${progress.percent}%</div>
+                    </div>
+                `;
+                progressBarMessageElement.style.color = '#007bff';
+                progressBarMessageElement.style.textAlign = 'center';
+                progressBarMessageElement.style.width = '100%';
+            }
         }
     });
 }
 
 
 function ConsolidarPlanoDeCorte(){
-    const csrf = document.getElementsByName("csrfmiddlewaretoken")
+    const csrf = document.getElementsByName("csrfmiddlewaretoken");
     const rev = document.getElementById('rev_consolidado').value;
-    swal({icon: 'info', buttons:{confirm:{text: "Sim", value: "Sim", className: "swal-button swal-button--confirm bg-danger"}, cancel: "Não",}, content: {element: "span", attributes: {innerHTML: `Deseja CONSOLIDAR o plano de corte?` + `<br> Ao confirmar a <b>${rev}</b> será <b>gerada</b>..`,},},
-    }).then((value) => {
-        debugger;
-        if (value === 'Sim') {
-        $.ajax({
-            url: "/app/eletrica/a1pro/PlanoDeCorteConsolidarLivres/",
-            type: "POST",
-            headers:{'X-CSRFToken':csrf[0].value},
-            dataType: "json",
-        })
-        }
-    })
+    if(rev === '0'){
+        swal({icon:'warning', text:'A revisão está em 0. Atualize a revisão antes de consolidar.', buttons:{confirm:'Ok'}});
+        return;
+    }
+    const btn = event ? event.currentTarget : document.querySelector('button[onclick="ConsolidarPlanoDeCorte()"]');
+    const bar = document.getElementById('pc-bar-download');
+    const label = document.getElementById('pc-bar-download-label');
+    const bGera = document.querySelector('button[onclick="ConsolidarPlanoDeCorte()"]');
+
+    let localTimer = null;
+    function startLocalAnimation() {
+        if(!bar || !label) return;
+        let pct = 0;
+        bar.style.width = '0%';
+        label.textContent = 'INICIANDO...';
+        label.style.color = '#666';
+        localTimer = setInterval(()=>{
+            pct += Math.random()*5 + 2; // 2-7%
+            if(pct > 90) pct = 90; // segura até backend enviar
+            bar.style.width = pct.toFixed(1)+'%';
+            label.textContent = 'CONSOLIDANDO ' + pct.toFixed(0) + '%';
+        }, 450);
+    }
+    swal({      
+        icon: 'info',
+        buttons:{       
+            confirm:{text: "Sim", value: "Sim", className: "swal-button swal-button--confirm bg-danger"},
+            cancel: "Não",
+        },  
+        content:{
+            element:"span",
+            attributes:{
+                innerHTML: `Deseja CONSOLIDAR o plano de corte?<br>Ao confirmar a <b>${rev}</b> será <b>consolidada</b>.`,
+             }
+          }   
+    }).then(value => {
+        if(value === 'Sim'){
+            if(btn){ btn.disabled = true; btn.classList.add('disabled'); }
+            startLocalAnimation();
+            $.ajax({
+                url: "/app/eletrica/a1pro/PlanoDeCorteConsolidarLivres/",
+                type: "POST",
+                headers:{'X-CSRFToken':csrf[0].value},
+                dataType: "json",
+                success: function(data){
+                    if(localTimer) clearInterval(localTimer);
+                    if(data && data['task_id']){
+                        InitProgressBarPc(data['task_id'], function(){
+                            if(bar){ bar.style.width = '100%'; bar.style.background = 'linear-gradient(90deg,#22c55e,#16a34a)'; }
+                            if(label){ label.textContent = 'CONSOLIDADO 100%'; label.style.color = '#0a7d25'; }
+                            if(btn){ btn.disabled = false; btn.classList.remove('disabled'); }
+                        }, 'download');
+                    } else {
+                        if(label){ label.textContent = 'Sem task_id'; label.style.color = '#aa6b00'; }
+                        if(btn){ btn.disabled = false; btn.classList.remove('disabled'); }
+                    }
+                         },
+                error: function(){
+                    if(localTimer) clearInterval(localTimer);
+                    if(label){ label.textContent = 'Erro ao tentar consolidar '; label.style.color = '#c53030'; }
+                    if(bar){ bar.style.background = '#c53030'; bar.style.width = '100%'; }
+                    if(btn){ btn.disabled = false; btn.classList.remove('disabled'); }
+                 }
+                     })
+                     }
+                 });
 }
 /* ------------------------------------------------------------------------------------------------------------------ */
 

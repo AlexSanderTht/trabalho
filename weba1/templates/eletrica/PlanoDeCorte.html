@@ -228,43 +228,54 @@
 
     <div class="tab-content" id="nav-tabContent-pc">
         <!--------------------------------------------   GERAÇÃO  ------------------------------------------------------------->
-     <div class="tab-pane fade" id="nav-inicio-pc" role="tabpanel" aria-labelledby="nav-inicio-pc-tab">
-    <div class="container-fluid d-flex justify-content-center flex-wrap mt-4" style="gap: 10px;">
-        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4" style="width: 40%; overflow: visible; height: 500;";>
-            <div class="card-header border-bottom-0 bg-white d-flex justify-content-center" style = "gap:10px">
+     <div class="tab-pane fade" id="nav-inicio-pc" role="tabpanel" aria-labelledby="nav-inicio-pc-tab"style="z-index:40;">
+        <div class="container-fluid mt-4">
+            <div class="row justify-content-center mx-auto" style="max-width: 1200px; margin: 0 auto;">
+                <div class="col-12 col-md-6 mb-3">
+                    <div class="bg-white shadow p-4 pc-card-sm" style="border-radius: 16px;">
+                        <h5 class="text-center mb-3">Gerar plano de corte</h5>
+                        <div class="d-flex flex-column align-items-center" style="gap: 8px;">
+                            <button type="button" class="btn btn-primary" style="background-color: #007bff; border: none; color: white; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-weight: 600;" onclick="GeneratePlanoDeCorte()">
+                                <i class="fa-solid"></i> Gerar 
+                            </button>
+                            <div class="status-card" style="width: 70%;">
+                                <div id="progress-bar-message-gerar" style="width:100%;">
+                                    <div class="pc-progress-wrapper" style="width:100%;">
+                                        <div class="pc-progress-bar" id="pc-bar-gerar" style="height:10px; width:0%; background: linear-gradient(90deg,#4e9af1,#007bff); border-radius:6px; transition:width .25s ease; box-shadow:0 0 4px #007bff66;"></div>
+                                    </div>
+                                    <div class="pc-progress-info mt-2" style="text-align:center; font-size:0.75rem; font-weight:600; letter-spacing:.5px; color:#555;">
+                                        <span id="pc-bar-gerar-label">AGUARDANDO...</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-        <div class="action-card">
-        <button type="button" class="btn btn-sm rounded-pill px-3" style="background-color: #3b82f6  ; border: none; color: white; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-weight: 600;" onclick="GeneratePlanoDeCorte()">
-            <i class="fa-solid"></i> Gerar plano<br>de corte
-        </button>
-        </div>
-        
-
-        <div class="status-card">
-        <div id="progress-bar-message-gerar">
-        <span class="status-text" style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-weight: 600;">PROGRESSO N/A</span>
-        </div>
-        </div>
-
-        <div class="status-card">
-        <div id="progress-bar-message-download">
-        <span class="status-text" style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-weight: 600;">PROGRESSO N/A</span>
-        </div>
-        </div>
-    </div>
-
-    <div class="container-fluid d-flex justify-content-center flex-wrap  mt-4">
-        <div class="action-card">
-        <button type="button"  class="btn btn-sm rounded-pill px-2" style="background-color: #3b82f6  ; border: none; color: white;font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-weight: 600; line-height: 1.2;" onclick="ConsolidarPlanoDeCorte()">
-            <i class="fa-solid"></i> Consolidar<br>Plano de Corte
-        </button>
-        <div id="progress-box-plan-corte" class="mt-2 text-muted small" hidden>Processando...</div>
-        </div>
-    </div>
-    </div>
-        </div>
-
+                <div class="col-12 col-md-6 mb-3">
+                    <div class="bg-white shadow p-4 pc-card-sm" style="border-radius: 16px;">
+                        <h5 class="text-center mb-3">Consolidar plano de corte</h5>
+                        <div class="d-flex flex-column align-items-center" style="gap: 8px;">
+                            <button type="button" class="btn btn-primary" style="background-color: #007bff; border: none; color: white; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-weight: 600; line-height: 1.2;" onclick="ConsolidarPlanoDeCorte()">
+                                <i class="fa-solid"></i> Consolidar
+                            </button>
+                            <div class="status-card" style="width: 70%;">
+                                <div id="progress-bar-message-download" style="width:100%;">
+                                    <div class="pc-progress-wrapper" style="width:100%;">
+                                        <div class="pc-progress-bar" id="pc-bar-download" style="height:10px; width:0%; background: linear-gradient(90deg,#4e9af1,#007bff); border-radius:6px; transition:width .25s ease; box-shadow:0 0 4px #007bff66;"></div>
+                                    </div>
+                                    <div class="pc-progress-info mt-2" style="text-align:center; font-size:0.75rem; font-weight:600; letter-spacing:.5px; color:#555;">
+                                        <span id="pc-bar-download-label">AGUARDANDO...</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="progress-box-plan-corte" class="mt-2 text-muted small" hidden>Processando...</div>
+                        </div>
+                    </div>
+                </div>
             </div>
+        </div>
+     </div>
 
 
        <!--------------------------------------------------------------------------------------------------------------------->
@@ -438,7 +449,7 @@
                     <div style="height: 650px;">
                     <div id="bobinas-container" style="gap: 12px;">       
                                 {% for id_pk, coil_code, coil_comp, codigo_a1 in list_coils_livres %}
-                        <div class="p-2 bg-light border rounded text-center bobina-item align-items-center" onclick="onclickPlanoC({{id_pk}})" tabindex="0" style="font-size: 14px; display: flex; justify-content: space-around;" rev="LIVRE" data-codigo-a1="{{ codigo_a1 }}";>
+                        <div class="p-2 bg-light border rounded text-center bobina-item align-items-center" onclick="onclickPlanoC({{id_pk}})" tabindex="0" style="font-size: 14px; display: flex; justify-content: space-around;" rev="LIVRE" data-codigo-a1="{{ codigo_a1 }}">
                         {{ coil_code }}<br>
                         <small class="text-muted">Comp. restante: <span class="text-success">{{ coil_comp }}</span></small>
                         </div>
