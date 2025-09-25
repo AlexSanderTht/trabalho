@@ -50,7 +50,8 @@ class A1Histogramas(View):
 
     @verify_user('A1Histogramas')
     def post(self, requests):
-        if requests.is_ajax():
+        is_ajax = requests.headers.get('x-requested-with') == 'XMLHttpRequest'
+        if is_ajax:
             if 'OsSelect' in requests.POST:
                 # Pega o input do formulário preenchido.
                 id_projeto = json.loads(requests.POST.get('OsSelect'))
@@ -134,7 +135,8 @@ class Controle(View):
     """
     @verify_user('A1HistControleOS')
     def post(self, request):
-        if request.is_ajax():
+        is_ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest'
+        if is_ajax:
             if 'DadosControleOS' in request.POST:
                 data_dict = json.loads(request.POST.get('DadosControleOS'))
                 id_os = data_dict['ID_OS']
@@ -182,7 +184,8 @@ class PesquisaAcessoOS(View):
     """
     @verify_user('A1HistControleOS')
     def post(self, request):
-        if request.is_ajax():
+        is_ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest'
+        if is_ajax:
             if 'PesquisaAcessoOS' in request.POST:
                 data = json.loads(request.POST.get('PesquisaAcessoOS'))
                 if int(data['ID_OS']) != 0 and int(data['ID_USER']) != 0:
@@ -218,7 +221,8 @@ class RemoveAcessoOS(View):
     """
     @verify_user('A1HistControleOS')
     def post(self, request):
-        if request.is_ajax():
+        is_ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest'
+        if is_ajax:
             if 'RemoveAcessoControleOS' in request.POST:
                 data_dict = json.loads(request.POST.get('RemoveAcessoControleOS'))
                 id_os = data_dict['ID_OS']
@@ -252,7 +256,8 @@ class PesquisaRevisaoOS(View):
     """
     @verify_user('A1Histogramas')
     def post(self, requests):
-        if requests.is_ajax():
+        is_ajax = requests.headers.get('x-requested-with') == 'XMLHttpRequest'
+        if is_ajax:
             if 'RevisionSelect' in requests.POST:
                 # Pega o input do formulário preenchido.
                 id_os_select = json.loads(requests.POST.get('RevisionSelect'))
@@ -267,7 +272,8 @@ class AtualizaTabela(View):
     """
     @verify_user('A1Histogramas')
     def post(self, requests):
-        if requests.is_ajax():
+        is_ajax = requests.headers.get('x-requested-with') == 'XMLHttpRequest'
+        if is_ajax:
             if 'OsTable' in requests.POST:
                 # Pega o input do formulário preenchido.
                 os_select = json.loads(requests.POST.get('OsTable'))
@@ -308,7 +314,8 @@ class A1HistogramasFuncao(View):
     """
     @verify_user('A1Histogramas')
     def post(self, requests):
-        if requests.is_ajax():
+        is_ajax = requests.headers.get('x-requested-with') == 'XMLHttpRequest'
+        if is_ajax:
             if 'UserSelect' in requests.POST:
                 # Pega o input do formulário preenchido.
                 user_registered = json.loads(requests.POST.get('UserSelect'))
@@ -328,7 +335,8 @@ class A1HistogramasCadastro(View):
     """
     @verify_user('A1Histogramas')
     def post(self, requests):
-        if requests.is_ajax():
+        is_ajax = requests.headers.get('x-requested-with') == 'XMLHttpRequest'
+        if is_ajax:
             if 'DadosFormSelect' in requests.POST:
                 dados_registered = json.loads(requests.POST.get('DadosFormSelect'))
                 id_login = return_person_by_login(requests.session['user_info']['id_user'])
