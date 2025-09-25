@@ -870,7 +870,8 @@ class DocumentoView(View):
 class RemoverAtividade(View):
     @verify_user(tool='A1CIVCadastrarAtividade')
     def post(self, request, ID=None):
-        if request.is_ajax():
+        is_ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest'
+        if is_ajax:
             RemoverAtividadeMTD(ID)
             response_data = {}
             response_data['result'] = 'Create post successful!'
@@ -993,7 +994,8 @@ class LVEs(View):
 
     @verify_user(tool='A1CIVAtividades')
     def post(self, requests):
-        if requests.is_ajax():
+        is_ajax = requests.headers.get('x-requested-with') == 'XMLHttpRequest'
+        if is_ajax:
             Itens = json.loads(requests.POST.get('Itens'))
             IDAtualizar = requests.POST.get('IDAtualizar')
             ItemLVEVerificacao.objects.filter(LVEVerificacao=IDAtualizar).delete()
@@ -1017,7 +1019,8 @@ class PreenchimentoLVEView(View):
 
     @verify_user(tool='A1CIVAtividades')
     def post(self, requests):
-        if requests.is_ajax():
+        is_ajax = requests.headers.get('x-requested-with') == 'XMLHttpRequest'
+        if is_ajax:
             if (requests.POST.get('Cadastrar')):
                 IDLve = requests.POST.get('IDLve')
                 IDPessoa = requests.POST.get('IDPessoa')
@@ -1192,7 +1195,8 @@ class IntegracaoView(View):
     @verify_user(tool='A1CIVAtividades')
     def post(self, requests, ID=None):
         context = requests.session['user_info']
-        if requests.is_ajax():
+        is_ajax = requests.headers.get('x-requested-with') == 'XMLHttpRequest'
+        if is_ajax:
             if (requests.POST.get('Cadastrar')):
                 AtividadeReq = Atividade.objects.filter(id=ID).first()
                 IntegracaoNv = Integracao(Atividade=AtividadeReq, DataCadastro=date.today(), OS=AtividadeReq.OS)
@@ -1289,7 +1293,8 @@ class ItemIntegracaoView(View):
         return render(request, 'civil/Atividades/ItemIntegracao.html', context)
 
     def post(self, request, IDItemIntegracao=None):
-        if request.is_ajax():
+        is_ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest'
+        if is_ajax:
             Observacao = request.POST.get('Observacao')
             Status = request.POST.get('Status')
             StatusReq = StatusIntegracao.objects.filter(id=Status).first()
@@ -1321,7 +1326,8 @@ class MinhasAtividadesView(View):
 class UploadArquivoView(View):
     @verify_user(tool='A1CIVAtividades')
     def post(self, request):
-        if request.is_ajax():
+        is_ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest'
+        if is_ajax:
             context = {}
             context["UserA1"] = request.session['user_info']["username"]
             if request.method == 'POST' and 'Arquivo' in request.FILES:
@@ -1355,7 +1361,8 @@ class UploadArquivoView(View):
 class UploadArquivoIntegracaoView(View):
     @verify_user(tool='A1CIVAtividades')
     def post(self, request):
-        if request.is_ajax():
+        is_ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest'
+        if is_ajax:
             context = request.session['user_info']
             if 'Arquivo' in request.FILES:
                 if (request.FILES):
@@ -1495,7 +1502,8 @@ class DownloadTemplateCadastroAtividades(View):
 class UploadCadastroLote(View):
     @verify_user(tool='A1CIVCadastrarAtividade')
     def post(self, request):
-        if request.is_ajax():
+        is_ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest'
+        if is_ajax:
             context = request.session['user_info']
             if 'Arquivo' in request.FILES:
                 if (request.FILES):
@@ -1539,7 +1547,8 @@ class InsertExcelLote(View):
 class ExportarAtividades(View):
     @verify_user(tool='A1CIVAtividades')
     def post(self, request):
-        if request.is_ajax():
+        is_ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest'
+        if is_ajax:
             self.LimparArquivosVelhos()
             context = request.session['user_info']
             DadosAtividades = json.loads(request.POST.get('Atividades'))
