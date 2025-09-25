@@ -220,14 +220,24 @@ class A1Recognize(View):
         total_reservado = len(TbLocalMap.objects.filter(tb_local_map_level=f'N{nivel_piso}', tb_local_map_reservado='RESERVADO'))
         total_terceiros = len(TbLocalMap.objects.filter(tb_local_map_level=f'N{nivel_piso}', tb_local_map_reservado='TERCEIRO'))
         total_sem_preencher = total_cards - total_preenchido
-        percent_preenchido = round(float((total_preenchido / total_cards)*100), 2)
-        percent_sem_preencher = round(float((total_sem_preencher / total_cards)*100), 2)
-        percent_reservado = round(float((total_reservado / total_cards)*100), 2)
-        percent_terceiro = round(float((total_terceiros / total_cards)*100), 2)
-        int_preenchido = int((total_preenchido / total_cards)*100)
-        int_sem_preencher = int((total_sem_preencher / total_cards)*100)
-        int_reservado = int((total_reservado / total_cards)*100)
-        int_terceiro = int((total_terceiros / total_cards)*100)
+        if total_cards == 0:
+            percent_preenchido = 0.0
+            percent_sem_preencher = 0.0
+            percent_reservado = 0.0
+            percent_terceiro = 0.0
+            int_preenchido = 0
+            int_sem_preencher = 0
+            int_reservado = 0
+            int_terceiro = 0
+        else:
+            percent_preenchido = round(float((total_preenchido / total_cards)*100), 2)
+            percent_sem_preencher = round(float((total_sem_preencher / total_cards)*100), 2)
+            percent_reservado = round(float((total_reservado / total_cards)*100), 2)
+            percent_terceiro = round(float((total_terceiros / total_cards)*100), 2)
+            int_preenchido = int((total_preenchido / total_cards)*100)
+            int_sem_preencher = int((total_sem_preencher / total_cards)*100)
+            int_reservado = int((total_reservado / total_cards)*100)
+            int_terceiro = int((total_terceiros / total_cards)*100)
 
         # Dicionário de objetos necessários
         context = {'type_acess': type_acess, 'locais': locais, 'img_save': img_save, 'users': users,
@@ -287,8 +297,12 @@ class A1RecognizeFindImages(View):
         total_cards = len(locais)
         total_preenchido = len(TbLocalUser.objects.filter(tb_local_user_id_map__tb_local_map_level=level_select))
         total_sem_preencher = total_cards - total_preenchido
-        percent_preenchido = int((total_preenchido / total_cards) * 100)
-        percent_sem_preencher = int((total_sem_preencher / total_cards) * 100)
+        if total_cards == 0:
+            percent_preenchido = 0
+            percent_sem_preencher = 0
+        else:
+            percent_preenchido = int((total_preenchido / total_cards) * 100)
+            percent_sem_preencher = int((total_sem_preencher / total_cards) * 100)
 
         # Armazena em dicionário as informações auxiliares
         info_aux = {'total_preenchido': total_preenchido, 'total_sem_preencher': total_sem_preencher,
@@ -308,7 +322,7 @@ class A1RecognizeSaveNewCardManual(View):
             # Busca último registro de localização e contador
             obj_map = TbLocalMap.objects.filter(
                 tb_local_map_level='N' + str(nivel_piso)).order_by('-tb_local_map_count').last()
-            dict_request['contador'] = obj_map.tb_local_map_count + 1
+            dict_request['contador'] = (obj_map.tb_local_map_count + 1) if obj_map else 1
 
             # Cria estrutura necessária para registro
             new_card = [dict_request]
@@ -320,7 +334,7 @@ class A1RecognizeSaveNewCardManual(View):
             contador = 1
 
             # Itera sobre os elementos salvos e atualiza o contador
-            for i, local in enumerate(TbLocalMap.objects.all().order_by('tb_local_map_count', 'tb_local_map_pos_y', 'tb_local_map_pos_x')):
+            for i, local in enumerate(TbLocalMap.objects.filter(tb_local_map_level='N' + str(nivel_piso)).order_by('tb_local_map_count', 'tb_local_map_pos_y', 'tb_local_map_pos_x')):
                 contador += 1
                 local.tb_local_map_count = contador
                 local.save()

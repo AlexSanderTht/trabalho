@@ -159,7 +159,8 @@ class A1HubPowerbi(View):
 class A1HubControleAcessoUsuarios(View):
     @verify_user('A1HubControleUsuarios')
     def post(self, request):
-        if request.is_ajax():
+        is_ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest'
+        if is_ajax:
             if 'UsuarioSelecionado' in request.POST:
                 # Pega o valor do Usuário Selecionado no POST e passa o valor para o formato str.
                 user_filtered = json.loads(request.POST.get('UsuarioSelecionado'))
@@ -197,7 +198,8 @@ class A1HubCadUsr(View):
 class A1HubAlterarControleAcesso(View):
     @verify_user('A1HubControleUsuarios')
     def post(self, request):
-        if request.is_ajax():
+        is_ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest'
+        if is_ajax:
             if 'DictAlterarAcesso' in request.POST:
                 user_tool_access = json.loads(request.POST.get('DictAlterarAcesso'))
                 all_id_user = [int(user) for user in user_tool_access['IDUsuario']]
@@ -220,7 +222,8 @@ class A1HubAlterarControleAcesso(View):
 class A1HubRemoveControleAcesso(View):
     @verify_user('A1HubControleUsuarios')
     def post(self, request):
-        if request.is_ajax():
+        is_ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest'
+        if is_ajax:
             if 'DictRemoveAcesso' in request.POST:
                 user_tool_access = json.loads(request.POST.get('DictRemoveAcesso'))
                 id_tool = user_tool_access['IDtool']
@@ -235,7 +238,8 @@ class A1HubRemoveControleAcesso(View):
 class A1HubTodosUsuariosNaFerramenta(View):
     @verify_user('A1HubControleUsuarios')
     def post(self, request):
-        if request.is_ajax():
+        is_ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest'
+        if is_ajax:
             if 'IDToolSelect' in request.POST:
                 # Pega o valor da tool Selecionada no POST e passa o valor para o formato str.
                 tool_filtered = json.loads(request.POST.get('IDToolSelect'))
