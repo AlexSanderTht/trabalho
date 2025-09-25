@@ -231,10 +231,17 @@
             <label for="corrente_calc" >Corrente nominal:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <input type="number" class="form-control" id="corrente_calc" onkeyup="VerifyFormsCalcBt(this.id, 0, false)">
-            <div class="invalid-feedback">
-                Prencha corretamente!
-            </div>
+            <input
+              type="number"
+              class="form-control"
+              id="corrente_calc"
+              step="1"
+              inputmode="numeric"
+              onkeydown="return blockDecimalKeys(event)"
+              oninput="stripDecimalChars(this)"
+              onpaste="stripPaste(event)"
+            >
+            <div class="invalid-feedback">Preencha corretamente!</div>
         </div>
 
         <div class="col-lg-1 text-left border-right">
@@ -694,5 +701,30 @@
     function OnloadPage(){
         FillSistemasBt();
     }
+
+    // Bloqueia teclas de decimal (inclui o do teclado numérico)
+  function blockDecimalKeys(e) {
+    if (e.key === '.' || e.key === ',' || e.code === 'NumpadDecimal') {
+      e.preventDefault();
+      return false;
+    }
+    return true;
+  }
+
+  // Remove pontos e vírgulas que venham de colagem/autofill
+  function stripDecimalChars(el) {
+    el.value = el.value.replace(/[.,]/g, '');
+  }
+
+  // Limpa o conteúdo colado antes de entrar no input
+  function stripPaste(e) {
+    e.preventDefault();
+    const text = (e.clipboardData || window.clipboardData).getData('text');
+    const cleaned = text.replace(/[.,]/g, '');
+    const el = e.target;
+    const start = el.selectionStart, end = el.selectionEnd;
+    el.value = el.value.slice(0, start) + cleaned + el.value.slice(end);
+    el.setSelectionRange(start + cleaned.length, start + cleaned.length);
+  }
 </script>
 {% endblock %}
