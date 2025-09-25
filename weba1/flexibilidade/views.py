@@ -2091,7 +2091,8 @@ class A1FlexUploadModelo(View):
     def post(self, request):
         task_id = 0
         form = UploadForm(request.POST or None, request.FILES or None)
-        if request.is_ajax() or request.method == 'POST':
+        is_ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest'
+        if is_ajax or request.method == 'POST':
             if form.is_valid():
                 # (0)Recebe os dados de uma primeira tentativa e verifica se já existe no banco de dados
                 if (Infoimports.objects.all().filter(os=form.cleaned_data['os']).filter(

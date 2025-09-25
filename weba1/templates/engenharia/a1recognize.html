@@ -39,7 +39,7 @@ body {
     color: #fff;
     font-size: 0.6em;
     touch-action: none;
-    z-index: 1;
+    z-index: 10;
     text-align: left;
     transition: all 0.3s ease;
 }
@@ -306,6 +306,8 @@ body {
             <div>
                 <button type="button" class="btn {% if piso == 2 %} btn-secondary {% else %} btn-warning {% endif %} btn-primary col-2" onclick="ChangeNivel('1')">Piso 1</button>
                 <button type="button" class="btn  {% if piso == 1 %} btn-secondary {% else %} btn-warning {% endif %} col-2" onclick="ChangeNivel('2')">Piso 2</button>
+                <button type="button" class="btn btn-warning col-2" onclick="ChangeNivel('3')">Piso 3 (SP)</button>
+                <button type="button" class="btn btn-warning col-2" onclick="ChangeNivel('4')">Piso 4 (SP)</button>
                 <button type="button" class="btnzin" onclick="capturarDiv()">Baixar Layout</button>
             </div>
             <div class="card-header border-bottom-0">
@@ -581,8 +583,12 @@ body {
                         <div class="position-relative" id="locals_elements">
                             {% if piso == 1 %}
                             <img id="view_plant_a1" class="filter-gray" src="{% static 'models/1.png' %}" style="width: 100%;height: auto;" alt="Card image cap">
-                            {% else %}
+                            {% elif piso == 2 %}
                             <img id="view_plant_a1" class="filter-gray" src="{% static 'models/2.png' %}" style="width: 100%;height: auto;" alt="Card image cap">
+                            {% elif piso == 3 %}
+                            <img id="view_plant_a1" class="filter-gray" src="{% static 'models/3.png' %}" style="width: 100%;height: auto;" alt="Card image cap">
+                            {% else %}
+                            <img id="view_plant_a1" class="filter-gray" src="{% static 'models/4.png' %}" style="width: 100%;height: auto;" alt="Card image cap">
                             {% endif %}
                             {% for loc in locais %}
 
@@ -1148,8 +1154,11 @@ body {
         element.className = "position-absolute bg-dark text-light border d-flex justify-content-center align-items-center grid-snap";
         element.innerHTML = '<i class="fa-solid fa-user px-1"></i>' +
             '<button type="button" title="Fixar card?" onclick="ajaxRegisterNewCard()" class="position-absolute btn btn-sm btn-success rounded-pill p-1" style="top: -30px; width: 29px; height: 28px"><i class="fa-solid fa-circle-check fa-lg"></i></button>';
-        element.style.width = localsElement.querySelector('div.grid-snap').style.width;
-        element.style.height = localsElement.querySelector('div.grid-snap').style.height;
+        const anyGrid = localsElement.querySelector('div.grid-snap');
+        const defaultWidth = anyGrid ? anyGrid.style.width : '40px';
+        const defaultHeight = anyGrid ? anyGrid.style.height : '40px';
+        element.style.width = defaultWidth;
+        element.style.height = defaultHeight;
         element.style.bottom = '95px';
         element.style.left = '23px';
 
@@ -1487,7 +1496,7 @@ body {
     // Função para atualizar as posições ao carregar a página e ao mudar o zoom
     function atualizarPosicoes() {
         // Obtém a referência para a imagem
-        var imagem = document.getElementById('view_plant_a1').parentNode;
+        var imagem = document.getElementById('view_plant_a1');
 
         // Obtém as dimensões da imagem
         var larguraImagem = imagem.clientWidth;

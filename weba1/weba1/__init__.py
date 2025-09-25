@@ -7,3 +7,9 @@ celery_app.autodiscover_tasks(None, related_name='aniv')
 celery_app.autodiscover_tasks(None, related_name='import_lote_civ')
 __all__ = ('celery_app',)
 
+# Permite usar PyMySQL como MySQLdb
+try:
+    import pymysql
+    pymysql.install_as_MySQLdb()
+except Exception:
+    pass

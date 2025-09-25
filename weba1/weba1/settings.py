@@ -34,8 +34,8 @@ EMAIL_DEBUG = os.environ.get('A1_HUB_DEBUG_EMAIL', 'False')
 BLOCK_ROBODOC = True if 'S' in str(os.environ.get('A1_HUB_BLOCK_ROBODOC', 'N')).upper() else False
 ROBODOC_MAX_REQUEST = int(os.environ.get('A1_HUB_ROBODOC_MAX_REQUEST', '100'))
 
-HOST = 'localhost'
-if os.environ.get('A1_HUB_HOST', 'localhost') != HOST:
+HOST = os.environ.get('A1_HUB_HOST', None) or 'localhost'
+if DEVEL == 'dev' and HOST == 'localhost':
     HOST = PassDevelA1Hub.host
 
 if DEVEL == 'dev':
@@ -65,6 +65,11 @@ else:
     host_glpi = PassMasterGLPI.host
     password_glpi = PassMasterGLPI.password
     user_glpi = PassMasterGLPI.user
+
+# Opcional: em desenvolvimento, permitir conexao sem senha (para MySQL local sem password)
+if DEVEL == 'dev' and str(os.environ.get('A1_HUB_DB_NO_PASSWORD', 'N')).upper() in ('1', 'Y', 'S', 'YES', 'SIM'):
+    password_hub = ''
+    password_intra = ''
 
 ALLOWED_HOSTS = ['a1fer-devel.a1.ind.br', '10.9.8.71', '10.9.8.91', 'localhost', '127.0.0.1', 'ferramentas.a1.ind.br',
                  'a1fer-devel.a1.com.br', 'ferramentas.a1.com.br', 'a1fer-devel-2.a1.ind.br',
@@ -342,6 +347,9 @@ USE_I18N = True
 USE_L10N = True
 
 USE_TZ = True
+
+# Evita avisos de chave primária auto-criada (Django 3.2+)
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/3.0/howto/static-files/
