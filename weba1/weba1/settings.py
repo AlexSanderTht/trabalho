@@ -74,7 +74,7 @@ if DEVEL == 'dev' and str(os.environ.get('A1_HUB_DB_NO_PASSWORD', 'N')).upper() 
 ALLOWED_HOSTS = ['a1fer-devel.a1.ind.br', '10.9.8.71', '10.9.8.91', 'localhost', '127.0.0.1', 'ferramentas.a1.ind.br',
                  'a1fer-devel.a1.com.br', 'ferramentas.a1.com.br', 'a1fer-devel-2.a1.ind.br',
                  'a1fer-devel-2.ad.a1.ind.br',
-                 '10.9.8.74']
+                 '10.9.8.74', '192.168.11.189']
 
 #  CORS_ORIGIN_ALLOW_ALL = False
 CORS_ORIGIN_WHITELIST = tuple([f'http://{item}:8000' if not ('fer' in item) else f'http://{item}:8443' for item in
