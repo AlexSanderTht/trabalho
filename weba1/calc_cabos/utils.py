@@ -1465,14 +1465,12 @@ def registra_dados_entrada_calc_cabos_bt(datas_calc, **kwargs):
                                                         tb_calc_re_id_tipo_cabo=ObjTipoCabo,
                                                         tb_calc_re_id_temperatura=ObjTemperatura,
                                                         tb_calc_re_tensao=datas_calc['tensao'],
-                                                        tb_calc_re_corrente=datas_calc['corrente'],
-                                                        tb_calc_re_corrente_partida=convert_str_empty_for_none(
-                                                            datas_calc['corrente_partida']),
+                                                        tb_calc_re_corrente=str(int(np.round(float(datas_calc['corrente']), decimals=0))), # !
+                                                        tb_calc_re_corrente_partida=convert_str_empty_for_none(str(int(np.round(float(datas_calc['corrente_partida']), decimals=0)))), # !
                                                         tb_calc_re_fator_agrup=datas_calc['fator_agrupamento'],
-                                                        tb_calc_re_corrente_cc=convert_str_empty_for_none(
-                                                            datas_calc['corrente_cc']),
-                                                        tb_calc_re_corrente_cc_limitada=convert_str_empty_for_none(
-                                                            datas_calc['corrente_cc_limitada']),
+                                                        tb_calc_re_corrente_cc=convert_str_empty_for_none(str(int(np.round(float(datas_calc['corrente_cc']), decimals=0)))), # !
+                                                        tb_calc_re_corrente_cc_limitada=convert_str_empty_for_none(datas_calc['corrente_cc_limitada']), # !
+                                                        #tb_calc_re_corrente_cc_limitada=convert_str_empty_for_none(str(int(np.round(float(datas_calc['corrente_cc_limitada']), decimals=0)))), # !
                                                         tb_calc_re_tempo_disp_protecao=datas_calc[
                                                             'tempo_disp_protecao'] if datas_calc[
                                                             'tempo_disp_protecao'] else 0.000001,
@@ -1495,10 +1493,11 @@ def registra_dados_entrada_calc_cabos_bt(datas_calc, **kwargs):
                                                         tb_calc_re_material_condutor=datas_calc['material_condutor'],
                                                         tb_calc_re_disj=datas_calc['disjuntor'],
                                                         tb_calc_re_e_equilibrado=int(datas_calc['e_desequilibrado']),
-                                                        tb_calc_re_corrente_disj=datas_calc['corrente_disjutor'],
+                                                        # tb_calc_re_corrente_disj=datas_calc['corrente_disjutor'],
+                                                        tb_calc_re_corrente_disj=str(int(np.round(float(datas_calc['corrente_disjutor']), decimals=0))), # !
                                                         tb_calc_re_tipo_partida=datas_calc['tipo_partida'],
-                                                        tb_calc_re_corrente_regulada_disp_prot=datas_calc[
-                                                            'corrente_regulada'],
+                                                        #tb_calc_re_corrente_regulada_disp_prot=datas_calc['corrente_regulada'],
+                                                        tb_calc_re_corrente_regulada_disp_prot=str(int(np.round(float(datas_calc['corrente_regulada']), decimals=0))), # !
                                                         tb_calc_re_circuito=datas_calc['circuito'],
                                                         tb_calc_re_tempo_livre=int(datas_calc['checkbox_tempo_livre'])
                                                         if datas_calc['checkbox_tempo_livre'] else None,
@@ -1538,18 +1537,19 @@ def registra_dados_saida(ObjDadosEntrada: TbCalcCabosRegistroEntrada, datas_said
                                              tb_calc_rs_sec_nom_cond=datas_saida['sec_nom_cond'],
                                              tb_calc_rs_sec_min_cond=datas_saida['sec_min_cond'],
                                              tb_calc_rs_sobrecarga=datas_saida['sobrecarga'],
-                                             tb_calc_rs_queda_ten_partida=datas_saida['queda_ten_partida'],
+                                             tb_calc_rs_queda_ten_partida=np.round(datas_saida['queda_ten_partida'], decimals=1),
                                              tb_calc_rs_fator_pot_reg=datas_saida['fator_pot_reg'],
                                              tb_calc_rs_fator_pot_circ_partida=datas_saida['fator_pot_circ_partida'],
                                              tb_calc_rs_sec_nom_cond_fase=datas_saida['sec_nom_cond_fase'],
                                              tb_calc_rs_crit_dimen=datas_saida['crit_dimen'],
                                              tb_calc_rs_numero_cond_calc=datas_saida['num_cond_calc'],
-                                             tb_calc_rs_capacidade_corrente=datas_saida['capacidade_corrente'],
+                                             # tb_calc_rs_capacidade_corrente=datas_saida['capacidade_corrente'],
+                                             tb_calc_rs_capacidade_corrente=str(int(np.round(float(datas_saida['capacidade_corrente']), decimals=0))), # !
                                              tb_calc_rs_fator_correcao_agrup=datas_saida['fator_correcao_agrup'],
                                              tb_calc_rs_fator_correcao_temp=datas_saida['fator_correcao_temp'],
                                              tb_calc_rs_resistencia_ca_cond=datas_saida['resistencia_ca'],
                                              tb_calc_rs_reatancia=datas_saida['reatancia'],
-                                             tb_calc_rs_queda_tensao_efetiva=datas_saida['queda_tensao_efetiva'],
+                                             tb_calc_rs_queda_tensao_efetiva=np.round(datas_saida['queda_tensao_efetiva'], decimals=1),
                                              tb_calc_rs_ikmin=datas_saida['ikmin'],
                                              tb_calc_rs_diam_min=datas_saida['diam_min'],
                                              tb_calc_rs_secao_neutro=datas_saida['sec_neutro'],
