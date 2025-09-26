@@ -1165,23 +1165,26 @@ body {
         element.addEventListener('mousedown', (event) => {
             isDragging = true;
 
-            const offsetX = event.clientX - element.getBoundingClientRect().left + view_plant_a1.x;
-            const offsetY = event.clientY - element.getBoundingClientRect().top + view_plant_a1.y;
+            const containerRect = localsElement.getBoundingClientRect();
+            const elementRect = element.getBoundingClientRect();
+            const shiftX = event.clientX - elementRect.left;
+            const shiftY = event.clientY - elementRect.top;
+
+            function handleDrag(e) {
+                if (!isDragging) return;
+                const newLeft = e.clientX - containerRect.left - shiftX;
+                const newTop = e.clientY - containerRect.top - shiftY;
+                element.style.left = newLeft + 'px';
+                element.style.top = newTop + 'px';
+                labelNewCardX.value = parseInt(newLeft) + 'px';
+                labelNewCardY.value = parseInt(newTop) + 'px';
+            }
 
             document.addEventListener('mousemove', handleDrag);
             document.addEventListener('mouseup', () => {
                 isDragging = false;
                 document.removeEventListener('mousemove', handleDrag);
-            });
-
-            function handleDrag(event) {
-                if (isDragging) {
-                    labelNewCardX.value = parseInt(event.pageX - offsetX) + 'px';
-                    labelNewCardY.value = parseInt(event.pageY - offsetY) + 'px';
-                    element.style.left = event.pageX - offsetX + 'px';
-                    element.style.top = event.pageY - offsetY + 'px';
-                }
-            }
+            }, { once: true });
         });
 
         localsElement.appendChild(element);
