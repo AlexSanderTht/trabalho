@@ -474,7 +474,8 @@ class RegisterOs(View):
     """
 
     def post(self, request):
-        if request.is_ajax() and request.POST:
+        is_ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest'
+        if is_ajax and request.POST:
             # registra os formularios no banco
             data_register = {'num': request.POST.get('num'),  # pega os dados vindos do front end
                              'sep': request.POST.get('sep'),
@@ -1235,7 +1236,8 @@ class SetupAcessorios(View):
         return JsonResponse(data_response)
 
     def post(self, request):
-        if request.is_ajax():
+        is_ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest'
+        if is_ajax:
             if 'OptionSelecionado' in request.POST:
                 option_select = json.loads(request.POST.get('OptionSelecionado'))
                 ObjAcessOs = TbAcessoriosOs.objects.get(pk=option_select)
@@ -1260,7 +1262,8 @@ class SetupSinais(View):
     """
 
     def post(self, request):
-        if request.is_ajax():
+        is_ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest'
+        if is_ajax:
             if 'SinalSelecionado' in request.POST:
                 option_select = json.loads(request.POST.get('SinalSelecionado'))
                 Sinal = TbSinaisOs.objects.get(pk=option_select)
@@ -1283,7 +1286,8 @@ class AtualizaAcessorio(View):
     """
 
     def post(self, request):
-        if request.is_ajax():
+        is_ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest'
+        if is_ajax:
             if 'UpdateAcessorio' in request.POST:
                 option_select = json.loads(request.POST.get('UpdateAcessorio'))
                 acessorio = int(option_select['IDAcessorio'])
@@ -1320,7 +1324,8 @@ class AtualizaSinal(View):
     """
 
     def post(self, request):
-        if request.is_ajax():
+        is_ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest'
+        if is_ajax:
             if 'UpdateSinais' in request.POST:
                 option_select = json.loads(request.POST.get('UpdateSinais'))
                 sinal = int(option_select['IDSinal'])
@@ -2551,8 +2556,8 @@ class ExportLc(View):
         os = request.COOKIES['OS']
         area = request.COOKIES['Area']
         cols_selected = loads(request.GET.get('cols_selected'))
-        # task = export_lista_cabos_rev.delay(os, area, cols_selected)
-        task = export_lista_cabos_rev(os, area, cols_selected, debug=True)
+        task = export_lista_cabos_rev.delay(os, area, cols_selected)
+        # task = export_lista_cabos_rev(os, area, cols_selected, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
