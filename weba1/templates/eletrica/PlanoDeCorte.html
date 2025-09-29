@@ -97,6 +97,7 @@
   color: #555;
 }
 
+
 /* Melhor espaçamento no mobile */
 @media (max-width: 768px) {
   .action-card {
@@ -110,6 +111,11 @@
 
 
 </style>
+<style>
+
+.container-fluid.d-flex.justify-content-center.animate__animated.animate__pulse { position: relative; z-index: 2500; }
+
+</style>
 <input type="hidden" id="rev_consolidado" value="{{ rev_consolidado }}">
 <div class="container-fluid h-100">
 
@@ -120,6 +126,7 @@
         <button class="btn btn-primary btn-warning position-absolute" onclick="window.history.go(-1)">Voltar</button>
 
     </div>
+
 
 
 
@@ -157,7 +164,7 @@
 
     <!------------------------------------------------------- ABAS NAVEGAÇÃO ---------------------------------------------->
 
-    <div class="container-fluid d-flex justify-content-center animate__animated animate__pulse">
+    <div class="container-fluid d-flex justify-content-center">
         <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4" style="width: 40%; overflow: visible; height: 500;";>
             <div class="card-header border-bottom-0 bg-white d-flex justify-content-center">
 
@@ -176,12 +183,16 @@
                             <i class="fa-solid fa-bolt pr-3"></i>DADOS DOCUMENTO
 
                         </a>
+            <!---
+                        <a class="nav-item nav-link" id="nav-teste-tab" data-toggle="tab" href="#nav-teste" role="tab" aria-controls="nav-teste" aria-selected="false">
 
+                            <i class="fa-solid fa-code pr-3"></i>TESTE CLAUDE
 
-
+                        </a>
+--->
                         <div class="nav-item dropdown">
 
-                            <a class="nav-link dropdown-toggle" id="nav-bobinas-tab" data-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false" style="width: auto;">
+                            <a class="nav-link dropdown-toggle" id="nav-bobinas-tab" data-toggle="dropdown" data-boundary="viewport" data-container="body" href="#" role="button" aria-haspopup="true" aria-expanded="false" style="width: auto;">
 
                                 <i class="fa-solid fa-layer-group pr-2"></i>PLANO DE CORTE
                                 <svg xmlns="http://www.w3.org/2000/svg" style="width: 16px; height: 16px; margin-left: 5px;" viewBox="0 0 24 24" fill="currentColor">
@@ -190,7 +201,7 @@
                             </a>
 
 
-                            <div  class="dropdown-menu dropdown-menu-left shadow" aria-labelledby="nav-bobinas-tab" >
+                            <div  class="dropdown-menu dropdown-menu-left shadow" aria-labelledby="nav-bobinas-tab" style="z-index: 99;">
 
                                 <a class="dropdown-item" id="nav-bobinas-livres-tab" href="#bobinas-livres" data-toggle="tab" tabindex="-1">
 
@@ -228,7 +239,7 @@
 
     <div class="tab-content" id="nav-tabContent-pc">
         <!--------------------------------------------   GERAÇÃO  ------------------------------------------------------------->
-     <div class="tab-pane fade" id="nav-inicio-pc" role="tabpanel" aria-labelledby="nav-inicio-pc-tab"style="z-index:40;">
+     <div class="tab-pane fade" id="nav-inicio-pc" role="tabpanel" aria-labelledby="nav-inicio-pc-tab">
         <div class="container-fluid mt-4">
             <div class="row justify-content-center mx-auto" style="max-width: 1200px; margin: 0 auto;">
                 <div class="col-12 col-md-6 mb-3">
@@ -252,8 +263,8 @@
                     </div>
                 </div>
 
-                <div class="col-12 col-md-6 mb-3">
-                    <div class="bg-white shadow p-4 pc-card-sm" style="border-radius: 16px;">
+                <div class="col-12 col-md-6 mb-3" style="z-index: 1;">
+                    <div class="bg-white shadow p-4 pc-card-sm" style="border-radius: 16px; z-index:1 ;">
                         <h5 class="text-center mb-3">Consolidar plano de corte</h5>
                         <div class="d-flex flex-column align-items-center" style="gap: 8px;">
                             <button type="button" class="btn btn-primary" style="background-color: #007bff; border: none; color: white; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-weight: 600; line-height: 1.2;" onclick="ConsolidarPlanoDeCorte()">
@@ -429,12 +440,113 @@
         </div>
 
         <!--------------------------------------------------------------------------------------------------------------------->
+        <!-------------------------------------------- ABA TESTE CLAUDE ---------------------------------------
+        <div class="tab-pane fade" id="nav-teste" role="tabpanel" aria-labelledby="nav-teste-tab">
+            <div class="container-fluid mt-4">
+                <div class="row justify-content-center">
+                    <div class="col-12">
+                        <div class="bg-white shadow p-4" style="border-radius: 16px;">
+                            <h4 class="text-center mb-4"><i class="fa-solid fa-code text-primary"></i> Demonstração Claude AI</h4>
+                            <p class="text-center text-muted mb-4">Aqui estão algumas das minhas capacidades de programação:</p>
+                            
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <div class="card h-100">
+                                        <div class="card-header bg-primary text-white">
+                                            <h5 class="mb-0"><i class="fa-solid fa-calculator"></i> Calculadora Avançada</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <input type="text" id="calc-input" class="form-control mb-2" placeholder="Digite uma expressão matemática...">
+                                            <button class="btn btn-primary btn-sm" onclick="calcularExpressao()">Calcular</button>
+                                            <div id="calc-result" class="mt-2 p-2 bg-light rounded" style="min-height: 40px;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card h-100">
+                                        <div class="card-header bg-success text-white">
+                                            <h5 class="mb-0"><i class="fa-solid fa-tools"></i> Gerador de Dados</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <select id="data-type" class="form-control mb-2">
+                                                <option value="names">Nomes Fictícios</option>
+                                                <option value="emails">Emails</option>
+                                                <option value="dates">Datas</option>
+                                                <option value="numbers">Números</option>
+                                            </select>
+                                            <button class="btn btn-success btn-sm" onclick="gerarDados()">Gerar</button>
+                                            <div id="data-result" class="mt-2 p-2 bg-light rounded" style="min-height: 40px; max-height: 150px; overflow-y: auto;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
 
+                            <div class="row mb-4">
+                                <div class="col-md-12">
+                                    <div class="card">
+                                        <div class="card-header bg-warning text-dark">
+                                            <h5 class="mb-0"><i class="fa-solid fa-chart-line"></i> Análise de Texto</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <textarea id="text-input" class="form-control mb-2" rows="3" placeholder="Digite um texto para análise..."></textarea>
+                                            <button class="btn btn-warning btn-sm" onclick="analisarTexto()">Analisar</button>
+                                            <div id="text-analysis" class="mt-2 p-2 bg-light rounded"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
 
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <div class="card h-100">
+                                        <div class="card-header bg-info text-white">
+                                            <h5 class="mb-0"><i class="fa-solid fa-robot"></i> Automação DOM</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <button class="btn btn-info btn-sm mb-2" onclick="animarElementos()">Animar Elementos</button>
+                                            <button class="btn btn-info btn-sm mb-2" onclick="alterarTema()">Alterar Tema</button>
+                                            <div id="automation-demo" class="mt-2 p-2 bg-light rounded">
+                                                <div class="demo-box" style="width: 50px; height: 50px; background: #007bff; margin: 5px; transition: all 0.3s;"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card h-100">
+                                        <div class="card-header bg-secondary text-white">
+                                            <h5 class="mb-0"><i class="fa-solid fa-code"></i> Gerador de Código</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <select id="code-type" class="form-control mb-2">
+                                                <option value="function">Função JavaScript</option>
+                                                <option value="class">Classe Python</option>
+                                                <option value="sql">Query SQL</option>
+                                                <option value="css">Regra CSS</option>
+                                            </select>
+                                            <button class="btn btn-secondary btn-sm" onclick="gerarCodigo()">Gerar Código</button>
+                                            <pre id="code-result" class="mt-2 p-2 bg-dark text-light rounded" style="font-size: 12px; max-height: 150px; overflow-y: auto;"></pre>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
 
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="alert alert-info">
+                                        <strong><i class="fa-solid fa-info-circle"></i> Sobre Claude:</strong>
+                                        Sou um assistente de IA que pode ajudar com programação, análise de código, debugging, 
+                                        arquitetura de software, explicações técnicas e muito mais. Esta aba demonstra apenas 
+                                        uma pequena parte do que posso fazer!
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-
-
+        -------------------------------------------------------------------------------------------------------------------->
 
         <!-------------------------------------------- PLANO DE CORTE - BOBINAS LIVRES ---------------------------------------->
 

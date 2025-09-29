@@ -32,10 +32,10 @@ document.addEventListener('DOMContentLoaded', function () {
     // Controle de revisão para habilitar/desabilitar botões Gerar / Consolidar
     try {
         const revValue = document.getElementById('rev_consolidado')?.value;
-        const gerarBtn = document.querySelector('button[onclick="GeneratePlanoDeCorte()"]');
+        const gerarBtn = document.querySelector('button[onclick="ConsolidarPlanoDeCorte()"]');
         const consolidarBtn = document.querySelector('button[onclick="ConsolidarPlanoDeCorte()"]');
         if(revValue === '0'){
-            [gerarBtn, consolidarBtn].forEach(btn=>{
+            [consolidarBtn].forEach(btn=>{
                 if(btn){
                     btn.disabled = true;
                     btn.classList.add('disabled');
@@ -55,11 +55,8 @@ document.addEventListener('DOMContentLoaded', function () {
 function GeneratePlanoDeCorte() {
     const csrf = document.getElementsByName("csrfmiddlewaretoken");
     const rev = document.getElementById('rev_consolidado').value;
-    if(rev === '0'){
-        swal({icon:'warning', text:'A revisão  tem número 0. Atualize antes de gerar.', buttons:{confirm:'Ok'}});
-        return;
-    }
-    const btn = event ? event.currentTarget : document.querySelector('button[onclick="GeneratePlanoDeCorte()"]');
+    
+    const btn = event ? event.currentTarget : document.querySelector('button[onclick="ConsolidarPlanoDeCorte()"]');
     const bar = document.getElementById('pc-bar-gerar');
     const label = document.getElementById('pc-bar-gerar-label');
     let localTimer = null;
@@ -299,7 +296,7 @@ function ConsolidarPlanoDeCorte(){
                             if(btn){ btn.disabled = false; btn.classList.remove('disabled'); }
                         }, 'download');
                     } else {
-                        if(label){ label.textContent = 'Sem task_id'; label.style.color = '#aa6b00'; }
+                        if(label){ label.textContent = 'Consolidado'; label.style.color = '#aa6b00'; }
                         if(btn){ btn.disabled = false; btn.classList.remove('disabled'); }
                     }
                          },
@@ -1275,6 +1272,281 @@ document.addEventListener('DOMContentLoaded', function() {
 
 
 });
+
+/* ================================================ ABA TESTE CLAUDE ================================================ */
+
+// Calculadora Avançada
+function calcularExpressao() {
+    const input = document.getElementById('calc-input').value;
+    const result = document.getElementById('calc-result');
+    
+    try {
+        // Substitui operadores especiais
+        let expr = input.replace(/\^/g, '**'); // Potência
+        expr = expr.replace(/√/g, 'Math.sqrt'); // Raiz quadrada
+        expr = expr.replace(/π/g, 'Math.PI'); // Pi
+        expr = expr.replace(/e/g, 'Math.E'); // Euler
+        
+        // Adiciona suporte para funções trigonométricas
+        expr = expr.replace(/sin\(/g, 'Math.sin(');
+        expr = expr.replace(/cos\(/g, 'Math.cos(');
+        expr = expr.replace(/tan\(/g, 'Math.tan(');
+        expr = expr.replace(/log\(/g, 'Math.log10(');
+        expr = expr.replace(/ln\(/g, 'Math.log(');
+        
+        const calculado = eval(expr);
+        result.innerHTML = `
+            <strong>Resultado:</strong> ${calculado}<br>
+            <small class="text-muted">Expressão: ${input}</small>
+        `;
+        result.style.color = '#155724';
+        result.style.backgroundColor = '#d4edda';
+    } catch (error) {
+        result.innerHTML = `
+            <strong>Erro:</strong> Expressão inválida<br>
+            <small class="text-muted">Digite uma expressão matemática válida (ex: 2+3*4, sin(45), √16)</small>
+        `;
+        result.style.color = '#721c24';
+        result.style.backgroundColor = '#f8d7da';
+    }
+}
+
+// Gerador de Dados
+function gerarDados() {
+    const type = document.getElementById('data-type').value;
+    const result = document.getElementById('data-result');
+    let dados = [];
+    
+    switch(type) {
+        case 'names':
+            const nomes = ['Ana Silva', 'Carlos Santos', 'Maria Oliveira', 'João Pereira', 'Fernanda Costa', 
+                          'Roberto Lima', 'Juliana Alves', 'Pedro Rodrigues', 'Camila Ferreira', 'Lucas Martins'];
+            dados = nomes.sort(() => 0.5 - Math.random()).slice(0, 5);
+            break;
+        case 'emails':
+            const dominios = ['gmail.com', 'outlook.com', 'empresa.com.br', 'hotmail.com'];
+            for(let i = 0; i < 5; i++) {
+                const usuario = `user${Math.floor(Math.random()*9999)}`;
+                const dominio = dominios[Math.floor(Math.random() * dominios.length)];
+                dados.push(`${usuario}@${dominio}`);
+            }
+            break;
+        case 'dates':
+            for(let i = 0; i < 5; i++) {
+                const start = new Date(2020, 0, 1);
+                const end = new Date();
+                const randomDate = new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime()));
+                dados.push(randomDate.toLocaleDateString('pt-BR'));
+            }
+            break;
+        case 'numbers':
+            for(let i = 0; i < 10; i++) {
+                dados.push(Math.floor(Math.random() * 10000));
+            }
+            break;
+    }
+    
+    result.innerHTML = dados.map(item => `<div class="mb-1">${item}</div>`).join('');
+}
+
+// Análise de Texto
+function analisarTexto() {
+    const text = document.getElementById('text-input').value;
+    const result = document.getElementById('text-analysis');
+    
+    if(!text.trim()) {
+        result.innerHTML = '<em>Digite um texto para análise...</em>';
+        return;
+    }
+    
+    const palavras = text.trim().split(/\s+/).length;
+    const caracteres = text.length;
+    const caracteresNoEspaco = text.replace(/\s/g, '').length;
+    const paragrafos = text.split('\n').filter(p => p.trim()).length;
+    const frases = text.split(/[.!?]+/).filter(f => f.trim()).length;
+    
+    // Palavras mais comuns
+    const palavrasLimpas = text.toLowerCase().replace(/[^\w\s]/g, '').split(/\s+/);
+    const frequencia = {};
+    palavrasLimpas.forEach(palavra => {
+        if(palavra.length > 2) { // Ignora palavras muito pequenas
+            frequencia[palavra] = (frequencia[palavra] || 0) + 1;
+        }
+    });
+    
+    const topPalavras = Object.entries(frequencia)
+        .sort(([,a], [,b]) => b - a)
+        .slice(0, 5)
+        .map(([palavra, freq]) => `${palavra}: ${freq}x`);
+    
+    result.innerHTML = `
+        <div class="row">
+            <div class="col-md-6">
+                <strong>Estatísticas:</strong><br>
+                • Palavras: ${palavras}<br>
+                • Caracteres: ${caracteres}<br>
+                • Sem espaços: ${caracteresNoEspaco}<br>
+                • Parágrafos: ${paragrafos}<br>
+                • Frases: ${frases}
+            </div>
+            <div class="col-md-6">
+                <strong>Palavras frequentes:</strong><br>
+                ${topPalavras.map(p => `• ${p}`).join('<br>')}
+            </div>
+        </div>
+    `;
+}
+
+// Automação DOM
+function animarElementos() {
+    const demo = document.querySelector('#automation-demo .demo-box');
+    if(!demo) return;
+    
+    // Sequência de animações
+    demo.style.transform = 'rotate(360deg) scale(1.5)';
+    demo.style.background = `hsl(${Math.random() * 360}, 70%, 50%)`;
+    
+    setTimeout(() => {
+        demo.style.transform = 'rotate(0deg) scale(1)';
+        demo.style.borderRadius = demo.style.borderRadius === '50%' ? '8px' : '50%';
+    }, 1000);
+}
+
+function alterarTema() {
+    const demo = document.getElementById('automation-demo');
+    const isDark = demo.classList.contains('dark-theme');
+    
+    if(isDark) {
+        demo.classList.remove('dark-theme');
+        demo.style.background = '#f8f9fa';
+        demo.style.color = '#333';
+    } else {
+        demo.classList.add('dark-theme');
+        demo.style.background = '#2d3436';
+        demo.style.color = '#fff';
+    }
+    
+    // Adiciona efeito visual
+    demo.style.transition = 'all 0.5s ease';
+}
+
+// Gerador de Código
+function gerarCodigo() {
+    const type = document.getElementById('code-type').value;
+    const result = document.getElementById('code-result');
+    let codigo = '';
+    
+    switch(type) {
+        case 'function':
+            codigo = `// Função JavaScript exemplo
+function processarDados(dados) {
+    return dados
+        .filter(item => item.ativo)
+        .map(item => ({
+            id: item.id,
+            nome: item.nome.toUpperCase(),
+            processado: new Date().toISOString()
+        }))
+        .sort((a, b) => a.nome.localeCompare(b.nome));
+}
+
+// Uso:
+const resultado = processarDados(meusDados);`;
+            break;
+        case 'class':
+            codigo = `# Classe Python exemplo
+class GerenciadorTarefas:
+    def __init__(self):
+        self.tarefas = []
+        self.contador = 0
+    
+    def adicionar_tarefa(self, descricao, prioridade='normal'):
+        self.contador += 1
+        tarefa = {
+            'id': self.contador,
+            'descricao': descricao,
+            'prioridade': prioridade,
+            'concluida': False,
+            'criada_em': datetime.now()
+        }
+        self.tarefas.append(tarefa)
+        return tarefa
+    
+    def listar_pendentes(self):
+        return [t for t in self.tarefas if not t['concluida']]`;
+            break;
+        case 'sql':
+            codigo = `-- Query SQL exemplo
+SELECT 
+    p.nome AS produto,
+    c.nome AS categoria,
+    SUM(v.quantidade) AS total_vendido,
+    AVG(v.preco_unitario) AS preco_medio,
+    COUNT(v.id) AS num_vendas
+FROM vendas v
+INNER JOIN produtos p ON v.produto_id = p.id
+INNER JOIN categorias c ON p.categoria_id = c.id
+WHERE v.data_venda >= DATE('now', '-30 days')
+GROUP BY p.id, c.id
+HAVING total_vendido > 10
+ORDER BY total_vendido DESC
+LIMIT 20;`;
+            break;
+        case 'css':
+            codigo = `.card-moderna {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 16px;
+    box-shadow: 
+        0 10px 25px rgba(0, 0, 0, 0.1),
+        0 4px 10px rgba(0, 0, 0, 0.1);
+    padding: 2rem;
+    color: white;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transform: translateY(0);
+}
+
+.card-moderna:hover {
+    transform: translateY(-8px);
+    box-shadow: 
+        0 20px 40px rgba(0, 0, 0, 0.15),
+        0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+.card-moderna::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: inherit;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 0.3s;
+}`;
+            break;
+    }
+    
+    result.textContent = codigo;
+}
+
+// Adiciona listeners para Enter nos inputs
+document.addEventListener('DOMContentLoaded', function() {
+    const calcInput = document.getElementById('calc-input');
+    if(calcInput) {
+        calcInput.addEventListener('keypress', function(e) {
+            if(e.key === 'Enter') calcularExpressao();
+        });
+    }
+    
+    const textInput = document.getElementById('text-input');
+    if(textInput) {
+        textInput.addEventListener('input', function() {
+            if(this.value.trim()) {
+                setTimeout(analisarTexto, 500); // Auto-análise com delay
+            }
+        });
+    }
+});
+
+/* ============================================================================================================== */
 
 
 
