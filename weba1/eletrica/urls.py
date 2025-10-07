@@ -272,6 +272,7 @@ urlpatterns = [
     path('a1pro/ListaMateriaisDocTipicos/FindCodsDeOaraTampas/', FindCodsDeOaraTampas.as_view(), name='FindCodsDeOaraTampas'),
     path('a1pro/ListaMateriaisDocTipicos/CopyMateriaisLltMat/', CopyMateriaisLltMat.as_view(), name='CopyMateriaisLltMat'),
     path('a1pro/PlanoDeCorteRender/', PlanoDeCorteRender.as_view(), name='PlanoDeCorteRender'),
+    path('a1pro/PlanoDeCorte/Filtrar/', PlanoDeCorteFilter.as_view(), name='PlanoDeCorteFilter'),
     path('a1pro/PlanoDeCorte/Render/DownloadPlanoDeCorte/<str:dir_file>', DownloadPlanoDeCorte.as_view(), name='DownloadPlanoDeCorte'),
     path('a1pro/PlanoDeCorte/Render/UpdatePlanoDeCorte/', UpdatePlanoDeCorte.as_view(), name='UpdatePlanoDeCorte'),
     path('a1pro/PlanoDeCorteConsolidarLivres/', PlanoDeCorteConsolidarLivres.as_view(), name='PlanoDeCorteConsolidarLivres'),
@@ -321,5 +322,6 @@ urlpatterns = [
     path('a1pro/PlanoDeCorteSearchSpecCoil/', PlanoDeCorteSearchSpecCoil.as_view(), name='PlanoDeCorteSearchSpecCoil'),
     path('a1pro/PlanoDeCorteA1/', PlanoDeCorteA1.as_view(), name="PlanoDeCorteA1"),
     path('a1pro/BornesConfig/', BornesConfig.as_view(), name='BornesConfig'),
+    path('a1pro/FiltroPlano/', FiltroPlano.as_view(), name='FiltroPlano')
 ]
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_URL)
