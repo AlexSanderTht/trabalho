@@ -364,11 +364,12 @@ STATICFILES_DIRS = (
 MEDIA_URL = '/media_/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
-CELERY_BROKER_URL = 'redis://localhost:6379'
+CELERY_BROKER_URL = 'redis://localhost:6379/0'
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_BACKEND = 'django-db'
 CELERY_TIMEZONE = timezone('America/Sao_Paulo')
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 
 task_exchange = Exchange('default', type='direct')
 task_exchange_dwg = Exchange('files_dwg', type='direct')
