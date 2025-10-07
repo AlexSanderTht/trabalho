@@ -996,12 +996,12 @@ def lst_pri(self, path, template, rev, eng=False, debug=False):
         if 'LISTA-PRIM-LINHAS' in file:
             df2 = input_lst_prim_linhas(file, tmp)
             if type(df2) == str:
-                return zip_path(tmp)
+                _raise_from_error_file(df2)
         elif 'LISTA-PRIM' in file:
             try:
                 df, new_code = input_lst_prim(file, tmp, eng=eng)
             except ValueError:
-                return zip_path(tmp)
+                raise Exception('Erro de formatação no arquivo LISTA-PRIM. Verifique o conteúdo e o cabeçalho.')
         c += 1
         if not debug:
             progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')
@@ -1179,6 +1179,17 @@ def create_txt_file(tmp, content_file, file_header, name_file):
     arq.write(content_file)
     arq.close()
     return dir_file
+ 
+def _raise_from_error_file(path_file):
+    """
+    Lê o conteúdo de um arquivo de erro gerado e lança Exception com a mensagem para o front.
+    """
+    try:
+        with open(path_file, mode='r', encoding='UTF-8', errors='ignore') as fh:
+            content = fh.read()
+    except Exception:
+        content = 'Falha ao ler arquivo de erro gerado.'
+    raise Exception(content)
 
 def input_lst_sec(file, tmp, df=DataFrame({})):
     """
@@ -1552,22 +1563,22 @@ def new_lst_sec(self, path, template, rev, eng=False, celery=False):
         if 'LISTA-SECUNDARIOS_ESPECIAIS' in file:
             df2 = input_lst_sec_esp(file, tmp=tmp, df=df2, eng=eng)
             if type(df2) == str:
-                return zip_path(tmp)
+                _raise_from_error_file(df2)
         elif 'LISTA-SECUNDARIOS' in file:
             # entra na funÃ¯Â¿Â½Ã¯Â¿Â½o que transforma os dados do arquivo txt em um dataframe organizado
             df2 = input_lst_sec(file, tmp, df=df2)
             if type(df2) == str:
-                return zip_path(tmp)
+                _raise_from_error_file(df2)
         elif '.txt' in file:
             # entra na funÃ¯Â¿Â½Ã¯Â¿Â½o que faz um dataframe dos materiais
             df = input_mat_sec(file, df=df, eng=eng, tmp=tmp)
             if type(df) == str:  # se o retorno for uma string Ã¯Â¿Â½ pq Ã¯Â¿Â½ o diretorio de um arquivo txt
-                return zip_path(tmp)  # retorna o arquivao zipado
+                _raise_from_error_file(df)  # lança erro com o conteúdo do arquivo
         if celery:
             progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')
     error_in_pecas = verify_pecas_quant_int(df, tmp)
     if type(error_in_pecas) == str:
-        return zip_path(tmp)
+        _raise_from_error_file(error_in_pecas)
     df1_2 = df.copy()
     sum_df = df.groupby(['CODA1'], as_index=False).sum()
     df.drop_duplicates(['CODA1'], inplace=True)
@@ -1804,7 +1815,7 @@ def lst_iso(self, in_file, template, rev, eng=False):
     tmp = create_path()
     progress_recorder = ProgressRecorder(self)
     progress_recorder.set_progress(0, 1, 'Carregando o arquivo de entrada')
-    df = input_lst_iso(in_file)#(ospath.join(in_file,listdir(in_file)[0]))
+    df = input_lst_iso(in_file)
     progress_recorder.set_progress(1, 1, 'Carregando o arquivo de entrada')
     pyxl_wb, pd_wb, title_list, rev_column = new_revision(template, rev, 'lst_iso')
     tam = len(title_list)
@@ -1878,6 +1889,10 @@ def lst_mont(self, path, template, rev, debug=False):
             if not debug:
                 progress.set_progress(4, 4, 'Preenchendo o arquivo')
             fill_excel_new_revision(df_compare, tmp)
+        else:
+            _raise_from_error_file(df_compare)
+    else:
+        _raise_from_error_file(df)
     return zip_path(tmp)
 
 
