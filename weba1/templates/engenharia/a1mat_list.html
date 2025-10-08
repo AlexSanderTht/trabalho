@@ -181,9 +181,14 @@
           try {
             progressBarElement.style.backgroundColor = '#dc4f63';
             var msg = (excMessage && typeof excMessage === 'string') ? excMessage : 'Ocorreu um erro inesperado.';
-            // Ajusta mensagem padrão antiga para o novo modal
-            $("#mensagemErroA1Mat").text(msg);
-            $('#modalErroA1Mat').modal('show');
+            // Usa swalAlert padronizado da base
+            if (typeof swalAlert === 'function') {
+              swalAlert('Atenção!', msg, 'error', false);
+            } else if (typeof swal === 'function') {
+              swal({ title: 'Atenção!', text: msg, icon: 'error', button: false });
+            } else {
+              alert(msg);
+            }
             progressBarMessageElement.innerHTML = 'Falha ao processar a tarefa.';
           } catch (e) {
             console.error(e);
