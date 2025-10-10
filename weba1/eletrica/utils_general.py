@@ -66,7 +66,7 @@ def search_major_review(tag_equip, os_id, area_id):
     """
     return TbRevListaCabos.objects.filter(tb_rev_lc_id_os=os_id,
                                           tb_rev_lc_id_area=area_id,
-                                          tb_rev_lc_destino=tag_equip
+                                          # tb_rev_lc_destino=tag_equip
                                           ).order_by('-tb_rev_lc_rev_consolidado').values_list('tb_rev_lc_rev_consolidado', flat=True).first()
 
 
