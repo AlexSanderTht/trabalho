@@ -163,23 +163,32 @@ def funcao_aux_inserir_dados_autocad_din(acad_obj, model_space, dados_blocos):
         dados_blocos → Dicionário contendo informações sobre os blocos e os seus atributos.
     """
    # Os sleeps podem ser necessário mudar a depender de qual CAD é instânciado.
-    sleep_off_set = 1.5
-    for obj in model_space:
-        sleep(0.2)
-        if (obj.EntityName == "AcDbBlockReference") and (obj.Name in list(dados_blocos.keys())) and obj.Name != 'BORNES':
-            sleep(sleep_off_set)
-            print(f'nome bloco {obj.Name}')
-            for attrib in obj.GetAttributes():
-                print(f'atrr: {attrib.TagString}')
-                if attrib.TagString in dados_blocos[obj.Name].keys():
-                    x = attrib.TagString
-                    print(f'atrr: {x}')
-                    sleep(sleep_off_set)
-                    attrib.TextString = dados_blocos[obj.Name][x]
-                    sleep(sleep_off_set)
-            docs = acad_obj.ActiveDocument
-            docs.SendCommand( f'_ATTSYNC N {obj.Name} \n')
-
+    try:
+        sleep_off_set = 1.5
+        for obj in model_space:
+            sleep(0.2)
+            if obj.EntityName == "AcDbBlockReference":
+                if obj.Name == "PAINEL":
+                    if "PAINEL_INVERSOR" in dados_blocos:
+                        dados_blocos['PAINEL'] = dados_blocos.pop("PAINEL_INVERSOR")
+            if (obj.EntityName == "AcDbBlockReference") and (obj.Name in list(dados_blocos.keys())) and obj.Name != 'BORNES':
+                sleep(sleep_off_set)
+                print(f'nome bloco {obj.Name}')
+                for attrib in obj.GetAttributes():
+                    print(f'atrr: {attrib.TagString}')
+                    if attrib.TagString in dados_blocos[obj.Name].keys():
+                        x = attrib.TagString
+                        print(f'atrr: {x}')
+                        sleep(sleep_off_set)
+                        if dados_blocos[obj.Name][x] is None:
+                            attrib.TextString = '-'
+                        else:
+                            attrib.TextString = dados_blocos[obj.Name][x]
+                        sleep(sleep_off_set)
+                docs = acad_obj.ActiveDocument
+                docs.SendCommand( f'_ATTSYNC N {obj.Name} \n')
+    except Exception as e:
+        print(e)
 def aux_cad_insere_blocos_acessorios_motores(os_str, acad_obj, dict_equip):
     """
     Função que insere blocos de acessórios no diagrama de interligação.

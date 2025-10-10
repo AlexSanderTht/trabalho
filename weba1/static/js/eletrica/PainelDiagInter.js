@@ -263,7 +263,7 @@ function IndicaSistemaFuncaoOs(id_pk, aba) {
         success: function (data_response) {
             debugger;
             if (aba === 'equip') {
-                document.getElementById('code_tipico').value =data_responsedata["sistema"];
+                document.getElementById('code_tipico').value =data_response["sistema"];
             }
             if (aba === 'borne') {
                 document.getElementById('sistema').value = data_response["sistema"];
