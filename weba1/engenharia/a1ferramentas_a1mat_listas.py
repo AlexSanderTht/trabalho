@@ -1411,11 +1411,16 @@ def output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, revision, change
         ind = get_ind(pd_sheet, 0, row["TAG"])  # indice do df do template antigo
         rev_value, old_values = discover_rev(pd_sheet, row['TAG'], rev_column, row, 11, revision=revision)
         if old_values:
-            if old_values[rev_column - 1] != '-':
-                if int(rev_value) == int(old_values[rev_column - 1]):  # se a revisÃ¯Â¿Â½o foi a mesma que a ultima verifica se mudou peso e elevaÃ¯Â¿Â½Ã¯Â¿Â½o
-                    for types in changes:
-                        if row['TAG'] in changes[types]:
-                            rev_value = rev_value + 1
+            last_old_rev = old_values.get(rev_column - 1, '-')
+            if (last_old_rev != '-') and (not isnull(last_old_rev)):
+                try:
+                    if int(rev_value) == int(last_old_rev):  # se a revisão foi a mesma que a última, verifica se mudou peso/elevação
+                        for types in changes:
+                            if row['TAG'] in changes[types]:
+                                rev_value = rev_value + 1
+                except (ValueError, TypeError):
+                    # Se não puder converter para int, ignora a comparação
+                    pass
         if 'SPECIAL' in row['TIPO']:
             rev_sup = status
         else:
@@ -1423,8 +1428,13 @@ def output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, revision, change
                 try:
                     if 3 in pd_sheet.columns and ind < len(pd_sheet):
                         rev_sup = int(pd_sheet.iloc[ind][3])
-                        if int(rev_value) != int(old_values[rev_column - 1]):
-                            rev_sup = rev_sup + 1
+                        last_old_rev = old_values.get(rev_column - 1, '-')
+                        if (last_old_rev != '-') and (not isnull(last_old_rev)):
+                            try:
+                                if int(rev_value) != int(last_old_rev):
+                                    rev_sup = rev_sup + 1
+                            except (ValueError, TypeError):
+                                pass
                     else:
                         rev_sup = row['REV']
                 except (ValueError, KeyError, IndexError):
@@ -1520,7 +1530,13 @@ def discover_rev(sheet_old, tag, column_rev_finish, line, column_rev_initial, re
                         rev = 1
                     for j in range(column_rev_initial - 1, column_rev_finish - 1):
                         old_values[j + 1] = row[j]
-                rev = old_values[column_rev_finish - 1] + rev
+                # Soma segura: converte a revisão anterior para inteiro quando possível
+                base_rev = old_values.get(column_rev_finish - 1, 0)
+                try:
+                    base_rev_num = int(base_rev)
+                except (ValueError, TypeError):
+                    base_rev_num = 0
+                rev = base_rev_num + rev
     except (KeyError, IndexError):
         # Se houver erro, inicializa com valores padrão
         for j in range(column_rev_initial - 1, column_rev_finish - 1):
