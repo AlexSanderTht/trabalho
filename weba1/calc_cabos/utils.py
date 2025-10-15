@@ -477,8 +477,7 @@ def calc_cabos_bt(rev_control=False, *args, **kwargs):
             espacamento_unipolar = None
             if uni_multi.tb_tcl_tipo == tipo_unipolar:
                 conformacao_unipolar = TbConformacaoCabosUnipolar.objects.get(pk=id_conformacao)
-                if conformacao_unipolar.tb_con_ca_uni_nome == espacamento_justaposto_horizontal or \
-                        conformacao_unipolar.tb_con_ca_uni_nome == espacamento_justaposto_vertical:
+                if conformacao_unipolar.tb_con_ca_uni_nome == espacamento_justaposto_horizontal or conformacao_unipolar.tb_con_ca_uni_nome == espacamento_justaposto_vertical:
                     espacamento_unipolar = TbEspacamentoCabos.objects.get(pk=id_unipolar_espacameno)
             conjunto_cabo_corrente = TbTipoCabosBtConjunto.objects.get(tb_tpc_conj_id_tpc=cabo).tb_tpc_conj_numero_conjunto
             if cabo.tb_tpc_bt_numero_condutores & bit_isolado:
@@ -563,23 +562,15 @@ def calc_cabos_bt(rev_control=False, *args, **kwargs):
                     delta_tensao_sem_partida = 0
                     delta_tensao_com_partida = 0
                     if sistema.tb_sis_lig_modo == corrente_bifasico or sistema.tb_sis_lig_modo == corrente_monofasico:
-                        delta_tensao_sem_partida = (2 * (
-                                i.tb_reca_resistencia * cos(radianos_fp) + i.tb_reca_reatancia * sin(
-                            radianos_fp)) * corrente_equipamento * comprimento / 1000) / num_condutor
+                        delta_tensao_sem_partida = (2 * (i.tb_reca_resistencia * cos(radianos_fp) + i.tb_reca_reatancia * sin(radianos_fp)) * corrente_equipamento * comprimento / 1000) / num_condutor
                         delta_tensao_com_partida = 0
                         if motor:
-                            delta_tensao_com_partida = (2 * (
-                                    i.tb_reca_resistencia * cos(radianos_fp_partida) + i.tb_reca_reatancia * sin(
-                                radianos_fp_partida)) * corrente_partida * comprimento / 1000) / num_condutor
+                            delta_tensao_com_partida = (2 * (i.tb_reca_resistencia * cos(radianos_fp_partida) + i.tb_reca_reatancia * sin(radianos_fp_partida)) * corrente_partida * comprimento / 1000) / num_condutor
                     if sistema.tb_sis_lig_modo == corrente_trifasico:
-                        delta_tensao_sem_partida = (sqrt(3) * (
-                                i.tb_reca_resistencia * cos(radianos_fp) + i.tb_reca_reatancia * sin(
-                            radianos_fp)) * corrente_equipamento * comprimento / 1000) / num_condutor
+                        delta_tensao_sem_partida = (sqrt(3) * (i.tb_reca_resistencia * cos(radianos_fp) + i.tb_reca_reatancia * sin(radianos_fp)) * corrente_equipamento * comprimento / 1000) / num_condutor
                         delta_tensao_com_partida = 0
                         if motor:
-                            delta_tensao_com_partida = (sqrt(3) * (
-                                    i.tb_reca_resistencia * cos(radianos_fp_partida) + i.tb_reca_reatancia * sin(
-                                radianos_fp_partida)) * corrente_partida * comprimento / 1000) / num_condutor
+                            delta_tensao_com_partida = (sqrt(3) * (i.tb_reca_resistencia * cos(radianos_fp_partida) + i.tb_reca_reatancia * sin(radianos_fp_partida)) * corrente_partida * comprimento / 1000) / num_condutor
 
                     percent_delta_tensao_sem_partida = (delta_tensao_sem_partida * 100.0) / tensao
                     percent_delta_tensao_com_partida = (delta_tensao_com_partida * 100.0) / tensao
@@ -591,26 +582,20 @@ def calc_cabos_bt(rev_control=False, *args, **kwargs):
                         criterio = criterio_queda_tensao_partida
                         continue
                     else:
-
                         secao_cabo_fase = i.tb_reca_id_sec_nc.tb_sec_nc_mm2
                         corrente = 0
                         for j in conducao_corrente:
-                            if (j.tb_cap_con_c_id_sec_nc.tb_sec_nc_mm2 - delta_float) < secao_cabo_fase < (
-                                    j.tb_cap_con_c_id_sec_nc.tb_sec_nc_mm2 + delta_float):
+                            if (j.tb_cap_con_c_id_sec_nc.tb_sec_nc_mm2 - delta_float) < secao_cabo_fase < (j.tb_cap_con_c_id_sec_nc.tb_sec_nc_mm2 + delta_float):
                                 corrente = j.tb_cap_con_c_corrente * fator_agrupamento * fator_temperatura
-                                secao_cabo_neutro = calcula_cabo_neutro(sistema.tb_sis_lig_tipo, secao_cabo_fase,
-                                                                        harmonicos,
-                                                                        conducao_corrente, corrente)
+                                secao_cabo_neutro = calcula_cabo_neutro(sistema.tb_sis_lig_tipo, secao_cabo_fase, harmonicos, conducao_corrente, corrente)
                                 secao_cabo_terra = calcula_cabo_terra(sistema.tb_sis_lig_tipo, secao_cabo_fase)
                                 if secao_cabo_neutro or secao_cabo_neutro == 0:
                                     resistencia_cabo_fase_calc = i
                                     if secao_cabo_neutro == 0:
                                         if material_condutor == material_cobre:
-                                            ikmin = (0.8 * tensao) / (
-                                                    1.5 * fator_ro_cobre * 2 * comprimento / secao_cabo_fase)
+                                            ikmin = (0.8 * tensao) / (1.5 * fator_ro_cobre * 2 * comprimento / secao_cabo_fase)
                                         else:
-                                            ikmin = (0.8 * tensao) / (
-                                                    1.5 * fator_ro_aluminio * 2 * comprimento / secao_cabo_fase)
+                                            ikmin = (0.8 * tensao) / (1.5 * fator_ro_aluminio * 2 * comprimento / secao_cabo_fase)
                                     else:
 
                                         resistencia_cabo_fase = TbResistenciasCabos.objects.filter(tb_reca_id_tpc_bt=cabo,
@@ -619,27 +604,20 @@ def calc_cabos_bt(rev_control=False, *args, **kwargs):
                                                                                                    tb_reca_id_con_ca_uni=conformacao_unipolar,
                                                                                                    tb_reca_id_espa_ca=espacamento_unipolar,
                                                                                                    tb_reca_tipo_condu=material_condutor,
-                                                                                                   tb_reca_id_sec_nc__tb_sec_nc_mm2__gt=(
-                                                                                                           secao_cabo_fase - delta_float),
-                                                                                                   tb_reca_id_sec_nc__tb_sec_nc_mm2__lt=(
-                                                                                                           secao_cabo_fase + delta_float)
-                                                                                                   )[first_elemet_queryset]
+                                                                                                   tb_reca_id_sec_nc__tb_sec_nc_mm2__gt=(secao_cabo_fase - delta_float),
+                                                                                                   tb_reca_id_sec_nc__tb_sec_nc_mm2__lt=(secao_cabo_fase + delta_float))[first_elemet_queryset]
+
                                         resistencia_cabo_neutro = TbResistenciasCabos.objects.filter(tb_reca_id_tpc_bt=cabo,
                                                                                                      tb_reca_tipo=tipo_cabo_resistencia,
                                                                                                      tb_reca_num_condu_carregados=condutor_carregados,
                                                                                                      tb_reca_id_con_ca_uni=conformacao_unipolar,
                                                                                                      tb_reca_id_espa_ca=espacamento_unipolar,
-                                                                                                     tb_reca_id_sec_nc__tb_sec_nc_mm2__gt=(
-                                                                                                             secao_cabo_fase - delta_float),
-                                                                                                     tb_reca_id_sec_nc__tb_sec_nc_mm2__lt=(
-                                                                                                             secao_cabo_fase + delta_float)
-                                                                                                     )[
-                                            first_elemet_queryset]
-                                        relacao_m = (
-                                                resistencia_cabo_neutro.tb_reca_resistencia / resistencia_cabo_fase.tb_reca_resistencia)
+                                                                                                     tb_reca_id_sec_nc__tb_sec_nc_mm2__gt=(secao_cabo_fase - delta_float),
+                                                                                                     tb_reca_id_sec_nc__tb_sec_nc_mm2__lt=(secao_cabo_fase + delta_float))[first_elemet_queryset]
+
+                                        relacao_m = (resistencia_cabo_neutro.tb_reca_resistencia / resistencia_cabo_fase.tb_reca_resistencia)
                                         if material_condutor == material_cobre:  # calculo sugerido pela target no comentário 6.3.4.3.C
-                                            ikmin = (0.8 * tensao) / (1.5 * fator_ro_cobre * (
-                                                    1 + relacao_m) * comprimento / secao_cabo_fase)
+                                            ikmin = (0.8 * tensao) / (1.5 * fator_ro_cobre * (1 + relacao_m) * comprimento / secao_cabo_fase)
                                         else:
                                             ikmin = (0.8 * tensao) / (1.5 * fator_ro_aluminio * (
                                                     1 + relacao_m) * comprimento / secao_cabo_fase)
