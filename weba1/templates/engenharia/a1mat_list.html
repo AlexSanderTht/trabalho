@@ -7,6 +7,9 @@
     box-shadow: 0 0 23px 3px rgba(255, 228, 171, 0.548);
     transition: 1s;
   }
+
+
+
 </style>
 {% endblock %}
 {% block help %}
@@ -39,7 +42,13 @@
     <!-- For demo purpose -->
     <div class="row mb-4">
       <div class="col-lg-8 mx-auto text-center">
-        <h1 class="display-4"><b>A1Mat List</b></h1>
+        <h1 class="display-4" 
+        style="
+          font-style: italic;
+          text-shadow: 3px 3px rgba(255, 153, 0, 0.356);
+        "
+        >
+        <b>A1Mat List</b></h1>
 
       </div>
     </div>
@@ -59,7 +68,7 @@
 
               <div class="col-12 p-0 mb-2 text-right">
                   <div class="dropdown">
-                  <button class="btn butof dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                  <button style="border-radius: 50px;" class="btn butof dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                     Templates
                   </button>
                   <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
@@ -79,18 +88,17 @@
 
               <form role="form" id="form" action="{% url 'a1mat_list' %}" method="POST" enctype="multipart/form-data">
                 {% csrf_token %}
-                <div class="form-group">
+                <div class="form-group" style="display: flex; flex-direction: column;">
 
-                    <button type="button"  id="bot-folder"  class=" btn butof hover" onclick="clicked('folder')"> Escolher</button>
+                    <button type="button"  id="bot-folder"  class=" btn butof hover" onclick="clicked('folder')" style="border-radius: 50px; width: 150px;"> Escolher</button>
                     <input type="file" id="folder" hidden="hidden"  onchange="selectedFolder(event, 'text-folder')" name="path" multiple />
                     <span id = "text-folder"  class= "label-style"> Selecione os materiais:</span>
-                    <br>
-                    <br>
+                    <hr/>
 
-                    <button type="button"  id="bot-file" class=" btn butof hover" onclick="clicked('file-mat')"> Escolher</button>
+                    <button type="button"  id="bot-file" class=" btn butof hover" onclick="clicked('file-mat')" style="border-radius: 50px; width: 150px;"> Escolher</button>
                     <input type="file" id="file-mat" hidden="hidden"  onchange="selectedFile(event, 'file-mat')" name="file" />
                     <span id = "text-file-mat"  class= "label-style"> Selecione o template/revisão (xlsx):</span>
-
+                    <hr/>
                 </div>
 
                 <div class="form-group">
@@ -100,9 +108,39 @@
                     <input type="radio" name="options" value="lst_mont"><span class = "label-style"> Lista de Montagem </span><br><br>
 
 
-                    <input type="checkbox" name="english" value="True"><span class = "select-text"> English </span><br>
+                    <style>
+                        .checkbox-green-selected {
+                            background-color: #ffb350 !important;
+                            border-color: #ffa43d !important;
+                            display: flex;
+                        }
+                    </style>
+                    <div id="english-checkbox-container"
+                         style="font-weight: bold; padding: 7px; width: 90px; border-radius: 10px; border: 1px solid rgb(255, 184, 113); display: flex; justify-content: center; transition: background 0.2s; cursor: pointer;"
+                         onclick="
+                            var box = document.getElementById('checkbox-english');
+                            var cont = document.getElementById('english-checkbox-container');
+                            box.checked = !box.checked;
+                            if (box.checked) {
+                                cont.classList.add('checkbox-green-selected');
+                            } else {
+                                cont.classList.remove('checkbox-green-selected');
+                            }
+                         ">
+                        <input
+                            class="inputcheck"
+                            type="checkbox"
+                            name="english"
+                            value="True"
+                            id="checkbox-english"
+                            style="display: none;"
+                        />
+                        <span class="select-text"> English </span>
+                    </div>
+                    <br>
                     <label for="rev_value">Selecione o número da revisão:</label>
-                    <select id="rev_value" name="revision">
+                    <select id="rev_value" name="revision" style="background-color: white; color: black;
+                    padding: 3px; border: 1px solid rgb(255, 170, 0); border-radius: 5px;">
                         <option value=0>0</option>
                         <option value=1>1</option>
                         <option value=2>2</option>

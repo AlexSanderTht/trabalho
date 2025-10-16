@@ -52,13 +52,81 @@ class DownLoad(View):
     @verify_user()
     def get(self, request):
         task_id = request.session.get('task_id')
-        #Ao final do progresso fornece o arquivo para download.
-        file = ospath.normpath(TaskResult.objects.get(task_id=task_id).result).replace('"', '')
-        del request.session['task_id']
-        if ospath.isfile(file):
-            report = open(file, 'rb')
-            return FileResponse(report, content_type='application/zip')
-        return HttpResponse('Sem arquivos para download.')
+        try:
+            task_result = TaskResult.objects.get(task_id=task_id)
+            
+            # Verificar se a tarefa foi bem-sucedida
+            if task_result.status != 'SUCCESS':
+                # Extrai mensagem de erro, tentando decodificar JSON de exceptions do Celery
+                raw_result = task_result.result
+                error_message = 'Tarefa falhou sem mensagem de erro específica.'
+                try:
+                    parsed = None
+                    if isinstance(raw_result, str):
+                        try:
+                            parsed = json.loads(raw_result)
+                        except Exception:
+                            # Tenta remover aspas externas e tentar novamente
+                            parsed = json.loads(raw_result.strip('"'))
+                    elif isinstance(raw_result, (dict, list)):
+                        parsed = raw_result
+                    if isinstance(parsed, dict) and 'exc_message' in parsed:
+                        msg = parsed['exc_message']
+                        if isinstance(msg, list):
+                            error_message = '\n'.join(str(m) for m in msg)
+                        else:
+                            error_message = str(msg)
+                    elif parsed is not None:
+                        error_message = str(parsed)
+                    else:
+                        error_message = str(raw_result)
+                except Exception:
+                    error_message = str(raw_result) if raw_result else error_message
+                
+                # Tratamento específico para erros do A1MatList
+                if 'A1MatList' in str(task_result.task_name) or 'lst_pri' in str(task_result.task_name) or 'lst_sec' in str(task_result.task_name) or 'lst_iso' in str(task_result.task_name) or 'lst_mont' in str(task_result.task_name):
+                    # Verificar se é erro de cabeçalho
+                    if ('HEADER ERRADO' in error_message or 'header_errado' in error_message \
+                        or 'CABEALHO' in error_message or 'CABEÇALHO' in error_message):
+                        return HttpResponse(f'<div style="padding: 20px; font-family: Arial, sans-serif; background-color: #f8d7da; border: 1px solid #f5c6cb; border-radius: 5px; color: #721c24;"><h3>❌ Erro no Cabeçalho do Arquivo</h3><p><strong>Problema:</strong> O cabeçalho do seu arquivo não está no formato correto.</p><pre style="white-space: pre-wrap; background:#fff; border:1px solid #f5c6cb; padding:10px; border-radius:4px;">{error_message}</pre><p><strong>Solução:</strong> Verifique se o cabeçalho do arquivo está exatamente como no template fornecido.</p></div>', content_type='text/html; charset=utf-8')
+                    
+                    # Verificar se é erro de códigos não cadastrados
+                    elif 'codigos_nao_cadastrados' in error_message or 'CÓDIGOS NÃO CADASTRADOS' in error_message:
+                        return HttpResponse(f'<div style="padding: 20px; font-family: Arial, sans-serif; background-color: #f8d7da; border: 1px solid #f5c6cb; border-radius: 5px; color: #721c24;"><h3>❌ Códigos Não Cadastrados</h3><p><strong>Problema:</strong> Alguns códigos de materiais não estão cadastrados no banco de dados.</p><pre style="white-space: pre-wrap; background:#fff; border:1px solid #f5c6cb; padding:10px; border-radius:4px;">{error_message}</pre><p><strong>Solução:</strong> Cadastre os códigos faltantes ou use códigos já existentes no sistema.</p></div>', content_type='text/html; charset=utf-8')
+                    
+                    # Verificar se é erro de arredondamento
+                    elif 'error_rounding' in error_message or 'ERROS DE ARREDONDAMENTO' in error_message:
+                        return HttpResponse(f'<div style="padding: 20px; font-family: Arial, sans-serif; background-color: #f8d7da; border: 1px solid #f5c6cb; border-radius: 5px; color: #721c24;"><h3>❌ Erro de Arredondamento</h3><p><strong>Problema:</strong> Valores numéricos com problemas de arredondamento foram encontrados.</p><pre style="white-space: pre-wrap; background:#fff; border:1px solid #f5c6cb; padding:10px; border-radius:4px;">{error_message}</pre><p><strong>Solução:</strong> Verifique os valores numéricos no arquivo, especialmente na coluna H (altura).</p></div>', content_type='text/html; charset=utf-8')
+                    
+                    # Verificar se é erro de peças com quantidade não inteira
+                    elif 'pecas_com_erro' in error_message or 'QUANTIDADES NÃO É INTEIRA' in error_message:
+                        return HttpResponse(f'<div style="padding: 20px; font-family: Arial, sans-serif; background-color: #f8d7da; border: 1px solid #f5c6cb; border-radius: 5px; color: #721c24;"><h3>❌ Erro de Quantidade de Peças</h3><p><strong>Problema:</strong> Materiais com unidade "PEÇA" devem ter quantidade inteira.</p><pre style="white-space: pre-wrap; background:#fff; border:1px solid #f5c6cb; padding:10px; border-radius:4px;">{error_message}</pre><p><strong>Solução:</strong> Verifique as quantidades dos materiais com unidade "P" e corrija para números inteiros.</p></div>', content_type='text/html; charset=utf-8')
+                    
+                    # Verificar se é erro de formatação
+                    elif 'Erro de formatação' in error_message or 'Não pode ser lido' in error_message:
+                        return HttpResponse(f'<div style="padding: 20px; font-family: Arial, sans-serif; background-color: #f8d7da; border: 1px solid #f5c6cb; border-radius: 5px; color: #721c24;"><h3>❌ Erro de Formatação do Arquivo</h3><p><strong>Problema:</strong> O arquivo não pôde ser lido ou processado corretamente.</p><pre style="white-space: pre-wrap; background:#fff; border:1px solid #f5c6cb; padding:10px; border-radius:4px;">{error_message}</pre><p><strong>Solução:</strong> Verifique se o arquivo está no formato correto (.txt ou .xlsx) e se não está corrompido.</p></div>', content_type='text/html; charset=utf-8')
+                    
+                    # Erro genérico do A1MatList
+                    else:
+                        return HttpResponse(f'<div style="padding: 20px; font-family: Arial, sans-serif; background-color: #f8d7da; border: 1px solid #f5c6cb; border-radius: 5px; color: #721c24;"><h3>❌ Erro na Geração da Lista de Materiais</h3><p><strong>Problema:</strong> Ocorreu um erro durante o processamento dos dados.</p><pre style="white-space: pre-wrap; background:#fff; border:1px solid #f5c6cb; padding:10px; border-radius:4px;">{error_message}</pre><p><strong>Solução:</strong> Verifique os dados enviados e tente novamente. Se o problema persistir, entre em contato com o suporte técnico.</p></div>', content_type='text/html; charset=utf-8')
+                
+                # Erro genérico para outras tarefas
+                else:
+                    return HttpResponse(f'<div style="padding: 20px; font-family: Arial, sans-serif; background-color: #f8d7da; border: 1px solid #f5c6cb; border-radius: 5px; color: #721c24;"><h3>❌ Erro na Geração do Arquivo</h3><p><strong>Motivo:</strong></p><pre style="white-space: pre-wrap; background:#fff; border:1px solid #f5c6cb; padding:10px; border-radius:4px;">{error_message}</pre><p>Por favor, verifique os dados enviados e tente novamente.</p></div>', content_type='text/html; charset=utf-8')
+            
+            file = ospath.normpath(task_result.result).replace('"', '')
+            del request.session['task_id']
+            
+            if ospath.isfile(file):
+                report = open(file, 'rb')
+                return FileResponse(report, content_type='application/zip')
+            else:
+                return HttpResponse('<div style="padding: 20px; font-family: Arial, sans-serif; background-color: #f8d7da; border: 1px solid #f5c6cb; border-radius: 5px; color: #721c24;"><h3>Arquivo Não Encontrado</h3><p>O arquivo foi processado mas não foi encontrado no sistema.</p><p>Por favor, tente novamente ou entre em contato com o suporte técnico.</p></div>', content_type='text/html; charset=utf-8')
+                
+        except TaskResult.DoesNotExist:
+            return HttpResponse('<div style="padding: 20px; font-family: Arial, sans-serif; background-color: #f8d7da; border: 1px solid #f5c6cb; border-radius: 5px; color: #721c24;"><h3>Tarefa Não Encontrada</h3><p>A tarefa solicitada não foi encontrada no sistema.</p><p>Por favor, tente novamente.</p></div>', content_type='text/html; charset=utf-8')
+        except Exception as e:
+            return HttpResponse(f'<div style="padding: 20px; font-family: Arial, sans-serif; background-color: #f8d7da; border: 1px solid #f5c6cb; border-radius: 5px; color: #721c24;"><h3>Erro Inesperado</h3><p><strong>Motivo:</strong> {str(e)}</p><p>Por favor, entre em contato com o suporte técnico.</p></div>', content_type='text/html; charset=utf-8')
 
 
 class Home(View):
