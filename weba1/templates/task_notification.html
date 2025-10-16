@@ -122,12 +122,12 @@
         </a><!---------------- Fim Botão navbar de histórico de tasks ---------------->
 
         <!---------------- Animação de Loading ---------------->
-        <div id="loader_task_ctrl_user" class="loader_task_notify position-absolute my-auto" style="right: 5%; top: 35%;"></div>
+        <div id="loader_task_ctrl_user" class="loader_task_notify position-absolute my-auto" style="right: 5%; top: 35%; display: none;"></div>
 
         <small id="last_time_update" title="Clique para buscar as tasks!" class="position-absolute my-auto text-white" style="right: 10%; top: 25%; opacity: 0.8"></small>
 
         <!---------------- Animação de notificação ---------------->
-        <div id="notification_task_ctrl_user" class="lds-ripple position-absolute" style="left: -1%; top: -50%;">
+        <div id="notification_task_ctrl_user" class="lds-ripple position-absolute" style="left: -1%; top: -50%; display: none;">
             <div></div>
             <div></div>
         </div><!---------------- Fim Animação de notificação ---------------->
@@ -260,6 +260,20 @@
                     updateTaskProgress(task.id, progress, task.status);
                 });
                 document.getElementById('tasks_number').innerHTML =  `Fila de Task: n° ${taskResultData.qtd_tasks}`
+                
+                // Controla a exibição das animações baseado na quantidade de tasks
+                const loaderElement = document.getElementById('loader_task_ctrl_user');
+                const notificationElement = document.getElementById('notification_task_ctrl_user');
+                
+                if (taskResultData.qtd_tasks > 0) {
+                    // Mostra animações quando há tasks
+                    loaderElement.style.display = 'block';
+                    notificationElement.style.display = 'inline-block';
+                } else {
+                    // Esconde animações quando não há tasks
+                    loaderElement.style.display = 'none';
+                    notificationElement.style.display = 'none';
+                }
 
                 // Update your UI with taskResultData
             } else {

@@ -103,7 +103,7 @@ class DownLoad(View):
                         return HttpResponse(f'<div style="padding: 20px; font-family: Arial, sans-serif; background-color: #f8d7da; border: 1px solid #f5c6cb; border-radius: 5px; color: #721c24;"><h3>❌ Erro de Quantidade de Peças</h3><p><strong>Problema:</strong> Materiais com unidade "PEÇA" devem ter quantidade inteira.</p><pre style="white-space: pre-wrap; background:#fff; border:1px solid #f5c6cb; padding:10px; border-radius:4px;">{error_message}</pre><p><strong>Solução:</strong> Verifique as quantidades dos materiais com unidade "P" e corrija para números inteiros.</p></div>', content_type='text/html; charset=utf-8')
                     
                     # Verificar se é erro de formatação
-                    elif 'Erro de formatação' in error_message or 'não pode ser lido' in error_message:
+                    elif 'Erro de formatação' in error_message or 'Não pode ser lido' in error_message:
                         return HttpResponse(f'<div style="padding: 20px; font-family: Arial, sans-serif; background-color: #f8d7da; border: 1px solid #f5c6cb; border-radius: 5px; color: #721c24;"><h3>❌ Erro de Formatação do Arquivo</h3><p><strong>Problema:</strong> O arquivo não pôde ser lido ou processado corretamente.</p><pre style="white-space: pre-wrap; background:#fff; border:1px solid #f5c6cb; padding:10px; border-radius:4px;">{error_message}</pre><p><strong>Solução:</strong> Verifique se o arquivo está no formato correto (.txt ou .xlsx) e se não está corrompido.</p></div>', content_type='text/html; charset=utf-8')
                     
                     # Erro genérico do A1MatList
