@@ -1,8 +1,15 @@
 <style>
     .botof{
         width: 28vw ;
-        background-color:#12192C ;
+        background-color:#304d9d ;
         color:#FFFFFF;
+        border-radius: 50px;
+    }
+    .botof:hover{
+        width: 28vw ;
+        background-color:#182a5b ;
+        color:#FFFFFF;
+        border-radius: 50px;
     }
 
     .progress-bar{
@@ -24,14 +31,24 @@
         
         text-align: center;
     }
+
+    .avis {
+        border-bottom: 1px solid grey;
+        padding: 10px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+    }
 </style>
 
 <!-- barra -->
 <div class='progress-wrapper' >
-  <button type="button" onclick="document.getElementById('agua-modal-task').style.display='block'"
-           class="btn botof w-100"> Iniciar </button>
+  <button style="bottom: 15px; position: relative;" 
+    type="button" onclick="document.getElementById('agua-modal-task').style.display='block'"
+    class="btn botof w-100" style="font-weight: bold;"> INICIAR 🤖</button>
   <div id='progress-bar' class='progress-bar'>&nbsp;</div>
-  <div id="progress-bar-message">Esperando a inicialização de uma tarefa...</div>
+  <div id="progress-bar-message" class="avis">Esperando a inicialização de uma tarefa...</div>
 </div>
 <!-- barra -->
 <!-- modal -->
