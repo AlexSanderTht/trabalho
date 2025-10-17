@@ -24,18 +24,18 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # See https://docs.djangoproject.com/en/3.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ['A1_SECRET_KEY']
+SECRET_KEY = os.environ.get('A1_SECRET_KEY', 'django-insecure-fallback-key-change-in-production')
 ti_email = 'ti@a1.com.br'
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 # flag para ser alterada quando o banco for para a produção
-DEVEL = os.environ['A1_HUB_ENV']
-EMAIL_DEBUG = os.environ['A1_HUB_DEBUG_EMAIL']
-BLOCK_ROBODOC = True if 'S' in str(os.environ['A1_HUB_BLOCK_ROBODOC']).upper() else False
-ROBODOC_MAX_REQUEST = int(os.environ['A1_HUB_ROBODOC_MAX_REQUEST'])
+DEVEL = os.environ.get('A1_HUB_ENV', 'dev')
+EMAIL_DEBUG = os.environ.get('A1_HUB_DEBUG_EMAIL', 'False')
+BLOCK_ROBODOC = True if 'S' in str(os.environ.get('A1_HUB_BLOCK_ROBODOC', 'N')).upper() else False
+ROBODOC_MAX_REQUEST = int(os.environ.get('A1_HUB_ROBODOC_MAX_REQUEST', '100'))
 
-HOST = 'localhost'
-if os.environ['A1_HUB_HOST'] != HOST:
+HOST = os.environ.get('A1_HUB_HOST', None) or 'localhost'
+if DEVEL == 'dev' and HOST == 'localhost':
     HOST = PassDevelA1Hub.host
 
 if DEVEL == 'dev':
@@ -66,10 +66,15 @@ else:
     password_glpi = PassMasterGLPI.password
     user_glpi = PassMasterGLPI.user
 
+# Opcional: em desenvolvimento, permitir conexao sem senha (para MySQL local sem password)
+if DEVEL == 'dev' and str(os.environ.get('A1_HUB_DB_NO_PASSWORD', 'N')).upper() in ('1', 'Y', 'S', 'YES', 'SIM'):
+    password_hub = ''
+    password_intra = ''
+
 ALLOWED_HOSTS = ['a1fer-devel.a1.ind.br', '10.9.8.71', '10.9.8.91', 'localhost', '127.0.0.1', 'ferramentas.a1.ind.br',
                  'a1fer-devel.a1.com.br', 'ferramentas.a1.com.br', 'a1fer-devel-2.a1.ind.br',
                  'a1fer-devel-2.ad.a1.ind.br',
-                 '10.9.8.74']
+                 '10.9.8.74', '192.168.11.189']
 
 #  CORS_ORIGIN_ALLOW_ALL = False
 CORS_ORIGIN_WHITELIST = tuple([f'http://{item}:8000' if not ('fer' in item) else f'http://{item}:8443' for item in
@@ -343,6 +348,9 @@ USE_L10N = True
 
 USE_TZ = True
 
+# Evita avisos de chave primária auto-criada (Django 3.2+)
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/3.0/howto/static-files/
 
@@ -356,11 +364,12 @@ STATICFILES_DIRS = (
 MEDIA_URL = '/media_/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
-CELERY_BROKER_URL = 'redis://localhost:6379'
+CELERY_BROKER_URL = 'redis://localhost:6379/0'
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_BACKEND = 'django-db'
 CELERY_TIMEZONE = timezone('America/Sao_Paulo')
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 
 task_exchange = Exchange('default', type='direct')
 task_exchange_dwg = Exchange('files_dwg', type='direct')

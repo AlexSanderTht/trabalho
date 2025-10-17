@@ -396,7 +396,7 @@ from a1hub.utils import save_task_user_id
 from openpyxl.utils.dataframe import dataframe_to_rows
 from openpyxl.worksheet.datavalidation import DataValidation
 from django.forms.models import model_to_dict
-from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisao_do_plano, consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte, gerar_plano_cortes, func_consolida_livres, gerar_plano_de_corte_to_excel, func_create_df_pc, func_context_tela_pc, func_search_info_for_id_coil,func_filtro_de_cria,saida_filtro
+from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisao_do_plano, consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte, gerar_plano_cortes, func_consolida_livres, gerar_plano_de_corte_to_excel, func_create_df_pc, func_context_tela_pc, func_search_info_for_id_coil,func_filtro_de_cria,saida_filtro, search_id_area_os, func_diff_corte
 from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessorios, gera_caderno_tipicos, funcao_salva_materiais, cadastrar_tipicos_suportes, funcao_gera_dwg_materiais_planta, busca_comprimento
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev, export_rotas_padrao_a1pro, export_rotas_padrao_e3d
@@ -474,7 +474,8 @@ class RegisterOs(View):
     """
 
     def post(self, request):
-        if request.is_ajax() and request.POST:
+        is_ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest'
+        if is_ajax and request.POST:
             # registra os formularios no banco
             data_register = {'num': request.POST.get('num'),  # pega os dados vindos do front end
                              'sep': request.POST.get('sep'),
@@ -1235,7 +1236,8 @@ class SetupAcessorios(View):
         return JsonResponse(data_response)
 
     def post(self, request):
-        if request.is_ajax():
+        is_ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest'
+        if is_ajax:
             if 'OptionSelecionado' in request.POST:
                 option_select = json.loads(request.POST.get('OptionSelecionado'))
                 ObjAcessOs = TbAcessoriosOs.objects.get(pk=option_select)
@@ -1260,7 +1262,8 @@ class SetupSinais(View):
     """
 
     def post(self, request):
-        if request.is_ajax():
+        is_ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest'
+        if is_ajax:
             if 'SinalSelecionado' in request.POST:
                 option_select = json.loads(request.POST.get('SinalSelecionado'))
                 Sinal = TbSinaisOs.objects.get(pk=option_select)
@@ -1283,7 +1286,8 @@ class AtualizaAcessorio(View):
     """
 
     def post(self, request):
-        if request.is_ajax():
+        is_ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest'
+        if is_ajax:
             if 'UpdateAcessorio' in request.POST:
                 option_select = json.loads(request.POST.get('UpdateAcessorio'))
                 acessorio = int(option_select['IDAcessorio'])
@@ -1320,7 +1324,8 @@ class AtualizaSinal(View):
     """
 
     def post(self, request):
-        if request.is_ajax():
+        is_ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest'
+        if is_ajax:
             if 'UpdateSinais' in request.POST:
                 option_select = json.loads(request.POST.get('UpdateSinais'))
                 sinal = int(option_select['IDSinal'])
@@ -2358,8 +2363,8 @@ class TrataDocumento(View):
             if ".xlsx" not in file_xlsx_next:
                 file_xlsx_next += f'\\{name_rev_next}'
 
-            task = rev_tipicos.delay(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']))
-            #task = rev_tipicos(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']), debug=True)
+            #task = rev_tipicos.delay(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']))
+            task = rev_tipicos(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']), debug=True)
             save_task_user_id(task)
         else:
             file_xlsx = upload(request.FILES.getlist('filesXLSX'))
@@ -2551,8 +2556,8 @@ class ExportLc(View):
         os = request.COOKIES['OS']
         area = request.COOKIES['Area']
         cols_selected = loads(request.GET.get('cols_selected'))
-        # task = export_lista_cabos_rev.delay(os, area, cols_selected)
-        task = export_lista_cabos_rev(os, area, cols_selected, debug=True)
+        task = export_lista_cabos_rev.delay(os, area, cols_selected)
+        # task = export_lista_cabos_rev(os, area, cols_selected, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -4951,12 +4956,18 @@ class PlanoDeCorteToExcel(View):
         area_str = request.COOKIES['Area']
         os_str = request.COOKIES['OS']
         current_rev = search_current_rev_pc(os_str, area_str)
-        #task = gerar_plano_de_corte_to_excel.delay(os_str, area_str, current_rev, path_to_save)
-        # task = gerar_plano_de_corte_to_excel(os_str, area_str, current_rev, path_to_save, debug=True)
+        # Aceita tanto data-valor ('1'/'2') quanto rótulos ('LIVRE'/'CONSOLIDADO')
+        canal_raw = request.POST.get('canal', '1')
+        if str(canal_raw).strip().upper() in ('2', 'CONSOLIDADO'):
+            canal = 'CONSOLIDADO'
+        else:
+            canal = 'LIVRE'
+        #task = gerar_plano_de_corte_to_excel.delay(os_str, area_str, current_rev, path_to_save,info_record)
+        #task = gerar_plano_de_corte_to_excel(os_str, area_str, current_rev, path_to_save, debug=True)
         #save_task_user_id(task)
-        print("chegou aqui")
-        excel = gerar_plano_de_corte_to_excel(os_str, area_str, current_rev, path_to_save, None, debug=True)
-        print(excel)
+        #print("chegou aqui")
+        excel = gerar_plano_de_corte_to_excel(os_str, area_str, current_rev, path_to_save, None, debug=True, canal=canal)
+        #print(excel)
         file = open(os.path.normpath(excel), 'rb')
         response = HttpResponse(file.read(), content_type="application/zip")
         response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(path_to_save)
@@ -4971,9 +4982,8 @@ class PlanoDeCorteRender(View):
         os_str = request.COOKIES['OS']
         template_name =  'eletrica/PlanoDeCorte.html'
         rev_const = search_current_rev_pc(os_str, area_str)
-        context,context1 = func_context_tela_pc(os_str, area_str)
+        context,context1,context2 = func_context_tela_pc(os_str, area_str)
         rev_const = search_current_rev_pc(os_str, area_str)
-        lista_de_cria = func_filtro_de_cria(os_str, area_str)
         filtro1 = saida_filtro(os_str, area_str)
         if not rev_const is None:
             rev_const = rev_const + 1
@@ -4982,7 +4992,7 @@ class PlanoDeCorteRender(View):
         list_plano_de_corte = []
         return render(request, template_name, context={'list_coils_livres': context,
                                                        'list_coils_consolidado': context1,
-                                                       'lista_chave_filtro' : lista_de_cria,
+                                                       'lista_chave_filtro' : context2,
                                                        'PlanoDeCorte': list_plano_de_corte,
                                                        'filtro' : filtro1,
                                                        'RevPlanoDeCorte': [],
@@ -4991,7 +5001,7 @@ class PlanoDeCorteRender(View):
                                                        'ListaDeTags': [],
                                                        'LenghtItens': len([]),
                                                        'LenghtItensLixeira': len([]),
-                                                       'BobinasGerais': [],
+                                                       'BobinasGerais':[],
                                                        'rev_consolidado' : rev_const})
         # return render(request, template_name, context)
     def post(self, request):
@@ -5003,6 +5013,124 @@ class PlanoDeCorteRender(View):
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id, 'status': True, 'mensage': 'OK'})
 
+
+
+class PlanoDeCorteFilter(View):
+    """
+    aqui vamos filtrar as bobinas
+        """
+    @verify_user(tool='A1Pro')
+    def post(self, request):
+        try:
+            import json
+            data = json.loads(request.body)
+            
+            tipo_filtro = data.get('tipo_filtro')
+            valor_filtro = data.get('valor_filtro')
+            area_str = data.get('area')
+            os_str = data.get('os')
+            valor_div = data.get('teste')
+            print(valor_div)
+            print("testando")
+           
+            if valor_div == '1':
+                cond = 'LIVRE'
+                pass
+            elif valor_div == '2':
+                cond = 'CONSOLIDADO'
+                pass
+            else:
+                # lógica para outros valores
+                pass
+
+            print(cond)
+            #bobinas
+            os_id, area_id = search_id_area_os(os_str, area_str)
+            
+            #Banco das bobinas livres
+            bobinas_query = TbPlanoDeCorteArea.objects.filter(
+                tb_plano_corte_id_area=area_id, 
+                tb_plano_corte_status=cond
+            )
+            
+            
+            #Filtro para aplicar 
+            if tipo_filtro == 'isolacao':
+                bobinas_query = bobinas_query.filter(
+                    tb_plano_corte_id_class_isol__tb_list_ci_id=valor_filtro
+                )
+            elif tipo_filtro == 'formacao':
+                # Frontend agora envia o texto da formação (ex.: '1x1').
+                # Mantemos compatibilidade: se vier um número, tratamos como PK;
+                # caso contrário, filtramos pelo campo de formação (tb_plano_corte_formacao).
+                valor = str(valor_filtro).strip()
+                if valor.isdigit():
+                    bobinas_query = bobinas_query.filter(pk=valor)
+                else:
+                    bobinas_query = bobinas_query.filter(tb_plano_corte_formacao__iexact=valor)
+            elif tipo_filtro == 'secao':
+                bobinas_query = bobinas_query.filter(
+                    tb_plano_corte_id_sec__tb_sec_nc_id=valor_filtro
+                )
+            elif tipo_filtro == 'origem':
+                #filtro de formação
+                pass
+            elif tipo_filtro == 'comprimento':
+                #filtro de comprimento
+                pass
+            elif tipo_filtro == 'descricao':
+                # Filtrar bobinas que possuem cabos com a descrição especificada
+                bobinas_com_descricao = []
+                for bobina in bobinas_query:
+                    # Se valor_filtro é um ID, buscar pela PK
+                    if str(valor_filtro).isdigit():
+                        cabos_desc = TbPlanoDeCorteCabos.objects.filter(
+                            tb_plano_corte_cabos_id_bobina=bobina.pk,
+                            tb_plano_corte_cabos_id=valor_filtro
+                        )
+                        if cabos_desc.exists():
+                            bobinas_com_descricao.append(bobina.pk)
+                    else:
+                        # Se valor_filtro é texto, buscar na descrição
+                        cabos_desc = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=bobina.pk)
+                        for cabo_desc in cabos_desc:
+                            if (cabo_desc.tb_plano_corte_cabos_desc and 
+                                valor_filtro and 
+                                str(valor_filtro).lower().strip() in cabo_desc.tb_plano_corte_cabos_desc.lower()):
+                                bobinas_com_descricao.append(bobina.pk)
+                                break
+                bobinas_query = bobinas_query.filter(pk__in=bobinas_com_descricao)
+            
+            #dados filtrados 
+            bobinas_filtradas = []
+            for bobina in bobinas_query:
+                # Buscar descrições dos cabos da bobina
+                cabos_desc = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=bobina.pk)
+                descricoes = [cabo_desc.tb_plano_corte_cabos_desc for cabo_desc in cabos_desc if cabo_desc.tb_plano_corte_cabos_desc]
+                
+                bobinas_filtradas.append({
+                    'id': bobina.pk,
+                    'codigo': bobina.tb_plano_corte_bobina_name,
+                    
+                    'comprimento': func_diff_corte(bobina),
+                    'descricoes': descricoes  # Incluir as descrições dos cabos
+                })
+            
+            return JsonResponse({
+                'success': True,
+                'bobinas_filtradas': bobinas_filtradas,
+                'total': len(bobinas_filtradas),
+                'filtro_aplicado': {
+                    'tipo': tipo_filtro,
+                    'valor': valor_filtro
+                }
+            })
+            
+        except Exception as e:
+            return JsonResponse({
+                'success': False,
+                'error': str(e)
+            }, status=500)
 
 class DownloadPlanoDeCorte(View):
     def get(self, request, dir_file):
@@ -5712,8 +5840,8 @@ class GeraCadernoDiagInter(View):
             area = request.COOKIES['Area']
             list_checkbox = json.loads(request.POST.get('filter_checkbox'))
             if tag_painel_origem != '---' and len(list_checkbox) != 0:
-
-                dict_dados_geracao = function_generate_data_din(ordem_servico, area, tag_painel_origem, function_take_cabecalho(ordem_servico, tag_painel_origem))
+                x = function_take_cabecalho(ordem_servico, tag_painel_origem, id_painel_origem)
+                dict_dados_geracao = function_generate_data_din(ordem_servico, area, tag_painel_origem, x)
 
                 dict_dados_geracao_filter = function_filter_destiny(dict_dados_geracao, list_checkbox)
                 if len(dict_dados_geracao) == len(dict_dados_geracao_filter):
@@ -6314,6 +6442,16 @@ class BornesConfig(View):
 
 
 
+
+
+class FiltroPlano(View):
+
+    @verify_user(tool='A1Pro')
+    def get(self, request):
+  
+        template_name =  'eletrica/Filtro_Plano.html'
+        
+        return render(request, template_name)
 
 
 

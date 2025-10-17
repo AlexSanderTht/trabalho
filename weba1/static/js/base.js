@@ -36,7 +36,7 @@ function bar_trigger() {
       }
 
       function customError(progressBarElement, progressBarMessageElement, excMessage) {
-          progressBarElement.style.backgroundColor = '#dc4f63';
+          progressBarElement.style.backgroundColor = '#ff1100';
           progressBarMessageElement.innerHTML = "Entre em contato com o SEA e informe o número da tarefa: "
               + progressUrl;
       }

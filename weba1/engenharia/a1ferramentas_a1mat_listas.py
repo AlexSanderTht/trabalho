@@ -996,12 +996,12 @@ def lst_pri(self, path, template, rev, eng=False, debug=False):
         if 'LISTA-PRIM-LINHAS' in file:
             df2 = input_lst_prim_linhas(file, tmp)
             if type(df2) == str:
-                return zip_path(tmp)
+                _raise_from_error_file(df2)
         elif 'LISTA-PRIM' in file:
             try:
                 df, new_code = input_lst_prim(file, tmp, eng=eng)
             except ValueError:
-                return zip_path(tmp)
+                raise Exception('Erro de formatação no arquivo LISTA-PRIM. Verifique o conteúdo e o cabeçalho.')
         c += 1
         if not debug:
             progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')
@@ -1179,6 +1179,17 @@ def create_txt_file(tmp, content_file, file_header, name_file):
     arq.write(content_file)
     arq.close()
     return dir_file
+ 
+def _raise_from_error_file(path_file):
+    """
+    Lê o conteúdo de um arquivo de erro gerado e lança Exception com a mensagem para o front.
+    """
+    try:
+        with open(path_file, mode='r', encoding='UTF-8', errors='ignore') as fh:
+            content = fh.read()
+    except Exception:
+        content = 'Falha ao ler arquivo de erro gerado.'
+    raise Exception(content)
 
 def input_lst_sec(file, tmp, df=DataFrame({})):
     """
@@ -1212,39 +1223,10 @@ def input_lst_sec(file, tmp, df=DataFrame({})):
             arq_rows = open(file).readlines()
         rows = [[y for y in x.replace(';=', '=').replace('\ufeff', '').split(";") if y != "\n"] for x in arq_rows]  # tira todos
         # os bugs q vieram ao abrir o arquivo e deixa tudo organizado em listas cada linha
-        
-        # Verifica se há dados válidos
-        if len(rows) < 2:
-            raise Exception("Arquivo vazio ou sem dados válidos")
-            
-        # Verifica se o cabeçalho tem o número correto de colunas
-        header = rows[0]
-        expected_columns = ['ITEM', 'Número do Suporte', 'Status', 'Típico', 'Tipo', 'REVISÃO DO SUPORTE', 'A', 'B', 'C', 'D', 'E', 'F', 'Elevação', 'NOTAS']
-        
-        if len(header) != len(expected_columns):
-            # Tenta ajustar o cabeçalho se houver colunas extras ou faltantes
-            if len(header) > len(expected_columns):
-                # Remove colunas extras do final
-                header = header[:len(expected_columns)]
-            elif len(header) < len(expected_columns):
-                # Adiciona colunas faltantes
-                while len(header) < len(expected_columns):
-                    header.append(f'COL_{len(header)}')
-        
-        # Ajusta as linhas de dados para ter o mesmo número de colunas do cabeçalho
-        adjusted_rows = []
-        for row in rows[1:]:
-            if len(row) > len(header):
-                row = row[:len(header)]
-            elif len(row) < len(header):
-                while len(row) < len(header):
-                    row.append('')
-            adjusted_rows.append(row)
-        
         fix_header = ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'E', 'F', 'ELEV', 'NOTA', 'QUANT']
-        arq_rows = DataFrame(adjusted_rows, columns=header)  # separa o cabealho do conteudo e deixa no formato de DataFrame
-    except Exception as e:
-        raise Exception("Aviso", f"Arquivo {file} não pode ser lido! Erro: {str(e)}")
+        arq_rows = DataFrame(rows[1:], columns=rows[0])  # separa o cabealho do conteudo e deixa no formato de DataFrame
+    except:
+        raise Exception("Aviso", f"Arquivo {file} não pode ser lido!")
     if not df.empty:  # se o dataframe não estiver vazio
         if list(df.columns) != fix_header:  # vai verificar se as colunas estão corretas
             raise Exception("Cabealho errado, o esperado seria ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'E', 'F', ELEV', 'NOTA', 'QUANT']")
@@ -1253,27 +1235,23 @@ def input_lst_sec(file, tmp, df=DataFrame({})):
         df = DataFrame({"TAG":[nan], "STS":[nan], "TIPI":[nan], "TIPO":[nan], "REV":[nan], "A":[nan], "B":[nan],
                         "C":[nan], 'D':[nan], 'E':[nan], 'F':[nan], "ELEV":[nan], "NOTA":[nan], "QUANT":[nan]})
     for index, values in arq_rows.iterrows():  # percorre o df formado pelos dados que veio do arquivo txt
-        # Verifica se a coluna NOTAS existe e trata valores vazios
-        if "NOTAS" in values and values["NOTAS"] == " ":
+        if values["NOTAS"] == " ":
             values["NOTAS"] = "-"
-        elif "NOTAS" not in values:
-            values["NOTAS"] = "-"
-            
         try:
-            mat = DataFrame({"TAG":[values.get("Número do Suporte", "")], "STS":[values.get("Status", "")], "TIPI":[values.get("Típico", "")],
-                             "TIPO":[values.get("Tipo", "")], "REV":[values.get("REVISÃO DO SUPORTE", "")], "A":[values.get("A", "")],
-                             "B":[values.get("B", "")], "C":[values.get("C", "")], "D": [values.get("D", "")], "E": [values.get("E", "")], "F": [values.get("F", "")], "ELEV":[values.get("Elevação", "")],
-                            "NOTA":[values.get("NOTAS", "-")], "QUANT":[1]})
-        except Exception as e:
+            mat = DataFrame({"TAG":[values["Número do Suporte"]], "STS":[values["Status"]], "TIPI":[values["Típico"]],
+                             "TIPO":[values["Tipo"]], "REV":[values["REVISÃO DO SUPORTE"]], "A":[values["A"]],
+                             "B":[values["B"]], "C":[values["C"]], "D": [values["D"]], "E": [values["E"]], "F": [values["F"]], "ELEV":[values["Elevação"]],
+                            "NOTA":[values["NOTAS"]], "QUANT":[1]})
+        except KeyError:
             try:
                 mat = DataFrame(
-                    {"TAG": [values.get("Número do Suporte", "")], "STS": [values.get("Status", "")], "TIPI": [values.get("Típico", "")],
-                     "TIPO": [values.get("Tipo", "")], "REV": [values.get("REVISÃO DO SUPORTE", "")], "A": [values.get("A", "")],
-                     "B": [values.get("B", "")], "C": [values.get("C", "")], "D": [values.get("D", "")], "E": [values.get("E", "")], "F": [values.get("F", "")],
-                     "ELEV": [values.get("Elevação", "")],
-                     "NOTA": [values.get("NOTAS", "-")], "QUANT": [1]})
-            except Exception as e2:
-                dir_file_txt = create_txt_file(tmp, ';'.join(list(arq_rows.columns)), f'CORRIJA O CABEALHO DO SEU ARQUIVO\nO correto é: ITEM;Número do Suporte;Status;Típico;Tipo;REVISÃO DO SUPORTE;A;B;C;D;E;F;Elevação;NOTAS;\ne você enviou: {list(arq_rows.columns)}\nErro: {str(e2)}', 'header_errado.txt')
+                    {"TAG": [values["Número do Suporte"]], "STS": [values["Status"]], "TIPI": [values["Típico"]],
+                     "TIPO": [values["Tipo"]], "REV": [values["REVISÃO DO SUPORTE"]], "A": [values["A"]],
+                     "B": [values["B"]], "C": [values["C"]], "D": [values["D"]], "E": [values["E"]], "F": [values["F"]],
+                     "ELEV": [values["Elevação"]],
+                     "NOTA": [values["NOTAS"]], "QUANT": [1]})
+            except KeyError:
+                dir_file_txt = create_txt_file(tmp, ';'.join(list(arq_rows.columns)), 'CORRIJA O CABEALHO DO SEU ARQUIVO\nO correto é: ITEM;Número do Suporte;Status;Típico;Tipo;REVISÃO DO SUPORTE;A;B;C;D;E;F;Elevação;NOTAS;\ne você enviou: ', 'header_errado.txt')
                 return dir_file_txt
         df = df.append(mat, ignore_index=True)  # vai jogando os dados pro dataframe
     # ORGANIZAÃ¯Â¿Â½Ã¯Â¿Â½O DE DATAFRAME
@@ -1585,22 +1563,22 @@ def new_lst_sec(self, path, template, rev, eng=False, celery=False):
         if 'LISTA-SECUNDARIOS_ESPECIAIS' in file:
             df2 = input_lst_sec_esp(file, tmp=tmp, df=df2, eng=eng)
             if type(df2) == str:
-                return zip_path(tmp)
+                _raise_from_error_file(df2)
         elif 'LISTA-SECUNDARIOS' in file:
             # entra na funÃ¯Â¿Â½Ã¯Â¿Â½o que transforma os dados do arquivo txt em um dataframe organizado
             df2 = input_lst_sec(file, tmp, df=df2)
             if type(df2) == str:
-                return zip_path(tmp)
+                _raise_from_error_file(df2)
         elif '.txt' in file:
             # entra na funÃ¯Â¿Â½Ã¯Â¿Â½o que faz um dataframe dos materiais
             df = input_mat_sec(file, df=df, eng=eng, tmp=tmp)
             if type(df) == str:  # se o retorno for uma string Ã¯Â¿Â½ pq Ã¯Â¿Â½ o diretorio de um arquivo txt
-                return zip_path(tmp)  # retorna o arquivao zipado
+                _raise_from_error_file(df)  # lança erro com o conteúdo do arquivo
         if celery:
             progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')
     error_in_pecas = verify_pecas_quant_int(df, tmp)
     if type(error_in_pecas) == str:
-        return zip_path(tmp)
+        _raise_from_error_file(error_in_pecas)
     df1_2 = df.copy()
     sum_df = df.groupby(['CODA1'], as_index=False).sum()
     df.drop_duplicates(['CODA1'], inplace=True)
@@ -1837,7 +1815,7 @@ def lst_iso(self, in_file, template, rev, eng=False):
     tmp = create_path()
     progress_recorder = ProgressRecorder(self)
     progress_recorder.set_progress(0, 1, 'Carregando o arquivo de entrada')
-    df = input_lst_iso(in_file)#(ospath.join(in_file,listdir(in_file)[0]))
+    df = input_lst_iso(in_file)
     progress_recorder.set_progress(1, 1, 'Carregando o arquivo de entrada')
     pyxl_wb, pd_wb, title_list, rev_column = new_revision(template, rev, 'lst_iso')
     tam = len(title_list)
@@ -1911,6 +1889,10 @@ def lst_mont(self, path, template, rev, debug=False):
             if not debug:
                 progress.set_progress(4, 4, 'Preenchendo o arquivo')
             fill_excel_new_revision(df_compare, tmp)
+        else:
+            _raise_from_error_file(df_compare)
+    else:
+        _raise_from_error_file(df)
     return zip_path(tmp)
 
 
@@ -2192,4 +2174,3 @@ def _create_error_file(tmp_dir: str, content: str, header: str, filename: str) -
     with open(error_path, 'w', encoding='utf-8') as f:
         f.write(f"{header}\n{content}")
     return error_path
-

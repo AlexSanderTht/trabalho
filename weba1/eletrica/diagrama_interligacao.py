@@ -74,26 +74,28 @@ def function_generate_dict_painel(os_str, area_str, tag_painel_origem, dict_cabe
         tag_painel_origem ⇾ Tag do motor associado a um painel de alimentação. (String)
         dict_cabecalho ⇾ Dicionário com as informações de cabeçalho. (Dicionário)
     """
-    global folha_cabecalho
+    try:
+        global folha_cabecalho
 
-    num_folha = folha_cabecalho
-    os_id, area_id = search_id_area_os(os_str, area_str)
-    major_rev = search_major_review(tag_painel_origem, os_id, area_id)
-    list_paineis_destiny = function_generate_load_destiny_with_filter(os_str, area_str, tag_painel_origem,[eq_ele_tipo_painel])
-    dict_info = {}
+        num_folha = folha_cabecalho
+        os_id, area_id = search_id_area_os(os_str, area_str)
+        major_rev = search_major_review(tag_painel_origem, os_id, area_id)
+        list_paineis_destiny = function_generate_load_destiny_with_filter(os_str, area_str, tag_painel_origem,[eq_ele_tipo_painel])
+        dict_info = {}
 
-    for painel_destiny in list_paineis_destiny:
+        for painel_destiny in list_paineis_destiny:
 
-        tipo_pn = function_search_tipo_painel(painel_destiny, search_id_area_os(os_str))
-        dict_info.update({painel_destiny: function_info_cabos(tipo_pn, painel_destiny, tag_painel_origem, os_id, major_rev, area_id)})
-        dict_info[painel_destiny].update(aux_gera_dicionario_bornes(os_id, tag_painel_origem, painel_destiny))
-        dict_info[painel_destiny].update(aux_gera_dicionario_painel_carga_e_alimentador(os_id, major_rev, tag_painel_origem, painel_destiny, 'ALIMENTAÇÃO DE PAINÉIS'))
-        dict_cabecalho_resul, num_folha = aux_gera_dicionario_cabecalho(dict_cabecalho, num_folha)
-        dict_info[painel_destiny].update(dict_cabecalho_resul)
-        dict_info[painel_destiny].update(aux_gera_dicionario_legenda_diagrama(os_id, painel_destiny, tag_painel_origem, major_rev, dict_cabecalho))
+            tipo_pn = function_search_tipo_painel(painel_destiny, search_id_area_os(os_str))
+            dict_info.update({painel_destiny: function_info_cabos(tipo_pn, painel_destiny, tag_painel_origem, os_id, major_rev, area_id)})
+            dict_info[painel_destiny].update(aux_gera_dicionario_bornes(os_id, tag_painel_origem, painel_destiny))
+            dict_info[painel_destiny].update(aux_gera_dicionario_painel_carga_e_alimentador(os_id, major_rev, tag_painel_origem, painel_destiny, 'ALIMENTAÇÃO DE PAINÉIS'))
+            dict_cabecalho_resul, num_folha = aux_gera_dicionario_cabecalho(dict_cabecalho, num_folha)
+            dict_info[painel_destiny].update(dict_cabecalho_resul)
+            dict_info[painel_destiny].update(aux_gera_dicionario_legenda_diagrama(os_id, painel_destiny, tag_painel_origem, major_rev, dict_cabecalho))
 
-    return dict_info
-
+        return dict_info
+    except Exception as e:
+        print(e)
 def function_generate_dict_motor(os_str, area_str, tag_painel_origem, dict_cabecalho):
     """
     Função que constroi dicionário com informações dos motores associados aos paineis CCM de maior revisão.
@@ -492,7 +494,7 @@ def aux_gera_dicionario_pinel_inversor(os_id, maior_rev, tag_painel_origem, tag_
         lista_fases = [celula.tb_rev_lc_circuito[celula.tb_rev_lc_circuito.find('/') + 1:] for celula in qs_revisao_painel]
 
         for i, fase in enumerate(lista_fases):
-            dict_painel_inversor[tipo_cabo].update({f'FASE_{i + 1}': fase})
+            dict_painel_inversor[tipo_cabo].update({f'FASE{i + 1}': fase})
 
         dict_painel_inversor[tipo_cabo].update(aux_formacao_painel(os_id, tag_painel_origem, tag_painel, maior_rev, tipo_destino))
 
@@ -514,7 +516,7 @@ def aux_gera_dicionario_painel_aux(os_id, maior_rev, tag_painel_origem, tag_pain
         lista_fases = [celula.tb_rev_lc_circuito[celula.tb_rev_lc_circuito.find('/') + 1:] for celula in qs_revisao_painel]
 
         for i, fase in enumerate(lista_fases):
-            dict_painel_inversor['PAINEL_AUX'].update({f'FASE_{i + 1}': fase})
+            dict_painel_inversor['PAINEL_AUX'].update({f'FASE{i + 1}': fase})
 
         dict_painel_inversor['PAINEL_AUX'].update(aux_formacao_painel(os_id, tag_painel_origem, tag_painel, maior_rev, tipo_destino))
         dict_painel_inversor['PAINEL_AUX'].update({'LIGACAO_OS': function_search_funcao_dest_os(tag_painel_origem, tag_painel, os_id, area_id)})
@@ -545,7 +547,7 @@ def aux_gera_dicionario_orig_feeder(chave_dict, eqp_org, eqp_alimentado, maior_r
             lista_fases = [celula.tb_rev_lc_circuito[celula.tb_rev_lc_circuito.find('/') + 1:] for celula in qs_revisao_painel]
 
             for i, fase in enumerate(lista_fases):
-                dict_feeder_orig[chave_dict].update({f'FASE_{i + 1}': fase})
+                dict_feeder_orig[chave_dict].update({f'FASE{i + 1}': fase})
             tag_origem = eqp_org
 
             dict_feeder_orig[chave_dict].update(aux_formacao_painel(os_id, tag_origem, eqp_alimentado, maior_rev, 'ALIMENTAÇÃO DE PAINÉIS'))
@@ -657,11 +659,11 @@ def aux_gera_dicionario_painel(os_id, maior_rev, tag_painel_origem, tag_painel, 
                                                            tb_rev_lc_rev_consolidado=maior_rev,
                                                            tb_rev_lc_id_os=os_id)
         if len(qs_revisao_painel) == 0:
-            return
+            return {}
         lista_fases = [celula.tb_rev_lc_circuito[celula.tb_rev_lc_circuito.find('/') + 1:] for celula in qs_revisao_painel]
 
         for i, fase in enumerate(lista_fases):
-            dict_painel_inversor[tipo_cabo].update({f'FASE_{i + 1}': fase})
+            dict_painel_inversor[tipo_cabo].update({f'FASE{i + 1}': fase})
 
         dict_painel_inversor[tipo_cabo].update(aux_formacao_painel(os_id, tag_painel_origem, tag_painel, maior_rev, tipo_destino))
 
@@ -1356,7 +1358,7 @@ def encontra_revisao_os_lc(os_id, area_id):
                                                ).order_by('-tb_rev_lc_rev_consolidado').values_list('tb_rev_lc_rev_consolidado', flat=True).first()
     return maior_rev
 
-def function_take_cabecalho(ordem_servico, tag_painel_origem):
+def function_take_cabecalho(ordem_servico, tag_painel_origem, id_painel_origem):
     """
     Função que pega o cabeçalho cadastrado para geração do seu caderno respetivo.
     """
@@ -1368,9 +1370,9 @@ def function_take_cabecalho(ordem_servico, tag_painel_origem):
 
 
     try:
-        os_id = TbOsProjeto.objects.get(tb_os_p_num=ordem_servico).pk
-        qs_rev_lista_cabos = TbRevListaCabos.objects.get(tb_rev_lc_id=id_painel_origem).tb_rev_lc_id
-        qs_cabecalho = TbCabecalhoDin.objects.filter(tb_cabe_din_id_os_p=os_id, tb_cabe_din_id_eq_ele=qs_rev_lista_cabos).first()
+        # os_id = TbOsProjeto.objects.get(tb_os_p_num=ordem_servico).pk
+        # qs_rev_lista_cabos = TbRevListaCabos.objects.get(tb_rev_lc_id=id_painel_origem).tb_rev_lc_id
+        # qs_cabecalho = TbCabecalhoDin.objects.filter(tb_cabe_din_id_os_p=os_id, tb_cabe_din_id_eq_ele=qs_rev_lista_cabos).first()
 
 
         if qs_cabecalho:

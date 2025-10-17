@@ -1,7 +1,5 @@
 import json
-
 from pyparsing import alphanums
-
 from .defines import *
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
@@ -22,21 +20,28 @@ from .utils_general import *
 from math import ceil
 from django.core.paginator import Paginator
 
+def progress_celery(numerator, denominator, progress, info_for_progress, time_for_progress):
+    if progress is not None:
+        progress.set_progress(numerator, denominator, info_for_progress)
+        sleep(time_for_progress)
 
 @shared_task(bind=True, name='eletrica.plano_de_cortes.gerar_plano_cortes')
 def gerar_plano_cortes(self, os_str, area_str, path_to_save,  debug=False):
-
+    """
+    Função principal que gera o plano de corte via celery.
+    Args:
+        os_str ⇾ Código da ordem de serviço. (Inteiro)
+        area_str ⇾ Código de qual área. (String)
+        path_to_save ⇾ Caminho temporário para salvar o arquivo zip. (String)
+    Returns:
+        zip_tmp_path ⇾ Caminho do arquivo zip gerado. (String)
+    """
     if not debug:
         progress = ProgressRecorder(gerar_plano_cortes)
         progress.set_progress(1, 4, 'Verificando requisitos de geração.')
         sleep(3)
     else:
         progress = None
-    # error, dict_error = verificador_plano_cortes(os_str, area_str) Independente disso, queremos gerar o plano de corte.
-    # error = False
-    # if error:
-    #     return dict_error
-    # else:
     maior_rev_consolidada = search_current_rev_pc(os_str, area_str)
     if maior_rev_consolidada is None:
         dict_plano_de_corte_rev0, info_record = func_create_plano_de_corte_rev0(os_str, area_str, progress)
@@ -45,24 +50,21 @@ def gerar_plano_cortes(self, os_str, area_str, path_to_save,  debug=False):
         new_rev_coils, info_record, dict_map_id_lig = func_create_plano_de_corte_rev_plus(os_str, area_str, maior_rev_consolidada, progress)
         func_update_pc_in_db_rev_plus(new_rev_coils, os_str, area_str, maior_rev_consolidada, dict_map_id_lig, progress)
 
-    #func_create_txt_info_record(info_record) # O DOWNLOAD DO PLANO DE CORTE VIA ZIP DEVE CONTER O TXT INFO_RECORD JUNTO.
-    # Criar arquivo info_record.txt no mesmo diretório do plano
-
-    
     df_pc_livres = func_create_df_pc(os_str, area_str, maior_rev_consolidada, progress)
     zip_tmp_path = func_df_to_excel_pc(df_pc_livres, path_to_save, progress, info_record, os_str, area_str)
     return zip_tmp_path
 
+
 @shared_task(bind=True, name='eletrica.plano_de_cortes.gerar_plano_de_corte_to_excel')
-def gerar_plano_de_corte_to_excel(self, os_str, area_str, current_rev, path_to_save,info_record, debug=False):
+def gerar_plano_de_corte_to_excel(self, os_str, area_str, current_rev, path_to_save,info_record, debug=False, canal='LIVRE'):
 
     if not debug:
         progress = ProgressRecorder(gerar_plano_cortes)
     else:
         progress = None
 
-    df_pc_consolidado = func_create_df_pc(os_str, area_str, current_rev, progress, False)
-    zip_tmp_path = func_df_to_excel_pc(df_pc_consolidado, path_to_save, progress, info_record, os_str, area_str)
+    df_pc_consolidado = func_create_df_pc(os_str, area_str, current_rev, progress, new_generate=False, canal=canal)
+    zip_tmp_path = func_df_to_excel_pc(df_pc_consolidado, path_to_save, progress, info_record, os_str, area_str, canal=canal)
 
     return zip_tmp_path
 
@@ -517,20 +519,13 @@ def func_create_plano_de_corte_rev_plus(os_str, area_str, maior_rev_consolidada,
     """
     time_for_progress = 1
     info_for_progress = 'Pre-geração em andamento.'
-    if progress is not None:
-        progress.set_progress(2, 4, info_for_progress)
-        sleep(time_for_progress)
+    progress_celery(2, 4, progress, info_for_progress, time_for_progress)
     id_os, id_area = search_id_area_os(os_str, area_str)
     dict_df_rev_current = func_create_df_group_specs_rev_current(id_area, maior_rev_consolidada)
     dict_df_rev_new, dict_map_id_lig, dict_equip_cabos_specs = func_create_df_group_specs_new_rev(os_str, area_str)
-    if progress is not None:
-        progress.set_progress(2, 4, info_for_progress)
-        sleep(time_for_progress)
     dict_df_rev_new_verify, dict_spec_not_found = func_verify_existence_in_fab(os_str, dict_df_rev_new)
     info_record = func_adjust_info_record(dict_spec_not_found, dict_equip_cabos_specs)
-    if progress is not None:
-        progress.set_progress(3, 4, info_for_progress)
-        sleep(time_for_progress)
+    progress_celery(3, 4, progress, info_for_progress, time_for_progress)
     dict_new_rev_coils = func_create_bobinas_rev_plus(dict_df_rev_current, dict_df_rev_new_verify, dict_map_id_lig, os_str, area_str, progress)
     return dict_new_rev_coils, info_record, dict_map_id_lig
 
@@ -661,12 +656,13 @@ def func_create_bobinas_rev_plus(dict_df_rev_current, dict_df_rev_new_verify, di
             progress.set_progress(i, len(dict_df_rev_new_verify), f'Gerando specs de bobinas. ({i}/{len(dict_df_rev_new_verify)}).')
             sleep(0.05)
         if spec_key_new in dict_df_rev_current:
-            df_equals, df_new_includes = func_compare_current_with_new(dict_df_rev_current[spec_key_new], dict_df_rev_new_verify[spec_key_new])
+            df_equals, df_new_includes, dict_coils = func_compare_current_with_new(dict_df_rev_current[spec_key_new], dict_df_rev_new_verify[spec_key_new])
             folga_change_bool, folga = func_verify_change_in_folga(df_new_includes, df_equals, dict_map_id_lig, os_str, area_str, spec_key_new)
             list_corte_equals, list_corte_diff = func_searh_dif_in_corte(df_equals)
+            # dict_coils = func_insert_old_code_coil(df_equals)
             dict_coils = create_dict_coils_part1(spec_key_new, df_equals, list_corte_equals, folga, folga_change_bool, dict_coils)
             dict_coils = func_taper_coils(dict_coils, folga)
-            dict_coils = create_dict_coils_part2(spec_key_new, df_equals, list_corte_diff, folga, dict_coils)
+            dict_coils = create_dict_coils_part2(spec_key_new, df_equals, list_corte_diff, folga, dict_coils, folga)
             dict_coils = create_dict_coils_part3(df_new_includes, folga, dict_df_rev_current[spec_key_new].iloc[index_pc_espec].ID_CABO, dict_coils, dict_df_rev_new_verify)
         else:
             dict_coils = func_insert_new_spec(spec_key_new, dict_df_rev_new_verify, dict_coils, os_str, area_str, dict_map_id_lig)
@@ -725,13 +721,31 @@ def func_compare_current_with_new(df_current_selected, df_new_selected):
         df_new_includes ⇾ Dataframe com novos cabos incluidos.
         df_excluded ⇾ Dataframe com cabos excluidos. (Ainda não foi implementado)
     """
+    dict_coils = {}
     # AQUI É POSSÍVEL IMPLEMENTAR A UM FUNÇÃO QUE VAI SERVIR PARA INDICAR SE UMA BOBINA DEIXOU DE EXISTIR.
     df_current_sorted = df_current_selected.sort_values(by='TAG_CABO')
     df_new_sorted = df_new_selected.sort_values(by='TAG_CABO')
     df_tag_equals = pd.merge(df_current_sorted, df_new_sorted, how='inner', on=['TAG_CABO'], suffixes=('_OLD', '_NEW'))
     df_tag_news = df_new_sorted.merge(df_current_sorted['TAG_CABO'], how='left', on=['TAG_CABO'], indicator=True)
     df_tag_news = df_tag_news[df_tag_news['_merge'] == 'left_only'].drop(columns=['_merge'])
-    return df_tag_equals, df_tag_news
+
+    try:
+        if len(df_tag_equals) > 0:
+            specs_obj_coil = func_search_obj_spec_coil_from_id_pc(df_tag_equals.iloc[index_pc_espec].ID_CABO)
+            id_cabo = df_tag_equals.iloc[index_pc_espec].ID_CABO
+            max_size_coil, size_corte_current = func_find_size_max_coil(id_cabo)
+            for coil in df_tag_equals.itertuples():
+                dict_coils.update({coil.CODIGO_BOBINA: {STRING_TAMANHO_TOTAL: max_size_coil,
+                                                        STRING_CORTE_TOTAL: 0,
+                                                        STRING_SPEC_COIL: specs_obj_coil,
+                                                        STRING_LISTA_CABOS: {},
+                                                        STRING_CHANGE_IN_CABOS: {},
+                                                        STRING_CHANGES_BOBINA: None,
+                                                        STRING_FOLGA: 0
+                                                        }})
+    except Exception as e:
+        print(e)
+    return df_tag_equals, df_tag_news, dict_coils
 
 
 def func_verify_change_in_folga(df_new_includes, df_equals, dict_map_id_lig, os_str, area_str, spec_key_new):
@@ -798,9 +812,9 @@ def func_searh_dif_in_corte(df_equals):
     return list_corte_equal, list_corte_dif
 
 
-def func_create_df_pc(os_str, area_str, current_rev, progress,  new_generate=True):
+def func_create_df_pc(os_str, area_str, current_rev, progress,  new_generate=True, canal='LIVRE'):
     """
-    Função que constroi um dataframe para exportação Excel da revisão mais atual consolidada ou livre, se for após a
+    Função que constrói um dataframe para exportação Excel da revisão mais atual consolidada ou livre, se for após a
     geração.
     Args:
         os_str ⇾ Código da ordem de serviço. (String)
@@ -811,18 +825,19 @@ def func_create_df_pc(os_str, area_str, current_rev, progress,  new_generate=Tru
     """
     try:
         os_id, area_id = search_id_area_os(os_str, area_str)
-        #olhar algo para baixar os dois, livres e consolidados, de maneira única 
-        #digamos tenho dois args e tenho a escolha direto do front para um dos dois tlgd, consolidadas ou livres, ai eu tenho que gerar uma das duas e lero lero 
-        
-
-        if not new_generate:
-            list_obj_pc_coil = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id,
-                                                                 tb_plano_corte_rev_consolidado=current_rev,
-                                                                 tb_plano_corte_status='CONSOLIDADO')
+        # Define como consolidado e livre
+        status_alvo = 'CONSOLIDADO' if str(canal).upper() == 'CONSOLIDADO' else 'LIVRE'
+    
+        if status_alvo == 'LIVRE':
+            rev_para_busca = (current_rev + 1) if current_rev is not None else 0
         else:
-            list_obj_pc_coil = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id,
-                                                                 tb_plano_corte_rev_consolidado=current_rev + 1 if current_rev is not None else 0, # Resolver essa questão. Current rev é a última consolidada e a livre é a current + 1.
-                                                                 tb_plano_corte_status='LIVRE')
+            rev_para_busca = current_rev if current_rev is not None else 0
+
+        list_obj_pc_coil = TbPlanoDeCorteArea.objects.filter(
+            tb_plano_corte_id_area=area_id,
+            tb_plano_corte_rev_consolidado=rev_para_busca,
+            tb_plano_corte_status=status_alvo
+        )
         # dict_coil = {}
         list_specs = []
         for i, obj_coil in enumerate(list_obj_pc_coil):
@@ -851,7 +866,7 @@ def func_create_df_pc(os_str, area_str, current_rev, progress,  new_generate=Tru
                     cod_mat = ''
                 note = ''
                 veias = get_colors_cables_a1mat(cod_mat)
-                rev = current_rev
+                rev = rev_para_busca
                 list_specs.append([coil_name, circuit_tag, type_isol, insulation_class, construction, section, veias, cod_mat, from_orig, comp, note, rev, False])
                 any_last_id_lig = obj_lig.pk # Tanto faz o ID, pois todos os ids de ligação vão apontar para mesma folga.
             list_specs.append([coil_name, 'FOLGA', type_isol, insulation_class, construction, section, veias, cod_mat, 'FOLGA', int(obj_coil.tb_plano_corte_comprimento - comp_coil_sem_folga), f'{int(func_folga_tipo_cabo(os_str, any_last_id_lig)[0])}%', rev, False])
@@ -864,7 +879,7 @@ def func_create_df_pc(os_str, area_str, current_rev, progress,  new_generate=Tru
     except Exception as e:
         print(e)
 
-def func_df_to_excel_pc(df_consolidado, path_to_save, progress, info_record, os_str, area_str):
+def func_df_to_excel_pc(df_consolidado, path_to_save, progress, info_record, os_str, area_str, canal='LIVRE'):
     """
     Função que a partir de um dataframe do plano de corte, gera um Excel no template padrão.
     """
@@ -878,8 +893,16 @@ def func_df_to_excel_pc(df_consolidado, path_to_save, progress, info_record, os_
         # Caminho do template excel
         pasta_atual = r"C:\A1Fer\htdocs\a1ferramentas\templates\eletrica\template_plano_de_corte.xlsx"
 
+        # Nome do arquivo conforme tipo (CONSOLIDADOE E LIVRE)
+        sufixo = 'CONSOLIDADO' if str(canal).upper() == 'CONSOLIDADO' else 'LIVRE'
+        # prox_rev = (rev + 1) if sufixo == 'LIVRE' else (rev if rev is not None else 0)
+        if sufixo == 'LIVRE':
+            prox_rev = 0 if rev is None else rev + 1
+        else:
+            prox_rev = 0 if rev is None else rev
+        excel_new_file = os.path.join(path_to_save, f'plano_de_corte_{sufixo}_Rev{prox_rev}.xlsx')
+
         # Copia o arquivo template para a nova pasta
-        excel_new_file = os.path.join(path_to_save, f'plano_de_corte_Rev{rev}.xlsx')
         shutil.copy(pasta_atual, excel_new_file)
         borda_preta = Border(
         left=Side(border_style='thin', color='000000'),
@@ -1083,7 +1106,7 @@ def create_dict_coils_part1(spec_key_new, df_equals, list_corte_equal, folga, fo
 
 def func_find_size_max_coil(id_cabo):
     """
-    Função que retorna o tamanho maximo disponibilizado por uma bobina e o corte atual.
+    Função que retorna o tamanho máximo disponibilizado por uma bobina e o corte atual.
     Args:
         id_cabo ⇾ Id do plano de cortes cabos. (Int)
     Returns:
@@ -1167,7 +1190,7 @@ def func_create_new_cod_coil(id_cabo, dict_coil):
     return f'{obj_area.tb_area_nome}-{maior_code_int + 1:04d}'
 
 
-def create_dict_coils_part2(spec_key_new, df_equals, list_corte_dif, folga_int, dict_coil):
+def create_dict_coils_part2(spec_key_new, df_equals, list_corte_dif, folga_int, dict_coil, folga):
     """
     Segunda etapa da criação de bobinas rev plus.
 
@@ -1209,7 +1232,8 @@ def create_dict_coils_part2(spec_key_new, df_equals, list_corte_dif, folga_int, 
                                           STRING_SPEC_COIL: specs_obj_coil,
                                           STRING_LISTA_CABOS: {},
                                           STRING_CHANGE_IN_CABOS: {},
-                                          STRING_CHANGES_BOBINA: True}})
+                                          STRING_CHANGES_BOBINA: True,
+                                          STRING_FOLGA: folga}})
         for circ_tag in cabos_not_inserted:
             id_cabo = df_equals[df_equals['TAG_CABO'] == circ_tag].ID_CABO.iloc[0]
             corte_new = df_equals[df_equals['TAG_CABO'] == circ_tag].CORTE_NEW.iloc[0]
@@ -1225,7 +1249,8 @@ def create_dict_coils_part2(spec_key_new, df_equals, list_corte_dif, folga_int, 
                                                   STRING_SPEC_COIL: specs_obj_coil,
                                                   STRING_LISTA_CABOS: {circ_tag: corte_new},
                                                   STRING_CHANGE_IN_CABOS: {circ_tag: True},
-                                                  STRING_CHANGES_BOBINA: True}})
+                                                  STRING_CHANGES_BOBINA: True,
+                                                  STRING_FOLGA: folga}})
     return dict_coil
 
 
@@ -1280,7 +1305,7 @@ def create_dict_coils_part3(df_new_includes, folga, id_any_cabo_in_coil, dict_co
     Aqui, cabos que não existiam na revisão anterior e são de uma spec que na revisão anterior já existia, são incluídos
     nas bobinas existentes ou é gerado um novo código de bobina para tal.
     Args:
-        df_new_includes ⇾ Dataframe com os cabos incluidos. (Df)
+        df_new_includes ⇾ Dataframe com os cabos incluídos. (Df)
         folga ⇾ Porcentagem da folga p/ o tipo de cabo. (Int)
     Returns:
         dict_coil ⇾ Dicionário afunilado. (Dict)
@@ -1436,48 +1461,50 @@ def func_update_pc_in_db_rev_plus(new_rev_coils, os_str, area_str, maior_rev_con
         maior_rev_consolidada ⇾ Valor da maior revisão consolidada. (Int)
         dict_map_id_lig ⇾ Dicionário com as ligações mapeadas por tag. (Com os devidos filtros)
     """
-    time_for_progress = 0.001
-    count = 0
-    func_delete_livre(area_str, os_str)
-    obj_os, obj_area = search_obj_id_area_obj_os(os_str, area_str)
-    for name_coil, info_coil in new_rev_coils.items():
-        if progress is not None:
-            progress.set_progress(count, len(new_rev_coils), f'Salvando no banco. ({count}/{len(new_rev_coils)})')
-            count += 1
-            sleep(time_for_progress)
-        dict_obj_coil = func_create_dict_coil_for_register(info_coil[STRING_SPEC_COIL])
-        # any_tag_in_coil = list(info_coil[STRING_LISTA_CABOS].keys())[first_element_list]
-        last_rev_in_coil = func_find_last_change_in_rev(maior_rev_consolidada, os_str, area_str, name_coil, dict_obj_coil)
-        par_pc_area = {'tb_plano_corte_id_area': obj_area,
-                       'tb_plano_corte_bobina_name': name_coil,
-                       'tb_plano_corte_id_bobina': dict_obj_coil[STRING_PC_COIL_FABRICANTE],
-                       'tb_plano_corte_disponibilidade': 'DISPONIVEL',
-                       'tb_plano_corte_id_class_isol': dict_obj_coil[STRING_PC_CLASSE_ISOLACAO],
-                       'tb_plano_corte_id_isol': dict_obj_coil[STRING_PC_ISOLACAO],
-                       'tb_plano_corte_id_sec': dict_obj_coil[STRING_PC_SECAO] or 0,
-                       'tb_plano_corte_comprimento': info_coil[STRING_CORTE_TOTAL],
-                       'tb_plano_corte_formacao': dict_obj_coil[STRING_PC_FORMACAO],
-                       'tb_plano_corte_rev': maior_rev_consolidada + 1 if info_coil[STRING_CHANGES_BOBINA] is True else last_rev_in_coil,
-                       'tb_plano_corte_rev_consolidado': maior_rev_consolidada + 1,
-                       'tb_plano_corte_rev_consolidado_cliente': None,
-                       'tb_plano_corte_status': 'LIVRE'}
-        obj_pc_area = TbPlanoDeCorteArea(**par_pc_area)
-        obj_pc_area.save()
-        for circuit_in_coil in info_coil[STRING_LISTA_CABOS]:
-            last_rev_in_cabo = func_find_last_change_in_rev(maior_rev_consolidada, os_str, area_str, name_coil, dict_obj_coil, circuit_in_coil)
-            par_pc_cabos = {'tb_plano_corte_cabos_id_bobina': obj_pc_area,
-                            'tb_plano_corte_cabos_desc': circuit_in_coil,
-                            'tb_plano_corte_cabos_desc_modif': replace_all_special_caracteres_for_underscor(circuit_in_coil),
-                            'tb_plano_corte_cabos_comp': info_coil[STRING_LISTA_CABOS][circuit_in_coil],
-                            'tb_plano_corte_cabos_rev': maior_rev_consolidada + 1 if info_coil[STRING_CHANGE_IN_CABOS][circuit_in_coil] is True else last_rev_in_cabo,
-                            'tb_plano_corte_cabos_rev_consolidado': maior_rev_consolidada + 1,
-                            'tb_plano_corte_cabos_rev_consolidado_cliente': None,
-                            'tb_plano_corte_cabos_tc_f_folga': info_coil[STRING_FOLGA],
-                            'tb_plano_corte_cabos_id_lig': dict_map_id_lig[circuit_in_coil].pk,
-                            'tb_plano_corte_cabos_status': 'LIVRE'}
-            obj_pc_cabos = TbPlanoDeCorteCabos(**par_pc_cabos)
-            obj_pc_cabos.save()
-
+    try:
+        time_for_progress = 0.001
+        count = 0
+        func_delete_livre(area_str, os_str)
+        obj_os, obj_area = search_obj_id_area_obj_os(os_str, area_str)
+        for name_coil, info_coil in new_rev_coils.items():
+            if progress is not None:
+                progress.set_progress(count, len(new_rev_coils), f'Salvando no banco. ({count}/{len(new_rev_coils)})')
+                count += 1
+                sleep(time_for_progress)
+            dict_obj_coil = func_create_dict_coil_for_register(info_coil[STRING_SPEC_COIL])
+            # any_tag_in_coil = list(info_coil[STRING_LISTA_CABOS].keys())[first_element_list]
+            last_rev_in_coil = func_find_last_change_in_rev(maior_rev_consolidada, os_str, area_str, name_coil, dict_obj_coil)
+            par_pc_area = {'tb_plano_corte_id_area': obj_area,
+                           'tb_plano_corte_bobina_name': name_coil,
+                           'tb_plano_corte_id_bobina': dict_obj_coil[STRING_PC_COIL_FABRICANTE],
+                           'tb_plano_corte_disponibilidade': 'DISPONIVEL',
+                           'tb_plano_corte_id_class_isol': dict_obj_coil[STRING_PC_CLASSE_ISOLACAO],
+                           'tb_plano_corte_id_isol': dict_obj_coil[STRING_PC_ISOLACAO],
+                           'tb_plano_corte_id_sec': dict_obj_coil[STRING_PC_SECAO] or 0,
+                           'tb_plano_corte_comprimento': info_coil[STRING_CORTE_TOTAL],
+                           'tb_plano_corte_formacao': dict_obj_coil[STRING_PC_FORMACAO],
+                           'tb_plano_corte_rev': maior_rev_consolidada + 1 if info_coil[STRING_CHANGES_BOBINA] is True else last_rev_in_coil,
+                           'tb_plano_corte_rev_consolidado': maior_rev_consolidada + 1,
+                           'tb_plano_corte_rev_consolidado_cliente': None,
+                           'tb_plano_corte_status': 'LIVRE'}
+            obj_pc_area = TbPlanoDeCorteArea(**par_pc_area)
+            obj_pc_area.save()
+            for circuit_in_coil in info_coil[STRING_LISTA_CABOS]:
+                last_rev_in_cabo = func_find_last_change_in_rev(maior_rev_consolidada, os_str, area_str, name_coil, dict_obj_coil, circuit_in_coil)
+                par_pc_cabos = {'tb_plano_corte_cabos_id_bobina': obj_pc_area,
+                                'tb_plano_corte_cabos_desc': circuit_in_coil,
+                                'tb_plano_corte_cabos_desc_modif': replace_all_special_caracteres_for_underscor(circuit_in_coil),
+                                'tb_plano_corte_cabos_comp': info_coil[STRING_LISTA_CABOS][circuit_in_coil],
+                                'tb_plano_corte_cabos_rev': maior_rev_consolidada + 1 if info_coil[STRING_CHANGE_IN_CABOS][circuit_in_coil] is True else last_rev_in_cabo,
+                                'tb_plano_corte_cabos_rev_consolidado': maior_rev_consolidada + 1,
+                                'tb_plano_corte_cabos_rev_consolidado_cliente': None,
+                                'tb_plano_corte_cabos_tc_f_folga': info_coil[STRING_FOLGA],
+                                'tb_plano_corte_cabos_id_lig': dict_map_id_lig[circuit_in_coil].pk,
+                                'tb_plano_corte_cabos_status': 'LIVRE'}
+                obj_pc_cabos = TbPlanoDeCorteCabos(**par_pc_cabos)
+                obj_pc_cabos.save()
+    except Exception as e:
+        print(e)
 
 def func_create_dict_coil_for_register(dict_spec_coil):
     """
@@ -1567,14 +1594,22 @@ def func_context_tela_pc(os_str, area_str):
     try:
         dict_context_tela_pc = {}
         os_id, area_id = search_id_area_os(os_str, area_str)
-        list_coil_livres = [(coil.pk, coil.tb_plano_corte_bobina_name, func_diff_corte(coil)) for coil in TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id, tb_plano_corte_status='LIVRE')]
-        dict_context_tela_pc.update({'coil_livres': list_coil_livres})
+        list_coil_livres = [(coil.pk, coil.tb_plano_corte_bobina_name, func_diff_corte(coil), coil.tb_plano_corte_id_bobina.tb_bobinas_coda1) for coil in TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id, tb_plano_corte_status='LIVRE')]
+        tipo = 'LIVRES'
+        retorno = func_find_generate_spec(os_str, area_str, tipo)
+        dict_context_tela_pc.update({'coil_livres': list_coil_livres, 'filtro_livres' : retorno })
 
-        list_coil_consolidado = [(coil.pk, coil.tb_plano_corte_bobina_name, func_diff_corte(coil)) for coil in TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id, tb_plano_corte_status='CONSOLIDADO')]
-        dict_context_tela_pc.update({'coil_consolidado': list_coil_consolidado})
+        list_coil_consolidado = [(coil.pk, coil.tb_plano_corte_bobina_name, func_diff_corte(coil), coil.tb_plano_corte_id_bobina.tb_bobinas_coda1) for coil in TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id, tb_plano_corte_status='CONSOLIDADO')]
+        func_find_generate_spec(os_str, area_str, tipo)
+        tipo = 'CONSOLIDADO'
+        retorno = func_find_generate_spec(os_str, area_str, tipo)
+        dict_context_tela_pc.update({'coil_consolidado': list_coil_consolidado, 'filtro_consolidado' : retorno})
+
+        # DIV FILTRO
+        #teste = func_find_generate_spec(os_str, area_str)
 
         # list_coil_livres = Paginator(list_coil_livres, 48)
-        return list_coil_livres, list_coil_consolidado
+        return list_coil_livres, list_coil_consolidado, retorno
 
     except Exception as e:
         print(e)
@@ -1622,16 +1657,11 @@ def func_filtro_de_cria(os_str, area_str):
                     'isolacao_material': isolacao_material,
                     'isolacao_id': coil.tb_plano_corte_id_sec.tb_sec_nc_mm2,
                     'codA1': coil.tb_plano_corte_id_bobina.tb_bobinas_coda1,
-                    
-                    
                 }
             })
 
-        print(result)
+        #print(result)
         return result
-
-
-    
     except Exception as e:
         print(f"Erro em func_filtro_por_isolacao: {e}")
         return {}
@@ -1639,18 +1669,13 @@ def func_filtro_de_cria(os_str, area_str):
 
 def saida_filtro(os_str, area_str):
     filtro = func_filtro_de_cria(os_str,area_str)
-    
-    
     return 'filtro'
-
-
 
 def func_diff_corte(coil):
 
     size_coil = TbBobinas.objects.get(tb_bobinas_id=coil.tb_plano_corte_id_bobina.pk).tb_bobinas_comprimento
     corte_dif = size_coil - coil.tb_plano_corte_comprimento
     return corte_dif
-
 
 
 def func_search_info_for_id_coil(id_coil):
@@ -1674,56 +1699,57 @@ def func_search_info_for_id_coil(id_coil):
                       STRING_CORTE_TOTAL: obj_coil.tb_plano_corte_comprimento}
     return dict_info_coil
 
+
 def func_adjust_info_record(dict_spec_not_found, dict_equip_cabos_specs):
     """
     Função que ajusta os dados dos cabos que não encontraram bobina apropriada para geração do txt...
     """
     try:
-
-        if dict_spec_not_found: 
-
+        if dict_spec_not_found:
             equipamentos_filtrados = []
+            especificacoes_list = []
             for spec, df_cabos in dict_spec_not_found.items():
-                cabos_nao_encontrados = df_cabos['TAG_CABO'].tolist() if hasattr(df_cabos, 'TAG_CABO') else df_cabos
+                # guarda as especificações
+                especificacoes_list.append(str(spec))
+                # pega as tags dos cabos não encontrads
+                if isinstance(df_cabos, pd.DataFrame):
+                    if 'TAG_CABO' in df_cabos.columns:
+                        cabos_nao_encontrados = df_cabos['TAG_CABO'].astype(str).tolist()
+                    else:
+                        # converte em umas lista de strings
+                        cabos_nao_encontrados = [str(idx) for idx in df_cabos.index.tolist()]
+                elif isinstance(df_cabos, (list, tuple, set)):
+                    cabos_nao_encontrados = [str(x) for x in df_cabos]
+                else:
+                    cabos_nao_encontrados = [str(df_cabos)]
+                # agrupa os equipamentos e deixa como =  tags
                 for nome_equipamento, cabos_dict in dict_equip_cabos_specs.items():
-                    # cabos_dict: chave = TAG_CABO, valor = dict de specs
                     for tag_cabo in cabos_nao_encontrados:
                         if tag_cabo in cabos_dict:
                             equipamentos_filtrados.append(f"{nome_equipamento} -> ['{tag_cabo}']")
-
             mensagem = "NENHUM FABRICANTE POSSUI BOBINAS NESSAS ESPECIFICAÇÕES."
-            especificacoes = "Especificações requeridas: " + str(spec)
-            
+            especificacoes = "Especificações requeridas:" + "\n".join(especificacoes_list) if especificacoes_list else "Especificações requeridas: "
             temp = create_path()
             name_file = os.path.join(temp, 'info_record.txt')
-
             with open(name_file, 'w', encoding="utf-8") as f:
                 f.write(mensagem + "\n")
                 f.write(especificacoes + "\n")
                 f.write("Equipamento:\n")
-                f.write('\n' .join(equipamentos_filtrados) + "\n")
+                f.write("\n".join(equipamentos_filtrados) + "\n")
             print(name_file)
-
             return name_file
-        
         else:
-            
             mensagem = "NENHUM FABRICANTE POSSUI BOBINAS NESSAS ESPECIFICAÇÕES."
-            especificacoes = "Especificações requeridas: " 
-            
+            especificacoes = "Especificações requeridas: "
             temp = create_path()
             name_file = os.path.join(temp, 'info_record.txt')
             with open(name_file, 'w', encoding="utf-8") as f:
                 f.write(mensagem + "\n")
                 f.write(especificacoes + "\n")
                 f.write("Equipamento:\n")
-            print(name_file + "morreu aqui lek ")
-
             return name_file
-        
     except Exception as e:
         print(e)
-
 
 
 def func_fix_class_isol(class_isol):
@@ -1742,6 +1768,7 @@ def func_fix_class_isol(class_isol):
             else:
                 format_class_isol = format_class_isol[:dot_index] + 'KV'
     return format_class_isol
+
 
 def func_ceil_all_dict_coil(dict_all_plano_de_corte):
     """
@@ -1823,6 +1850,7 @@ def func_search_folga_new(os_id, dict_map_id_lig, tag_circ_new):
     except Exception as e:
         print(e)
 
+
 def func_create_dict_spec_from_id_coil(id_coil_fab):
     """
     Forma alternativa de acumular as informações da bobina.
@@ -1853,6 +1881,67 @@ def func_find_obj_lig_orig(os_id, circuit_tag):
     list_obj_equip_eletric = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os_id)
     obj_ligacao = TbLigacao.objects.filter(pk__in=list_id_lista_cabos, tb_lig_id_dest_eq_ele__in=list_obj_equip_eletric).first()
     return obj_ligacao
+
+
+def func_find_generate_spec(os_str, area_str, tipo):
+    """
+    Pega as specs para o dropdown do filtro.
+    """
+    try:
+        #aqui
+        
+        os_id, area_id = search_id_area_os(os_str, area_str)
+        list_obj_pc_area = TbPlanoDeCorteArea.objects.filter(tb_plano_corte_id_area=area_id, tb_plano_corte_status=tipo)
+        list_id_coil = []
+        list_obj_coil = []
+        list_obj_coil_f = []
+        
+        #fazer uma lista para filtrar novamente com not in 
+        for ob_pc_area in list_obj_pc_area:
+            if ob_pc_area.tb_plano_corte_id_bobina not in list_id_coil:
+                list_obj_coil.append(ob_pc_area)
+
+        dict_all_specs = {STRING_PC_ISOLACAO: [],
+                          STRING_PC_CLASSE_ISOLACAO: [],
+                          STRING_PC_FORMACAO: [],
+                          STRING_PC_TIPO_FORMACAO: [],
+                          STRING_PC_SECAO: [],
+                          STRING_PC_MATERIAL: [],
+                          STRING_PC_CODA1: [],
+                          STRING_PC_NAME_COIL : [],
+                          STRING_PC_SECAO : [],
+                          STRING_PC_DESCRICAO : [],
+
+                          }
+        for obj_coil in list_obj_coil:
+            dict_all_specs[STRING_PC_ISOLACAO].append((obj_coil.tb_plano_corte_id_class_isol.tb_list_ci_id, obj_coil.tb_plano_corte_id_class_isol.tb_list_ci_desc))
+            dict_all_specs[STRING_PC_CLASSE_ISOLACAO].append((obj_coil.tb_plano_corte_id_sec.tb_sec_nc_id, obj_coil.tb_plano_corte_id_sec.tb_sec_nc_mm2))
+            dict_all_specs[STRING_PC_FORMACAO].append(((obj_coil.tb_plano_corte_formacao or '').strip(), (obj_coil.tb_plano_corte_formacao or '').strip()))
+            
+            dict_all_specs[STRING_PC_CODA1].append((obj_coil.tb_plano_corte_id_bobina, obj_coil.tb_plano_corte_id_bobina.tb_bobinas_coda1))
+            dict_all_specs[STRING_PC_NAME_COIL].append((obj_coil.pk, obj_coil.tb_plano_corte_bobina_name))
+            dict_all_specs[STRING_PC_SECAO].append((obj_coil.tb_plano_corte_id_sec, func_diff_corte(obj_coil)))
+            cabos_desc = TbPlanoDeCorteCabos.objects.filter(tb_plano_corte_cabos_id_bobina=obj_coil.pk)
+            for cabo_desc in cabos_desc:
+                dict_all_specs[STRING_PC_DESCRICAO].append((cabo_desc.tb_plano_corte_cabos_id, cabo_desc.tb_plano_corte_cabos_desc))
+
+        for key_spec, spec_repeat in dict_all_specs.items():
+            dict_all_specs[key_spec] = set([tupla for tupla in spec_repeat])
+
+        #print(list_obj_coil)
+        return dict_all_specs
+    except Exception as e:
+        print(e)
+
+
+def func_insert_old_code_coil(df_equals):
+    """
+    Função que garante a reutilização do código da antiga revisão da bobina.
+    """
+    try:
+        ...
+    except Exception as e:
+        print(e)
 
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
