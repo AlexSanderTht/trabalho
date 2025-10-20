@@ -1525,14 +1525,20 @@ function ConvertValueNullInPatternNullSelect(value){
 }
 
 function ClearFormCalcBt(){
+    debugger;
     DeselectCalcExists()
     var dispositivos_prot = document.querySelectorAll('[name="checkbox_disp_prot"]')
     document.getElementById('os_calc').value=''
     document.getElementById('area_calc').value=''
     document.getElementById('procalc-circuito').value=''
-    $('#procalc-tipo-carga').val('ALIMENTADOR')
+    document.getElementById('material_condutor').value=''
+    document.getElementById('procalc-tipo-carga').value=''
+    document.getElementById('procalc-install-mode').value=''
+
+    //$('#procalc-tipo-carga').val('ALIMENTADOR')
     ChangeTipoCarga()
     $('#procalc-install-mode').val('0')
+
     CardWarningEletroduto(document.getElementById('procalc-install-mode').selectedOptions[0].innerHTML)
     load_image('0')
     $('#procalc-system').val('0')
@@ -1543,7 +1549,7 @@ function ClearFormCalcBt(){
     $('#procalc-temperature-env').val('0')
     $('#unipolar_conformacao').val('0')
     ShowEspacamentoUnipolar('---')
-    $('#material_condutor').val('COBRE')
+    //$('#material_condutor').val('COBRE')
     document.getElementById('procalc-voltage-fase').value=''
     document.getElementById('corrente_calc').value=''
     document.getElementById('fator_potencia').value=''
