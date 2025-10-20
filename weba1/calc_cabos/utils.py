@@ -636,8 +636,7 @@ def calc_cabos_bt(rev_control=False, *args, **kwargs):
                                             corrente_cc_calculo = corrente_cc_limitada
                                         else:
                                             corrente_cc_calculo = corrente_cc
-                                        secao_curto_circuito = corrente_cc_calculo * 1000 * sqrt(
-                                            tempo_acionamento_dipositivo_protecao) / fator_k
+                                        secao_curto_circuito = corrente_cc_calculo * 1000 * sqrt(tempo_acionamento_dipositivo_protecao) / fator_k
 
                                         if secao_cabo_fase < secao_curto_circuito:
                                             criterio = criterio_curto_circuito
@@ -645,13 +644,11 @@ def calc_cabos_bt(rev_control=False, *args, **kwargs):
 
                                     if not check_nao_considera_sobrecarga:
                                         if corrente_regulada:
-                                            if not ((corrente_equipamento <= corrente_regulada) and (
-                                                    corrente_regulada <= corrente * num_condutor)):
+                                            if not ((corrente_equipamento <= corrente_regulada) and (corrente_regulada <= corrente * num_condutor)):
                                                 criterio = criterio_sobre_carga
                                                 continue
                                         else:
-                                            if not ((corrente_equipamento <= corrente_disjutor) and (
-                                                    corrente_disjutor <= corrente * num_condutor)):
+                                            if not ((corrente_equipamento <= corrente_disjutor) and (corrente_disjutor <= corrente * num_condutor)):
                                                 criterio = criterio_sobre_carga
                                                 continue
                                     ikmin = round(ikmin, 2)
@@ -1435,6 +1432,10 @@ def registra_dados_entrada_calc_cabos_bt(datas_calc, **kwargs):
         else:
             corrente_cc = str(int(np.round(float(datas_calc['corrente_cc']), decimals=0)))
 
+        if datas_calc['corrente_regulada'] in ['', '0', None]:
+            corrente_reg = convert_str_empty_for_none(datas_calc['corrente_regulada'])
+        else:
+            corrente_reg = str(int(np.round(float(datas_calc['corrente_regulada']), decimals=0)))
 
         registro_dados_entrada = TbCalcCabosRegistroEntrada(tb_calc_re_os=datas_calc['os'],
                                                             tb_calc_re_area=datas_calc['area'],
@@ -1469,7 +1470,8 @@ def registra_dados_entrada_calc_cabos_bt(datas_calc, **kwargs):
                                                             tb_calc_re_corrente_disj=str(int(np.round(float(datas_calc['corrente_disjutor']), decimals=0))) if datas_calc['corrente_disjutor'] is not None else datas_calc['corrente_disjutor'], # !
                                                             tb_calc_re_tipo_partida=datas_calc['tipo_partida'],
                                                             #tb_calc_re_corrente_regulada_disp_prot=datas_calc['corrente_regulada'],
-                                                            tb_calc_re_corrente_regulada_disp_prot=str(int(np.round(float(datas_calc['corrente_regulada']), decimals=0))) if datas_calc['corrente_disjutor'] is not None else datas_calc['corrente_regulada'], # !
+                                                            #tb_calc_re_corrente_regulada_disp_prot=str(int(np.round(float(datas_calc['corrente_regulada']), decimals=0))) if datas_calc['corrente_disjutor'] is not None else datas_calc['corrente_regulada'], # !
+                                                            tb_calc_re_corrente_regulada_disp_prot=corrente_reg,
                                                             tb_calc_re_circuito=datas_calc['circuito'],
                                                             tb_calc_re_tempo_livre=int(datas_calc['checkbox_tempo_livre']) if datas_calc['checkbox_tempo_livre'] else None,
                                                             tb_calc_re_sobrecarga=datas_calc['checkbox_sobrecarga'],
