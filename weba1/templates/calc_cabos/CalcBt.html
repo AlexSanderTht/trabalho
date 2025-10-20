@@ -43,8 +43,10 @@
         </div>
         <div class="col-lg-9">
             <select class="form-control" id="procalc-tipo-carga" onclick="ChangeTipoCarga(); FillSistemasBt()" onchange="ChangeTipoCarga(); FillSistemasBt()">
+                <option value="0">---</option>
                 <option value="ALIMENTADOR">ALIMENTADOR</option>
                 <option value="MOTOR">MOTOR</option>
+
             </select>
         </div>
     </div>
@@ -158,9 +160,9 @@
         </div>
         <div class="col-lg-2 pr-0" id="procalc_col_tipo_partida" hidden>
             <select class="form-control" id="procalc_tipo_partida">
-                <option value="DIRETA" title="A corrente de partida deve ser maior ou igual a 6X a corrente nominal">DIRETA</option>
-                <option value="SOFTSTARTER" title="A corrente de partida deve ser menor ou igual a 3X a corrente nominal">SOFT STARTER</option>
-                <option value="INVERSOR" title="A corrente de partida deve ser menor ou igual a 3X a corrente nominal">INVERSOR</option>
+                <option onclick="VerifyCorrentePartida('DIRETA')" value="DIRETA" title="A corrente de partida deve ser maior ou igual a 6X a corrente nominal">DIRETA</option>
+                <option onclick="VerifyCorrentePartida('SOFTSTARTER')" value="SOFTSTARTER" title="A corrente de partida deve ser menor ou igual a 3X a corrente nominal">SOFT STARTER</option>
+                <option onclick="VerifyCorrentePartida('INVERSOR')" value="INVERSOR" title="A corrente de partida deve ser menor ou igual a 3X a corrente nominal">INVERSOR</option>
             </select>
         </div>
 
@@ -204,8 +206,9 @@
         </div>
         <div class="col-lg-2 pr-0">
             <select class="form-control" id="material_condutor">
-                <option selected value="COBRE">COBRE</option>
-                <option value="ALUMINIO">ALUMÍNIO</option>
+                <option value="0">---</option>
+                <option value="COBRE" onclick="ShowSecaoCobreOuAluminio('COBRE')">COBRE</option>
+                <option value="ALUMINIO" onclick="ShowSecaoCobreOuAluminio('ALUMINIO')">ALUMÍNIO</option>
             </select>
         </div>
     </div>
@@ -433,16 +436,32 @@
     <div class="row mt-1 ml-1">
         <div class="col-lg-3 text-left">
             <label for="procalc-sec-cond" >Seção mínima:</label>
+
         </div>
-        <div class="col-lg-2 pr-0">
+
+
+<!--        <div class="col-lg-2 pr-0">
             <select class="form-control" id="procalc-sec-cond" onchange="secao_minima()">
                 <option value="0">Automático</option>
                 {%for id_secao, secao in secao_cabos%}
                     <option value="{{id_secao}}">{{secao}}</option>
                 {%endfor%}
             </select>
-
         </div>
+-->
+
+        <div class="col-lg-2 pr-0">
+            <select class="form-control" id="procalc-sec-cond" onchange="secao_minima()">
+                    <option value="0" title="0">Automático</option>
+            </select>
+            <div class="invalid-feedback">
+                Prencha corretamente!
+            </div>
+        </div>
+
+
+
+
 
         <div class="col-lg-1 text-left border-right">
             <label for="procalc-sec-cond">mm²</label>
@@ -454,10 +473,11 @@
         <div class="col-lg-2 pr-0">
             <select class="form-control" id="secao_maxima" onchange="secao_minima()">
                 <option value="0">Automático</option>
-                {%for id_secao, secao in secao_cabos%}
+<!--            {%for id_secao, secao in secao_cabos%}
                     <option value="{{id_secao}}">{{secao}}</option>
                 {%endfor%}
-            </select>
+
+-->           </select>
 
         </div>
         <div class="col-lg text-left p-0 ml-1">
@@ -500,7 +520,7 @@
     </div>
 
 
-    <div class="container border-right border-left border-bottom mt-3" id="content_disp_prot" hidden>
+    <div class="container border-right border-left border-bottom mt-3" id="content_disp_prot">
         <h6><b>Dispositivo de proteção</b></h6>
         <div class="row justify-content-center ml-2">
             <div class="col">
@@ -638,7 +658,7 @@
                 <label for="procalc-corrente-regulada">Corrente Regulada Disp.Proteção:</label>
             </div>
             <div class="col-lg-2 pr-0">
-                <input type="number" class="form-control" id="procalc-corrente-regulada" onkeyup="VerifyFormsCalcBt(this.id, 0, false)">
+                <input type="number" class="form-control" id="procalc-corrente-regulada" onkeyup="VerifyFormsCalcBt(this.id, 0, false);VerifyCorrenteRegulada(this.value)">
             </div>
             <div class="col-lg-1 text-left">
                 A

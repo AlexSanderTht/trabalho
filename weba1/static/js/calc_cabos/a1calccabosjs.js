@@ -1115,35 +1115,81 @@ function CheckCorrenteRegulada(){
 }
 
 function VerifyCorrentePartida(value){
-    if(value!==null){
-        var tipo_partida = document.getElementById('procalc_tipo_partida').selectedOptions[0]
-        var value_corrente = Number(document.getElementById('corrente_calc').value)
-        var title = ''
-        if(isNaN(Number(value))){
-            ClassIsInvalid('corrente_calc_partida')
-        }
-        else{
-            RemoveClassIsInvalid('corrente_calc_partida')
-            if(tipo_partida.value === 'DIRETA'){
-                if(Number(value) >= value_corrente * 6){
-                    RemoveClassBgWng('corrente_calc_partida')
-                }
-                else{
-                    AddClassBgWng('corrente_calc_partida')
-                    title = 'O valor da corrente de partida bem aceito para esse tipo de partida é maior ou igual a 6x a corrente nominal'
-                }
+    debugger;
+    title_partida_direta = 'O VALOR DE CORRENTE DE PARTIDA BEM ACEITO PARA PARTIDA DIRETA É 6X A CORRENTE NOMINAL. DEVE SER CONSULTADO O CRITÉRIO DE PROJETO PARA A DEFINIÇÃO DESSES VALORES DE PARTIDA.'
+    title_inversor = 'O VALOR DE CORRENTE DE PARTIDA BEM ACEITO PARA INVERSOR DE FREQUÊNCIA É 2X A CORRENTE NOMINAL. DEVE SER CONSULTADO O CRITÉRIO DE PROJETO PARA A DEFINIÇÃO DESSES VALORES DE PARTIDA.'
+    title_softstarter = 'O VALOR DE CORRENTE DE PARTIDA BEM ACEITO PARA SOFTSTARTER É 3X A CORRENTE NOMINAL. DEVE SER CONSULTADO O CRITÉRIO DE PROJETO PARA A DEFINIÇÃO DESSES VALORES DE PARTIDA.'
+    let corrente = document.getElementById("corrente_calc").value
+    let corrente_partida = document.getElementById("corrente_calc_partida").value
+    if(value==='DIRETA' || value==='INVERSOR' || value==='SOFTSTARTER'){
+        if(value==='DIRETA'){
+            document.getElementById('corrente_calc_partida').title=title_partida_direta
+            if (Number(corrente_partida) === Number(corrente) * 6){
+                RemoveClassBgWng('corrente_calc_partida')
             }
             else{
-                if(Number(value) <= value_corrente * 3){
-                    RemoveClassBgWng('corrente_calc_partida')
-                }
-                else{
-                    AddClassBgWng('corrente_calc_partida')
-                    title = 'O valor da corrente de partida bem aceito para esse tipo de partida é menor ou igual a 3x a corrente nominal'
-                }
+                AddClassBgWng('corrente_calc_partida')
             }
         }
-        document.getElementById('corrente_calc_partida').title=title
+        if(value==='INVERSOR'){
+            document.getElementById('corrente_calc_partida').title=title_inversor
+            if (Number(corrente_partida) === Number(corrente) * 2){
+                RemoveClassBgWng('corrente_calc_partida')
+            }
+            else{
+                AddClassBgWng('corrente_calc_partida')
+            }
+        }
+        if(value==='SOFTSTARTER'){
+            document.getElementById('corrente_calc_partida').title=title_softstarter
+            if (Number(corrente_partida) === Number(corrente) * 3){
+                RemoveClassBgWng('corrente_calc_partida')
+            }
+            else{
+                AddClassBgWng('corrente_calc_partida')
+            }
+        }
+    }
+    else{
+        if(value!==null){
+            var tipo_partida = document.getElementById('procalc_tipo_partida').selectedOptions[0]
+            var value_corrente = Number(document.getElementById('corrente_calc').value)
+            var title = ''
+            if(isNaN(Number(value))){
+                ClassIsInvalid('corrente_calc_partida')
+            }
+            else{
+                RemoveClassIsInvalid('corrente_calc_partida')
+                if(tipo_partida.value === 'DIRETA'){
+                    if(Number(value) === value_corrente * 6){
+                        RemoveClassBgWng('corrente_calc_partida')
+                    }
+                    else{
+                        AddClassBgWng('corrente_calc_partida')
+                        document.getElementById('corrente_calc_partida').title=title_partida_direta
+                    }
+                }
+                if(tipo_partida.value === 'INVERSOR'){
+                    if(Number(value) === value_corrente * 2){
+                        RemoveClassBgWng('corrente_calc_partida')
+                    }
+                    else{
+                        AddClassBgWng('corrente_calc_partida')
+                        document.getElementById('corrente_calc_partida').title=title_inversor
+                    }
+                }
+                if(tipo_partida.value === 'SOFTSTARTER'){
+                    if(Number(value) === value_corrente * 3){
+                        RemoveClassBgWng('corrente_calc_partida')
+                    }
+                    else{
+                        AddClassBgWng('corrente_calc_partida')
+                        document.getElementById('corrente_calc_partida').title=title_softstarter
+                    }
+                }
+            }
+            //document.getElementById('corrente_calc_partida').title=title
+        }
     }
 }
 
@@ -2973,3 +3019,49 @@ async function VerifyCircuitoOkMt(method, id_selected, proj, circuito){
             }
         }
     }
+
+
+function VerifyCorrenteRegulada(value){
+    debugger;
+    if (value === ""){
+        RemoveClassBgWng('procalc-corrente-regulada')
+        document.getElementById('procalc-corrente-regulada').title=''
+    }
+    else{
+        let corrente = document.getElementById("corrente_calc").value
+        let corrente_regulada_bool = document.getElementById('check_box_corrente_regulada').checked
+        title_corrente_regulada = 'CORRENTE REGULADA DEVE SER IGUAL A CORRENTE NOMINAL.'
+        if (corrente_regulada_bool){
+            if (Number(value) != Number(corrente)){
+                AddClassBgWng('procalc-corrente-regulada')
+                 document.getElementById('procalc-corrente-regulada').title=title_corrente_regulada
+            }
+            else{
+                RemoveClassBgWng('procalc-corrente-regulada')
+                document.getElementById('procalc-corrente-regulada').title=''
+            }
+        }
+    }
+}
+
+
+async function ShowSecaoCobreOuAluminio(material) {
+    await $.ajax({
+        type: "GET",
+        headers: {'X-CSRFToken': csrf},
+        url: "/app/calc_cabos/a1calccabos/ShowSecaoCobreOuAluminio/",
+        dataType: 'json',
+        data: {'tipo_material': material},
+        success: function (data) {
+            debugger;
+            let options_sec_material = `<option value="0" title="0">Automático</option>`
+            for (let i = 0; i < data["sec_material"].length; i++){
+                console.log(data['sec_material'][i][0])
+                options_sec_material += `<option title="${data['sec_material'][i][1]}" value="${data['sec_material'][i][0]}">${data['sec_material'][i][1]}</option>`
+            }
+            $('#procalc-sec-cond').html(options_sec_material)
+            $('#secao_maxima').html(options_sec_material)
+        },
+
+    })
+}
