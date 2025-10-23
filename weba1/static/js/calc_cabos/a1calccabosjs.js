@@ -1354,6 +1354,7 @@ function selectCalcProjectExists(){
 }
 
 function FillCalculoExists(id_calc, element_td){
+    debugger;
     $.ajax({
         url: "DatasCalcInProjBt/" + id_calc + "/", // Caminho do Ajax
         type: "GET", // http method
@@ -1361,6 +1362,7 @@ function FillCalculoExists(id_calc, element_td){
         dataType: "json",
         data: {},
         success: function (data) {
+            debugger;
             selectCalcProjectExists()
             element_td.classList.add('list-group-item-secondary')
             FillFormsCalculos(data['datas_calc'])
@@ -1391,6 +1393,7 @@ function PlayingWithTipoPartida(sistema_tipo_selected){
 }
 
 async function FillFormsCalculos(datas_calc) {
+    debugger;
     var sistema = document.getElementById('procalc-system')
     var cabo = document.getElementById('procalc-cable')
     var dispositivos_prot = document.querySelectorAll('[name="checkbox_disp_prot"]')
@@ -1439,8 +1442,14 @@ async function FillFormsCalculos(datas_calc) {
         document.getElementById('procalc-circuit-current').value = datas_calc['corrente_cc']
     }
     document.getElementById('procalc-harmonic').value = datas_calc['harmonicos']
-    $('#procalc-sec-cond').val(ConvertValueNullInPatternNullSelect(datas_calc['secao_minima']))
-    $('#secao_maxima').val(ConvertValueNullInPatternNullSelect(datas_calc['secao_maxima']))
+
+
+    //$('#procalc-sec-cond').val(ConvertValueNullInPatternNullSelect(datas_calc['secao_minima']))
+    //$('#secao_maxima').val(ConvertValueNullInPatternNullSelect(datas_calc['secao_maxima']))
+    await ShowSecaoCobreOuAluminio(datas_calc['material_cond'])
+    document.getElementById('procalc-sec-cond').value = datas_calc['secao_minima']
+    document.getElementById('secao_maxima').value = datas_calc['secao_maxima']
+
     document.getElementById('numero_condutores').value = datas_calc['num_cond']
     document.getElementById('check_box_sobrecarga').checked = datas_calc['checkbox_sobrecarga']
     document.getElementById('check_box_cc').checked = datas_calc['checkbox_cc']
@@ -3062,7 +3071,7 @@ async function ShowSecaoCobreOuAluminio(material) {
             debugger;
             let options_sec_material = `<option value="0" title="0">Automático</option>`
             for (let i = 0; i < data["sec_material"].length; i++){
-                console.log(data['sec_material'][i][0])
+                //console.log(data['sec_material'][i][0])
                 options_sec_material += `<option title="${data['sec_material'][i][1]}" value="${data['sec_material'][i][0]}">${data['sec_material'][i][1]}</option>`
             }
             $('#procalc-sec-cond').html(options_sec_material)
