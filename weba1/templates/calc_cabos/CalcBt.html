@@ -433,12 +433,12 @@
 <!--        <div class="col-lg-1 text-left border-right mr-1">-->
 <!--            <label for="procalc-resist-termic">K.m/W</label>-->
 <!--        </div>-->
+
+
     <div class="row mt-1 ml-1">
         <div class="col-lg-3 text-left">
             <label for="procalc-sec-cond" >Seção mínima:</label>
-
         </div>
-
 
 <!--        <div class="col-lg-2 pr-0">
             <select class="form-control" id="procalc-sec-cond" onchange="secao_minima()">
@@ -449,10 +449,36 @@
             </select>
         </div>
 -->
-
         <div class="col-lg-2 pr-0">
             <select class="form-control" id="procalc-sec-cond" onchange="secao_minima()">
-                    <option value="0" title="0">Automático</option>
+                <option value="0" title="0">Automático</option>
+            </select>
+            <div class="invalid-feedback">
+                Prencha corretamente!
+            </div>
+        </div>
+        <div class="col-lg-1 text-left border-right">
+            <label for="procalc-sec-cond">mm²</label>
+        </div>
+
+
+        <div class="col-lg-3 text-left p-0 ml-1">
+            <label for="secao_maxima" >Seção máxima:</label>
+        </div>
+
+<!--    <div class="col-lg-2 pr-0">
+            <select class="form-control" id="secao_maxima" onchange="secao_minima()">
+                <option value="0">Automático</option>
+                    {%for id_secao, secao in secao_cabos%}
+                <option value="{{id_secao}}">{{secao}}</option>
+                {%endfor%}
+           </select>
+       </div>
+-->
+
+        <div class="col-lg-2 pr-0">
+            <select class="form-control" id="secao_maxima" onchange="secao_minima()">
+                <option value="0" title="0">Automático</option>
             </select>
             <div class="invalid-feedback">
                 Prencha corretamente!
@@ -460,30 +486,17 @@
         </div>
 
 
-
-
-
-        <div class="col-lg-1 text-left border-right">
-            <label for="procalc-sec-cond">mm²</label>
-        </div>
-
-        <div class="col-lg-3 text-left p-0 ml-1">
-            <label for="secao_maxima" >Seção máxima:</label>
-        </div>
-        <div class="col-lg-2 pr-0">
-            <select class="form-control" id="secao_maxima" onchange="secao_minima()">
-                <option value="0">Automático</option>
-<!--            {%for id_secao, secao in secao_cabos%}
-                    <option value="{{id_secao}}">{{secao}}</option>
-                {%endfor%}
-
--->           </select>
-
-        </div>
         <div class="col-lg text-left p-0 ml-1">
             <label for="secao_maxima">mm²</label>
         </div>
     </div>
+
+
+
+
+
+
+
 
     <div class="row mt-1 ml-1">
         <div class="col-lg-3 text-left">
@@ -720,6 +733,7 @@
 
     function OnloadPage(){
         FillSistemasBt();
+        ShowSecaoCobreOuAluminio(document.getElementById('material_condutor').value);
     }
 
     // Bloqueia teclas de decimal (inclui o do teclado numérico)

@@ -1645,8 +1645,10 @@ def create_dict_front_calc_exists(ObjRe: TbCalcCabosRegistroEntrada):
         dist_uni = ObjRe.tb_calc_re_id_unipolar_espacamento.pk
     if ObjRe.tb_calc_re_id_secao_minima:
         secao_minima = ObjRe.tb_calc_re_id_secao_minima.pk
+        # secao_minima = ObjRe.tb_calc_re_id_secao_minima.tb_sec_nc_mm2
     if ObjRe.tb_calc_re_id_secao_maxima:
         secao_maxima = ObjRe.tb_calc_re_id_secao_maxima.pk
+        # secao_maxima = ObjRe.tb_calc_re_id_secao_maxima.tb_sec_nc_mm2
     return {
         'os': ObjRe.tb_calc_re_os,
         'area': ObjRe.tb_calc_re_area,
