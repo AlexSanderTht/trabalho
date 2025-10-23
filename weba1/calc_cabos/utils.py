@@ -636,8 +636,7 @@ def calc_cabos_bt(rev_control=False, *args, **kwargs):
                                             corrente_cc_calculo = corrente_cc_limitada
                                         else:
                                             corrente_cc_calculo = corrente_cc
-                                        secao_curto_circuito = corrente_cc_calculo * 1000 * sqrt(
-                                            tempo_acionamento_dipositivo_protecao) / fator_k
+                                        secao_curto_circuito = corrente_cc_calculo * 1000 * sqrt(tempo_acionamento_dipositivo_protecao) / fator_k
 
                                         if secao_cabo_fase < secao_curto_circuito:
                                             criterio = criterio_curto_circuito
@@ -645,13 +644,11 @@ def calc_cabos_bt(rev_control=False, *args, **kwargs):
 
                                     if not check_nao_considera_sobrecarga:
                                         if corrente_regulada:
-                                            if not ((corrente_equipamento <= corrente_regulada) and (
-                                                    corrente_regulada <= corrente * num_condutor)):
+                                            if not ((corrente_equipamento <= corrente_regulada) and (corrente_regulada <= corrente * num_condutor)):
                                                 criterio = criterio_sobre_carga
                                                 continue
                                         else:
-                                            if not ((corrente_equipamento <= corrente_disjutor) and (
-                                                    corrente_disjutor <= corrente * num_condutor)):
+                                            if not ((corrente_equipamento <= corrente_disjutor) and (corrente_disjutor <= corrente * num_condutor)):
                                                 criterio = criterio_sobre_carga
                                                 continue
                                     ikmin = round(ikmin, 2)
@@ -982,44 +979,25 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
     insert_values_in_cell_and_unit(ws, 'F', 4, projeto)
     insert_values_in_cell_and_unit(ws, 'G', 8, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_circuito)
     insert_values_in_cell_and_unit(ws, 'G', 9, tipo_da_carga)
-    insert_values_in_cell_and_unit(ws, 'G', 10,
-                                   ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_modo_inst.tb_modo_inst_bt_nome)
+    insert_values_in_cell_and_unit(ws, 'G', 10, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_modo_inst.tb_modo_inst_bt_nome)
     insert_values_in_cell_and_unit(ws, 'G', 11, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_sistema.tb_sis_lig_tipo)
-    insert_values_in_cell_and_unit(ws, 'G', 12,
-                                   ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_material_condutor if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_material_condutor != 'ALUMINIO' else 'ALUMÍNIO')
-    insert_values_in_cell_and_unit(ws, 'G', 13,
-                                   ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_cabo.tb_tpc_bt_nome_cabo)
+    insert_values_in_cell_and_unit(ws, 'G', 12, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_material_condutor if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_material_condutor != 'ALUMINIO' else 'ALUMÍNIO')
+    insert_values_in_cell_and_unit(ws, 'G', 13, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_cabo.tb_tpc_bt_nome_cabo)
     insert_values_in_cell_and_unit(ws, 'G', 14, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_tipo_cabo.tb_tcl_tipo)
-    insert_values_in_cell_and_unit(ws, 'G', 15,
-                                   secao_minima) if secao_minima == valor_automatico else insert_values_in_cell_and_unit(
-        ws, 'G', 15, secao_minima, 'mm²')
-    insert_values_in_cell_and_unit(ws, 'G', 16,
-                                   secao_maxima) if secao_maxima == valor_automatico else insert_values_in_cell_and_unit(
-        ws, 'G', 16, secao_maxima, 'mm²')
+    insert_values_in_cell_and_unit(ws, 'G', 15, secao_minima) if secao_minima == valor_automatico else insert_values_in_cell_and_unit(ws, 'G', 15, secao_minima, 'mm²')
+    insert_values_in_cell_and_unit(ws, 'G', 16,secao_maxima) if secao_maxima == valor_automatico else insert_values_in_cell_and_unit(ws, 'G', 16, secao_maxima, 'mm²')
     insert_values_in_cell_and_unit(ws, 'G', 17, num_condutores)
-    insert_values_in_cell_and_unit(ws, 'G', 18,
-                                   ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_temperatura.tb_fat_cort_temperatura,
-                                   '°C')
+    insert_values_in_cell_and_unit(ws, 'G', 18, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_temperatura.tb_fat_cort_temperatura,'°C')
     insert_values_in_cell_and_unit(ws, 'G', 19, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_comprimento, 'm')
     insert_values_in_cell_and_unit(ws, 'G', 20, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_queda_tensao_origem, '%')
     insert_values_in_cell_and_unit(ws, 'G', 21, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tensao, 'V')
     insert_values_in_cell_and_unit(ws, 'G', 22, float(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_fator_agrup))
     insert_values_in_cell_and_unit(ws, 'G', 23, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente, 'A')
     insert_values_in_cell_and_unit(ws, 'G', 25, float(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_fp or 1))
-    insert_values_in_cell_and_unit(ws, 'G', 27, corrente_cc,
-                                   'kA') if corrente_cc != nao_se_aplica else insert_values_in_cell_and_unit(ws, 'G',
-                                                                                                             27,
-                                                                                                             corrente_cc)
-    insert_values_in_cell_and_unit(ws, 'G', 28,
-                                   corrente_limitada) if corrente_limitada == nao_se_aplica else insert_values_in_cell_and_unit(
-        ws, 'G', 28, corrente_limitada, 'kA')
-    insert_values_in_cell_and_unit(ws, 'G', 29,
-                                   ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_disj if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_disj else nao_se_aplica,
-                                   'A')
-    insert_values_in_cell_and_unit(ws, 'G', 31, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tempo_disp_protecao,
-                                   's') if not bool(
-        ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_check_cc) else insert_values_in_cell_and_unit(ws, 'G', 31,
-                                                                                                   nao_se_aplica)
+    insert_values_in_cell_and_unit(ws, 'G', 27, corrente_cc,'kA') if corrente_cc != nao_se_aplica else insert_values_in_cell_and_unit(ws, 'G',27, corrente_cc)
+    insert_values_in_cell_and_unit(ws, 'G', 28, corrente_limitada) if corrente_limitada == nao_se_aplica else insert_values_in_cell_and_unit(ws, 'G', 28, corrente_limitada, 'kA')
+    insert_values_in_cell_and_unit(ws, 'G', 29, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_disj if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_disj else nao_se_aplica,'A')
+    insert_values_in_cell_and_unit(ws, 'G', 31, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tempo_disp_protecao,'s') if not bool(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_check_cc) else insert_values_in_cell_and_unit(ws, 'G', 31, nao_se_aplica)
     if tem_motor:
         insert_values_in_cell_and_unit(ws, 'G', 21, queda_tensao_partida, '%')
         insert_values_in_cell_and_unit(ws, 'G', 22, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tensao, 'V')
@@ -1028,78 +1006,41 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
         insert_values_in_cell_and_unit(ws, 'G', 26, float(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_fp))
         insert_values_in_cell_and_unit(ws, 'G', 28, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_partida, 'A')
         insert_values_in_cell_and_unit(ws, 'G', 29, ObjRegistroSaida.tb_calc_rs_fator_pot_circ_partida, ' ')
-        insert_values_in_cell_and_unit(ws, 'G', 30, corrente_cc,
-                                       'kA') if corrente_cc != nao_se_aplica else insert_values_in_cell_and_unit(ws,
-                                                                                                                 'G',
-                                                                                                                 30,
-                                                                                                                 corrente_cc)
-        insert_values_in_cell_and_unit(ws, 'G', 31, corrente_limitada,
-                                       'kA') if corrente_limitada != nao_se_aplica else insert_values_in_cell_and_unit(
-            ws, 'G', 31, corrente_limitada)
-        insert_values_in_cell_and_unit(ws, 'G', 32,
-                                       ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_disj if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_disj else nao_se_aplica,
-                                       'A' if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_disj else ' ')
-        insert_values_in_cell_and_unit(ws, 'G', 34, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tempo_disp_protecao,
-                                       's') if not bool(
-            ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_check_cc) else insert_values_in_cell_and_unit(ws, 'G', 34,
-                                                                                                       nao_se_aplica)
+        insert_values_in_cell_and_unit(ws, 'G', 30, corrente_cc,'kA') if corrente_cc != nao_se_aplica else insert_values_in_cell_and_unit(ws,'G', corrente_cc)
+        insert_values_in_cell_and_unit(ws, 'G', 31, corrente_limitada,'kA') if corrente_limitada != nao_se_aplica else insert_values_in_cell_and_unit(ws, 'G', 31, corrente_limitada)
+        insert_values_in_cell_and_unit(ws, 'G', 32, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_disj if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_disj else nao_se_aplica, 'A' if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_disj else ' ')
+        insert_values_in_cell_and_unit(ws, 'G', 34, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tempo_disp_protecao,'s') if not bool(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_check_cc) else insert_values_in_cell_and_unit(ws, 'G', 34, nao_se_aplica)
         insert_values_in_cell_and_unit(ws, 'G', 35, tipo_partida)
-        insert_values_in_cell_and_unit(ws, 'G', 33, corrente_regulada) if corrente_regulada == nao_se_aplica else \
-            insert_values_in_cell_and_unit(ws, 'G', 33, corrente_regulada, 'A')
+        insert_values_in_cell_and_unit(ws, 'G', 33, corrente_regulada) if corrente_regulada == nao_se_aplica else insert_values_in_cell_and_unit(ws, 'G', 33, corrente_regulada, 'A')
         insert_values_in_cell_and_unit(ws, 'G', 38, secao_nominal_calc, 'mm²')
         insert_values_in_cell_and_unit(ws, 'G', 39, ObjRegistroSaida.tb_calc_rs_crit_dimen)
         insert_values_in_cell_and_unit(ws, 'G', 40, metodo_ref)
-        insert_values_in_cell_and_unit(ws, 'G', 41,
-                                       f"{int(ObjRegistroSaida.tb_calc_rs_numero_cond_calc)} x {str(ObjRegistroSaida.tb_calc_rs_capacidade_corrente).replace('.', ',')}",
-                                       'A')
+        insert_values_in_cell_and_unit(ws, 'G', 41,f"{int(ObjRegistroSaida.tb_calc_rs_numero_cond_calc)} x {str(ObjRegistroSaida.tb_calc_rs_capacidade_corrente).replace('.', ',')}",'A')
         insert_values_in_cell_and_unit(ws, 'G', 42, float(ObjRegistroSaida.tb_calc_rs_fator_correcao_agrup))
         insert_values_in_cell_and_unit(ws, 'G', 43, ObjRegistroSaida.tb_calc_rs_fator_correcao_temp)
         insert_values_in_cell_and_unit(ws, 'G', 44, ObjRegistroSaida.tb_calc_rs_resistencia_ca_cond, 'Ω/km')
         insert_values_in_cell_and_unit(ws, 'G', 45, ObjRegistroSaida.tb_calc_rs_reatancia, 'Ω/km')
         insert_values_in_cell_and_unit(ws, 'G', 46, ObjRegistroSaida.tb_calc_rs_queda_tensao_efetiva, '%')
         insert_values_in_cell_and_unit(ws, 'G', 47, ObjRegistroSaida.tb_calc_rs_queda_ten_partida, '%')
-        insert_values_in_cell_and_unit(ws, 'G', 49, ObjRegistroSaida.tb_calc_rs_diam_min, 'mm²') if not bool(
-            ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_check_cc) else insert_values_in_cell_and_unit(ws, 'G', 49,
-                                                                                                       nao_se_aplica)
-        insert_values_in_cell_and_unit(ws, 'G', 50,
-                                       sec_neutro) if sec_neutro == nao_se_aplica else insert_values_in_cell_and_unit(
-            ws, 'G', 50, sec_neutro, 'mm²')
-        insert_values_in_cell_and_unit(ws, 'G', 51,
-                                       sec_terra) if sec_terra == nao_se_aplica else insert_values_in_cell_and_unit(ws,
-                                                                                                                    'G',
-                                                                                                                    51,
-                                                                                                                    sec_terra,
-                                                                                                                    'mm²')
+        insert_values_in_cell_and_unit(ws, 'G', 49, ObjRegistroSaida.tb_calc_rs_diam_min, 'mm²') if not bool(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_check_cc) else insert_values_in_cell_and_unit(ws, 'G', 49, nao_se_aplica)
+        insert_values_in_cell_and_unit(ws, 'G', 50, sec_neutro) if sec_neutro == nao_se_aplica else insert_values_in_cell_and_unit(ws, 'G', 50, sec_neutro, 'mm²')
+        insert_values_in_cell_and_unit(ws, 'G', 51, sec_terra) if sec_terra == nao_se_aplica else insert_values_in_cell_and_unit(ws,'G',51, sec_terra,'mm²')
     else:
-        insert_values_in_cell_and_unit(ws, 'G', 24, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_harmonico,
-                                       '%') if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_harmonico else insert_values_in_cell_and_unit(
-            ws, 'G', 24, nao_se_aplica)
+        insert_values_in_cell_and_unit(ws, 'G', 24, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_harmonico,'%') if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_harmonico else insert_values_in_cell_and_unit(ws, 'G', 24, nao_se_aplica)
         insert_values_in_cell_and_unit(ws, 'G', 32, tipo_partida)
-        insert_values_in_cell_and_unit(ws, 'G', 30, corrente_regulada) if corrente_regulada == nao_se_aplica else \
-            insert_values_in_cell_and_unit(ws, 'G', 30, corrente_regulada, 'A')
+        insert_values_in_cell_and_unit(ws, 'G', 30, corrente_regulada) if corrente_regulada == nao_se_aplica else insert_values_in_cell_and_unit(ws, 'G', 30, corrente_regulada, 'A')
         insert_values_in_cell_and_unit(ws, 'G', 35, secao_nominal_calc, 'mm²')
         insert_values_in_cell_and_unit(ws, 'G', 36, ObjRegistroSaida.tb_calc_rs_crit_dimen)
         insert_values_in_cell_and_unit(ws, 'G', 37, metodo_ref)
-        insert_values_in_cell_and_unit(ws, 'G', 38,
-                                       f"{int(ObjRegistroSaida.tb_calc_rs_numero_cond_calc)} x {str(ObjRegistroSaida.tb_calc_rs_capacidade_corrente).replace('.', ',')}",
-                                       'A')
+        insert_values_in_cell_and_unit(ws, 'G', 38,f"{int(ObjRegistroSaida.tb_calc_rs_numero_cond_calc)} x {str(ObjRegistroSaida.tb_calc_rs_capacidade_corrente).replace('.', ',')}",'A')
         insert_values_in_cell_and_unit(ws, 'G', 39, ObjRegistroSaida.tb_calc_rs_fator_correcao_agrup)
         insert_values_in_cell_and_unit(ws, 'G', 40, ObjRegistroSaida.tb_calc_rs_fator_correcao_temp)
         insert_values_in_cell_and_unit(ws, 'G', 41, ObjRegistroSaida.tb_calc_rs_resistencia_ca_cond, 'Ω/km')
         insert_values_in_cell_and_unit(ws, 'G', 42, ObjRegistroSaida.tb_calc_rs_reatancia, 'Ω/km')
         insert_values_in_cell_and_unit(ws, 'G', 43, ObjRegistroSaida.tb_calc_rs_queda_tensao_efetiva, '%')
-        insert_values_in_cell_and_unit(ws, 'G', 44, ObjRegistroSaida.tb_calc_rs_diam_min, 'mm²') if not bool(
-            ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_check_cc) else insert_values_in_cell_and_unit(ws, 'G', 44,
-                                                                                                       nao_se_aplica)
-        insert_values_in_cell_and_unit(ws, 'G', 45,
-                                       sec_neutro) if sec_neutro == nao_se_aplica else insert_values_in_cell_and_unit(
-            ws, 'G', 45, sec_neutro, 'mm²')
-        insert_values_in_cell_and_unit(ws, 'G', 46,
-                                       sec_terra) if sec_terra == nao_se_aplica else insert_values_in_cell_and_unit(ws,
-                                                                                                                    'G',
-                                                                                                                    46,
-                                                                                                                    sec_terra,
-                                                                                                                    'mm²')
+        insert_values_in_cell_and_unit(ws, 'G', 44, ObjRegistroSaida.tb_calc_rs_diam_min, 'mm²') if not bool(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_check_cc) else insert_values_in_cell_and_unit(ws, 'G', 44,nao_se_aplica)
+        insert_values_in_cell_and_unit(ws, 'G', 45, sec_neutro) if sec_neutro == nao_se_aplica else insert_values_in_cell_and_unit(ws, 'G', 45, sec_neutro, 'mm²')
+        insert_values_in_cell_and_unit(ws, 'G', 46, sec_terra) if sec_terra == nao_se_aplica else insert_values_in_cell_and_unit(ws,'G',46, sec_terra,'mm²')
     if bool(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_sobrecarga):
         list_warnings_baseboard.append('Não considerado criterio de sobrecarga')
     if bool(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_check_cc):
@@ -1435,6 +1376,10 @@ def registra_dados_entrada_calc_cabos_bt(datas_calc, **kwargs):
         else:
             corrente_cc = str(int(np.round(float(datas_calc['corrente_cc']), decimals=0)))
 
+        if datas_calc['corrente_regulada'] in ['', '0', None]:
+            corrente_reg = convert_str_empty_for_none(datas_calc['corrente_regulada'])
+        else:
+            corrente_reg = str(int(np.round(float(datas_calc['corrente_regulada']), decimals=0)))
 
         registro_dados_entrada = TbCalcCabosRegistroEntrada(tb_calc_re_os=datas_calc['os'],
                                                             tb_calc_re_area=datas_calc['area'],
@@ -1469,7 +1414,8 @@ def registra_dados_entrada_calc_cabos_bt(datas_calc, **kwargs):
                                                             tb_calc_re_corrente_disj=str(int(np.round(float(datas_calc['corrente_disjutor']), decimals=0))) if datas_calc['corrente_disjutor'] is not None else datas_calc['corrente_disjutor'], # !
                                                             tb_calc_re_tipo_partida=datas_calc['tipo_partida'],
                                                             #tb_calc_re_corrente_regulada_disp_prot=datas_calc['corrente_regulada'],
-                                                            tb_calc_re_corrente_regulada_disp_prot=str(int(np.round(float(datas_calc['corrente_regulada']), decimals=0))) if datas_calc['corrente_disjutor'] is not None else datas_calc['corrente_regulada'], # !
+                                                            #tb_calc_re_corrente_regulada_disp_prot=str(int(np.round(float(datas_calc['corrente_regulada']), decimals=0))) if datas_calc['corrente_disjutor'] is not None else datas_calc['corrente_regulada'], # !
+                                                            tb_calc_re_corrente_regulada_disp_prot=corrente_reg,
                                                             tb_calc_re_circuito=datas_calc['circuito'],
                                                             tb_calc_re_tempo_livre=int(datas_calc['checkbox_tempo_livre']) if datas_calc['checkbox_tempo_livre'] else None,
                                                             tb_calc_re_sobrecarga=datas_calc['checkbox_sobrecarga'],
