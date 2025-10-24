@@ -6,7 +6,7 @@ echo ========================================
 REM Ativar ambiente virtual
 cd /d C:\A1fer\htdocs\venv\Scripts
 call activate.bat
-cd /d C:\A1fer\htdocs\a1ferramentas\weba1
+cd /d C:\A1fer\htdocs\a1pro\weba1
 
 :monitor_loop
 echo.

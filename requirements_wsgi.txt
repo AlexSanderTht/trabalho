@@ -76,7 +76,7 @@ pyOpenSSL==24.2.1
 pyparsing==2.4.7
 PyPDF2==1.26.0
 pypdfium2==4.30.0
-PySimpleGUI==4.60.5.0
+PySimpleGUI
 pytesseract==0.3.4
 python-crontab==2.5.1
 python-dateutil==2.9.0.post0

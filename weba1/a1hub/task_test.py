@@ -13,12 +13,12 @@ from datetime import datetime
 import pythoncom
 from win32com.client import Dispatch
 from .models import TbLocalUser
-from documentacao.a1ferramentas_a1robodoc import task_check_files
-from engenharia.a1ferramentas_a1mat_listas import lst_pri, lst_iso, new_lst_sec
-from geral.a1ferramentas_a1rev import create_path, rev_xlsx
-from geral.a1ferramentas_a1rev_pdf import compare_path
-from engenharia.a1ferramentas_a1tip import tip
-from engenharia.a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
+from documentacao.a1pro_a1robodoc import task_check_files
+from engenharia.a1pro_a1mat_listas import lst_pri, lst_iso, new_lst_sec
+from geral.a1pro_a1rev import create_path, rev_xlsx
+from geral.a1pro_a1rev_pdf import compare_path
+from engenharia.a1pro_a1tip import tip
+from engenharia.a1pro_a1listas import gerar_lista, verificar_lista_compra
 
 
 @shared_task(bind=True)

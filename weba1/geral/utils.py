@@ -1177,7 +1177,7 @@ def return_dict_manage_birthday():
                                    joined_df['DATE_ANIV_WORK']]
 
     # Caminho para imagens aniversariantes
-    path_aniv = 'C:\\A1fer\\htdocs\\a1ferramentas\\weba1\\static\\aniversariantes\\'
+    path_aniv = 'C:\\A1fer\\htdocs\\a1pro\\weba1\\static\\aniversariantes\\'
 
     # Lista caminho das imagens de aniversariantes
     images_aniv = [f for f in os.listdir(path_aniv)
@@ -1206,7 +1206,7 @@ def return_message_update_image(file, nome_arquivo, user):
     try:
         # Pastas de referência para salvar arquivos
         path_template_aniv = 'C:\\A1fer\\htdocs\\rhdevel\\'
-        path_template_aniv_static = 'C:\\A1fer\\htdocs\\a1ferramentas\\weba1\\static\\aniversariantes\\'
+        path_template_aniv_static = 'C:\\A1fer\\htdocs\\a1pro\\weba1\\static\\aniversariantes\\'
 
         # Cria a subpasta 'old_template' se ainda não existir
         subpasta = os.path.join(path_template_aniv, 'old_template')

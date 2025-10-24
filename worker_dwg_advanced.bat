@@ -13,12 +13,12 @@ set MAX_RETRIES=5
 set RETRY_DELAY=10
 
 REM Criar diretorio de logs se nao existir
-if not exist "C:\A1fer\htdocs\a1ferramentas\weba1\logs" mkdir "C:\A1fer\htdocs\a1ferramentas\weba1\logs"
+if not exist "C:\A1fer\htdocs\a1pro\weba1\logs" mkdir "C:\A1fer\htdocs\a1pro\weba1\logs"
 
 REM Ativar ambiente virtual
 cd /d C:\A1fer\htdocs\venv\Scripts
 call activate.bat
-cd /d C:\A1fer\htdocs\a1ferramentas\weba1
+cd /d C:\A1fer\htdocs\a1pro\weba1
 
 :start_worker
 echo [%date% %time%] Iniciando worker %WORKER_NAME%...

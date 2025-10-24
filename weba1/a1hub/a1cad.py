@@ -108,7 +108,7 @@ def a1cad():
             c += 1
             return pdf_list
 
-    dwg_to_pdf(path=r'C:\A1Fer\htdocs\a1ferramentas\weba1\a1hub\merged.dxf')
+    dwg_to_pdf(path=r'C:\A1Fer\htdocs\a1pro\weba1\a1hub\merged.dxf')
 
 
 a1cad()

@@ -2187,7 +2187,7 @@ def download_planilha_excel(self, debug=False):
                                      for key, tensao_isol in tensao.items() if key == i.tb_calc_cabos_price_cl_isol])
     all_prices = df_prices_mt.drop_duplicates(subset=[0, 1, 2, 3, 4], keep='first')
     df_sorted = all_prices.sort_values(by=[0], ascending=True).reset_index(drop=True)
-    path_template = 'C:\\A1Fer\\htdocs\\a1ferramentas\\templates\\eletrica\\Template Precificação.xlsx'
+    path_template = 'C:\\A1Fer\\htdocs\\a1pro\\templates\\eletrica\\Template Precificação.xlsx'
     tmp = create_path()  # cria pasta temporaria
 
     if not debug:

@@ -891,7 +891,7 @@ def func_df_to_excel_pc(df_consolidado, path_to_save, progress, info_record, os_
         temp = create_path()
 
         # Caminho do template excel
-        pasta_atual = r"C:\A1Fer\htdocs\a1ferramentas\templates\eletrica\template_plano_de_corte.xlsx"
+        pasta_atual = r"C:\A1Fer\htdocs\a1pro\templates\eletrica\template_plano_de_corte.xlsx"
 
         # Nome do arquivo conforme tipo (CONSOLIDADOE E LIVRE)
         sufixo = 'CONSOLIDADO' if str(canal).upper() == 'CONSOLIDADO' else 'LIVRE'
@@ -2934,7 +2934,7 @@ def export_list_material_plano_de_corte(self, num_os, area, debug=False):
                 temp = create_path()
 
                 # Caminho do template excel
-                pasta_atual = r'C:\A1fer\htdocs\a1ferramentas\templates\eletrica\template_lista_materiais.xlsx'
+                pasta_atual = r'C:\A1fer\htdocs\a1pro\templates\eletrica\template_lista_materiais.xlsx'
 
                 # Copia o arquivo template para a nova pasta
                 excel_new_file = os.path.join(temp, 'template_lista_materiais.xlsx')
@@ -3614,7 +3614,7 @@ def cria_e_formata_arquivo_excel(df_format, debug, progress):
     temp = create_path()
 
     # Caminho do template excel
-    pasta_atual = r'C:\A1fer\htdocs\a1ferramentas\templates\eletrica\template_plano_de_corte.xlsx'
+    pasta_atual = r'C:\A1fer\htdocs\a1pro\templates\eletrica\template_plano_de_corte.xlsx'
 
     # Copia o arquivo template para a nova pasta
     excel_new_file = os.path.join(temp, f'plano_de_corte_{os.path.basename(temp)}.xlsx')

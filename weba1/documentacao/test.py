@@ -3,8 +3,8 @@ from requests import get
 # Create your tests here.
 from requests.auth import HTTPBasicAuth
 from time import sleep
-from .a1ferramentas_a1listdoc import A1FerListDoc
-from .a1ferramentas_a1robodoc import A1FerRobodoc
+from .a1pro_a1listdoc import A1FerListDoc
+from .a1pro_a1robodoc import A1FerRobodoc
 import shutil
 class TestConectionToGreendocs(TestCase):
     def test_verifica_conexao_com_o_greendocs(self):

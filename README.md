@@ -99,7 +99,7 @@ Instalar Microsoft C++ Build Tools:
 
 Clonar diretório do projeto.
 * Criar uma pasta com o nome de "A1Fer" no seu Disco Local, e dentro dessa pasta criar outra pasta com o nome de "htdocs" que é o onde você ira clonar seu projeto.
-* Para clonar execute o seguinte comando no Git Bash dentro do local citado acima: `git clone https://git.a1.ind.br/sea/a1ferramentas.git`
+* Para clonar execute o seguinte comando no Git Bash dentro do local citado acima: `git clone https://git.a1.ind.br/sea/a1pro.git`
 
 * Criar uma venv python executando o comando no diretório C:\A1Fer\:
 ```
@@ -114,7 +114,7 @@ python -m pip install --upgrade pip==23.3.1
 
 * Ir para o diretório 
 ```
-C:\A1Fer\htdocs\a1ferramentas\
+C:\A1Fer\htdocs\a1pro\
 ```
 
 * Após a criação e ativação da venv executar o comando:
@@ -133,9 +133,9 @@ pip install -r requirements.txt
 
 * Setar as variáveis de ambiente `A1_HUB_BLOCK_ROBODOC`, `A1_HUB_ROBODOC_MAX_REQUEST`, `A1_HUB_DEBUG_EMAIL`, `A1_HUB_ENV`, `A1_HUB_HOST`, `A1_SECRET_KEY` e `ALLOWED_HOSTS`.
 
-* Criar pasta `logs` dentro de `C:\A1Fer\htdocs\a1ferramentas\weba1\`
+* Criar pasta `logs` dentro de `C:\A1Fer\htdocs\a1pro\weba1\`
 
-* Para rodar o servidor, no diretório `C:\A1Fer\htdocs\a1ferramentas\weba1\` com a venv ativada execute o comando `python manage.py runserver`.
+* Para rodar o servidor, no diretório `C:\A1Fer\htdocs\a1pro\weba1\` com a venv ativada execute o comando `python manage.py runserver`.
 
 * Para ligar o celery utilizar a bat `task.bat`.
 

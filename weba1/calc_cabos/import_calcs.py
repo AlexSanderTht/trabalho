@@ -1,7 +1,7 @@
 from .models import *
 from .defines import *
 from .utils import calc_cabos_bt, calc_cabos_mt, boleano_pra_sim_ou_nao
-from engenharia.a1ferramentas_a1mat_listas import create_txt_file
+from engenharia.a1pro_a1mat_listas import create_txt_file
 from a1hub.utils import create_path, zip_path
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder

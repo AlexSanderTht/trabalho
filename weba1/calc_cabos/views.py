@@ -204,7 +204,7 @@ class CreateTableCalcMT(View):
     def get(self, request, id_maneira_instal_mt):
         modo_inst_mt = TbModoInstalacaoMt.objects.get(pk=id_maneira_instal_mt)
         # path = 'calc_cabos/Metodo instalacao MT/'+ modo_inst_mt.tb_mod_inst_mt_path_image + '.png'
-        path = 'C:\\A1fer\\htdocs\\a1ferramentas\\weba1\\static\\calc_cabos\\Metodo instalacao MT\\'
+        path = 'C:\\A1fer\\htdocs\\a1pro\\weba1\\static\\calc_cabos\\Metodo instalacao MT\\'
         with open(path + modo_inst_mt.tb_mod_inst_mt_path_image + '.png', "rb") as f:
             im_bytes = f.read()
         im_b64 = b64encode(im_bytes).decode("utf8")
@@ -467,7 +467,7 @@ class CadastrarPlanilha(View):
         return JsonResponse({'task_id': task.id})
 
     def get(self, request):
-        path = 'C:\\A1fer\\htdocs\\a1ferramentas\\templates\\eletrica\\Template Precificação.xlsx'
+        path = 'C:\\A1fer\\htdocs\\a1pro\\templates\\eletrica\\Template Precificação.xlsx'
         temp_file_xlsx = open(path, 'rb')
         return FileResponse(temp_file_xlsx, content_type='application/xlsx')
 

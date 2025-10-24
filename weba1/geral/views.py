@@ -8,8 +8,8 @@ import pathlib
 from django_celery_results.models import TaskResult
 from intranet.models import *
 from weba1.utils import verify_user, upload
-from .a1ferramentas_a1rev import rev_xlsx
-from .a1ferramentas_a1rev_pdf import compare_path
+from .a1pro_a1rev import rev_xlsx
+from .a1pro_a1rev_pdf import compare_path
 from geral.utils import pdfdwg_to_text, percorre_template_a1mat
 from materials.models import *
 from a1hub.models import TbHeaderTableA1Mat

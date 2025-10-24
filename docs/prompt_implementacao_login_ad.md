@@ -100,7 +100,7 @@ def get_tool_access(username: str, display_name: str, initials: str, uid: int) -
         'name': display_name,
         'username': username,
         'initials': initials,
-        'A1Ferramentas': 3,
+        'a1pro': 3,
     }
 
 def login(view_func):

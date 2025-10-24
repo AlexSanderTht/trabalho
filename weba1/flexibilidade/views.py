@@ -1,7 +1,7 @@
 
 import django
 
-#from a1ferramentas.weba1.flexibilidade.api_rest.serialisers import InfoImportsAgendaSerializer
+#from a1pro.weba1.flexibilidade.api_rest.serialisers import InfoImportsAgendaSerializer
 from .a1flex_a1dim_lira import DimensionamentoLira
 from .a1flex_a1dil_term import A1FlexDilTerm
 from .a1flex_a1rigidez import A1FlexRigCil

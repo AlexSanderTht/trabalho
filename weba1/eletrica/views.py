@@ -2609,7 +2609,7 @@ class TemplateFuncMotor(View):
     """Função retorna arquivo de template para download."""
 
     def get(self, request):
-        path = 'C:\\A1fer\\htdocs\\a1ferramentas\\templates\\eletrica\\a1pro_status.xlsx'
+        path = 'C:\\A1fer\\htdocs\\a1pro\\templates\\eletrica\\a1pro_status.xlsx'
         temp_file_xlsx = open(path, 'rb')
         return FileResponse(temp_file_xlsx, content_type='application/xlsx')
 
@@ -2665,7 +2665,7 @@ class BobinasTemplateExcel(View):
         temp = create_path()
 
         # Origem do template Microsoft Excel
-        path = 'C:\\A1fer\\htdocs\\a1ferramentas\\templates\\eletrica\\template_bobinas.xlsx'
+        path = 'C:\\A1fer\\htdocs\\a1pro\\templates\\eletrica\\template_bobinas.xlsx'
 
         # Listas de dados necessários
         list_isol = [ObjIsol.tb_isol_material for ObjIsol in TbIsol.objects.all()]
@@ -4322,7 +4322,7 @@ class ControleUser(View):
 class ControleUserRedirect(View):
     @verify_user(tool='A1Pro')
     def get(self, request):
-        path = 'C:/A1Fer/htdocs/a1ferramentas/weba1/static/a1_eletrica_images/random_images/'
+        path = 'C:/A1Fer/htdocs/a1pro/weba1/static/a1_eletrica_images/random_images/'
         files = os.listdir(path)
         random_file = random.choice(files)
         return render(request, 'eletrica/ControleUserRedirect.html', context={'random_file':f'a1_eletrica_images/random_images/{random_file}'})

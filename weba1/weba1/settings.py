@@ -27,7 +27,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECRET_KEY = os.environ.get('A1_SECRET_KEY', 'django-insecure-fallback-key-change-in-production')
 ti_email = 'ti@a1.com.br'
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 # flag para ser alterada quando o banco for para a produção
 DEVEL = os.environ.get('A1_HUB_ENV', 'dev')
 EMAIL_DEBUG = os.environ.get('A1_HUB_DEBUG_EMAIL', 'False')
@@ -39,7 +39,7 @@ if DEVEL == 'dev' and HOST == 'localhost':
     HOST = PassDevelA1Hub.host
 
 if DEVEL == 'dev':
-    DEBUG = True  # Se estiver
+    DEBUG = False  # Se estiver
     host_hub = HOST  # PassDevelA1Hub.host
     password_hub = PassDevelA1Hub.password
     user_hub = PassDevelIntranet.user
@@ -71,10 +71,7 @@ if DEVEL == 'dev' and str(os.environ.get('A1_HUB_DB_NO_PASSWORD', 'N')).upper() 
     password_hub = ''
     password_intra = ''
 
-ALLOWED_HOSTS = ['a1fer-devel.a1.ind.br', '10.9.8.71', '10.9.8.91', 'localhost', '127.0.0.1', 'ferramentas.a1.ind.br',
-                 'a1fer-devel.a1.com.br', 'ferramentas.a1.com.br', 'a1fer-devel-2.a1.ind.br',
-                 'a1fer-devel-2.ad.a1.ind.br',
-                 '10.9.8.74', '192.168.11.189']
+ALLOWED_HOSTS = ['10.9.8.89', '10.9.8.88', 'localhost', '127.0.0.1', 'eia1ferramentas.a1.ind.br','devel-eia1ferramentas.a1.com.br']
 
 #  CORS_ORIGIN_ALLOW_ALL = False
 CORS_ORIGIN_WHITELIST = tuple([f'http://{item}:8000' if not ('fer' in item) else f'http://{item}:8443' for item in
@@ -360,10 +357,8 @@ STATIC_ROOT = 'C:/A1Fer/htdocs/static'
 STATICFILES_DIRS = (
     os.path.join(BASE_DIR, 'static'),
 )
-
 MEDIA_URL = '/media_/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
-
 CELERY_BROKER_URL = 'redis://localhost:6379/0'
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
@@ -450,7 +445,7 @@ CELERY_BEAT_SCHEDULE = {
         'args': (30e10, 100)
     },
     # 'robodoc-auto-check': {
-    #     'task': 'documentacao.a1ferramentas_a1robodoc.check_files',
+    #     'task': 'documentacao.a1pro_a1robodoc.check_files',
     #     'schedule': crontab(minute='*/20'),
     #     'args': (('robodoc', 'A1 teste', 'sea'), True),
     #     'kwargs': {'tipo_item': 30024, 'projeto': 30020},
@@ -480,7 +475,7 @@ CELERY_BEAT_SCHEDULE = {
     #    'schedule': crontab(minute=0, hour=19)
     # },
     # 'listdoc-weekly-report': {
-    #    'task': 'documentacao.a1ferramentas_a1listdoc.week_report',
+    #    'task': 'documentacao.a1pro_a1listdoc.week_report',
     #    'schedule': crontab(minute=00, hour=7, day_of_week=1),  # Toda segunda-feira às 07h00 da manhã
     # }
 }
@@ -503,16 +498,16 @@ LOGGING = {
         'file': {
             'level': 'DEBUG',
             'class': 'logging.FileHandler',
-            'filename': r'C:\a1fer\htdocs\a1ferramentas\weba1\logs\debug.log',
+            'filename': r'C:\a1fer\htdocs\a1pro\weba1\logs\debug.log',
         },
         'daphne_file': {
             'level': 'DEBUG',
             'class': 'logging.FileHandler',
-            'filename': r'C:\a1fer\htdocs\a1ferramentas\weba1\logs\daphne.log',  # Specify the path for Daphne logs
+            'filename': r'C:\a1fer\htdocs\a1pro\weba1\logs\daphne.log',  # Specify the path for Daphne logs
         },
     },
     'loggers': {
-        'A1Ferramentas': {
+        'a1pro': {
             'handlers': ['graypy'],
             'level': 'ERROR',
             'propagate': True,

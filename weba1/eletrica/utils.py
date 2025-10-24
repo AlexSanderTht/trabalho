@@ -3811,7 +3811,7 @@ def get_file_status_geracao(os_p: TbOsProjeto, area: TbArea):
     :param area: obj() -> TbArea
     :return: str() path do arquivo
     """
-    file_path = r'C:\A1Fer\htdocs\a1ferramentas\templates\eletrica\geracao_cabos_template.xlsx'
+    file_path = r'C:\A1Fer\htdocs\a1pro\templates\eletrica\geracao_cabos_template.xlsx'
     obj_sgcf = TbStatusGeracaoCaboFile.objects.filter(tb_sgcf_id_os_p=os_p, tb_sgcf_id_area=area)
     if obj_sgcf.exists():
         obj_sgcf = obj_sgcf.first()

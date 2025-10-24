@@ -78,7 +78,7 @@ def post(self, request):
     # Se chegou aqui, login foi processado
     ...
 
-@verify_user('A1Ferramentas')
+@verify_user('a1pro')
 def get(self, request):
     # Sessão válida e usuário com acesso à ferramenta
     ...

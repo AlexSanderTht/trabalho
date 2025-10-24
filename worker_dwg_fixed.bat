@@ -2,12 +2,12 @@
 echo Iniciando worker para files_using_dwg...
 
 REM Criar diretorio de logs se nao existir
-if not exist "C:\A1fer\htdocs\a1ferramentas\weba1\logs" mkdir "C:\A1fer\htdocs\a1ferramentas\weba1\logs"
+if not exist "C:\A1fer\htdocs\a1pro\weba1\logs" mkdir "C:\A1fer\htdocs\a1pro\weba1\logs"
 
 REM Ativar ambiente virtual e navegar para o diretorio
 cd /d C:\A1fer\htdocs\venv\Scripts
 call activate.bat
-cd /d C:\A1fer\htdocs\a1ferramentas\weba1
+cd /d C:\A1fer\htdocs\a1pro\weba1
 
 REM Limpar fila e iniciar worker
 echo Limpando fila files_using_dwg...
