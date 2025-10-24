@@ -23,7 +23,7 @@ def settings_pdf(inpfn):
     trailer.Info.Title = 'Documento de Engenharia gerado pela A1 Engenharia'
     trailer.Info.Producer = "A1 Engenharia"
     trailer.Info.Author = "A1 Engenharia"
-    trailer.Info.Creator = "A1 Ferramentas"
+    trailer.Info.Creator = "A1 Pro"
     trailer.Info.Subject = "Documento de projeto"
     trailer.Info.Keywords = "Documento Criado Pelo servidor da A1 Engenharia"
     trailer.Info.CreationDate = datetime.strftime(datetime.now(), 'D:%Y%m%d%H%M%SZ')
