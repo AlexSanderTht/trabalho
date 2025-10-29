@@ -99,7 +99,7 @@ Instalar Microsoft C++ Build Tools:
 
 Clonar diretório do projeto.
 * Criar uma pasta com o nome de "A1Fer" no seu Disco Local, e dentro dessa pasta criar outra pasta com o nome de "htdocs" que é o onde você ira clonar seu projeto.
-* Para clonar execute o seguinte comando no Git Bash dentro do local citado acima: `git clone https://git.a1.ind.br/sea/a1pro.git`
+* Para clonar execute o seguinte comando no Git Bash dentro do local citado acima: `git clone https://git.a1.ind.br/a1pro/eia1ferramentas.git`
 
 * Criar uma venv python executando o comando no diretório C:\A1Fer\:
 ```
