@@ -22,6 +22,9 @@ fator_4_condutores_carregados = 0.86
 
 max_quantidade_cabos_calculo = 11
 maxima_secao_cabos = 1000.0
+
+maxima_secao_cabos_cobre = 300
+maxima_secao_cabos_aluminio = 630
 maxima_secao_cabos_sh = 240.0
 minima_secao_cabos = 2.5
 minima_secao_cabos_mt = 10.0
