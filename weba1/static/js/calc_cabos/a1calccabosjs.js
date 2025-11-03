@@ -91,6 +91,7 @@ function VerifyFormsCalcBt(id_element, range_min, range_max) {
 }
 
 async function SendCalcBack(method) {
+    debugger;
     let project = $('#procalc-bt-project').val()
     let os = document.getElementById('os_calc').value
     let area = document.getElementById('area_calc').value
@@ -1116,9 +1117,9 @@ function CheckCorrenteRegulada(){
 
 function VerifyCorrentePartida(value){
     debugger;
-    title_partida_direta = 'O VALOR DE CORRENTE DE PARTIDA BEM ACEITO PARA PARTIDA DIRETA É 6X A CORRENTE NOMINAL. DEVE SER CONSULTADO O CRITÉRIO DE PROJETO PARA A DEFINIÇÃO DESSES VALORES DE PARTIDA.'
-    title_inversor = 'O VALOR DE CORRENTE DE PARTIDA BEM ACEITO PARA INVERSOR DE FREQUÊNCIA É 2X A CORRENTE NOMINAL. DEVE SER CONSULTADO O CRITÉRIO DE PROJETO PARA A DEFINIÇÃO DESSES VALORES DE PARTIDA.'
-    title_softstarter = 'O VALOR DE CORRENTE DE PARTIDA BEM ACEITO PARA SOFTSTARTER É 3X A CORRENTE NOMINAL. DEVE SER CONSULTADO O CRITÉRIO DE PROJETO PARA A DEFINIÇÃO DESSES VALORES DE PARTIDA.'
+    title_partida_direta = 'O VALOR DE CORRENTE DE PARTIDA BEM ACEITO PARA PARTIDA DIRETA É 6X A CORRENTE NOMINAL. DEVE SER CONSULTADO O CRITÉRIO DE PROJETO PARA A DEFINIÇÃO DESSE VALOR DE PARTIDA.'
+    title_inversor = 'O VALOR DE CORRENTE DE PARTIDA BEM ACEITO PARA INVERSOR DE FREQUÊNCIA É 2X A CORRENTE NOMINAL. DEVE SER CONSULTADO O CRITÉRIO DE PROJETO PARA A DEFINIÇÃO DESSE VALOR DE PARTIDA.'
+    title_softstarter = 'O VALOR DE CORRENTE DE PARTIDA BEM ACEITO PARA SOFTSTARTER É 3X A CORRENTE NOMINAL. DEVE SER CONSULTADO O CRITÉRIO DE PROJETO PARA A DEFINIÇÃO DESSE VALOR DE PARTIDA.'
     let corrente = document.getElementById("corrente_calc").value
     let corrente_partida = document.getElementById("corrente_calc_partida").value
     if(value==='DIRETA' || value==='INVERSOR' || value==='SOFTSTARTER'){

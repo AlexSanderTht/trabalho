@@ -34,7 +34,8 @@ EMAIL_DEBUG = os.environ.get('A1_HUB_DEBUG_EMAIL', 'False')
 BLOCK_ROBODOC = True if 'S' in str(os.environ.get('A1_HUB_BLOCK_ROBODOC', 'N')).upper() else False
 ROBODOC_MAX_REQUEST = int(os.environ.get('A1_HUB_ROBODOC_MAX_REQUEST', '100'))
 
-HOST = os.environ.get('A1_HUB_HOST', None) or 'localhost'
+#HOST = os.environ.get('A1_HUB_HOST', None) or 'localhost'
+HOST = 'localhost'
 if DEVEL == 'dev' and HOST == 'localhost':
     HOST = PassDevelA1Hub.host
 
@@ -354,9 +355,13 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 STATIC_URL = '/static/'
 STATIC_ROOT = 'C:/A1Fer/htdocs/static'
 
-STATICFILES_DIRS = (
-    os.path.join(BASE_DIR, 'static'),
-)
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR, 'static')
+]
+
+#STATICFILES_DIRS = (os.path.join(BASE_DIR, 'staticfiles'),)
+
+
 MEDIA_URL = '/media_/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 CELERY_BROKER_URL = 'redis://localhost:6379/0'
@@ -498,12 +503,12 @@ LOGGING = {
         'file': {
             'level': 'DEBUG',
             'class': 'logging.FileHandler',
-            'filename': r'C:\a1fer\htdocs\a1pro\weba1\logs\debug.log',
+            'filename': r'C:\A1fer\htdocs\a1pro\weba1\logs\debug.log',
         },
         'daphne_file': {
             'level': 'DEBUG',
             'class': 'logging.FileHandler',
-            'filename': r'C:\a1fer\htdocs\a1pro\weba1\logs\daphne.log',  # Specify the path for Daphne logs
+            'filename': r'C:\A1fer\htdocs\a1pro\weba1\logs\daphne.log',  # Specify the path for Daphne logs
         },
     },
     'loggers': {

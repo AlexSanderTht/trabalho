@@ -427,6 +427,8 @@ def calc_cabos_bt(rev_control=False, *args, **kwargs):
         secao_maxima = int(kwargs['secao_maxima'] or 0)
         check_nao_considera_sobrecarga = kwargs['checkbox_sobrecarga']
         check_nao_considera_curto = kwargs['checkbox_cc']
+        material_condutor = kwargs['material_condutor']
+        # !!!! corrigir para MT
         if secao_minima:
             secao_minima = TbSecaoNominalCabos.objects.get(pk=secao_minima).tb_sec_nc_mm2
         else:
@@ -434,12 +436,15 @@ def calc_cabos_bt(rev_control=False, *args, **kwargs):
         if secao_maxima:
             secao_maxima = TbSecaoNominalCabos.objects.get(pk=secao_maxima).tb_sec_nc_mm2
         else:
-            secao_maxima = maxima_secao_cabos
+            if material_condutor == material_cobre:
+                secao_maxima = maxima_secao_cabos_cobre
+            else:
+                secao_maxima = maxima_secao_cabos_aluminio
         numero_condutor = float(kwargs['numero_condutor'] or 0)
         harmonicos = float(kwargs['harmonico'] or 0) / 100
         fator_potencia = abs(float(kwargs['fator_potencia'] or 1)) if abs(float(kwargs['fator_potencia'] or 1)) <= 1 else 1
         fator_potencia_partida = abs(float(kwargs['fator_potencia_partida'] or 1)) if abs(float(kwargs['fator_potencia_partida'] or 1)) <= 1 else 1
-        material_condutor = kwargs['material_condutor']
+
         disjuntor = kwargs['disjuntor']
         if not disjuntor:
             disjuntor = 'Não se Aplica'
@@ -727,8 +732,7 @@ def calc_cabos_bt(rev_control=False, *args, **kwargs):
                 if not rev_control:
                     ObjProj = TbProjeto.objects.get(pk=datas_entrada['project'])
                     ObjCalc = register_calc_in_proj(ObjProj, ObjDadosSaida)
-                path_arq = fill_excel_calc_br(ObjDadosSaida, tem_motor, ObjCalc, projeto=datas_entrada['project']) if not rev_control else fill_excel_calc_br(
-                    ObjDadosSaida, tem_motor, ObjCalc, rev_control, id_lig=datas_entrada['id_lig'], projeto=datas_entrada['project'])
+                path_arq = fill_excel_calc_br(ObjDadosSaida, tem_motor, ObjCalc, projeto=datas_entrada['project']) if not rev_control else fill_excel_calc_br(ObjDadosSaida, tem_motor, ObjCalc, rev_control, id_lig=datas_entrada['id_lig'], projeto=datas_entrada['project'])
                 ObjMemorialCalc = TbMemorialCalculo(tb_mem_calc_path_file=path_arq)
                 ObjMemorialCalc.save()
                 ObjDadosSaida.tb_calc_rs_id_memorial_calc = ObjMemorialCalc
@@ -1006,7 +1010,7 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
         insert_values_in_cell_and_unit(ws, 'G', 26, float(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_fp))
         insert_values_in_cell_and_unit(ws, 'G', 28, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_partida, 'A')
         insert_values_in_cell_and_unit(ws, 'G', 29, ObjRegistroSaida.tb_calc_rs_fator_pot_circ_partida, ' ')
-        insert_values_in_cell_and_unit(ws, 'G', 30, corrente_cc,'kA') if corrente_cc != nao_se_aplica else insert_values_in_cell_and_unit(ws,'G', corrente_cc)
+        insert_values_in_cell_and_unit(ws, 'G', 30, corrente_cc,'kA') if corrente_cc != nao_se_aplica else insert_values_in_cell_and_unit(ws,'G', 30, corrente_cc)
         insert_values_in_cell_and_unit(ws, 'G', 31, corrente_limitada,'kA') if corrente_limitada != nao_se_aplica else insert_values_in_cell_and_unit(ws, 'G', 31, corrente_limitada)
         insert_values_in_cell_and_unit(ws, 'G', 32, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_disj if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_disj else nao_se_aplica, 'A' if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_disj else ' ')
         insert_values_in_cell_and_unit(ws, 'G', 34, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tempo_disp_protecao,'s') if not bool(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_check_cc) else insert_values_in_cell_and_unit(ws, 'G', 34, nao_se_aplica)
@@ -2187,7 +2191,7 @@ def download_planilha_excel(self, debug=False):
                                      for key, tensao_isol in tensao.items() if key == i.tb_calc_cabos_price_cl_isol])
     all_prices = df_prices_mt.drop_duplicates(subset=[0, 1, 2, 3, 4], keep='first')
     df_sorted = all_prices.sort_values(by=[0], ascending=True).reset_index(drop=True)
-    path_template = 'C:\\A1Fer\\htdocs\\a1pro\\templates\\eletrica\\Template Precificação.xlsx'
+    path_template = 'C:\\A1Fer\\htdocs\\a1ferramentas\\templates\\eletrica\\Template Precificação.xlsx'
     tmp = create_path()  # cria pasta temporaria
 
     if not debug:

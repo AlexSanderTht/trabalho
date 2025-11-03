@@ -35,13 +35,14 @@ class A1CalcCabos(View):
         unipolar_espacameno = [(i.pk, i.tb_espa_ca_distancia) for i in TbEspacamentoCabos.objects.all()]
         fator_temperatura_ambiente = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in TbFatorCorrecaoTemperatura.objects.filter(tb_fat_cort_ambiente='AMBIENTE')]
         fator_temperatura_solo = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in TbFatorCorrecaoTemperatura.objects.filter(tb_fat_cort_ambiente='SOLO')]
-
+        # secao_cabos = [(i.pk, i.tb_sec_nc_mm2 if not float.is_integer(i.tb_sec_nc_mm2) else int(i.tb_sec_nc_mm2))for i in TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gte=minima_secao_cabos)]
 
         # all_projs = [(obj_proj.pk, obj_proj.tb_proj_nome, obj_proj.tb_proj_ocultar) for obj_proj in TbProjeto.objects.filter(tb_proj_status='ATIVO')]
         return render(request, 'calc_cabos/a1calccabosbt.html', context={'cabos': cabos,
                                                                                       'maneira_instalar': maneira_de_instalar,
                                                                                       'conformacao_unipolar': unipolar_conformacao,
                                                                                       'espacamento_unipolar': unipolar_espacameno,
+                                                                                       #'secao_cabos': secao_cabos,
                                                                                       'fator_temperatura_ambiente': fator_temperatura_ambiente,
                                                                                       'fator_temperatura_solo': fator_temperatura_solo})
 
@@ -204,7 +205,7 @@ class CreateTableCalcMT(View):
     def get(self, request, id_maneira_instal_mt):
         modo_inst_mt = TbModoInstalacaoMt.objects.get(pk=id_maneira_instal_mt)
         # path = 'calc_cabos/Metodo instalacao MT/'+ modo_inst_mt.tb_mod_inst_mt_path_image + '.png'
-        path = 'C:\\A1fer\\htdocs\\a1pro\\weba1\\static\\calc_cabos\\Metodo instalacao MT\\'
+        path = 'C:\\A1fer\\htdocs\\a1ferramentas\\weba1\\static\\calc_cabos\\Metodo instalacao MT\\'
         with open(path + modo_inst_mt.tb_mod_inst_mt_path_image + '.png', "rb") as f:
             im_bytes = f.read()
         im_b64 = b64encode(im_bytes).decode("utf8")
@@ -259,9 +260,9 @@ class CalcCabosMT(View):
 class CalcsInProjBt(View):
 
     def get(self, request, id_proj):
+
         ObjProj = TbProjeto.objects.get(pk=id_proj)
-        all_calcs = {obj_calc.pk: obj_calc.tb_calculos_id_rs.tb_calc_rs_id_re.tb_calc_re_circuito for obj_calc in
-                     TbCalculos.objects.filter(tb_calculos_id_proj=ObjProj)}
+        all_calcs = {obj_calc.pk: obj_calc.tb_calculos_id_rs.tb_calc_rs_id_re.tb_calc_re_circuito for obj_calc in TbCalculos.objects.filter(tb_calculos_id_proj=ObjProj)}
         return JsonResponse({'all_calcs': all_calcs})
 
 
@@ -467,7 +468,7 @@ class CadastrarPlanilha(View):
         return JsonResponse({'task_id': task.id})
 
     def get(self, request):
-        path = 'C:\\A1fer\\htdocs\\a1pro\\templates\\eletrica\\Template Precificação.xlsx'
+        path = 'C:\\A1fer\\htdocs\\a1ferramentas\\templates\\eletrica\\Template Precificação.xlsx'
         temp_file_xlsx = open(path, 'rb')
         return FileResponse(temp_file_xlsx, content_type='application/xlsx')
 
