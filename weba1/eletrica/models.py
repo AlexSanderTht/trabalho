@@ -1915,7 +1915,7 @@ class TbCabecalhoDin(models.Model):
 
 class TbDadosDocumentosListaCabos(models.Model):
     tb_ddlc_id = models.AutoField(primary_key=True)
-    tb_ddlc_id_area = models.ForeignKey(TbArea, models.DO_NOTHING, db_column='tb_ddlc_id_area', unique=True)
+    tb_ddlc_id_area = models.OneToOneField(TbArea, models.DO_NOTHING, db_column='tb_ddlc_id_area')
     tb_ddlc_n_doc_a1 = models.CharField(max_length=200)
     tb_ddlc_n_doc_cliente = models.CharField(max_length=200, blank=True, null=True)
     tb_ddlc_n_rev_a1 = models.CharField(max_length=10, blank=True, null=True)

@@ -41,11 +41,42 @@ def handler_403(request, exception=None):
 
 
 def handler_404(request, exception=None):
+    # Simple 404 handler - don't interfere with static files
     return render(request, '404.html', status=404)
 
 
 def handler_500(request, exception=None):
     return render(request, '500.html', status=500)
+
+
+def serve_static(request, path):
+    """Custom view to serve static files"""
+    import mimetypes
+    from django.conf import settings
+    from django.http import FileResponse, Http404
+    
+    # Get static files directory
+    if not settings.STATICFILES_DIRS:
+        raise Http404("Static files directory not configured")
+    
+    static_dir = settings.STATICFILES_DIRS[0]
+    file_path = os.path.join(static_dir, path)
+    
+    # Security: prevent directory traversal
+    file_path = os.path.normpath(file_path)
+    static_dir_normalized = os.path.normpath(static_dir)
+    if not file_path.startswith(static_dir_normalized):
+        raise Http404("Invalid path")
+    
+    if not os.path.exists(file_path) or not os.path.isfile(file_path):
+        raise Http404("File not found")
+    
+    # Determine content type
+    content_type, encoding = mimetypes.guess_type(file_path)
+    if content_type is None:
+        content_type = 'application/octet-stream'
+    
+    return FileResponse(open(file_path, 'rb'), content_type=content_type)
 
 
 class DownLoad(View):
