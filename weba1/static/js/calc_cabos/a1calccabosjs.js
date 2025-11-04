@@ -1448,7 +1448,13 @@ async function FillFormsCalculos(datas_calc) {
     //$('#procalc-sec-cond').val(ConvertValueNullInPatternNullSelect(datas_calc['secao_minima']))
     //$('#secao_maxima').val(ConvertValueNullInPatternNullSelect(datas_calc['secao_maxima']))
     await ShowSecaoCobreOuAluminio(datas_calc['material_cond'])
-    document.getElementById('procalc-sec-cond').value = datas_calc['secao_minima']
+    if (datas_calc['secao_minima'] === null){
+        document.getElementById('procalc-sec-cond').value = 0
+    }
+    else{
+        document.getElementById('procalc-sec-cond').value = datas_calc['secao_minima']
+    }
+    //document.getElementById('procalc-sec-cond').value = datas_calc['secao_minima']
     document.getElementById('secao_maxima').value = datas_calc['secao_maxima']
 
     document.getElementById('numero_condutores').value = datas_calc['num_cond']
