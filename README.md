@@ -29,7 +29,8 @@ bugfix_MCCD_05_11_2025__corrigir_erro_autenticacao
 
 ### 🔹 Convenções adicionais:
 
-- Utilize **apenas letras minúsculas** e **underscores (`_`)**, exceto as iniciais que devem ser maiúscula. 
+- Utilize **apenas letras minúsculas** e **underscores (`_`)**, exceto as iniciais que devem ser maiúscula.
+- Após data, usar dois **underscores.
 - Evite acentos, espaços ou caracteres especiais.  
 - A **descrição** deve ser curta e objetiva (até 6 palavras).  
 - **Somente o líder técnico** deve criar novas branches.  
@@ -77,8 +78,6 @@ Cada **tarefa** atribuída pelo líder técnico deve gerar **pelo menos um commi
 2. O desenvolvedor trabalha na task atribuída.
 3. Após finalizar, cria o commit:  
 [Implementação] Adicionada funcionalidade de cadastro de usuários com validação de email.
-
-
 4. O commit é enviado para revisão.
 
 ---
