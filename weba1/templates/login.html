@@ -1,50 +1,70 @@
 <!doctype html>
 <html lang="pt-br">
-{%load static%}
-{% block head %}
-<title>Pagina de Login</title>
-{% endblock %}
-{% block main %}
-<link href="{% static 'vendor/bootstrap-4.1/bootstrap.min.css' %} " rel="stylesheet" media="all" />
-<link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
-<link rel="stylesheet"  href="{%  static 'css/login.css'  %}">
-
-<div class="container">
-    <div class="d-flex justify-content-center h-100">
-        <div class="card">
-            <div class="card-header">
-                <img src="{% static 'LogoFerramentas.PNG'%}" alt="logo"><br>
-                <h7 >Digite seu login e senha A1!! </h7>
-            </div>
-            <div class="card-body">
-                <form class="form-signin" role="form" method="post">
-                    {% csrf_token %}
-                    <div class="input-group form-group">
-                        <div class="input-group-prepend">
-                            <span class="input-group-text"><i class="fas fa-user"></i></span>
-                        </div>
-                        <input type="text" name= "username" class="form-control" placeholder="Usuário">
-                    </div>
-                    <div class="input-group form-group">
-                        <div class="input-group-prepend">
-                            <span class="input-group-text"><i class="fas fa-key"></i></span>
-                        </div>
-                        <input type="password" name= "password" class="form-control " placeholder="Senha">
-                    </div>
-                    <div class="form-group">
-                        <input type="submit" value="Conecte-se" class="btn float-right login_btn">
-                    </div>
-                </form>
-            </div>
-
-            {% for message in messages %}
-                <div class="alert alert-info text-center mx-3">
-                    <a class="close" href="" data-dismiss="alert">×</a>
-                    {{ message }}
-                </div>
-            {% endfor %}
+{% load static %}
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Login | A1 Ferramentas</title>
+  <link href="{% static 'vendor/bootstrap-4.1/bootstrap.min.css' %}" rel="stylesheet" media="all" />
+  <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
+  <link rel="stylesheet" href="{% static 'css/login.css' %}">
+</head>
+<body>
+  <main class="login-layout" aria-labelledby="titulo-login">
+    <section class="panel-login" role="form">
+      <div class="brand-block">
+        <img src="{% static 'logo1.png' %}" alt="Logo A1" class="brand-logo" decoding="async" fetchpriority="high">
+        <h1 id="titulo-login" class="brand-title">Acesso ao sistema</h1>
+        <p class="brand-subtitle">Digite seu login e senha A1</p>
+      </div>
+      <form class="form-login" method="post" autocomplete="on" novalidate>
+        {% csrf_token %}
+        <div class="form-group-custom">
+          <label for="id_username" class="field-label">Usuário</label>
+          <div class="field-wrapper">
+            <span class="field-icon"><i class="fas fa-user"></i></span>
+            <input id="id_username" name="username" type="text" class="field-input" placeholder="seu.usuario" autofocus required>
+          </div>
         </div>
-    </div>
-</div>
-{% endblock %}
+        <div class="form-group-custom">
+          <label for="id_password" class="field-label">Senha</label>
+          <div class="field-wrapper">
+            <span class="field-icon"><i class="fas fa-key"></i></span>
+            <input id="id_password" name="password" type="password" class="field-input" placeholder="••••••••" required minlength="3">
+            <button type="button" class="toggle-pass" aria-label="Mostrar senha" title="Mostrar senha"><i class="fas fa-eye"></i></button>
+          </div>
+        </div>
+        <div class="row-actions">
+          <label class="remember">
+            <input type="checkbox" name="remember"> <span>Lembrar</span>
+          </label>
+        </div>
+        <button type="submit" class="btn-login">Conecte-se</button>
+        {% if messages %}
+          <ul class="msg-list" role="alert">
+            {% for message in messages %}
+              <li class="msg-item">{{ message }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </form>
+      <footer class="login-foot">© {{ now|default:2025 }} A1 Ferramentas</footer>
+    </section>
+  </main>
+  <script>
+    (function(){
+      const btn = document.querySelector('.toggle-pass');
+      const input = document.getElementById('id_password');
+      if(btn && input){
+        btn.addEventListener('click',()=>{
+          const show = input.type === 'password';
+          input.type = show ? 'text':'password';
+          btn.firstElementChild.classList.toggle('fa-eye');
+          btn.firstElementChild.classList.toggle('fa-eye-slash');
+          btn.setAttribute('aria-label', show? 'Ocultar senha':'Mostrar senha');
+        });
+      }
+    })();
+  </script>
+</body>
 </html>
