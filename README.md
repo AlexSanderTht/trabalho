@@ -11,13 +11,13 @@ O objetivo é garantir **organização, rastreabilidade e clareza** no históric
 
 Todas as branches devem seguir o formato:
 
-tipo_dia_mes_ano__descricao
+tipo_iniciais_dia_mes_ano__descricao
 
 ### 📘 Exemplos:
 
-features_05_11_2025__implementacao_login
+features_MCCD_05_11_2025__implementacao_login
 
-bugfix_05_11_2025__corrigir_erro_autenticacao
+bugfix_MCCD_05_11_2025__corrigir_erro_autenticacao
 
 
 ### 🔹 Tipos permitidos:
@@ -29,7 +29,7 @@ bugfix_05_11_2025__corrigir_erro_autenticacao
 
 ### 🔹 Convenções adicionais:
 
-- Utilize **apenas letras minúsculas** e **underscores (`_`)**.  
+- Utilize **apenas letras minúsculas** e **underscores (`_`)**, exceto as iniciais que devem ser maiúscula. 
 - Evite acentos, espaços ou caracteres especiais.  
 - A **descrição** deve ser curta e objetiva (até 6 palavras).  
 - **Somente o líder técnico** deve criar novas branches.  
@@ -73,7 +73,7 @@ Cada **tarefa** atribuída pelo líder técnico deve gerar **pelo menos um commi
 
 ## 🔄 3. Exemplo completo de fluxo
 
-1. O líder cria a branch: feature_05_11_2025__cadastro_de_usuarios
+1. O líder cria a branch: feature_MCCD_05_11_2025__cadastro_de_usuarios
 2. O desenvolvedor trabalha na task atribuída.
 3. Após finalizar, cria o commit:  
 [Implementação] Adicionada funcionalidade de cadastro de usuários com validação de email.
@@ -88,7 +88,7 @@ Cada **tarefa** atribuída pelo líder técnico deve gerar **pelo menos um commi
 | Item | Regra                         |
 |------|-------------------------------|
 | Prefixos de branch | `features_`, `bugfix_`        |
-| Formato da branch | `tipo_dia_mes_ano__descricao` |
+| Formato da branch | `tipo_iniciais_dia_mes_ano__descricao` |
 | Idioma e tom | Português formal              |
 | Pontuação | Obrigatória                   |
 | Um commit por tarefa | ✅                             |
