@@ -1,154 +1,287 @@
-{% extends './intermediario.html' %}
+<!doctype html>
+<html lang="pt-br">
 {% load static %}
-{% block head %}
-<title>A1 Ferramentas</title>
-{% endblock %}
-{% block main %}
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Login | A1 Ferramentas</title>
+  <link href="{% static 'vendor/bootstrap-4.1/bootstrap.min.css' %}" rel="stylesheet" media="all" />
+  <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
+  <link rel="stylesheet" href="{% static 'css/login.css' %}">
+</head>
+<body>
+  <main class="login-layout" aria-labelledby="titulo-login">
+    <section class="panel-login" role="form" style="width: 1200px; height: 600px;">
+      <div class="brand-block">
+        <div style="display: grid; gap: 200px; grid-template-columns: repeat(3, 240px);">
+
+            <!-- Card 1: --->
+
+            <div style="width:240px; height:450px; background:#ddd; border:1px solid #bbb;">
+                
+                <div style="display: flex; flex-direction: column; justify-content: flex-end; height: 100%; padding: 10px;">
+                     <div class="cell" title="Colorido (plano)">
+                        <svg viewBox="0 0 128 128" class="filled" role="img" aria-label="Ícone colorido de cabos elétricos com raio">
+                            <rect x="20" y="44" width="32" height="66" rx="8" class="cable-left"/>
+                            <rect x="76" y="44" width="32" height="66" rx="8" class="cable-right"/>
+                            <rect x="20" y="36" width="32" height="8" class="ins-left"/>
+                            <rect x="76" y="36" width="32" height="8" class="ins-right"/>
+                            <rect x="24" y="20" width="6" height="16" class="copper"/>
+                            <rect x="34" y="18" width="6" height="18" class="copper"/>
+                            <rect x="44" y="22" width="6" height="14" class="copper"/>
+                            <rect x="80" y="22" width="6" height="14" class="copper"/>
+                            <rect x="90" y="18" width="6" height="18" class="copper"/>
+                            <rect x="100" y="20" width="6" height="16" class="copper"/>
+                            <path class="bolt" d="M56 62 L74 62 L64 84 L86 84 L46 124 L58 92 L38 92 Z"/>
+                        </svg>
+                        </div>
+
+                     <div class="d-flex align-items-start py-2">
+                    <i class="far fa-clock text-secondary mr-2" aria-hidden="true"></i>
+                    <div>
+                    <div class="small text-muted mb-1">Última atualização</div>
+                    <div class="font-weight-500">
+                        {{ task.last_update|default:"   10/10/2025 11:50" }}
+                    </div>
+                    </div>
+                </div>
+                <div class="border-top my-1">____________________________</div>
+                <a> Aqui temos o A1PRO  pronto para possíveis testes e ultilizações</a>
+                  <div class="border-left my-1">____________________________</div>
+
+                    <a href="http://127.0.0.1:8000/app/eletrica/a1pro/" class="btn btn-dark btn-sm">
+                        <i class="fa-solid fa-bars-progress"></i> Entrar no A1Pro
+                    </a>
+                </div>
+            </div>
+
+            <!-- Card 2: --->
+
+            <div style="width:240px; height:450px; background:#ddd; border:1px solid #bbb;">
+                <div style="display:flex; flex-direction:column; justify-content:space-between; align-items:stretch; height:100%; padding:10px; gap:0;">
+                    <div style="flex:0 0 auto; display:flex; justify-content:center; width:100%;">
+                        <svg width="120" height="180" viewBox="0 0 24 24" role="img" aria-labelledby="title-calc-bt" xmlns="http://www.w3.org/2000/svg">
+                            <title id="title-calc-bt">Calculadora Baixa Tensão</title>
+                            <rect x="3" y="2" width="14" height="20" rx="3" fill="#E8F1FF" stroke="#2F6DEB" stroke-width="1"/>
+                            <rect x="5" y="4" width="10" height="3" rx="1" fill="#FFFFFF" opacity=".6"/>
+                            <g fill="#2F6DEB">
+                                <rect x="5" y="8" width="3" height="3" rx=".6"/>
+                                <rect x="9" y="8" width="3" height="3" rx=".6"/>
+                                <rect x="13" y="8" width="3" height="7" rx=".6"/>
+                                <rect x="5" y="12" width="3" height="3" rx=".6"/>
+                                <rect x="9" y="12" width="3" height="3" rx=".6"/>
+                            </g>
+                            <g transform="translate(17 2)">
+                                <path d="M2 0 0 3h1.4L.6 6 3.8 2.2H2.2L2 0z" fill="#2F6DEB"/>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <div class="d-flex align-items-start py-2">
+                        <i class="far fa-clock text-secondary mr-2" aria-hidden="true"></i>
+                        <div>
+                            <div class="small text-muted mb-1">Última atualização</div>
+                            <div class="font-weight-500">
+                                {{ task.last_update|default:"   10/10/2025 11:50" }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="border-top my-1">____________________________</div>
+                    <a> Aqui temos a calculadora BT  pronto para possíveis testes e ultilizações</a>
+                    <div class="border-left my-1">____________________________</div>
+                    <a href="http://127.0.0.1:8000/app/calc_cabos/a1calccabos/" class="btn btn-dark btn-sm">
+                        <i class="fa-solid fa-calculator"></i> Entrar na Calculadora BT
+                    </a>
+                </div>
+            </div>
+
+            <!-- Card 3: --->
+            <div style="width:240px; height:450px; background:#ddd; border:1px solid #bbb;">
+                <div style="display:flex; flex-direction:column; justify-content:space-between; align-items:stretch; height:100%; padding:10px; gap:0;">
+                    <div style="flex:0 0 auto; display:flex; justify-content:center; width:100%;">
+                        <svg width="120" height="180" viewBox="0 0 24 24" aria-label="Calculadora Média Tensão" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <style>
+                            :root { --mt:#FF7A00; --mt-bg:#FFF1E6; --key:#FF7A00; }
+                            @media (prefers-color-scheme: dark){ :root{ --mt-bg:#0F172A; --key:#FFC08A; } }
+                            </style>
+                        </defs>
+                        <rect x="3" y="2" width="14" height="20" rx="3" fill="var(--mt-bg)" stroke="var(--mt)" />
+                        <rect x="5" y="4" width="10" height="3" rx="1" fill="white" opacity=".5"/>
+                        <g fill="var(--key)">
+                            <rect x="5" y="8" width="3" height="3" rx=".6"/>
+                            <rect x="9" y="8" width="3" height="3" rx=".6"/>
+                            <rect x="13" y="8" width="3" height="7" rx=".6"/>
+                            <rect x="5" y="12" width="3" height="3" rx=".6"/>
+                            <rect x="9" y="12" width="3" height="3" rx=".6"/>
+                        </g>
+                        <!-- torre MT compacta -->
+                        <path d="M18 2h1l1.5 2.2h-.8l1.1 1.6h-.9l-.8-1.2-.8 1.2h-.9l1.1-1.6h-.8L18 2z" fill="var(--mt)"/>
+                        <title>Calculadora MT</title>
+                        </svg>
+
+                    </div>
+
+                    
+                    <div class="d-flex align-items-start py-2">
+                        <i class="far fa-clock text-secondary mr-2" aria-hidden="true"></i>
+                        <div>
+                            <div class="small text-muted mb-1">Última atualização</div>
+                            <div class="font-weight-500">
+                                {{ task.last_update|default:"   10/10/2025 11:50" }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="border-top my-1">____________________________</div>
+                    <a> Aqui temos a calculadora MT pronta para possíveis testes e utilizações</a>
+                    <div class="border-left my-1">____________________________</div>
+                    <a href="http://127.0.0.1:8000/app/calc_cabos/a1calccabos/" class="btn btn-dark btn-sm">
+                        <i class="fa-solid fa-calculator"></i> Entrar na Calculadora MT
+                    </a>
+                </div>
+            </div>
+            <!-- Card 4: --->
+            <div style="width:240px; height:450px; background:#ddd; border:1px solid #bbb;">
+                <div style="display:flex; flex-direction:column; height:100%; padding:10px; gap:8px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between;">
+                        <h3 class="h6 m-0"><i class="fa-solid fa-table mr-1"></i> Tabelaço</h3>
+                        <span class="badge badge-secondary">Demo</span>
+                    </div>
+
+                    <div class="small text-muted">Lista grande com rolagem</div>
+
+                    <div style="flex:1 1 auto; overflow:auto; border:1px solid #bbb; background:#fff; border-radius:4px;">
+                        <table class="table table-sm table-striped table-hover mb-0">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th style="width:28px;">#</th>
+                                    <th>CaraCt</th>
+                                    <th style="width:42px;">Ex.</th>
+                                    <th style="width:60px;">V.</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>1</td><td>CABOS1</td><td>12</td><td>11</td></tr>
+                                <tr><td>2</td><td>CABOS1</td><td>12</td><td>11</td></tr>
+                                <tr><td>3</td><td>CABOS1</td><td>12</td><td>11</td></tr>
+                                <tr><td>4</td><td>CABOS1</td><td>12</td><td>11</td></tr>
+                                <tr><td>5</td><td>CABOS1</td><td>12</td><td>11</td></tr>
+                                <tr><td>6</td><td>CABOS1</td><td>12</td><td>11</td></tr>
+                                <tr><td>7</td><td>CABOS1</td><td>12</td><td>11</td></tr>
+                                <tr><td>8</td><td>CABOS1</td><td>12</td><td>11</td></tr>
+                                <tr><td>9</td><td>CABOS1</td><td>12</td><td>11</td></tr>
+                                <tr><td>10</td><td>CABOS1</td><td>12</td><td>11</td></tr>
+                                <tr><td>11</td><td>CABOS1</td><td>12</td><td>11</td></tr>
+                                <tr><td>12</td><td>CABOS1</td><td>12</td><td>11</td></tr>
+                                <tr><td>13</td><td>CABOS1</td><td>12</td><td>11</td></tr>
+
+                            </tbody>
+                        </table>
+                    </div>
+
+                  
+                </div>
+               
+            </div>
+
+            <!-- Card 5: --->
+            <div style="width:240px; height:450px; background:#ddd; border:1px solid #bbb;">
+               
+            </div>
+
+            <!-- Card 6: --->
+
+            <div style="width:240px; height:450px; background:#ddd; border:1px solid #bbb;">
+              
+            </div>
+  </div>
 
 <style>
-    * {
-        scroll-behavior: smooth;
-    }
-
-    .container {
-        width: 780px;
-        overflow-x: auto;
-    }
-
-    .lista-rolavel {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-        white-space: nowrap;
-    }
-
-    .lista-rolavel li {
-      display: inline-block;
-      margin-right: 10px;
-    }
-
-    .newCard  {
-        width: 25rem;
-        height: 20rem;
-        background-color: rgb(22, 21, 49);
-        padding: 50px 25px;
-        border-radius: 6px;
-        cursor: pointer;
-        transition: all 0.3s ease;
-    }
-
-    .newCard:hover {
-        background: #c76413;
-    }
-
-    .newBox {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        text-align: center;
-    }
-
-    .newCard:hover .newBox {
-        transform: scale(1.05);
-    }
-
-
-    .newCard .newBox p {
-        text-align: center;
-        font-size: 10pt;
-    }
-
-    .newCard i {
-        font-size: 50px;
-        color: #ff9900;
-        transition: all 0.3s ease;
-    }
-
-    .newCard:hover i {
-        color: #fff;
-    }
-
-
-     .container::-webkit-scrollbar {
-        height: 5px;  /* Altura da barra de rolagem */
-    }
-
-    .container::-webkit-scrollbar-track {
-        background: transparent;  /* Cor de fundo da trilha da barra de rolagem */
-        border-radius: 10px;  /* Bordas arredondadas da trilha */
-    }
-
-    .container::-webkit-scrollbar-thumb {
-        background: #BB7A09;  /* Cor da "almofada" (parte que é arrastada) */
-        border-radius: 10px;  /* Bordas arredondadas da almofada */
-    }
-
-    .container::-webkit-scrollbar-thumb:hover {
-        background: #F9B43D;  /* Cor da almofada ao passar o mouse */
-        cursor: pointer;
-    }
+    .pager-wrap{position:relative; top:20px; display:flex; gap:12px; align-items:center; justify-content:center;}
+    .pager-arrow{width:34px; height:34px; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#334155;
+        display:inline-flex; align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(2,6,23,.08);}
+    .pager-arrow:disabled{opacity:.5; cursor:not-allowed;}
+    .dots{display:flex; gap:10px; align-items:center;}
+    .dot{width:22px; height:6px; border-radius:6px; background:#cfd8dc; cursor:pointer; transition:all .2s ease;}
+    .dot[aria-current="true"]{background:#2F6DEB; width:34px;}
+    .dot:focus{outline:2px solid #2F6DEB; outline-offset:2px;}
 </style>
-
-<!--Início imagem fixa -->
-<div class="top">
-    <div class="max-width">
-        <div class="top-content">
-            <div class="text-1">  A1 Ferramentas</div>
-            <div class="text-2">  Contempla as Ferramentas desenvolvidas</div>
-            <div class="text-3">  para <b>ENGENHARIA</b> e <b>DOCUMENTAÇÃO</b>.</div>
-        </div>
-    </div>
+<div class="pager-wrap" aria-label="Paginação">
+    <button id="prevPage" class="pager-arrow" aria-label="Anterior" disabled>
+        <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+    </button>
+    <div id="pagerDots" class="dots" role="tablist" aria-label="Páginas"></div>
+    <button id="nextPage" class="pager-arrow" aria-label="Próxima" disabled>
+        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+    </button>
 </div>
-<!--Fim-->
+    </section>
 
-<section class="services" id="services">
-    <div class="max-width">
-        <h2 class="title">Ferramentas</h2>
+  </main>
+  <script>
+    (function(){
+      const btn = document.querySelector('.toggle-pass');
+      const input = document.getElementById('id_password');
+      if(btn && input){
+        btn.addEventListener('click',()=>{
+          const show = input.type === 'password';
+          input.type = show ? 'text':'password';
+          btn.firstElementChild.classList.toggle('fa-eye');
+          btn.firstElementChild.classList.toggle('fa-eye-slash');
+          btn.setAttribute('aria-label', show? 'Ocultar senha':'Mostrar senha');
+        });
+      }
+    })();
 
-        <div class="serv-content">
-            <div class="container">
-              <ul class="lista-rolavel">
-                   <li>
-                        <div class="newCard">
-                            <div class="newBox"  >
-                                    <i  class="fab fa-android" ></i>
-                                    <h4 class="text" >RoboDoc</h4>
-                                    <p>Responsável pelo upload dos documentos no</p>
-                                    <p>GreenDocs e verificação dos documentos</p> 
-                                    <p>enviados conforme template. </p>
-                            </div>
-                        </div>
-                   </li>
-                   <li>
-                        <div class="newCard">
-                            <div class="newBox" >
-                                    <i class="fas fa-file"></i>
-                                    <h4 class="text">ConvertDoc</h4>
-                                    <p>Responsável por realizar conversão de extensão.</p>
-                                    <p>DXF, DWG e PDF.</p>
-                            </div>
-                        </div>
-                   </li>
-                   <li>
-                        <div class="newCard">
-                            <div class="newBox">
-                                    <i class="fas fa-list-alt"></i>
-                                    <h4 class="text">A1MatList</h4>
-                                    <p>Gerador de listas de materiais e</p>
-                                    <p>de listas de secundários.</p>
-                            </div>
-                        </div>
-                   </li>
-               </ul>
-            </div>
-        </div>
-    </div>
+        // paginas dos cards 
+        (function(){
+            const grid = document.querySelector('.brand-block > div');
+            if(!grid) return;
+            const cards = Array.from(grid.children);
+            const pageSize = 3; // 3 colunas
+            const totalPages = Math.max(1, Math.ceil(cards.length / pageSize));
+            let page = 0;
 
-    <script>
-        function transfer() {
-            window.location.href = '/app/sgq/index/menu-solicitante'
-        }
-    </script>
+            const prevBtn = document.getElementById('prevPage');
+            const nextBtn = document.getElementById('nextPage');
+            const dotsWrap = document.getElementById('pagerDots');
 
-</section>
-{% endblock %}
+            function buildDots(){
+                dotsWrap.innerHTML = '';
+                for(let i=0;i<totalPages;i++){
+                    const d = document.createElement('button');
+                    d.type = 'button';
+                    d.className = 'dot';
+                    d.setAttribute('role','tab');
+                    d.setAttribute('aria-label', `Ir para página ${i+1}`);
+                    d.addEventListener('click', ()=>{ page = i; render(); });
+                    dotsWrap.appendChild(d);
+                }
+            }
+
+            function render(){
+                const start = page * pageSize;
+                const end = start + pageSize;
+                cards.forEach((el, idx)=>{ el.style.display = (idx>=start && idx<end) ? '' : 'none'; });
+                // update controls
+                if(prevBtn) prevBtn.disabled = (page === 0);
+                if(nextBtn) nextBtn.disabled = (page >= totalPages-1);
+                // update dots
+                const dots = dotsWrap.querySelectorAll('.dot');
+                dots.forEach((d, i)=>{
+                    if(i === page) d.setAttribute('aria-current','true');
+                    else d.removeAttribute('aria-current');
+                });
+            }
+
+            if(prevBtn) prevBtn.addEventListener('click', ()=>{ if(page>0){ page--; render(); }});
+            if(nextBtn) nextBtn.addEventListener('click', ()=>{ if(page<totalPages-1){ page++; render(); }});
+
+            buildDots();
+            render();
+        })();
+  </script>
+</body>
+</html>
