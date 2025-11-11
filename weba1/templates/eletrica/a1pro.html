@@ -28,6 +28,16 @@
         .kv .v{font-weight:600;color:#111827;}
         .os-divider{border:0;border-top:1px solid rgba(255,255,255,.6);margin:14px 0;}
         .os-actions{display:flex;justify-content:space-between;align-items:center;margin-top:12px;}
+
+
+  .btn-group.dropdown { width: 24.2%; }
+  .btn-group.dropdown .btn,
+  .btn-group.dropdown .dropdown-menu { width: 100%; }
+  /* utilitários z-index */
+  .z-top { position: relative; z-index: 1; }
+  .z-menu { z-index: 1; }
+  .btn-group.dropdown .dropdown-menu.show.z-menu { z-index: 1; }
+  .btn-group.dropdown .dropdown-item { font-size: 14px;  text-align: left; }    
     </style>
     <!-- Core dependencies required by eletrica scripts -->
 <script src="{% static 'js/jquery-3.6.0.min.js' %}"></script>
@@ -58,8 +68,9 @@
     </script>
 
     <main class="login-layout" aria-labelledby="titulo-login">
-        <section class="panel-login" role="form" style="width: 2900px; height: auto;">
-                <div class="d-flex" style="gap: 20px; align-items: flex-start;">
+        <section class="panel-login-a1" role="form" style="width: 2900px; height: auto; ">
+            <div class="d-flex" style="gap: 20px; align-items: flex-start;">
+
         <div class="os-glass" style="width:300px; height:780px; ">
             <style>
                 .os-glass{
@@ -72,6 +83,8 @@
                     border: 1px solid rgba(255,255,255,.45);
                     box-shadow: 0 10px 30px rgba(0,0,0,.12);
                     color:#0f172a;
+                    position: relative;
+                    z-index: 2100;
                 }
                 .os-title{font-size:26px;font-weight:800;margin:0 0 12px;}
                 .kv{display:grid;grid-template-columns:110px 1fr;column-gap:12px;row-gap:6px;font-size:14px;}
@@ -89,169 +102,178 @@
                                     {% include 'custom_datalist.html' %}
                                 {% endwith %}
         </div>   
-         <div class="form-group row mt-2">
-                                        <label class="objte1 col-lg-3 col-form-label" for="pro-area">ÁREA:   </label>
-                                        <div class="col-lg-5 pl-0">
-                                            <select class="form-control" id="pro-area" onchange="cookies_area()">
-                                                <option value="none">---</option>
-                                            </select>
-                                        </div>
-                                       
-                                    </div>
+   
 
 </div> 
-        <div class="os-glass" style="width: 1700px; display: flex; flex-direction: column; justify-content: flex-start;" >
-                    <div class="container-fluid px-0">
-                        <div class="form-row">
-                            <div class="form-group col-md-6">
-                                <div class="form-row align-items-center">
-                                    <label for="pro-os-project" class="col-sm-3 col-form-label text-right">PROJETO:</label>
-                                    <div class="col-sm-9">
-                                        <input id="pro-os-project" class="form-control bg-white" type="text" placeholder="Projeto" readonly>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="form-group col-md-6">
-                                <div class="form-row align-items-center">
-                                    <label for="pro-os-project-num" class="col-sm-4 col-form-label text-right">N° PROJETO:</label>
-                                    <div class="col-sm-8">
-                                        <input id="pro-os-project-num" class="form-control bg-white" type="text" placeholder="N° Projeto" readonly>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+<style>
+    .stack-vertical {
+        display: flex;
+        flex-direction: column;
+        gap: 12px; 
+        width: 100%;
+/* espaço entre os elementos */
+    }
+  
+</style>
 
-                        <div class="form-row">
-                            <div class="form-group col-12">
-                                <div class="form-row align-items-center">
-                                    <label for="pro-os-desc" class="col-sm-2 col-form-label text-right">DESCRIÇÃO:</label>
-                                    <div class="col-sm-10">
-                                        <input id="pro-os-desc" class="form-control bg-white" type="text" placeholder="Descrição" readonly>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+    <div class="stack-vertical">
+    
+<div class="os-glass" style="width:auto; display:flex; flex-direction:column;  justify-content: flex-start;">
+  <div class="container-fluid px-0;">
 
-                        <div class="form-row">
-                            <div class="form-group col-md-6">
-                                <div class="form-row align-items-center">
-                                    <label for="pro-os-unid-fabril" class="col-sm-3 col-form-label text-right">UNIDADE:</label>
-                                    <div class="col-sm-9">
-                                        <input id="pro-os-unid-fabril" class="form-control bg-white" type="text" placeholder="Unidade" readonly>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="form-group col-md-6">
-                                <div class="form-row align-items-center">
-                                    <label for="pro-os-client" class="col-sm-3 col-form-label text-right">CLIENTE:</label>
-                                    <div class="col-sm-9">
-                                        <input id="pro-os-client" class="form-control bg-white" type="text" placeholder="Cliente" readonly>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                        <div>    
-                            <div class="btn-group dropdown" role="group">
-                                <button type="button" class="btn btn-secondary dropdown-toggle" id="btnGroupDrop1" data-toggle="dropdown"
-                                    aria-haspopup="true" aria-expanded="false">
-                                    Motores / Cargas
-                                </button>
-                                <div class="dropdown-menu mt-0" aria-labelledby="btnGroupDrop1">
-                                    <a class="dropdown-item" id="equipamentos-dropdown" onclick="check_os_and_area('eqps')">Equipamentos</a>
-                                    <a class="dropdown-item" id="ligacoes-dropdown" onclick="check_os_and_area('cargas')">Ligações</a>
-                                    <a class="dropdown-item" id="funcao-dropdown" onclick="FillFuncs()">Função</a>
-                                    <a class="dropdown-item" id="tipo-ligacao-dropdown" onclick="ShowModalAndCreateSelectTiposLig();">Tipo de Alimentação</a>
-                                    <a class="dropdown-item" id="tipo-partida-dropdown" onclick="printPartidas()">Tipo de Partida</a>
-                                    <a class="dropdown-item" id="acessorios-dropdown" onclick="printAcessorio()">Acessorios</a>
-                                    <a class="dropdown-item" id="sinais-dropdown" onclick="printSinais()">Sinais</a>
-                                    <a class="dropdown-item" id="gav-cubs-dropdown" onclick="print_options_painel()">Gavetas/Cubículos</a>
-                                    <a class="dropdown-item" id="motor-status-dropdown" onclick="print_options_search('MotorStatus/', 'tb_stt', '#motor-status-select', '#motorstatus', 'motor-status')">Motor status</a>
-                                    <a hidden class="dropdown-item" id="resumo-tbr-dropdown" onclick="ResumoTBR()">TBR</a>
-                                    <a class="dropdown-item" id="cadastro-bornes" onclick="ShowScreenConfigBornes()">Bornes</a>
-                                    <a class="dropdown-item" id="integracao-comos" onclick="ShowScreenIntegracaoComos()">Comos e Modelo 3D</a>
-                                </div>
-                            </div>
-                            <div class="btn-group dropdown" role="group">
-                                <button type="button" class="btn btn-secondary dropdown-toggle" id="btnGroupDrop2" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                    Cabos
-                                </button>
-                                <div class="dropdown-menu mt-0" aria-labelledby="btnGroupDrop2">
-                                    <a class="dropdown-item" id="config-calc-cabos-dropdown" onclick="FillFuncsAndShowModalConfigCC()">Configuração Cálculo</a>
-                                    <a class="dropdown-item" id="method-calc-dropdown" onclick="ShowDistMedia()">Distância Média</a>
-                                    <a class="dropdown-item" id="codigos-a1mat-dropdown"  onclick="get_page_a1_mat()" >Códigos - A1MAT</a>
-                                    <a class="dropdown-item" id="criterio-formacao-tag-dropdown" onclick="verify_selects_show_modal('criterios_tag'); working_with_nav_menu('crit-tag-alimentacao',['crit-tag-alimentacao', 'crit-tag-sinal', 'crit-tag-acessorio', 'crit-tag-neutro', 'crit-tag-terra']);FillFTagExistsInOs();">Formação TAG</a>
-                                    <a class="dropdown-item" id="classe-isolacao-dropdown" onclick="fill_all_selects()">Classe de Isolação</a>
-                                    <a class="dropdown-item" id="setup-sinais-acess-dropdown" data-toggle="modal" onclick="DataPageSetup()">Sinais e Acessórios</a>
-                                    <a hidden class="dropdown-item" id="formacao-cabos-dropdown" onclick="fill_select_func_form_cabo()">Formação dos Cabos</a>
-                                    <a class="dropdown-item" id="tipo-cabo-func" onclick="ShowModalTpcFunc()">Tipo de Função</a>
-                                    <a class="dropdown-item" id="lista-de-cabos-dropdown" onclick="OpenScreenListaCabos()">Lista de Cabos</a>
-<!--                                    <a class="dropdown-item" id="contagem-cabos-dropdown" data-toggle="modal" data-target="#contagemcabos">Contagem de Cabos</a>-->
-                                    <a class="dropdown-item" id="bobinas-dropdown" onclick="window.open('/app/eletrica/a1pro/Bobinas/', '_self')">Bobinas</a>
-                                    <a class="dropdown-item" id="integracao-calc_cabos" onclick="ShowScreenIntegracaoCalcCabos()">Integração Calc Cabos</a>
-<!--                                    <a class="dropdown-item" id="setup-cabos-dropdown" href="#">Setup Cabos</a>-->
-                                </div>
-                            </div>
-                                      <div class="btn-group dropdown" role="group">
-                                          <button type="button" class="btn btn-secondary dropdown-toggle" id="btnGroupDrop3" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                    Controle de Detalhes Típicos
-                                </button>
-                                          <div class="dropdown-menu mt-0" aria-labelledby="btnGroupDrop3">
-                                    <a hidden class="dropdown-item" id="gerenciar-tags-tipicos-dropdown" onclick="screenGerenciarTagsTipicos()">Gerenciar TAG's Típicos Sup. e Band.</a>
-                                    <a class="dropdown-item" id="controle-tipicos-doc-dropdown" onclick="ScreenControleTipicos()">Suportes e Bandejas - Materiais</a>
-                                    <a class="dropdown-item" id="gerenciar-talas-chumbs-os-dropdown" onclick="ShowScreenGerenciarTalasChumbs()">Suportes e Bandejas - Talas e Fixações</a>
-                                    <a class="dropdown-item" id="controle-tipicos-forca-control-dropdown" onclick="ScreenControleTipicosForcaControle()">Alimentação de Cargas</a>
-                                </div>
-                            </div>
+    <!-- Linha 1 -->
+    <div class="form-row">
+      <div class="col-md-6">
+        <div class="form-group row align-items-center no-gutters">
+        <label for="pro-os-project" class="col-2 col-form-label text-left pr-1">PROJETO:</label>
+        <div class="col-8 pl-0">
+            <input id="pro-os-project" class="form-control bg-white" type="text" placeholder="Projeto" readonly>
+        </div>
+        </div>
+      </div>
 
-                            <div class="btn-group dropdown" role="group">
-                                <button type="button" class="btn btn-secondary dropdown-toggle" id="btnGroupDrop4" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                    Geração Documentos
-                                </button>
-                                <div class="dropdown-menu mt-0" aria-labelledby="btnGroupDrop4">
-<!--                                    <a class="dropdown-item" id="lista-motores-doc-dropdown" href="#">Lista de Motores</a>-->
-<!--                                    <a class="dropdown-item" id="lista-cabos-doc-dropdown" href="#">Lista de Cabos</a>-->
-<!--                                    <a class="dropdown-item" id="plano-corte-cabos-doc-dropdown" href="#">Plano de Corte Cabos</a>-->
-<!--                                    <a class="dropdown-item" id="diagrama-de-interligacao-doc-dropdown" href="#">Diagrama de interligação</a>-->
-<!--                                    <a class="dropdown-item" id="lista-de-materiais-doc-dropdown" href="#">Lista de Materiais</a>-->
-<!--                                    <a class="dropdown-item" id="memorial-de-calculo-doc-dropdown" href="#">Memorial de Cálculo</a>-->
-<!--                                    <a class="dropdown-item" id="diagrama-unifilar-doc-dropdown" href="#">Diagrama Unifilar</a>-->
-<!--                                    <a class="dropdown-item" id="det-tipicos-doc-dropdown" href="#">Det.Típicos</a>-->
-<!--                                    <a class="dropdown-item" id="diagrama-trifilar-doc-dropdown" href="#">Diagrama Trifilar</a>-->
-                                    <a class="dropdown-item" id="gerar-tipicos-doc-dropdown" onclick="ScreenGerarTipicosDoc()">Detalhes Tipicos</a>
-                                    <a class="dropdown-item" id="list-mat-doc-dropdown" onclick="ShowScreenListaMateriais()">Lista de Materiais</a>
-                                    <a class="dropdown-item" id="list-cabos-doc-dropdown" onclick="list_all_consolidado_and_show_modal()">Lista de Cabos</a>
-                                    <a class="dropdown-item" id="cad-plano-corte-dropdown" onclick="ShowScreenPlanoDeCorte()">Plano de corte</a>
-                                    <a class="dropdown-item" id="list-mat-plano-corte-dropdown" onclick="ExportacaoListaMateriaisPlanoDeCorte()">Lista de Materiais Cabos e Terminais</a>
-                                    <a class="dropdown-item" id="gera-memorial" onclick="$('#modal_export_memorial').modal('show')">Memorial de Cálculo</a>
-                                    <a class="dropdown-item" id="gerar-diagrama-interligacao" onclick="ShowScreenGeraDiagInter()">Diagrama de Interligação</a>
-                                    <a class="dropdown-item" id="gerar-lista-revit" onclick="ShowScreenGerarLMRevit()">Lista de Materiais Pelo Revit</a>
-                                </div>
-                            </div>
+      <div class="col-md-6">
+        <div class="form-group row align-items-center">
+          <label for="pro-os-project-num" class="col-2 col-form-label text-left">N° PROJETO:</label>
+          <div class="col-8">
+            <input id="pro-os-project-num" class="form-control bg-white" type="text" placeholder="N° Projeto" readonly>
+          </div>
+        </div>
+      </div>
+    </div>
 
-                                </div>
+    <!-- Linha 2 (cheia) -->
+    <div class="form-row">
+        <div class="col-12">
+            <div class="form-group row align-items-center">
+                <label for="pro-os-desc" class="col-1 col-form-label text-left">DESCRIÇÃO:</label>
+                <div class="col-10">
+                    <input id="pro-os-desc" class="form-control bg-white" type="text" placeholder="Descrição" readonly>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Linha 3 -->
+    <div class="form-row">
+      <div class="col-md-6">
+        <div class="form-group row align-items-center">
+          <label for="pro-os-unid-fabril" class="col-2 col-form-label text-left">UNIDADE:</label>
+          <div class="col-8">
+            <input id="pro-os-unid-fabril" class="form-control bg-white" type="text" placeholder="Unidade" readonly>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="form-group row align-items-center">
+          <label for="pro-os-client" class="col-2  col-form-label text-left">CLIENTE:</label>
+          <div class="col-8">
+            <input id="pro-os-client" class="form-control bg-white" type="text" placeholder="Cliente" readonly>
+          </div>
+        </div>
+      </div>
+    </div>
+
+   <div class="form-group row mt-3 justify-content-center">
+  <label class="col-auto col-form-label mr-2" for="pro-area">ÁREA:</label>
+  <div class="col-auto">
+    <select class="form-control" id="pro-area" onchange="cookies_area()">
+      <option value="none">---</option>
+    </select>
+  </div>
 </div>
 
-    <div class="os-glass" role="region" aria-label="Detalhes da OS" style="display: flex; flex-direction: column; justify-content: flex-start;">
-            <style>
-                .os-glass{
-                    width: 400px;
-                    padding: 18px;
-                    border-radius: 22px;
-                    background: rgba(255,255,255,.32);
-                    backdrop-filter: blur(16px) saturate(140%);
-                    -webkit-backdrop-filter: blur(16px) saturate(140%);
-                    border: 1px solid rgba(255,255,255,.45);
-                    box-shadow: 0 10px 30px rgba(0,0,0,.12);
-                    color:#0f172a;
-                }
-                .os-title{font-size:26px;font-weight:800;margin:0 0 12px;}
-                .kv{display:grid;grid-template-columns:110px 1fr;column-gap:12px;row-gap:6px;font-size:14px;}
-                .kv .k{color:#475569;}
-                .kv .v{font-weight:600;color:#111827;}
-                .os-divider{border:0;border-top:1px solid rgba(255,255,255,.6);margin:14px 0;}
-                .os-actions{display:flex;justify-content:space-between;align-items:center;margin-top:12px;}
-            </style>
+  </div>
+</div>
+
+        <!-- elementos seguintes ficarão empilhados verticalmente aqui -->
+        
+        <div class ="os-glass" style=" width: auto;margin-top:1px; display:flex; gap:12px; flex-wrap:wrap;">
+    <div class="btn-group dropdown z-top" role="group">
+                <button
+                    type="button"
+                    class="btn btn-secondary dropdown-toggle"
+                    id="btnGroupDrop1"
+                    data-toggle="dropdown"          
+                    data-display="static"          
+                    aria-haspopup="true"
+                    aria-expanded="false">
+                    Motores / Cargas
+               
+                </button>
+                <div class="dropdown-menu mt-0" aria-labelledby="btnGroupDrop1" style="position: absolute; z-index: 2700;">
+                    <a class="dropdown-item" id="equipamentos-dropdown" onclick="check_os_and_area('eqps')">Equipamentos</a>
+                    <a class="dropdown-item" id="ligacoes-dropdown" onclick="check_os_and_area('cargas')">Ligações</a>
+                    <a class="dropdown-item" id="funcao-dropdown" onclick="FillFuncs()">Função</a>
+                    <a class="dropdown-item" id="tipo-ligacao-dropdown" onclick="ShowModalAndCreateSelectTiposLig();">Tipo de Alimentação</a>
+                    <a class="dropdown-item" id="tipo-partida-dropdown" onclick="printPartidas()">Tipo de Partida</a>
+                    <a class="dropdown-item" id="acessorios-dropdown" onclick="printAcessorio()">Acessorios</a>
+                    <a class="dropdown-item" id="sinais-dropdown" onclick="printSinais()">Sinais</a>
+                    <a class="dropdown-item" id="gav-cubs-dropdown" onclick="print_options_painel()">Gavetas/Cubículos</a>
+                    <a class="dropdown-item" id="motor-status-dropdown" onclick="print_options_search('MotorStatus/', 'tb_stt', '#motor-status-select', '#motorstatus', 'motor-status')">Motor status</a>
+                    <a hidden class="dropdown-item" id="resumo-tbr-dropdown" onclick="ResumoTBR()">TBR</a>
+                    <a class="dropdown-item" id="cadastro-bornes" onclick="ShowScreenConfigBornes()">Bornes</a>
+                    <a class="dropdown-item" id="integracao-comos" onclick="ShowScreenIntegracaoComos()">Comos e Modelo 3D</a>
+                </div>
+            </div>
+            <div class="btn-group dropdown" role="group">
+                <button type="button" class="btn btn-secondary dropdown-toggle" id="btnGroupDrop2" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" >
+                    Cabos
+                </button>
+                <div class="dropdown-menu mt-0" aria-labelledby="btnGroupDrop2" >
+                    <a class="dropdown-item" id="config-calc-cabos-dropdown" onclick="FillFuncsAndShowModalConfigCC()">Configuração Cálculo</a>
+                    <a class="dropdown-item" id="method-calc-dropdown" onclick="ShowDistMedia()">Distância Média</a>
+                    <a class="dropdown-item" id="codigos-a1mat-dropdown"  onclick="get_page_a1_mat()" >Códigos - A1MAT</a>
+                    <a class="dropdown-item" id="criterio-formacao-tag-dropdown" onclick="verify_selects_show_modal('criterios_tag'); working_with_nav_menu('crit-tag-alimentacao',['crit-tag-alimentacao', 'crit-tag-sinal', 'crit-tag-acessorio', 'crit-tag-neutro', 'crit-tag-terra']);FillFTagExistsInOs();">Formação TAG</a>
+                    <a class="dropdown-item" id="classe-isolacao-dropdown" onclick="fill_all_selects()">Classe de Isolação</a>
+                    <a class="dropdown-item" id="setup-sinais-acess-dropdown" data-toggle="modal" onclick="DataPageSetup()">Sinais e Acessórios</a>
+                    <a hidden class="dropdown-item" id="formacao-cabos-dropdown" onclick="fill_select_func_form_cabo()">Formação dos Cabos</a>
+                    <a class="dropdown-item" id="tipo-cabo-func" onclick="ShowModalTpcFunc()">Tipo de Função</a>
+                    <a class="dropdown-item" id="lista-de-cabos-dropdown" onclick="OpenScreenListaCabos()">Lista de Cabos</a>
+                    <a class="dropdown-item" id="bobinas-dropdown" onclick="window.open('/app/eletrica/a1pro/Bobinas/', '_self')">Bobinas</a>
+                    <a class="dropdown-item" id="integracao-calc_cabos" onclick="ShowScreenIntegracaoCalcCabos()">Integração Calc Cabos</a>
+                </div>
+            </div>
+            <div class="btn-group dropdown" role="group">
+                <button type="button" class="btn btn-secondary dropdown-toggle" id="btnGroupDrop3" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" >
+                    Controle de Detalhes Típicos
+                </button>
+                <div class="dropdown-menu mt-0" aria-labelledby="btnGroupDrop3" >
+                    <a hidden class="dropdown-item" id="gerenciar-tags-tipicos-dropdown" onclick="screenGerenciarTagsTipicos()">Gerenciar TAG's Típicos Sup. e Band.</a>
+                    <a class="dropdown-item" id="controle-tipicos-doc-dropdown" onclick="ScreenControleTipicos()">Suportes e Bandejas - Materiais</a>
+                    <a class="dropdown-item" id="gerenciar-talas-chumbs-os-dropdown" onclick="ShowScreenGerenciarTalasChumbs()">Suportes e Bandejas - Talas e Fixações</a>
+                    <a class="dropdown-item" id="controle-tipicos-forca-control-dropdown" onclick="ScreenControleTipicosForcaControle()">Alimentação de Cargas</a>
+                </div>
+            </div>
+            <div class="btn-group dropdown" role="group">
+                <button type="button" class="btn btn-secondary dropdown-toggle" id="btnGroupDrop4" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" >
+                    Geração Documentos
+                </button>
+                <div class="dropdown-menu mt-0" aria-labelledby="btnGroupDrop4" >
+                    <a class="dropdown-item" id="gerar-tipicos-doc-dropdown" onclick="ScreenGerarTipicosDoc()">Detalhes Tipicos</a>
+                    <a class="dropdown-item" id="list-mat-doc-dropdown" onclick="ShowScreenListaMateriais()">Lista de Materiais</a>
+                    <a class="dropdown-item" id="list-cabos-doc-dropdown" onclick="list_all_consolidado_and_show_modal()">Lista de Cabos</a>
+                    <a class="dropdown-item" id="cad-plano-corte-dropdown" onclick="ShowScreenPlanoDeCorte()">Plano de corte</a>
+                    <a class="dropdown-item" id="list-mat-plano-corte-dropdown" onclick="ExportacaoListaMateriaisPlanoDeCorte()">Lista de Materiais Cabos e Terminais</a>
+                    <a class="dropdown-item" id="gera-memorial" onclick="$('#modal_export_memorial').modal('show')">Memorial de Cálculo</a>
+                    <a class="dropdown-item" id="gerar-diagrama-interligacao" onclick="ShowScreenGeraDiagInter()">Diagrama de Interligação</a>
+                    <a class="dropdown-item" id="gerar-lista-revit" onclick="ShowScreenGerarLMRevit()">Lista de Materiais Pelo Revit</a>
+                </div>
+            </div>
+        </div>
+            
+          <div class="os-glass" role="region" aria-label="Detalhes da OS" style="display: flex; flex-direction: column; justify-content: flex-start;  height: 388px; width: auto; position: relative; z-index: 1;">
+       <h2 class="os-title">Fila de Prioridade</h2>
+
+            <div class="kv">
+                
+            </div>
+    </div>
+        </div>
+
+        <div class="os-glass" role="region" aria-label="Detalhes da OS" style="display: flex; flex-direction: column; justify-content: flex-start;  height: 260px; position: relative; z-index: 1;">
+     
 
             <h2 class="os-title">LIDER DA OS</h2>
 
@@ -263,20 +285,15 @@
             <hr class="os-divider">
 
     
-
-            <div class="os-actions">
-                <button class="btn btn-sm btn-light">Anterior</button>
-                <button class="btn btn-sm btn-primary">Próxima</button>
+   </div>
             </div>
-        </div>
-    <div class="os-glass" role="region" aria-label="Detalhes da OS" style="display: flex; flex-direction: column; justify-content: flex-start;">
-       <h2 class="os-title">Fila de Prioridade</h2>
+         
+        
+            
 
-            <div class="kv">
-                
-            </div>
-    </div>
     
+
+  
         </div>
         
          <style>
@@ -302,7 +319,7 @@
         btn.addEventListener('click',()=>{
           const show = input.type === 'password';
           input.type = show ? 'text':'password';
-          btn.firstElementChild.classList.toggle('fa-eye');
+          btn.firstElementChild.classList.toggle('fa-eye');   
           btn.firstElementChild.classList.toggle('fa-eye-slash');
           btn.setAttribute('aria-label', show? 'Ocultar senha':'Mostrar senha');
         });
