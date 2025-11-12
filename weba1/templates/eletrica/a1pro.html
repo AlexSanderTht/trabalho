@@ -98,10 +98,19 @@
             <div class="container-fluid border p-2" style="border-radius: 10px;">
                 <span class="bg-warning px-3 mt-2" style="border-radius: 10px;">N° OS</span>
             
-    {% with id_input='test_datalist' name_func_change='changeOsValues' url_get='/app/eletrica/a1pro/datalist_in_os/' placeholder_input='Digite a OS que deseja' id_select_get_value_selected='pro-os' %}
+    {% with id_input='test_datalist' name_func_change='changeOsValues' url_get='/app/eletrica/a1pro/datalist_in_os/' placeholder_input='Digite a OS' id_select_get_value_selected='pro-os' %}
                                     {% include 'custom_datalist.html' %}
                                 {% endwith %}
-        </div>   
+
+                    
+        </div> 
+        
+        <div class="d-flex justify-content-center mt-3">
+    <a href="http://127.0.0.1:8000/app/"  class="btn btn-dark btn-mini position-fixed start-50 translate-middle-x"
+   style="bottom: 20px; z-index: 1000;">
+        Voltar
+    </a>
+</div>
    
 
 </div> 
@@ -121,70 +130,81 @@
 <div class="os-glass" style="width:auto; display:flex; flex-direction:column;  justify-content: flex-start;">
   <div class="container-fluid px-0;">
 
-    <!-- Linha 1 -->
-    <div class="form-row">
-      <div class="col-md-6">
-        <div class="form-group row align-items-center no-gutters">
-        <label for="pro-os-project" class="col-2 col-form-label text-left pr-1">PROJETO:</label>
-        <div class="col-8 pl-0">
-            <input id="pro-os-project" class="form-control bg-white" type="text" placeholder="Projeto" readonly>
+    <!-- Linha 1: PROJETO / N° PROJETO -->
+    <div class="row">
+        <div class="col-12 col-md-6">
+            <div class="container-fluid p-2" style="border-radius: 10px;">
+                <span class="bg-warning px-3 mt-2 d-inline-block" style="border-radius: 10px;">PROJETO</span>
+                <div class="row align-items-center mt-2">
+                    <div class="col">
+                        <input id="pro-os-project" class="form-control bg-white" type="text" placeholder="Projeto" readonly>
+                    </div>
+                </div>
+            </div>
         </div>
-        </div>
-      </div>
 
-      <div class="col-md-6">
-        <div class="form-group row align-items-center">
-          <label for="pro-os-project-num" class="col-2 col-form-label text-left">N° PROJETO:</label>
-          <div class="col-8">
-            <input id="pro-os-project-num" class="form-control bg-white" type="text" placeholder="N° Projeto" readonly>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Linha 2 (cheia) -->
-    <div class="form-row">
-        <div class="col-12">
-            <div class="form-group row align-items-center">
-                <label for="pro-os-desc" class="col-1 col-form-label text-left">DESCRIÇÃO:</label>
-                <div class="col-10">
-                    <input id="pro-os-desc" class="form-control bg-white" type="text" placeholder="Descrição" readonly>
+        <div class="col-12 col-md-6">
+            <div class="container-fluid p-2" style="border-radius: 10px;">
+                <span class="bg-warning px-3 mt-2 d-inline-block" style="border-radius: 10px;">N° PROJETO</span>
+                <div class="row align-items-center mt-2">
+                    <div class="col">
+                        <input id="pro-os-project-num" class="form-control bg-white" type="text" placeholder="N° Projeto" readonly>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Linha 3 -->
-    <div class="form-row">
-      <div class="col-md-6">
-        <div class="form-group row align-items-center">
-          <label for="pro-os-unid-fabril" class="col-2 col-form-label text-left">UNIDADE:</label>
-          <div class="col-8">
-            <input id="pro-os-unid-fabril" class="form-control bg-white" type="text" placeholder="Unidade" readonly>
-          </div>
+    <!-- Linha 2: DESCRIÇÃO (full width) -->
+    <div class="row">
+        <div class="col-12">
+            <div class="container-fluid p-2" style="border-radius: 10px;">
+                <span class="bg-warning px-3 mt-2 d-inline-block" style="border-radius: 10px;">DESCRIÇÃO</span>
+                <div class="row align-items-center mt-2">
+                    <div class="col">
+                        <input id="pro-os-desc" class="form-control bg-white" type="text" placeholder="Descrição" readonly>
+                    </div>
+                </div>
+            </div>
         </div>
-      </div>
-
-      <div class="col-md-6">
-        <div class="form-group row align-items-center">
-          <label for="pro-os-client" class="col-2  col-form-label text-left">CLIENTE:</label>
-          <div class="col-8">
-            <input id="pro-os-client" class="form-control bg-white" type="text" placeholder="Cliente" readonly>
-          </div>
-        </div>
-      </div>
     </div>
 
-   <div class="form-group row mt-3 justify-content-center">
-  <label class="col-auto col-form-label mr-2" for="pro-area">ÁREA:</label>
-  <div class="col-auto">
-    <select class="form-control" id="pro-area" onchange="cookies_area()">
-      <option value="none">---</option>
-    </select>
-  </div>
-</div>
+    <!-- Linha 3: UNIDADE / CLIENTE -->
+    <div class="row">
+        <div class="col-12 col-md-6">
+            <div class="container-fluid p-2" style="border-radius: 10px;">
+                <span class="bg-warning px-3 mt-2 d-inline-block" style="border-radius: 10px;">UNIDADE</span>
+                <div class="row align-items-center mt-2">
+                    <div class="col">
+                        <input id="pro-os-unid-fabril" class="form-control bg-white" type="text" placeholder="Unidade" readonly>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-  </div>
+        <div class="col-12 col-md-6">
+            <div class="container-fluid p-2" style="border-radius: 10px;">
+                <span class="bg-warning px-3 mt-2 d-inline-block" style="border-radius: 10px;">CLIENTE</span>
+                <div class="row align-items-center mt-2">
+                    <div class="col">
+                        <input id="pro-os-client" class="form-control bg-white" type="text" placeholder="Cliente" readonly>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+        <div class="container-fluid p-2 d-flex flex-column align-items-center" style="border-radius: 10px;">
+            <span class="bg-warning px-1 mt-2  " style="border-radius: 10px;margin-left: -140px;">ÁREA</span>
+
+            <div class="mt-2 w-100 d-flex justify-content-center">
+                <select class="form-control text-center" id="pro-area" onchange="cookies_area()" style="min-width:200px; width:auto;">
+                    <option value="none">---</option>
+                </select>
+            </div>
+        </div>
+
+        </div>
 </div>
 
         <!-- elementos seguintes ficarão empilhados verticalmente aqui -->
@@ -263,7 +283,7 @@
             </div>
         </div>
             
-          <div class="os-glass" role="region" aria-label="Detalhes da OS" style="display: flex; flex-direction: column; justify-content: flex-start;  height: 388px; width: auto; position: relative; z-index: 1;">
+          <div class="os-glass" role="region" aria-label="Detalhes da OS" style="display: flex; flex-direction: column; justify-content: flex-start;  height: 268px; width: auto; position: relative; z-index: 1;">
        <h2 class="os-title">Fila de Prioridade</h2>
 
             <div class="kv">
@@ -272,7 +292,7 @@
     </div>
         </div>
 
-        <div class="os-glass" role="region" aria-label="Detalhes da OS" style="display: flex; flex-direction: column; justify-content: flex-start;  height: 260px; position: relative; z-index: 1;">
+        <div class="os-glass" role="region" aria-label="Detalhes da OS" style="display: flex; flex-direction: column; justify-content: flex-start;  height: 780px; position: relative; z-index: 1;">
      
 
             <h2 class="os-title">LIDER DA OS</h2>
@@ -303,10 +323,6 @@
       width: 70px;
     }
   </style>
-       <!-- Botão ainda menor com classe personalizada -->
-        <a href="http://127.0.0.1:8000/app/" class="btn btn-dark btn-mini">
-            Voltar
-        </a>
 
         </section>
 
