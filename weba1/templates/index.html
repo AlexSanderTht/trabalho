@@ -150,37 +150,34 @@
                         <span class="badge badge-secondary">Demo</span>
                     </div>
 
-                    <div class="small text-muted">Lista grande com rolagem</div>
+                  
+                <div style="display:flex; flex-direction:column; gap:8px; height:100%; padding-top:6px;">
+                    <p class="small text-muted" style="margin:0;">Acesse a tabela de referência rápida para consultas e demos.</p>
 
-                    <div style="flex:1 1 auto; overflow:auto; border:1px solid #bbb; background:#fff; border-radius:4px;">
-                        <table class="table table-sm table-striped table-hover mb-0">
-                            <thead class="thead-light">
-                                <tr>
-                                    <th style="width:28px;">#</th>
-                                    <th>CaraCt</th>
-                                    <th style="width:42px;">Ex.</th>
-                                    <th style="width:60px;">V.</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr><td>1</td><td>CABOS1</td><td>12</td><td>11</td></tr>
-                                <tr><td>2</td><td>CABOS1</td><td>12</td><td>11</td></tr>
-                                <tr><td>3</td><td>CABOS1</td><td>12</td><td>11</td></tr>
-                                <tr><td>4</td><td>CABOS1</td><td>12</td><td>11</td></tr>
-                                <tr><td>5</td><td>CABOS1</td><td>12</td><td>11</td></tr>
-                                <tr><td>6</td><td>CABOS1</td><td>12</td><td>11</td></tr>
-                                <tr><td>7</td><td>CABOS1</td><td>12</td><td>11</td></tr>
-                                <tr><td>8</td><td>CABOS1</td><td>12</td><td>11</td></tr>
-                                <tr><td>9</td><td>CABOS1</td><td>12</td><td>11</td></tr>
-                                <tr><td>10</td><td>CABOS1</td><td>12</td><td>11</td></tr>
-                                <tr><td>11</td><td>CABOS1</td><td>12</td><td>11</td></tr>
-                                <tr><td>12</td><td>CABOS1</td><td>12</td><td>11</td></tr>
-                                <tr><td>13</td><td>CABOS1</td><td>12</td><td>11</td></tr>
+                    <div style="flex:1"></div>
 
-                            </tbody>
-                        </table>
-                    </div>
+                    <button id="openTabelaBtn" type="button" aria-label="Abrir Tabelaço" style="
+                            display:inline-flex;
+                            align-items:center;
+                            gap:8px;
+                            background:#2F6DEB;
+                            color:#fff;
+                            border:0;
+                            padding:8px 12px;
+                            border-radius:6px;
+                            cursor:pointer;
+                            box-shadow:0 2px 6px rgba(47,109,235,0.12);
+                    ">
+                  
+                        Abrir Tabelaço
+                    </button>
 
+                    <script>
+                        document.getElementById('openTabelaBtn').addEventListener('click', function(){
+                            window.location.href = '/app/tabela/tabelaco/'; // ajuste aqui o url (seguindo o modelo a;)
+                        });
+                    </script>
+                </div>
                   
                 </div>
                
