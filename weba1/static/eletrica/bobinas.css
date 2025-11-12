@@ -58,3 +58,17 @@ body {
     /* utilidades (fallback p/ Bootstrap 4) */
     .position-relative{ position: relative !important; }
     .z-3{ z-index: 3 !important; }
+
+    /* Ensure dropdown menus float above glass panels */
+    .btn-group.dropdown { position: relative; }
+    .btn-group.dropdown .dropdown-menu {
+        position: absolute !important;
+        top: calc(100% + 6px) !important;
+        left: 0 !important;
+        z-index: 5 !important;
+        min-width: 10rem; /* similar to bootstrap default */
+        box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+    }
+
+    /* If some parent sets overflow, try to avoid clipping (best effort) */
+    .dropdown.show > .dropdown-menu { display: block; }
