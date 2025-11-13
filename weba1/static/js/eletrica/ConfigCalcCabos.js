@@ -1,4 +1,5 @@
 function FillFuncsAndShowModalConfigCC(){
+    debugger;
     if(verify_selects_show_modal('config-calc-cabos')){
         $.ajax({
               type: "GET",
