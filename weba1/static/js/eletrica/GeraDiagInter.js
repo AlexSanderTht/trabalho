@@ -118,7 +118,7 @@ function InitProgressBarLc(id_task){
     function customSucess(progressBarElement, progressBarMessageElement, result){
         progressBarMessageElement.innerHTML = 'Concluído!';
         progressBarMessageElement.style.color = '#007bff'; // Azul quando concluído
-        window.open('/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + id_task + '/', '_self')
+        window.open('/app/calc_cabos/a1calccabosAll/DownloadFileReturnImport/' + id_task + '/', '_self')
     }
 
     function customError(progressBarElement, progressBarMessageElement, excMessage){

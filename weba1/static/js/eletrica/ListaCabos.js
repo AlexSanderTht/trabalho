@@ -423,7 +423,7 @@ function InitProgressBarLc(id_task){
     function customSucess(progressBarElement, progressBarMessageElement, result){
         progressBarElement.style.backgroundColor = '#76ce60';
         progressBarMessageElement.innerHTML = 'Exportado!!'
-        window.open('/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + id_task + '/', '_self')
+        window.open('/app/calc_cabos/a1calccabosAll/DownloadFileReturnImport/' + id_task + '/', '_self')
     }
 
     function customError(progressBarElement, progressBarMessageElement, excMessage){

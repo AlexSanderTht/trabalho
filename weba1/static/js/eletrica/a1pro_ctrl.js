@@ -1627,7 +1627,7 @@ function ListaDeCabos() {
                 progressBarElement.style.backgroundColor = '#76ce60';
                 progressBarMessageElement.innerHTML = "Sucesso";
                 let hamster = document.getElementById('hamstein')
-                let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["task_id"] + '/'
+                let url_download = '/app/calc_cabos/a1calccabosAll/DownloadFileReturnImport/' + data["task_id"] + '/'
                 document.getElementById('download_file_memorial_excel').action = url_download
                 document.getElementById('download_file_memorial_excel').submit()
                 hamster.classList.add('animate__backOutLeft')

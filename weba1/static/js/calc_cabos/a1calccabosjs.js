@@ -200,7 +200,7 @@ async function SendCalcBack(method) {
 
             $.ajax({
                 type: 'POST',
-                url: "/app/calc_cabos/a1calccabos/",
+                url: "/app/calc_cabos/a1calccabosAll/",
                 enctype: 'multipart/form-data',
                 data: {'data': JSON.stringify(dict_data), 'csrfmiddlewaretoken': csrf[0].value},
             }).done(function (data) {
@@ -662,7 +662,7 @@ function ChangeManeiraInstalar() {
         $.ajax({
             type: "GET",
             headers: {'X-CSRFToken': csrf},
-            url: "/app/calc_cabos/a1calccabos/CreateTableFAgrupNBR/" + id_modo_instal,
+            url: "/app/calc_cabos/a1calccabosAll/CreateTableFAgrupNBR/" + id_modo_instal,
             dataType: 'json',
             data: {},
             success: function (data) {
@@ -1088,7 +1088,7 @@ async function FillSistemasBt(){
     await $.ajax({
         type: "GET",
         headers: {'X-CSRFToken': csrf},
-        url: "/app/calc_cabos/a1calccabos/FillSistema/",
+        url: "/app/calc_cabos/a1calccabosAll/FillSistema/",
         dataType: 'json',
         data: {'tipo_carga': tipo_carga},
         success: function (data) {
@@ -1934,12 +1934,12 @@ function CalcPotenciaAparente(){
 }
 
 function DownloadTemplateImportCalcsBt(){
-    document.getElementById('download_file_memorial').action = `/app/calc_cabos/a1calccabos/DownloadTemplateImportCalc/bt/`
+    document.getElementById('download_file_memorial').action = `/app/calc_cabos/a1calccabosAll/DownloadTemplateImportCalc/bt/`
     document.getElementById('download_file_memorial').submit()
 }
 
 function DownloadTemplateImportCalcsMt(){
-    document.getElementById('download_file_memorial_mt').action = `/app/calc_cabos/a1calccabos/DownloadTemplateImportCalc/mt/`
+    document.getElementById('download_file_memorial_mt').action = `/app/calc_cabos/a1calccabosAll/DownloadTemplateImportCalc/mt/`
     document.getElementById('download_file_memorial_mt').submit()
 }
 
@@ -2018,7 +2018,7 @@ function SendFileImportCalcsBtBack(){
                   function customSucess(progressBarElement, progressBarMessageElement, result){
                       progressBarMessageElement.innerHTML = "Sucesso";
                       progressBarElement.style.backgroundColor = '#76ce60';
-                      let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["id_task"] + '/'
+                      let url_download = '/app/calc_cabos/a1calccabosAll/DownloadFileReturnImport/' + data["id_task"] + '/'
                       // Pausa o cronômetro
                       clearInterval(cronometroCalcCabos);
                       setTimeout(() => {
@@ -2098,7 +2098,7 @@ function SendFileImportCalcsMtBack(){
                   function customSucess(progressBarElement, progressBarMessageElement, result){
                       progressBarMessageElement.innerHTML = "Sucesso";
                       progressBarElement.style.backgroundColor = '#76ce60';
-                      let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["task_id"] + '/'
+                      let url_download = '/app/calc_cabos/a1calccabosAll/DownloadFileReturnImport/' + data["task_id"] + '/'
                       // Pausa o cronômetro
                       clearInterval(cronometroCalcCabos);
                       setTimeout(() => {
@@ -2232,7 +2232,7 @@ function GeraBookProjeto(proj, nivel_tensao) {
             bookFileCalc.append('Projeto', proj)
             bookFileCalc.append('NivelTensao', nivel_tensao)
             $.ajax({
-                url: "/app/calc_cabos/a1calccabos/GeraBookCalculo/", // Caminho do Ajax
+                url: "/app/calc_cabos/a1calccabosAll/GeraBookCalculo/", // Caminho do Ajax
                 type: "POST", // http method
                 headers:{'X-CSRFToken':csrf[0].value},
                 dataType: "json",
@@ -2464,7 +2464,7 @@ function ExportCalcsMt() {
                     progressBarMessageElement.innerHTML = "Sucesso";
                     progressBarElement.style.backgroundColor = '#76ce60';
                     if(result!==null){
-                        let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["task_id"] + '/'
+                        let url_download = '/app/calc_cabos/a1calccabosAll/DownloadFileReturnImport/' + data["task_id"] + '/'
                         document.getElementById('download_file_memorial_mt').action = url_download
                         document.getElementById('download_file_memorial_mt').submit()
                     }
@@ -2552,7 +2552,7 @@ function ExportCalcsBt(){
                         progressBarElement.style.backgroundColor = '#76ce60';
                         progressBarMessageElement.innerHTML = "Sucesso";
                         if(result!==null){
-                            let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["task_id"] + '/'
+                            let url_download = '/app/calc_cabos/a1calccabosAll/DownloadFileReturnImport/' + data["task_id"] + '/'
                             document.getElementById('download_file_memorial').action = url_download
                             document.getElementById('download_file_memorial').submit()
                         }
@@ -2640,7 +2640,7 @@ function ExportCargasBt(){
                     function customSucess(progressBarElement, progressBarMessageElement, result){
                           progressBarElement.style.backgroundColor = '#76ce60';
                           progressBarMessageElement.innerHTML = "Sucesso";
-                          let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["task_id"] + '/'
+                          let url_download = '/app/calc_cabos/a1calccabosAll/DownloadFileReturnImport/' + data["task_id"] + '/'
                           // Pausa o cronômetro
                           clearInterval(cronometroCalcCabos);
                           setTimeout(() => {
@@ -2789,7 +2789,7 @@ function ExportCargasMt() {
                 function customSucess(progressBarElement, progressBarMessageElement, result){
                       progressBarElement.style.backgroundColor = '#76ce60';
                       progressBarMessageElement.innerHTML = "Sucesso";
-                      let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["task_id"] + '/'
+                      let url_download = '/app/calc_cabos/a1calccabosAll/DownloadFileReturnImport/' + data["task_id"] + '/'
                       // Pausa o cronômetro
                       clearInterval(cronometroCalcCabos);
                       setTimeout(() => {
@@ -2831,7 +2831,7 @@ function GeraBookExcel(bt=true) {
     let id_proj = bt?document.getElementById('procalc-bt-project').selectedOptions[0].value:document.getElementById('procalc-mt-project').selectedOptions[0].value
     if (id_proj !== '0') {
         $.ajax({
-            url: "/app/calc_cabos/a1calccabos/GeraBookExcel/", // Caminho do Ajax
+            url: "/app/calc_cabos/a1calccabosAll/GeraBookExcel/", // Caminho do Ajax
             type: "GET", // http method
             headers: {'X-CSRFToken': csrftoken},
             dataType: "json",
@@ -2859,7 +2859,7 @@ function GeraBookExcel(bt=true) {
                     $('#gif_success_load_book')[0].hidden = false
                     progressBarMessageElement.innerHTML = "Sucesso";
                     progressBarElement.style.backgroundColor = '#76ce60';
-                    let url_download = '/app/calc_cabos/a1calccabos/GeraBookExcel/' + data["task_id"]
+                    let url_download = '/app/calc_cabos/a1calccabosAll/GeraBookExcel/' + data["task_id"]
                     window.open(url_download, '_self')
 
                     swal({
@@ -2945,7 +2945,7 @@ function FillCardDatasCalc(id_calc){
 
 function DownloadMemorialCalcBt(){
     let id_calc = document.getElementById('calc_bt_selected').value
-    window.open('/app/calc_cabos/a1calccabos/DownloadMemorialBt/' + id_calc + '/', '_self')
+    window.open('/app/calc_cabos/a1calccabosAll/DownloadMemorialBt/' + id_calc + '/', '_self')
 }
 
 function DownloadMemorialCalcMt(){
@@ -3071,7 +3071,7 @@ async function ShowSecaoCobreOuAluminio(material) {
     await $.ajax({
         type: "GET",
         headers: {'X-CSRFToken': csrf},
-        url: "/app/calc_cabos/a1calccabos/ShowSecaoCobreOuAluminio/",
+        url: "/app/calc_cabos/a1calccabosAll/ShowSecaoCobreOuAluminio/",
         dataType: 'json',
         data: {'tipo_material': material},
         success: function (data) {
