@@ -947,13 +947,16 @@ function CampoCalculo() {
     }
 }
 
-function MoveCard() {
-    let filter = document.getElementById("procalc_campo_filtro");
-    let opaco = document.getElementById("campo_opaco");
-    let cond_1 = filter.classList.contains("move")
-    let cond_2 = opaco.classList.contains("opaco")
-    if (cond_1){filter.classList.remove("move");filter.classList.add("move_hover")} else {filter.classList.remove("move_hover"); filter.classList.add("move")}
-    if (cond_2){opaco.classList.remove("opaco");opaco.classList.add("opaco_hover")} else {opaco.classList.remove("opaco_hover"); opaco.classList.add("opaco")}
+function MoveCard(suffix) {
+    // suffix expected like 'bt' or 'mt'. If omitted, falls back to base IDs for compatibility.
+    const s = suffix ? ('_' + suffix) : '';
+    let filter = document.getElementById("procalc_campo_filtro" + s) || document.getElementById("procalc_campo_filtro");
+    let opaco = document.getElementById("campo_opaco" + s) || document.getElementById("campo_opaco");
+    if(!filter || !opaco) return;
+    let cond_1 = filter.classList.contains("move");
+    let cond_2 = opaco.classList.contains("opaco");
+    if (cond_1) { filter.classList.remove("move"); filter.classList.add("move_hover"); } else { filter.classList.remove("move_hover"); filter.classList.add("move"); }
+    if (cond_2) { opaco.classList.remove("opaco"); opaco.classList.add("opaco_hover"); } else { opaco.classList.remove("opaco_hover"); opaco.classList.add("opaco"); }
 }
 
 // --------------------- Função cria tabela de visualização ---------------------//

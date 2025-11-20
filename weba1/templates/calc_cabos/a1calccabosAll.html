@@ -57,9 +57,41 @@ body {
         .os-divider{border:0;border-top:1px solid rgba(255,255,255,.6);margin:14px 0;}
         .os-actions{display:flex;justify-content:space-between;align-items:center;margin-top:12px;}
 
-</style>
 
-    <div class="container mt-5">
+
+       .btn-orange {
+    background: #ff7a00;
+    color: white;
+    padding: 10px 18px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+}
+        .btn-orange:hover {
+    background: #e96c00;
+} 
+   #tab-switcher .btn-orange {
+        background: transparent !important;
+        color: #fff;
+        border: 1px solid rgba(255,255,255,0.12);
+    }
+    #tab-switcher .btn-orange.active,
+    #tab-switcher .btn-orange[aria-selected="true"] {
+        background: #ff7a00 !important;
+        color: #fff;
+    }
+</style>
+<!-- Aba switcher (empilhado - um em cima do outro) -->
+<div id="tab-switcher" class="d-flex flex-column mb-3" role="tablist" aria-label="Alternar abas" style="max-width: 300px;">
+    <button id="btnTabA" type="button" class="btn-orange w-100 mb-2 active" data-target="#tabA" role="tab" aria-selected="true">Baixa Tensão</button>
+    <button id="btnTabB" type="button" class="btn-orange w-100 mb-2" data-target="#tabB" role="tab" aria-selected="false">Média Tensão</button>
+    <button id="btnTabD" type="button" class="btn-orange w-100 mb-2" data-target="#tabD" role="tab" aria-selected="false">Corrente Contínua</button>
+    <button id="btnTabC" type="button" class="btn-orange w-100 mb-2" data-target="#tabC" role="tab" aria-selected="false">PAINEL CONFIG</button>
+</div>
+
+<!-- Conteúdos das abas -->
+<div id="tabA" data-tab-group="main-tabs" class="mb-3">
+      <div class="container mt-5">
 
         <!-- Cabeçalho da ferramenta de calculo de Cabos -->
         <div class="row justify-content-center animate__animated animate__backInRight">
@@ -77,11 +109,11 @@ body {
           
                     <!-- Coluna esquerda: filtro/projetos -->
                      <div class="card card_filter_calc mt-3 move position-absolute" id="procalc_campo_filtro">
-                        <div class="card-body" style="width:268px; max-height:850px; min-height: 350px;">
+                        <div class="card-body" style="width:268px; max-height:1450px; min-height: 350px;">
                             <div class="opaco" id="campo_opaco">
                                     <!--------------------- Início campo projeto -------------------->
                                     <div class="row">
-                                        <div class="col-12" id="project_select_card_calc_cabos" style="max-height: 350px;">
+                                        <div class="col-12" id="project_select_card_calc_cabos" style="max-height: 1450px;">
                                             <div class="form-group text-left">
                                                 <label>Projeto:</label>
                                                 {% with id_input='filter_projects_bt' name_func_change='ChangeProjeto' url_get='all_projects_datalist/' placeholder_input='Filtro de Projeto ...' id_select_get_value_selected='procalc-bt-project' %}
@@ -256,6 +288,176 @@ body {
             </div>
         </div>
     </div><!------------------ Fim Modal Mensagem Submit ------------------>
+</div>
+<div id="tabB" data-tab-group="main-tabs" class="mb-3 d-none">
+     <div class="container mt-5">
+
+        <!-- Cabeçalho da ferramenta de calculo de Cabos -->
+        <div class="row justify-content-center animate__animated animate__backInRight">
+            <div class="col-lg-12 text-center">
+                <h1>A1CalcMT</h1>
+            </div>
+            <div class="col-lg-12 text-center">
+                <h5>Ferramenta para cálculo de cabos - Média Tensão</h5>
+            </div>
+        </div>
+        <!-- Fim do cabeçalho -->
+
+        <div class="row justify-content-center text-center position-relative animate__animated animate__pulse mb-5">
+            <!--------------------- Início campo filtro projeto e tabela -------------------->
+            <div class="card card_filter_calc mt-3 move position-absolute" id="procalc_campo_filtro">
+                <div class="card-body" style="width:268px; max-height:850px; min-height: 350px;">
+                    <div class="opaco" id="campo_opaco">
+                        <!--------------------- Início campo projeto -------------------->
+                        <div class="row">
+                            <div class="col-12" id="project_select_card_calc_cabos" style="max-height: 350px;">
+
+                                <div class="form-group text-left">
+                                    <label>Projeto:</label>
+                                    {% with id_input='filter_projects_mt' name_func_change='ChangeProjetoMt' url_get='/app/calc_cabos/a1calccabos/all_projects_datalist/' placeholder_input='Filtro de Projeto ...' id_select_get_value_selected='procalc-mt-project' %}
+                                        {% include '../custom_datalist.html' %}
+                                    {% endwith %}
+                                </div>
+                            </div>
+
+                            <div id="loader_table" class="col-lg-12" hidden>
+                                <div class="d-flex justify-content-center align-items-center animate__animated animate__fadeIn mb-3">
+                                    <div class="custom-loader-a1"></div>
+                                    <h6 id="cronometroCalcCabos" class="position-absolute font-weight-bold text-secondary">00:00:00</h6>
+                                </div>
+                            </div>
+
+                            <!--------------------- Início tabela -------------------->
+                            <div id="table_filter_calc_mt" class="col" hidden>
+                                <div class="input-group col-lg-12 px-0 mb-3">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text bg-white borda_filtros">
+                                            <i class="fa-solid fa-magnifying-glass text-secondary"></i>
+                                        </span>
+                                    </div>
+                                    <input type="search" class="form-control border-left-0 border_left" id="TextFix"  placeholder="Pesquisar..." onkeyup="filterCalcsInCalcCabos(this.value, 'list_name_calc')" >
+                                </div>
+                                <div class="content_calcs_in_proj font_size_0_8 w-100 animate__animated animate__fadeIn">
+                                    <ul class="list-group w-100" id="select_calcs_in_proj_mt" tabindex="0" onkeyup="handleKeyUp(event, this.id, 'LI')" onkeydown="handleKeyDown(event, this.id, 'LI')"></ul>
+                                </div>
+                                <div class="col-lg-12 px-0 mb-3 text-center mt-3">
+                                    <button type="button" class="btn btn-danger" onclick="DeleteCalcMt()">Deletar tudo</button>
+                                </div>
+                            </div>
+                            <!--------------------- Fim tabela -------------------->
+
+                            <!--------------------- Início Botões import/export -------------------->
+                            <div id="botoes_project_cal_cabos" class="col-lg-12">
+                                <div class="mt-lg-2 d-flex justify-content-between p-0">
+                                    <button type="button" class="btn btn-secondary btn-sm flex-fill mr-2" onclick="OpenModalImportCalcsMt()">Import Cargas</button>
+                                    <button type="button" class="btn butof btn-sm flex-fill" onclick="ShowModalSimNao(HideModalSimNao, ExportCalcsMt, 'Certifique-se que você exportou as cargas que você irá exportar os cálculos, deseja continuar ?')">Export Calcs</button>
+                                </div>
+
+                                <div class="mt-lg-2 d-flex justify-content-between">
+                                    <button type="button" class="btn btn-secondary btn-sm flex-fill mr-2" onclick="ShowModalSimNao(HideModalSimNao, ExportCargasMt, 'Tem certeza que deseja exportar as cargas do projeto selecionado ?')">Export Cargas</button>
+                                    <button type="button" class="btn btn-success btn-sm flex-fill mr-2 w-30" onclick="GeraBookExcel(bt=false)">Book Excel</button>
+                                </div>
+
+                                <div class="col-lg-12" id="row_load_elements" hidden>
+                                    <img src="{% static 'dashboards/lesma_skate.gif' %}">
+                                    <div id="progress-bar-message" class="w-100 text-center"></div>
+                                </div>
+
+                                <div id="progress-box-calc-cabos-book-excel" class="col-lg-12 mt-3 d-flex-without-important flex-column font_size_0_8" hidden>
+                                    <div id="load_gif_book_excel" style="width: 0%;">
+                                        <img id="gif_progress_load_book" class="float-right" style="height: 40px;" src="{% static 'run-sonic.gif' %}" alt="GIF progress-bar">
+                                        <img hidden id="gif_success_load_book" class="float-right" style="height: 40px;" src="{% static 'sonic-success.gif' %}" alt="GIF progress-bar">
+                                    </div>
+                                    <div class='progress-wrapper text-center'>
+                                        <div id='progress-bar-calc-cabos-book-excel' class='bordas progress-bar progress-bar-striped progress-bar-animated' style="background-color: #68a9ef; width: 0%;">&nbsp;</div>
+                                    </div>
+                                    <div id="progress-bar-message-calc-cabos-book-excel" class="text-center w-100">Aguardando a Inicialização da tarefa ...</div>
+                                </div>
+                            </div><!--------------------- Fim Botões import/export -------------------->
+                        </div><!--------------------- Fim campo projeto -------------------->
+                    </div>
+                    <button id="ButtonCalulate" class="btn butof btn-outline-light p-2 font-weight-bold position-absolute" onclick="MoveCard()">
+                        <i class="fa-solid fa-square-root-variable"></i>
+                        Projetos
+                    </button>
+                </div>
+            </div><!--------------------- Fim campo filtro projeto table -------------------->
+
+            <!-- Conteudo do a1procalc -->
+            <div class="content-a1procalc os-gl  mt-3 border animate__animated animate__pulse" id="a1procac" >
+
+                <!-- NavBar Opção de tensão -->
+                <nav class="navbar navbar-expand-lg navbar-dark bg-dark rounded-top">
+                  <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+                    <div class="navbar-nav">
+                        <a class="nav-item nav-link active" href="#" id="procalc-element-bt-nav-menu">Média Tensão</a>
+                    </div>
+                  </div>
+                </nav>
+                <!-- Fim NavBar Opção de tensão -->
+
+                {% include "./CalcMt.html" %}
+            <!-- Fim Conteudo do a1procalc -->
+            </div>
+        </div>
+    </div>
+
+     <!------------------ Início Modal Mensagem Load ------------------>
+    <div class="modal fade" id="modal_import_capa">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title text-center w-100">Selecione a Capa</h5>
+                    <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
+                </div>
+                <div class="modal-body text-center">
+                    <div class="input-group mb-3">
+                        <div class="custom-file">
+                            <input accept=".pdf" type="file" class="custom-file-input" id="BookArquivoUpload" onchange="DropFileCapaBook()">
+                            <label class="custom-file-label text-left" for="BookArquivoUpload" id="TextInputFileBook">Selecione o PDF</label>
+                        </div>
+                        <button type="button" class="btn butof px-3 ml-2" onclick="GeraBookProjeto($('#procalc-mt-project').val(), 'MT')">Enviar</button>
+                    </div>
+
+                    <div id="progress-box-book">
+                        <div class="mx-auto px-3" id="div_bar_task_book" hidden>
+                            <div class="rounded-lg p-1 w-100">
+                                <div class="tab-content">
+                                    <div id="nav-tab-card" class="tab-pane fade show active">
+                                        <div class='progress-wrapper'>
+                                            <div id='progress-bar' class='bordas progress-bar progress-bar-striped progress-bar-animated' >&nbsp;</div>
+                                        </div>
+                                        <div id="progress-bar-message-book mt-3"><br><span>Aguardando Inicialização da tarefa ...</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div><!------------------ Fim Modal Mensagem Submit ------------------>
+    {% with nivel_tensao='MT' %}
+        {% include "./modal_import_calcs.html" %}
+    {% endwith %}
+    {% include "modal_sim_nao.html" %}
+    <script src="{% static 'js/calc_cabos/a1calccabosjs.js' %}"></script>
+    <script src="{% static 'js/calc_cabos/calccabosmt.js' %}"></script>
+
+
+<script>
+
+    document.getElementById('filter_input_mt').addEventListener('input', function() {
+        filterOptionsByInput('filter_input_mt', 'procalc-mt-project');
+    });
+
+</script>
+
+</div>
+
+
+
+  
     <script src="{% static 'js/calc_cabos/a1calccabosjs.js' %}"></script>
     <script src="{% static 'js/calc_cabos/calccabosbt.js' %}"></script>
     {% with nivel_tensao='BT' %}
@@ -270,6 +472,41 @@ body {
                 $(this).removeClass('animate__animated animate__heartBeat');
             });
         });
+
+    (function(){
+        const switcher = document.getElementById('tab-switcher');
+        const buttons = switcher.querySelectorAll('button[data-target]');
+        const contents = document.querySelectorAll('[data-tab-group="main-tabs"]');
+
+        function showTarget(selector, btn) {
+            contents.forEach(c => c.classList.add('d-none'));
+            const target = document.querySelector(selector);
+            if (target) target.classList.remove('d-none');
+
+            buttons.forEach(b => {
+                b.classList.remove('active');
+                b.setAttribute('aria-selected', 'false');
+            });
+            if (btn) {
+                btn.classList.add('active');
+                btn.setAttribute('aria-selected', 'true');
+                btn.focus();
+            }
+        }
+
+        buttons.forEach((btn, i) => {
+            btn.addEventListener('click', () => showTarget(btn.getAttribute('data-target'), btn));
+            btn.addEventListener('keydown', e => {
+                // ArrowUp/ArrowDown para navegação vertical
+                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                    const next = e.key === 'ArrowDown' ? (i + 1) % buttons.length : (i - 1 + buttons.length) % buttons.length;
+                    buttons[next].focus();
+                }
+            });
+        });
+
+        if (buttons.length) showTarget(buttons[0].getAttribute('data-target'), buttons[0]);
+    })();
 
 
     </script>
