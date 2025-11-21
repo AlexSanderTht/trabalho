@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Login | A1 Ferramentas</title>
+  <title>Login | EIAFerramentas</title>
   <link href="{% static 'vendor/bootstrap-4.1/bootstrap.min.css' %}" rel="stylesheet" media="all" />
   <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
   <link rel="stylesheet" href="{% static 'css/login.css' %}">
@@ -18,18 +18,16 @@
             <!-- Card 1: --->
 
             <div style="width:240px; height:450px; background:#ffffff; border:1px solid #ffffff;">
-                
-                <div style="display: flex; flex-direction: column; justify-content: flex-end; height: 100%; padding: 10px;">
+
+                <div style="display:flex; flex-direction:column; justify-content:space-between; align-items:stretch; height:100%; padding:10px; gap:0;">
                      <div class="cell" title="Colorido (plano)">
-                        <img src="{% static 'A1Pro_icon.png' %}" alt="A1Pro icon" title="A1Pro (Colorido)" style="width:150px;height:150px;display:block;margin:0 auto;" loading="lazy" />
+                        <img src="{% static 'A1Pro_icon.png' %}" alt="A1Pro icon" title="A1Pro (Colorido)" style="width:200px;height:200px;display:block;margin:0 auto; margin-top:-11px;" loading="lazy" />
                         </div>
 
-                     <div class="d-flex align-items-start py-2">
-                   
-                </div>
-                <div class="border-top my-1">____________________________</div>
+                    
+                <div class="border-top my-1"></div>
                 <a> Geração de documentação. Lista de cargas, cabos; diagramas de interligação, detalhes típicos, plano de corte, etc...</a>
-                  <div class="border-left my-1">____________________________</div>
+                <div class="border-top my-1"></div>
 
                     <a href="http://127.0.0.1:8000/app/eletrica/a1pro/" class="btn btn-dark btn-sm">
                         <i class="fa-solid fa-bolt" aria-hidden="true"></i> A1Pro
@@ -59,13 +57,11 @@
                         </svg>
                     </div>
 
-                    <div class="d-flex align-items-start py-2">
-                       
-                    </div>
+            
 
-                    <div class="border-top my-1">____________________________</div>
+                <div class="border-top my-1"></div>
                     <a> Aqui temos a calculadora BT  pronto para possíveis testes e ultilizações</a>
-                    <div class="border-left my-1">____________________________</div>
+                <div class="border-top my-1"></div>
                     <a href="http://127.0.0.1:8000/app/calc_cabos/a1calccabos/" class="btn btn-dark btn-sm">
                         <i class="fa-solid fa-calculator"></i> Entrar na Calculadora BT
                     </a>
@@ -74,43 +70,7 @@
 
             <!-- Card 3: --->
             <div style="width:240px; height:450px; background:#ffffff; border:1px solid #ffffff;">
-                <div style="display:flex; flex-direction:column; justify-content:space-between; align-items:stretch; height:100%; padding:10px; gap:0;">
-                    <div style="flex:0 0 auto; display:flex; justify-content:center; width:100%;">
-                        <svg width="120" height="180" viewBox="0 0 24 24" aria-label="Calculadora Média Tensão" xmlns="http://www.w3.org/2000/svg">
-                        <defs>
-                            <style>
-                            :root { --mt:#FF7A00; --mt-bg:#FFF1E6; --key:#FF7A00; }
-                            @media (prefers-color-scheme: dark){ :root{ --mt-bg:#0F172A; --key:#FFC08A; } }
-                            </style>
-                        </defs>
-                        <rect x="3" y="2" width="14" height="20" rx="3" fill="var(--mt-bg)" stroke="var(--mt)" />
-                        <rect x="5" y="4" width="10" height="3" rx="1" fill="white" opacity=".5"/>
-                        <g fill="var(--key)">
-                            <rect x="5" y="8" width="3" height="3" rx=".6"/>
-                            <rect x="9" y="8" width="3" height="3" rx=".6"/>
-                            <rect x="13" y="8" width="3" height="7" rx=".6"/>
-                            <rect x="5" y="12" width="3" height="3" rx=".6"/>
-                            <rect x="9" y="12" width="3" height="3" rx=".6"/>
-                        </g>
-                        <!-- torre MT compacta -->
-                        <path d="M18 2h1l1.5 2.2h-.8l1.1 1.6h-.9l-.8-1.2-.8 1.2h-.9l1.1-1.6h-.8L18 2z" fill="var(--mt)"/>
-                        <title>Calculadora MT</title>
-                        </svg>
-
-                    </div>
-
-                    
-                    <div class="d-flex align-items-start py-2">
-                       
-                    </div>
-
-                    <div class="border-top my-1">____________________________</div>
-                    <a> Aqui temos a calculadora MT pronta para possíveis testes e utilizações</a>
-                    <div class="border-left my-1">____________________________</div>
-                    <a href="http://127.0.0.1:8000/app/calc_cabos/a1calccabos/" class="btn btn-dark btn-sm">
-                        <i class="fa-solid fa-calculator"></i> Entrar na Calculadora MT
-                    </a>
-                </div>
+                
             </div>
             <!-- Card 4: --->
             <div style="width:240px; height:450px; background:#ffffff; border:1px solid #ffffff;">

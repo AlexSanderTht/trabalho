@@ -199,7 +199,7 @@ async function SendCalcBack(method) {
 
             $.ajax({
                 type: 'POST',
-                url: "/app/calc_cabos/a1calccabos/",
+                url: "/app/calc_cabos/a1calccabosAll/",
                 enctype: 'multipart/form-data',
                 data: {'data': JSON.stringify(dict_data), 'csrfmiddlewaretoken': csrf[0].value},
             }).done(function (data) {
