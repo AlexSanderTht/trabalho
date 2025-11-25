@@ -691,3 +691,6 @@ class A1CalcCabosMT(View):
                    'SecaoNominal': secao_nominal,
                    'Conformacao': conformacao, 'Blindagem': blindagem}
         return render(request, 'calc_cabos/a1calccabosAll.html', context=context)
+    
+
+

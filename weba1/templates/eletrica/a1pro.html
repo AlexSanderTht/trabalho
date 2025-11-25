@@ -127,33 +127,36 @@
 
     <div class="stack-vertical">
     
-<div class="os-glass" style="width:auto; display:flex; flex-direction:column;  justify-content: flex-start;">
+<div class="os-glass" style="width:auto; display:flex; flex-direction:column; height: 400px; justify-content: flex-start;">
   <div class="container-fluid px-0;">
 
-    <!-- Linha 1: PROJETO / N° PROJETO -->
-    <div class="row">
-        <div class="col-12 col-md-6">
-            <div class="container-fluid p-2" style="border-radius: 10px;">
-                <span class="bg-warning px-3 mt-2 d-inline-block" style="border-radius: 10px;">PROJETO</span>
-                <div class="row align-items-center mt-2">
-                    <div class="col">
-                        <input id="pro-os-project" class="form-control bg-white" type="text" placeholder="Projeto" readonly>
+<!-- Linha 1: PROJETO / N° PROJETO / CLIENTE (tudo na mesma linha) -->
+<div class="row">
+     <div class="col-12">
+          <div class="d-flex align-items-start flex-nowrap" style="gap:12px; overflow:auto;">
+               <div class="container-fluid p-2" style="min-width:260px; border-radius:10px;">
+                    <span class="bg-warning px-3 mt-2 d-inline-block" style="border-radius:10px;">PROJETO</span>
+                    <div class="mt-2">
+                         <input id="pro-os-project" class="form-control bg-white" type="text" placeholder="Projeto" readonly>
                     </div>
-                </div>
-            </div>
-        </div>
+               </div>
 
-        <div class="col-12 col-md-6">
-            <div class="container-fluid p-2" style="border-radius: 10px;">
-                <span class="bg-warning px-3 mt-2 d-inline-block" style="border-radius: 10px;">N° PROJETO</span>
-                <div class="row align-items-center mt-2">
-                    <div class="col">
-                        <input id="pro-os-project-num" class="form-control bg-white" type="text" placeholder="N° Projeto" readonly>
+               <div class="container-fluid p-2" style="min-width:240px; border-radius:10px;">
+                    <span class="bg-warning px-3 mt-2 d-inline-block" style="border-radius:10px;">N° PROJETO</span>
+                    <div class="mt-2">
+                         <input id="pro-os-project-num" class="form-control bg-white" type="text" placeholder="N° Projeto" readonly>
                     </div>
-                </div>
-            </div>
-        </div>
-    </div>
+               </div>
+
+               <div class="container-fluid p-2" style="min-width:260px; border-radius:10px;">
+                    <span class="bg-warning px-3 mt-2 d-inline-block" style="border-radius:10px;">CLIENTE</span>
+                    <div class="mt-2">
+                         <input id="pro-os-client" class="form-control bg-white" type="text" placeholder="Cliente" readonly>
+                    </div>
+               </div>
+          </div>
+     </div>
+</div>
 
     <!-- Linha 2: DESCRIÇÃO (full width) -->
     <div class="row">
@@ -181,28 +184,32 @@
                 </div>
             </div>
         </div>
-
         <div class="col-12 col-md-6">
-            <div class="container-fluid p-2" style="border-radius: 10px;">
-                <span class="bg-warning px-3 mt-2 d-inline-block" style="border-radius: 10px;">CLIENTE</span>
-                <div class="row align-items-center mt-2">
-                    <div class="col">
-                        <input id="pro-os-client" class="form-control bg-white" type="text" placeholder="Cliente" readonly>
+               <div class="container-fluid p-2" style="border-radius: 10px; height:140px; margin-top: 9px;">
+                    <span class="bg-warning px-3 mt-2 d-inline-block" style="border-radius: 10px;"> DESCRIÇÃO</span>
+                    <div class="row align-items-center mt-2" style="height:100%;">
+                         <div class="col">
+                              <textarea id="pro-area-desc" class="form-control bg-white" readonly
+                                                  style="height:130px; padding-top:12px; padding-bottom:1px; resize: none;"></textarea>
+                         </div>
                     </div>
-                </div>
-            </div>
-        </div>
+               </div>
+               </div>
+
+
+
+        
     </div>
 
-        <div class="container-fluid p-2 d-flex flex-column align-items-center" style="border-radius: 10px;">
-            <span class="bg-warning px-1 mt-2  " style="border-radius: 10px;margin-left: -140px;">ÁREA</span>
+     <div class="container-fluid p-2 d-flex flex-column align-items-center" style="border-radius: 10px; margin-top: -55px; margin-bottom: 0; margin-left: -24%;">
+          <span class="bg-warning px-1 mt-2" style="border-radius: 10px;">ÁREA</span>
 
-            <div class="mt-2 w-100 d-flex justify-content-center">
-                <select class="form-control text-center" id="pro-area" onchange="cookies_area()" style="min-width:200px; width:auto;">
+          <div class="mt-2 w-100 d-flex justify-content-center">
+               <select class="form-control text-center" id="pro-area" onchange="cookies_area()" style="min-width:200px; width:auto;">
                     <option value="none">---</option>
-                </select>
-            </div>
-        </div>
+               </select>
+          </div>
+     </div>
 
         </div>
 </div>
@@ -897,7 +904,7 @@
 
     
                     
-        <div class="os-glass" role="region" aria-label="Detalhes da OS" style="display:flex; flex-direction:column; justify-content:center; align-items:center; height:266px; width:auto; position:relative; z-index:1; text-align:center;">
+        <div class="os-glass" role="region" aria-label="Detalhes da OS" style="display:flex; flex-direction:column; justify-content:center; align-items:center; height:275px; width:auto; position:relative; z-index:1; text-align:center;">
           <h2 class="os-title" style="margin-top: -180px;">HISTÓRICO</h2>
 
           <div class="kv" style="width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center;">
@@ -907,17 +914,23 @@
                     </div>
 
 
-        <div class="os-glass" role="region" aria-label="Detalhes da OS" style="display: flex; flex-direction: column; justify-content: flex-start;  height: 780px; position: relative; z-index: 1;">
+        <div class="os-glass" role="region" aria-label="Detalhes da OS" style="display: flex; flex-direction: column; justify-content: flex-start;  height:200px; position: relative; z-index: 1;">
      
+        <div style="margin-left:50px">
+          <h2 class="os-title">           LIDER <span id="pro-os-number"></span></h2>
+        </div>
 
-            <h2 class="os-title">LIDER DA OS</h2>
-
-            <div class="kv">
-                <span class="k">Projeto</span><span class="v">CERRADO</span>
-                <span class="k">Lider</span><span class="v">SUZANO</span>
+            <div class="kv"  style="margin-left:-25px">
+                <span class="k"></span><span class="v">SUZANO</span>
             </div>
 
             <hr class="os-divider">
+          <div class="d-flex justify-content-center align-items-center mb-2" style="margin-top: auto;">
+               <button type="button" class="btn btn-secondary" id="config" aria-label="Configurações" title="Configurações" data-toggle="modal">
+                    <i class="fa-solid fa-gear" aria-hidden="true" style="margin-right:6px;"></i>
+                    <span style="font-family:inherit;font-size:14px;font-weight:600;color:inherit;">Configuração</span>
+               </button>
+          </div>
 
     
    </div>
@@ -1040,4 +1053,30 @@
         window.onload = on_load_a1pro()
         // $('#cadastro').modal({backdrop: 'static', keyboard: false, show: false})
     </script>
+
+     <script>
+          (function(){
+               function updateProOsNumber(){
+                    var src = document.getElementById('pro-os') || document.getElementById('test_datalist');
+                    var dest = document.getElementById('pro-os-number');
+                    if(!dest) return;
+                    dest.textContent = (src && src.value) ? src.value : '';
+               }
+               updateProOsNumber();
+               var src = document.getElementById('pro-os') || document.getElementById('test_datalist');
+               if(src){
+                    src.addEventListener('input', updateProOsNumber);
+                    src.addEventListener('change', updateProOsNumber);
+                    try{
+                         var observer = new MutationObserver(updateProOsNumber);
+                         observer.observe(src, { attributes: true, attributeFilter: ['value'] });
+                    }catch(e){}
+               }
+               var origChange = window.changeOsValues;
+               window.changeOsValues = function(){
+                    if(typeof origChange === 'function') origChange.apply(this, arguments);
+                    updateProOsNumber();
+               };
+          })();
+     </script>
 </html>
