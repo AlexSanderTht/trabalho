@@ -322,6 +322,7 @@ urlpatterns = [
     path('a1pro/PlanoDeCorteSearchSpecCoil/', PlanoDeCorteSearchSpecCoil.as_view(), name='PlanoDeCorteSearchSpecCoil'),
     path('a1pro/PlanoDeCorteA1/', PlanoDeCorteA1.as_view(), name="PlanoDeCorteA1"),
     path('a1pro/BornesConfig/', BornesConfig.as_view(), name='BornesConfig'),
-    path('a1pro/FiltroPlano/', FiltroPlano.as_view(), name='FiltroPlano')
+    path('a1pro/FiltroPlano/', FiltroPlano.as_view(), name='FiltroPlano'),
+    path('a1pro/print_area_index/', PrintDadosArea.as_view(), name='print_area_index'),
 ]
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_URL)

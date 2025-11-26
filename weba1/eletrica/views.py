@@ -807,7 +807,9 @@ class PrintDatasOsIndex(View):
 
     def get(self, request):
         num_os = request.GET.get('num_os')  # numero da OS que veio do front end
-        search_os = TbOsProjeto.objects.filter(tb_os_p_num=num_os)  # pesquisa o numero da os no banco
+        search_os = TbOsProjeto.objects.filter(tb_os_p_num=num_os)
+        
+          # pesquisa o numero da os no banco
         if not search_os:  # se não encontrar da erro
             print("Nada foi encontrado")
             return JsonResponse({'erro': 'Não encontramos nenhuma OS com esse numero'})
@@ -823,6 +825,7 @@ class PrintDatasOsIndex(View):
             }
 
             return JsonResponse(datas)
+
 
 
 class DownloadTemplateCargas(View):
@@ -5827,6 +5830,7 @@ def get_os_area(request):
     area_numb = request.COOKIES['Area']
     return JsonResponse({'os': f'{os_numb}', 'area': f'{area_numb}'})
 
+
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class GeraCadernoDiagInter(View):
@@ -6454,19 +6458,26 @@ class FiltroPlano(View):
         return render(request, template_name)
 
 
+class PrintDadosArea(View):
+    """
+    Classe que exibe os dados na tela inicial de acordo com o numero da OS
+    """
 
+    def get(self, request):
+        num_area = request.GET.get('num_area') 
+        num_os = request.GET.get('num_os') # numero da OS que veio do front end
+        search_os = TbOsProjeto.objects.filter(tb_os_p_num=num_os)
+        
+          # pesquisa o numero da os no banco
+        if not search_os:  # se não encontrar da erro
+            print("Nada foi encontrado")
+            return JsonResponse({'erro': 'Não encontramos nenhuma OS com esse numero'})
+        else:  # se encontrar manda pro front end
+            obj = search_os[0]
+            desc_area = TbArea.objects.filter(tb_area_id_os_p=obj.tb_os_p_id, tb_area_nome=num_area).first().tb_area_desc  ## EXEMPLO IMPORTANTE OLHAR DEPOIS
+            datas = {
+         
+                'desc_area': desc_area,
+            }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+            return JsonResponse(datas)
