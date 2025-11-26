@@ -21,13 +21,18 @@
 
                 <div style="display:flex; flex-direction:column; justify-content:space-between; align-items:stretch; height:100%; padding:10px; gap:0;">
                      <div class="cell" title="Colorido (plano)">
-                        <img src="{% static 'A1Pro_icon.png' %}" alt="A1Pro icon" title="A1Pro (Colorido)" style="width:200px;height:200px;display:block;margin:0 auto; margin-top:-11px;" loading="lazy" />
+                        <img src="{% static 'A1Pro_icon.png' %}" alt="A1Pro icon" title="A1Pro (Colorido)" style="width:200px;height:200px;display:block;margin:0 auto; margin-top:-31px;" loading="lazy" />
                         </div>
 
                     
-                <div class="border-top my-1"></div>
-                <a> Geração de documentação. Lista de cargas, cabos; diagramas de interligação, detalhes típicos, plano de corte, etc...</a>
-                <div class="border-top my-1"></div>
+                <div style="transform: translateY(-42px);">
+                    <div class="border-top my-2"></div>
+                    <p style="display:block; margin-top:-6px; text-align:justify; margin:0;"
+                        class="textarea">
+                      Geração de documentação. Lista de cargas, cabos; diagramas de interligação, detalhes típicos, plano de corte, etc.
+                    </p>
+                    <div class="border-top my-1"></div>
+                </div>
 
                     <a href="http://127.0.0.1:8000/app/eletrica/a1pro/" class="btn btn-dark btn-sm">
                         <i class="fa-solid fa-bolt" aria-hidden="true"></i> A1Pro
@@ -240,7 +245,7 @@
     return function(e){
       e.preventDefault();
       e.stopImmediatePropagation();
-      if(animating) return;
+      if(animating) return; 
       const curr = visibleCards();
       animateOut(curr, dir, ()=>{
         const dots = Array.from(dotsWrap.children);
