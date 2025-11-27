@@ -20,7 +20,7 @@
             <div style="width:240px; height:450px; background:#ffffff; border-radius:22px; overflow:hidden; border:1px solid #f0f0f0;">
                 <div class="d-flex justify-content-end">
   
-        <button type="button" class="btn btn-secondary btn-sm rounded-circle ms-50" data-toggle="tooltip" data-placement="top" title="Líderes do A1Pro" style="margin-left: 10px; z-index: 1">
+        <button type="button" class="btn btn-secondary btn-sm rounded-circle ms-50" data-toggle="tooltip" data-placement="top" title="Líderes do A1Pro" style="z-index:1; transform: translateX(-8px);">
         <i class="fa-solid fa-crown" aria-hidden="true"></i>
         <span style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;"></span>
         </button>
@@ -165,216 +165,129 @@
 </div>
 <style></style>
 <style>
-/* classes de transição para os "cards" */
-.brand-block > div > * {
-  transition: transform .35s cubic-bezier(.2,.9,.2,1), opacity .35s ease;
-  will-change: transform, opacity;
+
+.brand-block > div.carousel-root { overflow: hidden; position: relative; }
+.carousel-track {
+    display: flex;
+    align-items: flex-start;
+    transition: transform .45s cubic-bezier(.2,.9,.2,1);
+    will-change: transform;
 }
-
-/* estado de saída */
-.card-slide-out-left  { transform: translateX(-1000px); opacity: 1; }
-.card-slide-out-right { transform: translateX(1000px);  opacity: 1; }
-
-/* estado inicial para entrada  */
-.card-enter-from-left  { transform: translateX(-1000px); opacity: 1; }
-.card-enter-from-right { transform: translateX(1000px);  opacity: 1; }
+.carousel-card { flex: 0 0 auto; }
 </style>
 
 <script>
-/*
-  effeito de translação entre páginas.
-
-*/
 (function(){
-  const grid = document.querySelector('.brand-block > div');
-  const prevBtn = document.getElementById('prevPage');
-  const nextBtn = document.getElementById('nextPage');
-  const dotsWrap = document.getElementById('pagerDots');
-  if(!grid || !dotsWrap || !prevBtn || !nextBtn) return;
+    const container = document.querySelector('.brand-block > div');
+    const prevBtn = document.getElementById('prevPage');
+    const nextBtn = document.getElementById('nextPage');
+    const dotsWrap = document.getElementById('pagerDots');
+    if(!container || !prevBtn || !nextBtn || !dotsWrap) return;
 
-  let animating = false;
-  let programmatic = false;
+    const cards = Array.from(container.children);
+    if(cards.length === 0) return;
 
-  function visibleCards(){
-    return Array.from(grid.children).filter(el => getComputedStyle(el).display !== 'none');
-  }
+    const track = document.createElement('div');
+    track.className = 'carousel-track';
+    const computedGap = getComputedStyle(container).gap || container.style.gap || '24px';
+    track.style.gap = computedGap;
 
-  function animateOut(cards, dir, cb){
-    if(animating){ cb && cb(); return; }
-    animating = true;
-    const cls = dir === 'left' ? 'card-slide-out-left' : 'card-slide-out-right';
-    let finished = 0;
-    if(!cards.length){ animating=false; cb && cb(); return; }
-    cards.forEach(card=>{
-      card.classList.remove('card-enter-from-left','card-enter-from-right');
-      card.classList.add(cls);
-      const onEnd = (e)=>{
-        card.removeEventListener('transitionend', onEnd);
-        finished++;
-        if(finished === cards.length){
-          cards.forEach(c=>c.classList.remove(cls));
-          cb && cb();
+    cards.forEach(c => { c.classList.add('carousel-card'); track.appendChild(c); });
+    container.innerHTML = '';
+    container.classList.add('carousel-root');
+    container.appendChild(track);
+
+    const pageSize = 3; 
+    const totalPages = Math.max(1, Math.ceil(cards.length / pageSize));
+    let page = 0;
+    let autoplayId = null;
+    let isHover = false;
+
+    function buildDots(){
+        dotsWrap.innerHTML = '';
+        for(let i=0;i<totalPages;i++){
+            const d = document.createElement('button');
+            d.type = 'button';
+            d.className = 'dot';
+            d.setAttribute('role','tab');
+            d.setAttribute('aria-label', `Ir para página ${i+1}`);
+            d.addEventListener('click', ()=>{ goTo(i); });
+            dotsWrap.appendChild(d);
         }
-      };
-      const t = setTimeout(()=>{
-        card.removeEventListener('transitionend', onEnd);
-        if(finished < cards.length){
-          finished = cards.length;
-          cards.forEach(c=>c.classList.remove(cls));
-          cb && cb();
-        }
-      }, 450);
-      card.addEventListener('transitionend', onEnd);
-    });
-  }
+    }
 
-  function animateIn(cards, dir){
-    if(!cards.length) return;
-    const cls = dir === 'left' ? 'card-enter-from-right' : 'card-enter-from-left';
+    function calcOffset(forPage){
+        const firstCard = track.querySelector('.carousel-card');
+        if(!firstCard) return 0;
+        const cardW = firstCard.getBoundingClientRect().width;
+        const gapPx = parseFloat(getComputedStyle(track).gap) || 0;
+        const startIndex = forPage * pageSize;
+        return startIndex * (cardW + gapPx);
+    }
 
-    cards.forEach(c=>{
-      c.classList.add(cls);
-    });
-    requestAnimationFrame(()=>{
-      requestAnimationFrame(()=>{
-        cards.forEach(c=>{
-          c.classList.remove(cls);
+    function render(){
+        const offset = calcOffset(page);
+        track.style.transform = `translateX(-${offset}px)`;
+
+        prevBtn.disabled = (page === 0) === false ? false : (false);
+        nextBtn.disabled = (page >= totalPages-1) === false ? false : (false);
+
+        const dots = dotsWrap.querySelectorAll('.dot');
+        dots.forEach((d,i)=> {
+            if(i === page) d.setAttribute('aria-current','true');
+            else d.removeAttribute('aria-current');
         });
-        setTimeout(()=>{ animating = false; }, 380);
-      });
-    });
-  }
+    }
 
-  function currentDotIndex(){
-    const dots = Array.from(dotsWrap.children);
-    return dots.findIndex(d => d.getAttribute('aria-current') === 'true');
-  }
+    function goTo(idx){
+        page = ((idx % totalPages) + totalPages) % totalPages;
+        render();
+        resetAutoplay();
+    }
 
-  function handlePagerClick(dir){
-    return function(e){
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      if(animating) return; 
-      const curr = visibleCards();
-      animateOut(curr, dir, ()=>{
+    function next(){
+        page = (page + 1) % totalPages;
+        render();
+    }
+    function prev(){
+        page = (page - 1 + totalPages) % totalPages;
+        render();
+    }
+
+    function startAutoplay(){
+        if(autoplayId) clearInterval(autoplayId);
+        autoplayId = setInterval(()=>{
+            if(!isHover) next();
+        }, 3800);
+    }
+    function stopAutoplay(){ if(autoplayId) clearInterval(autoplayId); autoplayId = null; }
+    function resetAutoplay(){ stopAutoplay(); startAutoplay(); }
+
+    prevBtn.addEventListener('click', (e)=>{ e.preventDefault(); prev(); resetAutoplay(); });
+    nextBtn.addEventListener('click', (e)=>{ e.preventDefault(); next(); resetAutoplay(); });
+
+    dotsWrap.addEventListener('click', (e)=>{
+        const dot = e.target.closest('.dot');
+        if(!dot) return;
         const dots = Array.from(dotsWrap.children);
-        const curIdx = currentDotIndex();
-        if(curIdx === -1){ animating=false; return; }
-        let target = curIdx + (dir === 'left' ? 1 : -1);
-        target = Math.max(0, Math.min(dots.length - 1, target));
-        if(target === curIdx){ animating=false; return; }
-        programmatic = true;
-        dots[target].dataset.__prog = '1';
-        dots[target].click();
-        setTimeout(()=>{
-          const newVisible = visibleCards();
-          animateIn(newVisible, dir);
-          delete dots[target].dataset.__prog;
-          programmatic = false;
-        }, 10);
-      });
-    };
-  }
-
-  function dotsDelegator(e){
-    const dot = e.target.closest('.dot');
-    if(!dot) return;
-    if(dot.dataset && dot.dataset.__prog) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    if(animating) return;
-    const dots = Array.from(dotsWrap.children);
-    const curIdx = currentDotIndex();
-    const targetIdx = dots.indexOf(dot);
-    if(targetIdx === -1 || targetIdx === curIdx) return;
-    const dir = targetIdx > curIdx ? 'left' : 'right';
-    const curr = visibleCards();
-    animateOut(curr, dir, ()=>{
-      programmatic = true;
-      dot.dataset.__prog = '1';
-      dot.click();
-      setTimeout(()=>{
-        const newVisible = visibleCards();
-        animateIn(newVisible, dir);
-        delete dot.dataset.__prog;
-        programmatic = false;
-      }, 10);
+        const idx = dots.indexOf(dot);
+        if(idx >= 0) goTo(idx);
     });
-  }
 
-  setTimeout(()=>{
-    prevBtn.addEventListener('click', handlePagerClick('right'));
-    nextBtn.addEventListener('click', handlePagerClick('left'));
-    dotsWrap.addEventListener('click', dotsDelegator);
-  }, 0);
+    container.addEventListener('mouseenter', ()=>{ isHover = true; });
+    container.addEventListener('mouseleave', ()=>{ isHover = false; });
+
+    let resizeTimer = null;
+    window.addEventListener('resize', ()=>{
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(()=> { render(); }, 120);
+    });
+
+    buildDots();
+    render();
+    startAutoplay();
 
 })();
 </script>
-    </section>
-
-  </main>
-  <script>
-    (function(){
-      const btn = document.querySelector('.toggle-pass');
-      const input = document.getElementById('id_password');
-      if(btn && input){
-        btn.addEventListener('click',()=>{
-          const show = input.type === 'password';
-          input.type = show ? 'text':'password';
-          btn.firstElementChild.classList.toggle('fa-eye');
-          btn.firstElementChild.classList.toggle('fa-eye-slash');
-          btn.setAttribute('aria-label', show? 'Ocultar senha':'Mostrar senha');
-        });
-      }
-    })();
-
-        // paginas dos cards 
-        (function(){
-            const grid = document.querySelector('.brand-block > div');
-            if(!grid) return;
-            const cards = Array.from(grid.children);
-            const pageSize = 3; // 3 colunas
-            const totalPages = Math.max(1, Math.ceil(cards.length / pageSize));
-            let page = 0;
-
-            const prevBtn = document.getElementById('prevPage');
-            const nextBtn = document.getElementById('nextPage');
-            const dotsWrap = document.getElementById('pagerDots');
-
-            function buildDots(){
-                dotsWrap.innerHTML = '';
-                for(let i=0;i<totalPages;i++){
-                    const d = document.createElement('button');
-                    d.type = 'button';
-                    d.className = 'dot';
-                    d.setAttribute('role','tab');
-                    d.setAttribute('aria-label', `Ir para página ${i+1}`);
-                    d.addEventListener('click', ()=>{ page = i; render(); });
-                    dotsWrap.appendChild(d);
-                }
-            }
-
-            function render(){
-                const start = page * pageSize;
-                const end = start + pageSize;
-                cards.forEach((el, idx)=>{ el.style.display = (idx>=start && idx<end) ? '' : 'none'; });
-                // update controls
-                if(prevBtn) prevBtn.disabled = (page === 0);
-                if(nextBtn) nextBtn.disabled = (page >= totalPages-1);
-                // update dots
-                const dots = dotsWrap.querySelectorAll('.dot');
-                dots.forEach((d, i)=>{
-                    if(i === page) d.setAttribute('aria-current','true');
-                    else d.removeAttribute('aria-current');
-                });
-            }
-
-            if(prevBtn) prevBtn.addEventListener('click', ()=>{ if(page>0){ page--; render(); }});
-            if(nextBtn) nextBtn.addEventListener('click', ()=>{ if(page<totalPages-1){ page++; render(); }});
-
-            buildDots();
-            render();
-        })();
-  </script>
 </body>
 </html>
