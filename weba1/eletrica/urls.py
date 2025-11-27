@@ -324,5 +324,6 @@ urlpatterns = [
     path('a1pro/BornesConfig/', BornesConfig.as_view(), name='BornesConfig'),
     path('a1pro/FiltroPlano/', FiltroPlano.as_view(), name='FiltroPlano'),
     path('a1pro/print_area_index/', PrintDadosArea.as_view(), name='print_area_index'),
+    path('a1pro/lider-os-config.html/', LiderOsConfig.as_view(), name="LiderOsConfig"),
 ]
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_URL)

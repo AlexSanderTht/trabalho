@@ -6481,3 +6481,14 @@ class PrintDadosArea(View):
             }
 
             return JsonResponse(datas)
+
+
+
+class LiderOsConfig(View):
+
+    @verify_user(tool='A1Pro')
+    def get(self, request):
+  
+        template_name =  'eletrica/lider-os-config.html'
+        
+        return render(request, template_name)
