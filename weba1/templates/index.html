@@ -18,6 +18,12 @@
             <!-- Card 1: --->
 
             <div style="width:240px; height:450px; background:#ffffff; border-radius:22px; overflow:hidden; border:1px solid #f0f0f0;">
+                <div class="d-flex justify-content-end">
+  
+        <button type="button" class="btn btn-secondary btn-sm rounded-circle ms-50" data-toggle="tooltip" data-placement="top" title="Selecione quais destinos deseja gerar o detalhe típico." style="margin-left: 10px; z-index: 1">
+        ?
+        </button>
+        </div>
 
                 <div style="display:flex; flex-direction:column; justify-content:space-between; align-items:stretch; height:100%; padding:10px; gap:0;">
                      <div class="cell" title="Colorido (plano)">
@@ -34,12 +40,15 @@
                     <div class="border-top my-1"></div>
                 </div>
 
-                    <a href="http://127.0.0.1:8000/app/eletrica/a1pro/" class="btn btn-dark btn-sm">
+                
+                    <a href="http://127.0.0.1:8000/app/eletrica/a1pro/" class="btn btn-dark btn-sm" title="Abrir A1Pro" style="transform: translateY(-10px);">
                         <i class="fa-solid fa-bolt" aria-hidden="true"></i> A1Pro
                     </a>
-            <a href="#" id="config" class="btn btn-dark btn-sm" aria-label="Configurações" title="Configurações" data-toggle="modal">
-                <i class="fa-solid fa-bolt" aria-hidden="true" style="margin-right:6px;"></i> Config. Globais
-            </a>
+
+                    <a href="http://127.0.0.1:8000/app/configuracoes/" class="btn btn-dark btn-sm" title="Abrir Configurações" style="transform: translateY(-24px);">
+                        <i class="fa-solid fa-gear" aria-hidden="true"></i> Config. Globais
+                    </a>
+                
 
                 </div>
             </div>
