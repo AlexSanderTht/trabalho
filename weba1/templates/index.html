@@ -13,7 +13,7 @@
   <main class="login-layout" aria-labelledby="titulo-login">
     <section class="panel-login" role="form" style="width: 1200px; height: 600px;">
       <div class="brand-block">
-        <div style="display: grid; gap: 200px; grid-template-columns: repeat(3, 240px);">
+        <div style="display: grid; gap: 180px; grid-template-columns: repeat(3, 240px);">
 
             <!-- Card 1: --->
 
@@ -79,9 +79,28 @@
             </div>
 
             <!-- Card 3: --->
-            <div style="width:240px; height:450px; background:#ffffff; border-radius:22px; overflow:hidden; border:1px solid #f0f0f0;">
-                
+             <div style="width:240px; height:450px; background:#ffffff; border-radius:22px; overflow:hidden; border:1px solid #f0f0f0;">
+                <div style="display:flex; flex-direction:column; justify-content:space-between; align-items:stretch; height:100%; padding:10px; gap:0;">
+                    <div style="flex:0 0 auto; display:flex; justify-content:center; width:100%;">
+                        <img src="{% static 'LogoListaMate.png' %}" alt="Logo Calculadora BT" title="Calculadora BT" style="width:200px; height:200px; display:block; margin:0 auto; margin-top:-1px;" loading="lazy" />
+                    </div>
+
+            
+
+                      <div style="transform: translateY(-42px);">
+                    <div class="border-top my-2"></div>
+                    <p style="display:block; margin-top:-6px; text-align:justify; margin:0;"
+                        class="textarea">
+                      -------------------------------------TEXTO PARA SER PREENCHIDO----------------
+                    </p>
+                    <div class="border-top my-1"></div>
+                </div>
+                    <a href="http://127.0.0.1:8000/app/calc_cabos/a1calccabos/" class="btn btn-dark btn-sm">
+                        <i class="fa-solid fa-calculator"></i> Entrar 
+                    </a>
+                </div>
             </div>
+
             <!-- Card 4: --->
             <div style="width:240px; height:450px; background:#ffffff; border-radius:22px; overflow:hidden; border:1px solid #f0f0f0;">
                 <div style="display:flex; flex-direction:column; height:100%; padding:10px; gap:8px;">
