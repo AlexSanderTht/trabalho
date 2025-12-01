@@ -958,6 +958,17 @@ function MoveCard(suffix) {
     if (cond_1) { filter.classList.remove("move"); filter.classList.add("move_hover"); } else { filter.classList.remove("move_hover"); filter.classList.add("move"); }
     if (cond_2) { opaco.classList.remove("opaco"); opaco.classList.add("opaco_hover"); } else { opaco.classList.remove("opaco_hover"); opaco.classList.add("opaco"); }
 }
+function MoveCard1(suffix) {
+    // suffix expected like 'bt' or 'mt'. If omitted, falls back to base IDs for compatibility.
+    const s = suffix ? ('_' + suffix) : '';
+    let filter = document.getElementById("procalc_campo_filtro1" + s) || document.getElementById("procalc_campo_filtro1");
+    let opaco = document.getElementById("campo_opaco1" + s) || document.getElementById("campo_opaco1");
+    if(!filter || !opaco) return;
+    let cond_1 = filter.classList.contains("move");
+    let cond_2 = opaco.classList.contains("opaco");
+    if (cond_1) { filter.classList.remove("move"); filter.classList.add("move_hover"); } else { filter.classList.remove("move_hover"); filter.classList.add("move"); }
+    if (cond_2) { opaco.classList.remove("opaco"); opaco.classList.add("opaco_hover"); } else { opaco.classList.remove("opaco_hover"); opaco.classList.add("opaco"); }
+}
 
 // --------------------- Função cria tabela de visualização ---------------------//
 function CreateTableMT(datas_table) {
@@ -1758,7 +1769,7 @@ function FillCalcsInProjMt(all_calcs){
                             </li>
                          </div>`
     }
-    let heigth_select_project = $('#project_select_card_calc_cabos')[0].offsetHeight;
+    let heigth_select_project = $('#project_select_card_calc_cabos1')[0].offsetHeight;
     let heigth_botoes = $('#botoes_project_cal_cabos')[0].offsetHeight;
     let heigth_card_bt = $('#procalc_campo_filtro')[0].parentElement.offsetHeight;
     let total = heigth_card_bt - ((heigth_select_project * 2 + heigth_botoes * 2) * 1.05)
