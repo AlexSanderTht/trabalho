@@ -6492,3 +6492,14 @@ class LiderOsConfig(View):
         template_name =  'eletrica/lider-os-config.html'
         
         return render(request, template_name)
+    
+
+
+class ListaMateriais(View):
+    
+    @verify_user(tool='A1Pro')
+    def get(self, request):
+  
+        template_name =  'eletrica/ListaMateriasDiv.html'
+        
+        return render(request, template_name)
