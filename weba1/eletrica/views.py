@@ -6503,3 +6503,22 @@ class ListaMateriais(View):
         template_name =  'eletrica/ListaMateriasDiv.html'
         
         return render(request, template_name)
+
+
+
+class ListMate(View):
+    
+    @verify_user(tool='A1Pro')
+    def get(self, request):
+  
+        template_name =  'eletrica/list-materiais.html'
+        
+        return render(request, template_name)
+
+
+
+class RenderListMateriais(View):
+    def get(self,request):
+
+
+        return render(request,template_name)

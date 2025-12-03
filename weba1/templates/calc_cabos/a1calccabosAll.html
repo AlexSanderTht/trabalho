@@ -8,9 +8,10 @@
 
 <style>
 body {
-    background: url("/static/Espaço Inovação.jpg") center center/cover no-repeat fixed;
+    background: linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url("/static/Espaço Inovação.jpg") center center/cover no-repeat fixed;
     -webkit-font-smoothing: antialiased;
 }
+
     .panel-login {
         background: linear-gradient(135deg, rgba(15,23,42,0.85), rgba(9,30,56,0.6)), url("/static/Espaço Inovação.jpg") center center/cover no-repeat;
         background-blend-mode: overlay;
@@ -58,6 +59,11 @@ body {
         .kv .v{font-weight:600;color:#111827;}
         .os-divider{border:0;border-top:1px solid rgba(255,255,255,.6);margin:14px 0;}
         .os-actions{display:flex;justify-content:space-between;align-items:center;margin-top:12px;}
+        .overlay {
+            min-height: 100%;
+            background: rgba(0, 0, 0, 0.45);
+          
+        }
 
 
 
@@ -128,7 +134,9 @@ body {
     color: #fff;
 }
 
+
 </style>
+
 <div id="tab-switcher" class="d-flex flex-column mb-3" role="tablist" aria-label="Alternar abas" style="max-width: 300px; margin-top: 20px;">
     <button id="btnTabA" type="button" class="btn-orange w-100 mb-2 active" data-target="#tabA" role="tab" aria-selected="true">Baixa Tensão</button>
     <button id="btnTabB" type="button" class="btn-orange w-100 mb-2" data-target="#tabB" role="tab" aria-selected="false">Média Tensão</button>
@@ -484,6 +492,7 @@ body {
             </div>
         </div>
     </div><!------------------ Fim Modal Mensagem Submit ------------------>
+    
     {% with nivel_tensao='MT' %}
         {% include "./modal_import_calcs.html" %}
     {% endwith %}
@@ -557,4 +566,5 @@ body {
 
 
     </script>
+
 {% endblock %}
