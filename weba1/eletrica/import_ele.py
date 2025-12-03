@@ -5,7 +5,7 @@ import copy
 import logging
 
 @shared_task(bind=True, name='weba1.eletrica.import_plan_cargas_eletrica')
-def import_cargas_eletrica(self, diretorio_temp, os, debug=False):
+def import_cargas_eletrica(self, diretorio_temp, os, debug=True):
     """
     Função para inserir as cargas dentro do banco de dados
     :param self: Parametro não precisa ser passado, é usado internamente para uso de @shared_task
