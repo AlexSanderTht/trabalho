@@ -267,14 +267,9 @@
         render();
     }
 
-    function startAutoplay(){
-        if(autoplayId) clearInterval(autoplayId);
-        autoplayId = setInterval(()=>{
-            if(!isHover) next();
-        }, 3800);
-    }
+    
     function stopAutoplay(){ if(autoplayId) clearInterval(autoplayId); autoplayId = null; }
-    function resetAutoplay(){ stopAutoplay(); startAutoplay(); }
+    function resetAutoplay(){ stopAutoplay(); }
 
     prevBtn.addEventListener('click', (e)=>{ e.preventDefault(); prev(); resetAutoplay(); });
     nextBtn.addEventListener('click', (e)=>{ e.preventDefault(); next(); resetAutoplay(); });
@@ -298,7 +293,6 @@
 
     buildDots();
     render();
-    startAutoplay();
 
 })();
 </script>
