@@ -58,6 +58,7 @@ from celery_progress.backend import ProgressRecorder
 
 from a1hub.utils import (create_path, zip_path)
 from geral.utils import revisar_excel, verificar_valores, verificar_valores, format_dim, reformat_dim, f_float_string
+from .bornes_config import return_html_bornes_config, render_bornes_config_info_dropdown, view_search_info_bornes, view_update_regua_bornes_in_db
 
 
 def fstring(text):
@@ -6522,3 +6523,33 @@ class RenderListMateriais(View):
 
 
         return render(request,template_name)
+
+
+
+
+
+class RenderBornesConfigOs(View):
+
+    @verify_user(tool='A1Pro')
+    def get(self, request):
+        return render(request, return_html_bornes_config(), {'context_functions_os': render_bornes_config_info_dropdown(os_str=request.COOKIES['OS'], global_config=False)})
+
+
+class BornesConfigOs(View):
+
+    def get(self, request):
+        id_fg = request.GET['id_fg']
+        os_str = request.COOKIES['OS']
+        dict_info_f = view_search_info_bornes(os_str, id_fg)
+        return JsonResponse(dict_info_f)
+
+    def post(self, request):
+        data_regua_bornes = loads(request.POST.get('tabela_bornes'))
+        result_msg, result_icon  = view_update_regua_bornes_in_db(data_regua_bornes)
+        return JsonResponse({'result_msg': result_msg, 'result_icon': result_icon})
+
+
+class RenderBornesConfigGlobal(View):
+
+    def get(self, request):
+        ...

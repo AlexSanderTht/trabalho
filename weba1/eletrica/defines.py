@@ -785,7 +785,7 @@ column_lista_motores_observacao = 20
 column_lista_motores_rev = 21
 
 
-dir_template_cods_a1_mat = 'C:\\A1fer\\htdocs\\a1pro\weba1\\templates\\eletrica\\Importacao codigos a1mat.xlsx'
+dir_template_cods_a1_mat = 'C:\\A1fer\\htdocs\\a1ferramentas\weba1\\templates\\eletrica\\Importacao codigos a1mat.xlsx'
 
 line_start_export_template_cods_a1_mat = 6
 col_func_export_template_cods_a1_mat = 'A'
@@ -842,3 +842,29 @@ dict_key_spec_form = 2
 dict_key_tip_form = 3
 dict_key_sec = 4
 dict_key_coda1 = 5
+
+
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# BORNES
+
+sistema_3F = '3F'
+
+cabo_uni = 'unipolar'
+cabo_uni_form = '1 x 1'
+
+cabo_bi = 'bipolar'
+cabo_bi_form = '1 x 2'
+
+cabo_tri = 'tripolar'
+cabo_tri_form =  '1 x 3'
+
+cabo_tetra = 'tetrapolar'
+cabo_tetra_form = '1 x 4'
+
+cabo_penta = 'pentapolar'
+cabo_penta_form = '1 x 5'
+
+cabo_shield = 'shield'
+cabo_shield_form =  '1 x 3 + sh'
+
+list_form = [cabo_uni, cabo_bi, cabo_tri, cabo_tetra, cabo_penta, cabo_shield]

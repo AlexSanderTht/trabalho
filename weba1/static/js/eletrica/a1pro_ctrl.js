@@ -1769,3 +1769,15 @@ function clear_area_index(){
     // Limpa apenas o campo de descrição da área (evita sobrescrever clean_forms_index existente)
     document.getElementById('pro-area-desc').value = "";
 }
+
+
+function RenderConfigBornesOs(){
+    debugger;
+    let os_selected = $('#pro-os').val()
+    if(os_selected !== 'none'){
+        window.open('RenderBornesConfigOs/', '_self')
+    }
+    else{
+        SwitchAlertA1Pro('Selecione uma ordem de serviço.', true)
+    }
+}
