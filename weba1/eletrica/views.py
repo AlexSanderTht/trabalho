@@ -2371,8 +2371,18 @@ class TrataDocumento(View):
             task = rev_tipicos(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']), debug=True)
             save_task_user_id(task)
         else:
+            
+            # Abrir o arquivo e manter o descritor aberto, mantendo também o caminho em file_xlsx
             file_xlsx = upload(request.FILES.getlist('filesXLSX'))
-            name_file = request.POST.get('Name_file_xlsx')
+
+            if file_xlsx == None:
+                file_xlsx = dir_template_tipicos
+                file_xlsx_handle = open(dir_template_tipicos, 'rb')
+                name_file = os.path.basename(file_xlsx)
+            else:
+                file_xlsx = upload(request.FILES.getlist('filesXLSX'))
+                name_file = request.POST.get('Name_file_xlsx')
+
             dir_dwg = upload(request.FILES.getlist('filesDWG'))
             checkbox = json.loads(request.POST.get('Dict_check'))
             list_id = json.loads(request.POST.get('listID'))
