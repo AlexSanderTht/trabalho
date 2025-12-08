@@ -1915,7 +1915,7 @@ class TbCabecalhoDin(models.Model):
 
 class TbDadosDocumentosListaCabos(models.Model):
     tb_ddlc_id = models.AutoField(primary_key=True)
-    tb_ddlc_id_area = models.OneToOneField(TbArea, models.DO_NOTHING, db_column='tb_ddlc_id_area')
+    tb_ddlc_id_area = models.ForeignKey(TbArea, models.DO_NOTHING, db_column='tb_ddlc_id_area', unique=True)
     tb_ddlc_n_doc_a1 = models.CharField(max_length=200)
     tb_ddlc_n_doc_cliente = models.CharField(max_length=200, blank=True, null=True)
     tb_ddlc_n_rev_a1 = models.CharField(max_length=10, blank=True, null=True)
@@ -2097,3 +2097,46 @@ class TbMapSistemAmountBorne(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_map_sistem_amount_borne'
+
+
+class TbInfoSistema(models.Model):
+    tb_inf_sis_id = models.AutoField(primary_key=True)
+    tb_inf_sis_sistema = models.CharField(max_length=10)
+    tb_inf_sis_formacao = models.CharField(max_length=10, blank=True, null=True)
+    tb_inf_sis_quant_vias = models.CharField(max_length=1)
+    tb_inf_sis_nivel_tensao = models.CharField(max_length=2)
+    tb_inf_sis_fase_tipo = models.CharField(max_length=10)
+    tb_inf_sis_corrente_tipo = models.CharField(max_length=2)
+    tb_inf_sis_terra = models.IntegerField()
+    tb_inf_sis_neutro = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_info_sistema'
+
+
+class TbCadastroBornesOs(models.Model):
+    tb_cadas_bor_os_id = models.AutoField(primary_key=True)
+    tb_cadas_bor_os_id_cadas_reg = models.ForeignKey('TbCadastroReguasOs', models.DO_NOTHING, db_column='tb_cadas_bor_os_id_cadas_reg')
+    tb_cadas_bor_os_nome_orig = models.CharField(max_length=100)
+    tb_cadas_bor_os_nome_dest = models.CharField(max_length=100)
+    tb_cadas_bor_os_cor_via = models.CharField(max_length=100)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_cadastro_bornes_os'
+
+
+class TbCadastroReguasOs(models.Model):
+    tb_cadas_reg_id = models.AutoField(primary_key=True)
+    tb_cadas_reg_id_fg = models.ForeignKey('TbFuncaoGeral', models.DO_NOTHING, db_column='tb_cadas_reg_id_fg')
+    tb_cadas_reg_a1_mat_code = models.CharField(max_length=100)
+    tb_cadas_reg_cod_orig = models.CharField(max_length=100)
+    tb_cadas_reg_cod_dest = models.CharField(max_length=100)
+    tb_cadas_reg_tipo_form_categoria = models.CharField(max_length=10)
+    tb_cadas_reg_utilidade_cabo = models.CharField(max_length=6)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_cadastro_reguas_os'
+        unique_together = (('tb_cadas_reg_id_fg', 'tb_cadas_reg_a1_mat_code', 'tb_cadas_reg_utilidade_cabo'),)

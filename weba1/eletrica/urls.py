@@ -327,5 +327,8 @@ urlpatterns = [
     path('a1pro/lider-os-config.html/', LiderOsConfig.as_view(), name="LiderOsConfig"),
     path('a1pro/ListaMateriasDiv.html/', ListaMateriais.as_view(), name='ListaMateriais'),
     path('a1pro/list-materiais.html/', ListMate.as_view(), name='ListMate'),
+
+    path('a1pro/RenderBornesConfigOs/', RenderBornesConfigOs.as_view(), name='RenderBornesConfigOs'),
+    path('a1pro/RenderBornesConfigOs/BornesConfigOs/', BornesConfigOs.as_view(), name='BornesConfigOs'),
 ]
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_URL)
