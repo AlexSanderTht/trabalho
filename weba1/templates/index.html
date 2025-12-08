@@ -68,7 +68,7 @@
                     <div class="border-top my-2"></div>
                     <p style="display:block; margin-top:-6px; text-align:justify; margin:0;"
                         class="textarea">
-                      -------------------------------------TEXTO PARA SER PREENCHIDO----------------
+                      Ferramenta para cálculo de cabos de baixa tensão, média tensão e corrente contínua.
                     </p>
                     <div class="border-top my-1"></div>
                 </div>
@@ -91,7 +91,7 @@
                     <div class="border-top my-2"></div>
                     <p style="display:block; margin-top:-6px; text-align:justify; margin:0;"
                         class="textarea">
-                      -------------------------------------TEXTO PARA SER PREENCHIDO----------------
+                      Ferramenta que extrai materiais de um conjunto de arquivos autocad e revit.
                     </p>
                     <div class="border-top my-1"></div>
                 </div>
@@ -267,14 +267,9 @@
         render();
     }
 
-    function startAutoplay(){
-        if(autoplayId) clearInterval(autoplayId);
-        autoplayId = setInterval(()=>{
-            if(!isHover) next();
-        }, 3800);
-    }
+    
     function stopAutoplay(){ if(autoplayId) clearInterval(autoplayId); autoplayId = null; }
-    function resetAutoplay(){ stopAutoplay(); startAutoplay(); }
+    function resetAutoplay(){ stopAutoplay(); }
 
     prevBtn.addEventListener('click', (e)=>{ e.preventDefault(); prev(); resetAutoplay(); });
     nextBtn.addEventListener('click', (e)=>{ e.preventDefault(); next(); resetAutoplay(); });
@@ -298,7 +293,6 @@
 
     buildDots();
     render();
-    startAutoplay();
 
 })();
 </script>
