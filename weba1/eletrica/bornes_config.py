@@ -16,8 +16,9 @@ from django.core.exceptions import ValidationError
 
 tuple_charge_error_db = (DatabaseError, IntegrityError, ValidationError, KeyError, TypeError)
 
+
 # Módulo python que contempla funções para renderização e cadastro das reguas e bornes.
-# Dados usados para gerar documentação de cabos e diagrama de interligação.
+# Dados usados para gerar documentação de listas de cabos e diagrama de interligação.
 
 
 def return_html_bornes_config():
@@ -84,7 +85,7 @@ def func_dropdown_functions_os(os_str):
     return dict_functions_os_bornes
 
 
-def view_search_info_bornes(os_str, id_fg):
+def view_search_info_reguas_bornes(os_str, id_fg):
     """
     Função que busca informações necessárias para configuração dos bornes conforme função selecionada.
     Args:
@@ -104,7 +105,7 @@ def view_search_info_bornes(os_str, id_fg):
     return dict_compose
 
 
-def view_update_regua_bornes_in_db(data_reg_bor):
+def view_update_reguas_bornes_in_db(data_reg_bor):
     """
     Função que cadastra as réguas e bornes na base de dados conforme função selecionada.
     Args:
@@ -314,19 +315,16 @@ def func_deleta_reguas(obj_fg,  data_reg_bor):
         obj_reg.delete()
 
 
-def aux_generate_dict_regua_borne(obj_lig, obj_lc):
+def aux_generate_dict_regua_borne(obj_lig):
     """
     Função auxiliar que gera o dicionário com as informações das réguas e bornes cadastrados na base de dados para ser
     usado na geração de documentos.
     Args:
         obj_lig → Objeto da ligação. (TbLigacaoOs)
         obj_lc → Objeto da lista de cabos. (TbListaCabos)
-
     """
     try:
         obj_fg = obj_lig.tb_lig_id_fos.tb_fos_id_fg
-        code_a1mat = func_search_code_in_form(obj_lig)
-
         dict_regua_borne = {}
         list_utilidade_cabo = ['FASE', 'NEUTRO', 'TERRA']
         for form in list_form:
@@ -349,29 +347,7 @@ def aux_generate_dict_regua_borne(obj_lig, obj_lc):
                     tag_borne_dest_list = "\n".join(obj_cadas_bornes.tb_cadas_bor_os_nome_dest for obj_cadas_bornes in obj_list_cadas_bornes_os)
                     dict_regua_borne[form_upper][util]['ORIGEM'].update({'COR': color_list}), dict_regua_borne[form_upper][util]['DESTINO'].update({'COR': color_list})
                     dict_regua_borne[form_upper][util]['ORIGEM'].update({'LISTA_BORNES': tag_borne_orig_list}), dict_regua_borne[form_upper][util]['DESTINO'].update({'LISTA_BORNES': tag_borne_dest_list})
-
-
         return dict_regua_borne
-        #if obj_lc:
-        #    formacao_cabo = obj_lc.first().tb_lista_cabos_polaridade
-        #    if formacao_cabo == 'UNIPOLAR':
-        #        num_quant_inter = obj_lc.tb_lista_cabos_quant_sec
-        #        dict_type_regua_borne = {'FASE': {}, 'NEUTRO': {}, 'TERRA': {}}
-#
-        #        obj_fg = obj_lig.tb_lig_id_fos.tb_fos_id_fg
-        #        for tipo_cabo_regua in dict_type_regua_borne.keys():
-        #            code_a1mat = func_search_code_in_form(obj_lig)
-        #            obj_cadas_reg_os = TbCadastroReguasOs.objects.filter(tb_cadas_reg_id_fg=obj_fg, tb_cadas_reg_a1_mat_code=code_a1mat, tb_cadas_reg_tipo_cabo=tipo_cabo_regua).first()
-        #            if obj_cadas_reg_os:
-        #                code_regua_orig = obj_cadas_reg_os.tb_cadas_reg_cod_orig
-        #                code_regua_dest = obj_cadas_reg_os.tb_cadas_reg_cod_dest
-        #                obj_list_bornes_os = TbCadastroBornesOs.objects.filter(tb_cadas_bor_os_id_cadas_reg=obj_cadas_reg_os)
-        #                # colors = [TbCadastroBornesOs.objects.filter(tb_cadas_bor_os_id_cadas_reg=)]
-        #                for borne in obj_list_bornes_os:
-        #                    dict_type_regua_borne[tipo_cabo_regua].update({code_regua_orig:{borne.tb_cadas_bor_os_nome_orig: borne.tb_cadas_bor_os_cor_via}})
-        #    else:
-        #        ...
-        #    print()
     except Exception as e:
         print(e)
 
@@ -421,7 +397,9 @@ def func_map_form_tag_cabo(obj_lig):
 
 def aux_choice_regua_borne(dict_regua_borne, ObjLcTags):
     """
-    Função
+    Função auxiliar que filtra os valores de regua e borne de interesse para geração da lista de cabos.
+    Args:
+        dict_regua_borne → Dicionário
     """
     try:
         utilidade_cabo = func_adjust_utilidade_cabo(ObjLcTags)
@@ -464,3 +442,29 @@ def func_map_form_tag_cabo_for_crud(ObjLcTags):
         return dict_map_form_tag_cabo_for_crud.get(form)
     except Exception as e:
         print(e)
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+
+
+
+#if obj_lc:
+        #    formacao_cabo = obj_lc.first().tb_lista_cabos_polaridade
+        #    if formacao_cabo == 'UNIPOLAR':
+        #        num_quant_inter = obj_lc.tb_lista_cabos_quant_sec
+        #        dict_type_regua_borne = {'FASE': {}, 'NEUTRO': {}, 'TERRA': {}}
+#
+        #        obj_fg = obj_lig.tb_lig_id_fos.tb_fos_id_fg
+        #        for tipo_cabo_regua in dict_type_regua_borne.keys():
+        #            code_a1mat = func_search_code_in_form(obj_lig)
+        #            obj_cadas_reg_os = TbCadastroReguasOs.objects.filter(tb_cadas_reg_id_fg=obj_fg, tb_cadas_reg_a1_mat_code=code_a1mat, tb_cadas_reg_tipo_cabo=tipo_cabo_regua).first()
+        #            if obj_cadas_reg_os:
+        #                code_regua_orig = obj_cadas_reg_os.tb_cadas_reg_cod_orig
+        #                code_regua_dest = obj_cadas_reg_os.tb_cadas_reg_cod_dest
+        #                obj_list_bornes_os = TbCadastroBornesOs.objects.filter(tb_cadas_bor_os_id_cadas_reg=obj_cadas_reg_os)
+        #                # colors = [TbCadastroBornesOs.objects.filter(tb_cadas_bor_os_id_cadas_reg=)]
+        #                for borne in obj_list_bornes_os:
+        #                    dict_type_regua_borne[tipo_cabo_regua].update({code_regua_orig:{borne.tb_cadas_bor_os_nome_orig: borne.tb_cadas_bor_os_cor_via}})
+        #    else:
+        #        ...
+        #    print()
