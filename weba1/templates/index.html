@@ -1,154 +1,300 @@
-{% extends './base.html' %}
+<!doctype html>
+<html lang="pt-br">
 {% load static %}
-{% block head %}
-<title>A1 Pro</title>
-{% endblock %}
-{% block main %}
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Login | EIAFerramentas</title>
+  <link href="{% static 'vendor/bootstrap-4.1/bootstrap.min.css' %}" rel="stylesheet" media="all" />
+  <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
+  <link rel="stylesheet" href="{% static 'css/login.css' %}">
+</head>
+<body>
+  <main class="login-layout" aria-labelledby="titulo-login">
+    <section class="panel-login" role="form" style="width: 1200px; height: 600px;">
+      <div class="brand-block">
+        <div style="display: grid; gap: 180px; grid-template-columns: repeat(3, 240px);">
+
+            <!-- Card 1: --->
+
+            <div style="width:240px; height:450px; background:#ffffff; border-radius:22px; overflow:hidden; border:1px solid #f0f0f0;">
+                <div class="d-flex justify-content-end">
+  
+        <button type="button" class="btn btn-secondary btn-sm rounded-circle ms-50" data-toggle="tooltip" data-placement="top" title="Líderes do A1Pro" style="z-index:1; transform: translateX(-8px);">
+        <i class="fa-solid fa-crown" aria-hidden="true"></i>
+        <span style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;"></span>
+        </button>
+        </div>
+
+                <div style="display:flex; flex-direction:column; justify-content:space-between; align-items:stretch; height:100%; padding:10px; gap:0;">
+                     <div class="cell" title="Colorido (plano)">
+                        <img src="{% static 'A1Pro_icon.png' %}" alt="A1Pro icon" title="A1Pro (Colorido)" style="width:200px;height:200px;display:block;margin:0 auto; margin-top:-31px;" loading="lazy" />
+                        </div>
+
+                    
+                <div style="transform: translateY(-42px);">
+                    <div class="border-top my-2"></div>
+                    <p style="display:block; margin-top:-6px; text-align:justify; margin:0;"
+                        class="textarea">
+                      Geração de documentação. Lista de cargas, cabos; diagramas de interligação, detalhes típicos, plano de corte, etc.
+                    </p>
+                    <div class="border-top my-1"></div>
+                </div>
+
+                
+                    <a href="http://127.0.0.1:8000/app/eletrica/a1pro/" class="btn btn-dark btn-sm" title="Abrir A1Pro" style="transform: translateY(-10px);">
+                        <i class="fa-solid fa-bolt" aria-hidden="true"></i> A1Pro
+                    </a>
+
+                    <a href="http://127.0.0.1:8000/app/configuracoes/" class="btn btn-dark btn-sm" title="Abrir Configurações" style="transform: translateY(-24px);">
+                        <i class="fa-solid fa-gear" aria-hidden="true"></i> Config. Globais
+                    </a>
+                
+
+                </div>
+            </div>
+
+            <!-- Card 2: --->
+
+            <div style="width:240px; height:450px; background:#ffffff; border-radius:22px; overflow:hidden; border:1px solid #f0f0f0;">
+                <div style="display:flex; flex-direction:column; justify-content:space-between; align-items:stretch; height:100%; padding:10px; gap:0;">
+                    <div style="flex:0 0 auto; display:flex; justify-content:center; width:100%;">
+                        <img src="{% static 'LogoCalcCabos.png' %}" alt="Logo Calculadora BT" title="Calculadora BT" style="width:200px; height:200px; display:block; margin:0 auto; margin-top:-1px;" loading="lazy" />
+                    </div>
+
+            
+
+                      <div style="transform: translateY(-42px);">
+                    <div class="border-top my-2"></div>
+                    <p style="display:block; margin-top:-6px; text-align:justify; margin:0;"
+                        class="textarea">
+                      Ferramenta para cálculo de cabos de baixa tensão, média tensão e corrente contínua.
+                    </p>
+                    <div class="border-top my-1"></div>
+                </div>
+                    <a href="http://127.0.0.1:8000/app/calc_cabos/a1calccabos/" class="btn btn-dark btn-sm">
+                        <i class="fa-solid fa-calculator"></i> Entrar 
+                    </a>
+                </div>
+            </div>
+
+            <!-- Card 3: --->
+             <div style="width:240px; height:450px; background:#ffffff; border-radius:22px; overflow:hidden; border:1px solid #f0f0f0;">
+                <div style="display:flex; flex-direction:column; justify-content:space-between; align-items:stretch; height:100%; padding:10px; gap:0;">
+                    <div style="flex:0 0 auto; display:flex; justify-content:center; width:100%;">
+                        <img src="{% static 'LogoListaMate.png' %}" alt="Logo Calculadora BT" title="Calculadora BT" style="width:200px; height:200px; display:block; margin:0 auto; margin-top:-1px;" loading="lazy" />
+                    </div>
+
+            
+
+                      <div style="transform: translateY(-42px);">
+                    <div class="border-top my-2"></div>
+                    <p style="display:block; margin-top:-6px; text-align:justify; margin:0;"
+                        class="textarea">
+                      Ferramenta que extrai materiais de um conjunto de arquivos autocad e revit.
+                    </p>
+                    <div class="border-top my-1"></div>
+                </div>
+                        <a href="http://127.0.0.1:8000/app/eletrica/a1pro/ListaMateriasDiv.html/" class="btn btn-dark btn-sm" >
+
+                            <i class="fa-solid fa-align-justify " aria-hidden="true"></i>&nbsp; Entrar
+                        </a>
+                      
+                </div>
+            </div>
+
+            <!-- Card 4: --->
+            <div style="width:240px; height:450px; background:#ffffff; border-radius:22px; overflow:hidden; border:1px solid #f0f0f0;">
+                <div style="display:flex; flex-direction:column; height:100%; padding:10px; gap:8px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between;">
+                        <h3 class="h6 m-0"><i class="fa-solid fa-table mr-1"></i> Tabelaço</h3>
+                        <span class="badge badge-secondary">Demo</span>
+                    </div>
+
+                  
+                <div style="display:flex; flex-direction:column; gap:8px; height:100%; padding-top:6px;">
+                    <p class="small text-muted" style="margin:0;">Acesse a tabela de referência rápida para consultas e demos.</p>
+
+                    <div style="flex:1"></div>
+
+                    <button id="openTabelaBtn" type="button" aria-label="Abrir Tabelaço" style="
+                            display:inline-flex;
+                            align-items:center;
+                            gap:8px;
+                            background:#2F6DEB;
+                            color:#fff;
+                            border:0;
+                            padding:8px 12px;
+                            border-radius:6px;
+                            cursor:pointer;
+                            box-shadow:0 2px 6px rgba(47,109,235,0.12);
+                    ">
+                  
+                        Abrir Tabelaço
+                    </button>
+
+                    <script>
+                        document.getElementById('openTabelaBtn').addEventListener('click', function(){
+                            window.location.href = '/app/tabela/tabelaco/'; // ajuste aqui o url (seguindo o modelo a;)
+                        });
+                    </script>
+                </div>
+                  
+                </div>
+               
+            </div>
+
+            <!-- Card 5: --->
+            <div style="width:240px; height:450px; background:#ffffff; border-radius:22px; overflow:hidden; border:1px solid #f0f0f0;">
+                                                  
+
+            </div>
+
+            <!-- Card 6: --->
+
+            <div style="width:240px; height:450px; background:#ffffff; border-radius:22px; overflow:hidden; border:1px solid #f0f0f0;">
+              
+            </div>
+  </div>
 
 <style>
-    * {
-        scroll-behavior: smooth;
-    }
+    .pager-wrap{position:relative; top:20px; display:flex; gap:12px; align-items:center; justify-content:center;}
+    .pager-arrow{width:34px; height:34px; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#334155;
+        display:inline-flex; align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(2,6,23,.08);}
+    .pager-arrow:disabled{opacity:.5; cursor:not-allowed;}
+    .dots{display:flex; gap:10px; align-items:center;}
+    .dot{width:22px; height:6px; border-radius:6px; background:#cfd8dc; cursor:pointer; transition:all .2s ease;}
+    .dot[aria-current="true"]{background:#2F6DEB; width:34px;}
+    .dot:focus{outline:2px solid #2F6DEB; outline-offset:2px;}
+</style>
+<div class="pager-wrap" aria-label="Paginação">
+    <button id="prevPage" class="pager-arrow" aria-label="Anterior" disabled>
+        <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+    </button>
+    <div id="pagerDots" class="dots" role="tablist" aria-label="Páginas"></div>
+    <button id="nextPage" class="pager-arrow" aria-label="Próxima" disabled>
+        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+    </button>
+</div>
+<style></style>
+<style>
 
-    .container {
-        width: 780px;
-        overflow-x: auto;
-    }
-
-    .lista-rolavel {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-        white-space: nowrap;
-    }
-
-    .lista-rolavel li {
-      display: inline-block;
-      margin-right: 10px;
-    }
-
-    .newCard  {
-        width: 25rem;
-        height: 20rem;
-        background-color: rgb(22, 21, 49);
-        padding: 50px 25px;
-        border-radius: 6px;
-        cursor: pointer;
-        transition: all 0.3s ease;
-    }
-
-    .newCard:hover {
-        background: #c76413;
-    }
-
-    .newBox {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        text-align: center;
-    }
-
-    .newCard:hover .newBox {
-        transform: scale(1.05);
-    }
-
-
-    .newCard .newBox p {
-        text-align: center;
-        font-size: 10pt;
-    }
-
-    .newCard i {
-        font-size: 50px;
-        color: #ff9900;
-        transition: all 0.3s ease;
-    }
-
-    .newCard:hover i {
-        color: #fff;
-    }
-
-
-     .container::-webkit-scrollbar {
-        height: 5px;  /* Altura da barra de rolagem */
-    }
-
-    .container::-webkit-scrollbar-track {
-        background: transparent;  /* Cor de fundo da trilha da barra de rolagem */
-        border-radius: 10px;  /* Bordas arredondadas da trilha */
-    }
-
-    .container::-webkit-scrollbar-thumb {
-        background: #BB7A09;  /* Cor da "almofada" (parte que é arrastada) */
-        border-radius: 10px;  /* Bordas arredondadas da almofada */
-    }
-
-    .container::-webkit-scrollbar-thumb:hover {
-        background: #F9B43D;  /* Cor da almofada ao passar o mouse */
-        cursor: pointer;
-    }
+.brand-block > div.carousel-root { overflow: hidden; position: relative; }
+.carousel-track {
+    display: flex;
+    align-items: flex-start;
+    transition: transform .45s cubic-bezier(.2,.9,.2,1);
+    will-change: transform;
+}
+.carousel-card { flex: 0 0 auto; }
 </style>
 
-<!--Início imagem fixa -->
-<div class="top">
-    <div class="max-width">
-        <div class="top-content">
-            <div class="text-1">  A1 Pro</div>
-            <div class="text-2">  Contempla as Ferramentas desenvolvidas</div>
-            <div class="text-3">  para <b>ENGENHARIA</b> e <b>DOCUMENTAÇÃO</b>.</div>
-        </div>
-    </div>
-</div>
-<!--Fim-->
+<script>
+(function(){
+    const container = document.querySelector('.brand-block > div');
+    const prevBtn = document.getElementById('prevPage');
+    const nextBtn = document.getElementById('nextPage');
+    const dotsWrap = document.getElementById('pagerDots');
+    if(!container || !prevBtn || !nextBtn || !dotsWrap) return;
 
-<section class="services" id="services">
-    <div class="max-width">
-        <h2 class="title">Ferramentas</h2>
+    const cards = Array.from(container.children);
+    if(cards.length === 0) return;
 
-        <div class="serv-content">
-            <div class="container">
-              <ul class="lista-rolavel">
-                   <li>
-                        <div class="newCard">
-                            <div class="newBox"  >
-                                    <i  class="fab fa-android" ></i>
-                                    <h4 class="text" >RoboDoc</h4>
-                                    <p>Responsável pelo upload dos documentos no</p>
-                                    <p>GreenDocs e verificação dos documentos</p> 
-                                    <p>enviados conforme template. </p>
-                            </div>
-                        </div>
-                   </li>
-                   <li>
-                        <div class="newCard">
-                            <div class="newBox" >
-                                    <i class="fas fa-file"></i>
-                                    <h4 class="text">ConvertDoc</h4>
-                                    <p>Responsável por realizar conversão de extensão.</p>
-                                    <p>DXF, DWG e PDF.</p>
-                            </div>
-                        </div>
-                   </li>
-                   <li>
-                        <div class="newCard">
-                            <div class="newBox">
-                                    <i class="fas fa-list-alt"></i>
-                                    <h4 class="text">A1MatList</h4>
-                                    <p>Gerador de listas de materiais e</p>
-                                    <p>de listas de secundários.</p>
-                            </div>
-                        </div>
-                   </li>
-               </ul>
-            </div>
-        </div>
-    </div>
+    const track = document.createElement('div');
+    track.className = 'carousel-track';
+    const computedGap = getComputedStyle(container).gap || container.style.gap || '24px';
+    track.style.gap = computedGap;
 
-    <script>
-        function transfer() {
-            window.location.href = '/app/sgq/index/menu-solicitante'
+    cards.forEach(c => { c.classList.add('carousel-card'); track.appendChild(c); });
+    container.innerHTML = '';
+    container.classList.add('carousel-root');
+    container.appendChild(track);
+
+    const pageSize = 3; 
+    const totalPages = Math.max(1, Math.ceil(cards.length / pageSize));
+    let page = 0;
+    let autoplayId = null;
+    let isHover = false;
+
+    function buildDots(){
+        dotsWrap.innerHTML = '';
+        for(let i=0;i<totalPages;i++){
+            const d = document.createElement('button');
+            d.type = 'button';
+            d.className = 'dot';
+            d.setAttribute('role','tab');
+            d.setAttribute('aria-label', `Ir para página ${i+1}`);
+            d.addEventListener('click', ()=>{ goTo(i); });
+            dotsWrap.appendChild(d);
         }
-    </script>
+    }
 
-</section>
-{% endblock %}
+    function calcOffset(forPage){
+        const firstCard = track.querySelector('.carousel-card');
+        if(!firstCard) return 0;
+        const cardW = firstCard.getBoundingClientRect().width;
+        const gapPx = parseFloat(getComputedStyle(track).gap) || 0;
+        const startIndex = forPage * pageSize;
+        return startIndex * (cardW + gapPx);
+    }
+
+    function render(){
+        const offset = calcOffset(page);
+        track.style.transform = `translateX(-${offset}px)`;
+
+        prevBtn.disabled = (page === 0) === false ? false : (false);
+        nextBtn.disabled = (page >= totalPages-1) === false ? false : (false);
+
+        const dots = dotsWrap.querySelectorAll('.dot');
+        dots.forEach((d,i)=> {
+            if(i === page) d.setAttribute('aria-current','true');
+            else d.removeAttribute('aria-current');
+        });
+    }
+
+    function goTo(idx){
+        page = ((idx % totalPages) + totalPages) % totalPages;
+        render();
+        resetAutoplay();
+    }
+
+    function next(){
+        page = (page + 1) % totalPages;
+        render();
+    }
+    function prev(){
+        page = (page - 1 + totalPages) % totalPages;
+        render();
+    }
+
+    
+    function stopAutoplay(){ if(autoplayId) clearInterval(autoplayId); autoplayId = null; }
+    function resetAutoplay(){ stopAutoplay(); }
+
+    prevBtn.addEventListener('click', (e)=>{ e.preventDefault(); prev(); resetAutoplay(); });
+    nextBtn.addEventListener('click', (e)=>{ e.preventDefault(); next(); resetAutoplay(); });
+
+    dotsWrap.addEventListener('click', (e)=>{
+        const dot = e.target.closest('.dot');
+        if(!dot) return;
+        const dots = Array.from(dotsWrap.children);
+        const idx = dots.indexOf(dot);
+        if(idx >= 0) goTo(idx);
+    });
+
+    container.addEventListener('mouseenter', ()=>{ isHover = true; });
+    container.addEventListener('mouseleave', ()=>{ isHover = false; });
+
+    let resizeTimer = null;
+    window.addEventListener('resize', ()=>{
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(()=> { render(); }, 120);
+    });
+
+    buildDots();
+    render();
+
+})();
+</script>
+</body>
+</html>

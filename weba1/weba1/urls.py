@@ -13,16 +13,40 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+import os
 from django.urls import path, include
 from django.conf import settings
 from django.contrib import admin
 from django.conf.urls.static import static
 from django.views.generic import RedirectView
 from django.urls import re_path
-from .views import MyTest, Home, Manual, AppPage, Test, handler_500, handler_400, handler_403, handler_404, check_session_active
+from .views import MyTest, Home, Manual, AppPage, Test, handler_500, handler_400, handler_403, handler_404, check_session_active, serve_static
 from .views import TaskListView, TaskResultView
 
-urlpatterns = [
+# Serve static and media files FIRST
+# Always serve in development mode (DEBUG or DEVEL == 'dev')
+# This ensures static files work even when DEBUG=False
+static_urlpatterns = []
+_devel = getattr(settings, 'DEVEL', None)
+_is_devel = settings.DEBUG or _devel == 'dev'
+
+if _is_devel:
+    # Use custom view to serve static files - more reliable when DEBUG=False
+    if settings.STATICFILES_DIRS:
+        for static_dir in settings.STATICFILES_DIRS:
+            static_path = os.path.normpath(os.path.abspath(static_dir))
+            if os.path.exists(static_path):
+                # Use custom view for static files
+                static_urlpatterns.append(
+                    path('static/<path:path>', serve_static, name='serve_static')
+                )
+                break
+    
+    # Serve media files using Django's helper
+    if settings.MEDIA_ROOT and os.path.exists(settings.MEDIA_ROOT):
+        static_urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+urlpatterns = static_urlpatterns + [
     path('', Home.as_view(), name='Login'),
     path('app/', AppPage.as_view()),
     path('admin/', admin.site.urls),
@@ -49,11 +73,6 @@ urlpatterns = [
     path('app/mytest', MyTest.as_view(), name='mytest'),
     path('app/task-results/', TaskResultView.as_view(), name='task_result')
 ]
-
-if settings.DEBUG or settings.DEVEL == 'dev':
-    urlpatterns += static(settings.STATIC_URL, document_root=settings.STATICFILES_DIRS[0])
-
-urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 
 handler404 = "weba1.views.handler_404"

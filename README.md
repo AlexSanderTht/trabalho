@@ -1,4 +1,99 @@
-# A1 FERRAMENTAS 
+# 🧭 Regras de Criação de Branches e Commits
+
+Este documento define o padrão de **nomenclatura de branches** e **boas práticas de commits** adotado pela equipe.  
+O objetivo é garantir **organização, rastreabilidade e clareza** no histórico do projeto.
+
+---
+
+## 🪵 1. Regras para Criação de Branches
+
+### 🔹 Padrão de nome
+
+Todas as branches devem seguir o formato:
+
+tipo_iniciais_dia_mes_ano__descricao
+
+### 📘 Exemplos:
+
+features_MCCD_05_11_2025__implementacao_login
+
+bugfix_MCCD_05_11_2025__corrigir_erro_autenticacao
+
+
+### 🔹 Tipos permitidos:
+
+| Prefixo     | Uso recomendado |
+|-------------|----------------|
+| `features_` | Para novas funcionalidades, implementações e melhorias. |
+| `bugfix_`   | Para correção de erros, falhas ou ajustes pontuais. |
+
+### 🔹 Convenções adicionais:
+
+- Utilize **apenas letras minúsculas** e **underscores (`_`)**, exceto as iniciais que devem ser maiúscula.
+- Após data, usar dois **underscores.
+- Evite acentos, espaços ou caracteres especiais.  
+- A **descrição** deve ser curta e objetiva (até 6 palavras).  
+- **Somente o líder técnico** deve criar novas branches.  
+  - Desenvolvedores **não devem criar branches** diretamente.  
+  - O fluxo de trabalho será controlado pelo líder, que informará qual branch utilizar.
+
+---
+
+## 🧾 2. Regras para Commits
+
+Cada **tarefa** atribuída pelo líder técnico deve gerar **pelo menos um commit** contendo:
+
+1. Uma descrição clara e formal do que foi feito.  
+2. Pontuação correta e uso de português formal.  
+3. Foco no **resultado da alteração**, não no processo.
+4. Após o termino da atividade, uma nova branch deve ser criada.
+
+### 🔹 Estrutura recomendada:
+
+[Tipo de alteração] Descrição clara e completa.
+
+### 🔹 Exemplos de mensagens de commit:
+
+[Implementação] Adicionada a tela de autenticação com validação de credenciais.
+
+[Correção] Ajustado o cálculo de imposto para evitar erro de arredondamento.
+
+[Refatoração] Melhorada a estrutura da classe de conexão ao banco de dados.
+
+[Documentação] Atualizado o README com instruções de instalação.
+
+
+### 🔹 Boas práticas adicionais:
+
+- Evite mensagens genéricas como “ajustes”, “update”, “mudanças”, etc.  
+- Use o verbo **no particípio** (“adicionado”, “corrigido”, “implementado”).  
+- Cada commit deve representar uma **unidade lógica de trabalho**.  
+- Antes de commitar, **revise e teste o código**.  
+
+---
+
+## 🔄 3. Exemplo completo de fluxo
+
+1. O líder cria a branch: feature_MCCD_05_11_2025__cadastro_de_usuarios
+2. O desenvolvedor trabalha na task atribuída.
+3. Após finalizar, cria o commit:  
+[Implementação] Adicionada funcionalidade de cadastro de usuários com validação de email.
+4. O commit é enviado para revisão.
+
+---
+
+## 🧩 4. Resumo rápido
+
+| Item | Regra                         |
+|------|-------------------------------|
+| Prefixos de branch | `features_`, `bugfix_`        |
+| Formato da branch | `tipo_iniciais_dia_mes_ano__descricao` |
+| Idioma e tom | Português formal              |
+| Pontuação | Obrigatória                   |
+| Um commit por tarefa | ✅                             |
+| Quem cria branch | Apenas o líder técnico        |
+---
+# EIA1 FERRAMENTAS 
 
 ## Contém as ferramentas da A1 em uma plataforma Web 
 
@@ -99,7 +194,7 @@ Instalar Microsoft C++ Build Tools:
 
 Clonar diretório do projeto.
 * Criar uma pasta com o nome de "A1Fer" no seu Disco Local, e dentro dessa pasta criar outra pasta com o nome de "htdocs" que é o onde você ira clonar seu projeto.
-* Para clonar execute o seguinte comando no Git Bash dentro do local citado acima: `git clone https://git.a1.ind.br/sea/a1pro.git`
+* Para clonar execute o seguinte comando no Git Bash dentro do local citado acima: `git clone https://git.a1.ind.br/a1pro/eia1ferramentas.git`
 
 * Criar uma venv python executando o comando no diretório C:\A1Fer\:
 ```

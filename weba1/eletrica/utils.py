@@ -44,12 +44,14 @@ from calc_cabos.defines import DMPAPER_A4
 from engenharia.convertdocs import path_format, settings_pdf
 import re
 from calc_cabos.models import *
-from .plano_de_corte import find_code_a1mat_registered, return_veia_in_cabo
+from .plano_de_corte import find_code_a1mat_registered, return_veia_in_cabo, get_colors_cables_a1mat
 from materials.models import TbMaterial
 import calc_cabos.models as md_calccabos
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
 from math import ceil
 from .utils_general import search_route_cabo, search_id_area_os
+from .plano_de_corte import func_adjust_object_tag
+from .bornes_config import aux_generate_dict_regua_borne, aux_choice_regua_borne
 def return_list(tb, info=None):
     """
     Função que retorna as listas para completar os comboboxes com inputs no front-end.
@@ -3811,7 +3813,7 @@ def get_file_status_geracao(os_p: TbOsProjeto, area: TbArea):
     :param area: obj() -> TbArea
     :return: str() path do arquivo
     """
-    file_path = r'C:\A1Fer\htdocs\a1pro\templates\eletrica\geracao_cabos_template.xlsx'
+    file_path = r'C:\A1Fer\htdocs\a1ferramentas\templates\eletrica\geracao_cabos_template.xlsx'
     obj_sgcf = TbStatusGeracaoCaboFile.objects.filter(tb_sgcf_id_os_p=os_p, tb_sgcf_id_area=area)
     if obj_sgcf.exists():
         obj_sgcf = obj_sgcf.first()
@@ -5333,13 +5335,11 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
     -------
     dicionario organizado com os dados para exportação
     """
-    TagsInArea = [ObjEqpSubArea.tb_eq_sub_area_tag for ObjEqpSubArea in
-                  TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area=ObjArea)]
-    queryset_ligs = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs,
-                                             tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea)
+    TagsInArea = [ObjEqpSubArea.tb_eq_sub_area_tag for ObjEqpSubArea in TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area=ObjArea)]
+    queryset_ligs = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs, tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea)
     rev_lista_cabos = select_last_rev_lista_cabos(ObjOs, ObjArea)
-
     all_alis_in_area = {ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_id_tc.tb_tc_f_nome: {} for ObjLig in queryset_ligs}
+
     for ObjLig in queryset_ligs:
         tipo_cabo_func = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_id_tc.tb_tc_f_nome
         all_alis_in_area[tipo_cabo_func][ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag] = []
@@ -5354,16 +5354,24 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
         search_cabos = TbListaCabos.objects.filter(tb_lista_cabos_id_lig=ObjLig, tb_lista_cabos_id_lig__tb_lig_gera_cabos=True)
         desc_func = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_desc if ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_desc else '-'
         obs_eqp = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_obs if ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_obs else '-'
-        borne_orig = ObjLig
-        regua_orig = ObjLig
-        borne_dest = ObjLig
-        regua_dest = ObjLig
+
+        #borne_orig = ObjLig
+        #regua_orig = ObjLig
+        #borne_dest = ObjLig
+        #regua_dest = ObjLig
+
+
+        dict_regua_borne = aux_generate_dict_regua_borne(ObjLig, search_cabos)
+
+
+        all_bornes = {'cod_orig': '', 'cod_dest': ''}
 
         notas = desc_func if ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo != 'ALIMENTACAO' else obs_eqp
         if search_cabos:
             ObjLc = search_cabos[first_element_queryset]
 
             for ObjLcTags in TbListaCabosTags.objects.filter(tb_lc_tags_id_lc=ObjLc):
+
                 tag_cabo = replace_all_special_caracteres_for_underscor(ObjLcTags.tb_lc_tags_tag_cabo)
                 obj_rotas = TbRota.objects.filter(tb_rota_id_lig=ObjLig, tb_rota_circuito=tag_cabo)
                 if obj_rotas.exists():
@@ -5395,10 +5403,23 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
                 dict_append[key_notas_export_lc] = notas
                 dict_append[key_rev_export_lc] = rev_lista_cabos
                 dict_append[key_rev_consol_export_lc] = rev_lista_cabos
-                dict_append[key_borne_orig] = '-'
-                dict_append[key_borne_dest] = '-'
+
+                # !!!!
+                try:
+                    info_orig, info_dest = aux_choice_regua_borne(dict_regua_borne, ObjLcTags)
+
+                    dict_append[key_regua_orig] = info_orig[key_regua_orig]
+                    dict_append[key_regua_dest] = info_dest[key_regua_dest]
+                    dict_append[key_borne_orig] = info_orig['LISTA_BORNES']
+                    dict_append[key_borne_dest] = info_dest['LISTA_BORNES']
+
+                except Exception as e:
+                    print(e)
                 dict_append[key_regua_orig] = '-'
                 dict_append[key_regua_dest] = '-'
+                dict_append[key_borne_orig] = '-'
+                dict_append[key_borne_dest] = '-'
+
                 all_alis_in_area[tipo_cabo_func][ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag].append(dict_append)
         else:
             dict_append = {}

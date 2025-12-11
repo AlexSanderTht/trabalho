@@ -27,14 +27,15 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECRET_KEY = os.environ.get('A1_SECRET_KEY', 'django-insecure-fallback-key-change-in-production')
 ti_email = 'ti@a1.com.br'
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 # flag para ser alterada quando o banco for para a produção
 DEVEL = os.environ.get('A1_HUB_ENV', 'dev')
 EMAIL_DEBUG = os.environ.get('A1_HUB_DEBUG_EMAIL', 'False')
 BLOCK_ROBODOC = True if 'S' in str(os.environ.get('A1_HUB_BLOCK_ROBODOC', 'N')).upper() else False
 ROBODOC_MAX_REQUEST = int(os.environ.get('A1_HUB_ROBODOC_MAX_REQUEST', '100'))
 
-HOST = os.environ.get('A1_HUB_HOST', None) or 'localhost'
+#HOST = os.environ.get('A1_HUB_HOST', None) or 'localhost'
+HOST = 'localhost'
 if DEVEL == 'dev' and HOST == 'localhost':
     HOST = PassDevelA1Hub.host
 
@@ -352,11 +353,15 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # https://docs.djangoproject.com/en/3.0/howto/static-files/
 
 STATIC_URL = '/static/'
-STATIC_ROOT = 'C:/A1Fer/htdocs/static'
+STATIC_ROOT = 'C:/EIA1Project/htdocs/static'
 
-STATICFILES_DIRS = (
-    os.path.join(BASE_DIR, 'static'),
-)
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR, 'static')
+]
+
+#STATICFILES_DIRS = (os.path.join(BASE_DIR, 'staticfiles'),)
+
+
 MEDIA_URL = '/media_/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 CELERY_BROKER_URL = 'redis://localhost:6379/0'
@@ -480,6 +485,10 @@ DATABASE_ROUTERS = ['routers.db_routers.CheckerRouter', ]
 CORS_ORIGIN_ALLOW_ALL = True  # configuração cors para aceitar requisições REST
 CORS_ALLOW_CREDENTIALS = True
 
+# Ensure logs directory exists
+LOGS_DIR = os.path.join(BASE_DIR, 'logs')
+os.makedirs(LOGS_DIR, exist_ok=True)
+
 LOGGING = {
     'version': 1,
     # other dictConfig keys here...
@@ -493,12 +502,12 @@ LOGGING = {
         'file': {
             'level': 'DEBUG',
             'class': 'logging.FileHandler',
-            'filename': r'C:\a1fer\htdocs\a1pro\weba1\logs\debug.log',
+            'filename': os.path.join(LOGS_DIR, 'debug.log'),
         },
         'daphne_file': {
             'level': 'DEBUG',
             'class': 'logging.FileHandler',
-            'filename': r'C:\a1fer\htdocs\a1pro\weba1\logs\daphne.log',  # Specify the path for Daphne logs
+            'filename': os.path.join(LOGS_DIR, 'daphne.log'),  # Specify the path for Daphne logs
         },
     },
     'loggers': {

@@ -2,7 +2,7 @@
 {% block calcbt %}
 {% csrf_token %}
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
-<div class="container" id="content-bt">
+<div class="container" id="content-bt" style="height: 800px;" >
 
     <div class="row mt-2 ml-1">
         <div class="col-lg-3 text-left">
@@ -243,6 +243,7 @@
               onkeydown="return blockDecimalKeys(event)"
               oninput="stripDecimalChars(this)"
               onpaste="stripPaste(event)"
+              onkeyup="VerifyCorrentePartida(document.querySelector('#corrente_calc_partida').value)"
             >
             <div class="invalid-feedback">Preencha corretamente!</div>
         </div>
@@ -434,12 +435,11 @@
 <!--            <label for="procalc-resist-termic">K.m/W</label>-->
 <!--        </div>-->
 
-
+<!-------------------------------- CAMPO DE SEÇÃO MÍNIMA E MÁXIMA ----------------------------------------------------->
     <div class="row mt-1 ml-1">
         <div class="col-lg-3 text-left">
             <label for="procalc-sec-cond" >Seção mínima:</label>
         </div>
-
 <!--        <div class="col-lg-2 pr-0">
             <select class="form-control" id="procalc-sec-cond" onchange="secao_minima()">
                 <option value="0">Automático</option>
@@ -465,7 +465,6 @@
         <div class="col-lg-3 text-left p-0 ml-1">
             <label for="secao_maxima" >Seção máxima:</label>
         </div>
-
 <!--    <div class="col-lg-2 pr-0">
             <select class="form-control" id="secao_maxima" onchange="secao_minima()">
                 <option value="0">Automático</option>
@@ -475,7 +474,6 @@
            </select>
        </div>
 -->
-
         <div class="col-lg-2 pr-0">
             <select class="form-control" id="secao_maxima" onchange="secao_minima()">
                 <option value="0" title="0">Automático</option>
@@ -484,17 +482,11 @@
                 Prencha corretamente!
             </div>
         </div>
-
-
         <div class="col-lg text-left p-0 ml-1">
             <label for="secao_maxima">mm²</label>
         </div>
     </div>
-
-
-
-
-
+<!--------------------------------------------------------------------------------------------------------------------->
 
 
 

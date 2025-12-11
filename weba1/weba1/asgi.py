@@ -9,17 +9,19 @@ https://docs.djangoproject.com/en/3.0/howto/deployment/asgi/
 
 import os
 
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'weba1.settings')
+
 from django.core.asgi import get_asgi_application
-from channels.routing import ProtocolTypeRouter
 from channels.routing import ProtocolTypeRouter, URLRouter
 from channels.auth import AuthMiddlewareStack
 from channels.security.websocket import AllowedHostsOriginValidator
 
 django_asgi_app = get_asgi_application()
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'weba1.settings')
-
 from weba1.routing import websocket_urlpatterns
+
+# Note: Static files are served via urlpatterns in urls.py
+# This is more reliable than ASGIStaticFilesHandler when DEBUG=False
 
 application = ProtocolTypeRouter(
     {

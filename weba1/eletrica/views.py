@@ -58,6 +58,7 @@ from celery_progress.backend import ProgressRecorder
 
 from a1hub.utils import (create_path, zip_path)
 from geral.utils import revisar_excel, verificar_valores, verificar_valores, format_dim, reformat_dim, f_float_string
+from .bornes_config import return_html_bornes_config, render_bornes_config_info_dropdown, view_search_info_bornes, view_update_regua_bornes_in_db
 
 
 def fstring(text):
@@ -807,7 +808,9 @@ class PrintDatasOsIndex(View):
 
     def get(self, request):
         num_os = request.GET.get('num_os')  # numero da OS que veio do front end
-        search_os = TbOsProjeto.objects.filter(tb_os_p_num=num_os)  # pesquisa o numero da os no banco
+        search_os = TbOsProjeto.objects.filter(tb_os_p_num=num_os)
+        
+          # pesquisa o numero da os no banco
         if not search_os:  # se não encontrar da erro
             print("Nada foi encontrado")
             return JsonResponse({'erro': 'Não encontramos nenhuma OS com esse numero'})
@@ -823,6 +826,7 @@ class PrintDatasOsIndex(View):
             }
 
             return JsonResponse(datas)
+
 
 
 class DownloadTemplateCargas(View):
@@ -5827,6 +5831,7 @@ def get_os_area(request):
     area_numb = request.COOKIES['Area']
     return JsonResponse({'os': f'{os_numb}', 'area': f'{area_numb}'})
 
+
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 class GeraCadernoDiagInter(View):
@@ -6454,19 +6459,97 @@ class FiltroPlano(View):
         return render(request, template_name)
 
 
+class PrintDadosArea(View):
+    """
+    Classe que exibe os dados na tela inicial de acordo com o numero da OS
+    """
+
+    def get(self, request):
+        num_area = request.GET.get('num_area') 
+        num_os = request.GET.get('num_os') # numero da OS que veio do front end
+        search_os = TbOsProjeto.objects.filter(tb_os_p_num=num_os)
+        
+          # pesquisa o numero da os no banco
+        if not search_os:  # se não encontrar da erro
+            print("Nada foi encontrado")
+            return JsonResponse({'erro': 'Não encontramos nenhuma OS com esse numero'})
+        else:  # se encontrar manda pro front end
+            obj = search_os[0]
+            desc_area = TbArea.objects.filter(tb_area_id_os_p=obj.tb_os_p_id, tb_area_nome=num_area).first().tb_area_desc  ## EXEMPLO IMPORTANTE OLHAR DEPOIS
+            datas = {
+         
+                'desc_area': desc_area,
+            }
+
+            return JsonResponse(datas)
+
+
+
+class LiderOsConfig(View):
+
+    @verify_user(tool='A1Pro')
+    def get(self, request):
+  
+        template_name =  'eletrica/lider-os-config.html'
+        
+        return render(request, template_name)
+    
+
+
+class ListaMateriais(View):
+    
+    @verify_user(tool='A1Pro')
+    def get(self, request):
+  
+        template_name =  'eletrica/ListaMateriasDiv.html'
+        
+        return render(request, template_name)
+
+
+
+class ListMate(View):
+    
+    @verify_user(tool='A1Pro')
+    def get(self, request):
+  
+        template_name =  'eletrica/list-materiais.html'
+        
+        return render(request, template_name)
+
+
+
+class RenderListMateriais(View):
+    def get(self,request):
+
+
+        return render(request,template_name)
 
 
 
 
 
+class RenderBornesConfigOs(View):
+
+    @verify_user(tool='A1Pro')
+    def get(self, request):
+        return render(request, return_html_bornes_config(), {'context_functions_os': render_bornes_config_info_dropdown(os_str=request.COOKIES['OS'], global_config=False)})
 
 
+class BornesConfigOs(View):
+
+    def get(self, request):
+        id_fg = request.GET['id_fg']
+        os_str = request.COOKIES['OS']
+        dict_info_f = view_search_info_bornes(os_str, id_fg)
+        return JsonResponse(dict_info_f)
+
+    def post(self, request):
+        data_regua_bornes = loads(request.POST.get('tabela_bornes'))
+        result_msg, result_icon  = view_update_regua_bornes_in_db(data_regua_bornes)
+        return JsonResponse({'result_msg': result_msg, 'result_icon': result_icon})
 
 
+class RenderBornesConfigGlobal(View):
 
-
-
-
-
-
-
+    def get(self, request):
+        ...

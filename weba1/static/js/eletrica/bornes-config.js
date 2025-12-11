@@ -1,0 +1,519 @@
+
+let sistemaLigacao, tipoFuncao, tipoCabo;
+let reguaTerra, reguaNeutro, quantLinhasFase;
+let mapaFormacoes = {};
+
+/*
+ * Requisição back-end. Carrega a tabela de configuração de bornes dado um id de função.
+ *
+ * @param {idFg} Inteiro da chave primaria da função geral. (int)
+ * @returns {div} Quantidade de linhas referente ao sistema da função.
+ */
+function ajaxIdFuncaoGeral(idFg){
+    debugger;
+    $.ajax({
+
+        type: "GET",
+        data: {'id_fg': idFg},
+        dataType: "json",
+        url: "BornesConfigOs/",
+
+        success: function (response){
+
+            debugger;
+            sistemaLigacao   = response["sistema_ligacao"];
+            tipoFuncao       = response["tipo_funcao"];
+            tipoCabo         = response["tipo_cabo"];
+            carregaCamposBornesConfig(sistemaLigacao, tipoFuncao, tipoCabo);
+
+            reguaTerra       = response["terra"];
+            reguaNeutro      = response["neutro"];
+            quantLinhasFase  = response["quant_linhas"];
+            carregaCamposLinhasBornesConfig(quantLinhasFase, reguaTerra, reguaNeutro);
+
+            mapaFormacoes = {
+                unipolar:   response["unipolar"],
+                bipolar:    response["bipolar"],
+                tripolar:   response["tripolar"],
+                tetrapolar: response["tetrapolar"],
+                pentapolar: response["pentapolar"],
+                shield:     response["shield"],
+            };
+
+            const selectFormacao = document.getElementById('funcao-tipo-formacao');
+            if (selectFormacao) {
+                selectFormacao.value = "";
+            }
+            limparVeias();
+
+            // ❌ não chama carregaCamposViasCores aqui
+            // carregaCamposViasCores(LinhasBornes, reguaTerra, reguaNeutro);
+        }
+    });
+}
+
+function ajaxRegistrarReguaBornes(tabelaBornes, idFg){
+
+    debugger;
+
+    // 1) id_fg atual (função selecionada)
+    const selectFuncao = document.getElementById('funcao-nome-os-borne');
+    idFg = idFg || (selectFuncao ? selectFuncao.value : null);
+
+    // 2) Formação selecionada
+    const selectFormacao = document.getElementById('funcao-tipo-formacao');
+    const formacao = selectFormacao ? selectFormacao.value : "";
+
+    if (!formacao) {
+        alert("Selecione uma formação antes de salvar.");
+        return;
+    }
+
+    // 3) Código do material de acordo com a formação
+    let codigoMaterial = null;
+    const dadosFormacao = mapaFormacoes[formacao];
+    if (dadosFormacao && Object.keys(dadosFormacao).length > 0) {
+        const codigos = Object.keys(dadosFormacao);
+        codigoMaterial = codigos[0];   // hoje só um por formação
+    }
+
+    // 4) RÉGUA FASE (regua + bornes "ativos")
+    const reguaFaseOrigInput = document.getElementById('regua_fase_orig');
+    const reguaFaseDestInput = document.getElementById('regua_fase_dest');
+
+    const bornesFase = [];
+    for (let i = 0; i < quantLinhasFase; i++) {
+        const borneOrigEl = document.getElementById(`borne_orig_${i}`);
+        const veiaOrigEl  = document.getElementById(`veia_orig_${i}`);
+        const borneDestEl = document.getElementById(`borne_dest_${i}`);
+        const veiaDestEl  = document.getElementById(`veia_dest_${i}`);
+
+        // se a linha foi "desativada" (readOnly), não manda pro backend
+        if (borneOrigEl && borneOrigEl.readOnly && borneDestEl && borneDestEl.readOnly) {
+            continue;
+        }
+
+        bornesFase.push({
+            index: i,
+            borne_orig: borneOrigEl ? borneOrigEl.value : "",
+            veia_orig:  veiaOrigEl  ? veiaOrigEl.value  : "",
+            borne_dest: borneDestEl ? borneDestEl.value : "",
+            veia_dest:  veiaDestEl  ? veiaDestEl.value  : ""
+        });
+    }
+
+    const regua_fase = {
+        regua_orig: reguaFaseOrigInput ? reguaFaseOrigInput.value : "",
+        regua_dest: reguaFaseDestInput ? reguaFaseDestInput.value : "",
+        bornes: bornesFase
+    };
+
+    // 5) RÉGUA TERRA (só se estiver ativa)
+    let regua_terra;  // vamos adicionar só se for usada de fato
+    const reguaTerraOrigEl = document.getElementById('regua_terra_orig');
+    const reguaTerraDestEl = document.getElementById('regua_terra_dest');
+
+    // Consideramos "ativa" se existe e NÃO está readOnly
+    const terraAtiva = reguaTerra && reguaTerraOrigEl && !reguaTerraOrigEl.readOnly;
+
+    if (terraAtiva) {
+        const borneTerraOrigEl = document.getElementById('borne_terra_orig');
+        const veiaTerraOrigEl  = document.getElementById('veia_terra_orig');
+        const borneTerraDestEl = document.getElementById('borne_terra_dest');
+        const veiaTerraDestEl  = document.getElementById('veia_terra_dest');
+
+        regua_terra = {
+            regua_orig: reguaTerraOrigEl ? reguaTerraOrigEl.value : "",
+            regua_dest: reguaTerraDestEl ? reguaTerraDestEl.value : "",
+            bornes: [
+                {
+                    borne_orig: borneTerraOrigEl ? borneTerraOrigEl.value : "",
+                    veia_orig:  veiaTerraOrigEl  ? veiaTerraOrigEl.value  : "",
+                    borne_dest: borneTerraDestEl ? borneTerraDestEl.value : "",
+                    veia_dest:  veiaTerraDestEl  ? veiaTerraDestEl.value  : ""
+                }
+            ]
+        };
+    }
+
+    // 6) RÉGUA NEUTRO (só se estiver ativa)
+    let regua_neutro;
+    const reguaNeutroOrigEl = document.getElementById('regua_neutro_orig');
+    const reguaNeutroDestEl = document.getElementById('regua_neutro_dest');
+
+    const neutroAtivo = reguaNeutro && reguaNeutroOrigEl && !reguaNeutroOrigEl.readOnly;
+
+    if (neutroAtivo) {
+        const borneNeutroOrigEl = document.getElementById('borne_neutro_orig');
+        const veiaNeutroOrigEl  = document.getElementById('veia_neutro_orig');
+        const borneNeutroDestEl = document.getElementById('borne_neutro_dest');
+        const veiaNeutroDestEl  = document.getElementById('veia_neutro_dest');
+
+        regua_neutro = {
+            regua_orig: reguaNeutroOrigEl ? reguaNeutroOrigEl.value : "",
+            regua_dest: reguaNeutroDestEl ? reguaNeutroDestEl.value : "",
+            bornes: [
+                {
+                    borne_orig: borneNeutroOrigEl ? borneNeutroOrigEl.value : "",
+                    veia_orig:  veiaNeutroOrigEl  ? veiaNeutroOrigEl.value  : "",
+                    borne_dest: borneNeutroDestEl ? borneNeutroDestEl.value : "",
+                    veia_dest:  veiaNeutroDestEl  ? veiaNeutroDestEl.value  : ""
+                }
+            ]
+        };
+    }
+
+    // 7) Objeto final – só adicionamos chaves de régua que realmente existem / estão ativas
+    tabelaBornes = {
+        id_fg: idFg,
+        formacao: formacao,
+        codigo_material: codigoMaterial,
+        regua_fase: regua_fase
+    };
+
+    if (terraAtiva) {
+        tabelaBornes.regua_terra = regua_terra;
+    }
+
+    if (neutroAtivo) {
+        tabelaBornes.regua_neutro = regua_neutro;
+    }
+
+    // 8) CSRF
+    const csrfInput = document.querySelector('[name=csrfmiddlewaretoken]');
+    const csrfToken = csrfInput ? csrfInput.value : '';
+
+    console.log("Payload bornes:", tabelaBornes);
+
+    $.ajax({
+        type: "POST",
+        url: "BornesConfigOs/",
+        dataType: "json",
+        data: {
+            csrfmiddlewaretoken: csrfToken,
+            id_fg: idFg,
+            tabela_bornes: JSON.stringify(tabelaBornes),
+        },
+        success: function (response){
+
+            debugger;
+            resultMsg = response['result_msg']
+            resultIcon = response['result_icon']
+            swalAlert(false, resultMsg, resultIcon, false)
+        }
+    });
+}
+
+
+
+
+
+
+
+
+
+
+
+function carregaCamposBornesConfig(sisLig, tipFunc, tipCab){
+
+    document.getElementById('sistema-ligacao').value = sisLig;
+    document.getElementById('tipo-funcao').value = tipFunc;
+    document.getElementById('formacao-cabo').value = tipCab;
+
+}
+
+/*
+ *
+ *
+ * @param
+ * @returns
+ */
+function carregaCamposLinhasBornesConfig(quantLinFase, regT, regN) {
+
+    let tbody = document.querySelector("#table-borne tbody");
+    tbody.innerHTML = '';
+
+    for (let i = 0; i < quantLinFase; i++){
+        let newRow = document.createElement("tr");
+        newRow.innerHTML = `
+            <td class="border"><input type="text" class="form-control" id="borne_orig_${i}"></td>
+            <td class="border"><input type="text" class="form-control" readonly id="veia_orig_${i}"></td>
+            <td class="border"><input type="text" class="form-control" id="borne_dest_${i}"></td>
+            <td class="border"><input type="text" class="form-control" readonly id="veia_dest_${i}"></td>
+        `;
+        tbody.appendChild(newRow);
+    }
+
+    /*
+    *
+    *
+    * @param
+    * @returns
+    */
+    function linhaRegua(nome, sufixo){
+        let trRegua = document.createElement("tr");
+        trRegua.classList.add("table-primary");   // pra ficar azul igual ao cabeçalho
+        trRegua.innerHTML = `
+            <td colspan="2" class="text-primary border">
+                RÉGUA ${nome}: <input type="text" class="form-control" id="regua_${sufixo}_orig">
+            </td>
+            <td colspan="2" class="text-primary border">
+                RÉGUA ${nome}: <input type="text" class="form-control" id="regua_${sufixo}_dest">
+            </td>
+        `;
+        tbody.appendChild(trRegua);
+
+        // linha de bornes/veias dessa régua
+        let trDados = document.createElement("tr");
+        trDados.innerHTML = `
+            <td class="text-primary border"><input type="text" class="form-control" id="borne_${sufixo}_orig"></td>
+            <td class="text-primary border"><input type="text" class="form-control" readonly id="veia_${sufixo}_orig"></td>
+            <td class="text-primary border"><input type="text" class="form-control" id="borne_${sufixo}_dest"></td>
+            <td class="text-primary border"><input type="text" class="form-control" readonly id="veia_${sufixo}_dest"></td>
+        `;
+        tbody.appendChild(trDados);
+    }
+
+    if (regT) {
+        linhaRegua('TERRA', 'terra');
+    }
+
+    if (regN) {
+        linhaRegua('NEUTRO', 'neutro');
+    }
+}
+
+
+function limparVeias(){
+
+    if (typeof quantLinhasFase === 'undefined') return;
+
+    // linhas de fase
+    for (let i = 0; i < quantLinhasFase; i++){
+        const vo = document.getElementById(`veia_orig_${i}`);
+        const vd = document.getElementById(`veia_dest_${i}`);
+        const bo = document.getElementById(`borne_orig_${i}`);
+        const bd = document.getElementById(`borne_dest_${i}`);
+
+        if (vo) vo.value = "";
+        if (vd) vd.value = "";
+
+        if (bo) bo.readOnly = false;
+        if (bd) bd.readOnly = false;
+    }
+
+    // terra / neutro – zera cores e desbloqueia campos
+    const veiaTerraOrig   = document.getElementById('veia_terra_orig');
+    const veiaTerraDest   = document.getElementById('veia_terra_dest');
+    const veiaNeutroOrig  = document.getElementById('veia_neutro_orig');
+    const veiaNeutroDest  = document.getElementById('veia_neutro_dest');
+
+    if (veiaTerraOrig)  veiaTerraOrig.value  = "";
+    if (veiaTerraDest)  veiaTerraDest.value  = "";
+    if (veiaNeutroOrig) veiaNeutroOrig.value = "";
+    if (veiaNeutroDest) veiaNeutroDest.value = "";
+
+    const regTerraOrig    = document.getElementById('regua_terra_orig');
+    const regTerraDest    = document.getElementById('regua_terra_dest');
+    const borneTerraOrig  = document.getElementById('borne_terra_orig');
+    const borneTerraDest  = document.getElementById('borne_terra_dest');
+
+    if (regTerraOrig)   regTerraOrig.readOnly   = false;
+    if (regTerraDest)   regTerraDest.readOnly   = false;
+    if (borneTerraOrig) borneTerraOrig.readOnly = false;
+    if (borneTerraDest) borneTerraDest.readOnly = false;
+
+    const regNeutroOrig   = document.getElementById('regua_neutro_orig');
+    const regNeutroDest   = document.getElementById('regua_neutro_dest');
+    const borneNeutroOrig = document.getElementById('borne_neutro_orig');
+    const borneNeutroDest = document.getElementById('borne_neutro_dest');
+
+    if (regNeutroOrig)   regNeutroOrig.readOnly   = false;
+    if (regNeutroDest)   regNeutroDest.readOnly   = false;
+    if (borneNeutroOrig) borneNeutroOrig.readOnly = false;
+    if (borneNeutroDest) borneNeutroDest.readOnly = false;
+}
+
+
+function carregaCamposViasCores(formacao){
+
+    // limpa valores e desbloqueia linhas antes de aplicar a nova formação
+    limparVeias();
+
+    if (!formacao) {
+        return;
+    }
+
+    const dadosFormacao = mapaFormacoes[formacao];
+
+    if (!dadosFormacao || Object.keys(dadosFormacao).length === 0) {
+        return;
+    }
+
+    const codigos = Object.keys(dadosFormacao);
+    const codCabo = codigos[0];
+    const cores   = (dadosFormacao[codCabo] || []).slice(); // cópia
+
+    if (!cores.length) {
+        return;
+    }
+
+    const totalLinhasLogicas =
+        quantLinhasFase +
+        (reguaTerra ? 1 : 0) +
+        (reguaNeutro ? 1 : 0);
+
+    // ----------- CASO UNIPOLAR -----------
+    if (formacao === 'unipolar') {
+        const cor = cores[0];
+
+        // fases
+        for (let i = 0; i < quantLinhasFase; i++){
+            const vo = document.getElementById(`veia_orig_${i}`);
+            const vd = document.getElementById(`veia_dest_${i}`);
+            if (vo) vo.value = cor;
+            if (vd) vd.value = cor;
+        }
+
+        // terra / neutro (se existirem)
+        const veiaTerraOrig  = document.getElementById('veia_terra_orig');
+        const veiaTerraDest  = document.getElementById('veia_terra_dest');
+        const veiaNeutroOrig = document.getElementById('veia_neutro_orig');
+        const veiaNeutroDest = document.getElementById('veia_neutro_dest');
+
+        if (veiaTerraOrig)  veiaTerraOrig.value  = cor;
+        if (veiaTerraDest)  veiaTerraDest.value  = cor;
+        if (veiaNeutroOrig) veiaNeutroOrig.value = cor;
+        if (veiaNeutroDest) veiaNeutroDest.value = cor;
+
+        // todas as linhas são usadas → nenhuma precisa ser bloqueada
+        // (se por acaso tiver mais linhas que condutores num unipolar, você pode
+        //  decidir bloquear manualmente depois, mas pelo seu cenário isso não ocorre)
+
+        const inputFormacaoCabo = document.getElementById('formacao-cabo');
+        if (inputFormacaoCabo) {
+            inputFormacaoCabo.value = `UNIPOLAR - ${codCabo}`;
+        }
+
+        return;
+    }
+
+    // ----------- CASOS MULTIPOLARES -----------
+
+    let idxCor   = 0; // índice na lista de cores
+    let linhasUsadas = 0; // número de "linhas lógicas" que receberam cor
+
+    // 1) linhas de fase
+    for (let i = 0; i < quantLinhasFase && idxCor < cores.length; i++, idxCor++){
+        const cor = cores[idxCor];
+        const vo  = document.getElementById(`veia_orig_${i}`);
+        const vd  = document.getElementById(`veia_dest_${i}`);
+        if (vo) vo.value = cor;
+        if (vd) vd.value = cor;
+        linhasUsadas++;
+    }
+
+    // 2) régua TERRA
+    if (reguaTerra && idxCor < cores.length) {
+        const corTerra = cores[idxCor];
+        const veiaTerraOrig = document.getElementById('veia_terra_orig');
+        const veiaTerraDest = document.getElementById('veia_terra_dest');
+        if (veiaTerraOrig) veiaTerraOrig.value = corTerra;
+        if (veiaTerraDest) veiaTerraDest.value = corTerra;
+        idxCor++;
+        linhasUsadas++;
+    }
+
+    // 3) régua NEUTRO
+    if (reguaNeutro && idxCor < cores.length) {
+        const corNeutro = cores[idxCor];
+        const veiaNeutroOrig = document.getElementById('veia_neutro_orig');
+        const veiaNeutroDest = document.getElementById('veia_neutro_dest');
+        if (veiaNeutroOrig) veiaNeutroOrig.value = corNeutro;
+        if (veiaNeutroDest) veiaNeutroDest.value = corNeutro;
+        idxCor++;
+        linhasUsadas++;
+    }
+
+    // bloqueia todas as linhas que NÃO receberam cor
+    bloquearLinhasNaoUsadas(linhasUsadas, totalLinhasLogicas);
+
+    const inputFormacaoCabo = document.getElementById('formacao-cabo');
+    if (inputFormacaoCabo) {
+        inputFormacaoCabo.value = `${formacao.toUpperCase()} - ${codCabo}`;
+    }
+}
+
+
+
+
+function preencherVeiasReguas(corTerra, corNeutro){
+    // TERRA
+    if (reguaTerra && corTerra) {
+        const veiaTerraOrig = document.getElementById('veia_terra_orig');
+        const veiaTerraDest = document.getElementById('veia_terra_dest');
+        if (veiaTerraOrig) veiaTerraOrig.value = corTerra;
+        if (veiaTerraDest) veiaTerraDest.value = corTerra;
+    }
+
+    // NEUTRO
+    if (reguaNeutro && corNeutro) {
+        const veiaNeutroOrig = document.getElementById('veia_neutro_orig');
+        const veiaNeutroDest = document.getElementById('veia_neutro_dest');
+        if (veiaNeutroOrig) veiaNeutroOrig.value = corNeutro;
+        if (veiaNeutroDest) veiaNeutroDest.value = corNeutro;
+    }
+}
+
+
+function bloquearLinhasNaoUsadas(linhasUsadas, totalLinhasLogicas){
+
+    // índice lógico:
+    // 0 .. quantLinhasFase-1  -> linhas de fase
+    // quantLinhasFase        -> régua TERRA (se existir)
+    // quantLinhasFase + 1    -> régua NEUTRO (se existir)
+
+    for (let idx = linhasUsadas; idx < totalLinhasLogicas; idx++){
+
+        if (idx < quantLinhasFase) {
+            // linha de fase "sobrando"
+            const bo = document.getElementById(`borne_orig_${idx}`);
+            const bd = document.getElementById(`borne_dest_${idx}`);
+            if (bo) bo.readOnly = true;
+            if (bd) bd.readOnly = true;
+            // veias já estão vazias e readonly pelo HTML
+        } else {
+            // linhas de régua
+            let offset = idx - quantLinhasFase;
+
+            if (reguaTerra && offset === 0) {
+                // RÉGUA TERRA
+                const regO = document.getElementById('regua_terra_orig');
+                const regD = document.getElementById('regua_terra_dest');
+                const bo   = document.getElementById('borne_terra_orig');
+                const bd   = document.getElementById('borne_terra_dest');
+
+                if (regO) regO.readOnly = true;
+                if (regD) regD.readOnly = true;
+                if (bo)   bo.readOnly   = true;
+                if (bd)   bd.readOnly   = true;
+
+            } else {
+                // pode ser NEUTRO
+                offset -= (reguaTerra ? 1 : 0);
+                if (reguaNeutro && offset === 0) {
+                    const regO = document.getElementById('regua_neutro_orig');
+                    const regD = document.getElementById('regua_neutro_dest');
+                    const bo   = document.getElementById('borne_neutro_orig');
+                    const bd   = document.getElementById('borne_neutro_dest');
+
+                    if (regO) regO.readOnly = true;
+                    if (regD) regD.readOnly = true;
+                    if (bo)   bo.readOnly   = true;
+                    if (bd)   bd.readOnly   = true;
+                }
+            }
+        }
+    }
+}
+
