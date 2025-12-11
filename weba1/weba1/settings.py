@@ -400,11 +400,6 @@ CELERY_RESULT_EXPIRES = None  # celery.backend_cleanup por padrão limpa as tare
 # CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers.DatabaseScheduler'  # NÃO USAR
 
 CELERY_BEAT_SCHEDULE = {
-
-    'aniversario_rh': {
-        'task': 'geral.aniver',
-        'schedule': crontab(minute=0, hour=6)
-    },
     'atualiza_layouta1_removendo_usuarios_desativados': {
         'task': 'geral.atualiza_layouta1_removendo_usuarios_desativados',
         'schedule': crontab(minute=15, hour=6)
