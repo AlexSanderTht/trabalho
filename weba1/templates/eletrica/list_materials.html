@@ -91,8 +91,9 @@
             <!------------------ Fim do cabeçalho ------------------>
 
             <div class="container mt-3 row justify-content-center position-relative animate__animated animate__pulse d-flex align-items-start">
+              
                 <div class="card_filter_tipicos position-absolute" style="margin-top:130px;margin-left:45px;left: 0;">
-                    <div class="fa-rotate-270">
+                    <div class="fa-rotate-270" style="margin-left: -160px;">
                         <button id="button_drop_file" class="btn butof btn-outline-light rounded-pill rounded-right p-2 font-weight-bold" onclick="ComparaRevTipico(this.id)">
                         <i class="fa-solid fa-folder-open mr-2"></i>Extração</button>
                         <button id="button_compare_rev" class="btn btn-outline-secondary p-2 rounded-pill rounded-left font-weight-bold" onclick="ComparaRevTipico(this.id)">
@@ -101,6 +102,8 @@
                 </div>
 
                 <!--------------------- Início campo filtro projeto e tabela -------------------->
+            <div class="d-flex" style="gap: 20px; align-items: flex-start;">
+
                 <div class="col-sm-12 col-md-10 col-xl-8 bordas py-3 card border shadow">
                     <div class="row mx-1">
                         <div class="col-lg-6 animate__animated" id="checkbox_config">
@@ -205,6 +208,31 @@
 
                     </div><!------------------ Fim Dropzone ------------------>
                 </div>
+
+                  <div class="os-glass" style="width:300px; height:320px; ">
+                       <style>
+                .os-glass{
+                    width: 400px;
+                    padding: 18px;
+                    border-radius: 22px;
+                    background: rgba(255,255,255,.32);
+                    backdrop-filter: blur(16px) saturate(140%);
+                    -webkit-backdrop-filter: blur(16px) saturate(140%);
+                    border: 1px solid rgba(255,255,255,.45);
+                    box-shadow: 0 10px 30px rgba(0,0,0,.12);
+                    color:#0f172a;
+                    position: relative;
+                    z-index: 2100;
+                }
+                .os-title{font-size:26px;font-weight:800;margin:0 0 12px;}
+                .kv{display:grid;grid-template-columns:110px 1fr;column-gap:12px;row-gap:6px;font-size:14px;}
+                .kv .k{color:#475569;}
+                .kv .v{font-weight:600;color:#111827;}
+                .os-divider{border:0;border-top:1px solid rgba(255,255,255,.6);margin:14px 0;}
+                .os-actions{display:flex;justify-content:space-between;align-items:center;margin-top:12px;}
+            </style>
+                  </div>
+            </div>
             </div>
 
             <!------------------ Início Modal Mensagem Submit ------------------>
