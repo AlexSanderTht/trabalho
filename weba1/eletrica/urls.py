@@ -326,9 +326,12 @@ urlpatterns = [
     path('a1pro/print_area_index/', PrintDadosArea.as_view(), name='print_area_index'),
     path('a1pro/lider-os-config.html/', LiderOsConfig.as_view(), name="LiderOsConfig"),
     path('a1pro/ListaMateriasDiv.html/', ListaMateriais.as_view(), name='ListaMateriais'),
-    path('a1pro/list-materiais.html/', ListMate.as_view(), name='ListMate'),
+    path('a1pro/list-materiais/', ListMate.as_view(), name='ListMate'),
 
     path('a1pro/RenderBornesConfigOs/', RenderBornesConfigOs.as_view(), name='RenderBornesConfigOs'),
     path('a1pro/RenderBornesConfigOs/BornesConfigOs/', BornesConfigOs.as_view(), name='BornesConfigOs'),
+
+    path('a1pro/RenderListMaterials/',RenderListMateriais.as_view(), name='RenderListMateriais'),
+    path('a1pro/RenderListMaterials/ListMaterials/',ListMaterials.as_view(), name='ListMaterials'),
 ]
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_URL)

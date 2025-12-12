@@ -2347,7 +2347,6 @@ class DistanciasInLig(View):
             dict_return['dist_manual_checked'] = dist_manual_checked
         return JsonResponse({'datas_dist_lig': dict_return})
 
-
 class TrataDocumento(View):
 
     def post(self, request):
@@ -2371,18 +2370,8 @@ class TrataDocumento(View):
             task = rev_tipicos(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']), debug=True)
             save_task_user_id(task)
         else:
-            
-            # Abrir o arquivo e manter o descritor aberto, mantendo também o caminho em file_xlsx
             file_xlsx = upload(request.FILES.getlist('filesXLSX'))
-
-            if file_xlsx == None:
-                file_xlsx = dir_template_tipicos
-                file_xlsx_handle = open(dir_template_tipicos, 'rb')
-                name_file = os.path.basename(file_xlsx)
-            else:
-                file_xlsx = upload(request.FILES.getlist('filesXLSX'))
-                name_file = request.POST.get('Name_file_xlsx')
-
+            name_file = request.POST.get('Name_file_xlsx')
             dir_dwg = upload(request.FILES.getlist('filesDWG'))
             checkbox = json.loads(request.POST.get('Dict_check'))
             list_id = json.loads(request.POST.get('listID'))
@@ -2407,6 +2396,7 @@ class TrataDocumento(View):
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 
+
     def get(self, request, id_task):
         task_id = id_task
         ObjTaks = TaskResult.objects.get(task_id=task_id)
@@ -2418,6 +2408,7 @@ class TrataDocumento(View):
                 return response
         else:
             return JsonResponse({'result': 'Houve um problema ao baixar o ZIP!'})
+
 
 
 class ListaMateriaisPeloRevit(View):
@@ -2434,6 +2425,7 @@ class ListaMateriaisPeloRevit(View):
         task = processa_dados_revit.delay(file_revit, file_template, dir_dwg, file_capa, dados_cabecalho)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
+
 
 
 class CabecalhoListaRevit(View):
@@ -4275,8 +4267,8 @@ class GeraTipicosDocSupBand(View):
         file_capa = upload(request.FILES.get('FileCapa'))
         file_logo = upload(request.FILES.get('FileLogo'))
         id_doc = request.POST.get('id_num_doc')
-        task = lista_tipicos.delay(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo)
-        # task = lista_tipicos(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo, debug=True)
+        #task = lista_tipicos.delay(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo)
+        task = lista_tipicos(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -6528,15 +6520,6 @@ class ListMate(View):
 
 
 
-class RenderListMateriais(View):
-    def get(self,request):
-
-
-        return render(request,template_name)
-
-
-
-
 
 class RenderBornesConfigOs(View):
 
@@ -6563,3 +6546,51 @@ class RenderBornesConfigGlobal(View):
 
     def get(self, request):
         ...
+
+
+class RenderListMateriais(View):
+    def get(self,request):
+
+        return render(request, 'eletrica/list-materiais.html')
+
+
+class ListMaterials(View):
+
+    
+    def post(self, request):
+
+      # Abrir o arquivo e manter o descritor aberto, mantendo também o caminho em file_xlsx
+        file_xlsx = upload(request.FILES.getlist('filesXLSX'))
+
+        if file_xlsx == None:
+            file_xlsx = dir_template_tipicos
+            file_xlsx_handle = open(dir_template_tipicos, 'rb')
+            name_file = os.path.basename(file_xlsx)
+        else:
+            file_xlsx = upload(request.FILES.getlist('filesXLSX'))
+            name_file = request.POST.get('Name_file_xlsx')
+
+        dir_dwg = upload(request.FILES.getlist('filesDWG'))
+        checkbox = json.loads(request.POST.get('Dict_check'))
+        list_id = json.loads(request.POST.get('listID'))
+        list_file_dwg = []
+        path_win = pathlib.Path(dir_dwg)
+
+        # Verifica se file_xlsx contém ".xlsx" no nome
+        if ".xlsx" not in file_xlsx:
+            file_xlsx += f'\\{name_file}'
+
+        if '.dwg' not in dir_dwg:
+            for file in path_win.iterdir():
+                if os.path.basename(file) in list_id:
+                    if file.is_file():
+                        list_file_dwg.append(str(file))
+        else:
+            list_file_dwg.append(dir_dwg)
+        # percorre arquivo para encontrar lista de materiais
+        task = percorre_dwg.delay(list_file_dwg, file_xlsx, checkbox['num_cliente'], checkbox['cod_fornecedor'], debug=False)
+        # task = percorre_dwg(list_file_dwg, file_xlsx, False, False, debug=True)
+        save_task_user_id(task)
+        request.session['task_id'] = task.task_id
+        return JsonResponse({'task_id': task.task_id})
+

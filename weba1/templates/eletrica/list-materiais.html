@@ -233,6 +233,12 @@
                     </div>
                 </div>
             </div><!------------------ Fim Modal Mensagem Submit ------------------>
+
+        <div class="col-sm-12 col-md-10 col-xl-8 bordas py-3 card border shadow">
+
+            {% include "eletrica/GeraListaRevit.html"%}
+        </div>
+        
         </div>
 </div>
 
@@ -413,7 +419,7 @@
         document.getElementById('titulo').classList.add('text-success')
         $('#modal_submit').modal('show')
         $.ajax({
-            url: "/app/eletrica/gerar_tipicos/trata_documento/", // Caminho do Ajax
+            url: '/app/eletrica/a1pro/RenderListMaterials/ListMaterials/',
             type: "POST", // http method
             headers:{'X-CSRFToken':csrf[0].value},
             dataType: "json",
