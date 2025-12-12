@@ -2935,7 +2935,7 @@ class ConvertTemplates(View):
 class GerarTipicosDoc(View):
     @verify_user(tool='A1Pro')
     def get(self, request):
-        # print('haha')
+
         # eletrica.add_a1_pro.initialize_autocad()
         nums_rev = [i for i in range(0, 9 + 1)]
         tipos_doc = [ObjTipoDoc.tb_td_dt_nome for ObjTipoDoc in TbTipoDocDetalhesTipicos.objects.all()]
@@ -4448,8 +4448,8 @@ class GeraTipicosDocSupBand(View):
         file_capa = upload(request.FILES.get('FileCapa'))
         file_logo = upload(request.FILES.get('FileLogo'))
         id_doc = request.POST.get('id_num_doc')
-        task = lista_tipicos.delay(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo)
-        # task = lista_tipicos(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo, debug=True)
+        #task = lista_tipicos.delay(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo)
+        task = lista_tipicos(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -6696,6 +6696,67 @@ class FiltroPlano(View):
         return render(request, template_name)
 
 
+
+class PrintDadosArea(View):
+    """
+    Classe que exibe os dados na tela inicial de acordo com o numero da OS
+    """
+
+    def get(self, request):
+        num_area = request.GET.get('num_area') 
+        num_os = request.GET.get('num_os') # numero da OS que veio do front end
+        search_os = TbOsProjeto.objects.filter(tb_os_p_num=num_os)
+        
+          # pesquisa o numero da os no banco
+        if not search_os:  # se não encontrar da erro
+            print("Nada foi encontrado")
+            return JsonResponse({'erro': 'Não encontramos nenhuma OS com esse numero'})
+        else:  # se encontrar manda pro front end
+            obj = search_os[0]
+            desc_area = TbArea.objects.filter(tb_area_id_os_p=obj.tb_os_p_id, tb_area_nome=num_area).first().tb_area_desc  ## EXEMPLO IMPORTANTE OLHAR DEPOIS
+            datas = {
+         
+                'desc_area': desc_area,
+            }
+
+            return JsonResponse(datas)
+
+
+
+class LiderOsConfig(View):
+
+    @verify_user(tool='A1Pro')
+    def get(self, request):
+  
+        template_name =  'eletrica/lider-os-config.html'
+        
+        return render(request, template_name)
+    
+
+
+class ListaMateriais(View):
+    
+    @verify_user(tool='A1Pro')
+    def get(self, request):
+  
+        template_name =  'eletrica/ListaMateriasDiv.html'
+        
+        return render(request, template_name)
+
+
+
+class ListMate(View):
+    
+    @verify_user(tool='A1Pro')
+    def get(self, request):
+  
+        template_name =  'eletrica/list-materiais.html'
+        
+        return render(request, template_name)
+
+
+
+
 class RenderBornesConfigOs(View):
 
     @verify_user(tool='A1Pro')
@@ -6725,14 +6786,49 @@ class RenderBornesConfigGlobal(View):
         ...
 
 
+class RenderListMateriais(View):
+    def get(self,request):
+
+        return render(request, 'eletrica/list-materiais.html')
 
 
+class ListMaterials(View):
 
+    
+    def post(self, request):
 
+      # Abrir o arquivo e manter o descritor aberto, mantendo também o caminho em file_xlsx
+        file_xlsx = upload(request.FILES.getlist('filesXLSX'))
 
+        if file_xlsx == None:
+            file_xlsx = dir_template_tipicos
+            file_xlsx_handle = open(dir_template_tipicos, 'rb')
+            name_file = os.path.basename(file_xlsx)
+        else:
+            file_xlsx = upload(request.FILES.getlist('filesXLSX'))
+            name_file = request.POST.get('Name_file_xlsx')
 
+        dir_dwg = upload(request.FILES.getlist('filesDWG'))
+        checkbox = json.loads(request.POST.get('Dict_check'))
+        list_id = json.loads(request.POST.get('listID'))
+        list_file_dwg = []
+        path_win = pathlib.Path(dir_dwg)
 
+        # Verifica se file_xlsx contém ".xlsx" no nome
+        if ".xlsx" not in file_xlsx:
+            file_xlsx += f'\\{name_file}'
 
-
-
+        if '.dwg' not in dir_dwg:
+            for file in path_win.iterdir():
+                if os.path.basename(file) in list_id:
+                    if file.is_file():
+                        list_file_dwg.append(str(file))
+        else:
+            list_file_dwg.append(dir_dwg)
+        # percorre arquivo para encontrar lista de materiais
+        task = percorre_dwg.delay(list_file_dwg, file_xlsx, checkbox['num_cliente'], checkbox['cod_fornecedor'], debug=False)
+        # task = percorre_dwg(list_file_dwg, file_xlsx, False, False, debug=True)
+        save_task_user_id(task)
+        request.session['task_id'] = task.task_id
+        return JsonResponse({'task_id': task.task_id})
 

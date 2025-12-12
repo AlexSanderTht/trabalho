@@ -153,44 +153,27 @@
                         {% csrf_token %}
                         <div class="form-row mt-4" id="form_dropzone">
                             <!------------------ Inicio Dropzone DWG ------------------>
-                            <div class="col card_dropzone_blue py-5 ml-0 px-0 animate__animated animate__fadeIn" id="drop-area-dwg" style="max-width:50%;">
-                                <div class="text-center w-100" id="dwg">
-                                    <!------------------ Inicio Message ------------------>
-                                    <span class="font-italic text-primary">Arraste e solte o arquivo (*.dwg) ou</span><br>
-                                    <span class="font-italic text-primary">click em import para fazer o upload.</span><br>
-                                    <!------------------ Fim Message ------------------>
-                                    <label class="mt-2 btn btn-primary rounded-pill text-white">
-                                        <input multiple="multiple" accept=".dwg" class="hidden" type="file" id="arquivo_dwg" onchange="DropArquivo('arquivo_dwg','drop-area-dwg','dwg',null, null)"/>
-                                        <i class="fa-solid fa-upload"></i> Import DWG
-                                    </label>
-                                </div>
-                            </div><!------------------ Fim Dropzone DWG ------------------>
-                            <div class="col-1"></div>
+                   <!------------------ Fim Dropzone DWG ------------------>
                             <!------------------ Inicio Dropzone XLSX template ------------------>
-                            <div class="col card_dropzone py-5 mr-0 animate__animated animate__fadeIn" id="drop-area-xlsx" style="max-width:50%">
-                                <div class="text-center w-100" id="xlsx">
-                                    <!------------------ Inicio Message ------------------>
-                                    <span class="font-italic text-success">Arraste e solte o template (*.xlsx) ou</span><br>
-                                    <span class="font-italic text-success">click em import para fazer o upload.</span><br>
-                                    <!------------------ Fim Message ------------------>
-                                    <label class="mt-2 btn btn-success rounded-pill text-white">
-                                        <input multiple="multiple" accept=".xlsx" class="hidden" type="file" id="arquivo_xlsx" onchange="DropArquivo('arquivo_xlsx','drop-area-xlsx','xlsx',null,null)"/>
-                                        <i class="fa-solid fa-upload"></i> Import xlsx
-                                    </label>
-                                </div>
-                            </div><!------------------ Fim Dropzone XLSX template ------------------>
+                    <!------------------ Fim Dropzone XLSX template ------------------>
 
-                             <div class="col card_dropzone py-5 mr-0 animate__animated animate__fadeIn" id="drop-area-multi" style="max-width:50%">
-                                <div class="text-center w-100" id="xlsx">
-                                    <!------------------ Inicio Message ------------------>
+                            <div class="col card_dropzone py-5 mr-0 animate__animated animate__fadeIn" id="drop-area-multi" style="max-width:100%;">
+                                <div class="text-center w-100" id="multi">
+                                    <!-- Mensagem -->
                                     <span class="font-italic text-success">Arraste e solte o arquivo ou</span><br>
-                                    <span class="font-italic text-success">click em import para fazer o upload.</span><br>
-                                    <!------------------ Fim Message ------------------>
-                                    <label class="mt-2 btn btn-success rounded-pill text-white">
-                                        <input multiple accept=".xlsx" class="hidden" type="file" id="arquivo_xlsx_multi" onchange="DropArquivo('arquivo_xlsx_multi','drop-area-multi','xlsx',null,null)"/>
-                                        <input multiple accept=".dwg" class="hidden" type="file" id="arquivo_dwg_multi" onchange="DropArquivo('arquivo_dwg_multi','drop-area-multi','dwg',null,null)"/>
-                                        <i class="fa-solid fa-upload"></i> Import 
-                                    </label>
+                                    <span class="font-italic text-success">clique em importar para fazer o upload.</span><br>
+
+                                    <div class="mt-2 d-flex justify-content-center">
+                                        <label class="btn btn-success rounded-pill text-white mr-2">
+                                            <input multiple accept=".xlsx" class="hidden" type="file" id="arquivo_xlsx_multi" onchange="DropArquivo('arquivo_xlsx_multi','drop-area-multi','xlsx',null,null)"/>
+                                            <i class="fa-solid fa-file-excel"></i> Import XLSX
+                                        </label>
+
+                                        <label class="btn btn-primary rounded-pill text-white">
+                                            <input multiple accept=".dwg" class="hidden" type="file" id="arquivo_dwg_multi" onchange="DropArquivo('arquivo_dwg_multi','drop-area-multi','dwg',null,null)"/>
+                                            <i class="fa-solid fa-file"></i> Import DWG
+                                        </label>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -250,6 +233,12 @@
                     </div>
                 </div>
             </div><!------------------ Fim Modal Mensagem Submit ------------------>
+
+        <div class="col-sm-12 col-md-10 col-xl-8 bordas py-3 card border shadow">
+
+            {% include "eletrica/GeraListaRevit.html"%}
+        </div>
+        
         </div>
 </div>
 
@@ -399,7 +388,7 @@
         let dict_check = {'num_cliente': num_cliente, 'cod_fornecedor': cod_fornece};
 
         // valida presença de pelo menos 1 DWG e 1 XLSX
-        if (filenamesDWG.length > 0 && filenamesXLSX.length > 0) {
+        if (filenamesDWG.length > 0 || filenamesXLSX.length > 0) {
             // usa o primeiro xlsx encontrado como Name_file_xlsx 
             formFile.append('Dict_check', JSON.stringify(dict_check));
             formFile.append('Name_file_xlsx', filenamesXLSX[0]);
@@ -430,7 +419,7 @@
         document.getElementById('titulo').classList.add('text-success')
         $('#modal_submit').modal('show')
         $.ajax({
-            url: "/app/eletrica/gerar_tipicos/trata_documento/", // Caminho do Ajax
+            url: '/app/eletrica/a1pro/RenderListMaterials/ListMaterials/',
             type: "POST", // http method
             headers:{'X-CSRFToken':csrf[0].value},
             dataType: "json",
@@ -564,17 +553,7 @@
                         }
                     }
                 }
-            } else {
-                swal({
-                    text: 'Extensão do arquivo ('+ name_file +') diferente do padrão estabelecido!',
-                    icon: "error",
-                    button: 'Fechar'
-                })
-                $('div.swal-modal').addClass('bordas')
-                $('button.swal-button').addClass('btn btn-primary px-5 rounded-pill')
-                $('div.swal-text').addClass('text-center')
-                $('div.swal-footer').addClass('d-flex justify-content-center')
-            }
+            } 
         }
     }
 
@@ -686,6 +665,29 @@
           // A função abaixo altera o conteudo do campo dropdown
           DropArquivo('arquivo_dwg','drop-area-dwg','dwg',file_dwg, null)
         })
+
+                // Multi dropzone: suporta tanto XLSX quanto DWG (arrastar/soltar)
+                $('#drop-area-multi').on('dragover', function(event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    $(this).addClass('upload-hover');
+                })
+
+                $('#drop-area-multi').on('dragleave', function(event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    $(this).removeClass('upload-hover');
+                })
+
+                $('#drop-area-multi').on('drop', function(event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    $(this).removeClass('upload-hover');
+                    let dataTransfer = event.originalEvent.dataTransfer;
+                    // Chamamos DropArquivo para cada tipo; a função irá ignorar extensões diferentes
+                    DropArquivo('arquivo_xlsx_multi','drop-area-multi','xlsx',dataTransfer,null)
+                    DropArquivo('arquivo_dwg_multi','drop-area-multi','dwg',dataTransfer,null)
+                })
     });
 </script>
 {% endblock main %}
