@@ -6745,16 +6745,6 @@ class ListaMateriais(View):
 
 
 
-class ListMate(View):
-    
-    @verify_user(tool='A1Pro')
-    def get(self, request):
-  
-        template_name =  'eletrica/list-materiais.html'
-        
-        return render(request, template_name)
-
-
 
 
 class RenderBornesConfigOs(View):
@@ -6789,7 +6779,7 @@ class RenderBornesConfigGlobal(View):
 class RenderListMateriais(View):
     def get(self,request):
 
-        return render(request, 'eletrica/list-materiais.html')
+        return render(request, 'eletrica/list_materials.html')
 
 
 class ListMaterials(View):

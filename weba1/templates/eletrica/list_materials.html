@@ -164,14 +164,9 @@
                                     <span class="font-italic text-success">clique em importar para fazer o upload.</span><br>
 
                                     <div class="mt-2 d-flex justify-content-center">
-                                        <label class="btn btn-success rounded-pill text-white mr-2">
-                                            <input multiple accept=".xlsx" class="hidden" type="file" id="arquivo_xlsx_multi" onchange="DropArquivo('arquivo_xlsx_multi','drop-area-multi','xlsx',null,null)"/>
-                                            <i class="fa-solid fa-file-excel"></i> Import XLSX
-                                        </label>
-
-                                        <label class="btn btn-primary rounded-pill text-white">
-                                            <input multiple accept=".dwg" class="hidden" type="file" id="arquivo_dwg_multi" onchange="DropArquivo('arquivo_dwg_multi','drop-area-multi','dwg',null,null)"/>
-                                            <i class="fa-solid fa-file"></i> Import DWG
+                                        <label class="btn btn-success rounded-pill text-white">
+                                            <input multiple accept=".xlsx,.dwg" class="hidden" type="file" id="arquivo_multi" onchange="DropArquivo('arquivo_multi','drop-area-multi','xlsx',null,null); DropArquivo('arquivo_multi','drop-area-multi','dwg',null,null)"/>
+                                            <i class="fa-solid fa-file-import"></i> Import Arquivos
                                         </label>
                                     </div>
                                 </div>
