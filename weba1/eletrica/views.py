@@ -1,23 +1,11 @@
 # -*- coding: utf-8 -*-
+"""
+Created on Mon Mar  9 16:59:22 2020
 
-# View EIA1Pro
-
-# Render.
-from .list_materials import return_html_list_materials
-from .bornes_config import return_html_bornes_config
-
-
-# Funcionalidades elétrica.
-from .list_materials import *
-from .bornes_config import render_bornes_config_info_dropdown, view_search_info_reguas_bornes, view_update_reguas_bornes_in_db
-
-
-# Funcionalidade API
+@author: luiz.rocha
+"""
 import json
 from tempfile import template
-
-
-
 
 import eletrica.add_a1_pro2
 import numpy as np
@@ -71,45 +59,9 @@ from celery_progress.backend import ProgressRecorder
 
 from a1hub.utils import (create_path, zip_path)
 from geral.utils import revisar_excel, verificar_valores, verificar_valores, format_dim, reformat_dim, f_float_string
+from .bornes_config import return_html_bornes_config, render_bornes_config_info_dropdown, \
+    view_search_info_reguas_bornes, view_update_reguas_bornes_in_db
 
-
-
-from django.db.models import Q
-from .teste_tipicos import lista_tipicos
-import random
-from a1hub.utils import save_task_user_id
-from openpyxl.utils.dataframe import dataframe_to_rows
-from openpyxl.worksheet.datavalidation import DataValidation
-from django.forms.models import model_to_dict
-from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisao_do_plano, \
-    consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte, gerar_plano_cortes, \
-    func_consolida_livres, gerar_plano_de_corte_to_excel, func_create_df_pc, func_context_tela_pc, \
-    func_search_info_for_id_coil, func_filtro_de_cria, saida_filtro, search_id_area_os, func_diff_corte
-from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessorios, gera_caderno_tipicos, \
-    funcao_salva_materiais, cadastrar_tipicos_suportes, funcao_gera_dwg_materiais_planta, busca_comprimento
-from calc_cabos.models import TbCalculos, TbMemorialCalculo
-from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev, \
-    export_rotas_padrao_a1pro, export_rotas_padrao_e3d
-from eletrica.add_classificacao_dte import funcao_exibe_diametros_e_acessorios, funcao_pesquisa_infos_acessorios, \
-    funcao_exibe_cadastrados, funcao_exibe_acessorios, funcao_retorna_diametros_eletroduto, \
-    funcao_exibe_diacabo_carcada_desc, funcao_cria_info_area_motores, funcao_exibe_tag_acess, \
-    funcao_exibe_tipicos_motores, funcao_gerar_indice
-# from eletrica.diagrama_interligacao import function_save_dir_os_dwg, function_catch_dwg_capa_indice_logoa1_logocliente, function_generate_data_din, function_take_cabecalho, function_delete_template_geral_dwg, function_update_template_geral_dwg, function_update_template_dwg, function_delete_template_dwg, function_call_img_dwg, function_delete_sig_dwg, function_update_sinal_dwg, function_delete_equip_dwg, function_update_equip_dwg, function_equipamento_dia_inter, function_update_acess_dwg, function_delete_acessorio_dwg, function_context_tela_dados_din, function_context_tela_inicial_din, converter_lista_de_textos, ordenar_lista_e_mover_vd, funcao_confere_aplicacoes, function_update_cabecalho, function_show_cabecalho
-from .diagrama_interligacao import *
-from eletrica.add_classificacao_dte import funcao_exibe_diametros_e_acessorios, funcao_pesquisa_infos_acessorios, \
-    funcao_exibe_cadastrados, funcao_exibe_acessorios, funcao_retorna_diametros_eletroduto, \
-    funcao_exibe_diacabo_carcada_desc, funcao_cria_info_area_motores, funcao_exibe_tag_acess, \
-    funcao_exibe_tipicos_motores, funcao_gerar_indice, adaptacao_rev_lista_cabos
-from eletrica.integracao_comos import importa_devices_motor, export_to_comos
-from eletrica.integracao_comos import importa_devices_motor, export_to_comos, salva_novas_posicoes
-from .dwg_din import funcao_dwg_diagram_inter
-from .utils_general import convert_str_to_bool
-from .plano_de_corte import get_colors_cables_a1mat
-from .defines_di import *
-from django.core.files.storage import default_storage
-from django.core.files.base import ContentFile
-from comos_a1pro.export_comos import rotina_exportacao_comos
-from .view_func_celery import *
 
 def fstring(text):
     """
@@ -457,6 +409,45 @@ def verificar_lista_compra(self, list_file, query_file):
     zip_file = zip_path(tmp)
     progress_recorder.set_progress(3, 3, 'Concluido')
     return zip_file
+
+
+from django.db.models import Q
+from .teste_tipicos import lista_tipicos
+import random
+from a1hub.utils import save_task_user_id
+from openpyxl.utils.dataframe import dataframe_to_rows
+from openpyxl.worksheet.datavalidation import DataValidation
+from django.forms.models import model_to_dict
+from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisao_do_plano, \
+    consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte, gerar_plano_cortes, \
+    func_consolida_livres, gerar_plano_de_corte_to_excel, func_create_df_pc, func_context_tela_pc, \
+    func_search_info_for_id_coil, func_filtro_de_cria, saida_filtro, search_id_area_os, func_diff_corte
+from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessorios, gera_caderno_tipicos, \
+    funcao_salva_materiais, cadastrar_tipicos_suportes, funcao_gera_dwg_materiais_planta, busca_comprimento
+from calc_cabos.models import TbCalculos, TbMemorialCalculo
+from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev, \
+    export_rotas_padrao_a1pro, export_rotas_padrao_e3d
+from eletrica.add_classificacao_dte import funcao_exibe_diametros_e_acessorios, funcao_pesquisa_infos_acessorios, \
+    funcao_exibe_cadastrados, funcao_exibe_acessorios, funcao_retorna_diametros_eletroduto, \
+    funcao_exibe_diacabo_carcada_desc, funcao_cria_info_area_motores, funcao_exibe_tag_acess, \
+    funcao_exibe_tipicos_motores, funcao_gerar_indice
+# from eletrica.diagrama_interligacao import function_save_dir_os_dwg, function_catch_dwg_capa_indice_logoa1_logocliente, function_generate_data_din, function_take_cabecalho, function_delete_template_geral_dwg, function_update_template_geral_dwg, function_update_template_dwg, function_delete_template_dwg, function_call_img_dwg, function_delete_sig_dwg, function_update_sinal_dwg, function_delete_equip_dwg, function_update_equip_dwg, function_equipamento_dia_inter, function_update_acess_dwg, function_delete_acessorio_dwg, function_context_tela_dados_din, function_context_tela_inicial_din, converter_lista_de_textos, ordenar_lista_e_mover_vd, funcao_confere_aplicacoes, function_update_cabecalho, function_show_cabecalho
+from .diagrama_interligacao import *
+from eletrica.add_classificacao_dte import funcao_exibe_diametros_e_acessorios, funcao_pesquisa_infos_acessorios, \
+    funcao_exibe_cadastrados, funcao_exibe_acessorios, funcao_retorna_diametros_eletroduto, \
+    funcao_exibe_diacabo_carcada_desc, funcao_cria_info_area_motores, funcao_exibe_tag_acess, \
+    funcao_exibe_tipicos_motores, funcao_gerar_indice, adaptacao_rev_lista_cabos
+from eletrica.integracao_comos import importa_devices_motor, export_to_comos
+from eletrica.integracao_comos import importa_devices_motor, export_to_comos, salva_novas_posicoes
+from .dwg_din import funcao_dwg_diagram_inter
+from .utils_general import convert_str_to_bool
+from .plano_de_corte import get_colors_cables_a1mat
+from .defines_di import *
+from django.core.files.storage import default_storage
+from django.core.files.base import ContentFile
+from comos_a1pro.export_comos import rotina_exportacao_comos
+from .view_func_celery import *
+
 
 def a1pro_list_options(requests):
     """
@@ -6754,89 +6745,49 @@ class ListaMateriais(View):
 
 
 
-class ListMate(View):
-    
-    @verify_user(tool='A1Pro')
-    def get(self, request):
-  
-        template_name =  'eletrica/list-materiais.html'
-        
-        return render(request, template_name)
 
-
-
-
-
-
-# ----------------------------------------------------------------------------------------------------------------------
-# Chamadas de renderização de templates HTML.
-
-class RenderBornesConfigGlobal(View):
-
-    @verify_user(tool='A1Pro')
-    def get(self, request):
-        ...
 
 class RenderBornesConfigOs(View):
 
     @verify_user(tool='A1Pro')
     def get(self, request):
-        return render(request, return_html_bornes_config(), {'context_functions_os': render_bornes_config_info_dropdown(os_str=request.COOKIES['OS'], global_config=False)})
+        return render(request, return_html_bornes_config(), {
+            'context_functions_os': render_bornes_config_info_dropdown(os_str=request.COOKIES['OS'],
+                                                                       global_config=False)})
 
-class RenderListMaterials(View):
-
-    @verify_user(tool='A1Pro')
-    def get(self,request):
-
-        context = ''
-        return render(request, return_html_list_materials)
-
-# ----------------------------------------------------------------------------------------------------------------------
-# Funcionalidades ambiente configuração de bornes por OS e global.
-
-class BornesConfigGlobal(View):
-
-    def get(self, request):
-        ...
-
-    def post(self, request):
-        ...
 
 class BornesConfigOs(View):
 
     def get(self, request):
-        """
-        Request:
-            id_fg → Id da função geral, ou seja, do cadastro global da função. (Int)
-            os_str → Valor dá OS setado no ambiente. (String)
-        return:
-            dict_info_f → Dicionário com todas as informações necessárias para o cadastro de bornes. (Dict)
-        """
         id_fg = request.GET['id_fg']
         os_str = request.COOKIES['OS']
         dict_info_f = view_search_info_reguas_bornes(os_str, id_fg)
         return JsonResponse(dict_info_f)
 
     def post(self, request):
-        """
-        Request:
-            tabela_bornes → Tabela com os dados de cadastro bornes. (Int)
-            os_str → Valor dá OS setado no ambiente. (String)
-        return:
-            Mensagem de sucesso/fracasso.
-        """
         data_regua_bornes = loads(request.POST.get('tabela_bornes'))
         result_msg, result_icon = view_update_reguas_bornes_in_db(data_regua_bornes)
         return JsonResponse({'result_msg': result_msg, 'result_icon': result_icon})
 
-# ----------------------------------------------------------------------------------------------------------------------
-# Funcionalidade ambiente extração de lista de materiais.
+
+class RenderBornesConfigGlobal(View):
+
+    def get(self, request):
+        ...
+
+
+class RenderListMateriais(View):
+    def get(self,request):
+
+        return render(request, 'eletrica/list_materials.html')
+
 
 class ListMaterials(View):
 
+    
     def post(self, request):
 
-        # Abrir o arquivo e manter o descritor aberto, mantendo também o caminho em file_xlsx
+      # Abrir o arquivo e manter o descritor aberto, mantendo também o caminho em file_xlsx
         file_xlsx = upload(request.FILES.getlist('filesXLSX'))
 
         if file_xlsx == None:
@@ -6865,9 +6816,9 @@ class ListMaterials(View):
         else:
             list_file_dwg.append(dir_dwg)
         # percorre arquivo para encontrar lista de materiais
-        task = percorre_dwg.delay(list_file_dwg, file_xlsx, checkbox['num_cliente'], checkbox['cod_fornecedor'],
-                                  debug=False)
+        task = percorre_dwg.delay(list_file_dwg, file_xlsx, checkbox['num_cliente'], checkbox['cod_fornecedor'], debug=False)
         # task = percorre_dwg(list_file_dwg, file_xlsx, False, False, debug=True)
         save_task_user_id(task)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
+
