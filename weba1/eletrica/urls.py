@@ -321,12 +321,14 @@ urlpatterns = [
     path('a1pro/ExportTxtIdEquip/', ExportTxtIdEquip.as_view(), name='ExportTxtIdEquip'),
     path('a1pro/PlanoDeCorteSearchSpecCoil/', PlanoDeCorteSearchSpecCoil.as_view(), name='PlanoDeCorteSearchSpecCoil'),
     path('a1pro/PlanoDeCorteA1/', PlanoDeCorteA1.as_view(), name="PlanoDeCorteA1"),
+
     # path('a1pro/BornesConfig/', BornesConfig.as_view(), name='BornesConfig'),
+
     path('a1pro/FiltroPlano/', FiltroPlano.as_view(), name='FiltroPlano'),
     path('a1pro/print_area_index/', PrintDadosArea.as_view(), name='print_area_index'),
     path('a1pro/lider-os-config.html/', LiderOsConfig.as_view(), name="LiderOsConfig"),
     path('a1pro/ListaMateriasDiv.html/', ListaMateriais.as_view(), name='ListaMateriais'),
-    path('a1pro/list-materiais/', ListMate.as_view(), name='ListMate'),
+    #path('a1pro/list-materials/', ListMate.as_view(), name='ListMate'),
 
     # Configurações Bornes.
     path('a1pro/RenderBornesConfigOs/', RenderBornesConfigOs.as_view(), name='RenderBornesConfigOs'),

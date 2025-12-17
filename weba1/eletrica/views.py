@@ -6755,12 +6755,12 @@ class ListaMateriais(View):
 
 
 class ListMate(View):
-    
+
     @verify_user(tool='A1Pro')
     def get(self, request):
-  
+
         template_name =  'eletrica/list-materiais.html'
-        
+
         return render(request, template_name)
 
 
@@ -6830,13 +6830,20 @@ class BornesConfigOs(View):
         return JsonResponse({'result_msg': result_msg, 'result_icon': result_icon})
 
 # ----------------------------------------------------------------------------------------------------------------------
+
+
+
+
+
+
+# ----------------------------------------------------------------------------------------------------------------------
 # Funcionalidade ambiente extração de lista de materiais.
 
 class ListMaterials(View):
 
     def post(self, request):
 
-        # Abrir o arquivo e manter o descritor aberto, mantendo também o caminho em file_xlsx
+      # Abrir o arquivo e manter o descritor aberto, mantendo também o caminho em file_xlsx
         file_xlsx = upload(request.FILES.getlist('filesXLSX'))
 
         if file_xlsx == None:
@@ -6871,3 +6878,4 @@ class ListMaterials(View):
         save_task_user_id(task)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
+# ----------------------------------------------------------------------------------------------------------------------

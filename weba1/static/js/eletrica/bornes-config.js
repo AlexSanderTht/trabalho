@@ -52,6 +52,9 @@ function ajaxIdFuncaoGeral(idFg){
     });
 }
 
+
+
+
 function ajaxRegistrarReguaBornes(tabelaBornes, idFg){
 
     debugger;
