@@ -1771,7 +1771,13 @@ function clear_area_index(){
 }
 
 
-function RenderConfigBornesOs(){
+
+
+function RenderBornesConfigGlobal(){
+    window.open('RenderBornesConfigGlobal/', '_self')
+}
+
+function RenderBornesConfigOs(){
     debugger;
     let os_selected = $('#pro-os').val()
     if(os_selected !== 'none'){

@@ -62,8 +62,8 @@ CREATE TABLE IF NOT EXISTS tb_cadastro_bornes_os
 (
     tb_cadas_bor_os_id INT NOT NULL AUTO_INCREMENT,
     tb_cadas_bor_os_id_cadas_reg INT NOT NULL,
-    tb_cadas_bor_os_nome_orig VARCHAR(100) NOT NULL,
-    tb_cadas_bor_os_nome_dest VARCHAR(100) NOT NULL,
+    tb_cadas_bor_os_code_orig VARCHAR(100) NOT NULL,
+    tb_cadas_bor_os_code_dest VARCHAR(100) NOT NULL,
     tb_cadas_bor_os_cor_via VARCHAR(100) NOT NULL,
 
     PRIMARY KEY (tb_cadas_bor_os_id),
@@ -73,8 +73,8 @@ CREATE TABLE IF NOT EXISTS tb_cadastro_bornes_os
 --class TbCadastroBornesOs(models.Model):
 --    tb_cadas_bor_os_id = models.AutoField(primary_key=True)
 --    tb_cadas_bor_os_id_cadas_reg = models.ForeignKey('TbCadastroReguasOs', models.DO_NOTHING, db_column='tb_cadas_bor_os_id_cadas_reg')
---    tb_cadas_bor_os_nome_orig = models.CharField(max_length=100)
---    tb_cadas_bor_os_nome_dest = models.CharField(max_length=100)
+--    tb_cadas_bor_os_code_orig = models.CharField(max_length=100)
+--    tb_cadas_bor_os_code_dest = models.CharField(max_length=100)
 --    tb_cadas_bor_os_cor_via = models.CharField(max_length=100)
 --
 --    class Meta:
