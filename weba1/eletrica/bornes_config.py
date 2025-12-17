@@ -50,41 +50,6 @@ def render_bornes_config_info_dropdown(**params):
     return list_tuple_functions_context
 
 
-def func_dropdown_functions_global():
-    """
-
-    HOLD!!!
-
-    Função que gera a lista de função carregadas no dropdown no ambiente de configuração dos bornes globalmente.
-    Args:
-        Não tem.
-    Returns:
-        list_functions_os_bornes → Lista de tuplas com o nome e id da função. (List)
-        (nome da função, id da função, tipo funcao)
-    """
-    list_tuple_functions_global = [(cel.tb_fg_nome, cel.pk, '') for cel in TbFuncaoGeral.objects.filter()]
-    return list_tuple_functions_global
-
-
-def func_dropdown_functions_os(os_str):
-    """
-    Função que gera dicionário de funções carregadas no dropdown do ambiente de configuração dos bornes por ordem de
-    serviço.
-    Args:
-        os_str → String do código da ordem de serviço. (String)
-    Returns:
-        dict_functions_os_bornes → Dicionário de lista de tuplas com o nome e id e nome da função. (Dict)
-        {tipo funcao: [(nome da função, id da função), ...], ...}
-    """
-    os_id = search_id_area_os(os_str)
-    dict_functions_os_bornes = {}
-    for cel in TbFuncaoOs.objects.filter(tb_fos_id_os=os_id):
-        if cel.tb_fos_id_fg.tb_fg_tipo not in dict_functions_os_bornes:
-            dict_functions_os_bornes.update({cel.tb_fos_id_fg.tb_fg_tipo: []})
-        dict_functions_os_bornes[cel.tb_fos_id_fg.tb_fg_tipo].append((cel.tb_fos_id_fg.tb_fg_nome, cel.tb_fos_id_fg.pk))
-    return dict_functions_os_bornes
-
-
 def view_search_info_reguas_bornes(os_str, id_fg):
     """
     Função que busca informações necessárias para configuração dos bornes conforme função selecionada.
@@ -132,8 +97,8 @@ def view_update_reguas_bornes_in_db(data_reg_bor):
                 obj_cadas_reg.save()
                 for bornes in data_reg_bor[regua]['bornes']:
                     dict_cadas_bornes = {'tb_cadas_bor_os_id_cadas_reg': obj_cadas_reg,
-                                         'tb_cadas_bor_os_nome_orig': bornes['borne_orig'],
-                                         'tb_cadas_bor_os_nome_dest': bornes['borne_dest'],
+                                         'tb_cadas_bor_os_code_orig': bornes['borne_orig'],
+                                         'tb_cadas_bor_os_code_dest': bornes['borne_dest'],
                                          'tb_cadas_bor_os_cor_via': bornes['veia_dest']
                                          }
                     obj_cadas_borne = TbCadastroBornesOs(**dict_cadas_bornes)
@@ -143,6 +108,41 @@ def view_update_reguas_bornes_in_db(data_reg_bor):
         print(e)
         func_deleta_reguas(obj_fg, data_reg_bor['codigo_material'])
         return result_cadas_negative, result_icon_negative
+
+
+def func_dropdown_functions_global():
+    """
+
+    HOLD!!!
+
+    Função que gera a lista de função carregadas no dropdown no ambiente de configuração dos bornes globalmente.
+    Args:
+        Não tem.
+    Returns:
+        list_functions_os_bornes → Lista de tuplas com o nome e id da função. (List)
+        (nome da função, id da função, tipo funcao)
+    """
+    list_tuple_functions_global = [(cel.tb_fg_nome, cel.pk, '') for cel in TbFuncaoGeral.objects.filter()]
+    return list_tuple_functions_global
+
+
+def func_dropdown_functions_os(os_str):
+    """
+    Função que gera dicionário de funções carregadas no dropdown do ambiente de configuração dos bornes por ordem de
+    serviço.
+    Args:
+        os_str → String do código da ordem de serviço. (String)
+    Returns:
+        dict_functions_os_bornes → Dicionário de lista de tuplas com o nome e id e nome da função. (Dict)
+        {tipo funcao: [(nome da função, id da função), ...], ...}
+    """
+    os_id = search_id_area_os(os_str)
+    dict_functions_os_bornes = {}
+    for cel in TbFuncaoOs.objects.filter(tb_fos_id_os=os_id):
+        if cel.tb_fos_id_fg.tb_fg_tipo not in dict_functions_os_bornes:
+            dict_functions_os_bornes.update({cel.tb_fos_id_fg.tb_fg_tipo: []})
+        dict_functions_os_bornes[cel.tb_fos_id_fg.tb_fg_tipo].append((cel.tb_fos_id_fg.tb_fg_nome, cel.tb_fos_id_fg.pk))
+    return dict_functions_os_bornes
 
 
 def func_search_info_function(os_str, id_fg):

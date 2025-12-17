@@ -2099,6 +2099,10 @@ class TbMapSistemAmountBorne(models.Model):
         db_table = 'tb_map_sistem_amount_borne'
 
 
+
+# ----------------------------------------------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------------------------------------------
+# BORNES
 class TbInfoSistema(models.Model):
     tb_inf_sis_id = models.AutoField(primary_key=True)
     tb_inf_sis_sistema = models.CharField(max_length=10)
@@ -2118,8 +2122,8 @@ class TbInfoSistema(models.Model):
 class TbCadastroBornesOs(models.Model):
     tb_cadas_bor_os_id = models.AutoField(primary_key=True)
     tb_cadas_bor_os_id_cadas_reg = models.ForeignKey('TbCadastroReguasOs', models.DO_NOTHING, db_column='tb_cadas_bor_os_id_cadas_reg')
-    tb_cadas_bor_os_nome_orig = models.CharField(max_length=100)
-    tb_cadas_bor_os_nome_dest = models.CharField(max_length=100)
+    tb_cadas_bor_os_code_orig = models.CharField(max_length=100)
+    tb_cadas_bor_os_code_dest = models.CharField(max_length=100)
     tb_cadas_bor_os_cor_via = models.CharField(max_length=100)
 
     class Meta:
@@ -2140,3 +2144,5 @@ class TbCadastroReguasOs(models.Model):
         managed = False
         db_table = 'tb_cadastro_reguas_os'
         unique_together = (('tb_cadas_reg_id_fg', 'tb_cadas_reg_a1_mat_code', 'tb_cadas_reg_utilidade_cabo'),)
+# ----------------------------------------------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------------------------------------------

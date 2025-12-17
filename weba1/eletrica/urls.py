@@ -321,17 +321,19 @@ urlpatterns = [
     path('a1pro/ExportTxtIdEquip/', ExportTxtIdEquip.as_view(), name='ExportTxtIdEquip'),
     path('a1pro/PlanoDeCorteSearchSpecCoil/', PlanoDeCorteSearchSpecCoil.as_view(), name='PlanoDeCorteSearchSpecCoil'),
     path('a1pro/PlanoDeCorteA1/', PlanoDeCorteA1.as_view(), name="PlanoDeCorteA1"),
-    path('a1pro/BornesConfig/', BornesConfig.as_view(), name='BornesConfig'),
+    # path('a1pro/BornesConfig/', BornesConfig.as_view(), name='BornesConfig'),
     path('a1pro/FiltroPlano/', FiltroPlano.as_view(), name='FiltroPlano'),
     path('a1pro/print_area_index/', PrintDadosArea.as_view(), name='print_area_index'),
     path('a1pro/lider-os-config.html/', LiderOsConfig.as_view(), name="LiderOsConfig"),
     path('a1pro/ListaMateriasDiv.html/', ListaMateriais.as_view(), name='ListaMateriais'),
     path('a1pro/list-materiais/', ListMate.as_view(), name='ListMate'),
 
+    # Configurações Bornes.
     path('a1pro/RenderBornesConfigOs/', RenderBornesConfigOs.as_view(), name='RenderBornesConfigOs'),
     path('a1pro/RenderBornesConfigOs/BornesConfigOs/', BornesConfigOs.as_view(), name='BornesConfigOs'),
 
-    path('a1pro/RenderListMaterials/',RenderListMateriais.as_view(), name='RenderListMateriais'),
+    # Extração lista de materiais.
+    path('a1pro/RenderListMaterials/',RenderListMaterials.as_view(), name='RenderListMaterials'),
     path('a1pro/RenderListMaterials/ListMaterials/',ListMaterials.as_view(), name='ListMaterials'),
 ]
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_URL)
