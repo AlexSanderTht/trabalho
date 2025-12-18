@@ -34,8 +34,8 @@ EMAIL_DEBUG = os.environ.get('A1_HUB_DEBUG_EMAIL', 'False')
 BLOCK_ROBODOC = True if 'S' in str(os.environ.get('A1_HUB_BLOCK_ROBODOC', 'N')).upper() else False
 ROBODOC_MAX_REQUEST = int(os.environ.get('A1_HUB_ROBODOC_MAX_REQUEST', '100'))
 
-#HOST = os.environ.get('A1_HUB_HOST', None) or 'localhost'
-HOST = 'localhost'
+HOST = os.environ.get('A1_HUB_HOST', None) or 'localhost'
+# HOST = 'localhost'
 if DEVEL == 'dev' and HOST == 'localhost':
     HOST = PassDevelA1Hub.host
 
@@ -72,7 +72,7 @@ if DEVEL == 'dev' and str(os.environ.get('A1_HUB_DB_NO_PASSWORD', 'N')).upper() 
     password_hub = ''
     password_intra = ''
 
-ALLOWED_HOSTS = ['10.9.8.89', '10.9.8.88', 'localhost', '127.0.0.1', 'eia1ferramentas.a1.ind.br','devel-eia1ferramentas.a1.com.br']
+ALLOWED_HOSTS = ['10.9.8.89', '10.9.8.88', 'localhost', '127.0.0.1', 'eia1ferramentas.a1.ind.br','devel-eia1ferramentas.a1.ind.br']
 
 #  CORS_ORIGIN_ALLOW_ALL = False
 CORS_ORIGIN_WHITELIST = tuple([f'http://{item}:8000' if not ('fer' in item) else f'http://{item}:8443' for item in
