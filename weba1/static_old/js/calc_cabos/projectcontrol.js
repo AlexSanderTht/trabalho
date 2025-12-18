@@ -142,7 +142,7 @@ function DisabledAllCheckBoxProj(disabled, value){
 }
 
 function OnloadScreenProjectControl(){
-    if(window.location.href === "http://127.0.0.1:8000/app/calc_cabos/projectcontrolcc/"){
+    if(window.location.href === "/app/calc_cabos/projectcontrolcc/"){
         DisabledAllCheckBoxProj(true, null)
     }
 }
