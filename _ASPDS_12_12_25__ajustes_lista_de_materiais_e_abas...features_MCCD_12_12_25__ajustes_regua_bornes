@@ -1,0 +1,1023 @@
+[1mdiff --git a/weba1/eletrica/bornes_config.py b/weba1/eletrica/bornes_config.py[m
+[1mindex 96ea400fd..61d398904 100644[m
+[1m--- a/weba1/eletrica/bornes_config.py[m
+[1m+++ b/weba1/eletrica/bornes_config.py[m
+[36m@@ -50,41 +50,6 @@[m [mdef render_bornes_config_info_dropdown(**params):[m
+     return list_tuple_functions_context[m
+ [m
+ [m
+[31m-def func_dropdown_functions_global():[m
+[31m-    """[m
+[31m-[m
+[31m-    HOLD!!![m
+[31m-[m
+[31m-    Função que gera a lista de função carregadas no dropdown no ambiente de configuração dos bornes globalmente.[m
+[31m-    Args:[m
+[31m-        Não tem.[m
+[31m-    Returns:[m
+[31m-        list_functions_os_bornes → Lista de tuplas com o nome e id da função. (List)[m
+[31m-        (nome da função, id da função, tipo funcao)[m
+[31m-    """[m
+[31m-    list_tuple_functions_global = [(cel.tb_fg_nome, cel.pk, '') for cel in TbFuncaoGeral.objects.filter()][m
+[31m-    return list_tuple_functions_global[m
+[31m-[m
+[31m-[m
+[31m-def func_dropdown_functions_os(os_str):[m
+[31m-    """[m
+[31m-    Função que gera dicionário de funções carregadas no dropdown do ambiente de configuração dos bornes por ordem de[m
+[31m-    serviço.[m
+[31m-    Args:[m
+[31m-        os_str → String do código da ordem de serviço. (String)[m
+[31m-    Returns:[m
+[31m-        dict_functions_os_bornes → Dicionário de lista de tuplas com o nome e id e nome da função. (Dict)[m
+[31m-        {tipo funcao: [(nome da função, id da função), ...], ...}[m
+[31m-    """[m
+[31m-    os_id = search_id_area_os(os_str)[m
+[31m-    dict_functions_os_bornes = {}[m
+[31m-    for cel in TbFuncaoOs.objects.filter(tb_fos_id_os=os_id):[m
+[31m-        if cel.tb_fos_id_fg.tb_fg_tipo not in dict_functions_os_bornes:[m
+[31m-            dict_functions_os_bornes.update({cel.tb_fos_id_fg.tb_fg_tipo: []})[m
+[31m-        dict_functions_os_bornes[cel.tb_fos_id_fg.tb_fg_tipo].append((cel.tb_fos_id_fg.tb_fg_nome, cel.tb_fos_id_fg.pk))[m
+[31m-    return dict_functions_os_bornes[m
+[31m-[m
+[31m-[m
+ def view_search_info_reguas_bornes(os_str, id_fg):[m
+     """[m
+     Função que busca informações necessárias para configuração dos bornes conforme função selecionada.[m
+[36m@@ -132,8 +97,8 @@[m [mdef view_update_reguas_bornes_in_db(data_reg_bor):[m
+                 obj_cadas_reg.save()[m
+                 for bornes in data_reg_bor[regua]['bornes']:[m
+                     dict_cadas_bornes = {'tb_cadas_bor_os_id_cadas_reg': obj_cadas_reg,[m
+[31m-                                         'tb_cadas_bor_os_nome_orig': bornes['borne_orig'],[m
+[31m-                                         'tb_cadas_bor_os_nome_dest': bornes['borne_dest'],[m
+[32m+[m[32m                                         'tb_cadas_bor_os_code_orig': bornes['borne_orig'],[m
+[32m+[m[32m                                         'tb_cadas_bor_os_code_dest': bornes['borne_dest'],[m
+                                          'tb_cadas_bor_os_cor_via': bornes['veia_dest'][m
+                                          }[m
+                     obj_cadas_borne = TbCadastroBornesOs(**dict_cadas_bornes)[m
+[36m@@ -145,6 +110,41 @@[m [mdef view_update_reguas_bornes_in_db(data_reg_bor):[m
+         return result_cadas_negative, result_icon_negative[m
+ [m
+ [m
+[32m+[m[32mdef func_dropdown_functions_global():[m
+[32m+[m[32m    """[m
+[32m+[m
+[32m+[m[32m    HOLD!!![m
+[32m+[m
+[32m+[m[32m    Função que gera a lista de função carregadas no dropdown no ambiente de configuração dos bornes globalmente.[m
+[32m+[m[32m    Args:[m
+[32m+[m[32m        Não tem.[m
+[32m+[m[32m    Returns:[m
+[32m+[m[32m        list_functions_os_bornes → Lista de tuplas com o nome e id da função. (List)[m
+[32m+[m[32m        (nome da função, id da função, tipo funcao)[m
+[32m+[m[32m    """[m
+[32m+[m[32m    list_tuple_functions_global = [(cel.tb_fg_nome, cel.pk, '') for cel in TbFuncaoGeral.objects.filter()][m
+[32m+[m[32m    return list_tuple_functions_global[m
+[32m+[m
+[32m+[m
+[32m+[m[32mdef func_dropdown_functions_os(os_str):[m
+[32m+[m[32m    """[m
+[32m+[m[32m    Função que gera dicionário de funções carregadas no dropdown do ambiente de configuração dos bornes por ordem de[m
+[32m+[m[32m    serviço.[m
+[32m+[m[32m    Args:[m
+[32m+[m[32m        os_str → String do código da ordem de serviço. (String)[m
+[32m+[m[32m    Returns:[m
+[32m+[m[32m        dict_functions_os_bornes → Dicionário de lista de tuplas com o nome e id e nome da função. (Dict)[m
+[32m+[m[32m        {tipo funcao: [(nome da função, id da função), ...], ...}[m
+[32m+[m[32m    """[m
+[32m+[m[32m    os_id = search_id_area_os(os_str)[m
+[32m+[m[32m    dict_functions_os_bornes = {}[m
+[32m+[m[32m    for cel in TbFuncaoOs.objects.filter(tb_fos_id_os=os_id):[m
+[32m+[m[32m        if cel.tb_fos_id_fg.tb_fg_tipo not in dict_functions_os_bornes:[m
+[32m+[m[32m            dict_functions_os_bornes.update({cel.tb_fos_id_fg.tb_fg_tipo: []})[m
+[32m+[m[32m        dict_functions_os_bornes[cel.tb_fos_id_fg.tb_fg_tipo].append((cel.tb_fos_id_fg.tb_fg_nome, cel.tb_fos_id_fg.pk))[m
+[32m+[m[32m    return dict_functions_os_bornes[m
+[32m+[m
+[32m+[m
+ def func_search_info_function(os_str, id_fg):[m
+     """[m
+     Função que busca tipo sistema (3F, 3F + N, ...), tipo alimentação e formação do cabo configurada na função[m
+[1mdiff --git a/weba1/eletrica/list_materials.py b/weba1/eletrica/list_materials.py[m
+[1mindex e69de29bb..2b3e73624 100644[m
+[1m--- a/weba1/eletrica/list_materials.py[m
+[1m+++ b/weba1/eletrica/list_materials.py[m
+[36m@@ -0,0 +1,13 @@[m
+[32m+[m[32m# Módulo python que contempla funções para renderização e extração de lista de materiais de dwg, arquivo .xlsx do revit etc.[m
+[32m+[m
+[32m+[m
+[32m+[m[32mdef return_html_list_materials():[m
+[32m+[m[32m    """[m
+[32m+[m[32m    Função que retorna o template html do ambiente de extração de lista de materiais.[m
+[32m+[m[32m    Args:[m
+[32m+[m[32m        Não tem.[m
+[32m+[m[32m    Returns:[m
+[32m+[m[32m        template_name → Nome do template html. (String)[m
+[32m+[m[32m    """[m
+[32m+[m[32m    template_name = 'eletrica/list-materials.html'[m
+[32m+[m[32m    return template_name[m
+\ No newline at end of file[m
+[1mdiff --git a/weba1/eletrica/models.py b/weba1/eletrica/models.py[m
+[1mindex 09c771e77..e6f5c5cda 100644[m
+[1m--- a/weba1/eletrica/models.py[m
+[1m+++ b/weba1/eletrica/models.py[m
+[36m@@ -2099,6 +2099,10 @@[m [mclass TbMapSistemAmountBorne(models.Model):[m
+         db_table = 'tb_map_sistem_amount_borne'[m
+ [m
+ [m
+[32m+[m
+[32m+[m[32m# ----------------------------------------------------------------------------------------------------------------------[m
+[32m+[m[32m# ----------------------------------------------------------------------------------------------------------------------[m
+[32m+[m[32m# BORNES[m
+ class TbInfoSistema(models.Model):[m
+     tb_inf_sis_id = models.AutoField(primary_key=True)[m
+     tb_inf_sis_sistema = models.CharField(max_length=10)[m
+[36m@@ -2118,8 +2122,8 @@[m [mclass TbInfoSistema(models.Model):[m
+ class TbCadastroBornesOs(models.Model):[m
+     tb_cadas_bor_os_id = models.AutoField(primary_key=True)[m
+     tb_cadas_bor_os_id_cadas_reg = models.ForeignKey('TbCadastroReguasOs', models.DO_NOTHING, db_column='tb_cadas_bor_os_id_cadas_reg')[m
+[31m-    tb_cadas_bor_os_nome_orig = models.CharField(max_length=100)[m
+[31m-    tb_cadas_bor_os_nome_dest = models.CharField(max_length=100)[m
+[32m+[m[32m    tb_cadas_bor_os_code_orig = models.CharField(max_length=100)[m
+[32m+[m[32m    tb_cadas_bor_os_code_dest = models.CharField(max_length=100)[m
+     tb_cadas_bor_os_cor_via = models.CharField(max_length=100)[m
+ [m
+     class Meta:[m
+[36m@@ -2139,4 +2143,6 @@[m [mclass TbCadastroReguasOs(models.Model):[m
+     class Meta:[m
+         managed = False[m
+         db_table = 'tb_cadastro_reguas_os'[m
+[31m-        unique_together = (('tb_cadas_reg_id_fg', 'tb_cadas_reg_a1_mat_code', 'tb_cadas_reg_utilidade_cabo'),)[m
+\ No newline at end of file[m
+[32m+[m[32m        unique_together = (('tb_cadas_reg_id_fg', 'tb_cadas_reg_a1_mat_code', 'tb_cadas_reg_utilidade_cabo'),)[m
+[32m+[m[32m# ----------------------------------------------------------------------------------------------------------------------[m
+[32m+[m[32m# ----------------------------------------------------------------------------------------------------------------------[m
+[1mdiff --git a/weba1/eletrica/sql_db/insert/tb_info_sistema.sql b/weba1/eletrica/sql_db/insert/tb_info_sistema.sql[m
+[1mnew file mode 100644[m
+[1mindex 000000000..bc1083d8f[m
+[1m--- /dev/null[m
+[1m+++ b/weba1/eletrica/sql_db/insert/tb_info_sistema.sql[m
+[36m@@ -0,0 +1,53 @@[m
+[32m+[m[32m-- --------------------------------------------------------[m
+[32m+[m[32m-- Servidor:                     master/devel[m
+[32m+[m[32m-- Versão do servidor:           10.5.9-MariaDB - mariadb.org binary distribution[m
+[32m+[m[32m-- OS do Servidor:               Win64[m
+[32m+[m[32m-- HeidiSQL Versão:              12.8.0.6908[m
+[32m+[m[32m-- --------------------------------------------------------[m
+[32m+[m
+[32m+[m[32m/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;[m
+[32m+[m[32m/*!40101 SET NAMES utf8 */;[m
+[32m+[m[32m/*!50503 SET NAMES utf8mb4 */;[m
+[32m+[m[32m/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;[m
+[32m+[m[32m/*!40103 SET TIME_ZONE='+00:00' */;[m
+[32m+[m[32m/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;[m
+[32m+[m[32m/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;[m
+[32m+[m[32m/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;[m
+[32m+[m
+[32m+[m[32m-- Copiando estrutura para tabela db_a1pro_2.tb_info_sistema[m
+[32m+[m[32mCREATE TABLE IF NOT EXISTS `tb_info_sistema` ([m
+[32m+[m[32m  `tb_inf_sis_id` int(11) NOT NULL AUTO_INCREMENT,[m
+[32m+[m[32m  `tb_inf_sis_sistema` enum('F + N','F + N + T','2F','2F + T','2F + N','2F + N + T','3F','3F + T','3F + N','3F + N + T','3F + SH','2P') NOT NULL,[m
+[32m+[m[32m  `tb_inf_sis_formacao` enum('UNIPOLAR','BIPOLAR','TRIPOLAR','TETRAPOLAR','PENTAPOLAR') DEFAULT NULL,[m
+[32m+[m[32m  `tb_inf_sis_quant_vias` enum('2','3','4','5') NOT NULL,[m
+[32m+[m[32m  `tb_inf_sis_nivel_tensao` enum('BT','MT') NOT NULL,[m
+[32m+[m[32m  `tb_inf_sis_fase_tipo` enum('MONOFASICO','BIFASICO','TRIFASICO','N/A') NOT NULL,[m
+[32m+[m[32m  `tb_inf_sis_corrente_tipo` enum('CA','CC') NOT NULL,[m
+[32m+[m[32m  `tb_inf_sis_terra` tinyint(1) NOT NULL,[m
+[32m+[m[32m  `tb_inf_sis_neutro` tinyint(1) NOT NULL,[m
+[32m+[m[32m  PRIMARY KEY (`tb_inf_sis_id`)[m
+[32m+[m[32m) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=latin1;[m
+[32m+[m
+[32m+[m[32m-- Copiando dados para a tabela db_a1pro_2.tb_info_sistema: ~15 rows (aproximadamente)[m
+[32m+[m[32mINSERT INTO `tb_info_sistema` (`tb_inf_sis_id`, `tb_inf_sis_sistema`, `tb_inf_sis_formacao`, `tb_inf_sis_quant_vias`, `tb_inf_sis_nivel_tensao`, `tb_inf_sis_fase_tipo`, `tb_inf_sis_corrente_tipo`, `tb_inf_sis_terra`, `tb_inf_sis_neutro`) VALUES[m
+[32m+[m	[32m(1, 'F + N', 'BIPOLAR', '2', 'BT', 'MONOFASICO', 'CA', 0, 1),[m
+[32m+[m	[32m(2, 'F + N + T', 'TRIPOLAR', '3', 'BT', 'MONOFASICO', 'CA', 1, 1),[m
+[32m+[m	[32m(3, '2F', 'BIPOLAR', '2', 'BT', 'BIFASICO', 'CA', 0, 0),[m
+[32m+[m	[32m(4, '2F + T', 'TRIPOLAR', '3', 'BT', 'BIFASICO', 'CA', 1, 0),[m
+[32m+[m	[32m(5, '2F + N', 'TRIPOLAR', '3', 'BT', 'BIFASICO', 'CA', 0, 1),[m
+[32m+[m	[32m(6, '2F + N + T', 'TETRAPOLAR', '4', 'BT', 'BIFASICO', 'CA', 1, 1),[m
+[32m+[m	[32m(7, '3F', 'TRIPOLAR', '3', 'BT', 'TRIFASICO', 'CA', 0, 0),[m
+[32m+[m	[32m(8, '3F', 'TRIPOLAR', '3', 'MT', 'TRIFASICO', 'CA', 0, 0),[m
+[32m+[m	[32m(9, '3F + T', 'TETRAPOLAR', '4', 'BT', 'TRIFASICO', 'CA', 1, 0),[m
+[32m+[m	[32m(10, '3F + T', 'TETRAPOLAR', '4', 'MT', 'TRIFASICO', 'CA', 1, 0),[m
+[32m+[m	[32m(11, '3F + N', 'TETRAPOLAR', '4', 'BT', 'TRIFASICO', 'CA', 0, 1),[m
+[32m+[m	[32m(12, '3F + N', 'TETRAPOLAR', '4', 'MT', 'TRIFASICO', 'CA', 0, 1),[m
+[32m+[m	[32m(13, '3F + N + T', 'TETRAPOLAR', '4', 'BT', 'TRIFASICO', 'CA', 1, 1),[m
+[32m+[m	[32m(14, '3F + SH', 'TRIPOLAR', '3', 'MT', 'TRIFASICO', 'CA', 0, 0),[m
+[32m+[m	[32m(15, '2P', 'BIPOLAR', '2', 'BT', 'N/A', 'CC', 0, 0);[m
+[32m+[m
+[32m+[m[32m/*!40103 SET TIME_ZONE=IFNULL(@OLD_TIME_ZONE, 'system') */;[m
+[32m+[m[32m/*!40101 SET SQL_MODE=IFNULL(@OLD_SQL_MODE, '') */;[m
+[32m+[m[32m/*!40014 SET FOREIGN_KEY_CHECKS=IFNULL(@OLD_FOREIGN_KEY_CHECKS, 1) */;[m
+[32m+[m[32m/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;[m
+[32m+[m[32m/*!40111 SET SQL_NOTES=IFNULL(@OLD_SQL_NOTES, 1) */;[m
+[1mdiff --git a/weba1/eletrica/sql_db/sql_eia1pro.sql b/weba1/eletrica/sql_db/sql_eia1pro.sql[m
+[1mindex 9cf48e617..9314ca13e 100644[m
+[1m--- a/weba1/eletrica/sql_db/sql_eia1pro.sql[m
+[1m+++ b/weba1/eletrica/sql_db/sql_eia1pro.sql[m
+[36m@@ -62,8 +62,8 @@[m [mCREATE TABLE IF NOT EXISTS tb_cadastro_bornes_os[m
+ ([m
+     tb_cadas_bor_os_id INT NOT NULL AUTO_INCREMENT,[m
+     tb_cadas_bor_os_id_cadas_reg INT NOT NULL,[m
+[31m-    tb_cadas_bor_os_nome_orig VARCHAR(100) NOT NULL,[m
+[31m-    tb_cadas_bor_os_nome_dest VARCHAR(100) NOT NULL,[m
+[32m+[m[32m    tb_cadas_bor_os_code_orig VARCHAR(100) NOT NULL,[m
+[32m+[m[32m    tb_cadas_bor_os_code_dest VARCHAR(100) NOT NULL,[m
+     tb_cadas_bor_os_cor_via VARCHAR(100) NOT NULL,[m
+ [m
+     PRIMARY KEY (tb_cadas_bor_os_id),[m
+[36m@@ -73,8 +73,8 @@[m [mCREATE TABLE IF NOT EXISTS tb_cadastro_bornes_os[m
+ --class TbCadastroBornesOs(models.Model):[m
+ --    tb_cadas_bor_os_id = models.AutoField(primary_key=True)[m
+ --    tb_cadas_bor_os_id_cadas_reg = models.ForeignKey('TbCadastroReguasOs', models.DO_NOTHING, db_column='tb_cadas_bor_os_id_cadas_reg')[m
+[31m---    tb_cadas_bor_os_nome_orig = models.CharField(max_length=100)[m
+[31m---    tb_cadas_bor_os_nome_dest = models.CharField(max_length=100)[m
+[32m+[m[32m--    tb_cadas_bor_os_code_orig = models.CharField(max_length=100)[m
+[32m+[m[32m--    tb_cadas_bor_os_code_dest = models.CharField(max_length=100)[m
+ --    tb_cadas_bor_os_cor_via = models.CharField(max_length=100)[m
+ --[m
+ --    class Meta:[m
+[1mdiff --git a/weba1/eletrica/urls.py b/weba1/eletrica/urls.py[m
+[1mindex b87dd7f17..bea4e022e 100644[m
+[1m--- a/weba1/eletrica/urls.py[m
+[1m+++ b/weba1/eletrica/urls.py[m
+[36m@@ -321,17 +321,19 @@[m [murlpatterns = [[m
+     path('a1pro/ExportTxtIdEquip/', ExportTxtIdEquip.as_view(), name='ExportTxtIdEquip'),[m
+     path('a1pro/PlanoDeCorteSearchSpecCoil/', PlanoDeCorteSearchSpecCoil.as_view(), name='PlanoDeCorteSearchSpecCoil'),[m
+     path('a1pro/PlanoDeCorteA1/', PlanoDeCorteA1.as_view(), name="PlanoDeCorteA1"),[m
+[31m-    #path('a1pro/BornesConfig/', BornesConfig.as_view(), name='BornesConfig'),[m
+[32m+[m[32m    # path('a1pro/BornesConfig/', BornesConfig.as_view(), name='BornesConfig'),[m
+     path('a1pro/FiltroPlano/', FiltroPlano.as_view(), name='FiltroPlano'),[m
+     path('a1pro/print_area_index/', PrintDadosArea.as_view(), name='print_area_index'),[m
+     path('a1pro/lider-os-config.html/', LiderOsConfig.as_view(), name="LiderOsConfig"),[m
+     path('a1pro/ListaMateriasDiv.html/', ListaMateriais.as_view(), name='ListaMateriais'),[m
+[31m-    #path('a1pro/list-materials/', ListMate.as_view(), name='ListMate'),[m
+[32m+[m[32m    path('a1pro/list-materiais/', ListMate.as_view(), name='ListMate'),[m
+ [m
+[32m+[m[32m    # Configurações Bornes.[m
+     path('a1pro/RenderBornesConfigOs/', RenderBornesConfigOs.as_view(), name='RenderBornesConfigOs'),[m
+     path('a1pro/RenderBornesConfigOs/BornesConfigOs/', BornesConfigOs.as_view(), name='BornesConfigOs'),[m
+ [m
+[31m-    path('a1pro/RenderListMaterials/',RenderListMateriais.as_view(), name='RenderListMateriais'),[m
+[32m+[m[32m    # Extração lista de materiais.[m
+[32m+[m[32m    path('a1pro/RenderListMaterials/',RenderListMaterials.as_view(), name='RenderListMaterials'),[m
+     path('a1pro/RenderListMaterials/ListMaterials/',ListMaterials.as_view(), name='ListMaterials'),[m
+ ][m
+ urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_URL)[m
+[1mdiff --git a/weba1/eletrica/views.py b/weba1/eletrica/views.py[m
+[1mindex 0a652c170..1e99c49e3 100644[m
+[1m--- a/weba1/eletrica/views.py[m
+[1m+++ b/weba1/eletrica/views.py[m
+[36m@@ -1,12 +1,24 @@[m
+ # -*- coding: utf-8 -*-[m
+[31m-"""[m
+[31m-Created on Mon Mar  9 16:59:22 2020[m
+ [m
+[31m-@author: luiz.rocha[m
+[31m-"""[m
+[32m+[m[32m# View EIA1Pro[m
+[32m+[m
+[32m+[m[32m# Render.[m
+[32m+[m[32mfrom .list_materials import return_html_list_materials[m
+[32m+[m[32mfrom .bornes_config import return_html_bornes_config[m
+[32m+[m
+[32m+[m
+[32m+[m[32m# Funcionalidades elétrica.[m
+[32m+[m[32mfrom .list_materials import *[m
+[32m+[m[32mfrom .bornes_config import render_bornes_config_info_dropdown, view_search_info_reguas_bornes, view_update_reguas_bornes_in_db[m
+[32m+[m
+[32m+[m
+[32m+[m[32m# Funcionalidade API[m
+ import json[m
+ from tempfile import template[m
+ [m
+[32m+[m
+[32m+[m
+[32m+[m
+ import eletrica.add_a1_pro2[m
+ import numpy as np[m
+ from django.http import FileResponse, JsonResponse, HttpResponse[m
+[36m@@ -59,10 +71,46 @@[m [mfrom celery_progress.backend import ProgressRecorder[m
+ [m
+ from a1hub.utils import (create_path, zip_path)[m
+ from geral.utils import revisar_excel, verificar_valores, verificar_valores, format_dim, reformat_dim, f_float_string[m
+[31m-from .bornes_config import return_html_bornes_config, render_bornes_config_info_dropdown, \[m
+[31m-    view_search_info_reguas_bornes, view_update_reguas_bornes_in_db[m
+ [m
+ [m
+[32m+[m
+[32m+[m[32mfrom django.db.models import Q[m
+[32m+[m[32mfrom .teste_tipicos import lista_tipicos[m
+[32m+[m[32mimport random[m
+[32m+[m[32mfrom a1hub.utils import save_task_user_id[m
+[32m+[m[32mfrom openpyxl.utils.dataframe import dataframe_to_rows[m
+[32m+[m[32mfrom openpyxl.worksheet.datavalidation import DataValidation[m
+[32m+[m[32mfrom django.forms.models import model_to_dict[m
+[32m+[m[32mfrom .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisao_do_plano, \[m
+[32m+[m[32m    consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte, gerar_plano_cortes, \[m
+[32m+[m[32m    func_consolida_livres, gerar_plano_de_corte_to_excel, func_create_df_pc, func_context_tela_pc, \[m
+[32m+[m[32m    func_search_info_for_id_coil, func_filtro_de_cria, saida_filtro, search_id_area_os, func_diff_corte[m
+[32m+[m[32mfrom eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessorios, gera_caderno_tipicos, \[m
+[32m+[m[32m    funcao_salva_materiais, cadastrar_tipicos_suportes, funcao_gera_dwg_materiais_planta, busca_comprimento[m
+[32m+[m[32mfrom calc_cabos.models import TbCalculos, TbMemorialCalculo[m
+[32m+[m[32mfrom .rev_lista_cabos import create_ponto_consolidado_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev, \[m
+[32m+[m[32m    export_rotas_padrao_a1pro, export_rotas_padrao_e3d[m
+[32m+[m[32mfrom eletrica.add_classificacao_dte import funcao_exibe_diametros_e_acessorios, funcao_pesquisa_infos_acessorios, \[m
+[32m+[m[32m    funcao_exibe_cadastrados, funcao_exibe_acessorios, funcao_retorna_diametros_eletroduto, \[m
+[32m+[m[32m    funcao_exibe_diacabo_carcada_desc, funcao_cria_info_area_motores, funcao_exibe_tag_acess, \[m
+[32m+[m[32m    funcao_exibe_tipicos_motores, funcao_gerar_indice[m
+[32m+[m[32m# from eletrica.diagrama_interligacao import function_save_dir_os_dwg, function_catch_dwg_capa_indice_logoa1_logocliente, function_generate_data_din, function_take_cabecalho, function_delete_template_geral_dwg, function_update_template_geral_dwg, function_update_template_dwg, function_delete_template_dwg, function_call_img_dwg, function_delete_sig_dwg, function_update_sinal_dwg, function_delete_equip_dwg, function_update_equip_dwg, function_equipamento_dia_inter, function_update_acess_dwg, function_delete_acessorio_dwg, function_context_tela_dados_din, function_context_tela_inicial_din, converter_lista_de_textos, ordenar_lista_e_mover_vd, funcao_confere_aplicacoes, function_update_cabecalho, function_show_cabecalho[m
+[32m+[m[32mfrom .diagrama_interligacao import *[m
+[32m+[m[32mfrom eletrica.add_classificacao_dte import funcao_exibe_diametros_e_acessorios, funcao_pesquisa_infos_acessorios, \[m
+[32m+[m[32m    funcao_exibe_cadastrados, funcao_exibe_acessorios, funcao_retorna_diametros_eletroduto, \[m
+[32m+[m[32m    funcao_exibe_diacabo_carcada_desc, funcao_cria_info_area_motores, funcao_exibe_tag_acess, \[m
+[32m+[m[32m    funcao_exibe_tipicos_motores, funcao_gerar_indice, adaptacao_rev_lista_cabos[m
+[32m+[m[32mfrom eletrica.integracao_comos import importa_devices_motor, export_to_comos[m
+[32m+[m[32mfrom eletrica.integracao_comos import importa_devices_motor, export_to_comos, salva_novas_posicoes[m
+[32m+[m[32mfrom .dwg_din import funcao_dwg_diagram_inter[m
+[32m+[m[32mfrom .utils_general import convert_str_to_bool[m
+[32m+[m[32mfrom .plano_de_corte import get_colors_cables_a1mat[m
+[32m+[m[32mfrom .defines_di import *[m
+[32m+[m[32mfrom django.core.files.storage import default_storage[m
+[32m+[m[32mfrom django.core.files.base import ContentFile[m
+[32m+[m[32mfrom comos_a1pro.export_comos import rotina_exportacao_comos[m
+[32m+[m[32mfrom .view_func_celery import *[m
+[32m+[m
+ def fstring(text):[m
+     """[m
+     Formata a string removendo todos os espaços e deixa ela em caixa baixa.[m
+[36m@@ -410,45 +458,6 @@[m [mdef verificar_lista_compra(self, list_file, query_file):[m
+     progress_recorder.set_progress(3, 3, 'Concluido')[m
+     return zip_file[m
+ [m
+[31m-[m
+[31m-from django.db.models import Q[m
+[31m-from .teste_tipicos import lista_tipicos[m
+[31m-import random[m
+[31m-from a1hub.utils import save_task_user_id[m
+[31m-from openpyxl.utils.dataframe import dataframe_to_rows[m
+[31m-from openpyxl.worksheet.datavalidation import DataValidation[m
+[31m-from django.forms.models import model_to_dict[m
+[31m-from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisao_do_plano, \[m
+[31m-    consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte, gerar_plano_cortes, \[m
+[31m-    func_consolida_livres, gerar_plano_de_corte_to_excel, func_create_df_pc, func_context_tela_pc, \[m
+[31m-    func_search_info_for_id_coil, func_filtro_de_cria, saida_filtro, search_id_area_os, func_diff_corte[m
+[31m-from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessorios, gera_caderno_tipicos, \[m
+[31m-    funcao_salva_materiais, cadastrar_tipicos_suportes, funcao_gera_dwg_materiais_planta, busca_comprimento[m
+[31m-from calc_cabos.models import TbCalculos, TbMemorialCalculo[m
+[31m-from .rev_lista_cabos import create_ponto_consolidado_lista_cabos, select_last_rev_lista_cabos, export_lista_cabos_rev, \[m
+[31m-    export_rotas_padrao_a1pro, export_rotas_padrao_e3d[m
+[31m-from eletrica.add_classificacao_dte import funcao_exibe_diametros_e_acessorios, funcao_pesquisa_infos_acessorios, \[m
+[31m-    funcao_exibe_cadastrados, funcao_exibe_acessorios, funcao_retorna_diametros_eletroduto, \[m
+[31m-    funcao_exibe_diacabo_carcada_desc, funcao_cria_info_area_motores, funcao_exibe_tag_acess, \[m
+[31m-    funcao_exibe_tipicos_motores, funcao_gerar_indice[m
+[31m-# from eletrica.diagrama_interligacao import function_save_dir_os_dwg, function_catch_dwg_capa_indice_logoa1_logocliente, function_generate_data_din, function_take_cabecalho, function_delete_template_geral_dwg, function_update_template_geral_dwg, function_update_template_dwg, function_delete_template_dwg, function_call_img_dwg, function_delete_sig_dwg, function_update_sinal_dwg, function_delete_equip_dwg, function_update_equip_dwg, function_equipamento_dia_inter, function_update_acess_dwg, function_delete_acessorio_dwg, function_context_tela_dados_din, function_context_tela_inicial_din, converter_lista_de_textos, ordenar_lista_e_mover_vd, funcao_confere_aplicacoes, function_update_cabecalho, function_show_cabecalho[m
+[31m-from .diagrama_interligacao import *[m
+[31m-from eletrica.add_classificacao_dte import funcao_exibe_diametros_e_acessorios, funcao_pesquisa_infos_acessorios, \[m
+[31m-    funcao_exibe_cadastrados, funcao_exibe_acessorios, funcao_retorna_diametros_eletroduto, \[m
+[31m-    funcao_exibe_diacabo_carcada_desc, funcao_cria_info_area_motores, funcao_exibe_tag_acess, \[m
+[31m-    funcao_exibe_tipicos_motores, funcao_gerar_indice, adaptacao_rev_lista_cabos[m
+[31m-from eletrica.integracao_comos import importa_devices_motor, export_to_comos[m
+[31m-from eletrica.integracao_comos import importa_devices_motor, export_to_comos, salva_novas_posicoes[m
+[31m-from .dwg_din import funcao_dwg_diagram_inter[m
+[31m-from .utils_general import convert_str_to_bool[m
+[31m-from .plano_de_corte import get_colors_cables_a1mat[m
+[31m-from .defines_di import *[m
+[31m-from django.core.files.storage import default_storage[m
+[31m-from django.core.files.base import ContentFile[m
+[31m-from comos_a1pro.export_comos import rotina_exportacao_comos[m
+[31m-from .view_func_celery import *[m
+[31m-[m
+[31m-[m
+ def a1pro_list_options(requests):[m
+     """[m
+     Lista as opções em função do id do campo selecionado pelo usuário no front-end via AJAX pelo método GET.[m
+[36m@@ -6745,49 +6754,89 @@[m [mclass ListaMateriais(View):[m
+ [m
+ [m
+ [m
+[32m+[m[32mclass ListMate(View):[m
+[32m+[m[41m    [m
+[32m+[m[32m    @verify_user(tool='A1Pro')[m
+[32m+[m[32m    def get(self, request):[m
+[32m+[m[41m  [m
+[32m+[m[32m        template_name =  'eletrica/list-materiais.html'[m
+[32m+[m[41m        [m
+[32m+[m[32m        return render(request, template_name)[m
+[32m+[m
+[32m+[m
+[32m+[m
+[32m+[m
+[32m+[m
+[32m+[m
+[32m+[m[32m# ----------------------------------------------------------------------------------------------------------------------[m
+[32m+[m[32m# Chamadas de renderização de templates HTML.[m
+ [m
+[32m+[m[32mclass RenderBornesConfigGlobal(View):[m
+[32m+[m
+[32m+[m[32m    @verify_user(tool='A1Pro')[m
+[32m+[m[32m    def get(self, request):[m
+[32m+[m[32m        ...[m
+ [m
+ class RenderBornesConfigOs(View):[m
+ [m
+     @verify_user(tool='A1Pro')[m
+     def get(self, request):[m
+[31m-        return render(request, return_html_bornes_config(), {[m
+[31m-            'context_functions_os': render_bornes_config_info_dropdown(os_str=request.COOKIES['OS'],[m
+[31m-                                                                       global_config=False)})[m
+[32m+[m[32m        return render(request, return_html_bornes_config(), {'context_functions_os': render_bornes_config_info_dropdown(os_str=request.COOKIES['OS'], global_config=False)})[m
+[32m+[m
+[32m+[m[32mclass RenderListMaterials(View):[m
+[32m+[m
+[32m+[m[32m    @verify_user(tool='A1Pro')[m
+[32m+[m[32m    def get(self,request):[m
+ [m
+[32m+[m[32m        context = ''[m
+[32m+[m[32m        return render(request, return_html_list_materials)[m
+[32m+[m
+[32m+[m[32m# ----------------------------------------------------------------------------------------------------------------------[m
+[32m+[m[32m# Funcionalidades ambiente configuração de bornes por OS e global.[m
+[32m+[m
+[32m+[m[32mclass BornesConfigGlobal(View):[m
+[32m+[m
+[32m+[m[32m    def get(self, request):[m
+[32m+[m[32m        ...[m
+[32m+[m
+[32m+[m[32m    def post(self, request):[m
+[32m+[m[32m        ...[m
+ [m
+ class BornesConfigOs(View):[m
+ [m
+     def get(self, request):[m
+[32m+[m[32m        """[m
+[32m+[m[32m        Request:[m
+[32m+[m[32m            id_fg → Id da função geral, ou seja, do cadastro global da função. (Int)[m
+[32m+[m[32m            os_str → Valor dá OS setado no ambiente. (String)[m
+[32m+[m[32m        return:[m
+[32m+[m[32m            dict_info_f → Dicionário com todas as informações necessárias para o cadastro de bornes. (Dict)[m
+[32m+[m[32m        """[m
+         id_fg = request.GET['id_fg'][m
+         os_str = request.COOKIES['OS'][m
+         dict_info_f = view_search_info_reguas_bornes(os_str, id_fg)[m
+         return JsonResponse(dict_info_f)[m
+ [m
+     def post(self, request):[m
+[32m+[m[32m        """[m
+[32m+[m[32m        Request:[m
+[32m+[m[32m            tabela_bornes → Tabela com os dados de cadastro bornes. (Int)[m
+[32m+[m[32m            os_str → Valor dá OS setado no ambiente. (String)[m
+[32m+[m[32m        return:[m
+[32m+[m[32m            Mensagem de sucesso/fracasso.[m
+[32m+[m[32m        """[m
+         data_regua_bornes = loads(request.POST.get('tabela_bornes'))[m
+         result_msg, result_icon = view_update_reguas_bornes_in_db(data_regua_bornes)[m
+         return JsonResponse({'result_msg': result_msg, 'result_icon': result_icon})[m
+ [m
+[31m-[m
+[31m-class RenderBornesConfigGlobal(View):[m
+[31m-[m
+[31m-    def get(self, request):[m
+[31m-        ...[m
+[31m-[m
+[31m-[m
+[31m-class RenderListMateriais(View):[m
+[31m-    def get(self,request):[m
+[31m-[m
+[31m-        return render(request, 'eletrica/list_materials.html')[m
+[31m-[m
+[32m+[m[32m# ----------------------------------------------------------------------------------------------------------------------[m
+[32m+[m[32m# Funcionalidade ambiente extração de lista de materiais.[m
+ [m
+ class ListMaterials(View):[m
+ [m
+[31m-    [m
+     def post(self, request):[m
+ [m
+[31m-      # Abrir o arquivo e manter o descritor aberto, mantendo também o caminho em file_xlsx[m
+[32m+[m[32m        # Abrir o arquivo e manter o descritor aberto, mantendo também o caminho em file_xlsx[m
+         file_xlsx = upload(request.FILES.getlist('filesXLSX'))[m
+ [m
+         if file_xlsx == None:[m
+[36m@@ -6816,9 +6865,9 @@[m [mclass ListMaterials(View):[m
+         else:[m
+             list_file_dwg.append(dir_dwg)[m
+         # percorre arquivo para encontrar lista de materiais[m
+[31m-        task = percorre_dwg.delay(list_file_dwg, file_xlsx, checkbox['num_cliente'], checkbox['cod_fornecedor'], debug=False)[m
+[32m+[m[32m        task = percorre_dwg.delay(list_file_dwg, file_xlsx, checkbox['num_cliente'], checkbox['cod_fornecedor'],[m
+[32m+[m[32m                                  debug=False)[m
+         # task = percorre_dwg(list_file_dwg, file_xlsx, False, False, debug=True)[m
+         save_task_user_id(task)[m
+         request.session['task_id'] = task.task_id[m
+         return JsonResponse({'task_id': task.task_id})[m
+[31m-[m
+[1mdiff --git a/weba1/static/js/eletrica/list-materials.js b/weba1/static/js/eletrica/List-materiais.js[m
+[1msimilarity index 100%[m
+[1mrename from weba1/static/js/eletrica/list-materials.js[m
+[1mrename to weba1/static/js/eletrica/List-materiais.js[m
+[1mdiff --git a/weba1/static/js/eletrica/a1pro_ctrl.js b/weba1/static/js/eletrica/a1pro_ctrl.js[m
+[1mindex d4ee131e5..d0f8c80b7 100644[m
+[1m--- a/weba1/static/js/eletrica/a1pro_ctrl.js[m
+[1m+++ b/weba1/static/js/eletrica/a1pro_ctrl.js[m
+[36m@@ -1771,7 +1771,13 @@[m [mfunction clear_area_index(){[m
+ }[m
+ [m
+ [m
+[31m-function RenderConfigBornesOs(){[m
+[32m+[m
+[32m+[m
+[32m+[m[32mfunction RenderBornesConfigGlobal(){[m
+[32m+[m[32m    window.open('RenderBornesConfigGlobal/', '_self')[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mfunction RenderBornesConfigOs(){[m
+     debugger;[m
+     let os_selected = $('#pro-os').val()[m
+     if(os_selected !== 'none'){[m
+[1mdiff --git a/weba1/templates/eletrica/a1pro.html b/weba1/templates/eletrica/a1pro.html[m
+[1mindex 6d7bf480d..c4993f338 100644[m
+[1m--- a/weba1/templates/eletrica/a1pro.html[m
+[1m+++ b/weba1/templates/eletrica/a1pro.html[m
+[36m@@ -4,7 +4,7 @@[m
+ <head>[m
+   <meta charset="utf-8">[m
+   <meta name="viewport" content="width=device-width,initial-scale=1">[m
+[31m-  <title>EIA1Ferramentas </title>[m
+[32m+[m[32m  <title>A1Pro </title>[m
+   <link href="{% static 'vendor/bootstrap-4.1/bootstrap.min.css' %}" rel="stylesheet" media="all" />[m
+   <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>[m
+   <link rel="stylesheet" href="{% static 'css/login.css' %}">[m
+[36m@@ -240,7 +240,7 @@[m
+                     <a class="dropdown-item" id="gav-cubs-dropdown" onclick="print_options_painel()">Gavetas/Cubículos</a>[m
+                     <a class="dropdown-item" id="motor-status-dropdown" onclick="print_options_search('MotorStatus/', 'tb_stt', '#motor-status-select', '#motorstatus', 'motor-status')">Motor status</a>[m
+                     <a hidden class="dropdown-item" id="resumo-tbr-dropdown" onclick="ResumoTBR()">TBR</a>[m
+[31m-                    <a class="dropdown-item" id="cadastro-bornes" onclick="ShowScreenConfigBornes()">Bornes</a>[m
+[32m+[m[32m                    <a class="dropdown-item" id="cadastro-bornes" onclick="RenderBornesConfigOs()">Bornes</a>[m
+                     <a class="dropdown-item" id="integracao-comos" onclick="ShowScreenIntegracaoComos()">Comos e Modelo 3D</a>[m
+                 </div>[m
+             </div>[m
+[1mdiff --git a/weba1/templates/eletrica/bornes-config.html b/weba1/templates/eletrica/bornes-config.html[m
+[1mnew file mode 100644[m
+[1mindex 000000000..8c1e654ad[m
+[1m--- /dev/null[m
+[1m+++ b/weba1/templates/eletrica/bornes-config.html[m
+[36m@@ -0,0 +1,142 @@[m
+[32m+[m[32m{% extends '../base.html' %}[m
+[32m+[m[32m{% load static %}[m
+[32m+[m[32m{% block head %}[m
+[32m+[m[32m{% csrf_token %}[m
+[32m+[m[32m<title>A1pro</title>[m
+[32m+[m[32m{% endblock %}[m
+[32m+[m
+[32m+[m[32m{% block main %}[m
+[32m+[m[32m<script type=text/javascript src="{% static 'js/eletrica/GerarTipicosDoc.js' %} "></script>[m
+[32m+[m[32m<script type="text/javascript" src="{% static 'js/eletrica/bornes-config.js' %}"></script>[m
+[32m+[m[32m<link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>[m
+[32m+[m
+[32m+[m[32m<div class="container-fluid h-100">[m
+[32m+[m[32m    <div class="text-justify m-3">[m
+[32m+[m[32m        <button class="btn btn-primary btn-warning" onclick="window.history.go(-1)">Voltar</button>[m
+[32m+[m[32m    </div>[m
+[32m+[m[32m    <div class="row d-flex justify-content-center mt-2">[m
+[32m+[m[32m        <h3>CONFIGURAÇÃO BORNES</h3>[m
+[32m+[m[32m    </div>[m
+[32m+[m[32m</div>[m
+[32m+[m
+[32m+[m
+[32m+[m
+[32m+[m
+[32m+[m
+[32m+[m
+[32m+[m[32m    <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO ABA CONFIGURAÇÕES -------------------->[m
+[32m+[m[32m        <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO DROPDOWN FUNÇÃO O.S -------------------->[m
+[32m+[m[32m            <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center">[m
+[32m+[m[32m                <div class="form-group row">[m
+[32m+[m[32m                    <div class="col-12 text-center">[m
+[32m+[m[32m                        <label class="objte col-lg-12 col-form-label" for="funcao-nome-os-borne">[m
+[32m+[m[32m                            <h5> Funções </h5>[m
+[32m+[m[32m                        </label>[m
+[32m+[m[32m                        <select class="form-select w-75" id="funcao-nome-os-borne" style="width: 500px;" onchange="ajaxIdFuncaoGeral(this.value)"  >[m
+[32m+[m[32m                            <option class="justify-content: center" value="0">Escolha uma função</option>[m
+[32m+[m[32m                            {% for f_tipo, f_lista in context_functions_os.items %}[m
+[32m+[m[32m                                <option disabled="true" class="bg-info text-dark"> {{f_tipo}} </option>[m
+[32m+[m[32m                                {% for f_name, f_pk in f_lista%}[m
+[32m+[m[32m                                   <!-- <option class="justify-content: center" onclick="ajaxIdFuncaoGeral({{f_pk}}, 'True')"> {{f_name}} </option> -->[m
+[32m+[m[32m                                    <option value="{{ f_pk }}">{{ f_name }}</option>[m
+[32m+[m[32m                                {% endfor %}[m
+[32m+[m[32m                            {% endfor %}[m
+[32m+[m[32m                        </select>[m
+[32m+[m[32m                    </div>[m
+[32m+[m[32m                    <div class="col-12 text-center">[m
+[32m+[m[32m                        <label class="objte col-lg-12 col-form-label" for="funcao-nome-os-borne">[m
+[32m+[m[32m                            <h5> Formação </h5>[m
+[32m+[m[32m                        </label>[m
+[32m+[m[32m                        <select class="form-select w-75"[m
+[32m+[m[32m                            id="funcao-tipo-formacao"[m
+[32m+[m[32m                            style="width: 500px;"[m
+[32m+[m[32m                            onchange="carregaCamposViasCores(this.value)">[m
+[32m+[m[32m                            <option value="">Selecione a formação</option>[m
+[32m+[m[32m                            <option value="unipolar">Unipolar</option>[m
+[32m+[m[32m                            <option value="bipolar">Bipolar</option>[m
+[32m+[m[32m                            <option value="tripolar">Tripolar</option>[m
+[32m+[m[32m                            <option value="tetrapolar">Tetrapolar</option>[m
+[32m+[m[32m                            <option value="pentapolar">Pentapolar</option>[m
+[32m+[m[32m                            <option value="shield">Shield</option>[m
+[32m+[m[32m                        </select>[m
+[32m+[m[32m                    </div>[m
+[32m+[m[32m                </div>[m
+[32m+[m[32m            </div>[m
+[32m+[m[32m        </div> <!-------------------- FIM DROPDOWN BORNE  -------------------->[m
+[32m+[m[32m    </div> <!-------------------- FIM CAMPO CONFIGURAÇÕES -------------------->[m
+[32m+[m
+[32m+[m
+[32m+[m[32m    <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO BLOCO SISTEMA FUNÇÃO FORMAÇÃO BORNE -------------------->[m
+[32m+[m[32m        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center">[m
+[32m+[m[32m            <div class="row">[m
+[32m+[m[32m                <div class="col-md-4 mb-3">[m
+[32m+[m[32m                    <div class="text-center">[m
+[32m+[m[32m                        <label class="objte col-form-label" for="sistema-ligacao">Sistema</label>[m
+[32m+[m[32m                        <input type="text" required class="form-control mt-2" id="sistema-ligacao" readonly style="text-align: center;">[m
+[32m+[m[32m                    </div>[m
+[32m+[m[32m                </div>[m
+[32m+[m[32m                <div class="col-md-4 mb-3">[m
+[32m+[m[32m                    <div class="text-center">[m
+[32m+[m[32m                        <label class="objte col-form-label" for="tipo-funcao">Tipo função</label>[m
+[32m+[m[32m                        <input type="text" required class="form-control mt-2" id="tipo-funcao" readonly style="text-align: center;">[m
+[32m+[m[32m                    </div>[m
+[32m+[m[32m                </div>[m
+[32m+[m[32m                <div class="col-md-4 mb-3">[m
+[32m+[m[32m                    <div class="text-center">[m
+[32m+[m[32m                        <label class="objte col-form-label" for="formacao-cabo">Formação cabo</label>[m
+[32m+[m[32m                        <input type="text" required class="form-control mt-2" id="formacao-cabo" readonly style="text-align: center;">[m
+[32m+[m[32m                    </div>[m
+[32m+[m[32m                </div>[m
+[32m+[m[32m            </div>[m
+[32m+[m[32m        </div>[m
+[32m+[m[32m    </div> <!-------------------- FIM BLOCO SISTEMA FUNÇÃO FORMAÇÃO BORNE -------------------->[m
+[32m+[m
+[32m+[m[32m    <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO BLOCO INSERÇÃO VALORES BORNE -------------------->[m
+[32m+[m[32m        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center">[m
+[32m+[m[32m            <table id="table-borne" class="table table-sm text-center border">[m
+[32m+[m
+[32m+[m[32m            <thead>[m
+[32m+[m[32m              <tr class="table-primary">[m
+[32m+[m[32m                <th colspan="2" class="text-primary border">ORIGEM</th>[m
+[32m+[m[32m                <th colspan="2" class="text-primary border">DESTINO</th>[m
+[32m+[m[32m              </tr>[m
+[32m+[m[32m              <tr class="table-primary">[m
+[32m+[m[32m                <th colspan="2" class="text-primary border">[m
+[32m+[m[32m                    RÉGUA: <input type="text" class="form-control" id="regua_fase_orig">[m
+[32m+[m[32m                </th>[m
+[32m+[m[32m                <th colspan="2" class="text-primary border">[m
+[32m+[m[32m                    RÉGUA: <input type="text" class="form-control" id="regua_fase_dest">[m
+[32m+[m[32m                </th>[m
+[32m+[m[32m              </tr>[m
+[32m+[m
+[32m+[m[32m              <tr class="table-secondary">[m
+[32m+[m[32m                <th class="border">BORNES</th>[m
+[32m+[m[32m                <th class="border">VEIAS</th>[m
+[32m+[m[32m                <th class="border">BORNES</th>[m
+[32m+[m[32m                <th class="border">VEIAS</th>[m
+[32m+[m[32m              </tr>[m
+[32m+[m[32m            </thead>[m
+[32m+[m
+[32m+[m[32m            <tbody>[m
+[32m+[m[32m            </tbody>[m
+[32m+[m[32m            </table>[m
+[32m+[m
+[32m+[m[32m        </div>[m
+[32m+[m[32m    </div> <!-------------------- FIM BLOCO INSERÇÃO VALORES BORNE -------------------->[m
+[32m+[m[32m    <div class="container-fluid d-flex justify-content-center"> <!-------------------- INICIO BOTÃO SALVAR -------------------->[m
+[32m+[m[32m        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center">[m
+[32m+[m[32m            <button type="button"[m
+[32m+[m[32m                class="btn btn-success rounded-pill px-4"[m
+[32m+[m[32m                onclick="ajaxRegistrarReguaBornes()">[m
+[32m+[m[32m                    Salvar[m
+[32m+[m[32m            </button>[m
+[32m+[m[32m        </div>[m
+[32m+[m[32m    </div> <!-------------------- FIM BOTÃO SALVAR -------------------->[m
+[32m+[m
+[32m+[m
+[32m+[m
+[32m+[m
+[32m+[m
+[32m+[m[32m{% include './ModalDadosDocumento.html' %}[m
+[32m+[m[32m{% include './ModalLoadCelery.html' %}[m
+[32m+[m[32m{% endblock %}[m
+[1mdiff --git a/weba1/templates/eletrica/list_materials.html b/weba1/templates/eletrica/list-materiais.html[m
+[1msimilarity index 83%[m
+[1mrename from weba1/templates/eletrica/list_materials.html[m
+[1mrename to weba1/templates/eletrica/list-materiais.html[m
+[1mindex 49f1ecc00..1280cb5fc 100644[m
+[1m--- a/weba1/templates/eletrica/list_materials.html[m
+[1m+++ b/weba1/templates/eletrica/list-materiais.html[m
+[36m@@ -91,9 +91,8 @@[m
+             <!------------------ Fim do cabeçalho ------------------>[m
+ [m
+             <div class="container mt-3 row justify-content-center position-relative animate__animated animate__pulse d-flex align-items-start">[m
+[31m-              [m
+                 <div class="card_filter_tipicos position-absolute" style="margin-top:130px;margin-left:45px;left: 0;">[m
+[31m-                    <div class="fa-rotate-270" style="margin-left: -240px;">[m
+[32m+[m[32m                    <div class="fa-rotate-270">[m
+                         <button id="button_drop_file" class="btn butof btn-outline-light rounded-pill rounded-right p-2 font-weight-bold" onclick="ComparaRevTipico(this.id)">[m
+                         <i class="fa-solid fa-folder-open mr-2"></i>Extração</button>[m
+                         <button id="button_compare_rev" class="btn btn-outline-secondary p-2 rounded-pill rounded-left font-weight-bold" onclick="ComparaRevTipico(this.id)">[m
+[36m@@ -102,8 +101,6 @@[m
+                 </div>[m
+ [m
+                 <!--------------------- Início campo filtro projeto e tabela -------------------->[m
+[31m-            <div class="d-flex" style="gap: 20px; align-items: flex-start;">[m
+[31m-[m
+                 <div class="col-sm-12 col-md-10 col-xl-8 bordas py-3 card border shadow">[m
+                     <div class="row mx-1">[m
+                         <div class="col-lg-6 animate__animated" id="checkbox_config">[m
+[36m@@ -167,9 +164,14 @@[m
+                                     <span class="font-italic text-success">clique em importar para fazer o upload.</span><br>[m
+ [m
+                                     <div class="mt-2 d-flex justify-content-center">[m
+[31m-                                        <label class="btn btn-success rounded-pill text-white">[m
+[31m-                                            <input multiple accept=".xlsx,.dwg" class="hidden" type="file" id="arquivo_multi" onchange="DropArquivo('arquivo_multi','drop-area-multi','xlsx',null,null); DropArquivo('arquivo_multi','drop-area-multi','dwg',null,null)"/>[m
+[31m-                                            <i class="fa-solid fa-file-import"></i> Import Arquivos[m
+[32m+[m[32m                                        <label class="btn btn-success rounded-pill text-white mr-2">[m
+[32m+[m[32m                                            <input multiple accept=".xlsx" class="hidden" type="file" id="arquivo_xlsx_multi" onchange="DropArquivo('arquivo_xlsx_multi','drop-area-multi','xlsx',null,null)"/>[m
+[32m+[m[32m                                            <i class="fa-solid fa-file-excel"></i> Import XLSX[m
+[32m+[m[32m                                        </label>[m
+[32m+[m
+[32m+[m[32m                                        <label class="btn btn-primary rounded-pill text-white">[m
+[32m+[m[32m                                            <input multiple accept=".dwg" class="hidden" type="file" id="arquivo_dwg_multi" onchange="DropArquivo('arquivo_dwg_multi','drop-area-multi','dwg',null,null)"/>[m
+[32m+[m[32m                                            <i class="fa-solid fa-file"></i> Import DWG[m
+                                         </label>[m
+                                     </div>[m
+                                 </div>[m
+[36m@@ -208,36 +210,6 @@[m
+ [m
+                     </div><!------------------ Fim Dropzone ------------------>[m
+                 </div>[m
+[31m-[m
+[31m-                  <div class="os-glass" style="width:300px; height:340px; ">[m
+[31m-                       <style>[m
+[31m-                .os-glass{[m
+[31m-                    width: 400px;[m
+[31m-                    padding: 18px;[m
+[31m-                    border-radius: 22px;[m
+[31m-                    background: rgba(61, 61, 61, 0.32);[m
+[31m-                    backdrop-filter: blur(16px) saturate(140%);[m
+[31m-                    -webkit-backdrop-filter: blur(16px) saturate(140%);[m
+[31m-                    border: 1px solid rgba(255,255,255,.45);[m
+[31m-                    box-shadow: 0 10px 30px rgba(0,0,0,.12);[m
+[31m-                    color:#0f172a;[m
+[31m-                    position: relative;[m
+[31m-                    z-index: 2100;[m
+[31m-                }[m
+[31m-                .os-title{font-size:26px;font-weight:800;margin:0 0 12px;}[m
+[31m-                .kv{display:grid;grid-template-columns:110px 1fr;column-gap:12px;row-gap:6px;font-size:14px;}[m
+[31m-                .kv .k{color:#475569;}[m
+[31m-                .kv .v{font-weight:600;color:#111827;}[m
+[31m-                .os-divider{border:0;border-top:1px solid rgba(255,255,255,.6);margin:14px 0;}[m
+[31m-                .os-actions{display:flex;justify-content:space-between;align-items:center;margin-top:12px;}[m
+[31m-            </style>[m
+[31m-            [m
+[31m-                      <!-- Container onde os arquivos dropados serão exibidos -->[m
+[31m-                      <div id="drop-list-multi" class="drop-list" style="max-height:260px; overflow:auto; padding:8px;">[m
+[31m-                          <!-- arquivos dropados aparecerão aqui -->[m
+[31m-                      </div>[m
+[31m-                  </div>[m
+[31m-            </div>[m
+             </div>[m
+ [m
+             <!------------------ Início Modal Mensagem Submit ------------------>[m
+[36m@@ -262,7 +234,10 @@[m
+                 </div>[m
+             </div><!------------------ Fim Modal Mensagem Submit ------------------>[m
+ [m
+[31m-    [m
+[32m+[m[32m        <div class="col-sm-12 col-md-10 col-xl-8 bordas py-3 card border shadow">[m
+[32m+[m
+[32m+[m[32m            {% include "eletrica/GeraListaRevit.html"%}[m
+[32m+[m[32m        </div>[m
+         [m
+         </div>[m
+ </div>[m
+[36m@@ -368,18 +343,14 @@[m
+ [m
+     // --------------------- Função trata os dados para fazer o Ajax ---------------------//[m
+     function SendValuesToDownload() {[m
+[31m-        // Tenta usar um único drop[m
+[31m-        // Prioriza o painel de exibição `#drop-list-multi` quando presente[m
+[31m-        let dropListMulti = document.getElementById('drop-list-multi');[m
+[32m+[m[32m        // Tenta usar um único drop[m[41m [m
+         let containerMulti = document.getElementById('drop-area-multi');[m
+         let dwgArea = document.getElementById('drop-area-dwg');[m
+         let xlsxArea = document.getElementById('drop-area-xlsx');[m
+ [m
+         // coleta elementos que podem conter o nome do arquivo[m
+         let nodes = [];[m
+[31m-        if (dropListMulti) {[m
+[31m-            nodes = Array.from(dropListMulti.querySelectorAll('*'));[m
+[31m-        } else if (containerMulti) {[m
+[32m+[m[32m        if (containerMulti) {[m
+             nodes = Array.from(containerMulti.querySelectorAll('*'));[m
+         } else {[m
+             if (dwgArea) nodes = nodes.concat(Array.from(dwgArea.querySelectorAll('*')));[m
+[36m@@ -487,52 +458,35 @@[m
+     }[m
+ [m
+     // --------------------- Função adiciona campo visual nos dropzones ---------------------//[m
+[31m-    // Recebe arquivos (via input ou dataTransfer) e delega a renderizacao a 'MostrarArquivo'[m
+     function DropArquivo(id_input,id_drop,campo,arquivo, compare) {[m
+[31m-        let fileInput = document.getElementById(id_input);[m
+[31m-        let files = [];[m
+[31m-[m
+[31m-        if (arquivo !== null && arquivo.files) {[m
+[31m-            files = archivoToArray(arquivo.files);[m
+[31m-        } else if (fileInput && fileInput.files) {[m
+[31m-            files = archivoToArray(fileInput.files);[m
+[31m-        }[m
+[31m-[m
+[31m-        // percorre os arquivos e chama a funcao que apenas mostra cada arquivo[m
+[31m-        for (let i = 0; i < files.length; i++) {[m
+[31m-            MostrarArquivo(files[i], id_drop, campo, compare, id_input);[m
+[31m-        }[m
+[31m-    }[m
+[31m-[m
+[31m-    // helper: converte FileList para array (compatibilidade)[m
+[31m-    function archivoToArray(fileList) {[m
+[31m-        try { return Array.prototype.slice.call(fileList); } catch(e) { // fallback[m
+[31m-            let arr = [];[m
+[31m-            for (let i = 0; i < fileList.length; i++) arr.push(fileList[i]);[m
+[31m-            return arr;[m
+[32m+[m[32m        let drop_container = document.getElementById(id_drop);[m
+[32m+[m[32m        let file = document.getElementById(id_input);[m
+[32m+[m[32m        let form;[m
+[32m+[m[32m        let name_file;[m
+[32m+[m[32m        let name_title;[m
+[32m+[m[32m        let drop = '';[m
+[32m+[m[32m        let id;[m
+[32m+[m[32m        let itens = $('#'+id_drop)[0].children[m
+[32m+[m
+[32m+[m[32m        // Caso não seja dropado o arquivo é recebido via id[m
+[32m+[m[32m        if (arquivo !== null) {[m
+[32m+[m[32m            form = arquivo.files;[m
+[32m+[m[32m        } else {[m
+[32m+[m[32m            form = file.files;[m
+         }[m
+[31m-    }[m
+ [m
+[31m-    // --------------------- Função que apenas monta o card visual para um arquivo e anexa aos dropzones ---------------------//[m
+[31m-    function MostrarArquivo(fileObj, id_drop, campo, compare, id_input) {[m
+[31m-        const drop_container = document.getElementById(id_drop);[m
+[31m-        if (!drop_container) return;[m
+[31m-        // prefere um container global '#drop-list-multi' se presente, senão procura .drop-list dentro do drop_container[m
+[31m-        let listContainer = document.getElementById('drop-list-multi') || drop_container.querySelector('.drop-list') || drop_container;[m
+[31m-[m
+[31m-        let name_file = fileObj.name;[m
+[31m-        let name_title = name_file;[m
+[31m-        let extension = (name_file.split('.').pop() || '').toLowerCase();[m
+[31m-        if (extension !== String(campo).toLowerCase()) return; // ignora se extensao diferente[m
+[31m-[m
+[31m-        // cria id unico[m
+[31m-        const id = (Math.random() + 1).toString(36).substring(7);[m
+[31m-        if (document.getElementById(id)) return;[m
+[31m-[m
+[31m-        // decide comportamento conforme tipo[m
+[31m-        if (extension === 'dwg') {[m
+[31m-            formFile.append('filesDWG', fileObj);[m
+[31m-            const drop = `<div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown" id="${id}">[m
+[32m+[m[32m        for (let i = 0; i <form.length;i++){[m
+[32m+[m[32m            name_file = form[i].name[m
+[32m+[m[32m            name_title = name_file[m
+[32m+[m[32m            let extension = name_file.split('.').pop();[m
+[32m+[m[32m            if (extension === campo){[m
+[32m+[m[32m                // Cria o id com base no nome do arquivo e no tamanho, após reescreve o ponto para JS não compreender como método.[m
+[32m+[m[32m                id = (Math.random() + 1).toString(36).substring(7);[m
+[32m+[m
+[32m+[m[32m                if (!document.getElementById(id)){[m
+[32m+[m[32m                    if (campo === 'dwg'){[m
+[32m+[m[32m                        formFile.append('filesDWG',form[i]);[m
+[32m+[m[32m                        drop =`<div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown" id="${id}">[m
+                                         <div class="input-group-prepend my-auto px-1">[m
+                                             <img class="" src="{% static 'DWG.png' %}" alt="Image DWG" style="height:20px">[m
+                                         </div>[m
+[36m@@ -542,35 +496,37 @@[m
+                                                 <i class="fas fa-times-circle fa-lg"></i>[m
+                                             </button>[m
+                                         </div>[m
+[31m-                                    </div>`;[m
+[31m-            listContainer.innerHTML += drop;[m
+[31m-        } else {[m
+[31m-            // para xlsx, valida se existe espaco livre no container (comportamento original)[m
+[31m-            let itens = listContainer.children;[m
+[31m-            if (itens.length === 0) {[m
+[31m-                if (compare) {[m
+[31m-                    let tamanho = FormatNumberToBytes(fileObj.size);[m
+[31m-                    if (name_file.split(' ').length <= 1) {[m
+[31m-                        name_file = name_file.split('.')[0].match(/.{1,10}/g).join(' ') + '.xlsx';[m
+[31m-                    }[m
+[31m-                    if (id_input === 'arquivo_xlsx_rev_0'){[m
+[31m-                        formFileCompare.append('filesComparePreviousXLSX', fileObj);[m
+[31m-                    } else {[m
+[31m-                        formFileCompare.append('filesCompareNextXLSX', fileObj);[m
+[31m-                    }[m
+[32m+[m[32m                                    </div>`[m
+[32m+[m
+[32m+[m[32m                        drop_container.innerHTML += drop;[m
+ [m
+[31m-                    const drop = `<div class="col-6 bordas mx-auto my-1 input-group border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown position-relative" id="${id}" title="${name_title}">[m
+[32m+[m[32m                    } else {[m
+[32m+[m[32m                        if (itens.length === 1) {[m
+[32m+[m[32m                            if(compare) {[m
+[32m+[m[32m                                let tamanho = FormatNumberToBytes(form[i].size) //Recebe o tamanho para o formato em bytes[m
+[32m+[m[32m                                console.log(name_file.split(' ').length)[m
+[32m+[m[32m                                if (name_file.split(' ').length <= 1){[m
+[32m+[m[32m                                    name_file = name_file.split('.')[0].match(/.{1,10}/g).join(' ') + '.xlsx' //Caso o nome do arquivo seja maior que 18 caracteres a string é quebrada[m
+[32m+[m[32m                                }[m
+[32m+[m[32m                                if (id_input === 'arquivo_xlsx_rev_0'){[m
+[32m+[m[32m                                    formFileCompare.append('filesComparePreviousXLSX',form[i]);[m
+[32m+[m[32m                                } else {[m
+[32m+[m[32m                                    formFileCompare.append('filesCompareNextXLSX',form[i]);[m
+[32m+[m[32m                                }[m
+[32m+[m
+[32m+[m[32m                                drop = `<div class="col-6 bordas mx-auto my-1 input-group border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown position-relative" id="${id}" title="${name_title}">[m
+                                             <button onclick="RemoverArquivoXLS('${id}','${id_drop}');" title="Remover arquivo" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" style="right:0px;top:0px;z-index: 1;">[m
+                                                 <i class="fas fa-times-circle fa-xl"></i>[m
+                                             </button>[m
+                                             <img class="my-2 w-75 mx-auto" src="{% static 'XLS.png' %}" alt="Image TXT">[m
+                                             <span type="text" title="${name_title}" class="py-2 w-100 border-bottom font-weight-bold text-center">${tamanho}</span>[m
+                                             <span type="text" title="${name_title}" class="py-2 mx-2 text-center">${name_file}</span>[m
+[31m-                                        </div>`;[m
+[31m-                    listContainer.innerHTML += drop;[m
+[31m-                } else {[m
+[31m-                    formFile.append('filesXLSX', fileObj);[m
+[31m-                    const drop = `<div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown" id="${id}" title="${name_title}">[m
+[32m+[m[32m                                        </div>`[m
+[32m+[m[32m                                drop_container.innerHTML += drop;[m
+[32m+[m
+[32m+[m[32m                            } else {[m
+[32m+[m[32m                                formFile.append('filesXLSX',form[i]);[m
+[32m+[m[32m                                drop = `<div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown" id="${id}" title="${name_title}">[m
+                                             <div class="input-group-prepend my-auto px-1">[m
+                                                 <img class="" src="{% static 'XLS.png' %}" alt="Image XLSX" style="height:20px">[m
+                                             </div>[m
+[36m@@ -580,20 +536,24 @@[m
+                                                     <i class="fas fa-times-circle fa-lg"></i>[m
+                                                 </button>[m
+                                             </div>[m
+[31m-                                        </div>`;[m
+[31m-                    listContainer.innerHTML += drop;[m
+[32m+[m[32m                                        </div>`[m
+[32m+[m[32m                                drop_container.innerHTML += drop;[m
+[32m+[m
+[32m+[m[32m                            }[m
+[32m+[m[32m                        } else {[m
+[32m+[m[32m                            swal({[m
+[32m+[m[32m                                text: 'Não é permitido adicionar mais de um arquivo, remova o arquivo atual e tente novamente!',[m
+[32m+[m[32m                                icon: "error",[m
+[32m+[m[32m                                button: 'Fechar'[m
+[32m+[m[32m                            })[m
+[32m+[m[32m                            $('div.swal-modal').addClass('bordas')[m
+[32m+[m[32m                            $('button.swal-button').addClass('btn btn-primary px-5 rounded-pill')[m
+[32m+[m[32m                            $('div.swal-text').addClass('text-center')[m
+[32m+[m[32m                            $('div.swal-footer').addClass('d-flex justify-content-center')[m
+[32m+[m[32m                        }[m
+[32m+[m[32m                    }[m
+                 }[m
+[31m-            } else {[m
+[31m-                swal({[m
+[31m-                    text: 'Não é permitido adicionar mais de um arquivo, remova o arquivo atual e tente novamente!',[m
+[31m-                    icon: "error",[m
+[31m-                    button: 'Fechar'[m
+[31m-                });[m
+[31m-                $('div.swal-modal').addClass('bordas');[m
+[31m-                $('button.swal-button').addClass('btn btn-primary px-5 rounded-pill');[m
+[31m-                $('div.swal-text').addClass('text-center');[m
+[31m-                $('div.swal-footer').addClass('d-flex justify-content-center');[m
+[31m-            }[m
+[32m+[m[32m            }[m[41m [m
+         }[m
+     }[m
+ [m
+[1mdiff --git a/weba1/templates/index.html b/weba1/templates/index.html[m
+[1mindex 3964cbe0d..4ae98ae3e 100644[m
+[1m--- a/weba1/templates/index.html[m
+[1m+++ b/weba1/templates/index.html[m
+[36m@@ -4,7 +4,7 @@[m
+ <head>[m
+   <meta charset="utf-8">[m
+   <meta name="viewport" content="width=device-width,initial-scale=1">[m
+[31m-  <title>EIAFerramentas</title>[m
+[32m+[m[32m  <title>Login | EIAFerramentas</title>[m
+   <link href="{% static 'vendor/bootstrap-4.1/bootstrap.min.css' %}" rel="stylesheet" media="all" />[m
+   <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>[m
+   <link rel="stylesheet" href="{% static 'css/login.css' %}">[m
+[1mdiff --git a/weba1/templates/login.html b/weba1/templates/login.html[m
+[1mindex 072ade9ad..d0fec1c20 100644[m
+[1m--- a/weba1/templates/login.html[m
+[1m+++ b/weba1/templates/login.html[m
+[36m@@ -4,7 +4,7 @@[m
+ <head>[m
+   <meta charset="utf-8">[m
+   <meta name="viewport" content="width=device-width,initial-scale=1">[m
+[31m-  <title>Login | EIA1Ferramentas</title>[m
+[32m+[m[32m  <title>Login | A1 Ferramentas</title>[m
+   <link href="{% static 'vendor/bootstrap-4.1/bootstrap.min.css' %}" rel="stylesheet" media="all" />[m
+   <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>[m
+   <link rel="stylesheet" href="{% static 'css/login.css' %}">[m
