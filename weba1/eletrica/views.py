@@ -6754,16 +6754,6 @@ class ListaMateriais(View):
 
 
 
-class ListMate(View):
-
-    @verify_user(tool='A1Pro')
-    def get(self, request):
-
-        template_name =  'eletrica/list-materiais.html'
-
-        return render(request, template_name)
-
-
 
 
 
@@ -6788,8 +6778,7 @@ class RenderListMaterials(View):
     @verify_user(tool='A1Pro')
     def get(self,request):
 
-        context = ''
-        return render(request, return_html_list_materials)
+        return render(request, return_html_list_materials())
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Funcionalidades ambiente configuração de bornes por OS e global.
