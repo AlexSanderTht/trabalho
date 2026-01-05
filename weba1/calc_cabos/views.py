@@ -25,6 +25,7 @@ import pandas as pd
 from django.db.models import Q
 
 
+
 class A1CalcCabos(View):
 
     @verify_user(tool='A1CalcCabos')
@@ -80,7 +81,6 @@ class A1CalcCabos(View):
 #        return JsonResponse(result)
 
 
-
 class AllProjectsDataList(View):
 
     def get(self, request):
@@ -101,7 +101,9 @@ class A1CalcCabosMT(View):
                    'TipoCabo': tipo_cabo, 'Tensao': tensao,
                    'SecaoNominal': secao_nominal,
                    'Conformacao': conformacao, 'Blindagem': blindagem}
-        return render(request, 'calc_cabos/a1calccabosmt_old.html', context=context)
+        return render(request, 'calc_cabos/a1calccabosmt.html', context=context)
+
+
 
 
 class DownloadMemorialCalculo(View):
