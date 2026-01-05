@@ -106,6 +106,7 @@
 
                 <div class="col-sm-12 col-md-10 col-xl-8 bordas py-3 card border shadow">
                     <div class="row mx-1">
+                         <div class="p-4 rounded-lg border border-light" style="background: rgba(255,255,255,0.08); backdrop-filter: blur(8px);">
                         <div class="col-lg-6 animate__animated" id="checkbox_config">
                             <div class="d-flex align-items-center">
                                 <label class="switch_toggle mb-0 mt-1">
@@ -120,8 +121,10 @@
                                     <span class="slider_switch round"></span>
                                 </label>
                                 <p class="ml-2 mb-0">Código do Fornecedor</p>
-                            </div>
+                            </div> 
                         </div>
+                            </div>
+
                         <div class="col-lg-6 animate__animated" id="content_select_rev" hidden>
                             <!------------------ Início Revisao ------------------>
                             <div class="input-group bordas">
@@ -136,6 +139,9 @@
                                 </select>
                             </div><!------------------ Fim Revisao ------------------>
                         </div>
+                    </div>
+                                        <div class="row mx-2">
+
                         <div class="col-lg-6 my-auto animate__animated" id="button_send_values_tip">
                             <div class="d-flex justify-content-center">
                                 <button type="button" class="btn butof" onclick="SendValuesToDownload()"><i class="fa-solid fa-paper-plane pr-2"></i>Enviar</button>
