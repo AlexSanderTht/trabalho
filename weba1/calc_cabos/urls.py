@@ -1,7 +1,9 @@
 from django.urls import path
 from .views import *
 urlpatterns = [
-    path('a1calccabos/', A1CalcCabosALL.as_view(), name='A1ProCalc'),
+    #path('a1calccabos/', A1CalcCabosALL.as_view(), name='A1ProCalc'),
+    path('a1calccabos/', A1CalcCabos.as_view(), name='A1ProCalc'),
+
     path('a1calccabos/all_projects_datalist/', AllProjectsDataList.as_view(), name='AllProjectsDataList'),
     path('a1calccabosmt/', A1CalcCabosMT.as_view(), name='A1CalcCabosMT'),
     path('download_memoraial_bt/<int:id_file>', DownloadMemorialCalculo.as_view(), name='A1ProCalc'),
@@ -43,6 +45,7 @@ urlpatterns = [
     path('a1calccabos/GeraBookExcel/', GeraBookExcel.as_view(), name='GeraBookCalculo'),
     path('a1calccabos/GeraBookExcel/<slug:id_task>/', GeraBookExcelDownload.as_view(), name='GeraBookCalculoDownload'),
     path('a1calccabos/ShowSecaoCobreOuAluminio/', ShowSecaoCobreOuAluminio.as_view(), name='ShowSecaoCobreOuAluminio'),
-    path('a1calccabosAll/', A1CalcCabosALL.as_view(), name='A1ProCalc'),
+    #path('a1calccabosAll/', A1CalcCabosALL.as_view(), name='A1ProCalc'),
+    path('IntermediaCalcCabos/', IntermediarioCalcCabos.as_view(), name='IntermediarioCalcCabos'),
 
 ]

@@ -34,8 +34,8 @@ EMAIL_DEBUG = os.environ.get('A1_HUB_DEBUG_EMAIL', 'False')
 BLOCK_ROBODOC = True if 'S' in str(os.environ.get('A1_HUB_BLOCK_ROBODOC', 'N')).upper() else False
 ROBODOC_MAX_REQUEST = int(os.environ.get('A1_HUB_ROBODOC_MAX_REQUEST', '100'))
 
-HOST = os.environ.get('A1_HUB_HOST', None) or 'localhost'
-# HOST = 'localhost'
+#HOST = os.environ.get('A1_HUB_HOST', None) or 'localhost'
+HOST = 'localhost'
 if DEVEL == 'dev' and HOST == 'localhost':
     HOST = PassDevelA1Hub.host
 

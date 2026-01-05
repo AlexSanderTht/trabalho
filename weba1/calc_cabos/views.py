@@ -25,32 +25,32 @@ import pandas as pd
 from django.db.models import Q
 
 
-#class A1CalcCabos(View):
-#
-#    @verify_user(tool='A1CalcCabos')
-#    def get(self, request):
-#        maneira_de_instalar = [(i.pk, i.tb_modo_inst_bt_nome, i.tb_modo_inst_bt_enterrado) for i in TbModoInstalacaoBt.objects.filter()]
-#        cabos = [(i.pk, i.tb_tpc_bt_nome_cabo, i.tb_tpc_bt_material_isol) for i in TbTipoCabosBt.objects.all()]
-#        unipolar_conformacao = [(i.pk, i.tb_con_ca_uni_nome) for i in TbConformacaoCabosUnipolar.objects.all()]
-#        unipolar_espacameno = [(i.pk, i.tb_espa_ca_distancia) for i in TbEspacamentoCabos.objects.all()]
-#        fator_temperatura_ambiente = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in TbFatorCorrecaoTemperatura.objects.filter(tb_fat_cort_ambiente='AMBIENTE')]
-#        fator_temperatura_solo = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in TbFatorCorrecaoTemperatura.objects.filter(tb_fat_cort_ambiente='SOLO')]
-#        # secao_cabos = [(i.pk, i.tb_sec_nc_mm2 if not float.is_integer(i.tb_sec_nc_mm2) else int(i.tb_sec_nc_mm2))for i in TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gte=minima_secao_cabos)]
-#
-#        # all_projs = [(obj_proj.pk, obj_proj.tb_proj_nome, obj_proj.tb_proj_ocultar) for obj_proj in TbProjeto.objects.filter(tb_proj_status='ATIVO')]
-#        return render(request, 'calc_cabos/a1calccabosbt.html', context={'cabos': cabos,
-#                                                                                      'maneira_instalar': maneira_de_instalar,
-#                                                                                      'conformacao_unipolar': unipolar_conformacao,
-#                                                                                      'espacamento_unipolar': unipolar_espacameno,
-#                                                                                       #'secao_cabos': secao_cabos,
-#                                                                                      'fator_temperatura_ambiente': fator_temperatura_ambiente,
-#                                                                                      'fator_temperatura_solo': fator_temperatura_solo})
-#
-#    @verify_user(tool='A1CalcCabos')
-#    def post(self, request):
-#        data = loads(request.POST['data'])
-#        result = calc_cabos_bt(**data)
-#        return JsonResponse(result)
+class A1CalcCabos(View):
+
+    @verify_user(tool='A1CalcCabos')
+    def get(self, request):
+        maneira_de_instalar = [(i.pk, i.tb_modo_inst_bt_nome, i.tb_modo_inst_bt_enterrado) for i in TbModoInstalacaoBt.objects.filter()]
+        cabos = [(i.pk, i.tb_tpc_bt_nome_cabo, i.tb_tpc_bt_material_isol) for i in TbTipoCabosBt.objects.all()]
+        unipolar_conformacao = [(i.pk, i.tb_con_ca_uni_nome) for i in TbConformacaoCabosUnipolar.objects.all()]
+        unipolar_espacameno = [(i.pk, i.tb_espa_ca_distancia) for i in TbEspacamentoCabos.objects.all()]
+        fator_temperatura_ambiente = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in TbFatorCorrecaoTemperatura.objects.filter(tb_fat_cort_ambiente='AMBIENTE')]
+        fator_temperatura_solo = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in TbFatorCorrecaoTemperatura.objects.filter(tb_fat_cort_ambiente='SOLO')]
+        # secao_cabos = [(i.pk, i.tb_sec_nc_mm2 if not float.is_integer(i.tb_sec_nc_mm2) else int(i.tb_sec_nc_mm2))for i in TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gte=minima_secao_cabos)]
+
+        # all_projs = [(obj_proj.pk, obj_proj.tb_proj_nome, obj_proj.tb_proj_ocultar) for obj_proj in TbProjeto.objects.filter(tb_proj_status='ATIVO')]
+        return render(request, 'calc_cabos/a1calccabosbt_old.html', context={'cabos': cabos,
+                                                                                      'maneira_instalar': maneira_de_instalar,
+                                                                                      'conformacao_unipolar': unipolar_conformacao,
+                                                                                      'espacamento_unipolar': unipolar_espacameno,
+                                                                                       #'secao_cabos': secao_cabos,
+                                                                                      'fator_temperatura_ambiente': fator_temperatura_ambiente,
+                                                                                      'fator_temperatura_solo': fator_temperatura_solo})
+
+    @verify_user(tool='A1CalcCabos')
+    def post(self, request):
+        data = loads(request.POST['data'])
+        result = calc_cabos_bt(**data)
+        return JsonResponse(result)
 
 
 class AllProjectsDataList(View):
@@ -59,21 +59,21 @@ class AllProjectsDataList(View):
         return JsonResponse({'datasReturn': [{'id': obj_proj.pk, 'name': obj_proj.tb_proj_nome} for obj_proj in TbProjeto.objects.filter(tb_proj_status='ATIVO', tb_proj_ocultar='NÃO')]})
 
 
-#class A1CalcCabosMT(View):
-#    @verify_user(tool='A1CalcCabos')
-#    def get(self, request):
-#        modo_instalacao = TbModoInstalacaoMt.objects.all()
-#        tensao = {i.pk: str(i.tb_ten_imt_tensao_min / 1000) + '/' + str(i.tb_ten_imt_tensao_max / 1000) + ' kV'
-#                  for i in TbTensaoIsolMt.objects.all()}
-#        tipo_cabo = TbTipoCabosMt.objects.all()
-#        blindagem = TbBlindagem.objects.all()
-#        secao_nominal = TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gte=minima_secao_cabos_mt)
-#        conformacao = TbConformacaoCabosUnipolar.objects.all()
-#        context = {'ModoInstalacao': modo_instalacao,
-#                   'TipoCabo': tipo_cabo, 'Tensao': tensao,
-#                   'SecaoNominal': secao_nominal,
-#                   'Conformacao': conformacao, 'Blindagem': blindagem}
-#        return render(request, 'calc_cabos/a1calccabosmt.html', context=context)
+class A1CalcCabosMT(View):
+    @verify_user(tool='A1CalcCabos')
+    def get(self, request):
+        modo_instalacao = TbModoInstalacaoMt.objects.all()
+        tensao = {i.pk: str(i.tb_ten_imt_tensao_min / 1000) + '/' + str(i.tb_ten_imt_tensao_max / 1000) + ' kV'
+                  for i in TbTensaoIsolMt.objects.all()}
+        tipo_cabo = TbTipoCabosMt.objects.all()
+        blindagem = TbBlindagem.objects.all()
+        secao_nominal = TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gte=minima_secao_cabos_mt)
+        conformacao = TbConformacaoCabosUnipolar.objects.all()
+        context = {'ModoInstalacao': modo_instalacao,
+                   'TipoCabo': tipo_cabo, 'Tensao': tensao,
+                   'SecaoNominal': secao_nominal,
+                   'Conformacao': conformacao, 'Blindagem': blindagem}
+        return render(request, 'calc_cabos/a1calccabosmt_old.html', context=context)
 
 
 class DownloadMemorialCalculo(View):
@@ -633,64 +633,74 @@ class ShowSecaoCobreOuAluminio(View):
                     secao_cabos_filter.append(cabo)
         return JsonResponse({'sec_material': secao_cabos_filter})
 
-class A1CalcCabosALL(View):
-    @verify_user(tool='A1CalcCabos')
-    def get(self, request):
-        maneira_de_instalar = [(i.pk, i.tb_modo_inst_bt_nome, i.tb_modo_inst_bt_enterrado) for i in TbModoInstalacaoBt.objects.filter()]
-        cabos = [(i.pk, i.tb_tpc_bt_nome_cabo, i.tb_tpc_bt_material_isol) for i in TbTipoCabosBt.objects.all()]
-        unipolar_conformacao = [(i.pk, i.tb_con_ca_uni_nome) for i in TbConformacaoCabosUnipolar.objects.all()]
-        unipolar_espacameno = [(i.pk, i.tb_espa_ca_distancia) for i in TbEspacamentoCabos.objects.all()]
-        fator_temperatura_ambiente = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in TbFatorCorrecaoTemperatura.objects.filter(tb_fat_cort_ambiente='AMBIENTE')]
-        fator_temperatura_solo = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in TbFatorCorrecaoTemperatura.objects.filter(tb_fat_cort_ambiente='SOLO')]
+#class A1CalcCabosALL(View):
+ #   @verify_user(tool='A1CalcCabos')
+  #  def get(self, request):
+        #maneira_de_instalar = [(i.pk, i.tb_modo_inst_bt_nome, i.tb_modo_inst_bt_enterrado) for i in TbModoInstalacaoBt.objects.filter()]
+        #cabos = [(i.pk, i.tb_tpc_bt_nome_cabo, i.tb_tpc_bt_material_isol) for i in TbTipoCabosBt.objects.all()]
+        #unipolar_conformacao = [(i.pk, i.tb_con_ca_uni_nome) for i in TbConformacaoCabosUnipolar.objects.all()]
+        #unipolar_espacameno = [(i.pk, i.tb_espa_ca_distancia) for i in TbEspacamentoCabos.objects.all()]
+        #fator_temperatura_ambiente = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in TbFatorCorrecaoTemperatura.objects.filter(tb_fat_cort_ambiente='AMBIENTE')]
+        #fator_temperatura_solo = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in TbFatorCorrecaoTemperatura.objects.filter(tb_fat_cort_ambiente='SOLO')]
         secao_cabos = [(i.pk, i.tb_sec_nc_mm2 if not float.is_integer(i.tb_sec_nc_mm2) else int(i.tb_sec_nc_mm2))for i in TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gte=minima_secao_cabos)]
 
         all_projs = [(obj_proj.pk, obj_proj.tb_proj_nome, obj_proj.tb_proj_ocultar) for obj_proj in TbProjeto.objects.filter(tb_proj_status='ATIVO')]
 
-        modo_instalacao = TbModoInstalacaoMt.objects.all()
-        tensao = {i.pk: str(i.tb_ten_imt_tensao_min / 1000) + '/' + str(i.tb_ten_imt_tensao_max / 1000) + ' kV'
-                  for i in TbTensaoIsolMt.objects.all()}
-        tipo_cabo = TbTipoCabosMt.objects.all()
-        blindagem = TbBlindagem.objects.all()
-        secao_nominal = TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gte=minima_secao_cabos_mt)
-        conformacao = TbConformacaoCabosUnipolar.objects.all()
-        context = {'ModoInstalacao': modo_instalacao,
-                   'TipoCabo': tipo_cabo, 'Tensao': tensao,
-                   'SecaoNominal': secao_nominal,
-                   'Conformacao': conformacao, 'Blindagem': blindagem}
-        return render(request, 'calc_cabos/a1calccabosAll.html', context={'cabos': cabos,
-                                                                                      'maneira_instalar': maneira_de_instalar,
-                                                                                      'conformacao_unipolar': unipolar_conformacao,
-                                                                                      'espacamento_unipolar': unipolar_espacameno,
-                                                                                       #'secao_cabos': secao_cabos,
-                                                                                      'fator_temperatura_ambiente': fator_temperatura_ambiente,
-                                                                                      'fator_temperatura_solo': fator_temperatura_solo,
-                                                                                      'ModoInstalacao': modo_instalacao,
-                                                                                      'TipoCabo': tipo_cabo, 'Tensao': tensao,
-                                                                                      'SecaoNominal': secao_nominal,
-                                                                                      'Conformacao': conformacao, 'Blindagem': blindagem})
+        #modo_instalacao = TbModoInstalacaoMt.objects.all()
+        #tensao = {i.pk: str(i.tb_ten_imt_tensao_min / 1000) + '/' + str(i.tb_ten_imt_tensao_max / 1000) + ' kV'
+        #          for i in TbTensaoIsolMt.objects.all()}
+        #tipo_cabo = TbTipoCabosMt.objects.all()
+        #blindagem = TbBlindagem.objects.all()
+        #secao_nominal = TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gte=minima_secao_cabos_mt)
+        #conformacao = TbConformacaoCabosUnipolar.objects.all()
+        #context = {'ModoInstalacao': modo_instalacao,
+        #           'TipoCabo': tipo_cabo, 'Tensao': tensao,
+        #           'SecaoNominal': secao_nominal,
+        #          'Conformacao': conformacao, 'Blindagem': blindagem}
+        #return render(request, 'calc_cabos/a1calccabosAll.html', context={'cabos': cabos,
+        #                                                                              'maneira_instalar': maneira_de_instalar,
+        #                                                                              'conformacao_unipolar': unipolar_conformacao,
+        #                                                                              'espacamento_unipolar': unipolar_espacameno,
+         #                                                                              #'secao_cabos': secao_cabos,
+         #                                                                             'fator_temperatura_ambiente': fator_temperatura_ambiente,
+         #                                                                             'fator_temperatura_solo': fator_temperatura_solo,
+        #                                                                              'ModoInstalacao': modo_instalacao,
+        #                                                                              'TipoCabo': tipo_cabo, 'Tensao': tensao,
+        #                                                                              'SecaoNominal': secao_nominal,
+        #                                                                              'Conformacao': conformacao, 'Blindagem': blindagem})
 
-    @verify_user(tool='A1CalcCabos')
-    def post(self, request):
-        data = loads(request.POST['data'])
-        result = calc_cabos_bt(**data)
-        return JsonResponse(result)
+   # @verify_user(tool='A1CalcCabos')
+   # def post(self, request):
+     #   data = loads(request.POST['data'])
+      #  result = calc_cabos_bt(**data)
+       # return JsonResponse(result)
 
 
-class A1CalcCabosMT(View):
-    @verify_user(tool='A1CalcCabos')
-    def get(self, request):
-        modo_instalacao = TbModoInstalacaoMt.objects.all()
-        tensao = {i.pk: str(i.tb_ten_imt_tensao_min / 1000) + '/' + str(i.tb_ten_imt_tensao_max / 1000) + ' kV'
-                  for i in TbTensaoIsolMt.objects.all()}
-        tipo_cabo = TbTipoCabosMt.objects.all()
-        blindagem = TbBlindagem.objects.all()
-        secao_nominal = TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gte=minima_secao_cabos_mt)
-        conformacao = TbConformacaoCabosUnipolar.objects.all()
-        context = {'ModoInstalacao': modo_instalacao,
-                   'TipoCabo': tipo_cabo, 'Tensao': tensao,
-                   'SecaoNominal': secao_nominal,
-                   'Conformacao': conformacao, 'Blindagem': blindagem}
-        return render(request, 'calc_cabos/a1calccabosAll.html', context=context)
+#class A1CalcCabosMT(View):
+ #   @verify_user(tool='A1CalcCabos')
+  #  def get(self, request):
+        #modo_instalacao = TbModoInstalacaoMt.objects.all()
+        #tensao = {i.pk: str(i.tb_ten_imt_tensao_min / 1000) + '/' + str(i.tb_ten_imt_tensao_max / 1000) + ' kV'
+        #          for i in TbTensaoIsolMt.objects.all()}
+        #tipo_cabo = TbTipoCabosMt.objects.all()
+        #blindagem = TbBlindagem.objects.all()
+        #secao_nominal = TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gte=minima_secao_cabos_mt)
+        #conformacao = TbConformacaoCabosUnipolar.objects.all()
+        #context = {'ModoInstalacao': modo_instalacao,
+        #           'TipoCabo': tipo_cabo, 'Tensao': tensao,
+        #           'SecaoNominal': secao_nominal,
+        #           'Conformacao': conformacao, 'Blindagem': blindagem}
+   #     return render(request, 'calc_cabos/a1calccabosAll.html', context=context)
     
 
+class IntermediarioCalcCabos(View):
+
+    @verify_user(tool='A1Pro')
+    def get(self,request):
+
+        template_name =  'calc_cabos\IntermediaCalcCabos.html'
+
+
+
+        return render(request,template_name)
 
