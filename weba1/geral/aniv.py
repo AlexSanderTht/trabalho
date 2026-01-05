@@ -951,8 +951,6 @@ def generate_person(id_cg, birthday, time_now: datetime):
     else:
         return None
 
-
-@shared_task(bind=True, name='geral.aniver')
 def main(self, time_use=None, debug=False, email=EMAIL_DEBUG):
     """
     Função que tem o corpo principal de funcionamento

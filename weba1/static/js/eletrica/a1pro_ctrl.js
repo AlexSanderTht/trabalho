@@ -250,6 +250,7 @@ function changeInputFilter(inputFilter, idSelect){
 }
 
 function selected_option(element_id, option_value) {  //Apresenta os dados cadastrados conforme seleção.
+    debugger;
     var dict_dt = {'os-type': 'TbOsProjeto',
                    'area-type': 'TbArea',
                    'sub-area-type': 'TbSubArea',
@@ -267,6 +268,7 @@ function selected_option(element_id, option_value) {  //Apresenta os dados cadas
             dataType: 'json',
             data: { 'find': option_value, 'table': dict_dt[element_id] }
         }).done(function (data) {
+            debugger;
             var dict_result = {
                 'os-type': [['os-num', 2], ['os-project-num', 3], ['os-project', 4], ['os-client', 5],
                             ['os-unid-fabril', 6], ['os-path', 7], ['os-sep', 8], ['os-client-initials', 9]],
@@ -1074,7 +1076,11 @@ function exec_drop_sub_area(){
 
 // Função que exibe os dados da OS na tela inicial do A1 Pro
 function print_datas_index(){
+    debugger;
     const num_os = $(`#pro-os`).val()
+    const num_area = cookies_area()
+  
+ 
     if (num_os != 'none'){
         $.ajax({
               type: "GET",
@@ -1097,6 +1103,7 @@ function print_datas_index(){
           });
     }
     else{
+          debugger;
           document.getElementById('pro-os-project').value = ""
           document.getElementById('pro-os-project-num').value = ""
           document.getElementById('pro-os-unid-fabril').value = ""
@@ -1133,7 +1140,7 @@ function selectValueInDatalistOs(valueOs){
 
 async function on_load_a1pro(){
     clean_forms_index()
-    setTimeout(getOsAndAreaInCookies, 3000)
+    setTimeout(getOsAndAreaInCookies, 3000) //aqui é o dalay basico do a1pro cara
 }
 
 async function getOsAndAreaInCookies(){
@@ -1627,7 +1634,7 @@ function ListaDeCabos() {
                 progressBarElement.style.backgroundColor = '#76ce60';
                 progressBarMessageElement.innerHTML = "Sucesso";
                 let hamster = document.getElementById('hamstein')
-                let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["task_id"] + '/'
+                let url_download = '/app/calc_cabos/a1calccabosAll/DownloadFileReturnImport/' + data["task_id"] + '/'
                 document.getElementById('download_file_memorial_excel').action = url_download
                 document.getElementById('download_file_memorial_excel').submit()
                 hamster.classList.add('animate__backOutLeft')
@@ -1679,6 +1686,7 @@ function ShowScreenCarregarAcessorios(){
 function changeOsValues(paramId, paramName){
     list_options('pro-area', select=true);
     print_datas_index();
+    print_area_index();
     cookies_os();
 
 }
@@ -1720,4 +1728,62 @@ function ShowScreenConfigBornes(){
         SwitchAlertA1Pro('Selecione uma ordem de serviço.', true)
     }
 
+}
+function print_area_index(){
+    debugger;
+    const num_os = $('#pro-os').val();
+    const num_area = $("#pro-area").val();
+
+    if (num_area !== 'none'){
+        $.ajax({
+            type: "GET",
+            url: "print_area_index/",
+            dataType: 'json',
+            data: {'num_os': num_os, 'num_area': num_area},
+            success: function (data){
+                if (data['erro']){
+                    return alert(data['erro']);
+                }
+                document.getElementById('pro-area-desc').value = data['desc_area']
+
+            },
+            error: function(xhr, status, err){
+                console.error('Erro ao buscar descrição da área:', err);
+            }
+        });
+    } else {
+        document.getElementById('pro-area-desc').value = "";
+    }
+}
+
+// chama automaticamente quando o select #pro-area for alterado pelo usuário
+$(document).ready(function(){
+    $('#pro-area').on('change', print_area_index);
+});
+
+// se você define o valor programaticamente (ex.: getOsAndAreaInCookies),
+// garanta também de disparar o evento para executar a função:
+// $('#pro-area').val(response.area).trigger('change');
+
+function clear_area_index(){
+    // Limpa apenas o campo de descrição da área (evita sobrescrever clean_forms_index existente)
+    document.getElementById('pro-area-desc').value = "";
+}
+
+
+
+
+function RenderBornesConfigGlobal(){
+    window.open('RenderBornesConfigGlobal/', '_self')
+}
+
+function RenderBornesConfigOs(){
+    debugger;
+    let os_selected = $('#pro-os').val()
+    if(os_selected !== 'none'){
+        window.open('RenderBornesConfigOs/', '_self')
+    }
+    else{
+        SwitchAlertA1Pro('Selecione uma ordem de serviço.', true)
+    }
 }

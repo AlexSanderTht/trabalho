@@ -11,14 +11,14 @@ class PassMasterIntranet:
 
 
 class PassDevelA1Hub:
-    host = '10.9.8.71'
+    host = '10.9.8.88'
     # host = 'localhost'
     password = 'An45kMEFQZoRk2T0RF6H'
     user = 'a1fer'
 
 
 class PassMasterA1Hub:
-    host = '10.9.8.91'
+    host = '10.9.8.89'
     password = 'An45kMEFQZoRk2T0RF6H'
     user = 'a1fer'
 

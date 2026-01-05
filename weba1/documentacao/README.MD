@@ -6,7 +6,7 @@
 Ferramenta voltada ao cadastro de documentos externos, provenientes de guias de remessas (GRs), executando diversas verificações para validar revisões, datas, disciplinas, etc...
 
 #### Principais Funções/Métodos:
-    (class) documentacao.a1ferramentas_a1listdoc.A1FerListDoc
+    (class) documentacao.a1pro_a1listdoc.A1FerListDoc
     * Classe com todos os métodos que dão funcionalidade ao List Doc
 
     (method) A1FerListDoc.gera_ld()
@@ -25,7 +25,7 @@ Auxilia na visualização dos dados gerados pelo uso do ListDoc.
 Verifica se as informações do documento estão conforme cadastro no greendocs.
 
 #### Principais Funções/Métodos:
-    (class) documentacao.a1ferramentas_a1robodoc.A1FerRoboDoc
+    (class) documentacao.a1pro_a1robodoc.A1FerRoboDoc
     * Classe com todos os métodos que dão funcionalidade ao RoboDoc
 
     (method) A1FerRoboDoc.check_files()
@@ -60,10 +60,10 @@ Auxilia na visualização dos dados gerados pelo uso do Robodoc, tem caráter de
 Ferramenta utilizada pela documentação no mapeamento de templates de clientes.
 
 #### Principais Funções/Métodos:
-    (def) documentacao.a1ferramentas_a1templates.cria_template()
+    (def) documentacao.a1pro_a1templates.cria_template()
     * Função que realiza upload do template
 
-    (def) documentacao.a1ferramentas_a1templates.get_campos()
+    (def) documentacao.a1pro_a1templates.get_campos()
     * Pega os campos cadastrados no greendocs
 
     (def) documentacao.utils.cad_crops()

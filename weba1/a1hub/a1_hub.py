@@ -1,7 +1,7 @@
 from pyodbc import connect
 from pandas import DataFrame
 from datetime import datetime, timedelta, date
-from documentacao.a1ferramentas_a1verify_log import ar
+from documentacao.a1pro_a1verify_log import ar
 from celery import shared_task, Task
 from .class_a1hub.class_work import Workload
 from numpy import busday_count

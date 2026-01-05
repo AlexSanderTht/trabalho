@@ -1,6 +1,6 @@
 from django import template
 from flexibilidade.utils import PendFlex
-from documentacao.a1ferramentas_a1templates import get_campos
+from documentacao.a1pro_a1templates import get_campos
 import json
 register = template.Library()
 

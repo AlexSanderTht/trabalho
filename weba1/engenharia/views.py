@@ -5,9 +5,9 @@ from django.http import HttpResponse, JsonResponse, FileResponse
 from django.shortcuts import render
 from django.views import View
 from weba1.utils import verify_user, upload
-from .a1ferramentas_a1mat_listas import lst_pri, lst_iso, new_lst_sec, lst_mont
-from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
-from .a1ferramentas_a1tip import tip
+from .a1pro_a1mat_listas import lst_pri, lst_iso, new_lst_sec, lst_mont
+from .a1pro_a1listas import gerar_lista, verificar_lista_compra
+from .a1pro_a1tip import tip
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
 from flexibilidade.a1flex_a1sup_flex import A1SupFlex
 from a1hub.models import TbPdmsProject, TbTool, TbPerson, TbLocalUser, TbLocalMap, TbToolAccess
@@ -22,7 +22,7 @@ from .utils import DatasPdms, detect_image, image_to_base64, obj_glpi_machine, r
 from .pdms_pnc import RegisterTbPdmsRev
 #from a1hub.models import RR
 from .defines import dir_templates_eng
-from engenharia.a1ferramentas_a1mat_listas import cad_new_code
+from engenharia.a1pro_a1mat_listas import cad_new_code
 import json
 import shutil
 
@@ -179,7 +179,7 @@ class A1Recognize(View):
     @verify_user(tool='A1Layout')
     def get(self, request, nivel_piso):
         # Busca imagens salvas
-        local_image = rf'C:\A1fer\htdocs\a1ferramentas\weba1\static\models\chairsN{nivel_piso}'
+        local_image = rf'C:\A1fer\htdocs\a1pro\weba1\static\models\chairsN{nivel_piso}'
         image_extensions = [".jpg", ".jpeg", ".png"]
         img_save = [image_to_base64(os.path.join(local_image, filename))
                     for filename in os.listdir(local_image)
@@ -256,7 +256,7 @@ class A1Recognize(View):
         file['level_select'] = request.POST.get('level_select')
 
         # Busca imagem principal
-        main_image = rf'C:\A1fer\htdocs\a1ferramentas\weba1\static\models\{nivel_piso}.png'
+        main_image = rf'C:\A1fer\htdocs\a1pro\weba1\static\models\{nivel_piso}.png'
 
         # Faz a previsão com base no limiar e retorna a imagem base64
         response = detect_image(file, main_image, limiar, nivel_piso)
@@ -270,7 +270,7 @@ class A1RecognizeFindImages(View):
         request_image = request.GET.get('project')
 
         # Busca imagens salvas
-        local_image = r'C:\A1fer\htdocs\a1ferramentas\weba1\static\models\chairsN' + request_image
+        local_image = r'C:\A1fer\htdocs\a1pro\weba1\static\models\chairsN' + request_image
         image_extensions = [".jpg", ".jpeg", ".png"]
         img_save = [image_to_base64(os.path.join(local_image, filename))
                     for filename in os.listdir(local_image)

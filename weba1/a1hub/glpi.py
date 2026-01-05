@@ -512,7 +512,7 @@ def image_satisfations(fig, grid):
     Função substitui campo de imagem de avaliação
     """
     # Caminho da imagem
-    img_satisfation = mpimg.imread("C:\\A1fer\\htdocs\\a1ferramentas\\weba1\\static\\glpi_satisfaction.png")
+    img_satisfation = mpimg.imread("C:\\A1fer\\htdocs\\a1pro\\weba1\\static\\glpi_satisfaction.png")
 
     # Posicionamento da figura na página A4 inicia da linha 28 até linha 47, e coluna 4 até -52
     fig_ax5 = fig.add_subplot(grid[28:47, 4:-52])
@@ -699,13 +699,13 @@ def send_reports_per_unit_to_managers(self, debug=False):
     após a geração, esta envia os dados conforme a regra para o e-mail do gestor.
     """
     # Carrega o modelo PDF
-    pdf_file_A3 = "C:\\A1fer\\htdocs\\a1ferramentas\\weba1\\templates\\a1hub\\A1-001-RELATÓRIO-GLPI.pdf"
+    pdf_file_A3 = "C:\\A1fer\\htdocs\\a1pro\\weba1\\templates\\a1hub\\A1-001-RELATÓRIO-GLPI.pdf"
 
     # Carrega arquivo HTML referente ao corpo do email
-    file_html = "C:\\A1fer\\htdocs\\a1ferramentas\\weba1\\templates\\a1hub\\corpo_email_glpi.html"
+    file_html = "C:\\A1fer\\htdocs\\a1pro\\weba1\\templates\\a1hub\\corpo_email_glpi.html"
 
     # Carrega imagem para inserir dentro do html
-    image_path = "C:/A1fer/htdocs/a1ferramentas/weba1/static/fundo_email_glpi.jpg"
+    image_path = "C:/A1fer/htdocs/a1pro/weba1/static/fundo_email_glpi.jpg"
 
     # Cria pasta temporária
     temp = create_path()

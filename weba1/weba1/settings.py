@@ -34,48 +34,47 @@ EMAIL_DEBUG = os.environ['A1_HUB_DEBUG_EMAIL']
 BLOCK_ROBODOC = True if 'S' in str(os.environ['A1_HUB_BLOCK_ROBODOC']).upper() else False
 ROBODOC_MAX_REQUEST = int(os.environ['A1_HUB_ROBODOC_MAX_REQUEST'])
 
-#HOST = 'localhost'
-#if os.environ['A1_HUB_HOST'] != HOST:
-#    HOST = PassDevelA1Hub.host
-#
-#if DEVEL == 'dev':
-#    DEBUG = True  # Se estiver
-#    host_hub = HOST  # PassDevelA1Hub.host
-#    password_hub = PassDevelA1Hub.password
-#    user_hub = PassDevelIntranet.user
-#    host_intra = PassDevelIntranet.host
-#    password_intra = PassDevelIntranet.password
-#    user_intra = PassDevelIntranet.user
-#    host_catraca = PassMasterDMPAcesso.host
-#    password_catraca = PassMasterDMPAcesso.password
-#    user_catraca = PassMasterDMPAcesso.user
-#    host_glpi = PassMasterGLPI.host
-#    password_glpi = PassMasterGLPI.password
-#    user_glpi = PassMasterGLPI.user
-#else:
-# host_hub = HOST
-host_hub = PassMasterA1Hub.host
-password_hub = PassMasterA1Hub.password
-user_hub = PassMasterA1Hub.user
-host_intra = PassMasterIntranet.host
-password_intra = PassMasterIntranet.password
-user_intra = PassMasterIntranet.user
-host_catraca = PassMasterDMPAcesso.host
-password_catraca = PassMasterDMPAcesso.password
-user_catraca = PassMasterDMPAcesso.user
-host_glpi = PassMasterGLPI.host
-password_glpi = PassMasterGLPI.password
-user_glpi = PassMasterGLPI.user
+
+HOST = os.environ.get('A1_HUB_HOST', None) or 'localhost'
+# HOST = 'localhost'
+if DEVEL == 'dev' and HOST == 'localhost':
+    HOST = PassDevelA1Hub.host
+
+if DEVEL == 'dev':
+    DEBUG = False  # Se estiver
+    host_hub = HOST  # PassDevelA1Hub.host
+    password_hub = PassDevelA1Hub.password
+    user_hub = PassDevelIntranet.user
+    host_intra = PassDevelIntranet.host
+    password_intra = PassDevelIntranet.password
+    user_intra = PassDevelIntranet.user
+    host_catraca = PassMasterDMPAcesso.host
+    password_catraca = PassMasterDMPAcesso.password
+    user_catraca = PassMasterDMPAcesso.user
+    host_glpi = PassMasterGLPI.host
+    password_glpi = PassMasterGLPI.password
+    user_glpi = PassMasterGLPI.user
+else:
+    host_hub = HOST  # PassMasterA1Hub.host
+    password_hub = PassMasterA1Hub.password
+    user_hub = PassMasterA1Hub.user
+    host_intra = PassMasterIntranet.host
+    password_intra = PassMasterIntranet.password
+    user_intra = PassMasterIntranet.user
+    host_catraca = PassMasterDMPAcesso.host
+    password_catraca = PassMasterDMPAcesso.password
+    user_catraca = PassMasterDMPAcesso.user
+    host_glpi = PassMasterGLPI.host
+    password_glpi = PassMasterGLPI.password
+    user_glpi = PassMasterGLPI.user
+
 
 # Opcional: em desenvolvimento, permitir conexao sem senha (para MySQL local sem password)
 if DEVEL == 'dev' and str(os.environ.get('A1_HUB_DB_NO_PASSWORD', 'N')).upper() in ('1', 'Y', 'S', 'YES', 'SIM'):
     password_hub = ''
     password_intra = ''
 
-ALLOWED_HOSTS = ['a1fer-devel.a1.ind.br', '10.9.8.71', '10.9.8.91', 'localhost', '127.0.0.1', 'ferramentas.a1.ind.br',
-                 'a1fer-devel.a1.com.br', 'ferramentas.a1.com.br', 'a1fer-devel-2.a1.ind.br',
-                 'a1fer-devel-2.ad.a1.ind.br',
-                 '10.9.8.74', '192.168.11.189']
+ALLOWED_HOSTS = ['10.9.8.89', '10.9.8.88', 'localhost', '127.0.0.1', 'eia1ferramentas.a1.ind.br','devel-eia1ferramentas.a1.ind.br']
 
 #  CORS_ORIGIN_ALLOW_ALL = False
 CORS_ORIGIN_WHITELIST = tuple([f'http://{item}:8000' if not ('fer' in item) else f'http://{item}:8443' for item in
@@ -356,15 +355,17 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # https://docs.djangoproject.com/en/3.0/howto/static-files/
 
 STATIC_URL = '/static/'
-STATIC_ROOT = 'C:/A1Fer/htdocs/static'
+STATIC_ROOT = 'C:/EIA1Project/htdocs/static'
 
-STATICFILES_DIRS = (
-    os.path.join(BASE_DIR, 'static'),
-)
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR, 'static')
+]
+
+#STATICFILES_DIRS = (os.path.join(BASE_DIR, 'staticfiles'),)
+
 
 MEDIA_URL = '/media_/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
-
 CELERY_BROKER_URL = 'redis://localhost:6379/0'
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
@@ -406,11 +407,6 @@ CELERY_RESULT_EXPIRES = None  # celery.backend_cleanup por padrão limpa as tare
 # CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers.DatabaseScheduler'  # NÃO USAR
 
 CELERY_BEAT_SCHEDULE = {
-
-    'aniversario_rh': {
-        'task': 'geral.aniver',
-        'schedule': crontab(minute=0, hour=6)
-    },
     'atualiza_layouta1_removendo_usuarios_desativados': {
         'task': 'geral.atualiza_layouta1_removendo_usuarios_desativados',
         'schedule': crontab(minute=15, hour=6)
@@ -451,7 +447,7 @@ CELERY_BEAT_SCHEDULE = {
         'args': (30e10, 100)
     },
     # 'robodoc-auto-check': {
-    #     'task': 'documentacao.a1ferramentas_a1robodoc.check_files',
+    #     'task': 'documentacao.a1pro_a1robodoc.check_files',
     #     'schedule': crontab(minute='*/20'),
     #     'args': (('robodoc', 'A1 teste', 'sea'), True),
     #     'kwargs': {'tipo_item': 30024, 'projeto': 30020},
@@ -481,7 +477,7 @@ CELERY_BEAT_SCHEDULE = {
     #    'schedule': crontab(minute=0, hour=19)
     # },
     # 'listdoc-weekly-report': {
-    #    'task': 'documentacao.a1ferramentas_a1listdoc.week_report',
+    #    'task': 'documentacao.a1pro_a1listdoc.week_report',
     #    'schedule': crontab(minute=00, hour=7, day_of_week=1),  # Toda segunda-feira às 07h00 da manhã
     # }
 }
@@ -490,6 +486,10 @@ DATABASE_ROUTERS = ['routers.db_routers.CheckerRouter', ]
 
 CORS_ORIGIN_ALLOW_ALL = True  # configuração cors para aceitar requisições REST
 CORS_ALLOW_CREDENTIALS = True
+
+# Ensure logs directory exists
+LOGS_DIR = os.path.join(BASE_DIR, 'logs')
+os.makedirs(LOGS_DIR, exist_ok=True)
 
 LOGGING = {
     'version': 1,
@@ -504,16 +504,16 @@ LOGGING = {
         'file': {
             'level': 'DEBUG',
             'class': 'logging.FileHandler',
-            'filename': r'C:\a1fer\htdocs\a1ferramentas\weba1\logs\debug.log',
+            'filename': os.path.join(LOGS_DIR, 'debug.log'),
         },
         'daphne_file': {
             'level': 'DEBUG',
             'class': 'logging.FileHandler',
-            'filename': r'C:\a1fer\htdocs\a1ferramentas\weba1\logs\daphne.log',  # Specify the path for Daphne logs
+            'filename': os.path.join(LOGS_DIR, 'daphne.log'),  # Specify the path for Daphne logs
         },
     },
     'loggers': {
-        'A1Ferramentas': {
+        'a1pro': {
             'handlers': ['graypy'],
             'level': 'ERROR',
             'propagate': True,

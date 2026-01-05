@@ -41,11 +41,42 @@ def handler_403(request, exception=None):
 
 
 def handler_404(request, exception=None):
+    # Simple 404 handler - don't interfere with static files
     return render(request, '404.html', status=404)
 
 
 def handler_500(request, exception=None):
     return render(request, '500.html', status=500)
+
+
+def serve_static(request, path):
+    """Custom view to serve static files"""
+    import mimetypes
+    from django.conf import settings
+    from django.http import FileResponse, Http404
+    
+    # Get static files directory
+    if not settings.STATICFILES_DIRS:
+        raise Http404("Static files directory not configured")
+    
+    static_dir = settings.STATICFILES_DIRS[0]
+    file_path = os.path.join(static_dir, path)
+    
+    # Security: prevent directory traversal
+    file_path = os.path.normpath(file_path)
+    static_dir_normalized = os.path.normpath(static_dir)
+    if not file_path.startswith(static_dir_normalized):
+        raise Http404("Invalid path")
+    
+    if not os.path.exists(file_path) or not os.path.isfile(file_path):
+        raise Http404("File not found")
+    
+    # Determine content type
+    content_type, encoding = mimetypes.guess_type(file_path)
+    if content_type is None:
+        content_type = 'application/octet-stream'
+    
+    return FileResponse(open(file_path, 'rb'), content_type=content_type)
 
 
 class DownLoad(View):
@@ -103,7 +134,7 @@ class DownLoad(View):
                         return HttpResponse(f'<div style="padding: 20px; font-family: Arial, sans-serif; background-color: #f8d7da; border: 1px solid #f5c6cb; border-radius: 5px; color: #721c24;"><h3>❌ Erro de Quantidade de Peças</h3><p><strong>Problema:</strong> Materiais com unidade "PEÇA" devem ter quantidade inteira.</p><pre style="white-space: pre-wrap; background:#fff; border:1px solid #f5c6cb; padding:10px; border-radius:4px;">{error_message}</pre><p><strong>Solução:</strong> Verifique as quantidades dos materiais com unidade "P" e corrija para números inteiros.</p></div>', content_type='text/html; charset=utf-8')
                     
                     # Verificar se é erro de formatação
-                    elif 'Erro de formatação' in error_message or 'Não pode ser lido' in error_message:
+                    elif 'Erro de formatação' in error_message or 'não pode ser lido' in error_message:
                         return HttpResponse(f'<div style="padding: 20px; font-family: Arial, sans-serif; background-color: #f8d7da; border: 1px solid #f5c6cb; border-radius: 5px; color: #721c24;"><h3>❌ Erro de Formatação do Arquivo</h3><p><strong>Problema:</strong> O arquivo não pôde ser lido ou processado corretamente.</p><pre style="white-space: pre-wrap; background:#fff; border:1px solid #f5c6cb; padding:10px; border-radius:4px;">{error_message}</pre><p><strong>Solução:</strong> Verifique se o arquivo está no formato correto (.txt ou .xlsx) e se não está corrompido.</p></div>', content_type='text/html; charset=utf-8')
                     
                     # Erro genérico do A1MatList

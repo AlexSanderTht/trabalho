@@ -17,7 +17,7 @@ from celery_progress.backend import ProgressRecorder
 from time import sleep
 from weba1.settings import host_intra, password_intra, user_intra
 from openpyxl.styles import Border, Alignment, Side, Font, PatternFill
-from engenharia.a1ferramentas_a1mat_listas import create_txt_file
+from engenharia.a1pro_a1mat_listas import create_txt_file
 from materials.models import TbMaterial
 import xlwings as xw
 from json import dumps, loads

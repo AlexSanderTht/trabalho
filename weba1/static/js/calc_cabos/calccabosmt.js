@@ -2,7 +2,7 @@
     $('#progress-bar-message-book').on('DOMSubtreeModified', function(){
         if ($('#progress-bar-message-book')[0].innerText === 'Sucesso!'){
             // console.log($('#progress-bar-message-book')[0].innerText)
-            let url =  '/app/calc_cabos/a1calccabos/GeraBookCalculo/' + id_task_book + '/'
+            let url =  '/app/calc_cabos/a1calccabosAll/GeraBookCalculo/' + id_task_book + '/'
             window.open(url, '_self')
             setTimeout(()=>{document.getElementById('div_bar_task_book').hidden = true}, 2000)
             setTimeout(()=>{$('#modal_import_capa').modal('hide')}, 4000)

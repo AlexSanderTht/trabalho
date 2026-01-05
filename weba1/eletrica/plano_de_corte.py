@@ -75,8 +75,7 @@ def get_colors_cables_a1mat(code):
     """
     textos_entre_parenteses = ''
     try:
-        df = pd.DataFrame([(i.material_long_desc)
-                       for i in TbMaterial.objects.filter(material_code=code)])[0]
+        df = pd.DataFrame([(i.material_long_desc) for i in TbMaterial.objects.filter(material_code__startswith=code)])[0]
     except:
         return ''
 
@@ -188,7 +187,7 @@ def func_create_plano_de_corte_rev0(os_str, area_str, progress):
         progress.set_progress(2, 4, info_for_progress)
         sleep(time_for_progress)
     list_equip_sub_area = search_tags_equip_in_area(os_str, area_str)
-    dict_equip_id = searh_id_equip(list_equip_sub_area, os_str)
+    dict_equip_id = search_id_equip(list_equip_sub_area, os_str)
     dict_equip_cabos_specs, dict_routes = func_searh_espec_cabos_equips_and_routes(dict_equip_id, os_str, area_str)
     if progress is not None:
         progress.set_progress(3, 4, info_for_progress)
@@ -584,7 +583,7 @@ def func_create_df_group_specs_new_rev(os_str, area_str):
         {(specs1): df1, ...}
     """
     list_equip_sub_area = search_tags_equip_in_area(os_str, area_str)
-    dict_equip_id = searh_id_equip(list_equip_sub_area, os_str)
+    dict_equip_id = search_id_equip(list_equip_sub_area, os_str)
     dict_equip_cabos_specs, dict_routes, dict_map_id_lig = func_searh_espec_cabos_equips_and_routes(dict_equip_id, os_str, area_str, True)
     list_df_cabos_specs, map_id_lig_tag = func_create_df_group_specs(dict_equip_cabos_specs)
     dict_df_rev_new = func_adjustment_for_compare(list_df_cabos_specs, dict_routes)

@@ -246,7 +246,7 @@ def salvar_rnc(request):
                 requisito.save()
 
             # Criar diretório para evidências se não existir
-            evidencia_dir = 'C:/A1Fer/htdocs/a1ferramentas/weba1/sgq/sgq_evidencias'
+            evidencia_dir = 'C:/A1Fer/htdocs/a1pro/weba1/sgq/sgq_evidencias'
             if not os.path.exists(evidencia_dir):
                 os.makedirs(evidencia_dir)
 

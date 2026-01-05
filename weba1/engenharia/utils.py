@@ -217,12 +217,12 @@ def is_rect_unique(rect, retangulos_unicos, tolerance=5):
 
 def detect_image(img_path, img_main, limiar=0.8, nivel_piso=1):
     """Detects image in the file."""
-    # img_main = r'C:\A1fer\htdocs\a1ferramentas\weba1\static\models\1.png'
-    # img_path = r'C:\A1fer\htdocs\a1ferramentas\weba1\static\models\chairs'
+    # img_main = r'C:\A1fer\htdocs\a1pro\weba1\static\models\1.png'
+    # img_path = r'C:\A1fer\htdocs\a1pro\weba1\static\models\chairs'
 
     # Cria pasta temporária
     # tmp = create_path()
-    tmp = r'C:\A1fer\htdocs\a1ferramentas\weba1\static\models\chairsN' + img_path['level_select']
+    tmp = r'C:\A1fer\htdocs\a1pro\weba1\static\models\chairsN' + img_path['level_select']
 
     # Exclui cada arquivo na lista
     if os.path.exists(tmp):

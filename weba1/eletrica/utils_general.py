@@ -12,12 +12,17 @@ from celery import shared_task
 import win32com.client
 import pythoncom
 # **********************************************************************************************************************
-#                          FUNÇÕES ATÓMICAS GERAL - Função atômica de uso recorrente.
-# **********************************************************************************************************************
+# Função atômica de uso recorrente.
+
 def search_type_equip_eletric(tag_equip, os_str):
     """
-    Encontra o tipo de equipamento eletrico (origem ou destino)
+    Encontra o tipo de equipamento elétrico (origem ou destino)
     tipos: MO, PN, CA, TR, BR ou PNA.
+    Args:
+        tag_equip → String do tag do equipamento. (String)
+        os_str → String do código da ordem de serviço. (String)
+    Returns:
+        Retorna uma string que representa o tipo do equipamento elétrico. (String)
     """
     return TbEquipEletric.objects.get(tb_eq_ele_tag=tag_equip, tb_eq_ele_id_os_p=search_id_area_os(os_str)).tb_eq_ele_tipo
 
@@ -25,6 +30,12 @@ def search_type_equip_eletric(tag_equip, os_str):
 def filter_type_equip_eletric(os_id, list_equip, filter_equip):
     """
     Função que filtra uma lista de destinos em termos de que tipo.
+    Args:
+        os_id → Inteiro primary-key da ordem de serviço. (Inteiro)
+        list_equip → Lista com as tags dos equipamentos. (Lista)
+        filter_equip → Lista com os tipos de equipamentos a serem filtrados. (Lista)
+    Returns:
+        Retorna uma lista com as tags dos equipamentos filtrados. (Lista)
     """
     return [celula.tb_eq_ele_tag for celula in TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os_id,
                                                                              tb_eq_ele_tag__in=list_equip,
@@ -34,6 +45,11 @@ def filter_type_equip_eletric(os_id, list_equip, filter_equip):
 def search_id_area_os(os_str, str_area=''):
     """
     Função que encontra o id da ordem de serviço e/ou da área.
+    Args:
+        os_str → String do código da ordem de serviço. (String)
+        str_area → String do nome da área. (String)
+    Returns:
+        Retorna um inteiro que representa o id da ordem de serviço e/ou da área. (Inteiro)
     """
     os_id = TbOsProjeto.objects.get(tb_os_p_num=os_str).tb_os_p_id
     if str_area:
@@ -45,6 +61,11 @@ def search_id_area_os(os_str, str_area=''):
 def search_obj_id_area_obj_os(os_str, str_area=''):
     """
     Função que encontra os objetos da ordem de serviço e/ou da área.
+    Args:
+        os_str → String do código da ordem de serviço. (String)
+        str_area → String do nome da área. (String)
+    Returns:
+        Retorna os objetos da ordem de serviço e/ou da área. (Objeto)
     """
     obj_projeto = TbOsProjeto.objects.get(tb_os_p_num=os_str)
     if str_area:
@@ -60,7 +81,6 @@ def search_major_review(tag_equip, os_id, area_id):
         tag_equip → String do tag do equipamento. (String)
         os_id → Inteiro primary-key da ordem de serviço. (Inteiro)
         area_id → Inteiro primary-key da área. (Inteiro)
-
     Returns:
         Retorna um inteiro que representa a maior revisão.
     """
@@ -70,16 +90,9 @@ def search_major_review(tag_equip, os_id, area_id):
                                           ).order_by('-tb_rev_lc_rev_consolidado').values_list('tb_rev_lc_rev_consolidado', flat=True).first()
 
 
-def searh_choice_review():
-    """
-    Encontra a lista de equipamentos para uma revisão em específica.
-    """
-    ...
-
-
 def search_ligacao_os(list_tuple_equip_id):
     """
-    Função que verifica se uma lista de tuplas contém ligacões.
+    Função que verifica se uma lista de tuplas contém ligações.
     Args:
         list_tuple_equip_id → Lista com elementos do tipo tupla, onde cada tupla é composta pelo id do equipamento
         e tag do equipamento. (Lista)
@@ -133,7 +146,7 @@ def search_tags_equip_in_area(os_str, area_str):
     return [cel.tb_eq_sub_area_tag for cel in TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__in=list_obj_sub_area)]
 
 
-def searh_id_equip(list_equip, os_str):
+def search_id_equip(list_equip, os_str):
     """
     Função que constrói um dicionário de tags dos equipamentos versus os id's dos mesmos.
     Args:
@@ -204,7 +217,7 @@ def search_id_lig_in_area(os_str, area_str):
         list_obj_lig ⇾ Lista com os objetos das ligações de equipamentos de uma área.
     """
     list_equip_in_area = search_tags_equip_in_area(os_str, area_str)
-    dict_equip_in_area = searh_id_equip(list_equip_in_area, os_str)
+    dict_equip_in_area = search_id_equip(list_equip_in_area, os_str)
     list_obj_lig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__in=list(dict_equip_in_area.values()))
     return list_obj_lig
 
@@ -245,7 +258,45 @@ def create_txt_from_dict(dict_in, path_to_copy, name_txt):
         for chave, valor in dict_in.items():
             f.write(f"{chave} -> {valor}\n")
 
+def convert_str_to_bool(str_bool):
+    """
+    Função que converte string para booleano.
+    Args:
+        str_bool ⇾ String que representa o booleano. (String)
+    Returns:
+        bool ⇾ Booleano convertido. (Booleano)
+    """
+    if str_bool.lower() in ['true', '1', 't', 'y', 'yes']:
+        return True
+    else:
+        return False
 
+def convert_str_to_int(str_int):
+    """
+    Função que converte string para inteiro.
+    Args:
+        str_int ⇾ String que representa o inteiro. (String)
+    Returns:
+        int ⇾ Inteiro convertido. (Inteiro)
+    """
+    try:
+        return int(str_int)
+    except ValueError:
+        return 0
+
+def search_color_in_code_a1mat(code_a1mat):
+    """
+    Função que busca a cor do cabo a partir do código a1Mat.
+    Args:
+        code_a1mat ⇾ String do código a1Mat. (String)
+    Returns:
+        color_cabo ⇾ String da cor do cabo. (String)
+    """
+    try:
+        ...
+        return 0
+    except Exception as e:
+        print(e)
 
 # **********************************************************************************************************************
 #                          FUNÇÕES ATÓMICAS MANIPULAÇÃO AUTOCAD - Função atômica de uso recorrente.

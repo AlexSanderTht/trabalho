@@ -57,11 +57,11 @@ def enviar_email_requisicao_nova_req(sistema, os, idos, revisao):
     # cria o assunto e corpo do email
     if revisao == 0:
         assunto = f'OS{os} - ANÁLISE ESTRUTURAL - SISTEMA {sistema}_R{revisao} LIBERADO PARA CÁLCULO'.upper()
-        corpo = f'O Sistema {sistema} foi liberado para cálculo.\n\nPor favor, verifique a aba de requisições do A1 Ferramentas.'
+        corpo = f'O Sistema {sistema} foi liberado para cálculo.\n\nPor favor, verifique a aba de requisições do A1 Pro.'
     
     else:
         assunto = f'OS{os} - ANÁLISE ESTRUTURAL - SISTEMA {sistema}_R{revisao} LIBERADO PARA REVISÃO'.upper()
-        corpo = f'O Sistema {sistema} foi liberado para revisão.\n\nPor favor, verifique a aba de requisições do A1 Ferramentas.'
+        corpo = f'O Sistema {sistema} foi liberado para revisão.\n\nPor favor, verifique a aba de requisições do A1 Pro.'
 
     if destinatarios:
         env_mail(destinatarios, assunto, corpo, EMAIL_ANALISE_ESTRUTURAL)
@@ -77,7 +77,7 @@ def enviar_email_requisicao_status_req(status_req, pessoa_tub, pessoa_flex, sist
     # cria o assunto e corpo do email
     if status_req.lower().strip() == 'rejeitar':
         assunto = f'OS{os} - ANÁLISE ESTRUTURAL - SISTEMA {sistema}_R{revisao} REJEITADO'.upper()
-        corpo_tub = f'A requisição de {calculo} do Sistema {sistema} foi rejeitada pelo seguinte motivo: {motivo}.\n\nPor favor, verifique a aba de requisições do A1 Ferramentas.'
+        corpo_tub = f'A requisição de {calculo} do Sistema {sistema} foi rejeitada pelo seguinte motivo: {motivo}.\n\nPor favor, verifique a aba de requisições do A1 Pro.'
         corpo_flex = f'Você rejeitou a requisição de {calculo} do Sistema {sistema} pelo seguinte motivo: {motivo}.'
         if usuario_tub.tb_flx_uos_tub_req_rej:
             env_mail([pessoa_tub.tb_per_id_ldap+'@a1.com.br'], assunto, corpo_tub, EMAIL_ANALISE_ESTRUTURAL)

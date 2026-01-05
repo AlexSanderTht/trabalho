@@ -373,7 +373,7 @@ class A1HistogramasCadastro(View):
 class DownloadExcel(View):
     """Função retorna arquivo de template para download."""
     def get(self, request):
-        path = 'C:\\A1fer\\htdocs\\a1ferramentas\weba1\\templates\\a1hist\\template_excel.xlsx'
+        path = 'C:\\A1fer\\htdocs\\a1pro\weba1\\templates\\a1hist\\template_excel.xlsx'
         temp_file_xlsx = open(path, 'rb')
         return FileResponse(temp_file_xlsx, content_type='application/xlsx')
 
