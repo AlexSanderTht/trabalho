@@ -27,12 +27,13 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECRET_KEY = os.environ.get('A1_SECRET_KEY', 'django-insecure-fallback-key-change-in-production')
 ti_email = 'ti@a1.com.br'
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 # flag para ser alterada quando o banco for para a produção
-DEVEL = os.environ.get('A1_HUB_ENV', 'dev')
-EMAIL_DEBUG = os.environ.get('A1_HUB_DEBUG_EMAIL', 'False')
-BLOCK_ROBODOC = True if 'S' in str(os.environ.get('A1_HUB_BLOCK_ROBODOC', 'N')).upper() else False
-ROBODOC_MAX_REQUEST = int(os.environ.get('A1_HUB_ROBODOC_MAX_REQUEST', '100'))
+DEVEL = os.environ['A1_HUB_ENV']
+EMAIL_DEBUG = os.environ['A1_HUB_DEBUG_EMAIL']
+BLOCK_ROBODOC = True if 'S' in str(os.environ['A1_HUB_BLOCK_ROBODOC']).upper() else False
+ROBODOC_MAX_REQUEST = int(os.environ['A1_HUB_ROBODOC_MAX_REQUEST'])
+
 
 HOST = os.environ.get('A1_HUB_HOST', None) or 'localhost'
 #HOST = 'localhost'
@@ -66,6 +67,7 @@ else:
     host_glpi = PassMasterGLPI.host
     password_glpi = PassMasterGLPI.password
     user_glpi = PassMasterGLPI.user
+
 
 # Opcional: em desenvolvimento, permitir conexao sem senha (para MySQL local sem password)
 if DEVEL == 'dev' and str(os.environ.get('A1_HUB_DB_NO_PASSWORD', 'N')).upper() in ('1', 'Y', 'S', 'YES', 'SIM'):

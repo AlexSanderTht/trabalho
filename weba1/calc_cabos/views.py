@@ -53,6 +53,7 @@ class A1CalcCabos(View):
         return JsonResponse(result)
 
 
+
 class AllProjectsDataList(View):
 
     def get(self, request):
