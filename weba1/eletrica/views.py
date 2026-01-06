@@ -4,7 +4,7 @@
 
 # Render.
 from .list_materials import return_html_list_materials
-from .bornes_config import return_html_bornes_config
+from .bornes_config import return_html_bornes_config, return_html_bornes_config_new
 
 
 # Funcionalidades elétrica.
@@ -6772,6 +6772,14 @@ class RenderBornesConfigOs(View):
     @verify_user(tool='A1Pro')
     def get(self, request):
         return render(request, return_html_bornes_config(), {'context_functions_os': render_bornes_config_info_dropdown(os_str=request.COOKIES['OS'], global_config=False)})
+    
+
+
+class RenderBornesConfigOsNew(View):
+
+    @verify_user(tool='A1Pro')
+    def get(self, request):
+        return render(request, return_html_bornes_config_new(), {'context_functions_os': render_bornes_config_info_dropdown(os_str=request.COOKIES['OS'], global_config=False)})
 
 class RenderListMaterials(View):
 

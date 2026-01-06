@@ -32,6 +32,16 @@ def return_html_bornes_config():
     template_name = 'eletrica/bornes-config.html'
     return template_name
 
+def return_html_bornes_config_new():
+    """
+    Função que retorna o template html do ambiente de configuração dos bornes.
+    Args:
+        Não tem.
+    Returns:
+        template_name → Nome do template html. (String)
+    """
+    template_name = 'eletrica/bornes-configNew.html'
+    return template_name
 
 def render_bornes_config_info_dropdown(**params):
     """
