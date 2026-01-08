@@ -24,15 +24,15 @@
 
 
 
-    <div class="container-fluid d-flex justify-content-center" style="gap:20px"> <!-------------------- INICIO ABA CONFIGURAÇÕES -------------------->
-        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center">
+    <div class="container-fluid d-flex justify-content-center align-items-start" style="gap:20px"> <!-------------------- INICIO ABA CONFIGURAÇÕES -------------------->
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center ">
             <div class="form-group row"> 
                 <div class="col-12 text-center">
                     <label class="objte col-lg-12 col-form-label" for="funcao-nome-os-borne">
                         <h5> Funções </h5>
                     </label>
                     <select class="form-select w-75" id="funcao-nome-os-borne" style="width: 500px; text-align:center;" onchange="ajaxIdFuncaoGeral(this.value)"  >
-                        <option class="justify-content: center" value="0">Escolha uma função</option>
+                        <option class="justify-content: center" value="0">---</option>
                         {% for f_tipo, f_lista in context_functions_os.items %}
                             <option disabled="true" class="bg-info text-dark"> {{f_tipo}} </option>
                             {% for f_name, f_pk in f_lista %}
@@ -65,7 +65,7 @@
 
         </div>
 
-        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center" style="height: 250px;">
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center" style="height: 208px; width: 260px;">
              <div class="form-group row"> 
 
             <div class="col-12 text-center">
@@ -76,7 +76,7 @@
                         id="funcao-tipo-formacao"
                         style="width: 200px; text-align:center;"
                         onchange="carregaCamposViasCores(this.value)">
-                    <option value="">Selecione a formação</option>
+                    <option value="">---</option>
                     <option value="unipolar">Unipolar</option>
                     <option value="bipolar">Bipolar</option>
                     <option value="tripolar">Tripolar</option>
@@ -85,16 +85,15 @@
                     <option value="shield">Shield</option>
                 </select>
             </div>
-        <div class="col-md-4 mb-3 offset-md-4">
-            <div class="text-center">
+        <div class="col-md-12 mb-3 text-center">
             <label class="objte col-form-label" for="formacao-cabo1">Formação cabo</label>
-            <input type="text" required class="form-control mt-2" id="formacao-cabo1" readonly style="text-align: center;">
-            </div>
+            <input type="text" required class="form-control mt-2" id="formacao-cabo1" readonly style="width: 180px; margin: 6px auto;" >
         </div>
         </div>
         </div>
 
-                <div class="bg-white shadow content-gerar-tipicos-doc mt-4 d-flex justify-content-center align-items-center" style="height: 250px;">
+                <div class="bg-white shadow content-gerar-tipicos-doc mt-4 d-flex justify-content-center align-items-center" style="height: 208px; width: 15%;">
+               
 
                     <div class="row mx-1">
                         
@@ -111,21 +110,26 @@
                             <!------------------ Inicio Dropzone XLSX template ------------------>
                     <!------------------ Fim Dropzone XLSX template ------------------>
 
-                            <div class="col card_dropzone py-5 mr-0 animate__animated animate__fadeIn" id="drop-area-multi" style="max-width:100%;">
+                            <div class="col card_dropzone py-3 mr-0 animate__animated animate__fadeIn" id="drop-area-multi" style="max-width:100%;">
                                 <div class="text-center w-100" id="multi">
                                     <!-- Mensagem -->
                                     <span class="font-italic text-success">Arraste e solte o arquivo ou</span><br>
-                                    <span class="font-italic text-success">clique em importar para fazer o upload.</span><br>
+                                    <span class="font-italic text-success">clique em importar para fazer o upload.</span>
 
-                                    <div class="mt-2 d-flex justify-content-center">
-                                        <label class="btn btn-success rounded-pill text-white">
+                                    <div class="d-flex justify-content-center mt-1">
+                                        <label class="btn btn-success rounded-pill text-white btn-sm mb-0">
                                             <input multiple accept=".xlsx,.dwg" class="hidden" type="file" id="arquivo_multi" onchange="DropArquivo('arquivo_multi','drop-area-multi','xlsx',null,null); DropArquivo('arquivo_multi','drop-area-multi','dwg',null,null)"/>
                                             <i class="fa-solid fa-file-import"></i> Import Arquivos
                                         </label>
                                     </div>
                                 </div>
                             </div>
+                            
                         </div>
+                              <button type="button" class="btn btn-secondary btn-sm rounded-circle ms-50" data-toggle="tooltip" data-placement="top" title="Arquivos " style="z-index:1; transform: translate(235px, -150px);">
+                                <i class="fa-solid fa-crown" aria-hidden="true"></i>
+                                <span style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;"></span>
+                                </button>
 
                         <div class="form-row mt-4" id="form_dropzone_compare_rev" hidden>
                             <!------------------ Inicio Dropzone XLSX Rev 0 ------------------>
@@ -160,8 +164,8 @@
                     </div><!------------------ Fim Dropzone ------------------>
                 </div>
 
-    </div>
-
+            </div>
+   
                                 </div>
                                         </div>
 
