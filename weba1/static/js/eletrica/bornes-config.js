@@ -395,7 +395,7 @@ function carregaCamposViasCores(formacao){
 
         const inputFormacaoCabo = document.getElementById('formacao-cabo1');
         if (inputFormacaoCabo) {
-            inputFormacaoCabo.value = `UNIPOLAR - ${codCabo}`;
+            inputFormacaoCabo.value = ` ${codCabo}`;
         }
 
         return;
@@ -443,7 +443,7 @@ function carregaCamposViasCores(formacao){
 
     const inputFormacaoCabo = document.getElementById('formacao-cabo1');
     if (inputFormacaoCabo) {
-        inputFormacaoCabo.value = `${formacao.toUpperCase()} - ${codCabo}`;
+        inputFormacaoCabo.value = `${codCabo}`;
     }
 }
 

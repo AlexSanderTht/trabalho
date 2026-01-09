@@ -25,47 +25,55 @@
 
 
     <div class="container-fluid d-flex justify-content-center align-items-start" style="gap:20px"> <!-------------------- INICIO ABA CONFIGURAÇÕES -------------------->
-        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center ">
-            <div class="form-group row"> 
-                <div class="col-12 text-center">
-                    <label class="objte col-lg-12 col-form-label" for="funcao-nome-os-borne">
-                        <h5> Funções </h5>
-                    </label>
-                    <select class="form-select w-75" id="funcao-nome-os-borne" style="width: 500px; text-align:center;" onchange="ajaxIdFuncaoGeral(this.value)"  >
-                        <option class="justify-content: center" value="0">---</option>
-                        {% for f_tipo, f_lista in context_functions_os.items %}
-                            <option disabled="true" class="bg-info text-dark"> {{f_tipo}} </option>
-                            {% for f_name, f_pk in f_lista %}
-                                <option value="{{ f_pk }}">{{ f_name }}</option>
-                            {% endfor %}
-                        {% endfor %}
-                    </select>
-                </div>
+       <div class="bg-white shadow content-gerar-tipicos-doc mt-4 py-2 px-3 d-flex justify-content-center align-items-center">
+  <div class="form-group row"> 
+    <div class="col-12 text-center">
+      <label class="objte col-lg-12 col-form-label" for="funcao-nome-os-borne">
+        <h5 class="mb-1">Funções</h5>
+      </label>
+
+      <select class="form-select form-select-sm w-75" id="funcao-nome-os-borne"
+              style="width: 500px; text-align:center;"
+              onchange="ajaxIdFuncaoGeral(this.value)">
+                <option value="0">---</option>
+                {% for f_tipo, f_lista in context_functions_os.items %}
+                <option disabled="true" class="bg-info text-dark">{{f_tipo}}</option>
+                {% for f_name, f_pk in f_lista %}
+                    <option value="{{ f_pk }}">{{ f_name }}</option>
+                {% endfor %}
+                {% endfor %}
+            </select>
+            </div>
+
             <div class="form-row no-gutters ml-3">
-                <div class="col-md-4 px-1 mb-1">
-                    <div class="text-center">
-                        <label class="objte col-form-label" for="sistema-ligacao">Sistema</label>
-                        <input type="text" required class="form-control mt-2" id="sistema-ligacao" readonly style="text-align: center;">
-                    </div>
-                </div>
-                <div class="col-md-4 px-1 mb-1">
-                    <div class="text-center">
-                        <label class="objte col-form-label" for="tipo-funcao">Tipo função</label>
-                        <input type="text" required class="form-control mt-2" id="tipo-funcao" readonly style="text-align: center;">
-                    </div>
-                </div>
-                <div class="col-md-4 px-1 mb-1">
-                    <div class="text-center">
-                        <label class="objte col-form-label" for="formacao-cabo">Formação cabo</label>
-                        <input type="text" required class="form-control mt-2" id="formacao-cabo" readonly style="text-align: center;">
-                    </div>
+            <div class="col-md-6 px-1 mb-1" style="left:60px">
+                <div class="text-center">
+                <label class="objte col-form-label" for="sistema-ligacao">Sistema</label>
+                <input type="text" required class="form-control form-control-sm mt-1" id="sistema-ligacao" readonly style="text-align: center;">
                 </div>
             </div>
-                        </div>
 
+            <div class="col-md-6 px-1 mb-1" style="left:60px">
+                <div class="text-center">
+                <label class="objte col-form-label" for="tipo-funcao">Tipo função</label>
+                <input type="text" required class="form-control form-control-sm mt-1" id="tipo-funcao" readonly style="text-align: center;">
+                </div>
+            </div>
+
+            <div class="w-100 d-none d-md-block"></div>
+
+            <div class="col-md-12 px-1 mb-1"style="left:60px">
+                <div class="text-center">
+                <label class="objte col-form-label" for="formacao-cabo">Formação cabo</label>
+                <input type="text" required class="form-control form-control-sm mt-1" id="formacao-cabo" readonly style="text-align: center;">
+                </div>
+            </div>
+            </div>
+        </div>
         </div>
 
-        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center" style="height: 208px; width: 260px;">
+
+        <div class="bg-white shadow content-gerar-tipicos-doc mt-4 p-4 d-flex justify-content-center align-items-center" style="height: 244px; width: 260px;">
              <div class="form-group row"> 
 
             <div class="col-12 text-center">
@@ -92,7 +100,7 @@
         </div>
         </div>
 
-                <div class="bg-white shadow content-gerar-tipicos-doc mt-4 d-flex justify-content-center align-items-center" style="height: 208px; width: 15%;">
+                <div class="bg-white shadow content-gerar-tipicos-doc mt-4 d-flex justify-content-center align-items-center" style="height: 244px; width: 15%;">
                
 
                     <div class="row mx-1">
