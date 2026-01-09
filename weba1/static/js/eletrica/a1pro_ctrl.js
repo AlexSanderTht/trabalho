@@ -1788,3 +1788,16 @@ function RenderBornesConfigOs(){
         SwitchAlertA1Pro('Selecione uma ordem de serviço.', true)
     }
 }
+
+
+
+function RenderBornesConfigOsNew(){
+    debugger;
+    let os_selected = $('#pro-os').val()
+    if(os_selected !== 'none'){
+        window.open('RenderBornesConfigOsNew/', '_self')
+    }
+    else{
+        SwitchAlertA1Pro('Selecione uma ordem de serviço.', true)
+    }
+}
