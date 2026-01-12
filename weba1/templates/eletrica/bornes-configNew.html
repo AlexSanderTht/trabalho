@@ -30,6 +30,24 @@ body {
         .kv .v{font-weight:600;color:#111827;}
         .os-divider{border:0;border-top:1px solid rgba(255,255,255,.6);margin:14px 0;}
         .os-actions{display:flex;justify-content:space-between;align-items:center;margin-top:12px;}
+
+
+    .mini-glass{
+        display: inline-flex;
+        align-items: center;
+        height: 31px;            /* altura do btn-sm do Bootstrap */
+        padding: 0 14px;         /* apenas lateral para alinhar com o botão */
+        border-radius: 16px;     /* pílula mais redonda */
+        background: rgba(255,255,255,.32);
+        backdrop-filter: blur(12px) saturate(140%);
+        -webkit-backdrop-filter: blur(12px) saturate(140%);
+        border: 1px solid rgba(255,255,255,.5);
+        box-shadow: 0 6px 16px rgba(0,0,0,.14);
+        font-size: 14px;
+        line-height: 1;
+        color: #111827;
+        white-space: nowrap;
+}
 </style>
 {% endblock %}
 
@@ -41,9 +59,11 @@ body {
 <div class="container-fluid h-100">
     <div class="text-justify m-3">
         <button class="btn btn-primary btn-warning" onclick="window.history.go(-1)">Voltar</button>
+        <div class="mini-glass" id="anao-info-os">
+
     </div>
     <div class="row d-flex justify-content-center mt-2">
-        <h3>CONFIGURAÇÃO BORNES</h3>
+        <h3 class="text-white">CONFIGURAÇÃO BORNES</h3>
     </div>
 </div>
 
@@ -282,7 +302,37 @@ body {
             </button>
         </div>
     </div> <!-------------------- FIM BOTÃO SALVAR -------------------->
+<script>
 
+    
+ function getCookie(name) {
+        const esc = name.replace(/([.$?*|{}()[\]\\/+^])/g, '\\$1');
+        const m = document.cookie.match(new RegExp('(?:^|; )' + esc + '=([^;]*)'));
+        return m ? decodeURIComponent(m[1]) : null;
+        }
+
+        // uso
+        console.log('Area =', getCookie('Area') ?? '—');
+
+        (function(){
+            var el = document.getElementById('anao-info-os');
+            if (!el) return;
+
+            var area = getCookie('Area') || getCookie('area') || '';
+            var osCtx = '{{ os_num|default:""|escapejs }}';
+            var os = getCookie('OS') || getCookie('os') || osCtx;
+
+            if (os && area) {
+                el.textContent = 'OS: ' + os + ' | Área: ' + area;
+            } else if (os) {
+                el.textContent = 'OS: ' + os;
+            } else if (area) {
+                el.textContent = 'Área: ' + area;
+            } else {
+                el.textContent = 'OS: —';
+            }
+        })();
+</script>
 
 
 {% include './ModalDadosDocumento.html' %}
