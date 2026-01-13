@@ -301,18 +301,7 @@
             */
             </style>
 
-            {% load poll_extras %}
-        
-                                                 {% verify_tool as user_info %}
-                                                 {% if user_info.A1ProControl %}
-                                                      <a class="btn btn-secondary" href="/app/eletrica/a1procontrol/">A1 Pro Control</a>
-                                                 {% endif %}
-
-                                                 <!-- Botão de debug do a1pro-->
-                                                 <button hidden type="button" class="btn btn-warning" onclick="DebugA1Pro()">Debug A1Pro</button>
-                                                 <!-- Fim Botão de debug do a1pro-->
-                                      
-
+           
                       
                                     
                                       <div class="modal" id="bookpdf" tabindex="-1" role="dialog" aria-labelledby="motoracessoriosLabel" aria-hidden="true">
@@ -914,7 +903,7 @@
         </div>
                     </div>
 
-
+     <div class="row" style="gap:10px;width: 400px;">
         <div class="os-glass" role="region" aria-label="Detalhes da OS" style="display: flex; flex-direction: column; justify-content: flex-start;  height:200px; position: relative; z-index: 1;">
      
      <div style="margin-left:85px; display:flex; flex-direction:column; gap:4px; align-items:flex-start;">
@@ -937,8 +926,22 @@
 
     
    </div>
+     {% load poll_extras %}
+        
+                                                 {% verify_tool as user_info %}
+                                                 {% if user_info.A1ProControl %}
+            <div class="os-glass" role="region" aria-label="A1PRO CONTROL" style="display: flex; flex-direction: column; justify-content: flex-start;  height:80px; position: relative; z-index: 1;">
+                  
+                                                      <a class="btn btn-secondary" href="/app/eletrica/a1procontrol/">A1 Pro Control</a>
+                                                  {% endif %}
+                                                 <!-- Botão de debug do a1pro-->
+                                                 <button hidden type="button" class="btn btn-warning" onclick="DebugA1Pro()">Debug A1Pro</button>
+                                                 <!-- Fim Botão de debug do a1pro-->
+                                      
             </div>
-         
+     </div>
+            </div>
+
         
             
 
