@@ -1,8 +1,16 @@
-{% extends 'base.html' %}
+{% extends 'base_plano.html' %}
 {% load static %}
 {% block head %}
 {% csrf_token %}
 <title>A1pro</title>
+<style>
+    
+    
+body {
+    background: linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url("/static/Espaço Inovação.jpg") center center/cover no-repeat fixed;
+    -webkit-font-smoothing: antialiased;
+}
+</style>
 {% endblock %}
 
 {% block main %}
