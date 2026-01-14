@@ -6876,3 +6876,21 @@ class ListMaterials(View):
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 # ----------------------------------------------------------------------------------------------------------------------
+
+
+
+#---------------------------------------------------------------------------------------------------------------
+# Configurações acesso só para Devs
+
+
+class ConfigDevs(View):
+
+    @verify_user(tool='A1Pro')
+    def get(self, request):
+  
+        template_name =  'base.html'
+        
+        return render(request, template_name)
+
+    
+#-----------------------------------------------------------------------------
