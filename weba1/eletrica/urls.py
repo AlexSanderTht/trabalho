@@ -337,5 +337,17 @@ urlpatterns = [
     # Extração lista de materiais.
     path('a1pro/RenderListMaterials/',RenderListMaterials.as_view(), name='RenderListMaterials'),
     path('a1pro/RenderListMaterials/ListMaterials/',ListMaterials.as_view(), name='ListMaterials'),
+
+    # Configurações Bornes(desenvolvimento)
+    path('a1pro/RenderBornesConfigOsNew/', RenderBornesConfigOsNew.as_view(), name='RenderBornesConfigOs'),
+    path('a1pro/RenderBornesConfigOsNew/BornesConfigOs/', BornesConfigOs.as_view(), name='BornesConfigOs'),
+
+
+
+    path('a1pro/configDevs/', ConfigDevs.as_view(), name="ConfigDevs"),
+
+
+
+
 ]
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_URL)

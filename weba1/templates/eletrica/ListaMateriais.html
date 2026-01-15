@@ -1,4 +1,4 @@
-{% extends '../base.html' %}
+{% extends '../base_plano.html' %}
 {% load static %}
 {% block head %}
 {% csrf_token %}
@@ -29,7 +29,7 @@
     <div class="container-fluid d-flex justify-content-center mt-2">
         <div class="size_contentlst_mat_a1pro radius_10 shadow border border-success">
             <div class="row h-100">
-                <div class="col-8 border-right border-success pr-0">
+                <div class=" os-gl col-8 border-right border-success pr-0">
                      <div class="col-12 mt-1 text-center font_size_headers_lst_mat">
                         Campos Adicionais da Lista de Materiais:
                      </div>
@@ -158,7 +158,7 @@
                     <input id="lst_mat_band_ele_checkbox">
                 </div>
 
-                <div class="col-4">
+                <div class=" os-gl col-4">
                     <div class="justify-content-center mt-3 mb-3"  style="display: flex">
                         <button type="button" class="tablinks btn btn-warning mr-2" onclick="$('#modal_dados_documento_gerar_lista_material').modal('show')">Dados Documentos</button>
                     </div>

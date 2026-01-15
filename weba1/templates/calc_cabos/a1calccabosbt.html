@@ -1,21 +1,22 @@
-{% extends '../base.html' %}
+{% extends '../base_plano.html' %}
 {% load static %}
 {% block head %}
 
-<title>A1CalcMT</title>
+<title>A1CalcBT</title>
 {% endblock %}
 
 {% block main %}
+<link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 
     <div class="container mt-5">
 
         <!-- Cabeçalho da ferramenta de calculo de Cabos -->
         <div class="row justify-content-center animate__animated animate__backInRight">
             <div class="col-lg-12 text-center">
-                <h1>A1CalcMT</h1>
+                <h1>A1CalcBT</h1>
             </div>
             <div class="col-lg-12 text-center">
-                <h5>Ferramenta para cálculo de cabos - Média Tensão</h5>
+                <h5>Ferramenta para cálculo de cabos - Baixa Tensão</h5>
             </div>
         </div>
         <!-- Fim do cabeçalho -->
@@ -30,7 +31,7 @@
                             <div class="col-lg-12" id="project_select_card_calc_cabos">
                                 <div class="form-group text-left">
                                     <label>Projeto:</label>
-                                    {% with id_input='filter_projects_mt' name_func_change='ChangeProjetoMt' url_get='/app/calc_cabos/a1calccabos/all_projects_datalist/' placeholder_input='Filtro de Projeto ...' id_select_get_value_selected='procalc-mt-project' %}
+                                    {% with id_input='filter_projects_bt' name_func_change='ChangeProjeto' url_get='all_projects_datalist/' placeholder_input='Filtro de Projeto ...' id_select_get_value_selected='procalc-bt-project' %}
                                         {% include '../custom_datalist.html' %}
                                     {% endwith %}
                                 </div>
@@ -54,24 +55,24 @@
                                     <input type="search" class="form-control border-left-0 border_left" id="TextFix"  placeholder="Pesquisar..." onkeyup="filterCalcsInCalcCabos(this.value, 'list_name_calc')" >
                                 </div>
                                 <div class="content_calcs_in_proj font_size_0_8 w-100 animate__animated animate__fadeIn">
-                                    <ul class="list-group w-100" id="select_calcs_in_proj_mt" tabindex="0" onkeyup="handleKeyUp(event, this.id, 'LI')" onkeydown="handleKeyDown(event, this.id, 'LI')"></ul>
+                                    <ul class="list-group w-100" id="select_calcs_in_proj" tabindex="0" onkeyup="handleKeyUp(event, this.id, 'LI')" onkeydown="handleKeyDown(event, this.id, 'LI')"></ul>
                                 </div>
                                 <div class="col-lg-12 px-0 mb-3 text-center mt-3">
-                                    <button type="button" class="btn btn-danger" onclick="DeleteCalcMt()">Deletar tudo</button>
+                                    <button type="button" class="btn btn-danger" onclick="DeleteCalcInProj()">Deletar tudo</button>
                                 </div>
                             </div>
                             <!--------------------- Fim tabela -------------------->
 
                             <!--------------------- Início Botões import/export -------------------->
                             <div id="botoes_project_cal_cabos" class="col-lg-12">
-                                <div class="mt-lg-2 d-flex justify-content-between p-0">
-                                    <button type="button" class="btn btn-secondary btn-sm flex-fill mr-2" onclick="OpenModalImportCalcsMt()">Import Cargas</button>
-                                    <button type="button" class="btn butof btn-sm flex-fill" onclick="ShowModalSimNao(HideModalSimNao, ExportCalcsMt, 'Certifique-se que você exportou as cargas que você irá exportar os cálculos, deseja continuar ?')">Export Calcs</button>
+                                <div class="mt-lg-2 d-flex justify-content-between">
+                                    <button type="button" class="btn btn-secondary btn-sm flex-fill mr-2" onclick="OpenModalImportCalcsBt()">Import Cargas</button>
+                                    <button type="button" class="btn butof btn-sm flex-fill" onclick="ShowModalSimNao(HideModalSimNao, ExportCalcsBt, 'Certifique-se que você exportou as cargas que você irá exportar os cálculos, deseja continuar ?')">Export Calcs</button>
                                 </div>
 
                                 <div class="mt-lg-2 d-flex justify-content-between">
-                                    <button type="button" class="btn btn-secondary btn-sm flex-fill mr-2" onclick="ShowModalSimNao(HideModalSimNao, ExportCargasMt, 'Tem certeza que deseja exportar as cargas do projeto selecionado ?')">Export Cargas</button>
-                                    <button type="button" class="btn btn-success btn-sm flex-fill mr-2 w-30" onclick="GeraBookExcel(bt=false)">Book Excel</button>
+                                    <button type="button" class="btn btn-secondary btn-sm flex-fill mr-2" onclick="ShowModalSimNao(HideModalSimNao, ExportCargasBt, 'Tem certeza que deseja exportar as cargas do projeto selecionado ?')">Export Cargas</button>
+                                    <button type="button" class="btn btn-success btn-sm flex-fill mr-2 w-30" onclick="GeraBookExcel()">Book Excel</button>
                                 </div>
 
                                 <div class="col-lg-12" id="row_load_elements" hidden>
@@ -79,15 +80,15 @@
                                     <div id="progress-bar-message" class="w-100 text-center"></div>
                                 </div>
 
-                                <div id="progress-box-calc-cabos-book-excel" class="col-lg-12 mt-3 d-flex-without-important flex-column font_size_0_8" hidden>
+                                <div id="progress-box-calc-cabos-book-excel" class="col-lg-12 mt-3 font_size_0_8" hidden>
                                     <div id="load_gif_book_excel" style="width: 0%;">
                                         <img id="gif_progress_load_book" class="float-right" style="height: 40px;" src="{% static 'run-sonic.gif' %}" alt="GIF progress-bar">
                                         <img hidden id="gif_success_load_book" class="float-right" style="height: 40px;" src="{% static 'sonic-success.gif' %}" alt="GIF progress-bar">
                                     </div>
                                     <div class='progress-wrapper text-center'>
                                         <div id='progress-bar-calc-cabos-book-excel' class='bordas progress-bar progress-bar-striped progress-bar-animated' style="background-color: #68a9ef; width: 0%;">&nbsp;</div>
-                                    </div>
-                                    <div id="progress-bar-message-calc-cabos-book-excel" class="text-center w-100">Aguardando a Inicialização da tarefa ...</div>
+                                    </div><br>
+                                    <div id="progress-bar-message-calc-cabos-book-excel" class="text-center">Aguardando a Inicialização da tarefa ...</div>
                                 </div>
                             </div><!--------------------- Fim Botões import/export -------------------->
                         </div><!--------------------- Fim campo projeto -------------------->
@@ -100,25 +101,68 @@
             </div><!--------------------- Fim campo filtro projeto table -------------------->
 
             <!-- Conteudo do a1procalc -->
-            <div class="content-a1procalc bg-light mt-3 border animate__animated animate__pulse" id="a1procac" >
+            <div class="content-a1procalc bg-light mt-3 border animate__animated animate__pulse" id="a1procac">
 
                 <!-- NavBar Opção de tensão -->
                 <nav class="navbar navbar-expand-lg navbar-dark bg-dark rounded-top">
                   <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
                     <div class="navbar-nav">
-                        <a class="nav-item nav-link active" href="#" id="procalc-element-bt-nav-menu">Média Tensão</a>
+                        <a class="nav-item nav-link active" href="#" id="procalc-element-bt-nav-menu">Baixa Tensão</a>
                     </div>
                   </div>
                 </nav>
                 <!-- Fim NavBar Opção de tensão -->
 
-                {% include "./CalcMt.html" %}
-            <!-- Fim Conteudo do a1procalc -->
+                {% include "./CalcBt.html" %}
+                <!-- Fim Conteudo do a1procalc -->
+            </div>
+
+
+            <div class="col-lg-2 mt-3 img_format_cabo_calccabos position-absolute" id="a1calcformat" >
+                <div class="row ml-1 p-2 bg-white border rounded" id ="descritivo_modo_instalacao" hidden>
+                    <img class="col" id="imagem" src="/app/calc_cabos/load_img_bt/2">
+                    <label for="numero_metodo_instalacao">Número modo de instalação:</label>
+                    <input class="col" id="numero_metodo_instalacao" readonly>
+                    <label for="texto_modo_instalacao">Descrição modo de instalação:</label>
+                    <textarea class="col" id="texto_modo_instalacao" readonly></textarea>
+                </div>
+
+                <div class="card mt-4 d-flex-without-important bg-info ml-2" id="card_warning_eletroduto" hidden>
+                    <div class="card-body font-italic">
+                        Considerado resistividade térmica do solo <b>2,5 K.m/W</b>
+                    </div>
+                </div>
+
+                <div class="container-fluid bg-secondary rounded ml-2 mt-2" hidden id="card_datas_calc">
+                    <div class="col-12">
+                        <div class="col font-italic text-white">
+                            Seção calculada:
+                        </div>
+                        <div class="col" id="card_sec_calc"></div>
+                    </div>
+
+                    <div class="col-12 mt-1">
+                        <div class="col font-italic text-white">
+                            Quantidade de cabos:
+                        </div>
+                        <div class="col" id="card_qnt_calc"></div>
+                    </div>
+                </div>
+                <div class="container-fluid bg-secondary rounded ml-2 mt-2" hidden id="card_datas_criterio_dimen">
+                    <div class="col-12" style="padding: 0">
+                        <div class="col font-italic text-white">
+                            Critério de Dimensionamento:
+                        </div>
+                    </div>
+                    <div class="col-12 mt-1">
+                        <div class="col font-italic" id="card_sec_criterio_dimen"></div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
-     <!------------------ Início Modal Mensagem Load ------------------>
+    <!------------------ Início Modal Mensagem Load ------------------>
     <div class="modal fade" id="modal_import_capa">
         <div class="modal-dialog modal-dialog-centered" role="document">
             <div class="modal-content">
@@ -132,7 +176,7 @@
                             <input accept=".pdf" type="file" class="custom-file-input" id="BookArquivoUpload" onchange="DropFileCapaBook()">
                             <label class="custom-file-label text-left" for="BookArquivoUpload" id="TextInputFileBook">Selecione o PDF</label>
                         </div>
-                        <button type="button" class="btn butof px-3 ml-2" onclick="GeraBookProjeto($('#procalc-mt-project').val(), 'MT')">Enviar</button>
+                        <button type="button" class="btn butof px-3 ml-2" onclick="GeraBookProjeto($('#procalc-bt-project').val(), 'BT')">Enviar</button>
                     </div>
 
                     <div id="progress-box-book">
@@ -141,9 +185,9 @@
                                 <div class="tab-content">
                                     <div id="nav-tab-card" class="tab-pane fade show active">
                                         <div class='progress-wrapper'>
-                                            <div id='progress-bar' class='bordas progress-bar progress-bar-striped progress-bar-animated' >&nbsp;</div>
+                                            <div id='progress-bar' class='bordas progress-bar progress-bar-striped progress-bar-animated'>&nbsp;</div>
                                         </div>
-                                        <div id="progress-bar-message-book mt-3"><br><span>Aguardando Inicialização da tarefa ...</span></div>
+                                        <div id="progress-bar-message-book"><br><span>Aguardando Inicialização da tarefa ...</span></div>
                                     </div>
                                 </div>
                             </div>
@@ -153,20 +197,21 @@
             </div>
         </div>
     </div><!------------------ Fim Modal Mensagem Submit ------------------>
-    {% with nivel_tensao='MT' %}
+    <script src="{% static 'js/calc_cabos/a1calccabosjs.js' %}"></script>
+    <script src="{% static 'js/calc_cabos/calccabosbt.js' %}"></script>
+    {% with nivel_tensao='BT' %}
         {% include "./modal_import_calcs.html" %}
     {% endwith %}
     {% include "modal_sim_nao.html" %}
-    <script src="{% static 'js/calc_cabos/a1calccabosjs.js' %}"></script>
-    <script src="{% static 'js/calc_cabos/calccabosmt.js' %}"></script>
+    <script>
+        $(document).ready(function() {
+            $('.box').hover(function() {
+                $(this).addClass('animate__animated animate__heartBeat');
+            }, function() {
+                $(this).removeClass('animate__animated animate__heartBeat');
+            });
+        });
 
 
-<script>
-
-    document.getElementById('filter_input_mt').addEventListener('input', function() {
-        filterOptionsByInput('filter_input_mt', 'procalc-mt-project');
-    });
-
-</script>
-
+    </script>
 {% endblock %}

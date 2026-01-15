@@ -393,9 +393,9 @@ function carregaCamposViasCores(formacao){
         // (se por acaso tiver mais linhas que condutores num unipolar, você pode
         //  decidir bloquear manualmente depois, mas pelo seu cenário isso não ocorre)
 
-        const inputFormacaoCabo = document.getElementById('formacao-cabo');
+        const inputFormacaoCabo = document.getElementById('formacao-cabo1');
         if (inputFormacaoCabo) {
-            inputFormacaoCabo.value = `UNIPOLAR - ${codCabo}`;
+            inputFormacaoCabo.value = ` ${codCabo}`;
         }
 
         return;
@@ -441,9 +441,9 @@ function carregaCamposViasCores(formacao){
     // bloqueia todas as linhas que NÃO receberam cor
     bloquearLinhasNaoUsadas(linhasUsadas, totalLinhasLogicas);
 
-    const inputFormacaoCabo = document.getElementById('formacao-cabo');
+    const inputFormacaoCabo = document.getElementById('formacao-cabo1');
     if (inputFormacaoCabo) {
-        inputFormacaoCabo.value = `${formacao.toUpperCase()} - ${codCabo}`;
+        inputFormacaoCabo.value = `${codCabo}`;
     }
 }
 

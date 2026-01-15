@@ -1634,7 +1634,7 @@ function ListaDeCabos() {
                 progressBarElement.style.backgroundColor = '#76ce60';
                 progressBarMessageElement.innerHTML = "Sucesso";
                 let hamster = document.getElementById('hamstein')
-                let url_download = '/app/calc_cabos/a1calccabosAll/DownloadFileReturnImport/' + data["task_id"] + '/'
+                let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["task_id"] + '/'
                 document.getElementById('download_file_memorial_excel').action = url_download
                 document.getElementById('download_file_memorial_excel').submit()
                 hamster.classList.add('animate__backOutLeft')
@@ -1644,6 +1644,7 @@ function ListaDeCabos() {
                     progressBarMessageElement.innerHTML = "Aguardando Inicialização da tarefa..."
                     progressBarElement.style.width = '0%'
                 });
+
                 // Pausa o cronômetro
                 setTimeout(() => {
                     document.getElementById("div_bar_task_book_excel").hidden = true
@@ -1782,6 +1783,19 @@ function RenderBornesConfigOs(){
     let os_selected = $('#pro-os').val()
     if(os_selected !== 'none'){
         window.open('RenderBornesConfigOs/', '_self')
+    }
+    else{
+        SwitchAlertA1Pro('Selecione uma ordem de serviço.', true)
+    }
+}
+
+
+
+function RenderBornesConfigOsNew(){
+    debugger;
+    let os_selected = $('#pro-os').val()
+    if(os_selected !== 'none'){
+        window.open('RenderBornesConfigOsNew/', '_self')
     }
     else{
         SwitchAlertA1Pro('Selecione uma ordem de serviço.', true)
