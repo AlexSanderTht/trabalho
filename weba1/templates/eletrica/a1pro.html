@@ -97,12 +97,15 @@
 
             <div class="container-fluid border p-2" style="border-radius: 10px;">
                 <span class="bg-warning px-3 mt-2" style="border-radius: 10px;">N° OS</span>
+                 <button id="OS-dropdown" class="btn btn-warning rounded-pill shadow-sm mt-2"
+                                                    data-toggle="modal" data-target="#cadastro"
+                                                    onclick="list_options('os-type', select=true)"><i class="fa-solid fa-ellipsis"></i>
+                                            </button>   
             
     {% with id_input='test_datalist' name_func_change='changeOsValues' url_get='/app/eletrica/a1pro/datalist_in_os/' placeholder_input='Digite a OS' id_select_get_value_selected='pro-os' %}
                                     {% include 'custom_datalist.html' %}
                                 {% endwith %}
-
-                    
+                                             
         </div> 
         
         <div class="d-flex justify-content-center mt-3">
@@ -208,7 +211,14 @@
                <select class="form-control text-center" id="pro-area" onchange="cookies_area()" style="min-width:200px; width:auto;">
                     <option value="none">---</option>
                </select>
+                 <!-------------------- Inicio Botão cadastro de area -------------------->
+                                            <button id="area-dropdown" class="subscribe btn btn-warning  rounded-pill shadow-sm" style="transform: translateX(10px);"
+                                                    onclick="verify_os_scr_index()"><i class="fa-solid fa-ellipsis"></i>
+                                            </button><!-------------------- Fim Botão cadastro de area -------------------->
           </div>
+          
+                                          
+                                       
      </div>
 
         </div>
@@ -342,22 +352,36 @@
 
 
                                       <!--Inicio cadastro_os-->
-                                      <div class="modal fade" id="cadastro" tabindex="-1" role="dialog" aria-labelledby="cadastroLabel"
-                                            aria-hidden="true" data-backdrop="static">
-                                            <div class="modal-dialog modal-dialog-centered" role="document">
-                                                 <div class="modal-content">
-                                                      <div class="modal-header">
-                                                            <h5 class="modal-title" id="cadastroLabel">Cadastro de OS</h5>
-                                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="document.location.reload(true)">
-                                                                 <span aria-hidden="true">&times;</span>
-                                                            </button>
-                                                      </div>
-                                                            {% include './cadastro_os.html' %}
-                                                            {% block cadastro_os %}
-                                                            {% endblock %}
-                                                     </div>
-                                                 </div>
-                                            </div>
+                                     <div class="modal fade" id="cadastro" tabindex="-1" role="dialog" aria-labelledby="cadastroLabel"
+                                             aria-hidden="true" data-backdrop="static">
+                                             <div class="modal-dialog modal-dialog-centered" role="document">
+                                                   <div class="modal-content">
+                                                         <div class="modal-header">
+                                                                 <h5 class="modal-title" id="cadastroLabel">Cadastro de OS</h5>
+                                                                 <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="document.location.reload(true)">
+                                                                       <span aria-hidden="true">&times;</span>
+                                                                 </button>
+                                                         </div>
+                                                                 {% include './cadastro_os.html' %}
+                                                                 {% block cadastro_os %}
+                                                                 {% endblock %}
+                                                        </div>
+                                                   </div>
+                                             </div>
+
+<script>
+  // Move modal to body to avoid stacking-context/overflow issues so it displays when opened
+  (function(){
+if (window.jQuery) {
+  jQuery(function(){ jQuery('#cadastro').appendTo(document.body); });
+} else {
+  document.addEventListener('DOMContentLoaded', function(){ 
+var el = document.getElementById('cadastro');
+if (el && document.body) document.body.appendChild(el);
+  });
+}
+  })();
+</script>
                                       </div><!-- Fim  cadastra_os -->
 
                                       <!--Inicio area-->
@@ -885,7 +909,7 @@
                                                                  <span id="progress-bar-message-list-material-plan-corte" class="text-center">Aguardando a Inicialização da tarefa ...</span>
                                                             </div>
                                                             <hr>
-                                                            <img src="{% static 'digitando.gif' %}">
+                                                            <img src="{% static 'digitando.gif' %}" alt="digitando" style="width:460px;height:auto;display:block;">
                                                       </div>
                                                  </div>
                                             </div>
