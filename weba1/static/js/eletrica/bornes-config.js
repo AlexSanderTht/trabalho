@@ -520,3 +520,28 @@ function bloquearLinhasNaoUsadas(linhasUsadas, totalLinhasLogicas){
     }
 }
 
+
+function exibirAaaa() {
+    debugger;
+    const existing = document.getElementById('exibir-aaaa');
+    if (existing) {
+        existing.textContent = 'aaaa';
+        existing.style.display = '';
+        return existing;
+    }
+    const el = document.createElement('div');
+    el.id = 'exibir-aaaa';
+    el.textContent = 'aaaa';
+    Object.assign(el.style, {
+        position: 'fixed',
+        bottom: '10px',
+        right: '10px',
+        padding: '6px 10px',
+        background: '#000000',
+        color: '#fff',
+        borderRadius: '4px',
+        zIndex: 9999,
+    });
+    document.body.appendChild(el);
+    return el;
+}

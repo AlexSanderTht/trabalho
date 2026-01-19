@@ -1,0 +1,877 @@
+{% load static %}
+{% block funcao %}
+<script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+<div class="modal-header">
+    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</div>
+<br>
+     <div class="container mt-5">
+            <!------------------ Cabeçalho da ferramenta de gerar tipicos ------------------>
+            <div class="row justify-content-center animate__animated animate__backInRight">
+                <div class="col-lg-12 text-center">
+                    <h1>AUTOCAD</h1>
+                </div>
+                
+            </div>
+            <!------------------ Fim do cabeçalho ------------------>
+
+            <div class="container mt-3 row justify-content-center position-relative animate__animated animate__pulse d-flex align-items-start">
+              
+                <div class="card_filter_tipicos position-absolute" style="margin-top:130px;margin-left:45px;left: 0;">
+                    <div class="fa-rotate-270" style="margin-left: -240px;">
+                        <button id="button_drop_file" class="btn butof btn-outline-light rounded-pill rounded-right p-2 font-weight-bold" onclick="ComparaRevTipico(this.id)">
+                        <i class="fa-solid fa-folder-open mr-2"></i>Extração</button>
+                        <button id="button_compare_rev" class="btn btn-outline-secondary p-2 rounded-pill rounded-left font-weight-bold" onclick="ComparaRevTipico(this.id)">
+                        <i class="fa-solid fa-code-compare mr-2"></i>Comparação</button>
+                    </div>
+                </div>
+
+                <!--------------------- Início campo filtro projeto e tabela -------------------->
+            <div class="d-flex" style="gap: 20px; align-items: flex-start;">
+
+                <div class="col-sm-12 col-md-10 col-xl-8 bordas py-3 card border shadow">
+                    <div class="row mx-1">
+                        <div class="col-lg-6 animate__animated" id="checkbox_config">
+                            <div class="d-flex align-items-center">
+                                <label class="switch_toggle mb-0 mt-1">
+                                    <input type="checkbox" name="cols_config_proj_bt" id="num_cliente">
+                                    <span class="slider_switch round"></span>
+                                </label>
+                                <p class="ml-2 mb-0">Número do Cliente</p>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <label class="switch_toggle mb-0 mt-1">
+                                    <input type="checkbox" name="cols_config_proj_bt" id="cod_fornece">
+                                    <span class="slider_switch round"></span>
+                                </label>
+                                <p class="ml-2 mb-0">Código do Fornecedor</p>
+                            </div>
+                        </div>
+                        <div class="col-lg-6 animate__animated" id="content_select_rev" hidden>
+                            <!------------------ Início Revisao ------------------>
+                            <div class="input-group bordas">
+                                <div class="borda_filtros border border-success border-right-0">
+                                    <button class="btn bg-white rounded-right rounded-pill" type="button"><i class="fa-solid fa-list-ol text-success"></i></button>
+                                </div>
+                                <select id="rev_next" class="border border-success border_left border-left-0 bg-white text-success text-center w-25">
+                                    <option value="a">Revisao</option>
+                                    {% for rev in Rev_tipicos %}
+                                    <option value="{{rev}}">{{rev}}</option>
+                                    {% endfor %}
+                                </select>
+                            </div><!------------------ Fim Revisao ------------------>
+                        </div>
+                        <div class="col-lg-6 my-auto animate__animated" id="button_send_values_tip">
+                            <div class="d-flex justify-content-center">
+                                <button type="button" class="btn butof" onclick="SendValuesToDownload()"><i class="fa-solid fa-paper-plane pr-2"></i>Enviar</button>
+                                <button type="button" class="btn btn-secondary ml-2" onclick="document.location.reload(true)"><i class="fa-solid fa-rotate-right pr-2"></i>Limpar</button>
+                                <button type="button" class="btn btn-success ml-2" onclick="window.open('/app/eletrica/gerar_tipicos/TemplateTipicos', '_self')"><i class="fa-solid fa-download pr-2"></i>Template</button>
+                            </div>
+                        </div>
+                        <div class="col-lg-6 my-auto animate__animated" id="button_send_values_tip_compare" hidden>
+                            <div class="d-flex justify-content-center">
+                                <button type="button" class="btn butof" onclick="SendValuesCompare()"><i class="fa-solid fa-paper-plane pr-2"></i>Enviar</button>
+                                <button type="button" class="btn btn-secondary ml-2" onclick="document.location.reload(true)"><i class="fa-solid fa-rotate-right pr-2"></i>Limpar</button>
+                                <button type="button" class="btn btn-success ml-2" onclick="window.open('/app/eletrica/gerar_tipicos/TemplateTipicos', '_self')"><i class="fa-solid fa-download pr-2"></i>Template</button>
+                            </div>
+                        </div>
+                    </div>
+                    <!------------------ Inicio Dropzone ------------------>
+                    <div class="col-lg-12 my-3" id="form">
+                        {% csrf_token %}
+                        <div class="form-row mt-4" id="form_dropzone">
+                            <!------------------ Inicio Dropzone DWG ------------------>
+                   <!------------------ Fim Dropzone DWG ------------------>
+                            <!------------------ Inicio Dropzone XLSX template ------------------>
+                    <!------------------ Fim Dropzone XLSX template ------------------>
+
+                            <div class="col card_dropzone py-5 mr-0 animate__animated animate__fadeIn" id="drop-area-multi" style="max-width:100%;">
+                                <div class="text-center w-100" id="multi">
+                                    <!-- Mensagem -->
+                                    <span class="font-italic text-success">Arraste e solte o arquivo ou</span><br>
+                                    <span class="font-italic text-success">clique em importar para fazer o upload.</span><br>
+
+                                    <div class="mt-2 d-flex justify-content-center">
+                                        <label class="btn btn-success rounded-pill text-white">
+                                            <input multiple accept=".xlsx,.dwg" class="hidden" type="file" id="arquivo_multi" onchange="DropArquivo('arquivo_multi','drop-area-multi','xlsx',null,null); DropArquivo('arquivo_multi','drop-area-multi','dwg',null,null)"/>
+                                            <i class="fa-solid fa-file-import"></i> Import Arquivos
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-row mt-4" id="form_dropzone_compare_rev" hidden>
+                            <!------------------ Inicio Dropzone XLSX Rev 0 ------------------>
+                            <div class="col card_dropzone py-5 ml-0 px-0 animate__animated animate__fadeIn" id="drop-area-xlsx-rev-0" style="max-width:50%;">
+                                <div class="text-center w-100" id="xlsx-rev-0">
+                                    <!------------------ Inicio Message ------------------>
+                                    <span class="font-italic text-success">Arraste e solte a <b>Rev. anterior</b> (*.xlsx) ou</span><br>
+                                    <span class="font-italic text-success">click em import para fazer o upload.</span><br>
+                                    <!------------------ Fim Message ------------------>
+                                    <label class="mt-2 btn btn-success rounded-pill text-white">
+                                        <input multiple="multiple" accept=".xlsx" class="hidden" type="file" id="arquivo_xlsx_rev_0" onchange="DropArquivo('arquivo_xlsx_rev_0','drop-area-xlsx-rev-0','xlsx',null, 'compare')"/>
+                                        <i class="fa-solid fa-angles-left fa-xl mr-2"></i> Import Previous Rev.
+                                    </label>
+                                </div>
+                            </div><!------------------ Fim Dropzone XLSX Rev 0 ------------------>
+                            <div class="col-1"></div>
+                            <!------------------ Inicio Dropzone XLSX Next Rev ------------------>
+                            <div class="col card_dropzone py-5 mr-0 animate__animated animate__fadeIn" id="drop-area-xlsx-rev-next" style="max-width:50%">
+                                <div class="text-center w-100" id="xlsx-rev-next">
+                                    <!------------------ Inicio Message ------------------>
+                                    <span class="font-italic text-success">Arraste e solte a <b>Rev. posterior</b> (*.xlsx) ou</span><br>
+                                    <span class="font-italic text-success">click em import para fazer o upload.</span><br>
+                                    <!------------------ Fim Message ------------------>
+                                    <!-- FIX: label envolvendo o input e o texto -->
+                                    <label class="mt-2 btn btn-success rounded-pill text-white">
+                                        <input multiple="multiple" accept=".xlsx" class="hidden" type="file" id="arquivo_xlsx_rev_next" onchange="DropArquivo('arquivo_xlsx_rev_next','drop-area-xlsx-rev-next','xlsx',null, 'compare')"/>
+                                        Import Next Rev.<i class="fa-solid fa-angles-right fa-xl ml-2"></i>
+                                    </label>
+                                </div>
+                            </div><!------------------ Fim Dropzone XLSX Next Rev ------------------>
+                        </div>
+
+                    </div><!------------------ Fim Dropzone ------------------>
+                </div>
+
+                  <div class="os-glass" style="width:300px; height:340px; ">
+                       <style>
+                .os-glass{
+                    width: 400px;
+                    padding: 18px;
+                    border-radius: 22px;
+                    background: rgba(61, 61, 61, 0.32);
+                    backdrop-filter: blur(16px) saturate(140%);
+                    -webkit-backdrop-filter: blur(16px) saturate(140%);
+                    border: 1px solid rgba(255,255,255,.45);
+                    box-shadow: 0 10px 30px rgba(0,0,0,.12);
+                    color:#0f172a;
+                    position: relative;
+                    z-index: 2100;
+                }
+                .os-title{font-size:26px;font-weight:800;margin:0 0 12px;}
+                .kv{display:grid;grid-template-columns:110px 1fr;column-gap:12px;row-gap:6px;font-size:14px;}
+                .kv .k{color:#475569;}
+                .kv .v{font-weight:600;color:#111827;}
+                .os-divider{border:0;border-top:1px solid rgba(255,255,255,.6);margin:14px 0;}
+                .os-actions{display:flex;justify-content:space-between;align-items:center;margin-top:12px;}
+            </style>
+            
+                      <!-- Container onde os arquivos dropados serão exibidos -->
+                      <div id="drop-list-multi" class="drop-list" style="max-height:260px; overflow:auto; padding:8px;">
+                          <!-- arquivos dropados aparecerão aqui -->
+                      </div>
+                  </div>
+            </div>
+            </div>
+
+            <!------------------ Início Modal Mensagem Submit ------------------>
+            <div class="modal fade hidden" id="modal_submit">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="bordas border bg-white">
+                        <div class="modal-header">
+                            <h4 id="titulo" class="modal-title text-center text-success w-100">Atenção</h4>
+                            <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
+                        </div>
+                        <div class="modal-body text-center">
+                            <p><b id="mensagem_load"></b></p>
+                            <div id="progress-box">
+                                {% include "eletrica/BaseProgressBar.html"%}
+                            </div>
+                            <hr>
+                            <div class="">
+                                <img id="image_load" class="w-100">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div><!------------------ Fim Modal Mensagem Submit ------------------>
+
+    
+        
+        </div>
+</div>
+
+<script>
+
+    var form_funcao_a1pro = new FormData()
+    var form_exporta_funcao_a1pro = new FormData()
+    var id_func = ""
+
+    function FillFuncs(){
+        if ($(`#pro-os`).val() == 'none'){
+            return alert("Selecione uma OS")
+        }
+        $.ajax({
+              type: "GET",
+              url: `/app/eletrica/a1pro/AllFuncs/`,
+              dataType: 'json',
+              success: function (data){
+                  FillSelectAllFuncs(data['all_funcs'], 'func-select')
+                  FillSelectTiposFunc(data['tipos_func'])
+                  FillSelectTipoCabo(data['tipos_cabo_func'])
+                  $('#funcao').modal('show')
+              },
+              failure: function(error){
+                  alert("erro")
+              },
+        })
+    }
+
+    function FillSelectAllFuncs(datas_funcs, id_select){
+        var options_func = ``
+        for(let id_func in datas_funcs){
+            options_func += `<option value="${id_func}" onclick="OnclickFunc(${id_func})" onmouseleave="selectFuncSearch()">${datas_funcs[id_func]}</option>`
+        }
+        $('#'+id_select).html(options_func)
+    }
+
+    function FillSelectTiposFunc(list_tipos_func){
+        var options_tipo_func = `<option value="none">Selecione o tipo da função</option>`
+        for(let i=0; i< list_tipos_func.length ;i++){
+            options_tipo_func += `<option value="${list_tipos_func[i]}">${list_tipos_func[i]}</option>`
+        }
+        $('#func-type').html(options_tipo_func)
+    }
+
+    function FillSelectTipoCabo(datas_tipos_cabo){
+        var options_tipos_cabo = `<option value="none">Selecione o tipo de cabo</option>`
+        for(let id_tipo_cabo in datas_tipos_cabo){
+            options_tipos_cabo += `<option value="${id_tipo_cabo}">${datas_tipos_cabo[id_tipo_cabo]}</option>`
+        }
+        $('#func-type-cabo').html(options_tipos_cabo)
+    }
+
+    function OnclickFunc(id_func){
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        $.ajax({
+              type: "GET",
+              headers:{'X-CSRFToken':csrftoken},
+              url: "DatasFuncSelected/" + id_func + '/',
+              dataType: 'json',
+              data: {},
+              success: function(data){
+                  FillDatasFuncSelected(data['datas_func'])
+              },
+              error: function(error){
+                  alert("Houve um erro ao selecionar a função")
+              }
+
+          });
+    }
+
+    function FillDatasFuncSelected(datas_func){
+        document.getElementById('func-cod').value = datas_func['nome_func']
+        document.getElementById('func-desc').value = datas_func['desc_func']
+        document.getElementById('func-tensao').value = datas_func['tensao_func']
+        $('#func-type').val(datas_func['tipo_func'])
+        $('#func-type-cabo').val(datas_func['tipo_cabo_func'])
+    }
+
+    function GetDatasFunc(){
+        let func_selected = $('#func-select').val()[0] !== undefined ? $('#func-select').val()[0]:null
+        let cod = document.getElementById('func-cod').value
+        let desc = document.getElementById('func-desc').value.length > 0 ? document.getElementById('func-desc').value : null
+        let tensao = document.getElementById('func-tensao').value
+        let tipo_func = $('#func-type').val()
+        let tipo_cabo = $('#func-type-cabo').val()
+        let fields_error = []
+
+        if(cod.length === 0 || cod.length > 100){
+            fields_error.push('Código')
+        }
+        if(desc !== null){
+            if(desc.length > 100){
+                fields_error.push('Descrição')
+            }
+        }
+        if(tensao.length > 0){
+            if(isNaN(Number(tensao))){
+                fields_error.push('Tensão')
+            }
+        }
+        else{
+            fields_error.push('Tensão')
+        }
+
+        if(tipo_func === "none"){
+            fields_error.push('Tipo')
+        }
+
+        if(tipo_cabo === "none"){
+            fields_error.push('Tipo Cabo')
+        }
+
+        if(fields_error.length > 0){
+            return fields_error.join(', ')
+        }
+        else{
+            return {
+                'func_selected': func_selected,
+                'cod': cod,
+                'desc': desc,
+                'tensao': tensao,
+                'tipo_func': tipo_func,
+                'tipo_cabo': tipo_cabo
+            }
+        }
+
+
+    }
+
+    function registerFunc(){
+        let datas_func = GetDatasFunc()
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        var func_search = document.getElementById('func-select').value
+        var cdg = document.getElementById('func-cod').value
+        var desc = document.getElementById('func-desc').value
+        var tensao = document.getElementById('func-tensao').value
+        var tipo_func = document.getElementById('func-type').value
+        var tipo_cabo = document.getElementById('func-type-cabo').value
+        if(typeof datas_func === "string"){
+            return swal({
+                          title: "Atenção!",
+                          text: "Campos invalidos: " + datas_func,
+                          icon: "warning",
+                          button: "Clique Aqui!",
+                        })
+        }
+        $.ajax({
+              type: "POST",
+              headers:{'X-CSRFToken':csrftoken},
+              url: "AllFuncs/",
+              dataType: 'json',
+              data: { 'tb_fg_nome': cdg,
+                      'tb_fg_desc': desc,
+                      'tb_fg_tensao': tensao,
+                      'tb_fg_tipo': tipo_func,
+                      'tb_fg_id_tc': tipo_cabo },
+              success: function(data){
+                  if (data['success'] == true){
+                    // envia_logs()
+                    clean_all_forms_func()
+                    FillFuncs()
+                    return swalAlert(false, 'Cadastrado com sucesso!', 'success', false)
+                  }
+                  else{
+                          return swalAlert(false, 'Já existe um Função com este código!', 'error', false)
+                      }
+              },
+              error: function(error){
+                  return swalAlert(false, 'Houve um erro ao cadastrar!', 'error', false)
+              }
+
+          });
+    }
+
+
+    function updateFunc(){
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        var func_search = document.getElementById('func-select').value
+        var cdg = document.getElementById('func-cod').value
+        var desc = document.getElementById('func-desc').value
+        var tensao = document.getElementById('func-tensao').value
+        var tipo_func = document.getElementById('func-type').value
+        var tipo_cabo = document.getElementById('func-type-cabo').value
+
+        if (func_search === "" || document.getElementById('func-select').value === ""){
+            return swalAlert(false, 'Por favor, selecione uma função para ser alterado!', 'warning', false)
+        }
+
+        if (cdg.length > 30){
+            return swalAlert(false, 'O campo Código aceita no maximo 30 caracteres!', 'warning', false)
+            }
+
+        if (desc.length > 100){
+            return swalAlert(false, 'O campo Descrição aceita no maximo 100 caracteres!', 'warning', false)
+            }
+
+        if (tensao.length > 100){
+            return swalAlert(false, 'O campo Tensão aceita no maximo 100 caracteres!', 'warning', false)
+            }
+
+        if (tipo_func.length > 100){
+            return swalAlert(false, 'O campo Tipo aceita no maximo 100 caracteres!', 'warning', false)
+            }
+
+        if (tipo_cabo.length > 100){
+            return swalAlert(false, 'O campo Tipo Cabo aceita no maximo 100 caracteres!', 'warning', false)
+            }
+
+        $.ajax({
+              type: "PUT",
+              headers:{'X-CSRFToken':csrftoken},
+              url: "ManipulingFuncs/" + func_search + "/",
+              dataType: 'json',
+              data: { 'tb_fg_nome': cdg,
+                      'tb_fg_desc': desc,
+                      'tb_fg_tensao': tensao,
+                      'tb_fg_tipo': tipo_func,
+                      'tb_fg_id_tc': tipo_cabo },
+              success: function(data){
+                  if (data['success'] == true) {
+                      envia_logs()
+                      clean_all_forms_func()
+                      FillFuncs()
+                      return swalAlert(false, 'Atualizado com sucesso!', 'success', false)
+                  }
+                  else{
+                      clean_all_forms_func()
+                      return swalAlert(false, 'Ocorreu um erro ao alterar pois já existe uma Função com este código ou os campos continuaram iguais.', 'error', false)
+                  }
+              },
+              error: function () {
+                  clean_all_forms_func()
+                  return swalAlert(false, 'Já existe uma Função com este código!', 'error', false)
+              }
+          });
+    }
+
+
+    function deleteFunc(){
+        let id_fg = $('#func-select').val()[0]
+        if (id_fg === undefined){
+            return alert("Escolha uma Função para poder excluir!!!!")
+        }
+        $.ajax({
+              type: "DELETE",
+              url: "ManipulingFuncs/" + id_fg + "/",
+              dataType: 'json',
+              success: function(data){
+                    clean_all_forms_func()
+                    alert("Excluido com sucesso")
+                    FillFuncs()
+              },
+              error: function () {
+                  alert('Houve um erro ao excluir a Função!!\nTemos uma Função por OS vinculada a essa Função')
+              }
+
+          });
+    }
+
+    function FilterFuncaoGeral(value){
+        let options_func = document.getElementById('func-select').options
+        for(let i=0; i< options_func.length ;i++){
+            if(options_func[i].innerHTML.toUpperCase().includes(value.toUpperCase())){
+                options_func[i].hidden = false
+            }
+            else{
+                options_func[i].hidden = true
+            }
+        }
+    }
+
+    function import_export() {
+        let inputNome = document.getElementById('file_import_func');
+        form_funcao_a1pro.append('arquivo', inputNome.files[0])
+        document.getElementById('frase_arquivo_import_func').innerHTML = inputNome.files[0].name
+    }
+
+    function limpaCampo() {
+        $("#file_import_func").val('');
+        document.getElementById('frase_arquivo_import_func').innerHTML = 'Selecione um arquivo';
+        $('#impex').modal('hide')
+    }
+
+    function enviar_funcao() {
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        if ($('#file_import_func')[0].value !== '') {
+            $.ajax({
+                url: '/app/eletrica/a1pro/import_export_a1pro/', // Caminho do Ajax
+                type: "POST", // http method
+                headers:{'X-CSRFToken':csrftoken},
+                dataType: "json",
+                processData: false,
+                contentType: false,
+                data: form_funcao_a1pro, // Envia dados pela solicitação do POST
+                beforeSend: function(){
+                    document.getElementById("row_load_elements").hidden = false;
+                },
+                success: function (data) {
+                    var progressUrl = `/celery-progress/${data["task_id"]}/`
+                    CeleryProgressBarXD.initProgressBar(progressUrl, {
+                        onSuccess: customSucess,
+                        onError: customError,
+                        onProgress: onProgressCustom
+                    })
+
+                    function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
+                        progressBarElement.style.backgroundColor = '#68a9ef';
+                        progressBarMessageElement.innerHTML = progress.description || "";
+                        progressBarElement.style.width = progress.percent + "%";
+                    }
+
+                    function customSucess(progressBarElement, progressBarMessageElement, result) {
+                        progressBarElement.style.backgroundColor = '#76ce60';
+                        progressBarMessageElement.textContent = "Importado com successo!";
+                        limpaCampo();
+                        swalAlert(false, 'Atualizado com sucesso!', 'success', false)
+                        setTimeout(()=>{
+                            swal.close()
+                            document.getElementById("progress-box-funcao").hidden = true
+                            document.getElementById("row_load_elements").hidden = true;
+                        },2000)
+                    }
+
+                    function customError(progressBarElement, progressBarMessageElement, excMessage) {
+                        progressBarMessageElement.innerHTML = "Houve um erro inesperado: " + excMessage;
+                        progressBarElement.style.backgroundColor = '#dc4f63';
+
+                        swal({
+                            text: "Problema com o envio!",
+                            icon: "error",
+                            button: false,
+                        });
+                        setTimeout(()=>{swal.close()}, 2000)
+                        setTimeout(HideRowLoadElements,10000, true)
+                        document.getElementById("row_load_elements").hidden = true;
+                    }
+                },
+
+                failure: function (error) {
+                    document.getElementById("row_load_elements").hidden = true;
+                    alert('Algo deu errado! verifique e tente novamente.')
+                }
+            });
+        }
+        else {
+            swal({
+            text: "Selecione um arquivo!",
+            icon: "error",
+            });
+        }
+    }
+
+    function receber_funcao() {
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        $.ajax({
+            url: '/app/eletrica/a1pro/import_export_a1pro/', // Caminho do Ajax
+            type: "GET", // http method
+            headers: {'X-CSRFToken': csrftoken},
+            dataType: "json",
+            processData: false,
+            contentType: false,
+            data: form_exporta_funcao_a1pro, // Envia dados pela solicitação do POST
+            beforeSend: function(){
+                document.getElementById("progress-box-funcao").hidden = false;
+            },
+            success: function (data) {
+                var progressUrl = `/celery-progress/${data["task_id"]}/`
+                CeleryProgressBarXD.initProgressBar(progressUrl, {
+                    onSuccess: customSucess,
+                    onError: customError,
+                    onProgress: onProgressCustom
+                })
+
+                function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
+                    progressBarElement.style.backgroundColor = '#68a9ef';
+                    progressBarMessageElement.innerHTML = progress.description || "";
+                    progressBarElement.style.width = progress.percent + "%";
+                }
+
+                function customSucess(progressBarElement, progressBarMessageElement, result) {
+                    progressBarElement.style.backgroundColor = '#76ce60';
+                    progressBarMessageElement.textContent = "Exportado com successo!";
+                    let url_download = '/app/eletrica/a1pro/excelexportado_a1pro/' + data['task_id']
+                    document.getElementById('import_func').action = url_download
+                    document.getElementById('import_func').submit()
+                    setTimeout( ()=>{document.getElementById("progress-box-funcao").hidden = true},1500)
+                    }
+
+                function customError(progressBarElement, progressBarMessageElement, excMessage) {
+                    progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + excMessage;
+                    progressBarElement.style.backgroundColor = '#dc4f63';
+                    setTimeout(HideRowLoadElements,10000, true)
+                }
+
+            },
+        })
+    }
+
+    function click_button_download() {
+        document.getElementById('download_file_func').action = '/app/eletrica/a1pro/download_template_a1pro/'
+        document.getElementById('download_file_func').submit()
+    }
+    let CeleryProgressBarXD = (function () {
+        function onSuccessDefault(progressBarElement, progressBarMessageElement, result) {
+            progressBarElement.style.backgroundColor = '#76ce60';
+            progressBarMessageElement.innerHTML = "Success!";
+        }
+
+        function onResultDefault(resultElement, result) {
+            if (resultElement) {
+                resultElement.innerHTML = result;
+            }
+        }
+
+        function onErrorDefault(progressBarElement, progressBarMessageElement, excMessage) {
+            progressBarElement.style.backgroundColor = '#dc4f63';
+            progressBarMessageElement.innerHTML = "Uh-Oh, something went wrong! " + excMessage;
+        }
+
+        function onProgressDefault(progressBarElement, progressBarMessageElement, progress) {
+            progressBarElement.style.backgroundColor = '#68a9ef';
+            progressBarElement.style.width = progress.percent + "%";
+            var description = progress.description || "";
+            progressBarMessageElement.innerHTML = progress.current + ' de ' + progress.total + ' processado. ' + description;
+        }
+
+        function updateProgress (progressUrl, options) {
+            options = options || {};
+            var progressBarId = options.progressBarId || 'progress-bar-xd';
+            var progressBarMessage = options.progressBarMessageId || 'progress-bar-message-xd';
+            var progressBarElement = options.progressBarElement || document.getElementById(progressBarId);
+            var progressBarMessageElement = options.progressBarMessageElement || document.getElementById(progressBarMessage);
+            var onProgress = options.onProgress || onProgressDefault;
+            var onSuccess = options.onSuccess || onSuccessDefault;
+            var onError = options.onError || onErrorDefault;
+            var pollInterval = options.pollInterval || 500;
+            var resultElementId = options.resultElementId || 'celery-result';
+            var resultElement = options.resultElement || document.getElementById(resultElementId);
+            var onResult = options.onResult || onResultDefault;
+
+
+            fetch(progressUrl).then(function(response) {
+                response.json().then(function(data) {
+                    if (data.progress) {
+                        onProgress(progressBarElement, progressBarMessageElement, data.progress);
+                    }
+                    if (!data.complete) {
+                        setTimeout(updateProgress, pollInterval, progressUrl, options);
+                    } else {
+                        if (data.success) {
+                            onSuccess(progressBarElement, progressBarMessageElement, data.result);
+                        } else {
+                            onError(progressBarElement, progressBarMessageElement, data.result);
+                        }
+                        if (data.result) {
+                            onResult(resultElement, data.result);
+                        }
+                    }
+                });
+            });
+        }
+        return {
+            onSuccessDefault: onSuccessDefault,
+            onResultDefault: onResultDefault,
+            onErrorDefault: onErrorDefault,
+            onProgressDefault: onProgressDefault,
+            // updateProgress: updateProgress,
+            initProgressBar: updateProgress,  // just for api cleanliness
+        };
+    })();
+
+
+    function download_template_motor() {
+        document.getElementById('download_file_func_motor').action = '/app/eletrica/a1pro/download_template_motor/'
+        document.getElementById('download_file_func_motor').submit()
+    }
+
+    function envia_logs() {
+        const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        let funcao_select = document.getElementById('func-select').selectedOptions[0].value
+        $.ajax({
+          type: "POST",
+          headers: {'X-CSRFToken': csrf},
+          url: '/app/eletrica/a1pro/log_funcoes/',
+          dataType: 'json',
+          data: {'funcao': funcao_select},
+          // success: function(data){
+          //   console.log(data)
+          //   },
+        })
+    }
+
+    function selectFuncSearch() {
+        document.getElementById('func-search').value = document.getElementById('func-cod').value
+    }
+
+
+function DropArquivo(id_input,id_drop,campo,arquivo, compare) {
+        let fileInput = document.getElementById(id_input);
+        let files = [];
+
+        if (arquivo !== null && arquivo.files) {
+            files = archivoToArray(arquivo.files);
+        } else if (fileInput && fileInput.files) {
+            files = archivoToArray(fileInput.files);
+        }
+
+        // percorre os arquivos e chama a funcao que apenas mostra cada arquivo
+        for (let i = 0; i < files.length; i++) {
+            MostrarArquivo(files[i], id_drop, campo, compare, id_input);
+        }
+    }
+
+    // helper: converte FileList para array (compatibilidade)
+    function archivoToArray(fileList) {
+        try { return Array.prototype.slice.call(fileList); } catch(e) { // fallback
+            let arr = [];
+            for (let i = 0; i < fileList.length; i++) arr.push(fileList[i]);
+            return arr;
+        }
+    }
+
+function MostrarArquivo(fileObj, id_drop, campo, compare, id_input) {
+        const drop_container = document.getElementById(id_drop);
+        if (!drop_container) return;
+        // prefere um container global '#drop-list-multi' se presente, senão procura .drop-list dentro do drop_container
+        let listContainer = document.getElementById('drop-list-multi') || drop_container.querySelector('.drop-list') || drop_container;
+
+        let name_file = fileObj.name;
+        let name_title = name_file;
+        let extension = (name_file.split('.').pop() || '').toLowerCase();
+        if (extension !== String(campo).toLowerCase()) return; // ignora se extensao diferente
+
+        // cria id unico
+        const id = (Math.random() + 1).toString(36).substring(7);
+        if (document.getElementById(id)) return;
+
+        if (extension === 'dwg') {
+            // DWG: pode ter vários
+            formFile.append('filesDWG', fileObj);
+            const drop = `<div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown"
+                                id="${id}" data-ext="dwg" title="${name_title}">
+                                <div class="input-group-prepend my-auto px-1">
+                                    <img class="" src="{% static 'DWG.png' %}" alt="Image DWG" style="height:20px">
+                                </div>
+                                <span type="text" class="col border-0 input-group-text bg-white text-truncate">${name_file}</span>
+                                <div class="input-group-append">
+                                    <button class="btn btn-outline-danger rounded-pill px-2 border-0" type="button" onclick="RemoverArquivoDWG('${id}');">
+                                        <i class="fas fa-times-circle fa-lg"></i>
+                                    </button>
+                                </div>
+                           </div>`;
+            listContainer.innerHTML += drop;
+        } else {
+            // XLSX: permitir apenas 1, independente da quantidade de DWG
+            let existingXlsx = listContainer.querySelectorAll('[data-ext="xlsx"]').length;
+            if (existingXlsx === 0) {
+                if (compare) {
+                    let tamanho = FormatNumberToBytes(fileObj.size);
+                    if (name_file.split(' ').length <= 1) {
+                        name_file = name_file.split('.')[0].match(/.{1,10}/g).join(' ') + '.xlsx';
+                    }
+                    if (id_input === 'arquivo_xlsx_rev_0'){
+                        formFileCompare.append('filesComparePreviousXLSX', fileObj);
+                    } else {
+                        formFileCompare.append('filesCompareNextXLSX', fileObj);
+                    }
+
+                    const drop = `<div class="col-6 bordas mx-auto my-1 input-group border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown position-relative"
+                                        id="${id}" data-ext="xlsx" title="${name_title}">
+                                        <button onclick="RemoverArquivoXLS('${id}','${id_drop}');" title="Remover arquivo" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" style="right:0px;top:0px;z-index: 1;">
+                                            <i class="fas fa-times-circle fa-xl"></i>
+                                        </button>
+                                        <img class="my-2 w-75 mx-auto" src="{% static 'XLS.png' %}" alt="Image TXT">
+                                        <span type="text" class="py-2 w-100 border-bottom font-weight-bold text-center">${tamanho}</span>
+                                        <span type="text" class="py-2 mx-2 text-center">${name_file}</span>
+                                   </div>`;
+                    listContainer.innerHTML += drop;
+                } else {
+                    formFile.append('filesXLSX', fileObj);
+                    const drop = `<div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown"
+                                        id="${id}" data-ext="xlsx" title="${name_title}">
+                                        <div class="input-group-prepend my-auto px-1">
+                                            <img class="" src="{% static 'XLS.png' %}" alt="Image XLSX" style="height:20px">
+                                        </div>
+                                        <span type="text" class="col border-0 input-group-text bg-white text-truncate">${name_file}</span>
+                                        <div class="input-group-append">
+                                            <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button" onclick="RemoverArquivoXLS('${id}','${id_drop}');">
+                                                <i class="fas fa-times-circle fa-lg"></i>
+                                            </button>
+                                        </div>
+                                   </div>`;
+                    listContainer.innerHTML += drop;
+                }
+            } else {
+                swal({
+                    text: 'Não é permitido adicionar mais de um arquivo XLSX, remova o arquivo atual e tente novamente!',
+                    icon: "error",
+                    button: 'Fechar'
+                });
+                $('div.swal-modal').addClass('bordas');
+                $('button.swal-button').addClass('btn btn-primary px-5 rounded-pill');
+                $('div.swal-text').addClass('text-center');
+                $('div.swal-footer').addClass('d-flex justify-content-center');
+            }
+        }
+    }
+
+
+ function SendValuesToDownload() {
+        // Tenta usar um único drop
+        // Prioriza o painel de exibição `#drop-list-multi` quando presente
+        let dropListMulti = document.getElementById('drop-list-multi');
+        let containerMulti = document.getElementById('drop-area-multi');
+        let dwgArea = document.getElementById('drop-area-dwg');
+        let xlsxArea = document.getElementById('drop-area-xlsx');
+
+        // coleta elementos que podem conter o nome do arquivo
+        let nodes = [];
+        if (dropListMulti) {
+            nodes = Array.from(dropListMulti.querySelectorAll('*'));
+        } else if (containerMulti) {
+            nodes = Array.from(containerMulti.querySelectorAll('*'));
+        } else {
+            if (dwgArea) nodes = nodes.concat(Array.from(dwgArea.querySelectorAll('*')));
+            if (xlsxArea) nodes = nodes.concat(Array.from(xlsxArea.querySelectorAll('*')));
+        }
+
+        let filenamesDWG = [];
+        let filenamesXLSX = [];
+        let list_id_file = [];
+
+        nodes.forEach(el => {
+            // prioriza atributo title, senão usa innerText
+            let name = el.getAttribute && el.getAttribute('title') ? el.getAttribute('title') : (el.innerText || el.textContent || '').trim();
+            if (!name) return;
+            // extrai extensão
+            let parts = name.split('.');
+            if (parts.length < 2) return;
+            let ext = parts[parts.length - 1].toLowerCase();
+            if (ext === 'dwg') {
+                filenamesDWG.push(name);
+                list_id_file.push(name);
+            } else if (ext === 'xlsx' || ext === 'xls') {
+                filenamesXLSX.push(name);
+            }
+        });
+
+        // remove duplicados
+        filenamesDWG = [...new Set(filenamesDWG)];
+        filenamesXLSX = [...new Set(filenamesXLSX)];
+        list_id_file = [...new Set(list_id_file)];
+
+        // flags 
+        let num_cliente = document.getElementById('num_cliente').checked;
+        let cod_fornece = document.getElementById('cod_fornece').checked;
+        let dict_check = {'num_cliente': num_cliente, 'cod_fornecedor': cod_fornece};
+
+        // valida presença de pelo menos 1 DWG e 1 XLSX
+        if (filenamesDWG.length > 0 || filenamesXLSX.length > 0) {
+            // usa o primeiro xlsx encontrado como Name_file_xlsx 
+            formFile.append('Dict_check', JSON.stringify(dict_check));
+            formFile.append('Name_file_xlsx', filenamesXLSX[0]);
+            formFile.append('listID', JSON.stringify(list_id_file));
+            formFile.append('Campo', 'FilesDWG');
+            // envia 
+            AjaxDocs(formFile);
+        } else {
+            // exibe modal de erro igual ao
+            document.getElementById('mensagem_load').innerText = '';
+            document.getElementById('mensagem_load').innerText = 'Selecione os arquivos DWG e XLSX para enviar.';
+            document.getElementById('image_load').src = "{% static 'alert.gif' %}";
+            document.getElementById('image_load').classList.remove('w-100');
+            document.getElementById('image_load').classList.add('w-50');
+            document.getElementById('titulo').classList.remove('text-success');
+            document.getElementById('titulo').classList.add('text-danger');
+            $('#modal_submit').modal('show');
+        }
+    }
+</script>
+<!--Fim da Interface -->
+{% endblock funcao %}

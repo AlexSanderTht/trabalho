@@ -26,6 +26,8 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+
+
 /* layout basica */
 .login-layout { width:100%; display:flex; justify-content:center; }
 .panel-login {

@@ -1,11 +1,13 @@
 
 
 html,body{
-    background: url('bgd3.jpg');
-    background-size: cover;
-    background-repeat: no-repeat;
-    height: 100%;
-    font-family: 'Tahoma', sans-serif;
+    background: linear-gradient(rgba(0, 0, 0, 0.225), rgba(0, 0, 0, 0.225)),
+    url('bgd3.jpg')center center/cover no-repeat fixed;;
+    display:flex; 
+    align-items:center; 
+    justify-content:center;
+    -webkit-font-smoothing: antialiased;
+
 }
 
 h7 {
