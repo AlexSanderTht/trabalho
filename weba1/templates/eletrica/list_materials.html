@@ -6,8 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>Lista de Materiais</title>
 <style>
-    /* background usando static do Django */
-    body {
+    html,body {
         background: linear-gradient(rgba(0, 0, 0, 0.225), rgba(0, 0, 0, 0.225)), url("{% static 'Espaço Inovação.jpg' %}") center center/cover no-repeat fixed;
         -webkit-font-smoothing: antialiased;
         margin: 0;
@@ -15,18 +14,8 @@
         color: #fff;
         min-height: 100vh;
     }
-    html, body { height: 100%; }
 
-    /* camada semitransparente para legibilidade do conteúdo */
-    .overlay {
-        min-height: 100%;
-        background: rgba(0, 0, 0, 0.45);
-        display: flex;
-        align-items: flex-start;
-        justify-content: center;
-        padding: 40px 20px;
-        box-sizing: border-box;
-    }
+ 
 
     .card {
         width: 100%;
@@ -84,7 +73,7 @@
             <!------------------ Cabeçalho da ferramenta de gerar tipicos ------------------>
             <div class="row justify-content-center animate__animated animate__backInRight">
                 <div class="col-lg-12 text-center">
-                    <h1>AUTOCAD</h1>
+                    <h1>Gegar Lista de Materiais CAD/REVIT</h1>
                 </div>
                 
             </div>
@@ -103,25 +92,33 @@
 
                 <!--------------------- Início campo filtro projeto e tabela -------------------->
             <div class="d-flex" style="gap: 20px; align-items: flex-start;">
+            <div class="container-fluid h-100">
 
-                <div class="col-sm-12 col-md-10 col-xl-8 bordas py-3 card border shadow">
-                    <div class="row mx-1">
-                        <div class="col-lg-6 animate__animated" id="checkbox_config">
-                            <div class="d-flex align-items-center">
-                                <label class="switch_toggle mb-0 mt-1">
-                                    <input type="checkbox" name="cols_config_proj_bt" id="num_cliente">
-                                    <span class="slider_switch round"></span>
-                                </label>
-                                <p class="ml-2 mb-0">Número do Cliente</p>
-                            </div>
-                            <div class="d-flex align-items-center">
-                                <label class="switch_toggle mb-0 mt-1">
-                                    <input type="checkbox" name="cols_config_proj_bt" id="cod_fornece">
-                                    <span class="slider_switch round"></span>
-                                </label>
-                                <p class="ml-2 mb-0">Código do Fornecedor</p>
-                            </div>
-                        </div>
+                <div class="row mx-1">
+                     <div class="col-lg-6 animate__animated" id="checkbox_config">
+                <div class="row">
+                    <div class="col-6 d-flex align-items-center">
+                        <label class="switch_toggle mb-0 mt-1">
+                            <input type="checkbox" name="cols_config_proj_bt[]" id="num_cliente">
+                            <span class="slider_switch round"></span>
+                        </label>
+                        <p class="ml-2 mb-0">Número do Cliente</p>
+                    </div>
+
+                    <div class="col-6 d-flex align-items-center">
+                        <label class="switch_toggle mb-0 mt-1">
+                            <input type="checkbox" name="cols_config_proj_bt[]" id="cod_fornece">
+                            <span class="slider_switch round"></span>
+                        </label>
+                        <p class="ml-2 mb-0">Código do Fornecedor</p>
+                    </div>
+                </div>
+            </div>
+                    <!-- Conteúdo do card (sem o checkbox_config) -->
+                </div>
+            </div>
+
+           
                         <div class="col-lg-6 animate__animated" id="content_select_rev" hidden>
                             <!------------------ Início Revisao ------------------>
                             <div class="input-group bordas">
