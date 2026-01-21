@@ -235,7 +235,10 @@ class CreateTableCalcMT(View):
     def get(self, request, id_maneira_instal_mt):
         modo_inst_mt = TbModoInstalacaoMt.objects.get(pk=id_maneira_instal_mt)
         # path = 'calc_cabos/Metodo instalacao MT/'+ modo_inst_mt.tb_mod_inst_mt_path_image + '.png'
-        path = 'C:\\A1fer\\htdocs\\a1ferramentas\\weba1\\static\\calc_cabos\\Metodo instalacao MT\\'
+        if os.environ['A1_HUB_ENV'] == 'dev':
+            path = 'C:\\A1fer\\htdocs\\a1ferramentas\\weba1\\static\\calc_cabos\\Metodo instalacao MT\\'
+        else:
+            path = 'C:\\A1Fer\\htdocs\\a1pro\\weba1\\static\\calc_cabos\\Metodo instalacao MT\\'
         with open(path + modo_inst_mt.tb_mod_inst_mt_path_image + '.png', "rb") as f:
             im_bytes = f.read()
         im_b64 = b64encode(im_bytes).decode("utf8")
