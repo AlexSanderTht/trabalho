@@ -1,6 +1,6 @@
 /* Plano de Corte background — same image used by a1pro (login.css) */
 html, body { height: 100%; margin: 0; }
-body {
+html,body {
     background: url('../Espaço Inovação.jpg') center center/cover no-repeat fixed;
     -webkit-font-smoothing: antialiased;
 }
