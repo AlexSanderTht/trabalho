@@ -19,7 +19,7 @@
 
          function inti_celery_bar(data) {
              document.getElementById('div_bar_taks').hidden = false
-             // console.log(document.getElementById('div_bar_taks'))
+             console.log(document.getElementById('div_bar_taks'))
              var progressUrl = `/celery-progress/${data["task_id"]}/`;
              CeleryProgressBar.initProgressBar(progressUrl)
          }

@@ -44,8 +44,22 @@ var CeleryProgressBar = (function () {
         // this.barColors = Object.assign({}, barColorsDefault, options.barColors);
 
 
-        fetch(progressUrl).then(function(response) {
-            response.json().then(function(data) {
+        console.log('CeleryProgressBar.updateProgress called with URL:', progressUrl);
+
+        fetch(progressUrl)
+            .then(function(response) {
+                if (!response.ok) {
+                    console.error('Erro HTTP em /celery-progress/:', response.status, response.statusText);
+                    onError(progressBarElement, progressBarMessageElement, 'HTTP ' + response.status);
+                    return null;
+                }
+                return response.json();
+            })
+            .then(function(data) {
+                if (!data) {
+                    return;
+                }
+                console.log('Resposta /celery-progress/ recebida:', data);
                 if (data.progress) {
                     onProgress(progressBarElement, progressBarMessageElement, data.progress);
                 }
@@ -61,8 +75,11 @@ var CeleryProgressBar = (function () {
                         onResult(resultElement, data.result);
                     }
                 }
+            })
+            .catch(function(error) {
+                console.error('Erro na requisição /celery-progress/:', error);
+                onError(progressBarElement, progressBarMessageElement, error);
             });
-        });
     }
     return {
         onSuccessDefault: onSuccessDefault,
