@@ -1693,7 +1693,7 @@ function changeOsValues(paramId, paramName){
 }
 
 function list_all_consolidado_and_show_modal(){
-
+    debbuger;
     document.getElementById('select_rev_lista_cabos').innerHTML = '<option selected value="0">---</option>'
     $.ajax({
         url: "/app/eletrica/lista_cabos_consolidado/", // Caminho do Ajax
