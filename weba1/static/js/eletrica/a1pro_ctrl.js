@@ -1693,12 +1693,17 @@ function changeOsValues(paramId, paramName){
 }
 
 function list_all_consolidado_and_show_modal(){
+    //só tirei o selectElement daqui pq tava meio estranho jogado aqui tudo
+    // Atribui o valor do csrt token ali definindo para que ele pegue o token se ele existir e é isso.
+    const selectElement = document.getElementById('select_rev_lista_cabos'); 
+    selectElement.innerHTML = '<option selected value="0">---</option>';
+    const csrf = document.getElementsByName('csrfmiddlewaretoken');
+    const headers = (csrf && csrf.length) ? {'X-CSRFToken': csrf[0].value} : {};
 
-    document.getElementById('select_rev_lista_cabos').innerHTML = '<option selected value="0">---</option>'
     $.ajax({
-        url: "/app/eletrica/lista_cabos_consolidado/", // Caminho do Ajax
-        type: "GET", // http method
-        headers:{'X-CSRFToken':csrf[0].value},
+        url: "/app/eletrica/lista_cabos_consolidado/",
+        type: "GET",
+        headers: headers,    
         dataType: "json",
         processData: false,
         contentType: false,

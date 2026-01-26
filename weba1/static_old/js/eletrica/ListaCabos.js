@@ -78,6 +78,7 @@ function FillFormsDatasCabo(datas_cabo){
 }
 
 async function FillLigsPerTypeEqp(tipo_eqp){
+    debbuger;
     ClearListaCabos(false)
     edit_modal('modal_load_a1pro', 'Fazendo a pesquisa...', true)
     document.querySelectorAll("div.position-relative > *")[0].style.visibility=''
