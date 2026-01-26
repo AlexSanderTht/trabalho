@@ -35,7 +35,7 @@ BLOCK_ROBODOC = True if 'S' in str(os.environ['A1_HUB_BLOCK_ROBODOC']).upper() e
 ROBODOC_MAX_REQUEST = int(os.environ['A1_HUB_ROBODOC_MAX_REQUEST'])
 
 HOST = os.environ.get('A1_HUB_HOST', None) or 'localhost'
-# HOST = 'localhost'
+#HOST = 'localhost'
 if DEVEL == 'dev' and HOST == 'localhost':
     HOST = PassDevelA1Hub.host
 
