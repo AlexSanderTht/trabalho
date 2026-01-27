@@ -81,3 +81,50 @@ CREATE TABLE IF NOT EXISTS tb_cadastro_bornes_os
 --        managed = False
 --        db_table = 'tb_cadastro_bornes_os'
 ------------------------------------------------------------------------------------------------------------------------
+CREATE TABLE `tb_queue_task_celery` (
+	`tb_que_tas_cel_id` BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+	`tb_que_tas_cel_task_id` VARCHAR(255) NOT NULL COLLATE 'utf8mb4_general_ci',
+	`tb_que_tas_cel_name` VARCHAR(255) NOT NULL COLLATE 'utf8mb4_general_ci',
+	`tb_que_tas_cel_id_user` INT(11) NOT NULL COMMENT 'ID do usuário que solicitou',
+	`tb_que_tas_cel_user_name` VARCHAR(255) NULL DEFAULT NULL COLLATE 'utf8mb4_general_ci',
+	`tb_que_tas_cel_os_num` VARCHAR(50) NULL DEFAULT NULL COLLATE 'utf8mb4_general_ci',
+	`tb_que_tas_cel_area` VARCHAR(50) NULL DEFAULT NULL COLLATE 'utf8mb4_general_ci',
+	`tb_que_tas_cel_status` VARCHAR(20) NOT NULL DEFAULT 'PENDING' COLLATE 'utf8mb4_general_ci',
+	`tb_que_tas_cel_worker_queue` VARCHAR(50) NULL DEFAULT NULL COMMENT 'Para saber se foi dwg ou default' COLLATE 'utf8mb4_general_ci',
+	`tb_que_tas_cel_created_at` DATETIME(6) NOT NULL,
+	`tb_que_tas_cel_started_at` DATETIME(6) NULL DEFAULT NULL,
+	`tb_que_tas_cel_finished_at` DATETIME(6) NULL DEFAULT NULL,
+	`tb_que_tas_cel_result` LONGTEXT NULL DEFAULT NULL COLLATE 'utf8mb4_general_ci',
+	PRIMARY KEY (`tb_que_tas_cel_id`) USING BTREE,
+	UNIQUE INDEX `tb_que_tas_cel_task_id` (`tb_que_tas_cel_task_id`) USING BTREE
+);
+
+--class TbQueueTaskCelery(models.Model):
+--
+--    STATUS_CHOICES = (('PENDING', 'Na Fila'),
+--                      ('STARTED', 'Executando'),
+--                      ('SUCCESS', 'Concluído'),
+--                      ('FAILURE', 'Falha'),
+--                      ('REVOKED', 'Cancelado'),)
+--
+--    id = models.AutoField(primary_key=True, db_column='tb_que_tas_cel_id')
+--    task_id = models.CharField(unique=True, max_length=255, db_column='tb_que_tas_cel_task_id')
+--    name = models.CharField(max_length=255, db_column='tb_que_tas_cel_name')
+--    user_id = models.IntegerField(db_column='tb_que_tas_cel_id_user')
+--    user_name = models.CharField(max_length=255, blank=True, null=True, db_column='tb_que_tas_cel_user_name')
+--    os_num = models.CharField(max_length=50, blank=True, null=True, db_column='tb_que_tas_cel_os_num')
+--    area = models.CharField(max_length=50, blank=True, null=True, db_column='tb_que_tas_cel_area')
+--    status = models.CharField(max_length=20, db_column='tb_que_tas_cel_status', choices=STATUS_CHOICES, default='PENDING')
+--    worker_queue = models.CharField(max_length=50, blank=True, null=True, db_column='tb_que_tas_cel_worker_queue')
+--    created_at = models.DateTimeField(db_column='tb_que_tas_cel_created_at', auto_now_add=True)
+--    started_at = models.DateTimeField(blank=True, null=True, db_column='tb_que_tas_cel_started_at')
+--    finished_at = models.DateTimeField(blank=True, null=True, db_column='tb_que_tas_cel_finished_at')
+--    result = models.TextField(blank=True, null=True, db_column='tb_que_tas_cel_result')
+--
+--    class Meta:
+--        managed = False
+--        db_table = 'tb_queue_task_celery'
+--
+--    def __str__(self):
+--        return f"{self.name} - {self.status}"
+------------------------------------------------------------------------------------------------------------------------

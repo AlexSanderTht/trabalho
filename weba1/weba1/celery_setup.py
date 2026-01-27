@@ -21,9 +21,12 @@ app.config_from_object(settings, namespace='CELERY')
 app.conf.worker_state_db = None
 
 # Load task modules from all registered Django app configs.
-app.autodiscover_tasks(lambda: [n.name for n in apps.get_app_configs()])
+app.autodiscover_tasks(['weba1'], force=True)
+#app.autodiscover_tasks(lambda: [n.name for n in apps.get_app_configs()])
 
 
 @app.task(bind=True)
 def debug_task(self):
     print('Request: {0!r}'.format(self.request))
+
+

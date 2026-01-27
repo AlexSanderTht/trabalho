@@ -2100,7 +2100,7 @@ class TbMapSistemAmountBorne(models.Model):
 
 
 
-# ----------------------------------------------------------------------------------------------------------------------
+
 # ----------------------------------------------------------------------------------------------------------------------
 # BORNES
 class TbInfoSistema(models.Model):
@@ -2145,4 +2145,39 @@ class TbCadastroReguasOs(models.Model):
         db_table = 'tb_cadastro_reguas_os'
         unique_together = (('tb_cadas_reg_id_fg', 'tb_cadas_reg_a1_mat_code', 'tb_cadas_reg_utilidade_cabo'),)
 # ----------------------------------------------------------------------------------------------------------------------
+
+
+
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# CELERY TASKS PAINEL
+class TbQueueTaskCelery(models.Model):
+
+    STATUS_CHOICES = (('PENDING', 'Na Fila'),
+                      ('STARTED', 'Executando'),
+                      ('SUCCESS', 'Concluído'),
+                      ('FAILURE', 'Falha'),
+                      ('REVOKED', 'Cancelado'),)
+
+    id = models.AutoField(primary_key=True, db_column='tb_que_tas_cel_id')
+    task_id = models.CharField(unique=True, max_length=255, db_column='tb_que_tas_cel_task_id')
+    task_name = models.CharField(max_length=255, db_column='tb_que_tas_cel_name')
+    user_id = models.IntegerField(db_column='tb_que_tas_cel_id_user')
+    user_name = models.CharField(max_length=255, blank=True, null=True, db_column='tb_que_tas_cel_user_name')
+    os_num = models.CharField(max_length=50, blank=True, null=True, db_column='tb_que_tas_cel_os_num')
+    area_num = models.CharField(max_length=50, blank=True, null=True, db_column='tb_que_tas_cel_area')
+    status = models.CharField(max_length=20, db_column='tb_que_tas_cel_status', choices=STATUS_CHOICES, default='PENDING')
+    worker_queue = models.CharField(max_length=50, blank=True, null=True, db_column='tb_que_tas_cel_worker_queue')
+    created_at = models.DateTimeField(db_column='tb_que_tas_cel_created_at', auto_now_add=True)
+    started_at = models.DateTimeField(blank=True, null=True, db_column='tb_que_tas_cel_started_at')
+    finished_at = models.DateTimeField(blank=True, null=True, db_column='tb_que_tas_cel_finished_at')
+    result = models.TextField(blank=True, null=True, db_column='tb_que_tas_cel_result')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_queue_task_celery'
+
+    def __str__(self):
+        return f"{self.task_name} - {self.status}"
 # ----------------------------------------------------------------------------------------------------------------------

@@ -68,6 +68,8 @@ else:
     user_glpi = PassMasterGLPI.user
 
 
+CELERY_RESULT_EXTENDED = True
+
 # Opcional: em desenvolvimento, permitir conexao sem senha (para MySQL local sem password)
 if DEVEL == 'dev' and str(os.environ.get('A1_HUB_DB_NO_PASSWORD', 'N')).upper() in ('1', 'Y', 'S', 'YES', 'SIM'):
     password_hub = ''
@@ -534,3 +536,5 @@ LOGGING = {
         'propagate': False,
     },
 }
+
+CELERY_IMPORTS = ('weba1.tasks', )

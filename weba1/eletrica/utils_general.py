@@ -12,7 +12,7 @@ from celery import shared_task
 import win32com.client
 import pythoncom
 # **********************************************************************************************************************
-# Função atômica de uso recorrente.
+# Funções atómicas de uso recorrente.
 
 def search_type_equip_eletric(tag_equip, os_str):
     """
