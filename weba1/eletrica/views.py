@@ -1,9 +1,6 @@
-# -*- coding: utf-8 -*-
-
 # View EIA1Pro
 
 # Render.
-from .list_materials import return_html_list_materials
 from .bornes_config import return_html_bornes_config, return_html_bornes_config_new
 
 
@@ -12,15 +9,21 @@ from .list_materials import *
 from .bornes_config import render_bornes_config_info_dropdown, view_search_info_reguas_bornes, view_update_reguas_bornes_in_db
 
 
+# DB.
+from .models import TbQueueTaskCelery
+import uuid
+
+
+
 # Funcionalidade API
 import json
 from tempfile import template
 
 
-
+# Funcionalidades celery
+from weba1.celery_utils import view_update_task_status_dwg
 
 import eletrica.add_a1_pro2
-import numpy as np
 from django.http import FileResponse, JsonResponse, HttpResponse
 from django.shortcuts import render
 from django.views import View
@@ -32,7 +35,6 @@ from .models import *
 from weba1.utils import verify_user, upload
 from rest_framework.decorators import api_view
 from weba1.settings import BASE_DIR
-from .utils import *
 from .defines import *
 from .tipicos import *
 from django_celery_results.models import TaskResult
@@ -49,7 +51,6 @@ import calc_cabos.models as md_calccabos
 from django.template.loader import render_to_string
 from .utils import importa_lista_funcoes, exporta_lista_funcoes
 from .bobinas import register_or_update_fab_geral, register_or_update_tc_folga, register_or_update_bobinas
-from a1hub.utils import create_path, cad_tool_access, update_tool_access, save_task_user_id
 import glob
 from .import_ele import *
 from .materiais_elet import *
@@ -61,20 +62,15 @@ Created on Thu Jul 18 17:17:32 2019
 
 @author: luiz.rocha
 """
-from pandas import read_excel, ExcelFile, isnull, DataFrame, Series
-from openpyxl import load_workbook
-from openpyxl.styles import Border, Alignment, Side, Font, PatternFill
+from pandas import read_excel, ExcelFile, isnull, Series
 from openpyxl.utils import get_column_letter
 from os import path as ospath
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 
 from a1hub.utils import (create_path, zip_path)
-from geral.utils import revisar_excel, verificar_valores, verificar_valores, format_dim, reformat_dim, f_float_string
+from geral.utils import revisar_excel, verificar_valores, verificar_valores, format_dim, f_float_string
 
-
-
-from django.db.models import Q
 from .teste_tipicos import lista_tipicos
 import random
 from a1hub.utils import save_task_user_id
@@ -84,7 +80,7 @@ from django.forms.models import model_to_dict
 from .plano_de_corte import cadastro_de_bobinas_plano_de_corte, download_plano_de_corte, busca_ultima_revisao_do_plano, \
     consolida_ou_restaura_revisao_plano_de_corte, export_list_material_plano_de_corte, gerar_plano_cortes, \
     func_consolida_livres, gerar_plano_de_corte_to_excel, func_create_df_pc, func_context_tela_pc, \
-    func_search_info_for_id_coil, func_filtro_de_cria, saida_filtro, search_id_area_os, func_diff_corte
+    func_search_info_for_id_coil, func_filtro_de_cria, saida_filtro, func_diff_corte
 from eletrica.tipicos_forca import cadastrar_tipicos, cadastrar_tipicos_acessorios, gera_caderno_tipicos, \
     funcao_salva_materiais, cadastrar_tipicos_suportes, funcao_gera_dwg_materiais_planta, busca_comprimento
 from calc_cabos.models import TbCalculos, TbMemorialCalculo
@@ -99,15 +95,13 @@ from .diagrama_interligacao import *
 from eletrica.add_classificacao_dte import funcao_exibe_diametros_e_acessorios, funcao_pesquisa_infos_acessorios, \
     funcao_exibe_cadastrados, funcao_exibe_acessorios, funcao_retorna_diametros_eletroduto, \
     funcao_exibe_diacabo_carcada_desc, funcao_cria_info_area_motores, funcao_exibe_tag_acess, \
-    funcao_exibe_tipicos_motores, funcao_gerar_indice, adaptacao_rev_lista_cabos
-from eletrica.integracao_comos import importa_devices_motor, export_to_comos
+    funcao_exibe_tipicos_motores, adaptacao_rev_lista_cabos
 from eletrica.integracao_comos import importa_devices_motor, export_to_comos, salva_novas_posicoes
 from .dwg_din import funcao_dwg_diagram_inter
 from .utils_general import convert_str_to_bool
 from .plano_de_corte import get_colors_cables_a1mat
 from .defines_di import *
 from django.core.files.storage import default_storage
-from django.core.files.base import ContentFile
 from comos_a1pro.export_comos import rotina_exportacao_comos
 from .view_func_celery import *
 
@@ -899,13 +893,36 @@ class DownloadCargasInDb(View):
             return JsonResponse({'result': 'Houve um problema!'})
 
     def post(self, request, id_task):
-        osNum = request.COOKIES['OS']
-        Area = request.COOKIES['Area']
-        # task = export_plan(osNum, Area, debug=True)
-        task = export_plan.delay(osNum, Area)
-        save_task_user_id(task)
-        return JsonResponse({'id': task.id})
+        try:
+            os_str = request.COOKIES.get('OS', '')
+            area_str = request.COOKIES.get('Area', '')
+            user_info = request.session.get('user_info', {})
+            user_id = user_info.get('id_user')
 
+            raw_user_name = request.META.get('USERNAME', 'Desconhecido')
+            user_name = raw_user_name.replace('.', ' ')
+
+            new_task_id = str(uuid.uuid4())
+
+            TbQueueTaskCelery.objects.create(task_id=new_task_id,
+                                             task_name="Exportar Plano (DWG)",
+                                             user_id=user_id if user_id else 0,
+                                             user_name=user_name,
+                                             os_num=os_str,
+                                             area_num=area_str,
+                                             status='PENDING',
+                                             worker_queue='files_using_dwg')
+
+            task = export_plan.apply_async(args=[os_str, area_str],
+                                           task_id=new_task_id,
+                                           countdown=1,
+                                           queue='files_using_dwg')
+
+            return JsonResponse({'id': new_task_id, 'status': 'Task iniciada'})
+
+        except Exception as e:
+            print(f"Erro ao iniciar task: {e}")
+            return JsonResponse({'error': str(e)}, status=500)
 
 class UploadExcelCargas(View):
     def post(self, request, id_task):
@@ -6879,7 +6896,7 @@ class ListMaterials(View):
 
 
 
-#---------------------------------------------------------------------------------------------------------------
+#----------------------------------------------------------------------------------------------------------------------
 # Configurações acesso só para Devs
 
 
@@ -6893,4 +6910,52 @@ class ConfigDevs(View):
         return render(request, template_name)
 
     
-#-----------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------------------------------------------
+
+
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# weba1/views.py
+
+class TaskMonitorAPI(View):
+    def get(self, request):
+        tasks = TbQueueTaskCelery.objects.all().order_by('-tb_que_tas_cel_created_at')[:50]
+
+        data = []
+        for task in tasks:
+            # Lógica simples de duração
+            duration = "-"
+            if task.finished_at and task.started_at:
+                duration = str(task.finished_at - task.started_at).split('.')[0]
+            elif task.started_at:
+                from django.utils import timezone
+                duration = str(timezone.now() - task.started_at).split('.')[0]
+
+            # Lógica do Link de Download
+            # Assumindo que se for SUCCESS, o arquivo está na pasta Temp
+            # O link real depende da sua configuração de MEDIA/STATIC do Django.
+            # Aqui estou gerando um link relativo assumindo que htdocs é a raiz.
+            download_url = None
+            if task.status == 'SUCCESS':
+                # Exemplo: Se o nome do arquivo estiver no result ou for padrão
+                # Ajuste conforme sua lógica de nomes de arquivos
+                filename = f"Plano_{task.os_num}_{task.area_num}.dwg"
+                download_url = f"/Temp/{filename}"
+
+            data.append({
+                'task_id': task.task_id,
+                'name': task.task_name,
+                'user': task.user_name,
+                'status': task.get_status_display(),
+                'status_raw': task.status,  # (PENDING, STARTED, SUCCESS, FAILURE)
+                'os': task.os_num or '-',
+                'area': task.area_num or '-',
+                'created_at': task.created_at.strftime('%d/%m/%Y %H:%M'),
+                'duration': duration,
+                'download_url': download_url
+            })
+
+        return JsonResponse({'tasks': data})
+
+# ----------------------------------------------------------------------------------------------------------------------

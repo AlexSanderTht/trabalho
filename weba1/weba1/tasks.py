@@ -2,7 +2,8 @@ from .settings import DATABASES
 import os
 from datetime import date, datetime
 from celery import shared_task
-from a1hub.utils import save_task_user_id
+# from a1hub.utils import save_task_user_id
+from time import sleep
 
 @shared_task(bind=True, name="weba1.utils.dump_db")
 def dump_db(self, db_name):
@@ -18,6 +19,7 @@ def dump_db(self, db_name):
 
 @shared_task(bind=True, name="weba1.utils.backup_dbs")
 def backup_db(self, full=False):
+    from a1hub.utils import save_task_user_id
     dbs_not_backup = ['msys_db', 'intranet_db', 'a1flx_db']
 
     if full: # backup incluindo a1flex_db
@@ -33,3 +35,17 @@ def backup_db(self, full=False):
             if (datetime.today().weekday() == 4) and (db_name == 'a1flx_db'):
                 save_task_user_id(dump_db.delay(DATABASES[db_name].get("NAME")))
 
+# --------------------------------------------------------
+# Tasks de teste para o Signal de monitoramento.
+@shared_task(queue='files_using_dwg') # Usando a fila que você já configurou
+def debug_success_task(seconds):
+    print(f"--> [Worker] Processando por {seconds} segundos...")
+    sleep(seconds)
+    return "Teste concluído com sucesso!"
+
+# Task que vai dar ERRO
+@shared_task(queue='files_using_dwg')
+def debug_fail_task():
+    print("--> [Worker] Vou falhar agora...")
+    sleep(2)
+    raise ValueError("Erro simulado para teste do Signal!")
