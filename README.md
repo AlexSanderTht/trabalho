@@ -1,9 +1,6 @@
-
-(DESATUALIZADA)
-
 #  Regras de Criação de Branches e Commits
 
-Define o padrão de **nomenclatura de branches** e **boas práticas de commits** adotado pela equipe.  
+Define o padrão de **nomenclatura de branches** e **boas práticas de commits** adotado no repositório.  
 O objetivo é garantir **organização, rastreabilidade e clareza** no histórico do projeto.
 
 ---
@@ -31,9 +28,10 @@ bugfix_devel_MCCD_05_11_2025__corrigir_erro_autenticacao
 | `features_master` | Para novas funcionalidades; quando a branch deriva da master. Não recomendável.                         |
 | `bugfix_devel`    | Para correção de erros, falhas ou ajustes pontuais; quando a branch deriva da devel.                    |
 | `bugfix_master`   | Para correção de erros, falhas ou ajustes pontuais; quando a branch deriva da master. Não recomendável. |
-| `readme_devel`    | Para atualização de documentação; Evitar atualização direto no gitlab.                                  |
+| `readme_`         | Para atualização de documentação; Evitar atualização direto no gitlab.                                  |
+| `refactor_devel`  | Para refatoração de código;                                                                             |
 
-Após mergear a branch de desenvolvimento na devel ou master, é importante selecionar a opção que não exclui a branch do gitlab. 
+Após mergear a branch de desenvolvimento na devel ou master, é importante selecionar a opção que não exclui a branch do gitlab. (Desmarcar "squash")
 
 ### Convenções adicionais:
 
@@ -57,9 +55,30 @@ Cada **tarefa** atribuída pelo líder deve gerar **pelo menos um commit** conte
 4. Após o termino da atividade, uma nova branch deve ser criada.
 5. O propósito é manter a linha do tempo clara na sequência das branchs no gitlab.
 
+
 ### Estrutura recomendada:
 
 [TIPO DE ALTERAÇÃO] Descrição clara e completa.
+
+Os tipos de alteração podem ser:
+
+[IMPLEMENTAÇÃO]: Para novas funcionalidades ou features.
+
+- Implementações podem ser feita somente features_devel.
+- Em casos particulares, pode-se commitar correções em uma branch features_devel.
+
+[CORREÇÃO]: Para correção de bugs ou falhas.
+
+- Correções podem ser feitas somente em branch do tipo bugfix_devel, ou como já mencionado, em features_devel em casos particulares.
+
+[REFATORAÇÃO]: Para melhorias no código sem alterar a funcionalidade.
+
+- Refatoração pode ser feito somente em branch do tipo refactor_devel.
+
+[DOCUMENTAÇÃO]: Para atualizações na documentação do projeto.
+
+- Documentação podem ser feitas somente em branch do tipo readme_.
+
 
 ### Exemplos de mensagens de commit:
 
@@ -67,7 +86,7 @@ Cada **tarefa** atribuída pelo líder deve gerar **pelo menos um commit** conte
 
 [CORREÇÃO] Ajustado o cálculo de imposto para evitar erro de arredondamento.
 
-[REFATORAÇÃO] Exclusão dos arquivos de aniversariantes.
+[REFATORAÇÃO] Exclusão dos arquivos de aniversariantes. 
 
 [DOCUMENTAÇÃO] Atualizado o README com instruções de instalação.
 
@@ -98,11 +117,11 @@ capturar as mudanças e atualizar seu histórico ante dela ser mergeada na maste
 
 
 Define o padrão de nomenclatura de variáveis, funções e módulos dentro do projeto EIA1Fer.
-- Funções criadas dentro do módulo para o próprio módulo (quando não são importadas) deve começar com a palavra "func";
+- Funções criadas dentro do módulo para o próprio módulo (quando não são importadas) deve começar com a palavra "_f";
 - Funções que são importadas na view devem começar com a palavra "view";
 - Funções que são importadas para outros módulos começam com a palavra "aux";
 - As funções devem ser modulares;
-- Função que são usadas em vários módulos devem ser desenvolvidas no módulo util_general.py;
+- Função que são usadas em vários módulos devem ser desenvolvidas no módulo utils_general.py;
 - As atividades de gravar no banco e processar dados devem estar em diferentes definições;
 - 
 ...
@@ -174,5 +193,3 @@ Se necessário, siga as etapas:
 
 O projeto EIA1Ferramentas foi desenvolvido no framework Django, roda sobre um servidor http apache; utilza o sistema de 
 fila do broker redis orquestrado pelo gerenciador celery;
-
-...
