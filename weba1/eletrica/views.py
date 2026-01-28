@@ -6977,7 +6977,7 @@ class CreateTagsInOs(View):
             # task = create_cabos_in_os.delay(request.COOKIES['OS'], request.COOKIES['Area'])
             # task = create_cabos_in_os(request.COOKIES['OS'], request.COOKIES['Area'], debug=True)
             # return JsonResponse({'task_id': task.id})
-            return JsonResponse({'id': new_task_id, 'status': 'Task iniciada'})
+            return JsonResponse({'task_id': new_task_id, 'status': 'Task iniciada'})
         except Exception as e:
             print(f"Erro ao iniciar task: {e}")
             return JsonResponse({'error': str(e)}, status=500)
