@@ -1,16 +1,39 @@
-# Utilitários Celery.
-from celery.signals import task_prerun, task_postrun, task_failure
-from django_celery_results.models import TaskResult
-from django.utils import timezone
+"""
+Módulo: celery_utils.py
+Descrição:
+    Este módulo atua como um "interceptador" de eventos do Celery.
+    Ele utiliza o sistema de Sinais (Signals) para atualizar o banco de dados
+    Django (tabela TbQueueTaskCelery) automaticamente sempre que uma tarefa
+    muda de estado no Worker.
+
+Fluxo monitorado:
+    PENDING (View) → STARTED (Worker) → SUCCESS/FAILURE (Worker)
+"""
+
 import logging
+from celery.signals import task_prerun, task_postrun, task_failure
+from django.utils import timezone
 
-# Módulo python que contempla funções de implementações para o Celery.
-
-# Configura o logger para sair no terminal do Celery
+# Configura o logger para que as mensagens saiam no terminal do Worker (CMD)
+# Isso permite ver logs com a tag [PAINEL] misturados aos logs do Celery.
 logger = logging.getLogger("celery")
+
 
 @task_prerun.connect
 def task_started_handler(sender=None, task_id=None, task=None, **kwargs):
+    """
+    Sinal: task_prerun
+    Gatilho: Disparado imediatamente ANTES do worker começar a executar a função da task.
+
+    Ação:
+        1. Busca o registro da task no banco (criado anteriormente pela View).
+        2. Atualiza status para 'STARTED'.
+        3. Registra o horário de início.
+        4. Tenta capturar o nome da fila (queue) real do worker.
+    """
+    # IMPORTANTE: Lazy Import (Importação Tardia)
+    # O model é importado dentro da função para evitar o erro "AppRegistryNotReady".
+    # Se importasse no topo, o Celery tentaria carregar o banco antes do Django estar pronto.
     from eletrica.models import TbQueueTaskCelery
     try:
         monitor = TbQueueTaskCelery.objects.get(task_id=task_id)
@@ -28,8 +51,18 @@ def task_started_handler(sender=None, task_id=None, task=None, **kwargs):
     except Exception as e:
         logger.error(f"===> [PAINEL] Erro ao registrar START: {e}")
 
+
 @task_postrun.connect
 def task_finished_handler(sender=None, task_id=None, task=None, retval=None, state=None, **kwargs):
+    """
+    Sinal: task_postrun
+    Gatilho: Disparado APÓS a task terminar com sucesso (sem exceções).
+
+    Ação:
+        1. Atualiza status para 'SUCCESS'.
+        2. Registra horário de término.
+        3. Salva o retorno (return) da função na coluna 'result'.
+    """
     from eletrica.models import TbQueueTaskCelery
     try:
         monitor = TbQueueTaskCelery.objects.get(task_id=task_id)
@@ -53,6 +86,15 @@ def task_finished_handler(sender=None, task_id=None, task=None, retval=None, sta
 
 @task_failure.connect
 def task_failure_handler(sender=None, task_id=None, exception=None, **kwargs):
+    """
+    Sinal: task_failure
+    Gatilho: Disparado se a task lançar qualquer Exceção não tratada.
+
+    Ação:
+        1. Atualiza status para 'FAILURE'.
+        2. Registra horário de término.
+        3. Salva a mensagem de erro (Traceback/Exception) na coluna 'result'.
+    """
     from eletrica.models import TbQueueTaskCelery
     try:
         monitor = TbQueueTaskCelery.objects.get(task_id=task_id)
@@ -64,57 +106,3 @@ def task_failure_handler(sender=None, task_id=None, exception=None, **kwargs):
 
     except TbQueueTaskCelery.DoesNotExist:
         pass
-
-
-
-
-
-def view_update_task_status_dwg(**kwargs):
-    """
-    Função que cria o registro da task no monitoramento para processamento pesado. (DWG, EXCEL, ETC.)
-    Args:
-        os_num ⇾ Número da OS. (String)
-        area_num ⇾ Número da Área. (String)
-        user_id ⇾ ID do usuário que iniciou a task. (Integer)
-        name ⇾ Nome do usuário que iniciou a task. (String)
-        task_id ⇾ ID da task celery. (UUID)
-    Returns:
-        Sem retorno.
-    """
-    try:
-        from eletrica.models import TbQueueTaskCelery
-
-        os_str = kwargs['os_num']
-        area_str = kwargs['area_num']
-        user_id = kwargs['user_id']
-        user_name = kwargs['name']
-        task = kwargs['task_id']
-
-        name_task = func_take_name_task(task)
-        TbQueueTaskCelery.objects.create(task_id=task,
-                                         task_name=name_task,
-                                         user_id=user_id,
-                                         user_name=user_name,
-                                         os_num=os_str,
-                                         area_num=area_str,
-                                         status='PENDING',
-                                         worker_queue='files_using_dwg')
-    except Exception as e:
-        print(e)
-
-
-def func_take_name_task(task):
-    """
-    Função que a partir do código da task devolve o nome da mesma.
-    Args:
-        task ⇾ Objeto da task. (Object)
-    Returns:
-        name_task ⇾ Nome da task. (String)
-    """
-    try:
-        task_result = TaskResult.objects.get(task_id=task.id)
-        name_task = task_result.task_name
-        return name_task
-    except Exception as e:
-        print(e)
-        return "DEV-DEBUGGER"

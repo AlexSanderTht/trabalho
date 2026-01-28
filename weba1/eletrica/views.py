@@ -3,25 +3,21 @@
 # Render.
 from .bornes_config import return_html_bornes_config, return_html_bornes_config_new
 
-
 # Funcionalidades elétrica.
 from .list_materials import *
 from .bornes_config import render_bornes_config_info_dropdown, view_search_info_reguas_bornes, view_update_reguas_bornes_in_db
-
 
 # DB.
 from .models import TbQueueTaskCelery
 import uuid
 
-
+# Funcionalidades celery.
+from weba1.celery_utils import * # Para handlers serem vistos pelo worker.
 
 # Funcionalidade API
 import json
 from tempfile import template
 
-
-# Funcionalidades celery
-from weba1.celery_utils import view_update_task_status_dwg
 
 import eletrica.add_a1_pro2
 from django.http import FileResponse, JsonResponse, HttpResponse
@@ -918,6 +914,7 @@ class DownloadCargasInDb(View):
                                            countdown=1,
                                            queue='files_using_dwg')
 
+            save_task_user_id(task)
             return JsonResponse({'id': new_task_id, 'status': 'Task iniciada'})
 
         except Exception as e:
@@ -1866,15 +1863,6 @@ class FTagCaractere(View):
         else:
             return_formacao_tag_caractere(ObjFTag, carac_num, parametros['uni_or_mult'], **kwargs_for_func)
         return JsonResponse({'return': 'Dados do caractere atualizados com sucesso!!'})
-
-
-class CreateTagsInOs(View):
-
-    def get(self, request):
-        task = create_cabos_in_os.delay(request.COOKIES['OS'], request.COOKIES['Area'])
-        # task = create_cabos_in_os(request.COOKIES['OS'], request.COOKIES['Area'], debug=True)
-        save_task_user_id(task)
-        return JsonResponse({'task_id': task.id})
 
 
 class LigsInListCabos(View):
@@ -6895,11 +6883,8 @@ class ListMaterials(View):
 # ----------------------------------------------------------------------------------------------------------------------
 
 
-
 #----------------------------------------------------------------------------------------------------------------------
-# Configurações acesso só para Devs
-
-
+# Configurações acesso só para Devs.
 class ConfigDevs(View):
 
     @verify_user(tool='A1Pro')
@@ -6908,17 +6893,13 @@ class ConfigDevs(View):
         template_name =  'base.html'
         
         return render(request, template_name)
-
-    
 # ----------------------------------------------------------------------------------------------------------------------
 
 
-
-
 # ----------------------------------------------------------------------------------------------------------------------
-# weba1/views.py
-
+# Monitoramento de Tasks Celery.
 class TaskMonitorAPI(View):
+
     def get(self, request):
         tasks = TbQueueTaskCelery.objects.all().order_by('-tb_que_tas_cel_created_at')[:50]
 
@@ -6958,4 +6939,46 @@ class TaskMonitorAPI(View):
 
         return JsonResponse({'tasks': data})
 
+# ----------------------------------------------------------------------------------------------------------------------
+
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+class CreateTagsInOs(View):
+
+    def get(self, request):
+
+        try:
+            os_str = request.COOKIES.get('OS', '')
+            area_str = request.COOKIES.get('Area', '')
+            user_info = request.session.get('user_info', {})
+            user_id = user_info.get('id_user')
+
+            raw_user_name = request.META.get('USERNAME', 'Desconhecido')
+            user_name = raw_user_name.replace('.', ' ')
+
+            new_task_id = str(uuid.uuid4())
+
+            TbQueueTaskCelery.objects.create(task_id=new_task_id,
+                                             task_name="Geração lista de cabos.",
+                                             user_id=user_id if user_id else 0,
+                                             user_name=user_name,
+                                             os_num=os_str,
+                                             area_num=area_str,
+                                             status='PENDING',
+                                             worker_queue='files_using_dwg')
+
+            task = create_cabos_in_os.apply_async(args=[os_str, area_str],
+                                                  task_id=new_task_id,
+                                                  countdown=1,
+                                                  queue='files_using_dwg')
+
+            # save_task_user_id(task)
+            # task = create_cabos_in_os.delay(request.COOKIES['OS'], request.COOKIES['Area'])
+            # task = create_cabos_in_os(request.COOKIES['OS'], request.COOKIES['Area'], debug=True)
+            # return JsonResponse({'task_id': task.id})
+            return JsonResponse({'id': new_task_id, 'status': 'Task iniciada'})
+        except Exception as e:
+            print(f"Erro ao iniciar task: {e}")
+            return JsonResponse({'error': str(e)}, status=500)
 # ----------------------------------------------------------------------------------------------------------------------
