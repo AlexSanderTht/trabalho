@@ -1,5 +1,6 @@
 """
 Módulo: celery_utils.py
+
 Descrição:
     Este módulo atua como um "interceptador" de eventos do Celery.
     Ele utiliza o sistema de Sinais (Signals) para atualizar o banco de dados
@@ -8,6 +9,9 @@ Descrição:
 
 Fluxo monitorado:
     PENDING (View) → STARTED (Worker) → SUCCESS/FAILURE (Worker)
+
+Observações:
+    - É importante importar esse modulo na view mesmo o uso sendo implicito.
 """
 
 import logging

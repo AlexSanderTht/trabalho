@@ -2169,6 +2169,7 @@ class TbQueueTaskCelery(models.Model):
     area_num = models.CharField(max_length=50, blank=True, null=True, db_column='tb_que_tas_cel_area')
     status = models.CharField(max_length=20, db_column='tb_que_tas_cel_status', choices=STATUS_CHOICES, default='PENDING')
     worker_queue = models.CharField(max_length=50, blank=True, null=True, db_column='tb_que_tas_cel_worker_queue')
+    type = models.CharField(max_length=5, blank=True, null=True, db_column='tb_que_tas_cel_type')
     created_at = models.DateTimeField(db_column='tb_que_tas_cel_created_at', auto_now_add=True)
     started_at = models.DateTimeField(blank=True, null=True, db_column='tb_que_tas_cel_started_at')
     finished_at = models.DateTimeField(blank=True, null=True, db_column='tb_que_tas_cel_finished_at')
