@@ -2629,31 +2629,6 @@ class ExcelExportado(View):
                 return response
 
 
-class ExportLc(View):
-
-    def get(self, request):
-        try:
-            os = request.COOKIES['OS']
-            area = request.COOKIES['Area']
-            cols_selected = loads(request.GET.get('cols_selected'))
-            task = export_lista_cabos_rev.delay(os, area, cols_selected)
-            # task = export_lista_cabos_rev(os, area, cols_selected, debug=True)
-            save_task_user_id(task)
-            return JsonResponse({'task_id': task.id})
-        except Exception as e:
-            print(e)
-
-
-class ExportRotasE3d(View):
-
-    def get(self, request):
-        os_numb = request.COOKIES['OS']
-        area = request.COOKIES['Area']
-        task = export_rotas_padrao_e3d.delay(os_numb, area)
-        save_task_user_id(task)
-        return JsonResponse({'task_id': task.id})
-
-
 class ExportRotasA1Pro(View):
 
     def get(self, request):
@@ -2661,17 +2636,6 @@ class ExportRotasA1Pro(View):
         area = request.COOKIES['Area']
         task = export_rotas_padrao_a1pro.delay(os_numb, area)
         # task = export_rotas_padrao_a1pro(os_numb, area, debug=True)
-        save_task_user_id(task)
-        return JsonResponse({'task_id': task.id})
-
-
-class ExportLcPdms(View):
-
-    def get(self, request):
-        os = request.COOKIES['OS']
-        area = request.COOKIES['Area']
-        task = export_lista_cabos_pdms.delay(os, area)
-        # task = export_lista_cabos_pdms(os, area, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -5750,15 +5714,7 @@ def dash_app(request):
     return render(request, 'antedeguemon.html')
 
 
-class ConsolidacaoListaCabos(View):
 
-    def post(self, request):
-        os_num = request.COOKIES['OS']
-        area = request.COOKIES['Area']
-        # task = create_ponto_consolidado_lista_cabos.delay(os_num, area)
-        task = create_ponto_consolidado_lista_cabos(os_num, area, debug=True)
-        save_task_user_id(task)
-        return JsonResponse({'task_id': task.id})
 
 
 class LastRev(View):
@@ -6834,66 +6790,15 @@ class BornesConfigOs(View):
 # ----------------------------------------------------------------------------------------------------------------------
 
 
-
-
-
-
-# ----------------------------------------------------------------------------------------------------------------------
-# Funcionalidade ambiente extração de lista de materiais.
-
-class ListMaterials(View):
-
-    def post(self, request):
-
-      # Abrir o arquivo e manter o descritor aberto, mantendo também o caminho em file_xlsx
-        file_xlsx = upload(request.FILES.getlist('filesXLSX'))
-
-        if file_xlsx == None:
-            file_xlsx = dir_template_tipicos
-            file_xlsx_handle = open(dir_template_tipicos, 'rb')
-            name_file = os.path.basename(file_xlsx)
-        else:
-            file_xlsx = upload(request.FILES.getlist('filesXLSX'))
-            name_file = request.POST.get('Name_file_xlsx')
-
-        dir_dwg = upload(request.FILES.getlist('filesDWG'))
-        checkbox = json.loads(request.POST.get('Dict_check'))
-        list_id = json.loads(request.POST.get('listID'))
-        list_file_dwg = []
-        path_win = pathlib.Path(dir_dwg)
-
-        # Verifica se file_xlsx contém ".xlsx" no nome
-        if ".xlsx" not in file_xlsx:
-            file_xlsx += f'\\{name_file}'
-
-        if '.dwg' not in dir_dwg:
-            for file in path_win.iterdir():
-                if os.path.basename(file) in list_id:
-                    if file.is_file():
-                        list_file_dwg.append(str(file))
-        else:
-            list_file_dwg.append(dir_dwg)
-        # percorre arquivo para encontrar lista de materiais
-        task = percorre_dwg.delay(list_file_dwg, file_xlsx, checkbox['num_cliente'], checkbox['cod_fornecedor'],
-                                  debug=False)
-        # task = percorre_dwg(list_file_dwg, file_xlsx, False, False, debug=True)
-        save_task_user_id(task)
-        request.session['task_id'] = task.task_id
-        return JsonResponse({'task_id': task.task_id})
-# ----------------------------------------------------------------------------------------------------------------------
-
-
-#----------------------------------------------------------------------------------------------------------------------
 # Configurações acesso só para Devs.
 class ConfigDevs(View):
 
     @verify_user(tool='A1Pro')
     def get(self, request):
-  
-        template_name =  'base.html'
-        
+        template_name = 'base.html'
+
         return render(request, template_name)
-# ----------------------------------------------------------------------------------------------------------------------
+
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -6939,11 +6844,53 @@ class TaskMonitorAPI(View):
 
         return JsonResponse({'tasks': data})
 
-# ----------------------------------------------------------------------------------------------------------------------
 
 
 
 # ----------------------------------------------------------------------------------------------------------------------
+# Funcionalidade ambiente/tela EXTRAÇÃO LISTA DE MATERIAIS.
+class ListMaterials(View):
+
+    def post(self, request):
+
+        # Abrir o arquivo e manter o descritor aberto, mantendo também o caminho em file_xlsx
+        file_xlsx = upload(request.FILES.getlist('filesXLSX'))
+
+        if file_xlsx == None:
+            file_xlsx = dir_template_tipicos
+            file_xlsx_handle = open(dir_template_tipicos, 'rb')
+            name_file = os.path.basename(file_xlsx)
+        else:
+            file_xlsx = upload(request.FILES.getlist('filesXLSX'))
+            name_file = request.POST.get('Name_file_xlsx')
+
+        dir_dwg = upload(request.FILES.getlist('filesDWG'))
+        checkbox = json.loads(request.POST.get('Dict_check'))
+        list_id = json.loads(request.POST.get('listID'))
+        list_file_dwg = []
+        path_win = pathlib.Path(dir_dwg)
+
+        # Verifica se file_xlsx contém ".xlsx" no nome
+        if ".xlsx" not in file_xlsx:
+            file_xlsx += f'\\{name_file}'
+
+        if '.dwg' not in dir_dwg:
+            for file in path_win.iterdir():
+                if os.path.basename(file) in list_id:
+                    if file.is_file():
+                        list_file_dwg.append(str(file))
+        else:
+            list_file_dwg.append(dir_dwg)
+        # percorre arquivo para encontrar lista de materiais
+        task = percorre_dwg.delay(list_file_dwg, file_xlsx, checkbox['num_cliente'], checkbox['cod_fornecedor'],
+                                  debug=False)
+        # task = percorre_dwg(list_file_dwg, file_xlsx, False, False, debug=True)
+        save_task_user_id(task)
+        request.session['task_id'] = task.task_id
+        return JsonResponse({'task_id': task.task_id})
+
+# ----------------------------------------------------------------------------------------------------------------------
+# # Funcionalidade ambiente/tela LISTA DE CABOS.
 class CreateTagsInOs(View):
 
     def get(self, request):
@@ -6973,12 +6920,134 @@ class CreateTagsInOs(View):
                                                   countdown=1,
                                                   queue='files_using_dwg')
 
-            # save_task_user_id(task)
+            save_task_user_id(task)
             # task = create_cabos_in_os.delay(request.COOKIES['OS'], request.COOKIES['Area'])
             # task = create_cabos_in_os(request.COOKIES['OS'], request.COOKIES['Area'], debug=True)
             # return JsonResponse({'task_id': task.id})
-            return JsonResponse({'id': new_task_id, 'status': 'Task iniciada'})
+            return JsonResponse({'task_id': new_task_id, 'status': 'Task iniciada.'})
         except Exception as e:
             print(f"Erro ao iniciar task: {e}")
             return JsonResponse({'error': str(e)}, status=500)
+
+
+class ExportLc(View):
+
+    def get(self, request):
+
+        try:
+            os_str = request.COOKIES.get('OS', '')
+            area_str = request.COOKIES.get('Area', '')
+            user_info = request.session.get('user_info', {})
+            user_id = user_info.get('id_user')
+
+            raw_user_name = request.META.get('USERNAME', 'Desconhecido')
+            user_name = raw_user_name.replace('.', ' ')
+
+            new_task_id = str(uuid.uuid4())
+
+            TbQueueTaskCelery.objects.create(task_id=new_task_id,
+                                             task_name="Exportar lista de cabos. (Padrão A1Pro)",
+                                             user_id=user_id if user_id else 0,
+                                             user_name=user_name,
+                                             os_num=os_str,
+                                             area_num=area_str,
+                                             status='PENDING',
+                                             worker_queue='files_using_dwg')
+
+            cols_selected = loads(request.GET.get('cols_selected'))
+            task = export_lista_cabos_rev.apply_async(args=[os_str, area_str, cols_selected],
+                                                      task_id=new_task_id,
+                                                      countdown=1,
+                                                      queue='files_using_dwg')
+            save_task_user_id(task)
+            return JsonResponse({'task_id': new_task_id, 'status': 'Task iniciada.'})
+        except Exception as e:
+            print(f"Erro ao iniciar task: {e}")
+            return JsonResponse({'error': str(e)}, status=500)
+
+
+
+class ExportLcPdms(View):
+
+    def get(self, request):
+
+        try:
+            os_str = request.COOKIES.get('OS', '')
+            area_str = request.COOKIES.get('Area', '')
+            user_info = request.session.get('user_info', {})
+            user_id = user_info.get('id_user')
+
+            raw_user_name = request.META.get('USERNAME', 'Desconhecido')
+            user_name = raw_user_name.replace('.', ' ')
+
+            new_task_id = str(uuid.uuid4())
+
+            TbQueueTaskCelery.objects.create(task_id=new_task_id,
+                                             task_name="Exportar lista de cabos. (Padrão E3D)",
+                                             user_id=user_id if user_id else 0,
+                                             user_name=user_name,
+                                             os_num=os_str,
+                                             area_num=area_str,
+                                             status='PENDING',
+                                             worker_queue='files_using_dwg')
+
+            task = export_lista_cabos_pdms.apply_async(args=[os_str, area_str],
+                                                       task_id=new_task_id,
+                                                       countdown=1,
+                                                       queue='files_using_dwg')
+            save_task_user_id(task)
+            return JsonResponse({'task_id': new_task_id, 'status': 'Task iniciada.'})
+        except Exception as e:
+            print(f"Erro ao iniciar task: {e}")
+            return JsonResponse({'error': str(e)}, status=500)
+
+
+class ConsolidacaoListaCabos(View):
+
+    def post(self, request):
+
+        try:
+            os_str = request.COOKIES.get('OS', '')
+            area_str = request.COOKIES.get('Area', '')
+            user_info = request.session.get('user_info', {})
+            user_id = user_info.get('id_user')
+
+            raw_user_name = request.META.get('USERNAME', 'Desconhecido')
+            user_name = raw_user_name.replace('.', ' ')
+
+            new_task_id = str(uuid.uuid4())
+
+            TbQueueTaskCelery.objects.create(task_id=new_task_id,
+                                             task_name="Consolidação da lista de cabos.",
+                                             user_id=user_id if user_id else 0,
+                                             user_name=user_name,
+                                             os_num=os_str,
+                                             area_num=area_str,
+                                             status='PENDING',
+                                             worker_queue='files_using_dwg')
+
+            task = create_ponto_consolidado_lista_cabos.apply_async(args=[os_str, area_str],
+                                                                    task_id=new_task_id,
+                                                                    countdown=1,
+                                                                    queue='files_using_dwg')
+
+            save_task_user_id(task)
+
+            return JsonResponse({'task_id': new_task_id, 'status': 'Task iniciada.'})
+        except Exception as e:
+            print(f"Erro ao iniciar task: {e}")
+            return JsonResponse({'error': str(e)}, status=500)
+
+
+class ExportRotasE3d(View):
+
+    def get(self, request):
+
+        os_numb = request.COOKIES['OS']
+        area = request.COOKIES['Area']
+        task = export_rotas_padrao_e3d.delay(os_numb, area)
+        save_task_user_id(task)
+        return JsonResponse({'task_id': task.id})
 # ----------------------------------------------------------------------------------------------------------------------
+
+

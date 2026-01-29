@@ -1,5 +1,8 @@
 -- TABELAS CRIADAS EXCLUSIVAMENTE PARA EIA1FERRAMENTAS.
--- python manage.py inspectdb --database="a1pro_db" > models
+-- python manage.py inspectdb --database="a1pro_db" > models (TODAS AS TABELAS)
+-- python manage.py inspectdb nome_tabela > model_novo.py (APENAS A TABELA DESEJADA)
+
+------------------------------------------------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS tb_info_sistema
 (
     tb_inf_sis_id INT NOT NULL AUTO_INCREMENT,
@@ -91,6 +94,7 @@ CREATE TABLE `tb_queue_task_celery` (
 	`tb_que_tas_cel_area` VARCHAR(50) NULL DEFAULT NULL COLLATE 'utf8mb4_general_ci',
 	`tb_que_tas_cel_status` VARCHAR(20) NOT NULL DEFAULT 'PENDING' COLLATE 'utf8mb4_general_ci',
 	`tb_que_tas_cel_worker_queue` VARCHAR(50) NULL DEFAULT NULL COMMENT 'Para saber se foi dwg ou default' COLLATE 'utf8mb4_general_ci',
+	`tb_que_tas_cel_type` ENUM('HEAVY', 'LIGHT'),
 	`tb_que_tas_cel_created_at` DATETIME(6) NOT NULL,
 	`tb_que_tas_cel_started_at` DATETIME(6) NULL DEFAULT NULL,
 	`tb_que_tas_cel_finished_at` DATETIME(6) NULL DEFAULT NULL,
