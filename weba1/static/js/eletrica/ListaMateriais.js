@@ -487,8 +487,46 @@ function ClearModalTalasLstMat(){
 }
 
 
-function DeleFileXlsxLstMat(btn_del){
-    btn_del.parentElement.parentElement.remove()
+function DeleFileXlsxLstMat(btn_del, idOrFilename=null){
+    try{
+        // elemento pai do botão -> card
+        let card = null
+        if(btn_del && btn_del.parentElement) card = btn_del.parentElement.parentElement
+        // se não encontrou card a partir do botão, tenta localizar por id
+        if(!card && typeof idOrFilename === 'string') card = document.getElementById(idOrFilename)
+        if(!card) return
+        // animação (se quiser manter animation classes)
+        if(card && card.classList){
+            card.classList.remove('animate__zoomInDown')
+            card.classList.add('animate__hinge')
+        }
+        setTimeout(()=>{
+            if(card && card.parentElement) card.remove()
+            // se id/string fornecido, tenta remover do registry por id; caso não exista, faz fallback por filename
+            if(idOrFilename){
+                try{
+                    if(window._fileRegistry && window._fileRegistry.has(idOrFilename)){
+                        window._fileRegistryRemove(idOrFilename)
+                    } else {
+                        const newForm = new FormData()
+                        for(const pair of formFileLstMat.entries()){
+                            const val = pair[1]
+                            if(val && val.name && val.name === idOrFilename) continue
+                            newForm.append(pair[0], val)
+                        }
+                        formFileLstMat = newForm
+                    }
+                }catch(e){ console.error(e) }
+            }
+            // ajusta container visual se necessário
+            const container = document.getElementById('dropzone_xlsx_lst_mat') || document.getElementById('dropzone_dwg_lst_mat')
+            if(container){
+                if(container.children.length === 0){ container.style.maxHeight = ''; container.style.overflow = '' }
+            }
+        },250)
+    }catch(e){
+        console.error(e)
+    }
 }
 
 function SendFileXlsxLstMat(){
