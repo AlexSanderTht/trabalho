@@ -83,16 +83,16 @@
             <div class="container mt-3 row justify-content-center position-relative animate__animated animate__pulse d-flex align-items-start">
               
                 <div class="card_filter_tipicos position-absolute" style="margin-top:130px;margin-left:45px;left: 0;">
-                    <div class="fa-rotate-270" style="margin-left: -320px;">
-                        <button id="button_drop_file" class="btn butof btn-outline-light rounded-pill rounded-right p-2 font-weight-bold" onclick="ComparaRevTipico(this.id)">
-                        <i class="fa-solid fa-folder-open mr-2"></i>Extração</button>
+                    <div class="fa-rotate-270" style="margin-left: -580px; margin-top: -110px; position: relative;">
+
                         <button id="button_compare_rev" class="btn btn-outline-secondary p-2 rounded-pill rounded-left font-weight-bold" onclick="ComparaRevTipico(this.id)">
                         <i class="fa-solid fa-code-compare mr-2"></i>Comparação</button>
                     </div>
                 </div>
 
                 <!--------------------- Início campo filtro projeto e tabela -------------------->
-                <div class="col-sm-12 col-md-10 col-xl-12 bordas py-8 card border shadow" style=" width:100%; margin-left: 30px; ">
+                <div class="col-sm-12 col-md-10 col-xl-11
+                 bordas py-8 card border shadow" style="transform: translate(-170px,-20px); width: 100%;">
                 <div class="row mx-1">
                      <div class="col-lg-6 animate__animated" id="checkbox_config">
                 <div class="row">
@@ -129,11 +129,7 @@
                     </div>
 
                 </div>
-
-            </div>
-
-           
-                        <div class="col-lg-6 animate__animated" id="content_select_rev" hidden>
+     <div class="col-lg-6 animate__animated" id="content_select_rev" hidden>
                             <!------------------ Início Revisao ------------------>
                             <div class="input-group bordas">
                                 <div class="borda_filtros border border-success border-right-0">
@@ -147,6 +143,10 @@
                                 </select>
                             </div><!------------------ Fim Revisao ------------------>
                         </div>
+            </div>
+
+           
+                   
                         
                         <div class="col-lg-6 my-auto animate__animated" id="button_send_values_tip_compare" hidden>
                             <div class="d-flex justify-content-center" style="display: none;">
@@ -160,13 +160,42 @@
                         
                     
 
-                    <div class="d-flex" style="gap:20px">
-                            <div class="col-sm-12 col-md-10 col-xl-11 bordas py-3 border shadow" style="height:330px ;right:170px">
+                    <div class="d-flex" style="gap:45px">
+                            <div class="col-sm-12 col-md-10 col-xl-8 bordas py-3 border shadow" style="height:340px ;right:175px">
+                                <div class="form-row mt-4" id="form_dropzone_compare_rev" hidden>
+                    <!------------------ Inicio Dropzone XLSX Rev 0 ------------------>
+                    <div class="col card_dropzone py-5 ml-0 px-0 animate__animated animate__fadeIn" id="drop-area-xlsx-rev-0" style="max-width:50%;">
+                        <div class="text-center w-100" id="xlsx-rev-0">
+                            <!------------------ Inicio Message ------------------>
+                            <span class="font-italic text-success">Arraste e solte a <b>Rev. anterior</b> (*.xlsx) ou</span><br>
+                            <span class="font-italic text-success">click em import para fazer o upload.</span><br>
+                            <!------------------ Fim Message ------------------>
+                            <label class="mt-2 btn btn-success rounded-pill text-white">
+                                <input multiple="multiple" accept=".xlsx" class="hidden" type="file" id="arquivo_xlsx_rev_0" onchange="DropArquivo('arquivo_xlsx_rev_0','drop-area-xlsx-rev-0','xlsx',null, 'compare')"/>
+                                <i class="fa-solid fa-angles-left fa-xl mr-2"></i> Import Previous Rev.
+                            </label>
+                        </div>
+                    </div><!------------------ Fim Dropzone XLSX Rev 0 ------------------>
+                    <div class="col-1"></div>
+                    <!------------------ Inicio Dropzone XLSX Next Rev ------------------>
+                    <div class="col card_dropzone py-5 mr-0 animate__animated animate__fadeIn" id="drop-area-xlsx-rev-next" style="max-width:50%">
+                        <div class="text-center w-100" id="xlsx-rev-next">
+                            <!------------------ Inicio Message ------------------>
+                            <span class="font-italic text-success">Arraste e solte a <b>Rev. posterior</b> (*.xlsx) ou</span><br>
+                            <span class="font-italic text-success">click em import para fazer o upload.</span><br>
+                            <!------------------ Fim Message ------------------>
+                            <label class="mt-2 btn btn-success rounded-pill text-white">
+                                <input multiple="multiple" accept=".xlsx" class="hidden" type="file" id="arquivo_xlsx_rev_next" onchange="DropArquivo('arquivo_xlsx_rev_next','drop-area-xlsx-rev-next','xlsx',null, 'compare')"/>
+                                Import Next Rev.<i class="fa-solid fa-angles-right fa-xl ml-2"></i>
+                            </label>
+                        </div>
+                    </div><!------------------ Fim Dropzone XLSX Next Rev ------------------>
+                </div>
                      
             
                
                   </div>
-                    <div class="col-sm-12 col-md-10 col-xl-12 bordas py-3 border shadow" style="height:330px ;right:160px">
+                    <div class="col-sm-12 col-md-10 col-xl-9 bordas py-3 border shadow" style="height:340px ;right:160px">
                     <!------------------ Inicio Dropzone ------------------>
                     <div class="col-lg-12 my-3" id="form">
                         {% csrf_token %}
@@ -190,6 +219,27 @@
                                     </div>
                                 </div>
                             </div>
+
+                             <div class="col card_dropzone py-5 mr-0 animate__animated animate__fadeIn" id="dropzone_dwg_lst_mat">
+                        <div class="text-center w-100" id="dwg">
+                            <!------------------ Inicio Message ------------------>
+                            <span class="font-italic text-primary">Arraste e solte o arquivo (*.dwg) ou</span><br>
+                            <span class="font-italic text-primary">click em import para fazer o upload.</span><br>
+                            <!------------------ Fim Message ------------------>
+                            <label class="mt-2 btn btn-primary rounded-pill text-white">
+                                <input multiple="multiple" accept=".dwg,.DWG" class="hidden" type="file" id="arquivo_dwg_lst_mat" onchange="DropFileInLstMatRevit('dropzone_dwg_lst_mat', this.id, 'FilesDWG', null, 2)"/>
+                                <i class="fa-solid fa-upload"></i> Import DWG
+                            </label>
+                        </div>
+                     </div>
+
+
+
+
+
+
+
+
                         </div>
 
                         <div class="form-row mt-4" id="form_dropzone_compare_rev" hidden>
@@ -231,7 +281,7 @@
                 <!------FINAL DA DIV DO DROPZONE---->
                 
 
-                  <div class="os-glass" style="width:300px; height:340px; margin-left:20px; transform:translateX(210px)">
+                  <div class="os-glass" style="width:300px; height:495px; margin-left:20px; transform:translate(200px,-150px)">
                        <style>
                 .os-glass{
                     padding: 18px;
@@ -254,7 +304,7 @@
             </style>
             
                       <!-- Container onde os arquivos dropados serão exibidos -->
-                      <div id="drop-list-multi" class="drop-list" style="max-height:260px; overflow:auto; padding:8px;">
+                      <div id="drop-list-multi" class="drop-list" style="max-height:410px; overflow:auto; padding:8px;">
                           <!-- arquivos dropados aparecerão aqui -->
                       </div>
                   </div>
@@ -287,7 +337,7 @@
         
         </div>
                                                     <div class="d-flex justify-content-center">
-                                                        <button type="button" class="btn butof" onclick="SendValuesToDownload()"><i class="fa-solid fa-paper-plane pr-2"></i>Enviar</button>
+                                                        <button type="button" class="btn butof" style="transform: translate(55px,-195px);" onclick="SendValuesToDownload()"><i class="fa-solid fa-paper-plane pr-2"></i>Enviar</button>
                                                     </div>
 
 </div>
@@ -352,10 +402,35 @@
 <script type=text/javascript src="{% static 'js/eletrica/GerarTipicosDoc.js' %} "></script>
 
 
+<script src="{% static 'js/eletrica/ListaMateriaisRevit.js' %}"></script>
+
+
 <script>
     let formFile = new FormData();
     let formFileCompare = new FormData();
     let id_task_pdf
+
+    // registry para mapear id -> { file, form, field }
+    window._fileRegistry = new Map();
+    window._fileRegistryAdd = function(id, file, formName, fieldName){
+        window._fileRegistry.set(id, {file: file, form: formName, field: fieldName});
+    }
+    window._fileRegistryRemove = function(id){
+        window._fileRegistry.delete(id);
+        window._fileRegistryRebuild();
+    }
+    window._fileRegistryRebuild = function(){
+        // reconstrói os FormData globais a partir do registry
+        formFile = new FormData();
+        formFileCompare = new FormData();
+        try{ formFileLstMat = formFileLstMat || new FormData(); }catch(e){ formFileLstMat = new FormData(); }
+        for(const [k,v] of window._fileRegistry.entries()){
+            if(!v || !v.file) continue
+            if(v.form === 'formFile') formFile.append(v.field, v.file)
+            else if(v.form === 'formFileCompare') formFileCompare.append(v.field, v.file)
+            else if(v.form === 'formFileLstMat') formFileLstMat.append(v.field, v.file)
+        }
+    }
 
     function ComparaRevTipico(id) {
         if (id === 'button_compare_rev') {
@@ -628,6 +703,8 @@
                                         </div>
                                     </div>`;
             listContainer.innerHTML += drop;
+            // registra arquivo para remoção por id
+            window._fileRegistryAdd(id, fileObj, 'formFile', 'filesDWG');
         } else {
             // para xlsx, valida se existe espaco livre no container (comportamento original)
             let itens = listContainer.children;
@@ -639,8 +716,10 @@
                     }
                     if (id_input === 'arquivo_xlsx_rev_0'){
                         formFileCompare.append('filesComparePreviousXLSX', fileObj);
+                        window._fileRegistryAdd(id, fileObj, 'formFileCompare', 'filesComparePreviousXLSX');
                     } else {
                         formFileCompare.append('filesCompareNextXLSX', fileObj);
+                        window._fileRegistryAdd(id, fileObj, 'formFileCompare', 'filesCompareNextXLSX');
                     }
 
                     const drop = `<div class="col-6 bordas mx-auto my-1 input-group border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown position-relative" id="${id}" title="${name_title}">
@@ -666,6 +745,7 @@
                                             </div>
                                         </div>`;
                     listContainer.innerHTML += drop;
+                    window._fileRegistryAdd(id, fileObj, 'formFile', 'filesXLSX');
                 }
             } else {
                 swal({
@@ -683,18 +763,42 @@
 
     // ---------------------Função para remover elemento ao clicar no X vermelho---------------------//
     function RemoverArquivoDWG(elemento) {
-        document.getElementById(elemento).classList.remove('animate__zoomInDown')
-        document.getElementById(elemento).style.zIndex = '1';
-        document.getElementById(elemento).classList.add('animate__hinge')
-        setTimeout(()=>{$('#drop-area-dwg').find('#' + elemento).remove()},2500)
+        const el = document.getElementById(elemento)
+        if(!el) return
+        el.classList.remove('animate__zoomInDown')
+        el.style.zIndex = '1'
+        el.classList.add('animate__hinge')
+        setTimeout(()=>{
+            // remove do registry por id e reconstrói os FormData
+            try{ window._fileRegistryRemove(elemento); }catch(e){ /* ignore */ }
+            // remove o elemento onde quer que esteja
+            if(el.parentElement) el.remove()
+            // ajusta container visual se necessário
+            const container = document.getElementById('drop-list-multi') || document.getElementById('drop-area-dwg')
+            if(container){
+                const list = container.querySelector('.drop-list') || container
+                if(list.children.length === 0){ list.style.maxHeight = ''; list.style.overflow = '' }
+            }
+        },2500)
     }
 
     // ---------------------Função para remover elemento ao clicar no X vermelho---------------------//
     function RemoverArquivoXLS(id_item, drop) {
-        document.getElementById(id_item).classList.remove('animate__zoomInDown')
-        document.getElementById(id_item).style.zIndex = '1';
-        document.getElementById(id_item).classList.add('animate__hinge')
-        setTimeout(()=>{$('#'+ drop).find('#' + id_item).remove()},2500)
+        const el = document.getElementById(id_item)
+        if(!el) return
+        el.classList.remove('animate__zoomInDown')
+        el.style.zIndex = '1'
+        el.classList.add('animate__hinge')
+        setTimeout(()=>{
+            // remove do registry por id e reconstrói os FormData
+            try{ window._fileRegistryRemove(id_item); }catch(e){ /* ignore */ }
+            if(el.parentElement) el.remove()
+            const container = document.getElementById('drop-list-multi') || document.getElementById(drop)
+            if(container){
+                const list = container.querySelector('.drop-list') || container
+                if(list.children.length === 0){ list.style.maxHeight = ''; list.style.overflow = '' }
+            }
+        },2500)
     }
 
     jQuery(document).ready(function($) {
@@ -813,5 +917,89 @@
                     DropArquivo('arquivo_dwg_multi','drop-area-multi','dwg',dataTransfer,null)
                 })
     });
+
+
+
+
+
+    function DropFileInLstMatRevit(id_dropzone, id_input, key_form_data, files_event=null, dwg_or_xlsx=0){
+        debugger;
+        /// dwg_or_xlsx = 0 para cair na regra dos 3 ou 6 metros, 1 para cair na regra do xlsx simples e 2 para cair na regra do dwg
+        let container_drop_file = document.getElementById(id_dropzone)
+        let input_file = document.getElementById(id_input)
+        let files = files_event === null ? input_file.files:files_event.files
+        for (let i = 0; i <files.length;i++){
+            let file = files[i]
+            let error_file = false
+            let name_file_splited = file.name.split('.')
+            let extension = name_file_splited[name_file_splited.length - 1]
+            extension = extension.toUpperCase()
+            console.log(extension, dwg_or_xlsx)
+            if((extension === 'XSLX' || extension === 'CSV') && (dwg_or_xlsx !== 0 && dwg_or_xlsx !== 1)){
+                error_file = true
+            }
+            if ((dwg_or_xlsx !== 2) && (extension === 'DWG')){
+                error_file = true
+            }
+
+            if(!error_file){
+                // cria id único para este arquivo e registra
+                const id = (Math.random() + 1).toString(36).substring(7);
+                formFileLstMat.append(key_form_data, file)
+                window._fileRegistryAdd(id, file, 'formFileLstMat', key_form_data);
+                console.log(file)
+
+                if(dwg_or_xlsx === 0){
+
+                     container_drop_file.innerHTML += `<div id="${id}" class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown" title="${file.name}">
+                                                                <div class="input-group-prepend my-auto px-1">
+                                                                    <img src="{% static 'XLS.png' %}" style="height:20px">
+                                                                </div>
+                                                                <span class="col-6 my-1 text-truncate" type="text">${file.name}</span>
+
+                                                                <div class="input-group-append ml-auto">
+                                                                    <button class="btn btn-outline-danger rounded-pill px-2 border-0" type="button" onclick="DeleFileXlsxLstMat(this, '${id}')">
+                                                                        <i class="fas fa-times-circle fa-lg"></i>
+                                                                    </button>
+                                                                </div>
+
+                                                        </div>
+                                                   </div>`
+                }
+                else if(dwg_or_xlsx === 1){
+                    container_drop_file.innerHTML += `<div id="${id}" class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown" title="${file.name}">
+                                                        <div class="input-group-prepend my-auto px-1">
+                                                            <img class="" src="{% static 'XLS.png' %}" style="height:20px">
+                                                        </div>
+                                                        <span type="text" title="${file.name}" class="col border-0 input-group-text bg-white text-truncate">${file.name}</span>
+                                                        <div class="input-group-append">
+                                                            <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button" onclick="DeleFileXlsxLstMat(this, '${id}')">
+                                                                <i class="fas fa-times-circle fa-lg"></i>
+                                                            </button>
+                                                        </div>
+                                                   </div>`
+                }
+                else{
+                    container_drop_file.innerHTML += `<div id="${id}" class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown" title="${file.name}">
+                                    <div class="input-group-prepend my-auto px-1">
+                                        <img class="" src="{% static 'DWG.png' %}" style="height:20px">
+                                    </div>
+                                    <span type="text" title="${file.name}" class="col border-0 input-group-text bg-white text-truncate">${file.name}</span>
+                                    <div class="input-group-append">
+                                        <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button" onclick="DeleFileXlsxLstMat(this, '${id}')">
+                                            <i class="fas fa-times-circle fa-lg"></i>
+                                        </button>
+                                    </div>
+                               </div>`
+                }
+            }
+            else{
+                formFileLstMat.delete(key_form_data)
+                return SwitchAlertLstMat(file.name + ': Extensão de arquivo inválida!!', true)
+            }
+        }
+        input_file.value = ''
+    }
+
 </script>
 {% endblock main %}
