@@ -9,13 +9,81 @@
   <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
   <link rel="stylesheet" href="{% static 'css/login.css' %}">
 </head>
+<style>
+  .alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.alert-warning {
+  background-color: #fff7e6;
+  border: 1px solid #ffd591;
+  color: #614700;
+}
+
+.alert-icon {
+  font-size: 1.2rem;
+  color: #d48806;
+  margin-top: 2px;
+}
+
+.alert-content strong {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.system-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 12px 0 20px 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background-color: rgba(255, 166, 0, 0.381); /* laranja suave */
+}
+
+.system-status .icon {
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.system-status .text strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151; /* cinza escuro */
+}
+
+.system-status .text p {
+  margin: 2px 0 0 0;
+  font-size: 12.5px;
+  color: #6b7280; /* cinza médio */
+}
+</style>
 <body>
 
   <main class="login-layout" aria-labelledby="titulo-login">
+
+    <div class="vertical-stack" role="group" aria-label="Conteúdo empilhado" style="display:flex;flex-direction:column;gap:0.5rem;align-items:stretch;">
+     
+     
     <section class="panel-login" role="form">
       <div class="brand-block">
         <img src="{% static 'logo1.png' %}" alt="Logo A1" class="brand-logo" decoding="async" fetchpriority="high">
         <h1 id="titulo-login" class="brand-title">Acesso ao sistema</h1>
+        <div class="system-status">
+  <span class="icon">🛠️</span>
+  <div class="text">
+    <strong>Sistema em desenvolvimento</strong>
+    <p>Algumas funcionalidades podem estar indisponíveis ou sofrer alterações.</p>
+  </div>
+</div>
         <p class="brand-subtitle">Digite seu login e senha A1</p>
       </div>
       <form class="form-login" method="post" autocomplete="on" novalidate>
@@ -51,6 +119,19 @@
       </form>
       <footer class="login-foot">© {{ now|default:2025 }} EIA1 Ferramentas</footer>
     </section>
+  <div class="alert alert-warning" role="alert" aria-live="polite">
+  <span class="alert-icon" aria-hidden="true">
+    <i class="fas fa-exclamation-triangle"></i>
+  </span>
+  <div class="alert-content">
+    <strong>Atenção:</strong>
+    <p>
+     Para melhor compatibilidade e desempenho,
+recomendamos utilizar <br>o sistema <b>Mozilla Firefox.</b>
+    </p>
+  </div>
+</div>
+    </div>
   </main>
   <script>
     (function(){
