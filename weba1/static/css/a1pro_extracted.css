@@ -51,10 +51,10 @@
 .z-menu { z-index: 2700; }
 .btn-group.dropdown .dropdown-menu.show.z-menu { z-index: 2700; }
 
-/* Small utilities */
+/* Pequeno botão de utilities */
 .btn-mini { font-size: 15px; padding: 2px 6px; width: 70px; }
 
-/* Fallbacks for specific inline uses */
+/* Fallbacks de pequenas mudanças de styles*/
 .kv[style] { /* keep existing behaviour when inline present */ }
 
-/* End extracted styles */
+/* Final dos elementos extraídos */

@@ -1,4 +1,4 @@
-// Extracted inline scripts from a1pro.html
+// Scripts Extraídos do a1pro.html
 
 // openTool: tab helper
 window.openTool = function(evt, Name) {
@@ -18,7 +18,7 @@ window.openTool = function(evt, Name) {
     if (evt && evt.currentTarget) evt.currentTarget.className += " active";
 };
 
-// Move modal #cadastro to body to avoid stacking/overflow issues
+// Move  o modal #cadastro para o  body
 (function(){
     if (window.jQuery) {
         jQuery(function(){ jQuery('#cadastro').appendTo(document.body); });
@@ -30,7 +30,7 @@ window.openTool = function(evt, Name) {
     }
 })();
 
-// Toggle password visibility
+// Função sincada com a senha visível.
 (function(){
     const btn = document.querySelector('.toggle-pass');
     const input = document.getElementById('id_password');
@@ -47,14 +47,14 @@ window.openTool = function(evt, Name) {
     }
 })();
 
-// Ensure Bootstrap dropdowns are initialized
+// Garante que os menus suspensos do Bootstrap estejam carregados
 (function(){
     if (window.jQuery && typeof jQuery.fn.dropdown === 'function') {
         jQuery(function(){ jQuery('.dropdown-toggle').dropdown(); });
     }
 })();
 
-// Compatibility shim: allow check_os_and_area to work with this page structure
+// Modificação: permite que check_os_and_area funcione com esta estrutura de página
 (function(){
     const original = window.check_os_and_area;
     if (typeof original === 'function') {
@@ -87,7 +87,7 @@ window.openTool = function(evt, Name) {
     }
 })();
 
-// Fallback: after choosing OS, populate #pro-area with absolute URL
+// Fallback: após escolher o sistema operacional, preencha a área #pro com o URL 
 (function(){
     function populateAreasAbsolute(){
         var osVal = (document.getElementById('pro-os')||{}).value || 'none';
@@ -113,7 +113,7 @@ window.openTool = function(evt, Name) {
     };
 })();
 
-// onload and pro-os number updater
+// onload de números onload e pro-os
 window.onload = window.onload || function(){ if (typeof on_load_a1pro === 'function') { try { on_load_a1pro(); } catch(e) { console.warn('on_load_a1pro error', e); } } };
 
 (function(){
