@@ -128,21 +128,22 @@ Define o padrão de nomenclatura de variáveis, funções e módulos dentro do p
 2. FRONTEND
 Define o padrão de nomenclatura de variáveis, parâmetros, métodos, handlers e funções dentro do projeto EIA1Fer.
 - Esta tabela define o padrão de nomenclatura adotado para o código JavaScript do projeto, com exemplos reais em português, visando padronização, legibilidade e facilidade de manutenção.
-| Tipo                    | Convenção de Nomenclatura | Exemplo real do projeto |
-|------------------------|---------------------------|-------------------------|
-| Função global          | camelCase                 | `abrirFerramenta(evt, nome)` |
-| Função anônima (IIFE)  | function wrapper          | `(function () { ... })();` |
-| Método de evento       | camelCase (verbo)         | `handleEnvio()` |
-| Callback               | camelCase                 | `aoSucesso(resposta)` |
-| Variável local         | camelCase                 | `var conteudoAba;` |
-| Parâmetro de função    | camelCase                 | `function abrirFerramenta(evt, nome)` |
-| Propriedade de objeto  | camelCase                 | `evt.alvoAtual` |
-| Constante              | UPPER_SNAKE_CASE          | `const MAX_TENTATIVAS = 5;` |
-| Função auxiliar        | camelCase                 | `formatarData()` |
-| Função privada (módulo)| _camelCase                | `_tratarFallback()` |
-| Função AJAX            | camelCase                 | `ajaxExcluirRegistro()` |
-| Handler DOM            | camelCase (verbo)         | `abrirFerramenta()` |
-| Arquivo JavaScript     | kebab-case                | `a1pro.js` |
+
+| Tipo                     | Convenção de Nomenclatura | Exemplo real do projeto |
+|--------------------------|---------------------------|-------------------------|
+| Função global            | camelCase                 | `abrirFerramenta(evt, nome)` |
+| Função anônima (IIFE)    | function wrapper          | `(function () { ... })();` |
+| Método de evento         | camelCase (verbo)         | `handleEnvio()` |
+| Callback                 | camelCase                 | `aoSucesso(resposta)` |
+| Variável local           | camelCase                 | `var conteudoAba;` |
+| Parâmetro de função      | camelCase                 | `function abrirFerramenta(evt, nome)` |
+| Propriedade de objeto    | camelCase                 | `evt.alvoAtual` |
+| Constante                | UPPER_SNAKE_CASE          | `const MAX_TENTATIVAS = 5;` |
+| Função auxiliar          | camelCase                 | `formatarData()` |
+| Função privada (módulo)  | `_camelCase`              | `_tratarFallback()` |
+| Função AJAX              | camelCase                 | `ajaxExcluirRegistro()` |
+| Handler DOM              | camelCase (verbo)         | `abrirFerramenta()` |
+| Arquivo JavaScript       | kebab-case                | `a1pro.js` |
 
 - Convenção de comentários
 
