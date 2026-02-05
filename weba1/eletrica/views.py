@@ -2419,51 +2419,97 @@ class TrataDocumento(View):
 
     def post(self, request):
 
-        if request.POST.get('Campo') == 'Compare':
-            file_xlsx_previous = upload(request.FILES.getlist('filesComparePreviousXLSX'))
-            file_xlsx_next = upload(request.FILES.getlist('filesCompareNextXLSX'))
-            name_rev_prev = request.POST.get('File_rev_0')
-            name_rev_next = request.POST.get('File_rev_next')
-            dict_rev = loads(request.POST.get('Dict_Rev'))
+        try:
+            os_str = request.COOKIES.get('OS', '')
+            area_str = request.COOKIES.get('Area', '')
+            user_info = request.session.get('user_info', {})
+            user_id = user_info.get('id_user')
 
-            # Verifica se file_xlsx_previous contém ".xlsx" no nome
-            if ".xlsx" not in file_xlsx_previous:
-                file_xlsx_previous += f'\\{name_rev_prev}'
+            raw_user_name = request.META.get('USERNAME', 'Desconhecido')
+            user_name = raw_user_name.replace('.', ' ')
 
-            # Verifica se file_xlsx_next contém ".xlsx" no nome
-            if ".xlsx" not in file_xlsx_next:
-                file_xlsx_next += f'\\{name_rev_next}'
+            new_task_id = str(uuid.uuid4())
 
-            # task = rev_tipicos.delay(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']))
-            task = rev_tipicos(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']), debug=True)
-            save_task_user_id(task)
-        else:
-            file_xlsx = upload(request.FILES.getlist('filesXLSX'))
-            name_file = request.POST.get('Name_file_xlsx')
-            dir_dwg = upload(request.FILES.getlist('filesDWG'))
-            checkbox = json.loads(request.POST.get('Dict_check'))
-            list_id = json.loads(request.POST.get('listID'))
-            list_file_dwg = []
-            path_win = pathlib.Path(dir_dwg)
+            if request.POST.get('Campo') == 'Compare':
 
-            # Verifica se file_xlsx contém ".xlsx" no nome
-            if ".xlsx" not in file_xlsx:
-                file_xlsx += f'\\{name_file}'
+                TbQueueTaskCelery.objects.create(task_id=new_task_id,
+                                                 task_name="Comparação de revisões.",
+                                                 user_id=user_id if user_id else 0,
+                                                 user_name=user_name,
+                                                 os_num=os_str,
+                                                 area_num=area_str,
+                                                 status='PENDING',
+                                                 worker_queue='files_using_dwg',
+                                                 type='HEAVY')
 
-            if '.dwg' not in dir_dwg:
-                for file in path_win.iterdir():
-                    if os.path.basename(file) in list_id:
-                        if file.is_file():
-                            list_file_dwg.append(str(file))
+                file_xlsx_previous = upload(request.FILES.getlist('filesComparePreviousXLSX'))
+                file_xlsx_next = upload(request.FILES.getlist('filesCompareNextXLSX'))
+                name_rev_prev = request.POST.get('File_rev_0')
+                name_rev_next = request.POST.get('File_rev_next')
+                dict_rev = loads(request.POST.get('Dict_Rev'))
+
+                # Verifica se file_xlsx_previous contém ".xlsx" no nome
+                if ".xlsx" not in file_xlsx_previous:
+                    file_xlsx_previous += f'\\{name_rev_prev}'
+
+                # Verifica se file_xlsx_next contém ".xlsx" no nome
+                if ".xlsx" not in file_xlsx_next:
+                    file_xlsx_next += f'\\{name_rev_next}'
+
+                # task = rev_tipicos.delay(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']))
+                # task = rev_tipicos(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']), debug=True)
+
+                task = rev_tipicos.apply_async(args=[file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next'])],
+                                               task_id=new_task_id,
+                                               countdown=1,
+                                               queue='files_using_dwg')
+                save_task_user_id(task)
+
             else:
-                list_file_dwg.append(dir_dwg)
-            # percorre arquivo para encontrar lista de materiais
-            task = percorre_dwg.delay(list_file_dwg, file_xlsx, checkbox['num_cliente'], checkbox['cod_fornecedor'],
-                                      debug=False)
-            # task = percorre_dwg(list_file_dwg, file_xlsx, False, False, debug=True)
-            save_task_user_id(task)
-        request.session['task_id'] = task.task_id
-        return JsonResponse({'task_id': task.task_id})
+
+                TbQueueTaskCelery.objects.create(task_id=new_task_id,
+                                                 task_name="Extração lista de materiais.",
+                                                 user_id=user_id if user_id else 0,
+                                                 user_name=user_name,
+                                                 os_num=os_str,
+                                                 area_num=area_str,
+                                                 status='PENDING',
+                                                 worker_queue='files_using_dwg',
+                                                 type='HEAVY')
+
+                file_xlsx = upload(request.FILES.getlist('filesXLSX'))
+                name_file = request.POST.get('Name_file_xlsx')
+                dir_dwg = upload(request.FILES.getlist('filesDWG'))
+                checkbox = json.loads(request.POST.get('Dict_check'))
+                list_id = json.loads(request.POST.get('listID'))
+                list_file_dwg = []
+                path_win = pathlib.Path(dir_dwg)
+
+                # Verifica se file_xlsx contém ".xlsx" no nome
+                if ".xlsx" not in file_xlsx:
+                    file_xlsx += f'\\{name_file}'
+
+                if '.dwg' not in dir_dwg:
+                    for file in path_win.iterdir():
+                        if os.path.basename(file) in list_id:
+                            if file.is_file():
+                                list_file_dwg.append(str(file))
+                else:
+                    list_file_dwg.append(dir_dwg)
+                # percorre arquivo para encontrar lista de materiais
+                # task = percorre_dwg.delay(list_file_dwg, file_xlsx, checkbox['num_cliente'], checkbox['cod_fornecedor'],debug=False)
+                # task = percorre_dwg(list_file_dwg, file_xlsx, False, False, debug=True)
+
+                task = percorre_dwg.apply_async(args=[list_file_dwg, file_xlsx, checkbox['num_cliente'], checkbox['cod_fornecedor']],
+                                                task_id=new_task_id,
+                                                countdown=1,
+                                                queue='files_using_dwg')
+                save_task_user_id(task)
+            request.session['task_id'] = task.task_id
+            return JsonResponse({'task_id': new_task_id, 'status': 'Task iniciada.'})
+        except Exception as e:
+            print(f"Erro ao iniciar task: {e}")
+            return JsonResponse({'error': str(e)}, status=500)
 
     def get(self, request, id_task):
         task_id = id_task
@@ -2984,8 +3030,8 @@ class DwgsInDoc(View):
         else:
             list_file_dwg.append(dir_dwg)
         list_order_files = sorted(list_file_dwg)
-        task = insert_datas_doc_in_dwgs.delay(list_order_files, id_doc, save_method)
-        # task = insert_datas_doc_in_dwgs(list_order_files, id_doc, save_method, debug=True)
+        # task = insert_datas_doc_in_dwgs.delay(list_order_files, id_doc, save_method)
+        task = insert_datas_doc_in_dwgs(list_order_files, id_doc, save_method, debug=True)
         save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
@@ -3091,13 +3137,43 @@ class GerenciarTipicos(View):
         return render(request, 'eletrica/GerenciarTipicos.html', context)
 
     def post(self, request):
-        key = request.POST.get('key')
-        file = upload(request.FILES.get(key))
-        bloco = return_block_file(key)
-        task = register_file_block_insert.delay(file, bloco)
-        # task = register_file_block_insert(file, bloco, debug=True)
-        save_task_user_id(task)
-        return JsonResponse({'task_id': task.id})
+
+        try:
+            key = request.POST.get('key')
+            file = upload(request.FILES.get(key))
+            bloco = return_block_file(key)
+            # task = register_file_block_insert.delay(file, bloco)
+            # task = register_file_block_insert(file, bloco, debug=True)
+
+            os_str = request.COOKIES.get('OS', '')
+            area_str = request.COOKIES.get('Area', '')
+            user_info = request.session.get('user_info', {})
+            user_id = user_info.get('id_user')
+
+            raw_user_name = request.META.get('USERNAME', 'Desconhecido')
+            user_name = raw_user_name.replace('.', ' ')
+
+            new_task_id = str(uuid.uuid4())
+
+            TbQueueTaskCelery.objects.create(task_id=new_task_id,
+                                             task_name="Register file block insert.",
+                                             user_id=user_id if user_id else 0,
+                                             user_name=user_name,
+                                             os_num=os_str,
+                                             area_num=area_str,
+                                             status='PENDING',
+                                             worker_queue='files_using_dwg',
+                                             type='HEAVY')
+
+            task = register_file_block_insert.apply_async(args=[file, bloco],
+                                                          task_id=new_task_id,
+                                                          countdown=1,
+                                                          queue='files_using_dwg')
+            save_task_user_id(task)
+            return JsonResponse({'task_id': new_task_id, 'status': 'Task iniciada.'})
+        except Exception as e:
+            print(f"Erro ao iniciar task: {e}")
+            return JsonResponse({'error': str(e)}, status=500)
 
 
 class GerenciarTipicosBandEletro(View):
@@ -3117,15 +3193,45 @@ class GerenciarTipicosBandEletro(View):
         return JsonResponse(context)
 
     def post(self, request):
-        file = upload(request.FILES.get('file'))
-        dict_to_send = dict(request.POST)
-        for key in dict_to_send:
-            dict_to_send[key] = dict_to_send[key][first_element_list]
-        # task = register_file_block_insert_band_elet(file, dict_to_send, debug=True)
-        task = register_file_block_insert_band_elet.delay(file, dict_to_send)
-        save_task_user_id(task)
-        return JsonResponse({'task_id': task.id})
 
+        try:
+            file = upload(request.FILES.get('file'))
+            dict_to_send = dict(request.POST)
+            for key in dict_to_send:
+                dict_to_send[key] = dict_to_send[key][first_element_list]
+            # task = register_file_block_insert_band_elet(file, dict_to_send, debug=True)
+            # task = register_file_block_insert_band_elet.delay(file, dict_to_send)
+
+            os_str = request.COOKIES.get('OS', '')
+            area_str = request.COOKIES.get('Area', '')
+            user_info = request.session.get('user_info', {})
+            user_id = user_info.get('id_user')
+
+            raw_user_name = request.META.get('USERNAME', 'Desconhecido')
+            user_name = raw_user_name.replace('.', ' ')
+
+            new_task_id = str(uuid.uuid4())
+
+            TbQueueTaskCelery.objects.create(task_id=new_task_id,
+                                             task_name="?",
+                                             user_id=user_id if user_id else 0,
+                                             user_name=user_name,
+                                             os_num=os_str,
+                                             area_num=area_str,
+                                             status='PENDING',
+                                             worker_queue='files_using_dwg',
+                                             type='HEAVY')
+
+            task = register_file_block_insert_band_elet.apply_async(args=[file, dict_to_send],
+                                                                    task_id=new_task_id,
+                                                                    countdown=1,
+                                                                    queue='files_using_dwg')
+
+            save_task_user_id(task)
+            return JsonResponse({'task_id': new_task_id, 'status': 'Task iniciada.'})
+        except Exception as e:
+            print(f"Erro ao iniciar task: {e}")
+            return JsonResponse({'error': str(e)}, status=500)
 
 class ShowDwgInScreen(View):
 
@@ -4269,30 +4375,60 @@ class GroupsInTemplateBandElet(View):
 class GerarTipicosTemplates(View):
 
     def post(self, request):
-        files_dwg = upload(request.FILES.getlist('FileTemplate'))
-        datas_front = loads(request.POST.get('datas_file'))
-        list_dwg = datas_front['lst_names_files']
-        medidas = datas_front['medidas']
-        id_chumb = datas_front['id_chumb']
-        quant_chumb = datas_front['quant_chumb']
-        fix_perfil = datas_front['fix_perfil']
-        datas_mats = datas_front['datas_mats']
-        vista_planta = datas_front['vista_planta']
-        list_dwgs_valid = dict()
-        files_dwg = path_or_file_to_list_of_files(files_dwg)
-        if files_dwg:
-            for file_dir in files_dwg:
-                for files in list_dwg:
-                    if files and (files in file_dir):
-                        files = str(files).split('.')[first_element_list]
-                        list_dwgs_valid[files] = file_dir
 
-        task = register_files_templates_gerenciar_tipicos.delay(list_dwgs_valid, medidas, id_chumb, quant_chumb,
-                                                                fix_perfil, datas_mats, vista_planta)
-        # task = register_files_templates_gerenciar_tipicos(list_dwgs_valid, medidas, id_chumb, quant_chumb,
-        #                                                        fix_perfil, datas_mats, vista_planta, debug=True)
-        save_task_user_id(task)
-        return JsonResponse({'task_id': task.id})
+        try:
+
+            os_str = request.COOKIES.get('OS', '')
+            area_str = request.COOKIES.get('Area', '')
+            user_info = request.session.get('user_info', {})
+            user_id = user_info.get('id_user')
+
+            raw_user_name = request.META.get('USERNAME', 'Desconhecido')
+            user_name = raw_user_name.replace('.', ' ')
+
+            new_task_id = str(uuid.uuid4())
+
+            files_dwg = upload(request.FILES.getlist('FileTemplate'))
+            datas_front = loads(request.POST.get('datas_file'))
+            list_dwg = datas_front['lst_names_files']
+            medidas = datas_front['medidas']
+            id_chumb = datas_front['id_chumb']
+            quant_chumb = datas_front['quant_chumb']
+            fix_perfil = datas_front['fix_perfil']
+            datas_mats = datas_front['datas_mats']
+            vista_planta = datas_front['vista_planta']
+            list_dwgs_valid = dict()
+            files_dwg = path_or_file_to_list_of_files(files_dwg)
+            if files_dwg:
+                for file_dir in files_dwg:
+                    for files in list_dwg:
+                        if files and (files in file_dir):
+                            files = str(files).split('.')[first_element_list]
+                            list_dwgs_valid[files] = file_dir
+
+            # task = register_files_templates_gerenciar_tipicos.delay(list_dwgs_valid, medidas, id_chumb, quant_chumb, fix_perfil, datas_mats, vista_planta)
+            # task = register_files_templates_gerenciar_tipicos(list_dwgs_valid, medidas, id_chumb, quant_chumb, fix_perfil, datas_mats, vista_planta, debug=True)
+
+            TbQueueTaskCelery.objects.create(task_id=new_task_id,
+                                             task_name="Gerar tipicos templetes.",
+                                             user_id=user_id if user_id else 0,
+                                             user_name=user_name,
+                                             os_num=os_str,
+                                             area_num=area_str,
+                                             status='PENDING',
+                                             worker_queue='files_using_dwg',
+                                             task='HEAVY')
+
+            task = register_files_templates_gerenciar_tipicos.apply_async(args=[list_dwgs_valid, medidas, id_chumb],
+                                                                          task_id=new_task_id,
+                                                                          countdown=1,
+                                                                          queue='files_using_dwg')
+
+            save_task_user_id(task)
+            return JsonResponse({'task_id': new_task_id, 'status': 'Task iniciada.'})
+        except Exception as e:
+            print(f"Erro ao iniciar task: {e}")
+            return JsonResponse({'error': str(e)}, status=500)
 
     def get(self, request, id_template):
         ObjTemplate = TbGtTemplates.objects.get(pk=id_template)
@@ -5436,57 +5572,6 @@ class MemorialCalculoPDF(View):
         return JsonResponse({'task_id': task.id})
 
 
-class GTFilesDwgsTalasChumbs(View):
-
-    def post(self, request):
-        datas_forms = loads(request.POST.get('datas_forms'))
-        dwgs = upload(request.FILES.getlist(datas_forms['key_form_data']))
-        list_names_files_front = datas_forms['names_files']
-        band_elet_info = {}
-        if 'data_band_elet' in request.POST:
-            band_elet_info = loads(request.POST.get('data_band_elet'))
-        list_names_files_use = []
-        if ospath.isfile(dwgs):
-            if ospath.basename(dwgs) in list_names_files_front:
-                list_names_files_use.append(str(dwgs))
-        else:
-            path_win = pathlib.Path(dwgs)
-            for file in path_win.iterdir():
-                if os.path.basename(file) in list_names_files_front:
-                    if file.is_file():
-                        list_names_files_use.append(str(file))
-        task = convert_dwgs_in_images_and_register.delay(datas_forms, list_names_files_use, band_elet_info)
-        # task = convert_dwgs_in_images_and_register(datas_forms, list_names_files_use, band_elet_info, debug=True)
-        return JsonResponse({'task_id': task.id})
-
-    def get(self, request, id_tala_chumbs):
-        ObjTalaChumbs = TbGtFilesTalasChumb.objects.get(pk=id_tala_chumbs)
-        group_talas = '0'
-        if ObjTalaChumbs.tb_gt_ftc_tipo == 'TALAS':
-            ObjGroupTalas = TbGtTalasGroup.objects.filter(tb_gt_ta_gr_id_gt_ftc=ObjTalaChumbs)
-            if ObjGroupTalas.exists():
-                ObjGroupTalas = ObjGroupTalas[first_element_queryset]
-                group_talas = ObjGroupTalas.tb_gt_ta_gr_id_gt_gp.pk
-        try:
-            file = open(ObjTalaChumbs.tb_gt_ftc_img_dwg, 'rb')
-            base_64_img = base64.b64encode(file.read()).decode()
-        except:
-            base_64_img = empty_img
-        medidas = {'x_footer': ObjTalaChumbs.tb_gt_ftc_rodape_x, 'y_footer': ObjTalaChumbs.tb_gt_ftc_rodape_y,
-                   'x_table': ObjTalaChumbs.tb_gt_ftc_tabela_x, 'y_table': ObjTalaChumbs.tb_gt_ftc_tabela_y,
-                   'x_logo': ObjTalaChumbs.tb_gt_ftc_logo_x, 'y_logo': ObjTalaChumbs.tb_gt_ftc_logo_y,
-                   'group_talas': group_talas}
-        return JsonResponse({'img': base_64_img, 'name_file': ospath.basename(ObjTalaChumbs.tb_gt_ftc_dir_dwg),
-                             'tipo': ObjTalaChumbs.tb_gt_ftc_tipo, 'medidas': medidas})
-
-    def delete(self, request, id_tala_chumbs):
-        ObjTalasChumbs = TbGtFilesTalasChumb.objects.get(pk=id_tala_chumbs)
-        tipo = ObjTalasChumbs.tb_gt_ftc_tipo
-        name_file = ospath.basename(ObjTalasChumbs.tb_gt_ftc_dir_dwg)
-        ObjTalasChumbs.delete()
-        return JsonResponse({'return': f'Arquivo {name_file} de {tipo} removido!!', 'tipo': tipo})
-
-
 class GtTemplatesForca(View):
     def get(self, request, id_tipico):
         QsetForca = TbGtFilesForca.objects.get(pk=id_tipico)
@@ -6039,40 +6124,6 @@ def get_os_area(request):
     os_numb = request.COOKIES['OS']
     area_numb = request.COOKIES['Area']
     return JsonResponse({'os': f'{os_numb}', 'area': f'{area_numb}'})
-
-
-# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-class GeraCadernoDiagInter(View):
-
-    def post(self, request):
-        try:
-            path_to_save = create_path()
-            id_painel_origem = request.POST.get('id_pk_painel')
-            tag_painel_origem = request.POST.get('tag_painel')
-            ordem_servico = request.COOKIES['OS']
-            area = request.COOKIES['Area']
-            list_checkbox = json.loads(request.POST.get('filter_checkbox'))
-            if tag_painel_origem != '---' and len(list_checkbox) != 0:
-                x = function_take_cabecalho(ordem_servico, tag_painel_origem, id_painel_origem)
-                dict_dados_geracao = function_generate_data_din(ordem_servico, area, tag_painel_origem, x)
-
-                dict_dados_geracao_filter = function_filter_destiny(dict_dados_geracao, list_checkbox)
-                if len(dict_dados_geracao) == len(dict_dados_geracao_filter):
-                    all_journal = True
-                else:
-                    all_journal = False
-                # task = funcao_dwg_diagram_inter(ordem_servico, dict_dados_geracao_filter, path_to_save, all_journal, debug=True)
-                task = funcao_dwg_diagram_inter.delay(ordem_servico, dict_dados_geracao_filter, path_to_save,
-                                                      all_journal)
-                save_task_user_id(task)
-                return JsonResponse({'task_id': task.id})
-            else:
-                return JsonResponse(
-                    {'STATUS': 'Escolha um painel de origem.', 'MESSAGE': 'Escolha um painel de origem!'})
-        except Exception as e:
-            print(e)
-
 
 class GeraDiagInter(View):
 
@@ -7051,3 +7102,235 @@ class ExportRotasE3d(View):
 # ----------------------------------------------------------------------------------------------------------------------
 
 
+
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+class GTFilesDwgsTalasChumbs(View):
+
+    def post(self, request):
+
+        try:
+
+            os_str = request.COOKIES.get('OS', '')
+            area_str = request.COOKIES.get('Area', '')
+            user_info = request.session.get('user_info', {})
+            user_id = user_info.get('id_user')
+
+            raw_user_name = request.META.get('USERNAME', 'Desconhecido')
+            user_name = raw_user_name.replace('.', ' ')
+
+            new_task_id = str(uuid.uuid4())
+
+            TbQueueTaskCelery.objects.create(
+                task_id=new_task_id,
+                task_name="Salvando talas/chumbadores.",
+                user_id=user_id if user_id else 0,
+                user_name=user_name,
+                os_num=os_str,
+                area_num=area_str,
+                status='PENDING',
+                worker_queue='files_using_dwg',
+                type='HEAVY'
+            )
+
+            datas_forms = loads(request.POST.get('datas_forms'))
+            dwgs = upload(request.FILES.getlist(datas_forms['key_form_data']))
+            list_names_files_front = datas_forms['names_files']
+            band_elet_info = {}
+            if 'data_band_elet' in request.POST:
+                band_elet_info = loads(request.POST.get('data_band_elet'))
+            list_names_files_use = []
+            if ospath.isfile(dwgs):
+                if ospath.basename(dwgs) in list_names_files_front:
+                    list_names_files_use.append(str(dwgs))
+            else:
+                path_win = pathlib.Path(dwgs)
+                for file in path_win.iterdir():
+                    if os.path.basename(file) in list_names_files_front:
+                        if file.is_file():
+                            list_names_files_use.append(str(file))
+
+            convert_dwgs_in_images_and_register.apply_async(args=[datas_forms, list_names_files_use, band_elet_info],
+                                                            task_id=new_task_id,
+                                                            countdown=1,
+                                                            queue='files_using_dwg')
+
+            return JsonResponse({'task_id': new_task_id, 'status': 'Task iniciada.'})
+        except Exception as e:
+            print(f"Erro ao iniciar task: {e}")
+            return JsonResponse({'error': str(e)}, status=500)
+
+
+
+    def get(self, request, id_tala_chumbs):
+        ObjTalaChumbs = TbGtFilesTalasChumb.objects.get(pk=id_tala_chumbs)
+        group_talas = '0'
+        if ObjTalaChumbs.tb_gt_ftc_tipo == 'TALAS':
+            ObjGroupTalas = TbGtTalasGroup.objects.filter(tb_gt_ta_gr_id_gt_ftc=ObjTalaChumbs)
+            if ObjGroupTalas.exists():
+                ObjGroupTalas = ObjGroupTalas[first_element_queryset]
+                group_talas = ObjGroupTalas.tb_gt_ta_gr_id_gt_gp.pk
+        try:
+            file = open(ObjTalaChumbs.tb_gt_ftc_img_dwg, 'rb')
+            base_64_img = base64.b64encode(file.read()).decode()
+        except:
+            base_64_img = empty_img
+        medidas = {'x_footer': ObjTalaChumbs.tb_gt_ftc_rodape_x, 'y_footer': ObjTalaChumbs.tb_gt_ftc_rodape_y,
+                   'x_table': ObjTalaChumbs.tb_gt_ftc_tabela_x, 'y_table': ObjTalaChumbs.tb_gt_ftc_tabela_y,
+                   'x_logo': ObjTalaChumbs.tb_gt_ftc_logo_x, 'y_logo': ObjTalaChumbs.tb_gt_ftc_logo_y,
+                   'group_talas': group_talas}
+        return JsonResponse({'img': base_64_img, 'name_file': ospath.basename(ObjTalaChumbs.tb_gt_ftc_dir_dwg),
+                             'tipo': ObjTalaChumbs.tb_gt_ftc_tipo, 'medidas': medidas})
+
+    def delete(self, request, id_tala_chumbs):
+        ObjTalasChumbs = TbGtFilesTalasChumb.objects.get(pk=id_tala_chumbs)
+        tipo = ObjTalasChumbs.tb_gt_ftc_tipo
+        name_file = ospath.basename(ObjTalasChumbs.tb_gt_ftc_dir_dwg)
+        ObjTalasChumbs.delete()
+        return JsonResponse({'return': f'Arquivo {name_file} de {tipo} removido!!', 'tipo': tipo})
+
+
+#class GTFilesDwgsTalasChumbs(View):
+#
+#    def post(self, request):
+#
+#        datas_forms = loads(request.POST.get('datas_forms'))
+#        dwgs = upload(request.FILES.getlist(datas_forms['key_form_data']))
+#        list_names_files_front = datas_forms['names_files']
+#        band_elet_info = {}
+#        if 'data_band_elet' in request.POST:
+#            band_elet_info = loads(request.POST.get('data_band_elet'))
+#        list_names_files_use = []
+#        if ospath.isfile(dwgs):
+#            if ospath.basename(dwgs) in list_names_files_front:
+#                list_names_files_use.append(str(dwgs))
+#        else:
+#            path_win = pathlib.Path(dwgs)
+#            for file in path_win.iterdir():
+#                if os.path.basename(file) in list_names_files_front:
+#                    if file.is_file():
+#                        list_names_files_use.append(str(file))
+#        task = convert_dwgs_in_images_and_register.delay(datas_forms, list_names_files_use, band_elet_info)
+#        # task = convert_dwgs_in_images_and_register(datas_forms, list_names_files_use, band_elet_info, debug=True)
+#        return JsonResponse({'task_id': task.id})
+#
+#    def get(self, request, id_tala_chumbs):
+#        ObjTalaChumbs = TbGtFilesTalasChumb.objects.get(pk=id_tala_chumbs)
+#        group_talas = '0'
+#        if ObjTalaChumbs.tb_gt_ftc_tipo == 'TALAS':
+#            ObjGroupTalas = TbGtTalasGroup.objects.filter(tb_gt_ta_gr_id_gt_ftc=ObjTalaChumbs)
+#            if ObjGroupTalas.exists():
+#                ObjGroupTalas = ObjGroupTalas[first_element_queryset]
+#                group_talas = ObjGroupTalas.tb_gt_ta_gr_id_gt_gp.pk
+#        try:
+#            file = open(ObjTalaChumbs.tb_gt_ftc_img_dwg, 'rb')
+#            base_64_img = base64.b64encode(file.read()).decode()
+#        except:
+#            base_64_img = empty_img
+#        medidas = {'x_footer': ObjTalaChumbs.tb_gt_ftc_rodape_x, 'y_footer': ObjTalaChumbs.tb_gt_ftc_rodape_y,
+#                   'x_table': ObjTalaChumbs.tb_gt_ftc_tabela_x, 'y_table': ObjTalaChumbs.tb_gt_ftc_tabela_y,
+#                   'x_logo': ObjTalaChumbs.tb_gt_ftc_logo_x, 'y_logo': ObjTalaChumbs.tb_gt_ftc_logo_y,
+#                   'group_talas': group_talas}
+#        return JsonResponse({'img': base_64_img, 'name_file': ospath.basename(ObjTalaChumbs.tb_gt_ftc_dir_dwg),
+#                             'tipo': ObjTalaChumbs.tb_gt_ftc_tipo, 'medidas': medidas})
+#
+#    def delete(self, request, id_tala_chumbs):
+#        ObjTalasChumbs = TbGtFilesTalasChumb.objects.get(pk=id_tala_chumbs)
+#        tipo = ObjTalasChumbs.tb_gt_ftc_tipo
+#        name_file = ospath.basename(ObjTalasChumbs.tb_gt_ftc_dir_dwg)
+#        ObjTalasChumbs.delete()
+#        return JsonResponse({'return': f'Arquivo {name_file} de {tipo} removido!!', 'tipo': tipo})
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+
+class GeraCadernoDiagInter(View):
+
+    def post(self, request):
+
+        # AJUSTAR!
+
+        try:
+
+            os_str = request.COOKIES.get('OS', '')
+            area_str = request.COOKIES.get('Area', '')
+            user_info = request.session.get('user_info', {})
+            user_id = user_info.get('id_user')
+
+            raw_user_name = request.META.get('USERNAME', 'Desconhecido')
+            user_name = raw_user_name.replace('.', ' ')
+
+            new_task_id = str(uuid.uuid4())
+
+            TbQueueTaskCelery.objects.create(task_id=new_task_id,
+                                             task_name="Geração diagrama de interligação.",
+                                             user_id=user_id if user_id else 0,
+                                             user_name=user_name,
+                                             os_num=os_str,
+                                             area_num=area_str,
+                                             status='PENDING',
+                                             worker_queue='files_using_dwg',
+                                             type='HEAVY')
+
+            path_to_save = create_path()
+            id_painel_origem = request.POST.get('id_pk_painel')
+            tag_painel_origem = request.POST.get('tag_painel')
+            ordem_servico = request.COOKIES['OS']
+            area = request.COOKIES['Area']
+            list_checkbox = json.loads(request.POST.get('filter_checkbox'))
+            if tag_painel_origem != '---' and len(list_checkbox) != 0:
+
+                dict_dados_geracao = function_generate_data_din(ordem_servico, area, tag_painel_origem, function_take_cabecalho(ordem_servico, tag_painel_origem, id_painel_origem))
+                dict_dados_geracao_filter = function_filter_destiny(dict_dados_geracao, list_checkbox)
+
+                if len(dict_dados_geracao) == len(dict_dados_geracao_filter):
+                    all_journal = True
+                else:
+                    all_journal = False
+
+                # task = funcao_dwg_diagram_inter(ordem_servico, dict_dados_geracao_filter, path_to_save, all_journal, debug=True)
+                task = funcao_dwg_diagram_inter.apply_async(args=[ordem_servico, dict_dados_geracao_filter, path_to_save, all_journal],
+                                                            task_id=new_task_id,
+                                                            countdown=1,
+                                                            queue='files_using_dwg')
+
+                save_task_user_id(task)
+                return JsonResponse({'task_id': new_task_id, 'status': 'Task iniciada.'})
+            else:
+                return JsonResponse(
+                    {'STATUS': 'Escolha um painel de origem.', 'MESSAGE': 'Escolha um painel de origem!'})
+        except Exception as e:
+            print(f"Erro ao iniciar task: {e}")
+            return JsonResponse({'error': str(e)}, status=500)
+
+
+
+
+#class GeraCadernoDiagInter(View):
+#
+#    def post(self, request):
+#        try:
+#            path_to_save = create_path()
+#            id_painel_origem = request.POST.get('id_pk_painel')
+#            tag_painel_origem = request.POST.get('tag_painel')
+#            ordem_servico = request.COOKIES['OS']
+#            area = request.COOKIES['Area']
+#            list_checkbox = json.loads(request.POST.get('filter_checkbox'))
+#            if tag_painel_origem != '---' and len(list_checkbox) != 0:
+#                x = function_take_cabecalho(ordem_servico, tag_painel_origem, id_painel_origem)
+#                dict_dados_geracao = function_generate_data_din(ordem_servico, area, tag_painel_origem, x)
+#
+#                dict_dados_geracao_filter = function_filter_destiny(dict_dados_geracao, list_checkbox)
+#                if len(dict_dados_geracao) == len(dict_dados_geracao_filter):
+#                    all_journal = True
+#                else:
+#                    all_journal = False
+#                # task = funcao_dwg_diagram_inter(ordem_servico, dict_dados_geracao_filter, path_to_save, all_journal, debug=True)
+#                task = funcao_dwg_diagram_inter.delay(ordem_servico, dict_dados_geracao_filter, path_to_save,
+#                                                      all_journal)
+#                save_task_user_id(task)
+#                return JsonResponse({'task_id': task.id})
+#            else:
+#                return JsonResponse(
+#                    {'STATUS': 'Escolha um painel de origem.', 'MESSAGE': 'Escolha um painel de origem!'})
+#        except Exception as e:
+#            print(e)

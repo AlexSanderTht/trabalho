@@ -388,12 +388,12 @@ queue_files_dwg = {'queue': 'files_using_dwg'}
 CELERY_TASK_ROUTES = {
     'eletrica.convert_dwgs_in_images_and_register': queue_files_dwg,
     'eletrica.funcao_dwg_diagram_inter': queue_files_dwg,
-    'eletrica.insert_datas_doc_in_dwgs': queue_files_dwg,
+    'eletrica.insert_datas_doc_in_dwgs': queue_files_dwg, # verificar se está em uso!
     'eletrica.tipicos.percorre_dwg': queue_files_dwg,
     'eletrica.register_file_block_insert': queue_files_dwg,
     'eletrica.register_file_block_insert_band_elet': queue_files_dwg,
     'eletrica.register_file_template_gt': queue_files_dwg,
-    'eletrica.gera_caderno_tipicos': queue_files_dwg,
+    'eletrica.gera_caderno_tipicos': queue_files_dwg, # Não esta sendo usado.
     'eletrica.rev_tipicos': queue_files_dwg,
 }
 
