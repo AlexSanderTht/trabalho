@@ -115,7 +115,7 @@ capturar as mudanças e atualizar seu histórico ante dela ser mergeada na maste
 
 #  Boas práticas de desenvolvimento para o projeto
 
-
+1. BACKEND 
 Define o padrão de nomenclatura de variáveis, funções e módulos dentro do projeto EIA1Fer.
 - Funções criadas dentro do módulo para o próprio módulo (quando não são importadas) deve começar com a palavra "_f";
 - Funções que são importadas na view devem começar com a palavra "view";
@@ -124,7 +124,71 @@ Define o padrão de nomenclatura de variáveis, funções e módulos dentro do p
 - Função que são usadas em vários módulos devem ser desenvolvidas no módulo utils_general.py;
 - As atividades de gravar no banco e processar dados devem estar em diferentes definições;
 - 
-...
+
+2. FRONTEND
+Define o padrão de nomenclatura de variáveis, parâmetros, métodos, handlers e funções dentro do projeto EIA1Fer.
+- Esta tabela define o padrão de nomenclatura adotado para o código JavaScript do projeto, com exemplos reais em português, visando padronização, legibilidade e facilidade de manutenção.
+| Tipo                    | Convenção de Nomenclatura | Exemplo real do projeto |
+|------------------------|---------------------------|-------------------------|
+| Função global          | camelCase                 | `abrirFerramenta(evt, nome)` |
+| Função anônima (IIFE)  | function wrapper          | `(function () { ... })();` |
+| Método de evento       | camelCase (verbo)         | `handleEnvio()` |
+| Callback               | camelCase                 | `aoSucesso(resposta)` |
+| Variável local         | camelCase                 | `var conteudoAba;` |
+| Parâmetro de função    | camelCase                 | `function abrirFerramenta(evt, nome)` |
+| Propriedade de objeto  | camelCase                 | `evt.alvoAtual` |
+| Constante              | UPPER_SNAKE_CASE          | `const MAX_TENTATIVAS = 5;` |
+| Função auxiliar        | camelCase                 | `formatarData()` |
+| Função privada (módulo)| _camelCase                | `_tratarFallback()` |
+| Função AJAX            | camelCase                 | `ajaxExcluirRegistro()` |
+| Handler DOM            | camelCase (verbo)         | `abrirFerramenta()` |
+| Arquivo JavaScript     | kebab-case                | `a1pro.js` |
+
+- Convenção de comentários
+
+1. Comentário de linha (//)  
+    - Uso: explicar decisões, regras de negócio, fluxos alternativos ou comportamentos não óbvios.  
+    - Exemplo:
+    ```js
+    // Explica por que escolhemos essa abordagem
+    ```
+
+2. Comentário de bloco (/* */)  
+    - Uso: documentar funções, especialmente as que executam ações críticas.  
+    - Exemplo:
+    ```js
+    /*
+     * Valida e persiste os dados do usuário.
+     * Observação: chamada bloqueante.
+     */
+    ```
+
+3. Comentário com parâmetros (@param)  
+    - Uso: deixar claro o papel de cada argumento da função.  
+    - Exemplo:
+    ```js
+    /**
+     * Processa pedido.
+     * @param {number} idPedido - Identificador do pedido simples
+     * @param {string} usuario - Usuário que iniciou a ação
+     */
+    ```
+
+4. Comentário de retorno (@returns)  
+    - Uso: quando o retorno não é óbvio.  
+    - Exemplo:
+    ```js
+    /**
+     * @returns {boolean} - true se a operação for concluída, false caso contrário
+     */
+    ```
+
+5. Comentário de fluxo especial / fallback  
+    - Uso: obrigatório quando existe caminho alternativo no código; explicar condição e impacto.  
+    - Exemplo:
+    ```js
+    // Fallback: se o serviço externo falhar, usar cache local
+    ```
 
 ---
 
