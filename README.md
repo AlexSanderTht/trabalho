@@ -115,7 +115,7 @@ capturar as mudanças e atualizar seu histórico ante dela ser mergeada na maste
 
 #  Boas práticas de desenvolvimento para o projeto
 
-1. BACKEND 
+## 1. BACKEND 
 Define o padrão de nomenclatura de variáveis, funções e módulos dentro do projeto EIA1Fer.
 - Funções criadas dentro do módulo para o próprio módulo (quando não são importadas) deve começar com a palavra "_f";
 - Funções que são importadas na view devem começar com a palavra "view";
@@ -125,7 +125,7 @@ Define o padrão de nomenclatura de variáveis, funções e módulos dentro do p
 - As atividades de gravar no banco e processar dados devem estar em diferentes definições;
 - 
 
-2. FRONTEND
+## 2. FRONTEND
 Define o padrão de nomenclatura de variáveis, parâmetros, métodos, handlers e funções dentro do projeto EIA1Fer.
 - Esta tabela define o padrão de nomenclatura adotado para o código JavaScript do projeto, com exemplos reais em português, visando padronização, legibilidade e facilidade de manutenção.
 
