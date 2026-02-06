@@ -1,3 +1,10 @@
+/*
+ * Lista opções obtidas do back-end e preenche o elemento de seleção correspondente. 
+ * Aceita ids de elementos como: 'os-type', 'area-type', 'sub-area-type', 'motor-status-type', 'tipo-partida-type', 'pro-area', 'pro-os'.
+ *
+ * @param {string} element_id - id do elemento que solicita as opções.
+ * @returns {void}
+ */
 function list_options(element_id) {
     //Lista as opções de seleção do banco.
     console.log(element_id);
@@ -5,6 +12,7 @@ function list_options(element_id) {
     var table = '';
     var columns = '';
     var key = '';
+    // Define parâmetros da consulta conforme o elemento que solicitou as opções
     if (element_id == 'os-type' || element_id == 'pro-os'){
         search = JSON.stringify({});
         table = 'TbOsProjeto';
@@ -51,22 +59,31 @@ function list_options(element_id) {
         }
     }).done(function( data ) {
         console.log(data);
-        var options='';
-        for (i in data)
-        {
-            options += `<option value=${data[i][1]}>${data[i][1]}</option>`;
+        var options = '';
+        // Monta as <option> para o elemento select/datalist.
+        for (var i = 0; i < data.length; i++) {
+            // usa o segundo campo retornado como value e label.
+            options += `<option value="${data[i][1]}">${data[i][1]}</option>`;
         }
         document.getElementById(list_id).innerHTML = options;
     });
 }
 
+/*
+ * Busca os dados do item selecionado no back-end e preenche os campos do formulário.
+ * Suporta seleções de OS, área, sub-área, status de motor e tipo de partida.
+ * @param {string} element_id - id do elemento que disparou a seleção.
+ * @param {string|number} option_value - valor selecionado (normalmente id).
+ * @returns {void}
+ */
 function selected_option(element_id, option_value) {
     console.log(element_id);
-    //Apresenta os dados cadastrados conforme seleção.
+    // Apresenta os dados cadastrados conforme seleção.
     var search = '';
     var table = '';
     var columns = '';
     var key = '';
+    // Prepara parametros de busca (search/table/columns) de acordo com o tipo de elemento
     if (element_id == 'os-type' || element_id == 'pro-os'){
         key = 'os';
         search = JSON.stringify({'tb_os_projeto.tb_os_p_id':option_value});
@@ -110,6 +127,7 @@ function selected_option(element_id, option_value) {
         }
     }).done(function( data ) {
         console.log(data)
+        // Preenche os campos da interface com os dados retornados pelo servidor total
         if (element_id == 'os-type'){
             document.getElementById('os-num').value = data[0][2];
             document.getElementById('os-project-num').value = data[0][3];
@@ -150,12 +168,22 @@ function selected_option(element_id, option_value) {
     });
 }
 
+/**
+ * Desmarca todos os radio buttons passado no NodeList/array `element`.
+ * @param {NodeList|Array} element - coleção de elementos input[type=radio].
+ * @returns {void}
+ */
 function clear_radio(element) {
     for (var i=0; i < element.length; i++){
         element[i].checked = false;
     }
 }
 
+/*
+ * Retorna o valor do radio selecionado na coleção ou null se nenhum marcado.
+ * @param {NodeList|Array} element - coleção de elementos input[type=radio].
+ * @returns {string|null}
+ */
 function get_radio_value(element) {
     for (var i=0; i < element.length; i++){
         if (element[i].checked){
@@ -165,19 +193,32 @@ function get_radio_value(element) {
     return null;
 }
 
+/*
+ * Marca o radio cujo valor corresponde a `value` na coleção `element`.
+ * @param {NodeList|Array} element - coleção de elementos input[type=radio].
+ * @param {string} value - valor a ser marcado.
+ * @returns {void}
+ */
 function set_radio_value(element, value) {
-    for (var i=0; i < element.length; i++){
-        if (element[i].value == value){
+    for (var i = 0; i < element.length; i++) {
+        if (element[i].value == value) {
             element[i].checked = true;
-        };
+        }
     }
 }
 
 
+/**
+ * Limpa (reseta) os campos do formulário dependendo do `owner_id` informado.
+ * Exemplos de `owner_id`: 'left-os', 'left-area', 'left-sub-area', 'left-motor-status', 'left-tipo-partida'.
+ * @param {string} owner_id - identificador da seção a ser limpa.
+ * @returns {void}
+ */
 function clear_inputs(owner_id) {
     console.log(owner_id);
-    //Limpa as informações da tela.
+    // Limpa as informações da tela.
     if (owner_id == 'left-os'){
+        // Limpa campos relacionados à OS (formulário da esquerda)
         document.getElementById('os-num').value = '';
         document.getElementById('os-client').value = '';
         document.getElementById('os-project-num').value = '';
@@ -190,22 +231,26 @@ function clear_inputs(owner_id) {
         document.getElementById('os-type').value = '';
     }
     else if (owner_id == 'left-area'){
+        // Limpa campos relacionados à Área
         document.getElementById('area-cod').value = '';
         document.getElementById('area-desc').value = '';
         document.getElementById('area-type').value = '';
     }
     else if (owner_id == 'left-sub-area'){
+        // Limpa campos relacionados à Sub-Área
         document.getElementById('sub-area-cod').value = '';
         document.getElementById('sub-area-desc').value = '';
         document.getElementById('sub-area-type').value = '';
     }
     else if(owner_id == 'left-motor-status')
     {
+        // Limpa campos do status do motor
         document.getElementById('motor-status-desc').value = '';
         document.getElementById('motor-status-cod').value = '';
         document.getElementById('motor-status-type').value = '';
     }
     else if(owner_id == 'left-tipo-partida'){
+        // Limpa campos do tipo de partida e radios associados
         document.getElementById('tipo-partida-type').value = '';
         document.getElementById('tipo-partida-cod').value = '';
         document.getElementById('tipo-partida-desc').value = '';
@@ -214,6 +259,11 @@ function clear_inputs(owner_id) {
 }
 
 
+/*
+ * Prepara e submete um formulário oculto para exportação (download) de dados do back-end.
+ * @param {string} owner_id - identifica qual conjunto de dados exportar (ex: 'data-os').
+ * @returns {void}
+ */
 function export_file(owner_id){
     console.log(owner_id);
     //Faz download do arquivo com os dados do banco.
@@ -253,16 +303,24 @@ function export_file(owner_id){
     formData.append('search', search);
     myForm.submit();*/
     form_id = form_id+"-export";
+    // Monta campos hidden no form de exportação e submete para iniciar o download
     var str_html = `<input type="hidden" name="table" value=${table}>\n
-                    <input type="hidden" name="search" value=${search}>`
+                    <input type="hidden" name="search" value=${search}>`;
     document.getElementById(form_id).innerHTML = str_html;
     document.getElementById(form_id).submit();
 }
 
 
+/*
+ * Envia um arquivo selecionado para importação via AJAX.
+ * @param {string} token - CSRF token necessário para a requisição POST.
+ * @param {string} owner_id - identifica qual conjunto será importado (ex: 'data-os').
+ * @param {Event} e - evento do input file (com o arquivo em e.target.files[0]).
+ * @returns {void}
+ */
 function import_file(token, owner_id, e){
     console.log(owner_id);
-    //Faz download do arquivo com os dados do banco.
+    //Faz upload do arquivo com os dados para o back-end.
     var table = '';
     var search = '';
     var alert_id = '';
@@ -302,6 +360,7 @@ function import_file(token, owner_id, e){
     formData.append('csrfmiddlewaretoken', token);
     formData.append('search', search);
     formData.append('table', table);
+    // Anexa o arquivo selecionado pelo input file
     formData.append('file' , e.target.files[0]);
     $.ajax({
         type: "POST",
@@ -318,6 +377,12 @@ function import_file(token, owner_id, e){
 }
 
 
+/*
+ * Exibe uma mensagem Bootstrap alert dentro do elemento `alert_id` e fecha automaticamente a parada.
+ * @param {string} message - texto da mensagem de alerta.
+ * @param {string} alert_id - id do contêiner onde o alerta será inserido.
+ * @returns {void}
+ */
 function display_alert(message, alert_id){
     var str_html = '<div class="alert alert-warning alert-dismissible fade show" role="alert" >\n' +
                        '    <strong>Atenção!</strong>'+message+'\n' +
@@ -332,6 +397,12 @@ function display_alert(message, alert_id){
 }
 
 
+/*
+ * Envia os dados do formulário para a atualização no back-end via AJAX.
+ * @param {string} token - CSRF token para a requisição.
+ * @param {string} owner_id - identifica qual conjunto de dados está sendo enviado.
+ * @returns {void}
+ */
 function import_data(token, owner_id){
     //Insere os dados no banco.
     console.log(owner_id)
@@ -341,6 +412,7 @@ function import_data(token, owner_id){
     var alert_desc = '';
     var key = '';
     if (owner_id == 'left-os') {
+        // Coleta valores do formulário de OS para enviar ao back-end
         data = JSON.stringify({
             'tb_os_p_num': document.getElementById('os-num').value,
             'tb_os_p_num_proj': document.getElementById('os-project-num').value,
@@ -357,6 +429,7 @@ function import_data(token, owner_id){
         key = 'os';
     }
     else if (owner_id == 'left-area'){
+        // Coleta valores do formulário de Área
         data = JSON.stringify({
         'tb_area_nome': document.getElementById('area-cod').value,
         'tb_area_desc': document.getElementById('area-desc').value,
@@ -368,6 +441,7 @@ function import_data(token, owner_id){
         key = 'area';
     }
     else if (owner_id == 'left-sub-area'){
+        // Coleta valores do formulário de Sub-Área
         data = JSON.stringify({
         'tb_sub_area_nome': document.getElementById('sub-area-cod').value,
         'tb_sub_area_desc': document.getElementById('sub-area-desc').value,
@@ -379,6 +453,7 @@ function import_data(token, owner_id){
         key = 'sub_area';
     }
     else if (owner_id == 'left-motor-status'){
+        // Coleta valores do formulário de Status do Motor
         data = JSON.stringify({
         'tb_stt_desc': document.getElementById('motor-status-desc').value,
         'tb_stt_nome': document.getElementById('motor-status-cod').value,
@@ -393,6 +468,7 @@ function import_data(token, owner_id){
         if (tipo == null){
             tipo = 'Não usado';
         }
+        // Coleta valores do formulário de Tipo de Partida (inclui opção do radio)
         data = JSON.stringify({
         'tb_tp_nome': document.getElementById('tipo-partida-cod').value,
         'tb_tp_desc': document.getElementById('tipo-partida-desc').value,
@@ -421,11 +497,17 @@ function import_data(token, owner_id){
 }
 
 
+/*
+ * Pede a exclusão de um registro selecionado via AJAX.
+ * @param {string} token - CSRF token para a requisição.
+ * @param {string} owner_id - identifica qual tipo de dado excluir (ex: 'right-os').
+ * @returns {void}
+ */
 function exclude_selected_data(token, owner_id){
     console.log(owner_id);
     //Exclui do banco o dado selecionado.
     var table = '';
-    var key = ''
+    var key = '';
     var alert_id = '';
     var alert_desc = '';
     if (owner_id == 'right-os') {
