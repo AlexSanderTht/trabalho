@@ -11,12 +11,16 @@ from .bornes_config import render_bornes_config_info_dropdown, view_search_info_
 from .models import TbQueueTaskCelery
 import uuid
 
+
 # Funcionalidades celery.
 from weba1.celery_utils import * # Para handlers serem vistos pelo worker.
+from django.views.decorators.http import require_POST
+
 
 # Funcionalidade API
 import json
 from tempfile import template
+
 
 
 import eletrica.add_a1_pro2
@@ -6898,6 +6902,7 @@ class TaskMonitorAPI(View):
 
 
 
+
 # ----------------------------------------------------------------------------------------------------------------------
 # Funcionalidade ambiente/tela EXTRAÇÃO LISTA DE MATERIAIS.
 class ListMaterials(View):
@@ -7334,3 +7339,35 @@ class GeraCadernoDiagInter(View):
 #                    {'STATUS': 'Escolha um painel de origem.', 'MESSAGE': 'Escolha um painel de origem!'})
 #        except Exception as e:
 #            print(e)
+
+# ----------------------------------------------------------------------------------------------------------------------
+@require_POST
+def django_calls_csharp(request):
+    import requests
+    payload = json.loads(request.body)
+
+    # parâmetros que chegam do cliente para o Django
+    name = payload.get("name", "mundo")
+    action = payload.get("action", "hello")
+
+    try:
+        r = requests.post(
+            "http://127.0.0.1:5148/cad/hello",
+            json={"name": name, "action": action},
+            timeout=5,  # importante: sem timeout pode “pendurar”
+        )
+        r.raise_for_status()
+        data = r.json()
+
+        return JsonResponse({
+            "ok": True,
+            "from": "django",
+            "csharp_response": data
+        }, status=200)
+
+    except requests.RequestException as e:
+        return JsonResponse({
+            "ok": False,
+            "from": "django",
+            "error": str(e)
+        }, status=502)

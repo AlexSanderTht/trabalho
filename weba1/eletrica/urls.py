@@ -343,11 +343,8 @@ urlpatterns = [
     path('a1pro/RenderBornesConfigOsNew/BornesConfigOs/', BornesConfigOs.as_view(), name='BornesConfigOs'),
 
 
-
     path('a1pro/configDevs/', ConfigDevs.as_view(), name="ConfigDevs"),
-
-
-
+    path("api/test-csharp", django_calls_csharp)
 
 ]
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_URL)
