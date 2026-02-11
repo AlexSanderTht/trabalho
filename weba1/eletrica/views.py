@@ -6897,6 +6897,100 @@ class TaskMonitorAPI(View):
 
 
 
+class TaskLoader(View):
+    
+    def get(self, request):
+        try:
+            tasks = TbQueueTaskCelery.objects.all().order_by('-created_at')[:50]
+
+            data = []
+            for task in tasks:
+                # totalmente inspirada na do mateus ali em cima
+                duration = "-"
+                if task.finished_at and task.started_at:
+                    duration = str(task.finished_at - task.started_at).split('.')[0]
+                elif task.started_at:
+                    from django.utils import timezone
+                    duration = str(timezone.now() - task.started_at).split('.')[0]
+
+                # Lógica do Link de Download,baseado no resultado real da task 
+                download_url = None
+                if task.status == 'SUCCESS' and task.result:
+                    # Gera URL para download usando o task_id de sempre para todos os arquivos já gerados
+                    download_url = f"/app/eletrica/a1pro/download-task/{task.task_id}/"
+
+                data.append({
+                    'task_id': task.task_id,
+                    'name': task.task_name or '-',
+                    'user': task.user_name or '-',
+                    'status': task.get_status_display(),
+                    'status_raw': task.status,
+                    'download_url': download_url,
+                    'type1' : task.type1,
+                    
+                })
+
+            return JsonResponse({'tasks': data})
+        except Exception as e:
+            import traceback
+            print(f"[TaskLoader] ERRO: {str(e)}")
+            print(traceback.format_exc())
+            return JsonResponse({'error': str(e), 'tasks': []}, status=500)
+
+
+class DownloadTaskFile(View):
+    """View para servir arquivos gerados pelas tasks para download"""
+    
+    def get(self, request, task_id):
+        try:
+            # Busca a task no banco
+            task = TbQueueTaskCelery.objects.get(task_id=task_id)
+            
+            # Verifica se a task foi concluída com sucesso se sim ela continua                  
+            if task.status != 'SUCCESS':
+                return JsonResponse({'error': 'Task não concluída ou falhou'}, status=400)
+            
+            # Pega o caminho do arquivo do result base
+            if not task.result:
+                return JsonResponse({'error': 'Nenhum arquivo disponível'}, status=404)
+            
+            # Remove aspas extras que podem vir do JSON base
+            file_path = task.result.replace('"', '').strip()
+            
+            # Caminho 
+            file_path = os.path.normpath(file_path)
+            
+            # Verifica se o arquivo existe
+            if not os.path.exists(file_path):
+                return JsonResponse({'error': 'Arquivo não encontrado no servidor'}, status=404)
+            
+            # Abre e serve o arquivo
+            file_handle = open(file_path, 'rb')
+            filename = os.path.basename(file_path)
+            
+            # Determina o type base
+            content_type = 'application/octet-stream'
+            if filename.endswith('.zip'):
+                content_type = 'application/zip'
+            elif filename.endswith('.dwg'):
+                content_type = 'application/acad'
+            elif filename.endswith('.xlsx'):
+                content_type = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+            elif filename.endswith('.pdf'):
+                content_type = 'application/pdf'
+            
+            response = FileResponse(file_handle, content_type=content_type)
+            response['Content-Disposition'] = f'attachment; filename="{filename}"'
+            return response
+            # tirar depois 
+        except TbQueueTaskCelery.DoesNotExist:
+            return JsonResponse({'error': 'Task não encontrada'}, status=404)
+        except Exception as e:
+            print(f"[DownloadTaskFile] Erro: {str(e)}")
+            import traceback
+            print(traceback.format_exc())
+            return JsonResponse({'error': f'Erro ao baixar arquivo: {str(e)}'}, status=500)
+
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Funcionalidade ambiente/tela EXTRAÇÃO LISTA DE MATERIAIS.

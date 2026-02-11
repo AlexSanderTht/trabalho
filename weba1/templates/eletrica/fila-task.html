@@ -1,26 +1,43 @@
 <div class="kv" style="width:100%; display:flex; flex-direction:row; align-items:flex-start; justify-content:space-between; gap:16px; padding:12px;">
-   <div class="historico-left" style="flex:1; padding:8px; align-self:flex-start;">
+   <div class="historico-left" style="flex:1; padding:8px; align-self:flex-start; margin-top:-20px;">
       <!-- Conteúdo à esquerda: botões de seleção lado a lado -->
-      <div class="minhas-tasks-container">
+      <div class="minhas-tasks-container" style="max-height:230px; overflow-y:auto;">
          <table id="minhas-tasks-table" class="display nowrap table table-sm" style="width:100%">
             <thead>
                <tr>
-                  <th style="text-align:center; vertical-align:middle;">Status</th>
-                  <th style="text-align:center; vertical-align:middle;">Nome Task</th>
-                  <th style="text-align:center; vertical-align:middle;">Nome Usuário</th>
+                   <th style="text-align: center; vertical-align: middle;">
+                
+                <button 
+                    type="button"
+                    class="btn btn-secondary btn-sm rounded-circle"
+                    data-bs-toggle="tooltip"
+                    title="Heavy: tarefas que envolvem processamento de arquivos AutoCAD e Excel, executadas de forma serializada (uma por vez).
+Light: tarefas padrão do sistema, com baixo consumo de recursos, podendo ser executadas em paralelo."
+                    style="
+                        position: absolute;
+                        top: 4px;
+                        left: 4px;
+                        z-index: 10;
+                        width: 24px;
+                        height: 24px;
+                        padding: 0;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                    "
+                >
+                    <i class="fa-solid fa-crown" style="font-size: 12px;"></i>
+                </button>
+
+                Status
+
+            </th>
+                  <th style="text-align:center; vertical-align:middle;">Tarefa</th>
+                  <th style="text-align:center; vertical-align:middle;">Usuário</th>
+                  <th style="text-align:center; vertical-align:middle;">Concluído</th>
                </tr>
             </thead>
             <tbody>
-               <tr>
-                  <td>AAAAAA]</td>
-                  <td>AAAAAA]</td>
-                  <td>AAAAAA]</td>
-               </tr>
-               <tr>
-                  <td>AAAAAA]</td>
-                  <td>AAAAAA]</td>
-                  <td>AAAAAA]</td>
-               </tr>
                <!-- linhas adicionais podem ser preenchidas dinamicamente -->
             </tbody>
          </table>

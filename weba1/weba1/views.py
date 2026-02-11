@@ -305,4 +305,3 @@ def count_waiting_tasks():
         return sum(queue_lengths)
     else:
         return 0
-

@@ -18,7 +18,7 @@
           /* Rounded table container to match design */
           .minhas-tasks-container{ width:100%; overflow:hidden; border-radius:10px; border:1px solid rgba(0,0,0,0.06); background:#ffffff00; box-shadow:0 1px 2px rgba(0,0,0,0.04); }
           #minhas-tasks-table{ margin:0; border-collapse:separate; border-spacing:0; }
-          #minhas-tasks-table thead th{ background:#fbfbfb00; position:sticky; top:0; z-index:3; border-bottom:1px solid rgba(0,0,0,0.06); }
+          #minhas-tasks-table thead th{ background:#80868D; position:sticky; top:0; z-index:3; border-bottom:1px solid rgba(0, 0, 0, 0.71); }
           #minhas-tasks-table tbody td{ border-top:1px solid rgba(0,0,0,0.03); }
           /* Keep the table responsive inside the rounded container */
           .minhas-tasks-container .dataTables_scrollBody{ border:none !important; }
@@ -818,5 +818,6 @@
          <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
          <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
          <script src="{% static 'js/a1pro_extracted.js' %}"></script>
+         <script src="{% static 'js/minhas_tasks_loader.js' %}"></script>
    </body>
 </html>

@@ -54,7 +54,7 @@ window.openTool = function(evt, Name) {
     }
 })();
 
-// Modificação: permite que check_os_and_area funcione com esta estrutura de página
+// permite que check_os_and_area funcione com esta estrutura de página
 (function(){
     const original = window.check_os_and_area;
     if (typeof original === 'function') {
@@ -87,7 +87,7 @@ window.openTool = function(evt, Name) {
     }
 })();
 
-// Fallback: após escolher o sistema operacional, preencha a área #pro com o URL 
+// Após escolher o sistema operacional, preencha a área #pro com o URL 
 (function(){
     function populateAreasAbsolute(){
         var osVal = (document.getElementById('pro-os')||{}).value || 'none';
@@ -141,59 +141,3 @@ window.onload = window.onload || function(){ if (typeof on_load_a1pro === 'funct
 })();
 
 
-
-// 
-(function($){
-    $(function(){
-        var table = null;
-        if ($.fn && $.fn.DataTable) {
-            try {
-            table = $('#minhas-tasks-table').DataTable({
-                responsive: true,
-                paging: false,
-                searching: false,
-                info: false,
-                ordering: false,
-                scrollY: '180px',
-                scrollCollapse: true,
-                autoWidth: false,
-                language: { emptyTable: 'Sem tasks' }
-            });
-            } catch (e) {
-            table = null;
-            }
-        }
-
-        // Tornar as linhas focadas ​​e mostrar o ponteiro
-        $('#minhas-tasks-table tbody tr').attr('tabindex','0').css('cursor','pointer');
-
-        // Click handler 
-        $('#minhas-tasks-table tbody').on('click', 'tr', function(evt){
-            var data = null;
-            if (table) {
-            try { data = table.row(this).data(); } catch(e){ data = null; }
-            }
-            if (!data) {
-            data = $(this).children('td').map(function(){ return $(this).text().trim(); }).get();
-            }
-            var rowObj = { status: data[0] || null, task: data[1] || null, user: data[2] || null };
-
-            try {
-            var ev = new CustomEvent('minhasTask:selected', { detail: rowObj });
-            document.dispatchEvent(ev);
-            } catch(e) {
-            // alternativa para navegadores mais antigos velhos
-            var evt = document.createEvent('CustomEvent');
-            evt.initCustomEvent('minhasTask:selected', true, true, rowObj);
-            document.dispatchEvent(evt);
-            }
-
-            if (window.onMinhasTasksRowClick && typeof window.onMinhasTasksRowClick === 'function') {
-            try { window.onMinhasTasksRowClick(rowObj, this, evt); } catch(err){}
-            }
-        });
-
-        // Pressione enter para ativar 
-        $('#minhas-tasks-table tbody').on('keydown', 'tr', function(e){ if (e.key === 'Enter') $(this).click(); });
-    });
-})(jQuery);
