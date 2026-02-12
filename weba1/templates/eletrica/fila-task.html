@@ -11,7 +11,8 @@
                   type="button"
                   class="btn btn-secondary btn-sm rounded-circle"
                   data-bs-toggle="tooltip"
-                  title="Heavy: tarefas que envolvem processamento de arquivos AutoCAD e Excel, executadas de forma serializada (uma por vez). Light: tarefas padrão do sistema, com baixo consumo de recursos, podendo ser executadas em paralelo."
+                  title="Heavy: tarefas que envolvem processamento de arquivos AutoCAD e Excel, executadas de forma serializada (uma por vez). 
+Light: tarefas padrão do sistema, com baixo consumo de recursos, podendo ser executadas em paralelo."
                   style="
                      position: absolute;
                      top: 2px;
@@ -26,7 +27,7 @@
                      font-size: 10px;
                   "
                >
-                  <i class="fa-solid fa-crown" style="font-size:10px; line-height:1;"></i>
+                  <i class="fa-solid fa-circle-question" style="font-size:10px; line-height:1;"></i>
                </button>
 
                <span style="margin-left:10px; display:inline-block;">Status</span>
@@ -43,8 +44,20 @@
          </table>
       </div>
    </div>
-   <div class="divider" style="width:1px; background:#000000; height:80%;"></div>
+   <div class="divider" style="width:1px; background:#00000000; height:80%;"></div>
    <div class="historico-right" style="flex:1; padding:8px;">
       <!-- Tabela responsiva de exemplo (DataTables) -->
+      <div class="historico-right-table" style="overflow-y:auto; max-height:240px;">
+         <table id="outras-tasks-table" class="display nowrap table table-sm" style="width:100%;">
+            <thead>
+               <tr>
+                  
+               </tr>
+            </thead>
+            <tbody>
+               <!-- linhas poderão ser inseridas dinamicamente via JS -->
+            </tbody>
+         </table>
+      </div>
    </div>
 </div>

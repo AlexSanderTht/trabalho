@@ -6927,7 +6927,10 @@ class TaskLoader(View):
                     'status_raw': task.status,
                     'download_url': download_url,
                     'type1' : task.type1,
-                    
+                    'os': task.os_num or '-',
+                    'area': task.area_num or '-',
+                    'created_at': task.created_at.strftime('%d/%m/%Y %H:%M'),
+                    'duration': duration,
                 })
 
             return JsonResponse({'tasks': data})

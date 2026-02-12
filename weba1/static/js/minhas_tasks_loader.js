@@ -16,15 +16,19 @@
             })
             .then(data => {
                 console.log('[MinhasTasks] Dados recebidos:', data);
-                
+                const tbody1 = document.querySelector('#outras-tasks-table tbody');
                 const tbody = document.querySelector('#minhas-tasks-table tbody');
-                if (!tbody) {
+                
+                if (!tbody || !tbody1) {
                     console.error('[MinhasTasks] Tabela não encontrada!');
                     return;
                 }
                 
-                // Limpa tabela
+                // Limpa tabela principal
                 tbody.innerHTML = '';
+                
+                // Limpa tabela de detalhes e mostra mensagem inicial
+                tbody1.innerHTML = '<tr><td colspan="4" class="text-center">Clique em uma linha para ver detalhes</td></tr>';
                 
                 // Verifica se há tasks
                 if (!data.tasks || data.tasks.length === 0) {
@@ -33,9 +37,27 @@
                     return;
                 }
                 
-                // Preenche tabela com dados
-                data.tasks.forEach(task => {
-                    const row = tbody.insertRow();
+                // Função auxiliar para popular uma tabela
+                function populateTable(tableBody, task) {
+                    const row = tableBody.insertRow();
+                    row.style.cursor = 'pointer';
+                    
+                    // Adiciona evento onclick na linha
+                    row.addEventListener('click', function(e) {
+                        // Verifica se o clique não foi no botão de download
+                        if (!e.target.closest('.btn-success')) {
+                            // Remove destaque de todas as linhas
+                            const allRows = tableBody.querySelectorAll('tr');
+                            allRows.forEach(r => {
+                                r.style.backgroundColor = '';
+                            });
+                            
+                            // Destaca a linha clicada
+                            row.style.backgroundColor = '#00000057';
+                            
+                            showTaskDetails(task);
+                        }
+                    });
                     
                     // Coluna Status com badge colorido
                     const cellStatus = row.insertCell(0);
@@ -43,8 +65,6 @@
                     const statusBadge = getStatusBadge(task.status_raw, task.status);
                     const celltype1 = (task.type1);
                     cellStatus.innerHTML = `${statusBadge}<br><small>${celltype1}</small>`;
-
-              
                     
                     // Coluna Tarefa
                     const cellName = row.insertCell(1);
@@ -71,12 +91,14 @@
                     } else {
                         cellDownload.textContent = '-';
                     }
-
-
-                    
+                }
+                
+                // Preenche apenas a tabela principal com dados
+                data.tasks.forEach(task => {
+                    populateTable(tbody, task);
                 });
                 
-                console.log('[MinhasTasks] Tabela atualizada com', data.tasks.length, 'tasks');
+                console.log('[MinhasTasks] Tabelas atualizadas com', data.tasks.length, 'tasks');
             })
             .catch(error => {
                 console.error('[MinhasTasks] Erro ao carregar tasks:', error);
@@ -110,6 +132,93 @@
         }
         
         return `<span class="${badgeClass}">${statusDisplay || statusRaw}</span>`;
+    }
+    
+    // Função para mostrar detalhe da task na segunda tabela
+    function showTaskDetails(task) {
+        console.log('[MinhasTasks] Mostrando detalhes da task:', task);
+        
+        const tbody1 = document.querySelector('#outras-tasks-table tbody');
+        if (!tbody1) return;
+        
+        // Limpa a tabela de detalhes
+        tbody1.innerHTML = '';
+        
+        // Adiciona linha com Task ID acredito
+        const rowTaskId = tbody1.insertRow();
+        const cellLabelTaskId = rowTaskId.insertCell(0);
+        cellLabelTaskId.innerHTML = '<strong>Task ID:</strong>';
+        cellLabelTaskId.colSpan = 1;
+        cellLabelTaskId.style.textAlign = 'left';
+        cellLabelTaskId.style.padding = '8px';
+        
+        const cellValueTaskId = rowTaskId.insertCell(1);
+        cellValueTaskId.textContent = task.task_id || '-';
+        cellValueTaskId.colSpan = 3;
+        cellValueTaskId.style.textAlign = 'left';
+        cellValueTaskId.style.padding = '8px';
+        cellValueTaskId.style.fontFamily = 'monospace';
+        cellValueTaskId.style.fontSize = '0.9em';
+        
+        // Adiciona linha com Created At
+        const rowCreatedAt = tbody1.insertRow();
+        const cellLabelCreated = rowCreatedAt.insertCell(0);
+        cellLabelCreated.innerHTML = '<strong>Criado em:</strong>';
+        cellLabelCreated.colSpan = 1;
+        cellLabelCreated.style.textAlign = 'left';
+        cellLabelCreated.style.padding = '8px';
+        
+        const cellValueCreated = rowCreatedAt.insertCell(1);
+        cellValueCreated.textContent = task.created_at || '-';
+        cellValueCreated.colSpan = 3;
+        cellValueCreated.style.textAlign = 'left';
+        cellValueCreated.style.padding = '8px';
+        
+        // Também envia a requisição ajax para o backend
+        handleRowClick(task);
+    }
+    
+    // Função para tratar clique na linha
+    function handleRowClick(task) {
+        console.log('[MinhasTasks] Linha clicada:', task);
+        
+        // Envia requisição AJAX
+        fetch('/app/eletrica/a1pro/task-click/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({
+                task_id: task.task_id,
+                task_name: task.name,
+                status: task.status_raw
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            console.log('[MinhasTasks] Resposta do clique:', data);
+            // Aqui você pode adicionar lógica para exibir um modal, atualizar algo, etc
+        })
+        .catch(error => {
+            console.error('[MinhasTasks] Erro ao processar clique:', error);
+        });
+    }
+    
+    // Função auxiliar para pegar o token base
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
     }
     
     // Inicializa quando documento estiver pronto
