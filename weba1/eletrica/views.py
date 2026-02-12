@@ -6913,6 +6913,12 @@ class TaskLoader(View):
                     from django.utils import timezone
                     duration = str(timezone.now() - task.started_at).split('.')[0]
 
+                if task.finished_at == None:
+                    finalizado = str("-")
+                elif task.finished_at != None:
+                    finalizado = task.finished_at.strftime('%d/%m/%Y %H:%M')
+
+
                 # Lógica do Link de Download,baseado no resultado real da task 
                 download_url = None
                 if task.status == 'SUCCESS' and task.result:
@@ -6931,6 +6937,7 @@ class TaskLoader(View):
                     'area': task.area_num or '-',
                     'created_at': task.created_at.strftime('%d/%m/%Y %H:%M'),
                     'duration': duration,
+                    'finished_at': finalizado,
                 })
 
             return JsonResponse({'tasks': data})

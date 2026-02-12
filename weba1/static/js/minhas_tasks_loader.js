@@ -173,6 +173,36 @@
         cellValueCreated.colSpan = 3;
         cellValueCreated.style.textAlign = 'left';
         cellValueCreated.style.padding = '8px';
+
+
+
+        const rowduration = tbody1.insertRow();
+        const cellLabelduration = rowduration.insertCell(0);
+        cellLabelduration.innerHTML = '<strong>Duração:</strong>';
+        cellLabelduration.colSpan = 1;
+        cellLabelduration.style.textAlign = 'left';
+        cellLabelduration.style.padding = '8px';
+        
+        const cellValueduration = rowduration.insertCell(1);
+        cellValueduration.textContent = task.duration || '-';
+        cellValueduration.colSpan = 3;
+        cellValueduration.style.textAlign = 'left';
+        cellValueduration.style.padding = '8px';
+
+
+        const rowfinished_at = tbody1.insertRow();
+        const cellLabelrowfinished_at = rowfinished_at.insertCell(0);
+        cellLabelrowfinished_at.innerHTML = '<strong>Finalizado em:</strong>';
+        cellLabelrowfinished_at.colSpan = 1;
+        cellLabelrowfinished_at.style.textAlign = 'left';
+        cellLabelrowfinished_at.style.padding = '8px';
+        
+        const cellValuerowfinished_at = rowfinished_at.insertCell(1);
+        cellValuerowfinished_at.textContent = task.finished_at || '-';
+        cellValuerowfinished_at.colSpan = 3;
+        cellValuerowfinished_at.style.textAlign = 'left';
+        cellValuerowfinished_at.style.padding = '8px';
+        
         
         // Também envia a requisição ajax para o backend
         handleRowClick(task);
@@ -225,13 +255,13 @@
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', function() {
             loadMinhasTasks();
-            // Atualiza a cada 10 segundos
-            setInterval(loadMinhasTasks, 10000);
+            // Atualiza a cada 25 segundos
+            setInterval(loadMinhasTasks, 25000);
         });
     } else {
         loadMinhasTasks();
-        // Atualiza a cada 10 segundos
-        setInterval(loadMinhasTasks, 10000);
+        // Atualiza a cada 25 segundos
+        setInterval(loadMinhasTasks, 25000);
     }
     
     // Expõe função global para reload
