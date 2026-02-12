@@ -225,13 +225,13 @@
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', function() {
             loadMinhasTasks();
-            // Atualiza a cada 5 segundos
-            setInterval(loadMinhasTasks, 5000);
+            // Atualiza a cada 10 segundos
+            setInterval(loadMinhasTasks, 10000);
         });
     } else {
         loadMinhasTasks();
-        // Atualiza a cada 5 segundos
-        setInterval(loadMinhasTasks, 5000);
+        // Atualiza a cada 10 segundos
+        setInterval(loadMinhasTasks, 10000);
     }
     
     // Expõe função global para reload
