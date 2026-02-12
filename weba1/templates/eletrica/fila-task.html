@@ -1,0 +1,63 @@
+<div class="kv" style="width:100%; display:flex; flex-direction:row; align-items:flex-start; justify-content:space-between; gap:16px; padding:12px;">
+   <div class="historico-left" style="flex:1; padding:8px; align-self:flex-start; margin-top:-20px;">
+      <!-- Conteúdo à esquerda: botões de seleção lado a lado -->
+      <div class="minhas-tasks-container" style="max-height:230px; overflow-y:auto;">
+         <table id="minhas-tasks-table" class="display nowrap table table-sm" style="width:100%">
+            <thead>
+               <tr>
+                   <th style="text-align: center; vertical-align: middle;">
+                
+               <button 
+                  type="button"
+                  class="btn btn-secondary btn-sm rounded-circle"
+                  data-bs-toggle="tooltip"
+                  title="Heavy: tarefas que envolvem processamento de arquivos AutoCAD e Excel, executadas de forma serializada (uma por vez). 
+Light: tarefas padrão do sistema, com baixo consumo de recursos, podendo ser executadas em paralelo."
+                  style="
+                     position: absolute;
+                     top: 2px;
+                     left: 2px;
+                     z-index: 10;
+                     width: 18px;
+                     height: 18px;
+                     padding: 0;
+                     display: flex;
+                     align-items: center;
+                     justify-content: center;
+                     font-size: 10px;
+                  "
+               >
+                  <i class="fa-solid fa-circle-question" style="font-size:10px; line-height:1;"></i>
+               </button>
+
+               <span style="margin-left:10px; display:inline-block;">Status</span>
+
+            </th>
+                  <th style="text-align:center; vertical-align:middle;">Tarefa</th>
+                  <th style="text-align:center; vertical-align:middle;">Usuário</th>
+                  <th style="text-align:center; vertical-align:middle;">Baixar</th>
+               </tr>
+            </thead>
+            <tbody>
+               <!-- linhas adicionais podem ser preenchidas dinamicamente -->
+            </tbody>
+         </table>
+      </div>
+   </div>
+   <div class="divider" style="width:1px; background:#00000000; height:80%;"></div>
+   <div class="historico-right" style="flex:1; padding:8px;">
+      <!-- Tabela responsiva de exemplo (DataTables) -->
+      <div class="historico-right-table" style="overflow-y:auto; max-height:240px;">
+         <table id="outras-tasks-table" class="display nowrap table table-sm" style="width:100%;">
+            <thead>
+               <tr>
+                  
+               </tr>
+            </thead>
+            <tbody>
+               <!-- linhas poderão ser inseridas dinamicamente via JS -->
+            </tbody>
+         </table>
+      </div>
+   </div>
+</div>

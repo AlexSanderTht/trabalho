@@ -54,7 +54,7 @@ window.openTool = function(evt, Name) {
     }
 })();
 
-// Modificação: permite que check_os_and_area funcione com esta estrutura de página
+// permite que check_os_and_area funcione com esta estrutura de página
 (function(){
     const original = window.check_os_and_area;
     if (typeof original === 'function') {
@@ -87,7 +87,7 @@ window.openTool = function(evt, Name) {
     }
 })();
 
-// Fallback: após escolher o sistema operacional, preencha a área #pro com o URL 
+// Após escolher o sistema operacional, preencha a área #pro com o URL 
 (function(){
     function populateAreasAbsolute(){
         var osVal = (document.getElementById('pro-os')||{}).value || 'none';
@@ -139,3 +139,5 @@ window.onload = window.onload || function(){ if (typeof on_load_a1pro === 'funct
         updateProOsNumber();
     };
 })();
+
+

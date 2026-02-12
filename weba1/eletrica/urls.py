@@ -14,6 +14,8 @@ route = routers.DefaultRouter()
 
 urlpatterns = [
     path('a1pro/', A1Pro.as_view(), name='a1pro'),
+    path('a1pro/task-loader/', TaskLoader.as_view(), name='task_loader'),
+    path('a1pro/download-task/<str:task_id>/', DownloadTaskFile.as_view(), name='download_task'),
     path('a1procontrol/', A1ProControl.as_view(), name='a1procontrol'),
     path('a1procontrol/AllPersonsAcessA1pro/', AllPersonsAcessA1pro.as_view(), name='AllPersonsAcessA1pro'),
     path('a1pro/list_options/', a1pro_list_options, name='list_options'),
