@@ -9,5 +9,5 @@ def return_html_list_materials():
     Returns:
         template_name → Nome do template html. (String)
     """
-    template_name = 'eletrica/list_materials.html'
+    template_name = 'eletrica/list-materials.html'
     return template_name
