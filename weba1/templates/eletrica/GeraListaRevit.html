@@ -7,8 +7,8 @@
 {% block main %}
 {% include './ModalLoadCelery.html' %}
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
-<script src="{% static 'js/eletrica/ListaMateriaisRevit.js' %}"></script>
-<script type=text/javascript src="{% static 'js/eletrica/GerarTipicosDoc.js' %} "></script>
+<script src="{% static 'js/eletrica/A1Pro/ListaMateriaisRevit.js' %}"></script>
+<script type=text/javascript src="{% static 'js/eletrica/A1Pro/GerarTipicosDoc.js' %} "></script>
 
 <div class="text-justify m-3">
     <button type="button" style="z-index: 1000" class="btn btn-primary btn-warning position-absolute" onclick="window.history.go(-1)">Voltar</button>
@@ -217,7 +217,7 @@
 {% include './ModalDeParaTampasLstMat.html' %}
 {% include './ModalLoadCelery.html' %}
 
-<script src="{% static 'js/eletrica/ListaMateriaisRevit.js' %}"></script>
+<script src="{% static 'js/eletrica/A1Pro/ListaMateriaisRevit.js' %}"></script>
 <script>
     function DropFileInLstMatRevit(id_dropzone, id_input, key_form_data, files_event=null, dwg_or_xlsx=0){
         debugger;
