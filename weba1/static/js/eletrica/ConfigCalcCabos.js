@@ -337,6 +337,91 @@ function GetAndVerifyDatasConfigCCBt(){
     }
 }
 
+function ChangeCheckBoxCC(check){
+    let id_temp_disp_prot_sobrecarga = 'temp_dips_protecao_sobrecarga'
+    let id_row_disp_prot = 'tempo_atuacao_disp_protecao'
+    let id_tempo_disp_prot = document.getElementById('check_box_sobrecarga').checked ? id_temp_disp_prot_sobrecarga : id_row_disp_prot
+    let element_temp_disp_prot = document.getElementById(id_tempo_disp_prot)
+    let hide_disp_prot = check ? true:false
+    document.getElementById('procalc-circuit-current').readOnly = check ? true : false
+    if (check){
+        document.getElementById('procalc-circuit-current').value = ''
+    }
+    element_temp_disp_prot.hidden = hide_disp_prot
+    if(element_temp_disp_prot.id === id_temp_disp_prot_sobrecarga){
+        for(let i=0; i< element_temp_disp_prot.labels.length ;i++){
+            element_temp_disp_prot.labels[i].hidden = hide_disp_prot
+        }
+    }
+}
+
+function ShowHideTempAtuacaoSobrecarga(hide){
+    let element_temp_atuacao_sobrecarga = document.getElementById('temp_dips_protecao_sobrecarga')
+    element_temp_atuacao_sobrecarga.hidden = hide
+    for(let i=0; i< element_temp_atuacao_sobrecarga.labels.length ;i++){
+        element_temp_atuacao_sobrecarga.labels[i].hidden = hide
+    }
+}
+
+function ChangeSobrecarga(check){
+    document.getElementById('content_disp_prot').hidden = check ? true : false
+    ShowHideTempAtuacaoSobrecarga(check ? false : true)
+    ChangeCheckBoxCC(document.getElementById('check_box_cc').checked)
+}
+
+function ChangeManeiraInstalar() {
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    var id_modo_instal = $('#procalc-install-mode').val()
+    if (id_modo_instal !== '0') {
+        $.ajax({
+            type: "GET",
+            headers: {'X-CSRFToken': csrftoken},
+            url: "/app/calc_cabos/a1calccabos/CreateTableFAgrupNBR/" + id_modo_instal,
+            dataType: 'json',
+            data: {},
+            success: function (data) {
+                CreateTableFAgrupNBR(data['table'])
+            },
+            failure: function (error) {
+            },
+        })
+    } else {
+        $('#table_grouping').html('')
+    }
+}
+
+function fill_temperatura(material) {
+    if(material!==""){
+        let id_element = document.getElementById('procalc-install-mode').selectedOptions[0].title == '0' ? 'procalc-temperature-env' : 'procalc-temperature-solo'
+        let list_options = document.getElementById(id_element).options
+        for (let i = 0; i < list_options.length; i++) {
+            if (list_options[i].title === material || list_options[i].value === '0') {
+                list_options[i].hidden = false
+            } else {
+                list_options[i].hidden = true
+            }
+        }
+    }
+}
+
+function VerifyAmbienteOrSolo(element_selected){
+    let id_temp_ambiente = 'procalc-temperature-env'
+    let id_temp_solo = 'procalc-temperature-solo'
+    if(element_selected.value !== '0'){
+        var selects = element_selected.title == '0' ? {'hide': id_temp_solo, 'show': id_temp_ambiente} : {'hide': id_temp_ambiente, 'show': id_temp_solo}
+        document.getElementById(selects['hide']).hidden = true
+        document.getElementById(selects['hide']).labels[0].hidden = true
+        document.getElementById(selects['show']).hidden = false
+        document.getElementById(selects['show']).labels[0].hidden = false
+    }
+    else{
+        document.getElementById(id_temp_solo).hidden = true
+        document.getElementById(id_temp_solo).labels[0].hidden = true
+        document.getElementById(id_temp_ambiente).hidden = false
+        document.getElementById(id_temp_ambiente).labels[0].hidden = false
+    }
+}
+
 function FillFormsConfigCCBT(datas_forms){
     var sistema = document.getElementById('procalc-system')
     var confomacao_cabos = document.getElementById('unipolar_conformacao')
