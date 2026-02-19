@@ -717,13 +717,76 @@ function GetAndVerifyDatasFormsConfigCCMt(){
     }
 }
 
-async function FillFormsConfigCcMt(datas_config_cc_mt){
+
+function ManeiraInstalarMT() {
+    debugger;
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+
+    let id_maneira_instal_mt = document.getElementById("procalc-mt-install-mode").selectedOptions[0].value;
+    if (id_maneira_instal_mt !== '0') {
+        $.ajax({
+            type: "GET",
+            headers: {'X-CSRFToken': csrftoken},
+            url: "/app/calc_cabos/a1calccabosmt/CreateTableCalcMT/" + id_maneira_instal_mt,
+            dataType: 'json',
+            data: {},
+            success: function (data) {
+                CreateTableMT(data['tableMT'])
+            },
+            failure: function (error) {
+            },
+        })
+    }
+}
+
+
+function SelectTemperature() {
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+
+    let maneira_instalar = document.getElementById("procalc-mt-install-mode").selectedOptions[0].value
+    let id_cabo = document.getElementById("procalc-mt-cable").selectedOptions[0].value
+    let check_sol = document.getElementById('check_mt').checked
+    if (id_cabo !== '0' && maneira_instalar !== '0') {
+        $.ajax({
+            type: "GET",
+            headers: {'X-CSRFToken': csrftoken},
+            url: "/app/calc_cabos/a1calccabosmt/FindTemperature/",
+            dataType: 'json',
+            data: {"IDcabo": id_cabo, 'ManeiraInstalar': maneira_instalar, 'CheckSol': check_sol},
+            success: function (data) {
+                PreencheSelectTemperature(data['SelectTemperature'])
+            },
+            failure: function (error) {
+            },
+        })
+    }
+    else{
+        PreencheSelectTemperature([])
+    }
+}
+
+
+
+function ChangeBlindagemEnterrada(checked){
+    var element_icc_fase_terra = document.getElementById('procalc-mt-icc-terra')
+    var element_tempo_icc_fase_terra = document.getElementById('procalc-mt-tempo-icc-terra')
+    var hide = checked ? false : true
+    element_icc_fase_terra.hidden = hide
+    for(let i=0; i< element_icc_fase_terra.labels.length ;i++){
+        element_icc_fase_terra.labels[i].hidden = hide
+    }
+    element_tempo_icc_fase_terra.hidden = hide
+    for(let i=0; i< element_tempo_icc_fase_terra.labels.length ;i++){
+        element_tempo_icc_fase_terra.labels[i].hidden = hide
+    }
+}
+function FillFormsConfigCcMt(datas_config_cc_mt){
     $('#procalc-mt-install-mode').val(datas_config_cc_mt['maneira_install'])
-    await ManeiraInstalarMT()
+    ManeiraInstalarMT()
     $('#procalc-mt-class-voltage').val(datas_config_cc_mt['classe_tensao'])
     $('#procalc-mt-cable').val(datas_config_cc_mt['cabo'])
     document.getElementById('check_mt').checked = datas_config_cc_mt['check_button']
-    await SelectTemperature()
+    SelectTemperature()
     $('#blindagem').val(datas_config_cc_mt['blindagem'])
     $('#procalc-mt-type-cable').val(datas_config_cc_mt['tipo_cabo'])
     $('#procalc-mt-ambient-temperature').val(datas_config_cc_mt['temperatura'])

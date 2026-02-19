@@ -677,6 +677,8 @@ function ChangeManeiraInstalar() {
 }
 
 async function ManeiraInstalarMT() {
+    debugger;
+
     let id_maneira_instal_mt = document.getElementById("procalc-mt-install-mode").selectedOptions[0].value;
     if (id_maneira_instal_mt !== '0') {
          await $.ajax({
