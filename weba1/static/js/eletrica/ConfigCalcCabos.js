@@ -1,3 +1,6 @@
+// Obtém o token CSRF do Django para uso em requisições AJAX
+const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0]?.value || '';
+
 function FillFuncsAndShowModalConfigCC(){
     debugger;
     if(verify_selects_show_modal('config-calc-cabos')){
@@ -74,7 +77,7 @@ function SendConfigCCBack(){
     }
     $.ajax({
         type: "POST",
-        headers:{'X-CSRFToken':csrf[0].value},
+        headers:{'X-CSRFToken':csrftoken},
         url: "ConfigCalcCabos/",
         dataType: 'json',
         data: {'DatasFront': JSON.stringify(datas_config_cc)},
@@ -370,7 +373,6 @@ function ChangeSobrecarga(check){
 }
 
 function ChangeManeiraInstalar() {
-    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
     var id_modo_instal = $('#procalc-install-mode').val()
     if (id_modo_instal !== '0') {
         $.ajax({
@@ -587,6 +589,7 @@ function VerifyValuesFloatConfigCC(value, range_min, range_max){
     return valid
 }
 function ExecFuncSend(){
+    debugger;
     let nivel_tensao = document.getElementById('nivel_tensao_func_config_cc').value
     if(nivel_tensao.length>0){
         if(nivel_tensao === 'BT'){
@@ -609,7 +612,7 @@ function SendConfigCCMtBack(){
     }
     $.ajax({
         type: "POST",
-        headers:{'X-CSRFToken':csrf[0].value},
+        headers:{'X-CSRFToken': csrftoken},
         url: "ConfigCalcCabosMt/",
         dataType: 'json',
         data: {'DatasFront': JSON.stringify(datas_config_cc_mt)},
@@ -619,7 +622,213 @@ function SendConfigCCMtBack(){
     });
 }
 
+
+// --------------------- Função cria tabela de visualização ---------------------//
+function CreateTableMT(datas_table) {
+    let table_MT = `
+        <table class="ml-1 mt-1 font_size_0_8 border border-info">
+            <tbody class="bg-white">
+                <tr class="bg-info">
+                    <td class="text-white"><b>Método de Referência - ${datas_table['mt_ref']}</b></td>
+                </tr>
+                <tr class="p-1">
+                    <td>
+                     <img class="w-50" src="data:image/png;base64,${datas_table['imagem']}">
+                    </td>
+                </tr>
+                <tr>
+                    <td>${datas_table['desc']}</td>
+                </tr>
+            </tbody>
+        </table>`
+
+    let toggle_ref = document.getElementById("toggle_ref")
+    let tipo_cabo = document.getElementById("procalc-mt-type-cable")
+    let options_tipo_cabos = `<option value="0">---</option>`
+    document.getElementById('check_mt').checked = false
+    if (datas_table['btn_toggle'] !== 1) {
+        $('#table_grouping_mt').html(table_MT);
+        toggle_ref.hidden = true;
+    } else {
+        toggle_ref.hidden = false;
+        $('#table_grouping_mt').html(table_MT);
+    }
+    if (datas_table['ref_espc'] === 1) {
+        options_tipo_cabos += `<option value="2D">UNIPOLAR D</option>`
+
+    }
+    if (datas_table['ref_just'] === 1) {
+        options_tipo_cabos += `<option value="Just">UNIPOLAR JUST</option>`
+    }
+
+    if (datas_table['ref_trip'] === 1) {
+         options_tipo_cabos += `<option value="Trip">TRIPOLAR</option>`
+    }
+
+    if (datas_table['ref_unip'] === 1) {
+        options_tipo_cabos += `<option value="Just">UNIPOLAR</option>`
+    }
+
+
+    if (datas_table['enterrado'] === 1){
+        document.getElementById('fatores_enterrados').hidden=false
+        document.getElementById('fatores_resist_termica').hidden = false
+        CreateTableFEnterrado(datas_table['fator_terra'], 'resistencia')
+        CreateTableFEnterrado(datas_table['fator_dist'], 'profundidade')
+    }
+    else{
+        document.getElementById('fatores_enterrados').hidden=true
+        document.getElementById('fatores_resist_termica').hidden = true
+    }
+    tipo_cabo.innerHTML = options_tipo_cabos
+}
+
+
+function CreateTableFEnterrado(datas_table, resist_dist) {
+    let th_str = ''
+    let td_str = ''
+    for(let i=0; i< datas_table.length ;i++){
+        th_str += `<th class="bg-info text-white text-nowrap px-3">${datas_table[i][0]}</th>`
+        td_str += `<td onclick="Fill_Fator('${datas_table[i][1]}' ,'${resist_dist}')" class="tb_f_agrup px-3">${datas_table[i][1]}</td>`
+    }
+    let label_str = ''
+    if (resist_dist === 'resistencia'){
+       label_str = 'Resistência Termica. (K.mW)'
+    }else{
+        label_str = 'Profundidade (m)'
+    }
+
+    let tb_html = `
+        <table class="table-bordered font_size_0_8">
+            <thead>
+                <tr>
+                    <th class="bg-info text-white px-3 text-nowrap" rowspan="2">${label_str}</th>
+                </tr>
+                <tr class="bg-info text-white">
+                ${th_str}
+                </tr>
+            </thead>
+            <tbody class="bg-white">
+                <tr>
+                    <th class="bg-info text-white px-3" scope="row">Fator de correção</th>
+                    ${td_str}
+                </tr>
+            </tbody>
+        </table>
+    `
+    if (resist_dist === 'resistencia'){
+       $('#table_resistencia').html(tb_html)
+    }else{
+        $('#table_distancia').html(tb_html)
+    }
+
+}
+
+
+
+function CreateTableFAgrupNBR(datas_table) {
+    let tb_html = `
+        <table class="table-bordered font_size_0_8">
+            <thead>
+                <tr>
+                    <th rowspan="2" width="30px">Ref.</th>
+                    <th rowspan="2">Forma de agrupamento dos condutores</th>
+                    <th colspan="12">Número de circuitos ou de cabos multipolares</th>
+                </tr>
+                <tr>
+                    <th width="30px">1</th>
+                    <th width="30px">2</th>
+                    <th width="30px">3</th>
+                    <th width="30px">4</th>
+                    <th width="30px">5</th>
+                    <th width="30px">6</th>
+                    <th width="30px">7</th>
+                    <th width="30px">8</th>
+                    <th width="50px">9 a 11</th>
+                    <th width="50px">12 a 15</th>
+                    <th width="50px">16 a 19</th>
+                    <th>>=20</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white">
+                <tr>
+                    <th scope="row">${datas_table['ref_num']}</th>
+                    <td>${datas_table['desc']}</td>
+                    <td onclick="SetVelueGrounping('${datas_table['1']}')" class="tb_f_agrup">${datas_table['1']}</td>
+                    <td onclick="SetVelueGrounping('${datas_table['2']}')" class="tb_f_agrup">${datas_table['2']}</td>
+                    <td onclick="SetVelueGrounping('${datas_table['3']}')" class="tb_f_agrup">${datas_table['3']}</td>
+                    <td onclick="SetVelueGrounping('${datas_table['4']}')" class="tb_f_agrup">${datas_table['4']}</td>
+                    <td onclick="SetVelueGrounping('${datas_table['5']}')" class="tb_f_agrup">${datas_table['5']}</td>
+                    <td onclick="SetVelueGrounping('${datas_table['6']}')" class="tb_f_agrup">${datas_table['6']}</td>
+                    <td onclick="SetVelueGrounping('${datas_table['7']}')" class="tb_f_agrup">${datas_table['7']}</td>
+                    <td onclick="SetVelueGrounping('${datas_table['8']}')" class="tb_f_agrup">${datas_table['8']}</td>
+                    <td onclick="SetVelueGrounping('${datas_table['9/11']}')" class="tb_f_agrup">${datas_table['9/11']}</td>
+                    <td onclick="SetVelueGrounping('${datas_table['12/15']}')" class="tb_f_agrup">${datas_table['12/15']}</td>
+                    <td onclick="SetVelueGrounping('${datas_table['16/19']}')" class="tb_f_agrup">${datas_table['16/19']}</td>
+                    <td onclick="SetVelueGrounping('${datas_table['20']}')" class="tb_f_agrup">${datas_table['20']}</td>
+                </tr>
+            </tbody>
+        </table>
+    `
+    $('#table_grouping').html(tb_html)
+}
+
+function SendConfigCCBack(){
+    var datas_config_cc = GetAndVerifyDatasConfigCCBt()
+    if(typeof datas_config_cc === "string"){
+        return alert(datas_config_cc)
+    }
+    $.ajax({
+        type: "POST",
+        headers:{'X-CSRFToken':csrftoken},
+        url: "ConfigCalcCabos/",
+        dataType: 'json',
+        data: {'DatasFront': JSON.stringify(datas_config_cc)},
+        success: function (data){
+            alert(data['return'])
+        }
+    });
+}
+
+
+function ErrorInForm(dict_datas){
+    let value = dict_datas['value']
+    var error = false
+    if(value === '---' || value === '0' || value === ''){
+        error = true
+    }
+    else{
+        if(Array.from(Object.keys(dict_datas)).includes('min') && Array.from(Object.keys(dict_datas)).includes('max')){
+            if(VerifyValuesWithRange(value, dict_datas['min'], dict_datas['max'])){
+                error = true
+            }
+        }
+    }
+    return error
+}
+
+
+// --------------------- Função Adiciona validação ---------------------//
+function ClassIsInvalid(item){
+    let i = document.getElementById(item)
+    let class_list = Array.from(i.classList)
+    if(!class_list.includes('is-invalid')){
+        i.classList.add('is-invalid')
+    }
+}
+
+
+// --------------------- Função Remove validação ---------------------//
+function RemoveClassIsInvalid(item){
+    let i = document.getElementById(item)
+    let class_list = Array.from(i.classList)
+    if(class_list.includes('is-invalid')){
+        i.classList.remove('is-invalid')
+    }
+}
+
 function GetAndVerifyDatasFormsConfigCCMt(){
+    debugger;
     let func = $('#func-config-cc').val()
     let id_maneira_install = $('#procalc-mt-install-mode').val()
     let id_class_tensao = $('#procalc-mt-class-voltage').val()
@@ -718,10 +927,10 @@ function GetAndVerifyDatasFormsConfigCCMt(){
 }
 
 
+
+
 function ManeiraInstalarMT() {
     debugger;
-    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-
     let id_maneira_instal_mt = document.getElementById("procalc-mt-install-mode").selectedOptions[0].value;
     if (id_maneira_instal_mt !== '0') {
         $.ajax({
@@ -738,11 +947,25 @@ function ManeiraInstalarMT() {
         })
     }
 }
+// --------------------- Função preenche option temperatura ---------------------//
+function PreencheSelectTemperature(data) {
+    let temp_option = document.getElementById('procalc-mt-ambient-temperature')
+    let id_temp = 0
+    let value_temp = 1
+    let gera_option = `<option value="0">---</option>`
+    let item_option = ''
+
+    for (let i = 0; i < data.length;i++){
+        let list_data = data[i]
+        item_option = `<option value="${list_data[id_temp]}">${list_data[value_temp]}</option>`
+        gera_option += item_option;
+    }
+    temp_option.innerHTML = gera_option;
+}
+
 
 
 function SelectTemperature() {
-    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-
     let maneira_instalar = document.getElementById("procalc-mt-install-mode").selectedOptions[0].value
     let id_cabo = document.getElementById("procalc-mt-cable").selectedOptions[0].value
     let check_sol = document.getElementById('check_mt').checked
