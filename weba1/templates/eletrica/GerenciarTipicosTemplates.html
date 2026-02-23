@@ -196,7 +196,7 @@
                             <div class="search-box border border-secondary-subtle d-flex justify-content-end float-end"  >
                                <input type="search"  class="search-text" id="SerchTemp" placeholder="Pesquisar..." onkeyup="FilterTipicosTempl(this.value)" >
                                <a id="search-button" class="search-btn">
-                                 <img class="loupe-white" src="{% static 'search_FILL0_wght400_GRAD0_opsz48.svg' %}">
+                                 <img class="loupe-white" src="{% static 'scripts/search_FILL0_wght400_GRAD0_opsz48.svg' %}">
                                </a>
                             </div>
                         </div>
@@ -225,7 +225,7 @@
                                     <div class="row p-2 border rounded-4 my-2 bg-secondary">
                                         <div class="col-8">
                                             <div class="bg-white rounded-4 border p-2 d-inline-flex w-100 muda_cursor_hover" onclick="ClickTemplatesSaveGt('{{id_template}}'); FillDatasInTemplateExists('{{id_template}}')">
-                                                <img  src="{% static 'DWG.png' %}" alt="Image TXT"  width="30">
+                                                <img  src="{% static 'img/DWG.png' %}" alt="Image TXT"  width="30">
                                                 <div class="ms-2">
                                                     <span type="text">{{nome_template}}</span>
                                                 </div>
@@ -291,7 +291,7 @@
                 container_cards.innerHTML += `
                                                     <div class="col-12 my-1 input-group rounded-pill border input-group-sm bg-white shadow animate__animated animate__zoomInDown" title="${file.name}">
                                                         <div class="input-group-prepend my-auto px-1">
-                                                            <img src="{% static 'DWG.png' %}" style="height:20px">
+                                                            <img src="{% static 'img/DWG.png' %}" style="height:20px">
                                                         </div>
                                                         <span class="col-6 my-1 text-truncate" type="text">${file.name}</span>
                                                         <div class="input-group-append ml-auto">

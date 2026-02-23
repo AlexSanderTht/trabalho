@@ -4623,7 +4623,7 @@ class ControleUser(View):
 class ControleUserRedirect(View):
     @verify_user(tool='A1Pro')
     def get(self, request):
-        path = 'C:/A1Fer/htdocs/a1ferramentas/weba1/static/a1_eletrica_images/random_images/'
+        path = 'C:/A1Fer/htdocs/a1ferramentas/weba1/static/img/a1_eletrica_images/random_images/'
         files = os.listdir(path)
         random_file = random.choice(files)
         return render(request, 'eletrica/ControleUserRedirect.html',

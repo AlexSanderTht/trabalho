@@ -541,11 +541,11 @@ body {
                                                 <i class="fa-regular  fa fa-snowflake-o  fa-xl"></i>
                                             </button>
                                         <div class="background-block">
-                                            <img src="{% static 'Espaço Inovação.jpg' %}" alt="profile-sample1" class="background"/>
+                                            <img src="{% static 'img/Espaço Inovação.jpg' %}" alt="profile-sample1" class="background"/>
                                         </div>
                                         <div class="profile-thumb-block">
                                             <label class="profile">
-                                                <img onclick="selectImage('fileInputImageNewUser')" src="{% static 'user_2.png' %}" alt="profile-image" id="img_new_profile"/>
+                                                <img onclick="selectImage('fileInputImageNewUser')" src="{% static 'img/user_2.png' %}" alt="profile-image" id="img_new_profile"/>
                                             </label>
                                             <input type="file" id="fileInputImageNewUser" style="display: none" accept="image/*" onchange="handleImageChange('fileInputImageNewUser', 'img_new_profile')"/>
                                         </div>
@@ -1359,7 +1359,7 @@ body {
 
                 // Verifica se o objeto está vazio
                 if (Object.keys(result).length === 0) {
-                    image_user.src = '/static/user_2.png'
+                    image_user.src = '/static/img/user_2.png'
                     $('#select_new_user').val('---');
                     input_ldap.value = '';
                     input_machine.value = '';
@@ -1768,7 +1768,7 @@ body {
                         <button onclick="window.location.reload(true)" title="Remove arquivo" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" style="right:0px;top:0px;z-index: 1;">
                             <i class="fas fa-times-circle fa-xl"></i>
                         </button>
-                        <img class="my-2 w-50 mx-auto" src="{% static 'image_icon.png' %}" alt="Image Icon">
+                        <img class="my-2 w-50 mx-auto" src="{% static 'img/image_icon.png' %}" alt="Image Icon">
                         <span type="text" title="${name_file}" class="py-2 w-100 text-center border-bottom font-weight-bold">${tamanho}</span>
                         <span type="text" title="${name_file}" class="py-2 mx-2 w-100 text-center">${name_file}</span>
                         <button onclick="SendValuesToRegistration()" type="button" class="btn btn-primary rounded-pill my-2 mx-auto w-75">

@@ -175,7 +175,7 @@
             '                      <div >\n' +
             '                          <table style="margin-top: 25px; ">\n' +
             '                              <td>\n' +
-            '                                     <img style="width: 20px; height: 20px; cursor: pointer;float:right; " src="{% static "icon-cross-4.jpg" %}" alt="Clique aqui para remover esse arquivo." data-dz-remove />\n' +
+            '                                     <img style="width: 20px; height: 20px; cursor: pointer;float:right; " src="{% static "img/icon-cross-4.jpg" %}" alt="Clique aqui para remover esse arquivo." data-dz-remove />\n' +
             '                                  </td>\n' +
             '                              <tr>\n' +
             '                                  <td>\n' +
@@ -202,9 +202,9 @@
             '        </div>\n' +
             '    ';
 
-        let message =` <center><img src="{% static 'icone.png' %}" style="margin-top: 30px; margin-left: 0">`+
+        let message =` <center><img src="{% static 'img/icone.png' %}" style="margin-top: 30px; margin-left: 0">`+
                        `<br><center>Arraste a pasta com os arquivos aqui ou  </center>`+
-                      ` <img src="{% static 'pp.png' %}" style="margin-top: 30px; margin-left: 0"><center>`
+                      ` <img src="{% static 'img/pp.png' %}" style="margin-top: 30px; margin-left: 0"><center>`
 
         Dropzone.autoDiscover = false;
         var myDropzone = new Dropzone(".dropzone", {

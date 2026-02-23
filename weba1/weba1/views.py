@@ -195,6 +195,7 @@ class Manual(View):
     @verify_user()
     def get(self, request):
         file = ospath.join(ospath.dirname(ospath.dirname(ospath.abspath(__file__))), 'static',
+                            'models',
                             'A1-001-MUT-004 Manual A1 Ferramentas.pdf')
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
 

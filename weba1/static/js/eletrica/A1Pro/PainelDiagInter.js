@@ -667,13 +667,13 @@ function DropRelatPdms(id_dropzone, id_input_file, key_form_data, xlsx=false, fi
             if(extension !== 'xlsx'){
                 error_file = true
             }
-            image = "{% static 'XLS.png' %}"
+            image = "{% static 'img/XLS.png' %}"
         }
         else{
             if(extension !== 'dwg'){
                 error_file = true
             }
-            image = "{% static 'DWG.png' %}"
+            image = "{% static 'img/DWG.png' %}"
         }
         if(!error_file){
             ClearDropsZonesBandEle(container_drop_file)

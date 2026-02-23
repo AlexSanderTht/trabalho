@@ -307,7 +307,7 @@
                             <p><b id="text_error"></b></p>
                             <hr>
                             <div class="mx-auto">
-                                <img class="w-50" src="{% static 'alert.gif' %}">
+                                <img class="w-50" src="{% static 'img/alert.gif' %}">
                             </div>
                         </div>
                     </div>
@@ -331,7 +331,7 @@
                             <p><b>Dados Histograma Cadastrados com Sucesso!</b></p>
                             <hr>
                             <div class="mx-auto">
-                                <img class="w-50" src="{% static 'success_alert.gif' %}">
+                                <img class="w-50" src="{% static 'img/success_alert.gif' %}">
                             </div>
                         </div>
                     </div>
@@ -396,15 +396,15 @@
         $('#table_hist').hide()
         $('#item_carousel').show()
         $('#arrow_carousel').show()
-        document.getElementById('image_help_active').src = "{% static 'a1hist_help/Help_1.jpg' %}"
-        document.getElementById('image_help_item_2').src = "{% static 'a1hist_help/Help_2.jpg' %}"
-        document.getElementById('image_help_item_3').src = "{% static 'a1hist_help/Help_3.jpg' %}"
-        document.getElementById('image_help_item_4').src = "{% static 'a1hist_help/Help_4.jpg' %}"
-        document.getElementById('image_help_item_5').src = "{% static 'a1hist_help/Help_5.jpg' %}"
-        document.getElementById('image_help_item_6').src = "{% static 'a1hist_help/Help_6.jpg' %}"
-        document.getElementById('image_help_item_7').src = "{% static 'a1hist_help/Help_7.jpg' %}"
-        document.getElementById('image_help_item_8').src = "{% static 'a1hist_help/Help_8.jpg' %}"
-        document.getElementById('image_help_item_9').src = "{% static 'a1hist_help/Help_9.jpg' %}"
+        document.getElementById('image_help_active').src = "{% static 'img/a1hist_help/Help_1.jpg' %}"
+        document.getElementById('image_help_item_2').src = "{% static 'img/a1hist_help/Help_2.jpg' %}"
+        document.getElementById('image_help_item_3').src = "{% static 'img/a1hist_help/Help_3.jpg' %}"
+        document.getElementById('image_help_item_4').src = "{% static 'img/a1hist_help/Help_4.jpg' %}"
+        document.getElementById('image_help_item_5').src = "{% static 'img/a1hist_help/Help_5.jpg' %}"
+        document.getElementById('image_help_item_6').src = "{% static 'img/a1hist_help/Help_6.jpg' %}"
+        document.getElementById('image_help_item_7').src = "{% static 'img/a1hist_help/Help_7.jpg' %}"
+        document.getElementById('image_help_item_8').src = "{% static 'img/a1hist_help/Help_8.jpg' %}"
+        document.getElementById('image_help_item_9').src = "{% static 'img/a1hist_help/Help_9.jpg' %}"
         $('#campo_image_help').show()
     }
 
@@ -528,7 +528,7 @@
 
         arq_container.innerHTML += drop;
         document.getElementById('mensagem_load').innerText = 'Cadastrando dados no banco, por favor aguarde!'
-        document.getElementById('image_load').src = "{% static 'load_2.gif' %}"
+        document.getElementById('image_load').src = "{% static 'img/load_2.gif' %}"
         $('#modal_load').modal('show')
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
           $.ajax({
@@ -611,7 +611,7 @@
             $('#modal_mensagem_erro').modal('show')
         } else {
             document.getElementById('mensagem_load').innerText = 'Pesquisando histograma da OS '+ num_os
-            document.getElementById('image_load').src = "{% static 'search.gif' %}"
+            document.getElementById('image_load').src = "{% static 'img/search.gif' %}"
             $('#modal_load').modal('show')
             revisao = document.getElementById('select_rev').selectedOptions[0].value;
             let dict_os_rev = {'NUM_OS':num_os,'ID_OS':id_os,'Rev':rev_hist}

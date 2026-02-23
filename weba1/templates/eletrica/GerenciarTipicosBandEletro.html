@@ -100,7 +100,7 @@
                             <div class="search-box border border-secondary-subtle d-flex justify-content-end float-end">
                                <input type="search"  class="search-text" id="TextFix" placeholder="Pesquisar..." onkeyup="FilterTipicosProject(this.value)" >
                                <a id="search-button" class="search-btn" >
-                                 <img class="loupe-white" src="{% static 'search_FILL0_wght400_GRAD0_opsz48.svg' %}" >
+                                 <img class="loupe-white" src="{% static 'scripts/search_FILL0_wght400_GRAD0_opsz48.svg' %}" >
                                </a>
                             </div>
                         </div>
@@ -129,7 +129,7 @@
                                         <div class="row p-2 border rounded-4 my-2 bg-secondary">
                                             <div class="col-8">
                                                 <div class="bg-white rounded-4 border p-2 d-inline-flex w-100 muda_cursor_hover" onclick="ShowDwgInScreenBandEletr('{{id_band}}');GetInfoBlockEletBand('{{id_band}}')">
-                                                    <img  src="{% static 'DWG.png' %}" alt="Image TXT" width="30">
+                                                    <img  src="{% static 'img/DWG.png' %}" alt="Image TXT" width="30">
                                                     <div class="ms-2">
                                                         <span type="text" class="mb-0">{{name_band}}</span>
                                                     </div>
@@ -194,7 +194,7 @@
         if(extension === 'dwg'){
             drop = `<div class="col-12 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown" title="${name_title}">
                         <div class="input-group-prepend my-auto px-1">
-                            <img  src="{% static 'DWG.png' %}" alt="Image DWG" width="30">
+                            <img  src="{% static 'img/DWG.png' %}" alt="Image DWG" width="30">
                         </div>
                         <span type="text" title="${name_title}" class="col border-0 input-group-text bg-white text-truncate">${name_file}</span>
                         <div class="input-group-append">

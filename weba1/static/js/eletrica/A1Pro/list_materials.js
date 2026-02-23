@@ -202,7 +202,7 @@ function SendValuesToDownload() {
         // exibe modal de erro igual ao
         document.getElementById('mensagem_load').innerText = '';
         document.getElementById('mensagem_load').innerText = 'Selecione os arquivos DWG e XLSX para enviar.';
-        document.getElementById('image_load').src = "/static/alert.gif";
+        document.getElementById('image_load').src = "/static/img/alert.gif";
         document.getElementById('image_load').classList.remove('w-100');
         document.getElementById('image_load').classList.add('w-50');
         document.getElementById('titulo').classList.remove('text-success');
@@ -214,7 +214,7 @@ function SendValuesToDownload() {
 // --------------------- Função envia os dados para backend e baixa o arquivo ---------------------//
 function AjaxDocs(formData) {
     document.getElementById('mensagem_load').innerText = 'Verificando documentos, por favor aguarde!'
-    document.getElementById('image_load').src = "/static/merge.gif"
+    document.getElementById('image_load').src = "/static/img/merge.gif"
     document.getElementById('image_load').classList.remove('w-50')
     document.getElementById('image_load').classList.add('w-100')
     document.getElementById('titulo').classList.remove('text-danger')
@@ -307,7 +307,7 @@ function MostrarArquivo(fileObj, id_drop, campo, compare, id_input) {
         formFile.append('filesDWG', fileObj);
         const drop = `<div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown" id="${id}">
                                     <div class="input-group-prepend my-auto px-1">
-                                        <img class="" src="/static/DWG.png" alt="Image DWG" style="height:20px">
+                                        <img class="" src="/static/img/DWG.png" alt="Image DWG" style="height:20px">
                                     </div>
                                     <span type="text" title="${name_title}" class="col border-0 input-group-text bg-white text-truncate">${name_file}</span>
                                     <div class="input-group-append">
@@ -340,7 +340,7 @@ function MostrarArquivo(fileObj, id_drop, campo, compare, id_input) {
                                         <button onclick="RemoverArquivoXLS('${id}','${id_drop}');" title="Remover arquivo" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" style="right:0px;top:0px;z-index: 1;">
                                             <i class="fas fa-times-circle fa-xl"></i>
                                         </button>
-                                        <img class="my-2 w-75 mx-auto" src="/static/XLS.png" alt="Image TXT">
+                                        <img class="my-2 w-75 mx-auto" src="/static/img/XLS.png" alt="Image TXT">
                                         <span type="text" title="${name_title}" class="py-2 w-100 border-bottom font-weight-bold text-center">${tamanho}</span>
                                         <span type="text" title="${name_title}" class="py-2 mx-2 text-center">${name_file}</span>
                                     </div>`;
@@ -349,7 +349,7 @@ function MostrarArquivo(fileObj, id_drop, campo, compare, id_input) {
                 formFile.append('filesXLSX', fileObj);
                 const drop = `<div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown" id="${id}" title="${name_title}">
                                         <div class="input-group-prepend my-auto px-1">
-                                            <img class="" src="/static/XLS.png" alt="Image XLSX" style="height:20px">
+                                            <img class="" src="/static/img/XLS.png" alt="Image XLSX" style="height:20px">
                                         </div>
                                         <span type="text" title="${name_title}" class="col border-0 input-group-text bg-white text-truncate">${name_file}</span>
                                         <div class="input-group-append">
@@ -567,7 +567,7 @@ function DropFileInLstMatRevit(id_dropzone, id_input, key_form_data, files_event
 
                     container_drop_file.innerHTML += `<div id="${id}" class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown" title="${file.name}">
                                                             <div class="input-group-prepend my-auto px-1">
-                                                                <img src="/static/XLS.png" style="height:20px">
+                                                                <img src="/static/img/XLS.png" style="height:20px">
                                                             </div>
                                                             <span class="col-6 my-1 text-truncate" type="text">${file.name}</span>
 
@@ -583,7 +583,7 @@ function DropFileInLstMatRevit(id_dropzone, id_input, key_form_data, files_event
             else if(dwg_or_xlsx === 1){
                 container_drop_file.innerHTML += `<div id="${id}" class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown" title="${file.name}">
                                                     <div class="input-group-prepend my-auto px-1">
-                                                        <img class="" src="/static/XLS.png" style="height:20px">
+                                                        <img class="" src="/static/img/XLS.png" style="height:20px">
                                                     </div>
                                                     <span type="text" title="${file.name}" class="col border-0 input-group-text bg-white text-truncate">${file.name}</span>
                                                     <div class="input-group-append">
@@ -596,7 +596,7 @@ function DropFileInLstMatRevit(id_dropzone, id_input, key_form_data, files_event
             else{
                 container_drop_file.innerHTML += `<div id="${id}" class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown" title="${file.name}">
                                 <div class="input-group-prepend my-auto px-1">
-                                    <img class="" src="{% static 'DWG.png' %}" style="height:20px">
+                                    <img class="" src="{% static 'imgDWG.png' %}" style="height:20px">
                                 </div>
                                 <span type="text" title="${file.name}" class="col border-0 input-group-text bg-white text-truncate">${file.name}</span>
                                 <div class="input-group-append">
