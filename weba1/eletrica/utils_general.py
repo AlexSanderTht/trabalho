@@ -4,6 +4,11 @@ from .models import *
 import os
 import re
 from .defines import *
+from os import path as ospath, listdir, mkdir, makedirs
+BASE_DIR = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
+from tempfile import NamedTemporaryFile
+
+
 from django.db.models import Q
 from celery import shared_task
 #from .add_a1_pro2 import *
@@ -297,6 +302,37 @@ def search_color_in_code_a1mat(code_a1mat):
         return 0
     except Exception as e:
         print(e)
+
+def create_path(make_dir=True):
+    """
+    Cria uma pasta temporária.
+
+    Parameters
+    -------
+    make_dir : bool, optional, default True
+        Opção para criar ou não a pasta.
+
+    Returns
+    -------
+    tmp : str
+        Caminho da pasta criada.
+
+    """
+    # Cria uma pasta Temp fora do projeto.
+    dir = ospath.join(BASE_DIR, 'Temp')
+    if 'Temp' not in listdir(BASE_DIR):
+        mkdir(dir)
+    # Cria um nome aleatório que ainda não existe na pasta.
+    while True:
+        tmp = NamedTemporaryFile(dir=dir).name
+        if ospath.split(tmp)[-1] not in listdir(ospath.dirname(tmp)):
+            break
+    # Cria a nova pasta com o nome aleatório.
+    if make_dir:
+        mkdir(tmp)
+    return tmp
+
+
 
 # **********************************************************************************************************************
 #                          FUNÇÕES ATÓMICAS MANIPULAÇÃO AUTOCAD - Função atômica de uso recorrente.

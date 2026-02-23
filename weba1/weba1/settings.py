@@ -13,8 +13,7 @@ https://docs.djangoproject.com/en/3.0/ref/settings/
 import os
 from celery.schedules import crontab
 from pytz import timezone
-from .password import PassDevelA1Hub, PassDevelIntranet, PassMasterA1Hub, PassMasterIntranet, PassMasterDMPAcesso, \
-    PassMasterGLPI
+from .password import PassDevelA1Hub, PassDevelIntranet, PassMasterA1Hub, PassMasterIntranet, PassMasterDMPAcesso, PassMasterGLPI
 from kombu import Queue, Exchange
 
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
@@ -537,3 +536,13 @@ LOGGING = {
 }
 
 CELERY_IMPORTS = ('weba1.tasks', )
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Configurações API .NET (C#) - Endpoints que fazem POST para a Minimal API (C#) e devolvem o JSON.
+CSHARP_API_BASE = "http://localhost:5148"
+CSHARP_API_ENDPOINTS = {
+    "materials_list": "/cad/materials_list",
+    "diag_inter": "/cad/diag_inter",
+}
+

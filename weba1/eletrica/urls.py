@@ -1,5 +1,6 @@
 from django.urls import path, include
-
+from .views_.HtmlRender import *
+from .views_.APIViews import *
 from rest_framework import routers
 from .api.apiview import *
 from .api.viewsets import *
@@ -331,20 +332,29 @@ urlpatterns = [
     #path('a1pro/list-materials/', ListMate.as_view(), name='ListMate'),
 
     # Configurações Bornes.
-    path('a1pro/RenderBornesConfigOs/', RenderBornesConfigOs.as_view(), name='RenderBornesConfigOs'),
-    path('a1pro/RenderBornesConfigOs/BornesConfigOs/', BornesConfigOs.as_view(), name='BornesConfigOs'),
+#    path('a1pro/RenderBornesConfigOs/', RenderBornesConfigOs.as_view(), name='RenderBornesConfigOs'),
+#    path('a1pro/RenderBornesConfigOs/BornesConfigOs/', BornesConfigOs.as_view(), name='BornesConfigOs'),
 
     # Extração lista de materiais.
     path('a1pro/RenderListMaterials/',RenderListMaterials.as_view(), name='RenderListMaterials'),
     path('a1pro/RenderListMaterials/ListMaterials/',ListMaterials.as_view(), name='ListMaterials'),
 
     # Configurações Bornes(desenvolvimento)
-    path('a1pro/RenderBornesConfigOsNew/', RenderBornesConfigOsNew.as_view(), name='RenderBornesConfigOs'),
-    path('a1pro/RenderBornesConfigOsNew/BornesConfigOs/', BornesConfigOs.as_view(), name='BornesConfigOs'),
+    path('a1pro/RenderBornesConfigOs/', RenderBornesConfigOs.as_view(), name='RenderBornesConfigOs'),
+    path('a1pro/RenderBornesConfigOs/BornesConfigOs/', BornesConfigOs.as_view(), name='BornesConfigOs'),
 
 
     path('a1pro/configDevs/', ConfigDevs.as_view(), name="ConfigDevs"),
-    path("api/test-csharp", django_calls_csharp)
+    # path("api/test-csharp", django_calls_csharp)
+
+
+    # Para testar funcionalidades.
+    path('a1pro/RenderPanelDevTests/', RenderPanelDevTests.as_view(), name='RenderPanelDevTests'),
+    path('a1pro/RenderPanelDevTests/PanelDevTests/', PanelDevTests.as_view(), name='PanelDevTests'),
+
+    # Lista de materiais via saas.
+    path('a1pro/RenderMaterialsList/', RenderMaterialsList.as_view(), name='RenderMaterialsList'),
+    path('a1pro/RenderMaterialsList/MaterialsList/', MaterialsList.as_view(), name='MaterialsList')
 
 ]
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_URL)
