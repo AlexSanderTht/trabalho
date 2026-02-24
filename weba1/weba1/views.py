@@ -256,14 +256,40 @@ class TaskResultView(View):
 
 
 def get_task_result(person_id):
-    max_len_tasks = 15
+    max_len_tasks = 30  # Carregar as 30 tarefas mais recentes
+    max_tasks_to_keep = 50  # Limite máximo de tasks no banco
+    max_tasks_with_files = 20  # Manter arquivos apenas das últimas 20
+    
     cache_key = f"task_result_{person_id}"
     cached_result = cache.get(cache_key)
     if cached_result is not None:
         return cached_result
+    
     if int(person_id) == 0:
-        # Return a limited number of tasks for all users
+        # retorna os dados totais
         all_tasks_person = TbHistoricTask.objects.all().order_by('-tb_hist_task_id')
+        
+        # Limitar a 50 tasks no banco (deletaar as mais antigas)
+        if all_tasks_person.count() > max_tasks_to_keep:
+            tasks_to_delete = all_tasks_person[max_tasks_to_keep:]
+            task_ids_to_delete = [t.tb_hist_task_id_task for t in tasks_to_delete]
+            TbHistoricTask.objects.filter(tb_hist_task_id_task__in=task_ids_to_delete).delete()
+            TaskResult.objects.filter(task_id__in=task_ids_to_delete).delete()
+        
+        # Deletar arquivos das tasks antigas (manter apenas as últimas 20) base 
+        if all_tasks_person.count() > max_tasks_with_files:
+            old_tasks_with_files = all_tasks_person[max_tasks_with_files:max_tasks_to_keep]
+            for old_task in old_tasks_with_files:
+                try:
+                    task_result = TaskResult.objects.filter(task_id=old_task.tb_hist_task_id_task).first()
+                    if task_result and task_result.result:
+                        import os
+                        file_path = task_result.result.strip('\"')
+                        if os.path.exists(file_path):
+                            os.remove(file_path)
+                except Exception:
+                    pass
+        
         all_tasks_person_aux = all_tasks_person[:max_len_tasks]
         dicts_ids_person = {f'{obj_hist_task.tb_hist_task_id_task}': f'{TbPerson.objects.get(pk=obj_hist_task.tb_hist_task_id_person).tb_per_id_ldap}' for obj_hist_task in all_tasks_person_aux}
         list_id_tasks = [task.tb_hist_task_id_task for task in all_tasks_person_aux]
@@ -271,10 +297,32 @@ def get_task_result(person_id):
         cache.set(cache_key, list_tasks_all, timeout=15)  # Cache for 10 seconds
         return list_tasks_all
     else:
-        # Get tasks specific to a person
+        # PEga a taks especifica
         person_obj = TbPerson.objects.get(tb_per_id=person_id)
-        all_tasks_person = TbHistoricTask.objects.filter(tb_hist_task_id_person=person_obj.pk)
-        filtered_obj_tasks = [(TaskResult.objects.filter(task_id=i.tb_hist_task_id_task)[0], i.tb_hist_task_id_task) for i in all_tasks_person.order_by('-tb_hist_task_id')[:max_len_tasks] if TaskResult.objects.filter(task_id=i.tb_hist_task_id_task)]
+        all_tasks_person = TbHistoricTask.objects.filter(tb_hist_task_id_person=person_obj.pk).order_by('-tb_hist_task_id')
+        
+        # Limitar a 50 task do usuário no banco (deletar as mais antigas)
+        if all_tasks_person.count() > max_tasks_to_keep:
+            tasks_to_delete = all_tasks_person[max_tasks_to_keep:]
+            task_ids_to_delete = [t.tb_hist_task_id_task for t in tasks_to_delete]
+            TbHistoricTask.objects.filter(tb_hist_task_id_task__in=task_ids_to_delete).delete()
+            TaskResult.objects.filter(task_id__in=task_ids_to_delete).delete()
+            
+            # Deletar arquivos das tasks antigas (manter apenas as últimas 20)
+            if all_tasks_person.count() > max_tasks_with_files:
+                old_tasks_with_files = all_tasks_person[max_tasks_with_files:max_tasks_to_keep]
+                for old_task in old_tasks_with_files:
+                    try:
+                        task_result = TaskResult.objects.filter(task_id=old_task.tb_hist_task_id_task).first()
+                        if task_result and task_result.result:
+                            import os
+                            file_path = task_result.result.strip('"')
+                            if os.path.exists(file_path):
+                                os.remove(file_path)
+                    except Exception:
+                        pass
+        
+        filtered_obj_tasks = [(TaskResult.objects.filter(task_id=i.tb_hist_task_id_task)[0], i.tb_hist_task_id_task) for i in all_tasks_person[:max_len_tasks] if TaskResult.objects.filter(task_id=i.tb_hist_task_id_task)]
         list_tasks_user = [{'status': task.status, 'result': task.task_id, 'name': task.task_name, 'date_c': task.date_created.strftime('%d-%m-%Y %H:%M:%S'), 'per_name': 'Você'} for task, per_name in filtered_obj_tasks[:max_len_tasks]]
         cache.set(cache_key, list_tasks_user, timeout=15)
         return list_tasks_user
