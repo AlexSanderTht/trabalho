@@ -1,4 +1,4 @@
-{% extends '../base.html' %}
+{% extends 'geral/base.html' %}
 {% load static %}
 {% block head %}
 {% csrf_token %}
@@ -6,8 +6,8 @@
 {% endblock %}
 
 {% block main %}
-<script type=text/javascript src="{% static 'js/eletrica/GerarTipicosDoc.js' %} "></script>
-<script type="text/javascript" src="{% static 'js/eletrica/PainelDiagInter.js' %}"></script>
+<script type=text/javascript src="{% static 'js/eletrica/A1Pro/GerarTipicosDoc.js' %} "></script>
+<script type="text/javascript" src="{% static 'js/eletrica/A1Pro/PainelDiagInter.js' %}"></script>
 <script src="{% static 'js/documentacao/documentacao.js' %}"></script>
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 
@@ -322,7 +322,7 @@
                 data-toggle="tooltip"
                 data-placement="top"
                 title="<div>Atualmente, para acessório, antes de importar, é necessário executar purge all e explode no bloco inteiro. (Condição temporária)<br>
-                <img src='{% static 'img_din/acess_01.png' %}'  style='width: 400px; display: block; margin-top: 30px;'>
+                <img src='{% static 'img/img_din/acess_01.png' %}'  style='width: 400px; display: block; margin-top: 30px;'>
                 <div>"
                 data-html="true">
                 ?

@@ -69,7 +69,7 @@ class A1FlexVao(View):  # Item 02 - Proposta 01 de flexibilidade
 
             return render(requests, 'flexibilidade/a1flx_p1_calc_vao.html', intern_context)
         else:
-            return render(requests, 'error.html')
+            return render(requests, 'erros/error.html')
     
     @verify_user(tool='A1FlexVao')
     def post(self, requests):
@@ -139,7 +139,7 @@ class A1FlexLira(View):  # Item 01 - Proposta 01 de flexibilidade
         if acesso:
             return render(requests, 'flexibilidade/a1flx_p1_calc_lira.html',  self.dict_input)
         else:
-            return render(requests, 'error.html')
+            return render(requests, 'erros/error.html')
         # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 def a1_flex_lira_rep(requests):
@@ -175,7 +175,7 @@ class A1FlexRigidezCil(View):  # Item 03 - Proposta 01 de flexibilidade
         if acesso:
             return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez_cil.html')
         else:
-            return render(requests, 'error.html')
+            return render(requests, 'erros/error.html')
 
 
     @verify_user(tool='A1FlexRigidez')
@@ -204,7 +204,7 @@ class A1FlexRigidezEsf(View):  # Item 03 - Proposta 01 de flexibilidade
         if acesso:
             return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez_esf.html')
         else:
-            return render(requests, 'error.html')
+            return render(requests, 'erros/error.html')
 
 
         # return HttpResponse('Sem permissão para utilizar essa ferramenta')
@@ -242,7 +242,7 @@ class A1FlexDil(View):  # Item 04 - Proposta 01 de flexibilidade
         if acesso:
             return render(requests, 'flexibilidade/a1flx_p1_calc_dil.html', {'dados_input': self.list_mat})
         else:
-            return render(requests, 'error.html')
+            return render(requests, 'erros/error.html')
         # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
@@ -400,13 +400,13 @@ class A1FlexControleAdmin(View):
         Person = TbPerson.objects.get(tb_per_id_ldap=username, tb_per_status=1)
         ActSO = TbFlexActiveSO.objects.filter(tb_faso_os=OSObj).first()
         if(ActSO is None): 
-            return render(requests, 'error.html')
+            return render(requests, 'erros/error.html')
         PersonAuth = TbFlexUserOS.objects.filter(tb_flx_uos_user=Person, tb_flx_uos_aos_id=ActSO, tb_flx_uos_admin=1).first()
         if PersonAuth:
             context["os"]=OS
             return render(requests, 'flexibilidade/a1flx_p2_controle_admin.html', context)
         else:
-            return render(requests, 'error.html')
+            return render(requests, 'erros/error.html')
 
 
     @verify_user(tool='A1FlexCtrl')
@@ -631,7 +631,7 @@ class A1FlexSisOs(View):
                     list_os_nv.append({"num": OS.tb_flx_uos_aos_id.tb_faso_os.tb_so_num, "Status":OS.tb_flx_uos_aos_id.tb_faso_id_stt_os.tb_flex_so_st_stt })
             return render(request, 'flexibilidade/a1flx_p2_os_control.html', {'list_os': list_os_nv})
         else:
-            return render(request, 'error.html')
+            return render(request, 'erros/error.html')
 
     @verify_user(tool='A1FlexCtrl')
     def post(self, request):
@@ -1581,7 +1581,7 @@ class A1FlexP2OutrasAtividades(View):
         context["OSs"]=OSsFiltradas
         context["os"]=OS
         if(len(OSsFiltradas)==0):
-             return render(request, 'error.html')
+             return render(request, 'erros/error.html')
         return render(request, 'flexibilidade/a1flx_p2_outras_atividades.html', context=context)
 
     @verify_user(tool='A1FlexCtrl')
@@ -1788,7 +1788,7 @@ class A1FlexP2CadastrarSistemas(View):
         context["OSs"]=OSsFiltradas
         context["os"]=OS
         if(len(OSsFiltradas)==0):
-             return render(request, 'error.html')
+             return render(request, 'erros/error.html')
         return render(request, 'flexibilidade/a1flx_p2_cadastro_sistemas.html', context=context)
 
     @verify_user(tool='A1FlexCtrl')
@@ -1858,7 +1858,7 @@ class A1FlexControleSistemas(View):
             list_os = [os.tb_so_num for os in list_obj_os]
             return render(request, 'flexibilidade/a1flx_p2_os_control.html', {'list_os': list_os})
         else:
-            return render(request, 'error.html')
+            return render(request, 'erros/error.html')
 
     def post(self, request):
         request.session['num_os'] = request.POST.get('os')
@@ -1892,7 +1892,7 @@ class A1FlexArquivoDash(View):
                 return response
             
         else:
-            return render(request, 'error.html')
+            return render(request, 'erros/error.html')
         
         
 

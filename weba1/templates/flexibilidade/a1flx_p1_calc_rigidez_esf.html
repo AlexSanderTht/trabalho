@@ -1,4 +1,4 @@
-{% extends '../base.html' %}
+{% extends 'geral/base.html' %}
 {% load static %}
 {% block head %}
 
@@ -113,7 +113,7 @@
                     <div class="row align-items-center text-center">
                       <div class="form-group col-12 justify-content-md-center" >
                         <!-- Carregar os estaticos com load static puxa a referência da pasta -->
-                        <img src="{% static 'a1_flex_images\a1_rig_tam_img.png' %}">
+                        <img src="{% static 'img\a1_flex_images\a1_rig_tam_img.png' %}">
                       </div> 
                     </div>
                   </div>                
@@ -159,7 +159,7 @@
                                         <div class="form-group marcador col-12">
                                             <div class="form-group col-12 p-0 row justify-content-md-center" >
                                               <!-- Carregar os estaticos com load static puxa a referência da pasta -->
-                                              <img class="w-70 rounded" src="{% static 'a1_flex_images\a1_rig_rot_img.png' %}" style="width: 18vw ; margin-left: 40px;">
+                                              <img class="w-70 rounded" src="{% static 'img\a1_flex_images\a1_rig_rot_img.png' %}" style="width: 18vw ; margin-left: 40px;">
                                             </div> 
                                         </div>
                                       </div>

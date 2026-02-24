@@ -1,4 +1,4 @@
-{% extends '../base.html' %}
+{% extends 'geral/base.html' %}
 {% load static %}
 {% block head %}
 <title>Calculadora de Dilatação - Proposta 01</title>
@@ -106,7 +106,7 @@
                       <label style="margin-left: 0px;margin-top: 0px;"><h5><b>Resultados</b></h5></label>
                     </div>  
                     <div class="d-inline position-relative">
-                      <img style= "width: 800px;padding-top: 20px;"src="{% static 'a1_flex_images\a1_dilata_img.png' %}" alt="Dilatação" >
+                      <img style= "width: 800px;padding-top: 20px;"src="{% static 'img\a1_flex_images\a1_dilata_img.png' %}" alt="Dilatação" >
                       <input class="form-control text-block_ΔL col-lg-3 m-0" type="text" id="x" placeholder="mm" readonly>
                     </div>
                   </div>  

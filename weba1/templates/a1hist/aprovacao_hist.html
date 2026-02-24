@@ -1,4 +1,4 @@
-{% extends '../base.html' %}
+{% extends 'geral/base.html' %}
 {% load static %}
 {% block head %}
 <title>A1 Histogramas</title>
@@ -229,15 +229,15 @@
         $('#table_hist').hide()
         $('#item_carousel').show()
         $('#arrow_carousel').show()
-        document.getElementById('image_help_active').src = "{% static 'a1hist_help/Help_1.jpg' %}"
-        document.getElementById('image_help_item_2').src = "{% static 'a1hist_help/Help_2.jpg' %}"
-        document.getElementById('image_help_item_3').src = "{% static 'a1hist_help/Help_3.jpg' %}"
-        document.getElementById('image_help_item_4').src = "{% static 'a1hist_help/Help_4.jpg' %}"
-        document.getElementById('image_help_item_5').src = "{% static 'a1hist_help/Help_5.jpg' %}"
-        document.getElementById('image_help_item_6').src = "{% static 'a1hist_help/Help_6.jpg' %}"
-        document.getElementById('image_help_item_7').src = "{% static 'a1hist_help/Help_7.jpg' %}"
-        document.getElementById('image_help_item_8').src = "{% static 'a1hist_help/Help_8.jpg' %}"
-        document.getElementById('image_help_item_9').src = "{% static 'a1hist_help/Help_9.jpg' %}"
+        document.getElementById('image_help_active').src = "{% static 'img/a1hist_help/Help_1.jpg' %}"
+        document.getElementById('image_help_item_2').src = "{% static 'img/a1hist_help/Help_2.jpg' %}"
+        document.getElementById('image_help_item_3').src = "{% static 'img/a1hist_help/Help_3.jpg' %}"
+        document.getElementById('image_help_item_4').src = "{% static 'img/a1hist_help/Help_4.jpg' %}"
+        document.getElementById('image_help_item_5').src = "{% static 'img/a1hist_help/Help_5.jpg' %}"
+        document.getElementById('image_help_item_6').src = "{% static 'img/a1hist_help/Help_6.jpg' %}"
+        document.getElementById('image_help_item_7').src = "{% static 'img/a1hist_help/Help_7.jpg' %}"
+        document.getElementById('image_help_item_8').src = "{% static 'img/a1hist_help/Help_8.jpg' %}"
+        document.getElementById('image_help_item_9').src = "{% static 'img/a1hist_help/Help_9.jpg' %}"
         $('#campo_image_help').show()
     }
 
@@ -249,7 +249,7 @@
     function GetDatasCompRev(os, rev){
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
         document.getElementById('mensagem_load').innerText = 'Pesquisando comparativo da OS '+ os +' revisão '+ rev
-        document.getElementById('image_load').src = "{% static 'search.gif' %}"
+        document.getElementById('image_load').src = "{% static 'img/search.gif' %}"
         $('#modal_load').modal('show')
         $.ajax({
             url: "/app/a1hist/comp_revision/" + os + "/" + rev + "/COMP/", // Caminho do Ajax
@@ -281,7 +281,7 @@
             data: {'Status': Status, 'IdHist': Idhist, 'TipoUsuario': tipo_usuario}, // Envia dados pela solicitação do POST
             success: function (data) {
                 document.getElementById('mensagem_load').innerText = 'Status histograma atualizado'
-                document.getElementById('image_load').src = "{% static 'success_alert.gif' %}"
+                document.getElementById('image_load').src = "{% static 'img/success_alert.gif' %}"
                 $('#modal_load').modal('show')
                 setTimeout(() =>{document.location.reload(true)},2000);
             },
@@ -294,7 +294,7 @@
     // --------------------- Função preenche tabela de visualização histograma ---------------------//
     function VerificaHistograma(os_num,os_id,rev_hist) {
         document.getElementById('mensagem_load').innerText = 'Pesquisando histograma da OS '+ os_num
-        document.getElementById('image_load').src = "{% static 'search.gif' %}"
+        document.getElementById('image_load').src = "{% static 'img/search.gif' %}"
         $('#modal_load').modal('show')
         let dict_os_rev = {'NUM_OS':os_num,'ID_OS':os_id,'Rev':rev_hist}
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
@@ -312,7 +312,7 @@
                     $('#Tabela').html(data['HistData'])
                 } else {
                     document.getElementById('mensagem_error').innerText = 'Não foi possível encontrar o arquivo, contate o CT'
-                    document.getElementById('image_error').src = "{% static 'alert.gif' %}"
+                    document.getElementById('image_error').src = "{% static 'img/alert.gif' %}"
                     $('#modal_error').modal('show')
                     setTimeout(() =>{$('#modal_load').modal('hide')},300);
                 }

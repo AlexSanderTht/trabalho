@@ -1,4 +1,4 @@
-{% extends '../base.html' %}
+{% extends 'geral/base.html' %}
 {% load static %}
 {% block head %}
 
@@ -28,7 +28,7 @@
 {% csrf_token %}
     <div class="container">
         <div class="container justify-content-center text-center mt-5">
-            <img src="{% static 'logoa1procontrol.png' %}" class="w-25">
+            <img src="{% static 'img/logoa1procontrol.png' %}" class="w-25">
             <br>
             <h6 class="cu">Ferramenta de controle de funcionalidades do A1Pro</h6>
         </div>
@@ -95,6 +95,6 @@
         {% endwith %}
         <!-- Fim Modal de Warning feito para usar no a1pro, facilmente manipulado com js-->
     </div>
-<script src="{% static 'js/eletrica/a1procontrolusers.js' %}"></script>
-<script src="{% static 'js/eletrica/a1pro_ctrl.js' %}"></script>
+<script src="{% static 'js/eletrica/A1Pro/a1procontrolusers.js' %}"></script>
+<script src="{% static 'js/eletrica/A1Pro/a1pro_ctrl.js' %}"></script>
 {% endblock %}

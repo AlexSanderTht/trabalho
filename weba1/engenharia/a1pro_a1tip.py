@@ -216,7 +216,7 @@ def imprimir_tip(df, rev, ext1=False, ext2=False, template=None):
     #Verifica se precisa utilizar o template padrão
     if not template:
         base_dir = ospath.dirname(ospath.dirname(ospath.abspath(__file__)))
-        template = ospath.join(base_dir, 'static', "Template_LME.xlsx")
+        template = ospath.join(base_dir, 'static', 'models', "Template_LME.xlsx")
         tmp_path = create_path()
         template = copyfile(template, ospath.join(tmp_path, ospath.basename(template)))
     else:

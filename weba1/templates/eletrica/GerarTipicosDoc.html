@@ -1,4 +1,4 @@
-{% extends 'base_plano.html' %}
+{% extends 'geral/base_plano.html' %}
 {% load static %}
 {% block head %}
 {% csrf_token %}
@@ -60,7 +60,7 @@
 {% include './ModalDadosDocumento.html' %}
 {% include './ModalLoadCelery.html' %}
 
-<script type=text/javascript src="{% static 'js/eletrica/GerarTipicosDoc.js' %} "></script>
+<script type=text/javascript src="{% static 'js/eletrica/A1Pro/GerarTipicosDoc.js' %} "></script>
 
 
 {% endblock %}

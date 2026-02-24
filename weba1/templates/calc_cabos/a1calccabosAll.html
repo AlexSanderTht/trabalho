@@ -1,4 +1,4 @@
-{% extends '../base_plano.html' %}}
+{% extends 'geral/base_plano.html' %}
 {% load static %}
 
 {% block head %}
@@ -8,12 +8,12 @@
 
 <style>
 body {
-    background: linear-gradient(rgba(0, 0, 0, 0.225), rgba(0, 0, 0, 0.225)), url("/static/Espaço Inovação.jpg") center center/cover no-repeat fixed;
+    background: linear-gradient(rgba(0, 0, 0, 0.225), rgba(0, 0, 0, 0.225)), url("/static/img/Espaço Inovação.jpg") center center/cover no-repeat fixed;
     -webkit-font-smoothing: antialiased;
 }
 
     .panel-login {
-        background: linear-gradient(135deg, rgba(15,23,42,0.85), rgba(9,30,56,0.6)), url("/static/Espaço Inovação.jpg") center center/cover no-repeat;
+        background: linear-gradient(135deg, rgba(15,23,42,0.85), rgba(9,30,56,0.6)), url("/static/img/Espaço Inovação.jpg") center center/cover no-repeat;
         background-blend-mode: overlay;
         border-color: rgba(255,255,255,.18);
     }
@@ -172,7 +172,7 @@ body {
                                             <div class="form-group text-left" >
                                                 <label>Projeto:</label>
                                                 {% with id_input='filter_projects_bt' name_func_change='ChangeProjeto' url_get='all_projects_datalist/' placeholder_input='Filtro de Projeto ...' id_select_get_value_selected='procalc-bt-project' %}
-                                                            {% include '../custom_datalist.html' %}
+                                                            {% include 'geral/custom_datalist.html' %}
                                                 {% endwith %}
                                             </div>
                                         </div>
@@ -222,8 +222,8 @@ body {
 
                                 <div id="progress-box-calc-cabos-book-excel" class="col-lg-12 mt-3 font_size_0_8" hidden>
                                     <div id="load_gif_book_excel" style="width: 0%;">
-                                        <img id="gif_progress_load_book" class="float-right" style="height: 40px;" src="{% static 'run-sonic.gif' %}" alt="GIF progress-bar">
-                                        <img hidden id="gif_success_load_book" class="float-right" style="height: 40px;" src="{% static 'sonic-success.gif' %}" alt="GIF progress-bar">
+                                        <img id="gif_progress_load_book" class="float-right" style="height: 40px;" src="{% static 'img/run-sonic.gif' %}" alt="GIF progress-bar">
+                                        <img hidden id="gif_success_load_book" class="float-right" style="height: 40px;" src="{% static 'img/sonic-success.gif' %}" alt="GIF progress-bar">
                                     </div>
                                     <div class='progress-wrapper text-center'>
                                         <div id='progress-bar-calc-cabos-book-excel' class='bordas progress-bar progress-bar-striped progress-bar-animated' style="background-color: #68a9ef; width: 0%;">&nbsp;</div>
@@ -370,7 +370,7 @@ body {
                                 <div class="form-group text-left">
                                     <label>Projeto:</label>
                                     {% with id_input='filter_projects_mt' name_func_change='ChangeProjetoMt' url_get='/app/calc_cabos/a1calccabos/all_projects_datalist/' placeholder_input='Filtro de Projeto ...' id_select_get_value_selected='procalc-mt-project' %}
-                                        {% include '../custom_datalist.html' %}
+                                        {% include 'geral/custom_datalist.html' %}
                                     {% endwith %}
                                 </div>
                             </div>
@@ -420,8 +420,8 @@ body {
 
                                 <div id="progress-box-calc-cabos-book-excel" class="col-lg-12 mt-3 d-flex-without-important flex-column font_size_0_8" hidden>
                                     <div id="load_gif_book_excel" style="width: 0%;">
-                                        <img id="gif_progress_load_book" class="float-right" style="height: 40px;" src="{% static 'run-sonic.gif' %}" alt="GIF progress-bar">
-                                        <img hidden id="gif_success_load_book" class="float-right" style="height: 40px;" src="{% static 'sonic-success.gif' %}" alt="GIF progress-bar">
+                                        <img id="gif_progress_load_book" class="float-right" style="height: 40px;" src="{% static 'img/run-sonic.gif' %}" alt="GIF progress-bar">
+                                        <img hidden id="gif_success_load_book" class="float-right" style="height: 40px;" src="{% static 'img/sonic-success.gif' %}" alt="GIF progress-bar">
                                     </div>
                                     <div class='progress-wrapper text-center'>
                                         <div id='progress-bar-calc-cabos-book-excel' class='bordas progress-bar progress-bar-striped progress-bar-animated' style="background-color: #68a9ef; width: 0%;">&nbsp;</div>
@@ -496,7 +496,7 @@ body {
     {% with nivel_tensao='MT' %}
         {% include "./modal_import_calcs.html" %}
     {% endwith %}
-    {% include "modal_sim_nao.html" %}
+    {% include "geral/modal_sim_nao.html" %}
     <script src="{% static 'js/calc_cabos/a1calccabosjs.js' %}"></script>
     <script src="{% static 'js/calc_cabos/calccabosmt.js' %}"></script>
 
@@ -519,7 +519,7 @@ body {
     {% with nivel_tensao='BT' %}
         {% include "./modal_import_calcs.html" %}
     {% endwith %}
-    {% include "modal_sim_nao.html" %}
+    {% include "geral/modal_sim_nao.html" %}
     <script>
         $(document).ready(function() {
             $('.box').hover(function() {

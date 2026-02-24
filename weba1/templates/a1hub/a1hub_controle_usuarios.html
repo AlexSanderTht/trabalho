@@ -1,8 +1,8 @@
-{% extends '../base.html' %}
+{% extends 'geral/base.html' %}
 {% load static %}
 {% block head %}
 <title>Controle Acesso Usuários</title>
-<link rel="icon" href="{% static 'conf.gif' %}" type="image/x-icon">
+<link rel="icon" href="{% static 'img/conf.gif' %}" type="image/x-icon">
 {% endblock %}
 {% block help %}
 <hr>
@@ -110,7 +110,7 @@
                                     </div>
                                     <div class="modal-body">
                                         <p class="d-flex align-items-center justify-content-center"><b>Você já adicionou este usuário,<br> não é possível adicionar dupicatas!</b></p><hr>
-                                        <img src="{% static 'digitando.gif' %}">
+                                        <img src="{% static 'img/digitando.gif' %}">
                                     </div>
                                 </div>
                             </div>
@@ -178,7 +178,7 @@
                                     </div>
                                     <div class="modal-body">
                                         <p class="d-flex align-items-center justify-content-center"><b>Você já adicionou esta ferramenta,<br>não é possível adicionar dupicatas!</b></p><hr>
-                                        <img src="{% static 'digitando.gif' %}">
+                                        <img src="{% static 'img/digitando.gif' %}">
                                     </div>
                                 </div>
                             </div>
@@ -238,7 +238,7 @@
                                 <p><b>Ferramenta Removida!</b></p>
                                 <hr>
                                 <div class="mx-auto">
-                                    <img class="w-50" src="{% static 'alert.gif' %}">
+                                    <img class="w-50" src="{% static 'img/alert.gif' %}">
                                 </div>
                             </div>
                         </div>
@@ -258,7 +258,7 @@
                             <p><b>Preencha todos os campos!<br>Você deve adicionar colaborador(es) e ferramenta(s).</b></p>
                             <hr>
                             <div class="mx-auto">
-                                <img class="w-50" src="{% static 'alert.gif' %}">
+                                <img class="w-50" src="{% static 'img/alert.gif' %}">
                             </div>
                         </div>
                     </div>
@@ -282,7 +282,7 @@
                             <p><b>Níveis de Acesso Alterados com Sucesso!</b></p>
                             <hr>
                             <div class="mx-auto">
-                                <img class="w-50" src="{% static 'success_alert.gif' %}">
+                                <img class="w-50" src="{% static 'img/success_alert.gif' %}">
                             </div>
                         </div>
                     </div>
@@ -549,7 +549,7 @@
                     document.getElementById('text_header_remove').classList.remove('text-success');
                     document.getElementById('text_header_remove').classList.add('text-danger');
                     document.getElementById('text_remove').innerText = 'Nenhum usuário com acesso a Ferramenta!';
-                    document.getElementById('image_remove').src="{% static 'alert.gif' %}";
+                    document.getElementById('image_remove').src="{% static 'img/alert.gif' %}";
                     $("#modal_remove_all_access").modal('show');
                 } else {
                     PessoasCadastradas(data['ToolUserAcess'])
@@ -708,7 +708,7 @@
                     document.getElementById('text_header_remove').classList.add('text-success');
                     document.getElementById('text_header_remove').classList.remove('text-danger');
                     document.getElementById('text_remove').innerText = 'Todos os acessos foram removidos com Sucesso!';
-                    document.getElementById('image_remove').src="{% static 'success_alert.gif' %}";
+                    document.getElementById('image_remove').src="{% static 'img/success_alert.gif' %}";
                     $("#modal_remove_all_access").modal('show');
                 },
                 failure: function () {

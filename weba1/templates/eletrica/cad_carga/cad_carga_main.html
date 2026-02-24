@@ -1,4 +1,4 @@
-{% extends 'base_plano.html' %}
+{% extends 'geral/base_plano.html' %}
 {% load static %}
 {% block head %}
 {% csrf_token %}
@@ -117,7 +117,7 @@
             <div class="modal-content">
                 <div class="modal-body text-center">
                     <div class="mx-auto">
-                        <img class="w-100" src="{% static 'sheet_graph.gif' %}">
+                        <img class="w-100" src="{% static 'img/sheet_graph.gif' %}">
                     </div>
                     <p class="pb-3"><b>Carregando Tabela por favor aguarde...</b></p>
                 </div>
@@ -126,9 +126,9 @@
     </div><!------------------ Fim Modal Load ------------------>
 </div>
 
-<script src="{% static 'js/eletrica/a1pro_ctrl.js' %}"></script>
-<script type="text/javascript" src="{% static 'js/eletrica/cad_carga/eqp_ctrl.js' %}"></script>
-<script type="text/javascript" src="{% static 'js/eletrica/cad_carga/lig_ctrl.js' %}"></script>
+<script src="{% static 'js/eletrica/A1Pro/a1pro_ctrl.js' %}"></script>
+<script type="text/javascript" src="{% static 'js/eletrica/A1Pro/cad_carga/eqp_ctrl.js' %}"></script>
+<script type="text/javascript" src="{% static 'js/eletrica/A1Pro/cad_carga/lig_ctrl.js' %}"></script>
 <script>
     window.onload = verify_hierarchy_in_screen('lig');load_element_load_wheel();
 </script>

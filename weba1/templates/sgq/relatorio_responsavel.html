@@ -1,4 +1,4 @@
-{% extends '../base.html' %}
+{% extends 'geral/base.html' %}
 {% load static %}
 {% block head %}
 <html>
@@ -369,7 +369,7 @@
                 <div class="header py-3 cardBoard" style="padding: 20px">
                     <div class="row align-items-center">
                         <div class="col-md-10 col-sm-9 text-start">
-                            <img src="{% static '/logo.png' %}" alt="Logo" style="height: 50px;">
+                            <img src="{% static 'img/logo.png' %}" alt="Logo" style="height: 50px;">
                             <span class="h5 ms-3">RNC - Relatório de Não Conformidade</span>
                         </div>
                         <div class="col-md-2 col-sm-3 text-end">

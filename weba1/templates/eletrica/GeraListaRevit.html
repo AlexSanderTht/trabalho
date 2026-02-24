@@ -1,4 +1,4 @@
-{% extends '../base_plano.html' %}
+{% extends 'geral/base_plano.html' %}
 {% load static %}
 {% block head %}
 {% csrf_token %}
@@ -7,8 +7,8 @@
 {% block main %}
 {% include './ModalLoadCelery.html' %}
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
-<script src="{% static 'js/eletrica/ListaMateriaisRevit.js' %}"></script>
-<script type=text/javascript src="{% static 'js/eletrica/GerarTipicosDoc.js' %} "></script>
+<script src="{% static 'js/eletrica/A1Pro/ListaMateriaisRevit.js' %}"></script>
+<script type=text/javascript src="{% static 'js/eletrica/A1Pro/GerarTipicosDoc.js' %} "></script>
 
 <div class="text-justify m-3">
     <button type="button" style="z-index: 1000" class="btn btn-primary btn-warning position-absolute" onclick="window.history.go(-1)">Voltar</button>
@@ -217,7 +217,7 @@
 {% include './ModalDeParaTampasLstMat.html' %}
 {% include './ModalLoadCelery.html' %}
 
-<script src="{% static 'js/eletrica/ListaMateriaisRevit.js' %}"></script>
+<script src="{% static 'js/eletrica/A1Pro/ListaMateriaisRevit.js' %}"></script>
 <script>
     function DropFileInLstMatRevit(id_dropzone, id_input, key_form_data, files_event=null, dwg_or_xlsx=0){
         debugger;
@@ -247,7 +247,7 @@
 
                      container_drop_file.innerHTML += `<div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown" title="${file.name}">
                                                                 <div class="input-group-prepend my-auto px-1">
-                                                                    <img src="{% static 'XLS.png' %}" style="height:20px">
+                                                                    <img src="{% static 'img/XLS.png' %}" style="height:20px">
                                                                 </div>
                                                                 <span class="col-6 my-1 text-truncate" type="text">${file.name}</span>
 
@@ -263,7 +263,7 @@
                 else if(dwg_or_xlsx === 1){
                     container_drop_file.innerHTML += `<div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown" title="${file.name}">
                                                         <div class="input-group-prepend my-auto px-1">
-                                                            <img class="" src="{% static 'XLS.png' %}" style="height:20px">
+                                                            <img class="" src="{% static 'img/XLS.png' %}" style="height:20px">
                                                         </div>
                                                         <span type="text" title="${file.name}" class="col border-0 input-group-text bg-white text-truncate">${file.name}</span>
                                                         <div class="input-group-append">
@@ -276,7 +276,7 @@
                 else{
                     container_drop_file.innerHTML += `<div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown" title="${file.name}">
                                     <div class="input-group-prepend my-auto px-1">
-                                        <img class="" src="{% static 'DWG.png' %}" style="height:20px">
+                                        <img class="" src="{% static 'img/DWG.png' %}" style="height:20px">
                                     </div>
                                     <span type="text" title="${file.name}" class="col border-0 input-group-text bg-white text-truncate">${file.name}</span>
                                     <div class="input-group-append">

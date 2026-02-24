@@ -1,4 +1,4 @@
-{%extends 'base.html'%}
+{%extends 'geral/base.html'%}
 
 {% load static %}
 {%block head %}
@@ -34,7 +34,7 @@
                 </div>
            </div>
 
-    <script src="{% static 'celery_progress/celery_progress.js' %}"></script>
+    <script src="{% static 'js/celery_progress/celery_progress.js' %}"></script>
     <script>
          ID_ATV = {{ID|safe}}
          console.log(ID_ATV);

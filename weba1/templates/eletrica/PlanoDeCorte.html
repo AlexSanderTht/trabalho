@@ -1,4 +1,4 @@
-{% extends '../base_plano.html' %}
+{% extends 'geral/base_plano.html' %}
 
 {% load static %}
 
@@ -14,11 +14,11 @@
 
 {% block main %}
 
-<script type="text/javascript" src="{% static 'js/eletrica/PlanoDeCorte.js' %}"></script>
+<script type="text/javascript" src="{% static 'js/eletrica/A1Pro/PlanoDeCorte.js' %}"></script>
 
 <script src="{% static 'js/documentacao/documentacao.js' %}"></script>
 
-<link rel="stylesheet" href="/static/eletrica/plano_de_corte.css"/>
+<link rel="stylesheet" href="/static/css/eletrica/plano_de_corte.css"/>
 <style>
 .cabo-card {
     background: #f8f9fa;

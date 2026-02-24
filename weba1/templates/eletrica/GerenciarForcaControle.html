@@ -116,7 +116,7 @@
                 <div class="search-box border border-secondary-subtle w-50 d-flex justify-content-center">
                     <input type="search" class="search-text form-control" placeholder="Pesquisar..." onkeyup="FilterFilesExistsTalasChumbs('cards_files_talas', this.value)">
                     <a id="" class="search-btn">
-                        <img class="loupe-white" src="{% static 'search_FILL0_wght400_GRAD0_opsz48.svg' %}">
+                        <img class="loupe-white" src="{% static 'scripts/search_FILL0_wght400_GRAD0_opsz48.svg' %}">
                     </a>
                 </div>
             </div>
@@ -172,7 +172,7 @@
           $(this).removeClass('upload-hover');
           let file_dwg = event.originalEvent.dataTransfer;
           // A função abaixo altera o conteudo do campo dropdown
-          DropArquivosTalasChumbs('TALAS', "{% static 'DWG.png' %}", file_dwg)
+          DropArquivosTalasChumbs('TALAS', "{% static 'img/DWG.png' %}", file_dwg)
         })
     })
 </script>

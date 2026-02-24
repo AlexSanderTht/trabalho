@@ -1,4 +1,4 @@
-{% extends '../base.html' %}
+{% extends 'geral/base.html' %}
 {% load static %}
 {% block head %}
 <title>Escolha a calculadora de Rigidez</title>
@@ -62,10 +62,10 @@
               {% csrf_token %}
               <div class="row">
                 <div class="col-6">
-                    <a href="/app/flexibilidade/rigidez_cil"><img class="destaque" style="border-color: black; height: 230px;" src="{% static 'a1_flex_images\a1_rig_cil_img.png' %}"></a>
+                    <a href="/app/flexibilidade/rigidez_cil"><img class="destaque" style="border-color: black; height: 230px;" src="{% static 'img\a1_flex_images\a1_rig_cil_img.png' %}"></a>
                 </div>
                 <div class="col-6">
-                      <a style="border-color: black;" href="/app/flexibilidade/rigidez_esf"><img class="destaque" style="border-color: black; height: 230px;" src="{% static 'a1_flex_images\a1_rig_esf_img.png' %}"></a>
+                      <a style="border-color: black;" href="/app/flexibilidade/rigidez_esf"><img class="destaque" style="border-color: black; height: 230px;" src="{% static 'img\a1_flex_images\a1_rig_esf_img.png' %}"></a>
                 </div>
               </div>
               

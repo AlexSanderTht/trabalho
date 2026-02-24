@@ -1,4 +1,4 @@
-{% extends '../base.html' %}
+{% extends 'geral/base.html' %}
 {% load static %}
 {% block head %}
 <title>Listdoc</title>
@@ -96,7 +96,7 @@
                             </div>
                         </form>
                         <div style="margin-left: 0px; margin-right: 0px" ><!-- barra de progresso -->
-                            {% include '../dropzone_bar.html' %}
+                            {% include 'geral/dropzone_bar.html' %}
                             {% block bar %}
                             {% endblock %}
                         </div><!-- barra de progresso -->
@@ -134,7 +134,7 @@
         '                              </tr>\n' +
         '                              <tr>\n' +
         '                                  <td>\n' +
-        '                                      <img style="width: 40px; height: 40px; cursor: pointer;" src="{% static "icon-cross-4.jpg" %}" alt="Clique aqui para remover esse arquivo." data-dz-remove />\n' +
+        '                                      <img style="width: 40px; height: 40px; cursor: pointer;" src="{% static "img/icon-cross-4.jpg" %}" alt="Clique aqui para remover esse arquivo." data-dz-remove />\n' +
         '                                  </td>\n' +
         '                              </tr>\n' +
         '                          </table>\n' +
@@ -148,9 +148,9 @@
         '        </div>\n' +
         '    '
 
-    let message =` <img src="{% static 'icone.png' %}" style="margin-top: 30px; margin-left: 0">`+
+    let message =` <img src="{% static 'img/icone.png' %}" style="margin-top: 30px; margin-left: 0">`+
                    `<br><center>Arraste a pasta com os arquivos aqui ou  </center>`+
-                  ` <img src="{% static 'pp.png' %}" style="margin-top: 30px; margin-left: 0">`
+                  ` <img src="{% static 'img/pp.png' %}" style="margin-top: 30px; margin-left: 0">`
 
     Dropzone.autoDiscover = false;
     var myDropzone = new Dropzone(".dropzone", {

@@ -1,4 +1,4 @@
-{% extends 'base_plano.html' %}
+{% extends 'geral/base_plano.html' %}
 {% load static %}
 {% block head %}
 {% csrf_token %}
@@ -186,8 +186,8 @@
 
                     <div id="progress-box-bobinas" class="text-center mt-3" hidden>
                         <div id="load_gif_bobinas" style="width: 0%;">
-                            <img id="gif_progress_bobinas" class="float-right" style="height: 40px;" src="{% static 'run-sonic.gif' %}" alt="GIF progress-bar">
-                            <img hidden id="gif_success_bobinas" class="float-right" style="height: 40px;" src="{% static 'sonic-success.gif' %}" alt="GIF progress-bar">
+                            <img id="gif_progress_bobinas" class="float-right" style="height: 40px;" src="{% static 'img/run-sonic.gif' %}" alt="GIF progress-bar">
+                            <img hidden id="gif_success_bobinas" class="float-right" style="height: 40px;" src="{% static 'img/sonic-success.gif' %}" alt="GIF progress-bar">
                         </div>
                         <div class='progress-wrapper text-center'>
                             <div id='progress-bar-bobinas' class='bordas progress-bar progress-bar-striped progress-bar-animated' style="background-color: #68a9ef; width: 0%;">&nbsp;</div>
@@ -210,7 +210,7 @@
 {% include './CaracteristicasOsBobinas.html' %}
 <script type=text/javascript src="{% static 'js/datatables 1.10.20/dataTables.bootstrap.min.js' %} "></script>
 <script type=text/javascript src="{% static 'js/datatables 1.10.20/jquery.dataTables.min.js' %} "></script>
-<script type=text/javascript src="{% static 'js/eletrica/Bobinas.js' %} "></script>
+<script type=text/javascript src="{% static 'js/eletrica/A1Pro/Bobinas.js' %} "></script>
 <script>
 
     $(document).ready(function (){
@@ -272,7 +272,7 @@
                         <button onclick="window.location.reload(true)" title="Remove arquivo" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" style="right:0px;top:0px;z-index: 1;">
                             <i class="fas fa-times-circle fa-xl"></i>
                         </button>
-                        <img id="image_xls_bobinas" class="my-2 w-75 mx-auto" src="{% static 'XLS.png' %}" alt="Image XLSX">
+                        <img id="image_xls_bobinas" class="my-2 w-75 mx-auto" src="{% static 'img/XLS.png' %}" alt="Image XLSX">
                         <span type="text" class="py-2 w-100 border-bottom font-weight-bold">${tamanho}</span>
                         <span type="text" title="${name_file}" class="py-2 mx-2 text-center">${name_file}</span>
                     </div>`

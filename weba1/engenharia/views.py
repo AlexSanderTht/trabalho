@@ -139,7 +139,7 @@ class Test(View):
         # args = 2
         a = A1SupFlex(2, 'W 360 x 57,8 kg/m', 'AAA-BBB-CCC', 0.00000005)
         b = a.calc_sup_flex()
-        return render(request, 'test.html')
+        return render(request, 'geral/test.html')
 
 
 class Review(View):

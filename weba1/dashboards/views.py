@@ -37,7 +37,7 @@ class A1Gateway(View):
         if acesso < 4:  # Convidados (nível 4) não podem acessar
             return render(request, 'catracas/inicio_catracas.html', {'nvl_acc': acesso})
         else:
-            return render(request, 'error.html')
+            return render(request, 'erros/error.html')
 
 
 class A1GatewayPortaria(View):
@@ -65,7 +65,7 @@ class A1GatewayPortaria(View):
                                                               'equips': all_equips, 'min_date': str(smaller_date),
                                                               'max_date': str(max_date)})
         else:
-            return render(request, 'error.html')
+            return render(request, 'erros/error.html')
 
 
 class A1DashLicanca(View):
@@ -92,7 +92,7 @@ class A1DashLicanca(View):
                                                               'all_os': all_os, 'min_date': str(smaller_date),
                                                               'max_date': str(max_date)})
         else:
-            return render(request, 'error.html')
+            return render(request, 'erros/error.html')
 
 
 class GetDataInfo(View):

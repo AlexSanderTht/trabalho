@@ -66,7 +66,7 @@ urlpatterns = static_urlpatterns + [
     path('app/pmo/', include('pmo.urls')),
     path('app/sgq/', include('sgq.urls')),
     path('app/calc_cabos/', include('calc_cabos.urls')),
-    re_path(r'^favicon\.ico$', RedirectView.as_view(url='/static/favicon.ico')),
+    re_path(r'^favicon\.ico$', RedirectView.as_view(url='/static/img/favicon.ico')),
     path('check-session/', check_session_active, name='check_session'),
     path('app/tasks/<int:person_id>/', TaskListView.as_view(), name='task_list'),
     path('app/task-results/', TaskResultView.as_view(), name='task_result'),

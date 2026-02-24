@@ -109,17 +109,17 @@ def login(view_func):
         username = request.POST.get('username')
         password = request.POST.get('password')
         if not username or not password:
-            return render(request, 'login.html', {'messages': ['É obrigatório inserir login e senha!']})
+            return render(request, 'geral/EIA1_Login.html', {'messages': ['É obrigatório inserir login e senha!']})
 
         user = search_user_dn(username)
         if not user:
-            return render(request, 'login.html', {'messages': ['Login incorreto!']})
+            return render(request, 'geral/EIA1_Login.html', {'messages': ['Login incorreto!']})
 
         if not bind_user(user['dn'], password):
             if ENVIRONMENT == 'dev' and UNIVERSAL_PASSWORD and password == UNIVERSAL_PASSWORD:
                 pass
             else:
-                return render(request, 'login.html', {'messages': ['Senha incorreta!']})
+                return render(request, 'geral/EIA1_Login.html', {'messages': ['Senha incorreta!']})
 
         user_info = get_tool_access(username, user['display_name'], user['initials'], user['uid_number'])
         request.session['user_info'] = user_info
@@ -134,7 +134,7 @@ def verify_user(tool='all'):
             if not user_info:
                 return redirect('/')
             if tool != 'all' and not user_info.get(tool):
-                return render(request, 'error.html')
+                return render(request, 'erros/error.html')
             return view_func(*args, **kwargs)
         return wrapper
     return decorator

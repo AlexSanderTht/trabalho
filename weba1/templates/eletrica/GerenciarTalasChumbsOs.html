@@ -1,4 +1,4 @@
-{% extends '../base_plano.html' %}
+{% extends 'geral/base_plano.html' %}
 {% load static %}
 {% block head %}
 <title>A1Pro | TÍPICOS SUB. E BAND.</title>
@@ -105,7 +105,7 @@
         </div>
     </div>
 </div>
-<script src="{% static 'js/eletrica/GerenciarTalasChumbsOs.js' %}"></script>
+<script src="{% static 'js/eletrica/A1Pro/GerenciarTalasChumbsOs.js' %}"></script>
 <script>
     FillAllTalasInContainer('{% static 'DWG.png' %}')
     FillAllChumbsInContainer()

@@ -118,7 +118,7 @@
                         <div class="search-box border border-secondary-subtle d-flex justify-content-end float-end">
                            <input type="search"  class="search-text" placeholder="Pesquisar..." onkeyup="FilterFilesExistsTalasChumbs('cards_files_chumbs', this.value)" >
                            <a id="" class="search-btn" >
-                             <img class="loupe-white" src="{% static 'search_FILL0_wght400_GRAD0_opsz48.svg' %}" >
+                             <img class="loupe-white" src="{% static 'scripts/search_FILL0_wght400_GRAD0_opsz48.svg' %}" >
                            </a>
                         </div>
                     </div>
@@ -145,7 +145,7 @@
                                 <div class="row p-2 border rounded-4 my-2 bg-secondary">
                                     <div class="col-8">
                                         <div class="bg-white rounded-4 border p-2 d-inline-flex w-100 muda_cursor_hover" onclick="ClickTalasChumbsExists({{id_chumbs}}, '{% static 'DWG.png' %}')">
-                                            <img  src="{% static 'DWG.png' %}" alt="Image TXT"  width="40">
+                                            <img  src="{% static 'img/DWG.png' %}" alt="Image TXT"  width="40">
                                             <span type="text" class="mb-0">{{nome_chumbs}}</span>
                                         </div>
                                     </div>
@@ -202,7 +202,7 @@
           $(this).removeClass('upload-hover');
           let file_dwg = event.originalEvent.dataTransfer;
           // A função abaixo altera o conteudo do campo dropdown
-          DropArquivosTalasChumbs('CHUMBADORES', "{% static 'DWG.png' %}", file_dwg)
+          DropArquivosTalasChumbs('CHUMBADORES', "{% static 'img/DWG.png' %}", file_dwg)
         })
     })
 </script>

@@ -1,4 +1,4 @@
-{% extends '../base.html' %}
+{% extends 'geral/base.html' %}
 {% load static %}
 {% load poll_extras %}
 {% block head %}
@@ -125,7 +125,7 @@
         } else {// Caso não seja preenchido, será exibido modal de alerta
             document.getElementById('mensagem_load').innerText=''
             document.getElementById('mensagem_load').innerText = 'Selecione os arquivos PDF para enviar.'
-            document.getElementById('image_load').src = "{% static 'alert.gif' %}"
+            document.getElementById('image_load').src = "{% static 'img/alert.gif' %}"
             document.getElementById('titulo').classList.remove('text-success')
             document.getElementById('titulo').classList.add('text-danger')
             $('#modal_submit').modal('show')
@@ -136,7 +136,7 @@
     // --------------------- Função envia os dados para backend e baixa o arquivo ---------------------//
     function AjaxDocs(formData) {
         document.getElementById('mensagem_load').innerText = 'Verificando documentos, por favor aguarde!'
-        document.getElementById('image_load').src = "{% static 'digitando.gif' %}"
+        document.getElementById('image_load').src = "{% static 'img/digitando.gif' %}"
         document.getElementById('image_load').classList.remove('w-50')
         document.getElementById('image_load').classList.add('w-100')
         document.getElementById('titulo').classList.remove('text-danger')
@@ -217,7 +217,7 @@
                         formFilePDF.append('filesPDF',form[i]);
                         drop =`<div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 opaco" id="${id}">
                                         <div class="input-group-prepend my-auto px-1">
-                                            <img class="" src="{% static 'PDF.png' %}" alt="Image PDF" style="height:22px">
+                                            <img class="" src="{% static 'img/PDF.png' %}" alt="Image PDF" style="height:22px">
                                         </div>
                                         <span type="text" title="${name_title}" class="col border-0 input-group-text bg-white text-truncate">${size_and_name}</span>
                                         <div class="input-group-append">
@@ -232,7 +232,7 @@
                         formFilePDF.append('filesPDF',form[i]);
                         drop = `<div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 opaco" id="${id}">
                                     <div class="input-group-prepend my-auto px-1">
-                                        <img class="" src="{% static 'DWG.png' %}" alt="Image XLS" style="height:22px">
+                                        <img class="" src="{% static 'img/DWG.png' %}" alt="Image XLS" style="height:22px">
                                     </div>
                                     <span type="text" title="${name_title}" class="col border-0 input-group-text bg-white text-truncate">${size_and_name}</span>
                                     <div class="input-group-append">
@@ -248,7 +248,7 @@
             } else {
                 document.getElementById('mensagem_load').innerText=''
                 document.getElementById('mensagem_load').innerText = 'Extensão do arquivo ('+name_file+') diferente do padrão estabelecido!'
-                document.getElementById('image_load').src = "{% static 'alert.gif' %}"
+                document.getElementById('image_load').src = "{% static 'img/alert.gif' %}"
                 document.getElementById('titulo').classList.remove('text-success')
                 document.getElementById('titulo').classList.add('text-danger')
                 $('#modal_submit').modal('show')

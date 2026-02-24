@@ -492,7 +492,7 @@ class A1Pro(View):
                                                            'sustentacoes': sustentacoes_tipos_sus_fix_ct + [
                                                                'FIXAÇÃO DE ELETROCALHA']})
         else:
-            return render(request, 'error.html')
+            return render(request, 'erros/error.html')
 
 
 class A1ProControl(View):
@@ -4627,7 +4627,7 @@ class ControleUser(View):
 class ControleUserRedirect(View):
     @verify_user(tool='A1Pro')
     def get(self, request):
-        path = 'C:/A1Fer/htdocs/a1ferramentas/weba1/static/a1_eletrica_images/random_images/'
+        path = 'C:/A1Fer/htdocs/a1ferramentas/weba1/static/img/a1_eletrica_images/random_images/'
         files = os.listdir(path)
         random_file = random.choice(files)
         return render(request, 'eletrica/ControleUserRedirect.html',
@@ -6846,7 +6846,7 @@ class ConfigDevs(View):
 
     @verify_user(tool='A1Pro')
     def get(self, request):
-        template_name = 'base.html'
+        template_name = 'geral/base.html'
 
         return render(request, template_name)
 

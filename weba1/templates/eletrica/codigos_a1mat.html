@@ -1,4 +1,4 @@
-{% extends 'base_plano.html' %}
+{% extends 'geral/base_plano.html' %}
 {% load static %}
 {% block head %}
 {% csrf_token %}
@@ -344,12 +344,12 @@
             <div class="modal-content bordas">
                 <div class="modal-body text-center">
                     <div class="d-flex justify-content-center">
-                        <img class="w-75" src="{% static 'check_file.gif' %}" >
+                        <img class="w-75" src="{% static 'img/check_file.gif' %}" >
                     </div>
                     <div id="progress-box-list-material" class="col-lg-12 mt-3 font_size_0_8 my-3" hidden>
                         <div id="load-gif-cod-list-material" style="width: 0%;height: 30px;">
-                            <img id="gif-progress-cod-list-material" class="float-right" style="height: 40px;" src="{% static 'run-sonic.gif' %}" alt="GIF progress-bar">
-                            <img hidden id="gif-success-cod-list-material" class="float-right" style="height: 40px;" src="{% static 'sonic-success.gif' %}" alt="GIF complete-progress-bar">
+                            <img id="gif-progress-cod-list-material" class="float-right" style="height: 40px;" src="{% static 'img/run-sonic.gif' %}" alt="GIF progress-bar">
+                            <img hidden id="gif-success-cod-list-material" class="float-right" style="height: 40px;" src="{% static 'img/sonic-success.gif' %}" alt="GIF complete-progress-bar">
                         </div>
                         <div class='progress-wrapper text-center'>
                             <div id='progress-bar-cod-list-material' class='bordas progress-bar progress-bar-striped progress-bar-animated' style="background-color: #68a9ef; width: 0%;">&nbsp;</div>

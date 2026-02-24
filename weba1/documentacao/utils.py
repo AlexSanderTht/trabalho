@@ -589,7 +589,7 @@ def update_key(conjunto, bomba):  # Atualiza a tabela das chaves com conjunto e 
 
 def cadastra_list_doc():
     ldocs = pd.ExcelFile(
-        ospath.join(ospath.dirname(ospath.dirname(ospath.abspath(__file__))), 'static', 'a1_list_doc.xlsx'))
+        ospath.join(ospath.dirname(ospath.dirname(ospath.abspath(__file__))), 'static','models','a1_list_doc.xlsx'))
     disp = ldocs.parse(sheet_name=1)  # Carrega as disciplinas
     tipos = ldocs.parse(sheet_name=2)  # Carrega os tipos itens disponíveis
     fin = ldocs.parse(sheet_name=3)  # Associa as disciplinas à variavel fin

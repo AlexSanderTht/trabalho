@@ -1,4 +1,4 @@
-{% extends '../base.html' %}
+{% extends 'geral/base.html' %}
 {% load static %}
 {% block head %}
 {% csrf_token %}
@@ -6,7 +6,7 @@
 {% endblock %}
 
 {% block main %}
-<script type=text/javascript src="{% static 'js/eletrica/GerarTipicosDoc.js' %} "></script>
+<script type=text/javascript src="{% static 'js/eletrica/A1Pro/GerarTipicosDoc.js' %} "></script>
 <script type="text/javascript" src="{% static 'js/eletrica/GerarDiagramaInterligacao.js' %}"></script>
 
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>

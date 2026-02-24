@@ -1,4 +1,4 @@
-{% extends '../base_plano.html' %}
+{% extends 'geral/base_plano.html' %}
 {% load static %}
 {% block head %}
 
@@ -31,7 +31,7 @@
                                 <div class="form-group text-left">
                                     <label>Projeto:</label>
                                     {% with id_input='filter_projects_mt' name_func_change='ChangeProjetoMt' url_get='/app/calc_cabos/a1calccabos/all_projects_datalist/' placeholder_input='Filtro de Projeto ...' id_select_get_value_selected='procalc-mt-project' %}
-                                        {% include '../custom_datalist.html' %}
+                                        {% include 'geral/custom_datalist.html' %}
                                     {% endwith %}
                                 </div>
                             </div>
@@ -81,8 +81,8 @@
 
                                 <div id="progress-box-calc-cabos-book-excel" class="col-lg-12 mt-3 d-flex-without-important flex-column font_size_0_8" hidden>
                                     <div id="load_gif_book_excel" style="width: 0%;">
-                                        <img id="gif_progress_load_book" class="float-right" style="height: 40px;" src="{% static 'run-sonic.gif' %}" alt="GIF progress-bar">
-                                        <img hidden id="gif_success_load_book" class="float-right" style="height: 40px;" src="{% static 'sonic-success.gif' %}" alt="GIF progress-bar">
+                                        <img id="gif_progress_load_book" class="float-right" style="height: 40px;" src="{% static 'img/run-sonic.gif' %}" alt="GIF progress-bar">
+                                        <img hidden id="gif_success_load_book" class="float-right" style="height: 40px;" src="{% static 'img/sonic-success.gif' %}" alt="GIF progress-bar">
                                     </div>
                                     <div class='progress-wrapper text-center'>
                                         <div id='progress-bar-calc-cabos-book-excel' class='bordas progress-bar progress-bar-striped progress-bar-animated' style="background-color: #68a9ef; width: 0%;">&nbsp;</div>
@@ -156,7 +156,7 @@
     {% with nivel_tensao='MT' %}
         {% include "./modal_import_calcs.html" %}
     {% endwith %}
-    {% include "modal_sim_nao.html" %}
+    {% include "geral/modal_sim_nao.html" %}
     <script src="{% static 'js/calc_cabos/a1calccabosjs.js' %}"></script>
     <script src="{% static 'js/calc_cabos/calccabosmt.js' %}"></script>
 
