@@ -68,7 +68,7 @@ class A1HubWorkload(View):
                   'workload': dumps(dict_wl_lanc['workload']), 'ini_wk': week_init['wk'], 'domingos': domings['dom']}
 
             return render(requests, 'a1hub/a1hub_workload.html', dt)
-        return render(requests, 'error.html')
+        return render(requests, 'erros/error.html')
 
 
 class A1HubWorkloadWL(View):

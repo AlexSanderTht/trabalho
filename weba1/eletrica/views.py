@@ -488,7 +488,7 @@ class A1Pro(View):
                                                            'sustentacoes': sustentacoes_tipos_sus_fix_ct + [
                                                                'FIXAÇÃO DE ELETROCALHA']})
         else:
-            return render(request, 'error.html')
+            return render(request, 'erros/error.html')
 
 
 class A1ProControl(View):
@@ -6846,7 +6846,7 @@ class ConfigDevs(View):
 
     @verify_user(tool='A1Pro')
     def get(self, request):
-        template_name = 'base.html'
+        template_name = 'geral/base.html'
 
         return render(request, template_name)
 

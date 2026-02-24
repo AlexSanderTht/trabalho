@@ -1,4 +1,4 @@
-{% extends '../base.html' %}
+{% extends 'geral/base.html' %}
 {% block head %}
 <title>A1Tip</title>
 {% endblock %}
@@ -83,7 +83,7 @@
                 </div>
               </form>
               <div style="margin-left: 0px; margin-right: 0px" ><!-- barra de progresso -->
-                {% include '../bar.html' %}
+                {% include 'geral/bar.html' %}
                 {% block bar %}
                 {% endblock %}
               </div><!-- barra de progresso -->

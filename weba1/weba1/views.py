@@ -33,20 +33,20 @@ logger = logging.getLogger("channels")
 
 
 def handler_400(request, exception=None):
-    return render(request, '400.html', status=400)
+    return render(request, 'erros/400.html', status=400)
 
 
 def handler_403(request, exception=None):
-    return render(request, '403.html', status=403)
+    return render(request, 'erros/403.html', status=403)
 
 
 def handler_404(request, exception=None):
     # Simple 404 handler - don't interfere with static files
-    return render(request, '404.html', status=404)
+    return render(request, 'erros/404.html', status=404)
 
 
 def handler_500(request, exception=None):
-    return render(request, '500.html', status=500)
+    return render(request, 'erros/500.html', status=500)
 
 
 def serve_static(request, path):
@@ -168,13 +168,13 @@ class Home(View):
     def get(self, request):
         if request.session.get('user_info'):
             del request.session['user_info']
-        return render(request, 'login.html')
+        return render(request, 'geral/EIA1_Login.html')
 
 
 class AppPage(View):
     @verify_user()
     def get(self, request):
-        return render(request, 'index.html')
+        return render(request, 'geral/EIA1_Cards.html')
 
 class MyTest(View):
 
@@ -188,7 +188,7 @@ class MyTest(View):
             {'card_number': 4, 'content': 'Conteúdo do Card 4'},
         ]
 
-        return render(request, 'myTest.html', {'my_card_list': my_card_list})
+        return render(request, 'geral/myTest.html', {'my_card_list': my_card_list})
 
 
 class Manual(View):
@@ -204,7 +204,7 @@ class Test(View):
     #@verify_user()
     def get(self, request):
         bring_matcode_desc('TTUN4S2EC0B')
-        return render(request, 'test.html')
+        return render(request, 'geral/test.html')
 
 
     def post(self, request):

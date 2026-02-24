@@ -49,7 +49,7 @@ class A1Energia(View):
             list_os = [os.tb_so_num for os in TbServiceOrder.objects.all()]
             return render(request, 'energia/a1_energia_os.html', {'nvl_acc': acesso, 'list_os': list_os})
         else:
-            return render(request, 'error.html')
+            return render(request, 'erros/error.html')
 
 
     def post(self, request):

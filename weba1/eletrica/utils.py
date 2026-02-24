@@ -2133,14 +2133,14 @@ def verify_acess_tool_a1pro(toll):
                     if verify_tool:
                         return func(*args, **kwargs)
                     else:
-                        return render(request, 'error.html')
+                        return render(request, 'erros/error.html')
                 else:
                     pick_obj_hierarchy = TbLevelHierarchy.objects.get(tb_lh_type_user='USUÁRIO DA DISCIPLINA')
                     verification_tool = verify_tool_in_hierarchy(pick_obj_hierarchy, toll)
                     if verification_tool:
                         return func(*args, **kwargs)
                     else:
-                        return render(request, 'error.html')
+                        return render(request, 'erros/error.html')
 
         return wrapper
 

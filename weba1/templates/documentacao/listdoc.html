@@ -1,4 +1,4 @@
-{% extends '../base.html' %}
+{% extends 'geral/base.html' %}
 {% load static %}
 {% block head %}
 <title>Listdoc</title>
@@ -96,7 +96,7 @@
                             </div>
                         </form>
                         <div style="margin-left: 0px; margin-right: 0px" ><!-- barra de progresso -->
-                            {% include '../dropzone_bar.html' %}
+                            {% include 'geral/dropzone_bar.html' %}
                             {% block bar %}
                             {% endblock %}
                         </div><!-- barra de progresso -->

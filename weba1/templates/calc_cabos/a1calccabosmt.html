@@ -1,4 +1,4 @@
-{% extends '../base_plano.html' %}
+{% extends 'geral/base_plano.html' %}
 {% load static %}
 {% block head %}
 
@@ -31,7 +31,7 @@
                                 <div class="form-group text-left">
                                     <label>Projeto:</label>
                                     {% with id_input='filter_projects_mt' name_func_change='ChangeProjetoMt' url_get='/app/calc_cabos/a1calccabos/all_projects_datalist/' placeholder_input='Filtro de Projeto ...' id_select_get_value_selected='procalc-mt-project' %}
-                                        {% include '../custom_datalist.html' %}
+                                        {% include 'geral/custom_datalist.html' %}
                                     {% endwith %}
                                 </div>
                             </div>
@@ -156,7 +156,7 @@
     {% with nivel_tensao='MT' %}
         {% include "./modal_import_calcs.html" %}
     {% endwith %}
-    {% include "modal_sim_nao.html" %}
+    {% include "geral/modal_sim_nao.html" %}
     <script src="{% static 'js/calc_cabos/a1calccabosjs.js' %}"></script>
     <script src="{% static 'js/calc_cabos/calccabosmt.js' %}"></script>
 
