@@ -11,12 +11,16 @@ from .bornes_config import render_bornes_config_info_dropdown, view_search_info_
 from .models import TbQueueTaskCelery
 import uuid
 
+
 # Funcionalidades celery.
 from weba1.celery_utils import * # Para handlers serem vistos pelo worker.
+from django.views.decorators.http import require_POST
+
 
 # Funcionalidade API
 import json
 from tempfile import template
+
 
 
 import eletrica.add_a1_pro2
@@ -99,7 +103,7 @@ from .plano_de_corte import get_colors_cables_a1mat
 from .defines_di import *
 from django.core.files.storage import default_storage
 from comos_a1pro.export_comos import rotina_exportacao_comos
-from .view_func_celery import *
+from .task_views import *
 
 def fstring(text):
     """
@@ -2516,7 +2520,7 @@ class TrataDocumento(View):
         ObjTaks = TaskResult.objects.get(task_id=task_id)
         if ObjTaks.status == "SUCCESS":
             dir_to_file = str(ObjTaks.result).replace(r'"', '') if ObjTaks.task_name != 'eletrica.rev_tipicos' else \
-            loads(ObjTaks.result)['data_return'].replace(r'"', '')
+                loads(ObjTaks.result)['data_return'].replace(r'"', '')
             with open(dir_to_file, 'rb') as pdf:
                 response = HttpResponse(pdf, content_type="application/zip")
                 response['Content-Disposition'] = 'inline filename=' + os.path.basename(dir_to_file)
@@ -6724,10 +6728,10 @@ class PrintDadosArea(View):
     """
 
     def get(self, request):
-        num_area = request.GET.get('num_area') 
+        num_area = request.GET.get('num_area')
         num_os = request.GET.get('num_os') # numero da OS que veio do front end
         search_os = TbOsProjeto.objects.filter(tb_os_p_num=num_os)
-        
+
           # pesquisa o numero da os no banco
         if not search_os:  # se não encontrar da erro
             print("Nada foi encontrado")
@@ -6736,7 +6740,7 @@ class PrintDadosArea(View):
             obj = search_os[0]
             desc_area = TbArea.objects.filter(tb_area_id_os_p=obj.tb_os_p_id, tb_area_nome=num_area).first().tb_area_desc  ## EXEMPLO IMPORTANTE OLHAR DEPOIS
             datas = {
-         
+
                 'desc_area': desc_area,
             }
 
@@ -6748,20 +6752,20 @@ class LiderOsConfig(View):
 
     @verify_user(tool='A1Pro')
     def get(self, request):
-  
+
         template_name =  'eletrica/lider-os-config.html'
-        
+
         return render(request, template_name)
-    
+
 
 
 class ListaMateriais(View):
-    
+
     @verify_user(tool='A1Pro')
     def get(self, request):
-  
+
         template_name =  'eletrica/ListaMateriasDiv.html'
-        
+
         return render(request, template_name)
 
 
@@ -6779,19 +6783,15 @@ class RenderBornesConfigGlobal(View):
     def get(self, request):
         ...
 
-class RenderBornesConfigOs(View):
-
-    @verify_user(tool='A1Pro')
-    def get(self, request):
-        return render(request, return_html_bornes_config(), {'context_functions_os': render_bornes_config_info_dropdown(os_str=request.COOKIES['OS'], global_config=False)})
-    
 
 
-class RenderBornesConfigOsNew(View):
 
-    @verify_user(tool='A1Pro')
-    def get(self, request):
-        return render(request, return_html_bornes_config_new(), {'context_functions_os': render_bornes_config_info_dropdown(os_str=request.COOKIES['OS'], global_config=False)})
+
+#class RenderBornesConfigOsNew(View):
+
+#    @verify_user(tool='A1Pro')
+#    def get(self, request):
+#        return render(request, return_html_bornes_config_new(), {'context_functions_os': render_bornes_config_info_dropdown(os_str=request.COOKIES['OS'], global_config=False)})
 
 class RenderListMaterials(View):
 
@@ -7000,6 +7000,7 @@ class DownloadTaskFile(View):
             import traceback
             print(traceback.format_exc())
             return JsonResponse({'error': f'Erro ao baixar arquivo: {str(e)}'}, status=500)
+
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -7438,3 +7439,113 @@ class GeraCadernoDiagInter(View):
 #                    {'STATUS': 'Escolha um painel de origem.', 'MESSAGE': 'Escolha um painel de origem!'})
 #        except Exception as e:
 #            print(e)
+
+# ----------------------------------------------------------------------------------------------------------------------
+@require_POST
+def django_calls_csharp(request):
+    import requests
+    payload = json.loads(request.body)
+
+    # parâmetros que chegam do cliente para o Django
+    name = payload.get("name", "mundo")
+    action = payload.get("action", "hello")
+
+    try:
+        r = requests.post(
+            "http://127.0.0.1:5148/cad/hello",
+            json={"name": name, "action": action},
+            timeout=5,  # importante: sem timeout pode “pendurar”
+        )
+        r.raise_for_status()
+        data = r.json()
+
+        return JsonResponse({
+            "ok": True,
+            "from": "django",
+            "csharp_response": data
+        }, status=200)
+
+    except requests.RequestException as e:
+        return JsonResponse({
+            "ok": False,
+            "from": "django",
+            "error": str(e)
+        }, status=502)
+
+
+#class RenderPanelDevTests(View):
+#
+#    def get(self, request):
+#        return render(request, 'eletrica/dev-tests.html')
+
+
+class PanelDevTests(View):
+
+    def get(self, request):
+
+        import requests
+        try:
+
+            r = requests.get(f"{settings.CSHARP_API_BASE}/health", timeout=(2, 10), )
+            r.raise_for_status()
+
+            return JsonResponse({"ok": True, "from": "django", "csharp": r.json(), }, status=200)
+
+        except requests.RequestException as e:
+            return JsonResponse({"ok": False, "from": "django", "error": str(e), }, status=502)
+
+    def post(self, request):
+
+        try:
+            payload = json
+            name = payload.get("name", "mundo")
+            action = payload.get("action", "heavy")
+
+            # teste = cad_heavy_csharp('', name, action, debug=True)
+            async_result = cad_heavy_csharp.apply_async(args=[name, action], queue="files_using_dwg_csharp", )
+
+            return JsonResponse({"ok": True, "from": "django", "task_id": async_result.id}, status=202)
+        except Exception as e:
+            print(e)
+
+
+
+
+
+
+
+class SaasCadControl(View):
+
+    def get(self, request):
+
+        import requests
+        try:
+
+            r = requests.get(f"{settings.CSHARP_API_BASE}/health", timeout=(2, 10), )
+            r.raise_for_status()
+
+            return JsonResponse({"ok": True, "from": "django", "csharp": r.json(), }, status=200)
+
+        except requests.RequestException as e:
+            return JsonResponse({"ok": False, "from": "django", "error": str(e), }, status=502)
+
+    def post(self, request):
+
+        try:
+            payload = json
+            name = payload.get("name", "mundo")
+            action = payload.get("action", "heavy")
+
+            # teste = cad_heavy_csharp('', name, action, debug=True)
+            async_result = cad_heavy_csharp.apply_async(args=[name, action], queue="files_using_dwg_csharp", )
+
+            return JsonResponse({"ok": True, "from": "django", "task_id": async_result.id}, status=202)
+        except Exception as e:
+            print(e)
+
+
+#class RenderMaterialsList(View):
+#
+#    def get(self, request):
+#        return render(request, 'eletrica/materials-list.html')
+

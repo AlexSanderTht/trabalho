@@ -1796,13 +1796,26 @@ function RenderBornesConfigOs(){
 
 
 
-function RenderBornesConfigOsNew(){
+function renderBornesConfigOs(){
     debugger;
     let os_selected = $('#pro-os').val()
     if(os_selected !== 'none'){
-        window.open('RenderBornesConfigOsNew/', '_self')
+        window.open('RenderBornesConfigOs/', '_self')
     }
     else{
         SwitchAlertA1Pro('Selecione uma ordem de serviço.', true)
     }
+}
+
+
+
+function renderPainelDevTests() {
+    debugger;
+    window.open('RenderPanelDevTests/', '_self')
+}
+
+
+function renderMaterialsList(){
+    debugger;
+    window.open('RenderMaterialsList/', '_self')
 }

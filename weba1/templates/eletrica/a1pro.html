@@ -805,6 +805,9 @@
                   {% if user_info.A1ProControl %}
                   <div class="os-glass" role="region" aria-label="A1PRO CONTROL" style="display: flex; flex-direction: column; justify-content: flex-start;  height:80px; position: relative; z-index: 1;">
                      <a class="btn btn-secondary" href="/app/eletrica/a1procontrol/">A1 Pro Control</a>
+                     <a class="btn btn-secondary" onclick="renderPainelDevTests()">DEV_TEST_1</a>
+                     <a class="btn btn-secondary" onclick="renderMaterialsList()">DEV_TEST_2_MATERIALS_LIST</a>
+                     <a class="btn btn-secondary" onclick="renderBornesConfigOs()">DEV_TEST_3_BORNES_CONFIG</a>
                      {% endif %}
                      <!-- Botão de debug do a1pro-->
                      <button hidden type="button" class="btn btn-warning" onclick="DebugA1Pro()">Debug A1Pro</button>
