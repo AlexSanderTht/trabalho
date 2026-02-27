@@ -6800,45 +6800,6 @@ class RenderListMaterials(View):
 
         return render(request, return_html_list_materials())
 
-# ----------------------------------------------------------------------------------------------------------------------
-# Funcionalidades ambiente configuração de bornes por OS e global.
-
-class BornesConfigGlobal(View):
-
-    def get(self, request):
-        ...
-
-    def post(self, request):
-        ...
-
-class BornesConfigOs(View):
-
-    def get(self, request):
-        """
-        Request:
-            id_fg → Id da função geral, ou seja, do cadastro global da função. (Int)
-            os_str → Valor dá OS setado no ambiente. (String)
-        return:
-            dict_info_f → Dicionário com todas as informações necessárias para o cadastro de bornes. (Dict)
-        """
-        id_fg = request.GET['id_fg']
-        os_str = request.COOKIES['OS']
-        dict_info_f = view_search_info_reguas_bornes(os_str, id_fg)
-        return JsonResponse(dict_info_f)
-
-    def post(self, request):
-        """
-        Request:
-            tabela_bornes → Tabela com os dados de cadastro bornes. (Int)
-            os_str → Valor dá OS setado no ambiente. (String)
-        return:
-            Mensagem de sucesso/fracasso.
-        """
-        data_regua_bornes = loads(request.POST.get('tabela_bornes'))
-        result_msg, result_icon = view_update_reguas_bornes_in_db(data_regua_bornes)
-        return JsonResponse({'result_msg': result_msg, 'result_icon': result_icon})
-
-# ----------------------------------------------------------------------------------------------------------------------
 
 
 # Configurações acesso só para Devs.

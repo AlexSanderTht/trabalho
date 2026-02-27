@@ -46,6 +46,11 @@ function ajaxIdFuncaoGeral(idFg){
             }
             limparVeias();
 
+            // Carrega bornes salvos se existirem
+            if (response["bornes_salvos"] && Object.keys(response["bornes_salvos"]).length > 0) {
+                carregarBornesSalvos(response["bornes_salvos"]);
+            }
+
             // ❌ não chama carregaCamposViasCores aqui
             // carregaCamposViasCores(LinhasBornes, reguaTerra, reguaNeutro);
         }
@@ -518,5 +523,143 @@ function bloquearLinhasNaoUsadas(linhasUsadas, totalLinhasLogicas){
             }
         }
     }
+}
+
+
+/*
+ * Carrega os bornes salvos no banco de dados para a função selecionada.
+ * 
+ * @param {bornesSalvos} Objeto com os bornes cadastrados organizados por formação
+ * @returns void
+ */
+function carregarBornesSalvos(bornesSalvos) {
+    // Procurar qual formação tem dados
+    let formacaoComDados = null;
+    let dadosFormacao = null;
+    
+    for (let formacao in bornesSalvos) {
+        if (bornesSalvos[formacao] && bornesSalvos[formacao].reguas && Object.keys(bornesSalvos[formacao].reguas).length > 0) {
+            formacaoComDados = formacao;
+            dadosFormacao = bornesSalvos[formacao];
+            break;
+        }
+    }
+    
+    if (!formacaoComDados || !dadosFormacao) {
+        return; // Não há dados salvos
+    }
+    
+    // Selecionar a formação no dropdown
+    const selectFormacao = document.getElementById('funcao-tipo-formacao');
+    if (selectFormacao) {
+        selectFormacao.value = formacaoComDados;
+    }
+    
+    const reguas = dadosFormacao.reguas;
+    
+    // Preencher régua FASE
+    if (reguas.fase) {
+        const reguaFaseData = reguas.fase;
+        
+        // Preencher cabeçalho da régua origem
+        const reguaFaseOrigInput = document.getElementById('regua_fase_orig');
+        if (reguaFaseOrigInput && reguaFaseData.regua_orig) {
+            reguaFaseOrigInput.value = reguaFaseData.regua_orig;
+        }
+        
+        // Preencher cabeçalho da régua destino
+        const reguaFaseDestInput = document.getElementById('regua_fase_dest');
+        if (reguaFaseDestInput && reguaFaseData.regua_dest) {
+            reguaFaseDestInput.value = reguaFaseData.regua_dest;
+        }
+        
+        // Preencher bornes da fase
+        if (reguaFaseData.bornes && Array.isArray(reguaFaseData.bornes)) {
+            reguaFaseData.bornes.forEach((borne, index) => {
+                const borneOrigEl = document.getElementById(`borne_orig_${index}`);
+                const borneDestEl = document.getElementById(`borne_dest_${index}`);
+                const veiaDestEl = document.getElementById(`veia_dest_${index}`);
+                
+                if (borneOrigEl && borne.borne_orig) {
+                    borneOrigEl.value = borne.borne_orig;
+                }
+                if (borneDestEl && borne.borne_dest) {
+                    borneDestEl.value = borne.borne_dest;
+                }
+                if (veiaDestEl && borne.veia_dest) {
+                    veiaDestEl.value = borne.veia_dest;
+                }
+            });
+        }
+    }
+    
+    // Preencher régua TERRA
+    if (reguas.terra && reguaTerra) {
+        const reguaTerraData = reguas.terra;
+        
+        const reguaTerraOrigInput = document.getElementById('regua_terra_orig');
+        if (reguaTerraOrigInput && reguaTerraData.regua_orig) {
+            reguaTerraOrigInput.value = reguaTerraData.regua_orig;
+        }
+        
+        const reguaTerraDestInput = document.getElementById('regua_terra_dest');
+        if (reguaTerraDestInput && reguaTerraData.regua_dest) {
+            reguaTerraDestInput.value = reguaTerraData.regua_dest;
+        }
+        
+        if (reguaTerraData.bornes && reguaTerraData.bornes.length > 0) {
+            const borne = reguaTerraData.bornes[0];
+            
+            const borneTerraOrigEl = document.getElementById('borne_terra_orig');
+            const borneTerraDestEl = document.getElementById('borne_terra_dest');
+            const veiaTerraDestEl = document.getElementById('veia_terra_dest');
+            
+            if (borneTerraOrigEl && borne.borne_orig) {
+                borneTerraOrigEl.value = borne.borne_orig;
+            }
+            if (borneTerraDestEl && borne.borne_dest) {
+                borneTerraDestEl.value = borne.borne_dest;
+            }
+            if (veiaTerraDestEl && borne.veia_dest) {
+                veiaTerraDestEl.value = borne.veia_dest;
+            }
+        }
+    }
+    
+    // Preencher régua NEUTRO
+    if (reguas.neutro && reguaNeutro) {
+        const reguaNeutroData = reguas.neutro;
+        
+        const reguaNeutroOrigInput = document.getElementById('regua_neutro_orig');
+        if (reguaNeutroOrigInput && reguaNeutroData.regua_orig) {
+            reguaNeutroOrigInput.value = reguaNeutroData.regua_orig;
+        }
+        
+        const reguaNeutroDestInput = document.getElementById('regua_neutro_dest');
+        if (reguaNeutroDestInput && reguaNeutroData.regua_dest) {
+            reguaNeutroDestInput.value = reguaNeutroData.regua_dest;
+        }
+        
+        if (reguaNeutroData.bornes && reguaNeutroData.bornes.length > 0) {
+            const borne = reguaNeutroData.bornes[0];
+            
+            const borneNeutroOrigEl = document.getElementById('borne_neutro_orig');
+            const borneNeutroDestEl = document.getElementById('borne_neutro_dest');
+            const veiaNeutroDestEl = document.getElementById('veia_neutro_dest');
+            
+            if (borneNeutroOrigEl && borne.borne_orig) {
+                borneNeutroOrigEl.value = borne.borne_orig;
+            }
+            if (borneNeutroDestEl && borne.borne_dest) {
+                borneNeutroDestEl.value = borne.borne_dest;
+            }
+            if (veiaNeutroDestEl && borne.veia_dest) {
+                veiaNeutroDestEl.value = borne.veia_dest;
+            }
+        }
+    }
+    
+    // Carrega as cores das veias baseado na formação selecionada
+    carregaCamposViasCores(formacaoComDados);
 }
 

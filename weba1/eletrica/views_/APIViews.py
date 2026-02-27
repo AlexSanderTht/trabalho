@@ -40,6 +40,7 @@ import json
 import requests
 
 from ..task_views import view_task_materials_list
+from .imports_views import *
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Classes conectoras para API .NET (C#) - Endpoints que fazem POST para a Minimal API (C#) e devolvem o JSON.
@@ -77,4 +78,71 @@ class MaterialsList(View):
 
         except Exception as e:
             return JsonResponse({"ok": False, "error": str(e)}, status=500)
+# ----------------------------------------------------------------------------------------------------------------------
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Funcionalidades ambiente configuração de bornes por OS e global.
+
+class BornesConfigGlobal(View):
+
+    def get(self, request):
+        ...
+
+    def post(self, request):
+        ...
+
+class BornesConfigOs(View):
+
+    def get(self, request):
+        """
+        Request:
+            id_fg → Id da função geral, ou seja, do cadastro global da função. (Int)
+            os_str → Valor dá OS setado no ambiente. (String)
+        return:
+            dict_info_f → Dicionário com todas as informações necessárias para o cadastro de bornes. (Dict)
+        """
+        id_fg = request.GET['id_fg']
+        os_str = request.COOKIES['OS']
+        dict_info_f = view_search_info_reguas_bornes(os_str, id_fg)
+        return JsonResponse(dict_info_f)
+
+    def post(self, request):
+        """
+        Request:
+            tabela_bornes → Tabela com os dados de cadastro bornes. (Int)
+            os_str → Valor dá OS setado no ambiente. (String)
+        return:
+            Mensagem de sucesso/fracasso.
+        """
+        try:
+            #data em estado cru 
+
+            raw_data = request.POST.get('tabela_bornes')
+            
+            if not raw_data:
+                return JsonResponse({
+                    'result_msg': 'Erro: Nenhum dado recebido', 
+                    'result_icon': 'error'
+                })
+            
+            # pega os Json
+            data_regua_bornes = json.loads(raw_data)
+            
+            # Chama função de salvar cara
+            result_msg, result_icon = view_update_reguas_bornes_in_db(data_regua_bornes)
+            
+            return JsonResponse({'result_msg': result_msg, 'result_icon': result_icon})
+            
+        except json.JSONDecodeError as e:
+            return JsonResponse({
+                'result_msg': f'Erro ao processar JSON: {str(e)}', 
+                'result_icon': 'error'
+            })
+        except Exception as e:
+            return JsonResponse({
+                'result_msg': f'Erro inesperado: {str(e)}', 
+                'result_icon': 'error'
+            })
+
 # ----------------------------------------------------------------------------------------------------------------------

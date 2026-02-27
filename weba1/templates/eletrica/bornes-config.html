@@ -8,7 +8,7 @@
 
     
 html,body {
-    background: linear-gradient(rgba(0, 0, 0, 0.225), rgba(0, 0, 0, 0.225)), url("/static/Espaço Inovação.jpg") center center/cover no-repeat fixed;
+    background: linear-gradient(rgba(0, 0, 0, 0.225), rgba(0, 0, 0, 0.225)), url("/static/img/Espaço Inovação.jpg") center center/cover no-repeat fixed;
     -webkit-font-smoothing: antialiased;
 }
 
@@ -151,7 +151,12 @@ html,body {
             <input type="text" required class="form-control form-control-sm mt-1" id="formacao-cabo1" readonly style="width: 236px; margin: 6px auto; text-align: center;" >
         </div>
          <div class="col-12 text-center mt-3">
-      <button class="btn btn-success rounded-pill px-4" style="width: 150px;">Salvar</button>
+        <button type="button"
+            class="btn btn-success rounded-pill px-4"
+            onclick="ajaxRegistrarReguaBornes()">
+                Salvar
+        </button>
+  
     </div>
         </div>
         </div>
@@ -248,8 +253,12 @@ html,body {
                             </div>
                         </div>
                         <div class="d-flex justify-content-center mt-3">
-                            <button type="button" class="btn btn-success rounded-pill px-4" onclick="FACAAFUNCAO()" style="height: 38px ;">Salvar</button>
-                        </div>
+                        <button type="button"
+                                    class="btn btn-success rounded-pill px-4"
+                                    onclick="ajaxRegistrarReguaBornes()">
+                                        Salvar
+                                </button>          
+                  </div>
 
                         <div class="form-row mt-4" id="form_dropzone_compare_rev" hidden>
                             <!------------------ Inicio Dropzone XLSX Rev 0 ------------------>
@@ -262,7 +271,7 @@ html,body {
                                     <label class="mt-2 btn btn-success rounded-pill text-white">
                                         <input multiple="multiple" accept=".xlsx" class="hidden" type="file" id="arquivo_xlsx_rev_0" onchange="DropArquivo('arquivo_xlsx_rev_0','drop-area-xlsx-rev-0','xlsx',null, 'compare')"/>
                                         <i class="fa-solid fa-angles-left fa-xl mr-2"></i> Import Previous Rev.
-                                    </label>[CORREÇÃO] Ajustado o cálculo de imposto para evitar erro de arredondamento.
+                                    </label>
                                 </div>
                             </div><!------------------ Fim Dropzone XLSX Rev 0 ------------------>
                             <div class="col-1"></div>
@@ -321,6 +330,9 @@ html,body {
             </div>
         </div>
     </div> <-------------------- FIM BLOCO SISTEMA FUNÇÃO FORMAÇÃO BORNE -------------------->
+
+
+
 
   
 <script>

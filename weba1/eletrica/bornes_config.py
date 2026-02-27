@@ -14,6 +14,7 @@ from .plano_de_corte import get_colors_cables_a1mat
 from django.db import DatabaseError, IntegrityError
 from django.core.exceptions import ValidationError
 
+
 tuple_charge_error_db = (DatabaseError, IntegrityError, ValidationError, KeyError, TypeError)
 
 
@@ -71,11 +72,16 @@ def view_search_info_reguas_bornes(os_str, id_fg):
     """
     dict_compose = {}
     dict_inf_func, nivel_tensao = func_search_info_function(os_str, id_fg)
+    print(id_fg)
     dict_code_cabos = func_compose_code_for_veias(os_str, id_fg)
     dict_code_colors = func_search_color_in_code(dict_code_cabos)
     obj_inf_sis = TbInfoSistema.objects.filter(tb_inf_sis_sistema=dict_inf_func['sistema_ligacao'], tb_inf_sis_nivel_tensao=nivel_tensao).first()
     dict_compose_lines = func_compose_lines_bornes(obj_inf_sis)
-    for d in (dict_inf_func, dict_code_cabos, dict_code_colors, dict_compose_lines):
+    
+    # Busca bornes já cadastrados para esta função
+    dict_bornes_cadastrados = func_busca_bornes_cadastrados(id_fg)
+    
+    for d in (dict_inf_func, dict_code_cabos, dict_code_colors, dict_compose_lines, dict_bornes_cadastrados):
         dict_compose.update(d)
     return dict_compose
 
@@ -98,7 +104,7 @@ def view_update_reguas_bornes_in_db(data_reg_bor):
                 tipo_cabo = func_map_tipo_cabo_regua(regua)
                 dict_cadas_regua = {'tb_cadas_reg_id_fg': obj_fg,
                                     'tb_cadas_reg_a1_mat_code': data_reg_bor['codigo_material'],
-                                    'tb_cadas_reg_cod_orig': data_reg_bor[regua]['regua_orig'],
+                                    #'tb_cadas_reg_cod_orig': data_reg_bor[regua]['regua_orig'],
                                     'tb_cadas_reg_cod_dest': data_reg_bor[regua]['regua_dest'],
                                     'tb_cadas_reg_tipo_form_categoria': data_reg_bor['formacao'].upper(),
                                     'tb_cadas_reg_utilidade_cabo': tipo_cabo
@@ -323,6 +329,68 @@ def func_deleta_reguas(obj_fg,  data_reg_bor):
     list_obj_regua = TbCadastroReguasOs.objects.filter(tb_cadas_reg_id_fg=obj_fg, tb_cadas_reg_a1_mat_code=data_reg_bor, tb_cadas_reg_utilidade_cabo__in=['FASE', 'NEUTRO', 'TERRA'])
     for obj_reg in list_obj_regua:
         obj_reg.delete()
+
+
+def func_busca_bornes_cadastrados(id_fg):
+    """
+    Função que busca os bornes já cadastrados para uma função.
+    Args:
+        id_fg → Id da função selecionada. (Integer)
+    Returns:
+        dict_bornes → Dicionário com os bornes cadastrados por formação. (Dict)
+    """
+    try:
+        obj_fg = TbFuncaoGeral.objects.get(pk=id_fg)
+        dict_bornes_cadastrados = {}
+        
+        # Busca todas as formações cadastradas para esta função
+        reguas_cadastradas = TbCadastroReguasOs.objects.filter(
+            tb_cadas_reg_id_fg=obj_fg,
+            tb_cadas_reg_utilidade_cabo__in=['FASE', 'NEUTRO', 'TERRA']
+        )
+        
+        print(reguas_cadastradas)
+        # Agrupa por formação
+        formacoes_dict = {}
+        for regua in reguas_cadastradas:
+            # Verifica se os campos essenciais não são None
+            if not regua.tb_cadas_reg_tipo_form_categoria or not regua.tb_cadas_reg_utilidade_cabo:
+                continue
+                
+            formacao = regua.tb_cadas_reg_tipo_form_categoria.lower()
+            codigo_material = regua.tb_cadas_reg_a1_mat_code
+            utilidade = regua.tb_cadas_reg_utilidade_cabo
+            
+            if formacao not in formacoes_dict:
+                formacoes_dict[formacao] = {
+                    'codigo_material': codigo_material,
+                    'reguas': {}
+                }
+            
+            # Busca os bornes desta régua
+            bornes = TbCadastroBornesOs.objects.filter(tb_cadas_bor_os_id_cadas_reg=regua)
+            print(bornes)
+            
+            bornes_list = []
+            for borne in bornes:
+                bornes_list.append({
+                    'borne_orig': borne.tb_cadas_bor_os_code_orig,
+                    'borne_dest': borne.tb_cadas_bor_os_code_dest,
+                    'veia_dest': borne.tb_cadas_bor_os_cor_via
+                })
+            
+            formacoes_dict[formacao]['reguas'][utilidade.lower()] = {
+                'regua_orig': regua.tb_cadas_reg_cod_orig,
+                'regua_dest': regua.tb_cadas_reg_cod_dest,
+                'bornes': bornes_list
+            }
+        
+        dict_bornes_cadastrados['bornes_salvos'] = formacoes_dict
+        return dict_bornes_cadastrados
+        
+    except Exception as e:
+        print(f"Erro ao buscar bornes cadastrados: {e}")
+        return {'bornes_salvos': {}}
 
 
 def aux_generate_dict_regua_borne(obj_lig):
