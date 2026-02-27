@@ -57,13 +57,15 @@ function ajaxIdFuncaoGeral(idFg){
     });
 }
 
-
-
-
 function ajaxRegistrarReguaBornes(tabelaBornes, idFg){
 
     debugger;
+    materialCadastrado = materialCadastradoFuncaoOs(idFg)
 
+    if (!materialCadastrado) {
+        alert("Cadastre o material da função antes de salvar os bornes.");
+        return;
+    }
     // 1) id_fg atual (função selecionada)
     const selectFuncao = document.getElementById('funcao-nome-os-borne');
     idFg = idFg || (selectFuncao ? selectFuncao.value : null);
@@ -212,16 +214,6 @@ function ajaxRegistrarReguaBornes(tabelaBornes, idFg){
     });
 }
 
-
-
-
-
-
-
-
-
-
-
 function carregaCamposBornesConfig(sisLig, tipFunc, tipCab){
 
     document.getElementById('sistema-ligacao').value = sisLig;
@@ -291,7 +283,6 @@ function carregaCamposLinhasBornesConfig(quantLinFase, regT, regN) {
     }
 }
 
-
 function limparVeias(){
 
     if (typeof quantLinhasFase === 'undefined') return;
@@ -341,7 +332,6 @@ function limparVeias(){
     if (borneNeutroOrig) borneNeutroOrig.readOnly = false;
     if (borneNeutroDest) borneNeutroDest.readOnly = false;
 }
-
 
 function carregaCamposViasCores(formacao){
 
@@ -452,9 +442,6 @@ function carregaCamposViasCores(formacao){
     }
 }
 
-
-
-
 function preencherVeiasReguas(corTerra, corNeutro){
     // TERRA
     if (reguaTerra && corTerra) {
@@ -472,7 +459,6 @@ function preencherVeiasReguas(corTerra, corNeutro){
         if (veiaNeutroDest) veiaNeutroDest.value = corNeutro;
     }
 }
-
 
 function bloquearLinhasNaoUsadas(linhasUsadas, totalLinhasLogicas){
 
@@ -524,7 +510,6 @@ function bloquearLinhasNaoUsadas(linhasUsadas, totalLinhasLogicas){
         }
     }
 }
-
 
 /*
  * Carrega os bornes salvos no banco de dados para a função selecionada.
@@ -663,3 +648,6 @@ function carregarBornesSalvos(bornesSalvos) {
     carregaCamposViasCores(formacaoComDados);
 }
 
+function materialCadastradoFuncaoOs(idFg){
+ // DESENVOLVER FUNÇÃO QUE VERIFIQUE SE O MATERIAL DA FUNÇÃO ESTÁ CADASTRADO ANTES DE PERMITIR O CADASTRO DOS BORNES;
+}
