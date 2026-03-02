@@ -1,5 +1,10 @@
 # DEFINES
-from .defines import sistema_3F, nivel_tensao_bt, nivel_tensao_mt, cabo_uni, cabo_bi, cabo_tri, cabo_tetra, cabo_penta, list_form
+from .defines import (
+    sistema_3F, nivel_tensao_bt, nivel_tensao_mt,
+    cabo_uni, cabo_bi, cabo_tri, cabo_tetra, cabo_penta, cabo_shield,
+    cabo_uni_form, cabo_bi_form, cabo_tri_form, cabo_tetra_form, cabo_penta_form, cabo_shield_form,
+    list_form, LIST_STRING_UTILIDADE_CABO
+)
 from .defines_msgs import result_cadas_positive, result_icon_positive, result_cadas_negative, result_icon_negative
 
 # DB
@@ -79,10 +84,15 @@ def view_search_info_reguas_bornes(os_str, id_fg):
     dict_compose_lines = func_compose_lines_bornes(obj_inf_sis)
     
     # Busca bornes já cadastrados para esta função
-    #dict_bornes_cadastrados = func_busca_bornes_cadastrados(id_fg)
+    dict_bornes_cadastrados = func_busca_bornes_cadastrados(id_fg)
     
     for d in (dict_inf_func, dict_code_cabos, dict_code_colors, dict_compose_lines):
-        dict_compose.update(d) 
+        dict_compose.update(d)
+    
+    # Adiciona os bornes cadastrados ao resultado, se existirem
+    if dict_bornes_cadastrados:
+        dict_compose.update(dict_bornes_cadastrados)
+    
     return dict_compose
 
 
@@ -345,6 +355,10 @@ def func_busca_bornes_cadastrados(id_fg, formacao=None):
         dict_formacoes = {}
 
         obj_fg = TbFuncaoGeral.objects.filter(pk=id_fg).first() # Se usar get e não tiver o registro dá erro de execução.
+        
+        if not obj_fg:
+            return None  # Função não encontrada
+        
         reguas_cadastradas = TbCadastroReguasOs.objects.filter(id_fg=obj_fg, utilidade_cabo__in=LIST_STRING_UTILIDADE_CABO)
         
         # Se uma formação específica foi passada, filtra por ela
@@ -355,12 +369,12 @@ def func_busca_bornes_cadastrados(id_fg, formacao=None):
 
             for regua in reguas_cadastradas:
 
-                formacao = regua.tipo_form_categoria.lower()
+                formacao_regua = regua.tipo_form_categoria.lower()
                 codigo_material = regua.a1_mat_code
                 utilidade = regua.utilidade_cabo
 
-                if formacao not in dict_formacoes:
-                    dict_formacoes[formacao] = {'codigo_material': codigo_material, 'reguas': {}}
+                if formacao_regua not in dict_formacoes:
+                    dict_formacoes[formacao_regua] = {'codigo_material': codigo_material, 'reguas': {}}
 
                 # Lista NOVA para cada régua
                 list_bornes = []
@@ -369,12 +383,16 @@ def func_busca_bornes_cadastrados(id_fg, formacao=None):
                 for borne in bornes:
                     list_bornes.append({'borne_orig': borne.cod_orig, 'borne_dest': borne.cod_dest, 'veia_dest': borne.cor_via})
 
-                dict_formacoes[formacao]['reguas'][utilidade.lower()] = {'regua_orig': regua.cod_orig, 'regua_dest': regua.cod_dest, 'bornes': list_bornes}
+                dict_formacoes[formacao_regua]['reguas'][utilidade.lower()] = {'regua_orig': regua.cod_orig, 'regua_dest': regua.cod_dest, 'bornes': list_bornes}
 
             dict_bornes_cadastrados['bornes_salvos'] = dict_formacoes
             return dict_bornes_cadastrados
+        else:
+            # Não há bornes cadastrados, retorna None
+            return None
     except Exception as e:
-        print(e)
+        print(f"Erro ao buscar bornes cadastrados: {e}")
+        return None
 
 
 

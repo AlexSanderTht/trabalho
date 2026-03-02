@@ -111,6 +111,7 @@ class BornesConfigOs(View):
         if formacao:
             from eletrica.models import TbFuncaoGeral, TbCadastroReguasOs
             from eletrica.defines import LIST_STRING_UTILIDADE_CABO
+            from eletrica.bornes_config import func_compose_code_for_veias
             
             # Verifica primeiro se existem bornes cadastrados para esta função e formação
             obj_fg = TbFuncaoGeral.objects.filter(pk=id_fg).first()
@@ -129,7 +130,30 @@ class BornesConfigOs(View):
                     dict_bornes = func_busca_bornes_cadastrados(id_fg, formacao)
                     return JsonResponse(dict_bornes if dict_bornes else {})
                 else:
-                    # Se não há cadastro, retorna dicionário vazio
+                    # Se não há cadastro de bornes, mas pode haver material cadastrado
+                    # Busca o código do material para esta formação
+                    dict_code_cabos = func_compose_code_for_veias(os_str, id_fg)
+                    
+                    # Mapeia a formação para a chave correspondente no dicionário
+                    mapeamento_formacoes = {
+                        'unipolar': dict_code_cabos.get('unipolar', {}),
+                        'bipolar': dict_code_cabos.get('bipolar', {}),
+                        'tripolar': dict_code_cabos.get('tripolar', {}),
+                        'tetrapolar': dict_code_cabos.get('tetrapolar', {}),
+                        'pentapolar': dict_code_cabos.get('pentapolar', {}),
+                        'shield': dict_code_cabos.get('shield', {})
+                    }
+                    
+                    # Pega o código da formação solicitada
+                    dados_formacao = mapeamento_formacoes.get(formacao.lower(), {})
+                    
+                    if dados_formacao and isinstance(dados_formacao, dict):
+                        # Extrai o primeiro código (geralmente só há um por formação)
+                        codigos = list(dados_formacao.keys())
+                        if codigos and codigos[0]:
+                            return JsonResponse({'codigo_material': codigos[0]})
+                    
+                    # Se não houver material, retorna dicionário vazio
                     return JsonResponse({})
             else:
                 # Função não encontrada
