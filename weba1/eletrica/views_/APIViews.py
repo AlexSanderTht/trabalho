@@ -98,14 +98,46 @@ class BornesConfigOs(View):
         """
         Request:
             id_fg → Id da função geral, ou seja, do cadastro global da função. (Int)
+            formacao → Formação específica para buscar bornes cadastrados (opcional). (String)
             os_str → Valor dá OS setado no ambiente. (String)
         return:
             dict_info_f → Dicionário com todas as informações necessárias para o cadastro de bornes. (Dict)
         """
         id_fg = request.GET['id_fg']
+        formacao = request.GET.get('formacao', None)  # Parâmetro opcional
         os_str = request.COOKIES['OS']
-        dict_info_f = view_search_info_reguas_bornes(os_str, id_fg)
-        return JsonResponse(dict_info_f)
+        
+        # Se formacao foi passada, busca apenas os bornes dessa formação
+        if formacao:
+            from eletrica.models import TbFuncaoGeral, TbCadastroReguasOs
+            from eletrica.defines import LIST_STRING_UTILIDADE_CABO
+            
+            # Verifica primeiro se existem bornes cadastrados para esta função e formação
+            obj_fg = TbFuncaoGeral.objects.filter(pk=id_fg).first()
+            
+            if obj_fg:
+                # Verifica se há registros no banco antes de processar
+                tem_cadastro = TbCadastroReguasOs.objects.filter(
+                    id_fg=obj_fg,
+                    tipo_form_categoria__iexact=formacao,
+                    utilidade_cabo__in=LIST_STRING_UTILIDADE_CABO
+                ).exists()
+                
+                if tem_cadastro:
+                    # Se há cadastro, busca os dados completos
+                    from eletrica.bornes_config import func_busca_bornes_cadastrados
+                    dict_bornes = func_busca_bornes_cadastrados(id_fg, formacao)
+                    return JsonResponse(dict_bornes if dict_bornes else {})
+                else:
+                    # Se não há cadastro, retorna dicionário vazio
+                    return JsonResponse({})
+            else:
+                # Função não encontrada
+                return JsonResponse({'error': 'Função não encontrada'}, status=404)
+        else:
+            # Busca completa (comportamento original)
+            dict_info_f = view_search_info_reguas_bornes(os_str, id_fg)
+            return JsonResponse(dict_info_f)
 
     def post(self, request):
         """

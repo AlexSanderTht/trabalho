@@ -339,9 +339,48 @@ function carregaCamposViasCores(formacao){
     limparVeias();
 
     if (!formacao) {
+        // Limpa o campo de material se não há formação selecionada
+        const inputFormacaoCabo = document.getElementById('formacao-cabo1');
+        if (inputFormacaoCabo) {
+            inputFormacaoCabo.value = '';
+        }
         return;
     }
 
+    // Busca no back-end se há bornes cadastrados para esta formação
+    const selectFuncao = document.getElementById('funcao-nome-os-borne');
+    const idFg = selectFuncao ? selectFuncao.value : null;
+    
+    if (idFg && idFg !== "0") {
+        $.ajax({
+            type: "GET",
+            data: {'id_fg': idFg, 'formacao': formacao},
+            dataType: "json",
+            url: "BornesConfigOs/",
+            success: function (response) {
+                debugger;
+                // Se existirem bornes salvos para esta formação
+                if (response && response.bornes_salvos && Object.keys(response.bornes_salvos).length > 0) {
+                    carregarBornesSalvos(response.bornes_salvos);
+                    return; // Não precisa carregar as cores padrão
+                }
+                
+                // Se não há bornes salvos, carrega as cores padrão
+                carregarCoresFormacao(formacao);
+            },
+            error: function() {
+                // Em caso de erro, carrega as cores padrão
+                carregarCoresFormacao(formacao);
+            }
+        });
+    } else {
+        // Se não há função selecionada, apenas carrega as cores padrão
+        carregarCoresFormacao(formacao);
+    }
+}
+
+function carregarCoresFormacao(formacao) {
+    // Carrega as cores padrão da formação selecionada
     const dadosFormacao = mapaFormacoes[formacao];
 
     if (!dadosFormacao || Object.keys(dadosFormacao).length === 0) {
@@ -351,6 +390,12 @@ function carregaCamposViasCores(formacao){
     const codigos = Object.keys(dadosFormacao);
     const codCabo = codigos[0];
     const cores   = (dadosFormacao[codCabo] || []).slice(); // cópia
+
+    // Preenche o campo de material PRIMEIRO, antes de qualquer verificação
+    const inputFormacaoCabo = document.getElementById('formacao-cabo1');
+    if (inputFormacaoCabo && codCabo) {
+        inputFormacaoCabo.value = codCabo;
+    }
 
     if (!cores.length) {
         return;
@@ -387,11 +432,6 @@ function carregaCamposViasCores(formacao){
         // todas as linhas são usadas → nenhuma precisa ser bloqueada
         // (se por acaso tiver mais linhas que condutores num unipolar, você pode
         //  decidir bloquear manualmente depois, mas pelo seu cenário isso não ocorre)
-
-        const inputFormacaoCabo = document.getElementById('formacao-cabo1');
-        if (inputFormacaoCabo) {
-            inputFormacaoCabo.value = ` ${codCabo}`;
-        }
 
         return;
     }
@@ -435,11 +475,6 @@ function carregaCamposViasCores(formacao){
 
     // bloqueia todas as linhas que NÃO receberam cor
     bloquearLinhasNaoUsadas(linhasUsadas, totalLinhasLogicas);
-
-    const inputFormacaoCabo = document.getElementById('formacao-cabo1');
-    if (inputFormacaoCabo) {
-        inputFormacaoCabo.value = `${codCabo}`;
-    }
 }
 
 function preencherVeiasReguas(corTerra, corNeutro){
@@ -538,6 +573,12 @@ function carregarBornesSalvos(bornesSalvos) {
     const selectFormacao = document.getElementById('funcao-tipo-formacao');
     if (selectFormacao) {
         selectFormacao.value = formacaoComDados;
+    }
+    
+    // Preencher o código do material no campo formacao-cabo1
+    const inputFormacaoCabo = document.getElementById('formacao-cabo1');
+    if (inputFormacaoCabo && dadosFormacao.codigo_material) {
+        inputFormacaoCabo.value = dadosFormacao.codigo_material;
     }
     
     const reguas = dadosFormacao.reguas;
@@ -644,8 +685,9 @@ function carregarBornesSalvos(bornesSalvos) {
         }
     }
     
-    // Carrega as cores das veias baseado na formação selecionada
-    carregaCamposViasCores(formacaoComDados);
+    // Carrega apenas as cores das veias (não faz nova requisição AJAX)
+    // Já temos os dados salvos, só precisamos das cores do material
+    carregarCoresFormacao(formacaoComDados);
 }
 
 function materialCadastradoFuncaoOs(idFg){

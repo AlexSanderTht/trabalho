@@ -79,10 +79,10 @@ def view_search_info_reguas_bornes(os_str, id_fg):
     dict_compose_lines = func_compose_lines_bornes(obj_inf_sis)
     
     # Busca bornes já cadastrados para esta função
-    dict_bornes_cadastrados = func_busca_bornes_cadastrados(id_fg)
+    #dict_bornes_cadastrados = func_busca_bornes_cadastrados(id_fg)
     
-    for d in (dict_inf_func, dict_code_cabos, dict_code_colors, dict_compose_lines, dict_bornes_cadastrados):
-        dict_compose.update(d)
+    for d in (dict_inf_func, dict_code_cabos, dict_code_colors, dict_compose_lines):
+        dict_compose.update(d) 
     return dict_compose
 
 
@@ -331,21 +331,25 @@ def func_deleta_reguas(obj_fg,  data_reg_bor):
         obj_reg.delete()
 
 
-def func_busca_bornes_cadastrados(id_fg):
+def func_busca_bornes_cadastrados(id_fg, formacao=None):
     """
     Função que busca os bornes já cadastrados para uma função.
     Args:
         id_fg → Id da função selecionada. (Integer)
+        formacao → Formação específica para filtrar (opcional). (String)
     Returns:
         dict_bornes → Dicionário com os bornes cadastrados por formação. (Dict)
     """
     try:
         dict_bornes_cadastrados = {}
         dict_formacoes = {}
-        list_bornes = []
 
         obj_fg = TbFuncaoGeral.objects.filter(pk=id_fg).first() # Se usar get e não tiver o registro dá erro de execução.
         reguas_cadastradas = TbCadastroReguasOs.objects.filter(id_fg=obj_fg, utilidade_cabo__in=LIST_STRING_UTILIDADE_CABO)
+        
+        # Se uma formação específica foi passada, filtra por ela
+        if formacao:
+            reguas_cadastradas = reguas_cadastradas.filter(tipo_form_categoria__iexact=formacao)
 
         if reguas_cadastradas:
 
@@ -356,9 +360,10 @@ def func_busca_bornes_cadastrados(id_fg):
                 utilidade = regua.utilidade_cabo
 
                 if formacao not in dict_formacoes:
-
                     dict_formacoes[formacao] = {'codigo_material': codigo_material, 'reguas': {}}
 
+                # Lista NOVA para cada régua
+                list_bornes = []
                 bornes = TbCadastroBornesOs.objects.filter(id_cadas_reg=regua)
 
                 for borne in bornes:
