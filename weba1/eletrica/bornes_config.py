@@ -77,7 +77,7 @@ def view_search_info_reguas_bornes(os_str, id_fg):
     """
     dict_compose = {}
     dict_inf_func, nivel_tensao = func_search_info_function(os_str, id_fg)
-    print(id_fg)
+    
     dict_code_cabos = func_compose_code_for_veias(os_str, id_fg)
     dict_code_colors = func_search_color_in_code(dict_code_cabos)
     obj_inf_sis = TbInfoSistema.objects.filter(tb_inf_sis_sistema=dict_inf_func['sistema_ligacao'], tb_inf_sis_nivel_tensao=nivel_tensao).first()

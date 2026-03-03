@@ -21,6 +21,13 @@ function ajaxIdFuncaoGeral(idFg){
         success: function (response){
 
             debugger;
+            
+            // Limpa o campo de material ao trocar de função
+            const inputFormacaoCabo = document.getElementById('formacao-cabo1');
+            if (inputFormacaoCabo) {
+                inputFormacaoCabo.value = '';
+            }
+            
             sistemaLigacao   = response["sistema_ligacao"];
             tipoFuncao       = response["tipo_funcao"];
             tipoCabo         = response["tipo_cabo"];
@@ -337,6 +344,12 @@ function carregaCamposViasCores(formacao){
 
     // limpa valores e desbloqueia linhas antes de aplicar a nova formação
     limparVeias();
+    
+    // Limpa o campo de material sempre que trocar de formação
+    const inputFormacaoCabo = document.getElementById('formacao-cabo1');
+    if (inputFormacaoCabo) {
+        inputFormacaoCabo.value = '';
+    }
 
     if (!formacao) {
         return;
@@ -360,7 +373,15 @@ function carregaCamposViasCores(formacao){
                     return; // Não precisa carregar as cores padrão
                 }
                 
-                // Se não há bornes salvos, carrega as cores padrão
+                // Se o backend retornou apenas o código do material (sem bornes cadastrados)
+                if (response && response.codigo_material) {
+                    const inputFormacaoCabo = document.getElementById('formacao-cabo1');
+                    if (inputFormacaoCabo) {
+                        inputFormacaoCabo.value = response.codigo_material;
+                    }
+                }
+                
+                // Carrega as cores padrão (não sobrescreve o material se já foi preenchido)
                 carregarCoresFormacao(formacao);
             },
             error: function() {
@@ -422,8 +443,9 @@ function carregarCoresFormacao(formacao) {
         // (se por acaso tiver mais linhas que condutores num unipolar, você pode
         //  decidir bloquear manualmente depois, mas pelo seu cenário isso não ocorre)
 
+        // Preenche o campo de material apenas se ainda estiver vazio
         const inputFormacaoCabo = document.getElementById('formacao-cabo1');
-        if (inputFormacaoCabo) {
+        if (inputFormacaoCabo && codCabo && !inputFormacaoCabo.value) {
             inputFormacaoCabo.value = codCabo;
         }
 
@@ -470,9 +492,10 @@ function carregarCoresFormacao(formacao) {
     // bloqueia todas as linhas que NÃO receberam cor
     bloquearLinhasNaoUsadas(linhasUsadas, totalLinhasLogicas);
 
+    // Preenche o campo de material apenas se ainda estiver vazio
     const inputFormacaoCabo = document.getElementById('formacao-cabo1');
-    if (inputFormacaoCabo) {
-        inputFormacaoCabo.value = `${codCabo}`;
+    if (inputFormacaoCabo && codCabo && !inputFormacaoCabo.value) {
+        inputFormacaoCabo.value = codCabo;
     }
 }
 
@@ -689,6 +712,46 @@ function carregarBornesSalvos(bornesSalvos) {
     carregarCoresFormacao(formacaoComDados);
 }
 
+
+/**
+ * Verifica se existe material cadastrado antes de permitir o cadastro de bornes/réguas.
+ * 
+ * @param {number} idFg - ID da função geral (não utilizado diretamente, mas mantido por compatibilidade)
+ * @returns {boolean} - true se há material cadastrado, false caso contrário
+ */
 function materialCadastradoFuncaoOs(idFg){
- // DESENVOLVER FUNÇÃO QUE VERIFIQUE SE O MATERIAL DA FUNÇÃO ESTÁ CADASTRADO ANTES DE PERMITIR O CADASTRO DOS BORNES;
+    // 1. Verifica se há uma formação selecionada
+    const selectFormacao = document.getElementById('funcao-tipo-formacao');
+    const formacao = selectFormacao ? selectFormacao.value : "";
+    
+    if (!formacao) {
+        console.warn("Nenhuma formação selecionada");
+        return false;
+    }
+    
+    // 2. Verifica se há dados no mapa de formações carregado do backend
+    const dadosFormacao = mapaFormacoes[formacao];
+    
+    if (!dadosFormacao || Object.keys(dadosFormacao).length === 0) {
+        console.warn(`Nenhum material cadastrado para a formação: ${formacao}`);
+        return false;
+    }
+    
+    // 3. Verifica se existe pelo menos um código de material válido
+    const codigos = Object.keys(dadosFormacao);
+    if (codigos.length === 0 || !codigos[0]) {
+        console.warn("Código de material inválido ou inexistente");
+        return false;
+    }
+    
+    // 4. Validação adicional: verifica se o campo visual está preenchido na interface
+    const inputFormacaoCabo = document.getElementById('formacao-cabo1');
+    if (!inputFormacaoCabo || !inputFormacaoCabo.value.trim()) {
+        console.warn("Campo de material (formacao-cabo1) está vazio");
+        return false;
+    }
+    
+    // Todas as validações passaram - há material cadastrado
+    console.log(`✓ Material cadastrado encontrado: ${codigos[0]}`);
+    return true;
 }
