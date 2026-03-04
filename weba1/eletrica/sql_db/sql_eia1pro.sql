@@ -137,14 +137,12 @@ CREATE TABLE `tb_queue_task_celery` (
 --    def __str__(self):
 --        return f"{self.name} - {self.status}"
 ------------------------------------------------------------------------------------------------------------------------
-
-
 CREATE TABLE IF NOT EXISTS `tb_cadastro_regua_bornes_dwg` (
 	`tb_cadas_reg_bor_id` BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
 	`tb_cadas_reg_bor_id_os_p` INT not NULL,
 	`tb_cadas_reg_bor_type` ENUM('BORNE', 'REGUA'),
 	`tb_cadas_reg_bor_altura` FLOAT NOT NULL,
-	`tb_cadas_reg_borg_comprimento` FLOAT NOT NULL,
+	`tb_cadas_reg_bor_comprimento` FLOAT NOT NULL,
 	`tb_cadas_reg_bor_path` VARCHAR(255) NOT NULL COLLATE 'utf8mb4_general_ci',
 	PRIMARY KEY (`tb_cadas_reg_bor_id`) USING BTREE,
 	FOREIGN KEY(tb_cadas_reg_bor_id_os_p) REFERENCES tb_os_projeto(tb_os_p_id) ON DELETE CASCADE,
@@ -156,7 +154,7 @@ CREATE TABLE IF NOT EXISTS `tb_cadastro_regua_bornes_dwg` (
 --    tb_cadas_reg_bor_id_os_p = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_cadas_reg_bor_id_os_p')
 --    tb_cadas_reg_bor_type = models.CharField(max_length=5, blank=True, null=True)
 --    tb_cadas_reg_bor_altura = models.FloatField()
---    tb_cadas_reg_borg_comprimento = models.FloatField()
+--    tb_cadas_reg_bor_comprimento = models.FloatField()
 --    tb_cadas_reg_bor_path = models.CharField(max_length=255)
 --
 --    class Meta:

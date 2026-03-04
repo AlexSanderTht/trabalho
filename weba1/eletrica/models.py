@@ -2152,7 +2152,7 @@ class TbCadastroReguaBornesDwg(models.Model):
     tb_cadas_reg_bor_id_os_p = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_cadas_reg_bor_id_os_p')
     tb_cadas_reg_bor_type = models.CharField(max_length=5, blank=True, null=True)
     tb_cadas_reg_bor_altura = models.FloatField()
-    tb_cadas_reg_borg_comprimento = models.FloatField()
+    tb_cadas_reg_bor_comprimento = models.FloatField()
     tb_cadas_reg_bor_path = models.CharField(max_length=255)
 
     class Meta:

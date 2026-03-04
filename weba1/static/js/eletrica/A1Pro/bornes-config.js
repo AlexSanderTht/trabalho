@@ -625,11 +625,15 @@ function carregarBornesSalvos(bornesSalvos) {
         if (reguaFaseData.bornes && Array.isArray(reguaFaseData.bornes)) {
             reguaFaseData.bornes.forEach((borne, index) => {
                 const borneOrigEl = document.getElementById(`borne_orig_${index}`);
+                const veiaOrigEl = document.getElementById(`veia_orig_${index}`);
                 const borneDestEl = document.getElementById(`borne_dest_${index}`);
                 const veiaDestEl = document.getElementById(`veia_dest_${index}`);
                 
                 if (borneOrigEl && borne.borne_orig) {
                     borneOrigEl.value = borne.borne_orig;
+                }
+                if (veiaOrigEl && borne.veia_orig) {
+                    veiaOrigEl.value = borne.veia_orig;
                 }
                 if (borneDestEl && borne.borne_dest) {
                     borneDestEl.value = borne.borne_dest;
@@ -659,11 +663,15 @@ function carregarBornesSalvos(bornesSalvos) {
             const borne = reguaTerraData.bornes[0];
             
             const borneTerraOrigEl = document.getElementById('borne_terra_orig');
+            const veiaTerraOrigEl = document.getElementById('veia_terra_orig');
             const borneTerraDestEl = document.getElementById('borne_terra_dest');
             const veiaTerraDestEl = document.getElementById('veia_terra_dest');
             
             if (borneTerraOrigEl && borne.borne_orig) {
                 borneTerraOrigEl.value = borne.borne_orig;
+            }
+            if (veiaTerraOrigEl && borne.veia_orig) {
+                veiaTerraOrigEl.value = borne.veia_orig;
             }
             if (borneTerraDestEl && borne.borne_dest) {
                 borneTerraDestEl.value = borne.borne_dest;
@@ -692,11 +700,15 @@ function carregarBornesSalvos(bornesSalvos) {
             const borne = reguaNeutroData.bornes[0];
             
             const borneNeutroOrigEl = document.getElementById('borne_neutro_orig');
+            const veiaNeutroOrigEl = document.getElementById('veia_neutro_orig');
             const borneNeutroDestEl = document.getElementById('borne_neutro_dest');
             const veiaNeutroDestEl = document.getElementById('veia_neutro_dest');
             
             if (borneNeutroOrigEl && borne.borne_orig) {
                 borneNeutroOrigEl.value = borne.borne_orig;
+            }
+            if (veiaNeutroOrigEl && borne.veia_orig) {
+                veiaNeutroOrigEl.value = borne.veia_orig;
             }
             if (borneNeutroDestEl && borne.borne_dest) {
                 borneNeutroDestEl.value = borne.borne_dest;

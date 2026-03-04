@@ -381,7 +381,13 @@ def func_busca_bornes_cadastrados(id_fg, formacao=None):
                 bornes = TbCadastroBornesOs.objects.filter(id_cadas_reg=regua)
 
                 for borne in bornes:
-                    list_bornes.append({'borne_orig': borne.cod_orig, 'borne_dest': borne.cod_dest, 'veia_dest': borne.cor_via})
+                    # A mesma cor preenche origem e destino (é a mesma veia)
+                    list_bornes.append({
+                        'borne_orig': borne.cod_orig, 
+                        'borne_dest': borne.cod_dest, 
+                        'veia_orig': borne.cor_via,
+                        'veia_dest': borne.cor_via
+                    })
 
                 dict_formacoes[formacao_regua]['reguas'][utilidade.lower()] = {'regua_orig': regua.cod_orig, 'regua_dest': regua.cod_dest, 'bornes': list_bornes}
 
