@@ -2,6 +2,7 @@
 let sistemaLigacao, tipoFuncao, tipoCabo;
 let reguaTerra, reguaNeutro, quantLinhasFase;
 let mapaFormacoes = {};
+let arquivosBornesImportados = []; // Array para rastrear arquivos importados
 
 /*
  * Requisição back-end. Carrega a tabela de configuração de bornes dado um id de função.
@@ -766,4 +767,317 @@ function materialCadastradoFuncaoOs(idFg){
     // Todas as validações passaram - há material cadastrado
     console.log(`✓ Material cadastrado encontrado: ${codigos[0]}`);
     return true;
+}
+
+
+
+/* ------------------------------------------------ ABA ACESSÓRIO --------------------------------------------------- */
+
+/**
+ * Atualiza a lista de arquivos importados e o popover do botão
+ * @param {File} arquivo - Arquivo que foi importado
+ * @param {string} tipo - Tipo do arquivo (DWG, Largura, Comprimento)
+ */
+function atualizarListaArquivosImportados(arquivo, tipo) {
+    const agora = new Date();
+    const horaFormatada = `${agora.getHours().toString().padStart(2, '0')}:${agora.getMinutes().toString().padStart(2, '0')}`;
+    
+    arquivosBornesImportados.push({
+        nome: arquivo.name,
+        tipo: tipo,
+        tamanho: formatarTamanhoArquivo(arquivo.size),
+        hora: horaFormatada
+    });
+    
+    atualizarPopoverArquivos();
+}
+
+/**
+ * Formata o tamanho do arquivo em KB ou MB
+ * @param {number} bytes - Tamanho em bytes
+ * @returns {string} - Tamanho formatado
+ */
+function formatarTamanhoArquivo(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / 1048576).toFixed(1) + ' MB';
+}
+
+/**
+ * Atualiza o conteúdo do popover com a lista de arquivos
+ */
+function atualizarPopoverArquivos() {
+    const btnArquivos = $('#btn-arquivos-bornes');
+    
+    if (arquivosBornesImportados.length === 0) {
+        btnArquivos.attr('data-content', '<p class="mb-0 text-muted text-center" style="padding: 10px;"><i>Nenhum arquivo importado</i></p>');
+    } else {
+        let conteudoHTML = '<div style="max-height: 300px; overflow-y: auto; overflow-x: hidden;">';
+        conteudoHTML += '<table class="table table-sm table-borderless mb-0" style="font-size: 12px; border-spacing: 0;">';
+        
+        arquivosBornesImportados.forEach((arquivo, index) => {
+            // Define ícone e cor baseado no tipo
+            let iconeTipo, corTipo, bgColor;
+            if (arquivo.tipo === 'DWG') {
+                iconeTipo = 'fa-file-code';
+                corTipo = 'text-primary';
+                bgColor = 'rgba(0, 123, 255, 0.1)';
+            } else if (arquivo.tipo === 'Largura') {
+                iconeTipo = 'fa-arrows-left-right';
+                corTipo = 'text-warning';
+                bgColor = 'rgba(255, 193, 7, 0.1)';
+            } else if (arquivo.tipo === 'Comprimento') {
+                iconeTipo = 'fa-arrows-up-down';
+                corTipo = 'text-info';
+                bgColor = 'rgba(23, 162, 184, 0.1)';
+            } else {
+                iconeTipo = 'fa-file-lines';
+                corTipo = 'text-success';
+                bgColor = 'rgba(40, 167, 69, 0.1)';
+            }
+            
+            conteudoHTML += `
+                <tr style="background: ${bgColor}; border-radius: 8px;">
+                    <td class="text-center" style="width: 40px; padding: 12px 8px; border-radius: 8px 0 0 8px;">
+                        <i class="fa-solid ${iconeTipo} ${corTipo}" style="font-size: 18px;"></i>
+                    </td>
+                    <td style="padding: 12px 12px 12px 8px; border-radius: 0 8px 8px 0;">
+                        <div style="font-weight: 600; color: #333; margin-bottom: 2px;">${arquivo.nome}</div>
+                        <small class="text-muted" style="font-size: 11px;">
+                            <i class="fa-solid fa-tag" style="font-size: 9px;"></i> ${arquivo.tipo} 
+                            ${arquivo.tamanho !== '-' ? `• <i class="fa-solid fa-weight-hanging" style="font-size: 9px;"></i> ${arquivo.tamanho}` : ''} 
+                            • <i class="fa-solid fa-clock" style="font-size: 9px;"></i> ${arquivo.hora}
+                        </small>
+                    </td>
+                </tr>
+            `;
+            
+            if (index < arquivosBornesImportados.length - 1) {
+                conteudoHTML += '<tr><td colspan="2" style="padding: 4px 0;"></td></tr>';
+            }
+        });
+        
+        conteudoHTML += '</table></div>';
+        btnArquivos.attr('data-content', conteudoHTML);
+    }
+    
+    // Atualiza o badge com a quantidade
+    const badge = btnArquivos.find('.badge');
+    if (arquivosBornesImportados.length > 0) {
+        if (badge.length === 0) {
+            btnArquivos.append(`<span class="badge badge-danger" style="position: absolute; top: -5px; right: -5px; font-size: 10px; border-radius: 10px; padding: 3px 6px; box-shadow: 0 2px 4px rgba(220,53,69,0.3);">${arquivosBornesImportados.length}</span>`);
+        } else {
+            badge.text(arquivosBornesImportados.length);
+        }
+    }
+    
+    // Reinicializa o popover
+    btnArquivos.popover('dispose');
+    btnArquivos.popover({
+        trigger: 'hover',
+        html: true,
+        placement: 'left',
+        container: 'body',
+        title: '<div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 8px 12px; border-radius: 8px 8px 0 0; margin: -8px -14px 8px -14px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"><i class="fa-solid fa-folder-open"></i> Arquivos Importados</div>',
+        template: '<div class="popover" role="tooltip" style="max-width: 400px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); border: none;"><div class="arrow"></div><h3 class="popover-header" style="background: transparent; border: none; padding: 0;"></h3><div class="popover-body" style="padding: 8px 14px 14px 14px;"></div></div>'
+    });
+}
+
+/**
+ * Inicializa o popover quando a página carrega
+ */
+$(document).ready(function() {
+    const btnArquivos = $('#btn-arquivos-bornes');
+    if (btnArquivos.length > 0) {
+        btnArquivos.popover({
+            trigger: 'hover',
+            html: true,
+            placement: 'left',
+            container: 'body',
+            title: '<div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 8px 12px; border-radius: 8px 8px 0 0; margin: -8px -14px 8px -14px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"><i class="fa-solid fa-folder-open"></i> Arquivos Importados</div>',
+            content: '<p class="mb-0 text-muted text-center" style="padding: 10px;"><i>Nenhum arquivo importado</i></p>',
+            template: '<div class="popover" role="tooltip" style="max-width: 400px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); border: none;"><div class="arrow"></div><h3 class="popover-header" style="background: transparent; border: none; padding: 0;"></h3><div class="popover-body" style="padding: 8px 14px 14px 14px;"></div></div>'
+        });
+    }
+    
+    // Adiciona CSS customizado para o popover
+    if (!$('#custom-popover-style').length) {
+        $('<style id="custom-popover-style">')
+            .text(`
+                .popover {
+                    backdrop-filter: blur(10px);
+                    background: rgba(255, 255, 255, 0.98) !important;
+                }
+                .popover .arrow::after {
+                    border-left-color: rgba(255, 255, 255, 0.98) !important;
+                }
+            `)
+            .appendTo('head');
+    }
+    
+    // Inicializa drag-and-drop para a dropzone de bornes
+    const dropArea = document.getElementById('drop-area-bornes-dwg');
+    const fileInput = document.getElementById('arquivo_bornes_dwg');
+    
+    if (dropArea && fileInput) {
+        // Previne comportamento padrão para todos os eventos de drag
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, preventDefaults, false);
+            document.body.addEventListener(eventName, preventDefaults, false);
+        });
+        
+        // Adiciona destaque visual quando o arquivo está sobre a dropzone
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropArea.addEventListener(eventName, () => {
+                dropArea.style.background = 'rgba(0, 123, 255, 0.1)';
+                dropArea.style.borderColor = '#007bff';
+            }, false);
+        });
+        
+        // Remove destaque visual quando o arquivo sai da dropzone
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, () => {
+                dropArea.style.background = '';
+                dropArea.style.borderColor = '';
+            }, false);
+        });
+        
+        // Manipula o drop do arquivo
+        dropArea.addEventListener('drop', handleBornesDrop, false);
+    }
+    
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+    
+    function handleBornesDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        
+        if (files.length > 0) {
+            const file = files[0];
+            
+            // Verifica se é um arquivo DWG
+            if (file.name.toLowerCase().endsWith('.dwg')) {
+                // Atribui o arquivo ao input
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(file);
+                fileInput.files = dataTransfer.files;
+                
+                // Chama a função de upload
+                handleBornesDwgUpload(fileInput);
+            } else {
+                alert('Por favor, selecione um arquivo DWG válido.');
+            }
+        }
+    }
+});
+
+/**
+ * Handler para upload de DWG de bornes
+ * @param {HTMLInputElement} input - Input file element
+ */
+function handleBornesDwgUpload(input) {
+    if (input.files && input.files[0]) {
+        const arquivo = input.files[0];
+        
+        // Registra o arquivo importado
+        atualizarListaArquivosImportados(arquivo, 'DWG');
+        
+        // Chama a função original de upload
+        if (typeof DropRelatPdms === 'function') {
+            DropRelatPdms('uploaded-bornes-dwg', input.id, 'FileAcessorio', false, null);
+        } else {
+            console.warn('Função DropRelatPdms não encontrada');
+        }
+    }
+}
+
+/**
+ * Registra dimensões (Largura/Comprimento) como "arquivo" importado
+ * @param {string} tipo - Tipo (Largura ou Comprimento)
+ * @param {string} valor - Valor da dimensão
+ */
+function registrarDimensao(tipo, valor) {
+    if (valor && valor.trim() !== '') {
+        // Remove registros antigos do mesmo tipo
+        arquivosBornesImportados = arquivosBornesImportados.filter(item => item.tipo !== tipo);
+        
+        // Cria objeto "arquivo" fake para a dimensão
+        const dimensaoObj = {
+            name: `${tipo}: ${valor}`,
+            size: 0 // Não tem tamanho
+        };
+        
+        const agora = new Date();
+        const horaFormatada = `${agora.getHours().toString().padStart(2, '0')}:${agora.getMinutes().toString().padStart(2, '0')}`;
+        
+        arquivosBornesImportados.push({
+            nome: `${tipo}: ${valor}`,
+            tipo: tipo,
+            tamanho: '-',
+            hora: horaFormatada
+        });
+        
+        atualizarPopoverArquivos();
+    }
+}
+
+function UpdateAndSendDwgAcess(){
+        debugger;
+        formFileDin.append('OS', JSON.stringify(getCookie('OS')))
+        formFileDin.append('Area', JSON.stringify(getCookie('Area')))
+
+        formFileDin.append('X', JSON.stringify(document.getElementById('X').value));
+        formFileDin.append('Y', JSON.stringify(document.getElementById('Y').value));
+
+
+        formFileDin.append('acessorios_nome_padrao',JSON.stringify(document.getElementById('acessorios-nome-padrao').selectedOptions[0].innerHTML));
+        formFileDin.append('acessorios_nome_os', JSON.stringify(document.getElementById('acessorios-nome-os').selectedOptions[0].innerHTML));
+
+
+        let fileAcessorio = formFileDin.get('FileAcessorio')
+        const nome_padrao = document.getElementById('acessorios-nome-padrao').selectedOptions[0].innerHTML;
+        const nome = document.getElementById('acessorios-nome-os').selectedOptions[0].innerHTML;
+        const X = document.getElementById('X').value;
+        const Y = document.getElementById('Y').value;
+        const area = getCookie('Area');
+        const osnum = getCookie('OS');
+        const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+
+        if (!(nome_padrao === '---' || nome === '---' || fileAcessorio == null || X === "" || Y === "")) {
+            $('#modalLoading').modal('show');
+        }
+
+        console.log(formFileDin)
+
+        $.ajax({
+                type: "POST",
+                url: "/app/eletrica/a1pro/GeraDiagInter/PainelDiagInter/",
+                headers:{'X-CSRFToken':csrf},
+                dataType: "json",
+                data: formFileDin,
+                processData: false,
+                contentType: false,
+                success: function (data) {
+                        $('#modalLoading').modal('hide');
+                        console.log(data);
+                        if(data['STATUS'].length === 0){
+                            // Registra o arquivo importado
+                            if (fileAcessorio) {
+                                atualizarListaArquivosImportados(fileAcessorio, 'DWG');
+                            }
+
+                            swalAlert_DOC(false, 'Arquivo .DWG do acessório salvo com sucesso!', 'success', false).then(() => {
+                            // 3. Quando o alerta for fechado (clicar fora ou fechar manualmente), exibir o modal de renderização
+                            $('#modalRender').modal('show');
+                            $('#overlay').show();
+                        });
+                        }
+                        else{
+                            swalAlert(false, `${data['STATUS']}`, 'warning', false)
+                        }
+                }
+            })
 }
