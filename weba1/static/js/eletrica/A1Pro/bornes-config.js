@@ -3,6 +3,26 @@ let sistemaLigacao, tipoFuncao, tipoCabo;
 let reguaTerra, reguaNeutro, quantLinhasFase;
 let mapaFormacoes = {};
 let arquivosBornesImportados = []; // Array para rastrear arquivos importados
+let formFileDin = new FormData();
+let tipoImagemSelecionada = 'BORNE';
+
+
+
+/*
+* Pega opção que foi selecionada e envia para seguir o processo base {BORNE OU RÉGUA}
+*  toUpperCase() Preciso nesse caso pois ele faz uma verificação base com o UPPERCASE
+**/
+function opcao_imagem(valorSelecionado) {
+    const valorNormalizado = (valorSelecionado || '').toString().trim().toUpperCase();
+    if (valorNormalizado === 'REGUA' || valorNormalizado === 'BORNE') {
+        tipoImagemSelecionada = valorNormalizado;
+    } else {
+        tipoImagemSelecionada = 'BORNE';
+    }
+
+    console.log(`Tipo de imagem selecionado: ${tipoImagemSelecionada}`);
+}
+
 
 /*
  * Requisição back-end. Carrega a tabela de configuração de bornes dado um id de função.
@@ -781,12 +801,18 @@ function materialCadastradoFuncaoOs(idFg){
 function atualizarListaArquivosImportados(arquivo, tipo) {
     const agora = new Date();
     const horaFormatada = `${agora.getHours().toString().padStart(2, '0')}:${agora.getMinutes().toString().padStart(2, '0')}`;
+
+    // aqui só aceita apenas um DWG por vez; um novo upload substitui o anterior apenas isso cara.
+    if (tipo === 'DWG') {
+        arquivosBornesImportados = arquivosBornesImportados.filter(item => item.tipo !== 'DWG');
+    }
     
     arquivosBornesImportados.push({
         nome: arquivo.name,
         tipo: tipo,
         tamanho: formatarTamanhoArquivo(arquivo.size),
-        hora: horaFormatada
+        hora: horaFormatada,
+        file: arquivo  // Armazena o objeto File real
     });
     
     atualizarPopoverArquivos();
@@ -995,6 +1021,49 @@ function handleBornesDwgUpload(input) {
 }
 
 /**
+ * oo caminho completo para um arquivo DWG no servidor
+ * @param {string} baseDirectory - Diretório base no servidor
+ * @param {string} projectCode - Código do projeto cara
+ * @param {string} equipmentTag - Tag do equipamento bornes (ex: "BOMBA-01")
+ * @returns {Promise<Object>} - Retorna um objeto com o caminho gerado
+ */
+function ajaxGenerateDwgPath(baseDirectory, projectCode, equipmentTag) {
+    return new Promise((resolve, reject) => {
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
+        
+        const payload = {
+            base_directory: baseDirectory,
+            project_code: projectCode,
+            equipment_tag: equipmentTag
+        };
+        
+        $.ajax({
+            type: "POST",
+            url: "GenerateDwgPath/",
+            headers: {'X-CSRFToken': csrfToken},
+            dataType: "json",
+            contentType: "application/json",
+            data: JSON.stringify(payload),
+            success: function(response) {
+                if (response.ok) {
+                    console.log('✓ Caminho DWG gerado:', response.dwg_path);
+                    resolve(response);
+                } else {
+                    console.error('✗ Erro ao gerar caminho:', response.error);
+                    reject(new Error(response.error));
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('✗ Erro na requisição:', error);
+                reject(new Error(`Erro na requisição: ${error}`));
+            }
+        });
+    });
+}
+
+
+
+/**
  * Registra dimensões (Largura/Comprimento) como "arquivo" importado
  * @param {string} tipo - Tipo (Largura ou Comprimento)
  * @param {string} valor - Valor da dimensão
@@ -1004,12 +1073,6 @@ function registrarDimensao(tipo, valor) {
         // Remove registros antigos do mesmo tipo
         arquivosBornesImportados = arquivosBornesImportados.filter(item => item.tipo !== tipo);
         
-        // Cria objeto "arquivo" fake para a dimensão
-        const dimensaoObj = {
-            name: `${tipo}: ${valor}`,
-            size: 0 // Não tem tamanho
-        };
-        
         const agora = new Date();
         const horaFormatada = `${agora.getHours().toString().padStart(2, '0')}:${agora.getMinutes().toString().padStart(2, '0')}`;
         
@@ -1017,7 +1080,8 @@ function registrarDimensao(tipo, valor) {
             nome: `${tipo}: ${valor}`,
             tipo: tipo,
             tamanho: '-',
-            hora: horaFormatada
+            hora: horaFormatada,
+            file: null  // Dimensões não têm arquivo real
         });
         
         atualizarPopoverArquivos();
@@ -1025,59 +1089,77 @@ function registrarDimensao(tipo, valor) {
 }
 
 function UpdateAndSendDwgAcess(){
-        debugger;
-        formFileDin.append('OS', JSON.stringify(getCookie('OS')))
-        formFileDin.append('Area', JSON.stringify(getCookie('Area')))
+    debugger;
 
-        formFileDin.append('X', JSON.stringify(document.getElementById('X').value));
-        formFileDin.append('Y', JSON.stringify(document.getElementById('Y').value));
+    // Coleta dados iniciais
+    const X = document.getElementById('X').value;
+    const Y = document.getElementById('Y').value;
+    const area = getCookie('Area');
+    const osnum = getCookie('OS');
+    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+    const tipoItemAtual = (tipoImagemSelecionada || 'BORNE').toUpperCase();
 
+    // Verifica se há pelo menos um arquivo DWG no array
+    const temArquivoDWG = arquivosBornesImportados.some(item => item.file && item.tipo === 'DWG');
 
-        formFileDin.append('acessorios_nome_padrao',JSON.stringify(document.getElementById('acessorios-nome-padrao').selectedOptions[0].innerHTML));
-        formFileDin.append('acessorios_nome_os', JSON.stringify(document.getElementById('acessorios-nome-os').selectedOptions[0].innerHTML));
+    // Validações básicas
+    if (temArquivoDWG == false || X === "" || Y === "") {
+        alert("Por favor, preencha todos os campos obrigatórios e importe um arquivo DWG.");
+        return;
+    }
 
+    // Mostra o modal de loading
+    $('#modalLoading').modal('show');
 
-        let fileAcessorio = formFileDin.get('FileAcessorio')
-        const nome_padrao = document.getElementById('acessorios-nome-padrao').selectedOptions[0].innerHTML;
-        const nome = document.getElementById('acessorios-nome-os').selectedOptions[0].innerHTML;
-        const X = document.getElementById('X').value;
-        const Y = document.getElementById('Y').value;
-        const area = getCookie('Area');
-        const osnum = getCookie('OS');
-        const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+    // Prepara o FormData com todos os dados
+    formFileDin = new FormData();
+    
+    // Adiciona somente um arquivo DWG no FormData.
+    const itemDwg = arquivosBornesImportados.find(item => item.file && item.tipo === 'DWG');
+    if (itemDwg) {
+        formFileDin.append('FileAcessorio', itemDwg.file);
+    }
+    
+    // Adiciona os dados do formulário
+    formFileDin.append('OS', JSON.stringify(osnum));
+    formFileDin.append('Area', JSON.stringify(area));
+    formFileDin.append('X', JSON.stringify(X));
+    formFileDin.append('Y', JSON.stringify(Y));
+    formFileDin.append('tipo_item', tipoItemAtual);
 
-        if (!(nome_padrao === '---' || nome === '---' || fileAcessorio == null || X === "" || Y === "")) {
-            $('#modalLoading').modal('show');
+    console.log(`📦 Enviando FormData para GenerateDwgPath... tipo_item=${tipoItemAtual}`);
+
+   
+    $.ajax({
+        type: "POST",
+        url: "GenerateDwgPath/",
+        headers: {'X-CSRFToken': csrf},
+        dataType: "json",
+        data: formFileDin,
+        processData: false,
+        contentType: false,
+        success: function (data) {
+            $('#modalLoading').modal('hide');
+            console.log('✓ Resposta do servidor:', data);
+            
+            if (data['STATUS'] && data['STATUS'].length === 0) {
+               
+                swalAlert_DOC(false, 'Arquivo .DWG do acessório salvo com sucesso!', 'success', false).then(() => {
+                    $('#modalRender').modal('show');
+                    $('#overlay').show();
+                });
+            } else if (data['STATUS']) {
+             
+                swalAlert(false, `${data['STATUS']}`, 'warning', false);
+            } else {
+               
+                swalAlert(false, 'Arquivo salvo', 'info', false);
+            }
+        },
+        error: function(xhr, status, error) {
+            $('#modalLoading').modal('hide');
+            console.error('✗ Erro no upload:', error);
+            swalAlert(false, `Erro ao salvar arquivo: ${error}`, 'error', false);
         }
-
-        console.log(formFileDin)
-
-        $.ajax({
-                type: "POST",
-                url: "/app/eletrica/a1pro/GeraDiagInter/PainelDiagInter/",
-                headers:{'X-CSRFToken':csrf},
-                dataType: "json",
-                data: formFileDin,
-                processData: false,
-                contentType: false,
-                success: function (data) {
-                        $('#modalLoading').modal('hide');
-                        console.log(data);
-                        if(data['STATUS'].length === 0){
-                            // Registra o arquivo importado
-                            if (fileAcessorio) {
-                                atualizarListaArquivosImportados(fileAcessorio, 'DWG');
-                            }
-
-                            swalAlert_DOC(false, 'Arquivo .DWG do acessório salvo com sucesso!', 'success', false).then(() => {
-                            // 3. Quando o alerta for fechado (clicar fora ou fechar manualmente), exibir o modal de renderização
-                            $('#modalRender').modal('show');
-                            $('#overlay').show();
-                        });
-                        }
-                        else{
-                            swalAlert(false, `${data['STATUS']}`, 'warning', false)
-                        }
-                }
-            })
+    });
 }

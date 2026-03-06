@@ -212,17 +212,29 @@ html,body {
                     <!------------------ Inicio Dropzone ------------------>
                     <div class="col-lg-12 my-3" id="form">
                         {% csrf_token %}
+                        
+                        <div class="form-group" style="margin-left: 45px; margin-top: 40px;">
+                            <select class="form-select w-75"
+                        id="funcao-tipo-formacao"
+                        style="width: 200px; text-align:center;"
+                        onchange="opcao_imagem(this.value)">
+                    <option value="">---</option>
+                    <option value="Borne">Borne</option>
+                    <option value="regua">Régua</option>
+                </select>
+                        </div>
+                           
                         <div class="form-row mt-4" id="form_dropzone">
                             <!------------------ Inicio Dropzone DWG ------------------>
                    <!------------------ Fim Dropzone DWG ------------------>
                             <!------------------ Inicio Dropzone XLSX template ------------------>
                     <!------------------ Fim Dropzone XLSX template ------------------>
 
-                            <div class="col card_dropzone py-3 mr-0 animate__animated animate__fadeIn" id="drop-area-bornes-dwg" style="max-width:100%; position:relative;  bottom:1px;height:140px">
+                            <div class="col card_dropzone py-3 mr-0 animate__animated animate__fadeIn" id="drop-area-bornes-dwg" style="max-width:100%; position:relative;  bottom:1px;height:100px">
                                 <div class="text-center w-100" id="bornes-dwg">
                                     <!-- Mensagem -->
                                     <span class="font-italic text-primary">Arraste e solte o DWG ou</span><br>
-                                    <span class="font-italic text-primary">clique em importar para fazer o upload.</span>
+                                    <span class="font-italic text-primary">clique em importar.</span>
 
                                     <div class="d-flex justify-content-center mt-1">
                                         <label class="btn btn-primary rounded-pill text-white btn-sm mb-0">
@@ -241,24 +253,27 @@ html,body {
                             
                         </div>
 
-                        <div class="d-flex justify-content-center" style="gap:20px;bottom: 5px;">
-                            <div class="text-center" style="width:110px;">
-                                <label class="form-label small">Largura</label>
-                                <input type="text" id="inp_origem_borne" class="form-control form-control-sm" placeholder="" onblur="registrarDimensao('Largura', this.value)">
-                            </div>
 
-                            <div class="text-center" style="width:110px;">
-                                <label class="form-label small">Comprimento</label>
-                                <input type="text" id="inp_origem_veias" class="form-control form-control-sm" placeholder="" onblur="registrarDimensao('Comprimento', this.value)">
-                            </div>
-                        </div>
-                        <div class="d-flex justify-content-center mt-3">
-                        <button type="button"
+                      
+                            <div class="d-flex justify-content-center align-items-center px-2" style="height: 10vh; gap: 10px;">
+                                
+                <div class="text-center" style="flex: 1;">
+                    <label>Largura</label>
+                    <input type="number" class="form-control" id="X" step="0.0001" placeholder="" max="9999.9999"/>
+                </div>
+                <div class="text-center" style="flex: 1;">
+                    <label>Altura</label>
+                    <input type="number" class="form-control" id="Y" step="0.0001" placeholder="" max="9999.9999" />
+                </div>
+            </div>
+            
+                        <div class="d-flex justify-content-center mt-2" style="margin-bottom: 40px;">
+                            <button type="button"
                                     class="btn btn-success rounded-pill px-4"
                                     onclick="UpdateAndSendDwgAcess()">
-                                        Salvar
-                                </button>          
-                  </div>
+                                Salvar
+                            </button>          
+                        </div>
 
                         <div class="form-row mt-4" id="form_dropzone_compare_rev" hidden>
                             <!------------------ Inicio Dropzone XLSX Rev 0 ------------------>
@@ -333,7 +348,18 @@ html,body {
 
 
 
-
+ <div class="modal" id="modalLoading" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 500px; border-radius: 20px;">
+        <div class="modal-content" style="border-radius: 20px;">
+            <div class="modal-body text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="sr-only">Salvando...</span>
+                </div>
+                <p id="salvando-text" style="font-size: 24px; margin-top: 15px;">Salvando<span id="dots">...</span></p>
+            </div>
+        </div>
+    </div>
+    </div>
   
 <script>
 

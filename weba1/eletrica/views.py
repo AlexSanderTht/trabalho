@@ -7509,4 +7509,3 @@ class SaasCadControl(View):
 #
 #    def get(self, request):
 #        return render(request, 'eletrica/materials-list.html')
-

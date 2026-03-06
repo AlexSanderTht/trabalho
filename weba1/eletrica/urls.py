@@ -344,6 +344,7 @@ urlpatterns = [
     # Configurações Bornes(desenvolvimento)
     path('a1pro/RenderBornesConfigOs/', RenderBornesConfigOs.as_view(), name='RenderBornesConfigOs'),
     path('a1pro/RenderBornesConfigOs/BornesConfigOs/', BornesConfigOs.as_view(), name='BornesConfigOs'),
+    path('a1pro/RenderBornesConfigOs/GenerateDwgPath/', GenerateDwgPath.as_view(), name='GenerateDwgPath'),
 
 
     path('a1pro/configDevs/', ConfigDevs.as_view(), name="ConfigDevs"),

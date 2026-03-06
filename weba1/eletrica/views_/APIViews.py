@@ -84,6 +84,108 @@ class MaterialsList(View):
 # ----------------------------------------------------------------------------------------------------------------------
 # Funcionalidades ambiente configuração de bornes por OS e global.
 
+class GenerateDwgPath(View):
+    """
+    Endpoint para processamento de arquivos DWG de acessórios dos bornes.
+    
+    Responsabilidades:
+    - Recebe arquivo DWG via FormData do frontend
+    - Valida dados de entrada (OS, Area, coordenadas X/Y)
+    - Gera caminho de destino estruturado por OS
+    - Salva arquivo no servidor com nomenclatura baseada na área
+    - Persiste dados na tabela TbCadastroReguaBornesDwg
+    - Retorna status da operação (vazio = sucesso)
+    """
+    http_method_names = ["post"]
+    
+    def post(self, request):
+        """
+        Request:
+            FileAcessorio → Arquivo DWG enviado pelo usuário (File)
+            OS → Número da OS do projeto (String/JSON)
+            Area → Nome da área/equipamento (String/JSON)
+            X → Coordenada X do acessório (String/JSON)
+            Y → Coordenada Y do acessório (String/JSON)
+        
+        Returns:
+            JsonResponse:
+                STATUS → String vazia se sucesso, mensagem de erro se falhar
+                saved_path → Caminho onde o arquivo foi salvo (String)
+                coordinates → Dicionário com coordenadas X e Y (Dict)
+                db_record_id → ID do registro salvo no banco (Int)
+        """
+        try:
+            import os
+            import shutil
+            from eletrica.models import TbOsProjeto, TbCadastroReguaBornesDwg
+            from eletrica.utils import create_path_to_dwg
+            
+            # 1) Extrai dados do FormData enviado pelo frontend
+            file_dwg = request.FILES.get('FileAcessorio')
+            os_num = json.loads(request.POST.get('OS', '""'))
+            area = json.loads(request.POST.get('Area', '""'))
+            x_coord = json.loads(request.POST.get('X', '""'))
+            y_coord = json.loads(request.POST.get('Y', '""'))
+            tipo_item = (request.POST.get('tipo_item') or 'BORNE').strip().upper()
+            
+   
+            x_float = float(x_coord) if x_coord else 0.0
+            y_float = float(y_coord) if y_coord else 0.0
+            
+
+            obj_os_projeto = TbOsProjeto.objects.filter(tb_os_p_num=os_num).first()
+          
+            
+          
+            base_directory = f"C:/temp/{tipo_item}"
+            saved_path = create_path_to_dwg(base_directory, str(os_num), area,)
+            os.makedirs(os.path.dirname(saved_path), exist_ok=True)
+            
+          
+            db_record = TbCadastroReguaBornesDwg.objects.filter(
+                tb_cadas_reg_bor_id_os_p=obj_os_projeto,
+                tb_cadas_reg_bor_type=tipo_item
+            ).first()
+
+            if db_record is None:
+                # Verifica se existe registro
+                db_record = TbCadastroReguaBornesDwg.objects.create(
+                    tb_cadas_reg_bor_id_os_p=obj_os_projeto,
+                    tb_cadas_reg_bor_type=tipo_item,
+                    tb_cadas_reg_bor_altura=y_float,
+                    tb_cadas_reg_bor_comprimento=x_float,
+                    tb_cadas_reg_bor_path=saved_path
+                )
+                created = True
+            else:
+                # Ja existe registro: atualiza.
+                db_record.tb_cadas_reg_bor_altura = y_float
+                db_record.tb_cadas_reg_bor_comprimento = x_float
+                db_record.tb_cadas_reg_bor_path = saved_path
+                db_record.save(update_fields=[
+                    'tb_cadas_reg_bor_altura',
+                    'tb_cadas_reg_bor_comprimento',
+                    'tb_cadas_reg_bor_path'
+                ])
+                created = False
+
+            
+            # 8) Retorna sucesso com informações do salvamento
+            return JsonResponse({
+                'STATUS': '',
+                'tipo_item': tipo_item,
+                'saved_path': saved_path,
+                'coordinates': {'X': x_float, 'Y': y_float},
+                'db_record_id': db_record.tb_cadas_reg_bor_id,
+                'action': 'created' if created else 'updated'
+            })
+            
+        except Exception as e:
+            # Em caso de erro, retorna mensagem descritiva
+            return JsonResponse({
+                'STATUS': f'Erro ao processar arquivo: {str(e)}'
+            }, status=500)
+
 class BornesConfigGlobal(View):
 
     def get(self, request):

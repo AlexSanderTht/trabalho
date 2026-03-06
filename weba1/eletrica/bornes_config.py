@@ -532,6 +532,28 @@ def func_map_form_tag_cabo_for_crud(ObjLcTags):
         print(e)
 
 
+
+
+def create_path_to_dwg(base_directory: str, project_code: str, equipment_tag: str) -> str:
+    """
+    Gera o caminho absoluto ou relativo para um arquivo .dwg específico.
+    """
+    # 1. Garante que o nome do arquivo tenha a extensão correta
+    filename = f"{equipment_tag}.dwg"
+    # 2. Constrói o caminho de forma segura para qualquer sistema operacional
+    full_path = os.path.join(base_directory, project_code, "drawings", filename)
+    # 3. Retorna o caminho final como uma string
+    return full_path
+    
+# --- Exemplo de Uso ---
+caminho_gerado = create_path_to_dwg(
+    base_directory="/mnt/servidor/engenharia", 
+    project_code="PRJ-2026", 
+    equipment_tag="BOMBA-01"
+)
+
+print(caminho_gerado)
+
 # ----------------------------------------------------------------------------------------------------------------------
 
 
