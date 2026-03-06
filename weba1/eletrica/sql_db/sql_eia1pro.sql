@@ -84,7 +84,8 @@ CREATE TABLE IF NOT EXISTS tb_cadastro_bornes_os
 --        managed = False
 --        db_table = 'tb_cadastro_bornes_os'
 ------------------------------------------------------------------------------------------------------------------------
-CREATE TABLE `tb_queue_task_celery` (
+CREATE TABLE `tb_queue_task_celery`
+(
 	`tb_que_tas_cel_id` BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
 	`tb_que_tas_cel_task_id` VARCHAR(255) NOT NULL COLLATE 'utf8mb4_general_ci',
 	`tb_que_tas_cel_name` VARCHAR(255) NOT NULL COLLATE 'utf8mb4_general_ci',

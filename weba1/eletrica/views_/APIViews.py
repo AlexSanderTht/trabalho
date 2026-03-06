@@ -35,12 +35,15 @@ Benefícios da futura migração:
 - Facilidade em adicionar decorators/mixins robustos de permissão para APIs.
 """
 from django.views import View
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponse
 import json
-import requests
-
+from ..models import TbQueueTaskCelery
 from ..task_views import view_task_materials_list
-
+import os
+import uuid
+from django_celery_results.models import TaskResult
+from ..utils import export_plan
+from a1hub.utils import save_task_user_id
 # ----------------------------------------------------------------------------------------------------------------------
 # Classes conectoras para API .NET (C#) - Endpoints que fazem POST para a Minimal API (C#) e devolvem o JSON.
 
@@ -78,3 +81,51 @@ class MaterialsList(View):
         except Exception as e:
             return JsonResponse({"ok": False, "error": str(e)}, status=500)
 # ----------------------------------------------------------------------------------------------------------------------
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+class DownloadCargasInDb(View):
+
+   def get(self, request, id_task):
+       task_id = id_task
+       ObjTaks = TaskResult.objects.get(task_id=task_id)
+       if ObjTaks.status == "SUCCESS":
+           dir_to_file = str(ObjTaks.result).replace(r'"', '')
+           with open(dir_to_file, 'rb') as excel:
+               response = HttpResponse(excel.read(), content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+               response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(dir_to_file)
+               return response
+       else:
+           return JsonResponse({'result': 'Houve um problema!'})
+   def post(self, request, id_task):
+       try:
+           os_str = request.COOKIES.get('OS', '')
+           area_str = request.COOKIES.get('Area', '')
+           user_info = request.session.get('user_info', {})
+           user_id = user_info.get('id_user')
+           raw_user_name = request.META.get('USERNAME', 'Desconhecido')
+           user_name = raw_user_name.replace('.', ' ')
+           new_task_id = str(uuid.uuid4())
+
+           TbQueueTaskCelery.objects.create(task_id=new_task_id,
+                                            task_name="Exportar Plano (DWG)",
+                                            user_id=user_id if user_id else 0,
+                                            user_name=user_name,
+                                            os_num=os_str,
+                                            area_num=area_str,
+                                            status='PENDING',
+                                            worker_queue='files_using_dwg',
+                                            type1='HEAVY')
+
+           # task = export_plan.delay(os_str, area_str)
+           task = export_plan.apply_async(args=[os_str, area_str],
+                                         task_id=new_task_id,
+                                         countdown=1,
+                                         queue='files_using_dwg')
+
+           save_task_user_id(task)
+
+           return JsonResponse({'id': new_task_id, 'status': 'Task iniciada'})
+       except Exception as e:
+           print(f"Erro ao iniciar task: {e}")
+           return JsonResponse({'error': str(e)}, status=500)
