@@ -1,4 +1,3 @@
-
 let sistemaLigacao, tipoFuncao, tipoCabo;
 let reguaTerra, reguaNeutro, quantLinhasFase;
 let mapaFormacoes = {};
@@ -10,7 +9,7 @@ let mapaFormacoes = {};
  * @returns {div} Quantidade de linhas referente ao sistema da função.
  */
 function ajaxIdFuncaoGeral(idFg){
-    debugger;
+
     $.ajax({
 
         type: "GET",
@@ -45,19 +44,18 @@ function ajaxIdFuncaoGeral(idFg){
                 selectFormacao.value = "";
             }
             limparVeias();
-
-            // ❌ não chama carregaCamposViasCores aqui
-            // carregaCamposViasCores(LinhasBornes, reguaTerra, reguaNeutro);
         }
     });
 }
 
 
-
-
+/*
+ *  ...
+ *
+ * @param
+ * @returns
+ */
 function ajaxRegistrarReguaBornes(tabelaBornes, idFg){
-
-    debugger;
 
     // 1) id_fg atual (função selecionada)
     const selectFuncao = document.getElementById('funcao-nome-os-borne');
@@ -207,16 +205,12 @@ function ajaxRegistrarReguaBornes(tabelaBornes, idFg){
     });
 }
 
-
-
-
-
-
-
-
-
-
-
+/*
+ *  ...
+ *
+ * @param
+ * @returns
+ */
 function carregaCamposBornesConfig(sisLig, tipFunc, tipCab){
 
     document.getElementById('sistema-ligacao').value = sisLig;
@@ -286,7 +280,12 @@ function carregaCamposLinhasBornesConfig(quantLinFase, regT, regN) {
     }
 }
 
-
+/*
+*
+*
+* @param
+* @returns
+*/
 function limparVeias(){
 
     if (typeof quantLinhasFase === 'undefined') return;
@@ -337,9 +336,15 @@ function limparVeias(){
     if (borneNeutroDest) borneNeutroDest.readOnly = false;
 }
 
-
+/*
+*
+*
+* @param
+* @returns
+*/
 function carregaCamposViasCores(formacao){
 
+    debugger;
     // limpa valores e desbloqueia linhas antes de aplicar a nova formação
     limparVeias();
 
@@ -447,9 +452,12 @@ function carregaCamposViasCores(formacao){
     }
 }
 
-
-
-
+/*
+*
+*
+* @param
+* @returns
+*/
 function preencherVeiasReguas(corTerra, corNeutro){
     // TERRA
     if (reguaTerra && corTerra) {
@@ -468,7 +476,12 @@ function preencherVeiasReguas(corTerra, corNeutro){
     }
 }
 
-
+/*
+*
+*
+* @param
+* @returns
+*/
 function bloquearLinhasNaoUsadas(linhasUsadas, totalLinhasLogicas){
 
     // índice lógico:
