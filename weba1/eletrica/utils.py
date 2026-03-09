@@ -54,6 +54,22 @@ from .plano_de_corte import func_adjust_object_tag
 from .bornes_config import aux_generate_dict_regua_borne, aux_choice_regua_borne
 
 
+import os
+from datetime import datetime
+from time import monotonic
+
+from django.conf import settings
+from django.db import close_old_connections, connection
+
+PROBE_FILE = r"C:\EIA1Project\logs\probe_export_plan_steps.txt"
+
+def _probe(step: str, msg: str = ""):
+    with open(PROBE_FILE, "a", encoding="utf-8") as f:
+        f.write(f"{datetime.now().isoformat()} [{step}] {msg}\n")
+        f.flush()
+
+
+
 def return_list(tb, info=None):
     """
     Função que retorna as listas para completar os comboboxes com inputs no front-end.
@@ -1396,152 +1412,55 @@ def export_plan(self, os_num, area, debug=False):
         progress = ProgressRecorder(export_plan)
         progress.set_progress(1, 3, 'Iniciando a exportação')
     # parte para colocar as informações de cargas na planilha.
-    map_to_fill.append({**map_plan_import_equipamentos[column_id].copy(),
-                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_id for i in QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_area].copy(), **{
-        key_value: [find_area_sub_area_by_os_tag(TbOs, i.tb_lig_id_orig_eq_ele.tb_eq_ele_tag)[tuple_select_area] for i
-                    in QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_sub_area].copy(), **{
-        key_value: [find_area_sub_area_by_os_tag(TbOs, i.tb_lig_id_orig_eq_ele.tb_eq_ele_tag)[tuple_select_sub_area] for
-                    i in QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_tag_projeto].copy(),
-                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_tag for i in QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_tag_cliente].copy(),
-                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_tag_cliente for i in QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_tipo_carga].copy(),
-                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo for i in QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_funcao].copy(), **{
-        key_value: [i.tb_lig_id_fos.tb_fos_id_fg.tb_fg_nome for i in QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_tipo_ligacao].copy(), **{
-        key_value: [i.tb_lig_id_tali.tb_tali_nome for i in QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_desc_pt].copy(),
-                        **{key_value: [
-                            i.tb_lig_id_orig_eq_ele.tb_eq_ele_desc_pt if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else
-                            TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
-                                                         tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_desc for i in
-                            QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_desc_en].copy(),
-                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_desc_en for i in QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_fluxograma].copy(),
-                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fluxograma for i in QSetligList]}})
-    map_to_fill.append(
-        {**map_plan_import_equipamentos[column_detalhe_tipico].copy(),
-         **{key_value: [funcao_find_detalhe_tip_of_motor(i.tb_lig_id_orig_eq_ele) for i in QSetligList]}})
-    map_to_fill.append(
-        {**map_plan_import_equipamentos[column_localizacao].copy(),
-         **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_local_planta for i in QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_status].copy(),
-                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_id_stt.tb_stt_nome for i in QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_pot_kw].copy(),
-                        **{key_value: [
-                            i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_kw if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else
-                            TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
-                                                         tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_potencia_kw for
-                            i in
-                            QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_pot_kva].copy(),
-                        **{key_value: [
-                            i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_kva if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else
-                            TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
-                                                         tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_potencia_kva
-                            for i in
-                            QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_pot_cv].copy(),
-                        **{key_value: [
-                            i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_cv if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else
-                            TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
-                                                         tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_potencia_cv for
-                            i in
-                            QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_corrente].copy(),
-                        **{key_value: [
-                            i.tb_lig_id_orig_eq_ele.tb_eq_ele_corrente if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else
-                            TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
-                                                         tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_corrente for i
-                            in
-                            QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_tensao].copy(), **{key_value: [';'.join(
-        [str(j.tb_io_trf_tensao) for j in
-         TbIoTrafo.objects.filter(tb_io_trf_id_eq_ele=i.tb_lig_id_orig_eq_ele).order_by(
-             'tb_io_trf_tensao').reverse()]) if i.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo == type_equip_trafo else
-                                                                                             i.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else TbAlimentacaoAux.objects.get(
-                                                                                                 tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
-                                                                                                 tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_tensao
-                                                                                             for i in
-                                                                                             QSetligList]}})
 
-    map_to_fill.append({**map_plan_import_equipamentos[column_fator_potencia].copy(),
-                        **{key_value: [
-                            i.tb_lig_id_orig_eq_ele.tb_eq_ele_fp if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else
-                            TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
-                                                         tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_fp for i
-                            in QSetligList]}})
+    _probe("B4", f"after  dt={monotonic() - t0:.3f}s")
+    map_to_fill.append({**map_plan_import_equipamentos[column_id].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_id for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_area].copy(), **{key_value: [find_area_sub_area_by_os_tag(TbOs, i.tb_lig_id_orig_eq_ele.tb_eq_ele_tag)[tuple_select_area] for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_sub_area].copy(), **{key_value: [find_area_sub_area_by_os_tag(TbOs, i.tb_lig_id_orig_eq_ele.tb_eq_ele_tag)[tuple_select_sub_area] for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_tag_projeto].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_tag for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_tag_cliente].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_tag_cliente for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_tipo_carga].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_funcao].copy(), **{key_value: [i.tb_lig_id_fos.tb_fos_id_fg.tb_fg_nome for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_tipo_ligacao].copy(), **{key_value: [i.tb_lig_id_tali.tb_tali_nome for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_desc_pt].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_desc_pt if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele, tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_desc for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_desc_en].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_desc_en for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_fluxograma].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fluxograma for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_detalhe_tipico].copy(), **{key_value: [funcao_find_detalhe_tip_of_motor(i.tb_lig_id_orig_eq_ele) for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_localizacao].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_local_planta for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_status].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_id_stt.tb_stt_nome for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_pot_kw].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_kw if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele, tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_potencia_kw for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_pot_kva].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_kva if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele, tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_potencia_kva for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_pot_cv].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_cv if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele, tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_potencia_cv for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_corrente].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_corrente if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele, tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_corrente for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_tensao].copy(), **{key_value: [';'.join([str(j.tb_io_trf_tensao) for j in TbIoTrafo.objects.filter(tb_io_trf_id_eq_ele=i.tb_lig_id_orig_eq_ele).order_by('tb_io_trf_tensao').reverse()]) if i.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo == type_equip_trafo else i.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_tensao for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_fator_potencia].copy(),**{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fp if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele, tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_fp for i in QSetligList]}})
+
     if not debug:
         progress.set_progress(2, 3, 'Um pouco mais de paciencia!')
-    map_to_fill.append(
-        {**map_plan_import_equipamentos[column_rendimento].copy(), **{key_value: [None for i in QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_rpm].copy(), **{key_value: [TbInfoMotor.objects.get(
-        tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_rotacao if TbInfoMotor.objects.filter(
-        tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_n_polos].copy(), **{key_value: [TbInfoMotor.objects.get(
-        tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_npolos if TbInfoMotor.objects.filter(
-        tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_ip_in].copy(), **{key_value: [TbInfoMotor.objects.get(
-        tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_ip_in if TbInfoMotor.objects.filter(
-        tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_t_rotor].copy(), **{key_value: [TbInfoMotor.objects.get(
-        tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_tipo_rotor if TbInfoMotor.objects.filter(
-        tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
-    map_to_fill.append(
-        {**map_plan_import_equipamentos[column_fator_potencia_partida].copy(), **{key_value: [TbInfoMotor.objects.get(
-            tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_fp_partida if TbInfoMotor.objects.filter(
-            tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
-    map_to_fill.append(
-        {**map_plan_import_equipamentos[column_carcaca].copy(), **{key_value: [TbInfoMotor.objects.get(
-            tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_carcaca if TbInfoMotor.objects.filter(
-            tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
-    map_to_fill.append(
-        {**map_plan_import_equipamentos[column_tipo_partida].copy(),
-         **{key_value: [get_tipo_partida(TbInfoMotor.objects.get(
-             tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele)) if TbInfoMotor.objects.filter(
-             tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_tipo_motor].copy(), **{key_value: [
-        TbInfoMotor.objects.get(
-            tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_tipo_motor if TbInfoMotor.objects.filter(
-            tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_forma_constru].copy(),
-                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_forma_construtiva for i in QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_fabricante].copy(),
-                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fabricante for i in QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_fornecedor].copy(),
-                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fornecedor for i in QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_grau_protecao].copy(),
-                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_grau_protecao for i in QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_tag_alimentador].copy(),
-                        **{key_value: [i.tb_lig_id_dest_eq_ele.tb_eq_ele_tag for i in QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_tipo_alimentador].copy(),
-                        **{key_value: [i.tb_lig_id_dest_eq_ele.tb_eq_ele_tipo for i in QSetligList]}})
-    map_to_fill.append(
-        {**map_plan_import_equipamentos[column_tensao_alimentador].copy(), **{key_value: [None for i in QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_cub_gav_saida].copy(), **{key_value: [
-        f'{TbCub.objects.get(tb_cub_id=i.tb_lig_id_orig_gav.tb_gav_id_cub.tb_cub_id).tb_cub_nome}/{TbGav.objects.get(tb_gav_id=i.tb_lig_id_orig_gav.tb_gav_id).tb_gav_nome}' if i.tb_lig_id_orig_gav else None
-        for i in QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_cub_gav_ent].copy(), **{key_value: [
-        f'{TbCub.objects.get(tb_cub_id=i.tb_lig_id_dest_gav.tb_gav_id_cub.tb_cub_id).tb_cub_nome}/{TbGav.objects.get(tb_gav_id=i.tb_lig_id_dest_gav.tb_gav_id).tb_gav_nome}' if i.tb_lig_id_dest_gav else None
-        for i in QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_sinal].copy(), **{
-        key_value: [i.tb_lig_id_sos.tb_sos_id_sinais.tb_sinais_nome if i.tb_lig_id_sos else None for i in
-                    QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_acessorio].copy(), **{
-        key_value: [i.tb_lig_id_acess_os.tb_acess_os_id_acess.tb_acess_nome if i.tb_lig_id_acess_os else None for i in
-                    QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_obs].copy(),
-                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_obs for i in QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_ver].copy(),
-                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_rev for i in QSetligList]}})
-    file_path = ospath.join(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))), 'templates',
-                            app_name,
-                            arq_import_equipamentos)
+
+    map_to_fill.append({**map_plan_import_equipamentos[column_rendimento].copy(), **{key_value: [None for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_rpm].copy(), **{key_value: [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_rotacao if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_n_polos].copy(), **{key_value: [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_npolos if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_ip_in].copy(), **{key_value: [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_ip_in if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_t_rotor].copy(), **{key_value: [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_tipo_rotor if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_fator_potencia_partida].copy(), **{key_value: [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_fp_partida if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_carcaca].copy(), **{key_value: [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_carcaca if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_tipo_partida].copy(), **{key_value: [get_tipo_partida(TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele)) if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_tipo_motor].copy(), **{key_value: [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_tipo_motor if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_forma_constru].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_forma_construtiva for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_fabricante].copy(),  **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fabricante for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_fornecedor].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fornecedor for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_grau_protecao].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_grau_protecao for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_tag_alimentador].copy(), **{key_value: [i.tb_lig_id_dest_eq_ele.tb_eq_ele_tag for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_tipo_alimentador].copy(), **{key_value: [i.tb_lig_id_dest_eq_ele.tb_eq_ele_tipo for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_tensao_alimentador].copy(), **{key_value: [None for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_cub_gav_saida].copy(), **{key_value: [f'{TbCub.objects.get(tb_cub_id=i.tb_lig_id_orig_gav.tb_gav_id_cub.tb_cub_id).tb_cub_nome}/{TbGav.objects.get(tb_gav_id=i.tb_lig_id_orig_gav.tb_gav_id).tb_gav_nome}' if i.tb_lig_id_orig_gav else None for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_cub_gav_ent].copy(), **{key_value: [f'{TbCub.objects.get(tb_cub_id=i.tb_lig_id_dest_gav.tb_gav_id_cub.tb_cub_id).tb_cub_nome}/{TbGav.objects.get(tb_gav_id=i.tb_lig_id_dest_gav.tb_gav_id).tb_gav_nome}' if i.tb_lig_id_dest_gav else None for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_sinal].copy(), **{key_value: [i.tb_lig_id_sos.tb_sos_id_sinais.tb_sinais_nome if i.tb_lig_id_sos else None for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_acessorio].copy(), **{key_value: [i.tb_lig_id_acess_os.tb_acess_os_id_acess.tb_acess_nome if i.tb_lig_id_acess_os else None for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_obs].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_obs for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_ver].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_rev for i in QSetligList]}})
+    file_path = ospath.join(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))), 'templates', app_name, arq_import_equipamentos)
 
     if not debug:
         progress.set_progress(3, 3, 'Finalizando o arquivo')

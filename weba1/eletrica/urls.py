@@ -356,7 +356,10 @@ urlpatterns = [
 
     # Lista de materiais via saas.
     path('a1pro/RenderMaterialsList/', RenderMaterialsList.as_view(), name='RenderMaterialsList'),
-    path('a1pro/RenderMaterialsList/MaterialsList/', MaterialsList.as_view(), name='MaterialsList')
+    path('a1pro/RenderMaterialsList/MaterialsList/', MaterialsList.as_view(), name='MaterialsList'),
+
+    # Refatoração ambiente equipamentos.
+    path('a1pro/RenderEquips/', RenderEquips.as_view(), name='RenderEquips'),
 
 ]
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_URL)

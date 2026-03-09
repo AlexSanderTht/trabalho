@@ -43,7 +43,7 @@ def return_html_bornes_config_new():
     template_name = 'eletrica/bornes-configNew.html'
     return template_name
 
-def render_bornes_config_info_dropdown(**params):
+def context_bornes_config(**params):
     """
     Função que gera a lista de funções carregadas no dropdown no ambiente de configuração dos bornes.
     Args:

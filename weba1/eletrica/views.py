@@ -5,7 +5,7 @@ from .bornes_config import return_html_bornes_config, return_html_bornes_config_
 
 # Funcionalidades elétrica.
 from .list_materials import *
-from .bornes_config import render_bornes_config_info_dropdown, view_search_info_reguas_bornes, view_update_reguas_bornes_in_db
+from .bornes_config import context_bornes_config, view_search_info_reguas_bornes, view_update_reguas_bornes_in_db
 
 # DB.
 from .models import TbQueueTaskCelery
@@ -876,54 +876,6 @@ class DownloadTemplateCargas(View):
         raise Http404
 
 
-class DownloadCargasInDb(View):
-
-    def get(self, request, id_task):
-        task_id = id_task
-        ObjTaks = TaskResult.objects.get(task_id=task_id)
-        if ObjTaks.status == "SUCCESS":
-            dir_to_file = str(ObjTaks.result).replace(r'"', '')
-
-            with open(dir_to_file, 'rb') as excel:
-                response = HttpResponse(excel.read(),
-                                        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-                response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(dir_to_file)
-                return response
-        else:
-            return JsonResponse({'result': 'Houve um problema!'})
-
-    def post(self, request, id_task):
-        try:
-            os_str = request.COOKIES.get('OS', '')
-            area_str = request.COOKIES.get('Area', '')
-            user_info = request.session.get('user_info', {})
-            user_id = user_info.get('id_user')
-
-            raw_user_name = request.META.get('USERNAME', 'Desconhecido')
-            user_name = raw_user_name.replace('.', ' ')
-
-            new_task_id = str(uuid.uuid4())
-
-            TbQueueTaskCelery.objects.create(task_id=new_task_id,
-                                             task_name="Exportar Plano (DWG)",
-                                             user_id=user_id if user_id else 0,
-                                             user_name=user_name,
-                                             os_num=os_str,
-                                             area_num=area_str,
-                                             status='PENDING',
-                                             worker_queue='files_using_dwg')
-
-            task = export_plan.apply_async(args=[os_str, area_str],
-                                           task_id=new_task_id,
-                                           countdown=1,
-                                           queue='files_using_dwg')
-
-            save_task_user_id(task)
-            return JsonResponse({'id': new_task_id, 'status': 'Task iniciada'})
-
-        except Exception as e:
-            print(f"Erro ao iniciar task: {e}")
-            return JsonResponse({'error': str(e)}, status=500)
 
 class UploadExcelCargas(View):
     def post(self, request, id_task):
@@ -1431,8 +1383,7 @@ class LoadEquipamentos(View):
         TiposPartidas = [(i.tb_tp_nome, i.tb_tp_desc, i.tb_tp_tipo, i.pk) for i in TbTipoPartida.objects.all()]
         ListArea = [obj_area.tb_area_nome for obj_area in TbArea.objects.filter(tb_area_id_os_p__tb_os_p_num=OS)]
         AllStatus = {obj.pk: obj.tb_stt_nome for obj in TbStatus.objects.all()}
-        context = {'OS': OS, 'Area': Area, 'TiposPartida': TiposPartidas, 'List_Areas': ListArea,
-                   'AllStatus': AllStatus}
+        context = {'OS': OS, 'Area': Area, 'TiposPartida': TiposPartidas, 'List_Areas': ListArea, 'AllStatus': AllStatus}
         return render(request, 'eletrica/equipamentos.html', context)
 
 

@@ -1797,7 +1797,6 @@ function RenderBornesConfigOs(){
 
 
 function renderBornesConfigOs(){
-    debugger;
     let os_selected = $('#pro-os').val()
     if(os_selected !== 'none'){
         window.open('RenderBornesConfigOs/', '_self')
@@ -1807,15 +1806,24 @@ function renderBornesConfigOs(){
     }
 }
 
-
-
 function renderPainelDevTests() {
-    debugger;
     window.open('RenderPanelDevTests/', '_self')
 }
 
-
 function renderMaterialsList(){
-    debugger;
     window.open('RenderMaterialsList/', '_self')
 }
+
+function renderEquips(){
+    debugger;
+    let osSelec = $('#pro-os').val()
+    let areaSelec = $('#pro-area').val()
+    if(osSelec !== 'none' && areaSelec !== 'none'){
+        window.open('RenderEquips/', '_self')
+    }
+    else{
+        SwitchAlertA1Pro('Selecione uma ordem de serviço e área.', true)
+    }
+}
+
+
