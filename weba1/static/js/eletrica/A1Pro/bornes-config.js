@@ -222,7 +222,7 @@ function ajaxRegistrarReguaBornes(tabelaBornes, idFg){
     const csrfToken = csrfInput ? csrfInput.value : '';
 
     console.log("Payload bornes:", tabelaBornes);
-
+    // Salva a tela de borne no banco, com total feed da interface.
     $.ajax({
         type: "POST",
         url: "BornesConfigOs/",
@@ -241,7 +241,7 @@ function ajaxRegistrarReguaBornes(tabelaBornes, idFg){
         }
     });
 }
-
+// Da um load nas configs gravadas (Todas vindas do Back-End)
 function carregaCamposBornesConfig(sisLig, tipFunc, tipCab){
 
     document.getElementById('sistema-ligacao').value = sisLig;
@@ -324,6 +324,8 @@ function limparVeias(){
 
         if (vo) vo.value = "";
         if (vd) vd.value = "";
+        if (bo) bo.value = "";
+        if (bd) bd.value = "";
 
         if (bo) bo.readOnly = false;
         if (bd) bd.readOnly = false;
@@ -345,6 +347,11 @@ function limparVeias(){
     const borneTerraOrig  = document.getElementById('borne_terra_orig');
     const borneTerraDest  = document.getElementById('borne_terra_dest');
 
+    if (regTerraOrig)   regTerraOrig.value = "";
+    if (regTerraDest)   regTerraDest.value = "";
+    if (borneTerraOrig) borneTerraOrig.value = "";
+    if (borneTerraDest) borneTerraDest.value = "";
+
     if (regTerraOrig)   regTerraOrig.readOnly   = false;
     if (regTerraDest)   regTerraDest.readOnly   = false;
     if (borneTerraOrig) borneTerraOrig.readOnly = false;
@@ -355,10 +362,20 @@ function limparVeias(){
     const borneNeutroOrig = document.getElementById('borne_neutro_orig');
     const borneNeutroDest = document.getElementById('borne_neutro_dest');
 
+    if (regNeutroOrig)   regNeutroOrig.value = "";
+    if (regNeutroDest)   regNeutroDest.value = "";
+    if (borneNeutroOrig) borneNeutroOrig.value = "";
+    if (borneNeutroDest) borneNeutroDest.value = "";
+
     if (regNeutroOrig)   regNeutroOrig.readOnly   = false;
     if (regNeutroDest)   regNeutroDest.readOnly   = false;
     if (borneNeutroOrig) borneNeutroOrig.readOnly = false;
     if (borneNeutroDest) borneNeutroDest.readOnly = false;
+
+    const regFaseOrig = document.getElementById('regua_fase_orig');
+    const regFaseDest = document.getElementById('regua_fase_dest');
+    if (regFaseOrig) regFaseOrig.readOnly = false;
+    if (regFaseDest) regFaseDest.readOnly = false;
 }
 
 function carregaCamposViasCores(formacao){
@@ -551,6 +568,12 @@ function bloquearLinhasNaoUsadas(linhasUsadas, totalLinhasLogicas){
             // linha de fase "sobrando"
             const bo = document.getElementById(`borne_orig_${idx}`);
             const bd = document.getElementById(`borne_dest_${idx}`);
+            const vo = document.getElementById(`veia_orig_${idx}`);
+            const vd = document.getElementById(`veia_dest_${idx}`);
+            if (bo) bo.value = "";
+            if (bd) bd.value = "";
+            if (vo) vo.value = "";
+            if (vd) vd.value = "";
             if (bo) bo.readOnly = true;
             if (bd) bd.readOnly = true;
             // veias já estão vazias e readonly pelo HTML
@@ -564,7 +587,15 @@ function bloquearLinhasNaoUsadas(linhasUsadas, totalLinhasLogicas){
                 const regD = document.getElementById('regua_terra_dest');
                 const bo   = document.getElementById('borne_terra_orig');
                 const bd   = document.getElementById('borne_terra_dest');
+                const vo   = document.getElementById('veia_terra_orig');
+                const vd   = document.getElementById('veia_terra_dest');
 
+                if (regO) regO.value = "";
+                if (regD) regD.value = "";
+                if (bo)   bo.value   = "";
+                if (bd)   bd.value   = "";
+                if (vo)   vo.value   = "";
+                if (vd)   vd.value   = "";
                 if (regO) regO.readOnly = true;
                 if (regD) regD.readOnly = true;
                 if (bo)   bo.readOnly   = true;
@@ -578,7 +609,15 @@ function bloquearLinhasNaoUsadas(linhasUsadas, totalLinhasLogicas){
                     const regD = document.getElementById('regua_neutro_dest');
                     const bo   = document.getElementById('borne_neutro_orig');
                     const bd   = document.getElementById('borne_neutro_dest');
+                    const vo   = document.getElementById('veia_neutro_orig');
+                    const vd   = document.getElementById('veia_neutro_dest');
 
+                    if (regO) regO.value = "";
+                    if (regD) regD.value = "";
+                    if (bo)   bo.value   = "";
+                    if (bd)   bd.value   = "";
+                    if (vo)   vo.value   = "";
+                    if (vd)   vd.value   = "";
                     if (regO) regO.readOnly = true;
                     if (regD) regD.readOnly = true;
                     if (bo)   bo.readOnly   = true;
