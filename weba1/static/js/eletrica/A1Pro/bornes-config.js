@@ -42,6 +42,16 @@ function ajaxIdFuncaoGeral(idFg){
         success: function (response){
 
             debugger;
+
+            // Limpa nome das reguas de cabecalho ao trocar de funcao.
+            const reguaFaseOrigInput = document.getElementById('regua_fase_orig');
+            const reguaFaseDestInput = document.getElementById('regua_fase_dest');
+            if (reguaFaseOrigInput) {
+                reguaFaseOrigInput.value = '';
+            }
+            if (reguaFaseDestInput) {
+                reguaFaseDestInput.value = '';
+            }
             
             // Limpa o campo de material ao trocar de função
             const inputFormacaoCabo = document.getElementById('formacao-cabo1');
@@ -85,48 +95,36 @@ function ajaxIdFuncaoGeral(idFg){
     });
 }
 
-function ajaxRegistrarReguaBornes(tabelaBornes, idFg){
-
-    debugger;
-    materialCadastrado = materialCadastradoFuncaoOs(idFg)
-
-    if (!materialCadastrado) {
-        alert("Cadastre o material da função antes de salvar os bornes.");
-        return;
-    }
-    // 1) id_fg atual (função selecionada)
+function obterIdFuncaoSelecionada(idFg) {
     const selectFuncao = document.getElementById('funcao-nome-os-borne');
-    idFg = idFg || (selectFuncao ? selectFuncao.value : null);
+    return idFg || (selectFuncao ? selectFuncao.value : null);
+}
 
-    // 2) Formação selecionada
+function obterFormacaoSelecionada() {
     const selectFormacao = document.getElementById('funcao-tipo-formacao');
-    const formacao = selectFormacao ? selectFormacao.value : "";
+    return selectFormacao ? selectFormacao.value : "";
+}
 
-    if (!formacao) {
-        alert("Selecione uma formação antes de salvar.");
-        return;
-    }
-
-    // 3) Código do material de acordo com a formação
-    let codigoMaterial = null;
+function obterCodigoMaterialPorFormacao(formacao) {
     const dadosFormacao = mapaFormacoes[formacao];
-    if (dadosFormacao && Object.keys(dadosFormacao).length > 0) {
-        const codigos = Object.keys(dadosFormacao);
-        codigoMaterial = codigos[0];   // hoje só um por formação
+    if (!dadosFormacao || Object.keys(dadosFormacao).length === 0) {
+        return null;
     }
 
-    // 4) RÉGUA FASE (regua + bornes "ativos")
-    const reguaFaseOrigInput = document.getElementById('regua_fase_orig');
-    const reguaFaseDestInput = document.getElementById('regua_fase_dest');
+    const codigos = Object.keys(dadosFormacao);
+    return codigos[0] || null;
+}
 
+function montarBornesFaseAtivos() {
     const bornesFase = [];
+
     for (let i = 0; i < quantLinhasFase; i++) {
         const borneOrigEl = document.getElementById(`borne_orig_${i}`);
         const veiaOrigEl  = document.getElementById(`veia_orig_${i}`);
         const borneDestEl = document.getElementById(`borne_dest_${i}`);
         const veiaDestEl  = document.getElementById(`veia_dest_${i}`);
 
-        // se a linha foi "desativada" (readOnly), não manda pro backend
+        // Se a linha foi desativada (readOnly), não envia para o backend.
         if (borneOrigEl && borneOrigEl.readOnly && borneDestEl && borneDestEl.readOnly) {
             continue;
         }
@@ -140,106 +138,116 @@ function ajaxRegistrarReguaBornes(tabelaBornes, idFg){
         });
     }
 
-    const regua_fase = {
+    return bornesFase;
+}
+
+function montarReguaFase() {
+    const reguaFaseOrigInput = document.getElementById('regua_fase_orig');
+    const reguaFaseDestInput = document.getElementById('regua_fase_dest');
+
+    return {
         regua_orig: reguaFaseOrigInput ? reguaFaseOrigInput.value : "",
         regua_dest: reguaFaseDestInput ? reguaFaseDestInput.value : "",
-        bornes: bornesFase
+        bornes: montarBornesFaseAtivos()
     };
+}
 
-    // 5) RÉGUA TERRA (só se estiver ativa)
-    let regua_terra;  // vamos adicionar só se for usada de fato
-    const reguaTerraOrigEl = document.getElementById('regua_terra_orig');
-    const reguaTerraDestEl = document.getElementById('regua_terra_dest');
+function montarReguaSimples(prefixo) {
+    const reguaOrigEl = document.getElementById(`regua_${prefixo}_orig`);
+    const reguaDestEl = document.getElementById(`regua_${prefixo}_dest`);
+    const borneOrigEl = document.getElementById(`borne_${prefixo}_orig`);
+    const veiaOrigEl  = document.getElementById(`veia_${prefixo}_orig`);
+    const borneDestEl = document.getElementById(`borne_${prefixo}_dest`);
+    const veiaDestEl  = document.getElementById(`veia_${prefixo}_dest`);
 
-    // Consideramos "ativa" se existe e NÃO está readOnly
-    const terraAtiva = reguaTerra && reguaTerraOrigEl && !reguaTerraOrigEl.readOnly;
+    return {
+        regua_orig: reguaOrigEl ? reguaOrigEl.value : "",
+        regua_dest: reguaDestEl ? reguaDestEl.value : "",
+        bornes: [
+            {
+                borne_orig: borneOrigEl ? borneOrigEl.value : "",
+                veia_orig:  veiaOrigEl  ? veiaOrigEl.value  : "",
+                borne_dest: borneDestEl ? borneDestEl.value : "",
+                veia_dest:  veiaDestEl  ? veiaDestEl.value  : ""
+            }
+        ]
+    };
+}
 
-    if (terraAtiva) {
-        const borneTerraOrigEl = document.getElementById('borne_terra_orig');
-        const veiaTerraOrigEl  = document.getElementById('veia_terra_orig');
-        const borneTerraDestEl = document.getElementById('borne_terra_dest');
-        const veiaTerraDestEl  = document.getElementById('veia_terra_dest');
+function verificarReguaAtiva(flagRegua, prefixo) {
+    const reguaOrigEl = document.getElementById(`regua_${prefixo}_orig`);
+    return flagRegua && reguaOrigEl && !reguaOrigEl.readOnly;
+}
 
-        regua_terra = {
-            regua_orig: reguaTerraOrigEl ? reguaTerraOrigEl.value : "",
-            regua_dest: reguaTerraDestEl ? reguaTerraDestEl.value : "",
-            bornes: [
-                {
-                    borne_orig: borneTerraOrigEl ? borneTerraOrigEl.value : "",
-                    veia_orig:  veiaTerraOrigEl  ? veiaTerraOrigEl.value  : "",
-                    borne_dest: borneTerraDestEl ? borneTerraDestEl.value : "",
-                    veia_dest:  veiaTerraDestEl  ? veiaTerraDestEl.value  : ""
-                }
-            ]
-        };
-    }
-
-    // 6) RÉGUA NEUTRO (só se estiver ativa)
-    let regua_neutro;
-    const reguaNeutroOrigEl = document.getElementById('regua_neutro_orig');
-    const reguaNeutroDestEl = document.getElementById('regua_neutro_dest');
-
-    const neutroAtivo = reguaNeutro && reguaNeutroOrigEl && !reguaNeutroOrigEl.readOnly;
-
-    if (neutroAtivo) {
-        const borneNeutroOrigEl = document.getElementById('borne_neutro_orig');
-        const veiaNeutroOrigEl  = document.getElementById('veia_neutro_orig');
-        const borneNeutroDestEl = document.getElementById('borne_neutro_dest');
-        const veiaNeutroDestEl  = document.getElementById('veia_neutro_dest');
-
-        regua_neutro = {
-            regua_orig: reguaNeutroOrigEl ? reguaNeutroOrigEl.value : "",
-            regua_dest: reguaNeutroDestEl ? reguaNeutroDestEl.value : "",
-            bornes: [
-                {
-                    borne_orig: borneNeutroOrigEl ? borneNeutroOrigEl.value : "",
-                    veia_orig:  veiaNeutroOrigEl  ? veiaNeutroOrigEl.value  : "",
-                    borne_dest: borneNeutroDestEl ? borneNeutroDestEl.value : "",
-                    veia_dest:  veiaNeutroDestEl  ? veiaNeutroDestEl.value  : ""
-                }
-            ]
-        };
-    }
-
-    // 7) Objeto final – só adicionamos chaves de régua que realmente existem / estão ativas
-    tabelaBornes = {
+function montarOSBornes(idFg, formacao, codigoMaterial) {
+    const tabelaBornes = {
         id_fg: idFg,
         formacao: formacao,
         codigo_material: codigoMaterial,
-        regua_fase: regua_fase
+        regua_fase: montarReguaFase()
     };
 
+    const terraAtiva = verificarReguaAtiva(reguaTerra, 'terra');
+    const neutroAtivo = verificarReguaAtiva(reguaNeutro, 'neutro');
+
     if (terraAtiva) {
-        tabelaBornes.regua_terra = regua_terra;
+        tabelaBornes.regua_terra = montarReguaSimples('terra');
     }
 
     if (neutroAtivo) {
-        tabelaBornes.regua_neutro = regua_neutro;
+        tabelaBornes.regua_neutro = montarReguaSimples('neutro');
     }
 
-    // 8) CSRF
-    const csrfInput = document.querySelector('[name=csrfmiddlewaretoken]');
-    const csrfToken = csrfInput ? csrfInput.value : '';
+    return tabelaBornes;
+}
 
-    console.log("Payload bornes:", tabelaBornes);
-    // Salva a tela de borne no banco, com total feed da interface.
+function obterCsrfToken() {
+    const csrfInput = document.querySelector('[name=csrfmiddlewaretoken]');
+    return csrfInput ? csrfInput.value : '';
+}
+
+function enviarParaosBornes(idFg, tabelaBornes) {
+    
     $.ajax({
         type: "POST",
         url: "BornesConfigOs/",
         dataType: "json",
         data: {
-            csrfmiddlewaretoken: csrfToken,
+            csrfmiddlewaretoken: obterCsrfToken(),
             id_fg: idFg,
             tabela_bornes: JSON.stringify(tabelaBornes),
         },
         success: function (response){
-
             debugger;
-            resultMsg = response['result_msg']
-            resultIcon = response['result_icon']
-            swalAlert(false, resultMsg, resultIcon, false)
+            const resultMsg = response['result_msg'];
+            const resultIcon = response['result_icon'];
+            swalAlert(false, resultMsg, resultIcon, false);
         }
     });
+}
+
+function ajaxRegistrarReguaBornes(tabelaBornes, idFg){
+
+    debugger;
+    const materialCadastrado = materialCadastradoFuncaoOs(idFg);
+
+  
+
+    idFg = obterIdFuncaoSelecionada(idFg);
+    const formacao = obterFormacaoSelecionada();
+
+    if (!formacao) {
+        alert("Selecione uma formação antes de salvar.");
+        return;
+    }
+
+    const codigoMaterial = obterCodigoMaterialPorFormacao(formacao);
+    tabelaBornes = montarOSBornes(idFg, formacao, codigoMaterial);
+
+    console.log("Payload bornes:", tabelaBornes);
+
+    // Salva a tela de borne no banco e retorna feedback para o usuario.
+    enviarParaosBornes(idFg, tabelaBornes);
 }
 // Da um load nas configs gravadas (Todas vindas do Back-End)
 function carregaCamposBornesConfig(sisLig, tipFunc, tipCab){

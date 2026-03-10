@@ -17,10 +17,10 @@ from .plano_de_corte import get_colors_cables_a1mat
 
 # UTILITÁRIOS
 from django.db import DatabaseError, IntegrityError
-from django.core.exceptions import ValidationError
+from django.core.exceptions import ValidationError, FieldError
 
 
-tuple_charge_error_db = (DatabaseError, IntegrityError, ValidationError, KeyError, TypeError)
+tuple_charge_error_db = (DatabaseError, IntegrityError, ValidationError, FieldError, KeyError, TypeError)
 
 
 # Módulo python que contempla funções para renderização e cadastro das reguas e bornes.
@@ -112,20 +112,20 @@ def view_update_reguas_bornes_in_db(data_reg_bor):
         for regua in data_reg_bor.keys():
             if regua in ['regua_fase', 'regua_neutro', 'regua_terra'] and data_reg_bor[regua] is not None:
                 tipo_cabo = func_map_tipo_cabo_regua(regua)
-                dict_cadas_regua = {'tb_cadas_reg_id_fg': obj_fg,
-                                    'tb_cadas_reg_a1_mat_code': data_reg_bor['codigo_material'],
-                                    #'tb_cadas_reg_cod_orig': data_reg_bor[regua]['regua_orig'],
-                                    'tb_cadas_reg_cod_dest': data_reg_bor[regua]['regua_dest'],
-                                    'tb_cadas_reg_tipo_form_categoria': data_reg_bor['formacao'].upper(),
-                                    'tb_cadas_reg_utilidade_cabo': tipo_cabo
+                dict_cadas_regua = {'id_fg': obj_fg,
+                                    'a1_mat_code': data_reg_bor['codigo_material'],
+                                    'cod_orig': data_reg_bor[regua].get('regua_orig', ''),
+                                    'cod_dest': data_reg_bor[regua]['regua_dest'],
+                                    'tipo_form_categoria': data_reg_bor['formacao'].upper(),
+                                    'utilidade_cabo': tipo_cabo
                                     }
                 obj_cadas_reg = TbCadastroReguasOs(**dict_cadas_regua)
                 obj_cadas_reg.save()
                 for bornes in data_reg_bor[regua]['bornes']:
-                    dict_cadas_bornes = {'tb_cadas_bor_os_id_cadas_reg': obj_cadas_reg,
-                                         'tb_cadas_bor_os_code_orig': bornes['borne_orig'],
-                                         'tb_cadas_bor_os_code_dest': bornes['borne_dest'],
-                                         'tb_cadas_bor_os_cor_via': bornes['veia_dest']
+                    dict_cadas_bornes = {'id_cadas_reg': obj_cadas_reg,
+                                         'cod_orig': bornes['borne_orig'],
+                                         'cod_dest': bornes['borne_dest'],
+                                         'cor_via': bornes['veia_dest']
                                          }
                     obj_cadas_borne = TbCadastroBornesOs(**dict_cadas_bornes)
                     obj_cadas_borne.save()
@@ -336,7 +336,7 @@ def func_deleta_reguas(obj_fg,  data_reg_bor):
     Returns:
         Não tem.
     """
-    list_obj_regua = TbCadastroReguasOs.objects.filter(tb_cadas_reg_id_fg=obj_fg, tb_cadas_reg_a1_mat_code=data_reg_bor, tb_cadas_reg_utilidade_cabo__in=['FASE', 'NEUTRO', 'TERRA'])
+    list_obj_regua = TbCadastroReguasOs.objects.filter(id_fg=obj_fg, a1_mat_code=data_reg_bor, utilidade_cabo__in=['FASE', 'NEUTRO', 'TERRA'])
     for obj_reg in list_obj_regua:
         obj_reg.delete()
 
