@@ -237,7 +237,7 @@ function ajaxRegistrarReguaBornes(tabelaBornes, idFg){
     const formacao = obterFormacaoSelecionada();
 
     if (!formacao) {
-        alert("Selecione uma formação antes de salvar.");
+        alert(result_formacao_required);
         return;
     }
 
@@ -1041,7 +1041,7 @@ $(document).ready(function() {
                 // Chama a função de upload
                 handleBornesDwgUpload(fileInput);
             } else {
-                alert('Por favor, selecione um arquivo DWG válido.');
+                alert(result_dwg_required);
             }
         }
     }
@@ -1151,7 +1151,7 @@ function UpdateAndSendDwgAcess(){
 
     // Validações básicas
     if (temArquivoDWG == false || X === "" || Y === "") {
-        alert("Por favor, preencha todos os campos obrigatórios e importe um arquivo DWG.");
+        alert(result_campos_required);
         return;
     }
 
@@ -1191,7 +1191,7 @@ function UpdateAndSendDwgAcess(){
             
             if (data['STATUS'] && data['STATUS'].length === 0) {
                
-                swalAlert_DOC(false, 'Arquivo .DWG do acessório salvo com sucesso!', 'success', false).then(() => {
+                swalAlert_DOC(false, result_dwg_save_positive, result_icon_positive, false).then(() => {
                     $('#modalRender').modal('show');
                     $('#overlay').show();
                 });
@@ -1200,13 +1200,13 @@ function UpdateAndSendDwgAcess(){
                 swalAlert(false, `${data['STATUS']}`, 'warning', false);
             } else {
                
-                swalAlert(false, 'Arquivo salvo', 'info', false);
+                swalAlert(false, result_arquivo_saved, result_icon_info, false);
             }
         },
         error: function(xhr, status, error) {
             $('#modalLoading').modal('hide');
             console.error('✗ Erro no upload:', error);
-            swalAlert(false, `Erro ao salvar arquivo: ${error}`, 'error', false);
+            swalAlert(false, `${result_arquivo_save_error_prefix}${error}`, result_icon_error, false);
         }
     });
 }
