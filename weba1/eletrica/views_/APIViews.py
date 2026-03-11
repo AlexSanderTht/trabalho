@@ -38,6 +38,8 @@ from django.views import View
 from django.http import JsonResponse
 import json
 import requests
+import os
+import shutil
 
 from ..task_views import view_task_materials_list
 from .imports_views import *
@@ -115,10 +117,8 @@ class GenerateDwgPath(View):
                 db_record_id → ID do registro salvo no banco (Int)
         """
         try:
-            import os
-            import shutil
-            from eletrica.models import TbOsProjeto, TbCadastroReguaBornesDwg
-            from eletrica.utils import create_path_to_dwg
+           
+      
             
             # 1) Extrai dados do FormData enviado pelo frontend
             file_dwg = request.FILES.get('FileAcessorio')
@@ -211,9 +211,6 @@ class BornesConfigOs(View):
         
         # Se formacao foi passada, busca apenas os bornes dessa formação
         if formacao:
-            from eletrica.models import TbFuncaoGeral, TbCadastroReguasOs
-            from eletrica.defines import LIST_STRING_UTILIDADE_CABO
-            from eletrica.bornes_config import func_compose_code_for_veias
             
             # Verifica primeiro se existem bornes cadastrados para esta função e formação
             obj_fg = TbFuncaoGeral.objects.filter(pk=id_fg).first()
@@ -228,7 +225,6 @@ class BornesConfigOs(View):
                 
                 if tem_cadastro:
                     # Se há cadastro, busca os dados completos
-                    from eletrica.bornes_config import func_busca_bornes_cadastrados
                     dict_bornes = func_busca_bornes_cadastrados(id_fg, formacao)
                     return JsonResponse(dict_bornes if dict_bornes else {})
                 else:
