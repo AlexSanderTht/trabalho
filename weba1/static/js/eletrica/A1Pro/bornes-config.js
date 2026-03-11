@@ -6,6 +6,22 @@ let arquivosBornesImportados = []; // Array para rastrear arquivos importados
 let formFileDin = new FormData();
 let tipoImagemSelecionada = 'BORNE';
 
+function atualizarDisponibilidadeFormacao(idFg) {
+    const selectFormacao = document.getElementById('funcao-tipo-formacao');
+    if (!selectFormacao) return;
+
+    const habilitar = !!idFg && String(idFg) !== '0';
+    selectFormacao.disabled = !habilitar;
+
+    if (!habilitar) {
+        selectFormacao.value = '';
+        const inputFormacaoCabo = document.getElementById('formacao-cabo1');
+        if (inputFormacaoCabo) {
+            inputFormacaoCabo.value = '';
+        }
+    }
+}
+
 
 
 /*
@@ -32,6 +48,12 @@ function opcao_imagem(valorSelecionado) {
  */
 function ajaxIdFuncaoGeral(idFg){
     debugger;
+
+    atualizarDisponibilidadeFormacao(idFg);
+    if (!idFg || String(idFg) === '0') {
+        return;
+    }
+
     $.ajax({
 
         type: "GET",
