@@ -201,11 +201,6 @@ function montarOSBornes(idFg, formacao, codigoMaterial) {
     return tabelaBornes;
 }
 
-function obterCsrfToken() {
-    const csrfInput = document.querySelector('[name=csrfmiddlewaretoken]');
-    return csrfInput ? csrfInput.value : '';
-}
-
 function enviarParaosBornes(idFg, tabelaBornes) {
     
     $.ajax({
@@ -1076,8 +1071,6 @@ function handleBornesDwgUpload(input) {
  */
 function ajaxGenerateDwgPath(baseDirectory, projectCode, equipmentTag) {
     return new Promise((resolve, reject) => {
-        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
-        
         const payload = {
             base_directory: baseDirectory,
             project_code: projectCode,
@@ -1087,7 +1080,7 @@ function ajaxGenerateDwgPath(baseDirectory, projectCode, equipmentTag) {
         $.ajax({
             type: "POST",
             url: "GenerateDwgPath/",
-            headers: {'X-CSRFToken': csrfToken},
+            headers: obterCsrfHeaders(),
             dataType: "json",
             contentType: "application/json",
             data: JSON.stringify(payload),
@@ -1143,7 +1136,6 @@ function UpdateAndSendDwgAcess(){
     const Y = document.getElementById('Y').value;
     const area = getCookie('Area');
     const osnum = getCookie('OS');
-    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
     const tipoItemAtual = (tipoImagemSelecionada || 'BORNE').toUpperCase();
 
     // Verifica se há pelo menos um arquivo DWG no array
@@ -1180,7 +1172,7 @@ function UpdateAndSendDwgAcess(){
     $.ajax({
         type: "POST",
         url: "GenerateDwgPath/",
-        headers: {'X-CSRFToken': csrf},
+        headers: obterCsrfHeaders(),
         dataType: "json",
         data: formFileDin,
         processData: false,
