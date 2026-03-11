@@ -1156,7 +1156,7 @@ function UpdateAndSendDwgAcess(){
     }
 
     // Mostra o modal de loading
-    $('#modalLoading').modal('show');
+    modalBornesLoadingShow();
 
     // Prepara o FormData com todos os dados
     formFileDin = new FormData();
@@ -1186,14 +1186,13 @@ function UpdateAndSendDwgAcess(){
         processData: false,
         contentType: false,
         success: function (data) {
-            $('#modalLoading').modal('hide');
+            modalBornesLoadingHide();
             console.log('✓ Resposta do servidor:', data);
             
             if (data['STATUS'] && data['STATUS'].length === 0) {
                
                 swalAlert_DOC(false, result_dwg_save_positive, result_icon_positive, false).then(() => {
-                    $('#modalRender').modal('show');
-                    $('#overlay').show();
+                    modalBornesRenderShow();
                 });
             } else if (data['STATUS']) {
              
@@ -1204,7 +1203,7 @@ function UpdateAndSendDwgAcess(){
             }
         },
         error: function(xhr, status, error) {
-            $('#modalLoading').modal('hide');
+            modalBornesLoadingHide();
             console.error('✗ Erro no upload:', error);
             swalAlert(false, `${result_arquivo_save_error_prefix}${error}`, result_icon_error, false);
         }
