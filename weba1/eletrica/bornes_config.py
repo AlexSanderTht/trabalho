@@ -135,6 +135,12 @@ def view_update_reguas_bornes_in_db(data_reg_bor):
         func_deleta_reguas(obj_fg, data_reg_bor['codigo_material'])
         return result_cadas_negative, result_icon_negative
 
+def view_bor_conf_os(id_fg, form, os_str):
+    try:
+        ...
+    except Exception as e:
+        print(e)
+
 
 def func_dropdown_functions_global():
     """

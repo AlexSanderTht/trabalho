@@ -39,6 +39,7 @@ from django.http import JsonResponse
 import json
 import requests
 
+from ..defines import first_element_list
 from ..task_views import view_task_materials_list
 from .imports_views import *
 
@@ -115,11 +116,6 @@ class GenerateDwgPath(View):
                 db_record_id → ID do registro salvo no banco (Int)
         """
         try:
-            import os
-            import shutil
-            from eletrica.models import TbOsProjeto, TbCadastroReguaBornesDwg
-            from eletrica.utils import create_path_to_dwg
-            
             # 1) Extrai dados do FormData enviado pelo frontend
             file_dwg = request.FILES.get('FileAcessorio')
             os_num = json.loads(request.POST.get('OS', '""'))
@@ -200,61 +196,35 @@ class BornesConfigOs(View):
         """
         Request:
             id_fg → Id da função geral, ou seja, do cadastro global da função. (Int)
-            formacao → Formação específica para buscar bornes cadastrados (opcional). (String)
+            form → Formação específica para buscar bornes cadastrados (opcional). (String)
             os_str → Valor dá OS setado no ambiente. (String)
         return:
             dict_info_f → Dicionário com todas as informações necessárias para o cadastro de bornes. (Dict)
         """
-        id_fg = request.GET['id_fg']
-        formacao = request.GET.get('formacao', None)  # Parâmetro opcional
-        os_str = request.COOKIES['OS']
-        
-        # Se formacao foi passada, busca apenas os bornes dessa formação
-        if formacao:
-            from eletrica.models import TbFuncaoGeral, TbCadastroReguasOs
-            from eletrica.defines import LIST_STRING_UTILIDADE_CABO
-            from eletrica.bornes_config import func_compose_code_for_veias
-            
-            # Verifica primeiro se existem bornes cadastrados para esta função e formação
+        id_fg, form, os_str = request.GET['id_fg'], request.GET.get('formacao', None), request.COOKIES['OS']
+
+        view_bor_conf_os(id_fg, form, os_str)
+        if form:
             obj_fg = TbFuncaoGeral.objects.filter(pk=id_fg).first()
             
             if obj_fg:
-                # Verifica se há registros no banco antes de processar
-                tem_cadastro = TbCadastroReguasOs.objects.filter(
-                    id_fg=obj_fg,
-                    tipo_form_categoria__iexact=formacao,
-                    utilidade_cabo__in=LIST_STRING_UTILIDADE_CABO
-                ).exists()
+                cadas = TbCadastroReguasOs.objects.filter(id_fg=obj_fg, tipo_form_categoria__iexact=form).exists()
                 
-                if tem_cadastro:
+                if cadas:
                     # Se há cadastro, busca os dados completos
-                    from eletrica.bornes_config import func_busca_bornes_cadastrados
-                    dict_bornes = func_busca_bornes_cadastrados(id_fg, formacao)
-                    return JsonResponse(dict_bornes if dict_bornes else {})
+                    dict_bornes = func_busca_bornes_cadastrados(id_fg, form)
+                    # return JsonResponse(dict_bornes if dict_bornes else {})
                 else:
                     # Se não há cadastro de bornes, mas pode haver material cadastrado
                     # Busca o código do material para esta formação
                     dict_code_cabos = func_compose_code_for_veias(os_str, id_fg)
-                    
-                    # Mapeia a formação para a chave correspondente no dicionário
-                    mapeamento_formacoes = {
-                        'unipolar': dict_code_cabos.get('unipolar', {}),
-                        'bipolar': dict_code_cabos.get('bipolar', {}),
-                        'tripolar': dict_code_cabos.get('tripolar', {}),
-                        'tetrapolar': dict_code_cabos.get('tetrapolar', {}),
-                        'pentapolar': dict_code_cabos.get('pentapolar', {}),
-                        'shield': dict_code_cabos.get('shield', {})
-                    }
-                    
-                    # Pega o código da formação solicitada
-                    dados_formacao = mapeamento_formacoes.get(formacao.lower(), {})
-                    
-                    if dados_formacao and isinstance(dados_formacao, dict):
+                    code_a1mat = next((code_a1mat_value.keys() for form_key, code_a1mat_value in dict_code_cabos.items() if form_key == form), None)
+                    if code_a1mat:
+                        code_a1mat = list(code_a1mat[first_element_list])
                         # Extrai o primeiro código (geralmente só há um por formação)
-                        codigos = list(dados_formacao.keys())
-                        if codigos and codigos[0]:
-                            return JsonResponse({'codigo_material': codigos[0]})
-                    
+
+                        return JsonResponse({'codigo_material':code_a1mat})
+
                     # Se não houver material, retorna dicionário vazio
                     return JsonResponse({})
             else:
@@ -264,6 +234,8 @@ class BornesConfigOs(View):
             # Busca completa (comportamento original)
             dict_info_f = view_search_info_reguas_bornes(os_str, id_fg)
             return JsonResponse(dict_info_f)
+
+        return JsonResponse(dict_bornes if dict_bornes else {})
 
     def post(self, request):
         """
