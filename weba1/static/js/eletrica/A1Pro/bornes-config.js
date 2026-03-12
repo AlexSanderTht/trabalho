@@ -1135,7 +1135,7 @@ function handleBornesDwgUpload(input) {
  * @param {string} equipmentTag - Tag do equipamento bornes (ex: "BOMBA-01")
  * @returns {Promise<Object>} - Retorna um objeto com o caminho gerado
  */
-function ajaxGenerateDwgPath(baseDirectory, projectCode, equipmentTag) {
+function ajaxBornesConfigUpdateImg(baseDirectory, projectCode, equipmentTag) {
     return new Promise((resolve, reject) => {
         const payload = {
             base_directory: baseDirectory,
@@ -1145,7 +1145,7 @@ function ajaxGenerateDwgPath(baseDirectory, projectCode, equipmentTag) {
         
         $.ajax({
             type: "POST",
-            url: "GenerateDwgPath/",
+            url: "BornesConfigUpdateImg/",
             headers: obterCsrfHeaders(),
             dataType: "json",
             contentType: "application/json",
@@ -1232,12 +1232,12 @@ function UpdateAndSendDwgAcess(){
     formFileDin.append('Y', JSON.stringify(Y));
     formFileDin.append('tipo_item', tipoItemAtual);
 
-    console.log(`📦 Enviando FormData para GenerateDwgPath... tipo_item=${tipoItemAtual}`);
+    console.log(`📦 Enviando FormData para BornesConfigUpdateImg... tipo_item=${tipoItemAtual}`);
 
    
     $.ajax({
         type: "POST",
-        url: "GenerateDwgPath/",
+        url: "BornesConfigUpdateImg/",
         headers: obterCsrfHeaders(),
         dataType: "json",
         data: formFileDin,

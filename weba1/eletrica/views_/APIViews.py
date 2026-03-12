@@ -86,7 +86,7 @@ class MaterialsList(View):
 # ----------------------------------------------------------------------------------------------------------------------
 # Funcionalidades ambiente configuração de bornes por OS e global.
 
-class GenerateDwgPath(View):
+class BornesConfigUpdateImg(View):
     """
     Endpoint para processamento de arquivos DWG de acessórios dos bornes.
     
@@ -118,64 +118,9 @@ class GenerateDwgPath(View):
         """
         try:
             # 1) Extrai dados do FormData enviado pelo frontend
-            file_dwg = request.FILES.get('FileAcessorio')
-            os_num = json.loads(request.POST.get('OS', '""'))
-            area = json.loads(request.POST.get('Area', '""'))
-            x_coord = json.loads(request.POST.get('X', '""'))
-            y_coord = json.loads(request.POST.get('Y', '""'))
-            tipo_item = (request.POST.get('tipo_item') or 'BORNE').strip().upper()
-            
-   
-            x_float = float(x_coord) if x_coord else 0.0
-            y_float = float(y_coord) if y_coord else 0.0
-            
-
-            obj_os_projeto = TbOsProjeto.objects.filter(tb_os_p_num=os_num).first()
-          
-            
-          
-            base_directory = f"C:/temp/{tipo_item}"
-            saved_path = create_path_to_dwg(base_directory, str(os_num), area,)
-            os.makedirs(os.path.dirname(saved_path), exist_ok=True)
-            
-          
-            db_record = TbCadastroReguaBornesDwg.objects.filter(
-                tb_cadas_reg_bor_id_os_p=obj_os_projeto,
-                tb_cadas_reg_bor_type=tipo_item
-            ).first()
-
-            if db_record is None:
-                # Verifica se existe registro
-                db_record = TbCadastroReguaBornesDwg.objects.create(
-                    tb_cadas_reg_bor_id_os_p=obj_os_projeto,
-                    tb_cadas_reg_bor_type=tipo_item,
-                    tb_cadas_reg_bor_altura=y_float,
-                    tb_cadas_reg_bor_comprimento=x_float,
-                    tb_cadas_reg_bor_path=saved_path
-                )
-                created = True
-            else:
-                # Ja existe registro: atualiza.
-                db_record.tb_cadas_reg_bor_altura = y_float
-                db_record.tb_cadas_reg_bor_comprimento = x_float
-                db_record.tb_cadas_reg_bor_path = saved_path
-                db_record.save(update_fields=[
-                    'tb_cadas_reg_bor_altura',
-                    'tb_cadas_reg_bor_comprimento',
-                    'tb_cadas_reg_bor_path'
-                ])
-                created = False
-
-            
-            # 8) Retorna sucesso com informações do salvamento
-            return JsonResponse({
-                'STATUS': '',
-                'tipo_item': tipo_item,
-                'saved_path': saved_path,
-                'coordinates': {'X': x_float, 'Y': y_float},
-                'db_record_id': db_record.tb_cadas_reg_bor_id,
-                'action': 'created' if created else 'updated'
-            })
+            file_dwg, os_num, area, x_coord, y_coord, tipo_item = request.FILES.get('FileAcessorio'), json.loads(request.POST.get('OS', '""')), json.loads(request.POST.get('Area', '""')), json.loads(request.POST.get('X', '""')), json.loads(request.POST.get('Y', '""')), (request.POST.get('tipo_item') or 'BORNE').strip().upper()
+            data, status = view_update_img_bornes(file_dwg=file_dwg, os_num=os_num, area=area, x_coord=x_coord, y_coord=y_coord, tipo_item=tipo_item)
+            return JsonResponse(data, status=status)
             
         except Exception as e:
             # Em caso de erro, retorna mensagem descritiva

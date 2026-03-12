@@ -18,6 +18,7 @@ from .plano_de_corte import get_colors_cables_a1mat
 # UTILITÁRIOS
 from django.db import DatabaseError, IntegrityError
 from django.core.exceptions import ValidationError, FieldError
+from typing import Any, Dict, Tuple
 
 
 tuple_charge_error_db = (DatabaseError, IntegrityError, ValidationError, FieldError, KeyError, TypeError)
@@ -27,7 +28,7 @@ tuple_charge_error_db = (DatabaseError, IntegrityError, ValidationError, FieldEr
 # Dados usados para gerar documentação de listas de cabos e diagrama de interligação.
 
 
-def return_html_bornes_config():
+def return_html_bornes_config() -> str:
     """
     Função que retorna o template html do ambiente de configuração dos bornes.
     Args:
@@ -38,7 +39,7 @@ def return_html_bornes_config():
     template_name = 'eletrica/bornes-config.html'
     return template_name
 
-def return_html_bornes_config_new():
+def return_html_bornes_config_new() -> str:
     """
     Função que retorna o template html do ambiente de configuração dos bornes.
     Args:
@@ -49,7 +50,7 @@ def return_html_bornes_config_new():
     template_name = 'eletrica/bornes-configNew.html'
     return template_name
 
-def render_bornes_config_info_dropdown(**params):
+def render_bornes_config_info_dropdown(**params: Any) -> Any:
     """
     Função que gera a lista de funções carregadas no dropdown no ambiente de configuração dos bornes.
     Args:
@@ -173,6 +174,57 @@ def view_bor_conf_os(id_fg, form, os_str):
         print(e)
         return {'error': str(e)}, 500
 
+
+def view_update_img_bornes(**kwargs: Any) -> Tuple[Dict[str, Any], int]:
+    try:
+        os_num = kwargs.get('os_num')
+        area = kwargs.get('area')
+        x_coord = kwargs.get('x_coord')
+        y_coord = kwargs.get('y_coord')
+        tipo_item = (kwargs.get('tipo_item') or 'BORNE').strip().upper()
+
+        x_float = float(x_coord) if x_coord else 0.0
+        y_float = float(y_coord) if y_coord else 0.0
+
+        obj_os_projeto = TbOsProjeto.objects.filter(tb_os_p_num=os_num).first()
+        if obj_os_projeto is None:
+            return {'STATUS': f'OS não encontrada: {os_num}'}, 404
+
+        base_directory = rf"C:\temp\{tipo_item}"
+        saved_path = create_path_to_dwg(base_directory, str(os_num), area)
+        os.makedirs(os.path.dirname(saved_path), exist_ok=True)
+
+        db_record = TbCadastroReguaBornesDwg.objects.filter(
+            tb_cadas_reg_bor_id_os_p=obj_os_projeto,
+            tb_cadas_reg_bor_type=tipo_item
+        ).first()
+
+        if db_record is None:
+            db_record = TbCadastroReguaBornesDwg.objects.create(
+                tb_cadas_reg_bor_id_os_p=obj_os_projeto,
+                tb_cadas_reg_bor_type=tipo_item,
+                tb_cadas_reg_bor_altura=y_float,
+                tb_cadas_reg_bor_comprimento=x_float,
+                tb_cadas_reg_bor_path=saved_path
+            )
+            created = True
+        else:
+            db_record.tb_cadas_reg_bor_altura = y_float
+            db_record.tb_cadas_reg_bor_comprimento = x_float
+            db_record.tb_cadas_reg_bor_path = saved_path
+            db_record.save(update_fields=['tb_cadas_reg_bor_altura', 'tb_cadas_reg_bor_comprimento', 'tb_cadas_reg_bor_path'])
+            created = False
+
+        return {
+            'STATUS': '',
+            'tipo_item': tipo_item,
+            'saved_path': saved_path,
+            'coordinates': {'X': x_float, 'Y': y_float},
+            'db_record_id': db_record.tb_cadas_reg_bor_id,
+            'action': 'created' if created else 'updated'
+        }, 200
+    except Exception as e:
+        return {'STATUS': f'Erro ao processar arquivo: {str(e)}'}, 500
 
 def func_dropdown_functions_global():
     """
@@ -579,18 +631,10 @@ def create_path_to_dwg(base_directory: str, project_code: str, equipment_tag: st
     # 1. Garante que o nome do arquivo tenha a extensão correta
     filename = f"{equipment_tag}.dwg"
     # 2. Constrói o caminho de forma segura para qualquer sistema operacional
-    full_path = os.path.join(base_directory, project_code, "drawings", filename)
+    full_path = os.path.join(base_directory, project_code, filename)
     # 3. Retorna o caminho final como uma string
     return full_path
     
-# --- Exemplo de Uso ---
-caminho_gerado = create_path_to_dwg(
-    base_directory="/mnt/servidor/engenharia", 
-    project_code="PRJ-2026", 
-    equipment_tag="BOMBA-01"
-)
-
-print(caminho_gerado)
 
 # ----------------------------------------------------------------------------------------------------------------------
 
