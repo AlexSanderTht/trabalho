@@ -105,13 +105,8 @@ function ajaxIdFuncaoGeral(idFg){
             }
             limparVeias();
 
-            // Carrega bornes salvos se existirem
-            if (response["bornes_salvos"] && Object.keys(response["bornes_salvos"]).length > 0) {
-                carregarBornesSalvos(response["bornes_salvos"]);
-            }
-
-            // ❌ não chama carregaCamposViasCores aqui
-            // carregaCamposViasCores(LinhasBornes, reguaTerra, reguaNeutro);
+            // Bornes salvos estão disponíveis em response["bornes_salvos"]
+            // Espera o usuário selecionar a formação manualmente em onchange
         }
     });
 }
