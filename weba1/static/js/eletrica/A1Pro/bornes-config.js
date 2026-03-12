@@ -49,6 +49,15 @@ function opcao_imagem(valorSelecionado) {
 function ajaxIdFuncaoGeral(idFg){
     debugger;
 
+    const reguaFaseOrigInput = document.getElementById('regua_fase_orig');
+    const reguaFaseDestInput = document.getElementById('regua_fase_dest');
+    if (reguaFaseOrigInput) {
+        reguaFaseOrigInput.value = '';
+    }
+    if (reguaFaseDestInput) {
+        reguaFaseDestInput.value = '';
+    }
+
     atualizarDisponibilidadeFormacao(idFg);
     if (!idFg || String(idFg) === '0') {
         return;
@@ -64,16 +73,6 @@ function ajaxIdFuncaoGeral(idFg){
         success: function (response){
 
             debugger;
-
-            // Limpa nome das reguas de cabecalho ao trocar de funcao.
-            const reguaFaseOrigInput = document.getElementById('regua_fase_orig');
-            const reguaFaseDestInput = document.getElementById('regua_fase_dest');
-            if (reguaFaseOrigInput) {
-                reguaFaseOrigInput.value = '';
-            }
-            if (reguaFaseDestInput) {
-                reguaFaseDestInput.value = '';
-            }
             
             // Limpa o campo de material ao trocar de função
             const inputFormacaoCabo = document.getElementById('formacao-cabo1');

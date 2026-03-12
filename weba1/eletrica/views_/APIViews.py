@@ -41,7 +41,6 @@ import requests
 import os
 import shutil
 
-from ..defines import first_element_list
 from ..task_views import view_task_materials_list
 from .imports_views import *
 
@@ -204,43 +203,8 @@ class BornesConfigOs(View):
             dict_info_f → Dicionário com todas as informações necessárias para o cadastro de bornes. (Dict)
         """
         id_fg, form, os_str = request.GET['id_fg'], request.GET.get('formacao', None), request.COOKIES['OS']
-
-        view_bor_conf_os(id_fg, form, os_str)
-        if form:
-
-            obj_fg = TbFuncaoGeral.objects.filter(pk=id_fg).first()
-            
-            if obj_fg:
-                cadas = TbCadastroReguasOs.objects.filter(id_fg=obj_fg, tipo_form_categoria__iexact=form).exists()
-                
-                if cadas:
-                    # Se há cadastro, busca os dados completos
-
-                    dict_bornes = func_busca_bornes_cadastrados(id_fg, form)
-                    # return JsonResponse(dict_bornes if dict_bornes else {})
-
-                else:
-                    # Se não há cadastro de bornes, mas pode haver material cadastrado
-                    # Busca o código do material para esta formação
-                    dict_code_cabos = func_compose_code_for_veias(os_str, id_fg)
-                    code_a1mat = next((code_a1mat_value.keys() for form_key, code_a1mat_value in dict_code_cabos.items() if form_key == form), None)
-                    if code_a1mat:
-                        code_a1mat = list(code_a1mat[first_element_list])
-                        # Extrai o primeiro código (geralmente só há um por formação)
-
-                        return JsonResponse({'codigo_material':code_a1mat})
-
-                    # Se não houver material, retorna dicionário vazio
-                    return JsonResponse({})
-            else:
-                # Função não encontrada
-                return JsonResponse({'error': 'Função não encontrada'}, status=404)
-        else:
-            # Busca completa (comportamento original)
-            dict_info_f = view_search_info_reguas_bornes(os_str, id_fg)
-            return JsonResponse(dict_info_f)
-
-        return JsonResponse(dict_bornes if dict_bornes else {})
+        data, status = view_bor_conf_os(id_fg, form, os_str)
+        return JsonResponse(data, status=status)
 
     def post(self, request):
         """
@@ -254,13 +218,6 @@ class BornesConfigOs(View):
             #data em estado cru 
 
             raw_data = request.POST.get('tabela_bornes')
-            
-            if not raw_data:
-                return JsonResponse({
-                    'result_msg': 'Erro: Nenhum dado recebido', 
-                    'result_icon': 'error'
-                })
-            
             # pega os Json
             data_regua_bornes = json.loads(raw_data)
             

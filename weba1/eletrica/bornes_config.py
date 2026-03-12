@@ -137,9 +137,41 @@ def view_update_reguas_bornes_in_db(data_reg_bor):
 
 def view_bor_conf_os(id_fg, form, os_str):
     try:
-        ...
+        if form:
+            obj_fg = TbFuncaoGeral.objects.filter(pk=id_fg).first()
+
+            if obj_fg:
+                cadas = TbCadastroReguasOs.objects.filter(
+                    id_fg=obj_fg,
+                    tipo_form_categoria__iexact=form
+                ).exists()
+
+                if cadas:
+                    dict_bornes = func_busca_bornes_cadastrados(id_fg, form)
+                    return (dict_bornes if dict_bornes else {}), 200
+
+                dict_code_cabos = func_compose_code_for_veias(os_str, id_fg)
+                code_a1mat = next(
+                    (
+                        list(code_a1mat_value.keys())
+                        for form_key, code_a1mat_value in dict_code_cabos.items()
+                        if form_key == form
+                    ),
+                    None
+                )
+
+                if code_a1mat:
+                    return {'codigo_material': code_a1mat[0]}, 200
+
+                return {}, 200
+
+            return {'error': 'Função não encontrada'}, 404
+
+        dict_info_f = view_search_info_reguas_bornes(os_str, id_fg)
+        return dict_info_f, 200
     except Exception as e:
         print(e)
+        return {'error': str(e)}, 500
 
 
 def func_dropdown_functions_global():
