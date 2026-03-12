@@ -195,7 +195,7 @@ def view_bor_conf_os(id_fg, form, os_str):
         return {'error': str(e)}, 500
 
 
-def view_update_img_bornes(**kwargs: Any) -> Tuple[Dict[str, Any], int]:
+def view_update_img_bornes_in_db(**kwargs: Any) -> Tuple[Dict[str, Any], int]:
     """
         Cria ou atualiza o cadastro da imagem DWG de bornes/régua para uma OS.
         Converte as coordenadas, monta o caminho do arquivo conforme o tipo do item e a OS, 
@@ -203,12 +203,12 @@ def view_update_img_bornes(**kwargs: Any) -> Tuple[Dict[str, Any], int]:
         Se já existir registro para a mesma OS e tipo, atualiza; caso contrário, cria um novo.
 
     Args:
-            **kwargs: Argumentos nomeados contendo:
-                    - os_num: Número da OS.
-                    - area: Nome da área ou tag do equipamento.
-                    - x_coord: Coordenada X informada no front.
-                    - y_coord: Coordenada Y informada no front.
-                    - tipo_item: Tipo do item, normalmente `BORNE` ou `REGUA`.
+        **kwargs: Argumentos nomeados contendo:
+                - os_num: Número da OS.
+                - area: Nome da área ou tag do equipamento.
+                - x_coord: Coordenada X informada no front.
+                - y_coord: Coordenada Y informada no front.
+                - tipo_item: Tipo do item, normalmente `BORNE` ou `REGUA`.
 
     Returns:
             Tuple[Dict[str, Any], int]:
@@ -238,18 +238,14 @@ def view_update_img_bornes(**kwargs: Any) -> Tuple[Dict[str, Any], int]:
         saved_path = create_path_to_dwg(base_directory, str(os_num), area)
         os.makedirs(os.path.dirname(saved_path), exist_ok=True)
 
-        dict_cadas_dwg = {
-            'tb_cadas_reg_bor_id_os_p': obj_os_projeto,
-            'tb_cadas_reg_bor_type': tipo_item,
-            'tb_cadas_reg_bor_altura': y_float,
-            'tb_cadas_reg_bor_comprimento': x_float,
-            'tb_cadas_reg_bor_path': saved_path
-        }
+        dict_cadas_dwg = {'tb_cadas_reg_bor_id_os_p': obj_os_projeto,
+                          'tb_cadas_reg_bor_type': tipo_item,
+                          'tb_cadas_reg_bor_altura': y_float,
+                          'tb_cadas_reg_bor_comprimento': x_float,
+                          'tb_cadas_reg_bor_path': saved_path}
 
-        db_record = TbCadastroReguaBornesDwg.objects.filter(
-            tb_cadas_reg_bor_id_os_p=obj_os_projeto,
-            tb_cadas_reg_bor_type=tipo_item
-        ).first()
+        db_record = TbCadastroReguaBornesDwg.objects.filter(tb_cadas_reg_bor_id_os_p=obj_os_projeto,
+                                                            tb_cadas_reg_bor_type=tipo_item).first()
 
         if db_record is None:
             db_record = TbCadastroReguaBornesDwg.objects.create(**dict_cadas_dwg)
@@ -261,14 +257,12 @@ def view_update_img_bornes(**kwargs: Any) -> Tuple[Dict[str, Any], int]:
             db_record.save(update_fields=['tb_cadas_reg_bor_altura', 'tb_cadas_reg_bor_comprimento', 'tb_cadas_reg_bor_path'])
             created = False
 
-        return {
-            'STATUS': '',
-            'tipo_item': tipo_item,
-            'saved_path': saved_path,
-            'coordinates': {'X': x_float, 'Y': y_float},
-            'db_record_id': db_record.tb_cadas_reg_bor_id,
-            'action': 'created' if created else 'updated'
-        }, 200
+        return {'STATUS': '',
+                'tipo_item': tipo_item,
+                'saved_path': saved_path,
+                'coordinates': {'X': x_float, 'Y': y_float},
+                'db_record_id': db_record.tb_cadas_reg_bor_id,
+                'action': 'created' if created else 'updated'}, 200
     except tuple_charge_error_db as e:
         return {'STATUS': f'Erro ao processar arquivo: {str(e)}'}, 500
 
