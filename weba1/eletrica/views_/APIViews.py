@@ -86,7 +86,7 @@ class MaterialsList(View):
 # ----------------------------------------------------------------------------------------------------------------------
 # Funcionalidades ambiente configuração de bornes por OS e global.
 
-class BornesConfigUpdateImg(View):
+class BornesConfigUpdateCadBlock(View):
     """
     Endpoint para processamento de arquivos DWG de acessórios dos bornes.
     
@@ -127,14 +127,6 @@ class BornesConfigUpdateImg(View):
             return JsonResponse({
                 'STATUS': f'Erro ao processar arquivo: {str(e)}'
             }, status=500)
-
-class BornesConfigGlobal(View):
-
-    def get(self, request):
-        ...
-
-    def post(self, request):
-        ...
 
 class BornesConfigOs(View):
 
