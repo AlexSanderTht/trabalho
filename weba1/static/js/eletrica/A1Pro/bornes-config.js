@@ -246,10 +246,6 @@ function enviarParaosBornes(idFg, tabelaBornes) {
 function ajaxRegistrarReguaBornes(tabelaBornes, idFg){
 
     debugger;
-    const materialCadastrado = materialCadastradoFuncaoOs(idFg);
-
-  
-
     idFg = obterIdFuncaoSelecionada(idFg);
     const formacao = obterFormacaoSelecionada();
 
@@ -260,6 +256,11 @@ function ajaxRegistrarReguaBornes(tabelaBornes, idFg){
 
     const codigoMaterial = obterCodigoMaterialPorFormacao(formacao);
     tabelaBornes = montarOSBornes(idFg, formacao, codigoMaterial);
+
+    if (!verificaMaterialCadastrado(idFg, tabelaBornes)) {
+        alert(result_tabela_campos_required);
+        return;
+    }
 
     console.log("Payload bornes:", tabelaBornes);
 
@@ -816,7 +817,7 @@ function carregarBornesSalvos(bornesSalvos) {
  * @param {number} idFg - ID da função geral (não utilizado diretamente, mas mantido por compatibilidade)
  * @returns {boolean} - true se há material cadastrado, false caso contrário
  */
-function materialCadastradoFuncaoOs(idFg){
+function verificaMaterialCadastrado(idFg, tabelaBornes){
     // 1. Verifica se há uma formação selecionada
     const selectFormacao = document.getElementById('funcao-tipo-formacao');
     const formacao = selectFormacao ? selectFormacao.value : "";
@@ -845,6 +846,55 @@ function materialCadastradoFuncaoOs(idFg){
     const inputFormacaoCabo = document.getElementById('formacao-cabo1');
     if (!inputFormacaoCabo || !inputFormacaoCabo.value.trim()) {
         console.warn("Campo de material (formacao-cabo1) está vazio");
+        return false;
+    }
+
+    if (!tabelaBornes || !tabelaBornes.regua_fase) {
+        console.warn("Tabela de bornes inválida");
+        return false;
+    }
+
+    const camposObrigatoriosRegua = ['regua_orig', 'regua_dest'];
+    const camposObrigatoriosBornes = ['borne_orig', 'veia_orig', 'borne_dest', 'veia_dest'];
+
+    function campoVazio(valor) {
+        return valor === null || valor === undefined || String(valor).trim() === '';
+    }
+
+    function validarRegua(regua) {
+        for (const campo of camposObrigatoriosRegua) {
+            if (campoVazio(regua[campo])) {
+                return false;
+            }
+        }
+
+        if (!Array.isArray(regua.bornes) || regua.bornes.length === 0) {
+            return false;
+        }
+
+        for (const borne of regua.bornes) {
+            for (const campo of camposObrigatoriosBornes) {
+                if (campoVazio(borne[campo])) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    if (!validarRegua(tabelaBornes.regua_fase)) {
+        console.warn("Existem campos vazios na régua de fase");
+        return false;
+    }
+
+    if (tabelaBornes.regua_terra && !validarRegua(tabelaBornes.regua_terra)) {
+        console.warn("Existem campos vazios na régua de terra");
+        return false;
+    }
+
+    if (tabelaBornes.regua_neutro && !validarRegua(tabelaBornes.regua_neutro)) {
+        console.warn("Existem campos vazios na régua de neutro");
         return false;
     }
     

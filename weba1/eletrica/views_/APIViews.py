@@ -38,6 +38,8 @@ from django.views import View
 from django.http import JsonResponse
 import json
 import requests
+import os
+import shutil
 
 from ..defines import first_element_list
 from ..task_views import view_task_materials_list
@@ -205,6 +207,7 @@ class BornesConfigOs(View):
 
         view_bor_conf_os(id_fg, form, os_str)
         if form:
+
             obj_fg = TbFuncaoGeral.objects.filter(pk=id_fg).first()
             
             if obj_fg:
@@ -212,8 +215,10 @@ class BornesConfigOs(View):
                 
                 if cadas:
                     # Se há cadastro, busca os dados completos
+
                     dict_bornes = func_busca_bornes_cadastrados(id_fg, form)
                     # return JsonResponse(dict_bornes if dict_bornes else {})
+
                 else:
                     # Se não há cadastro de bornes, mas pode haver material cadastrado
                     # Busca o código do material para esta formação
