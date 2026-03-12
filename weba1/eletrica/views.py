@@ -1,7 +1,7 @@
 # View EIA1Pro
 
 # Render.
-from .bornes_config import return_html_bornes_config, return_html_bornes_config_new
+from .bornes_config import return_html_bornes_config
 
 # Funcionalidades elétrica.
 from .list_materials import *
