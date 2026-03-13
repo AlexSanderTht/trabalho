@@ -117,7 +117,9 @@ class DownloadCargasInDb(View):
                                             worker_queue='files_using_dwg',
                                             type1='HEAVY')
 
-           # task = export_plan.delay(os_str, area_str)
+           #task = export_plan.delay(os_str, area_str)
+           #task = export_plan(os_str, area_str, debug=True)
+
            task = export_plan.apply_async(args=[os_str, area_str],
                                          task_id=new_task_id,
                                          countdown=1,

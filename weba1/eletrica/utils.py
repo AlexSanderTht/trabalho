@@ -1594,6 +1594,7 @@ def insert_or_update_equip(Equip, Motor, NumOs, tipo):
                     UpdateSubAreaTagEqp = return_tb_tag_sub_area(SubAreaEqp,
                                                                  ObjEqp.tb_eq_ele_tag)  # atualiza a sub area do equipamento e retorna o objeto de TbEquipSubArea
                     UpdateSubAreaTagEqp.tb_eq_sub_area_tag = EquipAdjusted['TagEqp']  # Atualiza a Tag da TbEquipSubArea
+
                     UpdateSubAreaTagEqp.save()
                     if EquipAdjusted['TipoEqp'] == 'TR':
                         register_saidas_in_trafo(ObjEqp, EquipAdjusted['saidas'])
