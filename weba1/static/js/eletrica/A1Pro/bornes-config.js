@@ -62,7 +62,7 @@ function atualizarDisponibilidadeFormacao(idFg) {
  * @param {string|null|undefined} valorSelecionado - Opção escolhida no dropdown.
  * @returns {void}
  */
-function opcao_imagem(valorSelecionado) {
+function opcaoImagem(valorSelecionado) {
     const valorNormalizado = (valorSelecionado || '').toString().trim().toUpperCase();
     if (valorNormalizado === 'REGUA' || valorNormalizado === 'BORNE') {
         tipoImagemSelecionada = valorNormalizado;
