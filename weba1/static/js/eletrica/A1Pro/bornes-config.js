@@ -402,7 +402,13 @@ function carregaCamposViasCores(formacao){
 
     // limpa valores e desbloqueia linhas antes de aplicar a nova formação
     limparVeias();
-    
+
+    // Limpa as réguas de origem e destino antes de carregar a nova formação
+    const reguaFaseOrigInput = document.getElementById('regua_fase_orig');
+    const reguaFaseDestInput = document.getElementById('regua_fase_dest');
+    if (reguaFaseOrigInput) reguaFaseOrigInput.value = '';
+    if (reguaFaseDestInput) reguaFaseDestInput.value = '';
+
     // Limpa o campo de material sempre que trocar de formação
     const inputFormacaoCabo = document.getElementById('formacao-cabo1');
     if (inputFormacaoCabo) {
