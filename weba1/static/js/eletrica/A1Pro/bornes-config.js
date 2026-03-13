@@ -1,4 +1,23 @@
 
+/**
+ * bornes-config.js
+ * ================
+ * Módulo responsável pela interface de configuração de bornes e réguas no ambiente A1Pro.
+ *
+ * Responsabilidades:
+ * - Carrega funções disponíveis por OS e popula dropdowns de formação.
+ * - Busca e exibe bornes cadastrados para uma função/formação selecionada.
+ * - Permite inserção e edição de réguas (origem/destino) e bornes com suas veias/cores.
+ * - Envia dados de cadastro ao back-end via AJAX (BornesConfigOs/).
+ * - Gerencia upload de arquivo DWG e persistência de coordenadas (X/Y) via BornesConfigUpdateImg/.
+ *
+ * Dependências:
+ * - jQuery (AJAX e manipulação DOM)
+ * - defines-msgs.js (constantes de mensagens dados ao return)
+ * - defines-modals.js (funções para os modais)
+ * - GerarTipicosDoc.js (geração de documentação)
+ */
+
 let sistemaLigacao, tipoFuncao, tipoCabo;
 let reguaTerra, reguaNeutro, quantLinhasFase;
 let mapaFormacoes = {};
@@ -6,6 +25,16 @@ let arquivosBornesImportados = []; // Array para rastrear arquivos importados
 let formFileDin = new FormData();
 let tipoImagemSelecionada = 'BORNE';
 
+
+/**
+ * Habilita ou desabilita o dropdown de formação conforme a função selecionada.
+ *
+ * Quando não há função válida selecionada, limpa a formação atual e o campo
+ * de material para evitar reaproveitar dados de contexto anterior.
+ *
+ * @param {string|number|null|undefined} idFg - Id da função geral selecionada.
+ * @returns {void}
+ */
 function atualizarDisponibilidadeFormacao(idFg) {
     const selectFormacao = document.getElementById('funcao-tipo-formacao');
     if (!selectFormacao) return;
@@ -24,10 +53,15 @@ function atualizarDisponibilidadeFormacao(idFg) {
 
 
 
-/*
-* Pega opção que foi selecionada e envia para seguir o processo base {BORNE OU RÉGUA}
-*  toUpperCase() Preciso nesse caso pois ele faz uma verificação base com o UPPERCASE
-**/
+/**
+ * Define o tipo de imagem selecionado no fluxo de upload.
+ *
+ * Normaliza o valor para upper-case e aceita apenas `BORNE` ou `REGUA`.
+ * Em caso de valor inválido, aplica `BORNE` como padrão.
+ *
+ * @param {string|null|undefined} valorSelecionado - Opção escolhida no dropdown.
+ * @returns {void}
+ */
 function opcao_imagem(valorSelecionado) {
     const valorNormalizado = (valorSelecionado || '').toString().trim().toUpperCase();
     if (valorNormalizado === 'REGUA' || valorNormalizado === 'BORNE') {
@@ -40,11 +74,14 @@ function opcao_imagem(valorSelecionado) {
 }
 
 
-/*
- * Requisição back-end. Carrega a tabela de configuração de bornes dado um id de função.
+/**
+ * Busca no backend os dados da função selecionada e prepara a tela de configuração.
  *
- * @param {idFg} Inteiro da chave primaria da função geral. (int)
- * @returns {div} Quantidade de linhas referente ao sistema da função.
+ * Atualiza informações de sistema/tipo/finalidade, recria linhas de bornes,
+ * zera campos dependentes e carrega o mapa de formações para uso posterior.
+ *
+ * @param {string|number|null|undefined} idFg - Id da função geral.
+ * @returns {void}
  */
 function ajaxIdFuncaoGeral(idFg){
     debugger;
@@ -111,16 +148,38 @@ function ajaxIdFuncaoGeral(idFg){
     });
 }
 
+
+/**
+ * Retorna o id da função geral atualmente selecionada.
+ *
+ * Sempre vai pegar o valor recebido por parâmetro; se não vier, lê o valor do
+ * dropdown `funcao-nome-os-borne`.
+ *
+ * @param {string|number|null} idFg - Id da função informado.
+ * @returns {string|number|null} - Id da função selecionada ou `null` quando não tem.
+ */
 function obterIdFuncaoSelecionada(idFg) {
     const selectFuncao = document.getElementById('funcao-nome-os-borne');
     return idFg || (selectFuncao ? selectFuncao.value : null);
 }
 
+
+/**
+ * Retorna a formação selecionada no dropdown de formação.
+ *
+ * @returns {string} - Formação selecionada ou string vazia.
+ */
 function obterFormacaoSelecionada() {
     const selectFormacao = document.getElementById('funcao-tipo-formacao');
     return selectFormacao ? selectFormacao.value : "";
 }
 
+/**
+ * Obtém o primeiro código de material para a formação informada.
+ *
+ * @param {string} formacao - Chave da formação (ex: `unipolar`, `bipolar`).
+ * @returns {string|null} - Código do material ou `null` quando não existir.
+ */
 function obterCodigoMaterialPorFormacao(formacao) {
     const dadosFormacao = mapaFormacoes[formacao];
     if (!dadosFormacao || Object.keys(dadosFormacao).length === 0) {
@@ -131,6 +190,13 @@ function obterCodigoMaterialPorFormacao(formacao) {
     return codigos[0] || null;
 }
 
+/**
+ * Monta a lista de bornes ativos da régua de fase para envio ao backend.
+ *
+ * Ignora linhas bloqueadas (`readOnly`) e mantém apenas as linhas editáveis.
+ *
+ * @returns {Array<Object>} - Lista de objetos de borne/veia da fase.
+ */
 function montarBornesFaseAtivos() {
     const bornesFase = [];
 
@@ -157,6 +223,11 @@ function montarBornesFaseAtivos() {
     return bornesFase;
 }
 
+/**
+ * Monta o payload da régua de fase com origem, destino e bornes ativos no momento atual.
+ *
+ * @returns {{regua_orig: string, regua_dest: string, bornes: Array<Object>}}
+ */
 function montarReguaFase() {
     const reguaFaseOrigInput = document.getElementById('regua_fase_orig');
     const reguaFaseDestInput = document.getElementById('regua_fase_dest');
@@ -168,6 +239,12 @@ function montarReguaFase() {
     };
 }
 
+/**
+ * Monta a estrutura de uma régua simples (terra/neutro) para envio.
+ *
+ * @param {string} prefixo - fixa dos ids no DOM (`terra` ou `neutro`).
+ * @returns {{regua_orig: string, regua_dest: string, bornes: Array<Object>}}
+ */
 function montarReguaSimples(prefixo) {
     const reguaOrigEl = document.getElementById(`regua_${prefixo}_orig`);
     const reguaDestEl = document.getElementById(`regua_${prefixo}_dest`);
@@ -190,11 +267,28 @@ function montarReguaSimples(prefixo) {
     };
 }
 
+/**
+ * Verifica se uma régua opcional está ativa para cadastro.
+ *
+ * @param {boolean} flagRegua - Flag de existência da régua no sistema.
+ * @param {string} prefixo - Prefixo dos campos da régua no DOM.
+ * @returns {boolean} - `true` quando a régua existe e está editável.
+ */
 function verificarReguaAtiva(flagRegua, prefixo) {
     const reguaOrigEl = document.getElementById(`regua_${prefixo}_orig`);
     return flagRegua && reguaOrigEl && !reguaOrigEl.readOnly;
 }
 
+/**
+ * Monta o objeto completo de cadastro de bornes/réguas para a OS.
+ *
+ * Inclui sempre fase e adiciona terra/neutro somente quando ativos.
+ *
+ * @param {string|number|null} idFg - Id da função geral.
+ * @param {string} formacao - Formação selecionada.
+ * @param {string|null} codigoMaterial - Código do material associado.
+ * @returns {Object} - Payload pronto para serialização e envio.
+ */
 function montarOSBornes(idFg, formacao, codigoMaterial) {
     const tabelaBornes = {
         id_fg: idFg,
@@ -217,6 +311,13 @@ function montarOSBornes(idFg, formacao, codigoMaterial) {
     return tabelaBornes;
 }
 
+/**
+ * Envia o payload de bornes para persistência no endpoint `BornesConfigOs/`.
+ *
+ * @param {string|number|null} idFg - Id da função geral.
+ * @param {Object} tabelaBornes - Estrutura de dados com réguas e bornes.
+ * @returns {void}
+ */
 function enviarParaosBornes(idFg, tabelaBornes) {
     
     $.ajax({
@@ -237,6 +338,15 @@ function enviarParaosBornes(idFg, tabelaBornes) {
     });
 }
 
+/**
+ * Executa o fluxo de validação e envio do cadastro de bornes.
+ *
+ * Coleta função/formação, monta payload, valida material/campos e envia ao backend.
+ *
+ * @param {Object} tabelaBornes - Payload opcional (recalculado internamente).
+ * @param {string|number|null} idFg - Id da função geral.
+ * @returns {void}
+ */
 function ajaxRegistrarReguaBornes(tabelaBornes, idFg){
 
     debugger;
@@ -262,6 +372,14 @@ function ajaxRegistrarReguaBornes(tabelaBornes, idFg){
     enviarParaosBornes(idFg, tabelaBornes);
 }
 // Da um load nas configs gravadas (Todas vindas do Back-End)
+/**
+ * Preenche os campos visuais de sistema, tipo de função e finalidade.
+ *
+ * @param {string} sisLig - Sistema de ligação.
+ * @param {string} tipFunc - Tipo da função.
+ * @param {string} tipCab - Finalidade/formação de cabo.
+ * @returns {void}
+ */
 function carregaCamposBornesConfig(sisLig, tipFunc, tipCab){
 
     document.getElementById('sistema-ligacao').value = sisLig;
@@ -270,11 +388,15 @@ function carregaCamposBornesConfig(sisLig, tipFunc, tipCab){
 
 }
 
-/*
+/**
+ * Renderiza dinamicamente as linhas da tabela de bornes conforme o cenário da função.
  *
+ * Cria linhas de fase e, quando aplicável, adiciona blocos extras para terra e neutro.
  *
- * @param
- * @returns
+ * @param {number} quantLinFase - Quantidade de linhas da fase.
+ * @param {boolean} regT - Indica se existe régua de terra.
+ * @param {boolean} regN - Indica se existe régua de neutro.
+ * @returns {void}
  */
 function carregaCamposLinhasBornesConfig(quantLinFase, regT, regN) {
 
@@ -331,6 +453,13 @@ function carregaCamposLinhasBornesConfig(quantLinFase, regT, regN) {
     }
 }
 
+/**
+ * Limpa valores e desbloqueia campos de bornes/réguas na tela.
+ *
+ * Zera fase, terra e neutro (quando existirem) e remove `readOnly` dos campos editáveis.
+ *
+ * @returns {void}
+ */
 function limparVeias(){
 
     if (typeof quantLinhasFase === 'undefined') return;
@@ -398,6 +527,15 @@ function limparVeias(){
     if (regFaseDest) regFaseDest.readOnly = false;
 }
 
+/**
+ * Recarrega os campos de veias/cores ao trocar a formação.
+ *
+ * Primeiro limpa os campos que dependem de outras vias, depois tenta carregar dados salvos;
+ * se não houver, aplica as cores padrão da formação.
+ *
+ * @param {string} formacao - Formação selecionada no dropdown.
+ * @returns {void}
+ */
 function carregaCamposViasCores(formacao){
 
     // limpa valores e desbloqueia linhas antes de aplicar a nova formação
@@ -459,6 +597,14 @@ function carregaCamposViasCores(formacao){
     }
 }
 
+/**
+ * Aplica as cores padrão da formação nos campos de veia.
+ *
+ * Considera regras para unipolar/multipolar e bloqueia linhas não utilizadas.
+ *
+ * @param {string} formacao - Formação alvo para carregamento das cores.
+ * @returns {void}
+ */
 function carregarCoresFormacao(formacao) {
     // Carrega as cores padrão da formação selecionada
     const dadosFormacao = mapaFormacoes[formacao];
@@ -563,6 +709,13 @@ function carregarCoresFormacao(formacao) {
     }
 }
 
+/**
+ * Preenche as veias das réguas de terra e neutro com as cores informadas.
+ *
+ * @param {string} corTerra - Cor a aplicar na régua de terra.
+ * @param {string} corNeutro - Cor a aplicar na régua de neutro.
+ * @returns {void}
+ */
 function preencherVeiasReguas(corTerra, corNeutro){
     // TERRA
     if (reguaTerra && corTerra) {
@@ -581,6 +734,13 @@ function preencherVeiasReguas(corTerra, corNeutro){
     }
 }
 
+/**
+ * Bloqueia e limpa linhas lógicas que não receberam cor no carregamento.
+ *
+ * @param {number} linhasUsadas - Quantidade de linhas efetivamente preenchidas.
+ * @param {number} totalLinhasLogicas - Total de linhas possíveis no cenário atual.
+ * @returns {void}
+ */
 function bloquearLinhasNaoUsadas(linhasUsadas, totalLinhasLogicas){
 
     // índice lógico:
@@ -654,11 +814,13 @@ function bloquearLinhasNaoUsadas(linhasUsadas, totalLinhasLogicas){
     }
 }
 
-/*
- * Carrega os bornes salvos no banco de dados para a função selecionada.
- * 
- * @param {bornesSalvos} Objeto com os bornes cadastrados organizados por formação
- * @returns void
+/**
+ * Carrega na interface os bornes/réguas já salvos no banco para a formação encontrada.
+ *
+ * Também ajusta o dropdown de formação, o código de material e as cores das veias.
+ *
+ * @param {Object} bornesSalvos - Objeto de bornes cadastrados organizados por formação.
+ * @returns {void}
  */
 function carregarBornesSalvos(bornesSalvos) {
     // Procurar qual formação tem dados
@@ -1200,6 +1362,13 @@ function registrarDimensao(tipo, valor) {
     }
 }
 
+/**
+ * Envia o DWG e metadados do acessório (OS, área, coordenadas e tipo) para o backend.
+ *
+ * Valida campos obrigatórios, monta o `FormData` e exibe feedback visual da operação.
+ *
+ * @returns {void}
+ */
 function UpdateAndSendDwgAcess(){
     debugger;
 

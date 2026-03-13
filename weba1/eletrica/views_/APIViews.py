@@ -118,7 +118,9 @@ class BornesConfigUpdateCadBlock(View):
         """
         try:
             # 1) Extrai dados do FormData enviado pelo frontend
-            file_dwg, os_num, area, x_coord, y_coord, tipo_item = request.FILES.get('FileAcessorio'), json.loads(request.POST.get('OS', '""')), json.loads(request.POST.get('Area', '""')), json.loads(request.POST.get('X', '""')), json.loads(request.POST.get('Y', '""')), (request.POST.get('tipo_item') or 'BORNE').strip().upper()
+            file_dwg = request.FILES.get('FileAcessorio')
+            os_num, area = json.loads(request.POST.get('OS', '""')), json.loads(request.POST.get('Area', '""'))
+            x_coord, y_coord, tipo_item = json.loads(request.POST.get('X', '""')), json.loads(request.POST.get('Y', '""')), (request.POST.get('tipo_item') or 'BORNE').strip().upper()
             data, status = view_update_img_bornes_in_db(file_dwg=file_dwg, os_num=os_num, area=area, x_coord=x_coord, y_coord=y_coord, tipo_item=tipo_item)
             return JsonResponse(data, status=status)
             
