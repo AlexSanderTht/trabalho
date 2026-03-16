@@ -35,7 +35,7 @@ Benefícios da futura migração:
 - Facilidade em adicionar decorators/mixins robustos de permissão para APIs.
 """
 from django.views import View
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponse
 import json
 import requests
 import os

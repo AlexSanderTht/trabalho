@@ -2,6 +2,10 @@
 (function() {
     'use strict';
     
+    // Variável para armazenar a task selecionada e deixa ela marcadda até que suma pela exesso de dados 
+    let selectedTaskId = null;
+    let selectedTaskData = null;
+    
     // Função principal para carregar tasks
     function loadMinhasTasks() {
         console.log('[MinhasTasks] Iniciando carregamento...');
@@ -42,10 +46,19 @@
                     const row = tableBody.insertRow();
                     row.style.cursor = 'pointer';
                     
+                    // Verifica se esta é a task selecionada e aplica destaque
+                    if (selectedTaskId && task.task_id === selectedTaskId) {
+                        row.style.backgroundColor = '#00000057';
+                    }
+                    
                     // Adiciona evento onclick na linha
                     row.addEventListener('click', function(e) {
                         // Verifica se o clique não foi no botão de download
                         if (!e.target.closest('.btn-success')) {
+                            // Salva a task selecionada
+                            selectedTaskId = task.task_id;
+                            selectedTaskData = task;
+                            
                             // Remove destaque de todas as linhas
                             const allRows = tableBody.querySelectorAll('tr');
                             allRows.forEach(r => {
@@ -97,6 +110,27 @@
                 data.tasks.forEach(task => {
                     populateTable(tbody, task);
                 });
+                
+                // Se havia uma task selecionada, restaura os detalhes
+                if (selectedTaskId && selectedTaskData) {
+                    // Verifica se a task ainda existe nos dados atuais
+                    const stillExists = data.tasks.some(task => task.task_id === selectedTaskId);
+                    if (stillExists) {
+                        // Encontra a task atualizada nos novos dados
+                        const updatedTask = data.tasks.find(task => task.task_id === selectedTaskId);
+                        if (updatedTask) {
+                            // Atualiza os dados armazenados
+                            selectedTaskData = updatedTask;
+                            // Mostra os detalhes atualizados
+                            showTaskDetails(updatedTask);
+                        }
+                    } else {
+                        // Task não existe mais, limpa a seleção
+                        selectedTaskId = null;
+                        selectedTaskData = null;
+                        tbody1.innerHTML = '<tr><td colspan="4" class="text-center">Clique em uma linha para ver detalhes</td></tr>';
+                    }
+                }
                 
                 console.log('[MinhasTasks] Tabelas atualizadas com', data.tasks.length, 'tasks');
             })
@@ -256,12 +290,12 @@
         document.addEventListener('DOMContentLoaded', function() {
             loadMinhasTasks();
             // Atualiza a cada 25 segundos
-            setInterval(loadMinhasTasks, 25000);
+            setInterval(loadMinhasTasks, 2500);
         });
     } else {
         loadMinhasTasks();
         // Atualiza a cada 25 segundos
-        setInterval(loadMinhasTasks, 25000);
+        setInterval(loadMinhasTasks, 2500);
     }
     
     // Expõe função global para reload

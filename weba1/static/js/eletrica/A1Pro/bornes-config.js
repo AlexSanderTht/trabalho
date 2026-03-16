@@ -539,6 +539,7 @@ function limparVeias(){
  */
 function carregaCamposViasCores(formacao){
 
+    debugger;
     // limpa valores e desbloqueia linhas antes de aplicar a nova formação
     limparVeias();
 

@@ -55,25 +55,26 @@ def log_view_template_compile_time(registry: List[Dict[str, Any]] = None,
     return decorator
 
 
-def log_viewer_render():
+def log_console_render(debug: bool = True):
     """
     Retorna o log de renderização de views e templates com o tempo total.
     """
-    global list_log_render
-    total_time = 0.0
+    if debug:
+        global list_log_render
+        total_time = 0.0
 
-    print("--- Relatório de Registro de Views ---")
-    for view_html in list_log_render:
-        v_name = view_html.get(VIEW)
-        t_name = view_html.get(HTML)
-        c_time = view_html.get("time", 0.0)
+        print("--- Relatório de Registro de Views ---")
+        for view_html in list_log_render:
+            v_name = view_html.get(VIEW)
+            t_name = view_html.get(HTML)
+            c_time = view_html.get("time", 0.0)
 
-        total_time += c_time
+            total_time += c_time
 
-        # Formata o tempo para 6 casas decimais para conseguirmos visualizar as frações de segundo
-        print(f"View: {v_name:<25} | Template: {str(t_name):<40} | Tempo: {c_time:.6f}s")
+            # Formata o tempo para 6 casas decimais para conseguirmos visualizar as frações de segundo
+            print(f"View: {v_name:<25} | Template: {str(t_name):<40} | Tempo: {c_time:.6f}s")
 
-    print("-" * 60)
-    print(f"Total de Views Registradas: {len(list_log_render)}")
-    print(f"Tempo Total de Registro:    {total_time:.6f}s")
-    print("-" * 60)
+        print("-" * 60)
+        print(f"Total de Views Registradas: {len(list_log_render)}")
+        print(f"Tempo Total de Registro:    {total_time:.6f}s")
+        print("-" * 60)
