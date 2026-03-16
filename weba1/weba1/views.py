@@ -168,13 +168,13 @@ class Home(View):
     def get(self, request):
         if request.session.get('user_info'):
             del request.session['user_info']
-        return render(request, 'geral/EIA1_Login.html')
+        return render(request, 'geral/EIA1-login.html')
 
 
 class AppPage(View):
     @verify_user()
     def get(self, request):
-        return render(request, 'geral/EIA1_Cards.html')
+        return render(request, 'geral/EIA1-cards.html')
 
 class MyTest(View):
 
