@@ -89,7 +89,7 @@ def login(func):
                             register_log_task.delay(tool='Login', error=False, **user_info)
                         except:
                             ...
-                        return render(request, 'geral/EIA1_Login.html', context={'messages': ['Senha incorreta!']})
+                        return render(request, 'geral/EIA1-login.html', context={'messages': ['Senha incorreta!']})
                 else:
                     conn.unbind()
                     user_info = get_tool_access(username=username, display_name=display_name,
@@ -102,9 +102,9 @@ def login(func):
                         except:
                             return func(*args, **kwargs)
                         return func(*args, **kwargs)
-                    return render(request, 'geral/EIA1_Login.html', context={'messages': ['Este usuário não está cadastrado no a1hub!']})
-            return render(request, 'geral/EIA1_Login.html', context={'messages': ['Login incorreto!']})
-        return render(request, 'geral/EIA1_Login.html', context={'messages': ['É obrigatório inserir login e senha!']})
+                    return render(request, 'geral/EIA1-login.html', context={'messages': ['Este usuário não está cadastrado no a1hub!']})
+            return render(request, 'geral/EIA1-login.html', context={'messages': ['Login incorreto!']})
+        return render(request, 'geral/EIA1-login.html', context={'messages': ['É obrigatório inserir login e senha!']})
     return wrapper
 
 

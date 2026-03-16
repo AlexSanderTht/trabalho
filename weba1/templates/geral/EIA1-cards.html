@@ -344,9 +344,36 @@
     /* mini barra de progresso âmbar */
     .mini-bar-wrap { background: rgba(243,183,104,.15); border-radius: 6px; height: 6px; overflow:hidden; }
     .mini-bar-fill { height:100%; border-radius:6px; background: linear-gradient(90deg, var(--accent-active), var(--accent-hover)); }
+
+    /* ── OVERLAY DE ENTRADA ────────────────────────────── */
+    #page-enter-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #0d0d0d;
+      opacity: 1;
+      pointer-events: none;
+      transition: opacity .55s cubic-bezier(.4,0,.2,1);
+    }
+    #page-enter-overlay.done { opacity: 0; }
+
+    /* animação de entrada do conteúdo principal */
+    .login-layout {
+      opacity: 0;
+      transform: translateY(18px) scale(0.985);
+      transition: opacity .60s cubic-bezier(.2,.9,.2,1) .18s,
+                  transform .60s cubic-bezier(.2,.9,.2,1) .18s;
+    }
+    .login-layout.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
   </style>
 </head>
 <body>
+  <!-- overlay de transição de entrada — deve estar no topo do body -->
+  <div id="page-enter-overlay" aria-hidden="true"></div>
+
   <main class="login-layout" aria-labelledby="titulo-login">
     <div style="display:flex; flex-direction:column; align-items:center;">
     <section class="panel-login" role="form" style="width:780px; min-height:520px; padding:28px 32px; position:relative;">
@@ -362,8 +389,7 @@
               <img src="{% static 'img/A1Pro_icon.png' %}" alt="A1Pro" class="banner-img" loading="lazy" />
             </div>
             <div class="card-body-inner">
-              <p class="card-subtitle">Elétrica</p>
-              <h3 class="card-title">A1Pro</h3>
+              <p class="card-subtitle">Elétrica | A1Pro</p>
               <p class="card-desc">Geração de documentação elétrica: lista de cargas, cabos, diagramas de interligação, detalhes típicos, plano de corte e muito mais.</p>
               <div class="card-tags">
                 <span class="card-tag">AutoCAD</span>
@@ -372,11 +398,11 @@
               </div>
               <hr class="card-divider">
               <div class="card-actions">
-                <a href="/app/eletrica/a1pro/" class="btn-card-primary">
-                  <i class="fa-solid fa-bolt fa-sm"></i> Abrir A1Pro
-                </a>
                 <a href="/app/eletrica/a1pro/configDevs/" class="btn-card-secondary">
                   <i class="fa-solid fa-gear fa-sm"></i> Config. Globais
+                </a>
+                <a href="/app/eletrica/a1pro/" class="btn-card-primary">
+                  <i class="fa-solid fa-bolt fa-sm"></i> Entrar
                 </a>
               </div>
             </div>
@@ -639,6 +665,24 @@
         buildDots();
         render();
     })();
+
+    /* ── transição de entrada ── */
+    (function(){
+      const overlay = document.getElementById('page-enter-overlay');
+      const layout  = document.querySelector('.login-layout');
+      if(!overlay || !layout) return;
+
+      // Espera o browser pintar o frame com o overlay visível, então dissolve
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          overlay.classList.add('done');
+          layout.classList.add('visible');
+          // remove do DOM após terminar para não bloquear interações
+          overlay.addEventListener('transitionend', () => overlay.remove(), { once: true });
+        });
+      });
+    })();
   </script>
+
 </body>
 </html>
