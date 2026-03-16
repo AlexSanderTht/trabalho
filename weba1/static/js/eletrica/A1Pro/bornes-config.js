@@ -24,6 +24,7 @@ let mapaFormacoes = {};
 let arquivosBornesImportados = []; // Array para rastrear arquivos importados
 let formFileDin = new FormData();
 let tipoImagemSelecionada = 'BORNE';
+const MSG_SEM_MATERIAL = 'Não cadastrado.';
 
 
 /**
@@ -554,6 +555,9 @@ function carregaCamposViasCores(formacao){
     }
 
     if (!formacao) {
+        if (inputFormacaoCabo) {
+            inputFormacaoCabo.value = MSG_SEM_MATERIAL;
+        }
         return;
     }
 
@@ -608,8 +612,12 @@ function carregaCamposViasCores(formacao){
 function carregarCoresFormacao(formacao) {
     // Carrega as cores padrão da formação selecionada
     const dadosFormacao = mapaFormacoes[formacao];
+    const inputFormacaoCabo = document.getElementById('formacao-cabo1');
 
     if (!dadosFormacao || Object.keys(dadosFormacao).length === 0) {
+        if (inputFormacaoCabo) {
+            inputFormacaoCabo.value = MSG_SEM_MATERIAL;
+        }
         return;
     }
 
@@ -618,6 +626,9 @@ function carregarCoresFormacao(formacao) {
     const cores   = (dadosFormacao[codCabo] || []).slice(); // cópia
 
     if (!cores.length) {
+        if (inputFormacaoCabo) {
+            inputFormacaoCabo.value = MSG_SEM_MATERIAL;
+        }
         return;
     }
 
@@ -654,7 +665,6 @@ function carregarCoresFormacao(formacao) {
         //  decidir bloquear manualmente depois, mas pelo seu cenário isso não ocorre)
 
         // Preenche o campo de material apenas se ainda estiver vazio
-        const inputFormacaoCabo = document.getElementById('formacao-cabo1');
         if (inputFormacaoCabo && codCabo && !inputFormacaoCabo.value) {
             inputFormacaoCabo.value = codCabo;
         }
@@ -703,7 +713,6 @@ function carregarCoresFormacao(formacao) {
     bloquearLinhasNaoUsadas(linhasUsadas, totalLinhasLogicas);
 
     // Preenche o campo de material apenas se ainda estiver vazio
-    const inputFormacaoCabo = document.getElementById('formacao-cabo1');
     if (inputFormacaoCabo && codCabo && !inputFormacaoCabo.value) {
         inputFormacaoCabo.value = codCabo;
     }
@@ -993,6 +1002,10 @@ function verificaMaterialCadastrado(idFg, tabelaBornes){
     const dadosFormacao = mapaFormacoes[formacao];
     
     if (!dadosFormacao || Object.keys(dadosFormacao).length === 0) {
+        const inputFormacaoCabo = document.getElementById('formacao-cabo1');
+        if (inputFormacaoCabo) {
+            inputFormacaoCabo.value = MSG_SEM_MATERIAL;
+        }
         console.warn(`Nenhum material cadastrado para a formação: ${formacao}`);
         return false;
     }
