@@ -1,34 +1,13 @@
-<div class="kv" style="width:100%; display:flex; flex-direction:row; align-items:flex-start; justify-content:space-between; gap:16px; padding:12px;">
-   <div class="historico-left" style="flex:1; padding:8px; align-self:flex-start; margin-top:-20px;">
+<div class="kv" style="width:100%; height:100%; display:flex; flex-direction:row; align-items:stretch; justify-content:flex-start; gap:20px; padding:0;">
+   <div class="os-glass historico-left" style="flex:1; padding:0; align-self:stretch; margin:0; display:flex; flex-direction:column; min-height:100%;">
       <!-- Conteúdo à esquerda: botões de seleção lado a lado -->
-      <div class="minhas-tasks-container" style="max-height:230px; overflow-y:auto;">
+      <div class="minhas-tasks-container" style="flex:1; min-height:0; height:100%; overflow-y:auto; margin:0;">
          <table id="minhas-tasks-table" class="display nowrap table table-sm" style="width:100%">
             <thead>
                <tr>
                    <th style="text-align: center; vertical-align: middle;">
                 
-               <button 
-                  type="button"
-                  class="btn btn-secondary btn-sm rounded-circle"
-                  data-bs-toggle="tooltip"
-                  title="Heavy: tarefas que envolvem processamento de arquivos AutoCAD e Excel, executadas de forma serializada (uma por vez). 
-Light: tarefas padrão do sistema, com baixo consumo de recursos, podendo ser executadas em paralelo."
-                  style="
-                     position: absolute;
-                     top: 2px;
-                     left: 2px;
-                     z-index: 10;
-                     width: 18px;
-                     height: 18px;
-                     padding: 0;
-                     display: flex;
-                     align-items: center;
-                     justify-content: center;
-                     font-size: 10px;
-                  "
-               >
-                  <i class="fa-solid fa-circle-question" style="font-size:10px; line-height:1;"></i>
-               </button>
+
 
                <span style="margin-left:10px; display:inline-block;">Status</span>
 
@@ -44,10 +23,9 @@ Light: tarefas padrão do sistema, com baixo consumo de recursos, podendo ser ex
          </table>
       </div>
    </div>
-   <div class="divider" style="width:1px; background:#00000000; height:80%;"></div>
-   <div class="historico-right" style="flex:1; padding:8px;">
+   <div class="os-glass historico-right" style="flex:1; padding:8px; display:flex; flex-direction:column; min-height:100%;">
       <!-- Tabela responsiva de exemplo (DataTables) -->
-      <div class="historico-right-table" style="overflow-y:auto; max-height:240px;">
+      <div class="historico-right-top" style="flex:1; min-height:0; overflow-y:auto;">
          <table id="outras-tasks-table" class="display nowrap table table-sm" style="width:100%;">
             <thead>
                <tr>
@@ -58,6 +36,10 @@ Light: tarefas padrão do sistema, com baixo consumo de recursos, podendo ser ex
                <!-- linhas poderão ser inseridas dinamicamente via JS -->
             </tbody>
          </table>
+      </div>
+      <div class="historico-right-bottom" style="margin-top:8px; padding-top:10px; border-top:1px solid rgba(255,255,255,.45); font-size:13px; line-height:1.45; color:#0f172a; text-align:center;">
+         <div><strong>Heavy:</strong> tarefas que envolvem processamento de arquivos AutoCAD e Excel, executadas de forma serializada (uma por vez).</div>
+         <div style="margin-top:2px;"><strong>Light:</strong> tarefas padrão do sistema, com baixo consumo de recursos, podendo ser executadas em paralelo.</div>
       </div>
    </div>
 </div>
