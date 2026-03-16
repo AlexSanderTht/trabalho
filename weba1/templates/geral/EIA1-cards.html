@@ -115,6 +115,9 @@
     .banner-4 { background: linear-gradient(145deg, #140c1e 0%, #2c1554 45%, #4a2590 100%); }
     .banner-5 { background: linear-gradient(145deg, #081518 0%, #0c3040 45%, #125570 100%); }
     .banner-6 { background: linear-gradient(145deg, #1a0810 0%, #3d0e22 45%, #720030 100%); }
+    .banner-7 { background: linear-gradient(145deg, #071510 0%, #0d3528 45%, #175c40 100%); }
+    .banner-8 { background: linear-gradient(145deg, #100e08 0%, #2e2808 45%, #5c4e08 100%); }
+    .banner-9 { background: linear-gradient(145deg, #0c0c1a 0%, #1a1a40 45%, #2a2a72 100%); }
 
     /* brilho âmbar no canto do banner */
     .card-banner::before {
@@ -385,17 +388,12 @@
             <div class="card-banner banner-1">
               <span class="dot-deco d1"></span>
               <span class="dot-deco d2"></span>
-              <span class="banner-badge"><i class="fa-solid fa-crown fa-xs"></i> Principal</span>
               <img src="{% static 'img/A1Pro_icon.png' %}" alt="A1Pro" class="banner-img" loading="lazy" />
             </div>
             <div class="card-body-inner">
               <p class="card-subtitle">Elétrica | A1Pro</p>
-              <p class="card-desc">Geração de documentação elétrica: lista de cargas, cabos, diagramas de interligação, detalhes típicos, plano de corte e muito mais.</p>
-              <div class="card-tags">
-                <span class="card-tag">AutoCAD</span>
-                <span class="card-tag">Revit</span>
-                <span class="card-tag">Documentação</span>
-              </div>
+              <p class="card-desc">Geração de documentação elétrica: lista de cargas, cálculo e lista cabos, diagrama de interligação, detalhes típicos, plano de corte, etc.</p>
+
               <hr class="card-divider">
               <div class="card-actions">
                 <a href="/app/eletrica/a1pro/configDevs/" class="btn-card-secondary">
@@ -418,16 +416,13 @@
               <img src="{% static 'img/LogoCalcCabos.png' %}" alt="Calc. Cabos" class="banner-img" loading="lazy" />
             </div>
             <div class="card-body-inner">
-              <p class="card-subtitle">Elétrica</p>
-              <h3 class="card-title">Calc. Cabos</h3>
-              <p class="card-desc">Cálculo de cabos de baixa tensão, média tensão e corrente contínua com verificação de queda de tensão e dimensionamento térmico.</p>
-              <div class="card-tags">
-                <span class="card-tag">BT</span>
-                <span class="card-tag">MT</span>
-                <span class="card-tag">CC</span>
-              </div>
+              <p class="card-subtitle">Elétrica | Calc. Cabos</p>
+              <p class="card-desc">Cálculo de cabos de baixa tensão, média tensão e corrente contínua. Geração do documento com o memorial completo.</p>
               <hr class="card-divider">
               <div class="card-actions">
+                <a href="/app/eletrica/a1pro/configDevs/" class="btn-card-secondary">
+                  <i class="fa-solid fa-gear fa-sm"></i> Config. Globais
+                </a>
                 <a href="/app/calc_cabos/IntermediaCalcCabos/" class="btn-card-primary">
                   <i class="fa-solid fa-calculator fa-sm"></i> Entrar
                 </a>
@@ -445,14 +440,8 @@
               <img src="{% static 'img/LogoListaMate.png' %}" alt="Lista de Materiais" class="banner-img" loading="lazy" />
             </div>
             <div class="card-body-inner">
-              <p class="card-subtitle">Materiais</p>
-              <h3 class="card-title">Lista de Materiais</h3>
-              <p class="card-desc">Extração automática de materiais a partir de arquivos AutoCAD e Revit, consolidando quantitativos por disciplina.</p>
-              <div class="card-tags">
-                <span class="card-tag">AutoCAD</span>
-                <span class="card-tag">Revit</span>
-                <span class="card-tag">QS</span>
-              </div>
+              <p class="card-subtitle">ELÉTRICA | Lista de Materiais</p>
+              <p class="card-desc">Extração automática de materiais a partir de arquivos AutoCAD e Revit.</p>
               <hr class="card-divider">
               <div class="card-actions">
                 <a href="/app/eletrica/a1pro/ListaMateriasDiv.html/" class="btn-card-primary">
@@ -473,106 +462,118 @@
               <i class="fa-solid fa-table-list banner-icon"></i>
             </div>
             <div class="card-body-inner">
-              <p class="card-subtitle">Consulta Rápida</p>
-              <h3 class="card-title">Tabelaço</h3>
-              <p class="card-desc">Tabelas de referência técnica para consultas rápidas: bitolas, conduítes, disjuntores, normas e padrões de projeto.</p>
-              <div class="card-tags">
-                <span class="card-tag">Normas</span>
-                <span class="card-tag">Tabelas</span>
-                <span class="card-tag">Referência</span>
-              </div>
+              <p class="card-subtitle">INSTRUMENTAÇÃO | Tabelaço</p>
+              <p class="card-desc">Permite controle mais preciso do que foi modelado. Sincronização de suportes junto ao instrumento.
+              Gera o report do avanço do projeto.</p>
               <hr class="card-divider">
               <div class="card-actions">
                 <button id="openTabelaBtn" class="btn-card-primary" type="button">
-                  <i class="fa-solid fa-table fa-sm"></i> Abrir Tabelaço
+                  <i class="fa-solid fa-table fa-sm"></i> Entrar
                 </button>
               </div>
             </div>
           </div>
 
           <!-- ═══════════════════════════════════════
-               CARD 5 — Dashboards & PMO
+               CARD 5 — A1Control
           ════════════════════════════════════════ -->
           <div class="eia-card">
             <div class="card-banner banner-5">
               <span class="dot-deco d1"></span>
               <span class="dot-deco d2"></span>
-              <span class="banner-badge"><i class="fa-solid fa-circle-dot fa-xs"></i> Novo</span>
               <i class="fa-solid fa-chart-pie banner-icon"></i>
             </div>
             <div class="card-body-inner">
-              <p class="card-subtitle">Analytics</p>
-              <h3 class="card-title">Dashboards &amp; PMO</h3>
-              <p class="card-desc">Indicadores de progresso físico, avanço de disciplinas e gestão de entregas integrados ao Power BI.</p>
-              <div class="stat-row" style="margin-top:4px;">
-                <div class="stat-pill">
-                  <span class="stat-num">4</span>
-                  <span class="stat-lbl">Dashboards</span>
-                </div>
-                <div class="stat-pill">
-                  <span class="stat-num">12</span>
-                  <span class="stat-lbl">KPIs</span>
-                </div>
-                <div class="stat-pill">
-                  <span class="stat-num">98%</span>
-                  <span class="stat-lbl">Uptime</span>
-                </div>
-              </div>
-              <div style="margin-top:6px;">
-                <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
-                  <span style="font-size:.65rem; color:var(--accent-dark); font-weight:600;">Progresso Geral</span>
-                  <span style="font-size:.65rem; color:var(--accent-dark); font-weight:700;">74%</span>
-                </div>
-                <div class="mini-bar-wrap">
-                  <div class="mini-bar-fill" style="width:74%;"></div>
-                </div>
-              </div>
+              <p class="card-subtitle">AUTOMAÇÃO | A1Control</p>
+              <p class="card-desc">Transformação de arquivo .XML para transferência da plataforma desejada.</p>
               <hr class="card-divider">
               <div class="card-actions">
                 <a href="/app/dashboards/" class="btn-card-primary">
-                  <i class="fa-solid fa-chart-line fa-sm"></i> Ver Dashboards
+                  <i class="fa-solid fa-chart-line fa-sm"></i> Entrar
                 </a>
               </div>
             </div>
           </div>
 
           <!-- ═══════════════════════════════════════
-               CARD 6 — Instrumentação
+               CARD 6 — A1MAT CONSULTAS
           ════════════════════════════════════════ -->
           <div class="eia-card">
             <div class="card-banner banner-6">
               <span class="dot-deco d1"></span>
               <span class="dot-deco d2"></span>
-              <span class="banner-badge"><i class="fa-solid fa-circle-dot fa-xs"></i> Beta</span>
               <i class="fa-solid fa-gauge-high banner-icon"></i>
             </div>
             <div class="card-body-inner">
-              <p class="card-subtitle">Instrumentação</p>
-              <h3 class="card-title">Inst. / Malhas</h3>
-              <p class="card-desc">Gestão de instrumentos, malhas de controle, folhas de dados e integração com o COMOS para projetos de instrumentação.</p>
-              <div class="stat-row" style="margin-top:4px;">
-                <div class="stat-pill">
-                  <span class="stat-num">COMOS</span>
-                  <span class="stat-lbl">Integrado</span>
-                </div>
-                <div class="stat-pill">
-                  <span class="stat-num">IEC</span>
-                  <span class="stat-lbl">62443</span>
-                </div>
-              </div>
-              <div style="margin-top:6px;">
-                <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
-                  <span style="font-size:.65rem; color:var(--accent-dark); font-weight:600;">Malhas Mapeadas</span>
-                  <span style="font-size:.65rem; color:var(--accent-dark); font-weight:700;">61%</span>
-                </div>
-                <div class="mini-bar-wrap">
-                  <div class="mini-bar-fill" style="width:61%;"></div>
-                </div>
-              </div>
+              <p class="card-subtitle">GERAL | A1MAT CONSULTAS</p>
+              <p class="card-desc">Consultas no banco de dados de materiais.</p>
               <hr class="card-divider">
               <div class="card-actions">
                 <a href="/app/instrumentation/" class="btn-card-primary">
-                  <i class="fa-solid fa-sliders fa-sm"></i> Instrumentação
+                  <i class="fa-solid fa-sliders fa-sm"></i> Entrar
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- ═══════════════════════════════════════
+               CARD 7 — RODACABOS
+          ════════════════════════════════════════ -->
+          <div class="eia-card">
+            <div class="card-banner banner-7">
+              <span class="dot-deco d1"></span>
+              <span class="dot-deco d2"></span>
+              <i class="fa-solid fa-drafting-compass banner-icon"></i>
+            </div>
+            <div class="card-body-inner">
+              <p class="card-subtitle">INSTRUMENTAÇÃO | RODACABOS</p>
+              <p class="card-desc">texto.</p>
+              <hr class="card-divider">
+              <div class="card-actions">
+                <a href="/app/engenharia/" class="btn-card-primary">
+                  <i class="fa-solid fa-folder-open fa-sm"></i> Entrar
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- ═══════════════════════════════════════
+               CARD 8 — INFOCABOS
+          ════════════════════════════════════════ -->
+          <div class="eia-card">
+            <div class="card-banner banner-8">
+              <span class="dot-deco d1"></span>
+              <span class="dot-deco d2"></span>
+              <i class="fa-solid fa-shield-halved banner-icon"></i>
+            </div>
+            <div class="card-body-inner">
+              <p class="card-subtitle">ELÉTRICA | INFOCABOS</p>
+              <p class="card-desc">texto.</p>
+              <hr class="card-divider">
+              <div class="card-actions">
+                <a href="/app/sgq/" class="btn-card-primary">
+                  <i class="fa-solid fa-circle-check fa-sm"></i> Entrar
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- ═══════════════════════════════════════
+               CARD 9 — PMO
+          ════════════════════════════════════════ -->
+          <div class="eia-card">
+            <div class="card-banner banner-9">
+              <span class="dot-deco d1"></span>
+              <span class="dot-deco d2"></span>
+              <i class="fa-solid fa-diagram-project banner-icon"></i>
+            </div>
+            <div class="card-body-inner">
+              <p class="card-subtitle">ELÉTRICA | PREÇO DE CABOS</p>
+              <p class="card-desc">texto.</p>
+              <hr class="card-divider">
+              <div class="card-actions">
+                <a href="/app/pmo/" class="btn-card-primary">
+                  <i class="fa-solid fa-chart-gantt fa-sm"></i> Entrar
                 </a>
               </div>
             </div>
