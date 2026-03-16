@@ -7382,3 +7382,26 @@ def func_compare_to_order(list_files, path_files):
         return path_files_format
     except Exception as e:
         print(e)
+
+
+def create_path_to_dwg(base_directory: str, project_code: str, equipment_tag: str, *folders: str) -> str:
+    """
+    Gera um caminho completo para arquivo .dwg de forma generica.
+
+    Args:
+        base_directory: Diretorio base.
+        project_code: Codigo do projeto.
+        equipment_tag: Nome base do arquivo (sem extensao).
+        *folders: Pastas opcionais entre project_code e arquivo final.
+
+    Returns:
+        Caminho normalizado para arquivo .dwg.
+
+    Exemplo:
+        create_path_to_dwg('C:/temp', 'PRJ-2026', 'Project-01', 'typesArchive')
+        -> C:/temp/PRJ-2026/typesArchive/Project-01.dwg
+    """
+    clean_folders = [folder.strip() for folder in folders if folder and folder.strip()]
+    filename = f"{equipment_tag}.dwg"
+    full_path = os.path.normpath(os.path.join(base_directory, project_code, *clean_folders, filename))
+    return full_path

@@ -1,14 +1,105 @@
+
+/**
+ * bornes-config.js
+ * ================
+ * Módulo responsável pela interface de configuração de bornes e réguas no ambiente A1Pro.
+ *
+ * Responsabilidades:
+ * - Carrega funções disponíveis por OS e popula dropdowns de formação.
+ * - Busca e exibe bornes cadastrados para uma função/formação selecionada.
+ * - Permite inserção e edição de réguas (origem/destino) e bornes com suas veias/cores.
+ * - Envia dados de cadastro ao back-end via AJAX (BornesConfigOs/).
+ * - Gerencia upload de arquivo DWG e persistência de coordenadas (X/Y) via BornesConfigUpdateImg/.
+ *
+ * Dependências:
+ * - jQuery (AJAX e manipulação DOM)
+ * - defines-msgs.js (constantes de mensagens dados ao return)
+ * - defines-modals.js (funções para os modais)
+ * - GerarTipicosDoc.js (geração de documentação)
+ */
+
 let sistemaLigacao, tipoFuncao, tipoCabo;
 let reguaTerra, reguaNeutro, quantLinhasFase;
 let mapaFormacoes = {};
+let arquivosBornesImportados = []; // Array para rastrear arquivos importados
+let formFileDin = new FormData();
+let tipoImagemSelecionada = 'BORNE';
+const MSG_SEM_MATERIAL = 'Não cadastrado.';
 
-/*
- * Requisição back-end. Carrega a tabela de configuração de bornes dado um id de função.
+
+/**
+ * Habilita ou desabilita o dropdown de formação conforme a função selecionada.
  *
- * @param {idFg} Inteiro da chave primaria da função geral. (int)
- * @returns {div} Quantidade de linhas referente ao sistema da função.
+ * Quando não há função válida selecionada, limpa a formação atual e o campo
+ * de material para evitar reaproveitar dados de contexto anterior.
+ *
+ * @param {string|number|null|undefined} idFg - Id da função geral selecionada.
+ * @returns {void}
+ */
+function atualizarDisponibilidadeFormacao(idFg) {
+    const selectFormacao = document.getElementById('funcao-tipo-formacao');
+    if (!selectFormacao) return;
+
+    const habilitar = !!idFg && String(idFg) !== '0';
+    selectFormacao.disabled = !habilitar;
+
+    if (!habilitar) {
+        selectFormacao.value = '';
+        const inputFormacaoCabo = document.getElementById('formacao-cabo1');
+        if (inputFormacaoCabo) {
+            inputFormacaoCabo.value = '';
+        }
+    }
+}
+
+
+
+/**
+ * Define o tipo de imagem selecionado no fluxo de upload.
+ *
+ * Normaliza o valor para upper-case e aceita apenas `BORNE` ou `REGUA`.
+ * Em caso de valor inválido, aplica `BORNE` como padrão.
+ *
+ * @param {string|null|undefined} valorSelecionado - Opção escolhida no dropdown.
+ * @returns {void}
+ */
+function opcaoImagem(valorSelecionado) {
+    const valorNormalizado = (valorSelecionado || '').toString().trim().toUpperCase();
+    if (valorNormalizado === 'REGUA' || valorNormalizado === 'BORNE') {
+        tipoImagemSelecionada = valorNormalizado;
+    } else {
+        tipoImagemSelecionada = 'BORNE';
+    }
+
+    console.log(`Tipo de imagem selecionado: ${tipoImagemSelecionada}`);
+}
+
+
+/**
+ * Busca no backend os dados da função selecionada e prepara a tela de configuração.
+ *
+ * Atualiza informações de sistema/tipo/finalidade, recria linhas de bornes,
+ * zera campos dependentes e carrega o mapa de formações para uso posterior.
+ *
+ * @param {string|number|null|undefined} idFg - Id da função geral.
+ * @returns {void}
  */
 function ajaxIdFuncaoGeral(idFg){
+    debugger;
+
+    const reguaFaseOrigInput = document.getElementById('regua_fase_orig');
+    const reguaFaseDestInput = document.getElementById('regua_fase_dest');
+    if (reguaFaseOrigInput) {
+        reguaFaseOrigInput.value = '';
+    }
+    if (reguaFaseDestInput) {
+        reguaFaseDestInput.value = '';
+    }
+
+    atualizarDisponibilidadeFormacao(idFg);
+    if (!idFg || String(idFg) === '0') {
+        return;
+    }
 
     $.ajax({
 
@@ -20,6 +111,13 @@ function ajaxIdFuncaoGeral(idFg){
         success: function (response){
 
             debugger;
+            
+            // Limpa o campo de material ao trocar de função
+            const inputFormacaoCabo = document.getElementById('formacao-cabo1');
+            if (inputFormacaoCabo) {
+                inputFormacaoCabo.value = '';
+            }
+            
             sistemaLigacao   = response["sistema_ligacao"];
             tipoFuncao       = response["tipo_funcao"];
             tipoCabo         = response["tipo_cabo"];
@@ -44,52 +142,72 @@ function ajaxIdFuncaoGeral(idFg){
                 selectFormacao.value = "";
             }
             limparVeias();
+
+            // Bornes salvos estão disponíveis em response["bornes_salvos"]
+            // Espera o usuário selecionar a formação manualmente em onchange
         }
     });
 }
 
 
-/*
- *  ...
+/**
+ * Retorna o id da função geral atualmente selecionada.
  *
- * @param
- * @returns
+ * Sempre vai pegar o valor recebido por parâmetro; se não vier, lê o valor do
+ * dropdown `funcao-nome-os-borne`.
+ *
+ * @param {string|number|null} idFg - Id da função informado.
+ * @returns {string|number|null} - Id da função selecionada ou `null` quando não tem.
  */
-function ajaxRegistrarReguaBornes(tabelaBornes, idFg){
-
-    // 1) id_fg atual (função selecionada)
+function obterIdFuncaoSelecionada(idFg) {
     const selectFuncao = document.getElementById('funcao-nome-os-borne');
-    idFg = idFg || (selectFuncao ? selectFuncao.value : null);
+    return idFg || (selectFuncao ? selectFuncao.value : null);
+}
 
-    // 2) Formação selecionada
+
+/**
+ * Retorna a formação selecionada no dropdown de formação.
+ *
+ * @returns {string} - Formação selecionada ou string vazia.
+ */
+function obterFormacaoSelecionada() {
     const selectFormacao = document.getElementById('funcao-tipo-formacao');
-    const formacao = selectFormacao ? selectFormacao.value : "";
+    return selectFormacao ? selectFormacao.value : "";
+}
 
-    if (!formacao) {
-        alert("Selecione uma formação antes de salvar.");
-        return;
-    }
-
-    // 3) Código do material de acordo com a formação
-    let codigoMaterial = null;
+/**
+ * Obtém o primeiro código de material para a formação informada.
+ *
+ * @param {string} formacao - Chave da formação (ex: `unipolar`, `bipolar`).
+ * @returns {string|null} - Código do material ou `null` quando não existir.
+ */
+function obterCodigoMaterialPorFormacao(formacao) {
     const dadosFormacao = mapaFormacoes[formacao];
-    if (dadosFormacao && Object.keys(dadosFormacao).length > 0) {
-        const codigos = Object.keys(dadosFormacao);
-        codigoMaterial = codigos[0];   // hoje só um por formação
+    if (!dadosFormacao || Object.keys(dadosFormacao).length === 0) {
+        return null;
     }
 
-    // 4) RÉGUA FASE (regua + bornes "ativos")
-    const reguaFaseOrigInput = document.getElementById('regua_fase_orig');
-    const reguaFaseDestInput = document.getElementById('regua_fase_dest');
+    const codigos = Object.keys(dadosFormacao);
+    return codigos[0] || null;
+}
 
+/**
+ * Monta a lista de bornes ativos da régua de fase para envio ao backend.
+ *
+ * Ignora linhas bloqueadas (`readOnly`) e mantém apenas as linhas editáveis.
+ *
+ * @returns {Array<Object>} - Lista de objetos de borne/veia da fase.
+ */
+function montarBornesFaseAtivos() {
     const bornesFase = [];
+
     for (let i = 0; i < quantLinhasFase; i++) {
         const borneOrigEl = document.getElementById(`borne_orig_${i}`);
         const veiaOrigEl  = document.getElementById(`veia_orig_${i}`);
         const borneDestEl = document.getElementById(`borne_dest_${i}`);
         const veiaDestEl  = document.getElementById(`veia_dest_${i}`);
 
-        // se a linha foi "desativada" (readOnly), não manda pro backend
+        // Se a linha foi desativada (readOnly), não envia para o backend.
         if (borneOrigEl && borneOrigEl.readOnly && borneDestEl && borneDestEl.readOnly) {
             continue;
         }
@@ -103,113 +221,165 @@ function ajaxRegistrarReguaBornes(tabelaBornes, idFg){
         });
     }
 
-    const regua_fase = {
+    return bornesFase;
+}
+
+/**
+ * Monta o payload da régua de fase com origem, destino e bornes ativos no momento atual.
+ *
+ * @returns {{regua_orig: string, regua_dest: string, bornes: Array<Object>}}
+ */
+function montarReguaFase() {
+    const reguaFaseOrigInput = document.getElementById('regua_fase_orig');
+    const reguaFaseDestInput = document.getElementById('regua_fase_dest');
+
+    return {
         regua_orig: reguaFaseOrigInput ? reguaFaseOrigInput.value : "",
         regua_dest: reguaFaseDestInput ? reguaFaseDestInput.value : "",
-        bornes: bornesFase
+        bornes: montarBornesFaseAtivos()
     };
+}
 
-    // 5) RÉGUA TERRA (só se estiver ativa)
-    let regua_terra;  // vamos adicionar só se for usada de fato
-    const reguaTerraOrigEl = document.getElementById('regua_terra_orig');
-    const reguaTerraDestEl = document.getElementById('regua_terra_dest');
+/**
+ * Monta a estrutura de uma régua simples (terra/neutro) para envio.
+ *
+ * @param {string} prefixo - fixa dos ids no DOM (`terra` ou `neutro`).
+ * @returns {{regua_orig: string, regua_dest: string, bornes: Array<Object>}}
+ */
+function montarReguaSimples(prefixo) {
+    const reguaOrigEl = document.getElementById(`regua_${prefixo}_orig`);
+    const reguaDestEl = document.getElementById(`regua_${prefixo}_dest`);
+    const borneOrigEl = document.getElementById(`borne_${prefixo}_orig`);
+    const veiaOrigEl  = document.getElementById(`veia_${prefixo}_orig`);
+    const borneDestEl = document.getElementById(`borne_${prefixo}_dest`);
+    const veiaDestEl  = document.getElementById(`veia_${prefixo}_dest`);
 
-    // Consideramos "ativa" se existe e NÃO está readOnly
-    const terraAtiva = reguaTerra && reguaTerraOrigEl && !reguaTerraOrigEl.readOnly;
+    return {
+        regua_orig: reguaOrigEl ? reguaOrigEl.value : "",
+        regua_dest: reguaDestEl ? reguaDestEl.value : "",
+        bornes: [
+            {
+                borne_orig: borneOrigEl ? borneOrigEl.value : "",
+                veia_orig:  veiaOrigEl  ? veiaOrigEl.value  : "",
+                borne_dest: borneDestEl ? borneDestEl.value : "",
+                veia_dest:  veiaDestEl  ? veiaDestEl.value  : ""
+            }
+        ]
+    };
+}
 
-    if (terraAtiva) {
-        const borneTerraOrigEl = document.getElementById('borne_terra_orig');
-        const veiaTerraOrigEl  = document.getElementById('veia_terra_orig');
-        const borneTerraDestEl = document.getElementById('borne_terra_dest');
-        const veiaTerraDestEl  = document.getElementById('veia_terra_dest');
+/**
+ * Verifica se uma régua opcional está ativa para cadastro.
+ *
+ * @param {boolean} flagRegua - Flag de existência da régua no sistema.
+ * @param {string} prefixo - Prefixo dos campos da régua no DOM.
+ * @returns {boolean} - `true` quando a régua existe e está editável.
+ */
+function verificarReguaAtiva(flagRegua, prefixo) {
+    const reguaOrigEl = document.getElementById(`regua_${prefixo}_orig`);
+    return flagRegua && reguaOrigEl && !reguaOrigEl.readOnly;
+}
 
-        regua_terra = {
-            regua_orig: reguaTerraOrigEl ? reguaTerraOrigEl.value : "",
-            regua_dest: reguaTerraDestEl ? reguaTerraDestEl.value : "",
-            bornes: [
-                {
-                    borne_orig: borneTerraOrigEl ? borneTerraOrigEl.value : "",
-                    veia_orig:  veiaTerraOrigEl  ? veiaTerraOrigEl.value  : "",
-                    borne_dest: borneTerraDestEl ? borneTerraDestEl.value : "",
-                    veia_dest:  veiaTerraDestEl  ? veiaTerraDestEl.value  : ""
-                }
-            ]
-        };
-    }
-
-    // 6) RÉGUA NEUTRO (só se estiver ativa)
-    let regua_neutro;
-    const reguaNeutroOrigEl = document.getElementById('regua_neutro_orig');
-    const reguaNeutroDestEl = document.getElementById('regua_neutro_dest');
-
-    const neutroAtivo = reguaNeutro && reguaNeutroOrigEl && !reguaNeutroOrigEl.readOnly;
-
-    if (neutroAtivo) {
-        const borneNeutroOrigEl = document.getElementById('borne_neutro_orig');
-        const veiaNeutroOrigEl  = document.getElementById('veia_neutro_orig');
-        const borneNeutroDestEl = document.getElementById('borne_neutro_dest');
-        const veiaNeutroDestEl  = document.getElementById('veia_neutro_dest');
-
-        regua_neutro = {
-            regua_orig: reguaNeutroOrigEl ? reguaNeutroOrigEl.value : "",
-            regua_dest: reguaNeutroDestEl ? reguaNeutroDestEl.value : "",
-            bornes: [
-                {
-                    borne_orig: borneNeutroOrigEl ? borneNeutroOrigEl.value : "",
-                    veia_orig:  veiaNeutroOrigEl  ? veiaNeutroOrigEl.value  : "",
-                    borne_dest: borneNeutroDestEl ? borneNeutroDestEl.value : "",
-                    veia_dest:  veiaNeutroDestEl  ? veiaNeutroDestEl.value  : ""
-                }
-            ]
-        };
-    }
-
-    // 7) Objeto final – só adicionamos chaves de régua que realmente existem / estão ativas
-    tabelaBornes = {
+/**
+ * Monta o objeto completo de cadastro de bornes/réguas para a OS.
+ *
+ * Inclui sempre fase e adiciona terra/neutro somente quando ativos.
+ *
+ * @param {string|number|null} idFg - Id da função geral.
+ * @param {string} formacao - Formação selecionada.
+ * @param {string|null} codigoMaterial - Código do material associado.
+ * @returns {Object} - Payload pronto para serialização e envio.
+ */
+function montarOSBornes(idFg, formacao, codigoMaterial) {
+    const tabelaBornes = {
         id_fg: idFg,
         formacao: formacao,
         codigo_material: codigoMaterial,
-        regua_fase: regua_fase
+        regua_fase: montarReguaFase()
     };
 
+    const terraAtiva = verificarReguaAtiva(reguaTerra, 'terra');
+    const neutroAtivo = verificarReguaAtiva(reguaNeutro, 'neutro');
+
     if (terraAtiva) {
-        tabelaBornes.regua_terra = regua_terra;
+        tabelaBornes.regua_terra = montarReguaSimples('terra');
     }
 
     if (neutroAtivo) {
-        tabelaBornes.regua_neutro = regua_neutro;
+        tabelaBornes.regua_neutro = montarReguaSimples('neutro');
     }
 
-    // 8) CSRF
-    const csrfInput = document.querySelector('[name=csrfmiddlewaretoken]');
-    const csrfToken = csrfInput ? csrfInput.value : '';
+    return tabelaBornes;
+}
 
-    console.log("Payload bornes:", tabelaBornes);
-
+/**
+ * Envia o payload de bornes para persistência no endpoint `BornesConfigOs/`.
+ *
+ * @param {string|number|null} idFg - Id da função geral.
+ * @param {Object} tabelaBornes - Estrutura de dados com réguas e bornes.
+ * @returns {void}
+ */
+function enviarParaosBornes(idFg, tabelaBornes) {
+    
     $.ajax({
         type: "POST",
         url: "BornesConfigOs/",
         dataType: "json",
         data: {
-            csrfmiddlewaretoken: csrfToken,
+            csrfmiddlewaretoken: obterCsrfToken(),
             id_fg: idFg,
             tabela_bornes: JSON.stringify(tabelaBornes),
         },
         success: function (response){
-
             debugger;
-            resultMsg = response['result_msg']
-            resultIcon = response['result_icon']
-            swalAlert(false, resultMsg, resultIcon, false)
+            const resultMsg = response['result_msg'];
+            const resultIcon = response['result_icon'];
+            swalAlert(false, resultMsg, resultIcon, false);
         }
     });
 }
 
-/*
- *  ...
+/**
+ * Executa o fluxo de validação e envio do cadastro de bornes.
  *
- * @param
- * @returns
+ * Coleta função/formação, monta payload, valida material/campos e envia ao backend.
+ *
+ * @param {Object} tabelaBornes - Payload opcional (recalculado internamente).
+ * @param {string|number|null} idFg - Id da função geral.
+ * @returns {void}
+ */
+function ajaxRegistrarReguaBornes(tabelaBornes, idFg){
+
+    debugger;
+    idFg = obterIdFuncaoSelecionada(idFg);
+    const formacao = obterFormacaoSelecionada();
+
+    if (!formacao) {
+        alert(result_formacao_required);
+        return;
+    }
+
+    const codigoMaterial = obterCodigoMaterialPorFormacao(formacao);
+    tabelaBornes = montarOSBornes(idFg, formacao, codigoMaterial);
+
+    if (!verificaMaterialCadastrado(idFg, tabelaBornes)) {
+        alert(result_tabela_campos_required);
+        return;
+    }
+
+    console.log("Payload bornes:", tabelaBornes);
+
+    // Salva a tela de borne no banco e retorna feedback para o usuario.
+    enviarParaosBornes(idFg, tabelaBornes);
+}
+// Da um load nas configs gravadas (Todas vindas do Back-End)
+/**
+ * Preenche os campos visuais de sistema, tipo de função e finalidade.
+ *
+ * @param {string} sisLig - Sistema de ligação.
+ * @param {string} tipFunc - Tipo da função.
+ * @param {string} tipCab - Finalidade/formação de cabo.
+ * @returns {void}
  */
 function carregaCamposBornesConfig(sisLig, tipFunc, tipCab){
 
@@ -219,11 +389,15 @@ function carregaCamposBornesConfig(sisLig, tipFunc, tipCab){
 
 }
 
-/*
+/**
+ * Renderiza dinamicamente as linhas da tabela de bornes conforme o cenário da função.
  *
+ * Cria linhas de fase e, quando aplicável, adiciona blocos extras para terra e neutro.
  *
- * @param
- * @returns
+ * @param {number} quantLinFase - Quantidade de linhas da fase.
+ * @param {boolean} regT - Indica se existe régua de terra.
+ * @param {boolean} regN - Indica se existe régua de neutro.
+ * @returns {void}
  */
 function carregaCamposLinhasBornesConfig(quantLinFase, regT, regN) {
 
@@ -280,12 +454,13 @@ function carregaCamposLinhasBornesConfig(quantLinFase, regT, regN) {
     }
 }
 
-/*
-*
-*
-* @param
-* @returns
-*/
+/**
+ * Limpa valores e desbloqueia campos de bornes/réguas na tela.
+ *
+ * Zera fase, terra e neutro (quando existirem) e remove `readOnly` dos campos editáveis.
+ *
+ * @returns {void}
+ */
 function limparVeias(){
 
     if (typeof quantLinhasFase === 'undefined') return;
@@ -299,6 +474,8 @@ function limparVeias(){
 
         if (vo) vo.value = "";
         if (vd) vd.value = "";
+        if (bo) bo.value = "";
+        if (bd) bd.value = "";
 
         if (bo) bo.readOnly = false;
         if (bd) bd.readOnly = false;
@@ -320,6 +497,11 @@ function limparVeias(){
     const borneTerraOrig  = document.getElementById('borne_terra_orig');
     const borneTerraDest  = document.getElementById('borne_terra_dest');
 
+    if (regTerraOrig)   regTerraOrig.value = "";
+    if (regTerraDest)   regTerraDest.value = "";
+    if (borneTerraOrig) borneTerraOrig.value = "";
+    if (borneTerraDest) borneTerraDest.value = "";
+
     if (regTerraOrig)   regTerraOrig.readOnly   = false;
     if (regTerraDest)   regTerraDest.readOnly   = false;
     if (borneTerraOrig) borneTerraOrig.readOnly = false;
@@ -330,31 +512,113 @@ function limparVeias(){
     const borneNeutroOrig = document.getElementById('borne_neutro_orig');
     const borneNeutroDest = document.getElementById('borne_neutro_dest');
 
+    if (regNeutroOrig)   regNeutroOrig.value = "";
+    if (regNeutroDest)   regNeutroDest.value = "";
+    if (borneNeutroOrig) borneNeutroOrig.value = "";
+    if (borneNeutroDest) borneNeutroDest.value = "";
+
     if (regNeutroOrig)   regNeutroOrig.readOnly   = false;
     if (regNeutroDest)   regNeutroDest.readOnly   = false;
     if (borneNeutroOrig) borneNeutroOrig.readOnly = false;
     if (borneNeutroDest) borneNeutroDest.readOnly = false;
+
+    const regFaseOrig = document.getElementById('regua_fase_orig');
+    const regFaseDest = document.getElementById('regua_fase_dest');
+    if (regFaseOrig) regFaseOrig.readOnly = false;
+    if (regFaseDest) regFaseDest.readOnly = false;
 }
 
-/*
-*
-*
-* @param
-* @returns
-*/
+/**
+ * Recarrega os campos de veias/cores ao trocar a formação.
+ *
+ * Primeiro limpa os campos que dependem de outras vias, depois tenta carregar dados salvos;
+ * se não houver, aplica as cores padrão da formação.
+ *
+ * @param {string} formacao - Formação selecionada no dropdown.
+ * @returns {void}
+ */
 function carregaCamposViasCores(formacao){
 
     debugger;
     // limpa valores e desbloqueia linhas antes de aplicar a nova formação
     limparVeias();
 
+    // Limpa as réguas de origem e destino antes de carregar a nova formação
+    const reguaFaseOrigInput = document.getElementById('regua_fase_orig');
+    const reguaFaseDestInput = document.getElementById('regua_fase_dest');
+    if (reguaFaseOrigInput) reguaFaseOrigInput.value = '';
+    if (reguaFaseDestInput) reguaFaseDestInput.value = '';
+
+    // Limpa o campo de material sempre que trocar de formação
+    const inputFormacaoCabo = document.getElementById('formacao-cabo1');
+    if (inputFormacaoCabo) {
+        inputFormacaoCabo.value = '';
+    }
+
     if (!formacao) {
+        if (inputFormacaoCabo) {
+            inputFormacaoCabo.value = MSG_SEM_MATERIAL;
+        }
         return;
     }
 
+    // Busca no back-end se há bornes cadastrados para esta formação
+    const selectFuncao = document.getElementById('funcao-nome-os-borne');
+    const idFg = selectFuncao ? selectFuncao.value : null;
+    
+    if (idFg) {
+        $.ajax({
+            type: "GET",
+            data: {'id_fg': idFg, 'formacao': formacao},
+            dataType: "json",
+            url: "BornesConfigOs/",
+            success: function (response) {
+                debugger;
+                // Se existirem bornes salvos para esta formação
+                if (response && response.bornes_salvos && Object.keys(response.bornes_salvos).length > 0) {
+                    carregarBornesSalvos(response.bornes_salvos);
+                    return; // Não precisa carregar as cores padrão
+                }
+                
+                // Se o backend retornou apenas o código do material (sem bornes cadastrados)
+                if (response && response.codigo_material) {
+                    const inputFormacaoCabo = document.getElementById('formacao-cabo1');
+                    if (inputFormacaoCabo) {
+                        inputFormacaoCabo.value = response.codigo_material;
+                    }
+                }
+                
+                // Carrega as cores padrão (não sobrescreve o material se já foi preenchido)
+                carregarCoresFormacao(formacao);
+            },
+            error: function() {
+                // Em caso de erro, carrega as cores padrão
+                carregarCoresFormacao(formacao);
+            }
+        });
+    } else {
+        // Se não há função selecionada, apenas carrega as cores padrão
+        carregarCoresFormacao(formacao);
+    }
+}
+
+/**
+ * Aplica as cores padrão da formação nos campos de veia.
+ *
+ * Considera regras para unipolar/multipolar e bloqueia linhas não utilizadas.
+ *
+ * @param {string} formacao - Formação alvo para carregamento das cores.
+ * @returns {void}
+ */
+function carregarCoresFormacao(formacao) {
+    // Carrega as cores padrão da formação selecionada
     const dadosFormacao = mapaFormacoes[formacao];
+    const inputFormacaoCabo = document.getElementById('formacao-cabo1');
 
     if (!dadosFormacao || Object.keys(dadosFormacao).length === 0) {
+        if (inputFormacaoCabo) {
+            inputFormacaoCabo.value = MSG_SEM_MATERIAL;
+        }
         return;
     }
 
@@ -363,6 +627,9 @@ function carregaCamposViasCores(formacao){
     const cores   = (dadosFormacao[codCabo] || []).slice(); // cópia
 
     if (!cores.length) {
+        if (inputFormacaoCabo) {
+            inputFormacaoCabo.value = MSG_SEM_MATERIAL;
+        }
         return;
     }
 
@@ -398,9 +665,9 @@ function carregaCamposViasCores(formacao){
         // (se por acaso tiver mais linhas que condutores num unipolar, você pode
         //  decidir bloquear manualmente depois, mas pelo seu cenário isso não ocorre)
 
-        const inputFormacaoCabo = document.getElementById('formacao-cabo1');
-        if (inputFormacaoCabo) {
-            inputFormacaoCabo.value = ` ${codCabo}`;
+        // Preenche o campo de material apenas se ainda estiver vazio
+        if (inputFormacaoCabo && codCabo && !inputFormacaoCabo.value) {
+            inputFormacaoCabo.value = codCabo;
         }
 
         return;
@@ -446,18 +713,19 @@ function carregaCamposViasCores(formacao){
     // bloqueia todas as linhas que NÃO receberam cor
     bloquearLinhasNaoUsadas(linhasUsadas, totalLinhasLogicas);
 
-    const inputFormacaoCabo = document.getElementById('formacao-cabo1');
-    if (inputFormacaoCabo) {
-        inputFormacaoCabo.value = `${codCabo}`;
+    // Preenche o campo de material apenas se ainda estiver vazio
+    if (inputFormacaoCabo && codCabo && !inputFormacaoCabo.value) {
+        inputFormacaoCabo.value = codCabo;
     }
 }
 
-/*
-*
-*
-* @param
-* @returns
-*/
+/**
+ * Preenche as veias das réguas de terra e neutro com as cores informadas.
+ *
+ * @param {string} corTerra - Cor a aplicar na régua de terra.
+ * @param {string} corNeutro - Cor a aplicar na régua de neutro.
+ * @returns {void}
+ */
 function preencherVeiasReguas(corTerra, corNeutro){
     // TERRA
     if (reguaTerra && corTerra) {
@@ -476,12 +744,13 @@ function preencherVeiasReguas(corTerra, corNeutro){
     }
 }
 
-/*
-*
-*
-* @param
-* @returns
-*/
+/**
+ * Bloqueia e limpa linhas lógicas que não receberam cor no carregamento.
+ *
+ * @param {number} linhasUsadas - Quantidade de linhas efetivamente preenchidas.
+ * @param {number} totalLinhasLogicas - Total de linhas possíveis no cenário atual.
+ * @returns {void}
+ */
 function bloquearLinhasNaoUsadas(linhasUsadas, totalLinhasLogicas){
 
     // índice lógico:
@@ -495,6 +764,12 @@ function bloquearLinhasNaoUsadas(linhasUsadas, totalLinhasLogicas){
             // linha de fase "sobrando"
             const bo = document.getElementById(`borne_orig_${idx}`);
             const bd = document.getElementById(`borne_dest_${idx}`);
+            const vo = document.getElementById(`veia_orig_${idx}`);
+            const vd = document.getElementById(`veia_dest_${idx}`);
+            if (bo) bo.value = "";
+            if (bd) bd.value = "";
+            if (vo) vo.value = "";
+            if (vd) vd.value = "";
             if (bo) bo.readOnly = true;
             if (bd) bd.readOnly = true;
             // veias já estão vazias e readonly pelo HTML
@@ -508,7 +783,15 @@ function bloquearLinhasNaoUsadas(linhasUsadas, totalLinhasLogicas){
                 const regD = document.getElementById('regua_terra_dest');
                 const bo   = document.getElementById('borne_terra_orig');
                 const bd   = document.getElementById('borne_terra_dest');
+                const vo   = document.getElementById('veia_terra_orig');
+                const vd   = document.getElementById('veia_terra_dest');
 
+                if (regO) regO.value = "";
+                if (regD) regD.value = "";
+                if (bo)   bo.value   = "";
+                if (bd)   bd.value   = "";
+                if (vo)   vo.value   = "";
+                if (vd)   vd.value   = "";
                 if (regO) regO.readOnly = true;
                 if (regD) regD.readOnly = true;
                 if (bo)   bo.readOnly   = true;
@@ -522,7 +805,15 @@ function bloquearLinhasNaoUsadas(linhasUsadas, totalLinhasLogicas){
                     const regD = document.getElementById('regua_neutro_dest');
                     const bo   = document.getElementById('borne_neutro_orig');
                     const bd   = document.getElementById('borne_neutro_dest');
+                    const vo   = document.getElementById('veia_neutro_orig');
+                    const vd   = document.getElementById('veia_neutro_dest');
 
+                    if (regO) regO.value = "";
+                    if (regD) regD.value = "";
+                    if (bo)   bo.value   = "";
+                    if (bd)   bd.value   = "";
+                    if (vo)   vo.value   = "";
+                    if (vd)   vd.value   = "";
                     if (regO) regO.readOnly = true;
                     if (regD) regD.readOnly = true;
                     if (bo)   bo.readOnly   = true;
@@ -533,3 +824,635 @@ function bloquearLinhasNaoUsadas(linhasUsadas, totalLinhasLogicas){
     }
 }
 
+/**
+ * Carrega na interface os bornes/réguas já salvos no banco para a formação encontrada.
+ *
+ * Também ajusta o dropdown de formação, o código de material e as cores das veias.
+ *
+ * @param {Object} bornesSalvos - Objeto de bornes cadastrados organizados por formação.
+ * @returns {void}
+ */
+function carregarBornesSalvos(bornesSalvos) {
+    // Procurar qual formação tem dados
+    let formacaoComDados = null;
+    let dadosFormacao = null;
+    
+    for (let formacao in bornesSalvos) {
+        if (bornesSalvos[formacao] && bornesSalvos[formacao].reguas && Object.keys(bornesSalvos[formacao].reguas).length > 0) {
+            formacaoComDados = formacao;
+            dadosFormacao = bornesSalvos[formacao];
+            break;
+        }
+    }
+    
+    if (!formacaoComDados || !dadosFormacao) {
+        return; // Não há dados salvos
+    }
+    
+    // Selecionar a formação no dropdown
+    const selectFormacao = document.getElementById('funcao-tipo-formacao');
+    if (selectFormacao) {
+        selectFormacao.value = formacaoComDados;
+    }
+    
+    // Preencher o código do material no campo formacao-cabo1
+    const inputFormacaoCabo = document.getElementById('formacao-cabo1');
+    if (inputFormacaoCabo && dadosFormacao.codigo_material) {
+        inputFormacaoCabo.value = dadosFormacao.codigo_material;
+    }
+    
+    const reguas = dadosFormacao.reguas;
+    
+    // Preencher régua FASE
+    if (reguas.fase) {
+        const reguaFaseData = reguas.fase;
+        
+        // Preencher cabeçalho da régua origem
+        const reguaFaseOrigInput = document.getElementById('regua_fase_orig');
+        if (reguaFaseOrigInput && reguaFaseData.regua_orig) {
+            reguaFaseOrigInput.value = reguaFaseData.regua_orig;
+        }
+        
+        // Preencher cabeçalho da régua destino
+        const reguaFaseDestInput = document.getElementById('regua_fase_dest');
+        if (reguaFaseDestInput && reguaFaseData.regua_dest) {
+            reguaFaseDestInput.value = reguaFaseData.regua_dest;
+        }
+        
+        // Preencher bornes da fase
+        if (reguaFaseData.bornes && Array.isArray(reguaFaseData.bornes)) {
+            reguaFaseData.bornes.forEach((borne, index) => {
+                const borneOrigEl = document.getElementById(`borne_orig_${index}`);
+                const veiaOrigEl = document.getElementById(`veia_orig_${index}`);
+                const borneDestEl = document.getElementById(`borne_dest_${index}`);
+                const veiaDestEl = document.getElementById(`veia_dest_${index}`);
+                
+                if (borneOrigEl && borne.borne_orig) {
+                    borneOrigEl.value = borne.borne_orig;
+                }
+                if (veiaOrigEl && borne.veia_orig) {
+                    veiaOrigEl.value = borne.veia_orig;
+                }
+                if (borneDestEl && borne.borne_dest) {
+                    borneDestEl.value = borne.borne_dest;
+                }
+                if (veiaDestEl && borne.veia_dest) {
+                    veiaDestEl.value = borne.veia_dest;
+                }
+            });
+        }
+    }
+    
+    // Preencher régua TERRA
+    if (reguas.terra && reguaTerra) {
+        const reguaTerraData = reguas.terra;
+        
+        const reguaTerraOrigInput = document.getElementById('regua_terra_orig');
+        if (reguaTerraOrigInput && reguaTerraData.regua_orig) {
+            reguaTerraOrigInput.value = reguaTerraData.regua_orig;
+        }
+        
+        const reguaTerraDestInput = document.getElementById('regua_terra_dest');
+        if (reguaTerraDestInput && reguaTerraData.regua_dest) {
+            reguaTerraDestInput.value = reguaTerraData.regua_dest;
+        }
+        
+        if (reguaTerraData.bornes && reguaTerraData.bornes.length > 0) {
+            const borne = reguaTerraData.bornes[0];
+            
+            const borneTerraOrigEl = document.getElementById('borne_terra_orig');
+            const veiaTerraOrigEl = document.getElementById('veia_terra_orig');
+            const borneTerraDestEl = document.getElementById('borne_terra_dest');
+            const veiaTerraDestEl = document.getElementById('veia_terra_dest');
+            
+            if (borneTerraOrigEl && borne.borne_orig) {
+                borneTerraOrigEl.value = borne.borne_orig;
+            }
+            if (veiaTerraOrigEl && borne.veia_orig) {
+                veiaTerraOrigEl.value = borne.veia_orig;
+            }
+            if (borneTerraDestEl && borne.borne_dest) {
+                borneTerraDestEl.value = borne.borne_dest;
+            }
+            if (veiaTerraDestEl && borne.veia_dest) {
+                veiaTerraDestEl.value = borne.veia_dest;
+            }
+        }
+    }
+    
+    // Preencher régua NEUTRO
+    if (reguas.neutro && reguaNeutro) {
+        const reguaNeutroData = reguas.neutro;
+        
+        const reguaNeutroOrigInput = document.getElementById('regua_neutro_orig');
+        if (reguaNeutroOrigInput && reguaNeutroData.regua_orig) {
+            reguaNeutroOrigInput.value = reguaNeutroData.regua_orig;
+        }
+        
+        const reguaNeutroDestInput = document.getElementById('regua_neutro_dest');
+        if (reguaNeutroDestInput && reguaNeutroData.regua_dest) {
+            reguaNeutroDestInput.value = reguaNeutroData.regua_dest;
+        }
+        
+        if (reguaNeutroData.bornes && reguaNeutroData.bornes.length > 0) {
+            const borne = reguaNeutroData.bornes[0];
+            
+            const borneNeutroOrigEl = document.getElementById('borne_neutro_orig');
+            const veiaNeutroOrigEl = document.getElementById('veia_neutro_orig');
+            const borneNeutroDestEl = document.getElementById('borne_neutro_dest');
+            const veiaNeutroDestEl = document.getElementById('veia_neutro_dest');
+            
+            if (borneNeutroOrigEl && borne.borne_orig) {
+                borneNeutroOrigEl.value = borne.borne_orig;
+            }
+            if (veiaNeutroOrigEl && borne.veia_orig) {
+                veiaNeutroOrigEl.value = borne.veia_orig;
+            }
+            if (borneNeutroDestEl && borne.borne_dest) {
+                borneNeutroDestEl.value = borne.borne_dest;
+            }
+            if (veiaNeutroDestEl && borne.veia_dest) {
+                veiaNeutroDestEl.value = borne.veia_dest;
+            }
+        }
+    }
+    
+    // Carrega apenas as cores das veias (não faz nova requisição AJAX)
+    // Já temos os dados salvos, só precisamos das cores do material
+    carregarCoresFormacao(formacaoComDados);
+}
+
+
+/**
+ * Verifica se existe material cadastrado antes de permitir o cadastro de bornes/réguas.
+ * 
+ * @param {number} idFg - ID da função geral (não utilizado diretamente, mas mantido por compatibilidade)
+ * @returns {boolean} - true se há material cadastrado, false caso contrário
+ */
+function verificaMaterialCadastrado(idFg, tabelaBornes){
+    // 1. Verifica se há uma formação selecionada
+    const selectFormacao = document.getElementById('funcao-tipo-formacao');
+    const formacao = selectFormacao ? selectFormacao.value : "";
+    
+    if (!formacao) {
+        console.warn("Nenhuma formação selecionada");
+        return false;
+    }
+    
+    // 2. Verifica se há dados no mapa de formações carregado do backend
+    const dadosFormacao = mapaFormacoes[formacao];
+    
+    if (!dadosFormacao || Object.keys(dadosFormacao).length === 0) {
+        const inputFormacaoCabo = document.getElementById('formacao-cabo1');
+        if (inputFormacaoCabo) {
+            inputFormacaoCabo.value = MSG_SEM_MATERIAL;
+        }
+        console.warn(`Nenhum material cadastrado para a formação: ${formacao}`);
+        return false;
+    }
+    
+    // 3. Verifica se existe pelo menos um código de material válido
+    const codigos = Object.keys(dadosFormacao);
+    if (codigos.length === 0 || !codigos[0]) {
+        console.warn("Código de material inválido ou inexistente");
+        return false;
+    }
+    
+    // 4. Validação adicional: verifica se o campo visual está preenchido na interface
+    const inputFormacaoCabo = document.getElementById('formacao-cabo1');
+    if (!inputFormacaoCabo || !inputFormacaoCabo.value.trim()) {
+        console.warn("Campo de material (formacao-cabo1) está vazio");
+        return false;
+    }
+
+    if (!tabelaBornes || !tabelaBornes.regua_fase) {
+        console.warn("Tabela de bornes inválida");
+        return false;
+    }
+
+    const camposObrigatoriosRegua = ['regua_orig', 'regua_dest'];
+    const camposObrigatoriosBornes = ['borne_orig', 'veia_orig', 'borne_dest', 'veia_dest'];
+
+    function campoVazio(valor) {
+        return valor === null || valor === undefined || String(valor).trim() === '';
+    }
+
+    function validarRegua(regua) {
+        for (const campo of camposObrigatoriosRegua) {
+            if (campoVazio(regua[campo])) {
+                return false;
+            }
+        }
+
+        if (!Array.isArray(regua.bornes) || regua.bornes.length === 0) {
+            return false;
+        }
+
+        for (const borne of regua.bornes) {
+            for (const campo of camposObrigatoriosBornes) {
+                if (campoVazio(borne[campo])) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    if (!validarRegua(tabelaBornes.regua_fase)) {
+        console.warn("Existem campos vazios na régua de fase");
+        return false;
+    }
+
+    if (tabelaBornes.regua_terra && !validarRegua(tabelaBornes.regua_terra)) {
+        console.warn("Existem campos vazios na régua de terra");
+        return false;
+    }
+
+    if (tabelaBornes.regua_neutro && !validarRegua(tabelaBornes.regua_neutro)) {
+        console.warn("Existem campos vazios na régua de neutro");
+        return false;
+    }
+    
+    // Todas as validações passaram - há material cadastrado
+    console.log(`✓ Material cadastrado encontrado: ${codigos[0]}`);
+    return true;
+}
+
+
+
+/* ------------------------------------------------ ABA ACESSÓRIO --------------------------------------------------- */
+
+/**
+ * Atualiza a lista de arquivos importados e o popover do botão
+ * @param {File} arquivo - Arquivo que foi importado
+ * @param {string} tipo - Tipo do arquivo (DWG, Largura, Comprimento)
+ */
+function atualizarListaArquivosImportados(arquivo, tipo) {
+    const agora = new Date();
+    const horaFormatada = `${agora.getHours().toString().padStart(2, '0')}:${agora.getMinutes().toString().padStart(2, '0')}`;
+
+    // aqui só aceita apenas um DWG por vez; um novo upload substitui o anterior apenas isso cara.
+    if (tipo === 'DWG') {
+        arquivosBornesImportados = arquivosBornesImportados.filter(item => item.tipo !== 'DWG');
+    }
+    
+    arquivosBornesImportados.push({
+        nome: arquivo.name,
+        tipo: tipo,
+        tamanho: formatarTamanhoArquivo(arquivo.size),
+        hora: horaFormatada,
+        file: arquivo  // Armazena o objeto File real
+    });
+    
+    atualizarPopoverArquivos();
+}
+
+/**
+ * Formata o tamanho do arquivo em KB ou MB
+ * @param {number} bytes - Tamanho em bytes
+ * @returns {string} - Tamanho formatado
+ */
+function formatarTamanhoArquivo(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / 1048576).toFixed(1) + ' MB';
+}
+
+/**
+ * Atualiza o conteúdo do popover com a lista de arquivos
+ */
+function atualizarPopoverArquivos() {
+    const btnArquivos = $('#btn-arquivos-bornes');
+    
+    if (arquivosBornesImportados.length === 0) {
+        btnArquivos.attr('data-content', '<p class="mb-0 text-muted text-center" style="padding: 10px;"><i>Nenhum arquivo importado</i></p>');
+    } else {
+        let conteudoHTML = '<div style="max-height: 300px; overflow-y: auto; overflow-x: hidden;">';
+        conteudoHTML += '<table class="table table-sm table-borderless mb-0" style="font-size: 12px; border-spacing: 0;">';
+        
+        arquivosBornesImportados.forEach((arquivo, index) => {
+            // Define ícone e cor baseado no tipo
+            let iconeTipo, corTipo, bgColor;
+            if (arquivo.tipo === 'DWG') {
+                iconeTipo = 'fa-file-code';
+                corTipo = 'text-primary';
+                bgColor = 'rgba(0, 123, 255, 0.1)';
+            } else if (arquivo.tipo === 'Largura') {
+                iconeTipo = 'fa-arrows-left-right';
+                corTipo = 'text-warning';
+                bgColor = 'rgba(255, 193, 7, 0.1)';
+            } else if (arquivo.tipo === 'Comprimento') {
+                iconeTipo = 'fa-arrows-up-down';
+                corTipo = 'text-info';
+                bgColor = 'rgba(23, 162, 184, 0.1)';
+            } else {
+                iconeTipo = 'fa-file-lines';
+                corTipo = 'text-success';
+                bgColor = 'rgba(40, 167, 69, 0.1)';
+            }
+            
+            conteudoHTML += `
+                <tr style="background: ${bgColor}; border-radius: 8px;">
+                    <td class="text-center" style="width: 40px; padding: 12px 8px; border-radius: 8px 0 0 8px;">
+                        <i class="fa-solid ${iconeTipo} ${corTipo}" style="font-size: 18px;"></i>
+                    </td>
+                    <td style="padding: 12px 12px 12px 8px; border-radius: 0 8px 8px 0;">
+                        <div style="font-weight: 600; color: #333; margin-bottom: 2px;">${arquivo.nome}</div>
+                        <small class="text-muted" style="font-size: 11px;">
+                            <i class="fa-solid fa-tag" style="font-size: 9px;"></i> ${arquivo.tipo} 
+                            ${arquivo.tamanho !== '-' ? `• <i class="fa-solid fa-weight-hanging" style="font-size: 9px;"></i> ${arquivo.tamanho}` : ''} 
+                            • <i class="fa-solid fa-clock" style="font-size: 9px;"></i> ${arquivo.hora}
+                        </small>
+                    </td>
+                </tr>
+            `;
+            
+            if (index < arquivosBornesImportados.length - 1) {
+                conteudoHTML += '<tr><td colspan="2" style="padding: 4px 0;"></td></tr>';
+            }
+        });
+        
+        conteudoHTML += '</table></div>';
+        btnArquivos.attr('data-content', conteudoHTML);
+    }
+    
+    // Atualiza o badge com a quantidade
+    const badge = btnArquivos.find('.badge');
+    if (arquivosBornesImportados.length > 0) {
+        if (badge.length === 0) {
+            btnArquivos.append(`<span class="badge badge-danger" style="position: absolute; top: -5px; right: -5px; font-size: 10px; border-radius: 10px; padding: 3px 6px; box-shadow: 0 2px 4px rgba(220,53,69,0.3);">${arquivosBornesImportados.length}</span>`);
+        } else {
+            badge.text(arquivosBornesImportados.length);
+        }
+    }
+    
+    // Reinicializa o popover
+    btnArquivos.popover('dispose');
+    btnArquivos.popover({
+        trigger: 'hover',
+        html: true,
+        placement: 'left',
+        container: 'body',
+        title: '<div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 8px 12px; border-radius: 8px 8px 0 0; margin: -8px -14px 8px -14px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"><i class="fa-solid fa-folder-open"></i> Arquivos Importados</div>',
+        template: '<div class="popover" role="tooltip" style="max-width: 400px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); border: none;"><div class="arrow"></div><h3 class="popover-header" style="background: transparent; border: none; padding: 0;"></h3><div class="popover-body" style="padding: 8px 14px 14px 14px;"></div></div>'
+    });
+}
+
+/**
+ * Inicializa o popover quando a página carrega
+ */
+$(document).ready(function() {
+    const btnArquivos = $('#btn-arquivos-bornes');
+    if (btnArquivos.length > 0) {
+        btnArquivos.popover({
+            trigger: 'hover',
+            html: true,
+            placement: 'left',
+            container: 'body',
+            title: '<div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 8px 12px; border-radius: 8px 8px 0 0; margin: -8px -14px 8px -14px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"><i class="fa-solid fa-folder-open"></i> Arquivos Importados</div>',
+            content: '<p class="mb-0 text-muted text-center" style="padding: 10px;"><i>Nenhum arquivo importado</i></p>',
+            template: '<div class="popover" role="tooltip" style="max-width: 400px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); border: none;"><div class="arrow"></div><h3 class="popover-header" style="background: transparent; border: none; padding: 0;"></h3><div class="popover-body" style="padding: 8px 14px 14px 14px;"></div></div>'
+        });
+    }
+    
+    // Adiciona CSS customizado para o popover
+    if (!$('#custom-popover-style').length) {
+        $('<style id="custom-popover-style">')
+            .text(`
+                .popover {
+                    backdrop-filter: blur(10px);
+                    background: rgba(255, 255, 255, 0.98) !important;
+                }
+                .popover .arrow::after {
+                    border-left-color: rgba(255, 255, 255, 0.98) !important;
+                }
+            `)
+            .appendTo('head');
+    }
+    
+    // Inicializa drag-and-drop para a dropzone de bornes
+    const dropArea = document.getElementById('drop-area-bornes-dwg');
+    const fileInput = document.getElementById('arquivo_bornes_dwg');
+    
+    if (dropArea && fileInput) {
+        // Previne comportamento padrão para todos os eventos de drag
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, preventDefaults, false);
+            document.body.addEventListener(eventName, preventDefaults, false);
+        });
+        
+        // Adiciona destaque visual quando o arquivo está sobre a dropzone
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropArea.addEventListener(eventName, () => {
+                dropArea.style.background = 'rgba(0, 123, 255, 0.1)';
+                dropArea.style.borderColor = '#007bff';
+            }, false);
+        });
+        
+        // Remove destaque visual quando o arquivo sai da dropzone
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, () => {
+                dropArea.style.background = '';
+                dropArea.style.borderColor = '';
+            }, false);
+        });
+        
+        // Manipula o drop do arquivo
+        dropArea.addEventListener('drop', handleBornesDrop, false);
+    }
+    
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+    
+    function handleBornesDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        
+        if (files.length > 0) {
+            const file = files[0];
+            
+            // Verifica se é um arquivo DWG
+            if (file.name.toLowerCase().endsWith('.dwg')) {
+                // Atribui o arquivo ao input
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(file);
+                fileInput.files = dataTransfer.files;
+                
+                // Chama a função de upload
+                handleBornesDwgUpload(fileInput);
+            } else {
+                alert(result_dwg_required);
+            }
+        }
+    }
+});
+
+/**
+ * Handler para upload de DWG de bornes
+ * @param {HTMLInputElement} input - Input file element
+ */
+function handleBornesDwgUpload(input) {
+    if (input.files && input.files[0]) {
+        const arquivo = input.files[0];
+        
+        // Registra o arquivo importado
+        atualizarListaArquivosImportados(arquivo, 'DWG');
+        
+        // Chama a função original de upload
+        if (typeof DropRelatPdms === 'function') {
+            DropRelatPdms('uploaded-bornes-dwg', input.id, 'FileAcessorio', false, null);
+        } else {
+            console.warn('Função DropRelatPdms não encontrada');
+        }
+    }
+}
+
+/**
+ * oo caminho completo para um arquivo DWG no servidor
+ * @param {string} baseDirectory - Diretório base no servidor
+ * @param {string} projectCode - Código do projeto cara
+ * @param {string} equipmentTag - Tag do equipamento bornes (ex: "BOMBA-01")
+ * @returns {Promise<Object>} - Retorna um objeto com o caminho gerado
+ */
+function ajaxBornesConfigUpdateCadBlock(baseDirectory, projectCode, equipmentTag) {
+    return new Promise((resolve, reject) => {
+        const payload = {
+            base_directory: baseDirectory,
+            project_code: projectCode,
+            equipment_tag: equipmentTag
+        };
+        
+        $.ajax({
+            type: "POST",
+            url: "BornesConfigUpdateCadBlock/",
+            headers: obterCsrfHeaders(),
+            dataType: "json",
+            contentType: "application/json",
+            data: JSON.stringify(payload),
+            success: function(response) {
+                if (response.ok) {
+                    console.log('✓ Caminho DWG gerado:', response.dwg_path);
+                    resolve(response);
+                } else {
+                    console.error('✗ Erro ao gerar caminho:', response.error);
+                    reject(new Error(response.error));
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('✗ Erro na requisição:', error);
+                reject(new Error(`Erro na requisição: ${error}`));
+            }
+        });
+    });
+}
+
+
+
+/**
+ * Registra dimensões (Largura/Comprimento) como "arquivo" importado
+ * @param {string} tipo - Tipo (Largura ou Comprimento)
+ * @param {string} valor - Valor da dimensão
+ */
+function registrarDimensao(tipo, valor) {
+    if (valor && valor.trim() !== '') {
+        // Remove registros antigos do mesmo tipo
+        arquivosBornesImportados = arquivosBornesImportados.filter(item => item.tipo !== tipo);
+        
+        const agora = new Date();
+        const horaFormatada = `${agora.getHours().toString().padStart(2, '0')}:${agora.getMinutes().toString().padStart(2, '0')}`;
+        
+        arquivosBornesImportados.push({
+            nome: `${tipo}: ${valor}`,
+            tipo: tipo,
+            tamanho: '-',
+            hora: horaFormatada,
+            file: null  // Dimensões não têm arquivo real
+        });
+        
+        atualizarPopoverArquivos();
+    }
+}
+
+/**
+ * Envia o DWG e metadados do acessório (OS, área, coordenadas e tipo) para o backend.
+ *
+ * Valida campos obrigatórios, monta o `FormData` e exibe feedback visual da operação.
+ *
+ * @returns {void}
+ */
+function UpdateAndSendDwgAcess(){
+    debugger;
+
+    // Coleta dados iniciais
+    const X = document.getElementById('X').value;
+    const Y = document.getElementById('Y').value;
+    const area = getCookie('Area');
+    const osnum = getCookie('OS');
+    const tipoItemAtual = (tipoImagemSelecionada || 'BORNE').toUpperCase();
+
+    // Verifica se há pelo menos um arquivo DWG no array
+    const temArquivoDWG = arquivosBornesImportados.some(item => item.file && item.tipo === 'DWG');
+
+    // Validações básicas
+    if (temArquivoDWG == false || X === "" || Y === "") {
+        alert(result_campos_required);
+        return;
+    }
+
+    // Mostra o modal de loading
+    modalBornesLoadingShow();
+
+    // Prepara o FormData com todos os dados
+    formFileDin = new FormData();
+    
+    // Adiciona somente um arquivo DWG no FormData.
+    const itemDwg = arquivosBornesImportados.find(item => item.file && item.tipo === 'DWG');
+    if (itemDwg) {
+        formFileDin.append('FileAcessorio', itemDwg.file);
+    }
+    
+    // Adiciona os dados do formulário
+    formFileDin.append('OS', JSON.stringify(osnum));
+    formFileDin.append('Area', JSON.stringify(area));
+    formFileDin.append('X', JSON.stringify(X));
+    formFileDin.append('Y', JSON.stringify(Y));
+    formFileDin.append('tipo_item', tipoItemAtual);
+
+    console.log(`📦 Enviando FormData para BornesConfigUpdateCadBlock... tipo_item=${tipoItemAtual}`);
+
+   
+    $.ajax({
+        type: "POST",
+        url: "BornesConfigUpdateCadBlock/",
+        headers: obterCsrfHeaders(),
+        dataType: "json",
+        data: formFileDin,
+        processData: false,
+        contentType: false,
+        success: function (data) {
+            modalBornesLoadingHide();
+            console.log('✓ Resposta do servidor:', data);
+            
+            if (data['STATUS'] && data['STATUS'].length === 0) {
+               
+                swalAlert_DOC(false, result_dwg_save_positive, result_icon_positive, false).then(() => {
+                    modalBornesRenderShow();
+                });
+            } else if (data['STATUS']) {
+             
+                swalAlert(false, `${data['STATUS']}`, 'warning', false);
+            } else {
+               
+                swalAlert(false, result_arquivo_saved, result_icon_info, false);
+            }
+        },
+        error: function(xhr, status, error) {
+            modalBornesLoadingHide();
+            console.error('✗ Erro no upload:', error);
+            swalAlert(false, `${result_arquivo_save_error_prefix}${error}`, result_icon_error, false);
+        }
+    });
+}

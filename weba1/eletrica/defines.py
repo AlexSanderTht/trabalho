@@ -868,3 +868,6 @@ cabo_shield = 'shield'
 cabo_shield_form =  '1 x 3 + sh'
 
 list_form = [cabo_uni, cabo_bi, cabo_tri, cabo_tetra, cabo_penta, cabo_shield]
+
+STRING_FASE, STRING_NEUTRO, STRING_TERRA = 'FASE', 'NEUTRO', 'TERRA'
+LIST_STRING_UTILIDADE_CABO = [STRING_FASE, STRING_NEUTRO, STRING_TERRA]

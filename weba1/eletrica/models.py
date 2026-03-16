@@ -2120,11 +2120,11 @@ class TbInfoSistema(models.Model):
 
 
 class TbCadastroBornesOs(models.Model):
-    tb_cadas_bor_os_id = models.AutoField(primary_key=True)
-    tb_cadas_bor_os_id_cadas_reg = models.ForeignKey('TbCadastroReguasOs', models.DO_NOTHING, db_column='tb_cadas_bor_os_id_cadas_reg')
-    tb_cadas_bor_os_code_orig = models.CharField(max_length=100)
-    tb_cadas_bor_os_code_dest = models.CharField(max_length=100)
-    tb_cadas_bor_os_cor_via = models.CharField(max_length=100)
+    id = models.AutoField(primary_key=True, db_column='tb_cadas_bor_os_id')
+    id_cadas_reg = models.ForeignKey('TbCadastroReguasOs', models.DO_NOTHING, db_column='tb_cadas_bor_os_id_cadas_reg')
+    cod_orig = models.CharField(max_length=100, db_column='tb_cadas_bor_os_cod_orig')
+    cod_dest = models.CharField(max_length=100, db_column='tb_cadas_bor_os_cod_dest')
+    cor_via = models.CharField(max_length=100, db_column='tb_cadas_bor_os_cor_via')
 
     class Meta:
         managed = False
@@ -2132,18 +2132,34 @@ class TbCadastroBornesOs(models.Model):
 
 
 class TbCadastroReguasOs(models.Model):
-    tb_cadas_reg_id = models.AutoField(primary_key=True)
-    tb_cadas_reg_id_fg = models.ForeignKey('TbFuncaoGeral', models.DO_NOTHING, db_column='tb_cadas_reg_id_fg')
-    tb_cadas_reg_a1_mat_code = models.CharField(max_length=100)
-    tb_cadas_reg_cod_orig = models.CharField(max_length=100)
-    tb_cadas_reg_cod_dest = models.CharField(max_length=100)
-    tb_cadas_reg_tipo_form_categoria = models.CharField(max_length=10)
-    tb_cadas_reg_utilidade_cabo = models.CharField(max_length=6)
+    id = models.AutoField(primary_key=True, db_column='tb_cadas_reg_id')
+    id_fg = models.ForeignKey('TbFuncaoGeral', models.DO_NOTHING, db_column='tb_cadas_reg_id_fg')
+    a1_mat_code = models.CharField(max_length=100, db_column='tb_cadas_reg_a1_mat_code')
+    cod_orig = models.CharField(max_length=100, db_column='tb_cadas_reg_cod_orig')
+    cod_dest = models.CharField(max_length=100, db_column='tb_cadas_reg_cod_dest')
+    tipo_form_categoria = models.CharField(max_length=10, db_column='tb_cadas_reg_tipo_form_categoria')
+    utilidade_cabo = models.CharField(max_length=6, db_column='tb_cadas_reg_utilidade_cabo')
 
     class Meta:
         managed = False
         db_table = 'tb_cadastro_reguas_os'
-        unique_together = (('tb_cadas_reg_id_fg', 'tb_cadas_reg_a1_mat_code', 'tb_cadas_reg_utilidade_cabo'),)
+        unique_together = (('id_fg', 'a1_mat_code', 'utilidade_cabo'),)
+    
+
+
+class TbCadastroReguaBornesDwg(models.Model):
+    tb_cadas_reg_bor_id = models.BigAutoField(primary_key=True)
+    tb_cadas_reg_bor_id_os_p = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_cadas_reg_bor_id_os_p')
+    tb_cadas_reg_bor_type = models.CharField(max_length=5, blank=True, null=True)
+    tb_cadas_reg_bor_altura = models.FloatField()
+    tb_cadas_reg_bor_comprimento = models.FloatField()
+    tb_cadas_reg_bor_path = models.CharField(max_length=255)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_cadastro_regua_bornes_dwg'
+        unique_together = (('tb_cadas_reg_bor_id_os_p', 'tb_cadas_reg_bor_type'),)
+ 
 # ----------------------------------------------------------------------------------------------------------------------
 
 

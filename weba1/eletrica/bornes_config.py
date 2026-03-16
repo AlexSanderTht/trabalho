@@ -1,5 +1,10 @@
 # DEFINES
-from .defines import sistema_3F, nivel_tensao_bt, nivel_tensao_mt, cabo_uni, cabo_bi, cabo_tri, cabo_tetra, cabo_penta, list_form
+from .defines import (
+    sistema_3F, nivel_tensao_bt, nivel_tensao_mt,
+    cabo_uni, cabo_bi, cabo_tri, cabo_tetra, cabo_penta, cabo_shield,
+    cabo_uni_form, cabo_bi_form, cabo_tri_form, cabo_tetra_form, cabo_penta_form, cabo_shield_form,
+    list_form, LIST_STRING_UTILIDADE_CABO
+)
 from .defines_msgs import result_cadas_positive, result_icon_positive, result_cadas_negative, result_icon_negative
 
 # DB
@@ -12,16 +17,18 @@ from .plano_de_corte import get_colors_cables_a1mat
 
 # UTILITÁRIOS
 from django.db import DatabaseError, IntegrityError
-from django.core.exceptions import ValidationError
+from django.core.exceptions import ValidationError, FieldError
+from typing import Any, Dict, Tuple
 
-tuple_charge_error_db = (DatabaseError, IntegrityError, ValidationError, KeyError, TypeError)
+
+tuple_charge_error_db = (DatabaseError, IntegrityError, ValidationError, FieldError, KeyError, TypeError)
 
 
 # Módulo python que contempla funções para renderização e cadastro das reguas e bornes.
 # Dados usados para gerar documentação de listas de cabos e diagrama de interligação.
 
 
-def return_html_bornes_config():
+def return_html_bornes_config() -> str:
     """
     Função que retorna o template html do ambiente de configuração dos bornes.
     Args:
@@ -32,18 +39,7 @@ def return_html_bornes_config():
     template_name = 'eletrica/bornes-config.html'
     return template_name
 
-def return_html_bornes_config_new():
-    """
-    Função que retorna o template html do ambiente de configuração dos bornes.
-    Args:
-        Não tem.
-    Returns:
-        template_name → Nome do template html. (String)
-    """
-    template_name = 'eletrica/bornes-configNew.html'
-    return template_name
-
-def context_bornes_config(**params):
+def render_bornes_config_info_dropdown(**params: Any) -> Any:
     """
     Função que gera a lista de funções carregadas no dropdown no ambiente de configuração dos bornes.
     Args:
@@ -71,12 +67,22 @@ def view_search_info_reguas_bornes(os_str, id_fg):
     """
     dict_compose = {}
     dict_inf_func, nivel_tensao = func_search_info_function(os_str, id_fg)
+    
     dict_code_cabos = func_compose_code_for_veias(os_str, id_fg)
     dict_code_colors = func_search_color_in_code(dict_code_cabos)
     obj_inf_sis = TbInfoSistema.objects.filter(tb_inf_sis_sistema=dict_inf_func['sistema_ligacao'], tb_inf_sis_nivel_tensao=nivel_tensao).first()
     dict_compose_lines = func_compose_lines_bornes(obj_inf_sis)
+    
+    # Busca bornes já cadastrados para esta função
+    dict_bornes_cadastrados = func_busca_bornes_cadastrados(id_fg)
+    
     for d in (dict_inf_func, dict_code_cabos, dict_code_colors, dict_compose_lines):
         dict_compose.update(d)
+    
+    # Adiciona os bornes cadastrados ao resultado, se existirem
+    if dict_bornes_cadastrados:
+        dict_compose.update(dict_bornes_cadastrados)
+    
     return dict_compose
 
 
@@ -96,20 +102,20 @@ def view_update_reguas_bornes_in_db(data_reg_bor):
         for regua in data_reg_bor.keys():
             if regua in ['regua_fase', 'regua_neutro', 'regua_terra'] and data_reg_bor[regua] is not None:
                 tipo_cabo = func_map_tipo_cabo_regua(regua)
-                dict_cadas_regua = {'tb_cadas_reg_id_fg': obj_fg,
-                                    'tb_cadas_reg_a1_mat_code': data_reg_bor['codigo_material'],
-                                    'tb_cadas_reg_cod_orig': data_reg_bor[regua]['regua_orig'],
-                                    'tb_cadas_reg_cod_dest': data_reg_bor[regua]['regua_dest'],
-                                    'tb_cadas_reg_tipo_form_categoria': data_reg_bor['formacao'].upper(),
-                                    'tb_cadas_reg_utilidade_cabo': tipo_cabo
+                dict_cadas_regua = {'id_fg': obj_fg,
+                                    'a1_mat_code': data_reg_bor['codigo_material'],
+                                    'cod_orig': data_reg_bor[regua].get('regua_orig', ''),
+                                    'cod_dest': data_reg_bor[regua]['regua_dest'],
+                                    'tipo_form_categoria': data_reg_bor['formacao'].upper(),
+                                    'utilidade_cabo': tipo_cabo
                                     }
                 obj_cadas_reg = TbCadastroReguasOs(**dict_cadas_regua)
                 obj_cadas_reg.save()
                 for bornes in data_reg_bor[regua]['bornes']:
-                    dict_cadas_bornes = {'tb_cadas_bor_os_id_cadas_reg': obj_cadas_reg,
-                                         'tb_cadas_bor_os_code_orig': bornes['borne_orig'],
-                                         'tb_cadas_bor_os_code_dest': bornes['borne_dest'],
-                                         'tb_cadas_bor_os_cor_via': bornes['veia_dest']
+                    dict_cadas_bornes = {'id_cadas_reg': obj_cadas_reg,
+                                         'cod_orig': bornes['borne_orig'],
+                                         'cod_dest': bornes['borne_dest'],
+                                         'cor_via': bornes['veia_dest']
                                          }
                     obj_cadas_borne = TbCadastroBornesOs(**dict_cadas_bornes)
                     obj_cadas_borne.save()
@@ -119,6 +125,135 @@ def view_update_reguas_bornes_in_db(data_reg_bor):
         func_deleta_reguas(obj_fg, data_reg_bor['codigo_material'])
         return result_cadas_negative, result_icon_negative
 
+def view_bor_conf_os(id_fg, form, os_str):
+    """
+    Busca a configuração de bornes vinculada a uma formação da OS.
+    Se a formação já tiver bornes cadastrados, retorna esses dados; se não tiver, 
+    retorna apenas o código do material associado.
+    Sem formação informada, retorna todas as informações necessárias para montar a tela de configuração.
+
+    Args:
+        id_fg: Id da função geral selecionada.
+        form: Formação específica para consulta, opcional.
+        os_str: Código da OS do ambiente atual.
+
+    Returns:
+        tuple[dict, int]:
+            - ({'bornes_salvos': ...}, 200)  quando encontra bornes se estiverem cadastrados.
+            - ({'codigo_material': ...}, 200)  quando existe material, mas não há bornes salvos.
+            - ({...dados da configuração...},  200) quando carrega a configuração completa da função.
+            - ({}, 200) quando não há dados específicos para a formação.
+            - ({'error': 'Função não encontrada'}, 404) quando a função não existe.
+            - ({'error': ...}, 500) em caso de erro.
+    """
+    try:
+        if form:
+            obj_fg = TbFuncaoGeral.objects.filter(pk=id_fg).first()
+
+            if obj_fg:
+                cadas = TbCadastroReguasOs.objects.filter(
+                    id_fg=obj_fg,
+                    tipo_form_categoria__iexact=form
+                ).exists()
+
+                if cadas:
+                    dict_bornes = func_busca_bornes_cadastrados(id_fg, form)
+                    return (dict_bornes if dict_bornes else {}), 200
+
+                dict_code_cabos = func_compose_code_for_veias(os_str, id_fg)
+                code_a1mat = next(
+                    (
+                        list(code_a1mat_value.keys())
+                        for form_key, code_a1mat_value in dict_code_cabos.items()
+                        if form_key == form
+                    ),
+                    None
+                )
+
+                if code_a1mat:
+                    return {'codigo_material': code_a1mat[0]}, 200
+
+                return {}, 200
+
+            return {'error': 'Função não encontrada'}, 404
+
+        dict_info_f = view_search_info_reguas_bornes(os_str, id_fg)
+        return dict_info_f, 200
+    except Exception as e:
+        print(e)
+        return {'error': str(e)}, 500
+
+
+def view_update_img_bornes_in_db(**kwargs: Any) -> Tuple[Dict[str, Any], int]:
+    """
+        Cria ou atualiza o cadastro da imagem DWG de bornes/régua para uma OS.
+        Converte as coordenadas, monta o caminho do arquivo conforme o tipo do item e a OS, 
+        e salva os dados na tabela correspondente.
+        Se já existir registro para a mesma OS e tipo, atualiza; caso contrário, cria um novo.
+
+    Args:
+        **kwargs: Argumentos nomeados contendo:
+                - os_num: Número da OS.
+                - area: Nome da área ou tag do equipamento.
+                - x_coord: Coordenada X informada no front.
+                - y_coord: Coordenada Y informada no front.
+                - tipo_item: Tipo do item, normalmente `BORNE` ou `REGUA`.
+
+    Returns:
+            Tuple[Dict[str, Any], int]:
+                    - ({'STATUS': '', 'tipo_item': ..., 'saved_path': ..., 'coordinates': ..., 
+                    'db_record_id': ..., 'action': 'created'|'updated'}, 200)
+                        quando o registro é salvo.
+                    - ({'STATUS': 'OS não encontrada: ...'}, 404)
+                        quando a OS informada não existe.
+                    - ({'STATUS': 'Erro ao processar arquivo: ...'}, 500)
+                        quando ocorre algum erro inesperado durante o processo.
+    """
+    try:
+        os_num = kwargs.get('os_num')
+        area = kwargs.get('area')
+        x_coord = kwargs.get('x_coord')
+        y_coord = kwargs.get('y_coord')
+        tipo_item = (kwargs.get('tipo_item') or 'BORNE').strip().upper()
+
+        x_float = float(x_coord) if x_coord else 0.0
+        y_float = float(y_coord) if y_coord else 0.0
+
+        obj_os_projeto = TbOsProjeto.objects.filter(tb_os_p_num=os_num).first()
+        if obj_os_projeto is None:
+            return {'STATUS': f'OS não encontrada: {os_num}'}, 404
+
+        base_directory = rf"C:\temp\{tipo_item}"
+        saved_path = create_path_to_dwg(base_directory, str(os_num), area)
+        os.makedirs(os.path.dirname(saved_path), exist_ok=True)
+
+        dict_cadas_dwg = {'tb_cadas_reg_bor_id_os_p': obj_os_projeto,
+                          'tb_cadas_reg_bor_type': tipo_item,
+                          'tb_cadas_reg_bor_altura': y_float,
+                          'tb_cadas_reg_bor_comprimento': x_float,
+                          'tb_cadas_reg_bor_path': saved_path}
+
+        db_record = TbCadastroReguaBornesDwg.objects.filter(tb_cadas_reg_bor_id_os_p=obj_os_projeto,
+                                                            tb_cadas_reg_bor_type=tipo_item).first()
+
+        if db_record is None:
+            db_record = TbCadastroReguaBornesDwg.objects.create(**dict_cadas_dwg)
+            created = True
+        else:
+            db_record.tb_cadas_reg_bor_altura = dict_cadas_dwg['tb_cadas_reg_bor_altura']
+            db_record.tb_cadas_reg_bor_comprimento = dict_cadas_dwg['tb_cadas_reg_bor_comprimento']
+            db_record.tb_cadas_reg_bor_path = dict_cadas_dwg['tb_cadas_reg_bor_path']
+            db_record.save(update_fields=['tb_cadas_reg_bor_altura', 'tb_cadas_reg_bor_comprimento', 'tb_cadas_reg_bor_path'])
+            created = False
+
+        return {'STATUS': '',
+                'tipo_item': tipo_item,
+                'saved_path': saved_path,
+                'coordinates': {'X': x_float, 'Y': y_float},
+                'db_record_id': db_record.tb_cadas_reg_bor_id,
+                'action': 'created' if created else 'updated'}, 200
+    except tuple_charge_error_db as e:
+        return {'STATUS': f'Erro ao processar arquivo: {str(e)}'}, 500
 
 def func_dropdown_functions_global():
     """
@@ -320,9 +455,71 @@ def func_deleta_reguas(obj_fg,  data_reg_bor):
     Returns:
         Não tem.
     """
-    list_obj_regua = TbCadastroReguasOs.objects.filter(tb_cadas_reg_id_fg=obj_fg, tb_cadas_reg_a1_mat_code=data_reg_bor, tb_cadas_reg_utilidade_cabo__in=['FASE', 'NEUTRO', 'TERRA'])
+    list_obj_regua = TbCadastroReguasOs.objects.filter(id_fg=obj_fg, a1_mat_code=data_reg_bor, utilidade_cabo__in=['FASE', 'NEUTRO', 'TERRA'])
     for obj_reg in list_obj_regua:
         obj_reg.delete()
+
+
+def func_busca_bornes_cadastrados(id_fg, formacao=None):
+    """
+    Função que busca os bornes já cadastrados para uma função.
+    Args:
+        id_fg → Id da função selecionada. (Integer)
+        formacao → Formação específica para filtrar (opcional). (String)
+    Returns:
+        dict_bornes → Dicionário com os bornes cadastrados por formação. (Dict)
+    """
+    try:
+        dict_bornes_cadastrados = {}
+        dict_formacoes = {}
+
+        obj_fg = TbFuncaoGeral.objects.filter(pk=id_fg).first() # Se usar get e não tiver o registro dá erro de execução.
+        
+        if not obj_fg:
+            return None  # Função não encontrada
+        
+        reguas_cadastradas = TbCadastroReguasOs.objects.filter(id_fg=obj_fg, utilidade_cabo__in=LIST_STRING_UTILIDADE_CABO)
+        
+        # Se uma formação específica foi passada, filtra por ela
+        if formacao:
+            reguas_cadastradas = reguas_cadastradas.filter(tipo_form_categoria__iexact=formacao)
+
+        if reguas_cadastradas:
+
+            for regua in reguas_cadastradas:
+
+                formacao_regua = regua.tipo_form_categoria.lower()
+                codigo_material = regua.a1_mat_code
+                utilidade = regua.utilidade_cabo
+
+                if formacao_regua not in dict_formacoes:
+                    dict_formacoes[formacao_regua] = {'codigo_material': codigo_material, 'reguas': {}}
+
+                # Lista NOVA para cada régua
+                list_bornes = []
+                bornes = TbCadastroBornesOs.objects.filter(id_cadas_reg=regua)
+
+                for borne in bornes:
+                    # A mesma cor preenche origem e destino (é a mesma veia)
+                    list_bornes.append({
+                        'borne_orig': borne.cod_orig, 
+                        'borne_dest': borne.cod_dest, 
+                        'veia_orig': borne.cor_via,
+                        'veia_dest': borne.cor_via
+                    })
+
+                dict_formacoes[formacao_regua]['reguas'][utilidade.lower()] = {'regua_orig': regua.cod_orig, 'regua_dest': regua.cod_dest, 'bornes': list_bornes}
+
+            dict_bornes_cadastrados['bornes_salvos'] = dict_formacoes
+            return dict_bornes_cadastrados
+        else:
+            # Não há bornes cadastrados, retorna None
+            return None
+    except Exception as e:
+        print(f"Erro ao buscar bornes cadastrados: {e}")
+        return None
+
+
 
 
 def aux_generate_dict_regua_borne(obj_lig):
@@ -453,6 +650,20 @@ def func_map_form_tag_cabo_for_crud(ObjLcTags):
     except Exception as e:
         print(e)
 
+
+
+
+def create_path_to_dwg(base_directory: str, project_code: str, equipment_tag: str) -> str:
+    """
+    Gera o caminho absoluto ou relativo para um arquivo .dwg específico.
+    """
+    # 1. Garante que o nome do arquivo tenha a extensão correta
+    filename = f"{equipment_tag}.dwg"
+    # 2. Constrói o caminho de forma segura para qualquer sistema operacional
+    full_path = os.path.join(base_directory, project_code, filename)
+    # 3. Retorna o caminho final como uma string
+    return full_path
+    
 
 # ----------------------------------------------------------------------------------------------------------------------
 

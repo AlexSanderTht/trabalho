@@ -8,7 +8,7 @@
 
     
 html,body {
-    background: linear-gradient(rgba(0, 0, 0, 0.225), rgba(0, 0, 0, 0.225)), url("/static/Espaço Inovação.jpg") center center/cover no-repeat fixed;
+    background: linear-gradient(rgba(0, 0, 0, 0.225), rgba(0, 0, 0, 0.225)), url("/static/img/Espaço Inovação.jpg") center center/cover no-repeat fixed;
     -webkit-font-smoothing: antialiased;
 }
 
@@ -55,6 +55,8 @@ html,body {
 
 {% block main %}
 <script type=text/javascript src="{% static 'js/eletrica/A1Pro/GerarTipicosDoc.js' %} "></script>
+<script type="text/javascript" src="{% static 'js/eletrica/A1Pro/defines-msgs.js' %}"></script>
+<script type="text/javascript" src="{% static 'js/eletrica/defines-modals.js' %}"></script>
 <script type="text/javascript" src="{% static 'js/eletrica/A1Pro/bornes-config.js' %}"></script>
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 
@@ -117,7 +119,7 @@ html,body {
 
             <div class="col-md-12 px-1 mb-1"style="left:-8px">
                 <div class="text-center">
-                <label class="objte col-form-label" for="formacao-cabo">Função</label>
+                <label class="objte col-form-label" for="formacao-cabo">Finalidade</label>
                 <input type="text" required class="form-control form-control-sm mt-1" id="formacao-cabo" readonly style="text-align: center;">
                 </div>
             </div>
@@ -135,6 +137,7 @@ html,body {
                 </label>
                 <select class="form-select w-75"
                         id="funcao-tipo-formacao"
+                    disabled
                         style="width: 200px; text-align:center;"
                         onchange="carregaCamposViasCores(this.value)">
                     <option value="">---</option>
@@ -151,7 +154,12 @@ html,body {
             <input type="text" required class="form-control form-control-sm mt-1" id="formacao-cabo1" readonly style="width: 236px; margin: 6px auto; text-align: center;" >
         </div>
          <div class="col-12 text-center mt-3">
-      <button class="btn btn-success rounded-pill px-4" style="width: 150px;">Salvar</button>
+        <button type="button"
+            class="btn btn-success rounded-pill px-4"
+            onclick="ajaxRegistrarReguaBornes()">
+                Salvar
+        </button>
+  
     </div>
         </div>
         </div>
@@ -207,48 +215,67 @@ html,body {
                     <!------------------ Inicio Dropzone ------------------>
                     <div class="col-lg-12 my-3" id="form">
                         {% csrf_token %}
+                        
+                        <div class="form-group" style="margin-left: 45px; margin-top: 40px;">
+                            <select class="form-select w-75"
+                        id="funcao-tipo-formacao"
+                        style="width: 200px; text-align:center;"
+                        onchange="opcaoImagem(this.value)">
+                    <option value="">---</option>
+                    <option value="Borne">Borne</option>
+                    <option value="regua">Régua</option>
+                </select>
+                        </div>
+                           
                         <div class="form-row mt-4" id="form_dropzone">
                             <!------------------ Inicio Dropzone DWG ------------------>
                    <!------------------ Fim Dropzone DWG ------------------>
                             <!------------------ Inicio Dropzone XLSX template ------------------>
                     <!------------------ Fim Dropzone XLSX template ------------------>
 
-                            <div class="col card_dropzone py-3 mr-0 animate__animated animate__fadeIn" id="drop-area-multi" style="max-width:100%; position:relative;  bottom:1px;height:140px">
-                                <div class="text-center w-100" id="multi">
+                            <div class="col card_dropzone py-3 mr-0 animate__animated animate__fadeIn" id="drop-area-bornes-dwg" style="max-width:100%; position:relative;  bottom:1px;height:100px">
+                                <div class="text-center w-100" id="bornes-dwg">
                                     <!-- Mensagem -->
-                                    <span class="font-italic text-success">Arraste e solte o arquivo ou</span><br>
-                                    <span class="font-italic text-success">clique em importar para fazer o upload.</span>
+                                    <span class="font-italic text-primary">Arraste e solte o DWG ou</span><br>
+                                    <span class="font-italic text-primary">clique em importar.</span>
 
                                     <div class="d-flex justify-content-center mt-1">
-                                        <label class="btn btn-success rounded-pill text-white btn-sm mb-0">
-                                            <input multiple accept=".xlsx,.dwg" class="hidden" type="file" id="arquivo_multi" onchange="DropArquivo('arquivo_multi','drop-area-multi','xlsx',null,null); DropArquivo('arquivo_multi','drop-area-multi','dwg',null,null)"/>
-                                            <i class="fa-solid fa-file-import"></i> Import Arquivos
+                                        <label class="btn btn-primary rounded-pill text-white btn-sm mb-0">
+                                            <input accept=".dwg" class="hidden" type="file" id="arquivo_bornes_dwg" onchange="handleBornesDwgUpload(this)"/>
+                                            <i class="fa-solid fa-file-import"></i> Importar DWG
                                         </label>
                                     </div>
 
                                     <!-- botão fixo no canto superior direito do card -->
-                                    <button type="button" class="btn btn-secondary btn-sm rounded-circle position-absolute" style="top:-8px; right:-8px; z-index:1050;" data-toggle="tooltip" data-placement="top" title="Arquivos">
-                                        <i class="fa-solid fa-bars" aria-hidden="true"></i>
-                                        <span class="sr-only">Abrir arquivos</span>
+                                    <button type="button" id="btn-arquivos-bornes" class="btn btn-secondary btn-sm rounded-circle position-absolute" style="top:-8px; right:-8px; z-index:1050;" data-toggle="popover" data-trigger="hover" data-placement="left">
+                                        <i class="fa-solid fa-folder-open" aria-hidden="true"></i>
+                                        <span class="sr-only">Ver arquivos importados</span>
                                     </button>
                                 </div>
                             </div>
                             
                         </div>
 
-                        <div class="d-flex justify-content-center" style="gap:20px;bottom: 5px;">
-                            <div class="text-center" style="width:110px;">
-                                <label class="form-label small">Largura</label>
-                                <input type="text" id="inp_origem_borne" class="form-control form-control-sm" placeholder="">
-                            </div>
 
-                            <div class="text-center" style="width:110px;">
-                                <label class="form-label small">Comprimento</label>
-                                <input type="text" id="inp_origem_veias" class="form-control form-control-sm" placeholder="">
-                            </div>
-                        </div>
-                        <div class="d-flex justify-content-center mt-3">
-                            <button type="button" class="btn btn-success rounded-pill px-4" onclick="FACAAFUNCAO()" style="height: 38px ;">Salvar</button>
+                      
+                            <div class="d-flex justify-content-center align-items-center px-2" style="height: 10vh; gap: 10px;">
+                                
+                <div class="text-center" style="flex: 1;">
+                    <label>Largura</label>
+                    <input type="number" class="form-control" id="X" step="0.0001" placeholder="" max="9999.9999"/>
+                </div>
+                <div class="text-center" style="flex: 1;">
+                    <label>Altura</label>
+                    <input type="number" class="form-control" id="Y" step="0.0001" placeholder="" max="9999.9999" />
+                </div>
+            </div>
+            
+                        <div class="d-flex justify-content-center mt-2" style="margin-bottom: 40px;">
+                            <button type="button"
+                                    class="btn btn-success rounded-pill px-4"
+                                    onclick="UpdateAndSendDwgAcess()">
+                                Salvar
+                            </button>          
                         </div>
 
                         <div class="form-row mt-4" id="form_dropzone_compare_rev" hidden>
@@ -262,7 +289,7 @@ html,body {
                                     <label class="mt-2 btn btn-success rounded-pill text-white">
                                         <input multiple="multiple" accept=".xlsx" class="hidden" type="file" id="arquivo_xlsx_rev_0" onchange="DropArquivo('arquivo_xlsx_rev_0','drop-area-xlsx-rev-0','xlsx',null, 'compare')"/>
                                         <i class="fa-solid fa-angles-left fa-xl mr-2"></i> Import Previous Rev.
-                                    </label>[CORREÇÃO] Ajustado o cálculo de imposto para evitar erro de arredondamento.
+                                    </label>
                                 </div>
                             </div><!------------------ Fim Dropzone XLSX Rev 0 ------------------>
                             <div class="col-1"></div>
@@ -322,6 +349,20 @@ html,body {
         </div>
     </div> <-------------------- FIM BLOCO SISTEMA FUNÇÃO FORMAÇÃO BORNE -------------------->
 
+
+
+ <div class="modal" id="modalLoading" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 500px; border-radius: 20px;">
+        <div class="modal-content" style="border-radius: 20px;">
+            <div class="modal-body text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="sr-only">Salvando...</span>
+                </div>
+                <p id="salvando-text" style="font-size: 24px; margin-top: 15px;">Salvando<span id="dots">...</span></p>
+            </div>
+        </div>
+    </div>
+    </div>
   
 <script>
 
