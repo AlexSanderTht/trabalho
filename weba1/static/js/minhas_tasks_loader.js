@@ -96,8 +96,10 @@
                     if (task.download_url && task.status_raw === 'SUCCESS') {
                         const btnDownload = document.createElement('a');
                         btnDownload.href = task.download_url;
-                        btnDownload.className = 'btn btn-sm btn-success';
-                        btnDownload.innerHTML = '<i class="fas fa-download"></i> Download';
+                        btnDownload.className = 'btn btn-sm btn-success rounded-circle';
+                        btnDownload.style.cssText = 'width:36px; height:36px; padding:0; display:inline-flex; align-items:center; justify-content:center;';
+                        btnDownload.title = 'Download';
+                        btnDownload.innerHTML = '<i class="fas fa-download"></i>';
                         btnDownload.download = '';
                         btnDownload.target = '_blank';
                         cellDownload.appendChild(btnDownload);

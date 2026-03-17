@@ -297,6 +297,24 @@
         background: rgba(243,183,104,.06);
       }
       .minhas-tasks-container .dataTables_scrollBody { border: none !important; }
+      .tasks-body-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(243,183,104,.55) rgba(0,0,0,.15);
+      }
+      .tasks-body-scroll::-webkit-scrollbar { width: 6px; }
+      .tasks-body-scroll::-webkit-scrollbar-track {
+        background: rgba(0,0,0,.15);
+        border-radius: 6px;
+        margin: 4px 0 14px 0;
+      }
+      .tasks-body-scroll::-webkit-scrollbar-thumb {
+        background: linear-gradient(180deg, rgba(243,183,104,.6), rgba(200,134,42,.5));
+        border-radius: 6px;
+        border: 1px solid rgba(243,183,104,.15);
+      }
+      .tasks-body-scroll::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(180deg, rgba(243,183,104,.85), rgba(200,134,42,.7));
+      }
       #minhas-tasks-table thead th.sorting:after,
       #minhas-tasks-table thead th.sorting_asc:after,
       #minhas-tasks-table thead th.sorting_desc:after {
@@ -304,6 +322,91 @@
         content: none !important;
       }
       #minhas-tasks-table thead th { cursor: default; }
+
+      /* ─── TASK DETAIL PANEL ───────────────────────────────── */
+      .task-detail-header {
+        background: transparent;
+        color: rgba(255,255,255,.55);
+        font-size: .68rem;
+        font-weight: 700;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        padding: 10px 14px 6px;
+        flex-shrink: 0;
+        border-bottom: 1px solid rgba(255,255,255,.12);
+      }
+      .task-detail-body {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 4px 2px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(243,183,104,.55) rgba(0,0,0,.15);
+      }
+      .task-detail-body::-webkit-scrollbar { width: 6px; }
+      .task-detail-body::-webkit-scrollbar-track {
+        background: rgba(0,0,0,.15);
+        border-radius: 6px;
+        margin: 4px 0 14px 0;
+      }
+      .task-detail-body::-webkit-scrollbar-thumb {
+        background: linear-gradient(180deg, rgba(243,183,104,.6), rgba(200,134,42,.5));
+        border-radius: 6px;
+      }
+      .task-detail-body::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(180deg, rgba(243,183,104,.85), rgba(200,134,42,.7));
+      }
+      .task-detail-table { margin: 0; width: 100%; }
+      .task-detail-table td {
+        padding: 8px 12px !important;
+        font-size: .81rem;
+        border-top: 1px solid rgba(255,255,255,.08) !important;
+        color: #1f1f1f;
+        vertical-align: middle;
+      }
+      .task-detail-table td:first-child {
+        font-weight: 700;
+        color: #2d1a04;
+        white-space: nowrap;
+        width: 1%;
+      }
+      .task-detail-table td:last-child {
+        font-family: monospace;
+        font-size: .79rem;
+        color: var(--accent-dark);
+        word-break: break-all;
+      }
+      .task-detail-legend {
+        flex-shrink: 0;
+        padding: 10px 14px;
+        border-top: 1px solid rgba(255,255,255,.30);
+        font-size: .72rem;
+        line-height: 1.5;
+        color: #2d1a04;
+        background: rgba(255,255,255,.12);
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .task-detail-legend > div {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .legend-badge {
+        display: inline-block;
+        font-size: .65rem;
+        font-weight: 700;
+        padding: 1px 7px;
+        border-radius: 20px;
+        flex-shrink: 0;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        min-width: 44px;
+        text-align: center;
+      }
+      .legend-heavy { background: linear-gradient(135deg,#e05252,#c93b3b); color:#fff; }
+      .legend-light  { background: linear-gradient(135deg,#52b0e0,#3b8cc9); color:#fff; }
 
       /* ─── MODAL ENHANCEMENTS ────────────────────────────── */
       .modal-content {
@@ -425,6 +528,8 @@
      </style>
    </head>
    <body>
+      {% load poll_extras %}
+      {% verify_tool as user_info %}
       <!-- Dependencias com outros .js totalmente importante -->
       <script src="{% static 'js/jquery-3.6.0.min.js' %}"></script>
       <script src="{% static 'js/sweet_alert/sweetalert.min.js' %}"></script>
@@ -434,18 +539,6 @@
       <script src="{% static 'js/eletrica/A1Pro/DefinesA1Pro.js' %}"></script>
       <script src="{% static 'js/eletrica/A1Pro/a1procontrolusers.js' %}"></script>
       <main class="login-layout" aria-labelledby="titulo-login">
-         <section class="panel-login-a1" role="form" style="width: 2900px; height: auto;">
-            <!-- ── A1PRO BRAND HEADER ─────────────────────── -->
-            <div class="a1pro-header">
-               <img src="{% static 'img/A1Pro_icon.png' %}" alt="A1Pro" class="a1pro-header-logo" loading="lazy" />
-               <div class="a1pro-header-info">
-                  <h1 class="a1pro-header-title">A1Pro</h1>
-                  <span class="a1pro-header-sub">Elétrica &mdash; Documentação &amp; Engenharia</span>
-               </div>
-               <a href="/app/" class="btn btn-dark" style="margin-left:auto; font-size:.82rem; padding:8px 24px;">
-                  <i class="fa-solid fa-arrow-left fa-sm" style="margin-right:6px;"></i>Voltar
-               </a>
-            </div>
             <div class="d-flex" style="gap: 20px; align-items: stretch;">
                <div class="os-glass" style="width:300px; position:relative; overflow:hidden; padding:0 !important;">
                   <div style="position:absolute; inset:12px; display:flex; flex-direction:column; overflow:hidden;">
@@ -634,6 +727,10 @@
                            <a class="dropdown-item" id="gera-memorial" onclick="$('#modal_export_memorial').modal('show')">Memorial de Cálculo</a>
                            <a class="dropdown-item" id="gerar-diagrama-interligacao" onclick="ShowScreenGeraDiagInter()">Diagrama de Interligação</a>
                            <a class="dropdown-item" id="gerar-lista-revit" onclick="ShowScreenGerarLMRevit()">Lista de Materiais Pelo Revit</a>
+                           {% if user_info.A1ProControl %}
+                           <div class="dropdown-divider" style="border-color:rgba(243,183,104,.18);"></div>
+                           <a class="dropdown-item" id="a1pro-control-dropdown" href="/app/eletrica/a1procontrol/">A1 Pro Control</a>
+                           {% endif %}
                         </div>
                      </div>
                      <div class="modal" id="bookpdf" tabindex="-1" role="dialog" aria-labelledby="motoracessoriosLabel" aria-hidden="true">
@@ -1221,22 +1318,15 @@
                         </a>
                      </div>
                   </div>
-                  {% load poll_extras %}
-                  {% verify_tool as user_info %}
-                  {% if user_info.A1ProControl %}
-                  <div class="os-glass" role="region" aria-label="A1PRO CONTROL" style="display: flex; flex-direction: column; justify-content: flex-start;  height:80px; position: relative; z-index: 1;">
-                     <a class="btn btn-secondary" href="/app/eletrica/a1procontrol/">A1 Pro Control</a>
+                  <!-- A1PRO CONTROL + DEV buttons (hidden) -->
+                  <div hidden>
                      <a class="btn btn-secondary" onclick="renderPainelDevTests()">DEV_TEST_1</a>
                      <a class="btn btn-secondary" onclick="renderMaterialsList()">DEV_TEST_2_MATERIALS_LIST</a>
                      <a class="btn btn-secondary" onclick="renderBornesConfigOs()">DEV_TEST_3_BORNES_CONFIG</a>
-                     {% endif %}
-                     <!-- Botão de debug do a1pro-->
                      <button hidden type="button" class="btn btn-warning" onclick="DebugA1Pro()">Debug A1Pro</button>
-                     <!-- Fim Botão de debug do a1pro-->
                   </div>
                </div>
             </div>
-         </section>
       </main>
          <!-- DataTables JS (depends on jQuery already included) -->
          <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
