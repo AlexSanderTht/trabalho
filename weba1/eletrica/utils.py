@@ -1413,7 +1413,6 @@ def export_plan(self, os_num, area, debug=False):
         progress.set_progress(1, 3, 'Iniciando a exportação')
     # parte para colocar as informações de cargas na planilha.
 
-    _probe("B4", f"after  dt={monotonic() - t0:.3f}s")
     map_to_fill.append({**map_plan_import_equipamentos[column_id].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_id for i in QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_area].copy(), **{key_value: [find_area_sub_area_by_os_tag(TbOs, i.tb_lig_id_orig_eq_ele.tb_eq_ele_tag)[tuple_select_area] for i in QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_sub_area].copy(), **{key_value: [find_area_sub_area_by_os_tag(TbOs, i.tb_lig_id_orig_eq_ele.tb_eq_ele_tag)[tuple_select_sub_area] for i in QSetligList]}})
