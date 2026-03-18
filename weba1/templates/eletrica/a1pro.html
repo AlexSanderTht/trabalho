@@ -41,6 +41,18 @@
         filter: blur(16px) brightness(0.30) saturate(0.58) !important;
       }
 
+      /* ─── ESCALA DE TELA (equivalente a zoom 110%) ───────── */
+      .login-layout {
+         zoom: 1.1;
+      }
+      @supports not (zoom: 1) {
+         .login-layout {
+            transform: scale(1.1);
+            transform-origin: top left;
+            width: 90.9091%;
+         }
+      }
+
       /* ── OVERLAY DE ENTRADA ─────────────────────────── */
       #page-enter-overlay {
         position: fixed;
@@ -589,6 +601,7 @@
                           };
                         })();
                      </script>
+                     <button class="btn btn-primary btn-warning" style="padding: 2px 8px; line-height: 1.1; font-size: 12px;" onclick="window.location.href='/app/'">Voltar</button>
                   </div>
                </div>
                <div class="stack-vertical">

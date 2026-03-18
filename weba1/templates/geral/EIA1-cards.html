@@ -45,6 +45,18 @@
     }
     .login-layout { position: relative; z-index: 1; }
 
+    /* ─── ESCALA DE TELA (equivalente a zoom 110%) ───────── */
+      .login-layout {
+        zoom: 1.1;
+      }
+      @supports not (zoom: 1) {
+        .login-layout {
+            transform: scale(1.1);
+            transform-origin: top left;
+            width: 90.9091%;
+        }
+      }
+
     /* ── PANEL — mesma receita do login, mais largo ── */
     .panel-login {
       background: linear-gradient(145deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.09) 100%) !important;
