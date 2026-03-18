@@ -184,6 +184,48 @@ def view_bor_conf_os(id_fg, form, os_str):
         return {'error': str(e)}, 500
 
 
+def view_check_bornes_formacao_lock(id_fg: int, formacao: str) -> Tuple[Dict[str, Any], int]:
+   
+    try:
+        if not formacao:
+            return {'error': 'Deu ruim', 'Formaçao podre': False}, 400
+
+        obj_fg = TbFuncaoGeral.objects.filter(pk=id_fg).first()
+        if obj_fg is None:
+            return {'error': 'Deu ruim', '': False}, 404
+
+        reguas_cadastradas = TbCadastroReguasOs.objects.filter(
+            id_fg=obj_fg,
+            tipo_form_categoria__iexact=formacao,
+            utilidade_cabo__in=LIST_STRING_UTILIDADE_CABO
+        )
+
+        if not reguas_cadastradas.exists():
+            return {
+                'id_fg': id_fg,
+                'formacao': formacao.upper(),
+                'tem_formacao': False,
+                'bloquear_caracteristicas': False
+            }, 200
+
+        dict_bornes = func_busca_bornes_cadastrados(id_fg, formacao) or {}
+        codigo_material = reguas_cadastradas.values_list('a1_mat_code', flat=True).first()
+
+        return {
+            'id_fg': id_fg,
+            'formacao': formacao.upper(),
+            'tem_formacao': True,
+            'bloquear_caracteristicas': True,
+            'codigo_material': codigo_material,
+            'bornes_salvos': dict_bornes.get('bornes_salvos', {})
+        }, 200
+    except tuple_charge_error_db as e:
+        return {'error': str(e), 'bloquear_caracteristicas': False}, 500
+    except Exception as e:
+        print(e)
+        return {'error': str(e), 'bloquear_caracteristicas': False}, 500
+
+
 def view_update_img_bornes_in_db(**kwargs: Any) -> Tuple[Dict[str, Any], int]:
     """
         Cria ou atualiza o cadastro da imagem DWG de bornes/régua para uma OS.
