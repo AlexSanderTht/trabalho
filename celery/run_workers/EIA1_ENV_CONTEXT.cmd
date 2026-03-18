@@ -23,7 +23,7 @@ rem EIA1_REFRESH_SECONDS:
 rem intervalo, em segundos, para atualizar o monitor
 rem ============================================================
 
-set "EIA1_DEBUG=TRUE"
+set "EIA1_DEBUG=FALSE"
 set "EIA1_REFRESH_SECONDS=5"
 
 rem ============================================================
