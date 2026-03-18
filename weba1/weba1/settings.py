@@ -115,7 +115,8 @@ INSTALLED_APPS = [
     'materials',
     'comos_a1pro',
     'e3d_info',
-    'sgq'
+    'sgq',
+    'automation.A1Control',
 ]
 
 MIDDLEWARE = [
