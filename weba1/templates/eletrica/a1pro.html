@@ -41,6 +41,18 @@
         filter: blur(16px) brightness(0.30) saturate(0.58) !important;
       }
 
+      /* ── OVERLAY DE ENTRADA ─────────────────────────── */
+      #page-enter-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: #0d0d0d;
+        opacity: 1;
+        pointer-events: none;
+        transition: opacity .55s cubic-bezier(.4,0,.2,1);
+      }
+      #page-enter-overlay.done { opacity: 0; }
+
       /* ─── PANEL PRINCIPAL (seção de app) ─────────────────── */
       .panel-login-a1 {
         background: linear-gradient(145deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.05) 100%);
@@ -528,6 +540,8 @@
      </style>
    </head>
    <body>
+   <!-- overlay de transição de entrada -->
+   <div id="page-enter-overlay" aria-hidden="true"></div>
       {% load poll_extras %}
       {% verify_tool as user_info %}
       <!-- Dependencias com outros .js totalmente importante -->
@@ -1333,5 +1347,18 @@
          <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
          <script src="{% static 'js/a1pro_extracted.js' %}"></script>
          <script src="{% static 'js/minhas_tasks_loader.js' %}"></script>
+         <script>
+           /* ── transição de entrada ── */
+           (function(){
+             var overlay = document.getElementById('page-enter-overlay');
+             if(!overlay) return;
+             requestAnimationFrame(function(){
+               requestAnimationFrame(function(){
+                 overlay.classList.add('done');
+                 overlay.addEventListener('transitionend', function(){ overlay.remove(); }, { once: true });
+               });
+             });
+           })();
+         </script>
    </body>
 </html>
