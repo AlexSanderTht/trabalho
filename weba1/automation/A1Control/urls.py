@@ -4,6 +4,6 @@ from .views import *
 app_name = 'a1control'
 
 urlpatterns = [
-    path('', A1ControlIndex.as_view(), name='index'),
-    path('parametros/', A1ControlParam.as_view(), name='parametros'),
+    path('', RenderA1Control.as_view(), name='RenderA1Control'),
+    path('RenderParam/', RenderParam.as_view(), name='RenderParam'),
 ]
