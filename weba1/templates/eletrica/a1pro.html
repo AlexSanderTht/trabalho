@@ -15,25 +15,547 @@
       <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css"/>
       <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.min.css"/>
      <style>
-          /* Rounded table container to match design */
-          .minhas-tasks-container{ width:100%; overflow:hidden; border-radius:10px; border:1px solid rgba(0,0,0,0.06); background:#ffffff00; box-shadow:0 1px 2px rgba(0,0,0,0.04); }
-          #minhas-tasks-table{ margin:0; border-collapse:separate; border-spacing:0; }
-          #minhas-tasks-table thead th{ background:#80868D; position:sticky; top:0; z-index:3; border-bottom:1px solid rgba(0, 0, 0, 0.71); }
-          #minhas-tasks-table tbody td{ border-top:1px solid rgba(0,0,0,0.03); }
-          /* Keep the table responsive inside the rounded container */
-          .minhas-tasks-container .dataTables_scrollBody{ border:none !important; }
+      /* ─── CSS VARS (paleta âmbar unificada) ─────────────────── */
+      :root {
+        --accent:        #f3b768;
+        --accent-hover:  #f6c783;
+        --accent-active:  #e7a64f;
+        --accent-dark:   #c8862a;
+        --glass-bg:      linear-gradient(145deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.10) 100%);
+        --glass-border:  rgba(255,255,255,.32);
+        --glass-radius:  22px;
+        --text-invert:   #ffffff;
+        --text-strong:   #1f1f1f;
+        --text-soft:     #404040;
+      }
 
-          /* Hide DataTables sorting arrows for this table and prevent header pointer */
-          #minhas-tasks-table thead th.sorting:after,
-          #minhas-tasks-table thead th.sorting_asc:after,
-          #minhas-tasks-table thead th.sorting_desc:after {
-          display: none !important;
-          content: none !important;
-          }
-          #minhas-tasks-table thead th { cursor: default; }
+      /* ─── BODY override p/ app (login.css centra, aqui precisa scroll) ─── */
+      body {
+        align-items: flex-start !important;
+        justify-content: flex-start !important;
+        padding: 28px !important;
+        overflow: auto;
+        min-height: 100vh;
+      }
+      body::before {
+        filter: blur(16px) brightness(0.30) saturate(0.58) !important;
+      }
+
+      /* ─── ESCALA DE TELA (equivalente a zoom 110%) ───────── */
+      .login-layout {
+         zoom: 1.1;
+      }
+      @supports not (zoom: 1) {
+         .login-layout {
+            transform: scale(1.1);
+            transform-origin: top left;
+            width: 90.9091%;
+         }
+      }
+
+      /* ── OVERLAY DE ENTRADA ─────────────────────────── */
+      #page-enter-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: #0d0d0d;
+        opacity: 1;
+        pointer-events: none;
+        transition: opacity .55s cubic-bezier(.4,0,.2,1);
+      }
+      #page-enter-overlay.done { opacity: 0; }
+
+      /* ─── PANEL PRINCIPAL (seção de app) ─────────────────── */
+      .panel-login-a1 {
+        background: linear-gradient(145deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.05) 100%);
+        border: 1px solid rgba(255,255,255,.20);
+        border-radius: 26px;
+        backdrop-filter: blur(22px) saturate(150%);
+        -webkit-backdrop-filter: blur(22px) saturate(150%);
+        box-shadow: 0 24px 72px -18px rgba(0,0,0,.60), 0 6px 24px -6px rgba(0,0,0,.35);
+        padding: 28px 30px;
+        position: relative;
+        overflow: visible;
+      }
+      .panel-login-a1::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 6% 3%, rgba(255,255,255,.18), transparent 45%);
+        pointer-events: none;
+        border-radius: 26px;
+      }
+
+      /* ─── A1PRO HEADER BRAND BAR ─────────────────────────── */
+      .a1pro-header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 22px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid rgba(255,255,255,.12);
+      }
+      .a1pro-header-logo {
+        width: 52px;
+        height: 52px;
+        object-fit: contain;
+        border-radius: 14px;
+        filter: drop-shadow(0 2px 10px rgba(243,183,104,.40));
+        background: transparent;
+      }
+      .a1pro-header-info { display: flex; flex-direction: column; }
+      .a1pro-header-title {
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: var(--accent);
+        letter-spacing: .02em;
+        text-shadow: 0 2px 10px rgba(0,0,0,.35);
+        margin: 0;
+        line-height: 1.2;
+      }
+      .a1pro-header-sub {
+        font-size: .70rem;
+        color: rgba(255,255,255,.50);
+        font-weight: 600;
+        margin: 3px 0 0;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+      }
+
+      /* ─── OS-GLASS PANELS ────────────────────────────────── */
+      .os-glass {
+        background: linear-gradient(155deg, rgba(255,255,255,0.36) 0%, rgba(255,255,255,0.16) 100%) !important;
+        border: 1px solid rgba(255,255,255,.48) !important;
+        border-radius: 20px !important;
+        backdrop-filter: blur(16px) saturate(140%);
+        -webkit-backdrop-filter: blur(16px) saturate(140%);
+        box-shadow: 0 8px 28px rgba(0,0,0,.10), 0 1px 4px rgba(0,0,0,.06);
+        transition: box-shadow .28s ease, border-color .28s ease;
+      }
+      .os-glass:hover {
+        box-shadow: 0 12px 36px rgba(0,0,0,.15), 0 2px 8px rgba(243,183,104,.06);
+        border-color: rgba(243,183,104,.30) !important;
+      }
+
+      /* ─── AMBER LABEL BADGES (override .bg-warning) ──────── */
+      .bg-warning {
+        background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%) !important;
+        color: #2d1a04 !important;
+        font-size: 0.70rem !important;
+        font-weight: 700 !important;
+        letter-spacing: .06em !important;
+        text-transform: uppercase !important;
+        padding: 4px 14px !important;
+        border-radius: 20px !important;
+        box-shadow: 0 2px 8px -2px rgba(200,134,42,.35);
+        display: inline-block;
+        border: none !important;
+      }
+
+      /* ─── FORM CONTROLS ─────────────────────────────────── */
+      .form-control {
+        background: rgba(255,255,255,.50) !important;
+        border: 1px solid rgba(255,255,255,.55) !important;
+        border-radius: 12px !important;
+        color: #1f1f1f !important;
+        font-size: .86rem;
+        padding: 10px 14px;
+        transition: background .2s, border-color .2s, box-shadow .2s;
+      }
+      .form-control:focus {
+        background: rgba(255,255,255,.70) !important;
+        border-color: rgba(243,183,104,.55) !important;
+        box-shadow: 0 0 0 3px rgba(243,183,104,.22) !important;
+        outline: none;
+      }
+      .form-control[readonly] {
+        background: rgba(255,255,255,.30) !important;
+        color: #444 !important;
+      }
+      select.form-control { appearance: auto; }
+      textarea.form-control { resize: none; }
+
+      /* ─── DROPDOWN TOOLBAR ──────────────────────────────── */
+      .btn-group.dropdown .btn-secondary {
+        background: linear-gradient(145deg, rgba(255,255,255,.15) 0%, rgba(255,255,255,.06) 100%) !important;
+        border: 1px solid rgba(255,255,255,.30) !important;
+        color: var(--text-invert) !important;
+        font-weight: 600;
+        font-size: .80rem;
+        letter-spacing: .02em;
+        border-radius: 14px !important;
+        padding: 10px 20px;
+        backdrop-filter: blur(10px);
+        transition: background .2s, border-color .2s, box-shadow .2s, transform .2s;
+        box-shadow: 0 3px 14px rgba(0,0,0,.15);
+      }
+      .btn-group.dropdown .btn-secondary:hover,
+      .btn-group.dropdown .btn-secondary:focus {
+        background: rgba(243,183,104,.16) !important;
+        border-color: rgba(243,183,104,.45) !important;
+        color: var(--accent) !important;
+        box-shadow: 0 6px 22px rgba(0,0,0,.20);
+        transform: translateY(-1px);
+      }
+
+      /* dropdown menu */
+      .btn-group.dropdown .dropdown-menu {
+        background: linear-gradient(160deg, rgba(28,22,14,.94) 0%, rgba(18,14,8,.97) 100%) !important;
+        border: 1px solid rgba(243,183,104,.22) !important;
+        border-radius: 16px !important;
+        backdrop-filter: blur(24px) saturate(160%);
+        box-shadow: 0 16px 52px rgba(0,0,0,.55), 0 4px 14px rgba(0,0,0,.30);
+        padding: 8px !important;
+        overflow: hidden;
+      }
+      .btn-group.dropdown .dropdown-item {
+        color: rgba(255,255,255,.78) !important;
+        font-size: .81rem !important;
+        padding: 10px 16px !important;
+        border-radius: 10px !important;
+        transition: background .15s, color .15s;
+        text-align: left !important;
+      }
+      .btn-group.dropdown .dropdown-item:hover {
+        background: rgba(243,183,104,.16) !important;
+        color: var(--accent) !important;
+      }
+
+      /* ─── AMBER ELLIPSIS BUTTONS (.btn-warning) ─────────── */
+      .btn-warning {
+        background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%) !important;
+        border: none !important;
+        color: #2d1a04 !important;
+        font-weight: 700;
+        box-shadow: 0 3px 12px -3px rgba(200,134,42,.40);
+        transition: filter .15s, transform .15s, box-shadow .15s;
+      }
+      .btn-warning:hover {
+        filter: brightness(1.08);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px -4px rgba(200,134,42,.50);
+      }
+
+      /* ─── BOTÃO VOLTAR ──────────────────────────────────── */
+      .btn-dark {
+        background: linear-gradient(145deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,.04) 100%) !important;
+        border: 1px solid rgba(255,255,255,.28) !important;
+        color: var(--accent) !important;
+        font-weight: 600;
+        font-size: .84rem;
+        letter-spacing: .04em;
+        border-radius: 14px !important;
+        padding: 8px 26px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 4px 14px rgba(0,0,0,.18);
+        transition: background .2s, border-color .2s, color .2s, transform .2s;
+      }
+      .btn-dark:hover {
+        background: rgba(243,183,104,.14) !important;
+        border-color: rgba(243,183,104,.40) !important;
+        color: var(--accent-hover) !important;
+        transform: translateY(-1px);
+      }
+
+      /* ─── BOTÕES PRIMARY/SECONDARY/DANGER nos modais ──── */
+      .modal .btn-primary {
+        background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%) !important;
+        border: none !important;
+        color: #2d1a04 !important;
+        font-weight: 600;
+        border-radius: 12px !important;
+        box-shadow: 0 3px 12px -3px rgba(200,134,42,.40);
+        transition: filter .15s, transform .15s;
+      }
+      .modal .btn-primary:hover {
+        filter: brightness(1.08);
+        transform: translateY(-1px);
+      }
+      .modal .btn-danger {
+        background: linear-gradient(135deg, #d9534f 0%, #e06b68 100%) !important;
+        border: none !important;
+        color: #fff !important;
+        font-weight: 600;
+        border-radius: 12px !important;
+      }
+      .modal .btn-secondary {
+        background: rgba(120,120,120,.20) !important;
+        border: 1px solid rgba(120,120,120,.30) !important;
+        color: #555 !important;
+        font-weight: 600;
+        border-radius: 12px !important;
+      }
+
+      /* ─── TASK TABLE ────────────────────────────────────── */
+      .minhas-tasks-container {
+        width: 100%;
+        overflow: hidden;
+        border-radius: 16px;
+        border: 1px solid rgba(255,255,255,.22);
+        background: rgba(255,255,255,.06);
+        box-shadow: 0 6px 20px rgba(0,0,0,.12);
+        backdrop-filter: blur(10px);
+      }
+      #minhas-tasks-table { margin: 0; border-collapse: separate; border-spacing: 0; }
+      #minhas-tasks-table thead th {
+        background: linear-gradient(135deg, rgba(243,183,104,.82) 0%, rgba(200,134,42,.88) 100%) !important;
+        color: #2d1a04 !important;
+        font-size: .73rem;
+        font-weight: 700;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        border-bottom: 1px solid rgba(200,134,42,.45);
+        padding: 10px 12px;
+      }
+      #minhas-tasks-table tbody td {
+        border-top: 1px solid rgba(255,255,255,.06);
+        color: rgba(255,255,255,.78);
+        font-size: .79rem;
+        padding: 8px 12px;
+        background: transparent;
+      }
+      #minhas-tasks-table tbody tr:hover td {
+        background: rgba(243,183,104,.06);
+      }
+      .minhas-tasks-container .dataTables_scrollBody { border: none !important; }
+      .tasks-body-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(243,183,104,.55) rgba(0,0,0,.15);
+      }
+      .tasks-body-scroll::-webkit-scrollbar { width: 6px; }
+      .tasks-body-scroll::-webkit-scrollbar-track {
+        background: rgba(0,0,0,.15);
+        border-radius: 6px;
+        margin: 4px 0 14px 0;
+      }
+      .tasks-body-scroll::-webkit-scrollbar-thumb {
+        background: linear-gradient(180deg, rgba(243,183,104,.6), rgba(200,134,42,.5));
+        border-radius: 6px;
+        border: 1px solid rgba(243,183,104,.15);
+      }
+      .tasks-body-scroll::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(180deg, rgba(243,183,104,.85), rgba(200,134,42,.7));
+      }
+      #minhas-tasks-table thead th.sorting:after,
+      #minhas-tasks-table thead th.sorting_asc:after,
+      #minhas-tasks-table thead th.sorting_desc:after {
+        display: none !important;
+        content: none !important;
+      }
+      #minhas-tasks-table thead th { cursor: default; }
+
+      /* ─── TASK DETAIL PANEL ───────────────────────────────── */
+      .task-detail-header {
+        background: transparent;
+        color: rgba(255,255,255,.55);
+        font-size: .68rem;
+        font-weight: 700;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        padding: 10px 14px 6px;
+        flex-shrink: 0;
+        border-bottom: 1px solid rgba(255,255,255,.12);
+      }
+      .task-detail-body {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 4px 2px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(243,183,104,.55) rgba(0,0,0,.15);
+      }
+      .task-detail-body::-webkit-scrollbar { width: 6px; }
+      .task-detail-body::-webkit-scrollbar-track {
+        background: rgba(0,0,0,.15);
+        border-radius: 6px;
+        margin: 4px 0 14px 0;
+      }
+      .task-detail-body::-webkit-scrollbar-thumb {
+        background: linear-gradient(180deg, rgba(243,183,104,.6), rgba(200,134,42,.5));
+        border-radius: 6px;
+      }
+      .task-detail-body::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(180deg, rgba(243,183,104,.85), rgba(200,134,42,.7));
+      }
+      .task-detail-table { margin: 0; width: 100%; }
+      .task-detail-table td {
+        padding: 8px 12px !important;
+        font-size: .81rem;
+        border-top: 1px solid rgba(255,255,255,.08) !important;
+        color: #1f1f1f;
+        vertical-align: middle;
+      }
+      .task-detail-table td:first-child {
+        font-weight: 700;
+        color: #2d1a04;
+        white-space: nowrap;
+        width: 1%;
+      }
+      .task-detail-table td:last-child {
+        font-family: monospace;
+        font-size: .79rem;
+        color: var(--accent-dark);
+        word-break: break-all;
+      }
+      .task-detail-legend {
+        flex-shrink: 0;
+        padding: 10px 14px;
+        border-top: 1px solid rgba(255,255,255,.30);
+        font-size: .72rem;
+        line-height: 1.5;
+        color: #2d1a04;
+        background: rgba(255,255,255,.12);
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .task-detail-legend > div {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .legend-badge {
+        display: inline-block;
+        font-size: .65rem;
+        font-weight: 700;
+        padding: 1px 7px;
+        border-radius: 20px;
+        flex-shrink: 0;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        min-width: 44px;
+        text-align: center;
+      }
+      .legend-heavy { background: linear-gradient(135deg,#e05252,#c93b3b); color:#fff; }
+      .legend-light  { background: linear-gradient(135deg,#52b0e0,#3b8cc9); color:#fff; }
+
+      /* ─── MODAL ENHANCEMENTS ────────────────────────────── */
+      .modal-content {
+        background: linear-gradient(160deg, rgba(255,255,255,.96) 0%, rgba(255,255,255,.90) 100%) !important;
+        border: 1px solid rgba(255,255,255,.55) !important;
+        border-radius: 20px !important;
+        box-shadow: 0 24px 72px rgba(0,0,0,.35), 0 6px 20px rgba(0,0,0,.20) !important;
+        backdrop-filter: blur(20px);
+        overflow: hidden;
+      }
+      .modal-header {
+        border-bottom: 1px solid rgba(243,183,104,.18) !important;
+        background: linear-gradient(135deg, rgba(243,183,104,.06) 0%, transparent 100%);
+      }
+      .modal-title { color: #2d1a04 !important; font-weight: 700; }
+      .modal-footer { border-top: 1px solid rgba(243,183,104,.12) !important; }
+
+      /* ─── SIDEBAR CONTAINERS (.container-fluid border) ─── */
+      .os-glass .container-fluid.border {
+        border-color: rgba(255,255,255,.30) !important;
+        border-radius: 14px !important;
+      }
+
+      /* ─── A1PRO CONTROL BTN ─────────────────────────────── */
+      .os-glass > .btn-secondary {
+        background: linear-gradient(145deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,.05) 100%) !important;
+        border: 1px solid rgba(255,255,255,.28) !important;
+        color: rgba(255,255,255,.80) !important;
+        font-weight: 600;
+        border-radius: 12px !important;
+        transition: background .2s, color .2s;
+        margin-bottom: 6px;
+      }
+      .os-glass > .btn-secondary:hover {
+        background: rgba(243,183,104,.14) !important;
+        color: var(--accent) !important;
+      }
+
+      /* ─── SCROLLBAR ─────────────────────────────────────── */
+      ::-webkit-scrollbar { width: 8px; height: 8px; }
+      ::-webkit-scrollbar-track { background: rgba(255,255,255,.04); border-radius: 8px; }
+      ::-webkit-scrollbar-thumb { background: rgba(243,183,104,.30); border-radius: 8px; }
+      ::-webkit-scrollbar-thumb:hover { background: rgba(243,183,104,.50); }
+
+      /* ─── CUSTOM DATALIST (OS grid) ─────────────────────── */
+      .custom-datalist {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        grid-auto-rows: 40px !important;
+        gap: 6px !important;
+        max-height: 600px !important;
+        overflow-y: auto !important;
+        padding: 8px 4px 8px 8px !important;
+        background: transparent !important;
+        flex: 1;
+        min-height: 0;
+        align-content: start;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(243,183,104,.55) rgba(0,0,0,.15);
+        scrollbar-gutter: stable;
+      }
+      .custom-datalist::-webkit-scrollbar { width: 6px; }
+      .custom-datalist::-webkit-scrollbar-track {
+        background: rgba(0,0,0,.15);
+        border-radius: 6px;
+        margin: 4px 0;
+      }
+      .custom-datalist::-webkit-scrollbar-thumb {
+        background: linear-gradient(180deg, rgba(243,183,104,.6), rgba(200,134,42,.5));
+        border-radius: 6px;
+        border: 1px solid rgba(243,183,104,.15);
+      }
+      .custom-datalist::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(180deg, rgba(243,183,104,.85), rgba(200,134,42,.7));
+      }
+      #contentNotSelected {
+        display: flex !important;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+      }
+      /* elo quebrado: position-relative entre #contentNotSelected e .custom-datalist */
+      #contentNotSelected > .position-relative {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .custom-option-datalist {
+        background: rgba(255,255,255,.50) !important;
+        border: 1px solid rgba(255,255,255,.55) !important;
+        border-radius: 10px !important;
+        padding: 8px 6px !important;
+        font-size: .82rem !important;
+        font-weight: 600 !important;
+        color: #2d1a04 !important;
+        cursor: pointer;
+        transition: background .18s, border-color .18s, box-shadow .18s, transform .18s;
+        margin-top: 0 !important;
+      }
+      .custom-option-datalist:hover {
+        background: rgba(243,183,104,.22) !important;
+        border-color: rgba(243,183,104,.50) !important;
+        color: #2d1a04 !important;
+        transform: translateY(-1px);
+        box-shadow: 0 3px 10px rgba(200,134,42,.20);
+      }
+      .custom-option-datalist.os-selected {
+        background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%) !important;
+        border-color: var(--accent-dark) !important;
+        color: #2d1a04 !important;
+        box-shadow: 0 4px 16px -3px rgba(200,134,42,.45);
+        transform: scale(1.03);
+        font-weight: 700 !important;
+      }
+      #contentSelected { display: none !important; }
      </style>
    </head>
    <body>
+   <!-- overlay de transição de entrada -->
+   <div id="page-enter-overlay" aria-hidden="true"></div>
+      {% load poll_extras %}
+      {% verify_tool as user_info %}
       <!-- Dependencias com outros .js totalmente importante -->
       <script src="{% static 'js/jquery-3.6.0.min.js' %}"></script>
       <script src="{% static 'js/sweet_alert/sweetalert.min.js' %}"></script>
@@ -43,11 +565,10 @@
       <script src="{% static 'js/eletrica/A1Pro/DefinesA1Pro.js' %}"></script>
       <script src="{% static 'js/eletrica/A1Pro/a1procontrolusers.js' %}"></script>
       <main class="login-layout" aria-labelledby="titulo-login">
-         <section class="panel-login-a1" role="form" style="width: 2900px; height: auto; ">
-            <div class="d-flex" style="gap: 20px; align-items: flex-start;">
-               <div class="os-glass" style="width:300px; height:780px; ">
-                  <div class="container-fluid border p-2" style="border-radius: 10px;">
-                     <span class="bg-warning px-3 mt-2" style="border-radius: 10px;">N° OS</span>
+            <div class="d-flex" style="gap: 20px; align-items: stretch;">
+               <div class="os-glass" style="width:300px; position:relative; overflow:hidden; padding:0 !important;">
+                  <div style="position:absolute; inset:12px; display:flex; flex-direction:column; overflow:hidden;">
+                     <span class="bg-warning px-3 mt-2" style="border-radius: 10px; align-self: flex-start;">N° OS</span>
                      <button id="OS-dropdown" class="btn btn-warning rounded-pill shadow-sm mt-2"
                         data-toggle="modal" data-target="#cadastro"
                         onclick="list_options('os-type', select=true)"><i class="fa-solid fa-ellipsis"></i>
@@ -55,16 +576,36 @@
                      {% with id_input='test_datalist' name_func_change='changeOsValues' url_get='/app/eletrica/a1pro/datalist_in_os/' placeholder_input='Digite a OS' id_select_get_value_selected='pro-os' %}
                      {% include 'geral/custom_datalist.html' %}
                      {% endwith %}
-                  </div>
-                  <div class="d-flex justify-content-center mt-3">
-                     <a href="/app/"  class="btn btn-dark btn-mini position-fixed start-50 translate-middle-x"
-                        style="bottom: 20px; z-index: 1000;">
-                     Voltar
-                     </a>
+                     <script>
+                        // Override: manter lista visível e destacar OS selecionada
+                        (function(){
+                          var origSelect = window.selectValue;
+                          window.selectValue = function(paramId, paramName){
+                            // Setar o valor no select hidden
+                            var sel = document.getElementById('pro-os');
+                            if(sel) sel.value = paramId;
+                            // Atualizar input de pesquisa
+                            var inp = document.getElementById('test_datalist');
+                            if(inp) inp.value = paramName;
+                            // Manter ambos visíveis
+                            var cns = document.getElementById('contentNotSelected');
+                            var cs = document.getElementById('contentSelected');
+                            if(cns) cns.hidden = false;
+                            if(cs) cs.hidden = true;
+                            // Destacar item selecionado
+                            var items = document.querySelectorAll('.custom-option-datalist');
+                            items.forEach(function(el){
+                              el.classList.remove('os-selected');
+                              if(el.dataset.valueFill === paramName) el.classList.add('os-selected');
+                            });
+                          };
+                        })();
+                     </script>
+                     <button class="btn btn-warning" style="padding: 6px 12px; margin-top: auto;" onclick="window.location.href='/app/'">Voltar</button>
                   </div>
                </div>
                <div class="stack-vertical">
-                  <div class="os-glass" style="width:auto; display:flex; flex-direction:column; height: 400px; justify-content: flex-start;">
+                  <div class="os-glass" style="width:auto; display:flex; flex-direction:column; min-height: 400px; justify-content: flex-start;">
                      <div class="container-fluid px-0;">
                         <!-- Linha 1: PROJETO / N° PROJETO / CLIENTE (tudo na mesma linha) -->
                         <div class="row">
@@ -213,6 +754,10 @@
                            <a class="dropdown-item" id="gera-memorial" onclick="$('#modal_export_memorial').modal('show')">Memorial de Cálculo</a>
                            <a class="dropdown-item" id="gerar-diagrama-interligacao" onclick="ShowScreenGeraDiagInter()">Diagrama de Interligação</a>
                            <a class="dropdown-item" id="gerar-lista-revit" onclick="ShowScreenGerarLMRevit()">Lista de Materiais Pelo Revit</a>
+                           {% if user_info.A1ProControl %}
+                           <div class="dropdown-divider" style="border-color:rgba(243,183,104,.18);"></div>
+                           <a class="dropdown-item" id="a1pro-control-dropdown" href="/app/eletrica/a1procontrol/">A1 Pro Control</a>
+                           {% endif %}
                         </div>
                      </div>
                      <div class="modal" id="bookpdf" tabindex="-1" role="dialog" aria-labelledby="motoracessoriosLabel" aria-hidden="true">
@@ -800,27 +1345,33 @@
                         </a>
                      </div>
                   </div>
-                  {% load poll_extras %}
-                  {% verify_tool as user_info %}
-                  {% if user_info.A1ProControl %}
-                  <div class="os-glass" role="region" aria-label="A1PRO CONTROL" style="display: flex; flex-direction: column; justify-content: flex-start;  height:80px; position: relative; z-index: 1;">
-                     <a class="btn btn-secondary" href="/app/eletrica/a1procontrol/">A1 Pro Control</a>
+                  <!-- A1PRO CONTROL + DEV buttons (hidden) -->
+                  <div hidden>
                      <a class="btn btn-secondary" onclick="renderPainelDevTests()">DEV_TEST_1</a>
                      <a class="btn btn-secondary" onclick="renderMaterialsList()">DEV_TEST_2_MATERIALS_LIST</a>
                      <a class="btn btn-secondary" onclick="renderBornesConfigOs()">DEV_TEST_3_BORNES_CONFIG</a>
-                     {% endif %}
-                     <!-- Botão de debug do a1pro-->
                      <button hidden type="button" class="btn btn-warning" onclick="DebugA1Pro()">Debug A1Pro</button>
-                     <!-- Fim Botão de debug do a1pro-->
                   </div>
                </div>
             </div>
-         </section>
       </main>
          <!-- DataTables JS (depends on jQuery already included) -->
          <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
          <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
          <script src="{% static 'js/a1pro_extracted.js' %}"></script>
          <script src="{% static 'js/minhas_tasks_loader.js' %}"></script>
+         <script>
+           /* ── transição de entrada ── */
+           (function(){
+             var overlay = document.getElementById('page-enter-overlay');
+             if(!overlay) return;
+             requestAnimationFrame(function(){
+               requestAnimationFrame(function(){
+                 overlay.classList.add('done');
+                 overlay.addEventListener('transitionend', function(){ overlay.remove(); }, { once: true });
+               });
+             });
+           })();
+         </script>
    </body>
 </html>

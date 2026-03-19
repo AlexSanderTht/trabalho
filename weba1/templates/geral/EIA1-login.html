@@ -45,6 +45,8 @@
       z-index: 0;
     }
 
+
+    
     /* ─── LAYOUT ─────────────────────────────────────────── */
     .login-layout {
       position: relative;
@@ -63,6 +65,19 @@
       width: 100%;
     }
 
+
+
+    /* ─── ESCALA DE TELA (equivalente a zoom 110%) ───────── */
+      .login-layout {
+        zoom: 1.1;
+      }
+      @supports not (zoom: 1) {
+        .login-layout {
+            transform: scale(1.1);
+            transform-origin: top left;
+            width: 90.9091%;
+        }
+      }
     /* ─── PANEL DE LOGIN ─────────────────────────────────── */
     .panel-login {
       width: clamp(320px, 36vw, 460px);
@@ -344,7 +359,7 @@
       <section class="panel-login" role="form">
 
         <div class="brand-block">
-          <img src="{% static 'img/logo1.png' %}" alt="Logo EIA1" class="brand-logo" decoding="async" fetchpriority="high">
+          <img src="{% static 'img/logo1.png' %}" alt="Logo EIA1" class="brand-logo" style="width: 320px; max-width: 100%;" decoding="async" fetchpriority="high">
           <h1 id="titulo-login" class="brand-title">Acesso ao sistema</h1>
           <span class="dev-badge">
             <i class="fa-solid fa-screwdriver-wrench fa-xs"></i>

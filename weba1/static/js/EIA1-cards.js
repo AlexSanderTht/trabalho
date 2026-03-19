@@ -1,7 +1,12 @@
 /**
  * EIA1-cards.js
  * =============
- * Controla navegação dos cards, paginação/carrossel e animação de entrada da tela.
+ * Script da tela de cards do EIA1.
+ *
+ * Responsabilidades:
+ * - Registrar a navegação dos botões dos cards via `window.open`.
+ * - Inicializar o carrossel (setas, dots, cálculo de deslocamento e resize).
+ * - Executar transição de saída (A1Pro) e transição de entrada da página.
  */
 
 /**
@@ -9,41 +14,55 @@
  * o window.open e poder ultilizado só mudando as variáveis de controle do mesmo.
  *
  * @param {string} buttonId - ID do botão no DOM.
- * @param {string} urlDeDestino - URL de destino.
+ * @param {string} UrldeDestino - URL de destino.
+ * @param {boolean} overlayDeUso - Se deve aplicar overlay de saída antes de navegar.
  * @returns {void}
  */
-function abre_diferentes_telas(buttonId, urlDeDestino) {
+function abreJanelas(buttonId, UrldeDestino, overlayDeUso) {
 	const button = document.getElementById(buttonId);
 	if (!button) {
 		return;
 	}
 
-	button.addEventListener('click', function () {
-		window.open(urlDeDestino, '_self');
+	button.addEventListener('click', function (event) {
+		event.preventDefault();
+
+		if (overlayDeUso) {
+			const exitOverlay = document.getElementById('page-exit-overlay');
+			if (exitOverlay) {
+				exitOverlay.classList.add('active');
+				setTimeout(function () {
+					window.open(UrldeDestino, '_self');
+				}, 430);
+				return;
+			}
+		}
+
+		window.open(UrldeDestino, '_self');
 	});
 }
 
 /**
- * Inicializa todos os botões de entrada/configuração dos cards.
+ * Registra os handlers de navegação dos cards.
  *
  * @returns {void}
  */
 function initCardActions() {
-	abre_diferentes_telas('openTabelaBtn', '/app/tabela/tabelaco/');
-	abre_diferentes_telas('openA1ProBtn', '/app/eletrica/a1pro/');
-	abre_diferentes_telas('openA1ProConfigBtn', '/app/eletrica/a1pro/configDevs/');
-	abre_diferentes_telas('openCalcCabosConfigBtn', '/app/eletrica/a1pro/configDevs/');
-	abre_diferentes_telas('openCalcCabosBtn', '/app/calc_cabos/IntermediaCalcCabos/');
-	abre_diferentes_telas('openListaMateriaisBtn', '/app/eletrica/a1pro/ListaMateriasDiv.html/');
-	abre_diferentes_telas('openDashboardsBtn', '/app/dashboards/');
-	abre_diferentes_telas('openInstrumentationBtn', '/app/instrumentation/');
-	abre_diferentes_telas('openEngenhariaBtn', '/app/engenharia/');
-	abre_diferentes_telas('openSgqBtn', '/app/sgq/');
-	abre_diferentes_telas('openPmoBtn', '/app/pmo/');
+	abreJanelas('openTabelaBtn', '/app/tabela/tabelaco/', false);
+	abreJanelas('openA1ProBtn', '/app/eletrica/a1pro/', true);
+	abreJanelas('openA1ProConfigBtn', '/app/eletrica/a1pro/configDevs/', false);
+	abreJanelas('openCalcCabosConfigBtn', '/app/eletrica/a1pro/configDevs/', false);
+	abreJanelas('openCalcCabosBtn', '/app/calc_cabos/IntermediaCalcCabos/', false);
+	abreJanelas('openListaMateriaisBtn', '/app/eletrica/a1pro/ListaMateriasDiv.html/', false);
+	abreJanelas('openA1ControlBtn', '/app/automation/a1control/', false);
+	abreJanelas('openInstrumentationBtn', '/app/instrumentation/', false);
+	abreJanelas('openEngenhariaBtn', '/app/engenharia/', false);
+	abreJanelas('openSgqBtn', '/app/sgq/', false);
+	abreJanelas('openPmoBtn', '/app/pmo/', false);
 }
 
 /**
- * Inicializa o carrossel de cards com dots e setas de navegação.
+ * Inicializa o carrossel de cards com paginação e navegação.
  *
  * @returns {void}
  */
@@ -80,7 +99,7 @@ function initCardsCarousel() {
 	let page = 0;
 
 	/**
-	 * Constrói os indicadores visuais de páginas.
+	 * Constrói os dots da paginação.
 	 *
 	 * @returns {void}
 	 */
@@ -98,24 +117,24 @@ function initCardsCarousel() {
 	}
 
 	/**
-	 * Calcula o deslocamento horizontal da trilha para a página informada.
+	 * Calcula deslocamento horizontal da trilha para a página informada.
 	 *
-	 * @param {number} currentPage - Índice da página atual.
-	 * @returns {number} Distância em pixels para translateX.
+	 * @param {number} targetPage - Índice da página alvo.
+	 * @returns {number} Distância em pixels para aplicar no translateX.
 	 */
-	function calcOffset(currentPage) {
+	function calcOffset(targetPage) {
 		const first = track.querySelector('.carousel-card');
 		if (!first) {
 			return 0;
 		}
 
-		const width = first.getBoundingClientRect().width;
+		const width = first.offsetWidth;
 		const gap = parseFloat(getComputedStyle(track).gap) || 0;
-		return currentPage * pageSize * (width + gap);
+		return targetPage * pageSize * (width + gap);
 	}
 
 	/**
-	 * Renderiza posição da trilha e estado dos controles da paginação.
+	 * Atualiza UI do carrossel (posição e estado de paginação).
 	 *
 	 * @returns {void}
 	 */
@@ -134,9 +153,9 @@ function initCardsCarousel() {
 	}
 
 	/**
-	 * Navega para uma página específica do carrossel.
+	 * Navega para a página indicada.
 	 *
-	 * @param {number} index - Índice da página alvo.
+	 * @param {number} index - Índice da página desejada.
 	 * @returns {void}
 	 */
 	function goTo(index) {
@@ -165,7 +184,7 @@ function initCardsCarousel() {
 }
 
 /**
- * Executa a transição de entrada da página, removendo o overlay após a animação.
+ * Executa a animação de entrada da página.
  *
  * @returns {void}
  */
