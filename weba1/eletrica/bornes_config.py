@@ -183,7 +183,6 @@ def view_bor_conf_os(id_fg, form, os_str):
         print(e)
         return {'error': str(e)}, 500
 
-
 def view_update_img_bornes_in_db(**kwargs: Any) -> Tuple[Dict[str, Any], int]:
     """
         Cria ou atualiza o cadastro da imagem DWG de bornes/régua para uma OS.

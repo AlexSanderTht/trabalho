@@ -128,7 +128,7 @@ function initCardsCarousel() {
 			return 0;
 		}
 
-		const width = first.getBoundingClientRect().width;
+		const width = first.offsetWidth;
 		const gap = parseFloat(getComputedStyle(track).gap) || 0;
 		return targetPage * pageSize * (width + gap);
 	}
