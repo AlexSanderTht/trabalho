@@ -1,2 +1,2 @@
-# Importações de helpers de renderização de templates.
-# Adicione aqui imports de funções que retornam caminhos de templates ou contextos.
+from ..param import return_html_param
+from ..A1Control import return_html_a1control
