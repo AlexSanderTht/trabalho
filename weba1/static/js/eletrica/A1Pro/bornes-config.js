@@ -21,10 +21,211 @@
 let sistemaLigacao, tipoFuncao, tipoCabo;
 let reguaTerra, reguaNeutro, quantLinhasFase;
 let mapaFormacoes = {};
+let formacoesGeradasCabos = [];
+let tagsFormacaoCabosGeradas = [];
 let arquivosBornesImportados = []; // Array para rastrear arquivos importados
 let formFileDin = new FormData();
 let tipoImagemSelecionada = 'BORNE';
 const MSG_SEM_MATERIAL = 'Não cadastrado.';
+
+/**
+ * Normaliza uma string de formação para lower-case e remove espaços.
+ *
+ * @param {string|null|undefined} valor - Valor a normalizar.
+ * @returns {string} - Valor normalizado em minúsculas e sem espaços.
+ */
+function normalizarFormacao(valor) {
+    return (valor || '').toString().trim().toLowerCase();
+}
+
+/**
+ * Atualiza o resumo de formações geradas no console e dataset do select.
+ *
+ * Armazena as formações normalizadas e tags brutas como atributos `dataset`
+ * do select de formação para consulta posterior pelo frontend.
+ *
+ * @returns {void}
+ */
+function atualizarResumoFormacoesGeradas() {
+    console.log('Formações geradas (normalizadas):', formacoesGeradasCabos);
+    console.log('Tags de formação geradas (brutas):', tagsFormacaoCabosGeradas);
+
+    const selectFormacao = document.getElementById('funcao-tipo-formacao');
+    if (selectFormacao) {
+        selectFormacao.dataset.formacoesGeradas = formacoesGeradasCabos.join(', ');
+        selectFormacao.dataset.tagsFormacaoGeradas = tagsFormacaoCabosGeradas.join(', ');
+    }
+}
+
+/**
+ * Obtém a referência do botão "Salvar Formação".
+ *
+ * Busca pelo atributo `onclick` que contenha "ajaxRegistrarReguaBornes".
+ *
+ * @returns {HTMLButtonElement|null} - Elemento do botão ou null se não encontrado.
+ */
+function obterBotaoSalvarFormacao() {
+    return document.querySelector('button[onclick*="ajaxRegistrarReguaBornes"]');
+}
+
+/**
+ * Obtém ou cria um elemento de alerta para status de formação.
+ *
+ * Se o alerta já existe no DOM, retorna-o; caso contrário, cria um novo
+ * elemento `<div>` com classes Bootstrap e o insere no painel do select.
+ *
+ * @returns {HTMLDivElement|null} - Elemento do alerta ou null se select não existe.
+ */
+function obterOuCriarAlertaFormacao() {
+    const selectFormacao = document.getElementById('funcao-tipo-formacao');
+    if (!selectFormacao) {
+        return null;
+    }
+
+    let alerta = document.getElementById('formacao-status-alert');
+    if (alerta) {
+        return alerta;
+    }
+
+    alerta = document.createElement('div');
+    alerta.id = 'formacao-status-alert';
+    alerta.className = 'alert mt-2 py-2 px-2 mb-0';
+    alerta.style.fontSize = '12px';
+    alerta.setAttribute('role', 'alert');
+
+    const parent = selectFormacao.parentElement;
+    if (parent) {
+        parent.appendChild(alerta);
+    }
+
+    return alerta;
+}
+
+/**
+ * Atualiza o alerta visual e status do botão para formação.
+ *
+ * Exibe avisos quando não há função selecionada ou quando nenhuma formação
+ * possui cabos gerados. Mostra disponibilidade de formações quando existentes.
+ * Ativa/desativa o botão "Salvar" conforme a situação.
+ *
+ * @param {number} quantidadeDisponivel - Quantidade de formações disponíveis com cabos gerados.
+ * @returns {void}
+ */
+function atualizarAlertaStatusFormacao(quantidadeDisponivel) {
+    const alerta = obterOuCriarAlertaFormacao();
+    const selectFormacao = document.getElementById('funcao-tipo-formacao');
+    const selectFuncao = document.getElementById('funcao-nome-os-borne');
+    const botaoSalvarFormacao = obterBotaoSalvarFormacao();
+
+    if (!alerta || !selectFormacao) {
+        return;
+    }
+
+    const semFuncaoSelecionada = !selectFuncao || !selectFuncao.value || String(selectFuncao.value) === '0';
+    if (semFuncaoSelecionada) {
+        alerta.style.display = 'none';
+        if (botaoSalvarFormacao) {
+            botaoSalvarFormacao.disabled = true;
+        }
+        return;
+    }
+
+    alerta.style.display = 'block';
+
+    if (quantidadeDisponivel <= 0) {
+        alerta.className = 'alert alert-warning mt-2 py-2 px-2 mb-0';
+        alerta.textContent = 'Nenhuma formação com cabos gerados para esta função. A aba Formação foi bloqueada.';
+        if (botaoSalvarFormacao) {
+            botaoSalvarFormacao.disabled = true;
+        }
+        return;
+    }
+
+    const listaFormacoes = formacoesGeradasCabos.join(', ');
+    alerta.className = 'alert alert-info mt-2 py-2 px-2 mb-0';
+    alerta.textContent = `Formações disponíveis para cadastro: ${listaFormacoes}.`;
+
+    if (botaoSalvarFormacao) {
+        botaoSalvarFormacao.disabled = false;
+    }
+}
+
+/**
+ * Verifica se a formação possui cabos realmente gerados no mapa retornado pelo backend.
+ *
+ * Critério adotado: existe ao menos um código de material não vazio e diferente de
+ * valores sentinela como `none`, `null` e `undefined`.
+ *
+ * @param {string} formacao - Chave da formação (ex: `unipolar`, `bipolar`).
+ * @returns {boolean} - `true` quando há cabo/material válido para a formação.
+ */
+function possuiCabosGeradosNaFormacao(formacao) {
+    const formacaoNormalizada = normalizarFormacao(formacao);
+    if (!formacaoNormalizada) {
+        return false;
+    }
+
+    // Primeiro filtro: formação precisa existir no que foi realmente gerado nas tags.
+    if (!Array.isArray(formacoesGeradasCabos) || !formacoesGeradasCabos.includes(formacaoNormalizada)) {
+        return false;
+    }
+
+    // Segundo filtro: também precisa existir um código de material válido no mapa.
+    const dadosFormacao = mapaFormacoes[formacao];
+    if (!dadosFormacao || typeof dadosFormacao !== 'object') {
+        return false;
+    }
+
+    return Object.keys(dadosFormacao).some((codigoMaterial) => {
+        const codigo = String(codigoMaterial || '').trim().toLowerCase();
+        return codigo !== '' && codigo !== 'none' && codigo !== 'null' && codigo !== 'undefined';
+    });
+}
+
+/**
+ * Filtra o dropdown de formação exibindo apenas formações com cabos gerados.
+ *
+ * Oculta e desabilita as opções sem material válido, limpa a seleção atual e,
+ * quando não houver opções disponíveis, bloqueia o select e atualiza o campo
+ * visual de material com a mensagem padrão.
+ *
+ * @returns {void}
+ */
+function filtrarDropdownFormacaoPorCabosGerados() {
+    const selectFormacao = document.getElementById('funcao-tipo-formacao');
+    if (!selectFormacao) {
+        return;
+    }
+
+    let quantidadeDisponivel = 0;
+
+    Array.from(selectFormacao.options).forEach((option) => {
+        const valor = (option.value || '').trim().toLowerCase();
+        if (!valor) {
+            option.hidden = false;
+            option.disabled = false;
+            return;
+        }
+
+        const possuiCabos = possuiCabosGeradosNaFormacao(valor);
+        option.hidden = !possuiCabos;
+        option.disabled = !possuiCabos;
+
+        if (possuiCabos) {
+            quantidadeDisponivel += 1;
+        }
+    });
+
+    selectFormacao.value = '';
+    selectFormacao.disabled = quantidadeDisponivel === 0;
+
+    const inputFormacaoCabo = document.getElementById('formacao-cabo1');
+    if (inputFormacaoCabo) {
+        inputFormacaoCabo.value = quantidadeDisponivel === 0 ? MSG_SEM_MATERIAL : '';
+    }
+
+    atualizarAlertaStatusFormacao(quantidadeDisponivel);
+}
 
 
 /**
@@ -49,6 +250,10 @@ function atualizarDisponibilidadeFormacao(idFg) {
         if (inputFormacaoCabo) {
             inputFormacaoCabo.value = '';
         }
+
+        formacoesGeradasCabos = [];
+        tagsFormacaoCabosGeradas = [];
+        atualizarAlertaStatusFormacao(0);
     }
 }
 
@@ -79,7 +284,8 @@ function opcaoImagem(valorSelecionado) {
  * Busca no backend os dados da função selecionada e prepara a tela de configuração.
  *
  * Atualiza informações de sistema/tipo/finalidade, recria linhas de bornes,
- * zera campos dependentes e carrega o mapa de formações para uso posterior.
+ * zera campos dependentes, carrega o mapa de formações e formações geradas
+ * para uso posterior. Filtra o dropdown de formação conforme cabos realmente gerados.
  *
  * @param {string|number|null|undefined} idFg - Id da função geral.
  * @returns {void}
@@ -136,6 +342,18 @@ function ajaxIdFuncaoGeral(idFg){
                 pentapolar: response["pentapolar"],
                 shield:     response["shield"],
             };
+
+            formacoesGeradasCabos = Array.isArray(response["formacoes_geradas"])
+                ? response["formacoes_geradas"].map((item) => normalizarFormacao(item)).filter((item) => !!item)
+                : [];
+
+            tagsFormacaoCabosGeradas = Array.isArray(response["tags_formacao_cabos_geradas"])
+                ? response["tags_formacao_cabos_geradas"]
+                : [];
+
+            atualizarResumoFormacoesGeradas();
+
+            filtrarDropdownFormacaoPorCabosGerados();
 
             const selectFormacao = document.getElementById('funcao-tipo-formacao');
             if (selectFormacao) {
@@ -556,6 +774,13 @@ function carregaCamposViasCores(formacao){
     }
 
     if (!formacao) {
+        if (inputFormacaoCabo) {
+            inputFormacaoCabo.value = MSG_SEM_MATERIAL;
+        }
+        return;
+    }
+
+    if (!possuiCabosGeradosNaFormacao(formacao)) {
         if (inputFormacaoCabo) {
             inputFormacaoCabo.value = MSG_SEM_MATERIAL;
         }
@@ -984,10 +1209,15 @@ function carregarBornesSalvos(bornesSalvos) {
 
 
 /**
- * Verifica se existe material cadastrado antes de permitir o cadastro de bornes/réguas.
- * 
- * @param {number} idFg - ID da função geral (não utilizado diretamente, mas mantido por compatibilidade)
- * @returns {boolean} - true se há material cadastrado, false caso contrário
+ * Verifica coerência do material cadastrado na tabela de bornes.
+ *
+ * Valida se o código de material em `formacao-cabo1` corresponde ao selecionado
+ * no dropdown de formação. Verifica se todos os campos obrigatórios da régua de fase
+ * (e terra/neutro quando existentes) foram preenchidos corretamente.
+ *
+ * @param {number|string} idFg - Id da função geral (não utilizado diretamente, mantido por compatibilidade).
+ * @param {Object} tabelaBornes - Estrutura de dados do payload de bornes com réguas validadas.
+ * @returns {boolean} - `true` se material está consistente e todos os campos obrigatórios foram preenchidos.
  */
 function verificaMaterialCadastrado(idFg, tabelaBornes){
     // 1. Verifica se há uma formação selecionada
@@ -1084,9 +1314,14 @@ function verificaMaterialCadastrado(idFg, tabelaBornes){
 /* ------------------------------------------------ ABA ACESSÓRIO --------------------------------------------------- */
 
 /**
- * Atualiza a lista de arquivos importados e o popover do botão
- * @param {File} arquivo - Arquivo que foi importado
- * @param {string} tipo - Tipo do arquivo (DWG, Largura, Comprimento)
+ * Atualiza lista de arquivos importados e exibe resumo em popover.
+ *
+ * Rastreia quantidade e tamanho de cada arquivo (BORNE/REGUA) e atualiza
+ * a visualização no popover de informações. Substitui arquivo anterior se for DWG.
+ *
+ * @param {File} arquivo - Objeto File do navegador.
+ * @param {string} tipo - Tipo de imagem (`BORNE` ou `REGUA`, ou `Largura`/`Comprimento`).
+ * @returns {void}
  */
 function atualizarListaArquivosImportados(arquivo, tipo) {
     const agora = new Date();
@@ -1109,9 +1344,10 @@ function atualizarListaArquivosImportados(arquivo, tipo) {
 }
 
 /**
- * Formata o tamanho do arquivo em KB ou MB
- * @param {number} bytes - Tamanho em bytes
- * @returns {string} - Tamanho formatado
+ * Formata tamanho de arquivo em unidades legíveis (B, KB, MB).
+ *
+ * @param {number} bytes - Tamanho em bytes.
+ * @returns {string} - Tamanho formatado com unidade.
  */
 function formatarTamanhoArquivo(bytes) {
     if (bytes < 1024) return bytes + ' B';
@@ -1120,7 +1356,12 @@ function formatarTamanhoArquivo(bytes) {
 }
 
 /**
- * Atualiza o conteúdo do popover com a lista de arquivos
+ * Atualiza conteúdo do popover com lista de arquivos importados.
+ *
+ * Exibe resumo de arquivos DWG, Largura, Comprimento com tamanhos e horas.
+ * Reinicializa o popover com conteúdo HTML atualizado.
+ *
+ * @returns {void}
  */
 function atualizarPopoverArquivos() {
     const btnArquivos = $('#btn-arquivos-bornes');
@@ -1291,8 +1532,13 @@ $(document).ready(function() {
 });
 
 /**
- * Handler para upload de DWG de bornes
- * @param {HTMLInputElement} input - Input file element
+ * Processa o upload de arquivo DWG de bornes/régua.
+ *
+ * Valida extensão, prepara FormData e envia ao backend via AJAX
+ * para armazenamento e processamento.
+ *
+ * @param {HTMLInputElement} input - Elemento de input com arquivo selecionado.
+ * @returns {void}
  */
 function handleBornesDwgUpload(input) {
     if (input.files && input.files[0]) {
@@ -1311,11 +1557,15 @@ function handleBornesDwgUpload(input) {
 }
 
 /**
- * oo caminho completo para um arquivo DWG no servidor
- * @param {string} baseDirectory - Diretório base no servidor
- * @param {string} projectCode - Código do projeto cara
- * @param {string} equipmentTag - Tag do equipamento bornes (ex: "BOMBA-01")
- * @returns {Promise<Object>} - Retorna um objeto com o caminho gerado
+ * Registra coordenadas (X/Y) de dimensão de bornes/régua no backend.
+ *
+ * Envia chamada AJAX para persistir dados de localização do bloco CAD
+ * via endpoint BornesConfigUpdateCadBlock/.
+ *
+ * @param {string} baseDirectory - Diretório base para armazenar arquivo.
+ * @param {string} projectCode - Código da OS.
+ * @param {string} equipmentTag - Tag/identificador do equipamento.
+ * @returns {Promise<Object>} - Promise resolvida com resposta do servidor.
  */
 function ajaxBornesConfigUpdateCadBlock(baseDirectory, projectCode, equipmentTag) {
     return new Promise((resolve, reject) => {
@@ -1352,9 +1602,13 @@ function ajaxBornesConfigUpdateCadBlock(baseDirectory, projectCode, equipmentTag
 
 
 /**
- * Registra dimensões (Largura/Comprimento) como "arquivo" importado
- * @param {string} tipo - Tipo (Largura ou Comprimento)
- * @param {string} valor - Valor da dimensão
+ * Registra dimen são (altura ou comprimento) de bloco CAD.
+ *
+ * Armazena valor numérico validado para posterior envio ao backend.
+ *
+ * @param {string} tipo - Tipo de dimensão (`altura` ou `comprimento`).
+ * @param {string|number} valor - Valor da dimensão em unidades CAD.
+ * @returns {void}
  */
 function registrarDimensao(tipo, valor) {
     if (valor && valor.trim() !== '') {
@@ -1377,9 +1631,12 @@ function registrarDimensao(tipo, valor) {
 }
 
 /**
- * Envia o DWG e metadados do acessório (OS, área, coordenadas e tipo) para o backend.
+ * Valida dimensões e envia registro de acesso ao arquivo DWG.
  *
- * Valida campos obrigatórios, monta o `FormData` e exibe feedback visual da operação.
+ * Verifica se altura e comprimento foram preenchidos, carrega metadados de cookies,
+ * valida arquivo DWG, monta FormData com todas as informações, e dispara chamada
+ * AJAX para persistir dados no backend. Exibe feedback visual (modal de loading,
+ * alertas SweetAlert) do progresso.
  *
  * @returns {void}
  */

@@ -56,6 +56,104 @@ def context_bornes_config(**params: Any) -> Any:
     return list_tuple_functions_context
 
 
+def func_normalize_formacao_tag_cabo(formacao_tag: str) -> str:
+    """
+    Normaliza a string de formação vinda de tb_lista_cabos_tags para as chaves
+    usadas no dropdown do front-end.
+
+    Args:
+        formacao_tag: Valor bruto de tb_lc_tags_form_cabo.
+
+    Returns:
+        String normalizada (unipolar, bipolar, tripolar, tetrapolar,
+        pentapolar, shield) ou string vazia quando não reconhecido.
+    """
+    text = str(formacao_tag or '').strip()
+    if not text:
+        return ''
+
+    text_upper = text.upper()
+
+    def clean_key(value: str) -> str:
+        return str(value or '').upper().replace(' ', '').replace('_', '').replace('-', '')
+
+    list_tags_form = [
+        cabo_uni_form,
+        cabo_bi_form,
+        cabo_tri_form,
+        cabo_tetra_form,
+        cabo_penta_form,
+        cabo_shield_form,
+    ]
+
+    dict_map_formacao = {
+        clean_key(tag_form): formacao
+        for tag_form, formacao in zip(list_tags_form, list_form)
+    }
+    formacao_shield = next((form for form in list_form if form == cabo_shield), '')
+    dict_map_formacao[clean_key('TRIPOLAR+BL')] = formacao_shield
+    dict_map_formacao[clean_key('TRIPOLARBL')] = formacao_shield
+
+    return dict_map_formacao.get(clean_key(text_upper), '')
+
+
+def func_search_formacoes_geradas_cabos(os_str: str, id_fg: int) -> Dict[str, Any]:
+    """
+    Busca formações de cabos realmente geradas para uma função da OS,
+    percorrendo o fluxo:
+        tb_funcao_os -> tb_ligacao -> tb_lista_cabos -> tb_lista_cabos_tags.
+
+    Args:
+        os_str: Código da OS no ambiente.
+        id_fg: Id da função geral selecionada.
+
+    Returns:
+        Dict com:
+            - tags_formacao_cabos_geradas: lista única de strings brutas das tags.
+            - formacoes_geradas: lista única normalizada para o dropdown do front.
+    """
+    dict_result = {'tags_formacao_cabos_geradas': [], 'formacoes_geradas': []}
+    try:
+        os_id = search_id_area_os(os_str)
+
+        obj_fos = TbFuncaoOs.objects.filter(tb_fos_id_os=os_id, tb_fos_id_fg=id_fg).first()
+        if obj_fos is None:
+            return dict_result
+
+        #lista tudo que tem a ver com ligação, verica se o valor é fl
+        list_ids_ligacao = list(
+            TbLigacao.objects.filter(tb_lig_id_fos=obj_fos, tb_lig_gera_cabos=1).values_list('tb_lig_id', flat=True)
+        )
+        if not list_ids_ligacao:
+            return dict_result
+
+        list_ids_lc = list(
+            TbListaCabos.objects.filter(tb_lista_cabos_id_lig__in=list_ids_ligacao).values_list('tb_lista_cabos_id', flat=True)
+        )
+        if not list_ids_lc:
+            return dict_result
+
+        list_tags_raw = list(
+            TbListaCabosTags.objects.filter(tb_lc_tags_id_lc__in=list_ids_lc).values_list('tb_lc_tags_form_cabo', flat=True)
+        )
+
+        list_tags_unique = sorted({str(tag).strip() for tag in list_tags_raw if str(tag or '').strip()})
+        set_formacoes = set()
+        for tag in list_tags_unique:
+            formacao_normalizada = func_normalize_formacao_tag_cabo(tag)
+            if formacao_normalizada:
+                set_formacoes.add(formacao_normalizada)
+
+        list_formacoes_ordenadas = [form for form in list_form if form in set_formacoes]
+
+        dict_result['tags_formacao_cabos_geradas'] = list_tags_unique
+        dict_result['formacoes_geradas'] = list_formacoes_ordenadas
+        return dict_result
+    except Exception as e:
+        print(e)
+        return dict_result
+
+
 def view_search_info_reguas_bornes(os_str, id_fg):
     """
     Função que busca informações necessárias para configuração dos bornes conforme função selecionada.
@@ -70,13 +168,14 @@ def view_search_info_reguas_bornes(os_str, id_fg):
     
     dict_code_cabos = func_compose_code_for_veias(os_str, id_fg)
     dict_code_colors = func_search_color_in_code(dict_code_cabos)
+    dict_formacoes_geradas = func_search_formacoes_geradas_cabos(os_str, id_fg)
     obj_inf_sis = TbInfoSistema.objects.filter(tb_inf_sis_sistema=dict_inf_func['sistema_ligacao'], tb_inf_sis_nivel_tensao=nivel_tensao).first()
     dict_compose_lines = func_compose_lines_bornes(obj_inf_sis)
     
     # Busca bornes já cadastrados para esta função
     dict_bornes_cadastrados = func_busca_bornes_cadastrados(id_fg)
     
-    for d in (dict_inf_func, dict_code_cabos, dict_code_colors, dict_compose_lines):
+    for d in (dict_inf_func, dict_code_cabos, dict_code_colors, dict_formacoes_geradas, dict_compose_lines):
         dict_compose.update(d)
     
     # Adiciona os bornes cadastrados ao resultado, se existirem
@@ -254,6 +353,48 @@ def view_update_img_bornes_in_db(**kwargs: Any) -> Tuple[Dict[str, Any], int]:
     except tuple_charge_error_db as e:
         return {'STATUS': f'Erro ao processar arquivo: {str(e)}'}, 500
 
+
+def view_check_bornes_formacao_lock(id_fg: int, formacao: str) -> Tuple[Dict[str, Any], int]:
+   
+    try:
+        if not formacao:
+            return {'error': 'Deu ruim', 'Formaçao podre': False}, 400
+ 
+        obj_fg = TbFuncaoGeral.objects.filter(pk=id_fg).first()
+        if obj_fg is None:
+            return {'error': 'Deu ruim', '': False}, 404
+ 
+        reguas_cadastradas = TbCadastroReguasOs.objects.filter(
+            id_fg=obj_fg,
+            tipo_form_categoria__iexact=formacao,
+            utilidade_cabo__in=LIST_STRING_UTILIDADE_CABO
+        )
+ 
+        if not reguas_cadastradas.exists():
+            return {
+                'id_fg': id_fg,
+                'formacao': formacao.upper(),
+                'tem_formacao': False,
+                'bloquear_caracteristicas': False
+            }, 200
+ 
+        dict_bornes = func_busca_bornes_cadastrados(id_fg, formacao) or {}
+        codigo_material = reguas_cadastradas.values_list('a1_mat_code', flat=True).first()
+ 
+        return {
+            'id_fg': id_fg,
+            'formacao': formacao.upper(),
+            'tem_formacao': True,
+            'bloquear_caracteristicas': True,
+            'codigo_material': codigo_material,
+            'bornes_salvos': dict_bornes.get('bornes_salvos', {})
+        }, 200
+    except tuple_charge_error_db as e:
+        return {'error': str(e), 'bloquear_caracteristicas': False}, 500
+    except Exception as e:
+        print(e)
+        return {'error': str(e), 'bloquear_caracteristicas': False}, 500
+        
 def func_dropdown_functions_global():
     """
 
