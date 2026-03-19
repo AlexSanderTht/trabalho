@@ -19,12 +19,14 @@
  * @returns {void}
  */
 function abreJanelas(buttonId, UrldeDestino, overlayDeUso) {
+    debugger;
 	const button = document.getElementById(buttonId);
 	if (!button) {
 		return;
 	}
 
 	button.addEventListener('click', function (event) {
+        debugger;
 		event.preventDefault();
 
 		if (overlayDeUso) {

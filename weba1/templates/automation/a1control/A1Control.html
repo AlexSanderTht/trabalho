@@ -413,10 +413,10 @@
 
       <div class="modules-row-break"></div>
 
-      <a href="/app/automation/a1control/parametros/" class="btn-params">
+      <button type="button" class="btn-params" onclick="renderParam()">
         <i class="fa-solid fa-sliders params-icon"></i>
         Parâmetros
-      </a>
+      </button>
 
     </div>
   </div>
@@ -424,6 +424,11 @@
   <!-- Scripts -->
   <script src="{% static 'vendor/jquery-3.6/jquery.min.js' %}"></script>
   <script src="{% static 'vendor/bootstrap-4.1/bootstrap.bundle.min.js' %}"></script>
+  <script>
+    const A1CONTROL_URLS = {
+      renderParam: "{% url 'a1control:RenderParam' %}",
+    };
+  </script>
   <script src="{% static 'js/automation/A1Control/A1Control.js' %}"></script>
   <script>
     /* ── Transição de entrada ── */

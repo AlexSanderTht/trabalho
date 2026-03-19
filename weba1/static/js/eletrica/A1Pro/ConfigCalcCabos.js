@@ -2,7 +2,6 @@
 const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0]?.value || '';
 
 function FillFuncsAndShowModalConfigCC(){
-    debugger;
     if(verify_selects_show_modal('config-calc-cabos')){
         $.ajax({
               type: "GET",
@@ -42,7 +41,6 @@ async function SendFuncForVerifyNivelTensao(){
               url: "NivelTensionFuncConfigCC/" + func_selected + "/",
               dataType: 'json',
               success: function (data){
-                  debugger;
                   $('#content_bt_or_mt').html(data['page_render'])
                   document.getElementById('nivel_tensao_func_config_cc').value = data['nivel_tensao']
                   if(data['datas_forms'] != null){
@@ -589,7 +587,6 @@ function VerifyValuesFloatConfigCC(value, range_min, range_max){
     return valid
 }
 function ExecFuncSend(){
-    debugger;
     let nivel_tensao = document.getElementById('nivel_tensao_func_config_cc').value
     if(nivel_tensao.length>0){
         if(nivel_tensao === 'BT'){
@@ -828,7 +825,6 @@ function RemoveClassIsInvalid(item){
 }
 
 function GetAndVerifyDatasFormsConfigCCMt(){
-    debugger;
     let func = $('#func-config-cc').val()
     let id_maneira_install = $('#procalc-mt-install-mode').val()
     let id_class_tensao = $('#procalc-mt-class-voltage').val()
@@ -930,7 +926,6 @@ function GetAndVerifyDatasFormsConfigCCMt(){
 
 
 function ManeiraInstalarMT() {
-    debugger;
     let id_maneira_instal_mt = document.getElementById("procalc-mt-install-mode").selectedOptions[0].value;
     if (id_maneira_instal_mt !== '0') {
         $.ajax({
