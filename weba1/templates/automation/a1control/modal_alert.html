@@ -1,0 +1,35 @@
+{# Partial: modal de alertas do A1Control — HTML puro, sem dependência de Bootstrap JS #}
+<div id="a1alert-overlay"
+     style="display:none; position:fixed; inset:0; z-index:99999;
+            background:rgba(0,0,0,.55); align-items:center; justify-content:center;">
+  <div id="a1alert-box"
+       style="background:#fff; border-radius:14px; box-shadow:0 8px 40px rgba(0,0,0,.25);
+              padding:28px 28px 20px; min-width:280px; max-width:360px; width:90%;
+              display:flex; flex-direction:column; gap:12px; position:relative;
+              animation: a1alert-in .18s cubic-bezier(.2,.9,.2,1);">
+
+    <div style="display:flex; align-items:center; gap:10px;">
+      <i id="a1alert-icon" class="fa-solid fa-lg"></i>
+      <span id="a1alert-title" style="font-weight:700; font-size:1rem;"></span>
+    </div>
+
+    <p id="a1alert-mensagem"
+       style="margin:0; font-size:.875rem; color:#444; line-height:1.55;"></p>
+
+    <div style="display:flex; justify-content:flex-end; margin-top:4px;">
+      <button id="a1alert-btn-ok"
+              style="min-width:72px; border-radius:8px; font-weight:600; font-size:.85rem;
+                     padding:.4rem 1.1rem; border:none; cursor:pointer; color:#fff;
+                     transition:filter .15s;">
+        OK
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  @keyframes a1alert-in {
+    from { transform: scale(.88); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+  }
+</style>
