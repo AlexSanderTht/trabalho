@@ -66,7 +66,7 @@ urlpatterns = static_urlpatterns + [
     path('app/pmo/', include('pmo.urls')),
     path('app/sgq/', include('sgq.urls')),
     path('app/calc_cabos/', include('calc_cabos.urls')),
-    path('app/automation/a1control/', include('automation.A1Control.urls', namespace='a1control')),
+    path('app/automation/a1control/', include('automation.A1Control.urls', namespace='A1Control')),
     re_path(r'^favicon\.ico$', RedirectView.as_view(url='/static/img/favicon.ico')),
     path('check-session/', check_session_active, name='check_session'),
     path('app/tasks/<int:person_id>/', TaskListView.as_view(), name='task_list'),
